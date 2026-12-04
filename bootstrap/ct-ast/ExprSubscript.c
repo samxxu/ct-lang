@@ -315,8 +315,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprSubscript_vtbl ct_frontend_parse_Expr_frontend_parse_ExprSubscript_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_ci_param_count(struct frontend_parse_Expr *, int);
 static __attribute__((unused)) const char * ct_ci_subst_type(struct frontend_parse_Expr *, const char *, int, const char *);
@@ -354,19 +352,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:596 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label(void *self, const char * bty, char * out, int cap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t = _self->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self, bty);
-    if (t)     {
-        snprintf(out, (size_t)(cap), "%s", t);
-    }
-    else     {
-        if (cap > 0)         {
-            out[0] = 0;
-        }
-    }
-    return 0;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:611 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_method(void *self, const char * bty, const char * name, int want, int line, int col, int writable, int idx_node, int call_node, int defer) {
@@ -747,16 +732,6 @@ const struct frontend_parse_ExprSubscript_vtbl ct_frontend_parse_Expr_frontend_p
     .custom_index_suffix = ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_suffix,
     .const_key_fold = ct_frontend_parse_Expr_frontend_parse_ExprSubscript_const_key_fold
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:131 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ci_param_count(struct frontend_parse_Expr * self, int m) {

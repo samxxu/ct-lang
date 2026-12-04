@@ -220,8 +220,7 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
+
 static void Vec_char_p__elem_retain(char * *e);
 static void Vec_char_p__elem_release(char * *e);
 static void Vec_int__elem_retain(int *e);
@@ -504,14 +503,6 @@ static void __attribute__((unused)) Vec_int__elem_retain(int *e) {
 }
 static void __attribute__((unused)) Vec_int__elem_release(int *e) {
     (void)e;
-}
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
 }
 
 struct Result_int_int ct_Result_int_int_retain(void *self) {

@@ -227,8 +227,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_arg_count(struct runtime_arena_Arena *, int);
 int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer *);
@@ -241,15 +239,6 @@ int ct_frontend_parse_expr_is_builtin_Box_type(const char *);
 int ct_frontend_parse_bplus_space(int);
 int ct_frontend_parse_bplus_id(int);
 const char * ct_frontend_parse_bplus_lit_type_text(const char *, int, int *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:51 */
 int ct_frontend_parse_arg_count(struct runtime_arena_Arena * a, int first) {

@@ -310,8 +310,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:119 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
@@ -463,14 +461,4 @@ const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_par
     .func_begin = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin,
     .func_end = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 

@@ -230,8 +230,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_pkg_read_meta(const char *, const char * *, const char * *, const char * *);
 int ct_tool_pkg_pkg_read_identity(const char *, const char * *, char * *);
@@ -256,15 +254,6 @@ int ct_tool_pkg_pkgo_is_git_ref(struct tool_pkg_Pkg *, const char *);
 int ct_tool_pkg_pkgo_git_url(struct tool_pkg_Pkg *, const char *, char * *, int *);
 int ct_tool_pkg_pkgo_git_name(struct tool_pkg_Pkg *, const char *, char *, size_t);
 int ct_tool_pkg_pkgo_dep_name(struct tool_pkg_Pkg *, const char *, char *, size_t);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:78 */
 int ct_tool_pkg_pkg_read_meta(const char * dir, const char * * cflags, const char * * ldflags, const char * * req) {

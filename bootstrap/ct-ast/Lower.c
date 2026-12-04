@@ -439,8 +439,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct backend_lir_LowerConfig {
     int mode;
@@ -496,15 +494,6 @@ static __attribute__((unused)) int ct_lw_pw_params(struct backend_lir_LowerSessi
 static struct backend_lir_LowerConfig backend_lir_g_lir_config;
 static FILE * backend_lir_g_lir_out;
 static int backend_lir_g_lir_range_k;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:326 */
 void ct_backend_lir_ct_lir_report_printed(void) {

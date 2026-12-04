@@ -248,8 +248,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession *, int, int, int, struct Vec_int *);
 static __attribute__((unused)) int ct_lw_drop_base(struct backend_lir_LowerSession *, struct backend_lir_ct_lcleanup *, const char * *);
@@ -272,15 +270,6 @@ int ct_backend_lir_lw_push_loop(struct backend_lir_LowerSession *, int);
 int ct_backend_lir_lw_loop_id(struct backend_lir_LowerSession *);
 int ct_backend_lir_lw_push_break(struct backend_lir_LowerSession *, int);
 int ct_backend_lir_lw_break_id(struct backend_lir_LowerSession *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:96 */
 int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession * w, int func_scope) {

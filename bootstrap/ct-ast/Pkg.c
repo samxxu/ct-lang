@@ -238,8 +238,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_pkg_index_verify(int, char * *, const char *, const char *);
 int ct_tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
@@ -251,15 +249,6 @@ int ct_tool_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
 int ct_tool_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
 int ct_tool_pkg_ct_index_verify(int, char * *, const char *, const char *);
 int ct_tool_pkg_ct_index_refresh(int, char * *, const char *, const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:208 */
 static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {

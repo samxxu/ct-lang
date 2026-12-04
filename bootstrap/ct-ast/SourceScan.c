@@ -220,8 +220,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_driver_file_has_import(const char *);
 int ct_tool_driver_src_has_word(const char *, const char *);
@@ -235,15 +233,6 @@ int ct_tool_driver_src_has_new_expr(const char *);
 int ct_tool_driver_src_has_Box_type(const char *);
 int ct_tool_driver_src_declares_Box(const char *);
 int ct_tool_driver_layer_wanted(const char *, int);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:26 */
 int ct_tool_driver_file_has_import(const char * path) {

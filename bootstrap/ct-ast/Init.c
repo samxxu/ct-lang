@@ -224,8 +224,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct backend_emit_InitOps_vtbl ct_backend_emit_Init_backend_emit_InitOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) void ct_put_indent(FILE *, int);
 static __attribute__((unused)) const char * ct_unqual(const char *);
@@ -647,16 +645,6 @@ const struct backend_emit_InitOps_vtbl ct_backend_emit_Init_backend_emit_InitOps
     .type_needs_nested_init = ct_backend_emit_Init_backend_emit_InitOps_type_needs_nested_init,
     .emit_elem_vptrs = ct_backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:42 */
 static __attribute__((unused)) void ct_put_indent(FILE * f, int n) {

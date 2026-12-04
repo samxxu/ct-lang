@@ -317,8 +317,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtOps_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) const char * ct_agg_span_end(const char *);
 static __attribute__((unused)) int ct_agg_lookahead_has_method(struct frontend_parse_Stmt *);
@@ -2910,16 +2908,6 @@ const struct frontend_parse_StmtOps_vtbl ct_frontend_parse_Stmt_frontend_parse_S
     .parse_expr_stmt_node = ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node,
     .closure_global_init = ct_frontend_parse_Stmt_frontend_parse_StmtOps_closure_global_init
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:155 */
 static __attribute__((unused)) const char * ct_agg_span_end(const char * p) {

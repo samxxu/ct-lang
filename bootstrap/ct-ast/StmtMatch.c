@@ -321,8 +321,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtMatch_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct frontend_parse_PatBind {
     const char * name;
@@ -2272,16 +2270,6 @@ const struct frontend_parse_StmtMatch_vtbl ct_frontend_parse_Stmt_frontend_parse
     .expr_match_ahead = ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead,
     .parse_match_expr = ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:119 */
 const char * ct_frontend_parse_match_expr_type_key_text(const char * in) {

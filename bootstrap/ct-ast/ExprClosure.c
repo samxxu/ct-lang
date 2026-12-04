@@ -313,8 +313,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_closure_walk(struct frontend_parse_Expr *, int, int, int);
 int ct_frontend_parse_closure_walk_shadow(struct frontend_parse_Expr *, int, int);
@@ -701,16 +699,6 @@ const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_Expr_frontend_par
     .closure_arg_bind = ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind,
     .parse_closure = ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:129 */
 int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr * self, int line, const char * msg) {

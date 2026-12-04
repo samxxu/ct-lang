@@ -249,8 +249,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_SupportOps_vtbl ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct frontend_parse_ParseSupport * ct_frontend_parse_parse_support_get(void);
 static __attribute__((unused)) void ct_put_json_parse(FILE *, const char *);
@@ -1278,16 +1276,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1197 */
-static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_is_iface_type(void *self, const char * type, char * tout, int tcap) {
-    struct frontend_parse_ParseSupport *_self = self;
-    return ct_frontend_type_tc_is_iface_type(_self->ty, type, tout, (int)(tcap));
-}
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1202 */
-static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_ref_type(void *self, const char * type, char * tout, int tcap, int * is_ptr) {
-    struct frontend_parse_ParseSupport *_self = self;
-    return ct_frontend_type_tc_iface_ref_type(_self->ty, type, tout, (int)(tcap), is_ptr);
-}
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1207 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_is_iface_type_text(void *self, const char * type, const char * * tout) {
@@ -1330,16 +1320,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1237 */
-static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_type(void *self, int n, char * out, int cap) {
-    struct frontend_parse_ParseSupport *_self = self;
-    return ct_frontend_type_tc_expr_type(_self->ty, n, out, (int)(cap));
-}
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1242 */
-static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_ctype(void *self, int n, char * out, int cap) {
-    struct frontend_parse_ParseSupport *_self = self;
-    return ct_frontend_type_tc_expr_ctype(_self->ty, n, out, cap);
-}
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1247 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_type_text(void *self, int n, const char * * out) {
@@ -1780,16 +1762,6 @@ const struct frontend_parse_SupportOps_vtbl ct_frontend_parse_ParseSupport_front
     .map_sig_begin = ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_map_sig_begin,
     .map_include = ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_map_include
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:239 */
 int ct_frontend_parse_name_c_reserved(const char * s) {

@@ -226,8 +226,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct tool_cache_Cache * ct_tool_cache_cache_get(void);
 static struct tool_cache_Cache tool_cache_g_cache = { .__tool_cache_cacheops_vptr = &ct_tool_cache_Cache_tool_cache_CacheOps_vtable };
@@ -461,16 +459,6 @@ const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vt
     .store = ct_tool_cache_Cache_tool_cache_CacheOps_store,
     .file_digest = ct_tool_cache_Cache_tool_cache_CacheOps_file_digest
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:260 */
 struct tool_cache_Cache * ct_tool_cache_cache_get(void) {

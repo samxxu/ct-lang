@@ -311,8 +311,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtSwitch_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
 int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
@@ -695,16 +693,6 @@ const struct frontend_parse_StmtSwitch_vtbl ct_frontend_parse_Stmt_frontend_pars
     .parse_named_label = ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label,
     .parse_goto = ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:120 */
 int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt * self, int n, long * out) {

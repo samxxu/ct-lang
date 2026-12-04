@@ -308,8 +308,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtLoop_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_jump_push(struct frontend_parse_Stmt *, int, int);
 void ct_frontend_parse_jump_pop(struct frontend_parse_Stmt *, int);
@@ -876,16 +874,6 @@ const struct frontend_parse_StmtLoop_vtbl ct_frontend_parse_Stmt_frontend_parse_
     .range_init_ahead = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead,
     .parse_range_init = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:115 */
 int ct_frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int cont) {

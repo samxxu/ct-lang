@@ -263,8 +263,6 @@ struct tool_diag_DiagStore_iface {
 };
 
 static const struct tool_diag_DiagStore_vtbl ct_tool_diag_Diag_tool_diag_DiagStore_vtable __attribute__((unused));
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct tool_diag_Warn {
     int kind;
@@ -1224,16 +1222,6 @@ static const struct tool_diag_DiagStore_vtbl ct_tool_diag_Diag_tool_diag_DiagSto
     .set_leaks_error = ct_tool_diag_Diag_tool_diag_DiagStore_set_leaks_error,
     .reset = ct_tool_diag_Diag_tool_diag_DiagStore_reset
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:174 */
 static __attribute__((unused)) const char * ct_diag_intern(const char * s) {

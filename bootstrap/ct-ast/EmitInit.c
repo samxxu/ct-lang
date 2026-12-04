@@ -338,8 +338,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct backend_emit_EmitInit_vtbl ct_backend_emit_Emitter_backend_emit_EmitInit_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter *, const char *, int, int);
 /* selfhost/ct-ast/backend/emit/EmitInit.h.ct:334 */
@@ -538,16 +536,6 @@ const struct backend_emit_EmitInit_vtbl ct_backend_emit_Emitter_backend_emit_Emi
     .emit_brace_init = ct_backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init,
     .emit_map_brace_init = ct_backend_emit_Emitter_backend_emit_EmitInit_emit_map_brace_init
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitInit.h.ct:151 */
 int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const char * t, int len, int si) {

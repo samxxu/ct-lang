@@ -266,8 +266,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct backend_emit_EmitDecl_vtbl ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 void ct_backend_emit_emit_life_proto_reset(void);
 int ct_backend_emit_emit_life_proto_once(const char *);
@@ -544,19 +542,6 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:371 */
-static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_map_vtable_exported(void *self, int i) {
-    struct backend_emit_Emitter *_self = self;
-    int t;
-    (void)(_self);
-    t = ct_frontend_sym_sym_adt_find_trait(_self->sym, (*_self->maps)[i].trait);
-    if (((t < 0) || (!_self->sym->traits[t].is_pub)))     {
-        return 0;
-    }
-    if ((*_self->maps)[i].ns_host)     {
-        return 1;
-    }
-    return _self->__backend_emit_emitdecl_vptr->decl_is_pub(_self, N_GLOBAL, (*_self->maps)[i].inst);
-}
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:384 */
 static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_unit_has_drop_impl(void *self, int u, int si) {
@@ -1537,16 +1522,6 @@ const struct backend_emit_EmitDecl_vtbl ct_backend_emit_Emitter_backend_emit_Emi
     .emit_type_decl = ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_type_decl,
     .emit_impls = ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_impls
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:84 */
 void ct_backend_emit_emit_life_proto_reset(void) {

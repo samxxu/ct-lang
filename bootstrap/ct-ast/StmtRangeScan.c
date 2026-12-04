@@ -225,22 +225,11 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 void ct_frontend_parse_range_spelling(struct frontend_lex_Lexer *, char *, int);
 const char * ct_frontend_parse_range_spelling_text(struct frontend_lex_Lexer *);
 int ct_frontend_parse_range_bound_value(struct frontend_lex_Lexer *, long *, char *, int);
 int ct_frontend_parse_range_bound_value_text(struct frontend_lex_Lexer *, long *, const char * *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:34 */
 void ct_frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out, int cap) {

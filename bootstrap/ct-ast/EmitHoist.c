@@ -341,8 +341,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct backend_emit_EmitHoist_vtbl ct_backend_emit_Emitter_backend_emit_EmitHoist_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
 int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
@@ -663,16 +661,6 @@ const struct backend_emit_EmitHoist_vtbl ct_backend_emit_Emitter_backend_emit_Em
     .emit_hoists = ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists,
     .hoist_expr = ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_expr
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:154 */
 int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter * self, int need) {

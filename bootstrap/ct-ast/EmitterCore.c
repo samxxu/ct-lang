@@ -228,23 +228,12 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 const char * ct_backend_emit_ct_export_name(const char *);
 const char * ct_backend_emit_ct_export_join(const char *, const char *, const char *);
 const char * ct_backend_emit_ct_export_join3(const char *, const char *, const char *);
 int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
 void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter *, const char *, int);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:39 */
 const char * ct_backend_emit_ct_export_name(const char * name) {
@@ -288,7 +277,7 @@ const char * ct_backend_emit_ct_export_join(const char * a, const char * b, cons
 const char * ct_backend_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:464 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:468 */
 int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
     int bi;
     int isb;
@@ -313,7 +302,7 @@ int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) 
     fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:487 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:491 */
 void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {

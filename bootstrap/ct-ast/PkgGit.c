@@ -228,8 +228,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg *, const char *, const char *, const char *);
 int ct_tool_pkg_pkgo_scrub(struct tool_pkg_Pkg *, const char *, char * *, int *);
@@ -239,15 +237,6 @@ int ct_tool_pkg_pkgo_sh_quote_flags(struct tool_pkg_Pkg *, const char *, char * 
 int ct_tool_pkg_pkgo_git_run(struct tool_pkg_Pkg *, const char *, const char *);
 int ct_tool_pkg_pkgo_read_line_of(struct tool_pkg_Pkg *, const char *, char * *, int *);
 int ct_tool_pkg_pkgo_git_pick_tag(struct tool_pkg_Pkg *, const char *, const char *, char *, size_t);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:36 */
 int ct_tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg * self, const char * errfile, const char * cache, const char * spec) {

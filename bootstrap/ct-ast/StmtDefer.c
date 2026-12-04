@@ -237,8 +237,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtDeferOps_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt *, int, int, int *);
 /* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:103 */
@@ -680,16 +678,6 @@ const struct frontend_parse_StmtDeferOps_vtbl ct_frontend_parse_Stmt_frontend_pa
     .try_attach = ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_try_attach,
     .defer_flush_block = ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_flush_block
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:51 */
 int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk, int base, int * tail) {

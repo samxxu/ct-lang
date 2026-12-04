@@ -259,8 +259,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct backend_emit_sb_live_row {
     const char * name;
@@ -1334,15 +1332,6 @@ static const char * backend_emit_g_scalar_types[] = {
 static const char * backend_emit_g_life_prefixes[] = {
     "Vec_", "Map_", "Option_", "Result_", 0
 };
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:109 */
 static __attribute__((unused)) struct backend_emit_OwnershipPlanner * ct_own_obj(void) {

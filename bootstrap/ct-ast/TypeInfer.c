@@ -253,8 +253,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_tc_expr_adtctor(struct frontend_type_TypeCheck *, int, char *, int);
 static __attribute__((unused)) int ct_tc_expr_var(struct frontend_type_TypeCheck *, int, char *, int);
@@ -275,15 +273,6 @@ static __attribute__((unused)) int ct_tc_format_value(struct frontend_type_TypeC
 static __attribute__((unused)) int ct_tc_expr_into(struct frontend_type_TypeCheck *, int, char *, int);
 static __attribute__((unused)) int ct_ctype_member(struct frontend_type_TypeCheck *, int, char *, int, int);
 static __attribute__((unused)) int ct_tc_expr_match(struct frontend_type_TypeCheck *, int, char *, int);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:101 */
 int ct_frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap) {

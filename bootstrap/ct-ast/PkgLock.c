@@ -232,8 +232,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
 int ct_tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
@@ -247,15 +245,6 @@ int ct_tool_pkg_pkg_update_v2(const char *);
 int ct_tool_pkg_pkg_verify(const char *, int);
 int ct_tool_pkg_pkg_verify_strict(void);
 int ct_tool_pkg_manifest_strict_default(void);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:70 */
 int ct_tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg * self, int need) {

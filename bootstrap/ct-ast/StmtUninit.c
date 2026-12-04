@@ -311,8 +311,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtUninit_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtUninit_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:121 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, int n, char * out, int cap) {
@@ -535,14 +533,4 @@ const struct frontend_parse_StmtUninit_vtbl ct_frontend_parse_Stmt_frontend_pars
     .u_scan = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan,
     .uninit_check = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 

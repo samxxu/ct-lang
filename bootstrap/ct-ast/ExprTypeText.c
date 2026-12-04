@@ -230,8 +230,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_arg_class(const char *, const char *, char *, int, char *, int);
 int ct_frontend_parse_arg_class_text(const char *, const char *, const char * *, const char * *);
@@ -259,15 +257,6 @@ int ct_frontend_parse_tnumeric(const char *);
 int ct_frontend_parse_tscalar(const char *);
 int ct_frontend_parse_tstars(const char *);
 static __attribute__((unused)) int ct_trait_slot_dup(int, int);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:89 */
 const char * ct_frontend_parse_tnorm_text(const char * in) {

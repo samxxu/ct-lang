@@ -224,8 +224,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct Vec_backend__lir__ct__hoist__ref {
     struct ct_buf * h;
@@ -1661,15 +1659,6 @@ static __attribute__((unused)) struct backend_lir_ct_into_table * ct_into_table_
 static __attribute__((unused)) struct backend_lir_ct_own_table * ct_own_table_new(void);
 static __attribute__((unused)) struct backend_lir_ct_param_table * ct_param_table_new(void);
 static __attribute__((unused)) struct backend_lir_ct_closure_table * ct_closure_table_new(void);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:192 */
 static __attribute__((unused)) struct backend_lir_ct_hoist_ref_table * ct_href_table_new(void) {

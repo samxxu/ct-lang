@@ -227,8 +227,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 void ct_frontend_sym_adt_strip_type(const char *, char *, int);
 const char * ct_frontend_sym_adt_strip_type_text(const char *);
@@ -253,15 +251,6 @@ int ct_frontend_sym_inst_enc_one(const char *, char *, int);
 void ct_frontend_sym_meth_host_key(const char *, char *, int);
 static __attribute__((unused)) const char * ct_inst_enc_one_text(const char *);
 const char * ct_frontend_sym_type_key_text_low(const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:78 */
 void ct_frontend_sym_adt_strip_type(const char * in, char * out, int cap) {

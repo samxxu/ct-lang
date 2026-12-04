@@ -231,8 +231,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 void ct_tool_pkg_sha256_init(struct tool_pkg_Sha256 *);
 void ct_tool_pkg_sha256_block(struct tool_pkg_Sha256 *, const unsigned char *);
@@ -275,15 +273,6 @@ static const unsigned int tool_pkg_g_sha_k[64] = {
     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
     0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 };
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:71 */
 void ct_tool_pkg_sha256_init(struct tool_pkg_Sha256 * s) {

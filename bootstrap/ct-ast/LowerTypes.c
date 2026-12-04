@@ -250,8 +250,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct backend_lir_ct_lw_container_prefix {
     const char * prefix;
@@ -323,15 +321,6 @@ static const struct backend_lir_ct_lw_own_type backend_lir_g_lw_own_types[] = {
     { "U16String", "U16String" },
     { 0, 0 }
 };
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:86 */
 static __attribute__((unused)) int ct_lw_container_prefix(const char * sp) {

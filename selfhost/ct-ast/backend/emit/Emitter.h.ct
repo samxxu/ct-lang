@@ -1422,6 +1422,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.emit_layout = 0;
     g_emit.user_node_start = -1;
     g_emit.self_trim = 0;
+    g_emit.user_trim = 0;
     sb_clear(&g_emit);
 }
 
@@ -1568,6 +1569,14 @@ pub void ct_emit_set_self_trim(int on);
 void ct_emit_set_self_trim(int on)
 {
     g_emit.self_trim = on;
+}
+
+/* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
+   units will be pruned; raw text is bracketed so it is always a root. */
+pub void ct_emit_set_user_trim(int on);
+void ct_emit_set_user_trim(int on)
+{
+    g_emit.user_trim = on;
 }
 
 pub int ct_emit_program(int prog);

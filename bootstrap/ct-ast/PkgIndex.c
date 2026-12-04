@@ -227,8 +227,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
 void ct_tool_pkg_index_json_str(const char *);
@@ -236,15 +234,6 @@ void ct_tool_pkg_index_json_err_list(const char *, int);
 int ct_tool_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
 int ct_tool_pkg_index_name_ok(const char *);
 int ct_tool_pkg_index_version_ok(const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:35 */
 int ct_tool_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {

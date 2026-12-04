@@ -471,8 +471,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_tir_ct_tir_shadow_on(void);
 int ct_backend_tir_ct_tir_shadow_unit(void *, int);
@@ -535,15 +533,6 @@ static __attribute__((unused)) int ct_tb_record_adts(struct backend_tir_TBuilder
 static __attribute__((unused)) int ct_tb_build(int, const char *, const char *, const char *, int, int, int, int, const char *);
 int ct_backend_tir_ct_tir_build_unit(void *, int);
 static struct backend_tir_TBuilder backend_tir_g_tb;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:371 */
 static __attribute__((unused)) int ct_tb_reserve(void * * slot, int * cap, int need, int row) {

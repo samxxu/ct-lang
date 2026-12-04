@@ -229,8 +229,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_loop_count_class(const char *);
 int ct_frontend_parse_map_brace_target(const char *, char *, int, char *, int, char *, int, char *, int);
@@ -243,15 +241,6 @@ int ct_frontend_parse_range_vec_target(const char *, char *, int, char *, int);
 int ct_frontend_parse_range_vec_target_text(const char *, const char * *, const char * *);
 int ct_frontend_parse_vbrace_type_same(const char *, const char *);
 static __attribute__((unused)) int ct_range_word_is(const char *, int, const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:55 */
 static __attribute__((unused)) int ct_range_word_is(const char * w, int n, const char * kw) {

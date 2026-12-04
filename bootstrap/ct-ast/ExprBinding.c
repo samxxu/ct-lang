@@ -312,8 +312,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprBinding_vtbl ct_frontend_parse_Expr_frontend_parse_ExprBinding_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr *, const char *);
 const char * ct_frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr *, const char *, int *);
@@ -336,16 +334,6 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprBinding_binding_convert(voi
 const struct frontend_parse_ExprBinding_vtbl ct_frontend_parse_Expr_frontend_parse_ExprBinding_vtable = {
     .binding_convert = ct_frontend_parse_Expr_frontend_parse_ExprBinding_binding_convert
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:124 */
 int ct_frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr * self, const char * t) {

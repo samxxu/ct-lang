@@ -224,8 +224,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 const char * ct_frontend_type_type_key_text(const char *);
 struct frontend_type_TypeCheck * ct_frontend_type_type_get(void);
@@ -249,15 +247,6 @@ int ct_frontend_type_tc_new_node(struct frontend_type_TypeCheck *, int);
 int ct_frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
 const char * ct_frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
 static struct frontend_type_TypeCheck frontend_type_g_type;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:75 */
 const char * ct_frontend_type_type_key_text(const char * in) {

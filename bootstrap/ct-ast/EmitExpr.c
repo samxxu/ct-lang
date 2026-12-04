@@ -332,8 +332,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct backend_emit_EmitExpr_vtbl ct_backend_emit_Emitter_backend_emit_EmitExpr_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_emit_eb_put(struct backend_emit_EmitBuf *, const char *, int);
 int ct_backend_emit_adt_row_for_emit(struct backend_emit_Emitter *, const char *);
@@ -2112,16 +2110,6 @@ const struct backend_emit_EmitExpr_vtbl ct_backend_emit_Emitter_backend_emit_Emi
     .emit_format_stmts = ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_format_stmts,
     .emit_format = ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_format
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:302 */
 static __attribute__((unused)) int ct_em_cast_target_non_scalar(const char * t) {

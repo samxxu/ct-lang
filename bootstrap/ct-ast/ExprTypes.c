@@ -310,8 +310,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprTypes_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTypes_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_closure_match(struct frontend_parse_Expr *, int, const char *, int, int);
 const char * ct_frontend_parse_str_handle_value_text(struct frontend_parse_Expr *, int);
@@ -1019,25 +1017,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:717 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type(void *self, int n, char * out, int cap, int * is_zero) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t;
-    if (is_zero)     {
-        (*is_zero) = 0;
-    }
-    if ((((n < 0) || (!out)) || (cap < 2)))     {
-        return (-1);
-    }
-    out[0] = 0;
-    t = _self->__frontend_parse_exprtypes_vptr->chk_type_text(_self, n, is_zero);
-    if ((!t))     {
-        return (-1);
-    }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
-        return (-1);
-    }
-    return 0;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:737 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_assignable(void *self, const char * formal, const char * actual, int is_zero, int diag) {
@@ -1332,16 +1311,6 @@ const struct frontend_parse_ExprTypes_vtbl ct_frontend_parse_Expr_frontend_parse
     .chk_mcall_args = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_mcall_args,
     .lit_coerce = ct_frontend_parse_Expr_frontend_parse_ExprTypes_lit_coerce
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:122 */
 int ct_frontend_parse_closure_match(struct frontend_parse_Expr * self, int ci, const char * host, int skip_env, int set_ret) {

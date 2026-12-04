@@ -341,8 +341,6 @@ struct frontend_sym_SymbolOps_iface {
 
 static const struct frontend_sym_SymbolOps_vtbl ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable __attribute__((unused));
 const struct frontend_sym_TypeAliasOps_vtbl ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct frontend_sym_FnParam {
     const char * type;
@@ -4637,16 +4635,6 @@ struct frontend_sym_Field * ct_frontend_sym_StructTmpl_field_at(struct frontend_
         return (struct frontend_sym_Field *)(0);
     }
     return ct_Vec_frontend__sym__Field_at(&_self->fset->rows, i);
-}
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:28 */

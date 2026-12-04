@@ -270,8 +270,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct backend_emit_EmitHeader_vtbl ct_backend_emit_Emitter_backend_emit_EmitHeader_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_emit_adoption_default_only(struct backend_emit_Emitter *, int, const char *);
 static __attribute__((unused)) struct backend_lir_LSpellRow * ct_abi_param_row(int, int);
@@ -1113,16 +1111,6 @@ const struct backend_emit_EmitHeader_vtbl ct_backend_emit_Emitter_backend_emit_E
     .write_abi_header = ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header,
     .write_header = ct_backend_emit_Emitter_backend_emit_EmitHeader_write_header
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:93 */
 int ct_backend_emit_adoption_default_only(struct backend_emit_Emitter * e, int si, const char * tname) {

@@ -239,8 +239,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild *, int);
 static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, int);
@@ -1172,16 +1170,6 @@ const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend
     .parse_binding = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding,
     .parse = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:76 */
 static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {

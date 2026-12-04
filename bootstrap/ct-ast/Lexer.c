@@ -231,8 +231,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_lex_LexOps_vtbl ct_frontend_lex_Lexer_frontend_lex_LexOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_lex_view_ok(struct frontend_lex_Lexer *);
 static __attribute__((unused)) void ct_lex_view(struct frontend_lex_Lexer *, int, int);
@@ -601,16 +599,6 @@ const struct frontend_lex_LexOps_vtbl ct_frontend_lex_Lexer_frontend_lex_LexOps_
     .tok_first = ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_first,
     .next = ct_frontend_lex_Lexer_frontend_lex_LexOps_next
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:106 */
 static __attribute__((unused)) int ct_lex_view_ok(struct frontend_lex_Lexer * l) {

@@ -283,8 +283,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_verify_ct_verifier_run(struct backend_tir_TModule *, int, struct backend_tir_ct_tmark *);
 int ct_backend_verify_ct_verifier_errors(void);
@@ -321,15 +319,6 @@ static struct backend_verify_Verifier backend_verify_g_verifier;
 static int backend_verify_g_verifier_quiet;
 static int backend_verify_g_lir_quiet;
 static int backend_verify_g_lir_errors;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/verify/Verifier.h.ct:124 */
 void ct_backend_verify_ct_verifier_set_quiet(int quiet) {

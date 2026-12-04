@@ -233,8 +233,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_emit_dims_depth(const char *);
 int ct_backend_emit_hoist_ctype(int, char *, int, int *);
@@ -245,15 +243,6 @@ int ct_backend_emit_sb_view_ret(const char *);
 int ct_backend_emit_unit_has_adt(int, int);
 int ct_backend_emit_init_has_elem_groups(const char *);
 const char * ct_backend_emit_elem_ret_ctype(int, const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:57 */
 int ct_backend_emit_dims_depth(const char * dims) {

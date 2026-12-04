@@ -219,8 +219,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct tool_diag_DiagCodeRow {
     const char * needle;
@@ -294,15 +292,6 @@ static const struct tool_diag_DiagWarnCodeRow tool_diag_g_diag_warn_codes[] = {
     { 16, "W-MEM-007" },
     { -1, 0 }
 };
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/diag/DiagRegistry.h.ct:46 */
 const char * ct_tool_diag_ct_diag_code_for_error(const char * msg) {

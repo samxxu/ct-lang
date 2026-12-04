@@ -234,8 +234,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
 int ct_tool_pkg_pkgo_get_git(struct tool_pkg_Pkg *, const char *, const char *, int);
@@ -247,15 +245,6 @@ int ct_tool_pkg_pkgo_install(struct tool_pkg_Pkg *, const char *);
 int ct_tool_pkg_pkgo_get_main(struct tool_pkg_Pkg *, int, char * *);
 int ct_tool_pkg_pkgo_install_main(struct tool_pkg_Pkg *, int, char * *);
 int ct_tool_pkg_pkg_migrate(const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:44 */
 int ct_tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {

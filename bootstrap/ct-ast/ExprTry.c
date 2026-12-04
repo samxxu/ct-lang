@@ -307,8 +307,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:121 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self) {
@@ -425,17 +423,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:210 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, const char * ctype, char * tag, int cap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t = _self->__frontend_parse_exprtry_vptr->result_tag_text(_self, ctype);
-    if ((!t))     {
-        return 0;
-    }
-    if (snprintf(tag, (size_t)(cap), "%s", t) >= cap)     {
-        return 0;
-    }
-    return 1;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:219 */
 static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
@@ -463,36 +450,10 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:237 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * v;
-    const char * e;
-    v = _self->__frontend_parse_exprtry_vptr->result_cols_text(_self, inst, (&e));
-    if ((!v))     {
-        return 0;
-    }
-    if (snprintf(val, (size_t)(vcap), "%s", v) >= vcap)     {
-        return 0;
-    }
-    if (snprintf(err, (size_t)(ecap), "%s", e) >= ecap)     {
-        return 0;
-    }
-    return 1;
-}
 
 const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable = {
     .q_suffix_ahead = ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead,
     .result_tag_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text,
     .result_cols_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 

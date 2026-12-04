@@ -316,8 +316,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_backend_lir_lw_expr(struct backend_lir_LowerSession *, int);
 static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSession *, int);
@@ -335,15 +333,6 @@ void ct_backend_lir_lw_conds_free(struct backend_lir_ct_cond_text *);
 const char * ct_backend_lir_lw_export_c_name(const char *);
 const char * ct_backend_lir_lw_rewrite_raw(struct backend_lir_LowerSession *, const char *);
 static __attribute__((unused)) int ct_lw_explicit_release(struct backend_lir_LowerSession *, struct backend_tir_ct_texpr *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:163 */
 static __attribute__((unused)) int ct_lw_hoist_type(struct backend_lir_LowerSession * w, int teid) {

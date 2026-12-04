@@ -801,8 +801,12 @@ pub int emit_raw_text(struct Emitter *self, int n)
     text = self->arena->str_at((int)self->arena->nodes[n].num);
     for (i = 0; text[i]; i++)
         if (text[i] == '\n') nl++;
+    /* LANG-53 S3: copied C is opaque to the trim; bracket it as a root so a
+       private-looking helper inside a raw block is never pruned. */
+    if (self->user_trim) fputs("/*@ct-keep*/\n", self->out);
     fputs(text, self->out);
     if (i > 0 && text[i - 1] != '\n') fputc('\n', self->out);
+    if (self->user_trim) fputs("/*@ct-endkeep*/\n", self->out);
     if ((*self->line_mode))
         fprintf(self->out, "#line %d \"%s\"\n", self->arena->nodes[n].line + nl + 2, self->path);
     return 0;

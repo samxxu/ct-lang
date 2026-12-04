@@ -407,6 +407,10 @@ pub struct Emitter {
        so a mode that keeps its C untrimmed (`--emit-map`, `--line`, abi,
        header/mapping inputs) never sees a tag in its product. */
     int  self_trim;
+    /* LANG-53 S3: 1 when the build will prune the user units of an `--emit-c`
+       product. A raw block is then bracketed with keep tags, because the trim
+       must not guess whether its C text is a private function. */
+    int  user_trim;
     /* Phase 21 S3: the closure whose body is being written (`ci + 1`, 0 = none)
        so a captured name prints `_ct_cl_e->name`, and the closure variables in
        scope at the current statement (name -> id) for call-site expansion. */

@@ -153,3 +153,4 @@ test/modules/leak_path_json/prog.ct	C heap interop (malloc/free/qsort/... are th
 test/modules/map_unit/main.ct	C string interop (strlen/memcpy/strcmp/... are the behaviour under test)
 test/modules/map_unit_literals/main.ct	C string interop (strlen/memcpy/strcmp/... are the behaviour under test)
 test/patterns/factory_method/prog.ct	C heap interop (malloc/free/qsort/... are the behaviour under test)
+test/ast/lang53_dce/prog.ct	LANG-53 S3: a raw C block is an explicit root of the user-unit DCE, so the fixture crosses the boundary on purpose

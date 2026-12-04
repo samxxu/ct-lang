@@ -224,8 +224,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_pkg_text_printf(struct tool_pkg_Pkg *, char * *, int *, const char *, ...);
 int ct_tool_pkg_pkg_text_setf(struct tool_pkg_Pkg *, char * *, int *, const char *, ...);
@@ -243,15 +241,6 @@ char * ct_tool_pkg_pkgo_text_dup(struct tool_pkg_Pkg *, const char *);
 char * ct_tool_pkg_pkgo_row(struct tool_pkg_Pkg *);
 int ct_tool_pkg_pkgo_text_fgets(struct tool_pkg_Pkg *, char * *, int *, FILE *);
 struct tool_pkg_Pkg tool_pkg_g_pkg;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/pkg/PkgText.h.ct:130 */
 int ct_tool_pkg_pkg_text_printf(struct tool_pkg_Pkg * self, char * * buf, int * cap, const char * fmt, ...) {

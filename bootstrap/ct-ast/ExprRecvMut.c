@@ -308,8 +308,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:122 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, int line, int col, const char * method) {
@@ -353,14 +351,4 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void
 const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable = {
     .recv_mut_check = ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 

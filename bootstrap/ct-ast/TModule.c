@@ -374,8 +374,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_tir_reserve(void * *, int *, int, int);
 static __attribute__((unused)) int ct_tir_free_param(const char *);
@@ -419,15 +417,6 @@ void ct_backend_tir_tmod_report(struct backend_tir_TModule *, const char *, doub
 int ct_backend_tir_tmod_has_free_param(struct backend_tir_TModule *, int);
 int ct_backend_tir_tmod_spelling_free(const char *);
 static struct backend_tir_TModule backend_tir_g_tir;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:248 */
 static __attribute__((unused)) int ct_tir_reserve(void * * slot, int * cap, int need, int row) {

@@ -225,8 +225,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_sh_ct_text_init(char * *, int *, int);
 int ct_tool_sh_ct_text_reset(char * *, int *, int);
@@ -249,15 +247,6 @@ static __attribute__((unused)) void ct_scratch_die(const char *);
 static __attribute__((unused)) void ct_scratch_keep(char *);
 static __attribute__((unused)) const char * ct_strstr_c(const char *, const char *);
 static struct Vec_char_p tool_sh_g_scratch;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:80 */
 static __attribute__((unused)) int ct_text_need(char * * buf, int * cap, int need, int init) {

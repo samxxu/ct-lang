@@ -232,8 +232,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 void ct_backend_emit_map_path_base(const char *, char *, int);
 const char * ct_backend_emit_map_bind_key_text(const char *);
@@ -241,15 +239,6 @@ const char * ct_backend_emit_map_clean_type_text(const char *);
 const char * ct_backend_emit_map_recipe_callee_text(const char *);
 int ct_backend_emit_map_is_ident(int);
 int ct_backend_emit_map_repeatable(struct runtime_arena_Arena *, int);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:47 */
 void ct_backend_emit_map_path_base(const char * p, char * out, int cap) {

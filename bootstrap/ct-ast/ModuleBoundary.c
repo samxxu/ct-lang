@@ -235,8 +235,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_module_c_manifest_boundary(const char *);
 int ct_frontend_module_ct_append_flags(char * *, int *, int, const char *);
@@ -251,15 +249,6 @@ int ct_frontend_module_ct_root_find(const char *, const char *, char * *, int *,
 int ct_frontend_module_has_word(const char *, const char *);
 const char * ct_frontend_module_io_header_for(const char *);
 int ct_frontend_module_word_is(const char *, const char *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:56 */
 int ct_frontend_module_c_manifest_boundary(const char * dir) {

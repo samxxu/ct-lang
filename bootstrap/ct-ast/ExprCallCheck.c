@@ -315,8 +315,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr *, int, int, int, int, const char * *);
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:209 */
@@ -357,15 +355,6 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCal
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:231 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch(void *self, int args, int fi, int ti, int mi, char * msg, int cap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * m = "";
-    int r = ct_frontend_parse_argtype_mismatch_text(_self, args, fi, ti, mi, (&m));
-    if (msg)     {
-        snprintf(msg, (size_t)(cap), "%s", m);
-    }
-    return r;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:239 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(void *self, int line, int col, const char * callee, int args, int fi, int ti, int mi) {
@@ -442,16 +431,6 @@ const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_p
     .argtype_check_static = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static,
     .record_call = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:132 */
 int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, int args, int fi, int ti, int mi, const char * * out) {

@@ -428,8 +428,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct backend_lir_ct_lshellrow {
     int kind;
@@ -502,15 +500,6 @@ static __attribute__((unused)) int ct_lir_add_int(int * *, int *, int *, int);
 static __attribute__((unused)) const char * ct_lir_tmp_prefix(int);
 static struct backend_lir_LModule backend_lir_g_lir;
 static struct backend_lir_LModulePlan backend_lir_g_plan;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/lir/LModule.h.ct:393 */
 struct backend_lir_LModulePlan * ct_backend_lir_lmod_plan_get(void) {

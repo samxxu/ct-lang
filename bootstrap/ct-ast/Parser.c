@@ -299,8 +299,6 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ParseDeclOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable;
 const struct frontend_parse_ParseOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseOps_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_borrow_struct_of(struct frontend_parse_Parser *, const char *, int);
 static __attribute__((unused)) const char * ct_struct_name_text(const char *);
@@ -5576,16 +5574,6 @@ const struct frontend_parse_ParseOps_vtbl ct_frontend_parse_Parser_frontend_pars
     .drop_release_walk = ct_frontend_parse_Parser_frontend_parse_ParseOps_drop_release_walk,
     .drop_release_scan = ct_frontend_parse_Parser_frontend_parse_ParseOps_drop_release_scan
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:283 */
 static __attribute__((unused)) int ct_borrow_struct_of(struct frontend_parse_Parser * self, const char * type, int is_array) {

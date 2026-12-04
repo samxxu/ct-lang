@@ -318,8 +318,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_expr_generic_param(struct frontend_parse_Expr *, const char *);
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:142 */
@@ -540,17 +538,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:304 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type(void *self, const char * ibase, const char * spell, char * out, int cap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t = _self->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(_self, ibase, spell);
-    if ((!t))     {
-        return 0;
-    }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
-        return 0;
-    }
-    return 1;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:313 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreign(void *self, int owner, const char * ctype, int depth) {
@@ -1203,16 +1190,6 @@ const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_Expr_frontend
     .inst_static_method = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_static_method,
     .static_call_ahead = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_static_call_ahead
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:130 */
 int ct_frontend_parse_expr_generic_param(struct frontend_parse_Expr * self, const char * name) {

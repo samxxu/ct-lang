@@ -317,8 +317,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_Expr_frontend_parse_ExprStaticType_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_expr_generic_token(struct frontend_parse_Expr *);
 const char * ct_frontend_parse_ctype_adtctor(struct frontend_parse_Expr *, int, int *, int);
@@ -866,17 +864,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:901 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand(void *self, const char * in, char * out, int cap, int depth) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, in, depth);
-    if ((!t))     {
-        return 0;
-    }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
-        return 0;
-    }
-    return 1;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:910 */
 static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret_text(void *self, const char * ftype) {
@@ -925,17 +912,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:936 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret(void *self, const char * ftype, char * out, int cap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t = _self->__frontend_parse_exprstatictype_vptr->fnptr_ret_text(_self, ftype);
-    if ((!t))     {
-        return 0;
-    }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
-        return 0;
-    }
-    return 1;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:945 */
 static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr_text(void *self, const char * ty) {
@@ -960,17 +936,6 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:959 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr(void *self, const char * ty, char * out, int cap) {
-    struct frontend_parse_Expr *_self = self;
-    const char * t = _self->__frontend_parse_exprstatictype_vptr->peel_ptr_text(_self, ty);
-    if ((!t))     {
-        return 0;
-    }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
-        return 0;
-    }
-    return 1;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:968 */
 static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype_text(void *self, int n, int * array_depth, int depth) {
@@ -1306,16 +1271,6 @@ const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_Expr_frontend_
     .expr_fnptr_sig = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_expr_fnptr_sig,
     .fnptr_sig_check = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_sig_check
 };
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:129 */
 int ct_frontend_parse_expr_generic_token(struct frontend_parse_Expr * self) {

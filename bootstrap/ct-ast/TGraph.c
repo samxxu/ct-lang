@@ -247,8 +247,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_tg_reserve(void * *, int *, int, int);
 void ct_backend_tir_tgraph_reset(struct backend_tir_TGraph *);
@@ -266,15 +264,6 @@ static __attribute__((unused)) int ct_tg_layer_needs(struct backend_tir_ct_layer
 static __attribute__((unused)) int ct_tg_instances(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, int *, int);
 static __attribute__((unused)) int ct_tg_reach(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, int *);
 int ct_backend_tir_tgraph_builtin_live(struct frontend_module_Unit *, int, int *, int, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int *);
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/backend/tir/TGraph.h.ct:99 */
 static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int need, int row) {

@@ -250,8 +250,6 @@ struct tool_driver_DriverOps_iface {
 };
 
 static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver_DriverOps_vtable __attribute__((unused));
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct tool_driver_Driver {
     FILE * out;
@@ -1279,16 +1277,6 @@ static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver
     .load_builtin = ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin,
     .run = ct_tool_driver_Driver_tool_driver_DriverOps_run
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
 /* selfhost/ct-ast/tool/driver/Driver.h.ct:85 */
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {

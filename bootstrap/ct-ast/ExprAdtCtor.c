@@ -234,8 +234,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable;
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct:46 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_adt_ctor_ahead(void *self) {
@@ -489,14 +487,4 @@ const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_E
     .adt_ctor_ahead = ct_frontend_parse_Expr_frontend_parse_ExprAdt_adt_ctor_ahead,
     .parse_adt_ctor = ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor
 };
-
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = self;
-    (void)_self;
-}
-
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = self;
-    (void)_self;
-}
 
