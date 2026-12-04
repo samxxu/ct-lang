@@ -11,9 +11,9 @@ static int one(void)
     int m;
     int bad = 0;
 
-    a->reset();
-    n = a->alloc(1, 7);
-    m = a->alloc(2, 8);
+    runtime::arena::arena_reset(a);
+    n = runtime::arena::arena_alloc(a, 1, 7);
+    m = runtime::arena::arena_alloc(a, 2, 8);
     if (n < 0 || m < 0) return 1;
     if (runtime::arena::arena_node(a, n) == 0) bad++;
     if (runtime::arena::arena_node(a, n)->kind != 1) bad++;
@@ -25,7 +25,7 @@ static int one(void)
     if (runtime::arena::arena_node(a, -1) != 0) bad++;
     if (runtime::arena::arena_node(a, 1 << 20) != 0) bad++;
     if (runtime::arena::noderef_kind(runtime::arena::noderef_new(a, 1 << 20)) != -1) bad++;
-    a->reset();
+    runtime::arena::arena_reset(a);
     return bad;
 }
 

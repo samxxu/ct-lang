@@ -3,4 +3,4 @@ module = "lex"
 owns = ["Lexer.h.ct", "TokenStream.h.ct"]
 types = ["Lexer", "TokenStream", "TokView"]
 exports = ["LexOps", "Lexer", "TokenStream", "TokView"]
-deps = []
+deps = ["source"]
