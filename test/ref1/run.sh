@@ -133,6 +133,19 @@ section_r12() {
     else
         ok "no old program imports"
     fi
+    # No unit still declares the old namespace.
+    if grep -rq '^namespace frontend::module;' selfhost/ct-ast --include='*.ct'; then
+        bad "no frontend::module namespace" "the old namespace is still declared"
+    else
+        ok "no frontend::module namespace"
+    fi
+    # The map family travels with MapTable: MapBind and Call stay exported.
+    if grep -q 'pub struct MapBind' selfhost/ct-ast/program/MapTable.h.ct \
+       && grep -q 'pub struct Call' selfhost/ct-ast/program/MapTable.h.ct; then
+        ok "program/MapTable carries MapBind and Call"
+    else
+        bad "program/MapTable carries MapBind and Call" "missing"
+    fi
 }
 
 section_r13() {
