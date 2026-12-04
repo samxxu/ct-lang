@@ -9866,6 +9866,18 @@ else
 fi
 
 echo
+echo "== LANG-53: generated-C cleanup (v1.3.1 stage 2) =="
+# S1 / E3-9: the user section of an `--emit-c` product carries no `extern`
+# declaration for a `ct_` symbol the product does not define. Run with the
+# allow wrapper: the fixtures are test/ast/emit_size, not C-boundary rows.
+if bash test/ast/lang53_u2.sh "$work/ct-ast" >"$work/lang53u2.out" 2>"$work/lang53u2.err"; then
+    ok "lang53 S1: $(tail -n 1 "$work/lang53u2.out")"
+else
+    bad "lang53 S1 (U2 extern declarations)" \
+        "$(grep -m3 'FAIL' "$work/lang53u2.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
 # Gate 12 (ct-ast static goldens) reuses this binary; opt-in so a standalone
 # check-ast run keeps its old behaviour.
