@@ -8,6 +8,7 @@
 #include "Memory.h"
 #include "Lexer.h"
 #include "Module.h"
+#include "RuntimeAmalgam.h"
 #include "Parser.h"
 #include "Mem2Writes.h"
 #include "Symbols.h"
@@ -277,14 +278,14 @@ static const char * tool_driver_g_layer_files[] = {
     "Box.h.ct"
 };
 static struct tool_driver_Driver tool_driver_g_driver = { .__tool_driver_driverops_vptr = &ct_tool_driver_Driver_tool_driver_DriverOps_vtable };
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:155 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:156 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_fail(void *self, const char * msg) {
     struct tool_driver_Driver *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_fail(msg);
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:161 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:162 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self, const char * in, char * * out) {
     struct tool_driver_Driver *_self = self;
     size_t n;
@@ -299,7 +300,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:181 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:182 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, const char * in) {
     struct tool_driver_Driver *_self = self;
     char * cand;
@@ -519,7 +520,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
     return head;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:411 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:412 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, char * * argv) {
     struct tool_driver_Driver *_self = self;
     const char * in;
@@ -1110,6 +1111,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         return ct_frontend_parse_ct_parse_report();
     }
     {
+        ct_backend_emit_ct_emit_set_user_node_start(_self->arena->nnode);
         fn_start = _self->sym->nfunc;
         prog = ct_frontend_parse_ct_parse_program();
         if (((prog >= 0) && _self->m->freestanding))         {
@@ -1201,6 +1203,10 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             return 1;
         }
     }
+    {
+        int do_trim = (((((((_self->m->emit_c && (_self->m->emit_layout == 2)) && (!_self->m->have_map)) && (!_self->m->have_model)) && (!_self->m->abi_mode)) && (!_self->m->line_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map));
+        ct_backend_emit_ct_emit_set_self_trim(do_trim);
+    }
     f = fopen(out, "w");
     if ((!f))     {
         fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (_self->m->diag_codes ? " [E-DRIVER-004]" : ""));
@@ -1248,6 +1254,10 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         return 1;
     }
     ct_backend_lir_ct_lir_report_printed();
+    if (((((((((_self->m->emit_c && (_self->m->emit_layout == 2)) && (!_self->m->have_map)) && (!_self->m->have_model)) && (!_self->m->abi_mode)) && (!_self->m->line_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map)) && (ct_frontend_module_ct_amalgam_trim_compile(out) != 0)))     {
+        remove(out);
+        return 1;
+    }
     if (_self->m->__frontend_module_moduleops_vptr->write_header(_self->m, out) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
@@ -1280,11 +1290,11 @@ static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:84 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:85 */
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_backend_lir_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1255 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1287 */
 void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     tool_driver_g_driver.arena = (struct runtime_arena_Arena *)(arena);
     tool_driver_g_driver.lex = (struct frontend_lex_Lexer *)(lex);
@@ -1294,7 +1304,7 @@ void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * 
     tool_driver_g_driver.p = (struct frontend_parse_Parser *)(p);
     tool_driver_g_driver.version = version;
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1267 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1299 */
 int ct_tool_driver_ct_driver_run(int argc, char * * argv) {
     return tool_driver_g_driver.__tool_driver_driverops_vptr->run(&tool_driver_g_driver, argc, argv);
 }

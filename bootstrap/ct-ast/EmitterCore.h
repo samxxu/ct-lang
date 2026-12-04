@@ -424,6 +424,8 @@ struct backend_emit_Emitter {
     const char * gprefix;
     struct backend_emit_Init * init;
     int cur_unit;
+    int user_node_start;
+    int self_trim;
     int closure_ci;
     const char * clvar[64];
     int clid[64];

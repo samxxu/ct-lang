@@ -271,6 +271,8 @@ int ct_backend_emit_ct_emit_body_hook(const char *, void *, int, int, int *, int
 void ct_backend_emit_ct_emit_clear_builtins(void);
 void ct_backend_emit_ct_emit_add_builtin(int);
 void ct_backend_emit_ct_emit_set_path(const char *);
+void ct_backend_emit_ct_emit_set_user_node_start(int);
+void ct_backend_emit_ct_emit_set_self_trim(int);
 int ct_backend_emit_ct_emit_program(int);
 int ct_backend_emit_ct_emit_unit(int);
 int ct_backend_emit_ct_emit_unit_header(int);

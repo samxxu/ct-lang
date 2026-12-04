@@ -397,6 +397,16 @@ pub struct Emitter {
     struct Init *init;
     /* the unit being written: `-1` in compile mode, which has no map closure */
     int  cur_unit;
+    /* LANG-53 S2: the first arena node the input program owns in compile
+       mode. A function body below it belongs to the built-in layer, so the
+       emitter tags it `/*@ct-lib*\/` and the self-consumption trim may drop
+       it when nothing reaches it. -1 outside compile mode / before bind. */
+    int  user_node_start;
+    /* LANG-53 S2: 1 only when the driver will run `ct_amalgam_trim_compile`
+       on this compile-mode product. Every trim tag is emitted under this bit,
+       so a mode that keeps its C untrimmed (`--emit-map`, `--line`, abi,
+       header/mapping inputs) never sees a tag in its product. */
+    int  self_trim;
     /* Phase 21 S3: the closure whose body is being written (`ci + 1`, 0 = none)
        so a captured name prints `_ct_cl_e->name`, and the closure variables in
        scope at the current statement (name -> id) for call-site expansion. */

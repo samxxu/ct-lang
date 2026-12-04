@@ -499,6 +499,13 @@ impl EmitDecl for Emitter {
 
         nk = self->arena->nodes[n].kind;
 
+        /* LANG-53 S2: a layer-owned file-scope global is tagged just like a
+           layer function, so the compile-mode trim drops it when no kept item
+           names it (an unused `ct_str_live` counter no longer warns). */
+        if (nk == N_GLOBAL && self->cur_unit < 0 && self->self_trim
+            && n < self->user_node_start)
+            fputs("/*@ct-lib*/\n", self->out);
+
         match ((NodeKind){ .tag = nk }) {
             NodeKind.NK_UNUSED0() => { return self->fail_from(n, "unknown declaration node"); }
             NodeKind.NK_PROG() => { return self->fail_from(n, "unknown declaration node"); }
@@ -652,6 +659,11 @@ impl EmitDecl for Emitter {
                    old linkage: PH-38 owns its channel. */
                 /* SH-130: a user method carries the trace marker. */
                 emit_user_marker(self, m);
+                /* LANG-53 S2: the same layer tag for a concrete trait impl
+                   (`String`/`Str` methods of the built-in layer). */
+                if (self->cur_unit < 0 && self->self_trim
+                    && n < self->user_node_start)
+                    fputs("/*@ct-lib*/\n", self->out);
                 if (strcmp(tname, "Drop") == 0 && self->cur_unit >= 0) {
                     fprintf(self->out, "%s ", mret);
                 } else {
@@ -852,6 +864,13 @@ impl EmitDecl for Emitter {
                    external linkage for importers; a private one stays static. */
                 /* SH-130: a user inherent method carries the trace marker. */
                 emit_user_marker(self, m);
+                /* LANG-53 S2 / E3-10: an inherent method whose `impl` block
+                   was parsed before the input watermark is built-in layer text
+                   (`Str.len` and the rest of the shim's callers); the
+                   compile-mode trim may drop it when nothing reaches it. */
+                if (self->cur_unit < 0 && self->self_trim
+                    && n < self->user_node_start)
+                    fputs("/*@ct-lib*/\n", self->out);
                 if (!type_pub
                     || self->arena->nodes[m].d != 1)
                     fputs("static __attribute__((unused)) ", self->out);
@@ -2136,6 +2155,11 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
             continue;
         suf = emit_overload_suffix(self, n, m);
         if (!suf) return self->fail("out of memory");
+        /* LANG-53 S2: one tag per prototype line -- a layer impl's prototype
+           must not root its definition in the compile-mode trim. */
+        if (self->cur_unit < 0 && self->self_trim
+            && n < self->user_node_start)
+            fputs("/*@ct-lib*/\n", self->out);
         fprintf(self->out, "%s %s(",
                 self->arena->nodes[m].text[0] ? self->arena->nodes[m].text : "void",
                 ct_export_join(tagp, self->arena->nodes[m].text2, suf));

@@ -29,6 +29,7 @@ import backend::lir::Lower;
 import backend::mem::Memory;
 import frontend::lex::Lexer;
 import frontend::module::Module;
+import frontend::module::RuntimeAmalgam;
 import frontend::parse::Parser;
 import frontend::parse::Mem2Writes;
 import frontend::sym::Symbols;
@@ -1072,6 +1073,11 @@ impl DriverOps for Driver {
         if (self->m->scan_forward_type_aliases(in, self->p->cur_unit) != 0)
             return frontend::parse::ct_parse_report();
         {
+            /* LANG-53 S2: everything the arena holds so far is the built-in
+               layer (its own shim included); the input program starts here.
+               The emitter reads this watermark to tag a layer function body
+               for the compile-mode self-consumption trim. */
+            backend::emit::ct_emit_set_user_node_start(self->arena->nnode);
             fn_start = self->sym->nfunc;
             prog = frontend::parse::ct_parse_program();
             if (prog >= 0 && self->m->freestanding) {
@@ -1187,6 +1193,18 @@ impl DriverOps for Driver {
                                                           self->p->unit_is_map) != 0) {
             return 1;
         }
+        /* LANG-53 S2 / E3-10: the compile-mode single C product is the one
+           shape S2 trims. Every trim tag the emitter writes is gated on this
+           bit, so a mode that keeps its product untrimmed (`--emit-map`,
+           `--emit-model`, `--line`, abi, `.h.ct` / `.m.ct` inputs) gets the
+           byte-identical output it had before. */
+        {
+            int do_trim = self->m->emit_c && self->m->emit_layout == 2
+                          && !self->m->have_map && !self->m->have_model
+                          && !self->m->abi_mode && !self->m->line_mode
+                          && !self->p->unit_is_hdr && !self->p->unit_is_map;
+            backend::emit::ct_emit_set_self_trim(do_trim);
+        }
         f = fopen(out, "w");
         if (!f) {
             fprintf(stderr, "ctc: cannot write '%s'%s\n", out,
@@ -1240,6 +1258,20 @@ impl DriverOps for Driver {
             return 1;
         }
         backend::lir::ct_lir_report_printed();
+        /* LANG-53 S2 / E3-10: the compile-mode single product is a
+           self-consumption product too. Trim the layer bodies and the shim
+           helpers no kept item reaches, with the same SH-133 closure the
+           `ct build --emit-c` shapes use. Only the plain one-file C product is
+           touched: map / model / abi / header / mapping modes keep their
+           output byte-for-byte. */
+        if (self->m->emit_c && self->m->emit_layout == 2
+            && !self->m->have_map && !self->m->have_model
+            && !self->m->abi_mode && !self->m->line_mode
+            && !self->p->unit_is_hdr && !self->p->unit_is_map
+            && frontend::module::ct_amalgam_trim_compile(out) != 0) {
+            remove(out);
+            return 1;
+        }
         if (self->m->write_header(out) != 0) {
             return frontend::parse::ct_parse_report();
         }

@@ -4239,6 +4239,22 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     /* SH-130: trace marker for a function the user wrote (no-op for the
        runtime and for foreign instance copies). */
     emit_user_marker(self, n);
+    /* LANG-53 S2 / E3-10: in compile mode the built-in layer and the input
+       program share one arena; a definition below the input's node watermark
+       is layer text, so tag it for the self-consumption trim. User bodies and
+       the compiler-written glue stay untagged roots. */
+    if (self->cur_unit < 0 && self->self_trim) {
+        /* Two origins: a node parsed before the input watermark, or a row
+           the layer registered in the symbol table (`nfunc_base` is the
+           layer's function count). Inherent methods are rewritten into fresh
+           bodies after parsing, so their node id is past the watermark while
+           the symbol row still names the layer. */
+        int lfi = frontend::sym::sym_fn_find(self->sym,
+                                             self->arena->nodes[n].text2);
+        if ((self->user_node_start >= 0 && n < self->user_node_start)
+            || (lfi >= 0 && lfi < self->sym->nfunc_base))
+            fputs("/*@ct-lib*/\n", self->out);
+    }
 
 
     const char *rname;

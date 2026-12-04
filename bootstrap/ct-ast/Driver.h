@@ -16,6 +16,7 @@
 #include "Memory.h"
 #include "Lexer.h"
 #include "Module.h"
+#include "RuntimeAmalgam.h"
 #include "Parser.h"
 #include "Mem2Writes.h"
 #include "Symbols.h"

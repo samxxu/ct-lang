@@ -1073,6 +1073,11 @@ impl EmitOps for Emitter {
                     emit_life_proto_once("U16String_retain");
                     emit_life_proto_once("U16String_release");
                 }
+                /* LANG-53 S2: the handle entry points are layer text. An
+                   untagged prototype would root retain/release and defeat the
+                   compile-mode trim (`hello_str` paid 50 lines for them). */
+                if (self->self_trim)
+                    fputs("/*@ct-lib*/\n", self->out);
                 fputs(t, self->out);
             }
         }
@@ -1415,6 +1420,8 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.ginst = "";
     g_emit.cbody = 0;
     g_emit.emit_layout = 0;
+    g_emit.user_node_start = -1;
+    g_emit.self_trim = 0;
     sb_clear(&g_emit);
 }
 
@@ -1544,6 +1551,23 @@ pub void ct_emit_set_path(const char *path);
 void ct_emit_set_path(const char *path)
 {
     g_emit.path = path;
+}
+
+/* LANG-53 S2: the compile-mode run records the arena node watermark between
+   the built-in layer and the input program, so a function definition can be
+   told apart without re-reading the source tree. */
+pub void ct_emit_set_user_node_start(int n);
+void ct_emit_set_user_node_start(int n)
+{
+    g_emit.user_node_start = n;
+}
+
+/* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
+   trim; every tag emitter reads this instead of re-deriving the condition. */
+pub void ct_emit_set_self_trim(int on);
+void ct_emit_set_self_trim(int on)
+{
+    g_emit.self_trim = on;
 }
 
 pub int ct_emit_program(int prog);

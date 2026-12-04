@@ -124,6 +124,12 @@ impl EmitHeader for Emitter {
         int k;
         (void)self;
 
+        /* LANG-53 S2: a compile-mode prototype for a layer function carries
+           the same tag as its body, so the self-consumption trim does not
+           root every layer body through its own prototype. */
+        if (self->cur_unit < 0 && self->self_trim
+            && i >= 0 && i < self->sym->nfunc_base)
+            fputs("/*@ct-lib*/\n", self->out);
         /* a generic template is never a C symbol of its own (Phase 26) */
         if (frontend::sym::sym_fn_at(self->sym, i)->ntparams > 0) return 0;
         /* SH-131: every non-pub generated function is TU-local. `main` is the
@@ -187,6 +193,11 @@ impl EmitHeader for Emitter {
                                                   tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
                 if (si < 0 || si >= self->sym->nstructs) continue;
+                /* LANG-53 S2: in compile mode the Drop prototype is layer /
+                   glue text; tag it so an unreached Drop body is trimmed with
+                   it instead of being rooted by its own declaration. */
+                if (self->cur_unit < 0 && self->self_trim)
+                    fputs("/*@ct-lib*/\n", self->out);
                 if (backend::lir::lmod_plan_row_aux(r) == 2)
                     fprintf(self->out, "void ct_%s_Drop_drop(void *self);\n",
                             frontend::sym::sym_adt_struct_at(self->sym, si)->name);

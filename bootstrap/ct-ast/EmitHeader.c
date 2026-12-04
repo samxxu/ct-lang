@@ -280,6 +280,9 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self
     struct backend_emit_Emitter *_self = self;
     int k;
     (void)(_self);
+    if (((((_self->cur_unit < 0) && _self->self_trim) && (i >= 0)) && (i < _self->sym->nfunc_base)))     {
+        fputs("/*@ct-lib*/\n", _self->out);
+    }
     if (ct_frontend_sym_sym_fn_at(_self->sym, i)->ntparams > 0)     {
         return 0;
     }
@@ -313,7 +316,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:162 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:168 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *self, int prog) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
@@ -347,6 +350,9 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
                 if (((si < 0) || (si >= _self->sym->nstructs)))                 {
                     continue;
                 }
+                if (((_self->cur_unit < 0) && _self->self_trim))                 {
+                    fputs("/*@ct-lib*/\n", _self->out);
+                }
                 if (ct_backend_lir_lmod_plan_row_aux(r) == 2)                 {
                     fprintf(_self->out, "void ct_%s_Drop_drop(void *self);\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                 }
@@ -375,7 +381,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:209 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:220 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void *self) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
@@ -404,7 +410,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void 
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:230 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:241 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *self, const char * base, char * * out) {
     struct backend_emit_Emitter *_self = self;
     size_t n;
@@ -438,7 +444,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:257 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:268 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *self, FILE * f, const char * s) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
@@ -469,7 +475,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:277 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:288 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, const char * dest, int prog) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {
@@ -610,7 +616,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:387 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:398 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, const char * dest, int prog, int u) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {
@@ -860,7 +866,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:591 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:602 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *self, const char * path) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -1045,7 +1051,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:722 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:733 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_header(void *self, const char * outc) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {

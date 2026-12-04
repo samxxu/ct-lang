@@ -1272,6 +1272,13 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
     }
     /* SH-130: a user method carries the same trace marker as a free function. */
     emit_user_marker(self, m);
+    /* LANG-53 S2: a method whose `impl` block was parsed before the input
+       watermark belongs to the built-in layer, so the compile-mode trim may
+       drop it when nothing reaches it (the shim's helpers are methods of
+       `Str`/`String` in the layer's own units). */
+    if (self->cur_unit < 0 && self->self_trim
+        && im[ki].node < self->user_node_start)
+        fputs("/*@ct-lib*/\n", self->out);
     if (!exported) fputs("static ", self->out);
     /* A private method nothing calls is dead code; the attribute keeps the
        output clean under -Wall, exactly like the Drop / Handback bodies. */

@@ -288,7 +288,7 @@ const char * ct_backend_emit_ct_export_join(const char * a, const char * b, cons
 const char * ct_backend_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:454 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:464 */
 int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
     int bi;
     int isb;
@@ -313,7 +313,7 @@ int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) 
     fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:477 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:487 */
 void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {
