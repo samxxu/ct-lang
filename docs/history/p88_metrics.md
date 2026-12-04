@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=129294 io_cap=2048
+     emitted_before=49115 emitted_after=129295 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1144,3 +1144,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   导出（头只有 tag），`ExprPure`/`StmtRangeScan` 两处局部 Lexer 指针的
   字段访问改走 `lex_*` 入口。只改编译器自身源码，发射 C 129274 →
   **129294**（+20）；用户语料逐字节、自举两轮不变。
+
+- **REF-1 W2 P1（R2-5 J-5 ② 入口开销）后的 live 校准**：扫描器函数体改为
+  自由函数 `lex_next` 本体、`LexOps::next` 薄委托，数字/浮点分支拆
+  `lex_scan_digit`（新函数 ≤200 行）；消费者入口不再多一层包装调用。
+  只改编译器自身源码，发射 C 129294 → **129295**（+1）；J-5 探针
+  lex_next 2.768 → 2.724 ns/op（−1.6%），arena_get 0.438 → 0.437 ns/op。

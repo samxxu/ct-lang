@@ -156,6 +156,277 @@ static long num_accumulate(long v, int base, int d, int *ovf)
     return v * base + d;
 }
 
+/* R2-5: the integer/float literal scanner, one helper so `lex_next` stays
+   under the wave's new-function cap; the branches and their `return`s are
+   the original code moved verbatim. */
+static void lex_scan_digit(struct Lexer *l, int c)
+{
+
+            l->toknum = 0;
+            l->tokfloat = 0;
+            l->tokovf = 0;
+            lex_suffix(l, l->pos, 0);
+            if (c == '0' && (l->src[l->pos + 1] == 'x' || l->src[l->pos + 1] == 'X')) {
+                l->pos += 2;
+                for (;;) {
+                    char h = l->src[l->pos];
+                    int dv;
+                    if (h >= '0' && h <= '9') dv = h - '0';
+                    else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
+                    else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
+                    else break;
+                    l->toknum = num_accumulate(l->toknum, 16, dv, &l->tokovf);
+                    l->pos++;
+                }
+            } else if (c == '0' && l->src[l->pos + 1] >= '0' && l->src[l->pos + 1] <= '7') {
+                /* a leading zero makes the literal octal in C; reading it as
+                   decimal changed 0755 into 755 (a mode argument silently became
+                   a decimal value) */
+                l->pos++;
+                while (l->src[l->pos] >= '0' && l->src[l->pos] <= '7') {
+                    l->toknum = num_accumulate(l->toknum, 8, l->src[l->pos] - '0', &l->tokovf);
+                    l->pos++;
+                }
+            } else {
+                int isflt = 0;
+                while (l->src[l->pos] >= '0' && l->src[l->pos] <= '9') {
+                    l->toknum = num_accumulate(l->toknum, 10, l->src[l->pos] - '0', &l->tokovf);
+                    l->pos++;
+                }
+                /* A fraction or an exponent makes the literal floating. `1...5`
+                   stays an integer: three dots are a range or a variadic tail,
+                   not a decimal point. */
+                if (l->src[l->pos] == '.' && l->src[l->pos + 1] != '.') {
+                    isflt = 1;
+                    l->pos++;
+                    while (l->src[l->pos] >= '0' && l->src[l->pos] <= '9') l->pos++;
+                }
+                if (l->src[l->pos] == 'e' || l->src[l->pos] == 'E') {
+                    int k = l->pos + 1;
+                    if (l->src[k] == '+' || l->src[k] == '-') k++;
+                    if (l->src[k] >= '0' && l->src[k] <= '9') {
+                        isflt = 1;
+                        l->pos = k;
+                        while (l->src[l->pos] >= '0' && l->src[l->pos] <= '9') l->pos++;
+                    }
+                }
+                if (isflt) {
+                    if (l->src[l->pos] == 'f' || l->src[l->pos] == 'F'
+                        || l->src[l->pos] == 'l' || l->src[l->pos] == 'L')
+                        l->pos++;
+                    /* keep the spelling: the parser stores floats as text */
+                    l->tokfloat = 1;
+                }
+            }
+            /* An integer literal may carry `U` / `L` letters (case-insensitive,
+               in any order). They do not affect the value, so they are collected
+               verbatim for the parser; the spelling is what the emitter keeps. */
+            if (!l->tokfloat) {
+                int sstart = l->pos;
+                while (l->src[l->pos] == 'u' || l->src[l->pos] == 'U'
+                       || l->src[l->pos] == 'l' || l->src[l->pos] == 'L')
+                    l->pos++;
+                lex_suffix(l, sstart, l->pos - sstart);
+            }
+            l->tok = T_NUM;
+            /* An integer literal's value is in `toknum`; its text keeps the
+               previous token's view, exactly what the old buffer did (the
+               integer scanner never wrote it). A float keeps its spelling. */
+            if (l->tokfloat)
+                lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        
+}
+
+pub void lex_next(struct Lexer *l)
+{
+
+        int c;
+        (void)l;
+
+        for (;;) {
+            c = (unsigned char)l->src[l->pos];
+            if (c == 0) { l->tok = T_EOF; lex_view(l, l->pos, 0); return; }
+            if (c == '\n') { l->bol = 1; l->line++; l->pos++; l->lstart = l->pos; continue; }
+            if (c == ' ' || c == '\t' || c == '\r') { l->pos++; continue; }
+            if (c == '/' && l->src[l->pos + 1] == '/') {
+                while (l->src[l->pos] && l->src[l->pos] != '\n') l->pos++;
+                continue;
+            }
+            if (c == '/' && l->src[l->pos + 1] == '*') {
+                l->pos += 2;
+                while (l->src[l->pos] && !(l->src[l->pos] == '*' && l->src[l->pos + 1] == '/')) {
+                    if (l->src[l->pos] == '\n') {
+                        l->line++;
+                        /* LANG-16: the next line starts here, so a token after
+                           the comment must not inherit the old line's column. */
+                        l->lstart = l->pos + 1;
+                        l->bol = 1;
+                    }
+                    l->pos++;
+                }
+                if (l->src[l->pos]) l->pos += 2;
+                continue;
+            }
+            break;
+        }
+        l->tokstart = l->pos;
+        l->tokline = l->line;
+        l->toktrunc = 0;
+        if (l->bol && c == '#') {
+            while (l->src[l->pos] && l->src[l->pos] != '\n') l->pos++;
+            l->tok = T_PP;
+            l->bol = 0;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        l->bol = 0;
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
+            while (l->src[l->pos] && ((l->src[l->pos] >= 'a' && l->src[l->pos] <= 'z')
+                   || (l->src[l->pos] >= 'A' && l->src[l->pos] <= 'Z')
+                   || (l->src[l->pos] >= '0' && l->src[l->pos] <= '9')
+                   || l->src[l->pos] == '_')) l->pos++;
+            l->tok = T_ID;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        if (c >= '0' && c <= '9') {
+            lex_scan_digit(l, c);
+            return;
+        }
+        if (c == '"' || c == '\'') {
+            char q = (char)c;
+            l->pos++;
+            while (l->src[l->pos] && l->src[l->pos] != q) {
+                if (l->src[l->pos] == '\\' && l->src[l->pos + 1])
+                    l->pos++;
+                l->pos++;
+            }
+            if (l->src[l->pos] == q) l->pos++;
+            l->tok = T_STR;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* `...` (a variadic parameter list) has to be one token: the parser
+           cannot tell three `.` tokens from three field accesses */
+        if (c == '.' && l->src[l->pos + 1] == '.' && l->src[l->pos + 2] == '.') {
+            l->tok = T_PUNCT;
+            l->pos += 3;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* `..` (a half-open range bound in `loop(a..b)`) has to be one token,
+           and it must be tried after `...` and before `.5`: `...` already owns
+           the three-dot form, and a number scanner only treats a trailing `.`
+           as a float when the next character is not a `.`. */
+        if (c == '.' && l->src[l->pos + 1] == '.') {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* `.5` -- a floating literal that starts with the point. The `...` and
+           `..` cases above already took the multi-dot forms, so this one is
+           unambiguous. */
+        if (c == '.' && l->src[l->pos + 1] >= '0' && l->src[l->pos + 1] <= '9') {
+            int q = 0;
+            l->tokfloat = 1;
+            l->toknum = 0;
+            while (q + 1 < TEXT_LIMIT && (l->src[l->pos] == '.'
+                   || (l->src[l->pos] >= '0' && l->src[l->pos] <= '9'))) {
+                q++;
+                l->pos++;
+            }
+            if (l->src[l->pos] == 'e' || l->src[l->pos] == 'E') {
+                if (q + 1 < TEXT_LIMIT) { q++; l->pos++; }
+                if (l->src[l->pos] == '+' || l->src[l->pos] == '-') {
+                    if (q + 1 < TEXT_LIMIT) { q++; l->pos++; }
+                }
+                while (q + 1 < TEXT_LIMIT && l->src[l->pos] >= '0' && l->src[l->pos] <= '9') {
+                    q++;
+                    l->pos++;
+                }
+            }
+            if (l->src[l->pos] == 'f' || l->src[l->pos] == 'F'
+                || l->src[l->pos] == 'l' || l->src[l->pos] == 'L') {
+                if (q + 1 < TEXT_LIMIT) { q++; l->pos++; }
+            }
+            l->tok = T_NUM;
+            /* An integer literal's value is in `toknum`; its text keeps the
+               previous token's view, exactly what the old buffer did (the
+               integer scanner never wrote it). A float keeps its spelling. */
+            if (l->tokfloat)
+                lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        if (c == '-' && l->src[l->pos + 1] == '>') {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        if (c == ':' && l->src[l->pos + 1] == ':') {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* `=>` opens a closure body. It is lexed on its own, before the
+           two-character comparisons below, because those only take `=` as their
+           second character (`==`, `<=`, `>=`); `->` keeps the branch above. */
+        if (c == '=' && l->src[l->pos + 1] == '>') {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* shifts: `<<=` / `>>=` first, then `<<` / `>>`, then the comparisons
+           `<=` / `>=` below must not swallow the first character */
+        if ((c == '<' || c == '>') && l->src[l->pos + 1] == c) {
+            if (l->src[l->pos + 2] == '=') {
+                l->tok = T_PUNCT;
+                l->pos += 3;
+            } else {
+                l->tok = T_PUNCT;
+                l->pos += 2;
+            }
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        if ((c == '=' || c == '!' || c == '<' || c == '>') && l->src[l->pos + 1] == '=') {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        if ((c == '+' || c == '-') && l->src[l->pos + 1] == c) {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* `&&` and `||` are their own tokens; a lone `&` / `|` stays literal */
+        if ((c == '&' || c == '|') && l->src[l->pos + 1] == c) {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        /* compound assignment: `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` */
+        if ((c == '+' || c == '-' || c == '*' || c == '/' || c == '%'
+             || c == '&' || c == '|' || c == '^')
+            && l->src[l->pos + 1] == '=') {
+            l->tok = T_PUNCT;
+            l->pos += 2;
+            lex_view(l, l->tokstart, l->pos - l->tokstart);
+            return;
+        }
+        l->tok = T_PUNCT;
+        l->pos++;
+        lex_view(l, l->tokstart, l->pos - l->tokstart);
+    
+}
+
 impl LexOps for Lexer {
     int tok_is(const char *s)
     {
@@ -215,262 +486,9 @@ impl LexOps for Lexer {
     /* Whitespace, comments and preprocessor lines are skipped before the token
        starts; every branch leaves `tok` / `tokstr` and, where it applies,
        `toknum` set for the parser to read. */
-    void next(void)
+        void next(void)
     {
-        int c;
-        (void)self;
-
-        for (;;) {
-            c = (unsigned char)self->src[self->pos];
-            if (c == 0) { self->tok = T_EOF; lex_view(self, self->pos, 0); return; }
-            if (c == '\n') { self->bol = 1; self->line++; self->pos++; self->lstart = self->pos; continue; }
-            if (c == ' ' || c == '\t' || c == '\r') { self->pos++; continue; }
-            if (c == '/' && self->src[self->pos + 1] == '/') {
-                while (self->src[self->pos] && self->src[self->pos] != '\n') self->pos++;
-                continue;
-            }
-            if (c == '/' && self->src[self->pos + 1] == '*') {
-                self->pos += 2;
-                while (self->src[self->pos] && !(self->src[self->pos] == '*' && self->src[self->pos + 1] == '/')) {
-                    if (self->src[self->pos] == '\n') {
-                        self->line++;
-                        /* LANG-16: the next line starts here, so a token after
-                           the comment must not inherit the old line's column. */
-                        self->lstart = self->pos + 1;
-                        self->bol = 1;
-                    }
-                    self->pos++;
-                }
-                if (self->src[self->pos]) self->pos += 2;
-                continue;
-            }
-            break;
-        }
-        self->tokstart = self->pos;
-        self->tokline = self->line;
-        self->toktrunc = 0;
-        if (self->bol && c == '#') {
-            while (self->src[self->pos] && self->src[self->pos] != '\n') self->pos++;
-            self->tok = T_PP;
-            self->bol = 0;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        self->bol = 0;
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
-            while (self->src[self->pos] && ((self->src[self->pos] >= 'a' && self->src[self->pos] <= 'z')
-                   || (self->src[self->pos] >= 'A' && self->src[self->pos] <= 'Z')
-                   || (self->src[self->pos] >= '0' && self->src[self->pos] <= '9')
-                   || self->src[self->pos] == '_')) self->pos++;
-            self->tok = T_ID;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        if (c >= '0' && c <= '9') {
-            self->toknum = 0;
-            self->tokfloat = 0;
-            self->tokovf = 0;
-            lex_suffix(self, self->pos, 0);
-            if (c == '0' && (self->src[self->pos + 1] == 'x' || self->src[self->pos + 1] == 'X')) {
-                self->pos += 2;
-                for (;;) {
-                    char h = self->src[self->pos];
-                    int dv;
-                    if (h >= '0' && h <= '9') dv = h - '0';
-                    else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
-                    else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
-                    else break;
-                    self->toknum = num_accumulate(self->toknum, 16, dv, &self->tokovf);
-                    self->pos++;
-                }
-            } else if (c == '0' && self->src[self->pos + 1] >= '0' && self->src[self->pos + 1] <= '7') {
-                /* a leading zero makes the literal octal in C; reading it as
-                   decimal changed 0755 into 755 (a mode argument silently became
-                   a decimal value) */
-                self->pos++;
-                while (self->src[self->pos] >= '0' && self->src[self->pos] <= '7') {
-                    self->toknum = num_accumulate(self->toknum, 8, self->src[self->pos] - '0', &self->tokovf);
-                    self->pos++;
-                }
-            } else {
-                int isflt = 0;
-                while (self->src[self->pos] >= '0' && self->src[self->pos] <= '9') {
-                    self->toknum = num_accumulate(self->toknum, 10, self->src[self->pos] - '0', &self->tokovf);
-                    self->pos++;
-                }
-                /* A fraction or an exponent makes the literal floating. `1...5`
-                   stays an integer: three dots are a range or a variadic tail,
-                   not a decimal point. */
-                if (self->src[self->pos] == '.' && self->src[self->pos + 1] != '.') {
-                    isflt = 1;
-                    self->pos++;
-                    while (self->src[self->pos] >= '0' && self->src[self->pos] <= '9') self->pos++;
-                }
-                if (self->src[self->pos] == 'e' || self->src[self->pos] == 'E') {
-                    int k = self->pos + 1;
-                    if (self->src[k] == '+' || self->src[k] == '-') k++;
-                    if (self->src[k] >= '0' && self->src[k] <= '9') {
-                        isflt = 1;
-                        self->pos = k;
-                        while (self->src[self->pos] >= '0' && self->src[self->pos] <= '9') self->pos++;
-                    }
-                }
-                if (isflt) {
-                    if (self->src[self->pos] == 'f' || self->src[self->pos] == 'F'
-                        || self->src[self->pos] == 'l' || self->src[self->pos] == 'L')
-                        self->pos++;
-                    /* keep the spelling: the parser stores floats as text */
-                    self->tokfloat = 1;
-                }
-            }
-            /* An integer literal may carry `U` / `L` letters (case-insensitive,
-               in any order). They do not affect the value, so they are collected
-               verbatim for the parser; the spelling is what the emitter keeps. */
-            if (!self->tokfloat) {
-                int sstart = self->pos;
-                while (self->src[self->pos] == 'u' || self->src[self->pos] == 'U'
-                       || self->src[self->pos] == 'l' || self->src[self->pos] == 'L')
-                    self->pos++;
-                lex_suffix(self, sstart, self->pos - sstart);
-            }
-            self->tok = T_NUM;
-            /* An integer literal's value is in `toknum`; its text keeps the
-               previous token's view, exactly what the old buffer did (the
-               integer scanner never wrote it). A float keeps its spelling. */
-            if (self->tokfloat)
-                lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        if (c == '"' || c == '\'') {
-            char q = (char)c;
-            self->pos++;
-            while (self->src[self->pos] && self->src[self->pos] != q) {
-                if (self->src[self->pos] == '\\' && self->src[self->pos + 1])
-                    self->pos++;
-                self->pos++;
-            }
-            if (self->src[self->pos] == q) self->pos++;
-            self->tok = T_STR;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* `...` (a variadic parameter list) has to be one token: the parser
-           cannot tell three `.` tokens from three field accesses */
-        if (c == '.' && self->src[self->pos + 1] == '.' && self->src[self->pos + 2] == '.') {
-            self->tok = T_PUNCT;
-            self->pos += 3;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* `..` (a half-open range bound in `loop(a..b)`) has to be one token,
-           and it must be tried after `...` and before `.5`: `...` already owns
-           the three-dot form, and a number scanner only treats a trailing `.`
-           as a float when the next character is not a `.`. */
-        if (c == '.' && self->src[self->pos + 1] == '.') {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* `.5` -- a floating literal that starts with the point. The `...` and
-           `..` cases above already took the multi-dot forms, so this one is
-           unambiguous. */
-        if (c == '.' && self->src[self->pos + 1] >= '0' && self->src[self->pos + 1] <= '9') {
-            int q = 0;
-            self->tokfloat = 1;
-            self->toknum = 0;
-            while (q + 1 < TEXT_LIMIT && (self->src[self->pos] == '.'
-                   || (self->src[self->pos] >= '0' && self->src[self->pos] <= '9'))) {
-                q++;
-                self->pos++;
-            }
-            if (self->src[self->pos] == 'e' || self->src[self->pos] == 'E') {
-                if (q + 1 < TEXT_LIMIT) { q++; self->pos++; }
-                if (self->src[self->pos] == '+' || self->src[self->pos] == '-') {
-                    if (q + 1 < TEXT_LIMIT) { q++; self->pos++; }
-                }
-                while (q + 1 < TEXT_LIMIT && self->src[self->pos] >= '0' && self->src[self->pos] <= '9') {
-                    q++;
-                    self->pos++;
-                }
-            }
-            if (self->src[self->pos] == 'f' || self->src[self->pos] == 'F'
-                || self->src[self->pos] == 'l' || self->src[self->pos] == 'L') {
-                if (q + 1 < TEXT_LIMIT) { q++; self->pos++; }
-            }
-            self->tok = T_NUM;
-            /* An integer literal's value is in `toknum`; its text keeps the
-               previous token's view, exactly what the old buffer did (the
-               integer scanner never wrote it). A float keeps its spelling. */
-            if (self->tokfloat)
-                lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        if (c == '-' && self->src[self->pos + 1] == '>') {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        if (c == ':' && self->src[self->pos + 1] == ':') {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* `=>` opens a closure body. It is lexed on its own, before the
-           two-character comparisons below, because those only take `=` as their
-           second character (`==`, `<=`, `>=`); `->` keeps the branch above. */
-        if (c == '=' && self->src[self->pos + 1] == '>') {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* shifts: `<<=` / `>>=` first, then `<<` / `>>`, then the comparisons
-           `<=` / `>=` below must not swallow the first character */
-        if ((c == '<' || c == '>') && self->src[self->pos + 1] == c) {
-            if (self->src[self->pos + 2] == '=') {
-                self->tok = T_PUNCT;
-                self->pos += 3;
-            } else {
-                self->tok = T_PUNCT;
-                self->pos += 2;
-            }
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        if ((c == '=' || c == '!' || c == '<' || c == '>') && self->src[self->pos + 1] == '=') {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        if ((c == '+' || c == '-') && self->src[self->pos + 1] == c) {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* `&&` and `||` are their own tokens; a lone `&` / `|` stays literal */
-        if ((c == '&' || c == '|') && self->src[self->pos + 1] == c) {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        /* compound assignment: `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` */
-        if ((c == '+' || c == '-' || c == '*' || c == '/' || c == '%'
-             || c == '&' || c == '|' || c == '^')
-            && self->src[self->pos + 1] == '=') {
-            self->tok = T_PUNCT;
-            self->pos += 2;
-            lex_view(self, self->tokstart, self->pos - self->tokstart);
-            return;
-        }
-        self->tok = T_PUNCT;
-        self->pos++;
-        lex_view(self, self->tokstart, self->pos - self->tokstart);
+        lex_next(self);
     }
 }
 
@@ -520,7 +538,6 @@ pub void lex_init(struct Lexer *l, const char *src, int len)
     lex_next(l);
 }
 
-pub void lex_next(struct Lexer *l) { l->next(); }
 
 pub int lex_tok(struct Lexer *l) { return l->tok; }
 pub void lex_set_tok(struct Lexer *l, int v) { l->tok = v; }
