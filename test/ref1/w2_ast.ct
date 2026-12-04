@@ -1,0 +1,35 @@
+/* REF-1 W2 R2-4 fixture: the node pool is reached through the entry.
+   `arena_node` is the pointer view (out of range -> 0); `NodeRef` is the
+   index+kind value view. Two nodes are allocated and both views are checked. */
+import runtime::arena::Arena;
+import runtime::arena::NodeRef;
+
+static int one(void)
+{
+    struct Arena *a = runtime::arena::arena_get();
+    int n;
+    int m;
+    int bad = 0;
+
+    a->reset();
+    n = a->alloc(1, 7);
+    m = a->alloc(2, 8);
+    if (n < 0 || m < 0) return 1;
+    if (runtime::arena::arena_node(a, n) == 0) bad++;
+    if (runtime::arena::arena_node(a, n)->kind != 1) bad++;
+    if (runtime::arena::arena_node(a, m)->kind != 2) bad++;
+    if (runtime::arena::arena_node(a, n)->line != 7) bad++;
+    if (runtime::arena::arena_node(a, m)->line != 8) bad++;
+    if (runtime::arena::noderef_index(runtime::arena::noderef_new(a, m)) != m) bad++;
+    if (runtime::arena::noderef_kind(runtime::arena::noderef_new(a, m)) != 2) bad++;
+    if (runtime::arena::arena_node(a, -1) != 0) bad++;
+    if (runtime::arena::arena_node(a, 1 << 20) != 0) bad++;
+    if (runtime::arena::noderef_kind(runtime::arena::noderef_new(a, 1 << 20)) != -1) bad++;
+    a->reset();
+    return bad;
+}
+
+int main(void)
+{
+    return one();
+}

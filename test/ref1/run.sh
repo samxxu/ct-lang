@@ -56,8 +56,8 @@ section_r15() {
     # (+1 = 223). The plan's 108-node decomposition stays the W6/G1 target, so
     # --expect 108 is an E5-7 criterion, not a W2 one.
     run "types.tsv present" test -s selfhost/ct-ast/types.tsv
-    run "types.tsv 222 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 222
+    run "types.tsv 223 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 223
 
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
     run "direct_read baseline (max 8746)" \
@@ -162,6 +162,35 @@ section_r12() {
     fi
 }
 
+section_r24() {
+    echo "== R2-4 ast: NodeRef + nodes[] entry =="
+    if [ -f selfhost/ct-ast/runtime/arena/NodeRef.h.ct ]; then
+        ok "ast/NodeRef.h.ct exists"
+    else
+        bad "ast/NodeRef.h.ct exists" "missing"
+    fi
+    if grep -q 'pub struct NodeRef {' selfhost/ct-ast/runtime/arena/NodeRef.h.ct 2>/dev/null; then
+        ok "NodeRef is a value type"
+    else
+        bad "NodeRef is a value type" "declaration missing"
+    fi
+    if grep -q 'pub struct Node \*arena_node' selfhost/ct-ast/runtime/arena/Arena.h.ct; then
+        ok "arena_node entry declared"
+    else
+        bad "arena_node entry declared" "missing"
+    fi
+    # The acceptance is the textual count: no consumer reads the pool array.
+    n=$(grep -rE --include='*.ct' -- '->arena->nodes\[' selfhost/ct-ast | wc -l | tr -d ' ')
+    if [ "$n" -eq 0 ]; then
+        ok "0 direct nodes[] reads"
+    else
+        bad "0 direct nodes[] reads" "$n remain"
+    fi
+    run "types.tsv 223 rows" python3 tools/module_check.py --types --expect 223
+    # Behavioural fixture: two nodes through arena_node + NodeRef.
+    run "ast fixture (arena_node + NodeRef)" sh test/ref1/w2_ast_run.sh
+}
+
 section_r22() {
     echo "== R2-2 source: Pos/Span/LineIndex/SourceFile + 198 positional pairs =="
     # One unit per type (the unit-name lint keeps one main type per unit).
@@ -176,15 +205,15 @@ section_r22() {
     # survives anywhere in the tree. Comments were reworded, so a raw count is
     # the honest gate (a code-view count would hide a comment-only leftover,
     # which is not the debt this task removes).
-    n=$(grep -rE 'int +line, *int +col' selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' ')
+    n=$(grep -rE --include='*.ct' 'int +line, *int +col' selfhost/ct-ast | wc -l | tr -d ' ')
     if [ "$n" -eq 0 ]; then
         ok "0 bare (int line, int col) parameter pairs"
     else
         bad "0 bare (int line, int col) parameter pairs" "$n remain"
     fi
     # The four types are in the pinned inventory and the module declaration.
-    run "types.tsv 222 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 222
+    run "types.tsv 223 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 223
     run "recursive module declarations still green" \
         python3 tools/module_check.py --check --recursive \
         --baseline tools/ref1-module-baseline.tsv
@@ -234,6 +263,7 @@ run_section() {
         R1-4) section_r14 ;;
         R1-5) section_r15 ;;
         R2-2) section_r22 ;;
+        R2-4) section_r24 ;;
         all)
             section_r11
             section_r12
@@ -241,9 +271,10 @@ run_section() {
             section_r14
             section_r15
             section_r22
+            section_r24
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-4]\n' "$0" >&2
             exit 2
             ;;
     esac
