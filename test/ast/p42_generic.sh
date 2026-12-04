@@ -12,6 +12,9 @@ impl<T> Crate<T> {
     T secret() { return self.v; }
     pub T get() { return self.v; }
 }
+// S3 DCE proof: a pub (root) function names the private instance so the
+// linkage of `Crate_int_secret` is checked even though `main` never calls it.
+pub int keep_secret(Crate<int> c) { return c.secret(); }
 CT
 cat > "$work/main.ct" <<'CT'
 import lib;
