@@ -24,6 +24,11 @@
 #include <stdio.h>
 #include <string.h>
 
+/* R2-5: Arena is opaque in the public header; the white-box harness
+   includes its definition unit for the layout, and test25_unit.sh drops
+   Arena.o from the link line (included, not linked twice). */
+#include "Arena.c"
+
 #include "TypeInfer.c"
 
 static int g_checks;

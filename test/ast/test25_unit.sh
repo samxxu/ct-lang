@@ -66,6 +66,7 @@ for harness in typecheck expr emitter; do
     for o in $objects; do
         case "$o" in
             */"$unit".o) continue ;;
+            */Arena.o) continue ;;   # R2-5: every harness includes Arena.c
         esac
         link="$link $o"
     done

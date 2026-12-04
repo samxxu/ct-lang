@@ -61,8 +61,8 @@ if grep -qF 'lex_suffix(l' "$lex"; then ok; else bad "the integer suffix is not 
 if [ -n "$EMITTED" ]; then
     if [ -f "$EMITTED/Lexer.c" ] && [ -f "$EMITTED/Lexer.h" ]; then
         need "$EMITTED/Lexer.h" "struct frontend_lex_TokView"
-        need "$EMITTED/Lexer.h" "struct frontend_lex_TokView tokstr;"
-        need "$EMITTED/Lexer.h" "struct frontend_lex_TokView toksuffix;"
+        need "$EMITTED/Lexer.c" "struct frontend_lex_TokView tokstr;"
+        need "$EMITTED/Lexer.c" "struct frontend_lex_TokView toksuffix;"
         # The shipped emitter parenthesises the sum; the seed carries that
         # spelling. The assertion is about the view pointing into `l->src`,
         # not about the parentheses.
