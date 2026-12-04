@@ -85,9 +85,14 @@ if [ -f "$emit/greeter.c" ]; then
         globals="$(nm -g --defined-only "$work/greeter" | awk '$2 == "T" { print $3 }' |
                    sort -u)"
         # Darwin prefixes every C symbol with `_` and links the Mach-O header
-        # marker; both are platform spelling, not a generated export.
+        # marker; both are platform spelling, not a generated export. A GNU
+        # ELF executable also carries the C runtime entry points `_init` /
+        # `_fini` / `_start` (and the older glibc `__libc_csu_*` pair) in its
+        # global text; the toolchain link, not the generated C, defines them.
+        # They are startup symbols, never a user or `ct_*` export, so the
+        # whitelist ignores them instead of reporting a false leak on GCC.
         leaks="$(printf '%s\n' "$globals" |
-                 grep -Ev '^_?(main|ct_.*)$|^__mh_execute_header$' || true)"
+                 grep -Ev '^_?(main|ct_.*)$|^__mh_execute_header$|^(_init|_fini|_start|__libc_csu_init|__libc_csu_fini)$' || true)"
         if [ -z "$leaks" ]; then
             ok "greeter exports only main + ct_* text symbols"
         else
