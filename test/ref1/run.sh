@@ -1,0 +1,178 @@
+#!/bin/sh
+# test/ref1/run.sh - REF-1 task acceptance harness (W1 P0).
+#
+# One section per roadmap task. Each section is a red-first fixture (T-7): the
+# `test(ref1): R<n>-<k> 红` commit adds it while the tree still fails it, and the
+# implementation commit that follows turns it green. Run the whole set with no
+# argument, or one task at a time:
+#
+#   sh test/ref1/run.sh            # every section
+#   sh test/ref1/run.sh R1-5       # one section
+#
+# Exit: 0 all requested sections pass, 1 any check fails.
+set -u
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$root" || exit 1
+
+task="${1:-all}"
+fail=0
+pass=0
+ok()  { pass=$((pass + 1)); printf '  ok    %s\n' "$1"; }
+bad() { fail=$((fail + 1)); printf '  FAIL  %s%s\n' "$1" "${2:+: $2}"; }
+
+# run <label> <command...>: pass when the command exits 0.
+run() {
+    label="$1"
+    shift
+    if "$@" >.temp/ref1.out 2>.temp/ref1.err; then
+        ok "$label"
+    else
+        bad "$label" "$(head -3 .temp/ref1.out .temp/ref1.err 2>/dev/null | tr '\n' ' ')"
+    fi
+}
+
+# expect_red <label> <command...>: pass when the command exits non-zero.
+expect_red() {
+    label="$1"
+    shift
+    if "$@" >.temp/ref1.out 2>.temp/ref1.err; then
+        bad "$label" "expected a non-zero exit, got green"
+    else
+        ok "$label"
+    fi
+}
+
+section_r15() {
+    echo "== R1-5 gate scripts (direct_read / fn_size / unit-name-lint) =="
+    # The three scripts exist and their selftests cover the J-1 negative cases.
+    run "direct_read_check selftest" python3 tools/direct_read_check.py --selftest
+    run "fn_size selftest" python3 tools/fn_size.py --selftest
+    run "module_check selftest" python3 tools/module_check.py --selftest
+
+    # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
+    run "direct_read baseline (max 8746)" \
+        python3 tools/direct_read_check.py --check --max 8746
+    run "direct_read json" python3 tools/direct_read_check.py --json
+
+    # The legacy tracked-function table must stay green.
+    run "fn_size tracked table" python3 tools/fn_size.py --check
+
+    # W1 function ceiling is 600 (D-040 / J-1; not 250). The three functions
+    # above it are pre-existing debt owned by W5, pinned in the baseline file;
+    # a new >600 function is still red.
+    run "fn_size all <=600 (baseline-pinned)" \
+        python3 tools/fn_size.py --all --max 600 --baseline tools/ref1-fn-baseline.tsv
+    run "fn_size new prefixes <=200" \
+        python3 tools/fn_size.py --prefix ref1_,prog_ --max 200
+
+    # Recursive unit naming: the existing multi-type units are pinned debt
+    # (W3/W5 split them); the recursion itself must run and a new violation at
+    # a pinned path must exceed its recorded count. The expected unit count is
+    # derived from the tree, so a non-recursive scanner cannot fake the line.
+    n_units=$(find selfhost/ct-ast lib/core lib/core/utf16 -name '*.h.ct' | wc -l | tr -d ' ')
+    if out=$(sh selfhost/unit-name-lint.sh --recursive \
+            --baseline tools/ref1-unit-name-baseline.tsv \
+            selfhost/ct-ast lib/core lib/core/utf16 2>&1) \
+        && printf '%s\n' "$out" | grep -q "unit-name lint: $n_units units"; then
+        ok "unit-name-lint recursive ($n_units units, baseline-pinned)"
+    else
+        bad "unit-name-lint recursive ($n_units units, baseline-pinned)" \
+            "$(printf '%s' "$out" | head -2 | tr '\n' ' ')"
+    fi
+}
+
+section_r11() {
+    echo "== R1-1 Module split: every type <=40 fields =="
+    # `Module` is 56 fields at the baseline. The split moves them into
+    # Program/UnitTable/RunOptions; each resulting type is capped at 40.
+    run "Module <=40 fields after split" \
+        python3 tools/module_check.py --limits --fields 40 --type Module
+    run "Program/UnitTable/RunOptions <=40 fields" \
+        python3 tools/module_check.py --limits --fields 40 \
+        --type Program --type UnitTable --type ImportTable --type RunOptions \
+        --type MapTable --type MapBind --type Call
+    # No type touched by this wave may grow past the W1 ceiling.
+    run "W1 type ratchet (baseline-pinned)" \
+        python3 tools/module_check.py --limits --fields 40 --methods 50 \
+        --baseline tools/ref1-type-baseline.tsv
+}
+
+section_r12() {
+    echo "== R1-2 program/ extraction =="
+    for f in Unit MapTable; do
+        if [ -f "selfhost/ct-ast/program/$f.h.ct" ]; then
+            ok "program/$f.h.ct exists"
+        else
+            bad "program/$f.h.ct exists" "missing"
+        fi
+    done
+    if [ -d selfhost/ct-ast/frontend/module ]; then
+        bad "frontend/module program units moved out" \
+            "selfhost/ct-ast/frontend/module still holds the program model"
+    else
+        ok "frontend/module program units moved out"
+    fi
+    # Every program unit declares the new namespace.
+    for f in selfhost/ct-ast/program/*.h.ct; do
+        [ -f "$f" ] || continue
+        if grep -q '^namespace program;' "$f"; then
+            ok "$(basename "$f") namespace program"
+        else
+            bad "$(basename "$f") namespace program" "wrong namespace"
+        fi
+    done
+    # No unit still imports the old program data path.
+    if grep -rEq '^import frontend::module::(Unit|MapTable|MapBind|Call|ModuleBoundary)' \
+            selfhost/ct-ast --include='*.ct'; then
+        bad "no old program imports" "$(grep -rEl '^import frontend::module::(Unit|MapTable)' \
+            selfhost/ct-ast --include='*.ct' | head -3 | tr '\n' ' ')"
+    else
+        ok "no old program imports"
+    fi
+}
+
+section_r13() {
+    echo "== R1-3 emit no longer imports frontend::module =="
+    n=$(grep -rcE '^import frontend::module' selfhost/ct-ast/backend/emit \
+        --include='*.ct' 2>/dev/null | awk -F: '{s += $2} END {print s + 0}')
+    if [ "$n" -eq 0 ]; then
+        ok "emit -> frontend::module import count = 0"
+    else
+        bad "emit -> frontend::module import count = 0" "found $n"
+    fi
+    run "layering_check green" python3 tools/layering_check.py --check
+}
+
+section_r14() {
+    echo "== R1-4 module.toml + recursive module_check =="
+    run "module_check --check --recursive (baseline-pinned)" \
+        python3 tools/module_check.py --check --recursive \
+        --baseline tools/ref1-module-baseline.tsv
+}
+
+run_section() {
+    case "$1" in
+        R1-1) section_r11 ;;
+        R1-2) section_r12 ;;
+        R1-3) section_r13 ;;
+        R1-4) section_r14 ;;
+        R1-5) section_r15 ;;
+        all)
+            section_r11
+            section_r12
+            section_r13
+            section_r14
+            section_r15
+            ;;
+        *)
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5]\n' "$0" >&2
+            exit 2
+            ;;
+    esac
+}
+
+run_section "$task"
+
+printf '\ntest/ref1: %d passed, %d failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]
