@@ -85,6 +85,17 @@
 | `core.CallAndMessage` | 4 | 未初始化参数 |
 | `core.UndefinedBinaryOperatorResult` | 2 | 未初始化比较 |
 
+### 2.3 `cppcheck`
+
+`cppcheck 2.22.0` 对 99 个 C 文件全量扫描，退出码 0，仅 3 条 warning：
+
+| 位置（cppcheck 报告） | 类别 | 初判 |
+| --- | --- | --- |
+| `Module.h.ct:3482/3485` | `nullPointerOutOfMemory`（`roots`） | 与 Clang analyzer 的 `roots` 报告一致；需核对 `calloc` 失败后的使用路径 |
+| `TypeInitRewrite.h.ct:402` | `identicalInnerCondition` | 冗余条件，P2 可读性/逻辑问题 |
+
+`cppcheck` 没有发现 Clang analyzer 的 5 个 P1 泄漏，说明两个分析器互补而非互相替代；P1 仍以人工代码路径与 Clang analyzer 为准。
+
 ## 3. P1 发现（已确认代码路径）
 
 ### P1-1 `Driver::load_builtin` 错误返回漏 `insrc`
