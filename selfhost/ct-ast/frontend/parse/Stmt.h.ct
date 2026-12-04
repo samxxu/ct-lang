@@ -1263,6 +1263,325 @@ static int stmt_owning_struct(struct Stmt *self, const char *typebuf)
    doubling from MAX_LABELS until CAP_LIMIT; the new rows are zeroed and
    the block is owned by the singleton, so `func_begin` only resets the count.
    Allocation failure is the only failure left (`out of memory`). */
+/* R3-2: the binding bookkeeping after a declarator's initializer: move-not-
+   copy, borrowed-view provenance, escape/leak marks, and the interface-slot
+   box. `n` already carries its initializer in `.a`. */
+static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char *typebuf, int dline, int dcol, int iline, int icol)
+{
+    int e;
+            /* L29-9: a container value is moved, never copied. A bare
+               identifier initializer naming the same container instance is a
+               copy; a function result (or `retain()`) is a move. */
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
+                && frontend::sym::ct_is_container_type(typebuf)
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
+                int vi = frontend::sym::sym_scope_find_var(self->sym, 
+                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
+                if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->cview
+                    && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, typebuf) == 0)
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                        "a container is moved, not copied; use retain() or a function result",
+                        self->sup->mem->path);
+            }
+            /* Phase 31 S23a (L31-14): a local bound from a borrowed view keeps
+               that provenance, so its later `release` is refused. An owning
+               initialiser (`from`, `{}`, `retain`, `pop`, a call result) leaves
+               the bit clear. */
+            if (frontend::sym::ct_is_container_type(typebuf)
+                || frontend::sym::ct_is_string_value_type(typebuf)) {
+                int vi = frontend::sym::sym_scope_find_var(self->sym, name);
+                if (vi >= 0) {
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->cview =
+                        frontend::parse::expr_borrow_root(self->ex,
+                                                          (*runtime::arena::arena_node(self->arena, n)).a);
+                    /* LANG-44: a container local bound from a borrowed view
+                       (`get` / `entry` / `foreach item`) must not get a
+                       scope-exit release; the emitter reads this declaration
+                       bit instead of re-deriving the provenance after the
+                       parse-time scope is gone. */
+                    if (frontend::sym::sym_scope_var_at(self->sym, vi)->cview
+                        && frontend::sym::ct_is_container_type(typebuf))
+                        (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
+                }
+            }
+            /* PH-80 SH-102: a `goto` and a local owning handle cannot be mixed
+               safely (the jump can skip the release or the initialisation), so
+               remember the declaration and refuse at `func_end`. */
+            if (!self->static_decl
+                && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
+                && (frontend::sym::ct_is_string_value_type(typebuf)
+                    || stmt_owning_struct(self, typebuf)))
+                self->f_string_local = 1;
+            /* PH-80 SH-102 (D-013 §3): a `String` / `U16String` local bound to a
+               borrowed view stays a view (no retain, no scope release); the
+               emitter reads this bit instead of re-deriving the provenance from
+               an initialiser whose variables are gone by then. LANG-29 S2 / B3
+               follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
+            if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
+                && (frontend::sym::ct_is_string_value_type(typebuf)
+                    || frontend::sym::ct_adt_from_type(typebuf) >= 0)
+                && frontend::parse::expr_borrow_root(self->ex,
+                                                     (*runtime::arena::arena_node(self->arena, n)).a))
+                (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
+            /* SH-106: the `Str` / `U16Str` counterpart. A view binding keeps
+               the lifetime class of its owner (local / temporary) so a later
+               `return` can be linted; an owning local bound to an immortal
+               literal is marked, because its release is a no-op and a view of
+               it stays valid. */
+            if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
+                int hk = self->sup->str_handle_kind(typebuf);
+                if (hk == 3 || hk == 4) {
+                    if (str_escape_op(self, 2, (*runtime::arena::arena_node(self->arena, n)).a, name,
+                                      hk, runtime::text::pos_new(iline, icol), dline, 0) != 0)
+                        return -1;
+                } else if (hk == 1 || hk == 2) {
+                    str_escape_op(self, 3, (*runtime::arena::arena_node(self->arena, n)).a, name,
+                                  hk, runtime::text::pos_new(0, 0), 0, 0);
+                }
+            }
+            /* Phase 31 S23b (L31-23): a view binding (a container, a `V *` or a
+               `MapEntry` copy) is invalidated by a later mutation of its
+               container; the table lives in the expression layer. */
+            frontend::parse::expr_view_bind(self->ex, name, (*runtime::arena::arena_node(self->arena, n)).a);
+            /* Phase 21 S2: a closure literal on the right of a function-pointer
+               declaration is bound to the declared type here; the literal is
+               checked, never emitted. */
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_CLOSURE
+                && self->ex->closure_bind((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).num,
+                                          typebuf, name) != 0)
+                return -1;
+            /* E2 / E7: a declaration whose initialiser copies an existing
+               binding is not a second binding; a local that outlives the source
+               is the store-by-name error. */
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind != N_CLOSURE
+                && check_closure_decl_init(self, n, name, dcol) != 0)
+                return -1;
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0) {
+                const char *tr;
+                int ip = 0;
+                /* A container instance whose type argument is an interface
+                   value is spelled `struct Vec_Show__iface`: the `_iface` tail
+                   alone must not turn the declaration into an interface slot,
+                   so the name has to be a declared trait. */
+                if (self->sup->iface_ref_type_text(typebuf, &tr, &ip)
+                    && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
+                    if (self->sup->expr_is_slice((*runtime::arena::arena_node(self->arena, n)).a))
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
+                            tool::sh::ct_scratch_fmt(
+                                "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
+                                tr), self->mem->path);
+                    e = self->sup->maybe_box((*runtime::arena::arena_node(self->arena, n)).a, tr, ip);
+                    if (e < 0) return -1;
+                    (*runtime::arena::arena_node(self->arena, n)).a = e;
+                }
+            }
+    return 0;
+}
+
+/* R3-2: the brace-initializer branch of `parse_decl_node`: Vec/Map
+   constructors, a positional aggregate with a method call, and the raw text
+   capture for every other aggregate. */
+static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
+{
+    int e, asi;
+                    /* local `static` tables can be long, so the text goes to the
+                       arena string pool (`aux = 1`, `num` = offset) */
+                    const char *elemtype;
+                    const char *iname;
+                    const char *entrytype;
+                    const char *mapname;
+                    const char *ktype;
+                    const char *vtype;
+                    char *raw;
+                    char *fixed;
+                    int off, k, fixedcap;
+                    if (range_vec_target_text(typebuf, &elemtype, &iname)) {
+                        /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
+                           Handled before the raw capture so the element list
+                           stays a structured expression chain. A `static`
+                           local cannot call the constructor during C static
+                           initialization, so it is refused with the global
+                           text (L31-10). */
+                        if (self->static_decl)
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
+                                "a Vec brace initializer is only supported in a local declaration",
+                                self->mem->path);
+                        e = parse_vec_brace_init(self, elemtype, iname);
+                        if (e < 0) return -1;
+                    } else if (map_brace_target_text(typebuf, &entrytype, &mapname,
+                                                     &ktype, &vtype)) {
+                        /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
+                           `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A
+                           `static` local cannot call the constructor during C
+                           static initialization (the global refusal lands in
+                           its own slice). */
+                        if (self->static_decl)
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
+                                "a Map brace initializer is only supported in a local declaration",
+                                self->mem->path);
+                        e = parse_map_brace_init(self, entrytype, mapname,
+                                                 ktype, vtype);
+                        if (e < 0) return -1;
+                    } else if (!self->static_decl && !self->for_init
+                               && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
+                               && agg_lookahead_has_method(self)
+                               && (asi = agg_struct_index(self, typebuf)) >= 0) {
+                        /* LANG-45 S1b: a flat positional list with a method
+                           call becomes structured field writes. */
+                        e = parse_struct_agg_init(self, n, asi);
+                        if (e < 0) return -1;
+                    } else {
+                    /* V29-4: a Map has no C aggregate initializer; the cursor
+                       still sits on `{`, so the refusal is positioned. */
+                    if (self->ex->container_init_check(typebuf) != 0) return -1;
+                    e = self->sup->new_node(N_RAW);
+                    if (e < 0) return -1;
+                    {
+                        /* SH-115: the raw list is still source text, but a
+                           literal item's type is decidable; judge those before
+                           the interface-field rewrite moves the bytes. */
+                        int bl = frontend::lex::lex_tokline(self->lex);
+                        int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                        if (self->sup->init_raw(&raw) != 0) return -1;
+                        if (self->sup->raw_method_call(raw))
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
+                                "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
+                                self->mem->path);
+                        if (self->ex->chk_brace_init(typebuf, raw, runtime::text::pos_new(bl, bc)) != 0)
+                            return -1;
+                        /* REV F10: the `{` source column for the template scan. */
+                        (*runtime::arena::arena_node(self->arena, e)).attr = bc;
+                    }
+                    fixed = (char *)0;
+                    fixedcap = 0;
+                    if (self->sup->rewrite_init_text(typebuf, raw, &fixed, &fixedcap) != 0) {
+                        free(fixed);
+                        return -1;
+                    }
+                    off = runtime::arena::arena_str_begin(self->arena);
+                    for (k = 0; fixed[k]; k++)
+                        if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
+                            free(fixed);
+                            return self->sup->fail("initializer is too long");
+                        }
+                    runtime::arena::arena_str_end(self->arena);
+                    free(fixed);
+                    (*runtime::arena::arena_node(self->arena, e)).num = off;
+                    (*runtime::arena::arena_node(self->arena, e)).aux = 1;
+                    }
+    return e;
+}
+
+/* R3-2: the slice-initializer branch of `parse_decl_node`. A slice is a
+   view, so its initializer is an array or another slice (never a brace list);
+   the array case becomes a `{ptr,len}` compound literal. Kept out of the
+   declaration entry so the entry stays under the W3 400-line cap. */
+static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice_elem, int dline, int dcol)
+{
+    int e;
+    int is_slice = 1;
+                    /* P-7.2: a slice is a view, so its initialiser is an array
+                       or another slice (never a brace list). The array case
+                       becomes a `{ptr,len}` compound literal; `sizeof` answers
+                       the inferred length for `T a[] = {…}` too. */
+                    int svi, off2, k2, sroot, ek;
+                    const char *raw2;
+                    const char *cname2;
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                        && frontend::lex::lex_tok_is(self->lex, "{"))
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
+                            "a slice 'T[]' has no initializer list; initialize it from an array or another slice",
+                            self->mem->path);
+                    e = self->ex->parse_expr();
+                    if (e < 0) return -1;
+                    sroot = 0;
+                    ek = (*runtime::arena::arena_node(self->arena, e)).kind;
+                    match ((NodeKind){ .tag = ek }) {
+                        NodeKind.NK_VAR() => {
+                            svi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
+                            if (svi < 0)
+                                return self->sup->fail("slice initializer is not a declared value");
+                            if (frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice) {
+                                if (strcmp(frontend::sym::sym_scope_var_at(self->sym, svi)->slice_elem, slice_elem) != 0)
+                                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                        "slice element type does not match the declaration",
+                                        self->mem->path);
+                                sroot = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_escape;
+                            } else if (frontend::sym::sym_scope_var_at(self->sym, svi)->is_array
+                                       && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_fnparam) {
+                                if (strcmp(frontend::sym::sym_scope_var_at(self->sym, svi)->type, slice_elem) != 0)
+                                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                        "slice element type does not match the array",
+                                        self->mem->path);
+                                if (strchr(frontend::sym::sym_scope_var_at(self->sym, svi)->dims, '('))
+                                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                        "slice element type does not match the array declarator",
+                                        self->mem->path);
+                                cname2 = frontend::sym::sym_scope_var_at(self->sym, svi)->cname;
+                                raw2 = runtime::text::ct_internf(
+                                         "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
+                                         cname2, cname2, cname2);
+                                if (!raw2) return self->sup->fail("out of memory");
+                                e = self->sup->new_node(N_RAW);
+                                if (e < 0) return -1;
+                                off2 = runtime::arena::arena_str_begin(self->arena);
+                                for (k2 = 0; raw2[k2]; k2++)
+                                    if (runtime::arena::arena_str_put(self->arena, raw2[k2]) != 0)
+                                        return self->sup->fail("initializer is too long");
+                                runtime::arena::arena_str_end(self->arena);
+                                (*runtime::arena::arena_node(self->arena, e)).num = off2;
+                                (*runtime::arena::arena_node(self->arena, e)).aux = 1;
+                                sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
+                                        && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_static;
+                            } else {
+                                return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                    "a slice can only be initialized from an array or another slice",
+                                    self->mem->path);
+                            }
+                        }
+                        NodeKind.NK_CALL() => {
+                            /* A callee that returns a slice is a view it owns the
+                               contract for; the direct local-array lint does not
+                               follow through a call (P-4.5 pass-through). */
+                            const char *rt = "";
+                            if (self->sup->expr_type_text(e, &rt) != 0
+                                || strcmp(rt, "struct _ct_slice") != 0)
+                                return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                    "a slice can only be initialized from an array, a slice or a slice-returning call",
+                                    self->mem->path);
+                            sroot = 0;
+                        }
+                        NodeKind.NK_SLICE_RANGE() => {
+                            if (strcmp((*runtime::arena::arena_node(self->arena, e)).text, slice_elem) != 0)
+                                return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                    "subslice element type does not match the declaration",
+                                    self->mem->path);
+                            svi = -1;
+                            if ((*runtime::arena::arena_node(self->arena, e)).a >= 0)
+                                svi = frontend::sym::sym_scope_find_var(self->sym, 
+                                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).text2);
+                            if ((*runtime::arena::arena_node(self->arena, e)).aux == 1 && svi >= 0)
+                                sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
+                                        && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_static;
+                            else if (svi >= 0)
+                                sroot = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_escape;
+                        }
+                        _ => {
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
+                                "a slice can only be initialized from an array or another slice",
+                                self->mem->path);
+                        }
+                    }
+                    if (is_slice) {
+                        int svi2 = frontend::sym::sym_scope_find_var(self->sym, name);
+                        if (svi2 >= 0) frontend::sym::sym_scope_var_at(self->sym, svi2)->slice_escape = sroot;
+                    }
+    return e;
+}
+
 impl StmtOps for Stmt {
 
     /* Does the current token start a declaration? A short name has to be
@@ -2718,7 +3037,6 @@ impl StmtOps for Stmt {
     int parse_decl_node(void)
     {
         int n, e, head, tail, base_stars, first_decl, is_fnptr, ap;
-        int asi;
         int dcol, dline;
         int iline, icol;
         int is_slice, slice_const, slice_line, slice_col;
@@ -2899,188 +3217,12 @@ impl StmtOps for Stmt {
                 if (dvi >= 0) frontend::sym::sym_scope_var_at(self->sym, dvi)->initialized = 1;
                 self->sup->lex_next();
                 if (is_slice) {
-                    /* P-7.2: a slice is a view, so its initialiser is an array
-                       or another slice (never a brace list). The array case
-                       becomes a `{ptr,len}` compound literal; `sizeof` answers
-                       the inferred length for `T a[] = {…}` too. */
-                    int svi, off2, k2, sroot, ek;
-                    const char *raw2;
-                    const char *cname2;
-                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT
-                        && frontend::lex::lex_tok_is(self->lex, "{"))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                            "a slice 'T[]' has no initializer list; initialize it from an array or another slice",
-                            self->mem->path);
-                    e = self->ex->parse_expr();
+                    e = pdn_slice_init(self, name, slice_elem, dline, dcol);
                     if (e < 0) return -1;
-                    sroot = 0;
-                    ek = (*runtime::arena::arena_node(self->arena, e)).kind;
-                    match ((NodeKind){ .tag = ek }) {
-                        NodeKind.NK_VAR() => {
-                            svi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
-                            if (svi < 0)
-                                return self->sup->fail("slice initializer is not a declared value");
-                            if (frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice) {
-                                if (strcmp(frontend::sym::sym_scope_var_at(self->sym, svi)->slice_elem, slice_elem) != 0)
-                                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                        "slice element type does not match the declaration",
-                                        self->mem->path);
-                                sroot = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_escape;
-                            } else if (frontend::sym::sym_scope_var_at(self->sym, svi)->is_array
-                                       && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_fnparam) {
-                                if (strcmp(frontend::sym::sym_scope_var_at(self->sym, svi)->type, slice_elem) != 0)
-                                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                        "slice element type does not match the array",
-                                        self->mem->path);
-                                if (strchr(frontend::sym::sym_scope_var_at(self->sym, svi)->dims, '('))
-                                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                        "slice element type does not match the array declarator",
-                                        self->mem->path);
-                                cname2 = frontend::sym::sym_scope_var_at(self->sym, svi)->cname;
-                                raw2 = runtime::text::ct_internf(
-                                         "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
-                                         cname2, cname2, cname2);
-                                if (!raw2) return self->sup->fail("out of memory");
-                                e = self->sup->new_node(N_RAW);
-                                if (e < 0) return -1;
-                                off2 = runtime::arena::arena_str_begin(self->arena);
-                                for (k2 = 0; raw2[k2]; k2++)
-                                    if (runtime::arena::arena_str_put(self->arena, raw2[k2]) != 0)
-                                        return self->sup->fail("initializer is too long");
-                                runtime::arena::arena_str_end(self->arena);
-                                (*runtime::arena::arena_node(self->arena, e)).num = off2;
-                                (*runtime::arena::arena_node(self->arena, e)).aux = 1;
-                                sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
-                                        && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_static;
-                            } else {
-                                return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                    "a slice can only be initialized from an array or another slice",
-                                    self->mem->path);
-                            }
-                        }
-                        NodeKind.NK_CALL() => {
-                            /* A callee that returns a slice is a view it owns the
-                               contract for; the direct local-array lint does not
-                               follow through a call (P-4.5 pass-through). */
-                            const char *rt = "";
-                            if (self->sup->expr_type_text(e, &rt) != 0
-                                || strcmp(rt, "struct _ct_slice") != 0)
-                                return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                    "a slice can only be initialized from an array, a slice or a slice-returning call",
-                                    self->mem->path);
-                            sroot = 0;
-                        }
-                        NodeKind.NK_SLICE_RANGE() => {
-                            if (strcmp((*runtime::arena::arena_node(self->arena, e)).text, slice_elem) != 0)
-                                return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                    "subslice element type does not match the declaration",
-                                    self->mem->path);
-                            svi = -1;
-                            if ((*runtime::arena::arena_node(self->arena, e)).a >= 0)
-                                svi = frontend::sym::sym_scope_find_var(self->sym, 
-                                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).text2);
-                            if ((*runtime::arena::arena_node(self->arena, e)).aux == 1 && svi >= 0)
-                                sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
-                                        && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_static;
-                            else if (svi >= 0)
-                                sroot = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_escape;
-                        }
-                        _ => {
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                                "a slice can only be initialized from an array or another slice",
-                                self->mem->path);
-                        }
-                    }
-                    if (is_slice) {
-                        int svi2 = frontend::sym::sym_scope_find_var(self->sym, name);
-                        if (svi2 >= 0) frontend::sym::sym_scope_var_at(self->sym, svi2)->slice_escape = sroot;
-                    }
-                } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
-                    /* local `static` tables can be long, so the text goes to the
-                       arena string pool (`aux = 1`, `num` = offset) */
-                    const char *elemtype;
-                    const char *iname;
-                    const char *entrytype;
-                    const char *mapname;
-                    const char *ktype;
-                    const char *vtype;
-                    char *raw;
-                    char *fixed;
-                    int off, k, fixedcap;
-                    if (range_vec_target_text(typebuf, &elemtype, &iname)) {
-                        /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
-                           Handled before the raw capture so the element list
-                           stays a structured expression chain. A `static`
-                           local cannot call the constructor during C static
-                           initialization, so it is refused with the global
-                           text (L31-10). */
-                        if (self->static_decl)
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                                "a Vec brace initializer is only supported in a local declaration",
-                                self->mem->path);
-                        e = parse_vec_brace_init(self, elemtype, iname);
-                        if (e < 0) return -1;
-                    } else if (map_brace_target_text(typebuf, &entrytype, &mapname,
-                                                     &ktype, &vtype)) {
-                        /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
-                           `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A
-                           `static` local cannot call the constructor during C
-                           static initialization (the global refusal lands in
-                           its own slice). */
-                        if (self->static_decl)
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                                "a Map brace initializer is only supported in a local declaration",
-                                self->mem->path);
-                        e = parse_map_brace_init(self, entrytype, mapname,
-                                                 ktype, vtype);
-                        if (e < 0) return -1;
-                    } else if (!self->static_decl && !self->for_init
-                               && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
-                               && agg_lookahead_has_method(self)
-                               && (asi = agg_struct_index(self, typebuf)) >= 0) {
-                        /* LANG-45 S1b: a flat positional list with a method
-                           call becomes structured field writes. */
-                        e = parse_struct_agg_init(self, n, asi);
-                        if (e < 0) return -1;
-                    } else {
-                    /* V29-4: a Map has no C aggregate initializer; the cursor
-                       still sits on `{`, so the refusal is positioned. */
-                    if (self->ex->container_init_check(typebuf) != 0) return -1;
-                    e = self->sup->new_node(N_RAW);
+                } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                           && frontend::lex::lex_tok_is(self->lex, "{")) {
+                    e = pdn_brace_init(self, n, typebuf);
                     if (e < 0) return -1;
-                    {
-                        /* SH-115: the raw list is still source text, but a
-                           literal item's type is decidable; judge those before
-                           the interface-field rewrite moves the bytes. */
-                        int bl = frontend::lex::lex_tokline(self->lex);
-                        int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                        if (self->sup->init_raw(&raw) != 0) return -1;
-                        if (self->sup->raw_method_call(raw))
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
-                                "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
-                                self->mem->path);
-                        if (self->ex->chk_brace_init(typebuf, raw, runtime::text::pos_new(bl, bc)) != 0)
-                            return -1;
-                        /* REV F10: the `{` source column for the template scan. */
-                        (*runtime::arena::arena_node(self->arena, e)).attr = bc;
-                    }
-                    fixed = (char *)0;
-                    fixedcap = 0;
-                    if (self->sup->rewrite_init_text(typebuf, raw, &fixed, &fixedcap) != 0) {
-                        free(fixed);
-                        return -1;
-                    }
-                    off = runtime::arena::arena_str_begin(self->arena);
-                    for (k = 0; fixed[k]; k++)
-                        if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
-                            free(fixed);
-                            return self->sup->fail("initializer is too long");
-                        }
-                    runtime::arena::arena_str_end(self->arena);
-                    free(fixed);
-                    (*runtime::arena::arena_node(self->arena, e)).num = off;
-                    (*runtime::arena::arena_node(self->arena, e)).aux = 1;
-                    }
                 } else if (self->range_init_ahead()) {
                     /* Phase 24: `= 0..n($…)` on an array declarator */
                     e = self->parse_range_init(n, typebuf);
@@ -3149,115 +3291,8 @@ impl StmtOps for Stmt {
                 }
                 (*runtime::arena::arena_node(self->arena, n)).a = e;
             }
-            /* L29-9: a container value is moved, never copied. A bare
-               identifier initializer naming the same container instance is a
-               copy; a function result (or `retain()`) is a move. */
-            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
-                && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
-                && frontend::sym::ct_is_container_type(typebuf)
-                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, 
-                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
-                if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->cview
-                    && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, typebuf) == 0)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                        "a container is moved, not copied; use retain() or a function result",
-                        self->sup->mem->path);
-            }
-            /* Phase 31 S23a (L31-14): a local bound from a borrowed view keeps
-               that provenance, so its later `release` is refused. An owning
-               initialiser (`from`, `{}`, `retain`, `pop`, a call result) leaves
-               the bit clear. */
-            if (frontend::sym::ct_is_container_type(typebuf)
-                || frontend::sym::ct_is_string_value_type(typebuf)) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, name);
-                if (vi >= 0) {
-                    frontend::sym::sym_scope_var_at(self->sym, vi)->cview =
-                        frontend::parse::expr_borrow_root(self->ex,
-                                                          (*runtime::arena::arena_node(self->arena, n)).a);
-                    /* LANG-44: a container local bound from a borrowed view
-                       (`get` / `entry` / `foreach item`) must not get a
-                       scope-exit release; the emitter reads this declaration
-                       bit instead of re-deriving the provenance after the
-                       parse-time scope is gone. */
-                    if (frontend::sym::sym_scope_var_at(self->sym, vi)->cview
-                        && frontend::sym::ct_is_container_type(typebuf))
-                        (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
-                }
-            }
-            /* PH-80 SH-102: a `goto` and a local owning handle cannot be mixed
-               safely (the jump can skip the release or the initialisation), so
-               remember the declaration and refuse at `func_end`. */
-            if (!self->static_decl
-                && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
-                && (frontend::sym::ct_is_string_value_type(typebuf)
-                    || stmt_owning_struct(self, typebuf)))
-                self->f_string_local = 1;
-            /* PH-80 SH-102 (D-013 §3): a `String` / `U16String` local bound to a
-               borrowed view stays a view (no retain, no scope release); the
-               emitter reads this bit instead of re-deriving the provenance from
-               an initialiser whose variables are gone by then. LANG-29 S2 / B3
-               follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
-            if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
-                && (frontend::sym::ct_is_string_value_type(typebuf)
-                    || frontend::sym::ct_adt_from_type(typebuf) >= 0)
-                && frontend::parse::expr_borrow_root(self->ex,
-                                                     (*runtime::arena::arena_node(self->arena, n)).a))
-                (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
-            /* SH-106: the `Str` / `U16Str` counterpart. A view binding keeps
-               the lifetime class of its owner (local / temporary) so a later
-               `return` can be linted; an owning local bound to an immortal
-               literal is marked, because its release is a no-op and a view of
-               it stays valid. */
-            if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
-                int hk = self->sup->str_handle_kind(typebuf);
-                if (hk == 3 || hk == 4) {
-                    if (str_escape_op(self, 2, (*runtime::arena::arena_node(self->arena, n)).a, name,
-                                      hk, runtime::text::pos_new(iline, icol), dline, 0) != 0)
-                        return -1;
-                } else if (hk == 1 || hk == 2) {
-                    str_escape_op(self, 3, (*runtime::arena::arena_node(self->arena, n)).a, name,
-                                  hk, runtime::text::pos_new(0, 0), 0, 0);
-                }
-            }
-            /* Phase 31 S23b (L31-23): a view binding (a container, a `V *` or a
-               `MapEntry` copy) is invalidated by a later mutation of its
-               container; the table lives in the expression layer. */
-            frontend::parse::expr_view_bind(self->ex, name, (*runtime::arena::arena_node(self->arena, n)).a);
-            /* Phase 21 S2: a closure literal on the right of a function-pointer
-               declaration is bound to the declared type here; the literal is
-               checked, never emitted. */
-            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
-                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_CLOSURE
-                && self->ex->closure_bind((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).num,
-                                          typebuf, name) != 0)
+            if (pdn_bind_local(self, n, name, typebuf, dline, dcol, iline, icol) != 0)
                 return -1;
-            /* E2 / E7: a declaration whose initialiser copies an existing
-               binding is not a second binding; a local that outlives the source
-               is the store-by-name error. */
-            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
-                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind != N_CLOSURE
-                && check_closure_decl_init(self, n, name, dcol) != 0)
-                return -1;
-            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0) {
-                const char *tr;
-                int ip = 0;
-                /* A container instance whose type argument is an interface
-                   value is spelled `struct Vec_Show__iface`: the `_iface` tail
-                   alone must not turn the declaration into an interface slot,
-                   so the name has to be a declared trait. */
-                if (self->sup->iface_ref_type_text(typebuf, &tr, &ip)
-                    && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
-                    if (self->sup->expr_is_slice((*runtime::arena::arena_node(self->arena, n)).a))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
-                            tool::sh::ct_scratch_fmt(
-                                "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
-                                tr), self->mem->path);
-                    e = self->sup->maybe_box((*runtime::arena::arena_node(self->arena, n)).a, tr, ip);
-                    if (e < 0) return -1;
-                    (*runtime::arena::arena_node(self->arena, n)).a = e;
-                }
-            }
             /* a static local is deliberately not tracked: it outlives the scope,
                so neither a leak warning nor AutoDrop applies (D-4) */
             if (!self->static_decl && self->mem->leak_active && self->sup->leak_decl(n) != 0) return -1;
