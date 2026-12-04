@@ -1248,6 +1248,17 @@ else
     bad "sh130/emit-modes" "$(cat "$work/sh130.out" "$work/sh130.err" | tail -n 12)"
 fi
 
+# CI-18 / SH-135: the keep-set may drop a built-in definition but must not keep
+# its `static` prototype: a declaration without a definition in the same
+# translation unit is GCC's `declared 'static' but never defined` warning
+# (clang stays silent). The fixture fails on that shape compiler-independently,
+# so it guards the `--emit-c` and default-build products on both hosts.
+if bash test/ast/sh135_default_trim.sh "$work/ct-ast" >"$work/sh135.out" 2>"$work/sh135.err"; then
+    ok "sh135/default-trim"
+else
+    bad "sh135/default-trim" "$(cat "$work/sh135.out" "$work/sh135.err" | tail -n 12)"
+fi
+
 if bash test/ast/sh113_builtin_live.sh "$work/ct-ast" >"$work/sh113.out" 2>"$work/sh113.err"; then
     ok "sh113/builtin-live"
 else
