@@ -1,6 +1,6 @@
 # REF-1 — selfhost 重构 W0–W6（维护工作流，不占 phase、不 bump）
 
-> **状态：W0 已收口；W1「P0 交付」已达成；W2 进行中。**
+> **状态：W0 已收口；W1「P0 交付」已达成；W2「P1 交付」已达成。**
 > **REF-1 是维护工作流，不占 phase、不 bump 版本；当前版本保持 `1.3.1`。**
 > **性质**：REF-1 是 selfhost 重构（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（工作流口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
@@ -41,7 +41,7 @@
 | --- | --- | --- | --- | --- | --- |
 | S0 | W0 | 五份治理物（D-040 / J-1 / J-8 / J-11 / J-12）+ 卡 + 账本行 + roadmap 行 | 文档存在、`g1` 识别、`check-docs` 绿；J-12 W0 行签齐 | S | `no-test: 纯文档治理，无可执行行为（T-7 例外，需 EDITOR/REVIEW 签）` |
 | S1 | W1 P0 | `program` 抽出；`emit` 去 `frontend::module`；`module.toml` + 递归 `module_check`；`fn_size` 前缀/直读脚本 | 方案 §4 P0 的 6 条命令；E5-2 | M | 已交付（2026-12-05；D-041/D-042/D-043） |
-| S2 | W2 P1 | `SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 对外面 | J-5 三件；直读 ≤8,400；E5-3 | M | 红证按 R2-* |
+| S2 | W2 P1 | `SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 对外面 | J-5 三件；直读 ≤8,400；E5-3 | M | 已交付（2026-12-05；D-044/D-045） |
 | S3 | W3 P2 | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；`chk_*`/`Memory` 拔出 | J-7 三件；直读 ≤7,000；E5-4 | M | 红证按 R3-* |
 | S4 | W4 P3 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 直读 ≤5,500；`check-seed` 两轮；E5-5 | M | 红证按 R4-* |
 | S5 | W5 P4 | `lw_expr_body`/`em_expr_mcall` 拆分；`Emitter`/`Lower` 拆分；`g_lir_out` 归零 | 直读 ≤3,000；goldens；E5-6 | M | 红证按 R5-* |
