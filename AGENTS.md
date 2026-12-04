@@ -463,7 +463,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | Issue 台账 | `issues/<area>/<id>.md`；id 前缀 `SH-`（缺陷）、`TEST-`、`DOC-`、`CI-`、`PKG-` |
 | 决策记录 | `docs/decisions/D-<n>.md`；phase 决策写 `docs/design/*.md`（`D<phase>-<n>`） |
 | 版本落点 | `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（SH-119 S3 后唯一源码落点）；另 `README.md` / `docs/README.md` / `AGENTS.md` 当前版本与 `docs/history/phase-log.md` 版本记录 |
-| 偏离项 | 见 0.3（`version-minor-offset`；`single-session-workflow`；`fix-tags`） |
+| 偏离项 | 见 0.3（`version-minor-offset`；`single-session-workflow`；`fix-tags`；`readme-size-500`） |
 
 #### 0.2 话术路由
 
@@ -528,6 +528,15 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
     理由: 用户 2026-11-14 明确要求「fix 也打 tag」，便于按 PATCH 定位与回滚。
     收敛: 长期有效；每个 fix 一个 tag，tag 指向该 fix 的提交。
     签字: 用户已批准（2026-11-14）
+
+`deviation: readme-size-500`
+
+    日期: 2026-12-05
+    条款: §6.4 G4「单份文档 ≤300 行」
+    现状: 根 README 365 行、README.en.md 400 行；仅根 README 例外，上限 500 行。
+    理由: 用户 2026-12-05 明确指示 README 上限改为 500；保留首页能力/样例/兼容信息。
+    收敛: 仅根 README.md / README.en.md；其他文档仍按 300；超过 500 另议。
+    签字: 用户已批准（2026-12-05）
 
 `deviation: single-session-workflow`
 
