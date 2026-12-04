@@ -325,6 +325,8 @@ static __attribute__((unused)) int ct_tr_names_add_calls(struct frontend_module_
 static __attribute__((unused)) int ct_tr_word_in(const char *, int, const char *);
 static __attribute__((unused)) void ct_tr_items_free(struct frontend_module_ct_tr_item *, int);
 static __attribute__((unused)) int ct_tr_parse(const char *, int, struct frontend_module_ct_tr_item * *, int *);
+static __attribute__((unused)) int ct_tr_static_fn_proto(const char *, int, const char *);
+static __attribute__((unused)) int ct_tr_items_have_def(struct frontend_module_ct_tr_item *, int, const char *);
 static __attribute__((unused)) int ct_tr_vtable_bounds(const char *, int, const char * *, const char * *);
 static __attribute__((unused)) int ct_tr_vtable_entry(const char *, const char *, const char * *, int *, const char * *, int *);
 static __attribute__((unused)) int ct_tr_vtable_values(const char *, int, struct frontend_module_ct_tr_names *, struct frontend_module_ct_tr_names *);
@@ -2155,7 +2157,87 @@ static __attribute__((unused)) int ct_tr_parse(const char * src, int n, struct f
     (*nout) = cnt;
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1678 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1683 */
+static __attribute__((unused)) int ct_tr_static_fn_proto(const char * text, int len, const char * name) {
+    int i = 0;
+    int end;
+    int paren = 0;
+    int brace = 0;
+    if (((((!text) || (len <= 0)) || (!name)) || (!name[0])))     {
+        return 0;
+    }
+    while (((i < len) && ct_amal_space((unsigned char)(text[i]))))     {
+        i++;
+    }
+    if ((((i + 7) > len) || (strncmp((text + i), "static ", 7) != 0)))     {
+        return 0;
+    }
+    end = len;
+    while (((end > i) && ct_amal_space((unsigned char)(text[(end - 1)]))))     {
+        end--;
+    }
+    if (((end <= i) || (text[(end - 1)] != ';')))     {
+        return 0;
+    }
+    i += 7;
+    while (i < end)     {
+        int j;
+        int k;
+        if (text[i] == '{')         {
+            brace = 1;
+            break;
+        }
+        if (text[i] != '(')         {
+            i++;
+            continue;
+        }
+        j = i;
+        while (((j > 0) && ct_amal_space((unsigned char)(text[(j - 1)]))))         {
+            j--;
+        }
+        k = j;
+        while (((k > 0) && ct_amal_ident((unsigned char)(text[(k - 1)]))))         {
+            k--;
+        }
+        if ((((j - k) == 13) && (strncmp((text + k), "__attribute__", 13) == 0)))         {
+            int depth = 0;
+            for (; i < end; i++)             {
+                if (text[i] == '(')                 {
+                    depth++;
+                }
+                else                 {
+                    if (text[i] == ')')                     {
+                        depth--;
+                        if (depth == 0)                         {
+                            i++;
+                            break;
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+        if ((((j - k) == (int)(strlen(name))) && (strncmp((text + k), name, (size_t)((j - k))) == 0)))         {
+            paren = 1;
+        }
+        i++;
+    }
+    return (paren && (!brace));
+}
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1731 */
+static __attribute__((unused)) int ct_tr_items_have_def(struct frontend_module_ct_tr_item * items, int cnt, const char * name) {
+    int i;
+    if (((!name) || (!name[0])))     {
+        return 0;
+    }
+    for (i = 0; i < cnt; i++)     {
+        if ((((items[i].kind == 2) && items[i].is_def) && (strcmp(items[i].name, name) == 0)))         {
+            return 1;
+        }
+    }
+    return 0;
+}
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1744 */
 static __attribute__((unused)) int ct_tr_vtable_bounds(const char * text, int len, const char * * open, const char * * close) {
     const char * eq = 0;
     const char * brace = 0;
@@ -2200,7 +2282,7 @@ static __attribute__((unused)) int ct_tr_vtable_bounds(const char * text, int le
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1703 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1769 */
 static __attribute__((unused)) int ct_tr_vtable_entry(const char * start, const char * end, const char * * slot, int * slot_len, const char * * value, int * value_len) {
     const char * dot = 0;
     const char * eq = 0;
@@ -2257,7 +2339,7 @@ static __attribute__((unused)) int ct_tr_vtable_entry(const char * start, const 
     (*value_len) = (int)((e - s));
     return 1;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1731 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1797 */
 static __attribute__((unused)) int ct_tr_vtable_values(const char * text, int len, struct frontend_module_ct_tr_names * calls, struct frontend_module_ct_tr_names * values) {
     const char * open;
     const char * close;
@@ -2314,7 +2396,7 @@ static __attribute__((unused)) int ct_tr_vtable_values(const char * text, int le
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1766 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1832 */
 static __attribute__((unused)) int ct_tr_vtable_pruned(const char * text, int len, struct frontend_module_ct_tr_names * calls) {
     const char * open;
     const char * close;
@@ -2372,7 +2454,7 @@ static __attribute__((unused)) int ct_tr_vtable_pruned(const char * text, int le
     }
     return (kept < total);
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1800 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1866 */
 static __attribute__((unused)) int ct_tr_vtable_rewrite(const char * text, int len, struct frontend_module_ct_tr_names * calls, struct frontend_module_ct_amal_buf * out) {
     const char * open;
     const char * close;
@@ -2450,7 +2532,7 @@ static __attribute__((unused)) int ct_tr_vtable_rewrite(const char * text, int l
     }
     return ct_ab_put(out, close, (int)(((text + len) - close)));
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1845 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1911 */
 static __attribute__((unused)) int ct_tr_trim_core(const char * src, int n, char * * root_files, int nroot_files, const char * root_text, int root_len, int vt_only, struct frontend_module_ct_amal_buf * out) {
     struct frontend_module_ct_tr_item * items = 0;
     struct frontend_module_ct_tr_names roots;
@@ -2537,6 +2619,9 @@ static __attribute__((unused)) int ct_tr_trim_core(const char * src, int n, char
         if ((!vt_only))         {
             for (i = 0; i < cnt; i++)             {
                 if ((keep[i] || items[i].is_vtable))                 {
+                    continue;
+                }
+                if (((((!items[i].is_def) && items[i].name[0]) && ct_tr_static_fn_proto((src + items[i].start), items[i].len, items[i].name)) && (!ct_tr_items_have_def(items, cnt, items[i].name))))                 {
                     continue;
                 }
                 if ((((((items[i].kind != 2) || items[i].is_type) || items[i].is_forward) || (!items[i].name[0])) || ct_tr_names_has((&roots), items[i].name)))                 {
@@ -2749,7 +2834,7 @@ static __attribute__((unused)) int ct_tr_trim_core(const char * src, int n, char
         ct_tr_items_free(items, cnt);
         return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2045 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2120 */
 static __attribute__((unused)) int ct_tr_trim_file_rt(const char * path, char * * roots, int nroots, const char * root_text, int root_len, int * changed) {
     char * src = 0;
     int n = 0;
@@ -2773,11 +2858,11 @@ static __attribute__((unused)) int ct_tr_trim_file_rt(const char * path, char * 
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2068 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2143 */
 int ct_frontend_module_ct_amalgam_trim_runtime(const char * path, char * * roots, int nroots, const char * root_text, int root_len) {
     return ct_tr_trim_file_rt(path, roots, nroots, root_text, root_len, 0);
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2094 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2169 */
 int ct_frontend_module_ct_amalgam_trim_units(char * * files, int nfiles, int * groups, char * * roots, int nroots) {
     char * * rf;
     int round;
@@ -2817,7 +2902,7 @@ int ct_frontend_module_ct_amalgam_trim_units(char * * files, int nfiles, int * g
     free(rf);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2126 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2201 */
 int ct_frontend_module_ct_amalgam_trim_vtables(const char * path, char * * roots, int nroots) {
     char * src = 0;
     int n = 0;
@@ -2850,7 +2935,7 @@ int ct_frontend_module_ct_amalgam_trim_vtables(const char * path, char * * roots
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2154 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2229 */
 int ct_frontend_module_ct_amalgam_trim_single(const char * path) {
     const char * marker = "/* ---- ct runtime (lib/core) ---- */";
     char * src = 0;

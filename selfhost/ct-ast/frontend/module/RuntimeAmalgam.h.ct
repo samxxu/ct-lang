@@ -1678,6 +1678,72 @@ static int tr_parse(const char *src, int n, struct ct_tr_item **out, int *nout)
     return 0;
 }
 
+/* CI-18: 1 when this item is a bare `static` function declaration (a
+   prototype). A static function can only be called from its own translation
+   unit, so a prototype whose definition the same keep-set dropped is dead
+   text: GCC reports it as "declared 'static' but never defined"
+   (`-Wunused-function`), while clang stays silent. The caller checks
+   `is_def`, so an initialised static object is never mistaken for one. */
+static int tr_static_fn_proto(const char *text, int len, const char *name)
+{
+    int i = 0, end, paren = 0, brace = 0;
+
+    if (!text || len <= 0 || !name || !name[0]) return 0;
+    while (i < len && amal_space((unsigned char)text[i])) i++;
+    if (i + 7 > len || strncmp(text + i, "static ", 7) != 0) return 0;
+    end = len;
+    while (end > i && amal_space((unsigned char)text[end - 1])) end--;
+    if (end <= i || text[end - 1] != ';') return 0;
+    i += 7;
+    while (i < end) {
+        int j, k;
+
+        if (text[i] == '{') { brace = 1; break; }
+        if (text[i] != '(') { i++; continue; }
+        j = i;
+        while (j > 0 && amal_space((unsigned char)text[j - 1])) j--;
+        k = j;
+        while (k > 0 && amal_ident((unsigned char)text[k - 1])) k--;
+        if (j - k == 13 && strncmp(text + k, "__attribute__", 13) == 0) {
+            /* skip the whole attribute argument list: its `(` is not a
+               function declarator, so `static const struct V v
+               __attribute__((unused));` is an object, not a prototype. */
+            int depth = 0;
+
+            for (; i < end; i++) {
+                if (text[i] == '(') depth++;
+                else if (text[i] == ')') {
+                    depth--;
+                    if (depth == 0) { i++; break; }
+                }
+            }
+            continue;
+        }
+        /* the declarator is a function only when the token before `(` is the
+           item's own name; `static void (*fp)(void);` is an object. */
+        if (j - k == (int)strlen(name)
+            && strncmp(text + k, name, (size_t)(j - k)) == 0)
+            paren = 1;
+        i++;
+    }
+    return paren && !brace;
+}
+
+/* 1 when `name` also has a definition item in this same source. The DCE keeps
+   a declaration only beside its definition; a static declaration without one
+   is an orphan, not a cross-unit reference. */
+static int tr_items_have_def(struct ct_tr_item *items, int cnt, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return 0;
+    for (i = 0; i < cnt; i++)
+        if (items[i].kind == 2 && items[i].is_def
+            && strcmp(items[i].name, name) == 0)
+            return 1;
+    return 0;
+}
+
 /* Locate the initialiser of a vtable item. 1 = found. */
 static int tr_vtable_bounds(const char *text, int len,
                             const char **open, const char **close)
@@ -1900,6 +1966,15 @@ static int tr_trim_core(const char *src, int n,
         if (!vt_only) {
             for (i = 0; i < cnt; i++) {
                 if (keep[i] || items[i].is_vtable) continue;
+                /* CI-18: a static prototype whose definition is gone (or was
+                   never in this file) must not survive the keep-set. Keeping
+                   it makes GCC warn for a declaration no translation unit can
+                   define; a call would be an error anyway. */
+                if (!items[i].is_def && items[i].name[0]
+                    && tr_static_fn_proto(src + items[i].start, items[i].len,
+                                          items[i].name)
+                    && !tr_items_have_def(items, cnt, items[i].name))
+                    continue;
                 if (items[i].kind != 2 || items[i].is_type || items[i].is_forward
                     || !items[i].name[0] || tr_names_has(&roots, items[i].name)) {
                     if (item_copy(src, items[i].start, items[i].len, &t) != 0) { rc = -1; goto done; }
