@@ -171,3 +171,120 @@ run-clang-tidy -p .temp/bootstrap-review/compile_commands.json \
 - **不要 brew 装** `valgrind`/`perf`；用 Podman/Linux 或 macOS 替代；
 - 装完后建议重新跑一次 `cppcheck` + `scan-build` + 代表样例 valgrind，再把新结果并入评审报告；
 - 本简报只给安装/使用方案，不修改任何源码。
+
+## 8. 2026-12-05 实测补充
+
+### 8.1 已安装 / 缺失
+
+| 工具 | 状态 |
+| --- | --- |
+| `cppcheck` | ✅ `/opt/homebrew/bin/cppcheck`（2.22.0） |
+| `bear` | ✅ 4.3.0 |
+| `hyperfine` | ✅ 2.0.0 |
+| `bloaty` | ✅ 1.1 |
+| `clang-tidy` / `scan-build` | ✅ 在 `/opt/homebrew/opt/llvm/bin`，但不在 PATH |
+| `qemu-system-arm` | ✅ QEMU 11.1.3 |
+| `renode` | ✅ 1.17.0 |
+| `arm-none-eabi-gcc` | ✅ |
+| `openocd` / `st-flash` / `picotool` / `probe-rs` | ✅ |
+| `valgrind` | ❌ macOS 无原生支持 |
+| `perf` | ❌ macOS 无原生支持 |
+| Podman machine | ⚠️ CLI 有，VM/socket 未启动；agent 沙箱内无法创建 lockfile |
+
+### 8.2 Podman：先启动 machine，再拉镜像
+
+在**普通终端**（不是 agent 沙箱）执行：
+
+```sh
+podman machine list
+podman machine start          # 已有 machine
+# 只有 list 为空时才需要：
+# podman machine init
+
+podman pull docker.io/library/ubuntu:24.04
+podman images
+```
+
+当前 agent 内 `podman images` 失败是 socket 未连上，不是没有镜像；启动 machine 后再看。valgrind/perf 容器需要这个 Ubuntu 镜像，并额外 `apt-get install valgrind`（或 `linux-perf`）。
+
+### 8.3 更多可用的模拟硬件
+
+**不需要买板**，QEMU 当前支持：
+
+```sh
+qemu-system-arm -M help | grep -E 'b-l475e|microbit|mps2|netduino|lm3s'
+
+# Cortex-M3（现有测试）
+qemu-system-arm -M lm3s6965evb ...
+
+# Cortex-M4 / STM32L4 Discovery
+qemu-system-arm -M b-l475e-iot01a ...
+
+# Cortex-M0 / nRF51
+qemu-system-arm -M microbit ...
+
+# Cortex-M3/M4 MPS2
+qemu-system-arm -M mps2-an385 ...
+qemu-system-arm -M mps2-an386 ...
+```
+
+Renode 已有 STM32F4 Discovery 模型；运行方式：
+
+```sh
+# 普通终端（host 模式）
+CT_C_BOUNDARY=allow RENODE_MODE=host \
+  bash test/baremetal-renode/run.sh ./.temp/bootstrap-review/ct-base
+
+# 或 Podman（先 podman machine start）
+CT_C_BOUNDARY=allow RENODE_MODE=podman RENODE_ALLOW_SLOW=1 \
+  bash test/baremetal-renode/run.sh ./.temp/bootstrap-review/ct-base
+```
+
+agent 内 host 模式会被 sandbox 的 JIT/user-dir 权限挡住；这是环境限制，不是固件失败。
+
+### 8.4 真实硬件（需要购买，不是 brew 能装）
+
+| 板卡 | 用途 | 工具链 |
+| --- | --- | --- |
+| STM32F4 Discovery / Nucleo-F407 | Cortex-M4、UART/GPIO/ISR/DMA | `brew install arm-none-eabi-gcc open-ocd stlink`，`openocd -f board/stm32f4discovery.cfg` / `st-flash` |
+| nRF52840 DK | Cortex-M4 + BLE | `probe-rs`（已装）/ `openocd` |
+| Raspberry Pi Pico (RP2040) | Cortex-M0+ | `picotool`（已装）/ `openocd` |
+| ESP32 DevKit | Wi-Fi/BLE | `python3 -m pip install --user esptool` + `esptool.py` |
+| STM32L475 IoT Node | QEMU 有模型，也可买实物 | 同上 |
+
+真实板不是本次评审的必要条件；先用 QEMU/Renode 过 pre-pilot，再买一块 STM32F4 或 Pico 做真实 UART/GPIO/ISR 验证即可。
+
+### 8.5 ASan leak detection 替代
+
+macOS ASan 不支持 LeakSanitizer；可选：
+
+1. **Linux 容器 + ASan**（推荐）：容器内重新编译 Linux 版 `ct`，`ASAN_OPTIONS=detect_leaks=1`；
+2. **Linux 容器 + valgrind**：`--leak-check=full`；
+3. macOS `leaks --atExit -- ./.temp/bootstrap-review/ct-base -v`：能跑，但当前系统提示 “not debuggable”，结果只能作弱证据；
+4. macOS Instruments / `MallocStackLogging`：图形化，适合交互排查，不适合 CI。
+
+容器命令：
+
+```sh
+podman run --rm --platform linux/arm64 \
+  -v "$PWD:/src:ro" -w /tmp ubuntu:24.04 bash -lc '
+    set -eu
+    apt-get update
+    apt-get install -y gcc valgrind
+    cp -R /src /tmp/ct && cd /tmp/ct
+    cc -std=c99 -g -O0 -fsanitize=address \
+       -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o /tmp/ct-asan
+    ASAN_OPTIONS=detect_leaks=1 /tmp/ct-asan -v
+  '
+```
+
+### 8.6 全量 check-ast / fuzz
+
+初轮报告按“风险驱动 + 时间预算”抽样，未跑全量；不是不能跑，是为了先交付高置信发现。已在本轮启动：
+
+```sh
+bash selfhost/check-ast.sh
+bash test/fuzz/run.sh
+```
+
+两者都在后台运行；完成后会把结果补进主报告。
