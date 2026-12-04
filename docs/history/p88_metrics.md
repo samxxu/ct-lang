@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1622 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49169 emitted_after=127515 io_cap=2048
+     emitted_before=49169 emitted_after=127603 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -485,6 +485,10 @@
       超长行被截断记忆两处一并修）；`Module.h.ct` +57 行，发射 C
       127487 -> 127515（+28，仅编译器自身源码；用户语料、25 goldens、
       自举两轮与 seed 两轮不变，切片清单仍为 76)
+     (CI-18 / E31-12 后复测：DCE 的 `tr_static_fn_proto` / `tr_items_have_def`
+      丢弃无同 TU 定义的 static 函数原型，`const_key_fold` 的不透明导出类型
+      检查 +8 行；发射 C 127515 -> 127603（+88，仅编译器自身源码；用户语料、
+      25 goldens 与 seed 两轮不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单
