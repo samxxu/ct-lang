@@ -5,7 +5,7 @@
 | 席位 | REQ 起草红线与发布口径；ARCH 提供迁移面；EDITOR 签收 |
 | 性质 | 施工前的治理物；把“允许暂时红”与“允许发布”写成可核对的表，**不是**放宽门禁 |
 | 基线 | `v1.3.1` 已发布（tag `v1.3.1` → `2d444630f`）；REF-1 W0 已收口（2026-12-04），W1 P0 交付待签收（REVIEW 2026-12-05 通过） |
-| 依据 | [REF-1 方案 §4/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线](../planning/selfhost-refactor-roadmap.md) · [D-040](../decisions/D-040.md) · [v1-PH-5 卡](../phases/v1-PH-5/card.md) · [J-1 spec](ref1-j1-spec.md) |
+| 依据 | [REF-1 方案 §4/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线](../planning/selfhost-refactor-roadmap.md) · [D-040](../decisions/D-040.md) · [REF-1 卡](ref1-workstream.md) · [J-1 spec](ref1-j1-spec.md) |
 | 不占位 | 不 bump 版本；不宣告任何 wave 已完成；J-8/J-11/J-12 未签收前 W1 不得开工 |
 
 ## 1 J-8 红灯窗口
@@ -78,11 +78,11 @@
 
 ### 2.1 规则
 
-1. **REF-1 各波不 bump 版本**；版本只在 phase 收口（W6 → `v1.5.0`）移动一次。
+1. **REF-1 各波不 bump 版本**；版本只在 phase 收口（W6 → `不 bump`）移动一次。
 2. **同一批生成物不得并行**：发布窗口与 wave 若会改同一批 `.ct`/golden/seed，发布优先；
    wave 暂停新提交，发布会话收口后再继续。
 3. `1.4.0` **不发布**（`v1-PH-4` 冻结，范围已并入 `v1.3.1`）；`1.5.0` 是 REF-1 的唯一收口版本，
-   且需要 [v1-PH-5 卡 §5](../phases/v1-PH-5/card.md) 的 V-1 待签 deviation 先签字。
+   且不需要 V-1 版本偏离；`v1-PH-4` 冻结但 1.4.0 保留，不跳过。
 4. `1.3.x` hotfix 在 REF-1 期间默认暂停；只有“线上 P0 且不触碰 wave 冻结文件”才允许，
    由 REQ 填矩阵行、EDITOR 签收、DEV 确认路径无交集后放行。
 5. 每次开工一个 wave 前，REQ 在矩阵对应行签字；未签字 = 禁止开工（R0 条文的执行口径）。
@@ -138,7 +138,7 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 | W3 P2 | `grammar`/`semantics` 边界 + J-7 三件 | 待派 | 待签（J-7 三组命令） | 待签 | — | 待签（诊断逐字） | 未开工 |
 | W4 P3 | `symbols`/`tir`/`diag` + 调用形 | 待派 | 待签 | 待签 | — | 待签（seed 两轮） | 未开工 |
 | W5 P4 | `emit`/`lir` + 打印器归位 + `g_lir_out`=0 | 待派 | 待签（goldens/seed） | 待签 | — | 待签（golden 逐条） | 未开工 |
-| W6 P5 | 全量 DoD + G1 交付 + `v1.5.0` | 待派 | 待签（§2 全量） | 待签（范围） | 待签（版本/收口） | 待签（终局命名） | 未开工 |
+| W6 P5 | 全量 DoD + G1 交付（不 bump） | 待派 | 待签（§2 全量） | 待签（范围） | 待签（收口） | 待签（终局命名） | 未开工 |
 
 > **DEV 备注（W1，2026-12-04）**：R1-1/R1-2 改变 `.ct` 的 namespace 与路径，编译器自举发射的 C
 > 不再逐字节不变（用户语料产物仍逐字节相同）。按 [D-022](../decisions/D-022.md) 的生成方式用 `gen-seed.sh` 重钉 seed（D-022 的「只发版重钉」
@@ -163,13 +163,13 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 
 ## 4 未决与待签
 
-- **W0 签收（2026-12-04）**：REVIEW 独立复核通过；VERIFY 复算 J-1/J-4；EDITOR 签 D-040 范围与证据；REQ 签 v1-PH-5 卡与账本行。W0 已收口，W1 可开工。
+- **W0 签收（2026-12-04）**：REVIEW 独立复核通过；VERIFY 复算 J-1/J-4；EDITOR 签 D-040 范围与证据；REQ 签 REF-1 卡与账本行。W0 已收口，W1 可开工。
 - **W1「P0 交付」（2026-12-05）**：REVIEW 独立复核；VERIFY 复跑 32/0 与红证；EDITOR 签 D-041/D-043；REQ 签卡与账本。W2 可开工。
 - **签收方式说明**：本仓单会话（`single-session-workflow` deviation）；上述三行由独立复核证据 + 用户 2026-12-04 批准记录支撑，属记录分离，不冒充自然人逐字签名。
 - **REVIEW 复核（2026-12-04）**：独立复算 J-1 的 1,243 import / 94 namespace（17 唯一值）/ 35 工具路径（10 文件）/ 95 单元 / 21 目录 / 97,944 总行 / 86,477 代码行、1,803 个函数（最大 909/866/660）、四类直读 8,746（occurrence 9,852）与 7+14 行注释多计，全部复现；`6761f225f` 的 86,422 与 `2d444630f` 的 3 文件 +116/−48 漂移复现。门禁 `check-docs`、`g0`、`g1`、`g4`、`g5`、`g6`、`g8` 全绿（`g0` 块体逐字比对因 `sync-agents.sh` 不在场按规范 skip，非红）。
 - **W1 复核（2026-12-05）**：REVIEW 独立复跑（[报告 §10](ref1-w1-report.md)）：`Module` 方法 50、`types.tsv` 218（`--expect 108` 如实红）、REF-1 32/0、check-all 10 道、`check-seed` 99+101 两轮、D-041 import 面与 1,020/0 反边、D-042 391/391 逐文件哈希、T-4 六边界 6/6 `REVERT-OK`、`g0/g1/g4/g6/g8/g9` 逐条 rc=0。判定 **W1「P0 交付」通过**；报告 §3/§8 的 rebase 前旧 sha 已按实际链更正（映射见 §10.3）。REVIEW 行已签；VERIFY/EDITOR/REQ 与用户补签未齐，**不得写 W1 收口**。
 - **W1 未决口径（2026-12-05）**：裸 `module_check --check --recursive` 仍报 8 条 pinned 环边（W3 债），W1 判绿用 `--baseline tools/ref1-module-baseline.tsv`；J-1 §2.2-3 的「无环」与卡面 E5-2 的裸命令需 EDITOR/REQ 确认口径，建议 W2 前补 decision（[报告 §10.4](ref1-w1-report.md)）。
-- **V-1 deviation**：`1.4.0` 空位、`1.5.0` 收口见 [v1-PH-5 卡 §5](../phases/v1-PH-5/card.md)；
+- **V-1 deviation**：`1.4.0` 空位、`1.5.0` 收口见 [REF-1 卡 §5](ref1-workstream.md)；
   未签前 W6 不得 bump `1.5.0`。
 - **J-11 行**：W1–W6 每行开工前由 REQ 签；本文件只给矩阵与规则，不代签。W1 已实施，但本文件未见 W1 行独立签字记录，待 REQ 确认/补签。
 - **J-8 窗口**：`RW-W3-1`、`RW-W5-1` 等只在开窗时登记实际提交；本文件只给预期，不预填 sha。

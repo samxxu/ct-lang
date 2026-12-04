@@ -2,7 +2,7 @@
 
 > 中文 · 性质：**W1 交付证据 + REV 阻断项闭环**（DEV 起草；VERIFY 认定红证、EDITOR 签范围、REVIEW 独立复核）。
 > 基线 `aaa99bbe0`（发布代码侧 `2d444630f`，v1.3.1）；本波**不 bump 版本、不 tag、不 push**。
-> 卡：[v1-PH-5](../phases/v1-PH-5/card.md)；规格：[J-1](ref1-j1-spec.md)；治理：[J-8/J-11/J-12](ref1-governance.md)；
+> 卡：[REF-1](ref1-workstream.md)；规格：[J-1](ref1-j1-spec.md)；治理：[J-8/J-11/J-12](ref1-governance.md)；
 > 偏差：[D-041](../decisions/D-041.md)（Boundary）、[D-042](../decisions/D-042.md)（seed 重钉）。
 >
 > **本版（REV 复核轮，2026-12-04）**：修正首版的 sha 链、红证 baseline、p88 pin 与门禁复跑口径；
@@ -22,7 +22,7 @@ W1 P0 的代码与门禁交付已完成：`program/` 与 `build/` 落位，`emit
 （W1 上限 50），`types.tsv` 以 **218** 行实际清单落位（108 是 W6/G1 目标分解）。
 
 **未闭环（不得写成已签）**：J-12 的 VERIFY/EDITOR/REQ 三行、D-042 的 EDITOR 范围、
-`v1-PH-5` 卡 §5 的 `ref1-skip-1.4.0` 用户签字（W6 前）。D-041 的 EDITOR 范围/证据与 D-042 的
+REF-1 不 bump，无 V-1 偏离；1.4.0 保留（W6 前确认）。D-041 的 EDITOR 范围/证据与 D-042 的
 REV 逐文件认定已由 REVIEW 复核轮按证据登记（§10）；VERIFY 的独立认定仍未做。本报告 §9 逐条列出。
 
 ## 1 REV 阻断项闭环（逐条）
@@ -461,7 +461,7 @@ rebase 前同树提交，映射见 §10.3。
 | 3 | W1 独立复核 | REVIEW | **通过（2026-12-05，§10；self-review，用户补签待）** |
 | 4 | D-041 Boundary 偏差 | EDITOR | **范围/证据通过（2026-12-05；用户补签待）** |
 | 5 | D-042 seed 重钉规则 | REV（+EDITOR 范围） | **REV 逐文件认定通过（2026-12-05）；EDITOR 范围待签** |
-| 6 | `ref1-skip-1.4.0` deviation | USER | 待签（只阻塞 W6，不阻塞 W1） |
+| 6 | REF-1 版本口径（不 bump、1.4.0 保留） | REQ | 已改（2026-12-05） |
 | 7 | G1/E5-7 的 108 类型、14 目录 | W2–W6 | 未到判定时点 |
 
 ## 10 REV/REVIEW 复核（2026-12-05）
@@ -535,6 +535,6 @@ types.tsv 红证的 baseline `5321d9ac3` 是 `00d26b9b6` 的父提交；两者�
 | 3 | J-12 W1 REQ 行 | REQ | —（W1 不动版本；若按 J-11 需行签字，未见独立记录） |
 | 4 | D-042 EDITOR 范围 | EDITOR | 待签（未签前规则不用于 W2 之后） |
 | 5 | D-041/D-042 与 J-12 签名的用户补签 | USER | 待补（single-session `self-review`） |
-| 6 | `ref1-skip-1.4.0` deviation | USER | 待签（只阻塞 W6） |
+| 6 | REF-1 版本口径（不 bump、1.4.0 保留） | REQ | 已改（2026-12-05） |
 | 7 | `module_check` 环 baseline 口径 | EDITOR/REQ | 未决（§10.4） |
-| 8 | `v1-PH-5` 卡头仍写「W1 未开工」 | REQ | 待更新（本复核未改卡） |
+| 8 | 工作流状态已更新为 W2 | REQ | 已完成 |

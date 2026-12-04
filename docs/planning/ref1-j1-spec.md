@@ -5,7 +5,7 @@
 | 席位 | ARCH（规格）；DEV 实现；VERIFY 复跑 |
 | 性质 | **规格 + 基线重钉**，不是实现；`module_check.py` / `direct_read_check.py` 尚未存在，`fn_size.py` 已有 `--check`/`--selftest` |
 | 基线 | 发布树 `2d444630f`（= HEAD `3ea2d5e85` 的代码侧；v1.3.1）；评审树 `6761f225f` 仅用于对照 |
-| 依据 | [REF-1 方案 §2/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线 §2/§3](selfhost-refactor-roadmap.md) · [判决书](../../battle/selfhost-refactor-1/verdict.md) · [D-040](../decisions/D-040.md) · [v1-PH-5 卡](../phases/v1-PH-5/card.md) |
+| 依据 | [REF-1 方案 §2/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线 §2/§3](selfhost-refactor-roadmap.md) · [判决书](../../battle/selfhost-refactor-1/verdict.md) · [D-040](../decisions/D-040.md) · [REF-1 卡](ref1-workstream.md) |
 | 不占位 | 不 bump 版本；不开工 W1；工具未实现前不得把本节命令写成“已可跑” |
 
 ## 0 一页结论
@@ -306,4 +306,4 @@ python3 tools/fn_size.py --check && python3 tools/fn_size.py --selftest
   尚未实现。W1 开工前由 R1-5 实现并附红证；未实现前本 spec 只是验收契约。
 - `types.tsv` 与 14 个 `module.toml` 是 W1 的交付物，不由本 spec 预造。
 - 代码行 86,477 是发布树口径；D1 的 86,422 已过时，J-4 重钉后由 VERIFY 复算并在 W1 报告里贴原值。
-- 1.4.0 空位与 V-1 的待签 deviation 见 [v1-PH-5 卡 §5](../phases/v1-PH-5/card.md)；未签不影响本 spec。
+- REF-1 不 bump；`v1-PH-4` 冻结但 1.4.0 保留，见 [REF-1 工作流 §5](ref1-workstream.md)。

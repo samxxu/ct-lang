@@ -5,9 +5,8 @@ window: W2
 > 迁移：DOC-74 / DOC-83，裁定 [D-019](../decisions/D-019.md)；脚本 `tools/migrate-phase-ids.py`。
 > 版本列是 PN-2 的规范化映射 `v<M>.<n>.0`；已收口的历史 tag 保留原偏移，见 [version-legacy-offsets.tsv](version-legacy-offsets.tsv)，迁移不改任何版本号。
 > `battle/**`、历史 tag、历史提交信息与代码/测试字符串为原始证据，不在迁移范围（PN-5/PN-6）。
-> `v1-PH-5` 为 2026-12-04 新开卡（无旧路径）：按 PN-6 与 `tools/gates/phase_id.py`，**每张活卡必须有
-> 一条 `migrated` 行**，`planned` 只用于“已占号、未开卡”。`v1-PH-4` 已冻结、`1.4.0` 不发布，
-> `v1.5.0` 的 V-1 空位见 [v1-PH-5 卡 §5](../phases/v1-PH-5/card.md)。
+> `v1-PH-5` 于 2026-12-05 撤销：REF-1 改为无 phase 维护工作流，不占号、不 bump。
+> `v1-PH-4` 仍冻结但**未撤销，1.4.0 保留，不跳过**。
 
 | 旧 ID | 新 ID | 旧路径 | 新路径 | 版本 | 状态 |
 | --- | --- | --- | --- | --- | --- |
@@ -17,7 +16,7 @@ window: W2
 | v1-PH-2 | v1-PH-2 | docs/design/v1-phase2-draft.md | docs/phases/v1-PH-2/card.md | v1.2.0 | migrated |
 | v1-PH-3 | v1-PH-3 | docs/design/v1-phase3-draft.md | docs/phases/v1-PH-3/card.md | v1.3.0 | migrated |
 | v1-PH-4 | v1-PH-4 | — | docs/phases/v1-PH-4/card.md | v1.4.0 | migrated |
-| v1-PH-5 | v1-PH-5 | — | docs/phases/v1-PH-5/card.md | v1.5.0 | migrated |
+| v1-PH-5 | v1-PH-5 | — | docs/planning/ref1-workstream.md | —（撤销，不占版本） | revoked |
 | PH-8 | v0-PH-8 | docs/history/design/phase8.md | docs/phases/v0-PH-8/card.md | v0.8.0 | migrated |
 | PH-9 | v0-PH-9 | docs/history/design/phase9.md | docs/phases/v0-PH-9/card.md | v0.9.0 | migrated |
 | PH-10 | v0-PH-10 | docs/history/design/phase10.md | docs/phases/v0-PH-10/card.md | v0.10.0 | migrated |
