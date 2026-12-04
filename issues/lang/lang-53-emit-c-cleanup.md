@@ -231,3 +231,61 @@ $ cat /tmp/self1/*.c | wc -l
 包含不同输入集合），已删除；后续计数一律用这条命令。E2/E3 修复后的树用
 同一命令为 128,002 → 126,474（源码自身增加约 60 行，DCE 差值仍约 1,528）。
 
+## 9 REV 发现 E1–E5 处置（DEV，2026-12-04）
+
+> 本节提交都在 `6761f225f` 之后；`status` 仍归 VERIFY/REV，版本仍 `1.3.0`。
+> 每项独立提交，先红后绿；E1/E5 为纯文档（`no-test:`）。
+
+| # | 处置 | 提交（test 红 → 实现/修复） | 证据 |
+| --- | --- | --- | --- |
+| E1 | §8.1 的 8 个 SHA 换成 HEAD 实际链，逐片写明父提交 baseline | `9656f3ff5`（doc） | §8.1 表 + ancestry 检查 |
+| E2 | 用户单元在写 key 前裁剪，`br_trim_users` 删除 | `da3dbe6cb` → `40f652a84` | `lang53-cache: OK (8 checks)`；A5e 二次 build mtime 不动 |
+| E3 | 最终产物经 `ct_amalgam_strip_tags` 剥离 keep 标记；multi 只裁 dirty 单元并重存 key | `0acb6440e` → `ee478a202` | `lang53-dce: OK (15 checks)`；三形态 + map 无 `@ct-keep` |
+| E4 | `p42_generic` 恢复无条件 `static` 断言，夹具用 pub 包装让私有实例可达 | `02f6d38ec` → `b3db03c3b` | `p42/generic: 1 passed, 0 failed` |
+| E5 | 红证 baseline 逐片改用各片父提交并复跑；计数改可复现命令；p88 live pin 重钉 | `94848c1e5`（doc） | §8.7 + `p88metrics: 9 passed` |
+
+**红证 baseline。** E2/E3/E4 的 `test(...)` 提交正文记的是本批起点
+`6761f225f`。为排除“后续修复顺带变红”的歧义，另用起点冻结 seed 构建的
+ct-ast（未含 E2/E3/E4）原样重跑三个 test 脚本：
+
+```console
+# E2（da3dbe6cb 的 lang53_cache.sh）
+FAIL lang53-cache: A5e the trimmed unit is a cache hit on the next build: util.c was rewritten (key/digest mismatch)
+lang53-cache: FAIL (7 passed, 1 failed)        # exit 1
+# E3（0acb6440e 的 lang53_dce.sh）
+lang53-dce: FAIL (12 passed, 3 failed)         # A4e multi/single/default
+# E4（02f6d38ec 的 p42_generic.sh）
+FAIL p42/generic: private instance not static
+p42/generic: 0 passed, 1 failed                # exit 1
+```
+
+### 9.1 门禁（最终树，`TMPDIR=/tmp/lang53fix-tmp`）
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-all`（10 硬门禁） | `check-all: OK (10 hard gates green)` |
+| `check-ast` | `1845 passed, 0 failed, 6 skipped` |
+| `check-warnings` | `711 ok, 0 failed` |
+| `check-semantics` | `OK (24 assertions)` |
+| `check-docs` | `OK (… v1.3.0, 10 hard gates, 73 phase status …)` |
+| `check-goldens-ast` / `check-emit-goldens` | `25/25` / `4/4` |
+| `check-seed` | `OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| `security` | `10 PASS, 0 EXPECTED-FAIL` / `OK` |
+| `lib_contract`（TEST-32） | `lib-contract: OK (27 checks)` |
+| `test/pkg/run.sh` | `165 passed, 0 failed` |
+| `check-emit-size`（硬跑） | `OK (37 checks)` |
+| `check-codegen-quality`（硬跑） | `OK (15 corpus, clang 21.0.0)` |
+| `check-sanitizers` | `OK (711 checks, no sanitizer report)` |
+| `test/run.sh`（L0） | `4 passed, 0 failed` |
+| `g0` / `g8` | OK |
+
+LANG-53 四个夹具：`u2` 10、`compile` 7、`dce` 15、`cache` 8 checks；
+`p42_private` / `p42_generic` 各 1 passed。
+
+### 9.2 边界
+
+- 版本仍 `1.3.0`；未 push、未 tag、未改版本，1.3.1 收口留给父会话。
+- `bootstrap/` 由 `selfhost/gen-seed.sh` 重生成，非手改（seed 两轮不动点 +
+  手改负例红）。
+- 未改 `--lib` / `.abi.h` / 用户语法 / 诊断码 / 运行时行为：`lib_contract`
+  27/27、`semantics` 24、`warnings` 711/0、L0 4/0 均守原判据。
