@@ -166,6 +166,17 @@ section_r13() {
 
 section_r14() {
     echo "== R1-4 module.toml + recursive module_check =="
+    # 14 target-module declarations, spread over the directory slices that
+    # exist in W1 (a module may own more than one directory until G1 renames).
+    n_files=$(find selfhost/ct-ast -name module.toml | wc -l | tr -d ' ')
+    n_mods=$(grep -h '^module = ' selfhost/ct-ast/module.toml \
+        selfhost/ct-ast/*/module.toml selfhost/ct-ast/*/*/module.toml \
+        2>/dev/null | sed -E 's/.*"([a-z]+)".*/\1/' | sort -u | wc -l | tr -d ' ')
+    if [ "$n_files" -ge 14 ] && [ "$n_mods" -eq 14 ]; then
+        ok "14 target modules declared ($n_files module.toml)"
+    else
+        bad "14 target modules declared" "$n_files files, $n_mods distinct modules"
+    fi
     run "module_check --check --recursive (baseline-pinned)" \
         python3 tools/module_check.py --check --recursive \
         --baseline tools/ref1-module-baseline.tsv
