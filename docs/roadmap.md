@@ -112,6 +112,12 @@
 > v0-PH-64 / v0-PH-67 交付。TEST-22 归入 `HW-1`。phase-ID 迁移（`v0-PH-*`）是横切任务，
 > 不占 phase 号，见 [blockers](planning/phase-migration-blockers.md)。
 
+> **REF-1（非 phase，工作代号）**：selfhost 重构（14 模块 / 类型-单元 / 叶子不透明 /
+> 颗粒度棘轮）。路线与排期见 [selfhost-refactor-roadmap](planning/selfhost-refactor-roadmap.md)，
+> 方案见 [selfhost-refactor-plan](planning/selfhost-refactor-plan.md)，裁定见
+> [battle/selfhost-refactor-1](../battle/selfhost-refactor-1/verdict.md)。不占版本位、不占
+> phase 号；**文件大小本阶段不设门禁**（2026-12-04 所有者决定，改造后由 R6-5 另行评估）。
+
 > **指针退场（v0.78–v0.82）**：v0-PH-78 S2 `ref/out` → v0-PH-79 S3 切片 → v0-PH-80 S5 `String/Str`
 > → v0-PH-81 S1 `Box/new`；S2 ∥ S3 可并行准备，单卡纪律先开 S2；S4 函子并入 `v1-PH-2` S3
 > （原定 v1.1+ Wave 2；2026-11-25 所有者改判：不单开 phase）。

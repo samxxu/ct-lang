@@ -44,30 +44,20 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 
 ### 2.1 结构
 
-- 一级目录恰为 14 个模块名；根只留 `main.ct`；旧 `frontend/`、`backend/`、`runtime/`、`tool/`
-  不再作为模块目录存在。
+- 一级目录恰为 14 个模块名；根只留 `main.ct`；旧 `frontend/`、`backend/`、`runtime/`、`tool/` 不再作为模块目录存在。
 - 每个模块一份 `module.toml`，含 `owns` / `types` / `exports` / `deps` 四段。
-- 命令：`test "$(find selfhost/ct-ast -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" = 14`；
-  `test "$(find selfhost/ct-ast -maxdepth 1 -type f -name '*.ct' | wc -l | tr -d ' ')" = 1`；
-  `python3 tools/module_check.py --check --recursive`。
+- 命令：`test "$(find selfhost/ct-ast -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" = 14`；`test "$(find selfhost/ct-ast -maxdepth 1 -type f -name '*.ct' | wc -l | tr -d ' ')" = 1`；`python3 tools/module_check.py --check --recursive`。
 
 ### 2.2 类型
 
-- 108 个类型节点 = 14 个主类型 + 94 个附属类型；清单落 `selfhost/ct-ast/types.tsv`，
-  每行标 `kind=value|session|host|row`。
+- 108 个类型节点 = 14 个主类型 + 94 个附属类型；清单落 `selfhost/ct-ast/types.tsv`，每行标 `kind=value|session|host|row`。
 - 每个 value/session/host 类型必须能在无单例、无 CLI 下构造两个实例，并附一条不变量断言。
-- 命令：`python3 tools/module_check.py --types --expect 108`；
-  `python3 tools/module_check.py --two-instance`。
+- 命令：`python3 tools/module_check.py --types --expect 108`；`python3 tools/module_check.py --two-instance`。
 
 ### 2.3 规模
 
-- 单元 108–109；单单元 ≤800 行；函数 ≤250 行；行为类型字段 ≤12；方法 ≤12；
-  代码行 ≤86,422（不得靠增量代码突破 800 的容量）。
-- 命令：`find selfhost/ct-ast -name '*.ct' -exec wc -l {} + | awk '$2!="total" && $1>800 {print; bad=1} END{exit bad}'`；
-  `find selfhost/ct-ast -name '*.ct' | wc -l`（108–109）；
-  `find selfhost/ct-ast -name '*.ct' -exec cat {} + | grep -vE '^\s*$' | grep -vE '^\s*(//|/\*|\*)' | wc -l`（≤86,422）；
-  `python3 tools/fn_size.py --check --all --max 250`；
-  `python3 tools/module_check.py --limits --fields 12 --methods 12`。
+- 单元 108–109；单单元 ≤800 行；函数 ≤250 行；行为类型字段 ≤12；方法 ≤12；代码行 ≤86,422（不得靠增量代码突破 800 的容量）。
+- 命令：`find selfhost/ct-ast -name '*.ct' -exec wc -l {} + | awk '$2!="total" && $1>800 {print; bad=1} END{exit bad}'`；`find selfhost/ct-ast -name '*.ct' | wc -l`（108–109）；`find selfhost/ct-ast -name '*.ct' -exec cat {} + | grep -vE '^\s*$' | grep -vE '^\s*(//|/\*|\*)' | wc -l`（≤86,422）；`python3 tools/fn_size.py --check --all --max 250`；`python3 tools/module_check.py --limits --fields 12 --methods 12`。
 - 行/记录类型（`kind=row`）按格式审批，不受 12 字段限制；行为类型不受豁免。
 
 ### 2.4 接口
@@ -75,15 +65,12 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 - 每个模块对外入口 ≤3（facade 方法或窄 `pub` 函数族）；主类型 facade 方法 ≤10。
 - 叶子服务 `Lexer`/`Arena`/`Symbols` 字段可见性为 0；生成头中不出现字段定义。
 - 不加 supertrait（[language-spec.md:1890](../language-spec.md)）；不新增 Visitor。
-- 命令：`python3 tools/module_check.py --exports --max 3`；
-  `python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols`。
+- 命令：`python3 tools/module_check.py --exports --max 3`；`python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols`。
 
 ### 2.5 门禁
 
-- 全量门禁：`sh selfhost/check-all.sh`、`sh selfhost/check-seed.sh` 连续两轮一致、
-  `python3 test/docs/check-docs.py`。
-- 直读棘轮：`python3 tools/direct_read_check.py --check --expect 0`（终局）；
-  中间批次按 §5 阈值只减不增。
+- 全量门禁：`sh selfhost/check-all.sh`、`sh selfhost/check-seed.sh` 连续两轮一致、`python3 test/docs/check-docs.py`。
+- 直读棘轮：`python3 tools/direct_read_check.py --check --expect 0`（终局）；中间批次按 §5 阈值只减不增。
 - 「重构完成」只在以上全部绿、且 §3 的 14 模块与 §2.2 的 108 节点同时成立时使用。
 
 ## 3 目标结构
@@ -108,6 +95,8 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 
 > 目标单元数是类型节点口径，允许 ±1 的合并/拆分；任何偏离必须同时更新 `types.tsv` 的
 > `kind` 与 `module` 两列，并由 `module_check --types` 复算。
+> **G1 与批次**：`G1 交付 = 14 个一级模块目录全部落位 + 每个模块有 module.toml + 无反向 import + 旧目录消失`，判定点在 **P5 末**；P0/P1/P3/P4 只判各自的「P0 交付」「P1 交付」等，不得提前叫 G1；G2 只在 G1 交付后逐个子模块评估，不并行。
+> 这是对判决 §3.1 G1 触发条件的一处澄清（判决把「P0/P1 用例」与「14 目录」并列），随方案送 EDITOR 追加签收。
 
 ### 3.1 错位/新建类型迁移（10 组）
 
@@ -129,88 +118,53 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 ### P0 程序模型与门禁基础设施
 
 - **范围**：抽出 `program`；把 J-1/J-4 从「判据」变成可跑命令。
-- **关键迁移**：`Unit`/`MapTable`/`MapBind`/`Call`/`Boundary` 移出 `frontend/module`；
-  统一落在顶层 `program/`（若脚本先写 `frontend/program/`，必须在同一批平移到 `program/`，
-  不得留中间路径）；`emit` 删除对 `frontend::module` 的 import；新建 `module.toml`；
-  `module_check` 支持递归；`unit-name-lint.sh` 改为递归；`fn_size.py` 按前缀扩展；
-  新增 `direct_read_check.py` 与 J-4 迁移面清单。
-- **验收命令**：`grep -rn 'import frontend::module' selfhost/ct-ast/backend/emit | wc -l`（=0）；
-  `python3 tools/layering_check.py`；`python3 tools/module_check.py --check --recursive`；
-  `sh selfhost/unit-name-lint.sh selfhost/ct-ast`；`python3 tools/fn_size.py --check --all --max 250`；
-  `sh selfhost/check-ast.sh`。
-- **回滚边界**：一模块一提交；`git revert <sha>`；不重钉 seed；生成 C 应逐字节不变，
-  若变化则视为 P0 缺陷而不是重钉理由。
+- **关键迁移**：`Unit`/`MapTable`/`MapBind`/`Call`/`Boundary` 移出 `frontend/module`，统一落顶层 `program/`（若脚本先写 `frontend/program/`，必须在同一批平移，不得留中间路径）；`emit` 删除对 `frontend::module` 的 import；新建 `module.toml`；`module_check` 递归化；`unit-name-lint.sh` 递归化；`fn_size.py` 前缀扩展；新增 `direct_read_check.py` 与 J-4 迁移面清单。
+- **验收命令**：`grep -rn 'import frontend::module' selfhost/ct-ast/backend/emit | wc -l`（=0）；`python3 tools/layering_check.py`；`python3 tools/module_check.py --check --recursive`；`sh selfhost/unit-name-lint.sh selfhost/ct-ast`；`python3 tools/fn_size.py --check --all --max 250`；`sh selfhost/check-ast.sh`。
+- **回滚边界**：一模块一提交；`git revert <sha>`；不重钉 seed；生成 C 应逐字节不变，变化即 P0 缺陷。
 - **签收席位**：DEV 实现、VERIFY 红证、EDITOR 范围与证据；ARCH 提供 `module.toml` 规格。
 - **前置证据**：预算 ADR 已签；J-4 清单已重钉；卡面账实已对齐；J-1 脚本规格已定。
 
 ### P1 基础类型与叶子入口（`source`/`lex`/`ast`）
 
-- **范围**：`SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；
-  `Lexer`/`Arena` 对外面不透明。
-- **关键迁移**：198 组位置参数换 `Span`；`lex->` 直读改 `TokenStream`；`nodes[` 改 `NodeRef`；
-  叶子字段私有化，对外方法数 ≤6（`Lexer`）/≤5（`Arena`）。
-- **验收命令**：新类型双实例单测；`python3 tools/direct_read_check.py --check --max 8400`；
-  `sh test/goldens/check-emit-goldens.sh`；`sh selfhost/check-all.sh`；
-  J-5 的生成 C diff + 调用开销探针 + 回滚路径三件齐备。
-- **回滚边界**：一类型一提交；叶子不透明单独提交；`git revert` 恢复字段可见性；
-  若生成 C 变化，先回滚而不是重钉 seed。
+- **范围**：`SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 对外面不透明。
+- **关键迁移**：198 组位置参数换 `Span`；`lex->` 直读改 `TokenStream`；`nodes[` 改 `NodeRef`；叶子字段私有化，对外方法数 ≤6（`Lexer`）/≤5（`Arena`）。
+- **验收命令**：新类型双实例单测；`python3 tools/direct_read_check.py --check --max 8400`；`sh test/goldens/check-emit-goldens.sh`；`sh selfhost/check-all.sh`；J-5 的生成 C diff + 调用开销探针 + 回滚路径三件齐备。
+- **回滚边界**：一类型一提交；叶子不透明单独提交；`git revert` 恢复字段可见性；生成 C 变化时先回滚而不是重钉 seed。
 - **签收席位**：DEV、VERIFY（含 J-5 探针复跑）、EDITOR；ARCH 锁 API 清单。
-- **前置证据**：P0 交付；J-5 三件针对 `Lexer`/`Arena` 已通过；J-1 直读脚本可跑。
+- **前置证据**：P0 交付；J-5 三件套对 `Lexer`/`Arena` 须已通过；J-1 直读脚本可跑。
 
 ### P2 语义边界（`grammar` + `semantics`）
 
-- **范围**：`chk_*` 与 `Memory` 从 parse 拔出；`semantics` 成为独立检查遍；
-  `OwnershipPlanner` 迁入并供 emit/LIR 共用。仅这两个家族。
-- **关键迁移**：61 处 `chk_*`、591 处 `mem->` 改走 `semantics` 入口；`grammar` 只保留
-  token→AST 与识别；`parse→type/mem` 计数归零；禁止 `semantics` import emit/LIR。
-- **验收命令**：J-7 三件套——诊断逐字（`ct check` 跑 `test/errors/` 全量，按
-  `path:line:col: code: text` 排序后与基线 diff）、`--types` 用例（`sh test/ast/c2p_limits.sh`）、
-  生成 C 对照（`sh test/goldens/check-emit-goldens.sh`）；
-  `grep -rn 'import backend::emit\|import backend::lir' selfhost/ct-ast/semantics | wc -l`（=0）；
-  `python3 tools/direct_read_check.py --check --max 7000`。
-- **回滚边界**：semantics 抽出与 grammar 边界各一提交；`git revert` 单批回退；
-  golden 差异必须逐条签收，不得整批重钉。
+- **范围**：`chk_*` 与 `Memory` 从 parse 拔出；`semantics` 成为独立检查遍；`OwnershipPlanner` 迁入并供 emit/LIR 共用；仅这两个家族。
+- **关键迁移**：61 处 `chk_*`、591 处 `mem->` 改走 `semantics` 入口；`grammar` 只保留 token→AST 与识别；`parse→type/mem` 计数归零；禁止 `semantics` import emit/LIR。
+- **验收命令**：J-7 三件套——诊断逐字（`ct check` 跑 `test/errors/` 全量，按 `path:line:col: code: text` 排序后与基线 diff）、`--types` 用例（`sh test/ast/c2p_limits.sh`）、生成 C 对照（`sh test/goldens/check-emit-goldens.sh`）；`grep -rn 'import backend::emit\|import backend::lir' selfhost/ct-ast/semantics | wc -l`（=0）；`python3 tools/direct_read_check.py --check --max 7000`。
+- **回滚边界**：semantics 抽出与 grammar 边界各一提交；`git revert` 单批回退；golden 差异逐条签收，不得整批重钉。
 - **签收席位**：DEV、VERIFY（J-7 三组命令）、EDITOR（范围）；ARCH 定边界。
 - **前置证据**：P1 交付；J-7 三件套在基线跑通并留输出；J-8 的红灯窗口与恢复判据已写。
 
 ### P3 符号/影子 IR/诊断与调用形（`symbols`/`tir`/`diag`）
 
-- **范围**：`Scope` 与各表从 60 字段宿主拆出；`Symbols` 对外面不透明；
-  `TBuilder`/`TModule` 入口收窄；`diag` 会话化；`CallSite`/`TypeSpelling`/`PrecedenceChain`
-  在 `grammar` 内落位（不改变模块归属）。
-- **关键迁移**：`Symbols` 字段私有，对外 ≤10 方法；`g_symbols` 单例退场；
-  `TBuilder` 的 8 个 `switch`/180 case 逐步迁 `match`；`Diag` 错误态进会话。
-- **验收命令**：`python3 tools/module_check.py --opaque --leaves Symbols`；
-  `python3 tools/direct_read_check.py --check --max 5500`；`sh test/ast/sh120_split.sh`；
-  `sh selfhost/check-all.sh`；`sh selfhost/check-seed.sh` 两轮。
+- **范围**：`Scope` 与各表从 60 字段宿主拆出；`Symbols` 对外面不透明；`TBuilder`/`TModule` 入口收窄；`diag` 会话化；`CallSite`/`TypeSpelling`/`PrecedenceChain` 在 `grammar` 内落位（不改变模块归属）。
+- **关键迁移**：`Symbols` 字段私有，对外 ≤10 方法；`g_symbols` 单例退场；`TBuilder` 的 8 个 `switch`/180 case 逐步迁 `match`；`Diag` 错误态进会话。
+- **验收命令**：`python3 tools/module_check.py --opaque --leaves Symbols`；`python3 tools/direct_read_check.py --check --max 5500`；`sh test/ast/sh120_split.sh`；`sh selfhost/check-all.sh`；`sh selfhost/check-seed.sh` 两轮。
 - **回滚边界**：一子模块一提交；`git revert`；seed 仅在 golden 差异签收后重钉。
 - **签收席位**：DEV、VERIFY、EDITOR；ARCH 确认 `Scope` 边界。
-- **前置证据**：P2 交付；J-5 对 `Symbols` 补齐；J-3 在该家族内已复算（G2 前置，不阻塞 G1）。
+- **前置证据**：P2 交付；J-5 对 `Symbols` 补齐；J-3 在该家族内须已复算（G2 前置，不阻塞 G1）。
 
 ### P4 发射与 LIR（`emit`/`lir`）
 
-- **范围**：`lw_pw_*` 打印器归 `emit`；`g_lir_out` 退场；`Emitter` 分 header/body/match；
-  `OwnershipAnalyzer` 由 emit 与 LIR 双消费。
-- **关键迁移**：388 处 `g_lir_out` 归零；`EmitExpr`/`EmitDecl` 按 writer 拆；
-  `CleanupPlanner` 只保留降级职责；删除 `lw_sb_*` 与 `OwnershipPlanner` 的重复决策。
-- **验收命令**：`grep -rn 'g_lir_out' selfhost/ct-ast | wc -l`（=0）；
-  `sh test/goldens/check-emit-goldens.sh`；`sh test/ir/run.sh`；
-  `python3 tools/direct_read_check.py --check --max 3000`；
-  `find selfhost/ct-ast -name '*.ct' -exec wc -l {} + | awk '$2!="total" && $1>3200 {print; bad=1} END{exit bad}'`。
-- **回滚边界**：打印器归位与 writer 拆分分开提交；`git revert` 恢复 LIR 打印；
-  golden 差异逐条签收，seed 在发版时统一重钉。
+- **范围**：`lw_pw_*` 打印器归 `emit`；`g_lir_out` 退场；`Emitter` 分 header/body/match；`OwnershipAnalyzer` 由 emit 与 LIR 双消费。
+- **关键迁移**：388 处 `g_lir_out` 归零；`EmitExpr`/`EmitDecl` 按 writer 拆；`CleanupPlanner` 只保留降级职责；删除 `lw_sb_*` 与 `OwnershipPlanner` 的重复决策。
+- **验收命令**：`grep -rn 'g_lir_out' selfhost/ct-ast | wc -l`（=0）；`sh test/goldens/check-emit-goldens.sh`；`sh test/ir/run.sh`；`python3 tools/direct_read_check.py --check --max 3000`；`find selfhost/ct-ast -name '*.ct' -exec wc -l {} + | awk '$2!="total" && $1>3200 {print; bad=1} END{exit bad}'`。
+- **回滚边界**：打印器归位与 writer 拆分分开提交；`git revert` 恢复 LIR 打印；golden 差异逐条签收，seed 发版时统一重钉。
 - **签收席位**：DEV、VERIFY、EDITOR；ARCH 确认所有权决策只有一个 owner。
 - **前置证据**：P3 交付；J-7 在 P2 后持续绿；P4 的 `--ir` 对拍基线在案。
 
 ### P5 构建/CLI/包与收口（`build`/`cli`/`pkg`）
 
-- **范围**：`Options`/`Command` 类型；`Module` 只做编排；`pkg` 维持已成熟拆分；
-  执行终局预算与 DoD 复跑。
-- **关键迁移**：`run` 868 行拆成 `Command` + 子命令；`build` 只依赖 `program`/`semantics`/
-  `emit`/`lir`；`pkg` 不加新子模块，除非单个子模块过 co-change <0.4。
-- **验收命令**：§2 全部门禁；`sh selfhost/check-all.sh`；`sh selfhost/check-seed.sh` 两轮；
-  `python3 tools/module_check.py --check --recursive`；
-  `python3 tools/direct_read_check.py --check --expect 0`。
+- **范围**：`Options`/`Command` 类型；`Module` 只做编排；`pkg` 维持已成熟拆分；执行终局预算与 DoD 复跑。
+- **关键迁移**：`run` 868 行拆成 `Command` + 子命令；`build` 只依赖 `program`/`semantics`/`emit`/`lir`；`pkg` 不加新子模块，除非单个子模块过 co-change <0.4。
+- **验收命令**：§2 全部门禁；`sh selfhost/check-all.sh`；`sh selfhost/check-seed.sh` 两轮；`python3 tools/module_check.py --check --recursive`；`python3 tools/direct_read_check.py --check --expect 0`。
 - **回滚边界**：子命令一提交；`git revert`；终局预算只许下调，不得因收口放宽阈值。
 - **签收席位**：DEV、VERIFY、EDITOR；REQ/REVIEW 签收终局命名。
 - **前置证据**：P4 交付；J-10 每批回滚清单已归档；J-11 发布窗口矩阵无冲突。
@@ -268,7 +222,7 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
   提交内只做移动 + 改路径 + 改工具表，不夹行为改动。
 - **工具路径**：35 条 `selfhost/ct-ast` 引用分属 `fn_size.py`、`layering_check.py`、
   `unit_layout_check.py`、`lower_layout_check.py`、`limits_sync.py`、`sh94_slice_audit.py`、
-  `check-ast.sh`、`p88_*.sh`、`dogfood_baseline.json` 等；每模块提交必须同步路径表，
+  `check-ast.sh`、`test/probes/p88_*`（证据脚本/清单）、`dogfood_baseline.json` 等；每模块提交必须同步路径表，
   以 `grep -rn 'selfhost/ct-ast' tools/*.py tools/*.sh | wc -l` 守住不回退。
 - **seed 重钉**：只在发版重钉；P0/P1 以生成 C 不变为前提；任何 golden 差异必须有逐条清单
   与 REV 签收，`sh selfhost/check-seed.sh` 两轮一致。
@@ -280,8 +234,7 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 
 ## 9 与发布的关系
 
-- **先收口 `v1.3.1`**：按 [v1-PH-3 卡](../phases/v1-PH-3/card.md) 完成 S8–S12 的剩余工作，
-  并把卡面 `:9`/`:124` 的「未开工/待开工」改成与代码一致的表述；对账前不得出现任何里程碑声明。
+- **先收口 `v1.3.1`**：S8–S12 代码已落地；剩余是 E3-9…E3-15 的验证、签收与发布；卡面 `:9`/`:124` 仍写「未开工/待开工」，先对账。
 - **不并行**：重构批次不与 `v1.3.1` 发布窗口并行改同一批生成物；冲突矩阵由 REQ 起草、
   RELEASE 侧确认（J-11）。
 - **工作代号**：统一用 `REF-1`；phase 卡编号由 REQ 分配，本方案不占版本位。
@@ -337,7 +290,7 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 | # | 决策 | 取值 | 签收 | 未签收时的执行口径 |
 | --- | --- | --- | --- | --- |
 | D1 | 预算定式 | `108 × 800`（单元 108–109，代码行 ≤86,422） | EDITOR | 按当前最大值做棘轮下调，不启用 600 硬门禁 |
-| D2 | 一级模块数 | G1 = 14；G2 31 仅为候选上限 | EDITOR | 只落 14，不建 G2 子目录 |
+| D2 | 一级模块数与 G1 判定点 | G1 = 14，判定点 P5 末；G2 31 仅为候选上限 | EDITOR | 只落 14，不建 G2 子目录 |
 | D3 | 不透明化范围 | 仅 `Lexer`/`Arena`/`Symbols` 对外面 | EDITOR | 先不动任何宿主；叶子按 J-5 单独合入 |
 | D4 | P2 合批范围 | 仅 `grammar` + `semantics` | EDITOR | P2 不合入，其余批次照常 |
 
