@@ -263,7 +263,6 @@ pub trait ModuleOps {
     int  br_file_ok(const char *path);
     int  br_amalgam(struct BuildRun *r);
     int  br_trim_builtin(void);
-    int  br_trim_users(void);
     unsigned long keep_digest(void);
     int  br_finish(struct BuildRun *r);
     int  br_copy_shim(int u, int keep_dead_builtin);
@@ -5489,11 +5488,24 @@ impl ModuleOps for Module {
                 remove(outc);
                 { r->rc = frontend::parse::ct_parse_report(); return 1; }
             }
-            /* stamped only after a successful emit: a failed unit must never be
-               reused, and a stale key must never vouch for new sources */
-            key = (char *)0;
+            /* LANG-53 E2: a default build trims this user unit before its key
+               is stamped. The trim is local to the unit's own text, so it can
+               run the moment the product exists; a cache hit skips this block
+               with the rest of the emission, so the cached `.c` is already the
+               final, trimmed bytes and its digest matches the key file. */
             outc = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
                                             self->units[r->u].base);
+            if (!self->emit_c && self->builtin_slot(r->u) < 0
+                && self->br_file_ok(outc)
+                && ct_amalgam_trim_user(outc) != 0) {
+                fprintf(stderr, "ctc: cannot prune the user unit '%s'\n",
+                        self->units[r->u].base);
+                { r->rc = 1; return 1; }
+            }
+            /* stamped only after a successful emit: a failed unit must never be
+               reused, and a stale key must never vouch for new sources. The
+               stamp records the final (trimmed) bytes above. */
+            key = (char *)0;
             if (self->cache_key_of(r->u, &key) == 0)
                 self->cache->store(outc, key);
             free(key);
@@ -5504,11 +5516,6 @@ impl ModuleOps for Module {
            will compile; user units are roots only. `--emit-c` keeps SH-133's
            amalgam-level prune (a different product shape) and `--lib` builds
            its archive in `br_lib` without ever reaching this function. */
-        /* LANG-53 S3: user units first, so the built-in layer is pruned
-           against the text the product actually carries. */
-        if (!self->emit_c && self->br_trim_users() != 0) {
-            { r->rc = 1; return 1; }
-        }
         if (!self->emit_c && self->br_trim_builtin() != 0) {
             { r->rc = 1; return 1; }
         }
@@ -5736,33 +5743,6 @@ impl ModuleOps for Module {
        functions, methods, prototypes and vtable slots); the multi-unit fixed
        point there resolves cross-unit reaches such as
        `ct_String_println -> ct_str_view`. */
-    /* LANG-53 S3 / E3-11: prune the default build's user units. Only an
-       unreachable `static` function goes; `main`, the `pub` surface, a
-       callback taken by address, a raw block and an undispatched vtable stay
-       (the vtable pass is an `--emit-c` decision, SH-133 keeps it out of the
-       default product). The per-unit cache stays safe because the decision is
-       local to the unit's own text. */
-    int br_trim_users(void)
-    {
-        int u;
-
-        for (u = 0; u < self->nunits; u++) {
-            const char *base;
-            char *cpath;
-
-            if (self->units[u].is_map) continue;
-            if (self->builtin_slot(u) >= 0) continue;
-            base = self->units[u].base;
-            cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, base);
-            if (!self->br_file_ok(cpath)) continue;
-            if (ct_amalgam_trim_user(cpath) != 0) {
-                fprintf(stderr, "ctc: cannot prune the user unit '%s'\n", base);
-                return 1;
-            }
-        }
-        return 0;
-    }
-
     int br_trim_builtin(void)
     {
         char **files;
