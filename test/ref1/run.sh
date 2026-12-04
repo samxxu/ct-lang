@@ -191,6 +191,28 @@ section_r24() {
     run "ast fixture (arena_node + NodeRef)" sh test/ref1/w2_ast_run.sh
 }
 
+section_r25() {
+    echo "== R2-5 leaves: Lexer/Arena opaque + J-5 =="
+    # The declaration-site classifier: no `pub struct` on either leaf.
+    if python3 tools/module_check.py --opaque --leaves Lexer,Arena >.temp/ref1.out 2>.temp/ref1.err; then
+        ok "module_check --opaque Lexer,Arena"
+    else
+        bad "module_check --opaque Lexer,Arena" "$(head -3 .temp/ref1.err | tr '\n' ' ')"
+    fi
+    # The emitted public headers carry a tag, not the layout.
+    run "emitted headers carry tags only" sh test/ref1/w2_opaque.sh
+    # W2's new functions stay under the new-function cap (200), and the leaf
+    # entries are all inside the wave's 500-line function ceiling.
+    run "new lex/ast entries <=200 lines" \
+        python3 tools/fn_size.py --prefix lex_,ts_,arena_,noderef_ --max 200
+    # The types added in this wave stay under W2's 30-field / 40-method cap.
+    run "W2 new types <=30 fields / <=40 methods" \
+        python3 tools/module_check.py --limits --fields 30 --methods 40 \
+        --type Pos --type Span --type LineIndex --type SourceFile \
+        --type NodeRef --type TokenStream
+    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 224
+}
+
 section_r23() {
     echo "== R2-3 lex: TokenStream + lex-> entry =="
     if [ -f selfhost/ct-ast/frontend/lex/TokenStream.h.ct ]; then
@@ -291,6 +313,7 @@ run_section() {
         R2-2) section_r22 ;;
         R2-4) section_r24 ;;
         R2-3) section_r23 ;;
+        R2-5) section_r25 ;;
         all)
             section_r11
             section_r12
@@ -300,9 +323,10 @@ run_section() {
             section_r22
             section_r24
             section_r23
+            section_r25
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5]\n' "$0" >&2
             exit 2
             ;;
     esac
