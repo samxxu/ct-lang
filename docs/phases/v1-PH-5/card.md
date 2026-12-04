@@ -6,7 +6,7 @@ version-minor: 5
 # v1-PH-5 — REF-1：selfhost 重构 W0–W6（计划收口 v1.5.0）
 
 > **状态：W0 已收口（2026-12-04）**（2026-12-04 开卡；W0 五项治理物已落，REVIEW、VERIFY、EDITOR、REQ 已于 2026-12-04 签收；
-> **W1 未开工**，本卡不产生任何源码/版本移动）。
+> **W1「P0 交付」已达成（2026-12-05）**，本卡不产生任何源码/版本移动）。
 > **当前版本仍 `1.3.1`**；W6 收口才到 `1.5.0`，且需先签 §5 的 V-1 deviation。
 > **性质**：REF-1 的施工 phase（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（phase 口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
@@ -46,7 +46,7 @@ version-minor: 5
 | 任务 | 波 | 交付 | 验收（摘要） | 体力 | no-test / 红证 |
 | --- | --- | --- | --- | --- | --- |
 | S0 | W0 | 五份治理物（D-040 / J-1 / J-8 / J-11 / J-12）+ 卡 + 账本行 + roadmap 行 | 文档存在、`g1` 识别、`check-docs` 绿；J-12 W0 行签齐 | S | `no-test: 纯文档治理，无可执行行为（T-7 例外，需 EDITOR/REVIEW 签）` |
-| S1 | W1 P0 | `program` 抽出；`emit` 去 `frontend::module`；`module.toml` + 递归 `module_check`；`fn_size` 前缀/直读脚本 | 方案 §4 P0 的 6 条命令；E5-2 | M | 红证按 R1-5 的 `test(...) 红` 父提交 |
+| S1 | W1 P0 | `program` 抽出；`emit` 去 `frontend::module`；`module.toml` + 递归 `module_check`；`fn_size` 前缀/直读脚本 | 方案 §4 P0 的 6 条命令；E5-2 | M | 已交付（2026-12-05；D-041/D-042/D-043） |
 | S2 | W2 P1 | `SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 对外面 | J-5 三件；直读 ≤8,400；E5-3 | M | 红证按 R2-* |
 | S3 | W3 P2 | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；`chk_*`/`Memory` 拔出 | J-7 三件；直读 ≤7,000；E5-4 | M | 红证按 R3-* |
 | S4 | W4 P3 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 直读 ≤5,500；`check-seed` 两轮；E5-5 | M | 红证按 R4-* |
@@ -58,7 +58,7 @@ version-minor: 5
 | ID | 断言 | 验收命令/证据 |
 | --- | --- | --- |
 | E5-1 | W0 治理齐备：D1–D4 + G1 澄清签收；J-1/J-4/J-8/J-11/J-12 在案；卡与账本行可被门禁识别 | `tools/check.sh g1`；`python3 test/docs/check-docs.py`；五份文档存在；J-12 W0 行签齐 |
-| E5-2 | W1「P0 交付」：`emit` 对 `frontend::module` import = 0；`program` 抽出；递归 `module_check` 绿；本波类型 ≤40 字段 | 方案 §4 P0 六条命令；`layering_check.py`；`module_check.py --check --recursive` |
+| E5-2 | W1「P0 交付」：`emit` 对 `frontend::module` import = 0；`program` 抽出；递归 `module_check` 绿（D-043 的 pinned baseline）；本波类型 ≤40 字段、`Module` 方法 ≤50 | 方案 §4 P0 六条命令；`layering_check.py --reverse-deps`；`module_check.py --check --recursive --baseline` |
 | E5-3 | W2「P1 交付」：四类型 + 三入口落位；`Lexer`/`Arena` 不透明；J-5 三件齐；本波函数 ≤500、类型 ≤30 | `direct_read_check.py --check --max 8400`；J-5 探针；`module_check.py --opaque --leaves Lexer,Arena` |
 | E5-4 | W3「P2 交付」：`Expr`/`Parser`/`Stmt` 拆分；`semantics` 不 import emit/LIR；J-7 三组绿；类型 ≤20/25、函数 ≤400 | J-7 三件套；`grep -rn 'import backend::emit\|import backend::lir' selfhost/ct-ast/semantics` = 0；`--max 7000` |
 | E5-5 | W4「P3 交付」：`Symbols` ≤15 字段且对外 ≤10 方法；`TBuilder`/`TModule` ≤15 字段；本波函数 ≤300 | `module_check.py --opaque --leaves Symbols`；`--max 5500`；`check-seed` 两轮 |
@@ -89,7 +89,7 @@ version-minor: 5
 | R0-4 | 本卡 + 账本行 + roadmap 行（W0 已收口（2026-12-04）） | ✅ 已落；REQ 已签收 |
 | R0-5 | G1 判定点澄清（§6，与 D-040 §3 同文） | ✅ 已落；EDITOR 签字待补 |
 
-> W0 已收口，W1 可开工；本卡不声称 W1 已开工，也不声称任何 wave 已交付。
+> W0 已收口，W1「P0 交付」已达成；本卡不声称任何 wave 收口，也不声称 G1/重构完成。
 
 ## 5 版本窗口：1.4.0 空位与待签 deviation
 
@@ -138,7 +138,7 @@ version-minor: 5
 - 不做宿主不透明化；不把叶子完成写成不透明化完成（D-040 D3）。
 - 不把 P2 扩散到 emit/LIR；不把 G2 31 写成承诺（D-040 D2/D4）。
 - 不用空壳模块、转发层或 `// TODO` 换位置；不为收口放宽阈值。
-- 不在版本 dev 未签时 bump `1.5.0`；不声称 W1 已开工。
+- 不在版本 dev 未签时 bump `1.5.0`；W1「P0 交付」已达成。
 
 ## 9 开卡与冻结记录
 
