@@ -5,7 +5,7 @@ version-minor: 5
 
 # v1-PH-5 — REF-1：selfhost 重构 W0–W6（计划收口 v1.5.0）
 
-> **状态：W0 进行中**（2026-12-04 开卡；W0 五项治理物已落，EDITOR/REQ/REVIEW 签收未齐；
+> **状态：W0 进行中**（2026-12-04 开卡；W0 五项治理物已落，REVIEW 已签，EDITOR/REQ/VERIFY 签收未齐；
 > **W1 未开工**，本卡不产生任何源码/版本移动）。
 > **当前版本仍 `1.3.1`**；W6 收口才到 `1.5.0`，且需先签 §5 的 V-1 deviation。
 > **性质**：REF-1 的施工 phase（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
@@ -86,7 +86,7 @@ version-minor: 5
 | R0-1 | [D-040](../../decisions/D-040.md)（D1–D4，盖用户 2026-12-04 批准事实） | ✅ 已落；EDITOR 落盘待签 |
 | R0-2 | [ref1-j1-spec](../../planning/ref1-j1-spec.md)（三脚本规格 + J-4 迁移面） | ✅ 已落；VERIFY 复算待签 |
 | R0-3 | [ref1-governance](../../planning/ref1-governance.md)（J-8 / J-11 / J-12） | ✅ 已落；EDITOR 签收待补 |
-| R0-4 | 本卡 + 账本行 + roadmap 行（W0 进行中） | ✅ 已落 |
+| R0-4 | 本卡 + 账本行 + roadmap 行（W0 进行中） | ✅ 已落；REQ 签收待补 |
 | R0-5 | G1 判定点澄清（§6，与 D-040 §3 同文） | ✅ 已落；EDITOR 签字待补 |
 
 > W0 未收口前 W1 不得开工；本卡不声称 W1 已开工，也不声称任何 wave 已交付。
@@ -144,6 +144,6 @@ version-minor: 5
 
 - 2026-12-04：`v1.3.1` 发布后按所有者“按你的意见来”开卡；REF-1 由工作代号收进 phase，
   编号 `v1-PH-5`（`v1-PH-4` 冻结、不复用），`version-minor: 5`，计划收口 `v1.5.0`。
-- 2026-12-04：W0 五项治理物落盘；本卡只记录 W0 进行中，W0 签收（EDITOR/REQ/REVIEW）与
+- 2026-12-04：W0 五项治理物落盘；本卡只记录 W0 进行中，W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
