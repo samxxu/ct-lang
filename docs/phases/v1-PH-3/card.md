@@ -3,31 +3,35 @@ phase-id: v1-PH-3
 version-minor: 3
 ---
 
-# v1-PH-3 — v1.3.0：ABI 方向 C + 字符串出口拆分 + 生成 C 体积批
+# v1-PH-3 — v1.3.x：ABI 方向 C + 字符串出口拆分 + 生成 C 体积批 → 生成 C 清理批
 
-> **状态：已完成并发布（2026-12-04，tag `v1.3.0` → `994b604ef`；GitHub Release 非 draft）**。
-> 本卡经历两次口径变更：
+> **状态：第一阶段已完成并发布（2026-12-04，tag `v1.3.0` → `994b604ef`；GitHub Release 非 draft）；
+> 第二阶段进行中（2026-12-04 打开，未开工，收口 `v1.3.1`）**。
+> 本卡经历三次口径变更：
 > 1. 2026-12-02 原卡（只做 Q-7 拼写表迁移）被所有者取消，v1.3 不发布；Q-7 并入 hotfix
 >    `v1.2.5`，2026-12-03 完成并通过 REV 复核（[报告](../../reviews/2026-12-03-q7-rev.md)）。
 > 2. 2026-12-04 v1.3.0 以新的内容发布，本卡按**实际发布范围**复活：
 >    LANG-51（导出头 ABI 方向 C）、LANG-52 / D-039（字符串出口拆分）、DCE 批次。
-> **性质：破坏性 MINOR**（D-037 的 ABI 方向 C + LANG-52 的 `print/println` 语义拆分），不是 patch。
-> **前置**：`v1.2.6` tag；D-037 / D-038 / D-039 已 accepted；LANG-51 / LANG-52 / DCE 卡已 `verified`。
-> **Owner**：REQ 口径；ARCH（D-037 / D-039 / 规范）；DEV（ABI 分类器、字符串出口、DCE）；VERIFY（布局/字节/体积）；REV（golden / release 签收）。
+> 3. 2026-12-04 所有者决定：不新开 phase 4，把原 `v1.4.0` 的生成 C 清理批**全部并入本卡第二阶段**
+>    （任务 S8–S12，patch `v1.3.1`）；[v1-PH-4](../v1-PH-4/card.md) 冻结为编号记录、暂不排期。
+> **性质：第一阶段是破坏性 MINOR**（D-037 的 ABI 方向 C + LANG-52 的 `print/println` 语义拆分）；
+> **第二阶段是 patch**（`v1.3.1`），只清生成 C 自用面，不改用户语法、C ABI、诊断码或运行时行为。
+> **前置**：第一阶段 `v1.2.6` tag + D-037 / D-038 / D-039 accepted；第二阶段 `v1.3.0` 已发布 + D-038 授权自用面裁剪。
+> **Owner**：REQ 口径；ARCH（D-037 / D-039 / 规范）；DEV（ABI 分类器、字符串出口、DCE、LModulePlan、缓存）；VERIFY（布局/字节/体积）；REV（golden / release 签收）。
 
 ## 0 卡片字段（冻结）
 
 | 项 | 值 |
 | --- | --- |
-| 编号 | `v1-PH-3`（`MINOR = 3` ↔ `v1.3.0`） |
-| 目标 | 在 v1.3.0 交付三件事：导出 `.h.ct` 的 ABI 方向 C；字符串出口区分数据/格式通道；自用面生成 C 按可达性裁剪、契约面全量 |
-| 范围 | S1 ABI 分类器与布局 owner → S2 规范/ADR → S3 字符串出口拆分 → S4 自用面 DCE → S5 契约面守卫 → S6 体积/golden 收口 → S7 发布；见 §2 |
-| 非目标 | 不新增用户语法（除 LANG-52 的 `printf` 出口）；不改 `--lib` 契约面为按 consumer 裁剪；不做完整 IR/优化器；不承诺 `--emit-c` 是稳定 C ABI；不重开 Q-7（已归 v1.2.5） |
-| 交付物 | ABI 方向 C 分类器/唯一 owner/双视图删除；`print`/`println` 数据通道 + `printf` 格式通道；`--emit-c` 与默认 build 的运行时 DCE；TEST-31 体积预算、TEST-32 契约面守卫；`v1.3.0` tag/release |
-| 任务清单 | §2（S1–S7，含状态与证据） |
-| 退出判据 | E3-1…E3-8（§3，均已复跑或由 REV 签收） |
+| 编号 | `v1-PH-3`（`MINOR = 3` ↔ `v1.3.x`；第一阶段收口 `v1.3.0`，第二阶段收口 `v1.3.1`） |
+| 目标 | 第一阶段（已发布）：导出 `.h.ct` 的 ABI 方向 C；字符串出口区分数据/格式通道；自用面生成 C 按可达性裁剪、契约面全量。第二阶段（进行中）：清掉自用面剩余三个边界——U2 空声明、compile 模式整段 shim、用户单元不可达函数 |
+| 范围 | 第一阶段 S1–S7（§2）；第二阶段 S8–S12（§7） |
+| 非目标 | 不新增用户语法（除 LANG-52 的 `printf` 出口）；不改 `--lib` 契约面为按 consumer 裁剪；不做完整 IR/优化器；不承诺 `--emit-c` 是稳定 C ABI；不重开 Q-7（已归 v1.2.5）；不重开 SH-134 |
+| 交付物 | 第一阶段：ABI 方向 C 分类器/唯一 owner/双视图删除、`print`/`println` 数据通道 + `printf` 格式通道、运行时 DCE、TEST-31/32、`v1.3.0` tag/release；第二阶段：无空 `extern` 的用户段、compile 模式体积预算、用户单元 DCE + keep-set 缓存摘要、测试/golden 更新、`v1.3.1` |
+| 任务清单 | §2（S1–S7，已完成）· §7（S8–S12，第二阶段） |
+| 退出判据 | E3-1…E3-8（§3，第一阶段，已通过）· E3-9…E3-15（§7，第二阶段） |
 | version-minor | 3 |
-| 已知风险 | R3-1…R3-6（§4） |
+| 已知风险 | R3-1…R3-9（§4） |
 
 ## 1 入口
 
@@ -38,9 +42,10 @@ version-minor: 3
 | DCE 决策 | [D-038](../../decisions/D-038.md) 授权 `--emit-c` 放弃逐字节不变；契约面不裁 | 已满足 |
 | 字符串出口 | [D-039](../../decisions/D-039.md) 数据/格式拆分 accepted | 已满足 |
 | 发布前置 | `release-preflight` 通过；`v1.3.0` 在 `PUBLISH_TAGS` 白名单 | 已满足 |
-| 回退 | 每个 S 独立提交；`--emit-c` 可回退 D-038；`--lib` 不受影响 | 设计 |
+| 第二阶段前置 | `v1.3.0` 已发布；[D-038](../../decisions/D-038.md) 授权自用面裁剪；契约面全量 | 已满足 |
+| 回退 | 每个 S 独立提交；`--emit-c` 可回退 D-038；`--lib` 不受影响；第二阶段 S10 的缓存摘要未定型前不得合入 | 设计 |
 
-## 2 任务
+## 2 第一阶段任务（v1.3.0，已完成）
 
 | 任务 | 交付 | 状态 | 证据 |
 | --- | --- | --- | --- |
@@ -55,7 +60,7 @@ version-minor: 3
 > 顺序：S1 → S2 → S3 → S4 → S5 → S6 → S7。S3 与 S4 可并行准备，但 S4 的
 > `--emit-c` 体积结论依赖 S3 的 `println` 数据路径；本卡按实际合入顺序记录。
 
-## 3 退出判据
+## 3 第一阶段退出判据（v1.3.0）
 
 | ID | 断言 | 结果 |
 | --- | --- | --- |
@@ -82,6 +87,9 @@ version-minor: 3
 | 增量缓存复用旧死代码 | 内置单元强制 dirty（SH-135）；用户单元裁剪留第二阶段 |
 | `--emit-c` 不再是逐字节契约 | D-038 明确放弃；需要稳定面时用 `--lib` |
 | 发布标签被重切 | 本次已公开重写 `v1.3.0`；消费者需删除旧 tag 后重新 fetch |
+| 第二阶段缓存键漏掉 keep-set | S10 前先定摘要格式；增量 vs clean 矩阵作为硬判据 |
+| 第二阶段误删 C 宿主可调用的 `pub` 或取地址函数 | 根集合显式包含 `pub`、取地址、raw、shim 引用；解析不确定时保守保留 |
+| 第二阶段 compile 模式 shim 展开改变行为 | 只改“是否展开/按需包含”，不改 shim 语义；stdout/退出码逐项 diff |
 
 ## 5 不做什么
 
@@ -89,21 +97,47 @@ version-minor: 3
 - 不新增除 `printf` 外的用户语法；不做格式串类型校验。
 - 不把 `--lib` 契约面改成按 consumer 裁剪。
 - 不承诺 `--emit-c` 是稳定 C ABI。
-- 不在本卡内做用户单元 DCE 第二阶段、compile 模式 shim 展开、SH-134 单元拆分。
+- 第二阶段不做完整 IR/优化器，不重开 SH-134 单元拆分，不把 `--emit-c` 提升为稳定 C ABI。
 
-## 6 后续边界（不在本卡内继续施工）
+## 6 后续边界（第二阶段之后）
 
-本卡发布后，以下项已登记为后续候选，不阻塞 `v1.3.0`：
+原 §6 的第 1–3 项（U2 空声明、compile 模式整段 shim、用户单元 DCE）已收进本卡第二阶段
+（S8–S10）；下表只剩仍需另立的边界：
 
 | # | 边界 | 现状 | 建议 |
 | --- | --- | --- | --- |
-| 1 | `--emit-c` 用户段仍有 `extern` 声明无定义（U2：`ct_U16String_Drop_drop` / `ct_String_Drop_drop`） | 基线已有，非本批回归；不影响构建/运行 | 另立 `LANG-53`：keep-set 移入 `LModulePlan`，声明与定义同裁 |
-| 2 | compile 模式 `ct hello.ct --emit-c=single` 仍展开整段 `*.shim.h`（约 910 行） | SH-133 明确排除 | 并入 `LANG-53` 或独立 `SH-137` |
-| 3 | 用户单元裁剪（SH-135 第二阶段）未做 | 用户单元整发；需 keep-set 缓存摘要 | 下一 MINOR 的第一张 DCE 卡 |
-| 4 | `String` / `CharStr` 单元仍 `#include "Str.shim.h"` | `println` 已不调用 shim；include 是单元级组织 | SH-134 已 `rejected`；仅在仍超预算时重评 |
-| 5 | Q-7 剩余边界（函数体发射、`LPS_PROTO`/`LPS_DROP`、Drop 定义体、vtable/实例/Box 胶水、map/model JSON；`emit_plan_only` O1/O2） | v1.2.5 已完成主路径 | 另立 `SH-137`（纯架构，收益低于 1–3） |
-| 6 | TEST-28 FR-09/FR-19、TEST-29 CI/nightly、TEST-30 GCC/Linux 基线 | `deferred`，有触发条件 | 按各卡 §8 触发，不占 v1.3.0 |
+| 1 | `String` / `CharStr` 单元仍 `#include "Str.shim.h"` | `println` 已不调用 shim；include 是单元级组织 | SH-134 已 `rejected`；仅在仍超预算时重评 |
+| 2 | Q-7 剩余边界（函数体发射、`LPS_PROTO`/`LPS_DROP`、Drop 定义体、vtable/实例/Box 胶水、map/model JSON；`emit_plan_only` O1/O2） | v1.2.5 已完成主路径 | 另立 `SH-137`（纯架构，收益低于第二阶段） |
+| 3 | TEST-28 FR-09/FR-19、TEST-29 CI/nightly、TEST-30 GCC/Linux 基线 | `deferred`，有触发条件 | 按各卡 §8 触发，不占 `v1.3.1` |
 
-> 建议顺序：**LANG-53（1 + 2）→ 用户单元 DCE（3）→ SH-137（5）**；4 与 6 按触发条件处理。
-> 在这些卡开卡前，`v1.3.0` 的发布状态不变。后续阶段卡见 [v1-PH-4](../v1-PH-4/card.md)
-> （2026-12-04 开卡，规划中）。
+> 第二阶段完成后 `v1.3.x` 线收口；`v1.4.0` / [v1-PH-4](../v1-PH-4/card.md) 暂不排期，
+> 仅保留编号与范围记录。
+
+## 7 第二阶段（v1.3.1）：生成 C 清理批
+
+> 2026-12-04 所有者决定：原 `v1-PH-4` / `v1.4.0` 的生成 C 清理批**全部并入本卡第二阶段**；
+> phase 4 暂不排期，[v1-PH-4 卡](../v1-PH-4/card.md) 冻结为记录。第二阶段是 patch，
+> 不改用户语法、C ABI、诊断码与运行时行为；`--emit-c` 仍不是稳定 C ABI。
+
+| 任务 | 交付 | 验收 | 状态 |
+| --- | --- | --- | --- |
+| S8 | U2：用户段 Drop/生命周期前置声明改走 keep-set，声明与定义同源 | `--emit-c` 用户段无“有声明无定义”；`hello_lit` 不再出现 `ct_U16String_Drop_drop` 空声明 | 待开工 |
+| S9 | compile 模式：复用 `LModulePlan` keep-set / 按需 shim，不再整段展开 `*.shim.h` | `ct hello.ct --emit-c=single` 行数预算（建议 ≤150 行，以实测签收）；stdout/退出码不变 | 待开工 |
+| S10 | 用户单元 DCE：以 `main` / 导出面 / 取地址 / raw / shim 引用为根，裁不可达私有函数和方法 | 死函数 0（白名单除外）；`pub` 与 C 宿主可调用符号保留 | 待开工 |
+| S11 | 缓存：keep-set 摘要进入 `cache_key_of`，增量构建与 clean 构建一致 | 增删调用矩阵通过；无旧死代码复用 | 待开工 |
+| S12 | 测试/golden 与收口：U2/compile/用户单元/缓存夹具；更新 goldens 与 P85 哈希；REV 签收；`v1.3.1` 发布准备 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens、`check-docs` 绿 | 待开工 |
+
+> 映射：S8–S12 = [LANG-53](../../../issues/lang/lang-53-emit-c-cleanup.md) 的 S1–S5。
+> 顺序固定：S8 → S9 → S10 → S11 → S12。S8/S9 可独立先做；S10 必须在 S11 的缓存摘要设计之后合入。
+
+### 7.1 第二阶段退出判据
+
+| ID | 断言 | 结果 |
+| --- | --- | --- |
+| E3-9 | `--emit-c` 用户段没有“无定义的非白名单 `extern`”；U2 的 `ct_U16String_Drop_drop` / `ct_String_Drop_drop` 空声明消失 | 待验（S8） |
+| E3-10 | compile 模式 hello 行数达标，stdout 与退出码与旧产物一致 | 待验（S9） |
+| E3-11 | 用户单元不可达私有函数/方法被裁；`pub`、取地址、raw、shim 引用保留 | 待验（S10） |
+| E3-12 | 增量缓存正确：增删调用后增量构建与 clean 构建逐字节一致 | 待验（S11） |
+| E3-13 | `--lib` 契约面不变：所有层单元归档，A/B 变体 `nm` 与 `.abi.h` 同（TEST-32） | 待验（S10–S12 回归） |
+| E3-14 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens、`check-docs` 全绿；REV 签收 | 待验（S12） |
+| E3-15 | 发布准备：`CTC_VERSION` 1.3.1、tag/release 资产与签名（tag 由所有者执行） | 待发布 |

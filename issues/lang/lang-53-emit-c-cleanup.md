@@ -7,7 +7,7 @@
 | 严重度 | **P2**：影响生成 C 的可读性与 compile 模式体积；`--lib` 契约面不受影响 |
 | 锚点 | v1.3.0 发布后复核：U2 用户段 `extern` 声明无定义；compile 模式 `ct hello.ct --emit-c=single` 约 910 行；用户单元仍整发 |
 | 状态 | **open** |
-| 窗口 | **1.4.0**（下一个 MINOR；phase 卡待开，不阻塞其他工作） |
+| 窗口 | **1.3.1**（[v1-PH-3 第二阶段](../../docs/phases/v1-PH-3/card.md)；原 `1.4.0` 已于 2026-12-04 并入，phase 4 暂不排期） |
 | blocked-by | 空（[D-038](../../docs/decisions/D-038.md) 已授权自用面裁剪；`--lib` 契约面不动） |
 | 负责人 | REQ（口径）；DEV（发射器/LModulePlan/缓存）；VERIFY（声明/定义、缓存、体积）；REV（golden 签收） |
 | 依据 | [REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md#req-emitsize-1--生成-c-的体积必须与真实依赖成比例) 的已知边界；[DCE 复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) U2/compile 模式/用户单元三项；[LANG-52](lang-52-print-data-channel.md) 后的 `print/println` 数据路径已无格式化 kernel |
@@ -21,7 +21,7 @@ v1.3.0 已把运行时 DCE 做到 decl 级，`hello_str --emit-c=single` 从 636
 2. **compile 模式**：`ct hello.ct --emit-c=single` 仍把整段 `*.shim.h` 展开，约 910 行；SH-133 明确把它排除在自用面 DCE 之外。
 3. **用户单元 DCE 第二阶段**：SH-135 只裁运行时，用户单元仍整发；一旦要裁用户函数，单个 `.c` 就依赖全程序可达集，必须把 keep-set 摘要纳入缓存键。
 
-这三项合起来是“生成 C 清理批”，不改变语言语义，属于 1.4.0 的工程质量窗口。
+这三项合起来是“生成 C 清理批”，不改变语言语义，属于 `1.3.1`（v1-PH-3 第二阶段）的工程质量窗口。
 
 ## 2 需求与范围
 
@@ -40,6 +40,9 @@ v1.3.0 已把运行时 DCE 做到 decl 级，`hello_str --emit-c=single` 从 636
 | S5 | 测试与 golden：新增 U2/compile/用户单元/缓存夹具；更新受影响 goldens 与 P85 哈希 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens 全绿 |
 
 顺序：S1 → S2 → S3 → S4 → S5。S1/S2 可独立先做；S3 必须在 S4 之前完成缓存设计。
+
+映射：本卡 S1–S5 = [v1-PH-3 第二阶段](../../docs/phases/v1-PH-3/card.md) S8–S12；
+验收并入 `E3-9…E3-15`。
 
 ## 4 验收判据
 
@@ -73,4 +76,5 @@ v1.3.0 已把运行时 DCE 做到 decl 级，`hello_str --emit-c=single` 从 636
 
 ## 7 来源
 
-v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-rev.md) §10/§11；[v1-PH-3 卡 §6](../../docs/phases/v1-PH-3/card.md)）+ 用户 2026-12-04 要求把后续边界排进下一个 MINOR。
+v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-rev.md) §10/§11；[v1-PH-3 卡 §6](../../docs/phases/v1-PH-3/card.md)）+ 用户 2026-12-04 要求把后续边界排进下一个窗口；
+同日所有者决定并入 v1-PH-3 第二阶段（`1.3.1`），phase 4 暂不排期。

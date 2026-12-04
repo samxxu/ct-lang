@@ -25,15 +25,17 @@ TEST-31 / TEST-32；SH-134 `rejected`）。tag `v1.3.0` 指向 `994b604ef`，Git
 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [LANG-52](../../issues/lang/lang-52-print-data-channel.md)
 · [D-039](../decisions/D-039.md) · [roadmap](../roadmap.md)。
 
-## 0.2 v1.4.0（规划中，2026-12-04 立卡）
+## 0.2 v1.3.1（规划中，2026-12-04 打开）：v1-PH-3 第二阶段
 
-下一 MINOR 只做**生成 C 清理批**，不引入新语言特性：
+v1.3.0 发布后留有生成 C 自用面的三个边界。2026-12-04 所有者决定**不新开 phase 4**，
+把它们作为 [v1-PH-3 第二阶段](../phases/v1-PH-3/card.md) 收口，版本为 patch `v1.3.1`：
 
 - [LANG-53](../../issues/lang/lang-53-emit-c-cleanup.md)（`open`）：U2 用户段 `extern` 声明同裁；
-  compile 模式按需 shim、不再整段展开 `*.shim.h`；用户单元 DCE 第二阶段（keep-set 摘要进入缓存键）。
-- 顺序：S1 U2 → S2 compile 模式 → S3 用户单元 DCE → S4 缓存 → S5 测试/golden。
+  compile 模式按需 shim、不再整段展开 `*.shim.h`；用户单元 DCE（keep-set 摘要进入缓存键）。
+- 任务映射：LANG-53 S1–S5 = v1-PH-3 的 S8–S12；顺序 S8 → S9 → S10 → S11 → S12；
+  判据 E3-9…E3-15。
 - `--lib` + `.abi.h` 契约面仍全量，不在本批裁剪；`--emit-c` 仍不是稳定 C ABI。
-- phase 卡已开：[v1-PH-4](../phases/v1-PH-4/card.md)（2026-12-04，规划中，未开工）。
+- `v1.4.0` / [v1-PH-4](../phases/v1-PH-4/card.md) **暂不排期**，仅保留编号与范围记录。
 
 ## 0. 一句话
 

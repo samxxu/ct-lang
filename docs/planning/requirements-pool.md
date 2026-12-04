@@ -644,7 +644,7 @@ v0-PH-52 的 D52-6 指向本条。
 
 ### 范围外
 
-- 不裁剪用户单元（`main` 之外的 `pub` 函数保留，C 宿主或 raw 文本仍可直接调用）；本 REQ 只要求运行时按可达性裁剪；用户单元裁剪是第二阶段，需先有 keep-set 缓存摘要（见 SH-135 §4）；已立 [LANG-53](../../issues/lang/lang-53-emit-c-cleanup.md)，排入 `1.4.0`。
+- 不裁剪用户单元（`main` 之外的 `pub` 函数保留，C 宿主或 raw 文本仍可直接调用）；本 REQ 只要求运行时按可达性裁剪；用户单元裁剪是第二阶段，需先有 keep-set 缓存摘要（见 SH-135 §4）；已立 [LANG-53](../../issues/lang/lang-53-emit-c-cleanup.md)，排入 `1.3.1`（[v1-PH-3 第二阶段](../phases/v1-PH-3/card.md)）。
 - `--lib` 是契约面，反向要求全量，不在任何裁剪范围内；体积只能由 consumer 链接期处理。
 - 不承诺 `--emit-c` 是稳定 C ABI；直接调用运行时私有函数的 C 宿主应改用 `--lib`（契约面）。
 - 不要求 compile 模式（`ct hello.ct --emit-c=single`）达到同样行数：该路径会把 `*.shim.h` 整段展开，属另一问题。
