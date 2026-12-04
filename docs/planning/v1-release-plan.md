@@ -12,13 +12,18 @@
 > `ct-linux-x64.tar.gz` + `.sha256` 已上传 GitHub release；收口证据见
 > [v1-PH-0 §6](../phases/v1-PH-0/card.md)；新 MAJOR 签字见 D-027。
 
-## 0.1 v1.3（已取消，2026-12-02）
+## 0.1 v1.3.0（2026-12-04 发布；原 Q-7 已于 2026-12-02 移入 v1.2.5）
 
-**v1.3 不发布**：该版没有新语言特性，原 v1.3 与 v1.3 前的任务全部转为 `v1.2.x` hotfix。
-Q-7（把 ABI 头、ADT 生命周期、map prologue 的拼写文本迁入 `LModulePlan`）并入 hotfix
-**v1.2.5**，内容与判据不变：架构债，不改用户语法/ABI/诊断，生成 C 逐字节不变；
-2026-12-03 已随 v1.2.5 架构批交付并通过 REV 复核（[报告](../reviews/2026-12-03-q7-rev.md)）。
-见 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [D-033](../decisions/D-033.md) · [roadmap](../roadmap.md)。
+原 v1.3（只做 Q-7）于 2026-12-02 取消，Q-7 并入 hotfix **v1.2.5**，内容与判据不变：
+架构债，不改用户语法/ABI/诊断，生成 C 逐字节不变；2026-12-03 已随 v1.2.5 架构批交付并通过
+REV 复核（[报告](../reviews/2026-12-03-q7-rev.md)）。
+
+2026-12-04，v1.3.0 以新的发布范围重新开卡并发布：**LANG-51 导出头 ABI 方向 C** +
+**LANG-52 / D-039 字符串出口拆分** + **生成 C 体积批**（SH-133 / SH-135 / SH-136 /
+TEST-31 / TEST-32；SH-134 `rejected`）。tag `v1.3.0` 指向 `994b604ef`，GitHub Release
+含 linux-x64、源码包、SHA256 与签名。完整任务、退出判据与后续边界见
+[v1-PH-3 卡](../phases/v1-PH-3/card.md) · [LANG-52](../../issues/lang/lang-52-print-data-channel.md)
+· [D-039](../decisions/D-039.md) · [roadmap](../roadmap.md)。
 
 ## 0. 一句话
 

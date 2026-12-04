@@ -3,85 +3,106 @@ phase-id: v1-PH-3
 version-minor: 3
 ---
 
-# v1-PH-3 — v1.3（已取消）：Q-7 发射器拼写表迁入 LModulePlan
+# v1-PH-3 — v1.3.0：ABI 方向 C + 字符串出口拆分 + 生成 C 体积批
 
-> **状态：已取消（2026-12-02，所有者）**：v1.3 没有新语言特性、不发布；本卡不再作为 phase 收口，
-> Q-7 并入 hotfix **v1.2.5**（架构批；内容与判据不变）。
-> **性质：架构债，不是用户语言特性。** 唯一成功判据是生成 C 逐字节不变；不改 ABI、诊断、命名契约。
-> **前置**：`v1-PH-2`（v1.2.0）收口并 tag；Q-7 ADR `D-033` accepted（`23eaab8d`）。
-> **Owner**：DEV 实施；ARCH 保持 ADR 解释；VERIFY 独立验证；REV 复核；EDITOR 签收。
-
-> **DEV 实施记录（2026-12-03）**：S1–S4 已落（`356071f6` / `c3b6f5ef` /
-> `f540c803` / `663230cf`，seed 各随片重建）；三条拼写路径零 `Symbols`
-> 读取（`backend/emit/**` `sym->` 380 → 367，−13 全部在 `write_abi_header`），
-> `emit_plan_only.py` 三段零命中且 `--selftest` 红；生成 C/map/model 与
-> baseline `c66e6c67` 逐字节不变。**REV 复核通过（2026-12-03，
-> [报告](../../reviews/2026-12-03-q7-rev.md)）**：E3-1…E3-5 全部独立复现，
-> 4 项不阻断观察见报告 §7。**Q-7 随 hotfix v1.2.5 完成**（本卡不发布 v1.3）。
->
-> **剩余边界（不阻断本条完成）**：① S1 盘点表未作为独立书面交付物入库，
-> REV 以 D-033 §1 实测表与代码行号替代核验（报告 §8）；② map 缺行没有独立的
-> “选择行 → 拼写行缺失”失败路径，不作硬错要求；③ 函数体发射、`LPS_PROTO` /
-> `LPS_DROP`、Drop 定义体、vtable/实例/Box 胶水、map/model JSON 仍按 D-033
-> §4.3 保留 `Symbols` 读取；④ `emit_plan_only` 探针的 `frontend::sym::`
-> 右边界与 `abi_param_row` 冻结表缺口（报告 O1/O2）留待下一窗口。
+> **状态：已完成并发布（2026-12-04，tag `v1.3.0` → `994b604ef`；GitHub Release 非 draft）**。
+> 本卡经历两次口径变更：
+> 1. 2026-12-02 原卡（只做 Q-7 拼写表迁移）被所有者取消，v1.3 不发布；Q-7 并入 hotfix
+>    `v1.2.5`，2026-12-03 完成并通过 REV 复核（[报告](../../reviews/2026-12-03-q7-rev.md)）。
+> 2. 2026-12-04 v1.3.0 以新的内容发布，本卡按**实际发布范围**复活：
+>    LANG-51（导出头 ABI 方向 C）、LANG-52 / D-039（字符串出口拆分）、DCE 批次。
+> **性质：破坏性 MINOR**（D-037 的 ABI 方向 C + LANG-52 的 `print/println` 语义拆分），不是 patch。
+> **前置**：`v1.2.6` tag；D-037 / D-038 / D-039 已 accepted；LANG-51 / LANG-52 / DCE 卡已 `verified`。
+> **Owner**：REQ 口径；ARCH（D-037 / D-039 / 规范）；DEV（ABI 分类器、字符串出口、DCE）；VERIFY（布局/字节/体积）；REV（golden / release 签收）。
 
 ## 0 卡片字段（冻结）
 
 | 项 | 值 |
 | --- | --- |
 | 编号 | `v1-PH-3`（`MINOR = 3` ↔ `v1.3.0`） |
-| 目标 | 把 ABI 头、ADT 生命周期、map prologue 的拼写文本迁入 `LModulePlan`；发射器只读行，不再读 `Symbols` |
-| 范围 | S1 盘点/拼写表字段 → S2 `write_abi_header` → S3 `emit_adt_life_defs`/helper → S4 map prologue + 删残留 |
-| 非目标 | 函数体发射、`LPS_PROTO`/`LPS_DROP`、Drop 定义体、vtable/Box 胶水、`Symbols` 表结构、C ABI/命名契约 |
-| 交付物 | `LSpellRow` 与 `LModulePlan` 行表；三条路径改读行；机器判据；逐字节证据 |
-| 任务清单 | §2（S1–S4） |
-| 退出判据 | E3-1…E3-5（§3） |
+| 目标 | 在 v1.3.0 交付三件事：导出 `.h.ct` 的 ABI 方向 C；字符串出口区分数据/格式通道；自用面生成 C 按可达性裁剪、契约面全量 |
+| 范围 | S1 ABI 分类器与布局 owner → S2 规范/ADR → S3 字符串出口拆分 → S4 自用面 DCE → S5 契约面守卫 → S6 体积/golden 收口 → S7 发布；见 §2 |
+| 非目标 | 不新增用户语法（除 LANG-52 的 `printf` 出口）；不改 `--lib` 契约面为按 consumer 裁剪；不做完整 IR/优化器；不承诺 `--emit-c` 是稳定 C ABI；不重开 Q-7（已归 v1.2.5） |
+| 交付物 | ABI 方向 C 分类器/唯一 owner/双视图删除；`print`/`println` 数据通道 + `printf` 格式通道；`--emit-c` 与默认 build 的运行时 DCE；TEST-31 体积预算、TEST-32 契约面守卫；`v1.3.0` tag/release |
+| 任务清单 | §2（S1–S7，含状态与证据） |
+| 退出判据 | E3-1…E3-8（§3，均已复跑或由 REV 签收） |
 | version-minor | 3 |
-| 已知风险 | R3-1…R3-4（§4） |
+| 已知风险 | R3-1…R3-6（§4） |
 
 ## 1 入口
 
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
-| 前置 | `v1.2.0` tag 已由所有者执行 | 已满足 |
-| ADR | `D-033` accepted；`LSpellRow` 字段与不变量冻结 | 已完成 |
-| 总闸 | 三条路径零 `Symbols` 读取；生成 C 逐字节不变；seed 两轮 | 待 |
-| 回退 | 每片独立提交、独立回退；不改版本号直到收口 | 设计 |
+| 前置版本 | `v1.2.6` tag（`d4e7b5990`）已发布 | 已满足 |
+| ABI 决策 | [D-037](../../decisions/D-037.md) 定 C；LANG-51 的 `blocked-by` 已清 | 已满足 |
+| DCE 决策 | [D-038](../../decisions/D-038.md) 授权 `--emit-c` 放弃逐字节不变；契约面不裁 | 已满足 |
+| 字符串出口 | [D-039](../../decisions/D-039.md) 数据/格式拆分 accepted | 已满足 |
+| 发布前置 | `release-preflight` 通过；`v1.3.0` 在 `PUBLISH_TAGS` 白名单 | 已满足 |
+| 回退 | 每个 S 独立提交；`--emit-c` 可回退 D-038；`--lib` 不受影响 | 设计 |
 
 ## 2 任务
 
-| 任务 | 交付 | 验收 | effort |
+| 任务 | 交付 | 状态 | 证据 |
 | --- | --- | --- | --- |
-| S1 | 盘点三条路径；在 `backend/lir/LModule.h.ct` 增 `LSpellRow` 与 `lmod_spell_*`；冻结每条路径的行种类/字段 | 盘点表与 D-033 §3 逐项对应；`lmod_spell_*` 可编译；无生成物变化 | M |
-| S2 | `write_abi_header` 改读 `LSP_FUNC`/`LSP_PARAM`，删 13 处直接 `sym->` | 生成 C 逐字节不变；该函数 0 处 `sym->`；goldens 25/25 | M |
-| S3 | `emit_adt_life_defs` 及 `ct_adts`/`adt_*` helper 改读 `LSP_ADTDEF`/`LSP_ADTVAR`/`LSP_ADTFIELD` | 生成 C 逐字节不变；helper 入参改造；`retain`/`release` 定义不变 | M |
-| S4 | map prologue 改读 `LSP_MAPPL`；删残留拼写读取 | 生成 C 逐字节不变；prologue 顺序/去重不变；三条路径零 `Symbols` 读取 | M |
+| S1 | 导出头分类器：完整布局 / 不透明 tag；唯一布局 owner；删除 `#ifdef CT_UNIT_PRIVATE` 双视图；按值拒绝与递归/重复 include 诊断 | 完成 | [LANG-51](../../../issues/lang/lang-51-exported-header-generic-layout.md) `verified`；`lang51` 40/41 通过（唯一失败为基线已有的 macOS `leaks`） |
+| S2 | 规范与 ADR：§4.11.2 / §4.51 改写；D-037 口径落地；LANG-9 历史定性更正 | 完成 | [D-037](../../decisions/D-037.md) · [D-039](../../decisions/D-039.md) · `check-docs: OK` |
+| S3 | 字符串出口拆分：`print`/`println` 数据通道；`printf` 格式通道；`CharStr` 映射 C；删除 `ct_str_emit_cstr`/`ct_str_write_cstr` | 完成 | [LANG-52](../../../issues/lang/lang-52-print-data-channel.md) `verified`；`lang30` / `lang32` / `lang33` / `lang35` 通过 |
+| S4 | 自用面 DCE：`--emit-c` 与默认 build 裁运行时死函数；vtable 槽按可达性；`--lib` 不裁 | 完成 | [SH-133](../../../issues/selfhost/sh133-emit-c-dead-code-elimination.md) / [SH-135](../../../issues/selfhost/sh135-default-build-dead-code-elimination.md) / [SH-136](../../../issues/selfhost/sh136-mappro-reach-overflow.md) `verified`；`hello_str` 636 → 99 行 |
+| S5 | 契约面守卫：`--lib` 全量；两个内部调用图不同的库变体 `nm` 集合与 `.abi.h` 一致 | 完成 | [TEST-32](../../../issues/testing/test32-lib-contract-full-surface.md) `verified`；[`package-guide.md` §5.1](../../package-guide.md) |
+| S6 | 体积与 golden 收口：TEST-31 预算；codegen goldens；P85 语料哈希；REV 签收 | 完成 | [TEST-31](../../../issues/testing/test31-emit-size-budget.md) `verified`；`check-emit-size` 37 checks；`p85` / `p88` 通过 |
+| S7 | 发布：版本 1.3.0；tag；Linux 构建/资产/签名；文档提交 | 完成 | tag `v1.3.0` → `994b604ef`；release 资产齐全；REQ 文档 `5604d4799` |
 
-> 顺序固定 S1 → S2 → S3 → S4；每片独立提交/回退，未过当前片不进入下一片。
+> 顺序：S1 → S2 → S3 → S4 → S5 → S6 → S7。S3 与 S4 可并行准备，但 S4 的
+> `--emit-c` 体积结论依赖 S3 的 `println` 数据路径；本卡按实际合入顺序记录。
 
 ## 3 退出判据
 
-| ID | 断言 |
-| --- | --- |
-| E3-1 | ABI 头 / ADT 生命周期 / map prologue 生成 C 逐字节不变 |
-| E3-2 | 三条路径不再直接读 `Symbols`；S1 盘点表逐项关闭 |
-| E3-3 | `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh` 25/25；`check-ast` 0 失败 |
-| E3-4 | `check-seed` 两轮逐字节；`check-all` 8 门；`check-warnings` 0 |
-| E3-5 | D-033、Q-7、REQ-SPELL-1、roadmap 状态同步；REV 只读复核通过 |
+| ID | 断言 | 结果 |
+| --- | --- | --- |
+| E3-1 | 导出头只有完整布局/不透明两种形态；混合可见性按值在 Ct 阶段硬错；完整布局四形态 + 嵌套 + 双头共用无重复定义 | 通过（`lang51` 正/负例；`lang50` 0 failure） |
+| E3-2 | `use Drop` / 递归 / 重复 include / ABI 归属；`.abi.h` 无布局泄漏 | 通过（LANG-51 F1–F5） |
+| E3-3 | `print` / `println` 只写字节；`%`、`%n`、内嵌 `\0` 是数据；`printf` 才解释格式；树内无 `ct_str_emit_cstr` / `ct_str_write_cstr` | 通过（`lang30` / `lang35`；`hello_lit` 21 行） |
+| E3-4 | `hello_str --emit-c=single` ≤150 行且无格式化 kernel；`hello_lit` 无格式化 kernel；死符号 0 | 通过（99 行 / 21 行；`check-emit-size` 37 checks） |
+| E3-5 | 契约面全量：`--lib` 所有已加载层单元归档；A/B 变体 `nm` 与 `.abi.h` 相同 | 通过（TEST-32；7 个层单元） |
+| E3-6 | `check-warnings` 0；codegen goldens；P85/P88 语料哈希；docs | 通过（710 ok；`p85` / `p88` 通过；`check-docs: OK`） |
+| E3-7 | 发布：`v1.3.0` tag、`CTC_VERSION` 1.3.0、release 非 draft、资产与签名齐全 | 通过（`994b604ef`；`ct-linux-x64.tar.gz` / 源码 / `SHA256SUMS` / `.sig`） |
+| E3-8 | 文档：spec §4.78、D-039、REQ-STROUT-1、LANG-52、roadmap、CHANGELOG 同步 | 通过（`5604d4799`；`check-docs: OK`） |
+
+> 全量 `check-ast` 的 4 个失败为环境/基线已有：`lang51` / `lang44` / `l29b3` 的 macOS
+> `leaks` 报告（未修改的 HEAD 基线同样失败）与 `baremetal_renode` 的 podman UART 缺失。
+> 不计入本卡回归；其余关键项已单独复跑。
 
 ## 4 风险
 
 | 风险 | 缓解 |
 | --- | --- |
-| 行表 realloc 后持有行指针失效 | 行是 POD；只按下标迭代；R5/R7 教训 |
-| 拼写文本与旧输出漂移 | 每片固定 baseline，逐字节；不允许顺手改格式 |
-| 三条路径实际读取点与旧清单不符 | S1 按实测冻结；D-033 已修正 `write_abi_header` 13 处、另两条 0 处直接读取 |
-| 多后端复用只是名义 | 以“零 Symbols 读取 + 行表可独立消费”为机器判据，不以文件搬移代替 |
+| ABI 方向 C 是破坏性变更 | 只在 `1.3.0` 窗口发布；D-037 记录否决 A/B/S 的理由与推翻条件 |
+| `print/println` 语义拆分破坏旧格式化调用 | 迁移到 `printf`；D-039 + spec §4.78 + tutorial 明确；树内全部迁移 |
+| DCE 按调用图裁剪误删 | 只裁运行时、不裁用户单元；解析不确定的调用保守保留；`--lib` 全量 |
+| 增量缓存复用旧死代码 | 内置单元强制 dirty（SH-135）；用户单元裁剪留第二阶段 |
+| `--emit-c` 不再是逐字节契约 | D-038 明确放弃；需要稳定面时用 `--lib` |
+| 发布标签被重切 | 本次已公开重写 `v1.3.0`；消费者需删除旧 tag 后重新 fetch |
 
 ## 5 不做什么
 
-- 不新增用户语法/API；
-- 不改 C ABI、命名契约、诊断文本；
-- 不拆函数体发射；
-- 不为“架构好看”改生成 C。
+- 不重开 Q-7；它已在 `v1.2.5` 完成并 REV 复核。
+- 不新增除 `printf` 外的用户语法；不做格式串类型校验。
+- 不把 `--lib` 契约面改成按 consumer 裁剪。
+- 不承诺 `--emit-c` 是稳定 C ABI。
+- 不在本卡内做用户单元 DCE 第二阶段、compile 模式 shim 展开、SH-134 单元拆分。
+
+## 6 后续边界（不在本卡内继续施工）
+
+本卡发布后，以下项已登记为后续候选，不阻塞 `v1.3.0`：
+
+| # | 边界 | 现状 | 建议 |
+| --- | --- | --- | --- |
+| 1 | `--emit-c` 用户段仍有 `extern` 声明无定义（U2：`ct_U16String_Drop_drop` / `ct_String_Drop_drop`） | 基线已有，非本批回归；不影响构建/运行 | 另立 `LANG-53`：keep-set 移入 `LModulePlan`，声明与定义同裁 |
+| 2 | compile 模式 `ct hello.ct --emit-c=single` 仍展开整段 `*.shim.h`（约 910 行） | SH-133 明确排除 | 并入 `LANG-53` 或独立 `SH-137` |
+| 3 | 用户单元裁剪（SH-135 第二阶段）未做 | 用户单元整发；需 keep-set 缓存摘要 | 下一 MINOR 的第一张 DCE 卡 |
+| 4 | `String` / `CharStr` 单元仍 `#include "Str.shim.h"` | `println` 已不调用 shim；include 是单元级组织 | SH-134 已 `rejected`；仅在仍超预算时重评 |
+| 5 | Q-7 剩余边界（函数体发射、`LPS_PROTO`/`LPS_DROP`、Drop 定义体、vtable/实例/Box 胶水、map/model JSON；`emit_plan_only` O1/O2） | v1.2.5 已完成主路径 | 另立 `SH-137`（纯架构，收益低于 1–3） |
+| 6 | TEST-28 FR-09/FR-19、TEST-29 CI/nightly、TEST-30 GCC/Linux 基线 | `deferred`，有触发条件 | 按各卡 §8 触发，不占 v1.3.0 |
+
+> 建议顺序：**LANG-53（1 + 2）→ 用户单元 DCE（3）→ SH-137（5）**；4 与 6 按触发条件处理。
+> 在这些卡开卡前，`v1.3.0` 的发布状态不变。
