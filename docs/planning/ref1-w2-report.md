@@ -330,7 +330,7 @@ sh test/probes/j5_rollback.sh
 | C | §0「J-1 计数 1,916」与 §7 `self->lex->` 基线 | J-1 基线（`5fe53c35c`）为 **1,975** 行（2,752 occurrence）；1,916 是 R2-2 后的值；四类合计 8,746 正确 | 文档（已改 §0/§7） |
 | D | §0/§4.2/§2「897 个调用点」 | 实为 **736**（ct-ast）+ 8（test）= 744；`pos_new` diff 新增 734 行；位置参数对 198 处/24 文件。897 不可复算 | 文档（已改 §0/§4.2；§2 提交原题保留并注） |
 | E | D-044 §3「198 个已跟踪文件 + 6 新增」 | 实为 **197 + 6 = 203**；3 个 `.shim.h` 未变，共 206。TSV 203/203 行哈希全对；已改 D-044 | 文档（已改） |
-| F | D-040 D3「对外入口 `Lexer` ≤6 / `Arena` ≤5」 | **已澄清（D-045，待签）**：D3 计数是 G1 终局目标，W2/P1 只判不透明（字段私有 + 头只有 tag）；生成头实测 `Lexer` 40 / `Arena` 16，trait 6/8，收窄需迁移 3,166 / 226 处入口调用，列为 G1 前任务 | **G1 债（D-045 待签）** |
+| F | D-040 D3「对外入口 `Lexer` ≤6 / `Arena` ≤5」 | **已澄清（D-045，待签）**：D3 计数是 G1 终局目标，W2/P1 只判不透明（字段私有 + 头只有 tag）；生成头实测 `Lexer` 40 / `Arena` 16，trait 6/8，收窄需迁移 2,148 / 226 处非核心入口调用，列为 G1 前任务 | **G1 债（D-045 待签）** |
 | G | 路线 §2.2「本波触及对象 ≤500」 | W2 机械改动了 6 个存量 >500 函数：`emit_impls` 532、`em_expr_mcall` 660、`lw_expr_body` 891、`parse_type` 611、`parse_decl_node` 559、`run` 866（按 `git diff -U0` 与函数行区间求交）。按 R2-1 任务字面（仅 `Lexer`/`Arena`）不阻断；按 §2.2 严格口径应先拆 | **未决（EDITOR/REQ）** |
 | H | 新类型未消费边界 | ① `SourceFile`/`LineIndex`：`line_index_pos(offset==len)` 夹到 `len-1`，`source_file_span(f,0,len)` 的 `end` 落在最后一个字节而非 one-past（复现：`"ab\ncd"` len 5 → end (2,2)，应为 (2,3)）；② `TokenStream::ts_reset` 在 `ts_mark` 前会回到构造默认值（pos 0/line 1/**tok=EOF**），且只支持单快照；③ `ts_span` 用 `lex_tokstr_len`，`toktrunc` 时 span 变短。三者均无生产消费者 | **已修（R2-7/R2-8，§12）** |
 | I | `TokenStream` 双实例 | 计划 §2.2 的 `module_check --two-instance` 是 W6/G1 目标、命令尚未实现；W2 本轮在 `w2_lex.ct` 建两个 `TokenStream` 值并断言各自 mark/reset；J-1 spec 已加 W2 注 | **已改口径 + 夹具（§12）** |
@@ -388,7 +388,8 @@ tools/check.sh g5; tools/check.sh g6; tools/check.sh g8; tools/check.sh g9
 | 4 | `33fc4aa18` | fix(lex): R2-8 TokenStream reset 显式失败 + span 覆盖 toktrunc |
 | 5 | `ac101af03` | chore(seed): R2-8 TokenStream reset/span 重钉（D-044，3 文件） |
 | 6 | `9e80e1c94` | docs(ref1): R2-9 D-045 D3 对外面计数的 W2/G1 口径 |
-| 7 | 本提交 | docs(ref1): R2-10 W2 报告/SHA/计数准确性 |
+| 7 | `9987027a5` | docs(ref1): R2-10 W2 报告/SHA/计数准确性 |
+| 8 | 本提交 | docs(ref1): R2-11 D-045 收窄计数精确化（2,148） |
 
 ### 12.2 状态（1–4）
 
@@ -441,7 +442,7 @@ R2-8 的旧行为本身也可观察：未 mark 的 `ts_reset` 使 `ts_peek` 变 
 | `module_check --two-instance` | 计划命令不存在 | 标为 **W6/G1 目标**；W2 由 `w2_lex.ct` 双实例覆盖 | 方案 §2.2、J-1 spec §2.3、§11.4 I |
 | `TokenStream` 字段 | 16 | 17（`marked`） | 本报告 §7 |
 
-`check-docs`：`OK (5316 relative links in 583 files, ... v1.3.1 ...)`，rc=0；
+`check-docs`：`OK (5317 relative links in 583 files, ... v1.3.1 ...)`，rc=0；
 无死链（复核轮已修的两处 `v1-PH-5` 死链未回退）。
 
 ### 12.5 门禁（本修复轮 HEAD）
@@ -455,7 +456,7 @@ R2-8 的旧行为本身也可观察：未 mark 的 `ts_reset` 使 `ts_peek` 变 
 | goldens | `sh test/goldens/check-emit-goldens.sh .temp/ref1-w2-ct-ast` | `4/4` |
 | sanitizer | `bash selfhost/check-sanitizers.sh` | `OK (711 checks, no sanitizer report)` |
 | p88 metrics | `bash test/ast/p88_metrics.sh .temp/ref1-w2-ct-ast` | `9 passed, 0 failed`（emitted C 129308） |
-| 文档 | `python3 test/docs/check-docs.py` | `OK (... 5316 links ..., v1.3.1 ...)` rc=0 |
+| 文档 | `python3 test/docs/check-docs.py` | `OK (... 5317 links ..., v1.3.1 ...)` rc=0 |
 | 治理 | `tools/check.sh g0…g9`（g3 非该脚本子命令） | 逐条 rc=0 |
 | J-5 探针 | `sh test/probes/j5_leaf_overhead.sh`；`sh test/probes/j5_rollback.sh` | rc=0（lex_next 2.7168 → 2.5006 ns/op；`git revert` 恢复两叶布局并编译通过） |
 | 版本 | `grep CTC_VERSION selfhost/ct-ast/main.ct` | `1.3.1`（未 bump） |
