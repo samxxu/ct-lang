@@ -28,7 +28,7 @@ check (D-040 D2, decided at P5 end), not a W1 gate.
 Commands:
     python3 tools/module_check.py --check --recursive [--baseline FILE]
     python3 tools/module_check.py --tree
-    python3 tools/module_check.py --types [--expect 108]
+    python3 tools/module_check.py --types [--expect N]   # N=218 at W1; 108 at G1
     python3 tools/module_check.py --limits --fields 40 [--methods 50]
                                     [--type NAME ...] [--baseline FILE]
     python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
@@ -620,12 +620,90 @@ def check_opaque(root, leaves):
     return errors
 
 
+TYPES_TSV = os.path.join(CT_ROOT, "types.tsv")
+TYPE_KINDS = ("value", "session", "host", "row")
+
+
+def load_types_tsv(root):
+    """Rows `module<TAB>type<TAB>kind` from selfhost/ct-ast/types.tsv."""
+    path = os.path.join(root, TYPES_TSV)
+    if not os.path.isfile(path):
+        raise ConfigError("%s is missing (J-1 §2.3)" % TYPES_TSV)
+    rows = []
+    with open(path, encoding="utf-8") as fh:
+        for lineno, line in enumerate(fh, 1):
+            text = line.rstrip("\n")
+            if not text.strip() or text.lstrip().startswith("#"):
+                continue
+            parts = text.split("\t")
+            if len(parts) != 3:
+                raise ConfigError(
+                    "%s:%d: expected module<TAB>type<TAB>kind"
+                    % (TYPES_TSV, lineno))
+            module, name, kind = (p.strip() for p in parts)
+            if not module or not name or not kind:
+                raise ConfigError("%s:%d: empty column" % (TYPES_TSV, lineno))
+            rows.append({"module": module, "type": name, "kind": kind,
+                         "line": lineno})
+    return rows
+
+
 def check_types(root, expect):
-    types = collect_types(root)
-    total = len(types)
+    """J-1 §2.3: the pinned type-node inventory.
+
+    The file, not the tree, is the fact: every row names one `module` and one
+    `type` with a behavioural kind, and the set of (module, type) rows must be
+    exactly the union of the module.toml `types` lists.  `--expect` pins the
+    row count; W1 re-pins the declared inventory (the plan's 108-node target is
+    the W6/G1 decomposition, see docs/planning/ref1-w1-report.md §5.7).
+    """
+    try:
+        rows = load_types_tsv(root)
+    except ConfigError as exc:
+        return [str(exc)], 0
+    errors = []
+    seen = set()
+    per_module = {}
+    for row in rows:
+        module, name, kind = row["module"], row["type"], row["kind"]
+        if kind not in TYPE_KINDS:
+            errors.append("%s:%d: kind %r is not one of %s"
+                          % (TYPES_TSV, row["line"], kind,
+                             "|".join(TYPE_KINDS)))
+        if module not in TARGETS:
+            errors.append("%s:%d: module %r is not one of the 14"
+                          % (TYPES_TSV, row["line"], module))
+        if (module, name) in seen:
+            errors.append("%s:%d: duplicate row %s/%s"
+                          % (TYPES_TSV, row["line"], module, name))
+        seen.add((module, name))
+        per_module.setdefault(module, set()).add(name)
+    total = len(rows)
     if expect is not None and total != expect:
-        return ["types.tsv would have %d rows, expected %d" % (total, expect)], total
-    return [], total
+        errors.append("types.tsv has %d rows, expected %d" % (total, expect))
+
+    # Mutual inclusion with module.toml `types`: a module may own more than
+    # one directory slice (e.g. semantics), so aggregate by module name.
+    try:
+        configs = discover_modules(root)
+    except ConfigError as exc:
+        return [str(exc)], total
+    declared = {}
+    for cfg in configs.values():
+        mod = cfg.get("module")
+        if not mod:
+            continue
+        declared.setdefault(mod, set()).update(cfg.get("types", []))
+    for module in sorted(set(per_module) | set(declared)):
+        in_tsv = per_module.get(module, set())
+        in_toml = declared.get(module, set())
+        for name in sorted(in_tsv - in_toml):
+            errors.append("%s/%s: types.tsv row is not in any %s module.toml"
+                          % (module, name, module))
+        for name in sorted(in_toml - in_tsv):
+            errors.append("%s/%s: module.toml type is missing from types.tsv"
+                          % (module, name))
+    return errors, total
 
 
 def check_exports(root, cap, facade_cap):
@@ -760,15 +838,39 @@ def selftest():
         errors, _, _, _, _ = check_modules(root, True, bpath2)
         if not errors:
             fails.append("half-pinned cycle: expected red")
-    # 3. --types count mismatch.
+    # 3. --types: the file is the fact (J-1 §2.3 negative cases).
+    def write_types(root, rows):
+        path = os.path.join(root, TYPES_TSV)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("# module\ttype\tkind\n")
+            for row in rows:
+                fh.write("\t".join(row) + "\n")
+
     with tempfile.TemporaryDirectory() as root:
         write_selftest_tree(root, modules=good)
+        errors, n = check_types(root, 1)
+        if not errors:
+            fails.append("missing types.tsv: expected red")
+        write_types(root, [("program", "Unit", "value")])
         errors, n = check_types(root, 2)
         if not errors:
             fails.append("--types 1 != 2: expected red")
         errors, n = check_types(root, 1)
         if errors:
-            fails.append("--types 1 == 1: expected green")
+            fails.append("--types 1 == 1: expected green, got %s" % errors[0])
+        write_types(root, [("program", "Unit", "widget")])
+        errors, n = check_types(root, None)
+        if not any("kind 'widget'" in e for e in errors):
+            fails.append("bad type kind: expected red")
+        write_types(root, [("program", "Unit", "value"),
+                           ("program", "Ghost", "value")])
+        errors, n = check_types(root, None)
+        if not any("Ghost" in e for e in errors):
+            fails.append("types.tsv row absent from module.toml: expected red")
+        write_types(root, [])
+        errors, n = check_types(root, None)
+        if not any("Unit" in e for e in errors):
+            fails.append("module.toml type absent from types.tsv: expected red")
     # 4. 13 fields: behavior type red, row type green.
     with tempfile.TemporaryDirectory() as root:
         units = {"A.h.ct": "namespace program;\npub struct A {\n"
@@ -822,8 +924,8 @@ def selftest():
             print("module_check selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("module_check: selftest ok (legacy dir, undeclared import, cycle "
-          "pin, --types count, 13-field row exemption, missing --type red, "
-          "opaque leaf, exports cap)")
+          "pin, types.tsv file/kind/mutual inclusion, 13-field row "
+          "exemption, missing --type red, opaque leaf, exports cap)")
     return 0
 
 
@@ -890,7 +992,7 @@ def main(argv=None):
         if args.json:
             emit_json(tool=TOOL, mode="types", count=total, violations=errors)
         else:
-            print("module_check: %d declared type node(s)" % total)
+            print("module_check: types.tsv: %d row(s)" % total)
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0

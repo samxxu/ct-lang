@@ -66,6 +66,15 @@ python3 tools/module_check.py --selftest
 | 模式 | 判据 | 默认阈值 |
 | --- | --- | --- |
 | `--types --expect 108` | `types.tsv` 行数 = 108；每行 `kind ∈ {value,session,host,row}`；`module` 合法；module.toml 的 `types` 与表互含 | 108 |
+
+> **W1 重钉注（2026-12-04，DEV 起草）**：`108` 是方案 §2.2 的**目标分解**（14 主类型 + 94 附属类型），
+> 不是 W1 的现状计数——设计文档自述「今天已存在约 89 个，需新建/改名约 19 个」。W1 落地时
+> `types.tsv` 按**当前实际声明清单**钉住：14 个模块切片里每个 `struct/union/enum` 一行，
+> (module,type) 集合与 module.toml 的 `types` 严格互含，W1 实测 **218** 行；`--types --expect 218`
+> 绿，`--expect 108` 在 W1 如实红（未达标即未达标）。`kind` 的 W1 口径：无方法的类型记 `row`
+> （无行为，纯数据），有行为的按字段/方法规模记 `value`/`session`/`host`；W2–W6 新建/改名后
+> 重新分类。`--expect 108` 保留为 W6/G1 的 E5-7 判据，届时按设计清单重钉；W1 不得为了变绿
+> 预先造 19 个空壳类型（D-040 D1 的反面约束）。清单文件为 `selfhost/ct-ast/types.tsv`。
 | `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具，构造两个实例并断言一条不变量；`row` 类型免 | 夹具齐全 |
 | `--limits` | 行为类型字段/方法数 ≤ 阈值；`kind=row` 免字段限制，方法仍受限；超限报 `path:line type: field 13 > 12` | 12/12 |
 | `--exports` | 每模块对外入口 ≤3（facade 方法或窄 `pub` 函数族）；主类型 facade 方法 ≤10 | 3 / 10 |
