@@ -450,11 +450,11 @@ pub int own_decide(struct OwnershipPlanner *op, int node, int ctx)
     if (ctx != OWN_CTX_RETURN) return 0;
     srk = (sb_value_type_owns(self, self->cur_ret)
            && sb_life_prefix_text(self, self->cur_ret)) ? 1 : 0;
-    smove = srk ? sb_ret_move(self, self->arena->nodes[node].a) : -1;
+    smove = srk ? sb_ret_move(self, (*runtime::arena::arena_node(self->arena, node)).a) : -1;
     if (smove >= 0 && !sb_live_at(smove)->own) smove = -1;
-    sretain = (srk && self->arena->nodes[node].a >= 0 && smove < 0
-               && (((self->arena->nodes[node].sflags & 2) != 0)
-                   || !sb_rhs_fresh(self, self->arena->nodes[node].a)));
+    sretain = (srk && (*runtime::arena::arena_node(self->arena, node)).a >= 0 && smove < 0
+               && ((((*runtime::arena::arena_node(self->arena, node)).sflags & 2) != 0)
+                   || !sb_rhs_fresh(self, (*runtime::arena::arena_node(self->arena, node)).a)));
     if (sretain && (sb_container_view("get")
                     || sb_container_view("entry")
                     || sb_container_view("pop")))
@@ -654,9 +654,9 @@ static int sb_expr_is_zero(struct Emitter *self, int e)
     int k;
 
     if (e < 0) return 0;
-    k = self->arena->nodes[e].kind;
-    if (k == N_NUM) return self->arena->nodes[e].num == 0;
-    if (k == N_CAST) return sb_expr_is_zero(self, self->arena->nodes[e].a);
+    k = (*runtime::arena::arena_node(self->arena, e)).kind;
+    if (k == N_NUM) return (*runtime::arena::arena_node(self->arena, e)).num == 0;
+    if (k == N_CAST) return sb_expr_is_zero(self, (*runtime::arena::arena_node(self->arena, e)).a);
     if (k == N_RAW) {
         const char *t = sb_raw_text(self, e);
         if (!t) return 0;
@@ -681,37 +681,37 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     int kind, lhs, rhs, idx, borrowed, wrap, release_old, needsrc, k, fowner, param_own, ai;
     const char *pfx;
 
-    if (self->arena->nodes[n].kind != N_ASSIGN || self->arena->nodes[n].aux != 0)
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_ASSIGN || (*runtime::arena::arena_node(self->arena, n)).aux != 0)
         return 0;
-    lhs = self->arena->nodes[n].a;
-    rhs = self->arena->nodes[n].b;
+    lhs = (*runtime::arena::arena_node(self->arena, n)).a;
+    rhs = (*runtime::arena::arena_node(self->arena, n)).b;
     if (lhs < 0 || rhs < 0) return 0;
     /* LANG-43/44: a value assigned to a field / global / alias, or a local
        rebound, transfers (or invalidates) its handle. The conservative answer
        is to stop auto-releasing the source: a leak is recoverable, a second
        release of a container aborts and a freed view is a UAF. */
-    if (self->arena->nodes[lhs].kind == N_MEMBER
-        && self->arena->nodes[lhs].a >= 0
-        && self->arena->nodes[self->arena->nodes[lhs].a].kind == N_VAR
-        && self->arena->nodes[lhs].text2
-        && (strcmp(self->arena->nodes[lhs].text2, "h") == 0
-            || strcmp(self->arena->nodes[lhs].text2, "ptr") == 0)
+    if ((*runtime::arena::arena_node(self->arena, lhs)).kind == N_MEMBER
+        && (*runtime::arena::arena_node(self->arena, lhs)).a >= 0
+        && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, lhs)).a)).kind == N_VAR
+        && (*runtime::arena::arena_node(self->arena, lhs)).text2
+        && (strcmp((*runtime::arena::arena_node(self->arena, lhs)).text2, "h") == 0
+            || strcmp((*runtime::arena::arena_node(self->arena, lhs)).text2, "ptr") == 0)
         && !sb_expr_is_zero(self, rhs)) {
         /* a raw handle write adopts/aliases another owner: the local is no
            longer the release site (`view.h = d.slots.h` is the LANG-27 view
            shape; releasing it would abort on the second release). */
         sb_autodrop_clear_name(self,
-            self->arena->nodes[self->arena->nodes[lhs].a].text2);
+            (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, lhs)).a)).text2);
     }
-    if (self->arena->nodes[lhs].kind == N_VAR)
-        sb_autodrop_clear_name(self, self->arena->nodes[lhs].text2);
-    if (self->arena->nodes[rhs].kind == N_VAR)
-        sb_autodrop_clear_name(self, self->arena->nodes[rhs].text2);
-    else if (self->arena->nodes[rhs].kind == N_ADDR
-             && self->arena->nodes[rhs].a >= 0
-             && self->arena->nodes[self->arena->nodes[rhs].a].kind == N_VAR)
+    if ((*runtime::arena::arena_node(self->arena, lhs)).kind == N_VAR)
+        sb_autodrop_clear_name(self, (*runtime::arena::arena_node(self->arena, lhs)).text2);
+    if ((*runtime::arena::arena_node(self->arena, rhs)).kind == N_VAR)
+        sb_autodrop_clear_name(self, (*runtime::arena::arena_node(self->arena, rhs)).text2);
+    else if ((*runtime::arena::arena_node(self->arena, rhs)).kind == N_ADDR
+             && (*runtime::arena::arena_node(self->arena, rhs)).a >= 0
+             && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, rhs)).a)).kind == N_VAR)
         sb_autodrop_clear_name(self,
-                               self->arena->nodes[self->arena->nodes[rhs].a].text2);
+                               (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, rhs)).a)).text2);
     else {
         const char *lt = sb_expr_type_text(self, lhs);
         const char *rt = sb_expr_type_text(self, rhs);
@@ -721,10 +721,10 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
            destination takes the value; a plain `String v = a.unwrap()` is a
            retained copy and leaves `a` alone. A closure captures whatever it
            names and may outlive this scope. */
-        if (view || tracked || self->arena->nodes[rhs].kind == N_CLOSURE)
+        if (view || tracked || (*runtime::arena::arena_node(self->arena, rhs)).kind == N_CLOSURE)
             sb_autodrop_mark_expr(self, rhs);
     }
-    k = self->arena->nodes[lhs].kind;
+    k = (*runtime::arena::arena_node(self->arena, lhs)).kind;
     if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
         && k != N_DEREF && k != N_SLICE_INDEX) return 0;
     own_state()->hitparam = 0;
@@ -733,8 +733,8 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
         /* LANG-29 S4 / B5: the expression-match result temporary is declared
            by the compiler's own statement expression, so it is not in the
            symbol table; the parser stamped its type on the assignment. */
-        if (!(k == N_VAR && self->arena->nodes[n].text[0])) return 0;
-        t = self->arena->nodes[n].text;
+        if (!(k == N_VAR && (*runtime::arena::arena_node(self->arena, n)).text[0])) return 0;
+        t = (*runtime::arena::arena_node(self->arena, n)).text;
     }
     kind = frontend::sym::ct_is_string_value_type(t);
     /* LANG-29 S2 / B3: rebinding an owning ADT follows the same contract as a
@@ -751,7 +751,7 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     if (!t) return -1;
     if (self->hoist_rvalue(n) != 0) return -1;
     if (self->emit_hoists(ind) != 0) return -1;
-    idx = (k == N_VAR) ? sb_find(self, self->arena->nodes[lhs].text2) : -1;
+    idx = (k == N_VAR) ? sb_find(self, (*runtime::arena::arena_node(self->arena, lhs)).text2) : -1;
     /* P-5.2 (SH-117): an `out` / `ref` owning string target is the caller's
        storage, not a tracked local. The caller-side rule already requires an
        owning `out` actual to hold a value, and a `ref` alias names the
@@ -761,9 +761,9 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
        caller's previous buffer leaks; without the retain two handles share one
        reference. */
     param_own = (k == N_VAR
-                 && (self->arena->nodes[lhs].aux == 2
-                     || self->arena->nodes[lhs].aux == 3));
-    borrowed = (self->arena->nodes[n].sflags & 2) ? 1 : 0;
+                 && ((*runtime::arena::arena_node(self->arena, lhs)).aux == 2
+                     || (*runtime::arena::arena_node(self->arena, lhs)).aux == 3));
+    borrowed = ((*runtime::arena::arena_node(self->arena, n)).sflags & 2) ? 1 : 0;
     /* a storage position owns a reference even for a borrowed source; a local
        keeps the borrow. Only a place can be address-taken directly, so a
        borrowed rvalue (`h.tag = v.get(0)`) goes through a temporary. */
@@ -861,19 +861,19 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     const char *tp;
     const char *pfx;
     int kind, init, borrowed, adt, bind, pay, cont, cborrow;
-    if (self->arena->nodes[n].kind != N_DECL) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_DECL) return 0;
     /* LANG-36 S2: a declaration initialiser copies a stored place exactly like
        a whole-struct assignment; the same guard applies before the declaration
        is written. */
     if (sb_struct_decl_check(self, n) != 0) return -1;
-    tp = self->arena->nodes[n].text;
+    tp = (*runtime::arena::arena_node(self->arena, n)).text;
     kind = frontend::sym::ct_is_string_value_type(tp);
     /* LANG-29 S2 / B3: an ADT local is an owning binding; a match binding
        (aux 3) owns its payload copy for every owning payload type, including
        the containers and Box that an ordinary local still releases explicitly. */
     adt = !strchr(tp, '*') && (frontend::sym::ct_adt_from_type(tp) >= 0)
           && adt_owns(self, frontend::sym::ct_adt_from_type(tp), 0);
-    bind = (self->arena->nodes[n].aux == 3) && sb_life_prefix_text(self, tp) != 0;
+    bind = ((*runtime::arena::arena_node(self->arena, n)).aux == 3) && sb_life_prefix_text(self, tp) != 0;
     /* LANG-43: an `Option` / `Result` value owns its payload and is released
        at its scope exit. The template spelling resolves to the concrete
        instance through the same substitution the container path uses. */
@@ -885,28 +885,28 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     cont = !pay && !self->ginst[0] && sb_container_autodrop_type(self, tp) != 0;
     cborrow = 0;
     if (cont) {
-        int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-        cborrow = (self->arena->nodes[n].sflags & 2) != 0
+        int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
+        cborrow = ((*runtime::arena::arena_node(self->arena, n)).sflags & 2) != 0
                   || (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->cview);
     }
     /* a static local outlives the block; a shadowed auto-drop alias is not a
        plain binding; an array is not a value */
-    if (self->arena->nodes[n].aux == 1
-        && self->arena->nodes[n].text3[0] == 0) {
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 1
+        && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
         /* LANG-36 F2: record the block-scope static so a bare `return a` can
            tell it from a movable local; the row is not an owning binding. */
         int before = sb_local_len();
-        sb_lpush(self, self->arena->nodes[n].text2, tp);
+        sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
         if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->is_static = 1;
     }
-    if (self->arena->nodes[n].text3[0] || self->arena->nodes[n].aux == 1
-        || self->arena->nodes[n].aux == 2) return 0;
-    init = self->arena->nodes[n].a;
+    if ((*runtime::arena::arena_node(self->arena, n)).text3[0] || (*runtime::arena::arena_node(self->arena, n)).aux == 1
+        || (*runtime::arena::arena_node(self->arena, n)).aux == 2) return 0;
+    init = (*runtime::arena::arena_node(self->arena, n)).a;
     if (!kind && !adt && !bind && !pay && !cont) {
         /* a plain local still records its declared type: `h.tag = s` needs it,
            and an aggregate initialiser defines every owning field (C zero-fills
            the omitted members) */
-        sb_lpush(self, self->arena->nodes[n].text2, tp);
+        sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
         sb_mark_aggregate(self, n);
         return 0;
     }
@@ -916,17 +916,17 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
            initialiser may carry a place, so both stay on the conservative
            side: neither binding is released (leak, never a wrong free). */
         if (init >= 0) {
-            int ik = self->arena->nodes[init].kind;
+            int ik = (*runtime::arena::arena_node(self->arena, init)).kind;
             if (ik == N_VAR) {
                 sb_autodrop_clear_name(self,
-                                       self->arena->nodes[init].text2);
-                sb_lpush(self, self->arena->nodes[n].text2, tp);
+                                       (*runtime::arena::arena_node(self->arena, init)).text2);
+                sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
                 sb_mark_aggregate(self, n);
                 return 0;
             }
             if ((ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE)
                 && !sb_raw_zero_init(self, init)) {
-                sb_lpush(self, self->arena->nodes[n].text2, tp);
+                sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
                 sb_mark_aggregate(self, n);
                 return 0;
             }
@@ -943,25 +943,25 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
         if (cborrow) {
             delegate = 1;
         } else if (init >= 0) {
-            int ik = self->arena->nodes[init].kind;
+            int ik = (*runtime::arena::arena_node(self->arena, init)).kind;
             if (ik == N_VAR) {
                 sb_autodrop_clear_name(self,
-                                       self->arena->nodes[init].text2);
+                                       (*runtime::arena::arena_node(self->arena, init)).text2);
                 delegate = 1;
-            } else if (ik == N_MCALL && self->arena->nodes[init].text2
-                       && (strcmp(self->arena->nodes[init].text2, "unwrap") == 0
-                           || strcmp(self->arena->nodes[init].text2, "unwrap_or") == 0
-                           || strcmp(self->arena->nodes[init].text2, "unwrap_err") == 0
-                           || strcmp(self->arena->nodes[init].text2, "unwrap_err_or") == 0)
-                       && self->arena->nodes[init].a >= 0
-                       && self->arena->nodes[self->arena->nodes[init].a].kind == N_VAR) {
+            } else if (ik == N_MCALL && (*runtime::arena::arena_node(self->arena, init)).text2
+                       && (strcmp((*runtime::arena::arena_node(self->arena, init)).text2, "unwrap") == 0
+                           || strcmp((*runtime::arena::arena_node(self->arena, init)).text2, "unwrap_or") == 0
+                           || strcmp((*runtime::arena::arena_node(self->arena, init)).text2, "unwrap_err") == 0
+                           || strcmp((*runtime::arena::arena_node(self->arena, init)).text2, "unwrap_err_or") == 0)
+                       && (*runtime::arena::arena_node(self->arena, init)).a >= 0
+                       && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, init)).a)).kind == N_VAR) {
                 /* LANG-43: a container payload read out of an `Option` /
                    `Result` is a shallow copy (D-013 does not own-retain
                    containers); registering both the destination and the
                    carrier would release the same buffer twice. Keep the
                    carrier alive instead (leak, never a double free). */
                 sb_autodrop_clear_name(self,
-                    self->arena->nodes[self->arena->nodes[init].a].text2);
+                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, init)).a)).text2);
                 delegate = 1;
             } else if (ik == N_INIT_RANGE) {
                 delegate = 2;
@@ -971,17 +971,17 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
             }
         }
         if (delegate) {
-            sb_lpush(self, self->arena->nodes[n].text2, tp);
+            sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
             sb_mark_aggregate(self, n);
             if (delegate == 2 && !cborrow) {
-                sb_push(self, self->arena->nodes[n].text2, tp, 1);
+                sb_push(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp, 1);
                 if (sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
             }
             return 0;
         }
     }
     if (kind && !bind && init >= 0) {
-        int k = self->arena->nodes[init].kind;
+        int k = (*runtime::arena::arena_node(self->arena, init)).kind;
         if (k == N_INIT_RANGE || k == N_INIT_BRACE || k == N_INIT_MBRACE
             || k == N_RAW || k == N_CLOSURE) return 0;
     }
@@ -989,38 +989,38 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     if (!pfx) {
         /* a pointer / otherwise untracked spelling is still a local whose type
            later member assignments resolve: fall back to the plain record. */
-        sb_lpush(self, self->arena->nodes[n].text2, tp);
+        sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
         sb_mark_aggregate(self, n);
         return 0;
     }
     if (self->hoist_rvalue(n) != 0) return -1;
     if (self->emit_hoists(ind) != 0) return -1;
     self->emit_indent(ind);
-    if (self->emit_type_name_dims(tp, self->arena->nodes[n].text2,
-                                  self->arena->nodes[n].text3) != 0) return -1;
-    if (self->arena->nodes[n].aux == 3)
+    if (self->emit_type_name_dims(tp, (*runtime::arena::arena_node(self->arena, n)).text2,
+                                  (*runtime::arena::arena_node(self->arena, n)).text3) != 0) return -1;
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 3)
         fputs(" __attribute__((unused))", self->out);
     borrowed = 0;
     if (init < 0) {
         fputs(" = { 0 }", self->out);
     } else {
         int wrap, ik;
-        ik = self->arena->nodes[init].kind;
-        borrowed = (self->arena->nodes[n].sflags & 2) ? 1 : 0;
+        ik = (*runtime::arena::arena_node(self->arena, init)).kind;
+        borrowed = ((*runtime::arena::arena_node(self->arena, n)).sflags & 2) ? 1 : 0;
         wrap = !borrowed && !sb_rhs_fresh(self, init)
                && (sb_is_place(self, init)
                    || (ik == N_RAW
-                       && sb_text_place_p(self->arena->nodes[init].aux
-                              ? self->arena->str_at((int)self->arena->nodes[init].num)
-                              : self->arena->nodes[init].text)));
+                       && sb_text_place_p((*runtime::arena::arena_node(self->arena, init)).aux
+                              ? self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, init)).num)
+                              : (*runtime::arena::arena_node(self->arena, init)).text)));
         fputs(" = ", self->out);
         if (wrap) fprintf(self->out, "%s_retain(&", ct_export_name(pfx));
         if (self->emit_expr(init) != 0) return -1;
         if (wrap) fputs(")", self->out);
     }
     fputs(";\n", self->out);
-    sb_lpush(self, self->arena->nodes[n].text2, tp);
-    sb_push(self, self->arena->nodes[n].text2, tp, borrowed ? 0 : 1);
+    sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
+    sb_push(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp, borrowed ? 0 : 1);
     if ((pay || cont) && sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
     return 1;
 }
@@ -1032,14 +1032,14 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
     size_t ln;
 
     if (n < 0) return (const char *)0;
-    k = self->arena->nodes[n].kind;
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
     if (k == N_VAR) {
-        i = sb_lfind(self, self->arena->nodes[n].text2);
+        i = sb_lfind(self, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (i >= 0) {
             if (sb_is_tparam(self, sb_local_at(i)->type)) own_state()->hitparam = 1;
             return sb_norm_text(self, sb_local_at(i)->type);
         }
-        i = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        i = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (i >= 0) {
             if (sb_is_tparam(self, frontend::sym::sym_scope_var_at(self->sym, i)->type)) own_state()->hitparam = 1;
             return sb_norm_text(self, frontend::sym::sym_scope_var_at(self->sym, i)->type);
@@ -1049,7 +1049,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
     if (k == N_MEMBER || k == N_ARROW) {
         const char *sname;
         int is_ptr, si, fi;
-        t = sb_expr_type_text(self, self->arena->nodes[n].a);
+        t = sb_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a);
         if (!t) return (const char *)0;
         is_ptr = (k == N_ARROW);
         if (!frontend::type::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
@@ -1057,7 +1057,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
         if (si < 0) return (const char *)0;
         for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
             if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
-                       self->arena->nodes[n].text2) == 0) {
+                       (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                 if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) return (const char *)0;
                 /* an instance row carries substituted field types; the
                    template row keeps `T` / `V`, which is how a container
@@ -1072,7 +1072,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
                         struct StructTmpl *tps2 = frontend::sym::ct_tmpls(&ntm);
                         if (tm >= 0 && tps2) {
                             for (tf = 0; tf < tps2[tm].nfields; tf++)
-                                if (strcmp(tps2[tm].field_at(tf)->name, self->arena->nodes[n].text2) == 0)
+                                if (strcmp(tps2[tm].field_at(tf)->name, (*runtime::arena::arena_node(self->arena, n)).text2) == 0)
                                     if (sb_is_tparam(self, tps2[tm].field_at(tf)->type))
                                         own_state()->hitparam = 1;
                         }
@@ -1084,7 +1084,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
         return (const char *)0;
     }
     if (k == N_DEREF) {
-        out = sb_expr_type_text(self, self->arena->nodes[n].a);
+        out = sb_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a);
         if (!out) return (const char *)0;
         ln = strlen(out);
         while (ln > 0 && out[ln - 1] == ' ') ln--;
@@ -1094,7 +1094,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
         return runtime::text::ct_intern_len(out, (int)ln);
     }
     if (k == N_INDEX) {
-        out = sb_expr_type_text(self, self->arena->nodes[n].a);
+        out = sb_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a);
         if (!out) return (const char *)0;
         /* an array declarator's type carries no star, so only a pointer base
            loses one; an array base already names the element */
@@ -1151,14 +1151,14 @@ pub int sb_field_key(struct Emitter *self, int lhs, const char **base,
 {
     int b, vi;
     if (lhs < 0) return 0;
-    if (self->arena->nodes[lhs].kind != N_MEMBER && self->arena->nodes[lhs].kind != N_ARROW)
+    if ((*runtime::arena::arena_node(self->arena, lhs)).kind != N_MEMBER && (*runtime::arena::arena_node(self->arena, lhs)).kind != N_ARROW)
         return 0;
-    b = self->arena->nodes[lhs].a;
-    if (b < 0 || self->arena->nodes[b].kind != N_VAR) return 0;
+    b = (*runtime::arena::arena_node(self->arena, lhs)).a;
+    if (b < 0 || (*runtime::arena::arena_node(self->arena, b)).kind != N_VAR) return 0;
     /* S1a-0 C2p-8: both halves are already pool texts; hand them out as
        views so a 2000-byte local / field name is not cut at a 160 row. */
-    *base = self->arena->nodes[b].text2;
-    *field = self->arena->nodes[lhs].text2;
+    *base = (*runtime::arena::arena_node(self->arena, b)).text2;
+    *field = (*runtime::arena::arena_node(self->arena, lhs)).text2;
     vi = sb_lfind(self, *base);
     if (vi >= 0) {
         *owner = vi;
@@ -1263,7 +1263,7 @@ pub int sb_is_place(struct Emitter *self, int n)
 {
     int k;
     if (n < 0) return 0;
-    k = self->arena->nodes[n].kind;
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
     return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
            || k == N_DEREF || k == N_SLICE_INDEX;
 }
@@ -1419,19 +1419,19 @@ pub void sb_autodrop_arg(struct Emitter *self, int expr)
     const char *t;
 
     if (expr < 0) return;
-    k = self->arena->nodes[expr].kind;
+    k = (*runtime::arena::arena_node(self->arena, expr)).kind;
     if (k == N_VAR) {
-        sb_autodrop_clear_name(self, self->arena->nodes[expr].text2);
+        sb_autodrop_clear_name(self, (*runtime::arena::arena_node(self->arena, expr)).text2);
         return;
     }
     if (k == N_ADDR) {
         /* `&v` hands the handle out; `&v.field` names a subobject for the
            duration of the call (the element glue writes through it), so it
            does not transfer the handle. */
-        if (self->arena->nodes[expr].a >= 0
-            && self->arena->nodes[self->arena->nodes[expr].a].kind == N_VAR)
+        if ((*runtime::arena::arena_node(self->arena, expr)).a >= 0
+            && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, expr)).a)).kind == N_VAR)
             sb_autodrop_clear_name(self,
-                self->arena->nodes[self->arena->nodes[expr].a].text2);
+                (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, expr)).a)).text2);
         return;
     }
     t = sb_expr_type_text(self, expr);
@@ -1465,17 +1465,17 @@ pub void sb_lpush(struct Emitter *self, const char *name, const char *type)
 }
 pub void sb_mark_aggregate(struct Emitter *self, int decl)
 {
-    const char *tp = self->arena->nodes[decl].text;
+    const char *tp = (*runtime::arena::arena_node(self->arena, decl)).text;
     const char *txt;
     int si, fi, owner;
-    if (self->arena->nodes[decl].a < 0) return;
+    if ((*runtime::arena::arena_node(self->arena, decl)).a < 0) return;
     /* LANG-45: a structured aggregate declaration keeps `{ 0 }` and writes its
        fields right after the declaration (`decl.b`). The initializer therefore
        does not define an owning field; marking it would make the first write
        release a pseudo old value, which the card forbids. The write itself
        marks the field for any later reassignment. */
-    if (self->arena->nodes[decl].b >= 0) return;
-    txt = sb_raw_text(self, self->arena->nodes[decl].a);
+    if ((*runtime::arena::arena_node(self->arena, decl)).b >= 0) return;
+    txt = sb_raw_text(self, (*runtime::arena::arena_node(self->arena, decl)).a);
     if (!txt) return;
     while (*txt == ' ' || *txt == '\t' || *txt == '\n' || *txt == '\r') txt++;
     if (*txt != '{') return;
@@ -1569,30 +1569,30 @@ pub int sb_push_params(struct Emitter *self, int first, int anon)
     const char *uname;
     sb_rows_clear();
     ai = 0;
-    for (p = first; p >= 0; p = self->arena->nodes[p].next) {
-        const char *nm = self->arena->nodes[p].text2;
+    for (p = first; p >= 0; p = (*runtime::arena::arena_node(self->arena, p)).next) {
+        const char *nm = (*runtime::arena::arena_node(self->arena, p)).text2;
         if (!nm[0] && anon) {
             uname = tool::sh::ct_scratch_fmt("__arg%d", ai);
             nm = uname;
         }
-        if (nm[0] && self->arena->nodes[p].text3[0] == 0) {
+        if (nm[0] && (*runtime::arena::arena_node(self->arena, p)).text3[0] == 0) {
             /* P-5.2 (SH-117): a `ref` / `out` parameter is not an owning
                binding (no entry retain, no scope release), but its base type
                must stay resolvable: the assignment to `(*name)` is an owning
                assignment for `sb_assign`, exactly like a local rebind. */
             {
                 int before = sb_local_len();
-                sb_lpush(self, nm, self->arena->nodes[p].text);
+                sb_lpush(self, nm, (*runtime::arena::arena_node(self->arena, p)).text);
                 if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->param = 1;
             }
-            if (self->arena->nodes[p].aux != 2 && self->arena->nodes[p].aux != 3) {
+            if ((*runtime::arena::arena_node(self->arena, p)).aux != 2 && (*runtime::arena::arena_node(self->arena, p)).aux != 3) {
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
                    for the duration of the body, exactly like a String one. */
-                ai2 = strchr(self->arena->nodes[p].text, '*')
-                        ? -1 : frontend::sym::ct_adt_from_type(self->arena->nodes[p].text);
-                if (frontend::sym::ct_is_string_value_type(self->arena->nodes[p].text)
+                ai2 = strchr((*runtime::arena::arena_node(self->arena, p)).text, '*')
+                        ? -1 : frontend::sym::ct_adt_from_type((*runtime::arena::arena_node(self->arena, p)).text);
+                if (frontend::sym::ct_is_string_value_type((*runtime::arena::arena_node(self->arena, p)).text)
                     || (ai2 >= 0 && adt_owns(self, ai2, 0)))
-                    sb_push(self, nm, self->arena->nodes[p].text, 1);
+                    sb_push(self, nm, (*runtime::arena::arena_node(self->arena, p)).text, 1);
             }
         }
         ai++;
@@ -1602,9 +1602,9 @@ pub int sb_push_params(struct Emitter *self, int first, int anon)
 /* The captured text of an N_RAW initialiser. */
 pub const char *sb_raw_text(struct Emitter *self, int n)
 {
-    if (n < 0 || self->arena->nodes[n].kind != N_RAW) return 0;
-    if (self->arena->nodes[n].aux) return self->arena->str_at((int)self->arena->nodes[n].num);
-    return self->arena->nodes[n].text;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_RAW) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).aux) return self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num);
+    return (*runtime::arena::arena_node(self->arena, n)).text;
 }
 pub int sb_release_from(struct Emitter *self, int base, int skip, int ind)
 {
@@ -1631,9 +1631,9 @@ pub int sb_ret_mentions(struct Emitter *self, int expr, const char *name)
     if (expr < 0) return 0;
     if (self->node_mentions(expr, name)) return 1;
     r = expr;
-    if (self->arena->nodes[r].kind == N_COMPOUND) r = self->arena->nodes[r].a;
-    if (r >= 0 && self->arena->nodes[r].kind == N_RAW) {
-        const char *txt = self->arena->str_at((int)self->arena->nodes[r].num);
+    if ((*runtime::arena::arena_node(self->arena, r)).kind == N_COMPOUND) r = (*runtime::arena::arena_node(self->arena, r)).a;
+    if (r >= 0 && (*runtime::arena::arena_node(self->arena, r)).kind == N_RAW) {
+        const char *txt = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, r)).num);
         if (txt && sb_text_has_word(txt, name)) return 1;
     }
     return 0;
@@ -1641,8 +1641,8 @@ pub int sb_ret_mentions(struct Emitter *self, int expr, const char *name)
 pub int sb_ret_move(struct Emitter *self, int e)
 {
     if (e < 0) return -1;
-    if (self->arena->nodes[e].kind != N_VAR) return -1;
-    return sb_find(self, self->arena->nodes[e].text2);
+    if ((*runtime::arena::arena_node(self->arena, e)).kind != N_VAR) return -1;
+    return sb_find(self, (*runtime::arena::arena_node(self->arena, e)).text2);
 }
 pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int ind)
 {
@@ -1689,7 +1689,7 @@ pub int sb_rhs_fresh(struct Emitter *self, int n)
 {
     int k;
     if (n < 0) return 1;
-    k = self->arena->nodes[n].kind;
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
     if (k == N_CALL || k == N_MCALL || k == N_STR || k == N_NUM) return 1;
     /* LANG-29 S2 / B3: a constructor result is a freshly built ADT value, so
        its own reference (and its payload's) moves into the destination. */
@@ -1701,10 +1701,10 @@ pub int sb_rhs_fresh(struct Emitter *self, int n)
     if (k == N_MATCH) return 1;
     /* LANG-37: the `.format()` sink is a fresh owning String (the statement
        expression's temporary moves out), so a binding must not retain it. */
-    if (k == N_BLOCK && self->arena->nodes[n].text4
-        && strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0)
+    if (k == N_BLOCK && (*runtime::arena::arena_node(self->arena, n)).text4
+        && strcmp((*runtime::arena::arena_node(self->arena, n)).text4, "_ct_template_format") == 0)
         return 1;
-    if (k == N_CAST) return sb_rhs_fresh(self, self->arena->nodes[n].a);
+    if (k == N_CAST) return sb_rhs_fresh(self, (*runtime::arena::arena_node(self->arena, n)).a);
     return 0;
 }
 /* Look a key up in a snapshot; -1 when absent. */
@@ -1723,13 +1723,13 @@ static int sb_rhs_place(struct Emitter *self, int n)
 {
     int k;
     if (n < 0) return 0;
-    k = self->arena->nodes[n].kind;
-    if (k == N_CAST) return sb_rhs_place(self, self->arena->nodes[n].a);
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
+    if (k == N_CAST) return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).a);
     if (k == N_TERN)
-        return sb_rhs_place(self, self->arena->nodes[n].b)
-            || sb_rhs_place(self, self->arena->nodes[n].c);
-    if (k == N_BIN && self->arena->nodes[n].aux == B_COMMA)
-        return sb_rhs_place(self, self->arena->nodes[n].b);
+        return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b)
+            || sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).c);
+    if (k == N_BIN && (*runtime::arena::arena_node(self->arena, n)).aux == B_COMMA)
+        return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b);
     return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
         || k == N_DEREF || k == N_SLICE_INDEX;
 }
@@ -1742,18 +1742,18 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
        deref / index place. A `for (b = a; …)` initialiser reaches this check
        through the inline writer, so the target list cannot be limited to
        `N_VAR` any more. */
-    if (self->arena->nodes[n].kind != N_ASSIGN || self->arena->nodes[n].aux != 0) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_ASSIGN || (*runtime::arena::arena_node(self->arena, n)).aux != 0) return 0;
     /* LANG-36 S1 / SH-102: a built-in container instance body is element glue;
        its element moves are the container's protocol, not a user alias. */
     if (sb_container_glue_body(self)) return 0;
-    lhs = self->arena->nodes[n].a;
+    lhs = (*runtime::arena::arena_node(self->arena, n)).a;
     if (lhs < 0) return 0;
     {
-        int lk = self->arena->nodes[lhs].kind;
+        int lk = (*runtime::arena::arena_node(self->arena, lhs)).kind;
         if (lk == N_VAR) {
             /* a compiler-owned match yield (`_ct_mres`) moves an arm value
                into an internal result row; it is not a user alias */
-            const char *ln = self->arena->nodes[lhs].text2;
+            const char *ln = (*runtime::arena::arena_node(self->arena, lhs)).text2;
             if (ln && strncmp(ln, "_ct_", 5) == 0) return 0;
         } else if (lk != N_MEMBER && lk != N_ARROW && lk != N_DEREF
                    && lk != N_INDEX && lk != N_SLICE_INDEX) {
@@ -1774,7 +1774,7 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
     /* a call result is a view / freshly handed-over aggregate (the documented
        `Map.entry` copy, a returned Result payload); only copying a stored
        place aliases an owning handle the source still owns */
-    rhs = self->arena->nodes[n].b;
+    rhs = (*runtime::arena::arena_node(self->arena, n)).b;
     if (rhs < 0) return 0;
     if (!sb_rhs_place(self, rhs)) return 0;
     return self->fail_from(n,
@@ -1785,19 +1785,19 @@ pub int sb_struct_decl_check(struct Emitter *self, int n)
 {
     const char *t;
     int init;
-    if (self->arena->nodes[n].kind != N_DECL) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_DECL) return 0;
     /* LANG-36 S1 / SH-102: a built-in container instance body is element glue
        (the `T` / `K` / `V` element moves and copies). */
     if (sb_container_glue_body(self)) return 0;
-    if (self->arena->nodes[n].aux == 1) return 0;        /* static storage */
-    if (self->arena->nodes[n].text3[0]) return 0;        /* array declarator */
-    t = self->arena->nodes[n].text;
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) return 0;        /* static storage */
+    if ((*runtime::arena::arena_node(self->arena, n)).text3[0]) return 0;        /* array declarator */
+    t = (*runtime::arena::arena_node(self->arena, n)).text;
     if (!t || !t[0]) return 0;
     /* SH-102 / LANG-36 S1: a `T` / `K` / `V`-position local in a generic
        instance is container glue, not a user alias. */
     if (sb_is_tparam(self, t) && sb_container_glue_body(self)) return 0;
     if (!sb_owning_struct_type(self, t)) return 0;
-    init = self->arena->nodes[n].a;
+    init = (*runtime::arena::arena_node(self->arena, n)).a;
     if (init < 0) return 0;
     if (!sb_rhs_place(self, init)) return 0;
     return self->fail_from(n,
@@ -1809,23 +1809,23 @@ static int sb_ret_place_unsafe(struct Emitter *self, int n)
 {
     int k, vi;
     if (n < 0) return 0;
-    k = self->arena->nodes[n].kind;
-    if (k == N_CAST) return sb_ret_place_unsafe(self, self->arena->nodes[n].a);
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
+    if (k == N_CAST) return sb_ret_place_unsafe(self, (*runtime::arena::arena_node(self->arena, n)).a);
     if (k == N_TERN)
-        return sb_rhs_place(self, self->arena->nodes[n].b)
-            || sb_rhs_place(self, self->arena->nodes[n].c);
-    if (k == N_BIN && self->arena->nodes[n].aux == B_COMMA)
-        return sb_rhs_place(self, self->arena->nodes[n].b);
+        return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b)
+            || sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).c);
+    if (k == N_BIN && (*runtime::arena::arena_node(self->arena, n)).aux == B_COMMA)
+        return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b);
     if (k == N_VAR) {
         /* The emitter keeps its own local / parameter table: a function
            parameter is not in `sym->find_var`, so the parameter mark travels
            with the row (`sb_local_row.param`). A local row is the documented move. */
-        vi = sb_lfind(self, self->arena->nodes[n].text2);
+        vi = sb_lfind(self, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (vi >= 0) {
             if (!sb_local_at(vi)->param && !sb_local_at(vi)->is_static) return 0;
             return 1;
         }
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (vi < 0) return 0;   /* not a tracked variable: leave it alone */
         if (!frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam
             && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_param
@@ -1841,15 +1841,15 @@ pub int sb_struct_return_check(struct Emitter *self, int n)
 {
     const char *t;
     int rhs;
-    if (self->arena->nodes[n].kind != N_RET) return 0;
-    if (self->arena->nodes[n].a < 0) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_RET) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).a < 0) return 0;
     /* LANG-36 S1 / SH-102: a built-in container instance body is element glue.
        Its `get` / `pop` return an element value by copy by design (the caller
        must not release a `get` view), so the user alias rule does not apply. */
     if (sb_container_glue_body(self)) return 0;
     t = self->cur_ret;
     if (!t || !t[0] || !sb_owning_struct_type(self, t)) return 0;
-    rhs = self->arena->nodes[n].a;
+    rhs = (*runtime::arena::arena_node(self->arena, n)).a;
     if (!sb_ret_place_unsafe(self, rhs)) return 0;
     return self->fail_from(n,
         "whole-struct return would shallow-copy its owning String field;"

@@ -301,26 +301,26 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         ecol = self->lex->tokstart - self->lex->lstart + 1;
         e = self->ex->parse_expr();
         if (e < 0) return -1;
-        if (self->arena->nodes[e].kind == N_OPT
-            || self->arena->nodes[e].kind == N_TRY)
+        if ((*runtime::arena::arena_node(self->arena, e)).kind == N_OPT
+            || (*runtime::arena::arena_node(self->arena, e)).kind == N_TRY)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "aggregate initializer with a method call is not supported yet "
                 "when the item carries `?`; assign the field after the declaration",
                 self->mem->path);
-        if (self->arena->nodes[e].kind == N_TERN)
+        if ((*runtime::arena::arena_node(self->arena, e)).kind == N_TERN)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "aggregate initializer with a method call is not supported yet "
                 "when the item is a conditional expression; assign the field after"
                 " the declaration", self->mem->path);
-        if (self->arena->nodes[e].kind == N_BIN
-            && self->arena->nodes[e].aux == B_COMMA)
+        if ((*runtime::arena::arena_node(self->arena, e)).kind == N_BIN
+            && (*runtime::arena::arena_node(self->arena, e)).aux == B_COMMA)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "aggregate initializer with a method call is not supported yet "
                 "when the item is a comma expression",
                 self->mem->path);
-        if (self->arena->nodes[e].kind == N_MCALL
-            && self->arena->nodes[e].a >= 0) {
-            k = self->arena->nodes[self->arena->nodes[e].a].kind;
+        if ((*runtime::arena::arena_node(self->arena, e)).kind == N_MCALL
+            && (*runtime::arena::arena_node(self->arena, e)).a >= 0) {
+            k = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).kind;
             if (k == N_CALL || k == N_MCALL)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                     "aggregate initializer with a method call is not supported yet "
@@ -343,27 +343,27 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         }
         v = self->sup->new_node(N_VAR);
         if (v < 0) return -1;
-        self->arena->nodes[v].text2 = self->arena->nodes[n].text2;
-        self->arena->nodes[v].line = eline;
-        self->arena->nodes[v].num = ecol;
+        (*runtime::arena::arena_node(self->arena, v)).text2 = (*runtime::arena::arena_node(self->arena, n)).text2;
+        (*runtime::arena::arena_node(self->arena, v)).line = eline;
+        (*runtime::arena::arena_node(self->arena, v)).num = ecol;
         m = self->sup->new_node(N_MEMBER);
         if (m < 0) return -1;
-        self->arena->nodes[m].a = v;
-        self->arena->nodes[m].text2 =
+        (*runtime::arena::arena_node(self->arena, m)).a = v;
+        (*runtime::arena::arena_node(self->arena, m)).text2 =
             runtime::text::ct_intern(frontend::sym::sym_adt_struct_field_at(self->sym, si, count)->name);
-        if (!self->arena->nodes[m].text2)
+        if (!(*runtime::arena::arena_node(self->arena, m)).text2)
             return self->sup->fail("out of memory");
-        self->arena->nodes[m].line = eline;
-        self->arena->nodes[m].num = ecol;
+        (*runtime::arena::arena_node(self->arena, m)).line = eline;
+        (*runtime::arena::arena_node(self->arena, m)).num = ecol;
         a = self->sup->new_node(N_ASSIGN);
         if (a < 0) return -1;
-        self->arena->nodes[a].a = m;
-        self->arena->nodes[a].b = e;
-        self->arena->nodes[a].line = eline;
-        self->arena->nodes[a].num = ecol;
-        self->arena->nodes[a].next = -1;
+        (*runtime::arena::arena_node(self->arena, a)).a = m;
+        (*runtime::arena::arena_node(self->arena, a)).b = e;
+        (*runtime::arena::arena_node(self->arena, a)).line = eline;
+        (*runtime::arena::arena_node(self->arena, a)).num = ecol;
+        (*runtime::arena::arena_node(self->arena, a)).next = -1;
         if (first < 0) first = a;
-        if (tail >= 0) self->arena->nodes[tail].next = a;
+        if (tail >= 0) (*runtime::arena::arena_node(self->arena, tail)).next = a;
         tail = a;
         count++;
         if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
@@ -382,7 +382,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
        goes back to `parse_decl_node` as the declaration's initialiser, so the
        usual `nodes[n].a = e` assignment and the binding checks still run. */
     self->sup->has_agginit = 1;
-    self->arena->nodes[n].b = first;
+    (*runtime::arena::arena_node(self->arena, n)).b = first;
     e = self->sup->new_node(N_RAW);
     if (e < 0) return -1;
     off = self->arena->str_begin();
@@ -390,9 +390,9 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         if (self->arena->str_put("{ 0 }"[k]) != 0)
             return self->sup->fail("initializer is too long");
     self->arena->str_end();
-    self->arena->nodes[e].num = off;
-    self->arena->nodes[e].aux = 1;
-    self->arena->nodes[e].attr = bc;
+    (*runtime::arena::arena_node(self->arena, e)).num = off;
+    (*runtime::arena::arena_node(self->arena, e)).aux = 1;
+    (*runtime::arena::arena_node(self->arena, e)).attr = bc;
     return e;
 }
 
@@ -419,7 +419,7 @@ static int retire_before_return(struct Stmt *self, int ret, int permanent)
     tail = -1;
     if (autodrop_append(self, blk, 0, &tail) != 0) return -1;
     if (tail < 0) return ret;
-    self->arena->nodes[ret].b = self->arena->nodes[blk].a;
+    (*runtime::arena::arena_node(self->arena, ret)).b = (*runtime::arena::arena_node(self->arena, blk)).a;
     for (d = 0; d < self->mem->nowner; d++) {
         int vi = self->mem->own_var[d];
         if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop) continue;
@@ -445,7 +445,7 @@ static int retire_before_jump(struct Stmt *self, int jump, int base)
     if (blk < 0) return -1;
     tail = -1;
     if (autodrop_append(self, blk, base, &tail) != 0) return -1;
-    if (tail >= 0) self->arena->nodes[jump].b = self->arena->nodes[blk].a;
+    if (tail >= 0) (*runtime::arena::arena_node(self->arena, jump)).b = (*runtime::arena::arena_node(self->arena, blk)).a;
     return jump;
 }
 
@@ -501,8 +501,8 @@ static int closure_var_index(struct Stmt *self, int e)
 {
     int vi;
 
-    if (e < 0 || self->arena->nodes[e].kind != N_VAR) return -1;
-    vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+    if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR) return -1;
+    vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
     if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure) return -1;
     return vi;
 }
@@ -513,7 +513,7 @@ static int closure_var_index(struct Stmt *self, int e)
 static int closure_is_returned(struct Stmt *self, int e)
 {
     if (e < 0) return 0;
-    if (self->arena->nodes[e].kind == N_CLOSURE) return 1;
+    if ((*runtime::arena::arena_node(self->arena, e)).kind == N_CLOSURE) return 1;
     return closure_var_index(self, e) >= 0;
 }
 
@@ -527,35 +527,35 @@ static int check_closure_assign(struct Stmt *self, int n, int col)
     int lhs, rhs, bv, lv, kind;
 
     if (n < 0) return 0;
-    lhs = self->arena->nodes[n].a;
-    rhs = self->arena->nodes[n].b;
+    lhs = (*runtime::arena::arena_node(self->arena, n)).a;
+    rhs = (*runtime::arena::arena_node(self->arena, n)).b;
     lv = closure_var_index(self, lhs);
     /* a bound name is not assignable: it names the pair, not a slot */
-    if (lv >= 0) return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+    if (lv >= 0) return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
                                       "this closure is a binding, not a value (inline it or use a struct + trait)");
     if (rhs < 0) return 0;
-    kind = self->arena->nodes[rhs].kind;
+    kind = (*runtime::arena::arena_node(self->arena, rhs)).kind;
     bv = closure_var_index(self, rhs);
     if (bv < 0 && kind != N_CLOSURE) return 0;
     if (kind == N_CLOSURE) {
         /* only a declaration binds a literal; storing it elsewhere is E7 */
-        return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+        return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
                              "this closure is a binding, not a value (inline it or use a struct + trait)");
     }
     if (lhs < 0) return 0;
-    kind = self->arena->nodes[lhs].kind;
+    kind = (*runtime::arena::arena_node(self->arena, lhs)).kind;
     if (kind == N_MEMBER || kind == N_ARROW || kind == N_INDEX)
-        return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+        return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
                              "a closure cannot be stored in a field, an element or a container");
     if (kind == N_VAR) {
-        lv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
+        lv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, lhs)).text2);
         if (lv >= 0 && outlives(self->sym, lv, bv))
-            return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+            return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
                 tool::sh::ct_scratch_fmt(
                     "a closure cannot be stored in '%s' (its scope outlives the closure)",
                     frontend::sym::sym_scope_var_at(self->sym, lv)->name));
     }
-    return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+    return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
                          "this closure is a binding, not a value (inline it or use a struct + trait)");
 }
 
@@ -565,16 +565,16 @@ static int check_closure_decl_init(struct Stmt *self, int n, const char *name, i
 {
     int rhs, bv, dv;
 
-    if (n < 0 || self->arena->nodes[n].a < 0) return 0;
-    rhs = self->arena->nodes[n].a;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).a < 0) return 0;
+    rhs = (*runtime::arena::arena_node(self->arena, n)).a;
     bv = closure_var_index(self, rhs);
     if (bv < 0) return 0;
     dv = frontend::sym::sym_scope_find_var(self->sym, name);
     if (dv >= 0 && outlives(self->sym, dv, bv))
-        return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+        return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
             tool::sh::ct_scratch_fmt(
                 "a closure cannot be stored in '%s' (its scope outlives the closure)", name));
-    return closure_error(self, runtime::text::pos_new(self->arena->nodes[n].line, col),
+    return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, col),
                          "this closure is a binding, not a value (inline it or use a struct + trait)");
 }
 
@@ -585,10 +585,10 @@ static int check_borrow_delete(struct Stmt *self, int e)
 {
     int vi;
 
-    if (e < 0 || self->arena->nodes[e].kind != N_VAR) return 0;
-    vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+    if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR) return 0;
+    vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
     if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed) return 0;
-    return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, 1),
+    return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, 1),
                            "a borrowed pointer cannot be deleted", self->mem->path);
 }
 
@@ -603,32 +603,32 @@ static int check_borrow_store(struct Stmt *self, int n)
     int lhs, rhs, bv, lv;
 
     if (n < 0) return 0;
-    lhs = self->arena->nodes[n].a;
-    rhs = self->arena->nodes[n].b;
+    lhs = (*runtime::arena::arena_node(self->arena, n)).a;
+    rhs = (*runtime::arena::arena_node(self->arena, n)).b;
     /* The handle itself is not assignable: a second object would overwrite the
        one the exit still has to hand back (SH-35). */
-    if (lhs >= 0 && self->arena->nodes[lhs].kind == N_VAR) {
-        lv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
+    if (lhs >= 0 && (*runtime::arena::arena_node(self->arena, lhs)).kind == N_VAR) {
+        lv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, lhs)).text2);
         if (lv >= 0 && frontend::sym::sym_scope_var_at(self->sym, lv)->borrowed)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, 1),
                                    "a borrowed pointer cannot be reassigned",
                                    self->mem->path);
     }
     bv = -1;
     if (rhs >= 0) {
-        if (self->arena->nodes[rhs].kind == N_VAR)
-            bv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[rhs].text2);
-        else if (self->arena->nodes[rhs].kind == N_INDEX && self->arena->nodes[rhs].a >= 0
-                 && self->arena->nodes[self->arena->nodes[rhs].a].kind == N_VAR)
-            bv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[rhs].a].text2);
+        if ((*runtime::arena::arena_node(self->arena, rhs)).kind == N_VAR)
+            bv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, rhs)).text2);
+        else if ((*runtime::arena::arena_node(self->arena, rhs)).kind == N_INDEX && (*runtime::arena::arena_node(self->arena, rhs)).a >= 0
+                 && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, rhs)).a)).kind == N_VAR)
+            bv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, rhs)).a)).text2);
     }
     if (bv < 0 || !frontend::sym::sym_scope_var_at(self->sym, bv)->borrowed) return 0;
-    if (lhs < 0 || self->arena->nodes[lhs].kind != N_VAR) return 0;
-    lv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
+    if (lhs < 0 || (*runtime::arena::arena_node(self->arena, lhs)).kind != N_VAR) return 0;
+    lv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, lhs)).text2);
     if (lv < 0) return 0;
     /* a static local outlives the borrow just like a global (SH-37) */
     if (!outlives(self->sym, lv, bv)) return 0;
-    return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, 1),
+    return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, 1),
         tool::sh::ct_scratch_fmt(
             "a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)",
             frontend::sym::sym_scope_var_at(self->sym, lv)->name), self->mem->path);
@@ -684,10 +684,10 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
     size_t bl, el;
 
     d = n;
-    if (self->arena->nodes[n].kind == N_DECLS) d = self->arena->nodes[n].a;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DECLS) d = (*runtime::arena::arena_node(self->arena, n)).a;
     while (d >= 0) {
-        const char *tp = self->arena->nodes[d].text;
-        if (self->arena->nodes[d].text3[0] != 0)
+        const char *tp = (*runtime::arena::arena_node(self->arena, d)).text;
+        if ((*runtime::arena::arena_node(self->arena, d)).text3[0] != 0)
             return tool::diag::ct_sem_error(srcpos, "'borrow' does not support arrays",
                                             self->mem->path);
         bl = strlen(tp);
@@ -704,14 +704,14 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
         }
         if (!base) return self->sup->fail("out of memory");
         si = frontend::sym::sym_adt_find_struct(self->sym, base);
-        if (si < 0 || self->arena->nodes[d].a < 0)
+        if (si < 0 || (*runtime::arena::arena_node(self->arena, d)).a < 0)
             return tool::diag::ct_sem_error(srcpos,
                                    "'borrow' requires an initialiser of struct pointer type",
                                    self->mem->path);
         /* the initialiser must name a pointer to the same struct whenever its
            type is resolvable here; an untyped expression is left to the C
            compiler, as the rest of the compiler does */
-        if (self->sup->expr_type_text(self->arena->nodes[d].a, &et) == 0) {
+        if (self->sup->expr_type_text((*runtime::arena::arena_node(self->arena, d)).a, &et) == 0) {
             el = strlen(et);
             if (el > 0 && et[el - 1] == '*') {
                 while (el > 0 && (et[el - 1] == '*' || et[el - 1] == ' ')) el--;
@@ -741,7 +741,7 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
                 "struct '%s' uses trait 'Handback' but this unit has no impl", base),
                 self->mem->path);
         }
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[d].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, d)).text2);
         if (vi >= 0) {
             frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed = 1;
             frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop = 1;
@@ -755,7 +755,7 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
         self->mem->own_kind[self->mem->nowner] = 1;
         self->mem->own_var[self->mem->nowner] = vi;
         self->mem->nowner++;
-        d = self->arena->nodes[d].next;
+        d = (*runtime::arena::arena_node(self->arena, d)).next;
     }
     return 0;
 }
@@ -965,7 +965,7 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
            makes the stored view dangle after the frame. */
         if (self->sup->str_store_warn(el, elem, runtime::text::pos_new(eline, ecol)) != 0) return -1;
         if (head < 0) head = el;
-        else self->arena->nodes[tail].next = el;
+        else (*runtime::arena::arena_node(self->arena, tail)).next = el;
         tail = el;
         count++;
         if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(",")))
@@ -975,13 +975,13 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
     if (self->sup->expect("}") != 0) return -1;
     e = self->sup->new_node(N_INIT_BRACE);
     if (e < 0) return -1;
-    self->arena->nodes[e].a = head;
-    self->arena->nodes[e].aux = count;
-    self->arena->nodes[e].line = line;
-    self->arena->nodes[e].text = runtime::text::ct_intern(elem);
-    if (!self->arena->nodes[e].text) return self->sup->fail("out of memory");
-    self->arena->nodes[e].text2 = runtime::text::ct_intern(iname);
-    if (!self->arena->nodes[e].text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, e)).a = head;
+    (*runtime::arena::arena_node(self->arena, e)).aux = count;
+    (*runtime::arena::arena_node(self->arena, e)).line = line;
+    (*runtime::arena::arena_node(self->arena, e)).text = runtime::text::ct_intern(elem);
+    if (!(*runtime::arena::arena_node(self->arena, e)).text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(iname);
+    if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
     return e;
 }
 
@@ -1007,9 +1007,9 @@ static int map_decode_str_text(struct Stmt *self, int n, const char **out)
 
     *out = "";
     if (n < 0) return 0;
-    if (self->arena->nodes[n].kind != N_STR) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_STR) return 0;
     if (tool::sh::ct_text_init(&buf, &cap, 32) != 0) return 0;
-    s = self->arena->str_at(self->arena->nodes[n].num);
+    s = self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).num);
     while (s[i]) {
         int c;
         if (s[i] != '"') { i++; continue; }
@@ -1081,12 +1081,12 @@ static int map_dup_key(struct Stmt *self, int *keys, int count, int n, const cha
     const char *sbuf = "";
     int j, kind = 0;
 
-    if (self->arena->nodes[n].kind == N_STR) {
+    if ((*runtime::arena::arena_node(self->arena, n)).kind == N_STR) {
         if (!map_decode_str_text(self, n, &sbuf)) return 0;
         kind = 2;
-    } else if (self->arena->nodes[n].kind == N_VAR
-               && frontend::sym::sym_scope_is_const_name(self->sym, self->arena->nodes[n].text2)) {
-        sbuf = frontend::sym::sym_scope_var_cname_text(self->sym, self->arena->nodes[n].text2);
+    } else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR
+               && frontend::sym::sym_scope_is_const_name(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2)) {
+        sbuf = frontend::sym::sym_scope_var_cname_text(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (!sbuf) return 0;
         kind = 3;
     } else if (map_fold_num(self, n, &nv)) {
@@ -1102,22 +1102,22 @@ static int map_dup_key(struct Stmt *self, int *keys, int count, int n, const cha
     for (j = 0; j < count; j++) {
         if (kind == 1) {
             if (map_fold_num(self, keys[j], &pv) && pv == nv) {
-                *first = self->arena->nodes[keys[j]].line;
+                *first = (*runtime::arena::arena_node(self->arena, keys[j])).line;
                 return 1;
             }
         } else if (kind == 2) {
             const char *pb;
             if (map_decode_str_text(self, keys[j], &pb)
                 && strcmp(pb, sbuf) == 0) {
-                *first = self->arena->nodes[keys[j]].line;
+                *first = (*runtime::arena::arena_node(self->arena, keys[j])).line;
                 return 1;
             }
         } else {
             const char *pb;
-            if (self->arena->nodes[keys[j]].kind == N_VAR
-                && (pb = frontend::sym::sym_scope_var_cname_text(self->sym, self->arena->nodes[keys[j]].text2)) != 0
+            if ((*runtime::arena::arena_node(self->arena, keys[j])).kind == N_VAR
+                && (pb = frontend::sym::sym_scope_var_cname_text(self->sym, (*runtime::arena::arena_node(self->arena, keys[j])).text2)) != 0
                 && strcmp(pb, sbuf) == 0) {
-                *first = self->arena->nodes[keys[j]].line;
+                *first = (*runtime::arena::arena_node(self->arena, keys[j])).line;
                 return 1;
             }
         }
@@ -1207,10 +1207,10 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         }
         it = self->sup->new_node(N_INIT_ITEM);
         if (it < 0) return -1;
-        self->arena->nodes[it].a = k;
-        self->arena->nodes[it].b = v;
+        (*runtime::arena::arena_node(self->arena, it)).a = k;
+        (*runtime::arena::arena_node(self->arena, it)).b = v;
         if (head < 0) head = it;
-        else self->arena->nodes[tail].next = it;
+        else (*runtime::arena::arena_node(self->arena, tail)).next = it;
         tail = it;
         count++;
         if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(",")))
@@ -1220,13 +1220,13 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
     if (self->sup->expect("}") != 0) return -1;
     e = self->sup->new_node(N_INIT_MBRACE);
     if (e < 0) return -1;
-    self->arena->nodes[e].a = head;
-    self->arena->nodes[e].aux = count;
-    self->arena->nodes[e].line = line;
-    self->arena->nodes[e].text = runtime::text::ct_intern(entry);
-    if (!self->arena->nodes[e].text) return self->sup->fail("out of memory");
-    self->arena->nodes[e].text2 = runtime::text::ct_intern(iname);
-    if (!self->arena->nodes[e].text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, e)).a = head;
+    (*runtime::arena::arena_node(self->arena, e)).aux = count;
+    (*runtime::arena::arena_node(self->arena, e)).line = line;
+    (*runtime::arena::arena_node(self->arena, e)).text = runtime::text::ct_intern(entry);
+    if (!(*runtime::arena::arena_node(self->arena, e)).text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(iname);
+    if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
     return e;
 }
 
@@ -1575,8 +1575,8 @@ impl StmtOps for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (tail < 0) self->arena->nodes[blk].a = s;
-            else self->arena->nodes[tail].next = s;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = s;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = s;
             tail = s;
             prev_jump = self->stmt_terminates(s);
         }
@@ -1771,12 +1771,12 @@ impl StmtOps for Stmt {
         if (cnd < 0) return -1;
         if (!self->ex->const_ok(cnd))
             return self->sup->fail("a static assertion needs a constant condition");
-        self->arena->nodes[s].a = cnd;
+        (*runtime::arena::arena_node(self->arena, s)).a = cnd;
         if (self->sup->accept(",")) {
             if (self->lex->tok != T_STR)
                 return self->sup->fail("a static assertion message must be a string literal");
-            self->arena->nodes[s].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-            if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+            if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
         if (self->sup->expect(")") != 0) return -1;
@@ -1801,8 +1801,8 @@ impl StmtOps for Stmt {
                 "errdefer is not allowed here", self->mem->path);
         s = self->sup->new_node(N_DEFER);
         if (s < 0) return -1;
-        self->arena->nodes[s].line = eline;
-        self->arena->nodes[s].aux = 1;   /* on_error */
+        (*runtime::arena::arena_node(self->arena, s)).line = eline;
+        (*runtime::arena::arena_node(self->arena, s)).aux = 1;   /* on_error */
         self->sup->lex_next();
         self->in_defer = 1;
         self->in_errdefer = 1;
@@ -1813,7 +1813,7 @@ impl StmtOps for Stmt {
         self->in_errdefer = 0;
         if (body < 0) return -1;
         if (self->errdefer_own_refs(body) != 0) return -1;
-        self->arena->nodes[s].a = body;
+        (*runtime::arena::arena_node(self->arena, s)).a = body;
         if (self->defer_add(s) != 0) return -1;
         self->defer_block_err[self->ndefer_blocks - 1] = 1;
         s = self->sup->new_node(N_EMPTY);
@@ -1841,7 +1841,7 @@ impl StmtOps for Stmt {
                 "defer is only allowed inside a function", self->mem->path);
         s = self->sup->new_node(N_DEFER);
         if (s < 0) return -1;
-        self->arena->nodes[s].line = dline;
+        (*runtime::arena::arena_node(self->arena, s)).line = dline;
         self->sup->lex_next();
         self->in_defer = 1;
         self->ex->try_ban++;
@@ -1849,7 +1849,7 @@ impl StmtOps for Stmt {
         self->ex->try_ban--;
         self->in_defer = 0;
         if (body < 0) return -1;
-        self->arena->nodes[s].a = body;
+        (*runtime::arena::arena_node(self->arena, s)).a = body;
         if (self->defer_add(s) != 0) return -1;
         /* the deferred body runs at an exit, never in sequence */
         s = self->sup->new_node(N_EMPTY);
@@ -1878,8 +1878,8 @@ impl StmtOps for Stmt {
         self->sup->lex_next();
         if (self->err_ahead()) {
             is_err = 1;
-            self->arena->nodes[s].text2 = runtime::text::ct_internf("err");
-            if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
             self->sup->lex_next();
             if (self->sup->expect(":")) return -1;
         }
@@ -1915,8 +1915,8 @@ impl StmtOps for Stmt {
             }
             if (self->defer_active_depth() > 0
                 && self->defer_prepend(s, 0, is_err) != 0) return -1;
-            if (is_err) self->arena->nodes[s].text2 = runtime::text::ct_intern("err");
-            if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+            if (is_err) (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern("err");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
             return s;
         }
         if (is_err && self->sym->ret_type[0]
@@ -1944,13 +1944,13 @@ impl StmtOps for Stmt {
            documented author responsibility (A.4 P-4.5). */
         {
             int lvi = -1, ek;
-            if (self->arena->nodes[e].kind == N_VAR)
-                lvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
-            else if (self->arena->nodes[e].kind == N_SLICE_RANGE
-                     && self->arena->nodes[e].a >= 0)
+            if ((*runtime::arena::arena_node(self->arena, e)).kind == N_VAR)
+                lvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
+            else if ((*runtime::arena::arena_node(self->arena, e)).kind == N_SLICE_RANGE
+                     && (*runtime::arena::arena_node(self->arena, e)).a >= 0)
                 lvi = frontend::sym::sym_scope_find_var(self->sym, 
-                    self->arena->nodes[self->arena->nodes[e].a].text2);
-            ek = self->arena->nodes[e].kind;
+                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).text2);
+            ek = (*runtime::arena::arena_node(self->arena, e)).kind;
             match ((NodeKind){ .tag = ek }) {
                 NodeKind.NK_VAR() if lvi >= 0
                     && frontend::sym::sym_scope_var_at(self->sym, lvi)->is_slice
@@ -1976,7 +1976,7 @@ impl StmtOps for Stmt {
                         return -1;
                 }
                 NodeKind.NK_SLICE_RANGE() if lvi >= 0
-                    && self->arena->nodes[e].aux == 1
+                    && (*runtime::arena::arena_node(self->arena, e)).aux == 1
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_global
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_static => {
                     if (tool::diag::ct_slice_warn(runtime::text::pos_new(eline, ecol),
@@ -2042,7 +2042,7 @@ impl StmtOps for Stmt {
            back loses it. Checked before the memory analysis so the closure
            diagnostic is the one the user sees. */
         if (closure_is_returned(self, e))
-            return closure_error(self, runtime::text::pos_new(self->arena->nodes[e].line, rcol),
+            return closure_error(self, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, rcol),
                                  "a closure cannot escape through 'return'");
         {
             const char *tr;
@@ -2056,33 +2056,33 @@ impl StmtOps for Stmt {
                    plain box (bit 3) so the emitter copies the value into a
                    heap object instead; the local's row is only reachable
                    while its scope is still open. */
-                if (e != src && self->arena->nodes[e].text2[0]
-                    && (self->arena->nodes[e].aux & 7) == 0
-                    && src >= 0 && self->arena->nodes[src].kind == N_VAR
-                    && strcmp(self->arena->nodes[src].text2, "self") != 0) {
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[src].text2);
+                if (e != src && (*runtime::arena::arena_node(self->arena, e)).text2[0]
+                    && ((*runtime::arena::arena_node(self->arena, e)).aux & 7) == 0
+                    && src >= 0 && (*runtime::arena::arena_node(self->arena, src)).kind == N_VAR
+                    && strcmp((*runtime::arena::arena_node(self->arena, src)).text2, "self") != 0) {
+                    int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, src)).text2);
                     if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_global
                         && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_param
                         && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_static)
-                        self->arena->nodes[e].aux |= 8;
+                        (*runtime::arena::arena_node(self->arena, e)).aux |= 8;
                 }
             }
         }
-        self->arena->nodes[s].a = e;
+        (*runtime::arena::arena_node(self->arena, s)).a = e;
         /* PH-80 SH-102 (D-013 §3): handing back a borrowed string view as
            an owning handle needs a retain; the emitter reads this bit. */
         if (e >= 0
             && frontend::sym::ct_is_string_value_type(self->sym->ret_type)
             && frontend::parse::expr_borrow_root(self->ex, e))
-            self->arena->nodes[s].sflags |= 2;
+            (*runtime::arena::arena_node(self->arena, s)).sflags |= 2;
         if (self->mem->leak_active && borrow_escape(self, e, rline) != 0)
             return -1;
         if (self->mem->leak_active && self->sup->leak_return(e, cond, rline) != 0)
             return -1;
         if (self->mem->leak_active && return_reads_autodrop(self, e)) {
-            self->arena->nodes[s].aux = 1;
-            self->arena->nodes[s].text = runtime::text::ct_intern(self->sym->ret_type);
-            if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, s)).aux = 1;
+            (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(self->sym->ret_type);
+            if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
         }
         if (self->sup->expect(";") != 0) return -1;
         /* SH-33: release what is still owned before the value leaves, so
@@ -2094,16 +2094,16 @@ impl StmtOps for Stmt {
         if (self->defer_active_depth() > 0) {
             /* D38-3: the value is evaluated before the defers run, so a
                defer that rewrites a local cannot change what is returned */
-            if (self->arena->nodes[s].a >= 0 && self->sym->ret_type[0]
+            if ((*runtime::arena::arena_node(self->arena, s)).a >= 0 && self->sym->ret_type[0]
                 && strcmp(self->sym->ret_type, "void") != 0) {
-                self->arena->nodes[s].aux = 1;
-                self->arena->nodes[s].text = runtime::text::ct_intern(self->sym->ret_type);
-                if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, s)).aux = 1;
+                (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(self->sym->ret_type);
+                if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
             }
             if (self->defer_prepend(s, 0, is_err) != 0) return -1;
         }
-        if (is_err) self->arena->nodes[s].text2 = runtime::text::ct_intern("err");
-        if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+        if (is_err) (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern("err");
+        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         return s;
     }
 
@@ -2115,7 +2115,7 @@ impl StmtOps for Stmt {
         self->sup->lex_next();
         e = self->ex->parse_expr();
         if (e < 0) return -1;
-        self->arena->nodes[s].a = e;
+        (*runtime::arena::arena_node(self->arena, s)).a = e;
         /* a borrowed pointer belongs to the lender: freeing it here would
            double-free a pool slot (stage one refuses the spelling) */
         if (check_borrow_delete(self, e) != 0) return -1;
@@ -2143,12 +2143,12 @@ impl StmtOps for Stmt {
                 if (strncmp(dp, "struct ", 7) == 0) dp += 7;
                 dl = strlen(dp);
                 while (dl > 0 && (dp[dl - 1] == '*' || dp[dl - 1] == ' ')) dl = dl - 1;
-                self->arena->nodes[s].text = runtime::text::ct_intern_len(dp, (int)dl);
-                if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
-                si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[s].text);
+                (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern_len(dp, (int)dl);
+                if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+                si = frontend::sym::sym_adt_find_struct(self->sym, (*runtime::arena::arena_node(self->arena, s)).text);
                 if (si < 0 || !frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) {
-                    self->arena->nodes[s].text = runtime::text::ct_intern("");
-                    if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern("");
+                    if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
                 }
             }
         }
@@ -2171,8 +2171,8 @@ impl StmtOps for Stmt {
         self->sup->lex_next();
         if (self->err_ahead()) {
             is_err = 1;
-            self->arena->nodes[s].text2 = runtime::text::ct_internf("err");
-            if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
             self->sup->lex_next();
             if (self->sup->expect(":")) return -1;
             if (self->nbreak == 0)
@@ -2209,8 +2209,8 @@ impl StmtOps for Stmt {
         self->sup->lex_next();
         if (self->err_ahead()) {
             is_err = 1;
-            self->arena->nodes[s].text2 = runtime::text::ct_internf("err");
-            if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
             self->sup->lex_next();
             if (self->sup->expect(":")) return -1;
             if (self->ncont == 0)
@@ -2245,15 +2245,15 @@ impl StmtOps for Stmt {
         self->ex->assign_ok = 0;
         if (c < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
-        self->arena->nodes[s].a = c;
+        (*runtime::arena::arena_node(self->arena, s)).a = c;
         e = self->parse_branch();
         if (e < 0) return -1;
-        self->arena->nodes[s].b = e;
+        (*runtime::arena::arena_node(self->arena, s)).b = e;
         if (self->lex->tok == T_ID && self->lex->tok_is("else")) {
             self->sup->lex_next();
             e = self->parse_branch();
             if (e < 0) return -1;
-            self->arena->nodes[s].c = e;
+            (*runtime::arena::arena_node(self->arena, s)).c = e;
         }
         return s;
     }
@@ -2272,12 +2272,12 @@ impl StmtOps for Stmt {
         self->ex->assign_ok = 0;
         if (c < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
-        self->arena->nodes[s].a = c;
+        (*runtime::arena::arena_node(self->arena, s)).a = c;
         if (jump_push(self, self->mem->nowner, self->mem->nowner) != 0) return -1;
         e = self->parse_branch();
         jump_pop(self, 1);
         if (e < 0) return -1;
-        self->arena->nodes[s].b = e;
+        (*runtime::arena::arena_node(self->arena, s)).b = e;
         return s;
     }
 
@@ -2295,7 +2295,7 @@ impl StmtOps for Stmt {
            are released and the initialiser stays alive. */
         for_base = self->mem->own_base[self->sym->nscope - 1];
         if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
-            self->arena->nodes[s].a = -1;
+            (*runtime::arena::arena_node(self->arena, s)).a = -1;
         } else if (self->lex->tok == T_ID && self->lex->tok_is("static")) {
             /* `for (static int i = 0; …)`: the initialiser runs once and `i`
                keeps its value across calls (D-3 of batch 10 for the marker) */
@@ -2313,7 +2313,7 @@ impl StmtOps for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            self->arena->nodes[s].a = e;
+            (*runtime::arena::arena_node(self->arena, s)).a = e;
         } else if (self->is_decl_start()) {
             self->for_init = 1;
             e = self->parse_decl_node();
@@ -2327,21 +2327,21 @@ impl StmtOps for Stmt {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                     "a trailing defer needs a single declaration", self->mem->path);
             }
-            self->arena->nodes[s].a = e;
+            (*runtime::arena::arena_node(self->arena, s)).a = e;
         } else {
             e = self->parse_expr_stmt_node();
             if (e < 0) {
                 self->sup->pop_scope();
                 return -1;
             }
-            self->arena->nodes[s].a = e;
+            (*runtime::arena::arena_node(self->arena, s)).a = e;
         }
         if (self->sup->expect(";") != 0) {
             self->sup->pop_scope();
             return -1;
         }
         if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
-            self->arena->nodes[s].b = -1;
+            (*runtime::arena::arena_node(self->arena, s)).b = -1;
         } else {
             self->ex->assign_ok = 1;
             /* L44-4: a `for` condition is judged before each iteration. */
@@ -2353,21 +2353,21 @@ impl StmtOps for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            self->arena->nodes[s].b = c;
+            (*runtime::arena::arena_node(self->arena, s)).b = c;
         }
         if (self->sup->expect(";") != 0) {
             self->sup->pop_scope();
             return -1;
         }
         if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
-            self->arena->nodes[s].c = -1;
+            (*runtime::arena::arena_node(self->arena, s)).c = -1;
         } else {
             e = self->parse_expr_stmt_node();
             if (e < 0) {
                 self->sup->pop_scope();
                 return -1;
             }
-            self->arena->nodes[s].c = e;
+            (*runtime::arena::arena_node(self->arena, s)).c = e;
         }
         if (self->sup->expect(")") != 0) {
             self->sup->pop_scope();
@@ -2383,7 +2383,7 @@ impl StmtOps for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        self->arena->nodes[s].d = e;
+        (*runtime::arena::arena_node(self->arena, s)).d = e;
         self->sup->pop_scope();
         return s;
     }
@@ -2401,13 +2401,13 @@ impl StmtOps for Stmt {
         self->ex->try_ban--;
         self->ex->assign_ok = 0;
         if (e < 0) return -1;
-        self->arena->nodes[s].a = e;
+        (*runtime::arena::arena_node(self->arena, s)).a = e;
         if (self->sup->expect(")") != 0) return -1;
         if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
             return self->sup->fail("expected a block after switch (...)");
         e = self->parse_switch_body();
         if (e < 0) return -1;
-        self->arena->nodes[s].b = e;
+        (*runtime::arena::arena_node(self->arena, s)).b = e;
         return s;
     }
 
@@ -2421,7 +2421,7 @@ impl StmtOps for Stmt {
         e = self->parse_branch();
         jump_pop(self, 1);
         if (e < 0) return -1;
-        self->arena->nodes[s].b = e;
+        (*runtime::arena::arena_node(self->arena, s)).b = e;
         if (!(self->lex->tok == T_ID && self->lex->tok_is("while")))
             return self->sup->fail("a do statement must be followed by while (...)");
         self->sup->lex_next();
@@ -2432,7 +2432,7 @@ impl StmtOps for Stmt {
         self->ex->try_ban--;
         self->ex->assign_ok = 0;
         if (e < 0) return -1;
-        self->arena->nodes[s].a = e;
+        (*runtime::arena::arena_node(self->arena, s)).a = e;
         if (self->sup->expect(")") != 0) return -1;
         if (self->sup->expect(";") != 0) return -1;
         return s;
@@ -2598,7 +2598,7 @@ impl StmtOps for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        self->arena->nodes[b].a = s;
+        (*runtime::arena::arena_node(self->arena, b)).a = s;
         tail = s;
         if (self->defer_flush_block(b, &tail) != 0) {
             self->sup->pop_scope();
@@ -2824,10 +2824,10 @@ impl StmtOps for Stmt {
                     self->mem->path);
             n = self->sup->new_node(N_DECL);
             if (n < 0) return -1;
-            if (self->static_decl) self->arena->nodes[n].aux = 1;
-            self->arena->nodes[n].text = typebuf;
-            self->arena->nodes[n].text2 = runtime::text::ct_intern(name);
-            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+            if (self->static_decl) (*runtime::arena::arena_node(self->arena, n)).aux = 1;
+            (*runtime::arena::arena_node(self->arena, n)).text = typebuf;
+            (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(name);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
             if (self->sup->declare_var(name, typebuf) != 0) return -1;
             if (is_slice) {
                 int svi0 = frontend::sym::sym_scope_find_var(self->sym, name);
@@ -2851,8 +2851,8 @@ impl StmtOps for Stmt {
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
             if (self->ex->fnptr_state && self->ex->fnptr_dims[0]) {
-                    self->arena->nodes[n].text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
-                    if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
+                    if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
             }
             {
                 int dim_line = self->lex->tokline;
@@ -2862,12 +2862,12 @@ impl StmtOps for Stmt {
                    without a range initialiser (`int a[$] = 5;` included). Every
                    declarator's dimensions pass here, so the text can never slip
                    through to C as an undeclared name. */
-                if (strchr(self->arena->nodes[n].text3, '$'))
+                if (strchr((*runtime::arena::arena_node(self->arena, n)).text3, '$'))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(dim_line, dim_col),
                                                     "'$' cannot be used in an array dimension",
                                                     self->mem->path);
                 /* P-7.2 (P-4.1): `int[] a[2]` would be an array of views. */
-                if (is_slice && self->arena->nodes[n].text3[0])
+                if (is_slice && (*runtime::arena::arena_node(self->arena, n)).text3[0])
                     return tool::diag::ct_sem_error(runtime::text::pos_new(slice_line, slice_col),
                         "a slice 'T[]' cannot be an array element",
                         self->mem->path);
@@ -2879,15 +2879,15 @@ impl StmtOps for Stmt {
                 if (self->sup->attr_pool(&ta) < 0) return -1;
                 if (ap >= 0 && ta >= 0)
                     return self->sup->fail("duplicate __attribute__ on one declaration");
-                if (ta >= 0) self->arena->nodes[n].attr = ta;
-                else if (ap >= 0) self->arena->nodes[n].attr = ap;
+                if (ta >= 0) (*runtime::arena::arena_node(self->arena, n)).attr = ta;
+                else if (ap >= 0) (*runtime::arena::arena_node(self->arena, n)).attr = ap;
             }
-            if (self->arena->nodes[n].text3[0]) {
+            if ((*runtime::arena::arena_node(self->arena, n)).text3[0]) {
                 int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                 if (vi >= 0) {
                     frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
                     frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
-                        runtime::text::ct_intern(self->arena->nodes[n].text3);
+                        runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, n)).text3);
                     if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                         return self->sup->fail("out of memory");
                 }
@@ -2914,10 +2914,10 @@ impl StmtOps for Stmt {
                     e = self->ex->parse_expr();
                     if (e < 0) return -1;
                     sroot = 0;
-                    ek = self->arena->nodes[e].kind;
+                    ek = (*runtime::arena::arena_node(self->arena, e)).kind;
                     match ((NodeKind){ .tag = ek }) {
                         NodeKind.NK_VAR() => {
-                            svi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+                            svi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                             if (svi < 0)
                                 return self->sup->fail("slice initializer is not a declared value");
                             if (frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice) {
@@ -2948,8 +2948,8 @@ impl StmtOps for Stmt {
                                     if (self->arena->str_put(raw2[k2]) != 0)
                                         return self->sup->fail("initializer is too long");
                                 self->arena->str_end();
-                                self->arena->nodes[e].num = off2;
-                                self->arena->nodes[e].aux = 1;
+                                (*runtime::arena::arena_node(self->arena, e)).num = off2;
+                                (*runtime::arena::arena_node(self->arena, e)).aux = 1;
                                 sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
                                         && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_static;
                             } else {
@@ -2971,15 +2971,15 @@ impl StmtOps for Stmt {
                             sroot = 0;
                         }
                         NodeKind.NK_SLICE_RANGE() => {
-                            if (strcmp(self->arena->nodes[e].text, slice_elem) != 0)
+                            if (strcmp((*runtime::arena::arena_node(self->arena, e)).text, slice_elem) != 0)
                                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                                     "subslice element type does not match the declaration",
                                     self->mem->path);
                             svi = -1;
-                            if (self->arena->nodes[e].a >= 0)
+                            if ((*runtime::arena::arena_node(self->arena, e)).a >= 0)
                                 svi = frontend::sym::sym_scope_find_var(self->sym, 
-                                    self->arena->nodes[self->arena->nodes[e].a].text2);
-                            if (self->arena->nodes[e].aux == 1 && svi >= 0)
+                                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).text2);
+                            if ((*runtime::arena::arena_node(self->arena, e)).aux == 1 && svi >= 0)
                                 sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
                                         && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_static;
                             else if (svi >= 0)
@@ -3035,7 +3035,7 @@ impl StmtOps for Stmt {
                                                  ktype, vtype);
                         if (e < 0) return -1;
                     } else if (!self->static_decl && !self->for_init
-                               && self->arena->nodes[n].text3[0] == 0
+                               && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
                                && agg_lookahead_has_method(self)
                                && (asi = agg_struct_index(self, typebuf)) >= 0) {
                         /* LANG-45 S1b: a flat positional list with a method
@@ -3062,7 +3062,7 @@ impl StmtOps for Stmt {
                         if (self->ex->chk_brace_init(typebuf, raw, runtime::text::pos_new(bl, bc)) != 0)
                             return -1;
                         /* REV F10: the `{` source column for the template scan. */
-                        self->arena->nodes[e].attr = bc;
+                        (*runtime::arena::arena_node(self->arena, e)).attr = bc;
                     }
                     fixed = (char *)0;
                     fixedcap = 0;
@@ -3078,8 +3078,8 @@ impl StmtOps for Stmt {
                         }
                     self->arena->str_end();
                     free(fixed);
-                    self->arena->nodes[e].num = off;
-                    self->arena->nodes[e].aux = 1;
+                    (*runtime::arena::arena_node(self->arena, e)).num = off;
+                    (*runtime::arena::arena_node(self->arena, e)).aux = 1;
                     }
                 } else if (self->range_init_ahead()) {
                     /* Phase 24: `= 0..n($…)` on an array declarator */
@@ -3115,7 +3115,7 @@ impl StmtOps for Stmt {
                     if (self->ex->lit_coerce(typebuf, e) != 0) return -1;
                     /* LANG-26: a declaration initialiser is a binding site. */
                     if (!is_slice && !self->static_decl
-                        && self->arena->nodes[n].text3[0] == 0) {
+                        && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
                         e = self->ex->binding_convert(e, typebuf, runtime::text::pos_new(iline, icol));
                         if (e < 0) return -1;
                     }
@@ -3137,7 +3137,7 @@ impl StmtOps for Stmt {
                                in text3, not in typebuf, so `char s[] = "x"` used
                                to compare `char` against `char *`. Accept a
                                string literal for a char array. */
-                            array_lit_ok = self->arena->nodes[n].text3[0] != 0
+                            array_lit_ok = (*runtime::arena::arena_node(self->arena, n)).text3[0] != 0
                                 && strcmp(typebuf, "char") == 0
                                 && (strcmp(out, "char *") == 0
                                     || strcmp(out, "const char *") == 0);
@@ -3147,17 +3147,17 @@ impl StmtOps for Stmt {
                         }
                     }
                 }
-                self->arena->nodes[n].a = e;
+                (*runtime::arena::arena_node(self->arena, n)).a = e;
             }
             /* L29-9: a container value is moved, never copied. A bare
                identifier initializer naming the same container instance is a
                copy; a function result (or `retain()`) is a move. */
-            if (self->arena->nodes[n].a >= 0
-                && self->arena->nodes[n].text3[0] == 0
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
                 && frontend::sym::ct_is_container_type(typebuf)
-                && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR) {
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
                 int vi = frontend::sym::sym_scope_find_var(self->sym, 
-                    self->arena->nodes[self->arena->nodes[n].a].text2);
+                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
                 if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->cview
                     && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, typebuf) == 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
@@ -3174,7 +3174,7 @@ impl StmtOps for Stmt {
                 if (vi >= 0) {
                     frontend::sym::sym_scope_var_at(self->sym, vi)->cview =
                         frontend::parse::expr_borrow_root(self->ex,
-                                                          self->arena->nodes[n].a);
+                                                          (*runtime::arena::arena_node(self->arena, n)).a);
                     /* LANG-44: a container local bound from a borrowed view
                        (`get` / `entry` / `foreach item`) must not get a
                        scope-exit release; the emitter reads this declaration
@@ -3182,14 +3182,14 @@ impl StmtOps for Stmt {
                        parse-time scope is gone. */
                     if (frontend::sym::sym_scope_var_at(self->sym, vi)->cview
                         && frontend::sym::ct_is_container_type(typebuf))
-                        self->arena->nodes[n].sflags |= 2;
+                        (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
                 }
             }
             /* PH-80 SH-102: a `goto` and a local owning handle cannot be mixed
                safely (the jump can skip the release or the initialisation), so
                remember the declaration and refuse at `func_end`. */
             if (!self->static_decl
-                && self->arena->nodes[n].text3[0] == 0
+                && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
                 && (frontend::sym::ct_is_string_value_type(typebuf)
                     || stmt_owning_struct(self, typebuf)))
                 self->f_string_local = 1;
@@ -3198,48 +3198,48 @@ impl StmtOps for Stmt {
                emitter reads this bit instead of re-deriving the provenance from
                an initialiser whose variables are gone by then. LANG-29 S2 / B3
                follows the same rule for an owning ADT local (`Msg m = v.get(0)`). */
-            if (self->arena->nodes[n].text3[0] == 0
+            if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
                 && (frontend::sym::ct_is_string_value_type(typebuf)
                     || frontend::sym::ct_adt_from_type(typebuf) >= 0)
                 && frontend::parse::expr_borrow_root(self->ex,
-                                                     self->arena->nodes[n].a))
-                self->arena->nodes[n].sflags |= 2;
+                                                     (*runtime::arena::arena_node(self->arena, n)).a))
+                (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
             /* SH-106: the `Str` / `U16Str` counterpart. A view binding keeps
                the lifetime class of its owner (local / temporary) so a later
                `return` can be linted; an owning local bound to an immortal
                literal is marked, because its release is a no-op and a view of
                it stays valid. */
-            if (self->arena->nodes[n].text3[0] == 0) {
+            if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
                 int hk = self->sup->str_handle_kind(typebuf);
                 if (hk == 3 || hk == 4) {
-                    if (str_escape_op(self, 2, self->arena->nodes[n].a, name,
+                    if (str_escape_op(self, 2, (*runtime::arena::arena_node(self->arena, n)).a, name,
                                       hk, runtime::text::pos_new(iline, icol), dline, 0) != 0)
                         return -1;
                 } else if (hk == 1 || hk == 2) {
-                    str_escape_op(self, 3, self->arena->nodes[n].a, name,
+                    str_escape_op(self, 3, (*runtime::arena::arena_node(self->arena, n)).a, name,
                                   hk, runtime::text::pos_new(0, 0), 0, 0);
                 }
             }
             /* Phase 31 S23b (L31-23): a view binding (a container, a `V *` or a
                `MapEntry` copy) is invalidated by a later mutation of its
                container; the table lives in the expression layer. */
-            frontend::parse::expr_view_bind(self->ex, name, self->arena->nodes[n].a);
+            frontend::parse::expr_view_bind(self->ex, name, (*runtime::arena::arena_node(self->arena, n)).a);
             /* Phase 21 S2: a closure literal on the right of a function-pointer
                declaration is bound to the declared type here; the literal is
                checked, never emitted. */
-            if (self->arena->nodes[n].a >= 0
-                && self->arena->nodes[self->arena->nodes[n].a].kind == N_CLOSURE
-                && self->ex->closure_bind(self->arena->nodes[self->arena->nodes[n].a].num,
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_CLOSURE
+                && self->ex->closure_bind((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).num,
                                           typebuf, name) != 0)
                 return -1;
             /* E2 / E7: a declaration whose initialiser copies an existing
                binding is not a second binding; a local that outlives the source
                is the store-by-name error. */
-            if (self->arena->nodes[n].a >= 0
-                && self->arena->nodes[self->arena->nodes[n].a].kind != N_CLOSURE
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind != N_CLOSURE
                 && check_closure_decl_init(self, n, name, dcol) != 0)
                 return -1;
-            if (self->arena->nodes[n].a >= 0) {
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0) {
                 const char *tr;
                 int ip = 0;
                 /* A container instance whose type argument is an interface
@@ -3248,28 +3248,28 @@ impl StmtOps for Stmt {
                    so the name has to be a declared trait. */
                 if (self->sup->iface_ref_type_text(typebuf, &tr, &ip)
                     && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
-                    if (self->sup->expr_is_slice(self->arena->nodes[n].a))
+                    if (self->sup->expr_is_slice((*runtime::arena::arena_node(self->arena, n)).a))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
                             tool::sh::ct_scratch_fmt(
                                 "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                                 tr), self->mem->path);
-                    e = self->sup->maybe_box(self->arena->nodes[n].a, tr, ip);
+                    e = self->sup->maybe_box((*runtime::arena::arena_node(self->arena, n)).a, tr, ip);
                     if (e < 0) return -1;
-                    self->arena->nodes[n].a = e;
+                    (*runtime::arena::arena_node(self->arena, n)).a = e;
                 }
             }
             /* a static local is deliberately not tracked: it outlives the scope,
                so neither a leak warning nor AutoDrop applies (D-4) */
             if (!self->static_decl && self->mem->leak_active && self->sup->leak_decl(n) != 0) return -1;
             if (head < 0) head = n;
-            else self->arena->nodes[tail].next = n;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = n;
             tail = n;
             if (!self->sup->accept(",")) break;
         }
-        if (self->arena->nodes[head].next >= 0) {
+        if ((*runtime::arena::arena_node(self->arena, head)).next >= 0) {
             int w = self->sup->new_node(N_DECLS);
             if (w < 0) return -1;
-            self->arena->nodes[w].a = head;
+            (*runtime::arena::arena_node(self->arena, w)).a = head;
             return w;
         }
         return head;
@@ -3296,15 +3296,15 @@ impl StmtOps for Stmt {
             || self->sup->mem->in_layer_file("U16Str.h.ct")
             || self->sup->mem->in_layer_file("U16String.h.ct"))
             return 0;
-        k = self->arena->nodes[e].kind;
+        k = (*runtime::arena::arena_node(self->arena, e)).kind;
         if (k == N_MEMBER) {
-            if (strcmp(self->arena->nodes[e].text2, "ptr") != 0) return 0;
-            b = self->arena->nodes[e].a;
+            if (strcmp((*runtime::arena::arena_node(self->arena, e)).text2, "ptr") != 0) return 0;
+            b = (*runtime::arena::arena_node(self->arena, e)).a;
         } else if (k == N_INDEX) {
-            b = self->arena->nodes[e].a;
-            if (b < 0 || self->arena->nodes[b].kind != N_MEMBER) return 0;
-            if (strcmp(self->arena->nodes[b].text2, "ptr") != 0) return 0;
-            b = self->arena->nodes[b].a;
+            b = (*runtime::arena::arena_node(self->arena, e)).a;
+            if (b < 0 || (*runtime::arena::arena_node(self->arena, b)).kind != N_MEMBER) return 0;
+            if (strcmp((*runtime::arena::arena_node(self->arena, b)).text2, "ptr") != 0) return 0;
+            b = (*runtime::arena::arena_node(self->arena, b)).a;
         } else {
             return 0;
         }
@@ -3323,7 +3323,7 @@ impl StmtOps for Stmt {
         if (!base) return 0;
         if (strchr(base, '*') == 0
             && (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
                 "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()",
                 self->sup->mem->path);
         return 0;
@@ -3355,10 +3355,10 @@ impl StmtOps for Stmt {
                    keeps a single statement where the grammar expects one. */
                 int mw = self->sup->new_node(N_MATSEQ);
                 if (mw < 0) return -1;
-                self->arena->nodes[mw].a = (int)((ms & 0x1FFFFFL) - 1);
-                self->arena->nodes[mw].b = e;
-                self->arena->nodes[mw].line = self->arena->nodes[e].line;
-                self->arena->nodes[mw].num = self->arena->nodes[e].num;
+                (*runtime::arena::arena_node(self->arena, mw)).a = (int)((ms & 0x1FFFFFL) - 1);
+                (*runtime::arena::arena_node(self->arena, mw)).b = e;
+                (*runtime::arena::arena_node(self->arena, mw)).line = (*runtime::arena::arena_node(self->arena, e)).line;
+                (*runtime::arena::arena_node(self->arena, mw)).num = (*runtime::arena::arena_node(self->arena, e)).num;
                 e = mw;
             }
         }
@@ -3369,14 +3369,14 @@ impl StmtOps for Stmt {
            caller consumes. A carrier in a value position keeps its marker, so
            the type pass / emitter answer D035-3b instead of emitting a block
            as an expression. */
-        if (self->arena->nodes[e].kind == N_BLOCK
-            && strcmp(self->arena->nodes[e].text4, "_ct_template_print") == 0) {
+        if ((*runtime::arena::arena_node(self->arena, e)).kind == N_BLOCK
+            && strcmp((*runtime::arena::arena_node(self->arena, e)).text4, "_ct_template_print") == 0) {
             int tb;
             /* REV F7: this is the one legal carrier position (a whole
                expression statement). Mark it so the end-of-parse walk in the
                parser refuses every carrier left in a value position with one
                D035-3b at the literal. */
-            self->arena->nodes[e].sflags |= 16;
+            (*runtime::arena::arena_node(self->arena, e)).sflags |= 16;
             tb = self->ex->template_expand(e);
             if (tb < 0) return -1;
             return tb;
@@ -3384,10 +3384,10 @@ impl StmtOps for Stmt {
         /* L30-6: a bare `expr into { … };` statement writes into the receiver,
            so a right-value receiver would silently lose the writes. A suffix
            turns it back into a value expression and the restriction lifts. */
-        if (self->arena->nodes[e].kind == N_INTO
-            && self->arena->nodes[e].aux == 3) {
-            int il = self->arena->nodes[e].line;
-            int ic = self->arena->nodes[e].num;
+        if ((*runtime::arena::arena_node(self->arena, e)).kind == N_INTO
+            && (*runtime::arena::arena_node(self->arena, e)).aux == 3) {
+            int il = (*runtime::arena::arena_node(self->arena, e)).line;
+            int ic = (*runtime::arena::arena_node(self->arena, e)).num;
             tool::diag::ct_sem_error(runtime::text::pos_new(il, ic),
                 "an 'into' statement needs a writable receiver",
                 self->sup->mem->path);
@@ -3400,12 +3400,12 @@ impl StmtOps for Stmt {
                                  || self->lex->tok_is("<<=") || self->lex->tok_is(">>="))) {
             int op = 0, k2;
             char oc = self->lex->tok_first();
-            k2 = self->arena->nodes[e].kind;
-            if (k2 == N_SLICE_INDEX && self->arena->nodes[e].aux == 1)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num),
+            k2 = (*runtime::arena::arena_node(self->arena, e)).kind;
+            if (k2 == N_SLICE_INDEX && (*runtime::arena::arena_node(self->arena, e)).aux == 1)
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
                     "cannot write to an element of a const slice", self->mem->path);
             /* PH-53 L53-6: an optional chain is a value. */
-            if (self->ex->opt_lvalue_check(e, runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num)) != 0)
+            if (self->ex->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i] += 1` writes the value. */
             if (self->ex->container_write_check(e) != 0) return -1;
@@ -3431,12 +3431,12 @@ impl StmtOps for Stmt {
             if (rhs < 0) return -1;
             n = self->sup->new_node(N_ASSIGN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
-            self->arena->nodes[n].b = rhs;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
+            (*runtime::arena::arena_node(self->arena, n)).b = rhs;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             /* a compound write leaves a value in the variable */
             if (k2 == N_VAR) {
-                int cvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+                int cvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                 if (cvi >= 0) frontend::sym::sym_scope_var_at(self->sym, cvi)->initialized = 1;
             }
             if (check_closure_assign(self, n, scol) != 0) return -1;
@@ -3453,7 +3453,7 @@ impl StmtOps for Stmt {
             /* `N_DEREF` never fills `tt` below, and `iface_ref_type` reads it:
                an empty string is the "no type derived" case */
             /* PH-53 L53-6: `p?.b = 1` / `p?[i] = x`. */
-            if (self->ex->opt_lvalue_check(e, runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num)) != 0)
+            if (self->ex->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* PH-52: `obj[k] = v;` rewrites the parsed read sugar into a
                `set(k, v)` call. Only a plain `=` statement with an lvalue
@@ -3468,25 +3468,25 @@ impl StmtOps for Stmt {
                lvalue so the ordinary deref assignment below writes through
                the returned storage; the receiver/index are still evaluated
                once. */
-            if (self->arena->nodes[e].kind == N_MCALL
+            if ((*runtime::arena::arena_node(self->arena, e)).kind == N_MCALL
                 && (csk == 3 || csk == 4)) {
-                int cl = self->arena->nodes[e].line;
-                int cc = self->arena->nodes[e].num;
-                int recv = self->arena->nodes[e].a;
+                int cl = (*runtime::arena::arena_node(self->arena, e)).line;
+                int cc = (*runtime::arena::arena_node(self->arena, e)).num;
+                int recv = (*runtime::arena::arena_node(self->arena, e)).a;
                 while (recv >= 0
-                       && (self->arena->nodes[recv].kind == N_MEMBER
-                           || self->arena->nodes[recv].kind == N_ARROW
+                       && ((*runtime::arena::arena_node(self->arena, recv)).kind == N_MEMBER
+                           || (*runtime::arena::arena_node(self->arena, recv)).kind == N_ARROW
                            /* PH-80: `.data` / `s[i]` are computed read-only
                               views; look through them so the write is reported
                               by the subscript protocol (no `set`) instead of
                               the lvalue-root check. */
-                           || (self->arena->nodes[recv].kind == N_MCALL
-                               && (strcmp(self->arena->nodes[recv].text2, "data") == 0
-                                   || strcmp(self->arena->nodes[recv].text2, "get") == 0)
-                               && (strncmp(self->arena->nodes[recv].text, "struct String", 13) == 0
-                                   || strncmp(self->arena->nodes[recv].text, "struct Str", 10) == 0))))
-                    recv = self->arena->nodes[recv].a;
-                if (recv < 0 || self->arena->nodes[recv].kind != N_VAR)
+                           || ((*runtime::arena::arena_node(self->arena, recv)).kind == N_MCALL
+                               && (strcmp((*runtime::arena::arena_node(self->arena, recv)).text2, "data") == 0
+                                   || strcmp((*runtime::arena::arena_node(self->arena, recv)).text2, "get") == 0)
+                               && (strncmp((*runtime::arena::arena_node(self->arena, recv)).text, "struct String", 13) == 0
+                                   || strncmp((*runtime::arena::arena_node(self->arena, recv)).text, "struct Str", 10) == 0))))
+                    recv = (*runtime::arena::arena_node(self->arena, recv)).a;
+                if (recv < 0 || (*runtime::arena::arena_node(self->arena, recv)).kind != N_VAR)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                         "a custom subscript write needs a statement and an lvalue receiver",
                         self->sup->mem->path);
@@ -3496,8 +3496,8 @@ impl StmtOps for Stmt {
                        is a compile-time error (D034-8); there is no borrow-
                        write form, so no `get` fallback and no form 2. */
                     if (self->ex->iface_index_method(
-                            self->arena->nodes[e].text, "set", 2,
-                            self->arena->nodes[e].b, runtime::text::pos_new(cl, cc), 1, e) != 0)
+                            (*runtime::arena::arena_node(self->arena, e)).text, "set", 2,
+                            (*runtime::arena::arena_node(self->arena, e)).b, runtime::text::pos_new(cl, cc), 1, e) != 0)
                         return -1;
                     cform = 1;
                 } else {
@@ -3507,14 +3507,14 @@ impl StmtOps for Stmt {
                 if (cform == 2) {
                     int dr = self->sup->new_node(N_DEREF);
                     if (dr < 0) return -1;
-                    self->arena->nodes[dr].a = e;
-                    self->arena->nodes[dr].line = cl;
-                    self->arena->nodes[dr].num = cc;
+                    (*runtime::arena::arena_node(self->arena, dr)).a = e;
+                    (*runtime::arena::arena_node(self->arena, dr)).line = cl;
+                    (*runtime::arena::arena_node(self->arena, dr)).num = cc;
                     e = dr;
                     csk = 0;
                 }
             }
-            if (self->arena->nodes[e].kind == N_MCALL
+            if ((*runtime::arena::arena_node(self->arena, e)).kind == N_MCALL
                 && (csk == 1 || csk == 2)) {
                 int ck = csk;
                 int idx;
@@ -3523,17 +3523,17 @@ impl StmtOps for Stmt {
                 rhs = self->ex->parse_expr();
                 self->ex->into_ok = 0;
                 if (rhs < 0) return -1;
-                idx = self->arena->nodes[e].b;
+                idx = (*runtime::arena::arena_node(self->arena, e)).b;
                 if (idx < 0) return self->sup->fail("a container subscript has no index");
-                self->arena->nodes[idx].next = rhs;
-                self->arena->nodes[e].text2 = runtime::text::ct_intern(ck == 1 ? "set" : "put");
-                if (!self->arena->nodes[e].text2) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, idx)).next = rhs;
+                (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(ck == 1 ? "set" : "put");
+                if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
                 n = self->sup->new_node(N_EXPR);
                 if (n < 0) return -1;
-                self->arena->nodes[n].a = e;
+                (*runtime::arena::arena_node(self->arena, n)).a = e;
             } else if (csk == 3 || csk == 4) {
-                int cl = self->arena->nodes[e].line;
-                int cc = self->arena->nodes[e].num;
+                int cl = (*runtime::arena::arena_node(self->arena, e)).line;
+                int cc = (*runtime::arena::arena_node(self->arena, e)).num;
                 int vi, widx;
                 /* cform == 1 here: the set exists, matches the key and its
                    D-028 suffix is already on the node. */
@@ -3542,27 +3542,27 @@ impl StmtOps for Stmt {
                 rhs = self->ex->parse_expr();
                 self->ex->into_ok = 0;
                 if (rhs < 0) return -1;
-                if (self->arena->nodes[rhs].kind == N_VAR) {
-                    vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[rhs].text2);
+                if ((*runtime::arena::arena_node(self->arena, rhs)).kind == N_VAR) {
+                    vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, rhs)).text2);
                     if (vi >= 0 && (frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop
                                     || frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                             "a custom subscript set cannot take an 'own' or 'borrow' value",
                             self->sup->mem->path);
                 }
-                widx = self->arena->nodes[e].b;
+                widx = (*runtime::arena::arena_node(self->arena, e)).b;
                 if (widx < 0)
                     return self->sup->fail("a custom subscript has no index");
-                self->arena->nodes[widx].next = rhs;
-                self->arena->nodes[e].text2 = runtime::text::ct_internf("set");
-                if (!self->arena->nodes[e].text2) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, widx)).next = rhs;
+                (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_internf("set");
+                if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
                 n = self->sup->new_node(N_EXPR);
                 if (n < 0) return -1;
-                self->arena->nodes[n].a = e;
+                (*runtime::arena::arena_node(self->arena, n)).a = e;
             } else {
-            k = self->arena->nodes[e].kind;
-            if (k == N_SLICE_INDEX && self->arena->nodes[e].aux == 1)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num),
+            k = (*runtime::arena::arena_node(self->arena, e)).kind;
+            if (k == N_SLICE_INDEX && (*runtime::arena::arena_node(self->arena, e)).aux == 1)
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
                     "cannot write to an element of a const slice", self->mem->path);
             /* Phase 31 O3 (L31-3/L31-4): `v[i] = x` / `m[k] = x`. */
             if (self->ex->container_write_check(e) != 0) return -1;
@@ -3575,7 +3575,7 @@ impl StmtOps for Stmt {
             /* `p = strcmp;`: when the target is a function pointer, an unknown
                bare name may be a C library function, so it is emitted as-is. */
             if (k == N_VAR) {
-                int ttvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+                int ttvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                 if (ttvi >= 0) tt = frontend::sym::sym_scope_var_at(self->sym, ttvi)->type;
             } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
                 if (self->sup->expr_type_text(e, &tt) != 0) tt = "";
@@ -3623,7 +3623,7 @@ impl StmtOps for Stmt {
             /* LANG-22: a `Str` global / static outlives the frame, so a
                non-immortal view assigned to it dangles once the frame ends. */
             if (k == N_VAR) {
-                int gvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+                int gvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                 if (gvi >= 0
                     && (frontend::sym::sym_scope_var_at(self->sym, gvi)->is_global || frontend::sym::sym_scope_var_at(self->sym, gvi)->is_static)
                     && self->sup->str_store_warn(rhs, tt, runtime::text::pos_new(rline, rcol)) != 0)
@@ -3657,8 +3657,8 @@ impl StmtOps for Stmt {
             }
             n = self->sup->new_node(N_ASSIGN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
-            self->arena->nodes[n].b = rhs;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
+            (*runtime::arena::arena_node(self->arena, n)).b = rhs;
             if (check_closure_assign(self, n, scol) != 0) return -1;
             if (check_borrow_store(self, n) != 0) return -1;
             if (self->mem->leak_active && self->sup->leak_assign(n) != 0) return -1;
@@ -3666,7 +3666,7 @@ impl StmtOps for Stmt {
                provenance of the source -- a borrowed view stays borrowed, an
                owning value (`from`, `retain`, `pop`, a call) clears the bit. */
             if (k == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                 /* Phase 78 S2a: a plain assignment initialises the variable
                    for the `out` owning-actual rule (declaration is not the
                    only way to hold a value). */
@@ -3678,7 +3678,7 @@ impl StmtOps for Stmt {
                         frontend::parse::expr_borrow_root(self->ex, rhs);
                 /* Phase 31 S23b (L31-23): rebinding a view follows the source. */
                 frontend::parse::expr_view_bind(self->ex,
-                                                self->arena->nodes[e].text2, rhs);
+                                                (*runtime::arena::arena_node(self->arena, e)).text2, rhs);
             }
             /* PH-80 SH-102 (D-013 §3): the same provenance fact for a string
                handle assignment, whichever place the target names. LANG-29 S2 /
@@ -3686,30 +3686,30 @@ impl StmtOps for Stmt {
             if ((frontend::sym::ct_is_string_value_type(tt)
                  || frontend::sym::ct_adt_from_type(tt) >= 0)
                 && frontend::parse::expr_borrow_root(self->ex, rhs))
-                self->arena->nodes[n].sflags |= 2;
+                (*runtime::arena::arena_node(self->arena, n)).sflags |= 2;
             /* SH-106: rebinding a `Str` / `U16Str` local follows its new
                owner; rebinding an owning local updates the immortal bit. */
             if (k == N_VAR) {
                 int hk = self->sup->str_handle_kind(tt);
                 if (hk == 3 || hk == 4) {
                     if (str_escape_op(self, 2, rhs,
-                                      self->arena->nodes[e].text2, hk,
+                                      (*runtime::arena::arena_node(self->arena, e)).text2, hk,
                                       runtime::text::pos_new(rline, rcol),
-                                      self->arena->nodes[e].line, 0) != 0)
+                                      (*runtime::arena::arena_node(self->arena, e)).line, 0) != 0)
                         return -1;
                 } else if (hk == 1 || hk == 2) {
-                    str_escape_op(self, 3, rhs, self->arena->nodes[e].text2,
+                    str_escape_op(self, 3, rhs, (*runtime::arena::arena_node(self->arena, e)).text2,
                                   hk, runtime::text::pos_new(0, 0), 0, 0);
                 }
             }
             }
             }
-        } else if (self->arena->nodes[e].kind == N_POST) {
+        } else if ((*runtime::arena::arena_node(self->arena, e)).kind == N_POST) {
             n = e;
         } else {
             n = self->sup->new_node(N_EXPR);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
         }
         /* A comma list is the loosest level of a full expression, and the only
            callers that need it (an expression statement, a `for` init / step)
@@ -3723,9 +3723,9 @@ impl StmtOps for Stmt {
             if (rhs < 0) return -1;
             w = self->sup->new_node(N_BIN);
             if (w < 0) return -1;
-            self->arena->nodes[w].a = n;
-            self->arena->nodes[w].b = rhs;
-            self->arena->nodes[w].aux = B_COMMA;
+            (*runtime::arena::arena_node(self->arena, w)).a = n;
+            (*runtime::arena::arena_node(self->arena, w)).b = rhs;
+            (*runtime::arena::arena_node(self->arena, w)).aux = B_COMMA;
             n = w;
         }
         return n;
@@ -3738,7 +3738,7 @@ impl StmtOps for Stmt {
        build an environment in and used to fall back to `unknown expression node`. */
     int closure_global_init(int e, const char *name, struct Pos srcpos)
     {
-        if (e < 0 || self->arena->nodes[e].kind != N_CLOSURE) return 0;
+        if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_CLOSURE) return 0;
         return closure_error(self, srcpos, tool::sh::ct_scratch_fmt(
             "a closure cannot be stored in '%s' (its scope outlives the closure)", name));
     }

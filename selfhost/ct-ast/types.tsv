@@ -21,6 +21,7 @@ ast	Arena	session
 ast	ArgTemp	row
 ast	Node	row
 ast	NodeKind	row
+ast	NodeRef	row
 ast	OutConv	row
 grammar	Expr	host
 grammar	ExprAdtCtor	row

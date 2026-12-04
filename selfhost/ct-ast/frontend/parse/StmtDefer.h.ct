@@ -66,32 +66,32 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
         del = self->sup->new_node(N_DELETE);
         v = self->sup->new_node(N_VAR);
         if (del < 0 || v < 0) return -1;
-        self->arena->nodes[del].aux = self->mem->own_kind[d];
-        self->arena->nodes[del].line = self->arena->nodes[self->mem->own_decl[d]].line;
-        name = self->arena->nodes[self->mem->own_decl[d]].text2;
+        (*runtime::arena::arena_node(self->arena, del)).aux = self->mem->own_kind[d];
+        (*runtime::arena::arena_node(self->arena, del)).line = (*runtime::arena::arena_node(self->arena, self->mem->own_decl[d])).line;
+        name = (*runtime::arena::arena_node(self->arena, self->mem->own_decl[d])).text2;
         if (vi >= 0 && frontend::sym::sym_scope_find_var(self->sym, name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
                alias declared beside it (`aux = 2` prints `, *_ct_own_N = name`)
                keeps every release on the symbol this entry was declared as. */
-            self->arena->nodes[self->mem->own_decl[d]].aux = 2;
-            self->arena->nodes[v].text2 = runtime::text::ct_internf("_ct_own_%d", self->mem->own_decl[d]);
-            if (!self->arena->nodes[v].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, self->mem->own_decl[d])).aux = 2;
+            (*runtime::arena::arena_node(self->arena, v)).text2 = runtime::text::ct_internf("_ct_own_%d", self->mem->own_decl[d]);
+            if (!(*runtime::arena::arena_node(self->arena, v)).text2) return self->sup->fail("out of memory");
         } else {
-            self->arena->nodes[v].text2 = runtime::text::ct_intern(name);
-            if (!self->arena->nodes[v].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, v)).text2 = runtime::text::ct_intern(name);
+            if (!(*runtime::arena::arena_node(self->arena, v)).text2) return self->sup->fail("out of memory");
         }
-        self->arena->nodes[del].a = v;
-        tp = self->arena->nodes[self->mem->own_decl[d]].text;
+        (*runtime::arena::arena_node(self->arena, del)).a = v;
+        tp = (*runtime::arena::arena_node(self->arena, self->mem->own_decl[d])).text;
         if (strncmp(tp, "struct ", 7) == 0) tp += 7;
         /* The pool text is immutable, so the trailing `*` / blank is trimmed
            by taking a shorter slice, not by writing a NUL into the row. */
         bl = strlen(tp);
         while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl = bl - 1;
-        self->arena->nodes[del].text = runtime::text::ct_intern_len(tp, (int)bl);
-        if (!self->arena->nodes[del].text) return self->sup->fail("out of memory");
-        if (*tail < 0) self->arena->nodes[blk].a = del;
-        else self->arena->nodes[*tail].next = del;
+        (*runtime::arena::arena_node(self->arena, del)).text = runtime::text::ct_intern_len(tp, (int)bl);
+        if (!(*runtime::arena::arena_node(self->arena, del)).text) return self->sup->fail("out of memory");
+        if (*tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = del;
+        else (*runtime::arena::arena_node(self->arena, *tail)).next = del;
         *tail = del;
     }
     return 0;
@@ -144,19 +144,19 @@ impl StmtDeferOps for Stmt {
     int errdefer_own_refs(int n)
     {
         int d;
-        for (; n >= 0; n = self->arena->nodes[n].next) {
-            if (self->arena->nodes[n].kind == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        for (; n >= 0; n = (*runtime::arena::arena_node(self->arena, n)).next) {
+            if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+                int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
                 for (d = 0; vi >= 0 && d < self->mem->nowner; d++)
                     if (self->mem->own_var[d] == vi)
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, 1),
+                        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, 1),
                             "an own object cannot be rolled back by errdefer",
                             self->mem->path);
             }
-            if (self->errdefer_own_refs(self->arena->nodes[n].a) != 0) return -1;
-            if (self->errdefer_own_refs(self->arena->nodes[n].b) != 0) return -1;
-            if (self->errdefer_own_refs(self->arena->nodes[n].c) != 0) return -1;
-            if (self->errdefer_own_refs(self->arena->nodes[n].d) != 0) return -1;
+            if (self->errdefer_own_refs((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+            if (self->errdefer_own_refs((*runtime::arena::arena_node(self->arena, n)).b) != 0) return -1;
+            if (self->errdefer_own_refs((*runtime::arena::arena_node(self->arena, n)).c) != 0) return -1;
+            if (self->errdefer_own_refs((*runtime::arena::arena_node(self->arena, n)).d) != 0) return -1;
         }
         return 0;
     }
@@ -165,28 +165,28 @@ impl StmtDeferOps for Stmt {
        an assignment to `$` is rejected before the rewrite. */
     int trailing_alias(int n, const char *name)
     {
-        for (; n >= 0; n = self->arena->nodes[n].next) {
-            if (self->arena->nodes[n].kind == N_VAR
-                && strcmp(self->arena->nodes[n].text2, "$") == 0
-                && strcmp(self->arena->nodes[n].text3, "range") != 0) {
-                self->arena->nodes[n].text2 = runtime::text::ct_intern(name);
-                if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+        for (; n >= 0; n = (*runtime::arena::arena_node(self->arena, n)).next) {
+            if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR
+                && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "$") == 0
+                && strcmp((*runtime::arena::arena_node(self->arena, n)).text3, "range") != 0) {
+                (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(name);
+                if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
             }
-            if (self->arena->nodes[n].kind == N_DECL
-                && strcmp(self->arena->nodes[n].text2, name) == 0)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, 1),
+            if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DECL
+                && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, name) == 0)
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, 1),
                     "a trailing block cannot shadow the '$' name", self->mem->path);
-            if (self->arena->nodes[n].kind == N_ASSIGN
-                && self->arena->nodes[n].a >= 0
-                && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR
-                && strcmp(self->arena->nodes[self->arena->nodes[n].a].text2, "$") == 0)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, 1),
+            if ((*runtime::arena::arena_node(self->arena, n)).kind == N_ASSIGN
+                && (*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
+                && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "$") == 0)
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, 1),
                     "'$' is read-only and only valid in the trailing block",
                     self->mem->path);
-            if (self->trailing_alias(self->arena->nodes[n].a, name) != 0) return -1;
-            if (self->trailing_alias(self->arena->nodes[n].b, name) != 0) return -1;
-            if (self->trailing_alias(self->arena->nodes[n].c, name) != 0) return -1;
-            if (self->trailing_alias(self->arena->nodes[n].d, name) != 0) return -1;
+            if (self->trailing_alias((*runtime::arena::arena_node(self->arena, n)).a, name) != 0) return -1;
+            if (self->trailing_alias((*runtime::arena::arena_node(self->arena, n)).b, name) != 0) return -1;
+            if (self->trailing_alias((*runtime::arena::arena_node(self->arena, n)).c, name) != 0) return -1;
+            if (self->trailing_alias((*runtime::arena::arena_node(self->arena, n)).d, name) != 0) return -1;
         }
         return 0;
     }
@@ -213,13 +213,13 @@ impl StmtDeferOps for Stmt {
                     is_err ? "errdefer is not allowed here"
                            : "defer is not allowed in a .h.ct unit", self->mem->path);
         }
-        if (self->arena->nodes[decl].kind == N_DECLS)
+        if ((*runtime::arena::arena_node(self->arena, decl)).kind == N_DECLS)
             return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                 "a trailing defer needs a single declaration", self->mem->path);
         d = self->sup->new_node(N_DEFER);
         if (d < 0) return -1;
-        self->arena->nodes[d].line = self->lex->tokline;
-        self->arena->nodes[d].aux = is_err ? 1 : 0;
+        (*runtime::arena::arena_node(self->arena, d)).line = self->lex->tokline;
+        (*runtime::arena::arena_node(self->arena, d)).aux = is_err ? 1 : 0;
         self->sup->lex_next();
         {
             int save_dollar = self->ex->dollar_ok;
@@ -239,13 +239,13 @@ impl StmtDeferOps for Stmt {
                its own scope for the duration of this block and is popped
                below, so nothing downstream ever sees the alias spelling. */
             if (self->sup->push_scope() != 0) return -1;
-            if (self->sup->declare_var("$", self->arena->nodes[decl].text) != 0) {
+            if (self->sup->declare_var("$", (*runtime::arena::arena_node(self->arena, decl)).text) != 0) {
                 self->sup->pop_scope();
                 return -1;
             }
             dvi = frontend::sym::sym_scope_find_var(self->sym, "$");
             {
-                int svi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[decl].text2);
+                int svi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, decl)).text2);
                 if (dvi >= 0 && svi >= 0) {
                     frontend::sym::sym_scope_var_at(self->sym, dvi)->is_array = frontend::sym::sym_scope_var_at(self->sym, svi)->is_array;
                     frontend::sym::sym_scope_var_at(self->sym, dvi)->dims = frontend::sym::sym_scope_var_at(self->sym, svi)->dims;
@@ -271,9 +271,9 @@ impl StmtDeferOps for Stmt {
             self->in_errdefer = save_err;
         }
         if (body < 0) return -1;
-        if (self->trailing_alias(body, self->arena->nodes[decl].text2) != 0) return -1;
+        if (self->trailing_alias(body, (*runtime::arena::arena_node(self->arena, decl)).text2) != 0) return -1;
         if (is_err && self->errdefer_own_refs(body) != 0) return -1;
-        self->arena->nodes[d].a = body;
+        (*runtime::arena::arena_node(self->arena, d)).a = body;
         if (self->defer_add(d) != 0) return -1;
         if (is_err) self->defer_block_err[self->ndefer_blocks - 1] = 1;
         return 0;
@@ -313,9 +313,9 @@ impl StmtDeferOps for Stmt {
         if (b < 0) return -1;
         t = self->defer_tail[b];
         if (t < 0) self->defer_head[b] = node;
-        else self->arena->nodes[t].next = node;
+        else (*runtime::arena::arena_node(self->arena, t)).next = node;
         self->defer_tail[b] = node;
-        self->arena->nodes[node].next = -1;
+        (*runtime::arena::arena_node(self->arena, node)).next = -1;
         return 0;
     }
 
@@ -325,8 +325,8 @@ impl StmtDeferOps for Stmt {
         (void)self;
         r = self->sup->new_node(N_DEFER_RUN);
         if (r < 0) return -1;
-        self->arena->nodes[r].a = body;
-        self->arena->nodes[r].line = line;
+        (*runtime::arena::arena_node(self->arena, r)).a = body;
+        (*runtime::arena::arena_node(self->arena, r)).line = line;
         return r;
     }
 
@@ -338,28 +338,28 @@ impl StmtDeferOps for Stmt {
         tail = -1;
         for (i = self->ndefer_blocks - 1; i >= base; i--) {
             n = 0;
-            for (k = self->defer_head[i]; k >= 0; k = self->arena->nodes[k].next) {
-                if (!on_error && self->arena->nodes[k].aux == 1) continue;
+            for (k = self->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
+                if (!on_error && (*runtime::arena::arena_node(self->arena, k)).aux == 1) continue;
                 if (n >= 256) return -1;
                 ids[n] = k;
                 n++;
             }
             for (k = n - 1; k >= 0; k--) {
-                int r = self->defer_run_node(self->arena->nodes[ids[k]].a,
-                                             self->arena->nodes[ids[k]].line);
+                int r = self->defer_run_node((*runtime::arena::arena_node(self->arena, ids[k])).a,
+                                             (*runtime::arena::arena_node(self->arena, ids[k])).line);
                 if (r < 0) return -1;
                 /* SH-111: keep the `errdefer` flag on the materialised run so
                    the emitter's pre-check can prove an error body never sits
                    on a normal exit. The emitter ignores this for output. */
-                self->arena->nodes[r].aux = self->arena->nodes[ids[k]].aux;
+                (*runtime::arena::arena_node(self->arena, r)).aux = (*runtime::arena::arena_node(self->arena, ids[k])).aux;
                 if (head < 0) head = r;
-                else self->arena->nodes[tail].next = r;
+                else (*runtime::arena::arena_node(self->arena, tail)).next = r;
                 tail = r;
             }
         }
         if (head >= 0) {
-            self->arena->nodes[tail].next = self->arena->nodes[node].b;
-            self->arena->nodes[node].b = head;
+            (*runtime::arena::arena_node(self->arena, tail)).next = (*runtime::arena::arena_node(self->arena, node)).b;
+            (*runtime::arena::arena_node(self->arena, node)).b = head;
         }
         return 0;
     }
@@ -378,14 +378,14 @@ impl StmtDeferOps for Stmt {
         if (blk < 0) return -1;
         tail = -1;
         if (autodrop_append(self, blk, 0, &tail) != 0) return -1;
-        head = (tail >= 0) ? self->arena->nodes[blk].a : -1;
+        head = (tail >= 0) ? (*runtime::arena::arena_node(self->arena, blk)).a : -1;
         /* Park the release chain on the node's `b` for one call: `defer_prepend`
            prepends the defer bodies before it, and the chain is moved to the
            side table right after, so no generic AST walk sees it. */
-        self->arena->nodes[n].b = head;
+        (*runtime::arena::arena_node(self->arena, n)).b = head;
         if (self->defer_prepend(n, 0, 1) != 0) return -1;
-        head = self->arena->nodes[n].b;
-        self->arena->nodes[n].b = -1;
+        head = (*runtime::arena::arena_node(self->arena, n)).b;
+        (*runtime::arena::arena_node(self->arena, n)).b = -1;
         ex->try_cleanup_node[ex->ntry_cleanup] = n;
         ex->try_cleanup_head[ex->ntry_cleanup] = head;
         ex->ntry_cleanup++;
@@ -404,20 +404,20 @@ impl StmtDeferOps for Stmt {
            block tail keeps only the metadata copies TIR reads. */
         terminating = (*tail >= 0 && self->stmt_terminates(*tail));
         n = 0;
-        for (k = self->defer_head[i]; k >= 0; k = self->arena->nodes[k].next) {
-            if (self->arena->nodes[k].aux == 1) continue;
+        for (k = self->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
+            if ((*runtime::arena::arena_node(self->arena, k)).aux == 1) continue;
             if (n >= 256) return -1;
             ids[n] = k;
             n++;
         }
         if (!terminating) {
             for (k = n - 1; k >= 0; k--) {
-                int r = self->defer_run_node(self->arena->nodes[ids[k]].a,
-                                             self->arena->nodes[ids[k]].line);
+                int r = self->defer_run_node((*runtime::arena::arena_node(self->arena, ids[k])).a,
+                                             (*runtime::arena::arena_node(self->arena, ids[k])).line);
                 if (r < 0) return -1;
-                self->arena->nodes[r].aux = self->arena->nodes[ids[k]].aux;
-                if (*tail < 0) self->arena->nodes[blk].a = r;
-                else self->arena->nodes[*tail].next = r;
+                (*runtime::arena::arena_node(self->arena, r)).aux = (*runtime::arena::arena_node(self->arena, ids[k])).aux;
+                if (*tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = r;
+                else (*runtime::arena::arena_node(self->arena, *tail)).next = r;
                 *tail = r;
             }
         }
@@ -425,13 +425,13 @@ impl StmtDeferOps for Stmt {
            error). The emitter skips aux >= 3; TIR registers the scope's
            cleanup entries from these, which is the only place an `errdefer`
            can be seen at all (it has no normal-exit run). */
-        for (k = self->defer_head[i]; k >= 0; k = self->arena->nodes[k].next) {
-            int r = self->defer_run_node(self->arena->nodes[k].a,
-                                         self->arena->nodes[k].line);
+        for (k = self->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
+            int r = self->defer_run_node((*runtime::arena::arena_node(self->arena, k)).a,
+                                         (*runtime::arena::arena_node(self->arena, k)).line);
             if (r < 0) return -1;
-            self->arena->nodes[r].aux = self->arena->nodes[k].aux == 1 ? 4 : 3;
-            if (*tail < 0) self->arena->nodes[blk].a = r;
-            else self->arena->nodes[*tail].next = r;
+            (*runtime::arena::arena_node(self->arena, r)).aux = (*runtime::arena::arena_node(self->arena, k)).aux == 1 ? 4 : 3;
+            if (*tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = r;
+            else (*runtime::arena::arena_node(self->arena, *tail)).next = r;
             *tail = r;
         }
         return 0;

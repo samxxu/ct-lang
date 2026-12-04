@@ -123,13 +123,13 @@ impl StmtUninit for Stmt {
         int k;
 
         if (n < 0) return -1;
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
         if (k == N_VAR) {
-            snprintf(out, (size_t)cap, "%s", self->arena->nodes[n].text2);
+            snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->arena, n)).text2);
             return 0;
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF)
-            return self->del_base(self->arena->nodes[n].a, out, cap);
+            return self->del_base((*runtime::arena::arena_node(self->arena, n)).a, out, cap);
         return -1;
     }
 
@@ -185,17 +185,17 @@ impl StmtUninit for Stmt {
     int u_mark_lvalue(int n)
     {
         if (n < 0) return 0;
-        if (self->arena->nodes[n].kind == N_VAR) {
-            self->u_add(1, self->arena->nodes[n].text2);
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+            self->u_add(1, (*runtime::arena::arena_node(self->arena, n)).text2);
             return 0;
         }
-        if (self->arena->nodes[n].kind == N_ADDR)
-            return self->u_mark_lvalue(self->arena->nodes[n].a);
-        if (self->arena->nodes[n].kind == N_MEMBER
-            || self->arena->nodes[n].kind == N_ARROW
-            || self->arena->nodes[n].kind == N_INDEX
-            || self->arena->nodes[n].kind == N_DEREF)
-            return self->u_mark_lvalue(self->arena->nodes[n].a);
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_ADDR)
+            return self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_MEMBER
+            || (*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW
+            || (*runtime::arena::arena_node(self->arena, n)).kind == N_INDEX
+            || (*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF)
+            return self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
         return 0;
     }
 
@@ -204,48 +204,48 @@ impl StmtUninit for Stmt {
         int k;
 
         if (n < 0) return 0;
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
         if (k == N_DECL) {
-            if (self->arena->nodes[n].a < 0) {
-                self->u_add(0, self->arena->nodes[n].text2);
-                self->u_dline[self->nu - 1] = self->arena->nodes[n].line;
+            if ((*runtime::arena::arena_node(self->arena, n)).a < 0) {
+                self->u_add(0, (*runtime::arena::arena_node(self->arena, n)).text2);
+                self->u_dline[self->nu - 1] = (*runtime::arena::arena_node(self->arena, n)).line;
             }
-            self->u_scan(self->arena->nodes[n].a);
-            return self->u_scan(self->arena->nodes[n].next);
+            self->u_scan((*runtime::arena::arena_node(self->arena, n)).a);
+            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
         }
         if (k == N_ASSIGN) {
-            self->u_mark_lvalue(self->arena->nodes[n].a);
-            self->u_scan(self->arena->nodes[n].b);
-            return self->u_scan(self->arena->nodes[n].next);
+            self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
+            self->u_scan((*runtime::arena::arena_node(self->arena, n)).b);
+            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
         }
         if (k == N_POST) {
-            self->u_mark_lvalue(self->arena->nodes[n].a);
-            self->u_scan(self->arena->nodes[n].b);
-            return self->u_scan(self->arena->nodes[n].next);
+            self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
+            self->u_scan((*runtime::arena::arena_node(self->arena, n)).b);
+            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
         }
         if (k == N_ADDR) {
-            if (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR)
-                self->u_add(3, self->arena->nodes[self->arena->nodes[n].a].text2);
-            self->u_scan(self->arena->nodes[n].a);
-            return self->u_scan(self->arena->nodes[n].next);
+            if ((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR)
+                self->u_add(3, (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
+            self->u_scan((*runtime::arena::arena_node(self->arena, n)).a);
+            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
         }
         if (k == N_VAR) {
-            self->u_add(2, self->arena->nodes[n].text2);
-            return self->u_scan(self->arena->nodes[n].next);
+            self->u_add(2, (*runtime::arena::arena_node(self->arena, n)).text2);
+            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF) {
             /* A member/subscript access may write through the base (e.g.
                `strcpy(c.name, ...)`), so treat the base as defined. */
-            self->u_mark_lvalue(self->arena->nodes[n].a);
-            self->u_scan(self->arena->nodes[n].b);
-            self->u_scan(self->arena->nodes[n].c);
-            return self->u_scan(self->arena->nodes[n].next);
+            self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
+            self->u_scan((*runtime::arena::arena_node(self->arena, n)).b);
+            self->u_scan((*runtime::arena::arena_node(self->arena, n)).c);
+            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
         }
-        if (self->u_scan(self->arena->nodes[n].a)) return 1;
-        if (self->u_scan(self->arena->nodes[n].b)) return 1;
-        if (self->u_scan(self->arena->nodes[n].c)) return 1;
-        if (self->u_scan(self->arena->nodes[n].d)) return 1;
-        return self->u_scan(self->arena->nodes[n].next);
+        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).a)) return 1;
+        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).b)) return 1;
+        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).c)) return 1;
+        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).d)) return 1;
+        return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
     }
 
     int uninit_check(int body, int line)

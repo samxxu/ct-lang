@@ -220,37 +220,37 @@ static int hoist_stmt_scan(struct Emitter *self, int n)
 {
     int k, i, ai;
     if (n < 0) return 0;
-    k = self->arena->nodes[n].kind;
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
     if (k == N_CLOSURE || k == N_MATCH || k == N_TRY || k == N_OPT) return 0;
     if (k == N_BIN
-        && (self->arena->nodes[n].aux == B_AND
-            || self->arena->nodes[n].aux == B_OR))
-        return hoist_stmt_scan(self, self->arena->nodes[n].a);
-    if (k == N_TERN) return hoist_stmt_scan(self, self->arena->nodes[n].a);
-    if (self->arena->nodes[n].a >= 0
-        && hoist_stmt_scan(self, self->arena->nodes[n].a) != 0) return -1;
-    if (self->arena->nodes[n].b >= 0
-        && hoist_stmt_scan(self, self->arena->nodes[n].b) != 0) return -1;
-    if (self->arena->nodes[n].c >= 0
-        && hoist_stmt_scan(self, self->arena->nodes[n].c) != 0) return -1;
-    if (self->arena->nodes[n].d >= 0
-        && hoist_stmt_scan(self, self->arena->nodes[n].d) != 0) return -1;
-    if (self->arena->nodes[n].next >= 0
-        && hoist_stmt_scan(self, self->arena->nodes[n].next) != 0) return -1;
+        && ((*runtime::arena::arena_node(self->arena, n)).aux == B_AND
+            || (*runtime::arena::arena_node(self->arena, n)).aux == B_OR))
+        return hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).a);
+    if (k == N_TERN) return hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).a);
+    if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+        && hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+    if ((*runtime::arena::arena_node(self->arena, n)).b >= 0
+        && hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).b) != 0) return -1;
+    if ((*runtime::arena::arena_node(self->arena, n)).c >= 0
+        && hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).c) != 0) return -1;
+    if ((*runtime::arena::arena_node(self->arena, n)).d >= 0
+        && hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).d) != 0) return -1;
+    if ((*runtime::arena::arena_node(self->arena, n)).next >= 0
+        && hoist_stmt_scan(self, (*runtime::arena::arena_node(self->arena, n)).next) != 0) return -1;
     if (k == N_BLOCK
-        && self->arena->nodes[n].text4
-        && strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0) {
-        if (!self->arena->nodes[n].text3[0]) {
-            self->arena->nodes[n].text3 =
+        && (*runtime::arena::arena_node(self->arena, n)).text4
+        && strcmp((*runtime::arena::arena_node(self->arena, n)).text4, "_ct_template_format") == 0) {
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]) {
+            (*runtime::arena::arena_node(self->arena, n)).text3 =
                 runtime::text::ct_internf("_ct_fmt%d", self->ntmp);
-            if (!self->arena->nodes[n].text3) return self->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->fail("out of memory");
             self->ntmp++;
             if (stmt_hoist_add(self, n) != 0) return -1;
         }
         return 0;
     }
     if (k == N_CALL || k == N_MCALL) {
-        if ((self->arena->nodes[n].sflags & 32) != 0) return 0;
+        if (((*runtime::arena::arena_node(self->arena, n)).sflags & 32) != 0) return 0;
         ai = self->argtemp_index(n);
         if (ai < 0) return 0;
         /* The parser replaced each owning actual with `_ct_argtmpN`, so the
@@ -260,11 +260,11 @@ static int hoist_stmt_scan(struct Emitter *self, int n)
             if (self->arena->argtemp[i].call == n
                 && hoist_stmt_scan(self, self->arena->argtemp[i].actual) != 0)
                 return -1;
-        self->arena->nodes[n].sflags |= 32;
-        if (!self->arena->nodes[n].text3[0]) {
-            self->arena->nodes[n].text3 =
+        (*runtime::arena::arena_node(self->arena, n)).sflags |= 32;
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]) {
+            (*runtime::arena::arena_node(self->arena, n)).text3 =
                 runtime::text::ct_internf("_ct_tmp%d", self->ntmp);
-            if (!self->arena->nodes[n].text3) return self->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->fail("out of memory");
             self->ntmp++;
         }
         if (stmt_hoist_add(self, n) != 0) return -1;
@@ -278,15 +278,15 @@ impl EmitHoist for Emitter {
         int k;
         (void)self;
         if (n < 0) return 0;
-        k = self->arena->nodes[n].kind;
-        if (k == N_CALL) return self->arena->nodes[n].text3[0] ? 0 : 1;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
+        if (k == N_CALL) return (*runtime::arena::arena_node(self->arena, n)).text3[0] ? 0 : 1;
         if (k == N_POST || k == N_PRE || k == N_ASSIGN) return 1;
         if (k == N_INDEX || k == N_BIN)
-            return self->expr_unstable(self->arena->nodes[n].a)
-                || self->expr_unstable(self->arena->nodes[n].b);
+            return self->expr_unstable((*runtime::arena::arena_node(self->arena, n)).a)
+                || self->expr_unstable((*runtime::arena::arena_node(self->arena, n)).b);
         if (k == N_MEMBER || k == N_ARROW || k == N_UNARY
             || k == N_ADDR || k == N_DEREF)
-            return self->expr_unstable(self->arena->nodes[n].a);
+            return self->expr_unstable((*runtime::arena::arena_node(self->arena, n)).a);
         return 0;
     }
 
@@ -297,18 +297,18 @@ impl EmitHoist for Emitter {
         self->nhoist = 0;
         self->nopt = 0;
         self->nstmt_hoists = 0;
-        root = (self->arena->nodes[n].kind == N_ASSIGN) ? self->arena->nodes[n].b : self->arena->nodes[n].a;
-        saved = self->arena->nodes[n].next;
-        self->arena->nodes[n].next = -1;
+        root = ((*runtime::arena::arena_node(self->arena, n)).kind == N_ASSIGN) ? (*runtime::arena::arena_node(self->arena, n)).b : (*runtime::arena::arena_node(self->arena, n)).a;
+        saved = (*runtime::arena::arena_node(self->arena, n)).next;
+        (*runtime::arena::arena_node(self->arena, n)).next = -1;
         if (self->hoist_scan(root, 1) != 0) {
-            self->arena->nodes[n].next = saved;
+            (*runtime::arena::arena_node(self->arena, n)).next = saved;
             return -1;
         }
         if (hoist_stmt_scan(self, root) != 0) {
-            self->arena->nodes[n].next = saved;
+            (*runtime::arena::arena_node(self->arena, n)).next = saved;
             return -1;
         }
-        self->arena->nodes[n].next = saved;
+        (*runtime::arena::arena_node(self->arena, n)).next = saved;
         return 0;
     }
 
@@ -322,13 +322,13 @@ impl EmitHoist for Emitter {
            declaration lands at the statement head; the assignment stays in the
            conditional, so `f()` is still evaluated at most once and only when
            the surrounding expression reaches it. */
-        if (self->arena->nodes[n].kind == N_OPT
-            && self->arena->nodes[n].a >= 0
-            && self->arena->nodes[self->arena->nodes[n].a].kind != N_VAR) {
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_OPT
+            && (*runtime::arena::arena_node(self->arena, n)).a >= 0
+            && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind != N_VAR) {
             if (self->nopt >= 8)
                 return self->fail_from(n, "too many optional-chain temporaries in one statement");
-            self->arena->nodes[n].text3 = runtime::text::ct_internf("_ct_opt%d", self->ntmp);
-            if (!self->arena->nodes[n].text3) return self->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_internf("_ct_opt%d", self->ntmp);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->fail("out of memory");
             self->ntmp++;
             self->opt_nodes[self->nopt] = n;
             self->nopt++;
@@ -336,15 +336,15 @@ impl EmitHoist for Emitter {
         /* Phase 30: an `into` receiver is materialised once, and its block is
            spliced in front of the statement. Do not walk `b` here -- those are
            statements, and they get their own hoists when they are emitted. */
-        if (self->arena->nodes[n].kind == N_INTO) {
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_INTO) {
             if (ensure_into_capacity(self, self->ninto + 1) != 0)
                 return -1;
             /* §2.8: a chained segment's receiver is the inner segment, so the
                inner promotion is recorded (and numbered) first. */
-            if (self->arena->nodes[n].a >= 0
-                && self->hoist_scan(self->arena->nodes[n].a, 0) != 0) return -1;
-            self->arena->nodes[n].text3 = runtime::text::ct_internf("_ct_recv%d", self->ntmp);
-            if (!self->arena->nodes[n].text3) return self->fail("out of memory");
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && self->hoist_scan((*runtime::arena::arena_node(self->arena, n)).a, 0) != 0) return -1;
+            (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_internf("_ct_recv%d", self->ntmp);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->fail("out of memory");
             self->ntmp++;
             self->into_nodes[self->ninto] = n;
             self->ninto++;
@@ -355,8 +355,8 @@ impl EmitHoist for Emitter {
            call result in an argument position compiles as written and needs
            no temporary. Only dynamic dispatch materialises its receiver. */
         if (!self->opt_scan
-            && self->arena->nodes[n].kind == N_MCALL
-            && self->arena->nodes[n].aux != 6) {
+            && (*runtime::arena::arena_node(self->arena, n)).kind == N_MCALL
+            && (*runtime::arena::arena_node(self->arena, n)).aux != 6) {
             /* LANG-13: collect the whole receiver chain and name it innermost
                first. Every level of `v["a"]["b"]["c"]` is a call result whose
                address the next level would take, so a chain of any depth needs
@@ -369,18 +369,18 @@ impl EmitHoist for Emitter {
             for (;;) {
                 int ok = 0;
                 char *bt = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
-                root = self->arena->nodes[lvl].a;
-                while (root >= 0 && (self->arena->nodes[root].kind == N_MEMBER
-                                     || self->arena->nodes[root].kind == N_ARROW))
-                    root = self->arena->nodes[root].a;
-                if (root < 0 || self->arena->nodes[root].text3[0]) break;
-                if (self->arena->nodes[root].kind == N_CALL) {
-                    ok = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[root].text2) >= 0;
+                root = (*runtime::arena::arena_node(self->arena, lvl)).a;
+                while (root >= 0 && ((*runtime::arena::arena_node(self->arena, root)).kind == N_MEMBER
+                                     || (*runtime::arena::arena_node(self->arena, root)).kind == N_ARROW))
+                    root = (*runtime::arena::arena_node(self->arena, root)).a;
+                if (root < 0 || (*runtime::arena::arena_node(self->arena, root)).text3[0]) break;
+                if ((*runtime::arena::arena_node(self->arena, root)).kind == N_CALL) {
+                    ok = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, root)).text2) >= 0;
                     /* a call through a function pointer: the parser left the
                        result type on the node, so it can be named */
-                    if (!ok && self->arena->nodes[root].text[0]
-                        && (self->arena->nodes[lvl].aux == 9
-                            || self->arena->nodes[lvl].aux == 10)) ok = 1;
+                    if (!ok && (*runtime::arena::arena_node(self->arena, root)).text[0]
+                        && ((*runtime::arena::arena_node(self->arena, lvl)).aux == 9
+                            || (*runtime::arena::arena_node(self->arena, lvl)).aux == 10)) ok = 1;
                 }
                 /* Phase 31 O3: a chained subscript (`g[i][j]`, `b.mv()[0]`)
                    puts the inner call in receiver position; its result is an
@@ -390,13 +390,13 @@ impl EmitHoist for Emitter {
                 /* LANG-37: a `.format()` sink is an rvalue of struct type,
                    so a method call that takes its address materialises it
                    first, exactly like a call result. */
-                if (!ok && self->arena->nodes[root].kind == N_BLOCK
-                    && self->arena->nodes[root].text4
-                    && strcmp(self->arena->nodes[root].text4,
+                if (!ok && (*runtime::arena::arena_node(self->arena, root)).kind == N_BLOCK
+                    && (*runtime::arena::arena_node(self->arena, root)).text4
+                    && strcmp((*runtime::arena::arena_node(self->arena, root)).text4,
                               "_ct_template_format") == 0) ok = 1;
-                if (!ok && self->arena->nodes[root].kind == N_MCALL
-                    && self->arena->nodes[root].aux != 5
-                    && self->arena->nodes[root].aux != 6) {
+                if (!ok && (*runtime::arena::arena_node(self->arena, root)).kind == N_MCALL
+                    && (*runtime::arena::arena_node(self->arena, root)).aux != 5
+                    && (*runtime::arena::arena_node(self->arena, root)).aux != 6) {
                     int rd = 0;
                     if (hoist_ctype(root, bt, TEXT_LIMIT, &rd) && rd == 0
                         && materializable_ctype(bt)) ok = 1;
@@ -420,7 +420,7 @@ impl EmitHoist for Emitter {
                 }
                 chain[nc] = root;
                 nc++;
-                if (self->arena->nodes[root].kind != N_MCALL) break;
+                if ((*runtime::arena::arena_node(self->arena, root)).kind != N_MCALL) break;
                 lvl = root;
             }
             if (nc > 0) {
@@ -433,8 +433,8 @@ impl EmitHoist for Emitter {
                         free(chain);
                         return -1;
                     }
-                    self->arena->nodes[chain[i]].text3 = runtime::text::ct_internf("_ct_tmp%d", self->ntmp);
-                    if (!self->arena->nodes[chain[i]].text3) return self->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, chain[i])).text3 = runtime::text::ct_internf("_ct_tmp%d", self->ntmp);
+                    if (!(*runtime::arena::arena_node(self->arena, chain[i])).text3) return self->fail("out of memory");
                     self->ntmp++;
                     self->hoist_calls[self->nhoist] = chain[i];
                     self->nhoist++;
@@ -442,11 +442,11 @@ impl EmitHoist for Emitter {
                 free(chain);
             }
         }
-        if (self->arena->nodes[n].a >= 0 && self->hoist_scan(self->arena->nodes[n].a, 0) != 0) return -1;
-        if (self->arena->nodes[n].b >= 0 && self->hoist_scan(self->arena->nodes[n].b, 0) != 0) return -1;
-        if (self->arena->nodes[n].c >= 0 && self->hoist_scan(self->arena->nodes[n].c, 0) != 0) return -1;
-        if (self->arena->nodes[n].d >= 0 && self->hoist_scan(self->arena->nodes[n].d, 0) != 0) return -1;
-        if (self->arena->nodes[n].next >= 0 && self->hoist_scan(self->arena->nodes[n].next, 0) != 0) return -1;
+        if ((*runtime::arena::arena_node(self->arena, n)).a >= 0 && self->hoist_scan((*runtime::arena::arena_node(self->arena, n)).a, 0) != 0) return -1;
+        if ((*runtime::arena::arena_node(self->arena, n)).b >= 0 && self->hoist_scan((*runtime::arena::arena_node(self->arena, n)).b, 0) != 0) return -1;
+        if ((*runtime::arena::arena_node(self->arena, n)).c >= 0 && self->hoist_scan((*runtime::arena::arena_node(self->arena, n)).c, 0) != 0) return -1;
+        if ((*runtime::arena::arena_node(self->arena, n)).d >= 0 && self->hoist_scan((*runtime::arena::arena_node(self->arena, n)).d, 0) != 0) return -1;
+        if ((*runtime::arena::arena_node(self->arena, n)).next >= 0 && self->hoist_scan((*runtime::arena::arena_node(self->arena, n)).next, 0) != 0) return -1;
         return 0;
     }
 
@@ -468,15 +468,15 @@ impl EmitHoist for Emitter {
         for (i = 0; i < self->nopt; i++) {
             self->emit_indent(ind);
             fprintf(self->out, "%s %s;\n",
-                    self->arena->nodes[self->opt_nodes[i]].text4,
-                    self->arena->nodes[self->opt_nodes[i]].text3);
+                    (*runtime::arena::arena_node(self->arena, self->opt_nodes[i])).text4,
+                    (*runtime::arena::arena_node(self->arena, self->opt_nodes[i])).text3);
         }
         /* SH-131 O2: format / owning-argument actions run first, in the
            post-order the scan recorded, so an inner temporary is declared
            before the action that reads it. */
         for (i = 0; i < self->nstmt_hoists; i++) {
             int sn = self->stmt_hoists[i];
-            if (self->arena->nodes[sn].kind == N_BLOCK)
+            if ((*runtime::arena::arena_node(self->arena, sn)).kind == N_BLOCK)
                 k = self->emit_format_stmts(sn, ind);
             else
                 k = self->emit_argtemp_stmts(sn, ind);
@@ -486,21 +486,21 @@ impl EmitHoist for Emitter {
             int hn = self->hoist_calls[i];
             /* SH-131 O2: a `.format()` receiver is emitted as ordinary
                statements, not as `String tmp = ({ ... });`. */
-            if (self->arena->nodes[hn].kind == N_BLOCK) {
+            if ((*runtime::arena::arena_node(self->arena, hn)).kind == N_BLOCK) {
                 if (self->emit_format_stmts(hn, ind) != 0) return -1;
                 continue;
             }
             /* an owning argument temporary already ran in the statement list */
-            if ((self->arena->nodes[hn].sflags & 32) != 0) continue;
+            if (((*runtime::arena::arena_node(self->arena, hn)).sflags & 32) != 0) continue;
             hd = 0;
-            f = (self->arena->nodes[self->hoist_calls[i]].kind == N_CALL)
-                    ? frontend::sym::sym_fn_find(self->sym, self->arena->nodes[self->hoist_calls[i]].text2)
+            f = ((*runtime::arena::arena_node(self->arena, self->hoist_calls[i])).kind == N_CALL)
+                    ? frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, self->hoist_calls[i])).text2)
                     : -1;
             if (f >= 0) {
                 hty = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, f)->ret);
-            } else if (self->arena->nodes[self->hoist_calls[i]].kind == N_CALL
-                     && self->arena->nodes[self->hoist_calls[i]].text[0]) {
-                hty = runtime::text::ct_intern(self->arena->nodes[self->hoist_calls[i]].text);
+            } else if ((*runtime::arena::arena_node(self->arena, self->hoist_calls[i])).kind == N_CALL
+                     && (*runtime::arena::arena_node(self->arena, self->hoist_calls[i])).text[0]) {
+                hty = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, self->hoist_calls[i])).text);
             } else {
                 if (!hoist_ctype(self->hoist_calls[i], hbuf, TEXT_LIMIT, &hd)
                     || hd != 0)
@@ -509,7 +509,7 @@ impl EmitHoist for Emitter {
             }
             if (!hty) return self->fail("out of memory");
             self->emit_indent(ind);
-            fprintf(self->out, "%s %s = ", hty, self->arena->nodes[self->hoist_calls[i]].text3);
+            fprintf(self->out, "%s %s = ", hty, (*runtime::arena::arena_node(self->arena, self->hoist_calls[i])).text3);
             self->raw_call = self->hoist_calls[i];
             if (self->emit_expr(self->hoist_calls[i]) != 0) {
                 self->raw_call = -1;
@@ -525,27 +525,27 @@ impl EmitHoist for Emitter {
         for (i = 0; i < self->ninto; i++) {
             int save;
             k = self->into_nodes[i];
-            cat = self->arena->nodes[k].aux;
+            cat = (*runtime::arena::arena_node(self->arena, k)).aux;
             self->emit_indent(ind);
             if (cat == 2) {
                 /* addressed in place, spelled like a user declaration */
-                fprintf(self->out, "%s * %s = &(", self->arena->nodes[k].text,
-                        self->arena->nodes[k].text3);
+                fprintf(self->out, "%s * %s = &(", (*runtime::arena::arena_node(self->arena, k)).text,
+                        (*runtime::arena::arena_node(self->arena, k)).text3);
             } else {
                 /* a promoted receiver is spelled exactly like a user
                    declaration (`struct AppConfig * _ct_recv0`), so E30-9 can
                    compare the two products after normalisation */
-                fprintf(self->out, "%s %s = ", self->arena->nodes[k].text,
-                        self->arena->nodes[k].text3);
+                fprintf(self->out, "%s %s = ", (*runtime::arena::arena_node(self->arena, k)).text,
+                        (*runtime::arena::arena_node(self->arena, k)).text3);
             }
-            if (self->emit_expr(self->arena->nodes[k].a) != 0) return -1;
+            if (self->emit_expr((*runtime::arena::arena_node(self->arena, k)).a) != 0) return -1;
             if (cat == 2) fputs(")", self->out);
             fputs(";\n", self->out);
             /* the spliced statements run their own hoist pass; the receiver
                list must not be re-emitted from inside the block */
             save = self->ninto;
             self->ninto = 0;
-            for (s = self->arena->nodes[k].b; s >= 0; s = self->arena->nodes[s].next)
+            for (s = (*runtime::arena::arena_node(self->arena, k)).b; s >= 0; s = (*runtime::arena::arena_node(self->arena, s)).next)
                 if (self->emit_node(s, ind) != 0) return -1;
             self->ninto = save;
         }

@@ -323,16 +323,16 @@ static int closure_ahead(struct Expr *self)
 static int container_sugar_kind(struct Expr *self, int n)
 {
     if (n < 0) return 0;
-    if (self->arena->nodes[n].kind != N_MCALL) return 0;
-    if (self->arena->nodes[n].aux != 9 && self->arena->nodes[n].aux != 10) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind != N_MCALL) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).aux != 9 && (*runtime::arena::arena_node(self->arena, n)).aux != 10) return 0;
     /* an explicit `v.get(i)` has no `[` position; only the sugar carries one */
-    if (self->arena->nodes[n].line <= 0 || self->arena->nodes[n].num <= 0) return 0;
-    if (strcmp(self->arena->nodes[n].text2, "get") != 0
-        && strcmp(self->arena->nodes[n].text2, "at") != 0) return 0;
-    if (strncmp(self->arena->nodes[n].text, "struct Vec_", 11) == 0
-        || strncmp(self->arena->nodes[n].text, "Vec_", 4) == 0) return 1;
-    if (strncmp(self->arena->nodes[n].text, "struct Map_", 11) == 0
-        || strncmp(self->arena->nodes[n].text, "Map_", 4) == 0) return 2;
+    if ((*runtime::arena::arena_node(self->arena, n)).line <= 0 || (*runtime::arena::arena_node(self->arena, n)).num <= 0) return 0;
+    if (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "get") != 0
+        && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "at") != 0) return 0;
+    if (strncmp((*runtime::arena::arena_node(self->arena, n)).text, "struct Vec_", 11) == 0
+        || strncmp((*runtime::arena::arena_node(self->arena, n)).text, "Vec_", 4) == 0) return 1;
+    if (strncmp((*runtime::arena::arena_node(self->arena, n)).text, "struct Map_", 11) == 0
+        || strncmp((*runtime::arena::arena_node(self->arena, n)).text, "Map_", 4) == 0) return 2;
     return 0;
 }
 
@@ -349,7 +349,7 @@ static int ref_member_flags(struct Expr *self, int n, int *is_bit, int *is_const
 
     *is_bit = 0;
     *is_const = 0;
-    if (self->sup->expr_type_text(self->arena->nodes[n].a, &t) != 0) return 0;
+    if (self->sup->expr_type_text((*runtime::arena::arena_node(self->arena, n)).a, &t) != 0) return 0;
     bl = strlen(t);
     while (bl > 0 && (t[bl - 1] == ' ' || t[bl - 1] == '*')) bl--;
     while (bl > 0 && (t[bl - 1] == ' ' || t[bl - 1] == '\t')) bl--;
@@ -364,7 +364,7 @@ static int ref_member_flags(struct Expr *self, int n, int *is_bit, int *is_const
     if (si < 0) return 0;
     for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
         if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
-                   self->arena->nodes[n].text2) == 0) {
+                   (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
             *is_bit = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->is_bitfield;
             *is_const = ref_type_is_const_value(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
             return 1;
@@ -382,9 +382,9 @@ static int ref_arg_place(struct Expr *self, int n)
     int k, vi, sk, bit, konst;
 
     if (n < 0) return 0;
-    k = self->arena->nodes[n].kind;
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
     if (k == N_VAR) {
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (vi >= 0) {
             if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_const) return 0;
             if (ref_type_is_const_value(frontend::sym::sym_scope_var_at(self->sym, vi)->type)) return 0;
@@ -392,37 +392,37 @@ static int ref_arg_place(struct Expr *self, int n)
         }
         /* an unknown name may be a C library global; a known function is not a
            place */
-        if (frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2) >= 0) return 0;
+        if (frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2) >= 0) return 0;
         return 1;
     }
     if (k == N_MEMBER || k == N_ARROW) {
-        sk = container_sugar_kind(self, self->arena->nodes[n].a);
+        sk = container_sugar_kind(self, (*runtime::arena::arena_node(self->arena, n)).a);
         /* a Vec element is a value: `v[i].field` has no address. A Map element
            is a pointer, so `m[k]->field` is an lvalue and is allowed. */
         if (sk == 1) return 0;
         if (sk == 2) {
             if (k != N_ARROW) return 0;
-        } else if (!ref_arg_place(self, self->arena->nodes[n].a)) {
+        } else if (!ref_arg_place(self, (*runtime::arena::arena_node(self->arena, n)).a)) {
             return 0;
         }
         if (ref_member_flags(self, n, &bit, &konst) && (bit || konst)) return 0;
         return 1;
     }
     if (k == N_DEREF) {
-        int b = self->arena->nodes[n].a;
+        int b = (*runtime::arena::arena_node(self->arena, n)).a;
         /* `*m[k]` is the Map element place; the sugar itself answers a V *. */
         if (container_sugar_kind(self, b) == 2) return 1;
         return ref_arg_place(self, b);
     }
-    if (k == N_INDEX) return ref_arg_place(self, self->arena->nodes[n].a);
+    if (k == N_INDEX) return ref_arg_place(self, (*runtime::arena::arena_node(self->arena, n)).a);
     /* PH-79 fix SH-101: `s[i]` is a checked place (spec §4.69), so a slice
        element may be a `ref`/`out` actual exactly like a C array element: the
        element lives in the underlying array and `_ct_slice_at` keeps the
        run-time bounds check in the emitted C. A `const T[]` view stays
        read-only, so its element is not a writable place. */
     if (k == N_SLICE_INDEX) {
-        if (self->arena->nodes[n].aux == 1) return 0;
-        return ref_arg_place(self, self->arena->nodes[n].a);
+        if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) return 0;
+        return ref_arg_place(self, (*runtime::arena::arena_node(self->arena, n)).a);
     }
     if (k == N_MCALL) return container_sugar_kind(self, n) == 1;
     return 0;
@@ -471,13 +471,13 @@ static int check_refout_arg(struct Expr *self, int a, int ann, const char *ptype
 
     if (ann != 2 && ann != 3) return 0;
     if (!ref_arg_place(self, a))
-        return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[a].line, 1),
+        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, a)).line, 1),
             "ref/out argument must be an assignable place", self->sup->mem->path);
     if (ann == 3 && type_is_owning(self, ptype)
-        && self->arena->nodes[a].kind == N_VAR) {
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[a].text2);
+        && (*runtime::arena::arena_node(self->arena, a)).kind == N_VAR) {
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, a)).text2);
         if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->initialized)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[a].line, 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, a)).line, 1),
                 "out owning argument must be initialized", self->sup->mem->path);
     }
     return 0;
@@ -489,26 +489,26 @@ static int view_source(struct Expr *self, int init, int *cvi)
 {
     int n = init, j;
 
-    while (n >= 0 && (self->arena->nodes[n].kind == N_MEMBER || self->arena->nodes[n].kind == N_ARROW || self->arena->nodes[n].kind == N_DEREF))
-        n = self->arena->nodes[n].a;
+    while (n >= 0 && ((*runtime::arena::arena_node(self->arena, n)).kind == N_MEMBER || (*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW || (*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF))
+        n = (*runtime::arena::arena_node(self->arena, n)).a;
     if (n < 0) return 0;
-    if (self->arena->nodes[n].kind == N_MCALL
-        && (self->arena->nodes[n].aux == 9 || self->arena->nodes[n].aux == 10)
-        && (strcmp(self->arena->nodes[n].text2, "get") == 0
-            || strcmp(self->arena->nodes[n].text2, "entry") == 0)) {
-        const char *ty = self->arena->nodes[n].text;
+    if ((*runtime::arena::arena_node(self->arena, n)).kind == N_MCALL
+        && ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10)
+        && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "get") == 0
+            || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "entry") == 0)) {
+        const char *ty = (*runtime::arena::arena_node(self->arena, n)).text;
         if (!(strncmp(ty, "struct Vec_", 11) == 0 || strncmp(ty, "Vec_", 4) == 0
               || strncmp(ty, "struct Map_", 11) == 0 || strncmp(ty, "Map_", 4) == 0))
             return 0;
-        n = self->arena->nodes[n].a;
-        while (n >= 0 && (self->arena->nodes[n].kind == N_MEMBER || self->arena->nodes[n].kind == N_ARROW || self->arena->nodes[n].kind == N_DEREF))
-            n = self->arena->nodes[n].a;
-        if (n < 0 || self->arena->nodes[n].kind != N_VAR) return 0;
-        *cvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        n = (*runtime::arena::arena_node(self->arena, n)).a;
+        while (n >= 0 && ((*runtime::arena::arena_node(self->arena, n)).kind == N_MEMBER || (*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW || (*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF))
+            n = (*runtime::arena::arena_node(self->arena, n)).a;
+        if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_VAR) return 0;
+        *cvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         return *cvi >= 0;
     }
-    if (self->arena->nodes[n].kind == N_VAR) {
-        int src = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+    if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+        int src = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         for (j = 0; src >= 0 && j < self->nview; j++)
             if (self->view_vi[j] == src) {
                 *cvi = self->view_cvi[j];
@@ -621,9 +621,9 @@ static int record_io_call(struct Expr *e, const char *callee, int known, int lin
    `char *` -> `Str` conversion. */
 static int r2_plain_literal(struct Expr *self, int n)
 {
-    if (n < 0 || self->arena->nodes[n].kind != N_STR) return 0;
-    if (self->arena->nodes[n].aux != 0) return 0;
-    if (self->arena->str_at((int)self->arena->nodes[n].num)[0] == '\'') return 0;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_STR) return 0;
+    if ((*runtime::arena::arena_node(self->arena, n)).aux != 0) return 0;
+    if (self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\'') return 0;
     return 1;
 }
 
@@ -690,7 +690,7 @@ static int vararg_closure_tail(struct Expr *self, int args, int nparams,
             return tool::diag::ct_sem_error(srcpos,
                 "a closure cannot be passed in a '...' tail",
                 self->sup->mem->path);
-        a = self->arena->nodes[a].next;
+        a = (*runtime::arena::arena_node(self->arena, a)).next;
         i++;
     }
     return 0;
@@ -707,10 +707,10 @@ static int vararg_closure_tail(struct Expr *self, int args, int nparams,
  * node the emitter spells as one GNU statement expression. */
 static int tmpl_is_carrier(struct Expr *self, int n)
 {
-    if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
-    if (!self->arena->nodes[n].text4) return 0;
-    if (strcmp(self->arena->nodes[n].text4, "_ct_template_print") == 0) return 1;
-    return strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_BLOCK) return 0;
+    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return 0;
+    if (strcmp((*runtime::arena::arena_node(self->arena, n)).text4, "_ct_template_print") == 0) return 1;
+    return strcmp((*runtime::arena::arena_node(self->arena, n)).text4, "_ct_template_format") == 0;
 }
 
 /* LANG-5 / LANG-32 S2 (REV F3): the one receiver rule for `.` field access.
@@ -726,8 +726,8 @@ static int member_recv_check(struct Expr *self, int recv, const char *fname,
     const char *ifn;
     int ifp = 0;
     int self_recv = recv >= 0
-                    && self->arena->nodes[recv].kind == N_VAR
-                    && strcmp(self->arena->nodes[recv].text2, "self") == 0;
+                    && (*runtime::arena::arena_node(self->arena, recv)).kind == N_VAR
+                    && strcmp((*runtime::arena::arena_node(self->arena, recv)).text2, "self") == 0;
 
     if (self_recv) return 0;
     if (self->sup->expr_type_text(recv, &frty) != 0) return 0;
@@ -782,7 +782,7 @@ static int tmpl_bad(struct Expr *self, struct Pos srcpos, const char *detail)
    it to one escaped-content buffer, so the scan sees the source bytes once. */
 static char *tmpl_flat_text(struct Expr *self, int lit)
 {
-    const char *raw = self->arena->str_at((int)self->arena->nodes[lit].num);
+    const char *raw = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, lit)).num);
     char *buf;
     int n, k;
     size_t len = strlen(raw);
@@ -829,10 +829,10 @@ static int tmpl_str_node(struct Expr *self, const char *seg, int aux,
     self->arena->str_end();
     n = self->sup->new_node(N_STR);
     if (n < 0) return -1;
-    self->arena->nodes[n].num = off;
-    self->arena->nodes[n].aux = aux;
-    self->arena->nodes[n].line = srcpos.line;
-    self->arena->nodes[n].attr = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, n)).num = off;
+    (*runtime::arena::arena_node(self->arena, n)).aux = aux;
+    (*runtime::arena::arena_node(self->arena, n)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, n)).attr = srcpos.col;
     return n;
 }
 
@@ -846,28 +846,28 @@ static int tmpl_seg_len(struct Expr *self, int lit, struct Pos srcpos)
 
     sz = self->sup->new_node(N_SIZEOF);
     if (sz < 0) return -1;
-    self->arena->nodes[sz].a = lit;
-    self->arena->nodes[sz].aux = 0;
-    self->arena->nodes[sz].line = srcpos.line;
-    self->arena->nodes[sz].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, sz)).a = lit;
+    (*runtime::arena::arena_node(self->arena, sz)).aux = 0;
+    (*runtime::arena::arena_node(self->arena, sz)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, sz)).num = srcpos.col;
     one = self->sup->new_node(N_NUM);
     if (one < 0) return -1;
-    self->arena->nodes[one].num = 1;
-    self->arena->nodes[one].line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, one)).num = 1;
+    (*runtime::arena::arena_node(self->arena, one)).line = srcpos.line;
     sub = self->sup->new_node(N_BIN);
     if (sub < 0) return -1;
-    self->arena->nodes[sub].a = sz;
-    self->arena->nodes[sub].b = one;
-    self->arena->nodes[sub].aux = B_SUB;
-    self->arena->nodes[sub].line = srcpos.line;
-    self->arena->nodes[sub].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, sub)).a = sz;
+    (*runtime::arena::arena_node(self->arena, sub)).b = one;
+    (*runtime::arena::arena_node(self->arena, sub)).aux = B_SUB;
+    (*runtime::arena::arena_node(self->arena, sub)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, sub)).num = srcpos.col;
     cast = self->sup->new_node(N_CAST);
     if (cast < 0) return -1;
-    self->arena->nodes[cast].text = runtime::text::ct_intern("int");
-    if (!self->arena->nodes[cast].text) return -1;
-    self->arena->nodes[cast].a = sub;
-    self->arena->nodes[cast].line = srcpos.line;
-    self->arena->nodes[cast].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, cast)).text = runtime::text::ct_intern("int");
+    if (!(*runtime::arena::arena_node(self->arena, cast)).text) return -1;
+    (*runtime::arena::arena_node(self->arena, cast)).a = sub;
+    (*runtime::arena::arena_node(self->arena, cast)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, cast)).num = srcpos.col;
     return cast;
 }
 
@@ -879,11 +879,11 @@ static int tmpl_member(struct Expr *self, int e, const char *field,
     int m = self->sup->new_node(N_MEMBER);
 
     if (m < 0) return -1;
-    self->arena->nodes[m].a = e;
-    self->arena->nodes[m].text2 = runtime::text::ct_intern(field);
-    if (!self->arena->nodes[m].text2) return -1;
-    self->arena->nodes[m].line = srcpos.line;
-    self->arena->nodes[m].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, m)).a = e;
+    (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_intern(field);
+    if (!(*runtime::arena::arena_node(self->arena, m)).text2) return -1;
+    (*runtime::arena::arena_node(self->arena, m)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, m)).num = srcpos.col;
     return m;
 }
 
@@ -901,19 +901,19 @@ static int tmpl_raw_call(struct Expr *self, int len, int ptr, int newline,
 
     nl = self->sup->new_node(N_NUM);
     if (nl < 0) return -1;
-    self->arena->nodes[nl].num = newline;
-    self->arena->nodes[nl].line = srcpos.line;
-    self->arena->nodes[nl].next = len;
-    self->arena->nodes[len].next = ptr;
+    (*runtime::arena::arena_node(self->arena, nl)).num = newline;
+    (*runtime::arena::arena_node(self->arena, nl)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, nl)).next = len;
+    (*runtime::arena::arena_node(self->arena, len)).next = ptr;
     call = self->sup->new_node(N_CALL);
     if (call < 0) return -1;
-    self->arena->nodes[call].a = nl;
-    self->arena->nodes[call].b = -1;
-    self->arena->nodes[call].aux = 0;
-    self->arena->nodes[call].text2 = runtime::text::ct_intern("ct_str_emit_raw");
-    if (!self->arena->nodes[call].text2) return -1;
-    self->arena->nodes[call].line = srcpos.line;
-    self->arena->nodes[call].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, call)).a = nl;
+    (*runtime::arena::arena_node(self->arena, call)).b = -1;
+    (*runtime::arena::arena_node(self->arena, call)).aux = 0;
+    (*runtime::arena::arena_node(self->arena, call)).text2 = runtime::text::ct_intern("ct_str_emit_raw");
+    if (!(*runtime::arena::arena_node(self->arena, call)).text2) return -1;
+    (*runtime::arena::arena_node(self->arena, call)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, call)).num = srcpos.col;
     /* LANG-35 F9: the adapter is declared by `Str.shim.h`, which the built-in
        string mapping unit (`CharStr.m.ct`) includes as its C base. A template
        of only literal bytes / scalars / `char *` placeholders references no
@@ -952,21 +952,21 @@ static int tmpl_printf(struct Expr *self, int e, const char *fmt,
     if (f < 0) return -1;
     cast = self->sup->new_node(N_CAST);
     if (cast < 0) return -1;
-    self->arena->nodes[cast].text = runtime::text::ct_intern(ctype);
-    if (!self->arena->nodes[cast].text) return -1;
-    self->arena->nodes[cast].a = e;
-    self->arena->nodes[cast].line = srcpos.line;
-    self->arena->nodes[cast].num = srcpos.col;
-    self->arena->nodes[f].next = cast;
+    (*runtime::arena::arena_node(self->arena, cast)).text = runtime::text::ct_intern(ctype);
+    if (!(*runtime::arena::arena_node(self->arena, cast)).text) return -1;
+    (*runtime::arena::arena_node(self->arena, cast)).a = e;
+    (*runtime::arena::arena_node(self->arena, cast)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, cast)).num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, f)).next = cast;
     call = self->sup->new_node(N_CALL);
     if (call < 0) return -1;
-    self->arena->nodes[call].a = f;
-    self->arena->nodes[call].b = -1;
-    self->arena->nodes[call].aux = 0;
-    self->arena->nodes[call].text2 = runtime::text::ct_intern("printf");
-    if (!self->arena->nodes[call].text2) return -1;
-    self->arena->nodes[call].line = srcpos.line;
-    self->arena->nodes[call].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, call)).a = f;
+    (*runtime::arena::arena_node(self->arena, call)).b = -1;
+    (*runtime::arena::arena_node(self->arena, call)).aux = 0;
+    (*runtime::arena::arena_node(self->arena, call)).text2 = runtime::text::ct_intern("printf");
+    if (!(*runtime::arena::arena_node(self->arena, call)).text2) return -1;
+    (*runtime::arena::arena_node(self->arena, call)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, call)).num = srcpos.col;
     if (record_io_call(self, "printf", 0, srcpos.line) != 0) return -1;
     return call;
 }
@@ -977,11 +977,11 @@ static int tmpl_append(struct Expr *self, int blk, int *tail, int e)
     int s = self->sup->new_node(N_EXPR);
 
     if (s < 0) return -1;
-    self->arena->nodes[s].a = e;
-    self->arena->nodes[s].line = self->arena->nodes[e].line;
-    self->arena->nodes[s].num = self->arena->nodes[e].num;
-    if (*tail < 0) self->arena->nodes[blk].a = s;
-    else self->arena->nodes[*tail].next = s;
+    (*runtime::arena::arena_node(self->arena, s)).a = e;
+    (*runtime::arena::arena_node(self->arena, s)).line = (*runtime::arena::arena_node(self->arena, e)).line;
+    (*runtime::arena::arena_node(self->arena, s)).num = (*runtime::arena::arena_node(self->arena, e)).num;
+    if (*tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = s;
+    else (*runtime::arena::arena_node(self->arena, *tail)).next = s;
     *tail = s;
     return 0;
 }
@@ -1013,8 +1013,8 @@ static int tmpl_flush_newline(struct Expr *self, int blk, int *tail,
     if (empty < 0) return -1;
     zero = self->sup->new_node(N_NUM);
     if (zero < 0) return -1;
-    self->arena->nodes[zero].num = 0;
-    self->arena->nodes[zero].line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, zero)).num = 0;
+    (*runtime::arena::arena_node(self->arena, zero)).line = srcpos.line;
     call = tmpl_raw_call(self, zero, empty, 1, srcpos);
     if (call < 0) return -1;
     return tmpl_append(self, blk, tail, call);
@@ -1050,14 +1050,14 @@ static int tmpl_fmt_item(struct Expr *self, int blk, int *tail, int a, int b,
     int it = self->sup->new_node(N_EXPR);
 
     if (it < 0) return -1;
-    self->arena->nodes[it].a = a;
-    self->arena->nodes[it].b = b;
-    self->arena->nodes[it].aux = tag;
-    self->arena->nodes[it].next = -1;
-    self->arena->nodes[it].line = srcpos.line;
-    self->arena->nodes[it].num = srcpos.col;
-    if (*tail < 0) self->arena->nodes[blk].a = it;
-    else self->arena->nodes[*tail].next = it;
+    (*runtime::arena::arena_node(self->arena, it)).a = a;
+    (*runtime::arena::arena_node(self->arena, it)).b = b;
+    (*runtime::arena::arena_node(self->arena, it)).aux = tag;
+    (*runtime::arena::arena_node(self->arena, it)).next = -1;
+    (*runtime::arena::arena_node(self->arena, it)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, it)).num = srcpos.col;
+    if (*tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = it;
+    else (*runtime::arena::arena_node(self->arena, *tail)).next = it;
     *tail = it;
     return 0;
 }
@@ -1075,20 +1075,20 @@ static int tmpl_alloc_call(struct Expr *self, int lit, struct Pos srcpos)
     if (call < 0) return -1;
     lit2 = self->sup->new_node(N_STR);
     if (lit2 < 0) return -1;
-    self->arena->nodes[lit2].num = self->arena->nodes[lit].num;
-    self->arena->nodes[lit2].aux = 0;
-    self->arena->nodes[lit2].line = srcpos.line;
-    self->arena->nodes[lit2].attr = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, lit2)).num = (*runtime::arena::arena_node(self->arena, lit)).num;
+    (*runtime::arena::arena_node(self->arena, lit2)).aux = 0;
+    (*runtime::arena::arena_node(self->arena, lit2)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, lit2)).attr = srcpos.col;
     len = tmpl_seg_len(self, lit2, srcpos);
     if (len < 0) return -1;
-    self->arena->nodes[lit].next = len;
-    self->arena->nodes[call].a = lit;
-    self->arena->nodes[call].b = -1;
-    self->arena->nodes[call].aux = 0;
-    self->arena->nodes[call].text2 = runtime::text::ct_intern("ct_str_alloc");
-    if (!self->arena->nodes[call].text2) return -1;
-    self->arena->nodes[call].line = srcpos.line;
-    self->arena->nodes[call].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, lit)).next = len;
+    (*runtime::arena::arena_node(self->arena, call)).a = lit;
+    (*runtime::arena::arena_node(self->arena, call)).b = -1;
+    (*runtime::arena::arena_node(self->arena, call)).aux = 0;
+    (*runtime::arena::arena_node(self->arena, call)).text2 = runtime::text::ct_intern("ct_str_alloc");
+    if (!(*runtime::arena::arena_node(self->arena, call)).text2) return -1;
+    (*runtime::arena::arena_node(self->arena, call)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, call)).num = srcpos.col;
     return call;
 }
 
@@ -1363,19 +1363,19 @@ static int argtemp_fresh(struct Expr *self, int n)
 
     if (n < 0) return 0;
     if (strview_place(self, n)) return 0;
-    k = self->arena->nodes[n].kind;
+    k = (*runtime::arena::arena_node(self->arena, n)).kind;
     match ((NodeKind){ .tag = k }) {
         NodeKind.NK_CALL() => { return 1; }
         NodeKind.NK_MCALL() => { return 1; }
         NodeKind.NK_BLOCK() => {
-            return self->arena->nodes[n].text4
-                   && strcmp(self->arena->nodes[n].text4,
+            return (*runtime::arena::arena_node(self->arena, n)).text4
+                   && strcmp((*runtime::arena::arena_node(self->arena, n)).text4,
                              "_ct_template_format") == 0;
         }
         NodeKind.NK_ADTCTOR() => { return 1; }
         NodeKind.NK_TRY() => { return 1; }
         NodeKind.NK_CAST() => {
-            return argtemp_fresh(self, self->arena->nodes[n].a);
+            return argtemp_fresh(self, (*runtime::arena::arena_node(self->arena, n)).a);
         }
         _ => { return 0; }
     }
@@ -1423,10 +1423,10 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     }
     t = self->sup->new_node(N_VAR);
     if (t < 0) return -1;
-    self->arena->nodes[t].text = cty;
-    self->arena->nodes[t].text2 = name;
-    self->arena->nodes[t].line = srcpos.line;
-    self->arena->nodes[t].num = srcpos.col;
+    (*runtime::arena::arena_node(self->arena, t)).text = cty;
+    (*runtime::arena::arena_node(self->arena, t)).text2 = name;
+    (*runtime::arena::arena_node(self->arena, t)).line = srcpos.line;
+    (*runtime::arena::arena_node(self->arena, t)).num = srcpos.col;
     if (frontend::sym::sym_scope_declare_var(self->sym, name, ft) != 0) return -1;
     vi = frontend::sym::sym_scope_find_var(self->sym, name);
     if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
@@ -1474,8 +1474,8 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             }
         }
         2 => {
-            for (pi = a; pi > 0 && np < 16; pi = self->arena->nodes[pi].next) {
-                const char *ftr = self->arena->nodes[pi].text;
+            for (pi = a; pi > 0 && np < 16; pi = (*runtime::arena::arena_node(self->arena, pi)).next) {
+                const char *ftr = (*runtime::arena::arena_node(self->arena, pi)).text;
                 /* LANG-51 F3: an inherent method of an instance carries the
                    template's parameter spelling in its N_PARAM chain
                    (`int push(T v)`), while the call site sees the concrete
@@ -1487,7 +1487,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
                     if (sub && sub[0]) ftr = sub;
                 }
                 fts[np] = ftr;
-                anns[np] = (int)(unsigned char)self->arena->nodes[pi].aux;
+                anns[np] = (int)(unsigned char)(*runtime::arena::arena_node(self->arena, pi)).aux;
                 np++;
             }
         }
@@ -1502,7 +1502,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
     cur = args;
     k = 0;
     while (cur > 0 && k < np && k < 16) {
-        int nxt = self->arena->nodes[cur].next;
+        int nxt = (*runtime::arena::arena_node(self->arena, cur)).next;
         const char *ft = fts[k];
         int ann = anns[k];
         int do_conv = 0;
@@ -1554,12 +1554,12 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             }
             t = self->sup->new_node(N_VAR);
             if (t < 0) return -1;
-            self->arena->nodes[t].text = runtime::text::ct_intern(ft);
-            if (!self->arena->nodes[t].text) return self->sup->fail("out of memory");
-            self->arena->nodes[t].text2 = runtime::text::ct_intern(name);
-            if (!self->arena->nodes[t].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[t].line = srcpos.line;
-            self->arena->nodes[t].num = srcpos.col;
+            (*runtime::arena::arena_node(self->arena, t)).text = runtime::text::ct_intern(ft);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).text2 = runtime::text::ct_intern(name);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).line = srcpos.line;
+            (*runtime::arena::arena_node(self->arena, t)).num = srcpos.col;
             if (frontend::sym::sym_scope_declare_var(self->sym, name, ft) != 0) return -1;
             vi = frontend::sym::sym_scope_find_var(self->sym, name);
             if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
@@ -1567,10 +1567,10 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (rev < 0) return -1;
             wb = self->sup->new_node(N_ASSIGN);
             if (wb < 0) return -1;
-            self->arena->nodes[wb].a = cur;
-            self->arena->nodes[wb].b = rev;
-            self->arena->nodes[wb].line = srcpos.line;
-            self->arena->nodes[wb].num = srcpos.col;
+            (*runtime::arena::arena_node(self->arena, wb)).a = cur;
+            (*runtime::arena::arena_node(self->arena, wb)).b = rev;
+            (*runtime::arena::arena_node(self->arena, wb)).line = srcpos.line;
+            (*runtime::arena::arena_node(self->arena, wb)).num = srcpos.col;
             self->arena->outconv[self->arena->noutconv].call = call;
             self->arena->outconv[self->arena->noutconv].actual = cur;
             self->arena->outconv[self->arena->noutconv].temp = t;
@@ -1584,8 +1584,8 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
                 return self->sup->fail("out of memory");
             self->arena->noutconv++;
             if (prev < 0) args = t;
-            else self->arena->nodes[prev].next = t;
-            self->arena->nodes[t].next = nxt;
+            else (*runtime::arena::arena_node(self->arena, prev)).next = t;
+            (*runtime::arena::arena_node(self->arena, t)).next = nxt;
             cur = t;
         } else if (call >= 0 && ann != 2 && ann != 3
                    && argtemp_formal_owns(self, ft)
@@ -1597,8 +1597,8 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             int t = argtemp_record(self, call, cur, ft, ret, srcpos);
             if (t < 0) return -1;
             if (prev < 0) args = t;
-            else self->arena->nodes[prev].next = t;
-            self->arena->nodes[t].next = nxt;
+            else (*runtime::arena::arena_node(self->arena, prev)).next = t;
+            (*runtime::arena::arena_node(self->arena, t)).next = nxt;
             cur = t;
         }
         prev = cur;
@@ -1644,8 +1644,8 @@ static int str_formal_present(struct Expr *self, int params)
 {
     int pi;
 
-    for (pi = params; pi > 0; pi = self->arena->nodes[pi].next)
-        if (strview_type_is(self->arena->nodes[pi].text, "Str")) return 1;
+    for (pi = params; pi > 0; pi = (*runtime::arena::arena_node(self->arena, pi)).next)
+        if (strview_type_is((*runtime::arena::arena_node(self->arena, pi)).text, "Str")) return 1;
     return 0;
 }
 
@@ -1655,14 +1655,14 @@ static int str_formal_present(struct Expr *self, int params)
 static int strview_place(struct Expr *self, int n)
 {
     while (n >= 0) {
-        if (self->arena->nodes[n].kind == N_MEMBER) {
-            n = self->arena->nodes[n].a;
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_MEMBER) {
+            n = (*runtime::arena::arena_node(self->arena, n)).a;
             continue;
         }
-        if (self->arena->nodes[n].kind == N_VAR) return 1;
-        if (self->arena->nodes[n].kind == N_ARROW) return 1;
-        if (self->arena->nodes[n].kind == N_DEREF) return 1;
-        if (self->arena->nodes[n].kind == N_INDEX) return 1;
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) return 1;
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW) return 1;
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF) return 1;
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_INDEX) return 1;
         return 0;
     }
     return 0;
@@ -1692,9 +1692,9 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
             anns[k] = self->sym->traits[a].m[b].ann_at(k);
         }
     } else if (kind == 2) {
-        for (pi = a; pi > 0 && np < 16; pi = self->arena->nodes[pi].next) {
-            fts[np] = self->arena->nodes[pi].text;
-            anns[np] = (int)(unsigned char)self->arena->nodes[pi].aux;
+        for (pi = a; pi > 0 && np < 16; pi = (*runtime::arena::arena_node(self->arena, pi)).next) {
+            fts[np] = (*runtime::arena::arena_node(self->arena, pi)).text;
+            anns[np] = (int)(unsigned char)(*runtime::arena::arena_node(self->arena, pi)).aux;
             np++;
         }
     } else {
@@ -1709,7 +1709,7 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
        actuals as written (no conversion, like `bind_outconv_rewrite`) */
     while (cur > 0 && k < np && k < 16) {
         int lcl = self->arg_is_closure(cur);
-        next = self->arena->nodes[cur].next;
+        next = (*runtime::arena::arena_node(self->arena, cur)).next;
         if (!lcl) {
             const char *ft = fts[k];
             /* The expected-type-directed binding every other site runs: a
@@ -1717,7 +1717,7 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
                at a pointer formal keeps P-3.5's `cannot convert` diagnostic.
                The view half below only fills the by-value `Str` slot. */
             if (self->lit_coerce(ft, cur) != 0) return -1;
-            if (self->arena->nodes[cur].kind != N_STR
+            if ((*runtime::arena::arena_node(self->arena, cur)).kind != N_STR
                 && anns[k] != 2 && anns[k] != 3
                 && strview_type_is(ft, "Str")) {
                 const char *at = "";
@@ -1726,8 +1726,8 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
                     && self->sup->expr_type_text(cur, &at) == 0
                     && strview_type_is(at, "String")) {
                     mi = self->inst_inherent_method("struct String", "as_str");
-                    if (mi >= 0 && self->arena->nodes[mi].a <= 0
-                        && strview_type_is(self->arena->nodes[mi].text, "Str")) {
+                    if (mi >= 0 && (*runtime::arena::arena_node(self->arena, mi)).a <= 0
+                        && strview_type_is((*runtime::arena::arena_node(self->arena, mi)).text, "Str")) {
                         int mn = self->sup->new_node(N_MCALL);
                         const char *sh;
                         const char *sm;
@@ -1737,19 +1737,19 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
                         sm = runtime::text::ct_intern("as_str");
                         sr = runtime::text::ct_intern("struct Str");
                         if (!sh || !sm || !sr) return self->sup->fail("out of memory");
-                        self->arena->nodes[mn].aux = 9;
-                        self->arena->nodes[mn].text = sh;
-                        self->arena->nodes[mn].text2 = sm;
-                        self->arena->nodes[mn].text4 = sr;
-                        self->arena->nodes[mn].sflags = self->arena->nodes[mn].sflags | 4;
-                        self->arena->nodes[mn].a = cur;
-                        self->arena->nodes[mn].b = -1;
-                        self->arena->nodes[mn].line = self->arena->nodes[cur].line;
-                        self->arena->nodes[mn].num = self->arena->nodes[cur].num > 0
-                                ? self->arena->nodes[cur].num : (srcpos.col > 0 ? srcpos.col : 1);
+                        (*runtime::arena::arena_node(self->arena, mn)).aux = 9;
+                        (*runtime::arena::arena_node(self->arena, mn)).text = sh;
+                        (*runtime::arena::arena_node(self->arena, mn)).text2 = sm;
+                        (*runtime::arena::arena_node(self->arena, mn)).text4 = sr;
+                        (*runtime::arena::arena_node(self->arena, mn)).sflags = (*runtime::arena::arena_node(self->arena, mn)).sflags | 4;
+                        (*runtime::arena::arena_node(self->arena, mn)).a = cur;
+                        (*runtime::arena::arena_node(self->arena, mn)).b = -1;
+                        (*runtime::arena::arena_node(self->arena, mn)).line = (*runtime::arena::arena_node(self->arena, cur)).line;
+                        (*runtime::arena::arena_node(self->arena, mn)).num = (*runtime::arena::arena_node(self->arena, cur)).num > 0
+                                ? (*runtime::arena::arena_node(self->arena, cur)).num : (srcpos.col > 0 ? srcpos.col : 1);
                         if (prev < 0) head = mn;
-                        else self->arena->nodes[prev].next = mn;
-                        self->arena->nodes[mn].next = next;
+                        else (*runtime::arena::arena_node(self->arena, prev)).next = mn;
+                        (*runtime::arena::arena_node(self->arena, mn)).next = next;
                         cur = mn;
                     }
                 }
@@ -2077,27 +2077,27 @@ impl ExprOps for Expr {
 
         if (!tmpl_is_carrier(self, tn))
             return self->sup->fail("internal: a template carrier lost its marker");
-        lit = self->arena->nodes[tn].a;
-        method = self->arena->nodes[tn].text2;
-        line = self->arena->nodes[tn].line;
-        col = self->arena->nodes[tn].num;
-        fmt = self->arena->nodes[tn].aux == 1;
+        lit = (*runtime::arena::arena_node(self->arena, tn)).a;
+        method = (*runtime::arena::arena_node(self->arena, tn)).text2;
+        line = (*runtime::arena::arena_node(self->arena, tn)).line;
+        col = (*runtime::arena::arena_node(self->arena, tn)).num;
+        fmt = (*runtime::arena::arena_node(self->arena, tn)).aux == 1;
         flat = tmpl_flat_text(self, lit);
         if (!flat) return self->sup->fail("internal: a template literal lost its spelling");
         blk = self->sup->new_node(N_BLOCK);
         if (blk < 0) { free(flat); return -1; }
-        self->arena->nodes[blk].line = line;
-        self->arena->nodes[blk].num = col;
+        (*runtime::arena::arena_node(self->arena, blk)).line = line;
+        (*runtime::arena::arena_node(self->arena, blk)).num = col;
         if (fmt) {
             /* LANG-37: the value node. `text` names the result type so the
                semantic graph sees the `String` layer; `aux = 1` marks the
                append-list layout and `b` is filled with the alloc call below. */
-            self->arena->nodes[blk].aux = 1;
-            self->arena->nodes[blk].text = runtime::text::ct_intern("struct String");
-            if (!self->arena->nodes[blk].text) { free(flat); return self->sup->fail("out of memory"); }
-            self->arena->nodes[blk].text4 = runtime::text::ct_intern("_ct_template_format");
-            if (!self->arena->nodes[blk].text4) { free(flat); return self->sup->fail("out of memory"); }
-            self->arena->nodes[blk].b = -1;
+            (*runtime::arena::arena_node(self->arena, blk)).aux = 1;
+            (*runtime::arena::arena_node(self->arena, blk)).text = runtime::text::ct_intern("struct String");
+            if (!(*runtime::arena::arena_node(self->arena, blk)).text) { free(flat); return self->sup->fail("out of memory"); }
+            (*runtime::arena::arena_node(self->arena, blk)).text4 = runtime::text::ct_intern("_ct_template_format");
+            if (!(*runtime::arena::arena_node(self->arena, blk)).text4) { free(flat); return self->sup->fail("out of memory"); }
+            (*runtime::arena::arena_node(self->arena, blk)).b = -1;
             /* The sink uses the shim append kernels and the String unit; mark
                the mapping active (include prologue) and force the AST body
                path (the LIR stage does not model a statement expression). */
@@ -2198,10 +2198,10 @@ impl ExprOps for Expr {
                    grammar allows) rather than "undefined 'a'". */
                 e = self->sup->new_node(N_VAR);
                 if (e < 0) { err = 1; break; }
-                self->arena->nodes[e].text2 = runtime::text::ct_intern(name);
-                if (!self->arena->nodes[e].text2) { err = 1; break; }
-                self->arena->nodes[e].line = line;
-                self->arena->nodes[e].num = col;
+                (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(name);
+                if (!(*runtime::arena::arena_node(self->arena, e)).text2) { err = 1; break; }
+                (*runtime::arena::arena_node(self->arena, e)).line = line;
+                (*runtime::arena::arena_node(self->arena, e)).num = col;
                 rootn = e;
                 if (err) break;
                 /* field components: one `N_MEMBER` each, left to right */
@@ -2240,11 +2240,11 @@ impl ExprOps for Expr {
                     {
                         int mm = self->sup->new_node(N_MEMBER);
                         if (mm < 0) { err = 1; break; }
-                        self->arena->nodes[mm].a = e;
-                        self->arena->nodes[mm].text2 = runtime::text::ct_intern(name);
-                        if (!self->arena->nodes[mm].text2) { err = 1; break; }
-                        self->arena->nodes[mm].line = line;
-                        self->arena->nodes[mm].num = col;
+                        (*runtime::arena::arena_node(self->arena, mm)).a = e;
+                        (*runtime::arena::arena_node(self->arena, mm)).text2 = runtime::text::ct_intern(name);
+                        if (!(*runtime::arena::arena_node(self->arena, mm)).text2) { err = 1; break; }
+                        (*runtime::arena::arena_node(self->arena, mm)).line = line;
+                        (*runtime::arena::arena_node(self->arena, mm)).num = col;
                         e = mm;
                     }
                 }
@@ -2262,7 +2262,7 @@ impl ExprOps for Expr {
                 }
                 /* D-035 D2.1: the root of the path must be a name in scope;
                    a later miss names the whole path. */
-                ri = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[rootn].text2);
+                ri = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, rootn)).text2);
                 if (ri < 0) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         tool::sh::ct_scratch_fmt(
@@ -2301,12 +2301,12 @@ impl ExprOps for Expr {
             /* LANG-37: the first literal becomes the alloc's bytes (an empty
                template or one starting with a placeholder starts empty); every
                later segment is an append. */
-            int first = self->arena->nodes[blk].a;
+            int first = (*runtime::arena::arena_node(self->arena, blk)).a;
             int lit0;
-            if (first >= 0 && self->arena->nodes[first].aux == TMPL_FMT_LIT) {
-                lit0 = self->arena->nodes[first].a;
-                self->arena->nodes[blk].a = self->arena->nodes[first].next;
-                self->arena->nodes[first].next = -1;
+            if (first >= 0 && (*runtime::arena::arena_node(self->arena, first)).aux == TMPL_FMT_LIT) {
+                lit0 = (*runtime::arena::arena_node(self->arena, first)).a;
+                (*runtime::arena::arena_node(self->arena, blk)).a = (*runtime::arena::arena_node(self->arena, first)).next;
+                (*runtime::arena::arena_node(self->arena, first)).next = -1;
             } else {
                 lit0 = tmpl_str_node(self, "", 0, runtime::text::pos_new(line, col));
                 if (lit0 < 0) err = 1;
@@ -2314,7 +2314,7 @@ impl ExprOps for Expr {
             if (!err) {
                 int alloc = tmpl_alloc_call(self, lit0, runtime::text::pos_new(line, col));
                 if (alloc < 0) err = 1;
-                else self->arena->nodes[blk].b = alloc;
+                else (*runtime::arena::arena_node(self->arena, blk)).b = alloc;
             }
         }
         if (!err && !fmt && strcmp(method, "println") == 0) {
@@ -2495,9 +2495,9 @@ impl ExprOps for Expr {
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = B_AND;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = B_AND;
             left = n;
         }
         while (self->lex->tok == T_PUNCT && self->lex->tok_is("||")) {
@@ -2514,24 +2514,24 @@ impl ExprOps for Expr {
                 if (inner < 0) return -1;
                 n = self->sup->new_node(N_BIN);
                 if (n < 0) return -1;
-                self->arena->nodes[n].a = right;
-                self->arena->nodes[n].b = inner;
-                self->arena->nodes[n].aux = B_AND;
+                (*runtime::arena::arena_node(self->arena, n)).a = right;
+                (*runtime::arena::arena_node(self->arena, n)).b = inner;
+                (*runtime::arena::arena_node(self->arena, n)).aux = B_AND;
                 right = n;
             }
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = B_OR;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = B_OR;
             left = n;
         }
         if (self->lex->tok == T_PUNCT && self->lex->tok_is("?")) {
             int a, b;
             /* L44-4: the condition is evaluated before either arm and an
                early return there would skip the arm selection. */
-            if (self->arena->nodes[left].kind == N_TRY)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[left].line, (int)self->arena->nodes[left].num),
+            if ((*runtime::arena::arena_node(self->arena, left)).kind == N_TRY)
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (int)(*runtime::arena::arena_node(self->arena, left)).num),
                     "'?' is not allowed here", self->sup->mem->path);
             self->sup->lex_next();
             /* L44-4: both arms are conditionally evaluated. */
@@ -2546,9 +2546,9 @@ impl ExprOps for Expr {
             if (b < 0) return -1;
             c = self->sup->new_node(N_TERN);
             if (c < 0) return -1;
-            self->arena->nodes[c].a = left;
-            self->arena->nodes[c].b = a;
-            self->arena->nodes[c].c = b;
+            (*runtime::arena::arena_node(self->arena, c)).a = left;
+            (*runtime::arena::arena_node(self->arena, c)).b = a;
+            (*runtime::arena::arena_node(self->arena, c)).c = b;
             return c;
         }
         /* An assignment used as a value: `(c = f())`, `(a = b = 0)`. Only the
@@ -2567,14 +2567,14 @@ impl ExprOps for Expr {
             char oc = self->lex->tok_first();
             int aline = self->lex->tokline;
             int acol = self->lex->tokstart - self->lex->lstart + 1;
-            k2 = self->arena->nodes[left].kind;
+            k2 = (*runtime::arena::arena_node(self->arena, left)).kind;
             /* P-7.2: a `const T[]` view is read-only; the check is here, not
                left to cc, so the diagnostic names the slice rule. */
-            if (k2 == N_SLICE_INDEX && self->arena->nodes[left].aux == 1)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[left].line, self->arena->nodes[left].num),
+            if (k2 == N_SLICE_INDEX && (*runtime::arena::arena_node(self->arena, left)).aux == 1)
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num),
                     "cannot write to an element of a const slice", self->sup->mem->path);
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(left, runtime::text::pos_new(self->arena->nodes[left].line, self->arena->nodes[left].num)) != 0)
+            if (self->opt_lvalue_check(left, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num)) != 0)
                 return -1;
             /* PH-52 L52-6/L52-8: a custom subscript only writes as a plain
                `=` statement; a value-position assignment has no statement for
@@ -2583,8 +2583,8 @@ impl ExprOps for Expr {
                4) to the same rule. */
             if (self->container_subscript_kind(left) == 3
                 || self->container_subscript_kind(left) == 4) {
-                int cl = self->arena->nodes[left].line;
-                int cc = self->arena->nodes[left].num;
+                int cl = (*runtime::arena::arena_node(self->arena, left)).line;
+                int cc = (*runtime::arena::arena_node(self->arena, left)).num;
                 if (!self->lex->tok_is("="))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                         "a custom subscript supports only '='; use set(k, v)",
@@ -2606,7 +2606,7 @@ impl ExprOps for Expr {
                assignment in a value position would slip past that bookkeeping,
                so it is refused instead of silently leaking. */
             if (k2 == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[left].text2);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, left)).text2);
                 if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop)
                     return self->sup->fail("an 'own' variable can only be assigned in a statement");
             }
@@ -2631,16 +2631,16 @@ impl ExprOps for Expr {
                function-pointer signature rule as the statement form. */
             if (op == 0 && k2 == N_VAR) {
                 const char *lt = frontend::sym::sym_scope_var_type_text(self->sym, 
-                    self->arena->nodes[left].text2);
+                    (*runtime::arena::arena_node(self->arena, left)).text2);
                 if (lt && self->fnptr_sig_check(lt, right, runtime::text::pos_new(aline, acol)) != 0)
                     return -1;
             }
             /* L29-9: assigning one container binding to another copies it,
                which the container protocol forbids. */
             if (op == 0 && k2 == N_VAR
-                && self->arena->nodes[right].kind == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[left].text2);
-                int vj = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[right].text2);
+                && (*runtime::arena::arena_node(self->arena, right)).kind == N_VAR) {
+                int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, left)).text2);
+                int vj = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, right)).text2);
                 if (vi >= 0 && vj >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vj)->cview
                     && frontend::sym::ct_is_container_type(frontend::sym::sym_scope_var_at(self->sym, vi)->type)
                     && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type,
@@ -2651,9 +2651,9 @@ impl ExprOps for Expr {
             }
             n = self->sup->new_node(N_ASSIGN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             return self->into_tail(n, into_allow);
         }
         return self->into_tail(left, into_allow);
@@ -2685,7 +2685,7 @@ impl ExprOps for Expr {
                 return -1;
             }
             recv = n;
-            kind = self->arena->nodes[recv].kind;
+            kind = (*runtime::arena::arena_node(self->arena, recv)).kind;
             if (!(kind == N_VAR || kind == N_MEMBER || kind == N_ARROW
                   || kind == N_INDEX || kind == N_CALL || kind == N_MCALL
                   || kind == N_DEREF || kind == N_INTO)) {
@@ -2718,7 +2718,7 @@ impl ExprOps for Expr {
                 int vi;
                 if (self->sup->is_iface_type_text(type, &ifc)
                     || (kind == N_VAR
-                        && (vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[recv].text2)) >= 0
+                        && (vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, recv)).text2)) >= 0
                         && frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop)) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         "'into' cannot take an interface or 'own' receiver",
@@ -2755,7 +2755,7 @@ impl ExprOps for Expr {
     {
         int n, blk, save, selfn, kind, cat, len;
 
-        kind = self->arena->nodes[recv].kind;
+        kind = (*runtime::arena::arena_node(self->arena, recv)).kind;
         cat = 1;                        /* pointer */
         len = strlen(type);
         while (len > 0 && (type[len - 1] == ' ' || type[len - 1] == '\t')) len--;
@@ -2764,7 +2764,7 @@ impl ExprOps for Expr {
                 /* §2.8: a chained segment re-enters the same object, so it
                    keeps the inner segment's category (an lvalue stays an
                    lvalue; only an rvalue segment stays a copy). */
-                cat = self->arena->nodes[recv].aux;
+                cat = (*runtime::arena::arena_node(self->arena, recv)).aux;
             else if (kind == N_VAR || kind == N_MEMBER || kind == N_ARROW
                 || kind == N_INDEX || kind == N_DEREF)
                 cat = 2;                /* lvalue value type */
@@ -2773,23 +2773,23 @@ impl ExprOps for Expr {
         }
         n = self->sup->new_node(N_INTO);
         if (n < 0) return -1;
-        self->arena->nodes[n].a = recv;
-        self->arena->nodes[n].aux = cat;
-        self->arena->nodes[n].line = srcpos.line;
-        self->arena->nodes[n].num = srcpos.col;
-        self->arena->nodes[n].text = runtime::text::ct_intern(type);
-        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).a = recv;
+        (*runtime::arena::arena_node(self->arena, n)).aux = cat;
+        (*runtime::arena::arena_node(self->arena, n)).line = srcpos.line;
+        (*runtime::arena::arena_node(self->arena, n)).num = srcpos.col;
+        (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(type);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
         selfn = self->sup->new_node(N_INTO_SELF);
         if (selfn < 0) return -1;
-        self->arena->nodes[selfn].num = n;
-        self->arena->nodes[selfn].text = runtime::text::ct_intern(type);
-        if (!self->arena->nodes[selfn].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, selfn)).num = n;
+        (*runtime::arena::arena_node(self->arena, selfn)).text = runtime::text::ct_intern(type);
+        if (!(*runtime::arena::arena_node(self->arena, selfn)).text) return self->sup->fail("out of memory");
         save = self->into_node;
         self->into_node = n;
         blk = self->st_hook(0, 0);
         self->into_node = save;
         if (blk < 0) return -1;
-        self->arena->nodes[n].b = self->arena->nodes[blk].a;
+        (*runtime::arena::arena_node(self->arena, n)).b = (*runtime::arena::arena_node(self->arena, blk)).a;
         return n;
     }
 
@@ -2802,11 +2802,11 @@ impl ExprOps for Expr {
         const char *st;
 
         (void)self;
-        if (self->arena->nodes[base].kind != N_INTO_SELF
-            || self->arena->nodes[base].aux != 1) return 0;
-        owner = self->arena->nodes[base].num;
+        if ((*runtime::arena::arena_node(self->arena, base)).kind != N_INTO_SELF
+            || (*runtime::arena::arena_node(self->arena, base)).aux != 1) return 0;
+        owner = (*runtime::arena::arena_node(self->arena, base)).num;
         if (owner < 0) return 0;
-        st = self->arena->nodes[owner].text;
+        st = (*runtime::arena::arena_node(self->arena, owner)).text;
         tlen = (int)strlen(st);
         while (tlen > 0 && st[tlen - 1] == '*') {
             tlen--;
@@ -2841,9 +2841,9 @@ impl ExprOps for Expr {
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = B_BOR;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = B_BOR;
             left = n;
         }
         return left;
@@ -2862,9 +2862,9 @@ impl ExprOps for Expr {
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = B_XOR;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = B_XOR;
             left = n;
         }
         return left;
@@ -2883,9 +2883,9 @@ impl ExprOps for Expr {
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = B_BAND;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = B_BAND;
             left = n;
         }
         return left;
@@ -2906,9 +2906,9 @@ impl ExprOps for Expr {
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             left = n;
         }
         return left;
@@ -2935,9 +2935,9 @@ impl ExprOps for Expr {
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             left = n;
         }
         return left;
@@ -2960,9 +2960,9 @@ impl ExprOps for Expr {
                 return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             left = n;
         }
         return left;
@@ -2988,9 +2988,9 @@ impl ExprOps for Expr {
                 return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = left;
-            self->arena->nodes[n].b = right;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = left;
+            (*runtime::arena::arena_node(self->arena, n)).b = right;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             left = n;
         }
         return left;
@@ -3032,8 +3032,8 @@ impl ExprOps for Expr {
                 if (self->sup->expect(")") != 0) return -1;
                 n = self->sup->new_node(N_SIZEOF);
                 if (n < 0) return -1;
-                self->arena->nodes[n].text = tbuf;
-                self->arena->nodes[n].aux = kind;
+                (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
+                (*runtime::arena::arena_node(self->arena, n)).aux = kind;
                 return n;
             }
             /* A type operand does not need parentheses in CT (`sizeof T`). The
@@ -3049,8 +3049,8 @@ impl ExprOps for Expr {
                 if (self->sup->opaque_value_check(tbuf, runtime::text::pos_new(sline, scol)) != 0) return -1;
                 n = self->sup->new_node(N_SIZEOF);
                 if (n < 0) return -1;
-                self->arena->nodes[n].text = tbuf;
-                self->arena->nodes[n].aux = kind;
+                (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
+                (*runtime::arena::arena_node(self->arena, n)).aux = kind;
                 return n;
             }
             /* C11 spells the alignment query with a type name only; a bare
@@ -3060,8 +3060,8 @@ impl ExprOps for Expr {
             if (e < 0) return -1;
             n = self->sup->new_node(N_SIZEOF);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
-            self->arena->nodes[n].aux = kind == 4 ? 3 : 0;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
+            (*runtime::arena::arena_node(self->arena, n)).aux = kind == 4 ? 3 : 0;
             return n;
         }
         /* `(params) => expr` opens a closure literal. The check runs before
@@ -3109,19 +3109,19 @@ impl ExprOps for Expr {
                             self->sup->mem->path);
                     if (self->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
-                    self->arena->nodes[rn].attr = bc;
+                    (*runtime::arena::arena_node(self->arena, rn)).attr = bc;
                 }
                 off = self->arena->str_begin();
                 for (k = 0; raw[k]; k++)
                     if (self->arena->str_put(raw[k]) != 0)
                         return self->sup->fail("initializer is too long");
                 self->arena->str_end();
-                self->arena->nodes[rn].num = off;
-                self->arena->nodes[rn].aux = 1;
+                (*runtime::arena::arena_node(self->arena, rn)).num = off;
+                (*runtime::arena::arena_node(self->arena, rn)).aux = 1;
                 cn = self->sup->new_node(N_COMPOUND);
                 if (cn < 0) return -1;
-                self->arena->nodes[cn].text = tbuf;
-                self->arena->nodes[cn].a = rn;
+                (*runtime::arena::arena_node(self->arena, cn)).text = tbuf;
+                (*runtime::arena::arena_node(self->arena, cn)).a = rn;
                 self->postfix_seed = cn;
                 return self->parse_postfix();
             }
@@ -3148,8 +3148,8 @@ impl ExprOps for Expr {
             if (e < 0) return -1;
             n = self->sup->new_node(N_CAST);
             if (n < 0) return -1;
-            self->arena->nodes[n].text = tbuf;
-            self->arena->nodes[n].a = e;
+            (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
             return n;
         }
         op = 0;
@@ -3165,14 +3165,14 @@ impl ExprOps for Expr {
             if (is_range_index(self->arena, e))
                 return self->sup->fail("the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(e, runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num)) != 0)
+            if (self->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `++v[i]` / `--v[i]` write the value. */
             if (self->container_write_check(e) != 0) return -1;
             n = self->sup->new_node(N_PRE);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
-            self->arena->nodes[n].aux = pre;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
+            (*runtime::arena::arena_node(self->arena, n)).aux = pre;
             return n;
         }
         if (self->lex->tok == T_PUNCT && self->lex->tok_is("-")) op = U_NEG;
@@ -3184,8 +3184,8 @@ impl ExprOps for Expr {
             if (e < 0) return -1;
             n = self->sup->new_node(N_UNARY);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
-            self->arena->nodes[n].aux = op;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
+            (*runtime::arena::arena_node(self->arena, n)).aux = op;
             return n;
         }
         if (self->lex->tok == T_PUNCT && self->lex->tok_is("&")) {
@@ -3199,13 +3199,13 @@ impl ExprOps for Expr {
             if (is_range_index(self->arena, e))
                 return self->sup->fail("the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(e, runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num)) != 0)
+            if (self->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-5): `&v[i]` has no object to name. */
             if (self->container_addr_check(e) != 0) return -1;
             n = self->sup->new_node(N_ADDR);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
             return n;
         }
         if (self->lex->tok == T_PUNCT && self->lex->tok_is("*")) {
@@ -3214,7 +3214,7 @@ impl ExprOps for Expr {
             if (e < 0) return -1;
             n = self->sup->new_node(N_DEREF);
             if (n < 0) return -1;
-            self->arena->nodes[n].a = e;
+            (*runtime::arena::arena_node(self->arena, n)).a = e;
             return n;
         }
         return self->parse_postfix();
@@ -3372,16 +3372,16 @@ impl ExprOps for Expr {
         self->sup->lex_next();
         m = self->sup->new_node(N_TRY);
         if (m < 0) return -1;
-        self->arena->nodes[m].a = n;
-        self->arena->nodes[m].line = qline;
-        self->arena->nodes[m].num = qcol;
+        (*runtime::arena::arena_node(self->arena, m)).a = n;
+        (*runtime::arena::arena_node(self->arena, m)).line = qline;
+        (*runtime::arena::arena_node(self->arena, m)).num = qcol;
         /* The operand's static type is read while its locals are still
            in scope; the emitter runs after the scopes are popped, so it
            cannot resolve a variable operand on its own. */
         qty = self->static_ctype_text(n, &qad, 0);
         if (qty && qad == 0) {
-                self->arena->nodes[m].text = qty;
-                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, m)).text = qty;
+                if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
         }
         /* Capture the failure cleanup now, while the defer stack and
            the `own` list still describe this point (the emitter runs
@@ -3399,17 +3399,17 @@ impl ExprOps for Expr {
             if (is_range_index(self->arena, n))
                 return self->sup->fail("the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(n, runtime::text::pos_new(self->arena->nodes[n].line, self->arena->nodes[n].num)) != 0)
+            if (self->opt_lvalue_check(n, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i]++` writes the value. */
             if (self->container_write_check(n) != 0) return -1;
-            k = self->arena->nodes[n].kind;
+            k = (*runtime::arena::arena_node(self->arena, n)).kind;
             if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX && k != N_DEREF)
                 return self->sup->fail("'++' / '--' need an assignable target");
             m = self->sup->new_node(N_POST);
             if (m < 0) return -1;
-            self->arena->nodes[m].a = n;
-            self->arena->nodes[m].aux = (self->lex->tok_first() == '+') ? P_INC : P_DEC;
+            (*runtime::arena::arena_node(self->arena, m)).a = n;
+            (*runtime::arena::arena_node(self->arena, m)).aux = (self->lex->tok_first() == '+') ? P_INC : P_DEC;
             self->sup->lex_next();
             return m;
         }
@@ -3827,7 +3827,7 @@ impl ExprOps for Expr {
             }
             k++;
             if (tail < 0) first = e;
-            else self->arena->nodes[tail].next = e;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = e;
             tail = e;
             if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
                 self->sup->lex_next();
@@ -3951,8 +3951,8 @@ static int pp_generic(struct Expr *self)
         self->sup->lex_next();
     }
     self->arena->str_end();
-    self->arena->nodes[n].num = off;
-    self->arena->nodes[n].aux = 1;
+    (*runtime::arena::arena_node(self->arena, n)).num = off;
+    (*runtime::arena::arena_node(self->arena, n)).aux = 1;
     return n;
 }
 
@@ -3969,11 +3969,11 @@ static int pp_number(struct Expr *self)
     n = self->sup->new_node(self->lex->tokfloat ? N_FNUM : N_NUM);
     if (n < 0) return -1;
     if (self->lex->tokfloat) {
-            self->arena->nodes[n].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
     }
     else {
-        self->arena->nodes[n].num = self->lex->toknum;
+        (*runtime::arena::arena_node(self->arena, n)).num = self->lex->toknum;
         /* An integer suffix is spelling, not value: `U` may appear once
            and `L` twice, and the emitted form always orders them U then
            L (`uLL`, `LLu`, `lL` all become `ULL` / `LL`). */
@@ -3986,12 +3986,12 @@ static int pp_number(struct Expr *self)
         }
         if (nu > 1 || nl > 2 || sl > 3)
             return self->sup->fail("an integer suffix may be U, L or LL");
-        if (nu && nl == 2) self->arena->nodes[n].text = runtime::text::ct_intern("ULL");
-        else if (nu && nl == 1) self->arena->nodes[n].text = runtime::text::ct_intern("UL");
-        else if (nu) self->arena->nodes[n].text = runtime::text::ct_intern("U");
-        else if (nl == 2) self->arena->nodes[n].text = runtime::text::ct_intern("LL");
-        else if (nl == 1) self->arena->nodes[n].text = runtime::text::ct_intern("L");
-        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+        if (nu && nl == 2) (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern("ULL");
+        else if (nu && nl == 1) (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern("UL");
+        else if (nu) (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern("U");
+        else if (nl == 2) (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern("LL");
+        else if (nl == 1) (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern("L");
+        if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
     }
     self->sup->lex_next();
     return n;
@@ -4021,8 +4021,8 @@ static int pp_string(struct Expr *self)
         self->sup->lex_next();
     }
     self->arena->str_end();
-    self->arena->nodes[n].num = off;
-    self->arena->nodes[n].attr = col0;
+    (*runtime::arena::arena_node(self->arena, n)).num = off;
+    (*runtime::arena::arena_node(self->arena, n)).attr = col0;
     return n;
 }
 
@@ -4051,8 +4051,8 @@ static int pp_offsetof(struct Expr *self)
         if (self->sup->expect(")") != 0) return -1;
         n = self->sup->new_node(N_OFFSETOF);
         if (n < 0) return -1;
-        self->arena->nodes[n].text = tbuf;
-        self->arena->nodes[n].text2 = fname;
+        (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
+        (*runtime::arena::arena_node(self->arena, n)).text2 = fname;
         return n;
     }
     /* Both checks run while the cursor is still on the field, so the
@@ -4085,8 +4085,8 @@ static int pp_offsetof(struct Expr *self)
     if (self->sup->expect(")") != 0) return -1;
     n = self->sup->new_node(N_OFFSETOF);
     if (n < 0) return -1;
-    self->arena->nodes[n].text = tbuf;
-    self->arena->nodes[n].text2 = fname;
+    (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
+    (*runtime::arena::arena_node(self->arena, n)).text2 = fname;
     return n;
 }
 
@@ -4104,8 +4104,8 @@ static int pp_va_arg(struct Expr *self)
     if (self->sup->expect(")") != 0) return -1;
     n = self->sup->new_node(N_VAARG);
     if (n < 0) return -1;
-    self->arena->nodes[n].a = ap;
-    self->arena->nodes[n].text = tbuf;
+    (*runtime::arena::arena_node(self->arena, n)).a = ap;
+    (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
     return n;
 }
 
@@ -4116,19 +4116,19 @@ static int pp_dollar(struct Expr *self)
     if (self->into_node >= 0) {
         n = self->sup->new_node(N_INTO_SELF);
         if (n < 0) return -1;
-        self->arena->nodes[n].num = self->into_node;
-        self->arena->nodes[n].text = runtime::text::ct_intern(self->arena->nodes[self->into_node].text);
-        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).num = self->into_node;
+        (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, self->into_node)).text);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
         self->sup->lex_next();
         return n;
     }
     if (!self->dollar_ok) return self->sup->fail("unexpected token");
     n = self->sup->new_node(N_VAR);
     if (n < 0) return -1;
-    self->arena->nodes[n].text2 = runtime::text::ct_intern("$");
-    if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-    if (self->range_ctx) self->arena->nodes[n].text3 = runtime::text::ct_intern("range");
-    if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern("$");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
+    if (self->range_ctx) (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern("range");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
     self->sup->lex_next();
     return n;
 }
@@ -4168,9 +4168,9 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
                site, exactly like a free call's, so
                `U16String.from_utf8("abc")` materialises the immortal
                view instead of passing `char *` by value. */
-            if (args > 0 && str_formal_present(self, self->arena->nodes[smi].a)) {
+            if (args > 0 && str_formal_present(self, (*runtime::arena::arena_node(self->arena, smi)).a)) {
                 int na = strview_rewrite(self, args, 2,
-                                         self->arena->nodes[smi].a,
+                                         (*runtime::arena::arena_node(self->arena, smi)).a,
                                          -1, runtime::text::pos_new(id_line, id_col));
                 if (na < 0) return -1;
                 args = na;
@@ -4178,22 +4178,22 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
             /* Phase 78 S2b: a receiverless inherent method's ref/out
                actuals are checked exactly like a free call. */
             {
-                int spi = self->arena->nodes[smi].a;
+                int spi = (*runtime::arena::arena_node(self->arena, smi)).a;
                 int sai = args;
                 int swant = 0, sgot;
                 while (spi > 0 && sai > 0) {
                     if (check_refout_arg(self, sai,
-                            self->arena->nodes[spi].aux,
-                            self->arena->nodes[spi].text) != 0)
+                            (*runtime::arena::arena_node(self->arena, spi)).aux,
+                            (*runtime::arena::arena_node(self->arena, spi)).text) != 0)
                         return -1;
-                    spi = self->arena->nodes[spi].next;
-                    sai = self->arena->nodes[sai].next;
+                    spi = (*runtime::arena::arena_node(self->arena, spi)).next;
+                    sai = (*runtime::arena::arena_node(self->arena, sai)).next;
                 }
                 /* LANG-32 S3 / D-035 D3.5: a `static` method may end
                    in `...` (after at least one named parameter); its
                    tail gets the same one-time notice. */
-                for (spi = self->arena->nodes[smi].a; spi > 0;
-                     spi = self->arena->nodes[spi].next)
+                for (spi = (*runtime::arena::arena_node(self->arena, smi)).a; spi > 0;
+                     spi = (*runtime::arena::arena_node(self->arena, spi)).next)
                     swant++;
                 sgot = arg_count(self->arena, args)
                        + self->closure_arg_count(args);
@@ -4211,13 +4211,13 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
             return -1;
         mn = self->sup->new_node(N_MCALL);
         if (mn < 0) return -1;
-        self->arena->nodes[mn].a = -1;
-        self->arena->nodes[mn].b = (args == 0) ? -1 : args;
-        self->arena->nodes[mn].aux = 11;
-        self->arena->nodes[mn].text = runtime::text::ct_intern(ibase);
-        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text2 = runtime::text::ct_intern(sm);
-        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).a = -1;
+        (*runtime::arena::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
+        (*runtime::arena::arena_node(self->arena, mn)).aux = 11;
+        (*runtime::arena::arena_node(self->arena, mn)).text = runtime::text::ct_intern(ibase);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text2 = runtime::text::ct_intern(sm);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
         return mn;
     }
     return -2;
@@ -4298,17 +4298,17 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                         /* LANG-49: the same `Str`-formal binding as a
                            free call, for the dot spelling
                            `U16String.from_utf8("abc")`. */
-                        if (args > 0 && str_formal_present(self, self->arena->nodes[smi2].a)) {
+                        if (args > 0 && str_formal_present(self, (*runtime::arena::arena_node(self->arena, smi2)).a)) {
                             int na = strview_rewrite(self, args, 2,
-                                                     self->arena->nodes[smi2].a,
+                                                     (*runtime::arena::arena_node(self->arena, smi2)).a,
                                                      -1, runtime::text::pos_new(id_line, id_col));
                             if (na < 0) return -1;
                             args = na;
                         }
                         /* LANG-32 S3 / D-035 D3.5: static variadic
                            method tail notice (see the template path). */
-                        for (sp2 = self->arena->nodes[smi2].a; sp2 > 0;
-                             sp2 = self->arena->nodes[sp2].next)
+                        for (sp2 = (*runtime::arena::arena_node(self->arena, smi2)).a; sp2 > 0;
+                             sp2 = (*runtime::arena::arena_node(self->arena, sp2)).next)
                             swant++;
                         sgot = arg_count(self->arena, args)
                                + self->closure_arg_count(args);
@@ -4326,13 +4326,13 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                         return -1;
                     mn2 = self->sup->new_node(N_MCALL);
                     if (mn2 < 0) return -1;
-                    self->arena->nodes[mn2].a = -1;
-                    self->arena->nodes[mn2].b = (args == 0) ? -1 : args;
-                    self->arena->nodes[mn2].aux = 11;
-                    self->arena->nodes[mn2].text = runtime::text::ct_intern(sibase);
-                    if (!self->arena->nodes[mn2].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn2].text2 = runtime::text::ct_intern(sm2);
-                    if (!self->arena->nodes[mn2].text2) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, mn2)).a = -1;
+                    (*runtime::arena::arena_node(self->arena, mn2)).b = (args == 0) ? -1 : args;
+                    (*runtime::arena::arena_node(self->arena, mn2)).aux = 11;
+                    (*runtime::arena::arena_node(self->arena, mn2)).text = runtime::text::ct_intern(sibase);
+                    if (!(*runtime::arena::arena_node(self->arena, mn2)).text) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, mn2)).text2 = runtime::text::ct_intern(sm2);
+                    if (!(*runtime::arena::arena_node(self->arena, mn2)).text2) return self->sup->fail("out of memory");
                     return mn2;
                 }
             }
@@ -4408,11 +4408,11 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
     int qf;
     int args;
     (void)qf;
-    tsrc = self->arena->nodes[n].text2;
-    if (self->parse_qual_path(self->arena->nodes[n].text2,
+    tsrc = (*runtime::arena::arena_node(self->arena, n)).text2;
+    if (self->parse_qual_path((*runtime::arena::arena_node(self->arena, n)).text2,
                               &nbuf, &qc, &qv, &qf) != 0)
         return -1;
-    self->arena->nodes[n].text2 = nbuf;
+    (*runtime::arena::arena_node(self->arena, n)).text2 = nbuf;
     /* `Trait::ns`: a namespace-host interface value (SH-20). The
        host has no object, so the node carries no operand (`a`), the
        vtable is named after `text2` and `text3` keeps the source
@@ -4433,16 +4433,16 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         if (args < 0) return -1;
         mn = self->sup->new_node(N_MCALL);
         if (mn < 0) return -1;
-        self->arena->nodes[mn].a = -1;
-        self->arena->nodes[mn].b = (args == 0) ? -1 : args;
-        self->arena->nodes[mn].aux = 5;
-        self->arena->nodes[mn].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
-        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text2 = runtime::text::ct_intern(mname);
-        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text3 = qv;
-        if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
-        if (self->map_arity(runtime::text::pos_new(id_line, id_col), self->arena->nodes[n].text2,
+        (*runtime::arena::arena_node(self->arena, mn)).a = -1;
+        (*runtime::arena::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
+        (*runtime::arena::arena_node(self->arena, mn)).aux = 5;
+        (*runtime::arena::arena_node(self->arena, mn)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, n)).text2);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text2 = runtime::text::ct_intern(mname);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text3 = qv;
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text3) return self->sup->fail("out of memory");
+        if (self->map_arity(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                             mname, arg_count(self->arena, args)
                             + self->closure_arg_count(args)) != 0)
             return -1;
@@ -4452,7 +4452,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
            method's own parameters. */
         {
             int ti3, mi3;
-            ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
+            ti3 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
                     if (strcmp(self->sym->traits[ti3].m[mi3].name, mname) == 0) break;
@@ -4467,7 +4467,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                                                  runtime::text::pos_new(id_line, id_col));
                         if (na < 0) return -1;
                         args = na;
-                        self->arena->nodes[mn].b = args;
+                        (*runtime::arena::arena_node(self->arena, mn)).b = args;
                     }
                     if (self->argtype_check_static(runtime::text::pos_new(id_line, id_col), mname, args,
                                                    ti3, mi3) != 0)
@@ -4487,16 +4487,16 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         if (args < 0) return -1;
         mn = self->sup->new_node(N_MCALL);
         if (mn < 0) return -1;
-        self->arena->nodes[mn].a = -1;
-        self->arena->nodes[mn].b = (args == 0) ? -1 : args;
-        self->arena->nodes[mn].aux = 5;
-        self->arena->nodes[mn].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
-        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text2 = qc;
-        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text3 = qv;
-        if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
-        if (self->map_arity(runtime::text::pos_new(id_line, id_col), self->arena->nodes[n].text2,
+        (*runtime::arena::arena_node(self->arena, mn)).a = -1;
+        (*runtime::arena::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
+        (*runtime::arena::arena_node(self->arena, mn)).aux = 5;
+        (*runtime::arena::arena_node(self->arena, mn)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, n)).text2);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text2 = qc;
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text3 = qv;
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text3) return self->sup->fail("out of memory");
+        if (self->map_arity(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                             qc, arg_count(self->arena, args)
                             + self->closure_arg_count(args)) != 0)
             return -1;
@@ -4505,7 +4505,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
            against it, receiver-free like the form above. */
         {
             int ti3, mi3;
-            ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
+            ti3 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
                     if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
@@ -4518,7 +4518,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                                                  runtime::text::pos_new(id_line, id_col));
                         if (na < 0) return -1;
                         args = na;
-                        self->arena->nodes[mn].b = args;
+                        (*runtime::arena::arena_node(self->arena, mn)).b = args;
                     }
                     if (self->argtype_check_static(runtime::text::pos_new(id_line, id_col), qc, args,
                                                    ti3, mi3) != 0)
@@ -4548,35 +4548,35 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         got = arg_count(self->arena, args) - 1;
         if (self->sup->expr_type_text(args, &rtype) != 0)
             return self->sup->fail("cannot infer the receiver type of a qualified method call");
-        if (self->arena->nodes[args].kind == N_VAR) {
-            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[args].text2);
+        if ((*runtime::arena::arena_node(self->arena, args)).kind == N_VAR) {
+            int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, args)).text2);
             if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
                 rtype = runtime::text::ct_internf("%s *", rtype);
                 if (!rtype) return self->sup->fail("out of memory");
             }
         }
-        rest = self->arena->nodes[args].next;
-        self->arena->nodes[args].next = -1;
+        rest = (*runtime::arena::arena_node(self->arena, args)).next;
+        (*runtime::arena::arena_node(self->arena, args)).next = -1;
         /* D25-3: a closure in the tail fills two recipe slots, so
            the count the method signature is compared with grows by
            one for each; the receiver is already out of `rest`. */
         got += self->closure_arg_count(rest);
         mn = self->sup->new_node(N_MCALL);
         if (mn < 0) return -1;
-        self->arena->nodes[mn].a = args;
-        self->arena->nodes[mn].b = rest;
-        self->arena->nodes[mn].aux = 6;
-        self->arena->nodes[mn].text = runtime::text::ct_intern(rtype);
-        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text2 = qc;
-        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].text3 = nbuf;
-        if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).a = args;
+        (*runtime::arena::arena_node(self->arena, mn)).b = rest;
+        (*runtime::arena::arena_node(self->arena, mn)).aux = 6;
+        (*runtime::arena::arena_node(self->arena, mn)).text = runtime::text::ct_intern(rtype);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text2 = qc;
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).text3 = nbuf;
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text3) return self->sup->fail("out of memory");
         /* The trait's own signature is the judge: `nparams` counts
            the method's parameters, never the receiver. */
         {
             int ti3, mi3;
-            ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
+            ti3 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
                     if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
@@ -4597,7 +4597,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                                                  runtime::text::pos_new(id_line, id_col));
                         if (na < 0) return -1;
                         rest = na;
-                        self->arena->nodes[mn].b = rest;
+                        (*runtime::arena::arena_node(self->arena, mn)).b = rest;
                     }
                     if (self->argtype_check_static(runtime::text::pos_new(id_line, id_col), qc, rest,
                                                    ti3, mi3) != 0)
@@ -4644,20 +4644,20 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
     if (qf == 2) {
         tag = runtime::text::ct_internf("%s|%s", tsrc, qv);
         if (!tag) return self->sup->fail("out of memory");
-        self->arena->nodes[n].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
-        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-        self->arena->nodes[n].text2 = runtime::text::ct_intern(qc);
-        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[n].text3 = tag;
-        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-        self->arena->nodes[n].kind = N_BOX;
-        self->arena->nodes[n].a = -1;
-        self->arena->nodes[n].aux = 4;
-        self->arena->nodes[n].b = -1;
+        (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, n)).text2);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(qc);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).text3 = tag;
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).kind = N_BOX;
+        (*runtime::arena::arena_node(self->arena, n)).a = -1;
+        (*runtime::arena::arena_node(self->arena, n)).aux = 4;
+        (*runtime::arena::arena_node(self->arena, n)).b = -1;
         return n;
     }
     if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
-        qc = frontend::sym::sym_scope_find_qualified(self->sym, qv, self->arena->nodes[n].text2);
+        qc = frontend::sym::sym_scope_find_qualified(self->sym, qv, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (!qc) {
             const char *etn;
             int eti;
@@ -4667,15 +4667,15 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                 && self->sym->types[eti].kind == 5) {
                 return self->sup->fail(runtime::text::ct_internf(
                          "'%s' has no member '%s'",
-                         qv, self->arena->nodes[n].text2));
+                         qv, (*runtime::arena::arena_node(self->arena, n)).text2));
             }
 
             return self->sup->fail("no variable of that name in that namespace"
                                    " (qualified type names are not supported;"
                                    " use the bare name or an alias import)");
         }
-        self->arena->nodes[n].text3 = qc;
-        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).text3 = qc;
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
         return n;
     }
     if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
@@ -4687,7 +4687,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
 
 static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col)
 {
-    const char *an = self->arena->nodes[n].text2;
+    const char *an = (*runtime::arena::arena_node(self->arena, n)).text2;
     if (strcmp(an, "ct_atomic_load") == 0
         || strcmp(an, "ct_atomic_store") == 0
         || strcmp(an, "ct_atomic_cas") == 0) {
@@ -4707,8 +4707,8 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         };
         got = arg_count(self->arena, args);
         a1 = args;
-        a2 = a1 >= 0 ? self->arena->nodes[a1].next : -1;
-        a3 = a2 >= 0 ? self->arena->nodes[a2].next : -1;
+        a2 = a1 >= 0 ? (*runtime::arena::arena_node(self->arena, a1)).next : -1;
+        a3 = a2 >= 0 ? (*runtime::arena::arena_node(self->arena, a2)).next : -1;
         if (strcmp(an, "ct_atomic_load") == 0) {
             if (got != 1)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
@@ -4727,20 +4727,20 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         }
         t = "";
         if (self->sup->expr_type_text(a1, &t) == 0) {
-            if (self->arena->nodes[a1].kind == N_ADDR) {
-                int ain = self->arena->nodes[a1].a;
+            if ((*runtime::arena::arena_node(self->arena, a1)).kind == N_ADDR) {
+                int ain = (*runtime::arena::arena_node(self->arena, a1)).a;
                 const char *vt = "";
                 const char *vbuf;
                 if (self->sup->expr_type_text(ain, &vt) == 0
-                    && self->arena->nodes[ain].kind == N_VAR
+                    && (*runtime::arena::arena_node(self->arena, ain)).kind == N_VAR
                     && (vbuf = frontend::sym::sym_scope_var_type_text(self->sym, 
-                            self->arena->nodes[ain].text2)) != 0)
+                            (*runtime::arena::arena_node(self->arena, ain)).text2)) != 0)
                     t = runtime::text::ct_internf("%s *", vbuf);
                 else if (vt[0])
                     t = runtime::text::ct_internf("%s *", vt);
                 if (!t) return self->sup->fail("out of memory");
-            } else if (self->arena->nodes[a1].kind == N_VAR) {
-                t = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[a1].text2);
+            } else if ((*runtime::arena::arena_node(self->arena, a1)).kind == N_VAR) {
+                t = frontend::sym::sym_scope_var_type_text(self->sym, (*runtime::arena::arena_node(self->arena, a1)).text2);
                 if (!t) return self->sup->fail("out of memory");
             }
         }
@@ -4777,17 +4777,17 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
             int ok = 0, vi;
             vt = "";
             if (self->sup->expr_type_text(valarg, &vt) == 0) {
-                int vk = self->arena->nodes[valarg].kind;
+                int vk = (*runtime::arena::arena_node(self->arena, valarg)).kind;
                 if (vk == N_NUM) {
-                    const char *s = self->arena->nodes[valarg].text;
+                    const char *s = (*runtime::arena::arena_node(self->arena, valarg)).text;
                     vt = runtime::text::ct_intern(strcmp(s, "L") == 0 ? "long"
                              : strcmp(s, "U") == 0 ? "unsigned" : "int");
                 } else if (vk == N_FNUM) {
                     vt = runtime::text::ct_intern("double");
                 } else if (vk == N_ADDR
-                           && self->arena->nodes[self->arena->nodes[valarg].a].kind == N_VAR) {
+                           && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, valarg)).a)).kind == N_VAR) {
                     const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
-                        self->arena->nodes[self->arena->nodes[valarg].a].text2);
+                        (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, valarg)).a)).text2);
                     if (it) vt = runtime::text::ct_internf("%s *", it);
                 }
                 if (!vt) return self->sup->fail("out of memory");
@@ -4811,10 +4811,10 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
             size_t bl;
             et = "";
             if (self->sup->expr_type_text(a2, &et) == 0
-                && self->arena->nodes[a2].kind == N_ADDR
-                && self->arena->nodes[self->arena->nodes[a2].a].kind == N_VAR) {
+                && (*runtime::arena::arena_node(self->arena, a2)).kind == N_ADDR
+                && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, a2)).a)).kind == N_VAR) {
                 const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
-                    self->arena->nodes[self->arena->nodes[a2].a].text2);
+                    (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, a2)).a)).text2);
                 if (it) {
                     et = runtime::text::ct_internf("%s *", it);
                     if (!et) return self->sup->fail("out of memory");
@@ -4834,14 +4834,14 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         }
         helper = runtime::text::ct_internf("_ct_atomic_%s_%s", aop, asuf);
         if (!helper) return self->sup->fail("out of memory");
-        self->arena->nodes[n].kind = N_CALL;
-        self->arena->nodes[n].a = args;
-        self->arena->nodes[n].b = -1;
-        self->arena->nodes[n].aux = 0;
-        self->arena->nodes[n].text3 = runtime::text::ct_intern("");
-        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-        self->arena->nodes[n].text2 = runtime::text::ct_intern(helper);
-        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).kind = N_CALL;
+        (*runtime::arena::arena_node(self->arena, n)).a = args;
+        (*runtime::arena::arena_node(self->arena, n)).b = -1;
+        (*runtime::arena::arena_node(self->arena, n)).aux = 0;
+        (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern("");
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(helper);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
         self->sym->atomic_used = 1;
         return n;
     }
@@ -4855,11 +4855,11 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
     /* L26-1: a template cannot be called without naming a type
        argument; the instance does not exist before this point. */
     {
-        int gchk = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
+        int gchk = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (gchk >= 0 && frontend::sym::sym_fn_at(self->sym, gchk)->ntparams == 1) {
             return self->sup->fail(runtime::text::ct_internf(
                 "generic function '%s' needs a type argument",
-                self->arena->nodes[n].text2));
+                (*runtime::arena::arena_node(self->arena, n)).text2));
         }
     }
     {
@@ -4877,8 +4877,8 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
        SH-115 moved the kernel into `chk_callptr_args`, which the
        field and pointer-expression paths share. */
     if (self->types_mode && *self->types_mode
-        && frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2) < 0) {
-        const char *an0 = self->arena->nodes[n].text2;
+        && frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2) < 0) {
+        const char *an0 = (*runtime::arena::arena_node(self->arena, n)).text2;
         const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
         if (ft
             && self->chk_callptr_args(ft, an0, args,
@@ -4891,7 +4891,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
     }
     self->sym->errmsg = "";
     if (qc[0]) fi = frontend::sym::sym_fn_find(self->sym, qc);
-    else fi = frontend::sym::sym_fn_resolve(self->sym, self->arena->nodes[n].text2);
+    else fi = frontend::sym::sym_fn_resolve(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
     if (fi < 0) {
         const char *why = frontend::sym::sym_scope_last_error(self->sym);
         if (why[0]) return self->sup->fail(why);
@@ -4901,18 +4901,18 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
        variable. Calls through a pointer are emitted uniformly as
        `(*p)(args)` (D-7). */
     if (fi < 0) {
-        const char *vt = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[n].text2);
+        const char *vt = frontend::sym::sym_scope_var_type_text(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (vt && strstr(vt, "(*"))
-            self->arena->nodes[n].aux = 1;
+            (*runtime::arena::arena_node(self->arena, n)).aux = 1;
     }
-    if (record_io_call(self, self->arena->nodes[n].text2, fi >= 0, id_line) != 0) return -1;
+    if (record_io_call(self, (*runtime::arena::arena_node(self->arena, n)).text2, fi >= 0, id_line) != 0) return -1;
     /* P-3.5 (SH-117): an unresolved callee is a C function. A
        by-value `String` / `Str` handle has no implicit conversion
        to the `char *` the C boundary spells, and a variadic
        position cannot declare one, so `printf("%s", s)` used to
        pass the struct by value. A call through a function-pointer
        variable (aux 1) has its own signature and is left alone. */
-    if (fi < 0 && self->arena->nodes[n].aux != 1 && args > 0) {
+    if (fi < 0 && (*runtime::arena::arena_node(self->arena, n)).aux != 1 && args > 0) {
         int hcur = args;
         int hidx = 0;
         while (hcur > 0) {
@@ -4924,27 +4924,27 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                receiver (`Str` / `String` / `U16*`) is legal here.
                Every other handle actual keeps the SH-117 rule. */
             self_anchor = hidx == 1
-                && strcmp(self->arena->nodes[n].text2, "va_start") == 0
-                && self->arena->nodes[hcur].kind == N_VAR
-                && strcmp(self->arena->nodes[hcur].text2, "self") == 0;
+                && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "va_start") == 0
+                && (*runtime::arena::arena_node(self->arena, hcur)).kind == N_VAR
+                && strcmp((*runtime::arena::arena_node(self->arena, hcur)).text2, "self") == 0;
             hb = self_anchor ? (const char *)0
                              : str_handle_value_text(self, hcur);
             if (hb)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                     tool::sh::ct_scratch_fmt(
                         "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
-                        hb, self->arena->nodes[n].text2),
+                        hb, (*runtime::arena::arena_node(self->arena, n)).text2),
                     self->sup->mem->path);
             hidx++;
-            hcur = self->arena->nodes[hcur].next;
+            hcur = (*runtime::arena::arena_node(self->arena, hcur)).next;
         }
     }
     /* the call graph keeps the name the source wrote */
-    if (fi >= 0 && self->record_call(self->arena->nodes[n].text2, id_line) != 0) return -1;
+    if (fi >= 0 && self->record_call((*runtime::arena::arena_node(self->arena, n)).text2, id_line) != 0) return -1;
     /* Phase 21 S4: a closure actual must fill the callee's
        `(fn, env)` pair; an unresolved callee cannot be verified. */
     if (args > 0
-        && self->closure_arg_check(runtime::text::pos_new(id_line, id_col), self->arena->nodes[n].text2,
+        && self->closure_arg_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                                    args, fi) != 0)
         return -1;
     /* 19.1: a resolved signature says how many arguments the callee
@@ -4955,7 +4955,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         got = arg_count(self->arena, args) + self->closure_arg_count(args);
         want = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
         tail_ok = frontend::sym::sym_fn_at(self->sym, fi)->variadic && got > want;
-        if (!tail_ok && self->arity_check(runtime::text::pos_new(id_line, id_col), self->arena->nodes[n].text2,
+        if (!tail_ok && self->arity_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                                           got, want) != 0)
             return -1;
     }
@@ -4971,7 +4971,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         if (na < 0) return -1;
         if (na != args) {
             args = na;
-            self->arena->nodes[n].a = args;
+            (*runtime::arena::arena_node(self->arena, n)).a = args;
         }
     }
     /* LANG-26: an `out` formal is a binding site; a plain formal is
@@ -5000,12 +5000,12 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                         return tool::diag::ct_sem_error(runtime::text::pos_new(aline2, acol2),
                             runtime::text::ct_internf(
                                 "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
-                                pk3 + 1, self->arena->nodes[n].text2),
+                                pk3 + 1, (*runtime::arena::arena_node(self->arena, n)).text2),
                             self->sup->mem->path);
                     }
                 }
             }
-            pc2 = self->arena->nodes[pc2].next;
+            pc2 = (*runtime::arena::arena_node(self->arena, pc2)).next;
             pk3++;
         }
     }
@@ -5017,13 +5017,13 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         int na = bind_outconv_rewrite(self, n, args, 0, fi, -1, "", runtime::text::pos_new(id_line, id_col), (const char *)0);
         if (na < 0) return -1;
         args = na;
-        self->arena->nodes[n].a = args;
+        (*runtime::arena::arena_node(self->arena, n)).a = args;
     }
     /* 19.2: the argument types against the same signature, before
        the boxing pass rewrites interface arguments (an interface
        formal is skipped here, boxing owns it). */
     if (fi >= 0
-        && self->argtype_check(runtime::text::pos_new(id_line, id_col), self->arena->nodes[n].text2,
+        && self->argtype_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                                args, fi, -1, -1) != 0)
         return -1;
     /* Phase 78 S2a: a ref/out actual is a place, and an owning
@@ -5037,14 +5037,14 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                     (int)(unsigned char)frontend::sym::sym_fn_pann(self->sym, fi, rai),
                     frontend::sym::sym_fn_ptype(self->sym, fi, rai)) != 0)
                 return -1;
-            ra = self->arena->nodes[ra].next;
+            ra = (*runtime::arena::arena_node(self->arena, ra)).next;
             rai++;
         }
     }
     /* the emitted call must spell the definition's C name */
     if (fi >= 0) {
-            self->arena->nodes[n].text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
-            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
     }
     if (fi >= 0 && args > 0) {
         int cur, prev, k, first_arg;
@@ -5060,13 +5060,13 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                 if (boxed < 0) return -1;
                 if (boxed != cur) {
                     if (prev < 0) first_arg = boxed;
-                    else self->arena->nodes[prev].next = boxed;
-                    self->arena->nodes[boxed].next = self->arena->nodes[cur].next;
+                    else (*runtime::arena::arena_node(self->arena, prev)).next = boxed;
+                    (*runtime::arena::arena_node(self->arena, boxed)).next = (*runtime::arena::arena_node(self->arena, cur)).next;
                     cur = boxed;
                 }
             }
             prev = cur;
-            cur = self->arena->nodes[cur].next;
+            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
             k++;
         }
         args = first_arg;
@@ -5084,46 +5084,46 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                 if (view < 0) return -1;
                 if (view != cur) {
                     if (prev < 0) first_arg = view;
-                    else self->arena->nodes[prev].next = view;
-                    self->arena->nodes[view].next = self->arena->nodes[cur].next;
+                    else (*runtime::arena::arena_node(self->arena, prev)).next = view;
+                    (*runtime::arena::arena_node(self->arena, view)).next = (*runtime::arena::arena_node(self->arena, cur)).next;
                     cur = view;
                 }
             }
             prev = cur;
-            cur = self->arena->nodes[cur].next;
+            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
             /* a closure fills the host's `(fn, env)` pair */
             k += is_cl ? 2 : 1;
         }
         args = first_arg;
     }
-    self->arena->nodes[n].kind = N_CALL;
-    self->arena->nodes[n].a = (args == 0) ? -1 : args;
+    (*runtime::arena::arena_node(self->arena, n)).kind = N_CALL;
+    (*runtime::arena::arena_node(self->arena, n)).a = (args == 0) ? -1 : args;
     return n;
 }
 
 static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
 {
-    if (frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2) >= 0) {
+    if (frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2) >= 0) {
         /* a declared variable: a namespaced global is emitted under its
            mangled C name, which is kept on the node for the emitter; a
            bare name may not pick between two imported exports */
         const char *cn;
-        const char *nm = self->arena->nodes[n].text2;
+        const char *nm = (*runtime::arena::arena_node(self->arena, n)).text2;
         if (frontend::sym::sym_scope_var_ambiguous(self->sym, nm)) {
             return self->sup->fail(runtime::text::ct_internf(
                 "variable '%s' is exported by more than one namespace; use a qualified name", nm));
         }
         cn = frontend::sym::sym_scope_var_cname_text(self->sym, nm);
         if (cn && strcmp(cn, nm) != 0) {
-                self->arena->nodes[n].text3 = runtime::text::ct_intern(cn);
-                if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(cn);
+                if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
         }
     } else {
         /* CT has no preprocessor: an ALL_CAPS name is a macro constant
            (MAX_NODES, NULL, ...) and is emitted verbatim. Anything else
            still has to be declared. */
         int ci, all_caps, vf;
-        const char *nm = self->arena->nodes[n].text2;
+        const char *nm = (*runtime::arena::arena_node(self->arena, n)).text2;
         /* SH-114: a generic template used before its definition keeps
            the "must be defined first" rule, but the diagnostic names
            that rule instead of the generic undeclared-variable text.
@@ -5296,18 +5296,18 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
         }
         if (all_caps || strcmp(nm, "stderr") == 0
             || strcmp(nm, "stdout") == 0 || strcmp(nm, "stdin") == 0) {
-            self->arena->nodes[n].kind = N_RAW;
-            self->arena->nodes[n].text = runtime::text::ct_intern(nm);
-            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).kind = N_RAW;
+            (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(nm);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
             return n;
         }
         /* a bare function name is a value (`p = handler;`): emit the
            C spelling the definition was given */
         vf = frontend::sym::sym_fn_resolve(self->sym, nm);
         if (vf >= 0) {
-            self->arena->nodes[n].kind = N_RAW;
-            self->arena->nodes[n].text = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, vf)->cname);
-            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).kind = N_RAW;
+            (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, vf)->cname);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
             return n;
         }
         /* A name this unit never declared: while a function-pointer
@@ -5315,9 +5315,9 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
            so it is emitted verbatim and the C compiler is the judge.
            Anywhere else it is a typo, which is reported here. */
         if (self->fnval_ok) {
-            self->arena->nodes[n].kind = N_RAW;
-            self->arena->nodes[n].text = runtime::text::ct_intern(nm);
-            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).kind = N_RAW;
+            (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(nm);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
             return n;
         }
         return self->sup->fail("use of an undeclared variable");
@@ -5345,9 +5345,9 @@ static int pp_paren(struct Expr *self)
         if (r < 0) return -1;
         w = self->sup->new_node(N_BIN);
         if (w < 0) return -1;
-        self->arena->nodes[w].a = n;
-        self->arena->nodes[w].b = r;
-        self->arena->nodes[w].aux = B_COMMA;
+        (*runtime::arena::arena_node(self->arena, w)).a = n;
+        (*runtime::arena::arena_node(self->arena, w)).b = r;
+        (*runtime::arena::arena_node(self->arena, w)).aux = B_COMMA;
         n = w;
     }
     self->assign_ok = save_assign;
@@ -5361,10 +5361,10 @@ static int pp_into_self(struct Expr *self)
     owner = self->into_node;
     base = self->sup->new_node(N_INTO_SELF);
     if (base < 0) return -1;
-    self->arena->nodes[base].num = owner;
-    self->arena->nodes[base].aux = 1;   /* pointer form for `.name` */
-    self->arena->nodes[base].text = runtime::text::ct_intern(self->arena->nodes[owner].text);
-    if (!self->arena->nodes[base].text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, base)).num = owner;
+    (*runtime::arena::arena_node(self->arena, base)).aux = 1;   /* pointer form for `.name` */
+    (*runtime::arena::arena_node(self->arena, base)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, owner)).text);
+    if (!(*runtime::arena::arena_node(self->arena, base)).text) return self->sup->fail("out of memory");
     return base;
 }
 
@@ -5387,24 +5387,24 @@ static int pp_ident(struct Expr *self)
     }
     n = self->sup->new_node(N_VAR);
     if (n < 0) return -1;
-    self->arena->nodes[n].text2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-    if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+    if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
     /* Phase 78 S2a: remember that this name is a ref/out parameter, so
        the emitter spells `(*name)` and the `out` walk can tell the
        parameter from a same-named shadow. */
     {
-        int rvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        int rvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->ref_param)
-            self->arena->nodes[n].aux = 2;
+            (*runtime::arena::arena_node(self->arena, n)).aux = 2;
         else if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->out_param)
-            self->arena->nodes[n].aux = 3;
+            (*runtime::arena::arena_node(self->arena, n)).aux = 3;
     }
     self->sup->lex_next();
     /* Phase 31 S23b (L31-23): a view whose container was mutated after
        it was taken is stale. A name followed by `=` is being rebound,
        not read, so it is not a use of the old view. */
     if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("="))
-        && view_use(self, self->arena->nodes[n].text2, runtime::text::pos_new(id_line, id_col)) != 0)
+        && view_use(self, (*runtime::arena::arena_node(self->arena, n)).text2, runtime::text::pos_new(id_line, id_col)) != 0)
         return -1;
     /* Phase 26 fix (SH-64): an identifier that names the current
        template's type parameter is never a value. Type operands were
@@ -5414,16 +5414,16 @@ static int pp_ident(struct Expr *self)
        a bare function value, `fnval_ok` -- must reject it. One guard at
        the shared entry covers them all instead of patching each exit;
        without it `return T;` emitted the raw `T`. */
-    if (self->in_generic && expr_generic_param(self, self->arena->nodes[n].text2)) {
+    if (self->in_generic && expr_generic_param(self, (*runtime::arena::arena_node(self->arena, n)).text2)) {
         return self->sup->fail(runtime::text::ct_internf(
             "type parameter '%s' cannot be used as a value",
-            self->arena->nodes[n].text2));
+            (*runtime::arena::arena_node(self->arena, n)).text2));
     }
     /* Phase 26: `name<type>(...)` names a generic instance. Only a name
        the symbol table already holds as a template enters this branch,
        so `a < b` on a variable stays a comparison (D26-1/D26-3). */
     if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
-        int gfi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
+        int gfi = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (gfi >= 0 && frontend::sym::sym_fn_at(self->sym, gfi)->ntparams == 1) {
             const char *targ;
             int gi;
@@ -5441,8 +5441,8 @@ static int pp_ident(struct Expr *self)
             self->sup->lex_next();
             gi = self->generic_instance(gfi, targ, runtime::text::pos_new(id_line, id_col));
             if (gi < 0) return -1;
-            self->arena->nodes[n].text2 = runtime::text::ct_intern(self->sym->ginsts[gi].cname);
-            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(self->sym->ginsts[gi].cname);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
         }
     }
     {
@@ -5471,13 +5471,13 @@ static int pf_dollar(struct Expr *self, int n)
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' is only allowed in a statement expression (PH-76)",
             self->sup->mem->path);
-    if (n < 0 || (self->arena->nodes[n].kind != N_CALL
-                  && self->arena->nodes[n].kind != N_MCALL))
+    if (n < 0 || ((*runtime::arena::arena_node(self->arena, n)).kind != N_CALL
+                  && (*runtime::arena::arena_node(self->arena, n)).kind != N_MCALL))
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' must follow a method call (PH-76)",
             self->sup->mem->path);
-    if (self->arena->nodes[n].kind == N_MCALL
-        && (self->arena->nodes[n].aux == 5 || self->arena->nodes[n].aux == 6))
+    if ((*runtime::arena::arena_node(self->arena, n)).kind == N_MCALL
+        && ((*runtime::arena::arena_node(self->arena, n)).aux == 5 || (*runtime::arena::arena_node(self->arena, n)).aux == 6))
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
             self->sup->mem->path);
@@ -5525,17 +5525,17 @@ static int pf_dollar(struct Expr *self, int n)
     }
     mv = self->sup->new_node(N_VAR);
     if (mv < 0) return -1;
-    self->arena->nodes[mv].text2 = runtime::text::ct_intern(mname);
-    if (!self->arena->nodes[mv].text2) return self->sup->fail("out of memory");
-    self->arena->nodes[mv].line = dl;
-    self->arena->nodes[mv].num = dc;
+    (*runtime::arena::arena_node(self->arena, mv)).text2 = runtime::text::ct_intern(mname);
+    if (!(*runtime::arena::arena_node(self->arena, mv)).text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, mv)).line = dl;
+    (*runtime::arena::arena_node(self->arena, mv)).num = dc;
     mas = self->sup->new_node(N_ASSIGN);
     if (mas < 0) return -1;
-    self->arena->nodes[mas].a = mv;
-    self->arena->nodes[mas].b = n;
-    self->arena->nodes[mas].aux = 0;
-    self->arena->nodes[mas].line = dl;
-    self->arena->nodes[mas].num = dc;
+    (*runtime::arena::arena_node(self->arena, mas)).a = mv;
+    (*runtime::arena::arena_node(self->arena, mas)).b = n;
+    (*runtime::arena::arena_node(self->arena, mas)).aux = 0;
+    (*runtime::arena::arena_node(self->arena, mas)).line = dl;
+    (*runtime::arena::arena_node(self->arena, mas)).num = dc;
     {
         long mh = self->mat_state & 0x1FFFFFL;
         long mt = (self->mat_state >> 21) & 0x1FFFFFL;
@@ -5544,7 +5544,7 @@ static int pf_dollar(struct Expr *self, int n)
                               | ((long)(mas + 1))
                               | ((long)(mas + 1) << 21);
         } else {
-            self->arena->nodes[(int)(mt - 1)].next = mas;
+            (*runtime::arena::arena_node(self->arena, (int)(mt - 1))).next = mas;
             self->mat_state = (self->mat_state & (1L << 62))
                               | mh | ((long)(mas + 1) << 21);
         }
@@ -5564,8 +5564,8 @@ static int pf_subscript(struct Expr *self, int n)
     int svi = -1;
     int s_slice = 0;
     int s_array = 0;
-    if (n >= 0 && self->arena->nodes[n].kind == N_VAR) {
-        svi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+    if (n >= 0 && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+        svi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (svi >= 0) {
             s_slice = frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice;
             s_array = frontend::sym::sym_scope_var_at(self->sym, svi)->is_array && !s_slice
@@ -5598,11 +5598,11 @@ static int pf_subscript(struct Expr *self, int n)
                run time by `_ct_slice_range` instead. */
             if (s_array) {
                 int an = slice_array_len(frontend::sym::sym_scope_var_at(self->sym, svi)->dims);
-                if (an >= 0 && self->arena->nodes[idx].kind == N_NUM) {
-                    int lo = (int)self->arena->nodes[idx].num;
+                if (an >= 0 && (*runtime::arena::arena_node(self->arena, idx)).kind == N_NUM) {
+                    int lo = (int)(*runtime::arena::arena_node(self->arena, idx)).num;
                     int hv = (hi < 0) ? an
-                             : (self->arena->nodes[hi].kind == N_NUM
-                                ? (int)self->arena->nodes[hi].num : -1);
+                             : ((*runtime::arena::arena_node(self->arena, hi)).kind == N_NUM
+                                ? (int)(*runtime::arena::arena_node(self->arena, hi)).num : -1);
                     if (hv >= 0 && (lo < 0 || hv < lo || hv > an)) {
                         char semsg[MAX_TEXT + 96];
                         snprintf(semsg, sizeof semsg,
@@ -5615,16 +5615,16 @@ static int pf_subscript(struct Expr *self, int n)
             }
             m = self->sup->new_node(N_SLICE_RANGE);
             if (m < 0) return -1;
-            self->arena->nodes[m].text = runtime::text::ct_intern(selem);
-            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-            self->arena->nodes[m].text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->sym, svi)->cname);
-            if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[m].aux = s_array ? 1 : 2;
-            self->arena->nodes[m].a = n;
-            self->arena->nodes[m].b = idx;
-            self->arena->nodes[m].c = hi;
-            self->arena->nodes[m].line = bl;
-            self->arena->nodes[m].num = bc;
+            (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(selem);
+            if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->sym, svi)->cname);
+            if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).aux = s_array ? 1 : 2;
+            (*runtime::arena::arena_node(self->arena, m)).a = n;
+            (*runtime::arena::arena_node(self->arena, m)).b = idx;
+            (*runtime::arena::arena_node(self->arena, m)).c = hi;
+            (*runtime::arena::arena_node(self->arena, m)).line = bl;
+            (*runtime::arena::arena_node(self->arena, m)).num = bc;
             return m;
         }
         if (!s_slice)
@@ -5633,17 +5633,17 @@ static int pf_subscript(struct Expr *self, int n)
         m = self->sup->new_node(N_SLICE_INDEX);
         if (m < 0) return -1;
         if (sc) {
-                self->arena->nodes[m].text = runtime::text::ct_internf("const %s", selem);
-                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_internf("const %s", selem);
+                if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
         }
         else
-            self->arena->nodes[m].text = runtime::text::ct_intern(selem);
-            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-        self->arena->nodes[m].aux = sc;
-        self->arena->nodes[m].a = n;
-        self->arena->nodes[m].b = idx;
-        self->arena->nodes[m].line = bl;
-        self->arena->nodes[m].num = bc;
+            (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(selem);
+            if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).aux = sc;
+        (*runtime::arena::arena_node(self->arena, m)).a = n;
+        (*runtime::arena::arena_node(self->arena, m)).b = idx;
+        (*runtime::arena::arena_node(self->arena, m)).line = bl;
+        (*runtime::arena::arena_node(self->arena, m)).num = bc;
         return m;
     }
     /* Phase 31 O3: `v[i]` is `v.get(i)` and `m[k]` is `m.get(k)`.
@@ -5675,11 +5675,11 @@ static int pf_subscript(struct Expr *self, int n)
     }
     if (sugar) return pf_subscript_sugar(self, n, bty);
     if (known && bd == 0 && strchr(bty, '*') != 0 && n >= 0
-        && self->arena->nodes[n].kind == N_MCALL
-        && self->arena->nodes[n].line > 0
-        && self->arena->nodes[n].num > 0
-        && (strcmp(self->arena->nodes[n].text2, "get") == 0
-            || strcmp(self->arena->nodes[n].text2, "at") == 0))
+        && (*runtime::arena::arena_node(self->arena, n)).kind == N_MCALL
+        && (*runtime::arena::arena_node(self->arena, n)).line > 0
+        && (*runtime::arena::arena_node(self->arena, n)).num > 0
+        && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "get") == 0
+            || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "at") == 0))
         return pf_subscript_nested(self, n, bty);
     if (known && bd == 0 && strchr(bty, '*') == 0
         && self->sup->is_iface_type_text(bty, &trname))
@@ -5699,8 +5699,8 @@ static int pf_subscript(struct Expr *self, int n)
     if (self->sup->expect("]") != 0) return -1;
     m = self->sup->new_node(N_INDEX);
     if (m < 0) return -1;
-    self->arena->nodes[m].a = n;
-    self->arena->nodes[m].b = idx;
+    (*runtime::arena::arena_node(self->arena, m)).a = n;
+    (*runtime::arena::arena_node(self->arena, m)).b = idx;
     return m;
 }
 
@@ -5716,32 +5716,32 @@ static int pf_subscript_sugar(struct Expr *self, int n, const char *bty)
     if (self->sup->expect("]") != 0) return -1;
     m = self->sup->new_node(N_MCALL);
     if (m < 0) return -1;
-    self->arena->nodes[m].aux = 9;
+    (*runtime::arena::arena_node(self->arena, m)).aux = 9;
     /* L31-3/4: a write form points at the subscript itself */
-    self->arena->nodes[m].line = bl;
-    self->arena->nodes[m].num = bc;
-    self->arena->nodes[m].text = runtime::text::ct_intern(bty);
-    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
-    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-    self->arena->nodes[m].a = n;
-    self->arena->nodes[m].b = idx;
+    (*runtime::arena::arena_node(self->arena, m)).line = bl;
+    (*runtime::arena::arena_node(self->arena, m)).num = bc;
+    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(bty);
+    if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_internf("get");
+    if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).a = n;
+    (*runtime::arena::arena_node(self->arena, m)).b = idx;
     /* A call receiver is an rvalue: the emitter names it in a
        temporary before taking its address. The result type is
        read here, while local names still resolve (`fp()`), and
        left on the call node for that materialisation. */
     rt = n;
-    while (rt >= 0 && (self->arena->nodes[rt].kind == N_MEMBER
-                       || self->arena->nodes[rt].kind == N_ARROW))
-        rt = self->arena->nodes[rt].a;
-    if (rt >= 0 && self->arena->nodes[rt].kind == N_CALL
-        && !self->arena->nodes[rt].text[0]) {
+    while (rt >= 0 && ((*runtime::arena::arena_node(self->arena, rt)).kind == N_MEMBER
+                       || (*runtime::arena::arena_node(self->arena, rt)).kind == N_ARROW))
+        rt = (*runtime::arena::arena_node(self->arena, rt)).a;
+    if (rt >= 0 && (*runtime::arena::arena_node(self->arena, rt)).kind == N_CALL
+        && !(*runtime::arena::arena_node(self->arena, rt)).text[0]) {
         const char *rty;
         rd2 = 0;
         rty = self->static_ctype_text(rt, &rd2, 0);
         if (rty && rd2 == 0)
-            self->arena->nodes[rt].text = rty;
-        if (!self->arena->nodes[rt].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, rt)).text = rty;
+        if (!(*runtime::arena::arena_node(self->arena, rt)).text) return self->sup->fail("out of memory");
     }
     return m;
 }
@@ -5763,8 +5763,8 @@ static int pf_subscript_nested(struct Expr *self, int n, const char *bty)
     pty = runtime::text::ct_intern_len(bty, (int)pl);
     if (!pty) return self->sup->fail("out of memory");
     pointee_map = strncmp(pty, "struct Map_", 11) == 0 ? 1 : 0;
-    recv_map = strncmp(self->arena->nodes[n].text, "struct Map_", 11) == 0
-               || strncmp(self->arena->nodes[n].text, "Map_", 4) == 0;
+    recv_map = strncmp((*runtime::arena::arena_node(self->arena, n)).text, "struct Map_", 11) == 0
+               || strncmp((*runtime::arena::arena_node(self->arena, n)).text, "Map_", 4) == 0;
     if (star && strchr(pty, '*') == 0
         && (pointee_map || strncmp(pty, "struct Vec_", 11) == 0)) {
         bl = self->lex->tokline;
@@ -5775,7 +5775,7 @@ static int pf_subscript_nested(struct Expr *self, int n, const char *bty)
         if (self->sup->expect("]") != 0) return -1;
         d = self->sup->new_node(N_DEREF);
         if (d < 0) return -1;
-        self->arena->nodes[d].a = n;
+        (*runtime::arena::arena_node(self->arena, d)).a = n;
         /* A Map receiver creates the missing entry so the
            outer call (read `at` / write `put`) has a live
            handle; a Vec receiver keeps `get`, whose
@@ -5786,20 +5786,20 @@ static int pf_subscript_nested(struct Expr *self, int n, const char *bty)
            Map's `get` pointer is the read shape the sugar has
            always had. */
         if (recv_map) {
-                self->arena->nodes[n].text2 = runtime::text::ct_internf("at");
-                if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_internf("at");
+                if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
         }
         m = self->sup->new_node(N_MCALL);
         if (m < 0) return -1;
-        self->arena->nodes[m].aux = 9;
-        self->arena->nodes[m].line = bl;
-        self->arena->nodes[m].num = bc;
-        self->arena->nodes[m].text = runtime::text::ct_intern(pty);
-        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-        self->arena->nodes[m].text2 = runtime::text::ct_intern(pointee_map ? "at" : "get");
-        if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[m].a = d;
-        self->arena->nodes[m].b = idx;
+        (*runtime::arena::arena_node(self->arena, m)).aux = 9;
+        (*runtime::arena::arena_node(self->arena, m)).line = bl;
+        (*runtime::arena::arena_node(self->arena, m)).num = bc;
+        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(pty);
+        if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_intern(pointee_map ? "at" : "get");
+        if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).a = d;
+        (*runtime::arena::arena_node(self->arena, m)).b = idx;
         return m;
     }
     return n;
@@ -5841,15 +5841,15 @@ static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
               || self->lex->tok_is("--"));
     m = self->sup->new_node(N_MCALL);
     if (m < 0) return -1;
-    self->arena->nodes[m].aux = 3;
-    self->arena->nodes[m].line = bl;
-    self->arena->nodes[m].num = bc;
-    self->arena->nodes[m].text = runtime::text::ct_intern(trname);
-    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
-    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-    self->arena->nodes[m].a = n;
-    self->arena->nodes[m].b = idx;
+    (*runtime::arena::arena_node(self->arena, m)).aux = 3;
+    (*runtime::arena::arena_node(self->arena, m)).line = bl;
+    (*runtime::arena::arena_node(self->arena, m)).num = bc;
+    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(trname);
+    if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_internf("get");
+    if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).a = n;
+    (*runtime::arena::arena_node(self->arena, m)).b = idx;
     if (!wop
         && self->iface_index_method(trname, "get", 1, idx, runtime::text::pos_new(bl, bc), 0, m) != 0)
         return -1;
@@ -5858,15 +5858,15 @@ static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
        result type is read here, while locals still resolve. */
     {
         int rt3 = n;
-        while (rt3 >= 0 && (self->arena->nodes[rt3].kind == N_MEMBER
-                            || self->arena->nodes[rt3].kind == N_ARROW))
-            rt3 = self->arena->nodes[rt3].a;
-        if (rt3 >= 0 && self->arena->nodes[rt3].kind == N_CALL
-            && !self->arena->nodes[rt3].text[0]) {
+        while (rt3 >= 0 && ((*runtime::arena::arena_node(self->arena, rt3)).kind == N_MEMBER
+                            || (*runtime::arena::arena_node(self->arena, rt3)).kind == N_ARROW))
+            rt3 = (*runtime::arena::arena_node(self->arena, rt3)).a;
+        if (rt3 >= 0 && (*runtime::arena::arena_node(self->arena, rt3)).kind == N_CALL
+            && !(*runtime::arena::arena_node(self->arena, rt3)).text[0]) {
             const char *rty3 = self->static_ctype_text(rt3, &rd3, 0);
             if (rty3 && rd3 == 0)
-                self->arena->nodes[rt3].text = rty3;
-            if (!self->arena->nodes[rt3].text)
+                (*runtime::arena::arena_node(self->arena, rt3)).text = rty3;
+            if (!(*runtime::arena::arena_node(self->arena, rt3)).text)
                 return self->sup->fail("out of memory");
         }
     }
@@ -5912,15 +5912,15 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
     }
     m = self->sup->new_node(N_MCALL);
     if (m < 0) return -1;
-    self->arena->nodes[m].aux = 9;
-    self->arena->nodes[m].line = bl;
-    self->arena->nodes[m].num = bc;
-    self->arena->nodes[m].text = runtime::text::ct_intern(bty);
-    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
-    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-    self->arena->nodes[m].a = n;
-    self->arena->nodes[m].b = idx;
+    (*runtime::arena::arena_node(self->arena, m)).aux = 9;
+    (*runtime::arena::arena_node(self->arena, m)).line = bl;
+    (*runtime::arena::arena_node(self->arena, m)).num = bc;
+    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(bty);
+    if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_internf("get");
+    if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).a = n;
+    (*runtime::arena::arena_node(self->arena, m)).b = idx;
     /* D-028: select by the key's static type and record the
        C-symbol suffix on this node (empty for a unique name).
        A `]` followed by a plain `=` means the statement write
@@ -5933,17 +5933,17 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
         if (gm < 0 && gm != -2) return -1;
     }
     rt = n;
-    while (rt >= 0 && (self->arena->nodes[rt].kind == N_MEMBER
-                       || self->arena->nodes[rt].kind == N_ARROW))
-        rt = self->arena->nodes[rt].a;
-    if (rt >= 0 && self->arena->nodes[rt].kind == N_CALL
-        && !self->arena->nodes[rt].text[0]) {
+    while (rt >= 0 && ((*runtime::arena::arena_node(self->arena, rt)).kind == N_MEMBER
+                       || (*runtime::arena::arena_node(self->arena, rt)).kind == N_ARROW))
+        rt = (*runtime::arena::arena_node(self->arena, rt)).a;
+    if (rt >= 0 && (*runtime::arena::arena_node(self->arena, rt)).kind == N_CALL
+        && !(*runtime::arena::arena_node(self->arena, rt)).text[0]) {
         const char *rty;
         rd2 = 0;
         rty = self->static_ctype_text(rt, &rd2, 0);
         if (rty && rd2 == 0)
-            self->arena->nodes[rt].text = rty;
-        if (!self->arena->nodes[rt].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, rt)).text = rty;
+        if (!(*runtime::arena::arena_node(self->arena, rt)).text) return self->sup->fail("out of memory");
     }
     return m;
 }
@@ -5958,12 +5958,12 @@ static int pf_member(struct Expr *self, int n)
        left-value value receiver goes through `->` (the promoted
        variable is a pointer in both cases). */
     if (!arrow) {
-        if (self->arena->nodes[n].kind == N_INTO_SELF
-            && self->arena->nodes[n].aux == 1) {
-            int ow = self->arena->nodes[n].num;
-            if (ow >= 0 && self->arena->nodes[ow].aux != 3) arrow = 1;
-        } else if (self->arena->nodes[n].kind == N_INTO
-                   && self->arena->nodes[n].aux == 1) {
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_INTO_SELF
+            && (*runtime::arena::arena_node(self->arena, n)).aux == 1) {
+            int ow = (*runtime::arena::arena_node(self->arena, n)).num;
+            if (ow >= 0 && (*runtime::arena::arena_node(self->arena, ow)).aux != 3) arrow = 1;
+        } else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_INTO
+                   && (*runtime::arena::arena_node(self->arena, n)).aux == 1) {
             /* §2.8: a pointer receiver keeps its `->` spelling
                after the block (`f(...) into { … }.close()`). */
             arrow = 1;
@@ -6020,8 +6020,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        range answers 0) and is resolved before trait-method
        dispatch; a slice has no vtable. */
     if (!arrow && strcmp(fname, "get") == 0
-        && n >= 0 && self->arena->nodes[n].kind == N_VAR) {
-        int gvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        && n >= 0 && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+        int gvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (gvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, gvi)->is_slice) {
             const char *gelem;
             self->sup->note_slice();
@@ -6033,23 +6033,23 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             if (m < 0) return -1;
             gelem = frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_elem;
             if (frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_const) {
-                    self->arena->nodes[m].text = runtime::text::ct_internf("const %s", gelem);
-                    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_internf("const %s", gelem);
+                    if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
             }
             else
-                self->arena->nodes[m].text = runtime::text::ct_intern(gelem);
-                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-            self->arena->nodes[m].aux = frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_const;
-            self->arena->nodes[m].a = n;
-            self->arena->nodes[m].b = args;
-            self->arena->nodes[m].line = mline;
-            self->arena->nodes[m].num = mcol;
+                (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(gelem);
+                if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).aux = frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_const;
+            (*runtime::arena::arena_node(self->arena, m)).a = n;
+            (*runtime::arena::arena_node(self->arena, m)).b = args;
+            (*runtime::arena::arena_node(self->arena, m)).line = mline;
+            (*runtime::arena::arena_node(self->arena, m)).num = mcol;
             return m;
         }
     }
     /* PH-53 L53-7: a method call whose receiver is an optional
        chain is not supported (evaluation count undefined). */
-    if (self->arena->nodes[n].kind == N_OPT)
+    if ((*runtime::arena::arena_node(self->arena, n)).kind == N_OPT)
         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
             "optional method calls are not supported; assign the receiver to a variable first",
             self->sup->mem->path);
@@ -6063,9 +6063,9 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     if (!arrow && r2_plain_literal(self, n)
         && strcmp(fname, "format") == 0) {
         int tn;
-        int tline = self->arena->nodes[n].line;
-        int tcol = self->arena->nodes[n].attr > 0
-                   ? self->arena->nodes[n].attr : mcol;
+        int tline = (*runtime::arena::arena_node(self->arena, n)).line;
+        int tcol = (*runtime::arena::arena_node(self->arena, n)).attr > 0
+                   ? (*runtime::arena::arena_node(self->arena, n)).attr : mcol;
         if (args != 0) {
             tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                 "format() takes no arguments; move the value into a '{...}' placeholder",
@@ -6084,14 +6084,14 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
         }
         tn = self->sup->new_node(N_BLOCK);
         if (tn < 0) return -1;
-        self->arena->nodes[tn].a = n;
-        self->arena->nodes[tn].aux = 1;
-        self->arena->nodes[tn].text2 = runtime::text::ct_intern(fname);
-        if (!self->arena->nodes[tn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[tn].text4 = runtime::text::ct_intern("_ct_template_format");
-        if (!self->arena->nodes[tn].text4) return self->sup->fail("out of memory");
-        self->arena->nodes[tn].line = tline;
-        self->arena->nodes[tn].num = tcol;
+        (*runtime::arena::arena_node(self->arena, tn)).a = n;
+        (*runtime::arena::arena_node(self->arena, tn)).aux = 1;
+        (*runtime::arena::arena_node(self->arena, tn)).text2 = runtime::text::ct_intern(fname);
+        if (!(*runtime::arena::arena_node(self->arena, tn)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, tn)).text4 = runtime::text::ct_intern("_ct_template_format");
+        if (!(*runtime::arena::arena_node(self->arena, tn)).text4) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, tn)).line = tline;
+        (*runtime::arena::arena_node(self->arena, tn)).num = tcol;
         n = self->template_expand(tn);
         if (n < 0) return -1;
     return n;
@@ -6115,8 +6115,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
            miss. `Str` is a struct, so its methods are
            inherent. */
         if (self->inst_inherent_method("struct Str", fname) < 0) {
-            tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, self->arena->nodes[n].attr > 0
-                    ? self->arena->nodes[n].attr : mcol),
+            tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).attr > 0
+                    ? (*runtime::arena::arena_node(self->arena, n)).attr : mcol),
                 tool::sh::ct_scratch_fmt(
                     "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
                     fname),
@@ -6126,24 +6126,24 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     }
     m = self->sup->new_node(N_MCALL);
     if (m < 0) return -1;
-    self->arena->nodes[m].a = n;
-    self->arena->nodes[m].b = (args == 0) ? -1 : args;
-    self->arena->nodes[m].aux = arrow ? 2 : 1;
-    self->arena->nodes[m].text2 = runtime::text::ct_intern(fname);
-    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).a = n;
+    (*runtime::arena::arena_node(self->arena, m)).b = (args == 0) ? -1 : args;
+    (*runtime::arena::arena_node(self->arena, m)).aux = arrow ? 2 : 1;
+    (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_intern(fname);
+    if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
     /* resolve the trait now: locals are out of scope by the time
        the emitter runs. Inside a trait's default body the
        adopting struct is unknown, so a call on `self` names the
        enclosing trait directly. */
     if (self->sym->trait_default[0]
-        && self->arena->nodes[n].kind == N_VAR
-        && strcmp(self->arena->nodes[n].text2, "self") == 0) {
+        && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR
+        && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "self") == 0) {
         /* a forward sibling call (`a` calling a later `b`) is
            legal, so the trait name is recorded without looking
            the method up; the cycle check runs after the whole
            trait has been parsed. */
-        self->arena->nodes[m].text = runtime::text::ct_intern(self->sym->trait_default);
-        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(self->sym->trait_default);
+        if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
     } else if (self->sup->expr_type_text(n, &rtype) == 0) {
         size_t il;
         int piface = 0;
@@ -6186,7 +6186,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     /* No trait answered: a function-pointer field called directly is the
        callee itself, so `o.add(2, 3)` is a call through `o.add` -- the shape
        `p(x)` takes, but with a member node as the callee (D-4). */
-    if (!self->arena->nodes[m].text[0] && self->fnptr_field(rtype, fname)) {
+    if (!(*runtime::arena::arena_node(self->arena, m)).text[0] && self->fnptr_field(rtype, fname)) {
         if (pf_call_fnptr(self, n, m, fname, args, mline, mcol,
                           arrow) != 0)
             return -1;
@@ -6195,8 +6195,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        (`map ... for type char *`). Keep the call as an N_MCALL, record the
        receiver's static type (locals are gone by emit time) and let the
        emitter match it against the visible static maps. */
-    if (!self->arena->nodes[m].text[0]
-        && self->arena->nodes[m].kind == N_MCALL) {
+    if (!(*runtime::arena::arena_node(self->arena, m)).text[0]
+        && (*runtime::arena::arena_node(self->arena, m)).kind == N_MCALL) {
         if (pf_call_static(self, n, m, fname, args, rtype, mline, mcol) != 0)
             return -1;
     }
@@ -6207,9 +6207,9 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        through a function-pointer field (`kind` became N_CALL) are
        all unknown here and pass. `arity_check` only reports, so the
        generated call is unchanged. */
-    if (self->arena->nodes[m].kind == N_MCALL
-        && self->arena->nodes[m].text[0]) {
-        int t = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[m].text);
+    if ((*runtime::arena::arena_node(self->arena, m)).kind == N_MCALL
+        && (*runtime::arena::arena_node(self->arena, m)).text[0]) {
+        int t = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, m)).text);
         if (t >= 0) {
             int mi;
             for (mi = 0; mi < self->sym->traits[t].nm; mi++)
@@ -6234,7 +6234,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             /* a static recipe must still agree on the count: the
                surplus is only legal when the recipe forwards it */
             if (mi < self->sym->traits[t].nm
-                && self->map_arity(runtime::text::pos_new(mline, mcol), self->arena->nodes[m].text,
+                && self->map_arity(runtime::text::pos_new(mline, mcol), (*runtime::arena::arena_node(self->arena, m)).text,
                                    fname, arg_count(self->arena, args)
                                          + self->closure_arg_count(args)) != 0)
                 return -1;
@@ -6246,20 +6246,20 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                 int pair_ok = (mi < self->sym->traits[t].nm
                                && self->sym->traits[t].m[mi].nparams == 2
                                && strstr(self->sym->traits[t].m[mi].type_at(1), "void *"));
-                for (ca = args; ca >= 0; ca = self->arena->nodes[ca].next) {
+                for (ca = args; ca >= 0; ca = (*runtime::arena::arena_node(self->arena, ca)).next) {
                     int is_cl = 0, clnode = -1;
-                    if (self->arena->nodes[ca].kind == N_CLOSURE) {
+                    if ((*runtime::arena::arena_node(self->arena, ca)).kind == N_CLOSURE) {
                         is_cl = 1;
                         clnode = ca;
-                    } else if (self->arena->nodes[ca].kind == N_VAR) {
-                        int cv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[ca].text2);
+                    } else if ((*runtime::arena::arena_node(self->arena, ca)).kind == N_VAR) {
+                        int cv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, ca)).text2);
                         if (cv >= 0 && frontend::sym::sym_scope_var_at(self->sym, cv)->is_closure) is_cl = 1;
                     }
                     if (!is_cl) continue;
                     if (clnode >= 0 && pair_ok
                         && mi < self->sym->traits[t].nm) {
                         if (closure_match(self,
-                                (int)self->arena->nodes[clnode].num,
+                                (int)(*runtime::arena::arena_node(self->arena, clnode)).num,
                                 self->sym->traits[t].m[mi].type_at(0), 1, 1) != 0)
                             return -1;
                         continue;
@@ -6279,7 +6279,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                                               "", runtime::text::pos_new(mline, mcol), (const char *)0);
                 if (na < 0) return -1;
                 args = na;
-                self->arena->nodes[m].b = (args == 0) ? -1 : args;
+                (*runtime::arena::arena_node(self->arena, m)).b = (args == 0) ? -1 : args;
             }
             /* 19.2: the argument types against the resolved trait
                method, same rules as a function call. LANG-40 runs
@@ -6292,7 +6292,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                                              runtime::text::pos_new(mline, mcol));
                     if (na < 0) return -1;
                     args = na;
-                    self->arena->nodes[m].b = args;
+                    (*runtime::arena::arena_node(self->arena, m)).b = args;
                 }
                 if (self->argtype_check(runtime::text::pos_new(mline, mcol), fname, args, -1, t, mi) != 0)
                     return -1;
@@ -6308,7 +6308,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                             self->sym->traits[t].m[mi].ann_at(mai),
                             self->sym->traits[t].m[mi].type_at(mai)) != 0)
                         return -1;
-                    ma = self->arena->nodes[ma].next;
+                    ma = (*runtime::arena::arena_node(self->arena, ma)).next;
                     mai++;
                 }
             }
@@ -6357,7 +6357,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
                                       "", runtime::text::pos_new(mline, mcol), (const char *)0);
         if (na < 0) return -1;
         args = na;
-        self->arena->nodes[m].b = (args == 0) ? -1 : args;
+        (*runtime::arena::arena_node(self->arena, m)).b = (args == 0) ? -1 : args;
     }
     /* LANG-40: the bounded trait's named formals take
        the same `String`/literal -> `Str` binding the
@@ -6367,7 +6367,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
                                  runtime::text::pos_new(mline, mcol));
         if (na < 0) return -1;
         args = na;
-        self->arena->nodes[m].b = args;
+        (*runtime::arena::arena_node(self->arena, m)).b = args;
     }
     if (self->argtype_check(runtime::text::pos_new(mline, mcol), fname, args, -1, bt, bmi) != 0)
         return -1;
@@ -6381,13 +6381,13 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
                     self->sym->traits[bt].m[bmi].ann_at(bai),
                     self->sym->traits[bt].m[bmi].type_at(bai)) != 0)
                 return -1;
-            ba = self->arena->nodes[ba].next;
+            ba = (*runtime::arena::arena_node(self->arena, ba)).next;
             bai++;
         }
     }
-    self->arena->nodes[m].aux = arrow ? 8 : 7;
-    self->arena->nodes[m].text = runtime::text::ct_intern(self->in_generic_bound);
-    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).aux = arrow ? 8 : 7;
+    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(self->in_generic_bound);
+    if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
     *args_in = args;
     return 0;
 }
@@ -6414,8 +6414,8 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                          || strcmp(fname, "set") == 0
                          || strcmp(fname, "put") == 0
                          || strcmp(fname, "push") == 0)
-                        && self->arena->nodes[n].kind == N_VAR
-                        && iter_hit(self, self->arena->nodes[n].text2))
+                        && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR
+                        && iter_hit(self, (*runtime::arena::arena_node(self->arena, n)).text2))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "cannot mutate the container being iterated; take a copy or collect the indices first",
                             self->sup->mem->path);
@@ -6425,8 +6425,8 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
          || strcmp(fname, "remove") == 0
          || strcmp(fname, "clear") == 0
          || strcmp(fname, "release") == 0)
-        && self->arena->nodes[n].kind == N_VAR)
-        view_mark(self, self->arena->nodes[n].text2);
+        && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR)
+        view_mark(self, (*runtime::arena::arena_node(self->arena, n)).text2);
                     /* Phase 31 S23a (L31-13 / L31-14): a borrow carries
                        no ownership, so releasing it would free storage
                        the container still owns -- whether the view is
@@ -6446,8 +6446,8 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        the old value over. */
                     if ((strcmp(fname, "release") == 0
                          || strcmp(fname, "drop") == 0)
-                        && self->arena->nodes[n].kind == N_VAR
-                        && self->arena->nodes[n].aux == 2)
+                        && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR
+                        && (*runtime::arena::arena_node(self->arena, n)).aux == 2)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "cannot release through a 'ref' parameter; the callee does not own the handle (assign a new value instead)",
                             self->sup->mem->path);
@@ -6458,8 +6458,8 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        a vtable (D29: `impl` is a new branch, the trait
                        vptr paths are unchanged). */
                     int want = 0, pk;
-                    for (pk = self->arena->nodes[inm].a; pk > 0;
-                         pk = self->arena->nodes[pk].next)
+                    for (pk = (*runtime::arena::arena_node(self->arena, inm)).a; pk > 0;
+                         pk = (*runtime::arena::arena_node(self->arena, pk)).next)
                         want++;
                     /* LANG-32 S3 / D-035 D3.5: a variadic method's
                        tail is exempt from the arity check (`got >=
@@ -6485,15 +6485,15 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                     /* Phase 78 S2b: an inherent method carries its
                        ref/out annotations on its N_PARAM chain. */
                     {
-                        int pi = self->arena->nodes[inm].a;
+                        int pi = (*runtime::arena::arena_node(self->arena, inm)).a;
                         int pia = args;
                         while (pi > 0 && pia > 0) {
                             if (check_refout_arg(self, pia,
-                                    self->arena->nodes[pi].aux,
-                                    self->arena->nodes[pi].text) != 0)
+                                    (*runtime::arena::arena_node(self->arena, pi)).aux,
+                                    (*runtime::arena::arena_node(self->arena, pi)).text) != 0)
                                 return -1;
-                            pi = self->arena->nodes[pi].next;
-                            pia = self->arena->nodes[pia].next;
+                            pi = (*runtime::arena::arena_node(self->arena, pi)).next;
+                            pia = (*runtime::arena::arena_node(self->arena, pia)).next;
                         }
                     }
                     /* LANG-26 / D-020 §6.1: the same out write-back
@@ -6522,11 +6522,11 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                                           || strcmp(fname, "set_err") == 0))
                                 subbase = (const char *)0;
                             int na = bind_outconv_rewrite(self, m, args, 2,
-                                        self->arena->nodes[inm].a, -1,
+                                        (*runtime::arena::arena_node(self->arena, inm)).a, -1,
                                         retm ? retm : "", runtime::text::pos_new(mline, mcol), subbase);
                             if (na < 0) return -1;
                             args = na;
-                            self->arena->nodes[m].b = (args == 0) ? -1 : args;
+                            (*runtime::arena::arena_node(self->arena, m)).b = (args == 0) ? -1 : args;
                         }
                     }
                     /* Phase 32 S7 (L32-6): bind, substitute, judge.
@@ -6545,9 +6545,9 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                             || strcmp(fname, "set") == 0
                             || strcmp(fname, "put") == 0)) {
                         int ai, vi;
-                        for (ai = args; ai > 0; ai = self->arena->nodes[ai].next) {
-                            if (self->arena->nodes[ai].kind != N_VAR) continue;
-                            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[ai].text2);
+                        for (ai = args; ai > 0; ai = (*runtime::arena::arena_node(self->arena, ai)).next) {
+                            if ((*runtime::arena::arena_node(self->arena, ai)).kind != N_VAR) continue;
+                            vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, ai)).text2);
                             if (vi < 0) continue;
                             if (frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop
                                 || frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed)
@@ -6562,14 +6562,14 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        bind is read from the instance, not from the
                        template spelling (`T` / `V`). */
                     {
-                        int pi = self->arena->nodes[inm].a;
+                        int pi = (*runtime::arena::arena_node(self->arena, inm)).a;
                         int ai = args, prev = -1, aidx = 0;
                         while (pi >= 0 && ai > 0) {
                             const char *fty;
                             const char *ftr;
                             int fip = 0;
                             fty = self->inst_subst_type_text(ibase,
-                                                             self->arena->nodes[pi].text);
+                                                             (*runtime::arena::arena_node(self->arena, pi)).text);
                             if (fty) {
                                 /* LANG-22: the storing methods copy the
                                    element into the container; a
@@ -6590,22 +6590,22 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                                     if (boxed < 0) return -1;
                                     if (boxed != ai) {
                                         if (prev < 0) args = boxed;
-                                        else self->arena->nodes[prev].next = boxed;
-                                        self->arena->nodes[boxed].next =
-                                            self->arena->nodes[ai].next;
+                                        else (*runtime::arena::arena_node(self->arena, prev)).next = boxed;
+                                        (*runtime::arena::arena_node(self->arena, boxed)).next =
+                                            (*runtime::arena::arena_node(self->arena, ai)).next;
                                         ai = boxed;
                                     }
                                 }
                             }
                             prev = ai;
-                            ai = self->arena->nodes[ai].next;
-                            pi = self->arena->nodes[pi].next;
+                            ai = (*runtime::arena::arena_node(self->arena, ai)).next;
+                            pi = (*runtime::arena::arena_node(self->arena, pi)).next;
                             aidx++;
                         }
-                        self->arena->nodes[m].b = (args == 0) ? -1 : args;
+                        (*runtime::arena::arena_node(self->arena, m)).b = (args == 0) ? -1 : args;
                     }
-                    self->arena->nodes[m].aux = arrow ? 10 : 9;
-                    self->arena->nodes[m].text = ibase;
+                    (*runtime::arena::arena_node(self->arena, m)).aux = arrow ? 10 : 9;
+                    (*runtime::arena::arena_node(self->arena, m)).text = ibase;
     *args_in = args;
     return 0;
 }
@@ -6622,9 +6622,9 @@ static int pf_call_trait(struct Expr *self, int m, const char *fname, const char
                 if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) ok = 1;
         }
         if (ok) {
-            self->arena->nodes[m].aux = piface ? 4 : 3;
-            self->arena->nodes[m].text = trname;
-            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).aux = piface ? 4 : 3;
+            (*runtime::arena::arena_node(self->arena, m)).text = trname;
+            if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
         }
     } else if ((trtext = frontend::sym::sym_adt_method_trait_text(self->sym, rtype, fname)) != 0) {
         const char *tr2;
@@ -6639,7 +6639,7 @@ static int pf_call_trait(struct Expr *self, int m, const char *fname, const char
                     fname, fname),
                 self->sup->mem->path);
         }
-        self->arena->nodes[m].text = trtext;
+        (*runtime::arena::arena_node(self->arena, m)).text = trtext;
         /* 19.3 (SH-46): a second trait of the same struct
            declaring the method means the bare call keeps
            the first match in `use` order silently (the spec
@@ -6666,13 +6666,13 @@ static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname, int
     int fad = 0;
     mf = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
     if (mf < 0) return -1;
-    self->arena->nodes[mf].a = n;
-    self->arena->nodes[mf].text2 = runtime::text::ct_intern(fname);
-    if (!self->arena->nodes[mf].text2) return self->sup->fail("out of memory");
-    self->arena->nodes[m].kind = N_CALL;
-    self->arena->nodes[m].a = (args == 0) ? -1 : args;
-    self->arena->nodes[m].b = mf;
-    self->arena->nodes[m].aux = 2;
+    (*runtime::arena::arena_node(self->arena, mf)).a = n;
+    (*runtime::arena::arena_node(self->arena, mf)).text2 = runtime::text::ct_intern(fname);
+    if (!(*runtime::arena::arena_node(self->arena, mf)).text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, m)).kind = N_CALL;
+    (*runtime::arena::arena_node(self->arena, m)).a = (args == 0) ? -1 : args;
+    (*runtime::arena::arena_node(self->arena, m)).b = mf;
+    (*runtime::arena::arena_node(self->arena, m)).aux = 2;
     /* SH-115: the call is the member expression, so
        the prototype comes from the field's type --
        the residual path LANG-19 left open. */
@@ -6690,16 +6690,16 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
     const char *it;
     if (!self->sup->is_iface_type_text(rtype, &it)) {
         const char *rt2 = rtype;
-        if (self->arena->nodes[n].kind == N_VAR) {
-            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+            int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
                 rt2 = runtime::text::ct_internf("%s *", rt2);
                 if (!rt2) return self->sup->fail("out of memory");
             }
         }
-        self->arena->nodes[m].aux = 6;
-        self->arena->nodes[m].text = rt2;
-        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).aux = 6;
+        (*runtime::arena::arena_node(self->arena, m)).text = rt2;
+        if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
         /* P20-03: the emitter picks the map, so the
            arity check beside the resolved-method path
            never sees this call. Every visible binding
@@ -6966,13 +6966,13 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
                             self->sup->mem->path);
                     m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
                     if (m < 0) return -1;
-                    self->arena->nodes[m].aux = aux;
-                    self->arena->nodes[m].line = mline;
-                    self->arena->nodes[m].num = mcol;
-                    self->arena->nodes[m].text2 = runtime::text::ct_internf("ptr");
-                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].a = n;
-                    self->arena->nodes[m].b = -1;
+                    (*runtime::arena::arena_node(self->arena, m)).aux = aux;
+                    (*runtime::arena::arena_node(self->arena, m)).line = mline;
+                    (*runtime::arena::arena_node(self->arena, m)).num = mcol;
+                    (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_internf("ptr");
+                    if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, m)).a = n;
+                    (*runtime::arena::arena_node(self->arena, m)).b = -1;
                     return m;
                 }
             }
@@ -6984,9 +6984,9 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
         if (!bm) {
             m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
             if (m < 0) return -1;
-            self->arena->nodes[m].a = n;
-            self->arena->nodes[m].text2 = runtime::text::ct_intern(fname);
-            if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).a = n;
+            (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_intern(fname);
+            if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
         }
     }
     return m;
@@ -7004,9 +7004,9 @@ static int pf_callptr(struct Expr *self, int n)
         if (args < 0) return -1;
         m = self->sup->new_node(N_CALL);
         if (m < 0) return -1;
-        self->arena->nodes[m].a = (args == 0) ? -1 : args;
-        self->arena->nodes[m].b = n;
-        self->arena->nodes[m].aux = 2;
+        (*runtime::arena::arena_node(self->arena, m)).a = (args == 0) ? -1 : args;
+        (*runtime::arena::arena_node(self->arena, m)).b = n;
+        (*runtime::arena::arena_node(self->arena, m)).aux = 2;
         /* SH-115: the callee is an expression, so its spelling
            carries the prototype (`int (*)(int)`); judge the
            actuals the same way a named call judges them. A callee
@@ -7019,12 +7019,12 @@ static int pf_callptr(struct Expr *self, int n)
             ppt = self->static_ctype_text(n, &pad, 0);
             if (ppt && pad == 0) {
                 typed = 1;
-            } else if (self->arena->nodes[n].kind == N_DEREF) {
+            } else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF) {
                 /* `(*p)` where `p` already *is* the function
                    pointer: dereferencing a function pointer
                    yields the same function pointer, so its
                    spelling is the one to judge. */
-                int dn = self->arena->nodes[n].a;
+                int dn = (*runtime::arena::arena_node(self->arena, n)).a;
                 const char *dty;
                 int dad = 0;
                 dty = self->static_ctype_text(dn, &dad, 0);
@@ -7035,12 +7035,12 @@ static int pf_callptr(struct Expr *self, int n)
             }
             if (typed) {
                 lbl = "function pointer";
-                if (self->arena->nodes[n].kind == N_VAR)
-                    lbl = self->arena->nodes[n].text2;
-                else if (self->arena->nodes[n].kind == N_DEREF
-                         && self->arena->nodes[self->arena->nodes[n].a].kind
+                if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR)
+                    lbl = (*runtime::arena::arena_node(self->arena, n)).text2;
+                else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF
+                         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind
                             == N_VAR)
-                    lbl = self->arena->nodes[self->arena->nodes[n].a].text2;
+                    lbl = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2;
                 if (self->chk_callptr_args(ppt, lbl, args, runtime::text::pos_new(pcl, pcc)) != 0)
                     return -1;
             }
@@ -7061,20 +7061,20 @@ struct Expr *expr_get(void)
 int expr_borrow_root(struct Expr *self, int n)
 {
     while (n >= 0) {
-        int k = self->arena->nodes[n].kind;
+        int k = (*runtime::arena::arena_node(self->arena, n)).kind;
         if (k == N_MEMBER || k == N_ARROW || k == N_DEREF) {
-            n = self->arena->nodes[n].a;
+            n = (*runtime::arena::arena_node(self->arena, n)).a;
             continue;
         }
         if (k == N_VAR) {
-            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+            int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             return vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->cview;
         }
         if (k == N_MCALL
-            && (self->arena->nodes[n].aux == 9 || self->arena->nodes[n].aux == 10)
-            && (strcmp(self->arena->nodes[n].text2, "get") == 0
-                || strcmp(self->arena->nodes[n].text2, "entry") == 0)) {
-            const char *ty = self->arena->nodes[n].text;
+            && ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10)
+            && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "get") == 0
+                || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "entry") == 0)) {
+            const char *ty = (*runtime::arena::arena_node(self->arena, n)).text;
             /* SH-102: the receiver is spelled as the template (`Vec<String>`)
                while the method body still sees the type, and as the encoded
                instance (`Vec_String`) once the row exists; either spelling is

@@ -855,15 +855,15 @@ impl StmtMatch for Stmt {
 
         id = self->sup->new_node(N_BIND);
         if (id < 0) return -1;
-        self->arena->nodes[id].aux = form;
-        self->arena->nodes[id].text = text ? text : "";
-        self->arena->nodes[id].text2 = text2 ? text2 : "";
-        self->arena->nodes[id].num = num;
-        self->arena->nodes[id].a = -1;
-        self->arena->nodes[id].b = 0;
-        self->arena->nodes[id].next = -1;
-        self->arena->nodes[id].line = self->lex->tokline;
-        self->arena->nodes[id].num = num;
+        (*runtime::arena::arena_node(self->arena, id)).aux = form;
+        (*runtime::arena::arena_node(self->arena, id)).text = text ? text : "";
+        (*runtime::arena::arena_node(self->arena, id)).text2 = text2 ? text2 : "";
+        (*runtime::arena::arena_node(self->arena, id)).num = num;
+        (*runtime::arena::arena_node(self->arena, id)).a = -1;
+        (*runtime::arena::arena_node(self->arena, id)).b = 0;
+        (*runtime::arena::arena_node(self->arena, id)).next = -1;
+        (*runtime::arena::arena_node(self->arena, id)).line = self->lex->tokline;
+        (*runtime::arena::arena_node(self->arena, id)).num = num;
         return id;
     }
 
@@ -945,7 +945,7 @@ impl StmtMatch for Stmt {
             self->sup->lex_next();
             id = self->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
-            self->arena->nodes[id].b = 1;
+            (*runtime::arena::arena_node(self->arena, id)).b = 1;
             if (pat_sig_add("*")) return -1;
             if (path[0] == 0) pat_root_set(PAT_WILD, -1);
             return id;
@@ -989,7 +989,7 @@ impl StmtMatch for Stmt {
             self->sup->lex_next();
             id = self->pat_desc(PAT_LITERAL, runtime::text::ct_intern(lit), "", val);
             if (id < 0) return -1;
-            self->arena->nodes[id].b = 0;
+            (*runtime::arena::arena_node(self->arena, id)).b = 0;
             snprintf(msgbuf, sizeof msgbuf, "#%ld", val);
             if (pat_sig_add(msgbuf)) return -1;
             if (path[0] != 0) {
@@ -1181,9 +1181,9 @@ impl StmtMatch for Stmt {
                 child = self->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
                 if (child < 0) return -1;
                 if (first < 0) first = child;
-                else self->arena->nodes[last].next = child;
+                else (*runtime::arena::arena_node(self->arena, last)).next = child;
                 last = child;
-                if (!self->arena->nodes[child].b) self->arena->nodes[id].b = 0;
+                if (!(*runtime::arena::arena_node(self->arena, child)).b) (*runtime::arena::arena_node(self->arena, id)).b = 0;
                 else if (i == 0 && adts[adt].variants[v].nfields > 0) {
                     /* keep the flag; a later refutable child clears it */
                 }
@@ -1203,20 +1203,20 @@ impl StmtMatch for Stmt {
             if (adts[adt].variants[v].nfields > 0) {
                 int all = 1;
                 int q;
-                for (q = first; q >= 0; q = self->arena->nodes[q].next) {
-                    if (!self->arena->nodes[q].b) all = 0;
+                for (q = first; q >= 0; q = (*runtime::arena::arena_node(self->arena, q)).next) {
+                    if (!(*runtime::arena::arena_node(self->arena, q)).b) all = 0;
                 }
-                self->arena->nodes[id].b = all;
+                (*runtime::arena::arena_node(self->arena, id)).b = all;
             } else {
-                self->arena->nodes[id].b = 1;
+                (*runtime::arena::arena_node(self->arena, id)).b = 1;
             }
             /* A nested variant pattern is refutable unless the inner ADT has a
                single variant: `One(Val.Leaf(n))` says nothing about the other
                `Val` variants. At the arm root the flag means "covers this
                variant", so the single-variant restriction does not apply. */
             if (path[0] != 0 && adts[adt].nvariants > 1)
-                self->arena->nodes[id].b = 0;
-            self->arena->nodes[id].a = first;
+                (*runtime::arena::arena_node(self->arena, id)).b = 0;
+            (*runtime::arena::arena_node(self->arena, id)).a = first;
             if (pat_sig_add(")")) return -1;
             if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
             return id;
@@ -1334,7 +1334,7 @@ impl StmtMatch for Stmt {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
                                                         self->mem->path);
                     }
-                    if (child >= 0) self->arena->nodes[child].b = 1;
+                    if (child >= 0) (*runtime::arena::arena_node(self->arena, child)).b = 1;
                     if (pat_sig_add("*")) {
                         free(seen);
                         return -1;
@@ -1343,16 +1343,16 @@ impl StmtMatch for Stmt {
                 if (child < 0) { free(seen); return -1; }
                 wrap = self->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
                 if (wrap < 0) { free(seen); return -1; }
-                self->arena->nodes[wrap].a = child;
-                self->arena->nodes[wrap].b = self->arena->nodes[child].b;
-                if (!self->arena->nodes[child].b) any_refutable = 1;
+                (*runtime::arena::arena_node(self->arena, wrap)).a = child;
+                (*runtime::arena::arena_node(self->arena, wrap)).b = (*runtime::arena::arena_node(self->arena, child)).b;
+                if (!(*runtime::arena::arena_node(self->arena, child)).b) any_refutable = 1;
                 snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
                 if (pat_sig_add(msgbuf)) {
                     free(seen);
                     return -1;
                 }
                 if (first < 0) first = wrap;
-                else self->arena->nodes[last].next = wrap;
+                else (*runtime::arena::arena_node(self->arena, last)).next = wrap;
                 last = wrap;
                 if (self->sup->accept(",")) continue;
                 break;
@@ -1371,8 +1371,8 @@ impl StmtMatch for Stmt {
             free(seen);            /* A struct pattern is irrefutable when every field is constrained
                by an irrefutable subpattern; `..` leaves the rest unconstrained
                and is therefore still irrefutable. */
-            self->arena->nodes[id].b = any_refutable ? 0 : 1;
-            self->arena->nodes[id].a = first;
+            (*runtime::arena::arena_node(self->arena, id)).b = any_refutable ? 0 : 1;
+            (*runtime::arena::arena_node(self->arena, id)).a = first;
             if (pat_sig_add("}")) return -1;
             if (path[0] == 0) pat_root_set(PAT_STRUCT, -1);
             return id;
@@ -1383,7 +1383,7 @@ impl StmtMatch for Stmt {
         }
         id = self->pat_desc(PAT_BINDER, bname, type, 0);
         if (id < 0) return -1;
-        self->arena->nodes[id].b = 1;
+        (*runtime::arena::arena_node(self->arena, id)).b = 1;
         {
             const char *bp;
             if (path[0] == 0 && g_pat.is_ptr) bp = "*";
@@ -1452,33 +1452,33 @@ impl StmtMatch for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            self->arena->nodes[bind].text = runtime::text::ct_intern(g_pat.bname[i]);
-            self->arena->nodes[bind].text2 = runtime::text::ct_intern(g_pat.btype[i]);
-            self->arena->nodes[bind].text3 = runtime::text::ct_intern(g_pat.bname[i]);
-            self->arena->nodes[bind].text4 = runtime::text::ct_intern(g_pat.bpath[i]);
-            if (!self->arena->nodes[bind].text || !self->arena->nodes[bind].text2
-                || !self->arena->nodes[bind].text3 || !self->arena->nodes[bind].text4) {
+            (*runtime::arena::arena_node(self->arena, bind)).text = runtime::text::ct_intern(g_pat.bname[i]);
+            (*runtime::arena::arena_node(self->arena, bind)).text2 = runtime::text::ct_intern(g_pat.btype[i]);
+            (*runtime::arena::arena_node(self->arena, bind)).text3 = runtime::text::ct_intern(g_pat.bname[i]);
+            (*runtime::arena::arena_node(self->arena, bind)).text4 = runtime::text::ct_intern(g_pat.bpath[i]);
+            if (!(*runtime::arena::arena_node(self->arena, bind)).text || !(*runtime::arena::arena_node(self->arena, bind)).text2
+                || !(*runtime::arena::arena_node(self->arena, bind)).text3 || !(*runtime::arena::arena_node(self->arena, bind)).text4) {
                 self->sup->pop_scope();
                 return self->sup->fail("out of memory");
             }
-            if (frontend::sym::sym_scope_declare_var(self->sym, self->arena->nodes[bind].text,
-                                       self->arena->nodes[bind].text2) != 0) {
+            if (frontend::sym::sym_scope_declare_var(self->sym, (*runtime::arena::arena_node(self->arena, bind)).text,
+                                       (*runtime::arena::arena_node(self->arena, bind)).text2) != 0) {
                 const char *e = frontend::sym::sym_scope_last_error(self->sym);
                 self->sup->pop_scope();
                 return self->sup->fail(e);
             }
-            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[bind].text);
+            vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, bind)).text);
             if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
-            self->arena->nodes[decl].text = runtime::text::ct_intern(g_pat.btype[i]);
-            self->arena->nodes[decl].text2 = runtime::text::ct_intern(g_pat.bname[i]);
-            self->arena->nodes[decl].aux = 3;
-            self->arena->nodes[decl].a = raw;
-            self->arena->nodes[raw].aux = 0;
-            self->arena->nodes[bind].a = decl;
-            self->arena->nodes[bind].b = raw;
-            self->arena->nodes[bind].next = -1;
+            (*runtime::arena::arena_node(self->arena, decl)).text = runtime::text::ct_intern(g_pat.btype[i]);
+            (*runtime::arena::arena_node(self->arena, decl)).text2 = runtime::text::ct_intern(g_pat.bname[i]);
+            (*runtime::arena::arena_node(self->arena, decl)).aux = 3;
+            (*runtime::arena::arena_node(self->arena, decl)).a = raw;
+            (*runtime::arena::arena_node(self->arena, raw)).aux = 0;
+            (*runtime::arena::arena_node(self->arena, bind)).a = decl;
+            (*runtime::arena::arena_node(self->arena, bind)).b = raw;
+            (*runtime::arena::arena_node(self->arena, bind)).next = -1;
             if (first < 0) first = bind;
-            else self->arena->nodes[last].next = bind;
+            else (*runtime::arena::arena_node(self->arena, last)).next = bind;
             last = bind;
         }
         g_pat.bind_head = first;
@@ -1630,17 +1630,17 @@ impl StmtMatch for Stmt {
         self->sup->lex_next();
         s = self->sup->new_node(N_MATCH);
         if (s < 0) { free(covered); return -1; }
-        self->arena->nodes[s].text = adt >= 0
+        (*runtime::arena::arena_node(self->arena, s)).text = adt >= 0
             ? runtime::text::ct_intern(adts[adt].full) : "";
-        self->arena->nodes[s].text2 = adt >= 0 ? "" : subject;
-        if (!self->arena->nodes[s].text || !self->arena->nodes[s].text2) {
+        (*runtime::arena::arena_node(self->arena, s)).text2 = adt >= 0 ? "" : subject;
+        if (!(*runtime::arena::arena_node(self->arena, s)).text || !(*runtime::arena::arena_node(self->arena, s)).text2) {
             free(covered);
             return self->sup->fail("out of memory");
         }
-        self->arena->nodes[s].aux = (is_ptr ? 1 : 0) | (adt < 0 ? 4 : 0);
-        self->arena->nodes[s].a = e;
-        self->arena->nodes[s].line = line;
-        self->arena->nodes[s].num = col;
+        (*runtime::arena::arena_node(self->arena, s)).aux = (is_ptr ? 1 : 0) | (adt < 0 ? 4 : 0);
+        (*runtime::arena::arena_node(self->arena, s)).a = e;
+        (*runtime::arena::arena_node(self->arena, s)).line = line;
+        (*runtime::arena::arena_node(self->arena, s)).num = col;
         arms = -1;
         tail = -1;
         while (self->lex->tok != T_EOF
@@ -1750,47 +1750,47 @@ impl StmtMatch for Stmt {
             if (body < 0) { free(covered); return -1; }
             arm = self->sup->new_node(N_ARM);
             if (arm < 0) { free(covered); return -1; }
-            self->arena->nodes[arm].num = arm_num;
-            self->arena->nodes[arm].text = arm_name;
-            self->arena->nodes[arm].text2 = arm_sig;
-            self->arena->nodes[arm].text3 = adt >= 0
+            (*runtime::arena::arena_node(self->arena, arm)).num = arm_num;
+            (*runtime::arena::arena_node(self->arena, arm)).text = arm_name;
+            (*runtime::arena::arena_node(self->arena, arm)).text2 = arm_sig;
+            (*runtime::arena::arena_node(self->arena, arm)).text3 = adt >= 0
                 ? runtime::text::ct_intern(adts[adt].full) : "";
-            self->arena->nodes[arm].text4 = arm_conds;
-            if (!self->arena->nodes[arm].text || !self->arena->nodes[arm].text2
-                || !self->arena->nodes[arm].text3 || !self->arena->nodes[arm].text4) {
+            (*runtime::arena::arena_node(self->arena, arm)).text4 = arm_conds;
+            if (!(*runtime::arena::arena_node(self->arena, arm)).text || !(*runtime::arena::arena_node(self->arena, arm)).text2
+                || !(*runtime::arena::arena_node(self->arena, arm)).text3 || !(*runtime::arena::arena_node(self->arena, arm)).text4) {
                 free(covered);
                 return self->sup->fail("out of memory");
             }
-            self->arena->nodes[arm].aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
-            self->arena->nodes[arm].a = arm_bind;
-            self->arena->nodes[arm].b = body;
+            (*runtime::arena::arena_node(self->arena, arm)).aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
+            (*runtime::arena::arena_node(self->arena, arm)).a = arm_bind;
+            (*runtime::arena::arena_node(self->arena, arm)).b = body;
             /* S5: `d` carries the guard expression, -1 when there is none.
                The pattern descriptors stay parse-time only. */
-            self->arena->nodes[arm].d = guard;
-            self->arena->nodes[arm].c = -1;
-            self->arena->nodes[arm].attr = arm_col;
-            self->arena->nodes[arm].line = arm_line;
+            (*runtime::arena::arena_node(self->arena, arm)).d = guard;
+            (*runtime::arena::arena_node(self->arena, arm)).c = -1;
+            (*runtime::arena::arena_node(self->arena, arm)).attr = arm_col;
+            (*runtime::arena::arena_node(self->arena, arm)).line = arm_line;
             if (arms < 0) arms = arm;
-            else self->arena->nodes[tail].next = arm;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = arm;
             tail = arm;
         }
         if (self->sup->expect("}") != 0) { free(covered); return -1; }
-        self->arena->nodes[s].b = arms;
+        (*runtime::arena::arena_node(self->arena, s)).b = arms;
         /* the same complete pattern twice is a mistake even when it is not an
            irrefutable variant arm (e.g. two `Circle(0)` arms) */
-        for (a = arms; a >= 0; a = self->arena->nodes[a].next) {
-            if (self->arena->nodes[a].aux & 1) continue;
-            if (self->arena->nodes[a].d >= 0) continue;   /* guarded arms may repeat */
-            for (b = self->arena->nodes[a].next; b >= 0; b = self->arena->nodes[b].next) {
-                if (self->arena->nodes[b].aux & 1) continue;
-                if (self->arena->nodes[b].d >= 0) continue;
-                if (self->arena->nodes[a].text2 && self->arena->nodes[b].text2
-                    && strcmp(self->arena->nodes[a].text2,
-                              self->arena->nodes[b].text2) == 0) {
+        for (a = arms; a >= 0; a = (*runtime::arena::arena_node(self->arena, a)).next) {
+            if ((*runtime::arena::arena_node(self->arena, a)).aux & 1) continue;
+            if ((*runtime::arena::arena_node(self->arena, a)).d >= 0) continue;   /* guarded arms may repeat */
+            for (b = (*runtime::arena::arena_node(self->arena, a)).next; b >= 0; b = (*runtime::arena::arena_node(self->arena, b)).next) {
+                if ((*runtime::arena::arena_node(self->arena, b)).aux & 1) continue;
+                if ((*runtime::arena::arena_node(self->arena, b)).d >= 0) continue;
+                if ((*runtime::arena::arena_node(self->arena, a)).text2 && (*runtime::arena::arena_node(self->arena, b)).text2
+                    && strcmp((*runtime::arena::arena_node(self->arena, a)).text2,
+                              (*runtime::arena::arena_node(self->arena, b)).text2) == 0) {
                     snprintf(msg, sizeof msg, "duplicate match arm pattern '%s'",
-                             self->arena->nodes[b].text2);
+                             (*runtime::arena::arena_node(self->arena, b)).text2);
                     free(covered);
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[b].line, self->arena->nodes[b].attr), msg, self->mem->path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, b)).line, (*runtime::arena::arena_node(self->arena, b)).attr), msg, self->mem->path);
                 }
             }
         }
@@ -1967,13 +1967,13 @@ impl StmtMatch for Stmt {
         self->sup->lex_next();
         s = self->sup->new_node(N_MATCH);
         if (s < 0) return -1;
-        self->arena->nodes[s].text = runtime::text::ct_intern(adts[adt].full);
-        if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
-        self->arena->nodes[s].aux = is_ptr;
-        self->arena->nodes[s].a = e;
-        self->arena->nodes[s].line = line;
-        self->arena->nodes[s].num = col;
-        self->arena->nodes[s].sflags = self->arena->nodes[s].sflags | 8;  /* expression form */
+        (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(adts[adt].full);
+        if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).aux = is_ptr;
+        (*runtime::arena::arena_node(self->arena, s)).a = e;
+        (*runtime::arena::arena_node(self->arena, s)).line = line;
+        (*runtime::arena::arena_node(self->arena, s)).num = col;
+        (*runtime::arena::arena_node(self->arena, s)).sflags = (*runtime::arena::arena_node(self->arena, s)).sflags | 8;  /* expression form */
         arms = -1;
         tail = -1;
         while (self->lex->tok != T_EOF
@@ -2076,9 +2076,9 @@ impl StmtMatch for Stmt {
                    leaves the block; this slice refuses the combination
                    instead of emitting an assignment after the cleanup. */
                 deferring = 0;
-                for (q = self->arena->nodes[body].a; q >= 0; q = self->arena->nodes[q].next)
-                    if (self->arena->nodes[q].kind == N_DEFER_RUN
-                        || self->arena->nodes[q].kind == N_DELETE)
+                for (q = (*runtime::arena::arena_node(self->arena, body)).a; q >= 0; q = (*runtime::arena::arena_node(self->arena, q)).next)
+                    if ((*runtime::arena::arena_node(self->arena, q)).kind == N_DEFER_RUN
+                        || (*runtime::arena::arena_node(self->arena, q)).kind == N_DELETE)
                         deferring = 1;
                 if (deferring && self->last_yield_count > 0) {
                     if (pushed) self->sup->pop_scope();
@@ -2094,11 +2094,11 @@ impl StmtMatch for Stmt {
                     ytyped = 1;
                 } else {
                     last = -1;
-                    for (q = self->arena->nodes[body].a; q >= 0; q = self->arena->nodes[q].next)
+                    for (q = (*runtime::arena::arena_node(self->arena, body)).a; q >= 0; q = (*runtime::arena::arena_node(self->arena, q)).next)
                         last = q;
-                    if (last >= 0 && (self->arena->nodes[last].kind == N_RET
-                                      || self->arena->nodes[last].kind == N_BREAK
-                                      || self->arena->nodes[last].kind == N_CONT)) {
+                    if (last >= 0 && ((*runtime::arena::arena_node(self->arena, last)).kind == N_RET
+                                      || (*runtime::arena::arena_node(self->arena, last)).kind == N_BREAK
+                                      || (*runtime::arena::arena_node(self->arena, last)).kind == N_CONT)) {
                         yexpr = -1;             /* diverging arm */
                     } else {
                         if (pushed) self->sup->pop_scope();
@@ -2137,7 +2137,7 @@ impl StmtMatch for Stmt {
                     if (pushed) self->sup->pop_scope();
                     return -1;
                 }
-                self->arena->nodes[body].a = -1;
+                (*runtime::arena::arena_node(self->arena, body)).a = -1;
             }
             asg = -1;
             if (yexpr >= 0) {
@@ -2174,21 +2174,21 @@ impl StmtMatch for Stmt {
                         if (pushed) self->sup->pop_scope();
                         return -1;
                     }
-                    self->arena->nodes[tv].text2 = runtime::text::ct_intern("_ct_mres");
-                    if (!self->arena->nodes[tv].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[tv].line = yline;
-                    self->arena->nodes[tv].num = ycol;
-                    self->arena->nodes[asg].a = tv;
-                    self->arena->nodes[asg].b = yexpr;
-                    self->arena->nodes[asg].text = runtime::text::ct_intern(ytype);
-                    if (!self->arena->nodes[asg].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[asg].line = yline;
-                    self->arena->nodes[asg].num = ycol;
+                    (*runtime::arena::arena_node(self->arena, tv)).text2 = runtime::text::ct_intern("_ct_mres");
+                    if (!(*runtime::arena::arena_node(self->arena, tv)).text2) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, tv)).line = yline;
+                    (*runtime::arena::arena_node(self->arena, tv)).num = ycol;
+                    (*runtime::arena::arena_node(self->arena, asg)).a = tv;
+                    (*runtime::arena::arena_node(self->arena, asg)).b = yexpr;
+                    (*runtime::arena::arena_node(self->arena, asg)).text = runtime::text::ct_intern(ytype);
+                    if (!(*runtime::arena::arena_node(self->arena, asg)).text) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, asg)).line = yline;
+                    (*runtime::arena::arena_node(self->arena, asg)).num = ycol;
                     last = -1;
-                    for (i = self->arena->nodes[body].a; i >= 0; i = self->arena->nodes[i].next)
+                    for (i = (*runtime::arena::arena_node(self->arena, body)).a; i >= 0; i = (*runtime::arena::arena_node(self->arena, i)).next)
                         last = i;
-                    if (last < 0) self->arena->nodes[body].a = asg;
-                    else self->arena->nodes[last].next = asg;
+                    if (last < 0) (*runtime::arena::arena_node(self->arena, body)).a = asg;
+                    else (*runtime::arena::arena_node(self->arena, last)).next = asg;
                 }
             }
             arm = self->sup->new_node(N_ARM);
@@ -2196,30 +2196,30 @@ impl StmtMatch for Stmt {
                 if (pushed) self->sup->pop_scope();
                 return -1;
             }
-            self->arena->nodes[arm].aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
-            self->arena->nodes[arm].num = variant;
-            self->arena->nodes[arm].a = bind_head;
-            self->arena->nodes[arm].b = body;
-            self->arena->nodes[arm].c = asg;
-            self->arena->nodes[arm].line = arm_line;
-            self->arena->nodes[arm].attr = arm_col;
-            self->arena->nodes[arm].d = guard;   /* S5: the guard expression, -1 none */
-            self->arena->nodes[arm].text4 = arm_conds;
+            (*runtime::arena::arena_node(self->arena, arm)).aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
+            (*runtime::arena::arena_node(self->arena, arm)).num = variant;
+            (*runtime::arena::arena_node(self->arena, arm)).a = bind_head;
+            (*runtime::arena::arena_node(self->arena, arm)).b = body;
+            (*runtime::arena::arena_node(self->arena, arm)).c = asg;
+            (*runtime::arena::arena_node(self->arena, arm)).line = arm_line;
+            (*runtime::arena::arena_node(self->arena, arm)).attr = arm_col;
+            (*runtime::arena::arena_node(self->arena, arm)).d = guard;   /* S5: the guard expression, -1 none */
+            (*runtime::arena::arena_node(self->arena, arm)).text4 = arm_conds;
             if (variant >= 0) {
-                self->arena->nodes[arm].text = runtime::text::ct_intern(
+                (*runtime::arena::arena_node(self->arena, arm)).text = runtime::text::ct_intern(
                     adts[adt].variants[variant].name);
-                self->arena->nodes[arm].text3 = runtime::text::ct_intern(adts[adt].full);
+                (*runtime::arena::arena_node(self->arena, arm)).text3 = runtime::text::ct_intern(adts[adt].full);
             } else {
-                self->arena->nodes[arm].text = runtime::text::ct_intern(tname);
-                self->arena->nodes[arm].text3 = runtime::text::ct_intern(adts[adt].full);
+                (*runtime::arena::arena_node(self->arena, arm)).text = runtime::text::ct_intern(tname);
+                (*runtime::arena::arena_node(self->arena, arm)).text3 = runtime::text::ct_intern(adts[adt].full);
             }
-            self->arena->nodes[arm].text2 = arm_sig;
-            if (!self->arena->nodes[arm].text || !self->arena->nodes[arm].text2
-                || !self->arena->nodes[arm].text3 || !self->arena->nodes[arm].text4)
+            (*runtime::arena::arena_node(self->arena, arm)).text2 = arm_sig;
+            if (!(*runtime::arena::arena_node(self->arena, arm)).text || !(*runtime::arena::arena_node(self->arena, arm)).text2
+                || !(*runtime::arena::arena_node(self->arena, arm)).text3 || !(*runtime::arena::arena_node(self->arena, arm)).text4)
                 return self->sup->fail("out of memory");
             if (pushed) self->sup->pop_scope();
             if (arms < 0) arms = arm;
-            else self->arena->nodes[tail].next = arm;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = arm;
             tail = arm;
             if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
                 self->sup->lex_next();
@@ -2232,14 +2232,14 @@ impl StmtMatch for Stmt {
             return self->sup->fail("expected ',' or '}' after an expression-match arm");
         }
         if (self->sup->expect("}") != 0) return -1;
-        self->arena->nodes[s].b = arms;
+        (*runtime::arena::arena_node(self->arena, s)).b = arms;
         if (!have_type) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "an expression match needs at least one arm that yields a value",
                 self->mem->path);
         }
-        self->arena->nodes[s].text2 = rtype;
-        if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).text2 = rtype;
+        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         if (!seen_wild) {
             for (i = 0; i < adts[adt].nvariants; i++) {
                 if (covered[i]) continue;

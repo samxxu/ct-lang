@@ -322,12 +322,12 @@ static int check_borrow_param(struct Parser *self, int pnode, struct Pos srcpos)
 {
     int si, vi;
 
-    si = borrow_struct_of(self, self->arena->nodes[pnode].text,
-                          self->arena->nodes[pnode].text3[0] != 0);
+    si = borrow_struct_of(self, (*runtime::arena::arena_node(self->arena, pnode)).text,
+                          (*runtime::arena::arena_node(self->arena, pnode)).text3[0] != 0);
     if (si < 0)
         return tool::diag::ct_sem_error(srcpos,
                                "'borrow' requires a struct pointer parameter", self->mem->path);
-    vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[pnode].text2);
+    vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, pnode)).text2);
     if (vi >= 0) {
         frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed = 1;
         frontend::sym::sym_scope_var_at(self->sym, vi)->is_param = 1;
@@ -380,16 +380,16 @@ static int trait_method_params_match(struct Parser *self, int ti, int mi,
     m = &self->sym->traits[ti].m[mi];
     if (m->nparams != nimpl) return 0;
     for (k = params, pk = 0; k > 0;
-         k = self->arena->nodes[k].next, pk++) {
+         k = (*runtime::arena::arena_node(self->arena, k)).next, pk++) {
         const char *pt = m->type_at(pk);
         if (!pt) return 0;
-        if (self->arena->nodes[k].text3[0]) {
+        if ((*runtime::arena::arena_node(self->arena, k)).text3[0]) {
             const char *jt = runtime::text::ct_intern_join(
-                self->arena->nodes[k].text, self->arena->nodes[k].text3);
+                (*runtime::arena::arena_node(self->arena, k)).text, (*runtime::arena::arena_node(self->arena, k)).text3);
             if (!jt) return 0;
             ik = frontend::type::type_key_text(jt);
         } else {
-            ik = frontend::type::type_key_text(self->arena->nodes[k].text);
+            ik = frontend::type::type_key_text((*runtime::arena::arena_node(self->arena, k)).text);
         }
         if (!ik) return 0;
         {
@@ -520,37 +520,37 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     sig = &self->sym->traits[ti].m[mi];
     pi = 0;
     for (p = sig->pnode; p >= 0;
-         p = self->arena->nodes[p].next, pi++) {
+         p = (*runtime::arena::arena_node(self->arena, p)).next, pi++) {
         /* The signature row is the authoritative annotation (it is what the
            vtable and the definition are emitted from); repair the N_PARAM node
            from it before the body's name references are tagged. */
         {
             int ann = pi < sig->nparams ? sig->ann_at(pi) : 0;
-            if (ann == 2 || ann == 3) self->arena->nodes[p].aux = (char)ann;
+            if (ann == 2 || ann == 3) (*runtime::arena::arena_node(self->arena, p)).aux = (char)ann;
         }
-        if (!self->arena->nodes[p].text2[0]) continue;
-        if (self->sup->declare_var(self->arena->nodes[p].text2, self->arena->nodes[p].text) != 0) {
+        if (!(*runtime::arena::arena_node(self->arena, p)).text2[0]) continue;
+        if (self->sup->declare_var((*runtime::arena::arena_node(self->arena, p)).text2, (*runtime::arena::arena_node(self->arena, p)).text) != 0) {
             self->sup->pop_scope();
             return -1;
         }
         {
-            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[p].text2);
+            int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, p)).text2);
             if (vi >= 0) {
                 frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam = 1;
                 /* The default body is the only place a trait signature's
                    parameter becomes a variable, so the ref/out flags come from
                    the N_PARAM annotation copied into the body's scope here. */
-                frontend::sym::sym_scope_var_at(self->sym, vi)->ref_param = self->arena->nodes[p].aux == 2;
-                frontend::sym::sym_scope_var_at(self->sym, vi)->out_param = self->arena->nodes[p].aux == 3;
-                frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = self->arena->nodes[p].aux == 3 ? 0 : 1;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->ref_param = (*runtime::arena::arena_node(self->arena, p)).aux == 2;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->out_param = (*runtime::arena::arena_node(self->arena, p)).aux == 3;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = (*runtime::arena::arena_node(self->arena, p)).aux == 3 ? 0 : 1;
             }
         }
-        if (self->arena->nodes[p].text3[0]) {
-            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[p].text2);
+        if ((*runtime::arena::arena_node(self->arena, p)).text3[0]) {
+            int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, p)).text2);
             if (vi >= 0) {
                 frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
                 frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
-                    runtime::text::ct_intern(self->arena->nodes[p].text3);
+                    runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, p)).text3);
                 if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                     return self->sup->fail("out of memory");
             }
@@ -558,8 +558,8 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
         /* the annotation rides on the N_PARAM node (`aux`): the default body
            is the only place where that parameter becomes a variable. Only 1 is
            `borrow`; 2 / 3 are `ref` / `out` and add no borrow check. */
-        if (self->arena->nodes[p].aux == 1
-            && check_borrow_param(self, p, runtime::text::pos_new(self->arena->nodes[p].line, 1)) != 0) {
+        if ((*runtime::arena::arena_node(self->arena, p)).aux == 1
+            && check_borrow_param(self, p, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, p)).line, 1)) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -671,9 +671,9 @@ static int raw_text_node(struct Parser *self)
     self->arena->str_end();
     n = self->sup->new_node(N_RAW_TEXT);
     if (n < 0) return -1;
-    self->arena->nodes[n].line = line;
-    self->arena->nodes[n].num = off;
-    self->arena->nodes[n].a = len;
+    (*runtime::arena::arena_node(self->arena, n)).line = line;
+    (*runtime::arena::arena_node(self->arena, n)).num = off;
+    (*runtime::arena::arena_node(self->arena, n)).a = len;
     /* resume lexing on the line after the marker */
     self->lex->line = curline;
     self->lex->pos = after;
@@ -847,7 +847,7 @@ impl ParseDeclOps for Parser {
         int t;
         (void)self;
 
-        self->arena->nodes[n].next = -1;
+        (*runtime::arena::arena_node(self->arena, n)).next = -1;
         /* `nodes[prog].b` is this list's tail and nothing else: readers of the
            program node walk `.a` then `.next`, and no other kind keeps a tail
            there. A fresh `N_PROG` starts with `b == -1` from `Arena::alloc`, so
@@ -855,15 +855,15 @@ impl ParseDeclOps for Parser {
            walk from the head. `parse_program` allocates one program node per
            unit, so the tail resets there and MUST NOT be reused by a caller that
            splices this chain onto another one (the driver only rewires `.next`). */
-        if (self->arena->nodes[prog].a < 0) {
-            self->arena->nodes[prog].a = n;
-            self->arena->nodes[prog].b = n;
+        if ((*runtime::arena::arena_node(self->arena, prog)).a < 0) {
+            (*runtime::arena::arena_node(self->arena, prog)).a = n;
+            (*runtime::arena::arena_node(self->arena, prog)).b = n;
             return 0;
         }
-        t = self->arena->nodes[prog].b;
+        t = (*runtime::arena::arena_node(self->arena, prog)).b;
         assert(t >= 0 && "N_PROG.b must hold the tail once the list is non-empty");
-        self->arena->nodes[t].next = n;
-        self->arena->nodes[prog].b = n;
+        (*runtime::arena::arena_node(self->arena, t)).next = n;
+        (*runtime::arena::arena_node(self->arena, prog)).b = n;
         return 0;
     }
 
@@ -1087,7 +1087,7 @@ impl ParseDeclOps for Parser {
             /* NO_NODE is a prototype: its row lives in the function table. It
                is negative, so it must be handled before the generic error test. */
             if (dn < 0 && dn != NO_NODE) return -1;
-            dk = (dn == NO_NODE) ? -1 : self->arena->nodes[dn].kind;
+            dk = (dn == NO_NODE) ? -1 : (*runtime::arena::arena_node(self->arena, dn)).kind;
             if (dn == NO_NODE)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a function", self->mem->path);
@@ -1267,10 +1267,10 @@ impl ParseDeclOps for Parser {
                 int iline = self->lex->tokline, icol = self->lex->tokstart - self->lex->lstart + 1;
                 self->sup->lex_next();
                 n = self->parse_func(1, is_pub, 0);
-                if (n > 0 && self->arena->nodes[n].kind != N_FUNC)
+                if (n > 0 && (*runtime::arena::arena_node(self->arena, n)).kind != N_FUNC)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
                         "'inline' can only declare a function", self->mem->path);
-                if (n > 0) self->arena->nodes[n].num = 1;
+                if (n > 0) (*runtime::arena::arena_node(self->arena, n)).num = 1;
             } else {
                 n = self->parse_func(1, is_pub, 0);
             }
@@ -1283,10 +1283,10 @@ impl ParseDeclOps for Parser {
                 self->sup->lex_next();
             }
             n = self->parse_func(in_static, is_pub, 0);
-            if (n > 0 && self->arena->nodes[n].kind != N_FUNC)
+            if (n > 0 && (*runtime::arena::arena_node(self->arena, n)).kind != N_FUNC)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
                     "'inline' can only declare a function", self->mem->path);
-            if (n > 0) self->arena->nodes[n].num = 1;
+            if (n > 0) (*runtime::arena::arena_node(self->arena, n)).num = 1;
         } else if (self->lex->tok == T_ID
                    && (self->lex->tok_is("_Static_assert")
                        || self->lex->tok_is("static_assert"))) {
@@ -1315,12 +1315,12 @@ impl ParseDeclOps for Parser {
                    declaration it needs to call it */
             } else if (n < 0) {
                 return -1;
-            } else if (self->arena->nodes[n].kind == N_FUNC) {
+            } else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_FUNC) {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                     "an extern declaration cannot define a function", self->mem->path);
             } else {
-                self->arena->nodes[n].aux = 2;
-                if (self->arena->nodes[n].a >= 0)
+                (*runtime::arena::arena_node(self->arena, n)).aux = 2;
+                if ((*runtime::arena::arena_node(self->arena, n)).a >= 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                         "an extern declaration cannot have an initialiser", self->mem->path);
             }
@@ -1329,7 +1329,7 @@ impl ParseDeclOps for Parser {
         }
         if (n == NO_NODE) return NO_NODE;
         if (n < 0) return -1;
-        self->arena->nodes[n].d = is_pub ? 1 : 0;
+        (*runtime::arena::arena_node(self->arena, n)).d = is_pub ? 1 : 0;
         return n;
     }
 
@@ -1418,9 +1418,9 @@ static int impl_declares(struct Parser *self, int si, const char *trait)
     int i;
 
     for (i = 0; i < self->arena->nnode; i++)
-        if (self->arena->nodes[i].kind == N_IMPL
-            && self->arena->nodes[i].aux == si
-            && strcmp(self->arena->nodes[i].text2, trait) == 0)
+        if ((*runtime::arena::arena_node(self->arena, i)).kind == N_IMPL
+            && (*runtime::arena::arena_node(self->arena, i)).aux == si
+            && strcmp((*runtime::arena::arena_node(self->arena, i)).text2, trait) == 0)
             return 1;
     return 0;
 }
@@ -1632,12 +1632,12 @@ static int tmpl_raw_scan(struct Parser *self, int n)
     int sql[TMPL_RAW_GROUP_MAX];
     int sqc[TMPL_RAW_GROUP_MAX];
 
-    if (n < 0 || self->arena->nodes[n].kind != N_RAW) return 0;
-    raw = self->arena->nodes[n].aux ? self->arena->str_at((int)self->arena->nodes[n].num)
-                                    : self->arena->nodes[n].text;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_RAW) return 0;
+    raw = (*runtime::arena::arena_node(self->arena, n)).aux ? self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)
+                                    : (*runtime::arena::arena_node(self->arena, n)).text;
     if (!raw || !raw[0]) return 0;
-    line = self->arena->nodes[n].line;
-    col = self->arena->nodes[n].attr > 0 ? self->arena->nodes[n].attr : 1;
+    line = (*runtime::arena::arena_node(self->arena, n)).line;
+    col = (*runtime::arena::arena_node(self->arena, n)).attr > 0 ? (*runtime::arena::arena_node(self->arena, n)).attr : 1;
     errs = 0;
     last = 0;
     sp = 0;
@@ -1824,11 +1824,11 @@ static int check_tmpl_value_positions(struct Parser *self)
     n = self->arena->nnode;
     errs = 0;
     for (i = 0; i < n; i++) {
-        int k = self->arena->nodes[i].kind;
-        if (k == N_BLOCK && self->arena->nodes[i].text4
-            && strcmp(self->arena->nodes[i].text4, "_ct_template_print") == 0
-            && (self->arena->nodes[i].sflags & 16) == 0) {
-            tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[i].line, (int)self->arena->nodes[i].num),
+        int k = (*runtime::arena::arena_node(self->arena, i)).kind;
+        if (k == N_BLOCK && (*runtime::arena::arena_node(self->arena, i)).text4
+            && strcmp((*runtime::arena::arena_node(self->arena, i)).text4, "_ct_template_print") == 0
+            && ((*runtime::arena::arena_node(self->arena, i)).sflags & 16) == 0) {
+            tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, i)).line, (int)(*runtime::arena::arena_node(self->arena, i)).num),
                 "a template print is a statement and does not produce a value",
                 self->mem->path);
             errs++;
@@ -2178,8 +2178,8 @@ impl ParseOps for Parser {
                     return self->sup->fail_at(self->lex->tokline, "#ct-endraw without #ct-raw");
                 n = self->sup->new_node(N_PP);
                 if (n < 0) return -1;
-                self->arena->nodes[n].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-                if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+                if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
                 if (self->append_node(prog, n) != 0) return -1;
                 self->sup->lex_next();
                 continue;
@@ -2420,12 +2420,12 @@ impl ParseOps for Parser {
                 return -1;
             g = self->sup->new_node(N_GLOBAL);
             if (g < 0) return -1;
-            self->arena->nodes[g].text = ret;
-            self->arena->nodes[g].text2 = runtime::text::ct_intern(name);
-            if (!self->arena->nodes[g].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[g].aux = is_static;
-            self->arena->nodes[g].d = is_pub;
-            self->arena->nodes[g].line = func_line;
+            (*runtime::arena::arena_node(self->arena, g)).text = ret;
+            (*runtime::arena::arena_node(self->arena, g)).text2 = runtime::text::ct_intern(name);
+            if (!(*runtime::arena::arena_node(self->arena, g)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, g)).aux = is_static;
+            (*runtime::arena::arena_node(self->arena, g)).d = is_pub;
+            (*runtime::arena::arena_node(self->arena, g)).line = func_line;
             /* SEC-22: register the emitted C name before the symbol row. An
                `extern` names a foreign C symbol, so it is not ours to audit. */
             if (!is_extern
@@ -2435,14 +2435,14 @@ impl ParseOps for Parser {
             if (frontend::sym::sym_scope_declare_global(self->sym, name, ret, cname, gns, 0) < 0)
                 return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
             if (self->ex->fnptr_state && self->ex->fnptr_dims[0]) {
-                    self->arena->nodes[g].text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
-                    if (!self->arena->nodes[g].text3) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, g)).text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
+                    if (!(*runtime::arena::arena_node(self->arena, g)).text3) return self->sup->fail("out of memory");
             }
             {
                 int dim_line = self->lex->tokline;
                 int dim_col = self->lex->tokstart - self->lex->lstart + 1;
                 if (self->ex->parse_array_dims(g) != 0) return -1;
-                if (self->arena->nodes[g].text3[0]) {
+                if ((*runtime::arena::arena_node(self->arena, g)).text3[0]) {
                     int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                     if (vi >= 0) {
                         /* V29-4e: a file-scope array is an array too. The
@@ -2451,13 +2451,13 @@ impl ParseOps for Parser {
                            like indexing a container value. */
                         frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
                         frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
-                            runtime::text::ct_intern(self->arena->nodes[g].text3);
+                            runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, g)).text3);
                         if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                             return self->sup->fail("out of memory");
                     }
                 }
                 /* Phase 24 L24-10: same check as the block-scope declarator */
-                if (strchr(self->arena->nodes[g].text3, '$'))
+                if (strchr((*runtime::arena::arena_node(self->arena, g)).text3, '$'))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(dim_line, dim_col),
                                                     "'$' cannot be used in an array dimension",
                                                     self->mem->path);
@@ -2470,7 +2470,7 @@ impl ParseOps for Parser {
                     return self->sup->fail("duplicate __attribute__ on one declaration");
                 attr = lead;
             }
-            if (attr >= 0) self->arena->nodes[g].attr = attr;
+            if (attr >= 0) (*runtime::arena::arena_node(self->arena, g)).attr = attr;
             if (self->sup->accept("=")) {
                 if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
                     /* A keyword or message table is easily longer than the
@@ -2497,7 +2497,7 @@ impl ParseOps for Parser {
                         if (self->ex->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
                             return -1;
                         /* REV F10: the `{` source column for the template scan. */
-                        self->arena->nodes[e].attr = bc;
+                        (*runtime::arena::arena_node(self->arena, e)).attr = bc;
                     }
                     fixed = (char *)0;
                     fixedcap = 0;
@@ -2513,8 +2513,8 @@ impl ParseOps for Parser {
                         }
                     self->arena->str_end();
                     free(fixed);
-                    self->arena->nodes[e].num = off;
-                    self->arena->nodes[e].aux = 1;
+                    (*runtime::arena::arena_node(self->arena, e)).num = off;
+                    (*runtime::arena::arena_node(self->arena, e)).aux = 1;
                 } else if (self->st->range_init_ahead()) {
                     /* Phase 24: file-scope `= 0..n($…)` -- the global branch
                        parses its own initialiser, so it needs its own entry. */
@@ -2537,14 +2537,14 @@ impl ParseOps for Parser {
                 if (e >= 0
                     && self->sup->str_store_warn(e, ret, runtime::text::pos_new(func_line, func_col)) != 0)
                     return -1;
-                self->arena->nodes[g].a = e;
+                (*runtime::arena::arena_node(self->arena, g)).a = e;
             }
             /* E2 at file scope: the environment would die with the call that
                created it while the global outlives every frame. `.h.ct` units
                reach the same rule through a `pub` global, so this also keeps a
                closure out of the header. */
-            if (self->arena->nodes[g].a >= 0
-                && self->st->closure_global_init(self->arena->nodes[g].a, name,
+            if ((*runtime::arena::arena_node(self->arena, g)).a >= 0
+                && self->st->closure_global_init((*runtime::arena::arena_node(self->arena, g)).a, name,
                                                  runtime::text::pos_new(func_line, func_col)) != 0)
                 return -1;
             if (self->sup->expect(";") != 0) return -1;
@@ -2697,22 +2697,22 @@ impl ParseOps for Parser {
             return -1;
         }
         frontend::sym::sym_fn_at(self->sym, fi)->body = f;
-        self->arena->nodes[f].text = runtime::text::ct_intern(ret);
-        if (!self->arena->nodes[f].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, f)).text = runtime::text::ct_intern(ret);
+        if (!(*runtime::arena::arena_node(self->arena, f)).text) return self->sup->fail("out of memory");
         /* the C spelling only: `cur_func` and the map keep the short name */
-        self->arena->nodes[f].text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
-        if (!self->arena->nodes[f].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[f].aux = is_generic ? 1 : is_static;
-        self->arena->nodes[f].d = is_pub;
-        self->arena->nodes[f].line = func_line;
-        self->arena->nodes[f].attr = attr;
+        (*runtime::arena::arena_node(self->arena, f)).text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
+        if (!(*runtime::arena::arena_node(self->arena, f)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, f)).aux = is_generic ? 1 : is_static;
+        (*runtime::arena::arena_node(self->arena, f)).d = is_pub;
+        (*runtime::arena::arena_node(self->arena, f)).line = func_line;
+        (*runtime::arena::arena_node(self->arena, f)).attr = attr;
         if (is_generic) {
-                self->arena->nodes[f].text3 = runtime::text::ct_intern(tparam);
-                if (!self->arena->nodes[f].text3) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, f)).text3 = runtime::text::ct_intern(tparam);
+                if (!(*runtime::arena::arena_node(self->arena, f)).text3) return self->sup->fail("out of memory");
         }
-        self->arena->nodes[f].a = params;
-        self->arena->nodes[f].b = b;
-        self->arena->nodes[f].c = self->variadic;
+        (*runtime::arena::arena_node(self->arena, f)).a = params;
+        (*runtime::arena::arena_node(self->arena, f)).b = b;
+        (*runtime::arena::arena_node(self->arena, f)).c = self->variadic;
         /* REQ-MEM-2 S7-c: the body's node range is exactly what this
            definition allocated, so the write summary needs no second AST
            walker. The local symbol table is still live here, which is what
@@ -2766,7 +2766,7 @@ impl ParseOps for Parser {
     int out_scan_chain(int n, int *mask)
     {
         int r;
-        for (; n >= 0; n = self->arena->nodes[n].next) {
+        for (; n >= 0; n = (*runtime::arena::arena_node(self->arena, n)).next) {
             r = self->out_scan(n, mask);
             if (r != 0) return r;
         }
@@ -2779,25 +2779,25 @@ impl ParseOps for Parser {
 
         if (n < 0) return 0;
         all = (1 << self->nout) - 1;
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
         /* every `return` is an exit: its expression is evaluated first, then
            every out value must be set on that path */
         if (k == N_RET) {
-            if (self->out_scan(self->arena->nodes[n].a, mask) < 0) return -1;
-            if (*mask != all) return self->out_report(*mask, self->arena->nodes[n].line);
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0) return -1;
+            if (*mask != all) return self->out_report(*mask, (*runtime::arena::arena_node(self->arena, n)).line);
             return 1;
         }
-        if (k == N_BLOCK) return self->out_scan_chain(self->arena->nodes[n].a, mask);
+        if (k == N_BLOCK) return self->out_scan_chain((*runtime::arena::arena_node(self->arena, n)).a, mask);
         if (k == N_IF) {
             /* The condition always runs, so an assignment in it is exact. */
-            if (self->out_scan(self->arena->nodes[n].a, mask) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0) return -1;
             m0 = *mask;
             tm = m0;
-            r = self->out_scan(self->arena->nodes[n].b, &tm);
+            r = self->out_scan((*runtime::arena::arena_node(self->arena, n)).b, &tm);
             if (r < 0) return -1;
-            if (self->arena->nodes[n].c >= 0) {
+            if ((*runtime::arena::arena_node(self->arena, n)).c >= 0) {
                 em = m0;
-                i = self->out_scan(self->arena->nodes[n].c, &em);
+                i = self->out_scan((*runtime::arena::arena_node(self->arena, n)).c, &em);
                 if (i < 0) return -1;
                 *mask = tm & em;
                 return (r == 1 && i == 1) ? 1 : 0;
@@ -2807,12 +2807,12 @@ impl ParseOps for Parser {
             return 0;
         }
         if (k == N_ASSIGN) {
-            int lhs = self->arena->nodes[n].a;
+            int lhs = (*runtime::arena::arena_node(self->arena, n)).a;
             /* the right side is evaluated first (`x = (y = 1)`) */
-            if (self->out_scan(self->arena->nodes[n].b, mask) < 0) return -1;
-            if (lhs >= 0 && self->arena->nodes[lhs].kind == N_VAR
-                && self->arena->nodes[lhs].aux == 3) {
-                i = self->out_index(self->arena->nodes[lhs].text2);
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).b, mask) < 0) return -1;
+            if (lhs >= 0 && (*runtime::arena::arena_node(self->arena, lhs)).kind == N_VAR
+                && (*runtime::arena::arena_node(self->arena, lhs)).aux == 3) {
+                i = self->out_index((*runtime::arena::arena_node(self->arena, lhs)).text2);
                 if (i >= 0) *mask = *mask | (1 << i);
             }
             return 0;
@@ -2820,29 +2820,29 @@ impl ParseOps for Parser {
         if (k == N_DECL) {
             /* `int y = (x = 1);` -- the initialiser runs, the declared name is
                not an out parameter. */
-            return self->out_scan(self->arena->nodes[n].a, mask) < 0 ? -1 : 0;
+            return self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0 ? -1 : 0;
         }
-        if (k == N_DECLS) return self->out_scan_chain(self->arena->nodes[n].a, mask);
+        if (k == N_DECLS) return self->out_scan_chain((*runtime::arena::arena_node(self->arena, n)).a, mask);
         if (k == N_EXPR || k == N_LABEL || k == N_DEFER_RUN || k == N_CASE)
-            return self->out_scan_chain(self->arena->nodes[n].a, mask);
+            return self->out_scan_chain((*runtime::arena::arena_node(self->arena, n)).a, mask);
         if (k == N_MATSEQ) {
             /* PH-76: `{ x = call; … }` is one statement; both halves run. */
-            if (self->out_scan_chain(self->arena->nodes[n].a, mask) < 0) return -1;
-            return self->out_scan(self->arena->nodes[n].b, mask) < 0 ? -1 : 0;
+            if (self->out_scan_chain((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0) return -1;
+            return self->out_scan((*runtime::arena::arena_node(self->arena, n)).b, mask) < 0 ? -1 : 0;
         }
-        if (k == N_BIN && self->arena->nodes[n].aux == 19) {
+        if (k == N_BIN && (*runtime::arena::arena_node(self->arena, n)).aux == 19) {
             /* a comma statement runs left to right; short-circuit operators
                are deliberately not modelled (L1 limitation) */
-            if (self->out_scan(self->arena->nodes[n].a, mask) < 0) return -1;
-            return self->out_scan(self->arena->nodes[n].b, mask) < 0 ? -1 : 0;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0) return -1;
+            return self->out_scan((*runtime::arena::arena_node(self->arena, n)).b, mask) < 0 ? -1 : 0;
         }
         if (k == N_TERN) {
-            if (self->out_scan(self->arena->nodes[n].a, mask) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0) return -1;
             m0 = *mask;
             tm = m0;
-            if (self->out_scan(self->arena->nodes[n].b, &tm) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).b, &tm) < 0) return -1;
             em = m0;
-            if (self->out_scan(self->arena->nodes[n].c, &em) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).c, &em) < 0) return -1;
             *mask = tm & em;
             return 0;
         }
@@ -2852,26 +2852,26 @@ impl ParseOps for Parser {
             || k == N_FOREACH) {
             m0 = *mask;
             tm = m0;
-            if (self->out_scan(self->arena->nodes[n].a, &tm) < 0) return -1;
-            if (self->out_scan(self->arena->nodes[n].b, &tm) < 0) return -1;
-            if (self->out_scan(self->arena->nodes[n].c, &tm) < 0) return -1;
-            if (self->out_scan(self->arena->nodes[n].d, &tm) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, &tm) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).b, &tm) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).c, &tm) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).d, &tm) < 0) return -1;
             *mask = m0;
             return 0;
         }
         if (k == N_SWITCH) {
             int blk, c, seq;
-            if (self->out_scan(self->arena->nodes[n].a, mask) < 0) return -1;
+            if (self->out_scan((*runtime::arena::arena_node(self->arena, n)).a, mask) < 0) return -1;
             m0 = *mask;
-            blk = self->arena->nodes[n].b;
+            blk = (*runtime::arena::arena_node(self->arena, n)).b;
             seq = m0;
             /* Each case is its own entry path and a `break` inside one case
                must not hide the later cases' returns. */
-            c = (blk >= 0) ? self->arena->nodes[blk].a : -1;
-            for (; c >= 0; c = self->arena->nodes[c].next) {
-                if (self->arena->nodes[c].kind == N_CASE) {
+            c = (blk >= 0) ? (*runtime::arena::arena_node(self->arena, blk)).a : -1;
+            for (; c >= 0; c = (*runtime::arena::arena_node(self->arena, c)).next) {
+                if ((*runtime::arena::arena_node(self->arena, c)).kind == N_CASE) {
                     tm = m0;
-                    r = self->out_scan_chain(self->arena->nodes[c].a, &tm);
+                    r = self->out_scan_chain((*runtime::arena::arena_node(self->arena, c)).a, &tm);
                 } else {
                     r = self->out_scan(c, &seq);
                 }
@@ -2884,7 +2884,7 @@ impl ParseOps for Parser {
             /* A jump may land after assignments this linear walk cannot see,
                so the conservative rule is: the values must already be set at
                the jump itself. */
-            if (*mask != all) return self->out_report(*mask, self->arena->nodes[n].line);
+            if (*mask != all) return self->out_report(*mask, (*runtime::arena::arena_node(self->arena, n)).line);
             return 1;
         }
         if (k == N_BREAK || k == N_CONT) return 1;
@@ -2898,9 +2898,9 @@ impl ParseOps for Parser {
         int p, mask, r, all;
 
         self->nout = 0;
-        for (p = params; p > 0; p = self->arena->nodes[p].next)
-            if (self->arena->nodes[p].aux == 3 && self->nout < 16)
-                self->out_names[self->nout++] = self->arena->nodes[p].text2;
+        for (p = params; p > 0; p = (*runtime::arena::arena_node(self->arena, p)).next)
+            if ((*runtime::arena::arena_node(self->arena, p)).aux == 3 && self->nout < 16)
+                self->out_names[self->nout++] = (*runtime::arena::arena_node(self->arena, p)).text2;
         if (self->nout == 0 || body < 0) return 0;
         all = (1 << self->nout) - 1;
         mask = 0;
@@ -3009,22 +3009,22 @@ impl ParseOps for Parser {
                 return self->sup->fail("function-pointer arrays are not supported as parameters");
             p = self->sup->new_node(N_PARAM);
             if (p < 0) return -1;
-            self->arena->nodes[p].text = typebuf;
-            self->arena->nodes[p].text2 = runtime::text::ct_intern(name);
-            if (!self->arena->nodes[p].text2) return self->sup->fail("out of memory");
-            if (seen_ref) self->arena->nodes[p].aux = 2;
-            else if (seen_out) self->arena->nodes[p].aux = 3;
+            (*runtime::arena::arena_node(self->arena, p)).text = typebuf;
+            (*runtime::arena::arena_node(self->arena, p)).text2 = runtime::text::ct_intern(name);
+            if (!(*runtime::arena::arena_node(self->arena, p)).text2) return self->sup->fail("out of memory");
+            if (seen_ref) (*runtime::arena::arena_node(self->arena, p)).aux = 2;
+            else if (seen_out) (*runtime::arena::arena_node(self->arena, p)).aux = 3;
             if (self->ex->parse_array_dims(p) != 0) return -1;
             /* D-029: the functor sugar is the same abstract declarator as a
                hand-written function pointer, so its array shape is refused by
                the same parameter rule. */
-            if (strstr(typebuf, "(*)") && self->arena->nodes[p].text3[0])
+            if (strstr(typebuf, "(*)") && (*runtime::arena::arena_node(self->arena, p)).text3[0])
                 return self->sup->fail("function-pointer arrays are not supported as parameters");
             /* The pointer form is a scalar C parameter; an array or function
                pointer declarator cannot be spelled `T *` without changing the
                meaning, so both shapes are refused here. */
             if ((seen_ref || seen_out)
-                && (self->arena->nodes[p].text3[0] || self->ex->fnptr_state
+                && ((*runtime::arena::arena_node(self->arena, p)).text3[0] || self->ex->fnptr_state
                     || strstr(typebuf, "(*)")))
                 return self->sup->fail("ref/out parameters cannot be arrays or function pointers");
             if (seen_ref && seen_borrow)
@@ -3052,12 +3052,12 @@ impl ParseOps for Parser {
                     }
                 }
             }
-            if (self->arena->nodes[p].text3[0]) {
+            if ((*runtime::arena::arena_node(self->arena, p)).text3[0]) {
                 int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                 if (vi >= 0) {
                     frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
                     frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
-                        runtime::text::ct_intern(self->arena->nodes[p].text3);
+                        runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, p)).text3);
                     if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                         return self->sup->fail("out of memory");
                 }
@@ -3070,15 +3070,15 @@ impl ParseOps for Parser {
                trait-method parser already uses). `add_func` copies it into
                `Fn.pann`, where the call-site judge reads it. 2 / 3 stay
                `ref` / `out`. */
-            if (seen_borrow) self->arena->nodes[p].aux = 1;
+            if (seen_borrow) (*runtime::arena::arena_node(self->arena, p)).aux = 1;
             /* a trailing attribute belongs to the parameter (`int *p
                __attribute__((nonnull))`), so it rides with its name/dims */
             ao = -1;
             ar = self->sup->attr_pool(&ao);
             if (ar < 0) return -1;
-            if (ao >= 0) self->arena->nodes[p].attr = ao;
+            if (ao >= 0) (*runtime::arena::arena_node(self->arena, p)).attr = ao;
             if (tail == 0) first = p;
-            else self->arena->nodes[tail].next = p;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = p;
             tail = p;
             self->nparams++;
             if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
@@ -3158,18 +3158,18 @@ impl ParseOps for Parser {
         const char *nm;
         (void)self;
 
-        if (self->arena->nodes[m].kind == N_FIELDS) {
+        if ((*runtime::arena::arena_node(self->arena, m)).kind == N_FIELDS) {
             /* several declarators share one type: each name is its own row */
-            for (c = self->arena->nodes[m].a; c >= 0; c = self->arena->nodes[c].next)
+            for (c = (*runtime::arena::arena_node(self->arena, m)).a; c >= 0; c = (*runtime::arena::arena_node(self->arena, c)).next)
                 if (self->register_field(c) != 0) return -1;
             return 0;
         }
-        if (self->arena->nodes[m].kind == N_FIELD && self->arena->nodes[m].aux == 2) {
-            for (c = self->arena->nodes[m].a; c >= 0; c = self->arena->nodes[c].next)
+        if ((*runtime::arena::arena_node(self->arena, m)).kind == N_FIELD && (*runtime::arena::arena_node(self->arena, m)).aux == 2) {
+            for (c = (*runtime::arena::arena_node(self->arena, m)).a; c >= 0; c = (*runtime::arena::arena_node(self->arena, c)).next)
                 if (self->register_field(c) != 0) return -1;
             return 0;
         }
-        nm = self->arena->nodes[m].text2;
+        nm = (*runtime::arena::arena_node(self->arena, m)).text2;
         if (!nm[0]) return 0;                       /* a nameless padding bit-field */
         if (frontend::sym::sym_scope_reserved_name(self->sym, nm))
             return self->sup->fail("identifier '__ct_' is reserved for the compiler");
@@ -3178,7 +3178,7 @@ impl ParseOps for Parser {
             if (si < 0) return 0;
             for (i = 0; i < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; i++)
                 if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->name, nm) == 0)
-                    return self->sup->fail_at(self->arena->nodes[m].line,
+                    return self->sup->fail_at((*runtime::arena::arena_node(self->arena, m)).line,
                         tool::sh::ct_scratch_fmt("duplicate member '%s'", nm));
             if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, si,
                     frontend::sym::sym_adt_struct_at(self->sym, si)->nfields + 1) != 0) return -1;
@@ -3188,28 +3188,28 @@ impl ParseOps for Parser {
                 if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->name)
                     return self->sup->fail("out of memory");
                 frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->type =
-                    runtime::text::ct_intern(self->arena->nodes[m].text);
+                    runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, m)).text);
                 if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->type)
                     return self->sup->fail("out of memory");
                 frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->dims =
-                    runtime::text::ct_intern(self->arena->nodes[m].text3);
+                    runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, m)).text3);
                 if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->dims)
                     return self->sup->fail("out of memory");
                 frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->line =
-                    self->arena->nodes[m].line;
+                    (*runtime::arena::arena_node(self->arena, m)).line;
                 frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->is_pub =
-                    self->arena->nodes[m].d;
+                    (*runtime::arena::arena_node(self->arena, m)).d;
                 frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->col =
-                    (int)self->arena->nodes[m].num;
+                    (int)(*runtime::arena::arena_node(self->arena, m)).num;
                 frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->is_bitfield =
-                    self->arena->nodes[m].aux == 1;
+                    (*runtime::arena::arena_node(self->arena, m)).aux == 1;
                 frontend::sym::sym_adt_struct_at(self->sym, si)->nfields++;
             }
             return 0;
         }
         for (i = 0; i < self->npend; i++)
             if (strcmp(self->pend_fields[i].name, nm) == 0)
-                return self->sup->fail_at(self->arena->nodes[m].line,
+                return self->sup->fail_at((*runtime::arena::arena_node(self->arena, m)).line,
                     tool::sh::ct_scratch_fmt("duplicate member '%s'", nm));
         if (self->ensure_pend_fields(self->npend + 1) != 0) return -1;
         {
@@ -3217,17 +3217,17 @@ impl ParseOps for Parser {
             if (!self->pend_fields[self->npend].name)
                 return self->sup->fail("out of memory");
             self->pend_fields[self->npend].type =
-                runtime::text::ct_intern(self->arena->nodes[m].text);
+                runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, m)).text);
             if (!self->pend_fields[self->npend].type)
                 return self->sup->fail("out of memory");
             self->pend_fields[self->npend].dims =
-                runtime::text::ct_intern(self->arena->nodes[m].text3);
+                runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, m)).text3);
             if (!self->pend_fields[self->npend].dims)
                 return self->sup->fail("out of memory");
-            self->pend_fields[self->npend].line = self->arena->nodes[m].line;
-            self->pend_fields[self->npend].is_pub = self->arena->nodes[m].d;
-            self->pend_fields[self->npend].col = (int)self->arena->nodes[m].num;
-            self->pend_fields[self->npend].is_bitfield = self->arena->nodes[m].aux == 1;
+            self->pend_fields[self->npend].line = (*runtime::arena::arena_node(self->arena, m)).line;
+            self->pend_fields[self->npend].is_pub = (*runtime::arena::arena_node(self->arena, m)).d;
+            self->pend_fields[self->npend].col = (int)(*runtime::arena::arena_node(self->arena, m)).num;
+            self->pend_fields[self->npend].is_bitfield = (*runtime::arena::arena_node(self->arena, m)).aux == 1;
             self->npend++;
         }
         return 0;
@@ -3249,8 +3249,8 @@ impl ParseOps for Parser {
             m = self->parse_field_def();
             if (m < 0) return -1;
             if (reg && self->register_field(m) != 0) return -1;
-            if (tail < 0) self->arena->nodes[node].a = m;
-            else self->arena->nodes[tail].next = m;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, node)).a = m;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = m;
             tail = m;
         }
         if (self->sup->expect("}") != 0) return -1;
@@ -3268,12 +3268,12 @@ impl ParseOps for Parser {
 
         m = self->sup->new_node(N_FIELD);
         if (m < 0) return -1;
-        self->arena->nodes[m].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-        self->arena->nodes[m].aux = 2;
+        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+        if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).aux = 2;
         self->sup->lex_next();
         if (self->parse_record_body(m, 0) != 0) return -1;
-        if (self->arena->nodes[m].a < 0)
+        if ((*runtime::arena::arena_node(self->arena, m)).a < 0)
             return self->sup->fail("an anonymous record needs a member");
         if (self->lex->tok == T_ID)
             return self->sup->fail("an anonymous record member cannot have a name; tag the record instead");
@@ -3375,13 +3375,13 @@ impl ParseOps for Parser {
             }
             m = self->sup->new_node(N_FIELD);
             if (m < 0) return -1;
-            self->arena->nodes[m].text = typebuf;
-            self->arena->nodes[m].text2 = name;
-            self->arena->nodes[m].d = self->field_pub;
-            self->arena->nodes[m].num = self->field_col;
+            (*runtime::arena::arena_node(self->arena, m)).text = typebuf;
+            (*runtime::arena::arena_node(self->arena, m)).text2 = name;
+            (*runtime::arena::arena_node(self->arena, m)).d = self->field_pub;
+            (*runtime::arena::arena_node(self->arena, m)).num = self->field_col;
             if (self->ex->fnptr_state && self->ex->fnptr_dims[0]) {
-                    self->arena->nodes[m].text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
-                    if (!self->arena->nodes[m].text3) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, m)).text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
+                    if (!(*runtime::arena::arena_node(self->arena, m)).text3) return self->sup->fail("out of memory");
             }
             if (self->ex->parse_array_dims(m) != 0) return -1;
             /* `int x __attribute__((aligned(8)));`: the attribute follows the
@@ -3389,9 +3389,9 @@ impl ParseOps for Parser {
             ao = -1;
             ar = self->sup->attr_pool(&ao);
             if (ar < 0) return -1;
-            if (ao >= 0) self->arena->nodes[m].attr = ao;
+            if (ao >= 0) (*runtime::arena::arena_node(self->arena, m)).attr = ao;
             if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
-                if (self->arena->nodes[m].text3[0])
+                if ((*runtime::arena::arena_node(self->arena, m)).text3[0])
                     return self->sup->fail("a bit-field cannot be an array");
                 /* C wants an integer; a pointer or a record spelled out here is
                    certainly wrong, while a typedef alias is left to the C compiler */
@@ -3405,14 +3405,14 @@ impl ParseOps for Parser {
                 if (w < 0) return -1;
                 /* the same constant rule a `case` label follows: a whole name is
                    allowed whether or not it is declared (it may be a macro) */
-                if (!self->ex->const_ok(w) && self->arena->nodes[w].kind != N_VAR
-                    && self->arena->nodes[w].kind != N_RAW)
+                if (!self->ex->const_ok(w) && (*runtime::arena::arena_node(self->arena, w)).kind != N_VAR
+                    && (*runtime::arena::arena_node(self->arena, w)).kind != N_RAW)
                     return self->sup->fail("a bit-field width must be an integer constant");
-                self->arena->nodes[m].aux = 1;
-                self->arena->nodes[m].a = w;
+                (*runtime::arena::arena_node(self->arena, m)).aux = 1;
+                (*runtime::arena::arena_node(self->arena, m)).a = w;
             }
             if (head < 0) head = m;
-            else self->arena->nodes[tail].next = m;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = m;
             tail = m;
             count++;
             if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(","))) break;
@@ -3425,8 +3425,8 @@ impl ParseOps for Parser {
         w = self->sup->new_node(N_FIELDS);
         if (w < 0) return -1;
         /* the wrapper carries the first declarator's spelling, stars included */
-        self->arena->nodes[w].text = firsttype;
-        self->arena->nodes[w].a = head;
+        (*runtime::arena::arena_node(self->arena, w)).text = firsttype;
+        (*runtime::arena::arena_node(self->arena, w)).a = head;
         return w;
     }
 
@@ -3597,8 +3597,8 @@ impl ParseOps for Parser {
         brace_col = self->lex->tokstart - self->lex->lstart + 1;
         s = self->sup->new_node(kind);
         if (s < 0) return -1;
-        self->arena->nodes[s].line = struct_line;
-        self->arena->nodes[s].text2 = qname;
+        (*runtime::arena::arena_node(self->arena, s)).line = struct_line;
+        (*runtime::arena::arena_node(self->arena, s)).text2 = qname;
         self->npend = 0;
         /* the fields of this body (and of any anonymous member inside it) are
            registered under `cur_record`; an untagged body leaves it empty */
@@ -3705,7 +3705,7 @@ impl ParseOps for Parser {
         ao = -1;
         ar = self->sup->attr_pool(&ao);
         if (ar < 0) return -1;
-        if (ao >= 0) self->arena->nodes[s].attr = ao;
+        if (ao >= 0) (*runtime::arena::arena_node(self->arena, s)).attr = ao;
         return s;
     }
 
@@ -3878,15 +3878,15 @@ impl ParseOps for Parser {
             if (self->lex->tok != T_ID) return self->sup->fail("expected an enum member");
             tn = self->sup->new_node(N_ADTMEM);
             if (tn < 0) return -1;
-            self->arena->nodes[tn].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-            if (!self->arena->nodes[tn].text) return self->sup->fail("out of memory");
-            self->arena->nodes[tn].line = self->lex->tokline;
-            self->arena->nodes[tn].num = self->lex->tokstart - self->lex->lstart + 1;
-            self->arena->nodes[tn].aux = 0;         /* 1 = payload list */
+            (*runtime::arena::arena_node(self->arena, tn)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+            if (!(*runtime::arena::arena_node(self->arena, tn)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, tn)).line = self->lex->tokline;
+            (*runtime::arena::arena_node(self->arena, tn)).num = self->lex->tokstart - self->lex->lstart + 1;
+            (*runtime::arena::arena_node(self->arena, tn)).aux = 0;         /* 1 = payload list */
             self->sup->lex_next();
             if (self->sup->accept("(")) {
                 int ftail = -1;
-                self->arena->nodes[tn].aux = 1;
+                (*runtime::arena::arena_node(self->arena, tn)).aux = 1;
                 has_payload = 1;
                 while (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
                     int fld, fline, fcol;
@@ -3910,12 +3910,12 @@ impl ParseOps for Parser {
                             "an ADT payload field cannot have type 'void'", self->mem->path);
                     fld = self->sup->new_node(N_ADTFIELD);
                     if (fld < 0) return -1;
-                    self->arena->nodes[fld].text = ftype;
-                    self->arena->nodes[fld].text2 = fname;
-                    self->arena->nodes[fld].line = fline;
-                    self->arena->nodes[fld].num = fcol;
-                    if (self->arena->nodes[tn].a < 0) self->arena->nodes[tn].a = fld;
-                    else self->arena->nodes[ftail].next = fld;
+                    (*runtime::arena::arena_node(self->arena, fld)).text = ftype;
+                    (*runtime::arena::arena_node(self->arena, fld)).text2 = fname;
+                    (*runtime::arena::arena_node(self->arena, fld)).line = fline;
+                    (*runtime::arena::arena_node(self->arena, fld)).num = fcol;
+                    if ((*runtime::arena::arena_node(self->arena, tn)).a < 0) (*runtime::arena::arena_node(self->arena, tn)).a = fld;
+                    else (*runtime::arena::arena_node(self->arena, ftail)).next = fld;
                     ftail = fld;
                     if (!self->sup->accept(",")) break;
                 }
@@ -3934,9 +3934,9 @@ impl ParseOps for Parser {
                 if (!self->ex->const_ok(e))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol),
                         "an enum value must be an integer constant", self->mem->path);
-                self->arena->nodes[tn].a = e;
-                self->arena->nodes[tn].d = vline;
-                self->arena->nodes[tn].c = vcol;
+                (*runtime::arena::arena_node(self->arena, tn)).a = e;
+                (*runtime::arena::arena_node(self->arena, tn)).d = vline;
+                (*runtime::arena::arena_node(self->arena, tn)).c = vcol;
                 if (!has_value) {
                     has_value = 1;
                     first_val_line = vline;
@@ -3946,12 +3946,12 @@ impl ParseOps for Parser {
             } else {
                 all_payload = 0;
                 if (first_nopay_line == 0) {
-                    first_nopay_line = self->arena->nodes[tn].line;
-                    first_nopay_col = self->arena->nodes[tn].num;
+                    first_nopay_line = (*runtime::arena::arena_node(self->arena, tn)).line;
+                    first_nopay_col = (*runtime::arena::arena_node(self->arena, tn)).num;
                 }
             }
             if (mem_first < 0) mem_first = tn;
-            else self->arena->nodes[mem_last].next = tn;
+            else (*runtime::arena::arena_node(self->arena, mem_last)).next = tn;
             mem_last = tn;
             /* a trailing comma before `}` is allowed */
             if (!self->sup->accept(",")) break;
@@ -3972,13 +3972,13 @@ impl ParseOps for Parser {
                 "generic enums are not supported", self->mem->path);
         s = self->sup->new_node(N_ENUM);
         if (s < 0) return -1;
-        self->arena->nodes[s].text = runtime::text::ct_intern(name);
-        if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
-        self->arena->nodes[s].text2 = runtime::text::ct_intern(qname);
-        if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[s].text3 = runtime::text::ct_intern("");
-        if (!self->arena->nodes[s].text3) return self->sup->fail("out of memory");
-        self->arena->nodes[s].d = is_pub;
+        (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(name);
+        if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern(qname);
+        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).text3 = runtime::text::ct_intern("");
+        if (!(*runtime::arena::arena_node(self->arena, s)).text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).d = is_pub;
         if (name[0]) {
             /* the pre-scan and the real member list must agree; if they ever
                do not, the parsed form wins and the table follows it */
@@ -4002,49 +4002,49 @@ impl ParseOps for Parser {
             if (adt < 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                     "too many ADT types in this build (limit 65536)", self->mem->path);
-            self->arena->nodes[s].aux = 2;          /* ADT */
-            self->arena->nodes[s].num = adt + 1;    /* registry row + 1 */
-            for (tn = mem_first; tn >= 0; tn = self->arena->nodes[tn].next) {
+            (*runtime::arena::arena_node(self->arena, s)).aux = 2;          /* ADT */
+            (*runtime::arena::arena_node(self->arena, s)).num = adt + 1;    /* registry row + 1 */
+            for (tn = mem_first; tn >= 0; tn = (*runtime::arena::arena_node(self->arena, tn)).next) {
                 int v, fld, seen;
                 struct Adt *adts;
                 int nadts;
-                v = frontend::sym::ct_adt_add_variant(adt, self->arena->nodes[tn].text,
-                        self->arena->nodes[tn].text, runtime::text::pos_new(self->arena->nodes[tn].line, self->arena->nodes[tn].num));
+                v = frontend::sym::ct_adt_add_variant(adt, (*runtime::arena::arena_node(self->arena, tn)).text,
+                        (*runtime::arena::arena_node(self->arena, tn)).text, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, tn)).line, (*runtime::arena::arena_node(self->arena, tn)).num));
                 if (v < 0)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[tn].line, self->arena->nodes[tn].num),
+                    return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, tn)).line, (*runtime::arena::arena_node(self->arena, tn)).num),
                         tool::sh::ct_scratch_fmt(
                             "too many variants for ADT '%s' (limit 65536)", name),
                         self->mem->path);
                 adts = frontend::sym::ct_adts(&nadts);
-                for (fld = self->arena->nodes[tn].a; fld >= 0;
-                     fld = self->arena->nodes[fld].next) {
+                for (fld = (*runtime::arena::arena_node(self->arena, tn)).a; fld >= 0;
+                     fld = (*runtime::arena::arena_node(self->arena, fld)).next) {
                     for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
                         if (strcmp(adts[adt].variants[v].fields[seen].name,
-                                   self->arena->nodes[fld].text2) == 0)
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[fld].line, self->arena->nodes[fld].num),
+                                   (*runtime::arena::arena_node(self->arena, fld)).text2) == 0)
+                            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, fld)).line, (*runtime::arena::arena_node(self->arena, fld)).num),
                                 tool::sh::ct_scratch_fmt(
                                     "duplicate payload field '%s'",
-                                    self->arena->nodes[fld].text2),
+                                    (*runtime::arena::arena_node(self->arena, fld)).text2),
                                 self->mem->path);
-                    if (frontend::sym::ct_adt_add_field(adt, v, self->arena->nodes[fld].text2,
-                            self->arena->nodes[fld].text) < 0)
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[fld].line, self->arena->nodes[fld].num),
+                    if (frontend::sym::ct_adt_add_field(adt, v, (*runtime::arena::arena_node(self->arena, fld)).text2,
+                            (*runtime::arena::arena_node(self->arena, fld)).text) < 0)
+                        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, fld)).line, (*runtime::arena::arena_node(self->arena, fld)).num),
                             tool::sh::ct_scratch_fmt(
                                 "too many payload fields for '%s.%s' (limit 65536)",
-                                name, self->arena->nodes[tn].text),
+                                name, (*runtime::arena::arena_node(self->arena, tn)).text),
                             self->mem->path);
                     /* LANG-29 S2 / B3 (D-021 §3): an ADT payload is copied by
                        value and its owning leaves are retain/released, so a
                        bare `Str` view has no owner to keep alive. Store a
                        `String` instead and take a view with `as_str()`. */
-                    if (self->sup->str_handle_kind(self->arena->nodes[fld].text) == 3
-                        || self->sup->str_handle_kind(self->arena->nodes[fld].text) == 4) {
+                    if (self->sup->str_handle_kind((*runtime::arena::arena_node(self->arena, fld)).text) == 3
+                        || self->sup->str_handle_kind((*runtime::arena::arena_node(self->arena, fld)).text) == 4) {
                         char msg[MAX_TEXT * 2];
                         snprintf(msg, sizeof msg,
                                  "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
-                                 self->sup->str_handle_kind(self->arena->nodes[fld].text) == 4
+                                 self->sup->str_handle_kind((*runtime::arena::arena_node(self->arena, fld)).text) == 4
                                      ? "U16Str" : "Str");
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[fld].line, self->arena->nodes[fld].num), msg, self->mem->path);
+                        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, fld)).line, (*runtime::arena::arena_node(self->arena, fld)).num), msg, self->mem->path);
                     }
                 }
             }
@@ -4100,7 +4100,7 @@ impl ParseOps for Parser {
             ao = -1;
             ar = self->sup->attr_pool(&ao);
             if (ar < 0) return -1;
-            if (ao >= 0) self->arena->nodes[s].attr = ao;
+            if (ao >= 0) (*runtime::arena::arena_node(self->arena, s)).attr = ao;
             return s;
         }
         /* the constants are matched against a namespace path without the
@@ -4111,10 +4111,10 @@ impl ParseOps for Parser {
                                              (int)nl);
         if (!nsbuf) return self->sup->fail("out of memory");
         tail = -1;
-        for (tn = mem_first; tn >= 0; tn = self->arena->nodes[tn].next) {
+        for (tn = mem_first; tn >= 0; tn = (*runtime::arena::arena_node(self->arena, tn)).next) {
             /* S1a-0 C2p-7: the member name is the pool text the variant row
                already holds; the old 160-byte copy cut a long enum member. */
-            mname = self->arena->nodes[tn].text;
+            mname = (*runtime::arena::arena_node(self->arena, tn)).text;
             if (self->sup->decl_name_check(mname) != 0) return -1;
             cname = self->sup->ns_decl_text(mname);
             if (!cname) return -1;
@@ -4122,27 +4122,27 @@ impl ParseOps for Parser {
             if (self->sup->claim_value_name(mname, cname, 1) != 0) return -1;
             m = self->sup->new_node(N_ENUMVAL);
             if (m < 0) return -1;
-            self->arena->nodes[m].text = cname;
-            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-            self->arena->nodes[m].text2 = runtime::text::ct_intern(mname);
-            if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[m].line = self->arena->nodes[tn].line;
+            (*runtime::arena::arena_node(self->arena, m)).text = cname;
+            if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).text2 = runtime::text::ct_intern(mname);
+            if (!(*runtime::arena::arena_node(self->arena, m)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).line = (*runtime::arena::arena_node(self->arena, tn)).line;
             if (frontend::sym::sym_scope_declare_const(self->sym, mname, cname, nsbuf, 0) < 0)
                 return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
             /* PH-57: also key the member by its source enum tag so the value
                form `Type::Member` resolves through find_qualified_global. */
             if (name[0] && frontend::sym::sym_scope_declare_const(self->sym, mname, cname, name, 0) < 0)
                 return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-            if (self->arena->nodes[tn].a >= 0)
-                self->arena->nodes[m].a = self->arena->nodes[tn].a;
-            if (tail < 0) self->arena->nodes[s].a = m;
-            else self->arena->nodes[tail].next = m;
+            if ((*runtime::arena::arena_node(self->arena, tn)).a >= 0)
+                (*runtime::arena::arena_node(self->arena, m)).a = (*runtime::arena::arena_node(self->arena, tn)).a;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, s)).a = m;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = m;
             tail = m;
         }
         ao = -1;
         ar = self->sup->attr_pool(&ao);
         if (ar < 0) return -1;
-        if (ao >= 0) self->arena->nodes[s].attr = ao;
+        if (ao >= 0) (*runtime::arena::arena_node(self->arena, s)).attr = ao;
         return s;
     }
 
@@ -4172,9 +4172,9 @@ impl ParseOps for Parser {
             ar = self->sup->attr_pool(&ao);
             if (ar < 0) return -1;
             if (ao >= 0) {
-                if (self->arena->nodes[t].attr >= 0)
+                if ((*runtime::arena::arena_node(self->arena, t)).attr >= 0)
                     return self->sup->fail("duplicate __attribute__ on one declaration");
-                self->arena->nodes[t].attr = ao;
+                (*runtime::arena::arena_node(self->arena, t)).attr = ao;
             }
             if (self->sup->expect(";") != 0) return -1;
             qname = self->sup->ns_decl_text(name);
@@ -4182,29 +4182,29 @@ impl ParseOps for Parser {
             /* SEC-22: a typedef name is an ordinary identifier, unit-local. */
             if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
             /* bit 1 marks the typedef half; bit 2 (an ADT) must survive it */
-            self->arena->nodes[t].aux = self->arena->nodes[t].aux | 1;
-            if ((self->arena->nodes[t].aux & 2) && self->arena->nodes[t].num > 0) {
+            (*runtime::arena::arena_node(self->arena, t)).aux = (*runtime::arena::arena_node(self->arena, t)).aux | 1;
+            if (((*runtime::arena::arena_node(self->arena, t)).aux & 2) && (*runtime::arena::arena_node(self->arena, t)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
                 adts = frontend::sym::ct_adts(&nadts);
-                adi = (int)self->arena->nodes[t].num - 1;
+                adi = (int)(*runtime::arena::arena_node(self->arena, t)).num - 1;
                 if (adts && adi >= 0 && adi < nadts) adts[adi].is_pub = is_pub;
             }
-            self->arena->nodes[t].text = runtime::text::ct_intern(name);
-            if (!self->arena->nodes[t].text) return self->sup->fail("out of memory");
-            self->arena->nodes[t].text3 = runtime::text::ct_intern(self->arena->nodes[t].text2);
-            if (!self->arena->nodes[t].text3) return self->sup->fail("out of memory");
-            self->arena->nodes[t].text2 = runtime::text::ct_intern(qname);
-            if (!self->arena->nodes[t].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[t].d = is_pub;
-            self->arena->nodes[t].line = td_line;
+            (*runtime::arena::arena_node(self->arena, t)).text = runtime::text::ct_intern(name);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).text3 = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, t)).text2);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text3) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).text2 = runtime::text::ct_intern(qname);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).d = is_pub;
+            (*runtime::arena::arena_node(self->arena, t)).line = td_line;
             if (self->sup->add_type(qname, 2) != 0) return -1;
-            if ((self->arena->nodes[t].aux & 2) && self->arena->nodes[t].num > 0) {
+            if (((*runtime::arena::arena_node(self->arena, t)).aux & 2) && (*runtime::arena::arena_node(self->arena, t)).num > 0) {
                 struct Adt *adts;
                 int nadts, adi;
                 const char *tgt;
                 adts = frontend::sym::ct_adts(&nadts);
-                adi = (int)self->arena->nodes[t].num - 1;
+                adi = (int)(*runtime::arena::arena_node(self->arena, t)).num - 1;
                 if (adts && adi >= 0 && adi < nadts) {
                     /* F1: the alias names the same sum type as the tag; the
                        C target lets a match subject / constructor spelled
@@ -4230,9 +4230,9 @@ impl ParseOps for Parser {
             ar = self->sup->attr_pool(&ao);
             if (ar < 0) return -1;
             if (ao >= 0) {
-                if (self->arena->nodes[t].attr >= 0)
+                if ((*runtime::arena::arena_node(self->arena, t)).attr >= 0)
                     return self->sup->fail("duplicate __attribute__ on one declaration");
-                self->arena->nodes[t].attr = ao;
+                (*runtime::arena::arena_node(self->arena, t)).attr = ao;
             }
             if (self->sup->expect(";") != 0) return -1;
             qname = self->sup->ns_decl_text(name);
@@ -4241,20 +4241,20 @@ impl ParseOps for Parser {
             if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
             /* keep the tag in `text`: `typedef struct Tag {...} Alias;` must emit
                the tag, or a `struct Tag` reference elsewhere is incomplete */
-            self->arena->nodes[t].text = runtime::text::ct_intern(self->arena->nodes[t].text2);
-            if (!self->arena->nodes[t].text) return self->sup->fail("out of memory");
-            self->arena->nodes[t].text2 = runtime::text::ct_intern(qname);
-            if (!self->arena->nodes[t].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[t].aux = 1;
-            self->arena->nodes[t].d = is_pub;
-            self->arena->nodes[t].line = td_line;
+            (*runtime::arena::arena_node(self->arena, t)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, t)).text2);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).text2 = runtime::text::ct_intern(qname);
+            if (!(*runtime::arena::arena_node(self->arena, t)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, t)).aux = 1;
+            (*runtime::arena::arena_node(self->arena, t)).d = is_pub;
+            (*runtime::arena::arena_node(self->arena, t)).line = td_line;
             if (self->sup->add_type(qname, 2) != 0) return -1;
             if (self->sup->add_struct(qname) < 0) return -1;
             /* the tag and the alias are two table entries: give the alias the
                `use` list the body attached to the tag, or its vptr fields vanish */
             {
                 int tagi = -1, ai, ui;
-                if (self->arena->nodes[t].text[0]) tagi = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[t].text);
+                if ((*runtime::arena::arena_node(self->arena, t)).text[0]) tagi = frontend::sym::sym_adt_find_struct(self->sym, (*runtime::arena::arena_node(self->arena, t)).text);
                 ai = frontend::sym::sym_adt_find_struct(self->sym, qname);
                 if (tagi >= 0 && ai >= 0 && tagi != ai) {
                     frontend::sym::sym_adt_struct_at(self->sym, ai)->nuse = frontend::sym::sym_adt_struct_at(self->sym, tagi)->nuse;
@@ -4286,7 +4286,7 @@ impl ParseOps for Parser {
                         frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->is_bitfield =
                             frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->is_bitfield;
                     }
-                } else if (ai >= 0 && !self->arena->nodes[t].text[0]) {
+                } else if (ai >= 0 && !(*runtime::arena::arena_node(self->arena, t)).text[0]) {
                     /* an untagged body: the pending list belongs to this alias */
                     if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, ai, self->npend) != 0)
                         return -1;
@@ -4334,14 +4334,14 @@ impl ParseOps for Parser {
         if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
         t = self->sup->new_node(N_TYPEDEF);
         if (t < 0) return -1;
-        if (ao >= 0) self->arena->nodes[t].attr = ao;
-        self->arena->nodes[t].text = typebuf;
-        self->arena->nodes[t].text2 = runtime::text::ct_intern(qname);
-        if (!self->arena->nodes[t].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[t].text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
-        if (!self->arena->nodes[t].text3) return self->sup->fail("out of memory");
-        self->arena->nodes[t].d = is_pub;
-        self->arena->nodes[t].line = td_line;
+        if (ao >= 0) (*runtime::arena::arena_node(self->arena, t)).attr = ao;
+        (*runtime::arena::arena_node(self->arena, t)).text = typebuf;
+        (*runtime::arena::arena_node(self->arena, t)).text2 = runtime::text::ct_intern(qname);
+        if (!(*runtime::arena::arena_node(self->arena, t)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, t)).text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
+        if (!(*runtime::arena::arena_node(self->arena, t)).text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, t)).d = is_pub;
+        (*runtime::arena::arena_node(self->arena, t)).line = td_line;
         /* kind 4 marks a function-pointer alias: the type string alone is the
            abstract declarator `int (*)(int, int)`, so a field of that alias
            would otherwise look like an opaque typedef (D-2) */
@@ -4717,30 +4717,30 @@ impl ParseOps for Parser {
                         int sp;
                         sp = self->sup->new_node(N_PARAM);
                         if (sp < 0) return -1;
-                        self->arena->nodes[sp].text = ptype;
-                        self->arena->nodes[sp].text2 = pname;
+                        (*runtime::arena::arena_node(self->arena, sp)).text = ptype;
+                        (*runtime::arena::arena_node(self->arena, sp)).text2 = pname;
                         if (self->ex->parse_array_dims(sp) != 0) return -1;
-                        if (self->arena->nodes[sp].text3[0]) {
+                        if ((*runtime::arena::arena_node(self->arena, sp)).text3[0]) {
                             ptype = runtime::text::ct_intern_join(
-                                ptype, self->arena->nodes[sp].text3);
+                                ptype, (*runtime::arena::arena_node(self->arena, sp)).text3);
                             if (!ptype) return self->sup->fail("out of memory");
                         }
                         /* `aux` carries the annotation to the default body,
                            which is where the parameter becomes a variable:
                            1 = borrow, 2 = ref, 3 = out. `line` keeps the
                            position for its diagnostic */
-                        self->arena->nodes[sp].aux = seen_borrow ? 1
+                        (*runtime::arena::arena_node(self->arena, sp)).aux = seen_borrow ? 1
                                                     : (seen_ref ? 2 : (seen_out ? 3 : 0));
                         if (seen_borrow || seen_ref || seen_out)
-                            self->arena->nodes[sp].line = bline;
+                            (*runtime::arena::arena_node(self->arena, sp)).line = bline;
                         if ((seen_ref || seen_out)
-                            && (self->arena->nodes[sp].text3[0] || self->ex->fnptr_state))
+                            && ((*runtime::arena::arena_node(self->arena, sp)).text3[0] || self->ex->fnptr_state))
                             return self->sup->fail(
                                 "ref/out parameters cannot be arrays or function pointers");
                         if ((seen_ref || seen_out) && seen_borrow)
                             return self->sup->fail("a parameter cannot be both 'borrow' and ref/out");
                         if (pfirst < 0) pfirst = sp;
-                        else self->arena->nodes[ptail].next = sp;
+                        else (*runtime::arena::arena_node(self->arena, ptail)).next = sp;
                         ptail = sp;
                     }
                     if (frontend::sym::sym_adt_ensure_meth_param_capacity(self->sym, ti, mi, np + 1) != 0)
@@ -4804,7 +4804,7 @@ impl ParseOps for Parser {
             for (dm = 0; dm < stride; dm++)
                 if (self->sym->traits[ti].m[dm].body >= 0)
                     trait_default_edges(self->arena,
-                                        self->arena->nodes[self->sym->traits[ti].m[dm].body].a,
+                                        (*runtime::arena::arena_node(self->arena, self->sym->traits[ti].m[dm].body)).a,
                                         self->sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
                 for (di = 0; di < stride; di++)
@@ -4958,11 +4958,11 @@ impl ParseOps for Parser {
            methods twice; with external linkage that is a duplicate symbol, so the
            duplicate is refused and the first definition is named by its unit. */
         for (dup_i = 0; dup_i < self->arena->nnode; dup_i++)
-            if (self->arena->nodes[dup_i].kind == N_IMPL && self->arena->nodes[dup_i].aux == si
-                && strcmp(self->arena->nodes[dup_i].text2, rtrait) == 0) {
+            if ((*runtime::arena::arena_node(self->arena, dup_i)).kind == N_IMPL && (*runtime::arena::arena_node(self->arena, dup_i)).aux == si
+                && strcmp((*runtime::arena::arena_node(self->arena, dup_i)).text2, rtrait) == 0) {
                 const char *dmsg = runtime::text::ct_internf(
                          "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
-                         tname, sname, self->arena->nodes[dup_i].text3, self->arena->nodes[dup_i].line);
+                         tname, sname, (*runtime::arena::arena_node(self->arena, dup_i)).text3, (*runtime::arena::arena_node(self->arena, dup_i)).line);
                 if (!dmsg) return self->sup->fail("out of memory");
                 if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1), dmsg, self->mem->path) != 0) return -1;
                 if (self->sup->skip_body() != 0) return -1;
@@ -4982,12 +4982,12 @@ impl ParseOps for Parser {
         if (self->sup->expect("{") != 0) return -1;
         node = self->sup->new_node(N_IMPL);
         if (node < 0) return -1;
-        self->arena->nodes[node].line = impl_line;
-        self->arena->nodes[node].text2 = rtrait;
-        self->arena->nodes[node].aux = si;
-        self->arena->nodes[node].text = stype;
-        self->arena->nodes[node].text3 = runtime::text::ct_intern(self->mem->path);
-        if (!self->arena->nodes[node].text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, node)).line = impl_line;
+        (*runtime::arena::arena_node(self->arena, node)).text2 = rtrait;
+        (*runtime::arena::arena_node(self->arena, node)).aux = si;
+        (*runtime::arena::arena_node(self->arena, node)).text = stype;
+        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
+        if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         tail = -1;
         while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
             mline = self->lex->tokline;
@@ -5048,7 +5048,7 @@ impl ParseOps for Parser {
                The wording and the line (the method's, not the impl's) match L2
                (D39), so the module fixtures can be compared byte for byte. */
             nimpl = 0;
-            for (k2 = params; k2 > 0; k2 = self->arena->nodes[k2].next) nimpl++;
+            for (k2 = params; k2 > 0; k2 = (*runtime::arena::arena_node(self->arena, k2)).next) nimpl++;
             tm_i = 0;
             if (ti >= 0) {
                 /* D-034 D3 / A2: a trait may declare the same name more than
@@ -5109,13 +5109,13 @@ impl ParseOps for Parser {
                        unit makes no difference. An array parameter decays and
                        stays unknown; the first mismatching position is enough. */
                     int pk = 0;
-                    for (k2 = params; k2 > 0; k2 = self->arena->nodes[k2].next) {
+                    for (k2 = params; k2 > 0; k2 = (*runtime::arena::arena_node(self->arena, k2)).next) {
                         const char *ft = self->sym->traits[ti].m[tm_i].type_at(pk);
-                        if (!strchr(ft, '[') && !self->arena->nodes[k2].text3[0]
-                            && self->ex->decl_type_compat(ft, self->arena->nodes[k2].text) == 1) {
+                        if (!strchr(ft, '[') && !(*runtime::arena::arena_node(self->arena, k2)).text3[0]
+                            && self->ex->decl_type_compat(ft, (*runtime::arena::arena_node(self->arena, k2)).text) == 1) {
                             wmsg = runtime::text::ct_internf(
                                      "parameter %d type '%s' does not match the trait's '%s'",
-                                     pk + 1, self->arena->nodes[k2].text, ft);
+                                     pk + 1, (*runtime::arena::arena_node(self->arena, k2)).text, ft);
                             if (!wmsg) return self->sup->fail("out of memory");
                             if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct,
                                                         wmsg, self->mem->path) != 0) {
@@ -5137,8 +5137,8 @@ impl ParseOps for Parser {
                     int pk2 = 0;
                     for (k2 = params; k2 > 0
                          && pk2 < self->sym->traits[ti].m[tm_i].nparams;
-                         k2 = self->arena->nodes[k2].next, pk2++) {
-                        int impl_ann = self->arena->nodes[k2].aux;
+                         k2 = (*runtime::arena::arena_node(self->arena, k2)).next, pk2++) {
+                        int impl_ann = (*runtime::arena::arena_node(self->arena, k2)).aux;
                         int trait_ann = self->sym->traits[ti].m[tm_i].ann_at(pk2);
                         if (impl_ann != trait_ann) {
                             char amsg[MAX_TEXT + 96];
@@ -5188,34 +5188,34 @@ impl ParseOps for Parser {
                the token line left over after the body. The backtrace marker
                reads `nodes[n].line`, so the `(void)mline` silencing used to
                hide the wrong line (the impl block's closing brace). */
-            self->arena->nodes[mnode].line = mline;
-            self->arena->nodes[mnode].text = runtime::text::ct_intern(ret);
-            if (!self->arena->nodes[mnode].text) return self->sup->fail("out of memory");
-            self->arena->nodes[mnode].text2 = runtime::text::ct_intern(mname);
-            if (!self->arena->nodes[mnode].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, mnode)).line = mline;
+            (*runtime::arena::arena_node(self->arena, mnode)).text = runtime::text::ct_intern(ret);
+            if (!(*runtime::arena::arena_node(self->arena, mnode)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, mnode)).text2 = runtime::text::ct_intern(mname);
+            if (!(*runtime::arena::arena_node(self->arena, mnode)).text2) return self->sup->fail("out of memory");
             /* The emitted function takes the trait's return type (L2 does the
                same), so a mismatching impl still yields C that compiles; the
                map keeps the impl's written type in `text`. */
             if (ti >= 0 && tm_i < self->sym->traits[ti].nm) {
-                    self->arena->nodes[mnode].text3 = runtime::text::ct_intern(self->sym->traits[ti].m[tm_i].ret);
-                    if (!self->arena->nodes[mnode].text3) return self->sup->fail("out of memory");
+                    (*runtime::arena::arena_node(self->arena, mnode)).text3 = runtime::text::ct_intern(self->sym->traits[ti].m[tm_i].ret);
+                    if (!(*runtime::arena::arena_node(self->arena, mnode)).text3) return self->sup->fail("out of memory");
             }
-            self->arena->nodes[mnode].a = params;
-            self->arena->nodes[mnode].b = body;
-            self->arena->nodes[mnode].num = ti;
-            self->arena->nodes[mnode].aux = si;
+            (*runtime::arena::arena_node(self->arena, mnode)).a = params;
+            (*runtime::arena::arena_node(self->arena, mnode)).b = body;
+            (*runtime::arena::arena_node(self->arena, mnode)).num = ti;
+            (*runtime::arena::arena_node(self->arena, mnode)).aux = si;
             /* D-034 D3: the trait row this body fills. A trait impl's `d` is
                otherwise unused (an inherent impl keeps its `pub` flag there),
                and the emitters need the row to spell a duplicate name's vtable
                slot. -1 keeps the "no trait row" case explicit. */
-            self->arena->nodes[mnode].d = (ti >= 0
+            (*runtime::arena::arena_node(self->arena, mnode)).d = (ti >= 0
                                            && tm_i < self->sym->traits[ti].nm)
                                           ? tm_i : -1;
             /* D-035 D3.4: the definition emitter reads the tail from this
                free `sflags` bit (`1`); the trait row owns the slot type. */
-            if (meth_variadic) self->arena->nodes[mnode].sflags |= 1;
-            if (tail < 0) self->arena->nodes[node].a = mnode;
-            else self->arena->nodes[tail].next = mnode;
+            if (meth_variadic) (*runtime::arena::arena_node(self->arena, mnode)).sflags |= 1;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, node)).a = mnode;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = mnode;
             tail = mnode;
         }
         if (self->sup->expect("}") != 0) return -1;
@@ -5229,8 +5229,8 @@ impl ParseOps for Parser {
             for (tm_i = 0; tm_i < self->sym->traits[ti].nm; tm_i++) {
                 if (self->sym->traits[ti].m[tm_i].body >= 0) continue;
                 found = 0;
-                for (k2 = self->arena->nodes[node].a; k2 >= 0; k2 = self->arena->nodes[k2].next)
-                    if (strcmp(self->arena->nodes[k2].text2, self->sym->traits[ti].m[tm_i].name) == 0) {
+                for (k2 = (*runtime::arena::arena_node(self->arena, node)).a; k2 >= 0; k2 = (*runtime::arena::arena_node(self->arena, k2)).next)
+                    if (strcmp((*runtime::arena::arena_node(self->arena, k2)).text2, self->sym->traits[ti].m[tm_i].name) == 0) {
                         found = 1;
                         break;
                     }
@@ -5249,10 +5249,10 @@ impl ParseOps for Parser {
            twice. Walk the `drop` method's body and report the first duplicate. */
         if (strcmp(rtrait, "Drop") == 0) {
             int mi;
-            for (mi = self->arena->nodes[node].a; mi >= 0;
-                 mi = self->arena->nodes[mi].next) {
-                if (strcmp(self->arena->nodes[mi].text2, "drop") != 0) continue;
-                if (self->drop_release_scan(self->arena->nodes[mi].b) != 0)
+            for (mi = (*runtime::arena::arena_node(self->arena, node)).a; mi >= 0;
+                 mi = (*runtime::arena::arena_node(self->arena, mi)).next) {
+                if (strcmp((*runtime::arena::arena_node(self->arena, mi)).text2, "drop") != 0) continue;
+                if (self->drop_release_scan((*runtime::arena::arena_node(self->arena, mi)).b) != 0)
                     return -1;
                 break;
             }
@@ -5303,13 +5303,13 @@ impl ParseOps for Parser {
         if (self->sup->expect("{") != 0) return -1;
         node = self->sup->new_node(N_IMPL);
         if (node < 0) return -1;
-        self->arena->nodes[node].line = impl_line;
-        self->arena->nodes[node].text = stype;
-        self->arena->nodes[node].text2 = runtime::text::ct_intern("");   /* inherent: no trait */
-        if (!self->arena->nodes[node].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[node].aux = si;
-        self->arena->nodes[node].text3 = runtime::text::ct_intern(self->mem->path);
-        if (!self->arena->nodes[node].text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, node)).line = impl_line;
+        (*runtime::arena::arena_node(self->arena, node)).text = stype;
+        (*runtime::arena::arena_node(self->arena, node)).text2 = runtime::text::ct_intern("");   /* inherent: no trait */
+        if (!(*runtime::arena::arena_node(self->arena, node)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, node)).aux = si;
+        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
+        if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         tail = -1;
         while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
             mline = self->lex->tokline;
@@ -5371,15 +5371,15 @@ impl ParseOps for Parser {
                for the call site (a trait impl keeps them on its MethodSig). */
             {
                 int *pa, pn = 0, pk3, pnmax = 0;
-                for (pk3 = params; pk3 > 0; pk3 = self->arena->nodes[pk3].next) pnmax++;
+                for (pk3 = params; pk3 > 0; pk3 = (*runtime::arena::arena_node(self->arena, pk3)).next) pnmax++;
                 pa = pnmax > 0 ? (int *)calloc((size_t)pnmax, sizeof(*pa)) : 0;
                 if (pnmax > 0 && !pa) {
                     self->sup->pop_scope();
                     return self->sup->fail("out of memory");
                 }
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
-                     pk3 = self->arena->nodes[pk3].next)
-                    pa[pn++] = self->arena->nodes[pk3].aux;
+                     pk3 = (*runtime::arena::arena_node(self->arena, pk3)).next)
+                    pa[pn++] = (*runtime::arena::arena_node(self->arena, pk3)).aux;
                 if (frontend::sym::sym_adt_add_meth_ann(self->sym, rname, mname, pa, pn,
                                             meth_variadic) != 0) {
                     free(pa);
@@ -5421,22 +5421,22 @@ impl ParseOps for Parser {
             /* SH-130 O1: keep the method declaration line for the trace
                marker; the node is created after the body, so `new_node`'s
                current token line is the impl block's closing brace. */
-            self->arena->nodes[mnode].line = mline;
-            self->arena->nodes[mnode].text = runtime::text::ct_intern(ret);
-            if (!self->arena->nodes[mnode].text) return self->sup->fail("out of memory");
-            self->arena->nodes[mnode].text2 = runtime::text::ct_intern(mname);
-            if (!self->arena->nodes[mnode].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[mnode].a = params;
-            self->arena->nodes[mnode].b = body;
-            self->arena->nodes[mnode].num = -1;   /* no trait */
-            self->arena->nodes[mnode].aux = si;
-            self->arena->nodes[mnode].c = is_static;
-            self->arena->nodes[mnode].d = is_pub;
+            (*runtime::arena::arena_node(self->arena, mnode)).line = mline;
+            (*runtime::arena::arena_node(self->arena, mnode)).text = runtime::text::ct_intern(ret);
+            if (!(*runtime::arena::arena_node(self->arena, mnode)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, mnode)).text2 = runtime::text::ct_intern(mname);
+            if (!(*runtime::arena::arena_node(self->arena, mnode)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, mnode)).a = params;
+            (*runtime::arena::arena_node(self->arena, mnode)).b = body;
+            (*runtime::arena::arena_node(self->arena, mnode)).num = -1;   /* no trait */
+            (*runtime::arena::arena_node(self->arena, mnode)).aux = si;
+            (*runtime::arena::arena_node(self->arena, mnode)).c = is_static;
+            (*runtime::arena::arena_node(self->arena, mnode)).d = is_pub;
             /* D-035 D3.4: definition/prototype emission reads the tail from
                this free `sflags` bit. */
-            if (meth_variadic) self->arena->nodes[mnode].sflags |= 1;
-            if (tail < 0) self->arena->nodes[node].a = mnode;
-            else self->arena->nodes[tail].next = mnode;
+            if (meth_variadic) (*runtime::arena::arena_node(self->arena, mnode)).sflags |= 1;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, node)).a = mnode;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = mnode;
             tail = mnode;
         }
         if (self->sup->expect("}") != 0) return -1;
@@ -5667,19 +5667,19 @@ impl ParseOps for Parser {
         if (self->sup->expect("{") != 0) return -1;
         node = self->sup->new_node(N_IMPL);
         if (node < 0) return -1;
-        self->arena->nodes[node].line = line;
-        self->arena->nodes[node].text = runtime::text::ct_intern(tmpl);
-        if (!self->arena->nodes[node].text) return self->sup->fail("out of memory");
-        self->arena->nodes[node].text2 = runtime::text::ct_intern(use);
-        if (!self->arena->nodes[node].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[node].text3 = runtime::text::ct_intern(self->mem->path);
-        if (!self->arena->nodes[node].text3) return self->sup->fail("out of memory");
-        self->arena->nodes[node].aux = -1;   /* no struct row: this is a template */
-        self->arena->nodes[node].num = frontend::sym::ct_impl_add(tmpl, nt, tn,
+        (*runtime::arena::arena_node(self->arena, node)).line = line;
+        (*runtime::arena::arena_node(self->arena, node)).text = runtime::text::ct_intern(tmpl);
+        if (!(*runtime::arena::arena_node(self->arena, node)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, node)).text2 = runtime::text::ct_intern(use);
+        if (!(*runtime::arena::arena_node(self->arena, node)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
+        if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, node)).aux = -1;   /* no struct row: this is a template */
+        (*runtime::arena::arena_node(self->arena, node)).num = frontend::sym::ct_impl_add(tmpl, nt, tn,
                                                                  nargs, pat, use,
                                                                  node, self->cur_unit, line);
-        if (self->arena->nodes[node].num < 0) return self->sup->fail("out of memory");
-        if (use[0] && self->arena->nodes[node].num >= 0) {
+        if ((*runtime::arena::arena_node(self->arena, node)).num < 0) return self->sup->fail("out of memory");
+        if (use[0] && (*runtime::arena::arena_node(self->arena, node)).num >= 0) {
             /* Instances that already exist adopt the trait now; the ones that
                appear later adopt it in `parse_inst_type`. Both fill the use
                list the vptr field, the initialiser and the dispatch read.
@@ -5690,7 +5690,7 @@ impl ParseOps for Parser {
             int ii2, nins2;
             struct StructInst *ins2 = frontend::sym::ct_insts(&nins2);
             for (ii2 = 0; ii2 < nins2; ii2++)
-                if (frontend::sym::ct_impl_matches(self->arena->nodes[node].num, ii2)) {
+                if (frontend::sym::ct_impl_matches((*runtime::arena::arena_node(self->arena, node)).num, ii2)) {
                     if (is_builtin) {
                         if (strcmp(use, "Drop") == 0) {
                             int si_d = frontend::sym::sym_adt_find_struct(self->sym, ins2[ii2].name);
@@ -5860,15 +5860,15 @@ impl ParseOps for Parser {
                call (`Box<int>`) finds the annotation row. */
             {
                 int *pa, pn = 0, pk3, pnmax = 0;
-                for (pk3 = params; pk3 > 0; pk3 = self->arena->nodes[pk3].next) pnmax++;
+                for (pk3 = params; pk3 > 0; pk3 = (*runtime::arena::arena_node(self->arena, pk3)).next) pnmax++;
                 pa = pnmax > 0 ? (int *)calloc((size_t)pnmax, sizeof(*pa)) : 0;
                 if (pnmax > 0 && !pa) {
                     self->sup->pop_scope();
                     return self->sup->fail("out of memory");
                 }
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
-                     pk3 = self->arena->nodes[pk3].next)
-                    pa[pn++] = self->arena->nodes[pk3].aux;
+                     pk3 = (*runtime::arena::arena_node(self->arena, pk3)).next)
+                    pa[pn++] = (*runtime::arena::arena_node(self->arena, pk3)).aux;
                 if (frontend::sym::sym_adt_add_meth_ann(self->sym, tmpl, mname, pa, pn,
                                             meth_variadic) != 0) {
                     free(pa);
@@ -5910,23 +5910,23 @@ impl ParseOps for Parser {
             /* SH-130 O1: keep the method declaration line for the trace
                marker; the node is created after the body, so `new_node`'s
                current token line is the impl block's closing brace. */
-            self->arena->nodes[mnode].line = mline;
-            self->arena->nodes[mnode].text = runtime::text::ct_intern(ret);
-            if (!self->arena->nodes[mnode].text) return self->sup->fail("out of memory");
-            self->arena->nodes[mnode].text2 = runtime::text::ct_intern(mname);
-            if (!self->arena->nodes[mnode].text2) return self->sup->fail("out of memory");
-            self->arena->nodes[mnode].a = params;
-            self->arena->nodes[mnode].b = body;
-            self->arena->nodes[mnode].num = ti;
-            self->arena->nodes[mnode].aux = -1;
-            self->arena->nodes[mnode].d = is_pub;
+            (*runtime::arena::arena_node(self->arena, mnode)).line = mline;
+            (*runtime::arena::arena_node(self->arena, mnode)).text = runtime::text::ct_intern(ret);
+            if (!(*runtime::arena::arena_node(self->arena, mnode)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, mnode)).text2 = runtime::text::ct_intern(mname);
+            if (!(*runtime::arena::arena_node(self->arena, mnode)).text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, mnode)).a = params;
+            (*runtime::arena::arena_node(self->arena, mnode)).b = body;
+            (*runtime::arena::arena_node(self->arena, mnode)).num = ti;
+            (*runtime::arena::arena_node(self->arena, mnode)).aux = -1;
+            (*runtime::arena::arena_node(self->arena, mnode)).d = is_pub;
             /* P29-2: `c` marks a receiverless method; the emitter drops the
                `void *self` parameter and the `_self` local. */
-            self->arena->nodes[mnode].c = is_static;
+            (*runtime::arena::arena_node(self->arena, mnode)).c = is_static;
             /* D-035 D3.4: the instance copies the impl's `variadic` flag. */
-            if (meth_variadic) self->arena->nodes[mnode].sflags |= 1;
-            if (tail < 0) self->arena->nodes[node].a = mnode;
-            else self->arena->nodes[tail].next = mnode;
+            if (meth_variadic) (*runtime::arena::arena_node(self->arena, mnode)).sflags |= 1;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, node)).a = mnode;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = mnode;
             tail = mnode;
         }
         self->ex->in_generic_tparam = 0;
@@ -5937,10 +5937,10 @@ impl ParseOps for Parser {
            twice. Walk the `drop` method's body and report the first duplicate. */
         if (strcmp(use, "Drop") == 0) {
             int mi;
-            for (mi = self->arena->nodes[node].a; mi >= 0;
-                 mi = self->arena->nodes[mi].next) {
-                if (strcmp(self->arena->nodes[mi].text2, "drop") != 0) continue;
-                if (self->drop_release_scan(self->arena->nodes[mi].b) != 0)
+            for (mi = (*runtime::arena::arena_node(self->arena, node)).a; mi >= 0;
+                 mi = (*runtime::arena::arena_node(self->arena, mi)).next) {
+                if (strcmp((*runtime::arena::arena_node(self->arena, mi)).text2, "drop") != 0) continue;
+                if (self->drop_release_scan((*runtime::arena::arena_node(self->arena, mi)).b) != 0)
                     return -1;
                 break;
             }
@@ -5956,30 +5956,30 @@ impl ParseOps for Parser {
     int drop_release_walk(int n, char *seen, int *nseen)
     {
         int k;
-        for (; n >= 0; n = self->arena->nodes[n].next) {
-            if (self->arena->nodes[n].a >= 0
-                && self->drop_release_walk(self->arena->nodes[n].a, seen, nseen) != 0)
+        for (; n >= 0; n = (*runtime::arena::arena_node(self->arena, n)).next) {
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
+                && self->drop_release_walk((*runtime::arena::arena_node(self->arena, n)).a, seen, nseen) != 0)
                 return -1;
-            if (self->arena->nodes[n].kind != N_MCALL) continue;
-            if (strcmp(self->arena->nodes[n].text2, "release") != 0) continue;
+            if ((*runtime::arena::arena_node(self->arena, n)).kind != N_MCALL) continue;
+            if (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "release") != 0) continue;
             {
-                int recv = self->arena->nodes[n].a;
+                int recv = (*runtime::arena::arena_node(self->arena, n)).a;
                 int rkind;
                 const char *field;
                 if (recv < 0) continue;
-                rkind = self->arena->nodes[recv].kind;
+                rkind = (*runtime::arena::arena_node(self->arena, recv)).kind;
                 if (rkind != N_ARROW && rkind != N_MEMBER) continue;
-                if (self->arena->nodes[recv].a < 0) continue;
-                if (self->arena->nodes[self->arena->nodes[recv].a].kind != N_VAR)
+                if ((*runtime::arena::arena_node(self->arena, recv)).a < 0) continue;
+                if ((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, recv)).a)).kind != N_VAR)
                     continue;
-                if (strcmp(self->arena->nodes[self->arena->nodes[recv].a].text2,
+                if (strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, recv)).a)).text2,
                            "self") != 0)
                     continue;
-                field = self->arena->nodes[recv].text2;
+                field = (*runtime::arena::arena_node(self->arena, recv)).text2;
                 for (k = 0; k < *nseen; k++)
                     if (strcmp(seen + k * MAX_TEXT, field) == 0)
                         return tool::diag::ct_sem_error(
-                            runtime::text::pos_new(self->arena->nodes[n].line, (int)self->arena->nodes[n].num),
+                            runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (int)(*runtime::arena::arena_node(self->arena, n)).num),
                             tool::sh::ct_scratch_fmt(
                                 "field '%s' is released more than once in drop()",
                                 field),

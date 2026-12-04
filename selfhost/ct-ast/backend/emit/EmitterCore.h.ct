@@ -479,7 +479,7 @@ int emit_user_marker(struct Emitter *self, int n)
         || n >= self->units[self->cur_unit].node_end) return 0;
     fprintf(self->out, "/* %s:%d */\n",
             tool::sh::ct_stable_path(self->path),
-            self->arena->nodes[n].line);
+            (*runtime::arena::arena_node(self->arena, n)).line);
     return 0;
 }
 

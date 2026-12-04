@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=128106 io_cap=2048
+     emitted_before=49115 emitted_after=128114 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1111,3 +1111,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   **128106**（+364：四个类型的声明/头、`pos_new` 调用形状与参数改名）；
   用户语料与 `test/cases` 的发射 C 不变（25 goldens 逐字节、`16
   emit/codegen` 4/4），自举两轮不变。`emitter_after` 1655 不变。
+- **REF-1 W2 P1（R2-4 NodeRef + arena_node 入口）后的 live 校准**：
+  `Arena` 的节点池对外改走 `arena_node(arena, i)`（越界返回 0），新增
+  `NodeRef`（arena+index 值视图，`noderef_kind` 的越界回答 -1；R2-5 的
+  不透明化前先把三处宿主字段访问留在 Arena 内）。全树 4,178 处
+  `->arena->nodes[i]` 改为入口调用。只改编译器自身源码，发射 C 128106 →
+  **128114**（+8）；用户语料逐字节（25 goldens 4/4）、自举两轮不变。

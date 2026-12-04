@@ -218,7 +218,7 @@ pub int closure_walk(struct Expr *self, int ci, int n, int pstart)
     int vi;
 
     if (n < 0) return 0;
-    nd = &self->arena->nodes[n];
+    nd = &(*runtime::arena::arena_node(self->arena, n));
     /* a nested literal owns its own environment (S5) */
     if (nd->kind == N_CLOSURE) return 0;
     /* calling another binding from inside a closure is the capture path the
@@ -252,7 +252,7 @@ pub int closure_walk_shadow(struct Expr *self, int ci, int n)
     int k;
 
     if (n < 0) return 0;
-    nd = &self->arena->nodes[n];
+    nd = &(*runtime::arena::arena_node(self->arena, n));
     if (nd->kind == N_CLOSURE) return 0;
     if (nd->kind == N_DECL) {
         for (k = 0; k < c->ncap; k++) {
@@ -276,22 +276,22 @@ pub int closure_walk_mutate(struct Expr *self, int ci, int n)
     struct Closure *c = &self->sym->closures[ci];
 
     if (n < 0) return 0;
-    nd = &self->arena->nodes[n];
+    nd = &(*runtime::arena::arena_node(self->arena, n));
     if (nd->kind == N_CLOSURE) return 0;
     if (nd->kind == N_ASSIGN && nd->a >= 0
-        && self->arena->nodes[nd->a].kind == N_VAR
-        && closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0)
-        return closure_capture_error(self, self->arena->nodes[nd->a].line,
+        && (*runtime::arena::arena_node(self->arena, nd->a)).kind == N_VAR
+        && closure_capture_index(c, (*runtime::arena::arena_node(self->arena, nd->a)).text2) >= 0)
+        return closure_capture_error(self, (*runtime::arena::arena_node(self->arena, nd->a)).line,
                                      "a captured variable cannot be reassigned inside a closure");
     if ((nd->kind == N_PRE || nd->kind == N_POST) && nd->a >= 0
-        && self->arena->nodes[nd->a].kind == N_VAR
-        && closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0)
-        return closure_capture_error(self, self->arena->nodes[nd->a].line,
+        && (*runtime::arena::arena_node(self->arena, nd->a)).kind == N_VAR
+        && closure_capture_index(c, (*runtime::arena::arena_node(self->arena, nd->a)).text2) >= 0)
+        return closure_capture_error(self, (*runtime::arena::arena_node(self->arena, nd->a)).line,
                                      "a captured variable cannot be reassigned inside a closure");
     if (nd->kind == N_ADDR && nd->a >= 0
-        && self->arena->nodes[nd->a].kind == N_VAR
-        && closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0)
-        return closure_capture_error(self, self->arena->nodes[nd->a].line,
+        && (*runtime::arena::arena_node(self->arena, nd->a)).kind == N_VAR
+        && closure_capture_index(c, (*runtime::arena::arena_node(self->arena, nd->a)).text2) >= 0)
+        return closure_capture_error(self, (*runtime::arena::arena_node(self->arena, nd->a)).line,
                                      "the address of a captured variable cannot be taken inside a closure");
     if (closure_walk_mutate(self, ci, nd->a) != 0) return -1;
     if (closure_walk_mutate(self, ci, nd->b) != 0) return -1;
@@ -344,9 +344,9 @@ impl ExprClosure for Expr {
         int vi;
 
         if (a < 0) return 0;
-        if (self->arena->nodes[a].kind == N_CLOSURE) return 1;
-        if (self->arena->nodes[a].kind != N_VAR) return 0;
-        name = self->arena->nodes[a].text2;
+        if ((*runtime::arena::arena_node(self->arena, a)).kind == N_CLOSURE) return 1;
+        if ((*runtime::arena::arena_node(self->arena, a)).kind != N_VAR) return 0;
+        name = (*runtime::arena::arena_node(self->arena, a)).text2;
         vi = frontend::sym::sym_scope_find_var(self->sym, name);
         return vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure;
     }
@@ -359,7 +359,7 @@ impl ExprClosure for Expr {
         n = 0;
         while (cur > 0) {
             if (self->arg_is_closure(cur)) n++;
-            cur = self->arena->nodes[cur].next;
+            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
         }
         return n;
     }
@@ -400,14 +400,14 @@ impl ExprClosure for Expr {
                     }
                     return -1;
                 }
-                if (self->arena->nodes[cur].kind == N_CLOSURE) {
-                    if (self->closure_arg_bind(self->arena->nodes[cur].num, ft) != 0)
+                if ((*runtime::arena::arena_node(self->arena, cur)).kind == N_CLOSURE) {
+                    if (self->closure_arg_bind((*runtime::arena::arena_node(self->arena, cur)).num, ft) != 0)
                         return -1;
                 } else {
                     /* R03: a declared binding fills the pair as well. Its own
                        trampoline keeps the return type its declaration took, so
                        only the parameter tail is compared. */
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[cur].text2);
+                    int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, cur)).text2);
                     if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure
                         && closure_match(self, frontend::sym::sym_scope_var_at(self->sym, vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
@@ -416,7 +416,7 @@ impl ExprClosure for Expr {
             } else {
                 pos++;
             }
-            cur = self->arena->nodes[cur].next;
+            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
         }
         (void)callee;
         return 0;
@@ -460,11 +460,11 @@ impl ExprClosure for Expr {
                                             self->sup->mem->path);
                     return -1;
                 }
-                if (self->arena->nodes[cur].kind == N_CLOSURE) {
-                    if (self->closure_arg_bind(self->arena->nodes[cur].num, ft) != 0)
+                if ((*runtime::arena::arena_node(self->arena, cur)).kind == N_CLOSURE) {
+                    if (self->closure_arg_bind((*runtime::arena::arena_node(self->arena, cur)).num, ft) != 0)
                         return -1;
                 } else {
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[cur].text2);
+                    int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, cur)).text2);
                     if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure
                         && closure_match(self, frontend::sym::sym_scope_var_at(self->sym, vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
@@ -473,7 +473,7 @@ impl ExprClosure for Expr {
             } else {
                 pos++;
             }
-            cur = self->arena->nodes[cur].next;
+            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
         }
         return 0;
     }
@@ -596,8 +596,8 @@ impl ExprClosure for Expr {
         if (frontend::sym::sym_scope_pop(self->sym) != 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         n = self->sup->new_node(N_CLOSURE);
         if (n < 0) return -1;
-        self->arena->nodes[n].num = ci;
-        self->arena->nodes[n].a = body;
+        (*runtime::arena::arena_node(self->arena, n)).num = ci;
+        (*runtime::arena::arena_node(self->arena, n)).a = body;
         return n;
     }
 }

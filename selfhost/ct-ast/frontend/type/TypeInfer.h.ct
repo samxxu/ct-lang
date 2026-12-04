@@ -190,7 +190,7 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
     {
         int k;
 
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
         /* LANG-32 S2 (D-035 D2.7 / D035-3b): a template literal is a
            statement, so a marked carrier has no type. The predicate is a
            helper, not a dispatch slice: `expr_type` still reads the kind once
@@ -207,9 +207,9 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
                end-of-unit walk asks again; `sflags` bit 16 records that the
                value position was already refused, so exactly one D035-3b is
                produced per carrier. */
-            if ((self->arena->nodes[n].sflags & 16) == 0) {
-                self->arena->nodes[n].sflags |= 16;
-                tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, self->arena->nodes[n].num),
+            if (((*runtime::arena::arena_node(self->arena, n)).sflags & 16) == 0) {
+                (*runtime::arena::arena_node(self->arena, n)).sflags |= 16;
+                tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num),
                                          "a template print is a statement and does not produce a value",
                                          self->sym->path);
             }
@@ -244,7 +244,7 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
     {
         int k;
 
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
 
         match ((NodeKind){ .tag = k }) {
             NodeKind.NK_UNUSED0() => { return tc_expr_type(self, n, out, cap); }
@@ -258,11 +258,11 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             NodeKind.NK_NUM() => { return tc_expr_type(self, n, out, cap); }
             NodeKind.NK_STR() => { return tc_expr_type(self, n, out, cap); }
             NodeKind.NK_VAR() => {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
                 int w;
                 if (vi < 0) return -1;
                 w = snprintf(out, (size_t)cap, "%s%s%s", frontend::sym::sym_scope_var_at(self->sym, vi)->type,
-                             (strcmp(self->arena->nodes[n].text2, "self") == 0
+                             (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "self") == 0
                               && strncmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, "struct ", 7) == 0
                               && !strchr(frontend::sym::sym_scope_var_at(self->sym, vi)->type, '*')) ? " *" : "",
                              frontend::sym::sym_scope_var_at(self->sym, vi)->is_array ? "[]" : "");
@@ -287,7 +287,7 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             NodeKind.NK_ARROW() => { return ctype_member(self, n, out, cap, 1); }
             NodeKind.NK_INDEX() => {
                 char *br, *close;
-                if (tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0) return -1;
+                if (tc_expr_ctype(self, (*runtime::arena::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
                 br = strchr(out, '[');
                 if (br) {
                     if (br[1] == ']') return 0;   /* a var's bare `[]` marker: the
@@ -304,7 +304,7 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             }
             NodeKind.NK_ADDR() => {
                 int n2;
-                if (tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0) return -1;
+                if (tc_expr_ctype(self, (*runtime::arena::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
                 n2 = (int)strlen(out);
                 if (n2 + 3 >= cap) return -1;
                 out[n2] = ' ';
@@ -433,7 +433,7 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
             if (st >= 0 && self->sym->traits[st].is_static)
                 return tc_fail(self, "a static trait has no interface value");
         }
-        nk = self->arena->nodes[n].kind;
+        nk = (*runtime::arena::arena_node(self->arena, n)).kind;
         mptr = 0;
         iname = "";
         match ((NodeKind){ .tag = nk }) {
@@ -443,23 +443,23 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
                    which is what the emitter requires of a namespace-host value
                    (SH-20). `b` stays a child slot: the emitter's hoist walk reads
                    it as a node index. */
-                if (strcmp(self->arena->nodes[n].text, trait) != 0)
+                if (strcmp((*runtime::arena::arena_node(self->arena, n)).text, trait) != 0)
                     return tc_fail(self, "interface type mismatch");
-                self->arena->nodes[n].aux |= 8;
+                (*runtime::arena::arena_node(self->arena, n)).aux |= 8;
                 /* a pointer target takes its address */
                 if (!addr) return n;
                 bnode = tc_new_node(self, N_ADDR);
                 if (bnode < 0) return -1;
-                self->arena->nodes[bnode].a = n;
+                (*runtime::arena::arena_node(self->arena, bnode)).a = n;
                 return bnode;
             
             }
             NodeKind.NK_VAR() => {
-                iname = self->arena->nodes[n].text2;
+                iname = (*runtime::arena::arena_node(self->arena, n)).text2;
             }
             NodeKind.NK_ADDR() => {
-                if (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR) {
-                    iname = self->arena->nodes[self->arena->nodes[n].a].text2;
+                if ((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
+                    iname = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2;
                     mptr = 1;
                 }
             }
@@ -552,14 +552,14 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
                     && strcmp((*self->maps)[i].trait, trait) == 0) {
                     bnode = tc_new_node(self, N_BOX);
                     if (bnode < 0) return -1;
-                    self->arena->nodes[bnode].a = n;
-                    self->arena->nodes[bnode].aux = mptr + (addr ? 2 : 0);
-                    self->arena->nodes[bnode].text = runtime::text::ct_intern(trait);
-                    if (!self->arena->nodes[bnode].text) return tc_fail(self, "out of memory");
+                    (*runtime::arena::arena_node(self->arena, bnode)).a = n;
+                    (*runtime::arena::arena_node(self->arena, bnode)).aux = mptr + (addr ? 2 : 0);
+                    (*runtime::arena::arena_node(self->arena, bnode)).text = runtime::text::ct_intern(trait);
+                    if (!(*runtime::arena::arena_node(self->arena, bnode)).text) return tc_fail(self, "out of memory");
                     /* the map's instance-level vtable is named from the
                        instance's C spelling, which carries its namespace */
-                    self->arena->nodes[bnode].text2 = runtime::text::ct_intern((*self->maps)[i].cname);
-                    if (!self->arena->nodes[bnode].text2) return tc_fail(self, "out of memory");
+                    (*runtime::arena::arena_node(self->arena, bnode)).text2 = runtime::text::ct_intern((*self->maps)[i].cname);
+                    if (!(*runtime::arena::arena_node(self->arena, bnode)).text2) return tc_fail(self, "out of memory");
                     return bnode;
                 }
         }
@@ -573,7 +573,7 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
                 if (!ip && addr) {
                     match ((NodeKind){ .tag = nk }) {
                         NodeKind.NK_VAR() => {
-                            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                            int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
                             if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) return n;
                         }
                         NodeKind.NK_UNUSED0() => { }
@@ -782,12 +782,12 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
         }
         bnode = tc_new_node(self, N_BOX);
         if (bnode < 0) return -1;
-        self->arena->nodes[bnode].a = n;
-        self->arena->nodes[bnode].aux = is_ptr + (addr ? 2 : 0);
-        self->arena->nodes[bnode].text = runtime::text::ct_intern(trait);
-        if (!self->arena->nodes[bnode].text) return tc_fail(self, "out of memory");
-        self->arena->nodes[bnode].text2 = runtime::text::ct_intern(sname);
-        if (!self->arena->nodes[bnode].text2) return tc_fail(self, "out of memory");
+        (*runtime::arena::arena_node(self->arena, bnode)).a = n;
+        (*runtime::arena::arena_node(self->arena, bnode)).aux = is_ptr + (addr ? 2 : 0);
+        (*runtime::arena::arena_node(self->arena, bnode)).text = runtime::text::ct_intern(trait);
+        if (!(*runtime::arena::arena_node(self->arena, bnode)).text) return tc_fail(self, "out of memory");
+        (*runtime::arena::arena_node(self->arena, bnode)).text2 = runtime::text::ct_intern(sname);
+        if (!(*runtime::arena::arena_node(self->arena, bnode)).text2) return tc_fail(self, "out of memory");
         return bnode;
     }
 
@@ -807,16 +807,16 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         if (inst < 0) {
             int ni2, mi2;
             for (ni2 = 0; ni2 < self->arena->nnode; ni2++) {
-                if (self->arena->nodes[ni2].kind != N_IMPL) continue;
-                if (self->arena->nodes[ni2].text2[0]) continue;
-                if (self->arena->nodes[ni2].aux == -1) continue;
-                if (strcmp(self->arena->nodes[ni2].text, ibase) != 0) continue;
-                for (mi2 = self->arena->nodes[ni2].a; mi2 >= 0;
-                     mi2 = self->arena->nodes[mi2].next)
-                    if (strcmp(self->arena->nodes[mi2].text2, fname) == 0) break;
+                if ((*runtime::arena::arena_node(self->arena, ni2)).kind != N_IMPL) continue;
+                if ((*runtime::arena::arena_node(self->arena, ni2)).text2[0]) continue;
+                if ((*runtime::arena::arena_node(self->arena, ni2)).aux == -1) continue;
+                if (strcmp((*runtime::arena::arena_node(self->arena, ni2)).text, ibase) != 0) continue;
+                for (mi2 = (*runtime::arena::arena_node(self->arena, ni2)).a; mi2 >= 0;
+                     mi2 = (*runtime::arena::arena_node(self->arena, mi2)).next)
+                    if (strcmp((*runtime::arena::arena_node(self->arena, mi2)).text2, fname) == 0) break;
                 if (mi2 < 0) continue;
-                if (!self->arena->nodes[mi2].text[0]) return (const char *)0;
-                ret = self->arena->nodes[mi2].text;
+                if (!(*runtime::arena::arena_node(self->arena, mi2)).text[0]) return (const char *)0;
+                ret = (*runtime::arena::arena_node(self->arena, mi2)).text;
                 if (strcmp(ret, "void") == 0) return (const char *)0;
                 if (!strchr(ret, ' ') && !strchr(ret, '*')
                     && frontend::sym::sym_adt_find_struct(self->sym, ret) >= 0)
@@ -830,15 +830,15 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         for (ii = 0; im && ii < nimpls && m < 0; ii++) {
             if (im[ii].use[0]) continue;
             if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
-            for (ni = self->arena->nodes[im[ii].node].a; ni >= 0;
-                 ni = self->arena->nodes[ni].next)
-                if (strcmp(self->arena->nodes[ni].text2, fname) == 0) {
+            for (ni = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; ni >= 0;
+                 ni = (*runtime::arena::arena_node(self->arena, ni)).next)
+                if (strcmp((*runtime::arena::arena_node(self->arena, ni)).text2, fname) == 0) {
                     m = ni;
                     break;
                 }
         }
-        if (m < 0 || !self->arena->nodes[m].text[0]) return (const char *)0;
-        ret = self->arena->nodes[m].text;
+        if (m < 0 || !(*runtime::arena::arena_node(self->arena, m)).text[0]) return (const char *)0;
+        ret = (*runtime::arena::arena_node(self->arena, m)).text;
         ins = frontend::sym::ct_insts(&k);
         ti = ins[inst].tmpl_row;
         tp = frontend::sym::ct_tmpls(&tn);
@@ -860,7 +860,7 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
 /* PH-87 S87b slice: `AdtCtor` (one node kind). */
 static int tc_expr_adtctor(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (snprintf(out, (size_t)cap, "struct %s", self->arena->nodes[n].text) >= cap)
+            if (snprintf(out, (size_t)cap, "struct %s", (*runtime::arena::arena_node(self->arena, n)).text) >= cap)
                 return -1;
             return 0;
 }
@@ -872,7 +872,7 @@ static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap)
     int i;
             const char *why;
             self->sym->errmsg = "";
-            i = frontend::sym::sym_scope_var_type(self->sym, self->arena->nodes[n].text2, out, cap);
+            i = frontend::sym::sym_scope_var_type(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2, out, cap);
             if (i < 0) {
                 why = frontend::sym::sym_scope_last_error(self->sym);
                 if (why[0]) return tc_fail(self, why);
@@ -889,9 +889,9 @@ static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap)
                declared type has none to drop -- unless it is an array *of*
                pointers, which `is_array` keeps intact */
             size_t ln;
-            if (tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) return -1;
-            if (self->arena->nodes[n].a >= 0 && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[n].a].text2);
+            if (tc_expr_type(self, (*runtime::arena::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
+            if ((*runtime::arena::arena_node(self->arena, n)).a >= 0 && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
+                int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
                 if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) return 0;
             }
             ln = strlen(out);
@@ -908,7 +908,7 @@ static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap)
 /* PH-87 S87b slice: `Addr` (one node kind). */
 static int tc_expr_addr(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) return -1;
+            if (tc_expr_type(self, (*runtime::arena::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
             if (strlen(out) + 2 >= (size_t)cap) return -1;
             strcat(out, " *");
             return 0;
@@ -921,53 +921,53 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
             /* A static mapping call: the return type comes from the trait's
                method signature. `aux == 5` names the trait directly; `aux == 6`
                is a type host and the receiver's static type finds it. */
-            if (self->arena->nodes[n].aux == 5) {
-                int ti = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == 5) {
+                int ti = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
                 int mi;
                 if (ti < 0) return -1;
                 for (mi = 0; mi < self->sym->traits[ti].nm; mi++)
                     if (strcmp(self->sym->traits[ti].m[mi].name,
-                               self->arena->nodes[n].text2) == 0) {
+                               (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
                                      self->sym->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
             }
-            if (self->arena->nodes[n].aux == 12) {
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == 12) {
                 /* LANG-29 S4 / B4: a `map binding` conversion answers its
                    declared target. */
-                if (!self->arena->nodes[n].text4[0]) return -1;
+                if (!(*runtime::arena::arena_node(self->arena, n)).text4[0]) return -1;
                 if (snprintf(out, (size_t)cap, "%s",
-                             self->arena->nodes[n].text4) >= cap) return -1;
+                             (*runtime::arena::arena_node(self->arena, n)).text4) >= cap) return -1;
                 return 0;
             }
-            if (self->arena->nodes[n].aux == 6) {
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == 6) {
                 const char *rt;
                 const char *rk;
                 const char *tk;
                 int i, j;
-                rt = self->arena->nodes[n].text;
+                rt = (*runtime::arena::arena_node(self->arena, n)).text;
                 if (!rt || !rt[0]) return -1;
                 rk = type_key_text(rt);
                 if (!rk) return -1;
                 for (i = 0; i < (*self->nmaps); i++) {
                     if ((*self->maps)[i].is_binding) continue;
                     if (!(*self->maps)[i].is_static || !(*self->maps)[i].type_host) continue;
-                    if (self->arena->nodes[n].text3[0]
-                        && strcmp((*self->maps)[i].trait, self->arena->nodes[n].text3) != 0)
+                    if ((*runtime::arena::arena_node(self->arena, n)).text3[0]
+                        && strcmp((*self->maps)[i].trait, (*runtime::arena::arena_node(self->arena, n)).text3) != 0)
                         continue;
                     tk = type_key_text((*self->maps)[i].host_type);
                     if (!tk) return -1;
                     if (strcmp(tk, rk) != 0) continue;
                     for (j = 0; j < (*self->maps)[i].nb; j++)
-                        if (strcmp((*self->maps)[i].b[j].method, self->arena->nodes[n].text2) == 0) {
+                        if (strcmp((*self->maps)[i].b[j].method, (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                             /* D-036 D4.6: an unqualified call takes its return
                                type from the authoritative binding, never from
                                one the built-in layer shadows; a qualified call
                                names its trait in `text3` and still reads it
                                (D4.4). */
-                            if (!self->arena->nodes[n].text3[0]
+                            if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]
                                 && (*self->maps)[i].b[j].shadowed) break;
                             if (snprintf(out, (size_t)cap, "%s",
                                          self->sym->traits[(*self->maps)[i].b[j].ti]
@@ -983,13 +983,13 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                call such as `HttpResponse res = req.send();` had no static type
                and the boxing decision reported `cannot infer the type to box`
                even though both sides name the same interface. */
-            if (self->arena->nodes[n].aux == 3 || self->arena->nodes[n].aux == 4) {
-                int ti = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == 3 || (*runtime::arena::arena_node(self->arena, n)).aux == 4) {
+                int ti = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
                 int mi;
                 if (ti < 0) return -1;
                 for (mi = 0; mi < self->sym->traits[ti].nm; mi++)
                     if (strcmp(self->sym->traits[ti].m[mi].name,
-                               self->arena->nodes[n].text2) == 0) {
+                               (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
                                      self->sym->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
@@ -999,10 +999,10 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
             /* Phase 31: an inherent method of an instantiated struct (aux 9/10).
                The template's type parameters are bound to the instance's C
                arguments so an interface element read types correctly. */
-            if (self->arena->nodes[n].aux == 9 || self->arena->nodes[n].aux == 10) {
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10) {
                 {
                     const char *mret = tc_inst_method_ret_text(self, 
-                        self->arena->nodes[n].text, self->arena->nodes[n].text2);
+                        (*runtime::arena::arena_node(self->arena, n)).text, (*runtime::arena::arena_node(self->arena, n)).text2);
                     if (!mret) return -1;
                     if (snprintf(out, (size_t)cap, "%s", mret) >= cap) return -1;
                     return 0;
@@ -1016,7 +1016,7 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
 static int tc_expr_call(struct TypeCheck *self, int n, char *out, int cap)
 {
     int i;
-            i = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
+            i = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (i < 0) return -1;
             if (snprintf(out, (size_t)cap, "%s", frontend::sym::sym_fn_at(self->sym, i)->ret) >= cap) return -1;
             return 0;
@@ -1029,13 +1029,13 @@ static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int
             const char *rt = "";
             const char *sname;
             int is_ptr, si, fi;
-            if (tc_expr_type_text(self, self->arena->nodes[n].a, &rt) != 0) return -1;
-            is_ptr = (self->arena->nodes[n].kind == N_ARROW);
+            if (tc_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a, &rt) != 0) return -1;
+            is_ptr = ((*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW);
             if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
             si = frontend::sym::sym_adt_find_struct(self->sym, sname);
             if (si < 0) return -1;
             for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
-                if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
+                if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                     /* an array field decays to a pointer to its element, the
                        same way an array variable does at the call site -- but
                        only a one-dimensional array has a single element type
@@ -1061,8 +1061,8 @@ static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int
 /* PH-87 S87b slice: `Box` (one node kind). */
 static int tc_expr_box(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (snprintf(out, (size_t)cap, "struct %s_iface%s", self->arena->nodes[n].text,
-                         (self->arena->nodes[n].aux & 2) ? " *" : "") >= cap) return -1;
+            if (snprintf(out, (size_t)cap, "struct %s_iface%s", (*runtime::arena::arena_node(self->arena, n)).text,
+                         ((*runtime::arena::arena_node(self->arena, n)).aux & 2) ? " *" : "") >= cap) return -1;
             return 0;
 }
 
@@ -1070,7 +1070,7 @@ static int tc_expr_box(struct TypeCheck *self, int n, char *out, int cap)
 /* PH-87 S87b slice: `NewObj` (one node kind). */
 static int tc_expr_newobj(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (snprintf(out, (size_t)cap, "%s", self->arena->nodes[n].text3) >= cap) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->arena, n)).text3) >= cap) return -1;
             return 0;
 }
 
@@ -1080,7 +1080,7 @@ static int tc_expr_num(struct TypeCheck *self, int n, char *out, int cap)
 {
             /* `text` holds the normalised suffix; the type host that claims a
                literal has to be the one matching that suffix, not always `int` */
-            const char *sfx = self->arena->nodes[n].text;
+            const char *sfx = (*runtime::arena::arena_node(self->arena, n)).text;
             const char *t = "int";
             if (strcmp(sfx, "U") == 0) t = "unsigned";
             else if (strcmp(sfx, "L") == 0) t = "long";
@@ -1095,12 +1095,12 @@ static int tc_expr_num(struct TypeCheck *self, int n, char *out, int cap)
 /* PH-87 S87b slice: `FNum` (one node kind). */
 static int tc_expr_fnum(struct TypeCheck *self, int n, char *out, int cap)
 {
-            size_t ln = strlen(self->arena->nodes[n].text);
+            size_t ln = strlen((*runtime::arena::arena_node(self->arena, n)).text);
             const char *t = "double";
-            if (ln > 0 && (self->arena->nodes[n].text[ln - 1] == 'f'
-                           || self->arena->nodes[n].text[ln - 1] == 'F')) t = "float";
-            else if (ln > 0 && (self->arena->nodes[n].text[ln - 1] == 'l'
-                                || self->arena->nodes[n].text[ln - 1] == 'L')) t = "long double";
+            if (ln > 0 && ((*runtime::arena::arena_node(self->arena, n)).text[ln - 1] == 'f'
+                           || (*runtime::arena::arena_node(self->arena, n)).text[ln - 1] == 'F')) t = "float";
+            else if (ln > 0 && ((*runtime::arena::arena_node(self->arena, n)).text[ln - 1] == 'l'
+                                || (*runtime::arena::arena_node(self->arena, n)).text[ln - 1] == 'L')) t = "long double";
             if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
             return 0;
 }
@@ -1113,9 +1113,9 @@ static int tc_expr_str(struct TypeCheck *self, int n, char *out, int cap)
                in a value context; a character literal is an `int`. PH-80: a
                literal already bound to String/Str keeps that type. */
             const char *t;
-            if (self->arena->nodes[n].aux == 1) t = "String";
-            else if (self->arena->nodes[n].aux == 2) t = "Str";
-            else t = self->arena->str_at((int)self->arena->nodes[n].num)[0] == '\''
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) t = "String";
+            else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) t = "Str";
+            else t = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\''
                      ? "int" : "char *";
             if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
             return 0;
@@ -1127,7 +1127,7 @@ static int tc_expr_cast(struct TypeCheck *self, int n, char *out, int cap)
 {
             /* a compound literal has the type it names, and `va_arg` yields the
                type it asks for, so the rest of the inference is unchanged */
-            if (snprintf(out, (size_t)cap, "%s", self->arena->nodes[n].text) >= cap) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->arena, n)).text) >= cap) return -1;
             return 0;
 }
 
@@ -1146,25 +1146,25 @@ static int tc_expr_sizeof(struct TypeCheck *self, int n, char *out, int cap)
 
 static int tc_template_carrier(struct TypeCheck *self, int n)
 {
-    if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
-    if (!self->arena->nodes[n].text4) return 0;
-    return strcmp(self->arena->nodes[n].text4, "_ct_template_print") == 0;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_BLOCK) return 0;
+    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return 0;
+    return strcmp((*runtime::arena::arena_node(self->arena, n)).text4, "_ct_template_print") == 0;
 }
 
 
 static int tc_format_value(struct TypeCheck *self, int n)
 {
-    if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
-    if (!self->arena->nodes[n].text4) return 0;
-    return strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0;
+    if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_BLOCK) return 0;
+    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return 0;
+    return strcmp((*runtime::arena::arena_node(self->arena, n)).text4, "_ct_template_format") == 0;
 }
 
 
 /* PH-87 S87b slice: `Into` (one node kind). */
 static int tc_expr_into(struct TypeCheck *self, int n, char *out, int cap)
 {
-            if (self->arena->nodes[n].text[0] == 0) return -1;
-            if (snprintf(out, (size_t)cap, "%s", self->arena->nodes[n].text) >= cap)
+            if ((*runtime::arena::arena_node(self->arena, n)).text[0] == 0) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->arena, n)).text) >= cap)
                 return -1;
             return 0;
 }
@@ -1177,13 +1177,13 @@ static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int i
     const char *sname;
     int si, fi, w;
 
-    if (tc_expr_type_text(self, self->arena->nodes[n].a, &rt) != 0) return -1;
+    if (tc_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a, &rt) != 0) return -1;
     if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
     si = frontend::sym::sym_adt_find_struct(self->sym, sname);
     if (si < 0) return -1;
     for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
         if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
-                   self->arena->nodes[n].text2) == 0) {
+                   (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
             w = snprintf(out, (size_t)cap, "%s%s",
                          frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type,
                          frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims);
@@ -1196,9 +1196,9 @@ static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int i
 
 static int tc_expr_match(struct TypeCheck *self, int n, char *out, int cap)
 {
-    if ((self->arena->nodes[n].sflags & 8) == 0) return -1;
-    if (!self->arena->nodes[n].text2[0]) return -1;
-    if (snprintf(out, (size_t)cap, "%s", self->arena->nodes[n].text2) >= cap) return -1;
+    if (((*runtime::arena::arena_node(self->arena, n)).sflags & 8) == 0) return -1;
+    if (!(*runtime::arena::arena_node(self->arena, n)).text2[0]) return -1;
+    if (snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->arena, n)).text2) >= cap) return -1;
     return 0;
 }
 

@@ -123,7 +123,7 @@ pub int map_fold_num(struct Stmt *self, int n, long *out)
     long a, b;
 
     if (n < 0) return 0;
-    nd = &self->arena->nodes[n];
+    nd = &(*runtime::arena::arena_node(self->arena, n));
     if (nd->kind == N_NUM) {
         *out = nd->num;
         return 1;
@@ -251,13 +251,13 @@ impl StmtSwitch for Stmt {
                 /* PH-70-R3: duplicate `case` values/overlapping ranges are an
                    error under `ct check` (only foldable constants are judged). */
                 if (s >= 0 && self->ex->check_mode && *self->ex->check_mode == 2
-                    && self->arena->nodes[s].aux == 0) {
+                    && (*runtime::arena::arena_node(self->arena, s)).aux == 0) {
                     long lo = 0;
                     long hi = 0;
-                    if (map_fold_num(self, self->arena->nodes[s].b, &lo)) {
+                    if (map_fold_num(self, (*runtime::arena::arena_node(self->arena, s)).b, &lo)) {
                         hi = lo;
-                        if (self->arena->nodes[s].c >= 0
-                            && !map_fold_num(self, self->arena->nodes[s].c, &hi))
+                        if ((*runtime::arena::arena_node(self->arena, s)).c >= 0
+                            && !map_fold_num(self, (*runtime::arena::arena_node(self->arena, s)).c, &hi))
                             lo = hi + 1;
                         if (lo <= hi) {
                             int ci;
@@ -284,8 +284,8 @@ impl StmtSwitch for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (tail < 0) self->arena->nodes[blk].a = s;
-            else self->arena->nodes[tail].next = s;
+            if (tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = s;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = s;
             tail = s;
         }
         }
@@ -317,13 +317,13 @@ impl StmtSwitch for Stmt {
         s = self->sup->new_node(N_CASE);
         if (s < 0) return -1;
         is_def = self->lex->tok_is("default");
-        self->arena->nodes[s].aux = is_def;
+        (*runtime::arena::arena_node(self->arena, s)).aux = is_def;
         self->sup->lex_next();
         if (!is_def) {
             val = self->parse_case_value();
             if (val < 0) return -1;
-            self->arena->nodes[s].b = val;
-            self->arena->nodes[s].c = self->case_hi;
+            (*runtime::arena::arena_node(self->arena, s)).b = val;
+            (*runtime::arena::arena_node(self->arena, s)).c = self->case_hi;
         }
         if (self->sup->expect(":") != 0) return -1;
         head = -1;
@@ -339,14 +339,14 @@ impl StmtSwitch for Stmt {
             c = self->parse_stmt();
             if (c < 0) return -1;
             if (tail < 0) head = c;
-            else self->arena->nodes[tail].next = c;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = c;
             tail = c;
         }
         if (head < 0
             && (self->lex->tok == T_EOF
                 || (self->lex->tok == T_PUNCT && self->lex->tok_is("}"))))
             return self->sup->fail("a case label needs a statement");
-        self->arena->nodes[s].a = head;
+        (*runtime::arena::arena_node(self->arena, s)).a = head;
         return s;
     }
 
@@ -358,8 +358,8 @@ impl StmtSwitch for Stmt {
         self->case_hi = -1;
         e = self->ex->parse_expr();
         if (e < 0) return -1;
-        if (!self->ex->const_ok(e) && self->arena->nodes[e].kind != N_VAR
-            && self->arena->nodes[e].kind != N_RAW)
+        if (!self->ex->const_ok(e) && (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR
+            && (*runtime::arena::arena_node(self->arena, e)).kind != N_RAW)
             return self->sup->fail("a case label must be an integer constant");
         /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
            same constant rule, and the high end waits in `case_hi`. */
@@ -367,8 +367,8 @@ impl StmtSwitch for Stmt {
         self->sup->lex_next();
         hi = self->ex->parse_expr();
         if (hi < 0) return -1;
-        if (!self->ex->const_ok(hi) && self->arena->nodes[hi].kind != N_VAR
-            && self->arena->nodes[hi].kind != N_RAW)
+        if (!self->ex->const_ok(hi) && (*runtime::arena::arena_node(self->arena, hi)).kind != N_VAR
+            && (*runtime::arena::arena_node(self->arena, hi)).kind != N_RAW)
             return self->sup->fail("a case label must be an integer constant");
         self->case_hi = hi;
         return e;
@@ -446,8 +446,8 @@ impl StmtSwitch for Stmt {
             self->labels[self->nlabels].has[i] = 0;
         }
         self->nlabels = self->nlabels + 1;
-        self->arena->nodes[s].text2 = runtime::text::ct_intern(name);
-        if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern(name);
+        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         self->sup->lex_next();
         if (self->sup->expect(":") != 0) return -1;
         head = -1;
@@ -463,11 +463,11 @@ impl StmtSwitch for Stmt {
             c = self->parse_stmt();
             if (c < 0) return -1;
             if (tail < 0) head = c;
-            else self->arena->nodes[tail].next = c;
+            else (*runtime::arena::arena_node(self->arena, tail)).next = c;
             tail = c;
         }
         if (head < 0) return self->sup->fail("a label needs a statement");
-        self->arena->nodes[s].a = head;
+        (*runtime::arena::arena_node(self->arena, s)).a = head;
         return s;
     }
 
@@ -491,11 +491,11 @@ impl StmtSwitch for Stmt {
         name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                             self->lex->tokstr.len);
         if (!name) return self->sup->fail("out of memory");
-        self->arena->nodes[s].text2 = name;
-        if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).text2 = name;
+        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         self->gotos[self->ngotos].name = name;
         if (!self->gotos[self->ngotos].name) return self->sup->fail("out of memory");
-        self->gotos[self->ngotos].line = self->arena->nodes[s].line;
+        self->gotos[self->ngotos].line = (*runtime::arena::arena_node(self->arena, s)).line;
         self->gotos[self->ngotos].depth = self->ndefer_blocks;
         for (i = 0; i < self->ndefer_blocks; i++) {
             self->gotos[self->ngotos].path[i] = self->defer_ids[i];

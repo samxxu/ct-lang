@@ -1138,8 +1138,8 @@ impl EmitOps for Emitter {
                 /* a generic template has no C body of its own (Phase 26) */
                 if (backend::lir::lmod_plan_row_aux(r) & 1) continue;
                 fn = backend::lir::lmod_plan_row_node(r);
-                if (emit_closures(self, self->arena->nodes[fn].text2,
-                                  self->arena->nodes[fn].line) != 0)
+                if (emit_closures(self, (*runtime::arena::arena_node(self->arena, fn)).text2,
+                                  (*runtime::arena::arena_node(self->arena, fn)).line) != 0)
                     return -1;
                 if (self->emit_node(fn, 0) != 0) return -1;
             }
@@ -1370,7 +1370,7 @@ impl EmitOps for Emitter {
     int fail_from(int n, const char *msg)
     {
         (void)self;
-        if (n >= 0 && !self->errmsg[0]) self->failline = self->arena->nodes[n].line;
+        if (n >= 0 && !self->errmsg[0]) self->failline = (*runtime::arena::arena_node(self->arena, n)).line;
         return self->fail(msg);
     }
 
@@ -1381,7 +1381,7 @@ impl EmitOps for Emitter {
     {
         (void)self;
         if (n >= 0 && !self->errmsg[0]) {
-            self->failline = self->arena->nodes[n].line;
+            self->failline = (*runtime::arena::arena_node(self->arena, n)).line;
             self->failcol = col;
         }
         return self->fail(msg);

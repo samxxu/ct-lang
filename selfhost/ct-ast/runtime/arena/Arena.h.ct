@@ -228,6 +228,13 @@ pub struct Arena {
 
 pub struct Arena *arena_get(void);
 
+/* REF-1 W2 (R2-4): the one entry a consumer uses to reach a node. Before it,
+   the `nodes[i]` field view repeated the pool's representation 4,178 times across
+   35 units; the pointer API lets Arena's storage (and, in R2-5, its
+   visibility) change without touching a consumer. Out of range returns NULL,
+   so a stale index is an explicit null rather than an out-of-bounds read. */
+pub struct Node *arena_node(struct Arena *a, int i);
+
 impl ArenaOps for Arena {
     /* Lazily give the pools their backing store. calloc keeps the zero-filled
        semantics the static arrays had; a failure is reported as -1 (nodes) or a
@@ -346,6 +353,12 @@ impl ArenaOps for Arena {
         self->noutconv = 0;
         self->nargtemp = 0;
     }
+}
+
+struct Node *arena_node(struct Arena *a, int i)
+{
+    if (!a || i < 0 || i >= a->nnode) return 0;
+    return &a->nodes[i];
 }
 
 /* The instance lives after the impls: its vptr initialisers need the vtable

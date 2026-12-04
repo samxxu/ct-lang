@@ -342,9 +342,9 @@ impl EmitInit for Emitter {
            then keeps it in the arena string pool and sets `aux = 1` with the
            offset in `num`. An `N_RAW` naming a macro or a function keeps its
            spelling in `text` as before. */
-        t = self->arena->nodes[raw].aux
-                ? self->arena->str_at((int)self->arena->nodes[raw].num)
-                : self->arena->nodes[raw].text;
+        t = (*runtime::arena::arena_node(self->arena, raw)).aux
+                ? self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, raw)).num)
+                : (*runtime::arena::arena_node(self->arena, raw)).text;
         len = (int)strlen(t);
         base = self->init->strip_quals(type);
         if (strncmp(base, "struct ", 7) == 0) base += 7;
@@ -413,10 +413,10 @@ impl EmitInit for Emitter {
         const char *elem, *iname;
         (void)self;
 
-        start = self->arena->nodes[n].num;
-        count = self->arena->nodes[n].aux;
-        elem = self->arena->nodes[n].text;
-        iname = self->arena->nodes[n].text2;
+        start = (*runtime::arena::arena_node(self->arena, n)).num;
+        count = (*runtime::arena::arena_node(self->arena, n)).aux;
+        elem = (*runtime::arena::arena_node(self->arena, n)).text;
+        iname = (*runtime::arena::arena_node(self->arena, n)).text2;
         if (iname[0])
             fprintf(self->out, " = %s_from((%s[%d]){ ", ct_export_name(iname), elem, count);
         else
@@ -427,7 +427,7 @@ impl EmitInit for Emitter {
             if (k != start) fputs(", ", self->out);
             self->range_k = (int)k;
             self->range_depth = save_depth + 1;
-            if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
+            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
         }
         self->range_k = save_k;
         self->range_depth = save_depth;
@@ -442,16 +442,16 @@ impl EmitInit for Emitter {
         const char *elem, *iname;
         (void)self;
 
-        elem = self->arena->nodes[n].text;
-        iname = self->arena->nodes[n].text2;
-        count = self->arena->nodes[n].aux;
+        elem = (*runtime::arena::arena_node(self->arena, n)).text;
+        iname = (*runtime::arena::arena_node(self->arena, n)).text2;
+        count = (*runtime::arena::arena_node(self->arena, n)).aux;
         if (count <= 0) {
             fprintf(self->out, " = %s_from(0, 0)", ct_export_name(iname));
             return 0;
         }
         fprintf(self->out, " = %s_from((%s[%d]){ ", ct_export_name(iname), elem, count);
-        for (e = self->arena->nodes[n].a; e >= 0; e = self->arena->nodes[e].next) {
-            if (e != self->arena->nodes[n].a) fputs(", ", self->out);
+        for (e = (*runtime::arena::arena_node(self->arena, n)).a; e >= 0; e = (*runtime::arena::arena_node(self->arena, e)).next) {
+            if (e != (*runtime::arena::arena_node(self->arena, n)).a) fputs(", ", self->out);
             if (self->emit_expr(e) != 0) return -1;
         }
         fprintf(self->out, " }, %d)", count);
@@ -464,20 +464,20 @@ impl EmitInit for Emitter {
         const char *entry, *iname;
         (void)self;
 
-        entry = self->arena->nodes[n].text;
-        iname = self->arena->nodes[n].text2;
-        count = self->arena->nodes[n].aux;
+        entry = (*runtime::arena::arena_node(self->arena, n)).text;
+        iname = (*runtime::arena::arena_node(self->arena, n)).text2;
+        count = (*runtime::arena::arena_node(self->arena, n)).aux;
         if (count <= 0) {
             fprintf(self->out, " = %s_from(0, 0)", ct_export_name(iname));
             return 0;
         }
         fprintf(self->out, " = %s_from((%s[%d]){ ", ct_export_name(iname), entry, count);
-        for (it = self->arena->nodes[n].a; it >= 0; it = self->arena->nodes[it].next) {
-            if (it != self->arena->nodes[n].a) fputs(", ", self->out);
+        for (it = (*runtime::arena::arena_node(self->arena, n)).a; it >= 0; it = (*runtime::arena::arena_node(self->arena, it)).next) {
+            if (it != (*runtime::arena::arena_node(self->arena, n)).a) fputs(", ", self->out);
             fputc('{', self->out);
-            if (self->emit_expr(self->arena->nodes[it].a) != 0) return -1;
+            if (self->emit_expr((*runtime::arena::arena_node(self->arena, it)).a) != 0) return -1;
             fputs(", ", self->out);
-            if (self->emit_expr(self->arena->nodes[it].b) != 0) return -1;
+            if (self->emit_expr((*runtime::arena::arena_node(self->arena, it)).b) != 0) return -1;
             fputc('}', self->out);
         }
         fprintf(self->out, " }, %d)", count);

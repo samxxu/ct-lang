@@ -670,11 +670,11 @@ impl ExprInstantiate for Expr {
                 if (im[ii].use[0]) continue;
                 if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(ii);
-                for (m = self->arena->nodes[im[ii].node].a; m >= 0;
-                     m = self->arena->nodes[m].next)
-                    if (strcmp(self->arena->nodes[m].text2, fname) == 0) {
-                        if (self->arena->nodes[m].d != 1
-                            && strcmp(self->arena->nodes[im[ii].node].text3,
+                for (m = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; m >= 0;
+                     m = (*runtime::arena::arena_node(self->arena, m)).next)
+                    if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
+                        if ((*runtime::arena::arena_node(self->arena, m)).d != 1
+                            && strcmp((*runtime::arena::arena_node(self->arena, im[ii].node)).text3,
                                       self->sup->mem->path) != 0)
                             return -2;
                         if (score > bestscore) {
@@ -691,17 +691,17 @@ impl ExprInstantiate for Expr {
            `ibase`. A non-generic struct has no `ct_inst` row, so the lookup
            falls back to scanning the arena for that block. */
         for (ni = 0; ni < self->arena->nnode; ni++) {
-            if (self->arena->nodes[ni].kind != N_IMPL) continue;
-            if (self->arena->nodes[ni].text2[0]) continue;
+            if ((*runtime::arena::arena_node(self->arena, ni)).kind != N_IMPL) continue;
+            if ((*runtime::arena::arena_node(self->arena, ni)).text2[0]) continue;
             /* -1 is a template impl (`impl<T> Box<T>`); an ADT inherent impl
                carries `-2 - adt` (LANG-29 S3 / B2). */
-            if (self->arena->nodes[ni].aux == -1) continue;
-            if (strcmp(self->arena->nodes[ni].text, ibase) != 0) continue;
-            for (m = self->arena->nodes[ni].a; m >= 0;
-                 m = self->arena->nodes[m].next)
-                if (strcmp(self->arena->nodes[m].text2, fname) == 0) {
-                    if (self->arena->nodes[m].d != 1
-                        && strcmp(self->arena->nodes[ni].text3,
+            if ((*runtime::arena::arena_node(self->arena, ni)).aux == -1) continue;
+            if (strcmp((*runtime::arena::arena_node(self->arena, ni)).text, ibase) != 0) continue;
+            for (m = (*runtime::arena::arena_node(self->arena, ni)).a; m >= 0;
+                 m = (*runtime::arena::arena_node(self->arena, m)).next)
+                if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
+                    if ((*runtime::arena::arena_node(self->arena, m)).d != 1
+                        && strcmp((*runtime::arena::arena_node(self->arena, ni)).text3,
                                   self->sup->mem->path) != 0)
                         return -2;
                     return m;
@@ -727,12 +727,12 @@ impl ExprInstantiate for Expr {
                 if (im[ii].use[0]) continue;
                 if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(ii);
-                for (m = self->arena->nodes[im[ii].node].a; m >= 0;
-                     m = self->arena->nodes[m].next)
-                    if (self->arena->nodes[m].c
-                        && strcmp(self->arena->nodes[m].text2, fname) == 0) {
-                        if (self->arena->nodes[m].d != 1
-                            && strcmp(self->arena->nodes[im[ii].node].text3,
+                for (m = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; m >= 0;
+                     m = (*runtime::arena::arena_node(self->arena, m)).next)
+                    if ((*runtime::arena::arena_node(self->arena, m)).c
+                        && strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
+                        if ((*runtime::arena::arena_node(self->arena, m)).d != 1
+                            && strcmp((*runtime::arena::arena_node(self->arena, im[ii].node)).text3,
                                       self->sup->mem->path) != 0)
                             return -2;
                         if (score > bestscore) {
@@ -748,18 +748,18 @@ impl ExprInstantiate for Expr {
            `c`). Same arena scan as `inst_inherent_method`, but a `static`
            method answers only here and never to an instance call. */
         for (ni = 0; ni < self->arena->nnode; ni++) {
-            if (self->arena->nodes[ni].kind != N_IMPL) continue;
-            if (self->arena->nodes[ni].text2[0]) continue;
+            if ((*runtime::arena::arena_node(self->arena, ni)).kind != N_IMPL) continue;
+            if ((*runtime::arena::arena_node(self->arena, ni)).text2[0]) continue;
             /* -1 is a template impl (`impl<T> Box<T>`); an ADT inherent impl
                carries `-2 - adt` (LANG-29 S3 / B2). */
-            if (self->arena->nodes[ni].aux == -1) continue;
-            if (strcmp(self->arena->nodes[ni].text, ibase) != 0) continue;
-            for (m = self->arena->nodes[ni].a; m >= 0;
-                 m = self->arena->nodes[m].next)
-                if (self->arena->nodes[m].c
-                    && strcmp(self->arena->nodes[m].text2, fname) == 0) {
-                    if (self->arena->nodes[m].d != 1
-                        && strcmp(self->arena->nodes[ni].text3,
+            if ((*runtime::arena::arena_node(self->arena, ni)).aux == -1) continue;
+            if (strcmp((*runtime::arena::arena_node(self->arena, ni)).text, ibase) != 0) continue;
+            for (m = (*runtime::arena::arena_node(self->arena, ni)).a; m >= 0;
+                 m = (*runtime::arena::arena_node(self->arena, m)).next)
+                if ((*runtime::arena::arena_node(self->arena, m)).c
+                    && strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
+                    if ((*runtime::arena::arena_node(self->arena, m)).d != 1
+                        && strcmp((*runtime::arena::arena_node(self->arena, ni)).text3,
                                   self->sup->mem->path) != 0)
                         return -2;
                     return m;

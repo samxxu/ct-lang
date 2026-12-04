@@ -286,7 +286,7 @@ impl StmtLoop for Stmt {
             /* `loop(0..b)` is `loop(b)` (D23-2). Only a literal zero is folded,
                and the rule is purely syntactic: `-0` and `0+0` stay ranges, so
                nothing here depends on constant folding. */
-            if (self->arena->nodes[cnt].kind == N_NUM && self->arena->nodes[cnt].num == 0) {
+            if ((*runtime::arena::arena_node(self->arena, cnt)).kind == N_NUM && (*runtime::arena::arena_node(self->arena, cnt)).num == 0) {
                 cnt = hi;
                 hi = -1;
             }
@@ -315,8 +315,8 @@ impl StmtLoop for Stmt {
             /* `int a[4]` and `int *p` spell the same type string, so only the
                symbol table can tell an array bound apart. */
             vi = -1;
-            if (self->arena->nodes[e].kind == N_VAR)
-                vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+            if ((*runtime::arena::arena_node(self->arena, e)).kind == N_VAR)
+                vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
             if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt(
@@ -398,9 +398,9 @@ impl StmtLoop for Stmt {
             return -1;
         }
         self->sup->pop_scope();
-        self->arena->nodes[s].a = cnt;
-        self->arena->nodes[s].b = hi;
-        self->arena->nodes[s].d = body;
+        (*runtime::arena::arena_node(self->arena, s)).a = cnt;
+        (*runtime::arena::arena_node(self->arena, s)).b = hi;
+        (*runtime::arena::arena_node(self->arena, s)).d = body;
         return s;
     }
 
@@ -440,11 +440,11 @@ impl StmtLoop for Stmt {
             return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                                             "foreach body must be a block",
                                             self->mem->path);
-        if (self->arena->nodes[c].kind != N_VAR)
+        if ((*runtime::arena::arena_node(self->arena, c)).kind != N_VAR)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                                             "foreach needs a plain array variable",
                                             self->mem->path);
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[c].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, c)).text2);
         if (vi < 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                                             "foreach needs a declared array",
@@ -613,7 +613,7 @@ impl StmtLoop for Stmt {
         }
         /* Phase 31 S23b (L31-22): the body may not mutate the container it is
            iterating; the expression layer compares the receiver with this name. */
-        frontend::parse::expr_iter_push(self->ex, self->arena->nodes[c].text2);
+        frontend::parse::expr_iter_push(self->ex, (*runtime::arena::arena_node(self->arena, c)).text2);
         body = self->parse_block();
         frontend::parse::expr_iter_pop(self->ex);
         jump_pop(self, 1);
@@ -629,47 +629,47 @@ impl StmtLoop for Stmt {
            not an ordinal the loop promises. The scan only sees nodes the body
            itself created: the arena grows monotonically while it is parsed. */
         for (nd = body; nd < self->arena->nnode; nd++) {
-            int k0 = self->arena->nodes[nd].kind;
+            int k0 = (*runtime::arena::arena_node(self->arena, nd)).kind;
             if (k0 == N_DECL
-                && (strcmp(self->arena->nodes[nd].text2, "item") == 0
-                    || strcmp(self->arena->nodes[nd].text2, "i") == 0)) {
+                && (strcmp((*runtime::arena::arena_node(self->arena, nd)).text2, "item") == 0
+                    || strcmp((*runtime::arena::arena_node(self->arena, nd)).text2, "i") == 0)) {
                 msg = tool::sh::ct_scratch_fmt(
                     "cannot redeclare the foreach binding '%s'",
-                    self->arena->nodes[nd].text2);
+                    (*runtime::arena::arena_node(self->arena, nd)).text2);
             } else if (aux == 2 && k0 == N_VAR
-                       && strcmp(self->arena->nodes[nd].text2, "i") == 0) {
+                       && strcmp((*runtime::arena::arena_node(self->arena, nd)).text2, "i") == 0) {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
             } else if (aux != 2
                        && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
                            || k0 == N_ADDR)
-                       && self->arena->nodes[nd].a >= 0
-                       && self->arena->nodes[self->arena->nodes[nd].a].kind == N_VAR
-                       && strcmp(self->arena->nodes[self->arena->nodes[nd].a].text2,
+                       && (*runtime::arena::arena_node(self->arena, nd)).a >= 0
+                       && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, nd)).a)).kind == N_VAR
+                       && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, nd)).a)).text2,
                                  "i") == 0) {
                 msg = "the foreach index 'i' is read-only";
             } else {
                 continue;
             }
             self->sup->pop_scope();
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[nd].line, 1), msg,
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, nd)).line, 1), msg,
                                             self->mem->path);
         }
         self->sup->pop_scope();
-        self->arena->nodes[s].text = elem;
-        if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, s)).text = elem;
+        if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
         /* aux: 0 = array, 1 = Vec, 2 = Map; text2 names the container instance
            the emitter calls `len` / `get` / `entry` on. */
-        self->arena->nodes[s].aux = aux;
+        (*runtime::arena::arena_node(self->arena, s)).aux = aux;
         if (aux == 3) {
-                self->arena->nodes[s].text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->sym, vi)->cname);
-                if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+                (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->sym, vi)->cname);
+                if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         }
         else {
-            self->arena->nodes[s].text2 = runtime::text::ct_intern(aux ? iname : "");
-            if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern(aux ? iname : "");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         }
-        self->arena->nodes[s].a = c;
-        self->arena->nodes[s].d = body;
+        (*runtime::arena::arena_node(self->arena, s)).a = c;
+        (*runtime::arena::arena_node(self->arena, s)).d = body;
         return s;
     }
 
@@ -742,7 +742,7 @@ impl StmtLoop for Stmt {
         col = self->lex->tokstart - self->lex->lstart + 1;
         is_vec = 0;
         /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
-        if (!self->arena->nodes[n].text3[0]) {
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]) {
             is_vec = range_vec_target_text(type, &elemtype, &iname);
             if (!is_vec)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
@@ -765,7 +765,7 @@ impl StmtLoop for Stmt {
            spelling this layer cannot evaluate are left to C. A `Vec` declares
            no dimension, so the count is the only size. */
         if (!is_vec
-            && range_dim_value(self->arena->nodes[n].text3, &dim) && dim != (long)cnt) {
+            && range_dim_value((*runtime::arena::arena_node(self->arena, n)).text3, &dim) && dim != (long)cnt) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "the array size '%ld' does not match the range (%ld elements)",
@@ -774,7 +774,7 @@ impl StmtLoop for Stmt {
         /* L24-6: scalar elements only -- for a `Vec` the element type is the
            instance's type argument, not the container struct */
         if (range_element_bad_text(self, is_vec ? elemtype : type,
-                              is_vec ? "" : self->arena->nodes[n].text3,
+                              is_vec ? "" : (*runtime::arena::arena_node(self->arena, n)).text3,
                               &why)) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
@@ -809,17 +809,17 @@ impl StmtLoop for Stmt {
         if (e < 0) return -1;
         /* One element subtree, however many elements: the node count does not
            grow with `count`, which is what makes the 1024 cap safe (D24-10). */
-        self->arena->nodes[e].a = elem;
-        self->arena->nodes[e].num = start;
-        self->arena->nodes[e].aux = (int)cnt;
-        self->arena->nodes[e].line = line;
+        (*runtime::arena::arena_node(self->arena, e)).a = elem;
+        (*runtime::arena::arena_node(self->arena, e)).num = start;
+        (*runtime::arena::arena_node(self->arena, e)).aux = (int)cnt;
+        (*runtime::arena::arena_node(self->arena, e)).line = line;
         if (is_vec) {
             /* non-empty `text2` is the emitter's marker for the literal +
                constructor form */
-            self->arena->nodes[e].text = runtime::text::ct_intern(elemtype);
-            if (!self->arena->nodes[e].text) return self->sup->fail("out of memory");
-            self->arena->nodes[e].text2 = runtime::text::ct_intern(iname);
-            if (!self->arena->nodes[e].text2) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, e)).text = runtime::text::ct_intern(elemtype);
+            if (!(*runtime::arena::arena_node(self->arena, e)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(iname);
+            if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
         }
         return e;
     }

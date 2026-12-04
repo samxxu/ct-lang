@@ -154,7 +154,7 @@ impl ExprAdt for Expr {
         adts = frontend::sym::ct_adts(&nadts);
         nfields = adts[adt].variants[v].nfields;
         nargs = 0;
-        for (a = args; a > 0; a = self->arena->nodes[a].next) nargs++;
+        for (a = args; a > 0; a = (*runtime::arena::arena_node(self->arena, a)).next) nargs++;
         if (nargs != nfields) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol), tool::sh::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
@@ -172,7 +172,7 @@ impl ExprAdt for Expr {
             int cur = args;
             k = 0;
             while (cur > 0 && k < nfields) {
-                int nx = self->arena->nodes[cur].next;
+                int nx = (*runtime::arena::arena_node(self->arena, cur)).next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
                 int aline = (self->arg_base + k < self->argcap)
                             ? self->arg_line[self->arg_base + k] : tline;
@@ -184,9 +184,9 @@ impl ExprAdt for Expr {
                     na = self->binding_convert(cur, ft, runtime::text::pos_new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
-                        self->arena->nodes[na].next = nx;
+                        (*runtime::arena::arena_node(self->arena, na)).next = nx;
                         if (cprev < 0) args = na;
-                        else self->arena->nodes[cprev].next = na;
+                        else (*runtime::arena::arena_node(self->arena, cprev)).next = na;
                         cur = na;
                     }
                 }
@@ -196,7 +196,7 @@ impl ExprAdt for Expr {
             }
         }
         k = 0;
-        for (a = args; a > 0; a = self->arena->nodes[a].next, k++) {
+        for (a = args; a > 0; a = (*runtime::arena::arena_node(self->arena, a)).next, k++) {
             const char *aty;
             const char *fb;
             const char *ab;
@@ -230,16 +230,16 @@ impl ExprAdt for Expr {
         }
         n = self->sup->new_node(N_ADTCTOR);
         if (n < 0) return -1;
-        self->arena->nodes[n].text = runtime::text::ct_intern(
+        (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(
             adts[adt].is_template ? tb : adts[adt].full);
-        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-        self->arena->nodes[n].text2 = runtime::text::ct_intern(adts[adt].variants[v].cname);
-        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[n].text3 = runtime::text::ct_intern(adts[adt].variants[v].name);
-        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-        self->arena->nodes[n].num = v;
-        self->arena->nodes[n].line = tline;
-        self->arena->nodes[n].a = args;
+        if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(adts[adt].variants[v].cname);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(adts[adt].variants[v].name);
+        if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, n)).num = v;
+        (*runtime::arena::arena_node(self->arena, n)).line = tline;
+        (*runtime::arena::arena_node(self->arena, n)).a = args;
         return n;
     }
 }

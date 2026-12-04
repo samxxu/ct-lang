@@ -121,18 +121,18 @@ impl StmtControl for Stmt {
         int k, m;
 
         if (n < 0) return 0;
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
         if (k == N_RET || k == N_BREAK || k == N_CONT) return 1;
         if (k == N_BLOCK) {
-            m = self->arena->nodes[n].a;
+            m = (*runtime::arena::arena_node(self->arena, n)).a;
             if (m < 0) return 0;
-            while (self->arena->nodes[m].next >= 0) m = self->arena->nodes[m].next;
+            while ((*runtime::arena::arena_node(self->arena, m)).next >= 0) m = (*runtime::arena::arena_node(self->arena, m)).next;
             return self->stmt_terminates(m);
         }
         if (k == N_IF) {
-            int e = self->arena->nodes[n].c;
+            int e = (*runtime::arena::arena_node(self->arena, n)).c;
             if (e < 0) return 0;
-            return self->stmt_terminates(self->arena->nodes[n].b)
+            return self->stmt_terminates((*runtime::arena::arena_node(self->arena, n)).b)
                 && self->stmt_terminates(e);
         }
         return 0;
@@ -142,15 +142,15 @@ impl StmtControl for Stmt {
     {
         if (n < 0) return 0;
         {
-            int k = self->arena->nodes[n].kind;
+            int k = (*runtime::arena::arena_node(self->arena, n)).kind;
             if (k == N_RET || k == N_WHILE || k == N_FOR || k == N_DOWHILE)
                 return 1;
         }
-        if (self->body_has_jump(self->arena->nodes[n].a)) return 1;
-        if (self->body_has_jump(self->arena->nodes[n].b)) return 1;
-        if (self->body_has_jump(self->arena->nodes[n].c)) return 1;
-        if (self->body_has_jump(self->arena->nodes[n].d)) return 1;
-        return self->body_has_jump(self->arena->nodes[n].next);
+        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).a)) return 1;
+        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).b)) return 1;
+        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).c)) return 1;
+        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).d)) return 1;
+        return self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).next);
     }
 
     int missing_return_check(int body, const char *ret, int line)

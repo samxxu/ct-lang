@@ -155,14 +155,14 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
             int iip = 0;
             if (self->sup->iface_ref_type_text(ft, &itr, &iip)) skip = 1;
         }
-        if (!skip && self->arena->nodes[cur].kind == N_CAST) skip = 1;
+        if (!skip && (*runtime::arena::arena_node(self->arena, cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
            type, and it consumes two formals (see the tail of the loop) */
         if (!skip && self->arg_is_closure(cur)) skip = 1;
         /* `0` is a null pointer constant: C accepts it wherever a pointer
            is expected, so a derived `int` is not a mismatch. */
-        if (!skip && self->arena->nodes[cur].kind == N_NUM
-            && self->arena->nodes[cur].num == 0
+        if (!skip && (*runtime::arena::arena_node(self->arena, cur)).kind == N_NUM
+            && (*runtime::arena::arena_node(self->arena, cur)).num == 0
             && strchr(ft, '*')) skip = 1;
         if (!skip && self->sup->expr_ctype_text(cur, &at) != 0) skip = 1;
         if (!skip && strchr(at, '[')) skip = 1;   /* a decayed array */
@@ -201,7 +201,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         }
         if (self->arg_is_closure(cur)) k += 2;
         else k++;
-        cur = self->arena->nodes[cur].next;
+        cur = (*runtime::arena::arena_node(self->arena, cur)).next;
     }
     return 0;
 }

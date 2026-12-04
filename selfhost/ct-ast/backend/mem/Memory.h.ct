@@ -119,19 +119,19 @@ impl MemoryOps for Memory {
         int d;
         (void)self;
         d = n;
-        if (self->arena->nodes[n].kind == N_DECLS) d = self->arena->nodes[n].a;
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DECLS) d = (*runtime::arena::arena_node(self->arena, n)).a;
         while (d >= 0) {
             const char *base;
             const char *msg;
-            const char *tp = self->arena->nodes[d].text;
-            const char *name = self->arena->nodes[d].text2;
+            const char *tp = (*runtime::arena::arena_node(self->arena, d)).text;
+            const char *name = (*runtime::arena::arena_node(self->arena, d)).text2;
             size_t bl;
             int si, vi, i, zero;
             if (strncmp(tp, "_Atomic(", 8) == 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1),
                     "an owned value cannot be atomic: 'own' needs a struct that uses Drop",
                     self->path);
-            if (self->arena->nodes[d].text3[0] != 0)
+            if ((*runtime::arena::arena_node(self->arena, d)).text3[0] != 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), "'own' does not support arrays", self->path);
             /* The declared base is needed before the initializer test: PH-49
                matches a factory call's return spelling against this struct. */
@@ -147,11 +147,11 @@ impl MemoryOps for Memory {
             /* D49-1d: a zero initializer owns nothing, so it neither needs an
                allocation nor enters the AutoDrop ledger; the release's `if (p)`
                guard already makes a runtime zero a no-op. */
-            zero = self->arena->nodes[d].a >= 0
-                   && self->arena->nodes[self->arena->nodes[d].a].kind == N_NUM
-                   && self->arena->nodes[self->arena->nodes[d].a].num == 0;
-            if (!self->expr_alloc(self->arena->nodes[d].a)
-                && !(si >= 0 && self->own_factory_ok(self->arena->nodes[d].a, si))
+            zero = (*runtime::arena::arena_node(self->arena, d)).a >= 0
+                   && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, d)).a)).kind == N_NUM
+                   && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, d)).a)).num == 0;
+            if (!self->expr_alloc((*runtime::arena::arena_node(self->arena, d)).a)
+                && !(si >= 0 && self->own_factory_ok((*runtime::arena::arena_node(self->arena, d)).a, si))
                 && !zero) {
                 if (si >= 0)
                     msg = runtime::text::ct_internf(
@@ -170,7 +170,7 @@ impl MemoryOps for Memory {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, self->path);
             }
             if (zero) {
-                d = self->arena->nodes[d].next;
+                d = (*runtime::arena::arena_node(self->arena, d)).next;
                 continue;
             }
             vi = frontend::sym::sym_scope_find_var(self->sym, name);
@@ -198,7 +198,7 @@ impl MemoryOps for Memory {
             self->own_var[self->nowner] = vi;
             self->own_decl[self->nowner] = d;
             self->nowner++;
-            d = self->arena->nodes[d].next;
+            d = (*runtime::arena::arena_node(self->arena, d)).next;
         }
         return 0;
     }
@@ -209,9 +209,9 @@ impl MemoryOps for Memory {
     {
         (void)self;
         if (e < 0) return 0;
-        if (self->arena->nodes[e].kind != N_CALL) return 0;
-        if (strcmp(self->arena->nodes[e].text2, "malloc") == 0) return 1;
-        if (strcmp(self->arena->nodes[e].text2, "calloc") == 0) return 1;
+        if ((*runtime::arena::arena_node(self->arena, e)).kind != N_CALL) return 0;
+        if (strcmp((*runtime::arena::arena_node(self->arena, e)).text2, "malloc") == 0) return 1;
+        if (strcmp((*runtime::arena::arena_node(self->arena, e)).text2, "calloc") == 0) return 1;
         return 0;
     }
 
@@ -228,11 +228,11 @@ impl MemoryOps for Memory {
         size_t bl;
 
         if (si < 0 || si >= self->sym->nstructs) return 0;
-        if (e < 0 || self->arena->nodes[e].kind != N_CALL) return 0;
-        fi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[e].text2);
+        if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_CALL) return 0;
+        fi = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
         if (fi < 0)
             for (i = 0; i < self->sym->nfunc; i++)
-                if (strcmp(frontend::sym::sym_fn_at(self->sym, i)->name, self->arena->nodes[e].text2) == 0) {
+                if (strcmp(frontend::sym::sym_fn_at(self->sym, i)->name, (*runtime::arena::arena_node(self->arena, e)).text2) == 0) {
                     fi = i;
                     break;
                 }
@@ -263,27 +263,27 @@ impl MemoryOps for Memory {
            keeps its int tag and the match is the exhaustiveness check. The
            kind is bound first: the emitter rewrites `self` to `_self` in
            expressions, not inside a compound literal (dogfooding sharp edge). */
-        k = self->arena->nodes[e].kind;
+        k = (*runtime::arena::arena_node(self->arena, e)).kind;
         match ((NodeKind){ .tag = k }) {
             NodeKind.NK_VAR() => {
-                return strcmp(self->arena->nodes[e].text2, name) == 0;
+                return strcmp((*runtime::arena::arena_node(self->arena, e)).text2, name) == 0;
             }
             NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => {
-                if (strcmp(self->arena->nodes[e].text2, name) == 0) return 1;
-                return self->expr_mentions(self->arena->nodes[e].a, name);
+                if (strcmp((*runtime::arena::arena_node(self->arena, e)).text2, name) == 0) return 1;
+                return self->expr_mentions((*runtime::arena::arena_node(self->arena, e)).a, name);
             }
             NodeKind.NK_CALL() => {
-                if (strcmp(self->arena->nodes[e].text2, name) == 0) return 1;
-                for (p = self->arena->nodes[e].a; p >= 0; p = self->arena->nodes[p].next)
+                if (strcmp((*runtime::arena::arena_node(self->arena, e)).text2, name) == 0) return 1;
+                for (p = (*runtime::arena::arena_node(self->arena, e)).a; p >= 0; p = (*runtime::arena::arena_node(self->arena, p)).next)
                     if (self->expr_mentions(p, name)) return 1;
                 return 0;
             }
             _ => { }
         }
-        if (self->expr_mentions(self->arena->nodes[e].a, name)) return 1;
-        if (self->expr_mentions(self->arena->nodes[e].b, name)) return 1;
-        if (self->expr_mentions(self->arena->nodes[e].c, name)) return 1;
-        if (self->expr_mentions(self->arena->nodes[e].d, name)) return 1;
+        if (self->expr_mentions((*runtime::arena::arena_node(self->arena, e)).a, name)) return 1;
+        if (self->expr_mentions((*runtime::arena::arena_node(self->arena, e)).b, name)) return 1;
+        if (self->expr_mentions((*runtime::arena::arena_node(self->arena, e)).c, name)) return 1;
+        if (self->expr_mentions((*runtime::arena::arena_node(self->arena, e)).d, name)) return 1;
         return 0;
     }
 
@@ -295,26 +295,26 @@ impl MemoryOps for Memory {
         int p, k;
         (void)self;
         if (e < 0) return 0;
-        k = self->arena->nodes[e].kind;
+        k = (*runtime::arena::arena_node(self->arena, e)).kind;
         match ((NodeKind){ .tag = k }) {
             NodeKind.NK_VAR() => {
-                return strcmp(self->arena->nodes[e].text2, name) == 0;
+                return strcmp((*runtime::arena::arena_node(self->arena, e)).text2, name) == 0;
             }
             NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => { return 0; }
             NodeKind.NK_INDEX() => {
-                return self->expr_returns(self->arena->nodes[e].a, name);
+                return self->expr_returns((*runtime::arena::arena_node(self->arena, e)).a, name);
             }
             NodeKind.NK_CALL() => {
-                for (p = self->arena->nodes[e].a; p >= 0; p = self->arena->nodes[p].next)
+                for (p = (*runtime::arena::arena_node(self->arena, e)).a; p >= 0; p = (*runtime::arena::arena_node(self->arena, p)).next)
                     if (self->expr_returns(p, name)) return 1;
                 return 0;
             }
             _ => { }
         }
-        if (self->expr_returns(self->arena->nodes[e].a, name)) return 1;
-        if (self->expr_returns(self->arena->nodes[e].b, name)) return 1;
-        if (self->expr_returns(self->arena->nodes[e].c, name)) return 1;
-        if (self->expr_returns(self->arena->nodes[e].d, name)) return 1;
+        if (self->expr_returns((*runtime::arena::arena_node(self->arena, e)).a, name)) return 1;
+        if (self->expr_returns((*runtime::arena::arena_node(self->arena, e)).b, name)) return 1;
+        if (self->expr_returns((*runtime::arena::arena_node(self->arena, e)).c, name)) return 1;
+        if (self->expr_returns((*runtime::arena::arena_node(self->arena, e)).d, name)) return 1;
         return 0;
     }
 
@@ -344,7 +344,7 @@ impl MemoryOps for Memory {
         int e, vi, i, si, heap, call_owned;
         (void)self;
 
-        e = self->arena->nodes[n].a;
+        e = (*runtime::arena::arena_node(self->arena, n)).a;
         if (e < 0) return 0;
         heap = self->expr_alloc(e);
         call_owned = 0;
@@ -352,28 +352,28 @@ impl MemoryOps for Memory {
         {
             const char *base;
             const char *sname;
-            const char *tp = self->arena->nodes[n].text;
+            const char *tp = (*runtime::arena::arena_node(self->arena, n)).text;
             size_t bl = strlen(tp);
-            if (bl > 0 && tp[bl - 1] == '*' && self->arena->nodes[n].text3[0] == 0) {
+            if (bl > 0 && tp[bl - 1] == '*' && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
                 while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
                 base = runtime::text::ct_intern_len(tp, (int)bl);
                 if (!base) return -1;
                 if (strncmp(base, "struct ", 7) == 0) sname = base + 7;
                 else sname = base;
                 si = frontend::sym::sym_adt_find_struct(self->sym, sname);
-                if (!heap && si >= 0 && self->arena->nodes[e].kind == N_CALL) {
-                    int fi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[e].text2);
+                if (!heap && si >= 0 && (*runtime::arena::arena_node(self->arena, e)).kind == N_CALL) {
+                    int fi = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                     if (fi >= 0 && frontend::sym::sym_fn_at(self->sym, fi)->ret_owned)
                         call_owned = self->ret_same_struct(frontend::sym::sym_fn_at(self->sym, fi)->ret, si);
                 }
             }
         }
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (vi >= 0 && si >= 0) {
             frontend::sym::sym_scope_var_at(self->sym, vi)->st = si;
             if (heap || call_owned) {
                 frontend::sym::sym_scope_var_at(self->sym, vi)->owned = 1;
-                frontend::sym::sym_scope_var_at(self->sym, vi)->own_line = self->arena->nodes[n].line;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->own_line = (*runtime::arena::arena_node(self->arena, n)).line;
             }
         }
         for (i = 0; i < self->sym->nvar; i++) {
@@ -405,19 +405,19 @@ impl MemoryOps for Memory {
     {
         int lhs, rhs, bv, i, k;
         (void)self;
-        lhs = self->arena->nodes[n].a;
-        rhs = self->arena->nodes[n].b;
+        lhs = (*runtime::arena::arena_node(self->arena, n)).a;
+        rhs = (*runtime::arena::arena_node(self->arena, n)).b;
         bv = -1;
         if (lhs >= 0) {
-            k = self->arena->nodes[lhs].kind;
+            k = (*runtime::arena::arena_node(self->arena, lhs)).kind;
             match ((NodeKind){ .tag = k }) {
                 NodeKind.NK_VAR() => {
-                    bv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
+                    bv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, lhs)).text2);
                 }
                 NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => {
-                    int b = self->arena->nodes[lhs].a;
-                    if (b >= 0 && self->arena->nodes[b].kind == N_VAR)
-                        bv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[b].text2);
+                    int b = (*runtime::arena::arena_node(self->arena, lhs)).a;
+                    if (b >= 0 && (*runtime::arena::arena_node(self->arena, b)).kind == N_VAR)
+                        bv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, b)).text2);
                 }
                 _ => { }
             }
@@ -428,7 +428,7 @@ impl MemoryOps for Memory {
                (SH-35) */
             if (frontend::sym::sym_scope_var_at(self->sym, i)->borrowed) continue;
             if (i == bv) {
-                if (frontend::sym::sym_scope_var_at(self->sym, i)->autodrop && lhs >= 0 && self->arena->nodes[lhs].kind == N_VAR)
+                if (frontend::sym::sym_scope_var_at(self->sym, i)->autodrop && lhs >= 0 && (*runtime::arena::arena_node(self->arena, lhs)).kind == N_VAR)
                     frontend::sym::sym_scope_var_at(self->sym, i)->autodrop = 0;
                 continue;
             }
@@ -483,8 +483,8 @@ impl MemoryOps for Memory {
     {
         int vi;
         (void)self;
-        if (e < 0 || self->arena->nodes[e].kind != N_VAR) return 0;
-        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+        if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR) return 0;
+        vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
         if (vi < 0) return 0;
         frontend::sym::sym_scope_var_at(self->sym, vi)->owned = 0;
         frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop = 0;

@@ -198,7 +198,7 @@ pub const char *str_handle_value_text(struct Expr *self, int e)
     size_t n;
 
     if (e < 0) return (const char *)0;
-    if (self->arena->nodes[e].kind == N_CAST) return (const char *)0;
+    if ((*runtime::arena::arena_node(self->arena, e)).kind == N_CAST) return (const char *)0;
     if (self->sup->expr_type_text(e, &ty) != 0) return (const char *)0;
     p = ty;
     while (*p == ' ' || *p == '\t') p++;
@@ -302,7 +302,7 @@ impl ExprTypes for Expr {
                 }
             }
             k++;
-            ai = self->arena->nodes[ai].next;
+            ai = (*runtime::arena::arena_node(self->arena, ai)).next;
         }
         if (!variadic && ai >= 0) {
             if (self->sup->arity_warn(srcpos, callee,
@@ -488,7 +488,7 @@ impl ExprTypes for Expr {
         {
             int nk;
 
-            nk = self->arena->nodes[n].kind;
+            nk = (*runtime::arena::arena_node(self->arena, n)).kind;
             match ((NodeKind){ .tag = nk }) {
                 NodeKind.NK_UNUSED0() => { return (const char *)0; }
                 NodeKind.NK_PROG() => { return (const char *)0; }
@@ -502,30 +502,30 @@ impl ExprTypes for Expr {
                 /* D32-5: every arithmetic spelling is one class, so the literal
                    stays `int` whatever its suffix. `is_zero` is the null pointer
                    constant flag the caller hands to `chk_assignable`. */
-                if (is_zero) *is_zero = (self->arena->nodes[n].num == 0);
+                if (is_zero) *is_zero = ((*runtime::arena::arena_node(self->arena, n)).num == 0);
                 return "int";
                 }
                 NodeKind.NK_STR() => {
                 /* a string literal is `char *` in a value context; a character
                    literal stays the arithmetic class (`int`). PH-80: a literal
                    already bound to String/Str answers that type. */
-                if (self->arena->nodes[n].aux == 1) return "String";
-                if (self->arena->nodes[n].aux == 2) return "Str";
-                return self->arena->str_at((int)self->arena->nodes[n].num)[0] == '\''
+                if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) return "String";
+                if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) return "Str";
+                return self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\''
                        ? "int" : "char *";
                 }
                 NodeKind.NK_VAR() => { return chk_type_static_text(self, n); }
                 NodeKind.NK_BIN() => {
     {
-                int op = (int)self->arena->nodes[n].aux;
+                int op = (int)(*runtime::arena::arena_node(self->arena, n)).aux;
                 if ((op >= B_LT && op <= B_NE) || op == B_AND || op == B_OR)
                     return "int";
                 if ((op >= B_ADD && op <= B_MOD) || op == B_XOR
                     || op == B_BAND || op == B_BOR || op == B_SHL || op == B_SHR) {
                     int zl = 0;
                     int zr = 0;
-                    const char *l = self->chk_type_text(self->arena->nodes[n].a, &zl);
-                    const char *r = self->chk_type_text(self->arena->nodes[n].b, &zr);
+                    const char *l = self->chk_type_text((*runtime::arena::arena_node(self->arena, n)).a, &zl);
+                    const char *r = self->chk_type_text((*runtime::arena::arena_node(self->arena, n)).b, &zr);
                     if (!l || !r) return (const char *)0;
                     if (strcmp(l, "double") == 0 || strcmp(r, "double") == 0)
                         return "double";
@@ -543,11 +543,11 @@ impl ExprTypes for Expr {
                 NodeKind.NK_FOR() => { return (const char *)0; }
                 NodeKind.NK_UNARY() => {
     {
-                int op = (int)self->arena->nodes[n].aux;
+                int op = (int)(*runtime::arena::arena_node(self->arena, n)).aux;
                 if (op == U_NOT || op == U_BNOT) return "int";
                 if (op == U_NEG) {
                     int z = 0;
-                    const char *t = self->chk_type_text(self->arena->nodes[n].a, &z);
+                    const char *t = self->chk_type_text((*runtime::arena::arena_node(self->arena, n)).a, &z);
                     if (!t) return (const char *)0;
                     if (strcmp(t, "int") != 0 && strcmp(t, "double") != 0)
                         return (const char *)0;
@@ -575,7 +575,7 @@ impl ExprTypes for Expr {
                 NodeKind.NK_BOX() => { return (const char *)0; }
                 NodeKind.NK_CAST() => {
                 /* PH-68-R2: a cast's type is its target spelling. */
-                return self->arena->nodes[n].text;
+                return (*runtime::arena::arena_node(self->arena, n)).text;
                 }
                 NodeKind.NK_SIZEOF() => { return (const char *)0; }
                 NodeKind.NK_TERN() => {
@@ -583,8 +583,8 @@ impl ExprTypes for Expr {
                 /* Both arms must agree; the node's value type is that type. */
                 int z1 = 0;
                 int z2 = 0;
-                const char *t1 = self->chk_type_text(self->arena->nodes[n].b, &z1);
-                const char *t2 = self->chk_type_text(self->arena->nodes[n].c, &z2);
+                const char *t1 = self->chk_type_text((*runtime::arena::arena_node(self->arena, n)).b, &z1);
+                const char *t2 = self->chk_type_text((*runtime::arena::arena_node(self->arena, n)).c, &z2);
                 if (!t1 || !t2) return (const char *)0;
                 if (strcmp(t1, t2) != 0) return (const char *)0;
                 return t1;
@@ -639,10 +639,10 @@ impl ExprTypes for Expr {
                 const char *rval;
                 const char *rerr;
                 int oi;
-                int line = self->arena->nodes[n].line;
-                int col = (int)self->arena->nodes[n].num;
+                int line = (*runtime::arena::arena_node(self->arena, n)).line;
+                int col = (int)(*runtime::arena::arena_node(self->arena, n)).num;
     
-                opty = self->static_ctype_text(self->arena->nodes[n].a, &ad, 0);
+                opty = self->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, 0);
                 if (!opty || ad != 0) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
                                              self->sup->mem->path);
@@ -701,9 +701,9 @@ impl ExprTypes for Expr {
                 NodeKind.NK_MATCH() => {
                 /* LANG-29 S4 / B5: an expression match carries its unified arm
                    type; the statement form still has none here. */
-                if ((self->arena->nodes[n].sflags & 8) != 0
-                    && self->arena->nodes[n].text2[0])
-                    return self->arena->nodes[n].text2;
+                if (((*runtime::arena::arena_node(self->arena, n)).sflags & 8) != 0
+                    && (*runtime::arena::arena_node(self->arena, n)).text2[0])
+                    return (*runtime::arena::arena_node(self->arena, n)).text2;
                 return (const char *)0;
                 }
                 NodeKind.NK_ARM() => { return (const char *)0; }
@@ -795,26 +795,26 @@ impl ExprTypes for Expr {
         int d = 0, vi, m;
 
         if (n < 0) return n;
-        if (self->arena->nodes[n].kind == N_SLICE_RANGE
-            || self->arena->nodes[n].kind == N_SLICE_INDEX
-            || self->arena->nodes[n].kind == N_SLICE_GET)
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_SLICE_RANGE
+            || (*runtime::arena::arena_node(self->arena, n)).kind == N_SLICE_INDEX
+            || (*runtime::arena::arena_node(self->arena, n)).kind == N_SLICE_GET)
             return n;
         t = self->static_ctype_text(n, &d, 0);
         if (!t || d != 1) return n;
-        if (self->arena->nodes[n].kind == N_VAR) {
-            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
+            vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam) return n;
         }
         m = self->sup->new_node(N_SLICE_RANGE);
         if (m < 0) return -1;
-        self->arena->nodes[m].text = t;
-        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-        self->arena->nodes[m].aux = 3;
-        self->arena->nodes[m].a = n;
-        self->arena->nodes[m].b = -1;
-        self->arena->nodes[m].c = -1;
-        self->arena->nodes[m].line = self->arena->nodes[n].line;
-        self->arena->nodes[m].num = self->arena->nodes[n].num;
+        (*runtime::arena::arena_node(self->arena, m)).text = t;
+        if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).aux = 3;
+        (*runtime::arena::arena_node(self->arena, m)).a = n;
+        (*runtime::arena::arena_node(self->arena, m)).b = -1;
+        (*runtime::arena::arena_node(self->arena, m)).c = -1;
+        (*runtime::arena::arena_node(self->arena, m)).line = (*runtime::arena::arena_node(self->arena, n)).line;
+        (*runtime::arena::arena_node(self->arena, m)).num = (*runtime::arena::arena_node(self->arena, n)).num;
         return m;
     }
 
@@ -849,9 +849,9 @@ impl ExprTypes for Expr {
                 if (im[ii].use[0]) continue;
                 if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(ii);
-                for (m = self->arena->nodes[im[ii].node].a; m >= 0;
-                     m = self->arena->nodes[m].next)
-                    if (strcmp(self->arena->nodes[m].text2, fname) == 0) {
+                for (m = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; m >= 0;
+                     m = (*runtime::arena::arena_node(self->arena, m)).next)
+                    if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
                         if (score > bestscore) {
                             bestscore = score;
                             found = ii;
@@ -868,26 +868,26 @@ impl ExprTypes for Expr {
         {
             int pair_ok = 0;
             int np = 0, pk2;
-            for (pk2 = self->arena->nodes[foundm].a; pk2 > 0; pk2 = self->arena->nodes[pk2].next) np++;
+            for (pk2 = (*runtime::arena::arena_node(self->arena, foundm)).a; pk2 > 0; pk2 = (*runtime::arena::arena_node(self->arena, pk2)).next) np++;
             if (np == 2) {
-                pk2 = self->arena->nodes[self->arena->nodes[foundm].a].next;
-                if (pk2 > 0 && strstr(self->arena->nodes[pk2].text, "void *")) pair_ok = 1;
+                pk2 = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, foundm)).a)).next;
+                if (pk2 > 0 && strstr((*runtime::arena::arena_node(self->arena, pk2)).text, "void *")) pair_ok = 1;
             }
             {
             int ca;
-            for (ca = args; ca >= 0; ca = self->arena->nodes[ca].next) {
+            for (ca = args; ca >= 0; ca = (*runtime::arena::arena_node(self->arena, ca)).next) {
                 int is_cl = 0, clnode = -1;
-                if (self->arena->nodes[ca].kind == N_CLOSURE) {
+                if ((*runtime::arena::arena_node(self->arena, ca)).kind == N_CLOSURE) {
                     is_cl = 1;
                     clnode = ca;
-                } else if (self->arena->nodes[ca].kind == N_VAR) {
-                    int cv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[ca].text2);
+                } else if ((*runtime::arena::arena_node(self->arena, ca)).kind == N_VAR) {
+                    int cv = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, ca)).text2);
                     if (cv >= 0 && frontend::sym::sym_scope_var_at(self->sym, cv)->is_closure) is_cl = 1;
                 }
                 if (!is_cl) continue;
                 if (clnode >= 0 && pair_ok) {
-                    const char *host = self->arena->nodes[self->arena->nodes[foundm].a].text;
-                    if (closure_match(self, (int)self->arena->nodes[clnode].num,
+                    const char *host = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, foundm)).a)).text;
+                    if (closure_match(self, (int)(*runtime::arena::arena_node(self->arena, clnode)).num,
                                       host, 1, 1) != 0)
                         return -1;
                     continue;
@@ -910,10 +910,10 @@ impl ExprTypes for Expr {
         ai = args;
         k = 0;
         {
-            int pi = self->arena->nodes[foundm].a;
+            int pi = (*runtime::arena::arena_node(self->arena, foundm)).a;
             while (pi >= 0 && ai > 0) {
                 int is_zero = 0;
-                const char *fty = subst_tparam_text(self->arena->nodes[pi].text,
+                const char *fty = subst_tparam_text((*runtime::arena::arena_node(self->arena, pi)).text,
                                                     bn, bv, bnt);
                 const char *out = fty ? self->chk_type_text(ai, &is_zero)
                                       : (const char *)0;
@@ -925,8 +925,8 @@ impl ExprTypes for Expr {
                     self->chk_arg = k + 1;
                     if (self->chk_assignable(fty, out, is_zero, 6) != 0) return -1;
                 }
-                ai = self->arena->nodes[ai].next;
-                pi = self->arena->nodes[pi].next;
+                ai = (*runtime::arena::arena_node(self->arena, ai)).next;
+                pi = (*runtime::arena::arena_node(self->arena, pi)).next;
                 k++;
             }
         }
@@ -958,12 +958,12 @@ impl ExprTypes for Expr {
                 msg = tool::sh::ct_scratch_fmt(
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num), msg,
+                return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num), msg,
                                                 self->sup->mem->path);
             }
         }
-        if (e < 0 || self->arena->nodes[e].kind != N_STR) return 0;
-        if (self->arena->str_at((int)self->arena->nodes[e].num)[0] == '\'')
+        if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_STR) return 0;
+        if (self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, e)).num)[0] == '\'')
             return 0;                          /* a character literal */
         p = type;
         while (*p == ' ' || *p == '\t') p++;
@@ -974,15 +974,15 @@ impl ExprTypes for Expr {
         if (!base) return 0;
         if (strchr(base, '*') != 0) return 0;
         if (strcmp(base, "String") == 0) {
-            self->arena->nodes[e].aux = 1;
+            (*runtime::arena::arena_node(self->arena, e)).aux = 1;
             return 0;
         }
         if (strcmp(base, "Str") == 0) {
-            self->arena->nodes[e].aux = 2;
+            (*runtime::arena::arena_node(self->arena, e)).aux = 2;
             return 0;
         }
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
-            tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, 1),
+            tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
                 self->sup->mem->path);
             return -1;

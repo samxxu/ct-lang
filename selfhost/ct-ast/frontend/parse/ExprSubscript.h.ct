@@ -133,7 +133,7 @@ static int ci_param_count(struct Expr *self, int m)
 {
     int p, n = 0;
 
-    for (p = self->arena->nodes[m].a; p > 0; p = self->arena->nodes[p].next) n++;
+    for (p = (*runtime::arena::arena_node(self->arena, m)).a; p > 0; p = (*runtime::arena::arena_node(self->arena, p)).next) n++;
     return n;
 }
 
@@ -181,22 +181,22 @@ static const char *ci_param_type(struct Expr *self, const char *bty, int m,
 {
     int p, k;
 
-    p = self->arena->nodes[m].a;
+    p = (*runtime::arena::arena_node(self->arena, m)).a;
     k = 0;
     while (p > 0 && k < pi) {
-        p = self->arena->nodes[p].next;
+        p = (*runtime::arena::arena_node(self->arena, p)).next;
         k++;
     }
     if (p <= 0) return (const char *)0;
-    return ci_subst_type(self, bty, row, self->arena->nodes[p].text);
+    return ci_subst_type(self, bty, row, (*runtime::arena::arena_node(self->arena, p)).text);
 }
 
 static int ci_is_private(struct Expr *self, int m, int inode)
 {
     const char *owner;
 
-    if (self->arena->nodes[m].d == 1) return 0;
-    owner = self->arena->nodes[inode].text3;
+    if ((*runtime::arena::arena_node(self->arena, m)).d == 1) return 0;
+    owner = (*runtime::arena::arena_node(self->arena, inode)).text3;
     if (!owner || !owner[0]) return 1;
     return strcmp(owner, self->sup->mem->path) != 0;
 }
@@ -222,11 +222,11 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
             int declares = 0;
             if (im[ii].use[0]) continue;
             if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
-            for (m = self->arena->nodes[im[ii].node].a; m >= 0;
-                 m = self->arena->nodes[m].next)
-                if (self->arena->nodes[m].kind == N_METHOD
-                    && self->arena->nodes[m].text2
-                    && strcmp(self->arena->nodes[m].text2, name) == 0) {
+            for (m = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; m >= 0;
+                 m = (*runtime::arena::arena_node(self->arena, m)).next)
+                if ((*runtime::arena::arena_node(self->arena, m)).kind == N_METHOD
+                    && (*runtime::arena::arena_node(self->arena, m)).text2
+                    && strcmp((*runtime::arena::arena_node(self->arena, m)).text2, name) == 0) {
                     declares = 1;
                     break;
                 }
@@ -237,11 +237,11 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
             }
         }
         if (best >= 0) {
-            for (m = self->arena->nodes[im[best].node].a; m >= 0;
-                 m = self->arena->nodes[m].next) {
-                if (self->arena->nodes[m].kind != N_METHOD) continue;
-                if (!self->arena->nodes[m].text2
-                    || strcmp(self->arena->nodes[m].text2, name) != 0)
+            for (m = (*runtime::arena::arena_node(self->arena, im[best].node)).a; m >= 0;
+                 m = (*runtime::arena::arena_node(self->arena, m)).next) {
+                if ((*runtime::arena::arena_node(self->arena, m)).kind != N_METHOD) continue;
+                if (!(*runtime::arena::arena_node(self->arena, m)).text2
+                    || strcmp((*runtime::arena::arena_node(self->arena, m)).text2, name) != 0)
                     continue;
                 if (n < cap) {
                     om[n] = m;
@@ -254,15 +254,15 @@ static int ci_collect(struct Expr *self, const char *bty, const char *name,
         return n;
     }
     for (ni = 0; ni < self->arena->nnode; ni++) {
-        if (self->arena->nodes[ni].kind != N_IMPL) continue;
-        if (self->arena->nodes[ni].aux == -1) continue;   /* template impl */
-        if (self->arena->nodes[ni].text2[0]) continue;    /* trait impl */
-        if (!self->arena->nodes[ni].text
-            || strcmp(self->arena->nodes[ni].text, bty) != 0) continue;
-        for (m = self->arena->nodes[ni].a; m >= 0; m = self->arena->nodes[m].next) {
-            if (self->arena->nodes[m].kind != N_METHOD) continue;
-            if (!self->arena->nodes[m].text2
-                || strcmp(self->arena->nodes[m].text2, name) != 0)
+        if ((*runtime::arena::arena_node(self->arena, ni)).kind != N_IMPL) continue;
+        if ((*runtime::arena::arena_node(self->arena, ni)).aux == -1) continue;   /* template impl */
+        if ((*runtime::arena::arena_node(self->arena, ni)).text2[0]) continue;    /* trait impl */
+        if (!(*runtime::arena::arena_node(self->arena, ni)).text
+            || strcmp((*runtime::arena::arena_node(self->arena, ni)).text, bty) != 0) continue;
+        for (m = (*runtime::arena::arena_node(self->arena, ni)).a; m >= 0; m = (*runtime::arena::arena_node(self->arena, m)).next) {
+            if ((*runtime::arena::arena_node(self->arena, m)).kind != N_METHOD) continue;
+            if (!(*runtime::arena::arena_node(self->arena, m)).text2
+                || strcmp((*runtime::arena::arena_node(self->arena, m)).text2, name) != 0)
                 continue;
             if (n < cap) {
                 om[n] = m;
@@ -298,7 +298,7 @@ static int ci_probe(struct Expr *self, const char *bty, const char *name,
         if (ci_is_private(self, om[i], onode[i])) priv = 1;
     if (priv) return CI_PRIVATE;
     for (i = 0; i < n; i++) {
-        if (self->arena->nodes[om[i]].c) continue;
+        if ((*runtime::arena::arena_node(self->arena, om[i])).c) continue;
         nonstatic++;
         if (ci_param_count(self, om[i]) != want) continue;
         if (arity < CI_MAX_CAND) cand[arity] = i;
@@ -344,14 +344,14 @@ static const char *ci_signature_text(struct Expr *self, const char *bty,
     int cap = 0;
     const char *out;
 
-    ret = self->arena->nodes[m].text[0] ? self->arena->nodes[m].text : "void";
+    ret = (*runtime::arena::arena_node(self->arena, m)).text[0] ? (*runtime::arena::arena_node(self->arena, m)).text : "void";
     ret = ci_subst_type(self, bty, row, ret);
     if (!ret) return (const char *)0;
     if (tool::sh::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     /* C declarator spacing: `char *get(...)`, `int get(...)`. */
     if (tool::sh::ct_text_printf(
             &buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
-            ret, self->arena->nodes[m].text2) != 0) goto fail;
+            ret, (*runtime::arena::arena_node(self->arena, m)).text2) != 0) goto fail;
     n = ci_param_count(self, m);
     for (pi = 0; pi < n; pi++) {
         pt = ci_param_type(self, bty, m, row, pi);
@@ -390,7 +390,7 @@ static const char *ci_candidates_text(struct Expr *self, const char *bty,
     if (tool::sh::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     for (i = 0; i < n && i < CI_MAX_CAND; i++) {
         const char *pt, *pk;
-        if (self->arena->nodes[om[i]].c) continue;
+        if ((*runtime::arena::arena_node(self->arena, om[i])).c) continue;
         if (ci_param_count(self, om[i]) != want) continue;
         if (only_matching) {
             if (!ak) continue;
@@ -533,10 +533,10 @@ static int ckf_receiver_ok(struct Expr *self, int n)
     int k, guard = 0;
 
     while (n >= 0 && n < self->arena->nnode && guard++ < 64) {
-        k = self->arena->nodes[n].kind;
+        k = (*runtime::arena::arena_node(self->arena, n)).kind;
         if (k == N_MEMBER || k == N_ARROW || k == N_DEREF
             || k == N_INDEX || k == N_SLICE_INDEX) {
-            n = self->arena->nodes[n].a;
+            n = (*runtime::arena::arena_node(self->arena, n)).a;
             continue;
         }
         return k == N_VAR;
@@ -622,14 +622,14 @@ impl ExprSubscript for Expr {
                the target of a statement `=`: the write form owns the wording
                (a matching `set` or a borrow write may still exist). */
             if (call_node >= 0 && call_node < self->arena->nnode)
-                self->arena->nodes[call_node].suffix = "";
+                (*runtime::arena::arena_node(self->arena, call_node)).suffix = "";
             return -2;
         }
         if (code == CI_OK) {
             const char *suf = self->custom_index_suffix(bty, m, row, inode);
             if (!suf) return self->sup->fail("out of memory");
             if (call_node >= 0 && call_node < self->arena->nnode)
-                self->arena->nodes[call_node].suffix = suf;
+                (*runtime::arena::arena_node(self->arena, call_node)).suffix = suf;
             return m;
         }
         return ci_emit_failure(self, code, bty, name, want, writable,
@@ -751,7 +751,7 @@ impl ExprSubscript for Expr {
         if (call_node >= 0 && call_node < self->arena->nnode) {
             const char *suf = ct_trait_slot_suffix(ti, match);
             if (!suf) return self->sup->fail("out of memory");
-            self->arena->nodes[call_node].suffix = suf;
+            (*runtime::arena::arena_node(self->arena, call_node)).suffix = suf;
         }
         return 0;
 oom:
@@ -771,23 +771,23 @@ oom:
         int idx, m, row, inode, code, g, grow = -1, gnode = -1;
 
         if (e < 0 || e >= self->arena->nnode) return self->sup->fail("a subscript node is missing");
-        bty = self->arena->nodes[e].text;
-        idx = self->arena->nodes[e].b;
+        bty = (*runtime::arena::arena_node(self->arena, e)).text;
+        idx = (*runtime::arena::arena_node(self->arena, e)).b;
         code = ci_probe(self, bty, "set", 2, idx, 1, &m, &row, &inode);
         if (code == CI_OK) {
             suf = self->custom_index_suffix(bty, m, row, inode);
             if (!suf) return self->sup->fail("out of memory");
-            self->arena->nodes[e].suffix = suf;
+            (*runtime::arena::arena_node(self->arena, e)).suffix = suf;
             return 1;
         }
         /* A read-only type whose `get` answers a pointer is written through
            the returned storage: `x[k] = v` becomes `*x[k] = v`. */
         g = ci_probe(self, bty, "get", 1, idx, 0, &m, &grow, &gnode);
-        if (g == CI_OK && self->arena->nodes[m].text[0]
-            && strchr(self->arena->nodes[m].text, '*')) {
+        if (g == CI_OK && (*runtime::arena::arena_node(self->arena, m)).text[0]
+            && strchr((*runtime::arena::arena_node(self->arena, m)).text, '*')) {
             suf = self->custom_index_suffix(bty, m, grow, gnode);
             if (!suf) return self->sup->fail("out of memory");
-            self->arena->nodes[e].suffix = suf;
+            (*runtime::arena::arena_node(self->arena, e)).suffix = suf;
             return 2;
         }
         /* The set-side probe owns the wording: no set at all stays L52-2,
@@ -806,7 +806,7 @@ oom:
         const char *out;
 
         if (node < 0 || m < 0 || m >= self->arena->nnode) return "";
-        n = ct_overload_count(node, self->arena->nodes[m].text2);
+        n = ct_overload_count(node, (*runtime::arena::arena_node(self->arena, m)).text2);
         if (n <= 1) return "";
         pos = ct_overload_pos(node, m);
         if (pos <= 0) return "";
@@ -844,8 +844,8 @@ fail:
 
         if (writable) return 0;                 /* write / increment: D-028 owns it */
         if (idx < 0 || idx >= self->arena->nnode) return 0;
-        if (self->arena->nodes[idx].kind != N_STR) return 0;
-        lit = self->arena->str_at((int)self->arena->nodes[idx].num);
+        if ((*runtime::arena::arena_node(self->arena, idx)).kind != N_STR) return 0;
+        lit = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, idx)).num);
         if (!lit || lit[0] != '"') return 0;    /* a char literal is not a key */
         n = strlen(lit);
         if (n < 3 || lit[n - 1] != '"') return 0;
@@ -900,10 +900,10 @@ fail:
             }
             m = self->sup->new_node(N_MEMBER);
             if (m < 0) return -1;
-            self->arena->nodes[m].a = recv;
-            self->arena->nodes[m].text2 = fname;
-            self->arena->nodes[m].line = srcpos.line;
-            self->arena->nodes[m].num = srcpos.col;
+            (*runtime::arena::arena_node(self->arena, m)).a = recv;
+            (*runtime::arena::arena_node(self->arena, m)).text2 = fname;
+            (*runtime::arena::arena_node(self->arena, m)).line = srcpos.line;
+            (*runtime::arena::arena_node(self->arena, m)).num = srcpos.col;
             return m;
         }
         /* Field miss: any `get` declaration keeps the D-028 wording (its

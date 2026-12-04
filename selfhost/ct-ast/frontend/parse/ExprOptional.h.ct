@@ -199,11 +199,11 @@ impl ExprOptional for Expr {
 
         /* L53-5: `m["k"]` already answers `V *`; when V is itself a pointer the
            result is `V **` and `->field` would be one level off. */
-        if (self->arena->nodes[recv].kind == N_MCALL
-            && self->arena->nodes[recv].aux == 9
-            && strcmp(self->arena->nodes[recv].text2, "get") == 0
-            && strncmp(self->arena->nodes[recv].text, "struct Map_", 11) == 0) {
-            inst = frontend::sym::ct_inst_find(self->arena->nodes[recv].text + 7);
+        if ((*runtime::arena::arena_node(self->arena, recv)).kind == N_MCALL
+            && (*runtime::arena::arena_node(self->arena, recv)).aux == 9
+            && strcmp((*runtime::arena::arena_node(self->arena, recv)).text2, "get") == 0
+            && strncmp((*runtime::arena::arena_node(self->arena, recv)).text, "struct Map_", 11) == 0) {
+            inst = frontend::sym::ct_inst_find((*runtime::arena::arena_node(self->arena, recv)).text + 7);
             ins = frontend::sym::ct_insts(&nins);
             if (inst >= 0 && ins && inst < nins && ins[inst].nargs == 2
                 && strchr(ins[inst].ctype[1], '*') != 0)
@@ -250,14 +250,14 @@ impl ExprOptional for Expr {
         if (self->opt_result_ok(fty, 0, srcpos) != 0) return -1;
         m = self->sup->new_node(N_OPT);
         if (m < 0) return -1;
-        self->arena->nodes[m].a = recv;
-        self->arena->nodes[m].aux = 1;
-        self->arena->nodes[m].line = srcpos.line;
-        self->arena->nodes[m].num = srcpos.col;
-        self->arena->nodes[m].text = runtime::text::ct_intern(fname);
-        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-        self->arena->nodes[m].text2 = fty;
-        self->arena->nodes[m].text4 = rty;
+        (*runtime::arena::arena_node(self->arena, m)).a = recv;
+        (*runtime::arena::arena_node(self->arena, m)).aux = 1;
+        (*runtime::arena::arena_node(self->arena, m)).line = srcpos.line;
+        (*runtime::arena::arena_node(self->arena, m)).num = srcpos.col;
+        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(fname);
+        if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, m)).text2 = fty;
+        (*runtime::arena::arena_node(self->arena, m)).text4 = rty;
         return m;
     }
 
@@ -287,11 +287,11 @@ impl ExprOptional for Expr {
         if (!base) return self->sup->fail("out of memory");
         m = self->sup->new_node(N_OPT);
         if (m < 0) return -1;
-        self->arena->nodes[m].a = recv;
-        self->arena->nodes[m].b = idx;
-        self->arena->nodes[m].line = srcpos.line;
-        self->arena->nodes[m].num = srcpos.col;
-        self->arena->nodes[m].text4 = rty;
+        (*runtime::arena::arena_node(self->arena, m)).a = recv;
+        (*runtime::arena::arena_node(self->arena, m)).b = idx;
+        (*runtime::arena::arena_node(self->arena, m)).line = srcpos.line;
+        (*runtime::arena::arena_node(self->arena, m)).num = srcpos.col;
+        (*runtime::arena::arena_node(self->arena, m)).text4 = rty;
         if (strncmp(base, "struct Map_", 11) == 0
             && (inst = frontend::sym::ct_inst_find(base + 7)) >= 0) {
             ins = frontend::sym::ct_insts(&nins);
@@ -299,15 +299,15 @@ impl ExprOptional for Expr {
                 return self->sup->fail("cannot resolve the Map value type");
             rty2 = runtime::text::ct_internf("%s *", ins[inst].ctype[1]);
             if (!rty2) return self->sup->fail("out of memory");
-            self->arena->nodes[m].aux = 3;
-            self->arena->nodes[m].text = runtime::text::ct_intern(base + 7);
-            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-            self->arena->nodes[m].text2 = rty2;
+            (*runtime::arena::arena_node(self->arena, m)).aux = 3;
+            (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(base + 7);
+            if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, m)).text2 = rty2;
             return m;
         }
         if (self->opt_result_ok(base, 1, srcpos) != 0) return -1;
-        self->arena->nodes[m].aux = 2;
-        self->arena->nodes[m].text2 = base;
+        (*runtime::arena::arena_node(self->arena, m)).aux = 2;
+        (*runtime::arena::arena_node(self->arena, m)).text2 = base;
         return m;
     }
 
@@ -317,10 +317,10 @@ impl ExprOptional for Expr {
     {
         int at = n;
 
-        while (at >= 0 && (self->arena->nodes[at].kind == N_MEMBER
-                           || self->arena->nodes[at].kind == N_ARROW))
-            at = self->arena->nodes[at].a;
-        if (at < 0 || self->arena->nodes[at].kind != N_OPT) return 0;
+        while (at >= 0 && ((*runtime::arena::arena_node(self->arena, at)).kind == N_MEMBER
+                           || (*runtime::arena::arena_node(self->arena, at)).kind == N_ARROW))
+            at = (*runtime::arena::arena_node(self->arena, at)).a;
+        if (at < 0 || (*runtime::arena::arena_node(self->arena, at)).kind != N_OPT) return 0;
         return tool::diag::ct_sem_error(srcpos,
             "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken",
             self->sup->mem->path);

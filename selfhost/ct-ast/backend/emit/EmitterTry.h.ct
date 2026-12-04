@@ -128,24 +128,24 @@ impl EmitterTryOps for Emitter {
         inst = frontend::sym::ct_inst_find(base);
         ins = frontend::sym::ct_insts(&ninst);
         for (n = 0; n < self->arena->nnode; n++) {
-            if (self->arena->nodes[n].kind != N_IMPL) continue;
-            if (self->arena->nodes[n].text2[0]) continue;   /* trait impl */
-            if (self->arena->nodes[n].aux == si) {
+            if ((*runtime::arena::arena_node(self->arena, n)).kind != N_IMPL) continue;
+            if ((*runtime::arena::arena_node(self->arena, n)).text2[0]) continue;   /* trait impl */
+            if ((*runtime::arena::arena_node(self->arena, n)).aux == si) {
                 /* a concrete inherent impl for this struct */
-            } else if (self->arena->nodes[n].aux == -1 && inst >= 0 && inst < ninst
-                       && strcmp(self->arena->nodes[n].text, ins[inst].tmpl) == 0) {
+            } else if ((*runtime::arena::arena_node(self->arena, n)).aux == -1 && inst >= 0 && inst < ninst
+                       && strcmp((*runtime::arena::arena_node(self->arena, n)).text, ins[inst].tmpl) == 0) {
                 /* the template's inherent impl, applied to this instance */
             } else {
                 continue;
             }
-            for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next) {
-                if (strcmp(self->arena->nodes[m].text2, "release") != 0) continue;
+            for (m = (*runtime::arena::arena_node(self->arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->arena, m)).next) {
+                if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, "release") != 0) continue;
                 /* an instance method: 0 (the empty chain) or -1 means no
                    parameters beyond the receiver */
-                if (self->arena->nodes[m].a > 0 || self->arena->nodes[m].c) continue;
+                if ((*runtime::arena::arena_node(self->arena, m)).a > 0 || (*runtime::arena::arena_node(self->arena, m)).c) continue;
                 /* an exported method is callable from another unit; a private
                    one only when its struct lives in this unit */
-                if (!(self->arena->nodes[m].d == 1 || self->cur_unit == -1
+                if (!((*runtime::arena::arena_node(self->arena, m)).d == 1 || self->cur_unit == -1
                       || frontend::sym::sym_adt_struct_at(self->sym, si)->owner == self->cur_unit))
                     continue;
                 fprintf(self->out, "%s_release(&%s.%s); ", ct_export_name(base), tmp, field);

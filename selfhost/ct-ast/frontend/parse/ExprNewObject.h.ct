@@ -83,18 +83,18 @@ impl ExprNew for Expr {
         }
         pn = self->sup->new_node(stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
-        self->arena->nodes[pn].a = recv;
-        self->arena->nodes[pn].text2 = runtime::text::ct_internf("ptr");
-        if (!self->arena->nodes[pn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[pn].text = trimmed;
-        if (!self->arena->nodes[pn].text) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, pn)).a = recv;
+        (*runtime::arena::arena_node(self->arena, pn)).text2 = runtime::text::ct_internf("ptr");
+        if (!(*runtime::arena::arena_node(self->arena, pn)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, pn)).text = trimmed;
+        if (!(*runtime::arena::arena_node(self->arena, pn)).text) return self->sup->fail("out of memory");
         mn = self->sup->new_node(N_ARROW);
         if (mn < 0) return -1;
-        self->arena->nodes[mn].a = pn;
-        self->arena->nodes[mn].text2 = runtime::text::ct_intern(fname);
-        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].line = srcpos.line;
-        self->arena->nodes[mn].num = srcpos.col;
+        (*runtime::arena::arena_node(self->arena, mn)).a = pn;
+        (*runtime::arena::arena_node(self->arena, mn)).text2 = runtime::text::ct_intern(fname);
+        if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->arena, mn)).line = srcpos.line;
+        (*runtime::arena::arena_node(self->arena, mn)).num = srcpos.col;
         *out = mn;
         return 1;
     }
@@ -276,15 +276,15 @@ impl ExprNew for Expr {
                 }
             self->arena->str_end();
             free(fixed);
-            self->arena->nodes[r].num = off;
-            self->arena->nodes[r].aux = 1;
-            self->arena->nodes[n].a = r;
-            self->arena->nodes[n].text = tbuf;
-            self->arena->nodes[n].text2 = enc;
-            self->arena->nodes[n].text3 = runtime::text::ct_internf("struct %s", enc);
-            if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-            self->arena->nodes[n].line = nline;
-            self->arena->nodes[n].num = ncol;
+            (*runtime::arena::arena_node(self->arena, r)).num = off;
+            (*runtime::arena::arena_node(self->arena, r)).aux = 1;
+            (*runtime::arena::arena_node(self->arena, n)).a = r;
+            (*runtime::arena::arena_node(self->arena, n)).text = tbuf;
+            (*runtime::arena::arena_node(self->arena, n)).text2 = enc;
+            (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_internf("struct %s", enc);
+            if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->arena, n)).line = nline;
+            (*runtime::arena::arena_node(self->arena, n)).num = ncol;
             return n;
         }
     }
