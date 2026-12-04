@@ -105,6 +105,7 @@
 | `v1-PH-2` | v1.2：**容量上限放开 → SH-94 单元收敛 → LIR 先行**（S1a-0→S1a-1→S1b 总闸）+ 历史欠账清零（小欠账、下标协议、函子、ADT 模式、检查器、**源码狗粮化**、**样例/文档去指针化**、**全局默认 strict**）；单卡 S0–S10，只 bump 一次 MINOR | ✅ 完成（2026-11-28：S0–S10、I1 常量键折叠、I2 接口值下标、S8b 收尾均已交付；E-V3-9b 条件通过、SH-123 保留；`v1.2.0` 未打 tag，由所有者手工执行） | v1.2.0 | [卡](phases/v1-PH-2/card.md) · [提案](proposals/typed-lowered-ir.md) · [D-026](decisions/D-026.md) · [需求池](planning/requirements-pool.md) · [容量清单](planning/capacity-limits.md) · [狗粮化](planning/dogfooding.md) · [TEST-27](../issues/testing/test27-feature-examples-pointer-free.md) |
 | `v1-PH-3` | v1.3.x：第一阶段 v1.3.0（导出头 ABI 方向 C + 字符串出口拆分 + 生成 C 体积批，已发布）；第二阶段 v1.3.1（生成 C 清理批：LANG-53，已交付） | ✅ **完成**（第一阶段 tag `v1.3.0` → `994b604ef`；第二阶段 tag `v1.3.1` → `2d444630f`，E3-9…E3-15 通过，LANG-53 `verified`） | v1.3.0 / v1.3.1 | [卡](phases/v1-PH-3/card.md) §7 · [LANG-51](../issues/lang/lang-51-exported-header-generic-layout.md) · [LANG-52](../issues/lang/lang-52-print-data-channel.md) · [LANG-53](../issues/lang/lang-53-emit-c-cleanup.md) · [REV 复核](reviews/2026-12-04-lang53-rev.md) · [D-039](decisions/D-039.md) · [DCE 报告](reviews/2026-12-04-dce-batch-rev.md) |
 | `v1-PH-4` | v1.4.0：生成 C 清理批（**已并入 v1-PH-3 第二阶段**） | ⬜ **暂不排期（冻结）**（2026-12-04 所有者决定） | — | [卡](phases/v1-PH-4/card.md) · [LANG-53](../issues/lang/lang-53-emit-c-cleanup.md) |
+| `v1-PH-5` | **REF-1 selfhost 重构（W0–W6）**：14 模块 / 108 类型节点 / 叶子不透明 / 类型-函数-方法体颗粒度棘轮 / 四类直读归零；`108 × 800` 只作终局参考、**本阶段不设文件门禁** | 🟨 **W0 进行中**（2026-12-04 开卡；W0 治理物已落、签收未齐；**W1 未开工**） | v1.5.0（计划；1.4.0 空位见[卡 §5](phases/v1-PH-5/card.md)） | [卡](phases/v1-PH-5/card.md) · [路线](planning/selfhost-refactor-roadmap.md) · [方案](planning/selfhost-refactor-plan.md) · [D-040](decisions/D-040.md) · [J-1](planning/ref1-j1-spec.md) · [J-8/J-11/J-12](planning/ref1-governance.md) |
 | `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
 | `HW-2` | **第二厂商真板**（nRF52840 / RP2040 的烧录、调试与电气验证） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [v0-PH-67 卡](phases/v0-PH-67/card.md) · [TEST-21](../issues/testing/test21-baremetal-renode-stm32f4.md) |
 
@@ -112,11 +113,10 @@
 > v0-PH-64 / v0-PH-67 交付。TEST-22 归入 `HW-1`。phase-ID 迁移（`v0-PH-*`）是横切任务，
 > 不占 phase 号，见 [blockers](planning/phase-migration-blockers.md)。
 
-> **REF-1（非 phase，工作代号）**：selfhost 重构（14 模块 / 类型-单元 / 叶子不透明 /
-> 颗粒度棘轮）。路线与排期见 [selfhost-refactor-roadmap](planning/selfhost-refactor-roadmap.md)，
-> 方案见 [selfhost-refactor-plan](planning/selfhost-refactor-plan.md)，裁定见
-> [battle/selfhost-refactor-1](../battle/selfhost-refactor-1/verdict.md)。不占版本位、不占
-> phase 号；**文件大小本阶段不设门禁**（2026-12-04 所有者决定，改造后由 R6-5 另行评估）。
+> **REF-1（phase `v1-PH-5`，W0 进行中）**：selfhost 重构（14 模块 / 类型-单元 / 叶子不透明 / 颗粒度棘轮）。
+> [路线](planning/selfhost-refactor-roadmap.md) · [方案](planning/selfhost-refactor-plan.md) · [判决](../battle/selfhost-refactor-1/verdict.md) ·
+> [D-040](decisions/D-040.md) · [J-1](planning/ref1-j1-spec.md) · [J-8/J-11/J-12](planning/ref1-governance.md)。
+> 2026-12-04 已开卡并落 W0 治理物；**W1 未开工**。**文件大小本阶段不设门禁**（2026-12-04 所有者决定，R6-5 再评估）。
 
 > **指针退场（v0.78–v0.82）**：v0-PH-78 S2 `ref/out` → v0-PH-79 S3 切片 → v0-PH-80 S5 `String/Str`
 > → v0-PH-81 S1 `Box/new`；S2 ∥ S3 可并行准备，单卡纪律先开 S2；S4 函子并入 `v1-PH-2` S3
