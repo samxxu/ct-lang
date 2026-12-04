@@ -96,6 +96,11 @@ section_r11() {
         python3 tools/module_check.py --limits --fields 40 \
         --type Program --type UnitTable --type ImportTable --type RunOptions \
         --type MapTable --type MapBind --type Call
+    # W1 also caps methods (roadmap 2.2: W1 <=50). The ratchet below pins
+    # pre-existing debt, so Module needs its own un-pinned assertion: the
+    # baseline row must not excuse 58 > 50.
+    run "Module <=50 methods after split" \
+        python3 tools/module_check.py --limits --methods 50 --type Module
     # No type touched by this wave may grow past the W1 ceiling.
     run "W1 type ratchet (baseline-pinned)" \
         python3 tools/module_check.py --limits --fields 40 --methods 50 \
