@@ -96,6 +96,38 @@
 
 `cppcheck` 没有发现 Clang analyzer 的 5 个 P1 泄漏，说明两个分析器互补而非互相替代；P1 仍以人工代码路径与 Clang analyzer 为准。
 
+### 2.4 `clang-tidy`（选定 6 个大文件）
+
+`clang-tidy 23.1.5` 对 `Driver` / `Parser` / `Symbols` / `Pkg` / `EmitExpr` / `StmtMatch` 运行：
+
+```text
+-checks='-*,bugprone-*,clang-analyzer-*,cert-*,performance-*'
+```
+
+共 **1,108 条 warning**（行数 11,653，含展开上下文）。不能把 1,108 条都当缺陷；按 checker 聚合：
+
+| 类别 | 数量 | 判断 |
+| --- | ---: | --- |
+| `cert-err33-c`（忽略返回值） | 694 | 多数是 `fprintf`/`fclose`；部分应检查，作为 P2 设计债 |
+| `bugprone-reserved-identifier` + cert-dcl37/51 | 144 | 生成名大量 `__...`；C 标准保留给实现，**P2 可移植性** |
+| `bugprone-easily-swappable-parameters` | 94 | 大量 `void *`/`int` 参数；可维护性，不直接是 bug |
+| `bugprone-signed-bitwise` | 55 | 有符号位运算，需按表达式复核 |
+| `clang-analyzer-deadcode.DeadStores` | 30 | 生成噪声/可维护性 |
+| `bugprone-narrowing-conversions` | 17 | 与严格告警的 `long→int` 同源 |
+| `clang-analyzer-unix.cstring.NullArg` | 13 | 需确认空串是否合法 |
+| `clang-analyzer-security.ArrayBound` | 7 | **P1/P2 候选**：tainted index/数组边界，需定向复核 |
+| `clang-analyzer-unix.Malloc` | 5 | 与 P1 泄漏候选交叉 |
+| `clang-analyzer-core.CallAndMessage` | 4 | 未初始化参数，需复核 |
+| `clang-analyzer-core.NullDereference` | 2 | 需复核 |
+| `clang-analyzer-optin.performance.Padding` | 5 | 结构体 padding，可作 P3 |
+| `bugprone-branch-clone` | 5 | 重复分支，可作 P2 |
+
+**结论：**
+
+- 选定文件里存在真实的高信号候选（ArrayBound/Malloc/NullArg/NullDeref/CallAndMessage），但当前只覆盖 6 个文件；
+- `cert-err33-c` 与 `reserved-identifier` 是系统性的生成模式问题，不应按 1,108 条逐条修，而应作为生成器规范/基线；
+- `bugprone-easily-swappable-parameters` 说明生成函数的 `void *self` + 长参数列表对人工审计不友好，支持“大函数/大 trait 需要拆”的结论。
+
 ## 3. P1 发现（已确认代码路径）
 
 ### P1-1 `Driver::load_builtin` 错误返回漏 `insrc`
@@ -147,6 +179,8 @@
 | P2-3 | `StmtMatch`、`Module`、`ExprInstantiate` | 分析器报 use-after-free/null deref/uninitialized；当前无法构造最小输入 | 保留 `unconfirmed`，不按 P0 计；需要针对输入 |
 | P2-4 | 94 条严格告警 | `long→int`、const 丢弃、格式串、符号转换 | 逐类定 allowlist 或修复；至少禁止新增 |
 | P2-5 | 大函数 | 11 个 >500 行，最大 991 行；`LowerExpr` 348 分支 | 见 selfhost 大文件报告；先拆边界，不按行数硬切 |
+| P2-6 | `clang-tidy` reserved identifier | 生成代码大量 `__...` 标识符（144 条），C 标准保留给实现 | 统一生成前缀/`#define` 规避；不能只靠关闭 checker |
+| P2-7 | `clang-tidy` ArrayBound/Malloc/NullArg | 7/5/13 条高信号候选，未逐条复现 | 下一轮定向跑最小输入；未复现前不升 P0 |
 
 ## 5. 运行质量
 
