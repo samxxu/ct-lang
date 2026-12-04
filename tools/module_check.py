@@ -322,6 +322,8 @@ def load_cycle_baseline(path):
     allow = set()
     if not path:
         return allow
+    if not os.path.isfile(path):
+        raise SystemExit("module_check: baseline file not found: %s" % path)
     with open(path, encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             text = line.strip()

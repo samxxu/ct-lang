@@ -1,0 +1,6 @@
+# REF-1 W1 R1-4 module declaration: one design decision + its data.
+module = "semantics"
+owns = ["TypeCheck.h.ct", "TypeInfer.h.ct", "TypeInitRewrite.h.ct"]
+types = ["TypeCheck", "TypeInfer", "TypeInitRewrite"]
+exports = ["TypeCheck", "TypeInfer", "TypeInitRewrite"]
+deps = ["ast", "diag", "lex", "program", "source", "symbols"]
