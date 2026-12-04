@@ -2,8 +2,13 @@
 
 > 中文 · 性质：**W2 交付证据**（DEV 起草；红证由 VERIFY 认定、范围由 EDITOR 签、独立复核由 REVIEW 做）。
 > 基线 `5fe53c35c`（W1 P0 交付签收）；本波**不 bump 版本、不 tag、不 push**，版本仍 `1.3.1`。
-> 卡：[v1-PH-5](../phases/v1-PH-5/card.md)；路线：[§3 W2](selfhost-refactor-roadmap.md)；方案：[P1](selfhost-refactor-plan.md)；
-> 决策：[D-044](../decisions/D-044.md)（seed 重钉，待签）。
+> 卡：[REF-1 工作流](ref1-workstream.md)（`v1-PH-5` 已于 2026-12-05 撤销，REF-1 改为无 phase 维护工作流）；
+> 路线：[§3 W2](selfhost-refactor-roadmap.md)；方案：[P1](selfhost-refactor-plan.md)；
+> 决策：[D-044](../decisions/D-044.md)（seed 重钉；REV 逐文件认定已签，EDITOR 范围待签）。
+>
+> **本版（REV/REVIEW 复核轮，2026-12-05）**：REVIEW 独立复跑红证、门禁、J-5 与 D-044 逐文件；
+> 补 §11（结论、sha 映射、复核更正、未决项）。复核只改治理/报告文本，不改源码、版本、tag；
+> 原报告指向已撤销 `v1-PH-5` 卡的两处死链在本轮修复。
 
 ## 0 结论
 
@@ -19,7 +24,7 @@ W2 的实现与证据已完成，**DEV 不宣称「P1 交付」已签**：
 - **R2-4**：`NodeRef` 落 `runtime/arena`；`arena_node` 入口替换 **4,178 处** `->arena->nodes[i]`；
   J-1 计数 **3,876 → 0**。
 - **R2-5**：`Lexer`/`Arena` 不透明（头只有 tag，`module_check --opaque` 绿）；J-5 三件齐（§8）。
-- **R2-6**：本报告；VERIFY/EDITOR 签收待补。
+- **R2-6**：本报告；REVIEW 已复核通过（§11）；VERIFY/EDITOR 签收待补。
 
 四类直读合计 **8,746 → 2,895**（P1 上限 8,400，已达 P3 的 5,500 以下）；用户语料生成 C 逐字节不变
 （25 goldens 4/4、`test/cases`/`examples` 全过）。
@@ -184,7 +189,7 @@ check-sanitizers: OK (711 checks, no sanitizer report)
 | 指标 | 基线 `5fe53c35c` | HEAD | 口径 |
 | --- | ---: | ---: | --- |
 | 四类直读合计 | 8,746 | **2,895** | `direct_read_check --json`（行） |
-| `self->lex->` | 1,916 | **0** | 同上 |
+| `self->lex->` | 1,975（J-1 基线；R2-2 后 1,916） | **0** | 同上 |
 | `->arena->nodes[` | 3,876 | **0** | 同上 |
 | `->sup->` / `->sym->` | 2,261 / 634 | 2,261 / 634 | W3/W4 范围，本波不动 |
 | `(int line, int col)` 签名 | 198 | **0** | 原始 `grep` |
@@ -210,8 +215,8 @@ check-sanitizers: OK (711 checks, no sanitizer report)
 
 | # | 项 | 状态 | 去向 |
 | --- | --- | --- | --- |
-| 1 | VERIFY 认定红证、EDITOR 签范围、REVIEW 独立复核 | **待签** | J-12 |
-| 2 | D-044 seed 重钉（REV 逐文件 / EDITOR 范围） | **待签** | 本表 + D-044 |
+| 1 | VERIFY 认定红证、EDITOR 签范围、REVIEW 独立复核 | REVIEW **已复核通过（2026-12-05，§11）**；VERIFY/EDITOR 待签 | J-12 |
+| 2 | D-044 seed 重钉（REV 逐文件 / EDITOR 范围） | REV **逐文件认定通过（2026-12-05，D-044 §6）**；EDITOR 范围待签 | 本表 + D-044 |
 | 3 | `NodeRef` 被 parser 热路径采用 | **未做**（当前是入口 + 值视图，bulk 走 `arena_node`） | W3+ |
 | 4 | `TokenStream::mark/reset` 被 parser 各回溯点采用 | **未做**（API 与夹具在，回溯点仍用入口存取） | W3+ |
 | 5 | `SourceFile`/`LineIndex` 进入编译器闭包 | **未做**（只由 `test/ref1` 夹具导入，故不进 seed） | W3+ |
@@ -232,4 +237,131 @@ python3 tools/fn_size.py --prefix lex_,ts_,arena_,noderef_ --max 200
 bash selfhost/check-all.sh
 sh test/probes/j5_leaf_overhead.sh
 sh test/probes/j5_rollback.sh
+```
+
+## 11 REV/REVIEW 复核（2026-12-05）
+
+> 席位：REV（D-044 逐文件认定）兼 REVIEW（W2 独立复核）。本仓单会话；按 J-12 §3.1.3
+> 标 `self-review`，不冒充自然人独立签名，用户补签待。
+> 复核树 `0c263f4b4`；复核轮只改治理/报告文本（本 §11、两处 `v1-PH-5` 死链、D-044 §3/§6、
+> J-12 W2 行），不改源码、版本、tag、seed。
+
+### 11.1 结论
+
+**W2「P1 交付」：REVIEW 判通过（按卡面 E5-3 的机械判据）。** 四类型/三入口落位、`Lexer`/`Arena`
+布局不透明、J-5 三件、本波函数/类型上限、REF-1 56/0、红证、seed、goldens、sanitizer 均复现；
+无按 E5-3 机械判据的失败项。按 J-12，VERIFY/EDITOR/REQ 三行与用户补签仍未齐，D-044 的 EDITOR 范围待签，
+故**不得写「W2 收口」或「P1 四方签收」**。
+**未决（不改变 E5-3 字面判定，但须在 W3 前裁定）**：D-040 D3 的对外入口上限、路线 §2.2 的
+「触及对象 ≤500」口径、新类型未消费边界（§11.4 F/G/H）。
+
+### 11.2 复核命令与结果
+
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| REF-1 | `sh test/ref1/run.sh` | `56 passed, 0 failed` rc=0 |
+| 四类直读 | `python3 tools/direct_read_check.py --json` | total 2,895；`self->lex->` 0、`->arena->nodes[` 0、`->sup->` 2,261、`->sym->` 634 |
+| 位置参数 | `grep -rE --include='*.ct' 'int +line, *int +col' selfhost/ct-ast` | 0 命中 |
+| 类型 | `python3 tools/module_check.py --types --expect 224` | 224 rows rc=0 |
+| 不透明 | `python3 tools/module_check.py --opaque --leaves Lexer,Arena`；`sh test/ref1/w2_opaque.sh` | rc=0；生成头只有 tag |
+| 新类型上限 | `module_check.py --limits --fields 30 --methods 40 --type Pos --type Span --type LineIndex --type SourceFile --type NodeRef --type TokenStream` | TokenStream 16、LineIndex 4、SourceFile 4、NodeRef 2、Pos 2、Span 2；rc=0 |
+| 函数上限 | `python3 tools/fn_size.py --prefix lex_,ts_,arena_,noderef_ --max 200` | 22 function(s)，max 188（`lex_next`），rc=0 |
+| 全树 >500 | `python3 tools/fn_size.py --all --max 500` | 8 个存量 >500（`lw_expr_body` 891 等），均为 W3/W5/W6 债 |
+| 红证 | `git archive <真实父提交>` + 红提交 `test/ref1/` 覆盖，`sh test/ref1/run.sh R2-*` | R2-2 1/7、R2-4 0/6、R2-3 0/5、R2-5 3/2，均 rc=1，与 §3 一致 |
+| check-all | `bash selfhost/check-all.sh` | `check-all: OK (10 hard gates green)` rc=0 |
+| check-ast | 同上 gate 8 | `summary: 1845 passed, 0 failed, 6 skipped` rc=0 |
+| seed | `bash selfhost/check-seed.sh` | `OK (102 .c + 104 .h, two rebuild rounds byte-identical, hand-edit negative red)` rc=0 |
+| goldens | `sh test/goldens/check-emit-goldens.sh .temp/ref1-w2-ct-ast` | `check-emit-goldens: 4/4` rc=0 |
+| sanitizer | `bash selfhost/check-sanitizers.sh` | `OK (711 checks, no sanitizer report)` rc=0 |
+| pkg / security | check-all gate 7 / 14 | PASS（`pkg: OK`；`10 PASS, 0 EXPECTED-FAIL`） |
+| docs（复核前） | `python3 test/docs/check-docs.py` @ `0c263f4b4` | **红**：2 处死链（本报告与 D-044 指向已撤销 `v1-PH-5` 卡） |
+| docs（修复后） | 同上 | `check-docs: OK (5290 links … v1.3.1, 10 hard gates, 34 signoff(s))` rc=0 |
+| 治理 | `tools/check.sh g0/g1/g2/g4/g5/g6/g7/g8/g9` | 逐条 rc=0（g3 无此子命令） |
+| J-5① | goldens + check-ast 用户语料 | 4/4；用户语料发射 C 无差异 |
+| J-5② | `sh test/probes/j5_leaf_overhead.sh` | baseline 2.8249 → head 2.6226 ns/op；`arena_get` 0.4366 → 0.4381；≤3% rc=0 |
+| J-5③ | `sh test/probes/j5_rollback.sh` | `git revert restores both layouts; … compiles warning-free` rc=0 |
+| D-044 | 203 行 TSV 逐行 + 206 行 manifest + `gen-seed.sh` 重跑 | 203/203、206/206、diff 0、rc=0 |
+
+### 11.3 sha 映射（rebase 前后）与红证
+
+本分支在报告写完后 rebase 到含 11 个 docs 提交的基线；旧 sha 仍在 `issue/ref1w2` 分支，
+不在 `HEAD` 祖先链上。红证据按**新链真实父提交**复跑，计数与 §3 一致。
+
+| 旧链（报告 §2/§3/§6） | 本分支实际 |
+| --- | --- |
+| `cee77a692` test R2-2 红 | `2120f1994` |
+| `2c96ec6de` feat R2-2 | `51d2b8666` |
+| `1a6f5cb47` test R2-4 红 | `535206a25` |
+| `f30729144` refactor R2-4 | `5fb110331` |
+| `375bfda25` test R2-3 红 | `5c98c1118` |
+| `fb13561a2` refactor R2-3 | `5a1c98680` |
+| `59c9d1fae` test R2-5 红 | `94a847028` |
+| `a85fecad5` Arena 入口补齐 | `5da53eca2` |
+| `fb24884e8` Arena 不透明 | `8334192e2` |
+| `1b530abb4` Lexer 不透明 | `9b7e98fc6` |
+| `5c3461862` J-5 ②③ | `2a93d539a` |
+| `d86d399bf` chore(seed) | `f7ef5b7af` |
+| `3506ba85b` probes 校准 | `32fb3bb13` |
+| `467370d07` 夹具/基线 | `7d371b92e` |
+| `7c72801ea` 白盒夹具 | `f00112d2a` |
+| —（报告提交） | `1afe1260e` |
+| —（J-5③ 真实 revert） | `0c263f4b4` |
+
+红证（T-7）按实际链：`test` 提交是实现的父提交，`baseline` 是 `test` 的真实父提交且为 `HEAD` 祖先。
+
+| 任务 | 红提交 | 真实父提交 | 复跑 | rc |
+| --- | --- | --- | --- | --- |
+| R2-2 | `2120f1994` | `1fa420b3c` | **1 passed, 7 failed** | 1 |
+| R2-4 | `535206a25` | `51d2b8666` | **0 passed, 6 failed** | 1 |
+| R2-3 | `5c98c1118` | `5fb110331` | **0 passed, 5 failed** | 1 |
+| R2-5 | `94a847028` | `5a1c98680` | **3 passed, 2 failed** | 1 |
+
+### 11.4 复核更正与未决项
+
+| # | 项 | 复核结果 | 级别 |
+| --- | --- | --- | --- |
+| A | `0c263f4b4` 的 `check-docs` 实为红：本报告与 D-044 的 `../phases/v1-PH-5/card.md` 死链（该 phase 已于 2026-12-05 撤销） | 复核轮改为 `ref1-workstream.md`；`check-docs`/`g4` 复绿。报告 §5「文档 OK」在交付 HEAD 不成立 | 已修（治理文本） |
+| B | §2/§3/§6 的提交 sha 是 rebase 前旧链 | 按 §11.3 映射；实际红证按新链父提交复跑通过 | 文档 |
+| C | §0「J-1 计数 1,916」与 §7 `self->lex->` 基线 | J-1 基线（`5fe53c35c`）为 **1,975** 行（2,752 occurrence）；1,916 是 R2-2 后的值；四类合计 8,746 正确。§7 已改 | 文档（已改 §7） |
+| D | §0/§4.2/§2「897 个调用点」 | 不可复算：`grep -o 'pos_new('` = **736**（ct-ast）+ 8（test）= 744；`pos_new` diff 新增 734 行；位置参数对 198 处/24 文件。897/202 保留为不可复算值 | 文档（未改正文，本节记录） |
+| E | D-044 §3「198 个已跟踪文件 + 6 新增」 | 实为 **197 + 6 = 203**；3 个 `.shim.h` 未变，共 206。TSV 203/203 行哈希全对；已改 D-044 | 文档（已改） |
+| F | D-040 D3「对外入口 `Lexer` ≤6 / `Arena` ≤5」 | **字面未达**：生成头 `Lexer` 40 个 `ct_frontend_lex_*`、`Arena` 16 个 `ct_runtime_arena_*`；trait 方法 `LexOps` 6 / `ArenaOps` 8。E5-3 的机械命令只查 `--opaque`，故 E5-3 字面绿；若 D3 作为 E5-3 的一部分，R2-5 需补 API 收窄 | **未决（EDITOR/REQ）** |
+| G | 路线 §2.2「本波触及对象 ≤500」 | W2 机械改动了 6 个存量 >500 函数：`emit_impls` 532、`em_expr_mcall` 660、`lw_expr_body` 891、`parse_type` 611、`parse_decl_node` 559、`run` 866（按 `git diff -U0` 与函数行区间求交）。按 R2-1 任务字面（仅 `Lexer`/`Arena`）不阻断；按 §2.2 严格口径应先拆 | **未决（EDITOR/REQ）** |
+| H | 新类型未消费边界 | ① `SourceFile`/`LineIndex`：`line_index_pos(offset==len)` 夹到 `len-1`，`source_file_span(f,0,len)` 的 `end` 落在最后一个字节而非 one-past（复现：`"ab\ncd"` len 5 → end (2,2)，应为 (2,3)）；② `TokenStream::ts_reset` 在 `ts_mark` 前会回到构造默认值（pos 0/line 1/**tok=EOF**，不是当前游标，也不是首 token；复现见 §11.6 夹具说明），且只支持单快照；③ `ts_span` 用 `lex_tokstr_len`，`toktrunc` 时 span 变短。三者均无生产消费者（报告 §9 已声明未消费） | **W3 前补测试/修** |
+| I | `TokenStream` 双实例 | 计划 §2.2 的 `module_check --two-instance` 命令不存在；`w2_lex.ct` 只建 1 个 `TokenStream`（值类型 `Pos`/`Span`/`LineIndex`/`SourceFile` 与 `NodeRef` 均有多实例断言） | 文档/DoD 缺口 |
+| J | 文件行数 | 报告 §0 的 `Lexer.h.ct` 482 / `Arena.h.ct` 359 是 W2 基线值；HEAD 为 584 / 413（不设文件门禁，仅记录） | 文档（口径） |
+
+### 11.5 未决签字
+
+| # | 项 | 谁 | 状态 |
+| --- | --- | --- | --- |
+| 1 | J-12 W2 VERIFY 行（红证认定 + J-5 探针复跑） | VERIFY | 待签（本复核只复跑，不冒充 VERIFY） |
+| 2 | J-12 W2 EDITOR 行（整批范围/证据） | EDITOR | 待签 |
+| 3 | J-12 W2 REQ 行（J-11/版本口径） | REQ | —（本波不 bump；若按 J-11 需签字则未见记录） |
+| 4 | D-044 EDITOR 范围 | EDITOR | 待签（REV 逐文件已签，见 D-044 §6） |
+| 5 | D-040 D3 对外入口上限的口径/补救 | EDITOR / REQ | 未决（§11.4 F） |
+| 6 | 路线 §2.2「触及对象 ≤500」口径 | EDITOR / REQ | 未决（§11.4 G） |
+| 7 | 新类型边界（EOF/reset/trunc）与双实例 DoD | DEV（W3 前） | 未决（§11.4 H/I） |
+| 8 | 用户对 `self-review` 的补签 | USER | 待补 |
+
+### 11.6 复核复跑命令
+
+```console
+sh test/ref1/run.sh
+python3 tools/direct_read_check.py --json
+python3 tools/module_check.py --types --expect 224
+python3 tools/module_check.py --opaque --leaves Lexer,Arena
+python3 tools/module_check.py --limits --fields 30 --methods 40 \
+  --type Pos --type Span --type LineIndex --type SourceFile --type NodeRef --type TokenStream
+python3 tools/fn_size.py --prefix lex_,ts_,arena_,noderef_ --max 200
+python3 tools/fn_size.py --all --max 500
+bash selfhost/check-all.sh
+bash selfhost/check-seed.sh
+sh test/goldens/check-emit-goldens.sh .temp/ref1-w2-ct-ast
+bash selfhost/check-sanitizers.sh
+sh test/probes/j5_leaf_overhead.sh
+sh test/probes/j5_rollback.sh
+python3 test/docs/check-docs.py
+tools/check.sh g0; tools/check.sh g1; tools/check.sh g2; tools/check.sh g4
+tools/check.sh g5; tools/check.sh g6; tools/check.sh g8; tools/check.sh g9
 ```
