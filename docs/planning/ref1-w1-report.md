@@ -49,12 +49,15 @@ R1-3 `a5c775312`、R1-4 `796c366e9`。R1-5 另有一个工具修正 `1ef0accff`�
 | --- | ---: | --- |
 | `UnitTable` | 3 | `units` / `nunits` / `unitcap` |
 | `ImportTable` | 4 | `incdirs` / `ninc` / `inccap` / `nsroot` |
-| `Program` | 12 | 上述两表 + `build_mode` / `builtins` / `tgraph_*` / `outdir` / map/model 路径 |
+| `Program` | 11 | 上述两表 + `build_mode` / `tgraph_*` / `outdir` / map/model 路径 |
 | `RunOptions` | 31 | line / diag / check / emit / lib / abi / cc / flags |
-| `Module` | 10 | 7 个协作者 + `path` + 一个 `Program` + 一个 `RunOptions` |
+| `Module` | 11 | 7 个协作者 + `path` + `builtins` + 一个 `Program` + 一个 `RunOptions` |
 
 - 56 个叶子字段全部保留，只新增 4 个组合链接（`program`、`opts`、`unit_table`、
   `imports`）；`test/ref1/check_split.py` 用「5 类型字段和 − 4 链接 = 56」机械判定。
+- 四个拆出的类型各占一个单元：`program/Program.h.ct`、`program/UnitTable.h.ct`、
+  `program/ImportTable.h.ct`、`build/RunOptions.h.ct`；`builtins` 留在 `Module`
+  （构建期状态，不是 emit/parse 读的程序模型），避免 `program -> build` 反边。
 - 访问路径重写为归属对象（`self->program.unit_table.units`、`self->opts.emit_c`、
   `g_module.opts.cflags`），`Module.h.ct` / `Driver.h.ct` / `main.ct` 共 850 处。
 
@@ -62,8 +65,8 @@ R1-3 `a5c775312`、R1-4 `796c366e9`。R1-5 另有一个工具修正 `1ef0accff`�
 
 | 目标模块 | 目录切片 |
 | --- | --- |
-| `program` | `program/`（`Unit`、`MapTable`+`MapBind`+`Call`） |
-| `build` | `build/`（`Module`/`BuildRun`、`ModuleBoundary`、`BuiltinLayer`、`CcCommand`、`RuntimeAmalgam`、`UnitGraph`）+ `tool/cache` |
+| `program` | `program/`（`Unit`、`MapTable`+`MapBind`+`Call`、`UnitTable`、`ImportTable`、`Program`） |
+| `build` | `build/`（`Module`/`BuildRun`、`RunOptions`、`ModuleBoundary`、`BuiltinLayer`、`CcCommand`、`RuntimeAmalgam`、`UnitGraph`）+ `tool/cache` |
 | `source` | `runtime/text` + `tool/sh`；`ast` = `runtime/arena` |
 | `grammar`/`symbols`/`lex` | `frontend/parse` / `frontend/sym` / `frontend/lex` |
 | `semantics` | `frontend/type` + `backend/mem` + `backend/verify` |
@@ -83,7 +86,7 @@ import 行、0 违规；selftest 覆盖 `emit -> program` 绿、`emit -> fronten
 ### 3.4 R1-4 module.toml
 
 19 份声明覆盖 14 个目标模块（`module` / `owns` / `types` / `exports` / `deps`）。
-`--check --recursive`：95 单元、19 声明、64 条实际依赖边、1 个环组
+`--check --recursive`：99 单元、19 声明、64 条实际依赖边、1 个环组
 （`grammar`/`lir`/`semantics`/`tir`，W3 拆语义边界时消除）。环的 8 条边钉在
 `tools/ref1-module-baseline.tsv`；新增环边即红。14 目录/旧目录消失是 `--tree`（G1，P5 末）。
 
@@ -94,7 +97,7 @@ import 行、0 违规；selftest 覆盖 `emit -> program` 绿、`emit -> fronten
 | `tools/direct_read_check.py` | 四类直读，行口径，`--max`/`--expect`/`--json`/`--selftest` | 8,746 行（`2d444630f`） |
 | `tools/fn_size.py` | `--all --max`、`--prefix a,b --max`、`--json`、`--baseline` | 1,803 函数；5 个 >600（W3/W5/W6 债） |
 | `tools/module_check.py` | `--check`/`--tree`/`--types`/`--limits`/`--opaque`/`--exports`/`--selftest` | 10 个类型超字段/方法上限 |
-| `selfhost/unit-name-lint.sh` | `--recursive`、`--baseline`；默认行为不变 | 104 单元、28 个多主类型单元 |
+| `selfhost/unit-name-lint.sh` | `--recursive`、`--baseline`；默认行为不变 | 108 单元、28 个多主类型单元 |
 
 基线语义是棘轮：已有的超限对象按当前值钉住，**增长或新增超限仍红**。
 
@@ -105,16 +108,19 @@ import 行、0 违规；selftest 覆盖 `emit -> program` 绿、`emit -> fronten
 
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
-| check-all（10 道） | `bash selfhost/check-all.sh` | 待填 |
-| check-ast | `bash selfhost/check-ast.sh` | 进行中 |
-| warnings | `bash selfhost/check-warnings.sh` | 待填 |
-| goldens | `bash selfhost/check-goldens-ast.sh <bin>` | 待填 |
-| seed | `bash selfhost/check-seed.sh` | 重新钉 seed 后待填 |
-| pkg | `bash test/pkg/run.sh` | 待填 |
-| security | `bash test/security/run.sh` | 待填 |
-| sanitizer | `bash selfhost/check-sanitizers.sh` | 待填 |
-| 治理 | `bash tools/check.sh g0 g1 g4 g5 g6 g8 g9` | 待填 |
-| REF-1 任务集 | `sh test/ref1/run.sh` | R1-1…R1-5 全绿（见各提交） |
+| check-all（10 道） | `bash selfhost/check-all.sh` | **OK（10 hard gates green）** |
+| check-ast | `bash selfhost/check-ast.sh` | **1845 passed, 0 failed, 6 skipped** |
+| warnings | gate 9（含在 check-all） | 绿（generated C `-Wall -Wextra`） |
+| goldens | gate 12 + `check-emit-goldens` | **25/25**；emit goldens 4/4 |
+| seed | `bash selfhost/check-seed.sh` | **OK**（99 .c + 101 .h；两轮逐字节；手改负例红） |
+| pkg | gate 7 `bash test/pkg/run.sh` | **165 passed, 0 failed** |
+| security | gate 14 `bash test/security/run.sh` | **10 PASS, 0 EXPECTED-FAIL** |
+| sanitizer | `bash selfhost/check-sanitizers.sh` | **OK（711 checks, no sanitizer report）** |
+| 治理 | `bash tools/check.sh g0 g1 g4 g5 g6 g8 g9` | **全绿**：g0 1.18.0 / g1 12 卡 / g4 matrix / g5 91 判据 / g6 408 issues / g8 PN-2 / g9 1.18.0 |
+| REF-1 任务集 | `sh test/ref1/run.sh` | **R1-1…R1-5 全绿**（4/11/3/2/9 passed, 0 failed） |
+
+> `TMPDIR` 必须在仓库外（本轮用 `/tmp/ref1-tmp`）：`test/c-boundary-wrap.sh`
+> 把仓库内的临时夹具当作语料，跳过 allow 注册表，导致 41 个假红。
 
 ## 5 偏差与未完成（必须由 EDITOR/VERIFY 裁定）
 
@@ -153,6 +159,7 @@ R1-1/R1-2 改变了 `.ct` 的 namespace 与文件路径，编译器自身发射�
 「不重钉 seed」的前提是生成 C 逐字节不变，本波不成立。因此：
 - 用户语料/`test/cases` 的发射 C 与改造前逐字节相同（`01_trait_basic` 已对照）；
 - 编译器自举产物按 D-038 的允许范围重钉（`bash selfhost/gen-seed.sh`），版本仍 1.3.1；
+  最终 seed 为 99 .c + 101 .h，`check-seed` 两轮逐字节一致；
 - 重钉提交单列，附 `check-seed` 两轮一致与逐条差异摘要，归 REV 签。
 
 ### 5.6 `p88_metrics` live pin 更新
@@ -191,5 +198,9 @@ ae5bf6784 test(ref1): R1-1 红
 b254806a5 feat(tools): R1-5 三套 J-1 门禁脚本与基线
 82ffda5aa test(ref1): R1-5 红
 ```
+
+其后（同一波内）另有：`26d308fa9` 类型各占一单元、`aa634ec70` dogfood 域基线、
+`09c2c89d5` 文档路径迁移、`9bcf5e6b4` p88 live pin、`bb014f3f3`/`314772e5b` seed 重钉，
+以及本报告提交。
 
 `git log --oneline aaa99bbe0..HEAD` 应再含 seed 重钉与本报告两个提交；版本仍 `1.3.1`。
