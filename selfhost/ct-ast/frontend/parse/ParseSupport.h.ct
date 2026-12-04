@@ -17,6 +17,7 @@
 
 import backend::mem::Memory;
 import frontend::lex::Lexer;
+import frontend::lex::TokenStream;
 import frontend::sym::Symbols;
 import frontend::type::TypeCheck;
 import frontend::type::TypeInfer;
@@ -176,6 +177,10 @@ pub trait SupportOps {
 pub struct ParseSupport {
     struct Arena *arena;
     struct Lexer *lex;
+    /* R2-3: the cursor session. `lex` stays the identity the driver wires;
+       every token operation goes through `stream`, which owns peek/next/
+       expect/mark/reset. */
+    struct TokenStream stream;
     struct Symbols *sym;
     struct TypeCheck *ty;
     struct Memory *mem;
@@ -339,8 +344,8 @@ impl SupportOps for ParseSupport {
             return self->fail("identifier is a C keyword or standard macro; rename it");
         if ((name[0] == '_' && name[1] == '_')
             || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
-            int line = self->lex ? self->lex->tokline : 1;
-            int col = self->lex ? (self->lex->tokstart - self->lex->lstart + 1) : 0;
+            int line = self->lex ? frontend::lex::lex_tokline(self->lex) : 1;
+            int col = self->lex ? (frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1) : 0;
             if (tool::diag::ct_name_warn(runtime::text::pos_new(line, col),
                     runtime::text::ct_internf(
                         "declaration name '%s' is reserved for the C implementation",
@@ -358,7 +363,7 @@ impl SupportOps for ParseSupport {
         src = frontend::sym::sym_scope_cname_src(self->sym, name);
         if (!src) return self->fail("out of memory");
         if (frontend::sym::sym_scope_cname_claim(self->sym, qname, src, self->mem ? self->mem->path : "",
-                                   self->lex ? self->lex->tokline : 0, space, 1) != 0)
+                                   self->lex ? frontend::lex::lex_tokline(self->lex) : 0, space, 1) != 0)
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
@@ -370,7 +375,7 @@ impl SupportOps for ParseSupport {
         src = frontend::sym::sym_scope_cname_src(self->sym, name);
         if (!src) return self->fail("out of memory");
         if (frontend::sym::sym_scope_cname_claim(self->sym, cname, src, self->mem ? self->mem->path : "",
-                                   self->lex ? self->lex->tokline : 0, 0,
+                                   self->lex ? frontend::lex::lex_tokline(self->lex) : 0, 0,
                                    is_static ? 1 : 0) != 0)
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
@@ -378,7 +383,7 @@ impl SupportOps for ParseSupport {
 
     int new_node(int kind)
     {
-        int n = self->arena->alloc(kind, self->lex->tokline);
+        int n = self->arena->alloc(kind, frontend::lex::lex_tokline(self->lex));
         if (n < 0) return self->fail("too many AST nodes");
         return n;
     }
@@ -512,7 +517,7 @@ impl SupportOps for ParseSupport {
        opt-out SH-106 uses, so a deliberate same-line escape stays quiet. */
     int allow_escape_marker(int line)
     {
-        const char *p = self->lex->src;
+        const char *p = frontend::lex::lex_src(self->lex);
         const char *end;
         const char *m;
         int ln = 1;
@@ -667,30 +672,30 @@ impl SupportOps for ParseSupport {
         long snum;
         const char *stext_ptr; int stext_len;
 
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("[")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")))
             return 0;
-        if (line) *line = self->lex->tokline;
-        if (col) *col = self->lex->tokstart - self->lex->lstart + 1;
-        sp = self->lex->pos;
-        sbol = self->lex->bol;
-        stok = self->lex->tok;
-        snum = self->lex->toknum;
-        sline = self->lex->line;
-        stokline = self->lex->tokline;
-        sstart = self->lex->tokstart;
-        slstart = self->lex->lstart;
-        stext_ptr = self->lex->tokstr.ptr; stext_len = self->lex->tokstr.len;
+        if (line) *line = frontend::lex::lex_tokline(self->lex);
+        if (col) *col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+        sp = frontend::lex::lex_pos(self->lex);
+        sbol = frontend::lex::lex_bol(self->lex);
+        stok = frontend::lex::lex_tok(self->lex);
+        snum = frontend::lex::lex_toknum(self->lex);
+        sline = frontend::lex::lex_line(self->lex);
+        stokline = frontend::lex::lex_tokline(self->lex);
+        sstart = frontend::lex::lex_tokstart(self->lex);
+        slstart = frontend::lex::lex_lstart(self->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
         self->lex_next();
-        r = (self->lex->tok == T_PUNCT && self->lex->tok_is("]"));
-        self->lex->pos = sp;
-        self->lex->bol = sbol;
-        self->lex->tok = stok;
-        self->lex->toknum = snum;
-        self->lex->line = sline;
-        self->lex->tokline = stokline;
-        self->lex->tokstart = sstart;
-        self->lex->lstart = slstart;
-        self->lex->tokstr.ptr = stext_ptr; self->lex->tokstr.len = stext_len;
+        r = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]"));
+        frontend::lex::lex_set_pos(self->lex, sp);
+        frontend::lex::lex_set_bol(self->lex, sbol);
+        frontend::lex::lex_set_tok(self->lex, stok);
+        frontend::lex::lex_set_toknum(self->lex, snum);
+        frontend::lex::lex_set_line(self->lex, sline);
+        frontend::lex::lex_set_tokline(self->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->lex, sstart);
+        frontend::lex::lex_set_lstart(self->lex, slstart);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
         return r;
     }
 
@@ -704,9 +709,9 @@ impl SupportOps for ParseSupport {
            generic `unexpected token` hides that cause; name it and give the
            one-character workaround. Only the adjacent spelling is rewritten --
            `5. foo` already has a separator and is judged on its own. */
-        if (strcmp(msg, "unexpected token") == 0 && self->lex->tok == T_ID) {
-            const char *src = self->lex->src;
-            int n = self->lex->tokstart;
+        if (strcmp(msg, "unexpected token") == 0 && frontend::lex::lex_tok(self->lex) == T_ID) {
+            const char *src = frontend::lex::lex_src(self->lex);
+            int n = frontend::lex::lex_tokstart(self->lex);
             int d = -1;
             /* `5.foo` leaves `foo`, but `5.f` is already a suffixed float and
                leaves `oo`; accept the optional float suffix before matching the
@@ -730,8 +735,8 @@ impl SupportOps for ParseSupport {
             self->errmsg = recorded;
             self->errfile[0] = 0;
             if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
-            self->errline = self->lex->tokline;
-            self->errcol = self->lex->tokstart - self->lex->lstart + 1;
+            self->errline = frontend::lex::lex_tokline(self->lex);
+            self->errcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             /* at EOF the cursor's start is not on the line it reports */
             if (self->errcol < 1) self->errcol = 1;
             snprintf(self->errcode, sizeof self->errcode, "%s",
@@ -842,26 +847,23 @@ impl SupportOps for ParseSupport {
     void lex_next(void)
     {
         (void)self;
-        self->lex->next();
+        frontend::lex::ts_next(&self->stream);
         /* a name past the formal text bound is a hard error, not a silent
            truncation: two long names sharing a prefix would collapse into one
            symbol and the generated C would fail to compile. A 2000-byte name
            is well inside the bound and is kept whole (S1a-0 C2o). */
-        if (self->lex->toktrunc && self->lex->tok == T_ID) {
-            self->lex->toktrunc = 0;
+        if (frontend::lex::ts_trunc(&self->stream)
+            && frontend::lex::ts_peek(&self->stream) == T_ID) {
+            frontend::lex::ts_clear_trunc(&self->stream);
             self->fail("identifier is too long (over the 65536-byte formal text limit)");
-            self->lex->tok = T_EOF;
+            frontend::lex::ts_set_tok(&self->stream, T_EOF);
         }
     }
 
     int accept(const char *p)
     {
         (void)self;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(p)) {
-            self->lex_next();
-            return 1;
-        }
-        return 0;
+        return frontend::lex::ts_expect(&self->stream, T_PUNCT, p);
     }
 
     int expect(const char *p)
@@ -1036,21 +1038,21 @@ impl SupportOps for ParseSupport {
         int depth, got, k, first, sep;
 
         *out = -1;
-        if (!(self->lex->tok == T_ID && self->lex->tok_is("__attribute__"))) return 0;
+        if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "__attribute__"))) return 0;
         *out = self->arena->str_begin();
         got = 0;
         first = 1;
         prev = "";
-        while (self->lex->tok == T_ID && self->lex->tok_is("__attribute__")) {
+        while (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "__attribute__")) {
             got = 1;
             depth = 0;
             for (;;) {
-                if (self->lex->tok == T_EOF) return self->fail("unterminated __attribute__");
-                if (self->lex->tok == T_NUM && !self->lex->tokfloat)
-                    tbuf = runtime::text::ct_internf("%ld", self->lex->toknum);
+                if (frontend::lex::lex_tok(self->lex) == T_EOF) return self->fail("unterminated __attribute__");
+                if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex))
+                    tbuf = runtime::text::ct_internf("%ld", frontend::lex::lex_toknum(self->lex));
                 else
-                    tbuf = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                        self->lex->tokstr.len);
+                    tbuf = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                        frontend::lex::lex_tokstr_len(self->lex));
                 if (!tbuf) return self->fail("out of memory");
                 /* SH-132 CQ-9: the old capture joined every token with one
                    space, so a shim's `__attribute__((unused))` came back as
@@ -1079,8 +1081,8 @@ impl SupportOps for ParseSupport {
                         return self->fail("__attribute__ is too long");
                 first = 0;
                 prev = tbuf;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) depth++;
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                     depth--;
                     if (depth == 0) {
                         self->lex_next();
@@ -1306,13 +1308,13 @@ impl SupportOps for ParseSupport {
     {
         int depth;
         (void)self;
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is("{"))
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "{"))
             return self->fail("expected '{'");
         depth = 0;
-        while (self->lex->tok != T_EOF) {
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                 depth++;
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("}")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}")) {
                 depth--;
                 if (depth == 0) {
                     self->lex_next();
@@ -1360,30 +1362,30 @@ impl SupportOps for ParseSupport {
         self->raw[n] = '{';
         n++;
         depth = 1;
-        while (self->lex->src[self->lex->pos] && depth > 0) {
-            c = (unsigned char)self->lex->src[self->lex->pos];
+        while (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] && depth > 0) {
+            c = (unsigned char)frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)];
             if (c == '"') {
                 if (self->ensure_raw(n + 2) != 0) return -1;
                 self->raw[n] = '"';
                 n++;
-                self->lex->pos++;
-                while (self->lex->src[self->lex->pos] && self->lex->src[self->lex->pos] != '"') {
-                    if (self->lex->src[self->lex->pos] == '\\' && self->lex->src[self->lex->pos + 1]) {
+                frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
+                while (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] && frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] != '"') {
+                    if (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] == '\\' && frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex) + 1]) {
                         if (self->ensure_raw(n + 3) != 0) return -1;
-                        self->raw[n] = self->lex->src[self->lex->pos];
+                        self->raw[n] = frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)];
                         n++;
-                        self->lex->pos++;
+                        frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
                     }
                     if (self->ensure_raw(n + 2) != 0) return -1;
-                    self->raw[n] = self->lex->src[self->lex->pos];
+                    self->raw[n] = frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)];
                     n++;
-                    self->lex->pos++;
+                    frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
                 }
-                if (self->lex->src[self->lex->pos] == '"') {
+                if (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] == '"') {
                     if (self->ensure_raw(n + 2) != 0) return -1;
                     self->raw[n] = '"';
                     n++;
-                    self->lex->pos++;
+                    frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
                 }
                 continue;
             }
@@ -1392,7 +1394,7 @@ impl SupportOps for ParseSupport {
             if (self->ensure_raw(n + 2) != 0) return -1;
             self->raw[n] = (char)c;
             n++;
-            self->lex->pos++;
+            frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
         }
         if (depth != 0) return self->fail("unterminated initializer");
         self->raw[n] = 0;
@@ -1454,13 +1456,13 @@ impl SupportOps for ParseSupport {
     int skip_after_error(void)
     {
         (void)self;
-        while (self->lex->tok != T_EOF) {
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("}")) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}")) {
                 self->lex_next();
                 return 0;
             }
             self->lex_next();
-            if (self->lex->bol) return 0;
+            if (frontend::lex::lex_bol(self->lex)) return 0;
         }
         return 0;
     }

@@ -50,12 +50,12 @@ impl ExprAdt for Expr {
         int i, depth;
         (void)self;
 
-        if (self->lex->tok != T_ID) return 0;
-        if (frontend::sym::sym_scope_find_var(self->sym, self->lex->tok_cstr()) >= 0) return 0;
-        rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
+        if (frontend::sym::sym_scope_find_var(self->sym, frontend::lex::lex_tok_cstr(self->lex)) >= 0) return 0;
+        rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)));
         if (!rn) return 0;
         if (frontend::sym::ct_adt_from_type(rn) < 0) return 0;
-        p = self->lex->src + self->lex->tokstart + self->lex->tokstr.len;
+        p = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + frontend::lex::lex_tokstr_len(self->lex);
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
         /* v1-PH-2 S6: `Opt<int>.Some(...)` / `Opt<T>.Some(...)` -- skip the
            type-argument list before looking for the variant. The scan is raw
@@ -102,20 +102,20 @@ impl ExprAdt for Expr {
         struct Adt *adts;
         int nadts;
 
-        tline = self->lex->tokline;
-        tcol = self->lex->tokstart - self->lex->lstart + 1;
+        tline = frontend::lex::lex_tokline(self->lex);
+        tcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         /* The type reader consumes `Opt<int>` (registering the instance) or
            leaves a symbolic `Opt<T>` alone inside a generic impl body. */
         if (self->parse_type_text(&tb) != 0) return -1;
         rn = tb;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(".")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".")))
             return self->sup->fail("expected '.' after an ADT type name");
         self->sup->lex_next();
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a variant name after '.'");
-        vline = self->lex->tokline;
-        vcol = self->lex->tokstart - self->lex->lstart + 1;
-        vname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                             self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a variant name after '.'");
+        vline = frontend::lex::lex_tokline(self->lex);
+        vcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+        vname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!vname) return self->sup->fail("out of memory");
         self->sup->lex_next();
         adt = frontend::sym::ct_adt_from_type(rn);
@@ -141,9 +141,9 @@ impl ExprAdt for Expr {
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
                 self->sup->mem->path);
         }
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("("))) {
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))) {
             adts = frontend::sym::ct_adts(&nadts);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 tool::sh::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
                 self->sup->mem->path);

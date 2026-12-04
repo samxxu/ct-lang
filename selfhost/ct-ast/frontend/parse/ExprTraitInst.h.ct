@@ -164,8 +164,8 @@ impl ExprTraitInst for Expr {
 
         n = (int)strlen(out);
         {
-            const char *tok = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                          self->lex->tokstr.len);
+            const char *tok = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                          frontend::lex::lex_tokstr_len(self->lex));
             if (!tok) return self->sup->fail("out of memory");
             tname = frontend::sym::sym_type_resolve_text(self->sym, tok);
         }
@@ -174,7 +174,7 @@ impl ExprTraitInst for Expr {
         if (sti < 0 || self->sym->traits[sti].ntparams == 0)
             return self->sup->fail("internal: generic trait row vanished");
         self->sup->lex_next();
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is("<")) {
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "<")) {
             return self->sup->fail(runtime::text::ct_internf(
                      "generic trait '%s' needs type arguments in a type position", tname));
         }
@@ -196,11 +196,11 @@ impl ExprTraitInst for Expr {
                 return -1;
             }
             self->type_depth--;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("[")) {
-                int gl = self->lex->tokline;
-                int gc = self->lex->tokstart - self->lex->lstart + 1;
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")) {
+                int gl = frontend::lex::lex_tokline(self->lex);
+                int gc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("]"))
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]"))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         self->sup->mem->path);
@@ -247,19 +247,19 @@ impl ExprTraitInst for Expr {
                     return self->sup->fail("out of memory");
             }
             nargs++;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                 self->sup->lex_next();
                 continue;
             }
             break;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(">>")) {
-            self->lex->tokstr.ptr = self->lex->src + self->lex->tokstart + 1;
-            self->lex->tokstr.len = 1;
-            self->lex->pos = self->lex->pos - 1;
-            self->lex->tokstart = self->lex->tokstart + 1;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">>")) {
+            frontend::lex::lex_set_tokstr_ptr(self->lex, frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 1);
+            frontend::lex::lex_set_tokstr_len(self->lex, 1);
+            frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) - 1);
+            frontend::lex::lex_set_tokstart(self->lex, frontend::lex::lex_tokstart(self->lex) + 1);
         }
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is(">"))
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, ">"))
             return self->sup->fail("expected '>' after the type arguments");
         self->sup->lex_next();
         ni = frontend::sym::sym_adt_trait_inst(self->sym, tname, nargs, carg, ctype, self->cur_unit);

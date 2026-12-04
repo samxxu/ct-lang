@@ -133,7 +133,7 @@ pub int expr_generic_token(struct Expr *self)
     if (!self->in_generic_tparam) return 0;
     for (i = 0; i < self->in_generic_ntparam; i++)
         if (self->in_generic_tparam[i] && self->in_generic_tparam[i][0]
-            && self->lex->tok_is(self->in_generic_tparam[i]))
+            && frontend::lex::lex_tok_is(self->lex, self->in_generic_tparam[i]))
             return 1;
     return 0;
 }
@@ -469,7 +469,7 @@ impl ExprStaticType for Expr {
         int warned = 0;
         int ndims = 0;
         (void)self;
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("[")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")) {
             const char *dim;
             const char *cur;
             int unsized, open, raw, dline, dcol, first_dim;
@@ -480,9 +480,9 @@ impl ExprStaticType for Expr {
                its element type, so its first `[]` is ordinary C. */
             first_dim = (ndims == 0);
             ndims++;
-            open = self->lex->tokstart;             /* the `[` itself */
-            dline = self->lex->tokline;
-            dcol = self->lex->tokstart - self->lex->lstart + 1;
+            open = frontend::lex::lex_tokstart(self->lex);             /* the `[` itself */
+            dline = frontend::lex::lex_tokline(self->lex);
+            dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             dim = "";
             /* SH-66: a dimension is copied verbatim and is not one of the
                seven positions `ct_generic_subst` rewrites, so a type parameter
@@ -493,16 +493,16 @@ impl ExprStaticType for Expr {
             if (self->in_generic_ntparam > 0) {
                 int p = open + 1;
                 int depth = 0;
-                while (self->lex->src[p]) {
-                    char ch = self->lex->src[p];
+                while (frontend::lex::lex_src(self->lex)[p]) {
+                    char ch = frontend::lex::lex_src(self->lex)[p];
                     int id0 = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')
                               || ch == '_';
                     if (id0) {
                         int q = p + 1;
                         int gpi, hit = 0;
                         const char *hitn = 0;
-                        while (self->lex->src[q]) {
-                            char c2 = self->lex->src[q];
+                        while (frontend::lex::lex_src(self->lex)[q]) {
+                            char c2 = frontend::lex::lex_src(self->lex)[q];
                             if (!((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z')
                                   || (c2 >= '0' && c2 <= '9') || c2 == '_'))
                                 break;
@@ -514,7 +514,7 @@ impl ExprStaticType for Expr {
                             if (!gpn || !gpn[0]) continue;
                             tlen = (int)strlen(gpn);
                             if (q - p == tlen
-                                && strncmp(self->lex->src + p, gpn, (size_t)tlen) == 0) {
+                                && strncmp(frontend::lex::lex_src(self->lex) + p, gpn, (size_t)tlen) == 0) {
                                 hit = 1;
                                 hitn = gpn;
                                 break;
@@ -525,15 +525,15 @@ impl ExprStaticType for Expr {
                                 "type parameter '%s' cannot be used in an array dimension",
                                 hitn));
                         p = q;
-                    } else if (ch == '/' && self->lex->src[p + 1] == '*') {
+                    } else if (ch == '/' && frontend::lex::lex_src(self->lex)[p + 1] == '*') {
                         /* a block comment is not code: a dimension may carry
                            one, so skip it before tokenising the text */
                         p += 2;
-                        while (self->lex->src[p]
-                               && !(self->lex->src[p] == '*'
-                                    && self->lex->src[p + 1] == '/'))
+                        while (frontend::lex::lex_src(self->lex)[p]
+                               && !(frontend::lex::lex_src(self->lex)[p] == '*'
+                                    && frontend::lex::lex_src(self->lex)[p + 1] == '/'))
                             p++;
-                        if (self->lex->src[p]) p += 2;
+                        if (frontend::lex::lex_src(self->lex)[p]) p += 2;
                     } else if (ch == '[') {
                         depth++;
                         p++;
@@ -547,20 +547,20 @@ impl ExprStaticType for Expr {
                 }
             }
             self->sup->lex_next();
-            if (self->lex->tok == T_NUM) {
-                dim = runtime::text::ct_internf("[%ld]", self->lex->toknum);
-            } else if (self->lex->tok == T_ID) {
+            if (frontend::lex::lex_tok(self->lex) == T_NUM) {
+                dim = runtime::text::ct_internf("[%ld]", frontend::lex::lex_toknum(self->lex));
+            } else if (frontend::lex::lex_tok(self->lex) == T_ID) {
                 /* a constant (an enum member) is emitted under its C name; an
                    undeclared macro name stays as written (D-9) */
-                const char *tok = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                              self->lex->tokstr.len);
+                const char *tok = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                              frontend::lex::lex_tokstr_len(self->lex));
                 const char *cn = tok ? frontend::sym::sym_scope_var_cname_text(self->sym, tok) : (const char *)0;
                 if (cn)
                     dim = runtime::text::ct_internf("[%s]", cn);
                 else
-                    dim = runtime::text::ct_internf("[%.*s]", self->lex->tokstr.len,
-                                                    self->lex->tokstr.ptr);
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("]")) {
+                    dim = runtime::text::ct_internf("[%.*s]", frontend::lex::lex_tokstr_len(self->lex),
+                                                    frontend::lex::lex_tokstr_ptr(self->lex));
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]")) {
                 /* `T a[][N]`: an unsized parameter dimension (10.6) */
                 dim = "[]";
                 unsized = 1;
@@ -571,7 +571,7 @@ impl ExprStaticType for Expr {
                 self->sup->lex_next();
                 /* more than one token inside the brackets (`[MAX_NAME * 2]`):
                    the expression is kept as written */
-                if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("]"))) {
+                if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]"))) {
                     raw = 1;
                     dim = "";
                 }
@@ -583,8 +583,8 @@ impl ExprStaticType for Expr {
                 int p2, d2;
                 p2 = open + 1;
                 d2 = 0;
-                while (self->lex->src[p2]) {
-                    char ch = self->lex->src[p2];
+                while (frontend::lex::lex_src(self->lex)[p2]) {
+                    char ch = frontend::lex::lex_src(self->lex)[p2];
                     if (ch == '[') d2++;
                     else if (ch == ']') {
                         if (d2 == 0) break;
@@ -592,10 +592,10 @@ impl ExprStaticType for Expr {
                     }
                     p2++;
                 }
-                if (self->lex->src[p2] != ']') return self->sup->fail("expected an array length");
-                dim = runtime::text::ct_intern_len(self->lex->src + open, p2 - open + 1);
+                if (frontend::lex::lex_src(self->lex)[p2] != ']') return self->sup->fail("expected an array length");
+                dim = runtime::text::ct_intern_len(frontend::lex::lex_src(self->lex) + open, p2 - open + 1);
                 if (!dim) return self->sup->fail("out of memory");
-                self->lex->pos = p2 + 1;
+                frontend::lex::lex_set_pos(self->lex, p2 + 1);
                 self->sup->lex_next();
             } else if (self->sup->expect("]") != 0) {
                 return -1;
@@ -613,8 +613,8 @@ impl ExprStaticType for Expr {
                element type that already has dimensions, or is a later
                dimension. Only a lone empty `[]` warns. */
             if (unsized && !warned && first_dim
-                && !(self->lex->tok == T_PUNCT
-                     && (self->lex->tok_is("[") || self->lex->tok_is("=")))) {
+                && !(frontend::lex::lex_tok(self->lex) == T_PUNCT
+                     && (frontend::lex::lex_tok_is(self->lex, "[") || frontend::lex::lex_tok_is(self->lex, "=")))) {
                 warned = 1;
                 if (tool::diag::ct_slice_warn(runtime::text::pos_new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
@@ -632,33 +632,33 @@ impl ExprStaticType for Expr {
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
         (void)self;
-        save_tok = self->lex->tok;
-        save_num = self->lex->toknum;
-        save_line = self->lex->tokline;
-        save_pos = self->lex->pos;
-        save_srcline = self->lex->line;
-        save_bol = self->lex->bol;
-        save_start = self->lex->tokstart;
-        save_lstart = self->lex->lstart;
-        save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+        save_tok = frontend::lex::lex_tok(self->lex);
+        save_num = frontend::lex::lex_toknum(self->lex);
+        save_line = frontend::lex::lex_tokline(self->lex);
+        save_pos = frontend::lex::lex_pos(self->lex);
+        save_srcline = frontend::lex::lex_line(self->lex);
+        save_bol = frontend::lex::lex_bol(self->lex);
+        save_start = frontend::lex::lex_tokstart(self->lex);
+        save_lstart = frontend::lex::lex_lstart(self->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
         res = 0;
-        if (self->lex->tok == T_ID) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID) {
             const char *rtn;
             /* DOC-87 Stage 2: `core::Vec v;` in a statement position. The
                declaration lookahead reads one name, so walk an `ns::` prefix to
                the final segment; the lexer state is restored below. */
             {
-                const char *qp = self->lex->src + self->lex->tokstart
-                                 + self->lex->tokstr.len;
+                const char *qp = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex)
+                                 + frontend::lex::lex_tokstr_len(self->lex);
                 while (*qp == ' ' || *qp == '\t') qp++;
                 if (qp[0] == ':' && qp[1] == ':') {
                     for (;;) {
                         const char *nq;
                         self->sup->lex_next();       /* `::` */
-                        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("::"))) break;
+                        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::"))) break;
                         self->sup->lex_next();       /* the segment */
-                        if (self->lex->tok != T_ID) break;
-                        nq = self->lex->src + self->lex->tokstart + self->lex->tokstr.len;
+                        if (frontend::lex::lex_tok(self->lex) != T_ID) break;
+                        nq = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + frontend::lex::lex_tokstr_len(self->lex);
                         while (*nq == ' ' || *nq == '\t') nq++;
                         if (!(nq[0] == ':' && nq[1] == ':')) break;
                     }
@@ -668,17 +668,17 @@ impl ExprStaticType for Expr {
                is a type in every type position (`sizeof(Box<T>)`, a cast, a
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
-            if ((self->lex->tok_is("Box") || self->lex->tok_is("box"))
+            if ((frontend::lex::lex_tok_is(self->lex, "Box") || frontend::lex::lex_tok_is(self->lex, "box"))
                 && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0) {
-                size_t p2 = self->lex->pos;
+                size_t p2 = frontend::lex::lex_pos(self->lex);
                 int d2 = 0;
                 int closed = 0;
-                while (self->lex->src[p2] == ' ' || self->lex->src[p2] == '\t') p2++;
-                if (self->lex->src[p2] == '<') {
+                while (frontend::lex::lex_src(self->lex)[p2] == ' ' || frontend::lex::lex_src(self->lex)[p2] == '\t') p2++;
+                if (frontend::lex::lex_src(self->lex)[p2] == '<') {
                     p2++;
-                    while (self->lex->src[p2] && self->lex->src[p2] != '\n') {
-                        if (self->lex->src[p2] == '<') d2++;
-                        else if (self->lex->src[p2] == '>') {
+                    while (frontend::lex::lex_src(self->lex)[p2] && frontend::lex::lex_src(self->lex)[p2] != '\n') {
+                        if (frontend::lex::lex_src(self->lex)[p2] == '<') d2++;
+                        else if (frontend::lex::lex_src(self->lex)[p2] == '>') {
                             if (d2 == 0) { p2++; closed = 1; break; }
                             d2--;
                         }
@@ -695,14 +695,14 @@ impl ExprStaticType for Expr {
             /* `_Atomic(type)` is a type on its own: the word is a keyword, so
                the balanced list (and optional stars) is all that stands between
                it and the cast's closing parenthesis. */
-            if (self->lex->tok_is("_Atomic")) {
+            if (frontend::lex::lex_tok_is(self->lex, "_Atomic")) {
                 int d = 0;
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
                     for (;;) {
-                        if (self->lex->tok == T_EOF) break;
-                        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) d++;
-                        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+                        if (frontend::lex::lex_tok(self->lex) == T_EOF) break;
+                        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) d++;
+                        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                             d--;
                             if (d == 0) {
                                 self->sup->lex_next();
@@ -711,16 +711,16 @@ impl ExprStaticType for Expr {
                         }
                         self->sup->lex_next();
                     }
-                    while (self->lex->tok == T_PUNCT && self->lex->tok_is("*"))
+                    while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*"))
                         self->sup->lex_next();
-                    res = (self->lex->tok == T_PUNCT && self->lex->tok_is(")"));
+                    res = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"));
                 }
             } else
             /* resolve first: an imported name is a type even though the table
                only holds its mangled spelling */
-            if (self->is_type_word(self->lex->tok_cstr())) {
+            if (self->is_type_word(frontend::lex::lex_tok_cstr(self->lex))) {
                 res = 1;
-            } else if ((rtn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len))) != 0
+            } else if ((rtn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)))) != 0
                        && frontend::sym::sym_type_find(self->sym, rtn) >= 0) {
                 res = 1;
             } else {
@@ -732,32 +732,32 @@ impl ExprStaticType for Expr {
                    (`(time_t)`, `(time_t *)`); `(f(x))` is a call in parentheses,
                    which is what an undeclared library name looks like. */
                 int i, caps;
-                caps = (self->lex->tok_first() != 0);
-                for (i = 0; i < self->lex->tokstr.len; i++) {
-                    char cc = self->lex->tokstr.ptr[i];
+                caps = (frontend::lex::lex_tok_first(self->lex) != 0);
+                for (i = 0; i < frontend::lex::lex_tokstr_len(self->lex); i++) {
+                    char cc = frontend::lex::lex_tokstr_ptr(self->lex)[i];
                     if (!((cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_')) {
                         caps = 0;
                         break;
                     }
                 }
-                if (!caps && frontend::sym::sym_scope_find_var(self->sym, self->lex->tok_cstr()) < 0
-                    && frontend::sym::sym_fn_find(self->sym, self->lex->tok_cstr()) < 0) {
+                if (!caps && frontend::sym::sym_scope_find_var(self->sym, frontend::lex::lex_tok_cstr(self->lex)) < 0
+                    && frontend::sym::sym_fn_find(self->sym, frontend::lex::lex_tok_cstr(self->lex)) < 0) {
                     self->sup->lex_next();
-                    while (self->lex->tok == T_PUNCT && self->lex->tok_is("*"))
+                    while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*"))
                         self->sup->lex_next();
-                    res = (self->lex->tok == T_PUNCT && self->lex->tok_is(")"));
+                    res = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"));
                 }
             }
         }
-        self->lex->tok = save_tok;
-        self->lex->toknum = save_num;
-        self->lex->tokline = save_line;
-        self->lex->pos = save_pos;
-        self->lex->line = save_srcline;
-        self->lex->bol = save_bol;
-        self->lex->tokstart = save_start;
-        self->lex->lstart = save_lstart;
-        self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+        frontend::lex::lex_set_tok(self->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->lex, save_num);
+        frontend::lex::lex_set_tokline(self->lex, save_line);
+        frontend::lex::lex_set_pos(self->lex, save_pos);
+        frontend::lex::lex_set_line(self->lex, save_srcline);
+        frontend::lex::lex_set_bol(self->lex, save_bol);
+        frontend::lex::lex_set_tokstart(self->lex, save_start);
+        frontend::lex::lex_set_lstart(self->lex, save_lstart);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
         return res;
     }
 
@@ -768,26 +768,26 @@ impl ExprStaticType for Expr {
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
         (void)self;
-        save_tok = self->lex->tok;
-        save_num = self->lex->toknum;
-        save_line = self->lex->tokline;
-        save_pos = self->lex->pos;
-        save_srcline = self->lex->line;
-        save_bol = self->lex->bol;
-        save_start = self->lex->tokstart;
-        save_lstart = self->lex->lstart;
-        save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+        save_tok = frontend::lex::lex_tok(self->lex);
+        save_num = frontend::lex::lex_toknum(self->lex);
+        save_line = frontend::lex::lex_tokline(self->lex);
+        save_pos = frontend::lex::lex_pos(self->lex);
+        save_srcline = frontend::lex::lex_line(self->lex);
+        save_bol = frontend::lex::lex_bol(self->lex);
+        save_start = frontend::lex::lex_tokstart(self->lex);
+        save_lstart = frontend::lex::lex_lstart(self->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
         res = self->tok_is_type_name();
-        self->lex->tok = save_tok;
-        self->lex->toknum = save_num;
-        self->lex->tokline = save_line;
-        self->lex->pos = save_pos;
-        self->lex->line = save_srcline;
-        self->lex->bol = save_bol;
-        self->lex->tokstart = save_start;
-        self->lex->lstart = save_lstart;
-        self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+        frontend::lex::lex_set_tok(self->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->lex, save_num);
+        frontend::lex::lex_set_tokline(self->lex, save_line);
+        frontend::lex::lex_set_pos(self->lex, save_pos);
+        frontend::lex::lex_set_line(self->lex, save_srcline);
+        frontend::lex::lex_set_bol(self->lex, save_bol);
+        frontend::lex::lex_set_tokstart(self->lex, save_start);
+        frontend::lex::lex_set_lstart(self->lex, save_lstart);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
         return res;
     }
 
@@ -798,22 +798,22 @@ impl ExprStaticType for Expr {
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
         (void)self;
-        save_tok = self->lex->tok;
-        save_num = self->lex->toknum;
-        save_line = self->lex->tokline;
-        save_pos = self->lex->pos;
-        save_srcline = self->lex->line;
-        save_bol = self->lex->bol;
-        save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+        save_tok = frontend::lex::lex_tok(self->lex);
+        save_num = frontend::lex::lex_toknum(self->lex);
+        save_line = frontend::lex::lex_tokline(self->lex);
+        save_pos = frontend::lex::lex_pos(self->lex);
+        save_srcline = frontend::lex::lex_line(self->lex);
+        save_bol = frontend::lex::lex_bol(self->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
-        res = (self->lex->tok == T_PUNCT && self->lex->tok_is("("));
-        self->lex->tok = save_tok;
-        self->lex->toknum = save_num;
-        self->lex->tokline = save_line;
-        self->lex->pos = save_pos;
-        self->lex->line = save_srcline;
-        self->lex->bol = save_bol;
-        self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+        res = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("));
+        frontend::lex::lex_set_tok(self->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->lex, save_num);
+        frontend::lex::lex_set_tokline(self->lex, save_line);
+        frontend::lex::lex_set_pos(self->lex, save_pos);
+        frontend::lex::lex_set_line(self->lex, save_srcline);
+        frontend::lex::lex_set_bol(self->lex, save_bol);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
         return res;
     }
 

@@ -139,16 +139,16 @@ pub int range_bound(struct Stmt *self, long *out)
     int neg = 0, rc, line, col;
     long v = 0;
 
-    line = self->lex->tokline;
-    col = self->lex->tokstart - self->lex->lstart + 1;
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is("-")) {
+    line = frontend::lex::lex_tokline(self->lex);
+    col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "-")) {
         neg = 1;
         self->sup->lex_next();
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     }
     /* `..` followed straight by `(` is a missing bound, not a bad one */
-    if (!neg && self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+    if (!neg && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
         return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "a range initializer needs both bounds", self->mem->path);
     rc = range_bound_value_text(self->lex, &v, &spell);
     if (rc == 2)
@@ -209,29 +209,29 @@ pub int kw_paren_ahead(struct Stmt *self, const char *kw)
     long snum;
     const char *stext_ptr; int stext_len;
 
-    if (self->lex->tok != T_ID) return 0;
-    if (!self->lex->tok_is(kw)) return 0;
-    sp = self->lex->pos;
-    sbol = self->lex->bol;
-    stok = self->lex->tok;
-    snum = self->lex->toknum;
-    sline = self->lex->line;
-    stokline = self->lex->tokline;
-    sstart = self->lex->tokstart;
-    slstart = self->lex->lstart;
-    stext_ptr = self->lex->tokstr.ptr; stext_len = self->lex->tokstr.len;
+    if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
+    if (!frontend::lex::lex_tok_is(self->lex, kw)) return 0;
+    sp = frontend::lex::lex_pos(self->lex);
+    sbol = frontend::lex::lex_bol(self->lex);
+    stok = frontend::lex::lex_tok(self->lex);
+    snum = frontend::lex::lex_toknum(self->lex);
+    sline = frontend::lex::lex_line(self->lex);
+    stokline = frontend::lex::lex_tokline(self->lex);
+    sstart = frontend::lex::lex_tokstart(self->lex);
+    slstart = frontend::lex::lex_lstart(self->lex);
+    stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
     self->sup->lex_next();
     r = 0;
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) r = 1;
-    self->lex->pos = sp;
-    self->lex->bol = sbol;
-    self->lex->tok = stok;
-    self->lex->toknum = snum;
-    self->lex->line = sline;
-    self->lex->tokline = stokline;
-    self->lex->tokstart = sstart;
-    self->lex->lstart = slstart;
-    self->lex->tokstr.ptr = stext_ptr; self->lex->tokstr.len = stext_len;
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) r = 1;
+    frontend::lex::lex_set_pos(self->lex, sp);
+    frontend::lex::lex_set_bol(self->lex, sbol);
+    frontend::lex::lex_set_tok(self->lex, stok);
+    frontend::lex::lex_set_toknum(self->lex, snum);
+    frontend::lex::lex_set_line(self->lex, sline);
+    frontend::lex::lex_set_tokline(self->lex, stokline);
+    frontend::lex::lex_set_tokstart(self->lex, sstart);
+    frontend::lex::lex_set_lstart(self->lex, slstart);
+    frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
     return r;
 }
 
@@ -257,27 +257,27 @@ impl StmtLoop for Stmt {
         const char *p;
         int bare;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         s = self->sup->new_node(N_LOOP);
         if (s < 0) return -1;
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(".."))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".."))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "a loop range needs both bounds", self->mem->path);
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")"))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "loop needs a count expression", self->mem->path);
         self->ex->assign_ok = 1;
         cnt = self->ex->parse_expr();
         self->ex->assign_ok = 0;
         if (cnt < 0) return -1;
         hi = -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("..")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..")) {
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(")"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                                 "a loop range needs both bounds", self->mem->path);
             self->ex->assign_ok = 1;
             hi = self->ex->parse_expr();
@@ -291,13 +291,13 @@ impl StmtLoop for Stmt {
                 hi = -1;
             }
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(","))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ","))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "loop takes exactly one count; use a native for to name the counter",
                                             self->mem->path);
         if (self->sup->expect(")") != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "loop body must be a block", self->mem->path);
         /* Both bounds go through the same two checks. D23-8: a pointer, an
            array, a struct/union value or a function pointer is a hard error --
@@ -417,27 +417,27 @@ impl StmtLoop for Stmt {
         const char *p;
         const char *q;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         s = self->sup->new_node(N_FOREACH);
         if (s < 0) return -1;
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")"))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "foreach needs a collection expression",
                                             self->mem->path);
         self->ex->assign_ok = 1;
         c = self->ex->parse_expr();
         self->ex->assign_ok = 0;
         if (c < 0) return -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(","))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ","))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "foreach takes exactly one collection",
                                             self->mem->path);
         if (self->sup->expect(")") != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "foreach body must be a block",
                                             self->mem->path);
         if ((*runtime::arena::arena_node(self->arena, c)).kind != N_VAR)
@@ -681,49 +681,49 @@ impl StmtLoop for Stmt {
         const char *stext_ptr; int stext_len;
         const char *ssuf_ptr; int ssuf_len;
 
-        sp = self->lex->pos;
-        sbol = self->lex->bol;
-        stok = self->lex->tok;
-        snum = self->lex->toknum;
-        sline = self->lex->line;
-        stokline = self->lex->tokline;
-        sstart = self->lex->tokstart;
-        slstart = self->lex->lstart;
-        sfloat = self->lex->tokfloat;
-        strunc = self->lex->toktrunc;
-        stext_ptr = self->lex->tokstr.ptr; stext_len = self->lex->tokstr.len;
-        ssuf_ptr = self->lex->toksuffix.ptr; ssuf_len = self->lex->toksuffix.len;
+        sp = frontend::lex::lex_pos(self->lex);
+        sbol = frontend::lex::lex_bol(self->lex);
+        stok = frontend::lex::lex_tok(self->lex);
+        snum = frontend::lex::lex_toknum(self->lex);
+        sline = frontend::lex::lex_line(self->lex);
+        stokline = frontend::lex::lex_tokline(self->lex);
+        sstart = frontend::lex::lex_tokstart(self->lex);
+        slstart = frontend::lex::lex_lstart(self->lex);
+        sfloat = frontend::lex::lex_tokfloat(self->lex);
+        strunc = frontend::lex::lex_toktrunc(self->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
+        ssuf_ptr = frontend::lex::lex_toksuffix_ptr(self->lex); ssuf_len = frontend::lex::lex_toksuffix_len(self->lex);
         r = 0;
-        while (self->lex->tok != T_EOF) {
-            if (self->lex->tok == T_PUNCT) {
-                if (self->lex->tok_is("(") || self->lex->tok_is("[") || self->lex->tok_is("{")) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT) {
+                if (frontend::lex::lex_tok_is(self->lex, "(") || frontend::lex::lex_tok_is(self->lex, "[") || frontend::lex::lex_tok_is(self->lex, "{")) {
                     depth++;
-                } else if (self->lex->tok_is(")") || self->lex->tok_is("]")
-                           || self->lex->tok_is("}")) {
+                } else if (frontend::lex::lex_tok_is(self->lex, ")") || frontend::lex::lex_tok_is(self->lex, "]")
+                           || frontend::lex::lex_tok_is(self->lex, "}")) {
                     if (depth > 0) depth--;
-                } else if (self->lex->tok_is("..")) {
+                } else if (frontend::lex::lex_tok_is(self->lex, "..")) {
                     if (depth == 0) {
                         r = 1;
                         break;
                     }
-                } else if ((self->lex->tok_is(",") || self->lex->tok_is(";")) && depth == 0) {
+                } else if ((frontend::lex::lex_tok_is(self->lex, ",") || frontend::lex::lex_tok_is(self->lex, ";")) && depth == 0) {
                     break;
                 }
             }
             self->sup->lex_next();
         }
-        self->lex->pos = sp;
-        self->lex->bol = sbol;
-        self->lex->tok = stok;
-        self->lex->toknum = snum;
-        self->lex->line = sline;
-        self->lex->tokline = stokline;
-        self->lex->tokstart = sstart;
-        self->lex->lstart = slstart;
-        self->lex->tokfloat = sfloat;
-        self->lex->toktrunc = strunc;
-        self->lex->tokstr.ptr = stext_ptr; self->lex->tokstr.len = stext_len;
-        self->lex->toksuffix.ptr = ssuf_ptr; self->lex->toksuffix.len = ssuf_len;
+        frontend::lex::lex_set_pos(self->lex, sp);
+        frontend::lex::lex_set_bol(self->lex, sbol);
+        frontend::lex::lex_set_tok(self->lex, stok);
+        frontend::lex::lex_set_toknum(self->lex, snum);
+        frontend::lex::lex_set_line(self->lex, sline);
+        frontend::lex::lex_set_tokline(self->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->lex, sstart);
+        frontend::lex::lex_set_lstart(self->lex, slstart);
+        frontend::lex::lex_set_tokfloat(self->lex, sfloat);
+        frontend::lex::lex_set_toktrunc(self->lex, strunc);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
+        frontend::lex::lex_set_toksuffix_ptr(self->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, ssuf_len);
         return r;
     }
 
@@ -738,8 +738,8 @@ impl StmtLoop for Stmt {
         const char *why = "";
         const char *close;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         is_vec = 0;
         /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
         if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]) {
@@ -749,7 +749,7 @@ impl StmtLoop for Stmt {
                                                 "a range initializer declares an array", self->mem->path);
         }
         if (range_bound(self, &start) != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("..")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..")))
             return self->sup->fail("unexpected token");
         self->sup->lex_next();
         if (range_bound(self, &stop) != 0) return -1;
@@ -786,9 +786,9 @@ impl StmtLoop for Stmt {
            (`4..8 { $ * $ }`); the two mean the same thing, and neither can be
            confused with a declaration's brace list because `..` was already
            consumed. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
             close = ")";
-        } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
             close = "}";
         } else {
             return self->sup->fail("expected '(' or '{' after the range bound");

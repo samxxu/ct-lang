@@ -518,8 +518,8 @@ impl ExprClosure for Expr {
         const char *owner;
         int ci, pstart, body, n, line, col, save_assign;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         owner = (self->cur_func && *self->cur_func) ? *self->cur_func : "";
         ci = frontend::sym::sym_scope_closure_new(self->sym, owner);
         if (ci < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
@@ -528,7 +528,7 @@ impl ExprClosure for Expr {
         self->sup->lex_next();                       /* the `(` */
         pstart = self->sym->nvar;
         if (frontend::sym::sym_scope_push(self->sym) != 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
             for (;;) {
                 const char *pname_t;
                 if (self->parse_type_text(&typebuf) != 0) return -1;
@@ -537,10 +537,10 @@ impl ExprClosure for Expr {
                         return self->sup->fail("expected a parameter name");
                     pname_t = runtime::text::ct_intern(self->fnptr_name);
                 } else {
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a parameter name");
-                    pname_t = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                           self->lex->tokstr.len);
+                    pname_t = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                           frontend::lex::lex_tokstr_len(self->lex));
                     self->sup->lex_next();
                 }
                 if (!pname_t) return self->sup->fail("out of memory");
@@ -551,7 +551,7 @@ impl ExprClosure for Expr {
                 self->sym->closures[ci].ptype[self->sym->closures[ci].nparams] = typebuf;
                 self->sym->closures[ci].pname[self->sym->closures[ci].nparams] = pname_t;
                 self->sym->closures[ci].nparams++;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
                     continue;
                 }
@@ -559,7 +559,7 @@ impl ExprClosure for Expr {
             }
         }
         if (self->sup->expect(")") != 0) return -1;
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is("=>"))
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "=>"))
             return self->sup->fail("expected '=>' after a closure's parameter list");
         self->sup->lex_next();
         /* R09: the nesting stack is not optional. Dropping the push would leave
@@ -574,7 +574,7 @@ impl ExprClosure for Expr {
            this object cannot import it, so the parser installed a hook. */
         /* L44-4: a closure has no outer Result return target (D44-10). */
         self->try_ban++;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
             if (!self->st_hook)
                 return self->sup->fail("a block-bodied closure needs the statement parser");
             body = self->st_hook(0, 0);

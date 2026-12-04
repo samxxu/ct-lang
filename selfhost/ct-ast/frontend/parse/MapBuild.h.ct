@@ -372,8 +372,8 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
    only bound now (ct_scratch_alloc reports it explicitly). */
 static char *mapb_capture(struct MapBuild *self, int *endpos)
 {
-    const char *src = self->lex->src;
-    int i = self->lex->pos, start, end, q = 0, depth = 0, c;
+    const char *src = frontend::lex::lex_src(self->lex);
+    int i = frontend::lex::lex_pos(self->lex), start, end, q = 0, depth = 0, c;
     char *buf;
 
     while (src[i] == ' ' || src[i] == '\t' || src[i] == '\n' || src[i] == '\r') i++;
@@ -668,31 +668,31 @@ impl MapBuildOps for MapBuild {
         self->sup->lex_next();                       /* consume `binding` */
         if (!*self->unit_is_map)
             return self->sup->fail("a map binding is only allowed in a .m.ct unit");
-        if (self->lex->tok == T_EOF
-            || (self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
+        if (frontend::lex::lex_tok(self->lex) == T_EOF
+            || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a source type after 'binding'");
         if (self->ex->parse_type_text(&src) != 0) return -1;
-        if (!src[0] || !(self->lex->tok == T_PUNCT && self->lex->tok_is("->")))
+        if (!src[0] || !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
             return self->sup->fail("expected '->' after a map binding's source type");
         self->sup->lex_next();
-        if (self->lex->tok == T_EOF
-            || (self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
+        if (frontend::lex::lex_tok(self->lex) == T_EOF
+            || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a target type after '->'");
         if (self->ex->parse_type_text(&dst) != 0) return -1;
         if (!dst[0]) return self->sup->fail("expected a target type after '->'");
         if (self->sup->expect("{") != 0) return -1;
-        if (!(self->lex->tok == T_ID && self->lex->tok_is("from")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "from")))
             return self->sup->fail("expected 'from' in a map binding");
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        if (self->lex->tok != T_ID)
+        if (frontend::lex::lex_tok(self->lex) != T_ID)
             return self->sup->fail("expected a binding parameter name");
-        param = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                             self->lex->tokstr.len);
+        param = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!param) return self->sup->fail("out of memory");
         self->sup->lex_next();
         if (self->sup->expect(")") != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("->")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
             return self->sup->fail("expected '->' in a map binding");
         if (mapb_ensure_maps(self, *self->nmaps + 1) != 0) return -1;
         m = &(*self->maps)[*self->nmaps];
@@ -740,7 +740,7 @@ impl MapBuildOps for MapBuild {
            path: it is validated as one call, then expanded at the use site */
         callbuf = mapb_capture(self, &i);
         if (!callbuf) return self->sup->fail("unterminated map binding recipe");
-        self->lex->pos = i;
+        frontend::lex::lex_set_pos(self->lex, i);
         self->sup->lex_next();
         if (self->sup->expect(";") != 0) return -1;
         if (self->sup->expect("}") != 0) return -1;
@@ -786,19 +786,19 @@ impl MapBuildOps for MapBuild {
         int is_static, type_host, want;
         (void)self;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();                       /* consume `map` */
-        if (self->lex->tok == T_ID && self->lex->tok_is("binding"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "binding"))
             return self->parse_binding(runtime::text::pos_new(line, col), unit);
-        if (!(self->lex->tok == T_ID && self->lex->tok_is("trait")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "trait")))
             return self->sup->fail("expected 'trait' or 'binding'");
         self->sup->lex_next();
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a trait name");
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a trait name");
         {
             const char *rtrait_t;
-            tname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            tname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!tname) return self->sup->fail("out of memory");
             rtrait_t = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait_t) return -1;
@@ -816,26 +816,26 @@ impl MapBuildOps for MapBuild {
         hostpath = "";
         hostcn = "";
         self->sup->lex_next();
-        if (!(self->lex->tok == T_ID && self->lex->tok_is("for")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "for")))
             return self->sup->fail("expected 'for'");
         self->sup->lex_next();
         ns_host = 0;
-        if (self->lex->tok == T_ID && self->lex->tok_is("instance")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "instance")) {
             if (is_static)
                 return self->sup->fail("a .m.ct unit cannot bind a trait to an instance");
             self->sup->lex_next();
-            if (self->lex->tok != T_ID) return self->sup->fail("expected an instance name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected an instance name");
             /* 2b.3: the instance may be spelled namespace-qualified (`hal::uart1`).
                The declared name is the last segment; the C spelling is the one the
                global was emitted under (mangled by its namespace). */
             for (;;) {
-                inst = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                    self->lex->tokstr.len);
+                inst = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                    frontend::lex::lex_tokstr_len(self->lex));
                 if (!inst) return self->sup->fail("out of memory");
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("::")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")) {
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID) return self->sup->fail("expected a name after '::'");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name after '::'");
                     continue;
                 }
                 break;
@@ -852,18 +852,18 @@ impl MapBuildOps for MapBuild {
             /* `Var.cname` is already a pool text (S1a-0 C2p-5), so the C
                spelling is copied by pointer, never cut by a caller row. */
             icn = frontend::sym::sym_scope_var_at(self->sym, k)->cname;
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("namespace")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "namespace")) {
             /* SH-20: the host is a namespace, not an object. Nothing is declared,
                so the binding names its symbols after the namespace path and the
                interface value's self is NULL (the wrapper never uses it). */
             self->sup->lex_next();
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a namespace name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a namespace name");
             ns_host = 1;
             /* S1a-0 C2p-6: both spellings are built with the pool join, so a
                namespace path longer than the old 160-byte row is kept whole. */
             for (;;) {
-                const char *seg = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                               self->lex->tokstr.len);
+                const char *seg = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                               frontend::lex::lex_tokstr_len(self->lex));
                 if (!seg) return self->sup->fail("out of memory");
                 if (hostpath[0]) {
                     hostpath = runtime::text::ct_intern_join(hostpath, "::");
@@ -876,9 +876,9 @@ impl MapBuildOps for MapBuild {
                 hostcn = runtime::text::ct_intern_join(hostcn, seg);
                 if (!hostcn) return self->sup->fail("out of memory");
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("::")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")) {
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID) return self->sup->fail("expected a name after '::'");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name after '::'");
                     continue;
                 }
                 break;
@@ -889,7 +889,7 @@ impl MapBuildOps for MapBuild {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a static trait for a namespace host must be declared in that namespace",
                     self->sup->mem->path);
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("type")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "type")) {
             /* `map trait T for type <ctype>`: the first binding parameter is the
                receiver, matched against the call site's static type. Only a
                mapping unit may declare one. */
@@ -899,8 +899,8 @@ impl MapBuildOps for MapBuild {
             is_static = 1;
             ns_host = 0;
             self->sup->lex_next();
-            if (self->lex->tok == T_EOF
-                || (self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
+            if (frontend::lex::lex_tok(self->lex) == T_EOF
+                || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
                 return self->sup->fail("expected a type after 'for type'");
             /* The host spelling goes through the same reader as a trait
                signature or a declaration, so a type alias expands and the key
@@ -908,7 +908,7 @@ impl MapBuildOps for MapBuild {
                keeps a 2000-byte type whole (S1a-0 C2p-6). */
             if (self->ex->parse_type_text(&host_type) != 0) return -1;
             if (!host_type[0]
-                || (self->lex->tok == T_PUNCT && self->lex->tok_is("[")))
+                || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")))
                 return self->sup->fail("expected a type after 'for type'");
             inst = host_type;
             icn = host_type;
@@ -972,14 +972,14 @@ impl MapBuildOps for MapBuild {
         m->line = line;
         m->unit = unit;
 
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
             if (mapb_ensure_binds(self, m, m->nb + 1) != 0) return -1;
             b = &m->b[m->nb];
-            b->line = self->lex->tokline;
+            b->line = frontend::lex::lex_tokline(self->lex);
             b->shadowed = 0;
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
-            b->method = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                      self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
+            b->method = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                      frontend::lex::lex_tokstr_len(self->lex));
             if (!b->method) return self->sup->fail("out of memory");
             mi = -1;
             for (k = 0; k < self->sym->traits[ti].nm; k++)
@@ -992,26 +992,26 @@ impl MapBuildOps for MapBuild {
             if (self->sup->expect("(") != 0) return -1;
             np = 0;
             b->variadic = 0;
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
                 for (;;) {
                     /* a trailing `...` forwards the rest of the call verbatim:
                        the recipe names it as `...` and the emitter splices the
                        actuals the named parameters did not consume */
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
                         b->variadic = 1;
                         self->sup->lex_next();
-                        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")")))
+                        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")))
                             return self->sup->fail("'...' must be the last binding parameter");
                         break;
                     }
-                    if (self->lex->tok != T_ID) return self->sup->fail("expected a parameter name");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a parameter name");
                     if (mapb_ensure_params(self, b, np + 1) != 0) return -1;
                     b->params[np] = runtime::text::ct_intern_len(
-                        self->lex->tokstr.ptr, self->lex->tokstr.len);
+                        frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
                     if (!b->params[np]) return self->sup->fail("out of memory");
                     np++;
                     self->sup->lex_next();
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                         self->sup->lex_next();
                         continue;
                     }
@@ -1040,13 +1040,13 @@ impl MapBuildOps for MapBuild {
                 return self->sup->fail("this binding forwards '...' but the trait method is not variadic");
             if (!b->variadic && self->sym->traits[ti].m[mi].variadic)
                 return self->sup->fail("a variadic trait method must forward '...' in its binding");
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("->")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
                 return self->sup->fail("expected '->'");
             /* Capture the RHS verbatim from self->lex->pos: no lex_next has run since the
                '->' token, so self->lex->pos sits just past it (the parse_init_raw trick). */
             callbuf = mapb_capture(self, &i);
             if (!callbuf) return self->sup->fail("unterminated map call");
-            self->lex->pos = i;
+            frontend::lex::lex_set_pos(self->lex, i);
             self->sup->lex_next();
             /* `-> f` with a bare name binds the C function itself: no wrapper is
                generated, so the target's first parameter must already be

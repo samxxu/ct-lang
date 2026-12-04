@@ -480,3 +480,86 @@ struct Lexer *lexer_get(void)
 {
     return &g_lexer;
 }
+
+/* ------------------------------------------------------------------------- *
+ * REF-1 W2 (R2-3/R2-5): the one external face of the lexer.
+ *
+ * A consumer that is not this unit must not name a field. These entries are
+ * the replacement for the 2,754 `self->lex->field` reads and writes R2-3
+ * migrated; they are free functions, not trait methods, because an opaque
+ * type's header carries no vtable (D-037). `TokenStream.h.ct` is the session
+ * that groups the cursor operations; these stay the primitive accessors.
+ * ------------------------------------------------------------------------- */
+
+/* Reset the cursor over a new borrowed buffer. `len` excludes the final NUL
+   the caller must provide. The token is read once so a caller may immediately
+   peek. */
+pub void lex_next(struct Lexer *l);
+
+pub void lex_init(struct Lexer *l, const char *src, int len)
+{
+    l->src = src;
+    l->srclen = len;
+    l->pos = 0;
+    l->bol = 1;
+    l->line = 1;
+    l->tokline = 1;
+    l->lstart = 0;
+    l->tokstart = 0;
+    l->tok = T_EOF;
+    l->toknum = 0;
+    l->tokfloat = 0;
+    l->toktrunc = 0;
+    l->tokovf = 0;
+    l->tokstr.ptr = src;
+    l->tokstr.len = 0;
+    l->toksuffix.ptr = src;
+    l->toksuffix.len = 0;
+    lex_next(l);
+}
+
+pub void lex_next(struct Lexer *l) { l->next(); }
+
+pub int lex_tok(struct Lexer *l) { return l->tok; }
+pub void lex_set_tok(struct Lexer *l, int v) { l->tok = v; }
+pub long lex_toknum(struct Lexer *l) { return l->toknum; }
+pub void lex_set_toknum(struct Lexer *l, long v) { l->toknum = v; }
+pub int lex_tokline(struct Lexer *l) { return l->tokline; }
+pub void lex_set_tokline(struct Lexer *l, int v) { l->tokline = v; }
+pub int lex_tokstart(struct Lexer *l) { return l->tokstart; }
+pub void lex_set_tokstart(struct Lexer *l, int v) { l->tokstart = v; }
+pub int lex_lstart(struct Lexer *l) { return l->lstart; }
+pub void lex_set_lstart(struct Lexer *l, int v) { l->lstart = v; }
+pub int lex_pos(struct Lexer *l) { return l->pos; }
+pub void lex_set_pos(struct Lexer *l, int v) { l->pos = v; }
+pub int lex_line(struct Lexer *l) { return l->line; }
+pub void lex_set_line(struct Lexer *l, int v) { l->line = v; }
+pub int lex_bol(struct Lexer *l) { return l->bol; }
+pub void lex_set_bol(struct Lexer *l, int v) { l->bol = v; }
+pub int lex_srclen(struct Lexer *l) { return l->srclen; }
+pub void lex_set_srclen(struct Lexer *l, int v) { l->srclen = v; }
+pub const char *lex_src(struct Lexer *l) { return l->src; }
+pub void lex_set_src(struct Lexer *l, const char *v) { l->src = v; }
+pub int lex_tokfloat(struct Lexer *l) { return l->tokfloat; }
+pub void lex_set_tokfloat(struct Lexer *l, int v) { l->tokfloat = v; }
+pub int lex_toktrunc(struct Lexer *l) { return l->toktrunc; }
+pub void lex_set_toktrunc(struct Lexer *l, int v) { l->toktrunc = v; }
+pub int lex_tokovf(struct Lexer *l) { return l->tokovf; }
+pub void lex_set_tokovf(struct Lexer *l, int v) { l->tokovf = v; }
+pub struct TokView lex_tokstr(struct Lexer *l) { return l->tokstr; }
+pub const char *lex_tokstr_ptr(struct Lexer *l) { return l->tokstr.ptr; }
+pub int lex_tokstr_len(struct Lexer *l) { return l->tokstr.len; }
+pub void lex_set_tokstr_ptr(struct Lexer *l, const char *v) { l->tokstr.ptr = v; }
+pub void lex_set_tokstr_len(struct Lexer *l, int v) { l->tokstr.len = v; }
+pub const char *lex_toksuffix_ptr(struct Lexer *l) { return l->toksuffix.ptr; }
+pub int lex_toksuffix_len(struct Lexer *l) { return l->toksuffix.len; }
+pub void lex_set_toksuffix_ptr(struct Lexer *l, const char *v) { l->toksuffix.ptr = v; }
+pub void lex_set_toksuffix_len(struct Lexer *l, int v) { l->toksuffix.len = v; }
+
+/* The token predicates, formerly `LexOps` methods. `TokView` is bytes, not a
+   C string, so the comparisons are length-first. */
+pub int lex_tok_is(struct Lexer *l, const char *s) { return l->tok_is(s); }
+pub int lex_tok_prefix(struct Lexer *l, const char *s) { return l->tok_prefix(s); }
+pub int lex_tok_copy(struct Lexer *l, char *out, int cap) { return l->tok_copy(out, cap); }
+pub const char *lex_tok_cstr(struct Lexer *l) { return l->tok_cstr(); }
+pub int lex_tok_first(struct Lexer *l) { return l->tok_first(); }

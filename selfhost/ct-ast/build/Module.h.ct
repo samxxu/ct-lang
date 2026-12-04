@@ -2731,8 +2731,8 @@ impl ModuleOps for Module {
             free(buf);
             return -1;
         }
-        self->lex->src = buf;
-        self->lex->srclen = (int)sz;
+        frontend::lex::lex_set_src(self->lex, buf);
+        frontend::lex::lex_set_srclen(self->lex, (int)sz);
         return 0;
     }
 
@@ -2801,19 +2801,19 @@ impl ModuleOps for Module {
         self->mem->path = self->path;
         self->sym->path = self->mem->path;
         backend::emit::ct_emit_set_path(self->path);
-        self->lex->pos = 0;
-        self->lex->bol = 1;
-        self->lex->line = 1;
-        self->lex->lstart = 0;
-        self->lex->tokline = 1;
-        self->lex->tok = 0;
+        frontend::lex::lex_set_pos(self->lex, 0);
+        frontend::lex::lex_set_bol(self->lex, 1);
+        frontend::lex::lex_set_line(self->lex, 1);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tokline(self->lex, 1);
+        frontend::lex::lex_set_tok(self->lex, 0);
         frontend::parse::ct_parse_lex_next();
         for (;;) {
-            if (self->lex->tok == T_PP) {
+            if (frontend::lex::lex_tok(self->lex) == T_PP) {
                 frontend::parse::ct_parse_lex_next();
                 continue;
             }
-            if (self->lex->tok == T_ID && self->lex->tok_is("import")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "import")) {
                 if (frontend::parse::ct_parse_skip_import() != 0) { self->p->scan_only = 0; return -1; }
                 continue;
             }
@@ -3217,8 +3217,8 @@ impl ModuleOps for Module {
         }
 
         if (self->read_file(path) != 0) return -1;
-        mysrc = (char *)self->lex->src;
-        mysrclen = self->lex->srclen;
+        mysrc = (char *)frontend::lex::lex_src(self->lex);
+        mysrclen = frontend::lex::lex_srclen(self->lex);
         /* D-036 D1.4 / D036-5: while the built-in layer is present, a member
            that includes its own `<base>.shim.h` must have that file next to
            it. The shim auto-detection above treats a missing file as "no
@@ -3286,14 +3286,14 @@ impl ModuleOps for Module {
             self->program.unit_table.units[u].ndep++;
         }
 
-        self->lex->src = mysrc;
-        self->lex->srclen = mysrclen;
-        self->lex->pos = 0;
-        self->lex->bol = 1;
-        self->lex->line = 1;
-        self->lex->lstart = 0;
-        self->lex->tokline = 1;
-        self->lex->tok = 0;
+        frontend::lex::lex_set_src(self->lex, mysrc);
+        frontend::lex::lex_set_srclen(self->lex, mysrclen);
+        frontend::lex::lex_set_pos(self->lex, 0);
+        frontend::lex::lex_set_bol(self->lex, 1);
+        frontend::lex::lex_set_line(self->lex, 1);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tokline(self->lex, 1);
+        frontend::lex::lex_set_tok(self->lex, 0);
         self->sym->nvar = 0;
         self->sym->nscope = 0;
         /* the bare-name table for exported types is rebuilt from this unit's
@@ -3599,29 +3599,29 @@ impl ModuleOps for Module {
         int prev_line, prev2_line, depth;
         (void)self;
 
-        pos = self->lex->pos;
-        bol = self->lex->bol;
-        line = self->lex->line;
-        tokline = self->lex->tokline;
-        tokstart = self->lex->tokstart;
-        lstart = self->lex->lstart;
-        tok = self->lex->tok;
-        num = self->lex->toknum;
-        tokfloat = self->lex->tokfloat;
-        toktrunc = self->lex->toktrunc;
-        text_ptr = self->lex->tokstr.ptr; text_len = self->lex->tokstr.len;
-        suffix_ptr = self->lex->toksuffix.ptr; suffix_len = self->lex->toksuffix.len;
+        pos = frontend::lex::lex_pos(self->lex);
+        bol = frontend::lex::lex_bol(self->lex);
+        line = frontend::lex::lex_line(self->lex);
+        tokline = frontend::lex::lex_tokline(self->lex);
+        tokstart = frontend::lex::lex_tokstart(self->lex);
+        lstart = frontend::lex::lex_lstart(self->lex);
+        tok = frontend::lex::lex_tok(self->lex);
+        num = frontend::lex::lex_toknum(self->lex);
+        tokfloat = frontend::lex::lex_tokfloat(self->lex);
+        toktrunc = frontend::lex::lex_toktrunc(self->lex);
+        text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); text_len = frontend::lex::lex_tokstr_len(self->lex);
+        suffix_ptr = frontend::lex::lex_toksuffix_ptr(self->lex); suffix_len = frontend::lex::lex_toksuffix_len(self->lex);
 
-        self->lex->pos = 0;
-        self->lex->bol = 1;
-        self->lex->line = 1;
-        self->lex->lstart = 0;
-        self->lex->tokline = 1;
-        self->lex->tokstart = 0;
-        self->lex->lstart = 0;
-        self->lex->tok = T_ID;
-        self->lex->tokstr.ptr = self->lex->src;
-        self->lex->tokstr.len = 0;
+        frontend::lex::lex_set_pos(self->lex, 0);
+        frontend::lex::lex_set_bol(self->lex, 1);
+        frontend::lex::lex_set_line(self->lex, 1);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tokline(self->lex, 1);
+        frontend::lex::lex_set_tokstart(self->lex, 0);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tok(self->lex, T_ID);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, frontend::lex::lex_src(self->lex));
+        frontend::lex::lex_set_tokstr_len(self->lex, 0);
         prev = "";
         prev2 = "";
         prev_line = 0;
@@ -3631,37 +3631,37 @@ impl ModuleOps for Module {
            speculative scan must not turn a lexical complaint (an over-long
            identifier, a bad raw block) into the parse's error before the parser
            has reached it. The real parse re-reads everything. */
-        self->lex->next();
-        while (self->lex->tok != 0) {
-            if (self->lex->tok == T_PP
-                && self->lex->tok_prefix("#ct-raw")) {
+        frontend::lex::lex_next(self->lex);
+        while (frontend::lex::lex_tok(self->lex) != 0) {
+            if (frontend::lex::lex_tok(self->lex) == T_PP
+                && frontend::lex::lex_tok_prefix(self->lex, "#ct-raw")) {
                 /* raw blocks hold arbitrary C: nothing in them is a CT alias */
-                while (self->lex->src[self->lex->pos]) {
-                    int atbol = (self->lex->pos == 0
-                                 || self->lex->src[self->lex->pos - 1] == '\n');
-                    if (atbol && strncmp(self->lex->src + self->lex->pos, "#ct-endraw", 10) == 0
-                        && (self->lex->src[self->lex->pos + 10] == 0
-                            || self->lex->src[self->lex->pos + 10] == '\n'
-                            || self->lex->src[self->lex->pos + 10] == '\r'
-                            || self->lex->src[self->lex->pos + 10] == ' ')) {
-                        while (self->lex->src[self->lex->pos]
-                               && self->lex->src[self->lex->pos] != '\n')
-                            self->lex->pos++;
+                while (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)]) {
+                    int atbol = (frontend::lex::lex_pos(self->lex) == 0
+                                 || frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex) - 1] == '\n');
+                    if (atbol && strncmp(frontend::lex::lex_src(self->lex) + frontend::lex::lex_pos(self->lex), "#ct-endraw", 10) == 0
+                        && (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex) + 10] == 0
+                            || frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex) + 10] == '\n'
+                            || frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex) + 10] == '\r'
+                            || frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex) + 10] == ' ')) {
+                        while (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)]
+                               && frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] != '\n')
+                            frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
                         break;
                     }
-                    if (self->lex->src[self->lex->pos] == '\n') self->lex->line++;
-                    self->lex->pos++;
+                    if (frontend::lex::lex_src(self->lex)[frontend::lex::lex_pos(self->lex)] == '\n') frontend::lex::lex_set_line(self->lex, frontend::lex::lex_line(self->lex) + 1);
+                    frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) + 1);
                 }
-                self->lex->bol = 0;
-                self->lex->next();
+                frontend::lex::lex_set_bol(self->lex, 0);
+                frontend::lex::lex_next(self->lex);
                 continue;
             }
-            if (self->lex->tok == T_PUNCT) {
-                if (self->lex->tok_is("{")) depth++;
-                else if (self->lex->tok_is("}") && depth > 0) depth--;
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT) {
+                if (frontend::lex::lex_tok_is(self->lex, "{")) depth++;
+                else if (frontend::lex::lex_tok_is(self->lex, "}") && depth > 0) depth--;
             }
-            if (depth == 0 && self->lex->tok == T_PUNCT
-                && self->lex->tok_is("=")
+            if (depth == 0 && frontend::lex::lex_tok(self->lex) == T_PUNCT
+                && frontend::lex::lex_tok_is(self->lex, "=")
                 && strcmp(prev2, "type") == 0
                 && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
                     || prev[0] == '_')) {
@@ -3670,25 +3670,25 @@ impl ModuleOps for Module {
             }
             prev2 = prev;
             prev2_line = prev_line;
-            prev = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            prev = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!prev) return self->fail("out of memory");
-            prev_line = self->lex->tokline;
-            self->lex->next();
+            prev_line = frontend::lex::lex_tokline(self->lex);
+            frontend::lex::lex_next(self->lex);
         }
 
-        self->lex->pos = pos;
-        self->lex->bol = bol;
-        self->lex->line = line;
-        self->lex->tokline = tokline;
-        self->lex->tokstart = tokstart;
-        self->lex->lstart = lstart;
-        self->lex->tok = tok;
-        self->lex->toknum = num;
-        self->lex->tokfloat = tokfloat;
-        self->lex->toktrunc = toktrunc;
-        self->lex->tokstr.ptr = text_ptr; self->lex->tokstr.len = text_len;
-        self->lex->toksuffix.ptr = suffix_ptr; self->lex->toksuffix.len = suffix_len;
+        frontend::lex::lex_set_pos(self->lex, pos);
+        frontend::lex::lex_set_bol(self->lex, bol);
+        frontend::lex::lex_set_line(self->lex, line);
+        frontend::lex::lex_set_tokline(self->lex, tokline);
+        frontend::lex::lex_set_tokstart(self->lex, tokstart);
+        frontend::lex::lex_set_lstart(self->lex, lstart);
+        frontend::lex::lex_set_tok(self->lex, tok);
+        frontend::lex::lex_set_toknum(self->lex, num);
+        frontend::lex::lex_set_tokfloat(self->lex, tokfloat);
+        frontend::lex::lex_set_toktrunc(self->lex, toktrunc);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, text_len);
+        frontend::lex::lex_set_toksuffix_ptr(self->lex, suffix_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, suffix_len);
         return 0;
     }
 
@@ -4720,10 +4720,10 @@ impl ModuleOps for Module {
         self->sym->ntachain = 0;
         self->sym->alias_decl = 0;
         self->p->ns_decl = "";
-        self->lex->line = 1;
-        self->lex->tokline = 1;
-        self->lex->lstart = 0;
-        self->lex->tokstart = 0;
+        frontend::lex::lex_set_line(self->lex, 1);
+        frontend::lex::lex_set_tokline(self->lex, 1);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tokstart(self->lex, 0);
         self->p->ncalls = 0;
         tool::diag::ct_diag_reset();
         /* PH-69-R1: `ct check` routed through the build graph keeps check

@@ -312,8 +312,8 @@ impl DriverOps for Driver {
                         /* Count the own-shim include lines and size the
                            expanded source exactly: source minus the include
                            lines plus the shim text. */
-                        src = self->lex->src;
-                        srclen = (size_t)self->lex->srclen;
+                        src = frontend::lex::lex_src(self->lex);
+                        srclen = (size_t)frontend::lex::lex_srclen(self->lex);
                         need = srclen;
                         hits = 0;
                         used = 0;
@@ -370,18 +370,18 @@ impl DriverOps for Driver {
                                 used = (le < srclen) ? le + 1 : srclen;
                             }
                             exp[need] = 0;
-                            self->lex->src = exp;
-                            self->lex->srclen = (int)need;
+                            frontend::lex::lex_set_src(self->lex, exp);
+                            frontend::lex::lex_set_srclen(self->lex, (int)need);
                         }
                         free(shimbuf);
                     }
                 }
-                self->lex->pos = 0;
-                self->lex->bol = 1;
-                self->lex->line = 1;
-                self->lex->tokline = 1;
-                self->lex->lstart = 0;
-                self->lex->tokstart = 0;
+                frontend::lex::lex_set_pos(self->lex, 0);
+                frontend::lex::lex_set_bol(self->lex, 1);
+                frontend::lex::lex_set_line(self->lex, 1);
+                frontend::lex::lex_set_tokline(self->lex, 1);
+                frontend::lex::lex_set_lstart(self->lex, 0);
+                frontend::lex::lex_set_tokstart(self->lex, 0);
                 self->p->unit_is_hdr = 1;
                 self->p->unit_is_map = 0;
                 self->sym->cur_unit_is_hdr = 1;
@@ -946,12 +946,12 @@ impl DriverOps for Driver {
         self->mem->path = self->m->path;
         self->sym->path = self->mem->path;
         backend::emit::ct_emit_set_path(self->m->path);
-        self->lex->pos = 0;
-        self->lex->bol = 1;
-        self->lex->line = 1;
-        self->lex->tokline = 1;
-        self->lex->lstart = 0;
-        self->lex->tokstart = 0;
+        frontend::lex::lex_set_pos(self->lex, 0);
+        frontend::lex::lex_set_bol(self->lex, 1);
+        frontend::lex::lex_set_line(self->lex, 1);
+        frontend::lex::lex_set_tokline(self->lex, 1);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tokstart(self->lex, 0);
         tool::diag::ct_diag_reset();
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
@@ -1058,12 +1058,12 @@ impl DriverOps for Driver {
         frontend::parse::ct_parse_clear_error();
         /* The built-in layer left the cursor at its own EOF; the input starts
            from byte zero again. */
-        self->lex->pos = 0;
-        self->lex->bol = 1;
-        self->lex->line = 1;
-        self->lex->tokline = 1;
-        self->lex->lstart = 0;
-        self->lex->tokstart = 0;
+        frontend::lex::lex_set_pos(self->lex, 0);
+        frontend::lex::lex_set_bol(self->lex, 1);
+        frontend::lex::lex_set_line(self->lex, 1);
+        frontend::lex::lex_set_tokline(self->lex, 1);
+        frontend::lex::lex_set_lstart(self->lex, 0);
+        frontend::lex::lex_set_tokstart(self->lex, 0);
         if (self->m->read_file(in) != 0) {
             return frontend::parse::ct_parse_report();
         }
@@ -1084,7 +1084,7 @@ impl DriverOps for Driver {
                 const char *iofn = self->m->io_first_name(io_from);
                 /* Let the heap diagnostic win when the program also uses the
                    allocator: "pass --alloc" is the first thing to fix there. */
-                const char *src = self->lex->src;
+                const char *src = frontend::lex::lex_src(self->lex);
                 if (src && (src_has_word(src, "malloc") || src_has_word(src, "calloc")
                             || src_has_word(src, "realloc")))
                     iofn = "";

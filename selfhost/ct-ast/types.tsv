@@ -17,6 +17,7 @@ source	Sh	row
 source	Span	row
 lex	Lexer	host
 lex	TokView	row
+lex	TokenStream	session
 ast	Arena	session
 ast	ArgTemp	row
 ast	Node	row

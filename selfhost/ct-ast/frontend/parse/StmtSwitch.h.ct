@@ -240,13 +240,13 @@ impl StmtSwitch for Stmt {
         long case_lo[64];
         long case_hi[64];
         int ncase = 0;
-        while (self->lex->tok != T_EOF
-               && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            if (self->lex->tok == T_ID
-                && (self->lex->tok_is("case") || self->lex->tok_is("default"))) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->lex, "case") || frontend::lex::lex_tok_is(self->lex, "default"))) {
                 {
-                int lab_line = self->lex->tokline;
-                int lab_col = self->lex->tokstart - self->lex->lstart + 1;
+                int lab_line = frontend::lex::lex_tokline(self->lex);
+                int lab_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 s = self->parse_label();
                 /* PH-70-R3: duplicate `case` values/overlapping ranges are an
                    error under `ct check` (only foldable constants are judged). */
@@ -316,7 +316,7 @@ impl StmtSwitch for Stmt {
             return self->sup->fail("a defer block cannot declare a label");
         s = self->sup->new_node(N_CASE);
         if (s < 0) return -1;
-        is_def = self->lex->tok_is("default");
+        is_def = frontend::lex::lex_tok_is(self->lex, "default");
         (*runtime::arena::arena_node(self->arena, s)).aux = is_def;
         self->sup->lex_next();
         if (!is_def) {
@@ -328,13 +328,13 @@ impl StmtSwitch for Stmt {
         if (self->sup->expect(":") != 0) return -1;
         head = -1;
         tail = -1;
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))
-               && !(self->lex->tok == T_ID
-                    && (self->lex->tok_is("case")
-                        || self->lex->tok_is("default")))
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))
+               && !(frontend::lex::lex_tok(self->lex) == T_ID
+                    && (frontend::lex::lex_tok_is(self->lex, "case")
+                        || frontend::lex::lex_tok_is(self->lex, "default")))
                && !self->label_ahead()) {
             if (self->is_decl_start()
-                || (self->lex->tok == T_ID && self->lex->tok_is("static")))
+                || (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")))
                 return self->sup->fail("a declaration cannot follow a case label; wrap it in a block");
             c = self->parse_stmt();
             if (c < 0) return -1;
@@ -343,8 +343,8 @@ impl StmtSwitch for Stmt {
             tail = c;
         }
         if (head < 0
-            && (self->lex->tok == T_EOF
-                || (self->lex->tok == T_PUNCT && self->lex->tok_is("}"))))
+            && (frontend::lex::lex_tok(self->lex) == T_EOF
+                || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))))
             return self->sup->fail("a case label needs a statement");
         (*runtime::arena::arena_node(self->arena, s)).a = head;
         return s;
@@ -363,7 +363,7 @@ impl StmtSwitch for Stmt {
             return self->sup->fail("a case label must be an integer constant");
         /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
            same constant rule, and the high end waits in `case_hi`. */
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("..."))) return e;
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..."))) return e;
         self->sup->lex_next();
         hi = self->ex->parse_expr();
         if (hi < 0) return -1;
@@ -381,28 +381,28 @@ impl StmtSwitch for Stmt {
         const char *stext_ptr; int stext_len;
         (void)self;
 
-        if (self->lex->tok != T_ID) return 0;
-        sp = self->lex->pos;
-        sbol = self->lex->bol;
-        stok = self->lex->tok;
-        snum = self->lex->toknum;
-        sline = self->lex->line;
-        stokline = self->lex->tokline;
-        sstart = self->lex->tokstart;
-        slstart = self->lex->lstart;
-        stext_ptr = self->lex->tokstr.ptr; stext_len = self->lex->tokstr.len;
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
+        sp = frontend::lex::lex_pos(self->lex);
+        sbol = frontend::lex::lex_bol(self->lex);
+        stok = frontend::lex::lex_tok(self->lex);
+        snum = frontend::lex::lex_toknum(self->lex);
+        sline = frontend::lex::lex_line(self->lex);
+        stokline = frontend::lex::lex_tokline(self->lex);
+        sstart = frontend::lex::lex_tokstart(self->lex);
+        slstart = frontend::lex::lex_lstart(self->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
         r = 0;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) r = 1;
-        self->lex->pos = sp;
-        self->lex->bol = sbol;
-        self->lex->tok = stok;
-        self->lex->toknum = snum;
-        self->lex->line = sline;
-        self->lex->tokline = stokline;
-        self->lex->tokstart = sstart;
-        self->lex->lstart = slstart;
-        self->lex->tokstr.ptr = stext_ptr; self->lex->tokstr.len = stext_len;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) r = 1;
+        frontend::lex::lex_set_pos(self->lex, sp);
+        frontend::lex::lex_set_bol(self->lex, sbol);
+        frontend::lex::lex_set_tok(self->lex, stok);
+        frontend::lex::lex_set_toknum(self->lex, snum);
+        frontend::lex::lex_set_line(self->lex, sline);
+        frontend::lex::lex_set_tokline(self->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->lex, sstart);
+        frontend::lex::lex_set_lstart(self->lex, slstart);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
         return r;
     }
 
@@ -424,12 +424,12 @@ impl StmtSwitch for Stmt {
 
         if (self->in_defer)
             return self->sup->fail("a defer block cannot declare a label");
-        line = self->lex->tokline;
+        line = frontend::lex::lex_tokline(self->lex);
         /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
            target and its definition are spelled whole (the old 160-byte row
            cut both consistently, which compiled but named another label). */
-        name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                            self->lex->tokstr.len);
+        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                            frontend::lex::lex_tokstr_len(self->lex));
         if (!name) return self->sup->fail("out of memory");
         if (ensure_label_capacity(self, self->nlabels + 1) != 0) return -1;
         if (self->label_find(name) >= 0) {
@@ -452,13 +452,13 @@ impl StmtSwitch for Stmt {
         if (self->sup->expect(":") != 0) return -1;
         head = -1;
         tail = -1;
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))
-               && !(self->lex->tok == T_ID
-                    && (self->lex->tok_is("case")
-                        || self->lex->tok_is("default")))
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))
+               && !(frontend::lex::lex_tok(self->lex) == T_ID
+                    && (frontend::lex::lex_tok_is(self->lex, "case")
+                        || frontend::lex::lex_tok_is(self->lex, "default")))
                && !(head >= 0 && self->label_ahead())) {
             if (self->is_decl_start()
-                || (self->lex->tok == T_ID && self->lex->tok_is("static")))
+                || (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")))
                 return self->sup->fail("a declaration cannot follow a label; wrap it in a block");
             c = self->parse_stmt();
             if (c < 0) return -1;
@@ -478,18 +478,18 @@ impl StmtSwitch for Stmt {
         (void)self;
 
         if (self->in_errdefer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "an errdefer block cannot transfer control", self->mem->path);
         if (self->in_defer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_GOTO);
         if (s < 0) return -1;
         self->sup->lex_next();
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a label name");
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a label name");
         if (ensure_goto_capacity(self, self->ngotos + 1) != 0) return -1;
-        name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                            self->lex->tokstr.len);
+        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                            frontend::lex::lex_tokstr_len(self->lex));
         if (!name) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, s)).text2 = name;
         if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");

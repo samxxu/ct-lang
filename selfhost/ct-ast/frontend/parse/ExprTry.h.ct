@@ -126,46 +126,46 @@ impl ExprTry for Expr {
         const char *ssuf_ptr; int ssuf_len;
         int r;
 
-        sp = self->lex->pos;
-        sbol = self->lex->bol;
-        stok = self->lex->tok;
-        snum = self->lex->toknum;
-        sline = self->lex->line;
-        stokline = self->lex->tokline;
-        sstart = self->lex->tokstart;
-        slstart = self->lex->lstart;
-        sfloat = self->lex->tokfloat;
-        strunc = self->lex->toktrunc;
-        stext_ptr = self->lex->tokstr.ptr; stext_len = self->lex->tokstr.len;
-        ssuf_ptr = self->lex->toksuffix.ptr; ssuf_len = self->lex->toksuffix.len;
+        sp = frontend::lex::lex_pos(self->lex);
+        sbol = frontend::lex::lex_bol(self->lex);
+        stok = frontend::lex::lex_tok(self->lex);
+        snum = frontend::lex::lex_toknum(self->lex);
+        sline = frontend::lex::lex_line(self->lex);
+        stokline = frontend::lex::lex_tokline(self->lex);
+        sstart = frontend::lex::lex_tokstart(self->lex);
+        slstart = frontend::lex::lex_lstart(self->lex);
+        sfloat = frontend::lex::lex_tokfloat(self->lex);
+        strunc = frontend::lex::lex_toktrunc(self->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
+        ssuf_ptr = frontend::lex::lex_toksuffix_ptr(self->lex); ssuf_len = frontend::lex::lex_toksuffix_len(self->lex);
         self->sup->lex_next();          /* the token after the `?` */
         r = 1;
-        if (self->lex->tok == T_ID || self->lex->tok == T_NUM
-            || self->lex->tok == T_STR) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID || frontend::lex::lex_tok(self->lex) == T_NUM
+            || frontend::lex::lex_tok(self->lex) == T_STR) {
             r = 0;
-        } else if (self->lex->tok == T_PUNCT) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT) {
             /* `&&` / `||` cannot start an expression either, but the design's
                disambiguation table rules them ternary (a missing `:` is the
                report a user sees, not a silently shifted operator). */
-            if (self->lex->tok_is("(") || self->lex->tok_is("-")
-                || self->lex->tok_is("!") || self->lex->tok_is("~")
-                || self->lex->tok_is("&") || self->lex->tok_is("*")
-                || self->lex->tok_is("++") || self->lex->tok_is("--")
-                || self->lex->tok_is("&&") || self->lex->tok_is("||"))
+            if (frontend::lex::lex_tok_is(self->lex, "(") || frontend::lex::lex_tok_is(self->lex, "-")
+                || frontend::lex::lex_tok_is(self->lex, "!") || frontend::lex::lex_tok_is(self->lex, "~")
+                || frontend::lex::lex_tok_is(self->lex, "&") || frontend::lex::lex_tok_is(self->lex, "*")
+                || frontend::lex::lex_tok_is(self->lex, "++") || frontend::lex::lex_tok_is(self->lex, "--")
+                || frontend::lex::lex_tok_is(self->lex, "&&") || frontend::lex::lex_tok_is(self->lex, "||"))
                 r = 0;
         }
-        self->lex->pos = sp;
-        self->lex->bol = sbol;
-        self->lex->tok = stok;
-        self->lex->toknum = snum;
-        self->lex->line = sline;
-        self->lex->tokline = stokline;
-        self->lex->tokstart = sstart;
-        self->lex->lstart = slstart;
-        self->lex->tokfloat = sfloat;
-        self->lex->toktrunc = strunc;
-        self->lex->tokstr.ptr = stext_ptr; self->lex->tokstr.len = stext_len;
-        self->lex->toksuffix.ptr = ssuf_ptr; self->lex->toksuffix.len = ssuf_len;
+        frontend::lex::lex_set_pos(self->lex, sp);
+        frontend::lex::lex_set_bol(self->lex, sbol);
+        frontend::lex::lex_set_tok(self->lex, stok);
+        frontend::lex::lex_set_toknum(self->lex, snum);
+        frontend::lex::lex_set_line(self->lex, sline);
+        frontend::lex::lex_set_tokline(self->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->lex, sstart);
+        frontend::lex::lex_set_lstart(self->lex, slstart);
+        frontend::lex::lex_set_tokfloat(self->lex, sfloat);
+        frontend::lex::lex_set_toktrunc(self->lex, strunc);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
+        frontend::lex::lex_set_toksuffix_ptr(self->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, ssuf_len);
         return r;
     }
 

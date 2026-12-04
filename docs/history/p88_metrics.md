@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=128114 io_cap=2048
+     emitted_before=49115 emitted_after=129192 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1117,3 +1117,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   不透明化前先把三处宿主字段访问留在 Arena 内）。全树 4,178 处
   `->arena->nodes[i]` 改为入口调用。只改编译器自身源码，发射 C 128106 →
   **128114**（+8）；用户语料逐字节（25 goldens 4/4）、自举两轮不变。
+
+- **REF-1 W2 P1（R2-3 TokenStream + lex 入口）后的 live 校准**：新增
+  `TokenStream` 会话（peek/next/expect/mark/reset/span），`ParseSupport`
+  的 lex_next/accept 走会话；Lexer 的 17 个字段对外改为 `lex_*`
+  getter/setter + `lex_tok_is`/`lex_tok_copy`/`lex_tok_cstr`/`lex_tok_first`
+  入口，21 个单元 2,754 处 `self->lex->` 直读归零。只改编译器自身源码，
+  发射 C 128114 → **129192**（+1078：入口函数声明/定义与调用形状）；
+  用户语料逐字节（25 goldens 4/4）、自举两轮不变。Lexer.h.ct 482 → 565
+  行，p86 的度量行同步（391 → 565）。

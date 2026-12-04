@@ -179,8 +179,8 @@ static const char *type_resolve_name(struct Expr *self, const char *name)
    lexer scratch is valid only until the next token. */
 static const char *type_resolve_token(struct Expr *self)
 {
-    const char *tok = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                  self->lex->tokstr.len);
+    const char *tok = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                  frontend::lex::lex_tokstr_len(self->lex));
     if (!tok) return (const char *)0;
     return type_resolve_name(self, tok);
 }
@@ -216,8 +216,8 @@ pub int type_only_qualifiers(const char *spell)
    a separate unit, so it cannot share that static. Nothing is consumed. */
 static int functor_ahead(struct Expr *self)
 {
-    const char *s = self->lex->src;
-    int i = self->lex->tokstart;
+    const char *s = frontend::lex::lex_src(self->lex);
+    int i = frontend::lex::lex_tokstart(self->lex);
     int depth = 0;
 
     if (s[i] != '(') return 0;
@@ -265,7 +265,7 @@ static int functor_ahead(struct Expr *self)
    later initializer's closure arrow is never blamed on the type. */
 static int functor_arrow_on_line(struct Expr *self)
 {
-    const char *s = self->lex->src + self->lex->tokstart;
+    const char *s = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex);
 
     if (*s != '(') return 0;
     for (; *s; s++) {
@@ -308,7 +308,7 @@ static int functor_params(struct Expr *self, const char **plist_out)
     int pn = 0;
 
     *plist_out = "void";
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
         self->sup->lex_next();
         return 0;
     }
@@ -316,7 +316,7 @@ static int functor_params(struct Expr *self, const char **plist_out)
         const char *pt;
         const char *joiner;
 
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
             if (pn == 0 || strcmp(plist, "void") == 0)
                 return self->sup->fail("a variadic functor type needs a parameter before '...'");
             plist = runtime::text::ct_intern_join(plist, ", ...");
@@ -328,14 +328,14 @@ static int functor_params(struct Expr *self, const char **plist_out)
         if (self->fnptr_state || strstr(pt, "(*)"))
             return self->sup->fail("nested function pointers are not supported");
         if (strcmp(pt, "void") == 0) {
-            if (self->lex->tok != T_PUNCT
-                || !(self->lex->tok_is(",") || self->lex->tok_is(")")))
+            if (frontend::lex::lex_tok(self->lex) != T_PUNCT
+                || !(frontend::lex::lex_tok_is(self->lex, ",") || frontend::lex::lex_tok_is(self->lex, ")")))
                 return self->sup->fail("a 'void' functor parameter must be the only parameter");
-            if (self->lex->tok_is(","))
+            if (frontend::lex::lex_tok_is(self->lex, ","))
                 return self->sup->fail("a 'void' functor parameter must be the only parameter");
         }
         /* the optional parameter name is documentation only */
-        if (self->lex->tok == T_ID) self->sup->lex_next();
+        if (frontend::lex::lex_tok(self->lex) == T_ID) self->sup->lex_next();
         joiner = (pn > 0) ? ", " : "";
         if (joiner[0]) {
             plist = runtime::text::ct_intern_join(plist, joiner);
@@ -344,7 +344,7 @@ static int functor_params(struct Expr *self, const char **plist_out)
         plist = runtime::text::ct_intern_join(plist, pt);
         if (!plist) return self->sup->fail("out of memory");
         pn++;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
             self->sup->lex_next();
             continue;
         }
@@ -390,7 +390,7 @@ static int functor_parse(struct Expr *self, char *out, int cap, int *n)
 impl ExprTypeParse for Expr {
     int functor_type_ahead(void)
     {
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) return 0;
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "(")) return 0;
         /* A well-formed sugar opens a declaration. A malformed one that still
            writes the arrow on the declaration line is routed to the type
            reader too, so it gets the shape diagnostic instead of being misread
@@ -459,7 +459,7 @@ impl ExprTypeParse for Expr {
            "expected a type". Checked before the `(*)` lookahead restores the
            token. */
         if (!self->type_no_ptr
-            && self->lex->tok == T_PUNCT && self->lex->tok_is("(")
+            && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
             && !functor_ahead(self) && functor_arrow_on_line(self))
             return self->sup->fail("a functor type needs a '(A, B) => R' shape");
         /* D-029: `(A, B) => R` is the function-pointer type in another
@@ -467,7 +467,7 @@ impl ExprTypeParse for Expr {
            dimensions and initializer are read by the existing callers exactly
            as for `R (*)(A, B)`. */
         if (!self->type_no_ptr
-            && self->lex->tok == T_PUNCT && self->lex->tok_is("(")
+            && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
             && functor_ahead(self)) {
             int fn = 0;
             if (functor_parse(self, out, cap, &fn) != 0) return -1;
@@ -478,39 +478,39 @@ impl ExprTypeParse for Expr {
             /* Phase 41 B′: `atomic` is a contextual modifier, not a reserved
                keyword. It only enters the type when one of the four supported
                bases follows; `int atomic = 1;` never reaches this branch. */
-            if (n == 0 && self->lex->tok == T_ID
-                && self->lex->tok_is("atomic")) {
+            if (n == 0 && frontend::lex::lex_tok(self->lex) == T_ID
+                && frontend::lex::lex_tok_is(self->lex, "atomic")) {
                 self->saw_atomic = 1;
                 self->sup->lex_next();
-                if (self->lex->tok == T_ID
-                    && self->lex->tok_is("_Atomic"))
+                if (frontend::lex::lex_tok(self->lex) == T_ID
+                    && frontend::lex::lex_tok_is(self->lex, "_Atomic"))
                     return self->sup->fail("use one atomic spelling, not both");
-                if (self->lex->tok == T_ID
-                    && self->lex->tok_is("own"))
+                if (frontend::lex::lex_tok(self->lex) == T_ID
+                    && frontend::lex::lex_tok_is(self->lex, "own"))
                     return self->sup->fail("'own' must precede the type; an owned pointer cannot be atomic");
-                if (self->lex->tok == T_ID
-                    && self->lex->tok_is("int")) {
+                if (frontend::lex::lex_tok(self->lex) == T_ID
+                    && frontend::lex::lex_tok_is(self->lex, "int")) {
                     if (self->type_append(out, cap, &n, "_Atomic(int)") != 0) return -1;
                     self->sup->lex_next();
                     continue;
                 }
-                if (self->lex->tok == T_ID
-                    && self->lex->tok_is("long")) {
+                if (frontend::lex::lex_tok(self->lex) == T_ID
+                    && frontend::lex::lex_tok_is(self->lex, "long")) {
                     if (self->type_append(out, cap, &n, "_Atomic(long)") != 0) return -1;
                     self->sup->lex_next();
                     continue;
                 }
-                if (self->lex->tok == T_ID
-                    && self->lex->tok_is("bool")) {
+                if (frontend::lex::lex_tok(self->lex) == T_ID
+                    && frontend::lex::lex_tok_is(self->lex, "bool")) {
                     if (self->type_append(out, cap, &n, "_Atomic(_Bool)") != 0) return -1;
                     self->sup->lex_next();
                     continue;
                 }
-                if (self->lex->tok == T_ID
-                    && self->lex->tok_is("void")) {
+                if (frontend::lex::lex_tok(self->lex) == T_ID
+                    && frontend::lex::lex_tok_is(self->lex, "void")) {
                     self->sup->lex_next();
-                    if (self->lex->tok == T_PUNCT
-                        && self->lex->tok_is("*")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                        && frontend::lex::lex_tok_is(self->lex, "*")) {
                         if (self->type_append(out, cap, &n, "_Atomic(void *)") != 0) return -1;
                         self->sup->lex_next();
                         continue;
@@ -524,23 +524,23 @@ impl ExprTypeParse for Expr {
                declaration entry -- global, local, field, parameter, typedef --
                picks it up without a node of its own. `_Atomic int` is the
                qualifier spelling and is accepted too. */
-            if (self->lex->tok == T_ID
-                && (self->lex->tok_is("_Alignas")
-                    || self->lex->tok_is("_Atomic"))) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->lex, "_Alignas")
+                    || frontend::lex::lex_tok_is(self->lex, "_Atomic"))) {
                 int need_paren, depth;
                 const char *word;
-                need_paren = (self->lex->tok_is("_Alignas"));
+                need_paren = (frontend::lex::lex_tok_is(self->lex, "_Alignas"));
                 word = need_paren ? "_Alignas" : "_Atomic";
                 if (self->type_append(out, cap, &n, word) != 0) return -1;
                 self->sup->lex_next();
-                if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
+                if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "(")) {
                     if (need_paren) return self->sup->fail("expected '(' after _Alignas");
                     continue;                 /* bare `_Atomic` is the qualifier */
                 }
                 depth = 0;
                 for (;;) {
                     char nbuf[64];
-                    if (self->lex->tok == T_EOF) {
+                    if (frontend::lex::lex_tok(self->lex) == T_EOF) {
                         if (need_paren) return self->sup->fail("unterminated _Alignas");
                         return self->sup->fail("unterminated _Atomic");
                     }
@@ -548,15 +548,15 @@ impl ExprTypeParse for Expr {
                        S1a-0 C2p-6: any other token is passed through as its
                        growable C string (never stored), so a type name between
                        the parentheses is not cut by the old 160-byte `tbuf`. */
-                    if (self->lex->tok == T_NUM && !self->lex->tokfloat) {
-                        snprintf(nbuf, sizeof nbuf, "%ld", self->lex->toknum);
+                    if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex)) {
+                        snprintf(nbuf, sizeof nbuf, "%ld", frontend::lex::lex_toknum(self->lex));
                         if (self->type_append(out, cap, &n, nbuf) != 0) return -1;
                     } else if (self->type_append(out, cap, &n,
-                                                 self->lex->tok_cstr()) != 0) {
+                                                 frontend::lex::lex_tok_cstr(self->lex)) != 0) {
                         return -1;
                     }
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) depth++;
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                         depth--;
                         if (depth == 0) {
                             self->sup->lex_next();
@@ -567,19 +567,19 @@ impl ExprTypeParse for Expr {
                 }
                 continue;
             }
-            if (self->lex->tok == T_ID && self->is_type_word(self->lex->tok_cstr())) {
-                if (self->lex->tok_is("struct")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && self->is_type_word(frontend::lex::lex_tok_cstr(self->lex))) {
+                if (frontend::lex::lex_tok_is(self->lex, "struct")) {
                     const char *sname;
                     self->sup->lex_next();
                     /* Phase 29: `struct Stack<int>` is the same type as
                        `Stack<int>`; the instance reader owns the spelling. */
-                    if (self->lex->tok == T_ID && frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0) {
+                    if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::sym::ct_tmpl_find(frontend::lex::lex_tok_cstr(self->lex), self->cur_unit) >= 0) {
                         if (self->parse_inst_type(out, cap) != 0) return -1;
                         n = (int)strlen(out);
                         continue;
                     }
                     if (self->type_append(out, cap, &n, "struct") != 0) return -1;
-                    if (self->lex->tok != T_ID) return self->sup->fail("expected a struct name");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a struct name");
                     sname = type_resolve_token(self);
                     if (!sname) return -1;
                     if (self->type_append(out, cap, &n, sname) != 0) return -1;
@@ -587,23 +587,23 @@ impl ExprTypeParse for Expr {
                     self->sup->lex_next();
                     continue;
                 }
-                if (self->type_append(out, cap, &n, self->lex->tok_cstr()) != 0) return -1;
-                if (self->lex->tok_is("enum")) {
+                if (self->type_append(out, cap, &n, frontend::lex::lex_tok_cstr(self->lex)) != 0) return -1;
+                if (frontend::lex::lex_tok_is(self->lex, "enum")) {
                     /* `enum Tag` keeps its keyword the way `struct Tag` does; the
                        tag joins the table under kind 5 (D-2) */
                     const char *sname;
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID) return self->sup->fail("expected an enum name");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected an enum name");
                     sname = type_resolve_token(self);
                     if (!sname) return -1;
                     if (self->type_append(out, cap, &n, sname) != 0) return -1;
                     if (self->sup->add_type(sname, 5) != 0) return -1;
-                } else if (self->lex->tok_is("union")) {
+                } else if (frontend::lex::lex_tok_is(self->lex, "union")) {
                     /* a union tag is mangled like a struct tag and joins the table
                        under kind 6 */
                     const char *sname;
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID) return self->sup->fail("expected a union name");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a union name");
                     sname = type_resolve_token(self);
                     if (!sname) return -1;
                     if (self->type_append(out, cap, &n, sname) != 0) return -1;
@@ -612,7 +612,7 @@ impl ExprTypeParse for Expr {
                 self->sup->lex_next();
                 continue;
             }
-            if (self->lex->tok == T_ID) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID) {
                 int ti;
                 const char *rname;
                 const char *iface;
@@ -620,24 +620,24 @@ impl ExprTypeParse for Expr {
                    still the current token; peek past it before consuming so a
                    plain name keeps the existing path below. */
                 {
-                    const char *qp = self->lex->src + self->lex->tokstart + self->lex->tokstr.len;
+                    const char *qp = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + frontend::lex::lex_tokstr_len(self->lex);
                     while (*qp == ' ' || *qp == '\t') qp++;
                     if (qp[0] == ':' && qp[1] == ':') {
                         const char *qn;
                         int qti;
-                        qn = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                         self->lex->tokstr.len);
+                        qn = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                         frontend::lex::lex_tokstr_len(self->lex));
                         if (!qn) return self->sup->fail("out of memory");
                         self->sup->lex_next();
                         for (;;) {
-                            if (self->lex->tok != T_PUNCT
-                                || !self->lex->tok_is("::")) break;
+                            if (frontend::lex::lex_tok(self->lex) != T_PUNCT
+                                || !frontend::lex::lex_tok_is(self->lex, "::")) break;
                             self->sup->lex_next();
-                            if (self->lex->tok != T_ID)
+                            if (frontend::lex::lex_tok(self->lex) != T_ID)
                                 return self->sup->fail("expected a type name after '::'");
                             qn = runtime::text::ct_intern_join(qn, "_");
                             if (qn) qn = runtime::text::ct_intern_join(
-                                             qn, self->lex->tok_cstr());
+                                             qn, frontend::lex::lex_tok_cstr(self->lex));
                             if (!qn) return self->sup->fail("out of memory");
                             self->sup->lex_next();
                         }
@@ -710,7 +710,7 @@ impl ExprTypeParse for Expr {
                     int gpi, gdone = 0;
                     for (gpi = 0; !gdone && gpi < self->in_generic_ntparam; gpi++) {
                         const char *gpn = self->in_generic_tparam[gpi];
-                        if (!gpn || !gpn[0] || !self->lex->tok_is(gpn)) continue;
+                        if (!gpn || !gpn[0] || !frontend::lex::lex_tok_is(self->lex, gpn)) continue;
                         if (self->type_append(out, cap, &n, gpn) != 0) return -1;
                         self->sup->lex_next();
                         gdone = 1;
@@ -723,8 +723,8 @@ impl ExprTypeParse for Expr {
                    name and the type reader must stop here. The alias maps to
                    the Box template in `parse_inst_type`, which records the one
                    warning for this use. */
-                if (self->lex->tok_is("box")) {
-                    const char *bp = self->lex->src + self->lex->tokstart + 3;
+                if (frontend::lex::lex_tok_is(self->lex, "box")) {
+                    const char *bp = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 3;
                     int bd = 0, bclosed = 0;
                     while (*bp == ' ' || *bp == '\t') bp++;
                     if (*bp == '<') {
@@ -746,7 +746,7 @@ impl ExprTypeParse for Expr {
                 }
                 /* Phase 29: `Name<arg[, arg]>` names one monomorphised instance
                    of a generic struct; the reader lives in `parse_inst_type`. */
-                if (frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0) {
+                if (frontend::sym::ct_tmpl_find(frontend::lex::lex_tok_cstr(self->lex), self->cur_unit) >= 0) {
                     if (self->parse_inst_type(out, cap) != 0) return -1;
                     n = (int)strlen(out);
                     continue;
@@ -756,32 +756,32 @@ impl ExprTypeParse for Expr {
                    reported "expected a field name". Name the real cause, and
                    refuse a bare builtin generic instead of emitting bad C. */
                 {
-                    const char *qp = self->lex->src + self->lex->tokstart
-                                     + self->lex->tokstr.len;
+                    const char *qp = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex)
+                                     + frontend::lex::lex_tokstr_len(self->lex);
                     while (*qp == ' ' || *qp == '\t') qp++;
-                    if (*qp == '<' && (self->lex->tok_is("Vec")
-                                       || self->lex->tok_is("Map")
-                                       || self->lex->tok_is("Option")
-                                       || self->lex->tok_is("Result"))) {
+                    if (*qp == '<' && (frontend::lex::lex_tok_is(self->lex, "Vec")
+                                       || frontend::lex::lex_tok_is(self->lex, "Map")
+                                       || frontend::lex::lex_tok_is(self->lex, "Option")
+                                       || frontend::lex::lex_tok_is(self->lex, "Result"))) {
                         return self->sup->fail(runtime::text::ct_internf(
                                  "unresolved generic type '%.*s' (is the builtin layer missing? set CT_CORE_DIR, or the legacy CT_STD_DIR)",
-                                 self->lex->tokstr.len, self->lex->tokstr.ptr));
+                                 frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)));
                     }
-                    if (self->lex->tok_is("Vec")
-                        || self->lex->tok_is("Map")
-                        || self->lex->tok_is("Option")
-                        || self->lex->tok_is("Result")) {
+                    if (frontend::lex::lex_tok_is(self->lex, "Vec")
+                        || frontend::lex::lex_tok_is(self->lex, "Map")
+                        || frontend::lex::lex_tok_is(self->lex, "Option")
+                        || frontend::lex::lex_tok_is(self->lex, "Result")) {
                         return self->sup->fail(runtime::text::ct_internf(
                                  "generic struct '%.*s' needs type arguments in a type position",
-                                 self->lex->tokstr.len, self->lex->tokstr.ptr));
+                                 frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)));
                     }
                 }
                 /* A visible type alias expands before any name resolution: the
                    alias is a compile-time synonym, so the type spelling (and
                    therefore the host key) is the underlying one. */
-                if (self->sym->find_type_alias(self->lex->tok_cstr()) >= 0) {
+                if (self->sym->find_type_alias(frontend::lex::lex_tok_cstr(self->lex)) >= 0) {
                     const char *etext;
-                    if (self->sym->expand_type_alias_text(self->lex->tok_cstr(), &etext) != 0)
+                    if (self->sym->expand_type_alias_text(frontend::lex::lex_tok_cstr(self->lex), &etext) != 0)
                         return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
                     if (self->type_append(out, cap, &n, etext) != 0) return -1;
                     self->sup->lex_next();
@@ -791,14 +791,14 @@ impl ExprTypeParse for Expr {
                    the left, so CT never infers one. `auto` is not a type name
                    here: refuse it instead of passing it through to `cc`, where
                    C99 would accept it as a storage class. */
-                if (self->lex->tok_is("auto"))
+                if (frontend::lex::lex_tok_is(self->lex, "auto"))
                     return self->sup->fail("'auto' is not a type in CT (write the type explicitly)");
                 /* S1a-0 C2o: once a type word has been read, a following name
                    longer than the old 160-byte row is the declarator, not a
                    second type word. Stop before the fixed `rname` lookup can
                    report "name is too long": the caller reads the whole token
                    into the symbol table. */
-                if (n > 0 && self->lex->tokstr.len >= MAX_TEXT) break;
+                if (n > 0 && frontend::lex::lex_tokstr_len(self->lex) >= MAX_TEXT) break;
                 rname = type_resolve_token(self);
                 if (!rname) return -1;
                 ti = frontend::sym::sym_type_find(self->sym, rname);
@@ -809,11 +809,11 @@ impl ExprTypeParse for Expr {
                     {
                         char apath[1024];
                         int aline = 0;
-                        if (self->sym->find_global_type_alias(self->lex->tok_cstr(), apath,
+                        if (self->sym->find_global_type_alias(frontend::lex::lex_tok_cstr(self->lex), apath,
                                                               sizeof apath, &aline) == 0) {
                             return self->sup->fail(runtime::text::ct_internf(
                                      "type alias '%s' is declared in %s:%d but this unit does not import it",
-                                     self->lex->tok_cstr(), apath, aline));
+                                     frontend::lex::lex_tok_cstr(self->lex), apath, aline));
                         }
                     }
                     /* A type name the unit has never seen (a typedef from a
@@ -831,14 +831,14 @@ impl ExprTypeParse for Expr {
                        `int Foo` keeps `Foo` as the declaration's name. */
                     if (self->sup->map_sig
                         && (n == 0 || type_only_qualifiers(out))) {
-                        if (!map_std_typedef(self->sup, self->lex->tok_cstr())) {
+                        if (!map_std_typedef(self->sup, frontend::lex::lex_tok_cstr(self->lex))) {
                             const char *umsg = runtime::text::ct_internf(
                                      "unknown type '%s' in a .m.ct trait signature; "
                                      "declare 'pub type %s = <C spelling>;' in this unit "
                                      "or include the header that typedefs it",
-                                     self->lex->tok_cstr(), self->lex->tok_cstr());
+                                     frontend::lex::lex_tok_cstr(self->lex), frontend::lex::lex_tok_cstr(self->lex));
                             if (!umsg) return self->sup->fail("out of memory");
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                 umsg, self->sup->mem->path);
                         }
                         if (self->type_append(out, cap, &n, rname) != 0) return -1;
@@ -903,8 +903,8 @@ impl ExprTypeParse for Expr {
                 self->sup->lex_next();
                 continue;
             }
-            if (!self->type_no_ptr && self->lex->tok == T_PUNCT
-                && self->lex->tok_is("*")) {
+            if (!self->type_no_ptr && frontend::lex::lex_tok(self->lex) == T_PUNCT
+                && frontend::lex::lex_tok_is(self->lex, "*")) {
                 if (self->type_append(out, cap, &n, "*") != 0) return -1;
                 self->sup->lex_next();
                 continue;
@@ -917,20 +917,20 @@ impl ExprTypeParse for Expr {
            (2b.4). A `(` that does not open `(*` is left alone: no other caller
            of `parse_type` can have one there. */
         if (!self->type_no_ptr
-            && self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+            && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
             int save_tok, save_line, save_srcline, save_bol;
             long save_num;
             size_t save_pos;
             const char *save_text_ptr; int save_text_len;
-            save_tok = self->lex->tok;
-            save_num = self->lex->toknum;
-            save_line = self->lex->tokline;
-            save_pos = self->lex->pos;
-            save_srcline = self->lex->line;
-            save_bol = self->lex->bol;
-            save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+            save_tok = frontend::lex::lex_tok(self->lex);
+            save_num = frontend::lex::lex_toknum(self->lex);
+            save_line = frontend::lex::lex_tokline(self->lex);
+            save_pos = frontend::lex::lex_pos(self->lex);
+            save_srcline = frontend::lex::lex_line(self->lex);
+            save_bol = frontend::lex::lex_bol(self->lex);
+            save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("*")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*")) {
                 /* S1a-0 C2p-4: the signature scratch is built as interned pool
                    texts, so a 2000-byte parameter type inside `(*)(...)` is not
                    cut at a 160-byte local. */
@@ -942,31 +942,31 @@ impl ExprTypeParse for Expr {
                 /* `int (**f)(int)` and `int (*(*f)(void))(int)` put a second
                    declarator where the name belongs: only one level is
                    supported, and the diagnostic says so (D-7). */
-                if (self->lex->tok == T_PUNCT
-                    && (self->lex->tok_is("*")
-                        || self->lex->tok_is("(")))
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                    && (frontend::lex::lex_tok_is(self->lex, "*")
+                        || frontend::lex::lex_tok_is(self->lex, "(")))
                     return self->sup->fail("nested function pointers are not supported");
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a name in the function-pointer declarator");
                 /* keep the name here: parsing the parameter list below calls
                    `parse_type` again, which clears `fnptr_name` */
-                dname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
+                dname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                     frontend::lex::lex_tokstr_len(self->lex));
                 if (!dname) return self->sup->fail("out of memory");
                 self->sup->lex_next();
                 /* dimensions sit inside the declarator, before the `)`: a
                    function-pointer array (`int (*tbl[2])(int)`) (D-5) */
-                while (self->lex->tok == T_PUNCT && self->lex->tok_is("[")) {
+                while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")) {
                     const char *dim;
                     int unsized;
                     unsized = 0;
                     self->sup->lex_next();
-                    if (self->lex->tok == T_NUM) {
-                        dim = runtime::text::ct_internf("[%ld]", self->lex->toknum);
-                    } else if (self->lex->tok == T_ID) {
-                        dim = runtime::text::ct_internf("[%.*s]", self->lex->tokstr.len,
-                                                        self->lex->tokstr.ptr);
-                    } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("]")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_NUM) {
+                        dim = runtime::text::ct_internf("[%ld]", frontend::lex::lex_toknum(self->lex));
+                    } else if (frontend::lex::lex_tok(self->lex) == T_ID) {
+                        dim = runtime::text::ct_internf("[%.*s]", frontend::lex::lex_tokstr_len(self->lex),
+                                                        frontend::lex::lex_tokstr_ptr(self->lex));
+                    } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]")) {
                         dim = "[]";
                         unsized = 1;
                     } else {
@@ -981,7 +981,7 @@ impl ExprTypeParse for Expr {
                 if (self->sup->expect(")") != 0) return -1;
                 if (self->sup->expect("(") != 0) return -1;
                 pn = 0;
-                if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
+                if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
                     for (;;) {
                         const char *pt;
                         const char *joiner;
@@ -989,7 +989,7 @@ impl ExprTypeParse for Expr {
                            other parameter (`int (*log)(const char *, ...)`), so
                            it is copied into the spelling; C requires a named
                            parameter before it, and it closes the list. */
-                        if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
+                        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
                             if (pn == 0 || strcmp(plist, "void") == 0)
                                 return self->sup->fail("a variadic function pointer needs a named parameter before '...'");
                             plist = runtime::text::ct_intern_join(plist, ", ...");
@@ -1000,13 +1000,13 @@ impl ExprTypeParse for Expr {
                         if (self->parse_type_text(&pt) != 0) return -1;
                         if (self->fnptr_state)
                             return self->sup->fail("nested function pointers are not supported");
-                        if (self->lex->tok == T_ID) self->sup->lex_next();
+                        if (frontend::lex::lex_tok(self->lex) == T_ID) self->sup->lex_next();
                         joiner = (pn > 0) ? ", " : "";
                         plist = runtime::text::ct_intern_join(plist, joiner);
                         if (plist) plist = runtime::text::ct_intern_join(plist, pt);
                         if (!plist) return self->sup->fail("out of memory");
                         pn++;
-                        if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                             self->sup->lex_next();
                             continue;
                         }
@@ -1024,13 +1024,13 @@ impl ExprTypeParse for Expr {
                 self->fnptr_dims = fdims;
                 self->fnptr_state = 1;
             } else {
-                self->lex->tok = save_tok;
-                self->lex->toknum = save_num;
-                self->lex->tokline = save_line;
-                self->lex->pos = save_pos;
-                self->lex->line = save_srcline;
-                self->lex->bol = save_bol;
-                self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+                frontend::lex::lex_set_tok(self->lex, save_tok);
+                frontend::lex::lex_set_toknum(self->lex, save_num);
+                frontend::lex::lex_set_tokline(self->lex, save_line);
+                frontend::lex::lex_set_pos(self->lex, save_pos);
+                frontend::lex::lex_set_line(self->lex, save_srcline);
+                frontend::lex::lex_set_bol(self->lex, save_bol);
+                frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
             }
         }
         if (n == 0) {
@@ -1038,12 +1038,12 @@ impl ExprTypeParse for Expr {
                writes the arrow on the declaration; name the shape instead of
                the generic "expected a type". */
             if (!self->type_no_ptr
-                && self->lex->tok == T_PUNCT && self->lex->tok_is("(")
+                && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
                 && functor_arrow_on_line(self))
                 return self->sup->fail("a functor type needs a '(A, B) => R' shape");
             return self->sup->fail(runtime::text::ct_internf(
-                "expected a type (tok %d '%.*s')", self->lex->tok,
-                self->lex->tokstr.len, self->lex->tokstr.ptr));
+                "expected a type (tok %d '%.*s')", frontend::lex::lex_tok(self->lex),
+                frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)));
         }
         return 0;
     }
@@ -1091,8 +1091,8 @@ impl ExprTypeParse for Expr {
             tname = g_expr_inst_override;
             g_expr_inst_override = 0;
         } else {
-            tname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            tname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!tname) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
@@ -1103,7 +1103,7 @@ impl ExprTypeParse for Expr {
         tp = frontend::sym::ct_tmpls(&tn);
         if (!tp || ti2 < 0) return self->sup->fail("internal: template row vanished");
         nt2 = tp[ti2].ntparams;
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is("<")) {
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "<")) {
             return self->sup->fail(runtime::text::ct_internf(
                      tp[ti2].is_adt
                          ? "generic ADT '%s' needs type arguments in a type position"
@@ -1120,8 +1120,8 @@ impl ExprTypeParse for Expr {
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
                 return self->sup->fail("a generic struct has too many type arguments");
             if (nargs == 0) {
-                pline = self->lex->tokline;
-                pcol = self->lex->tokstart - self->lex->lstart + 1;
+                pline = frontend::lex::lex_tokline(self->lex);
+                pcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             }
             self->inst_canon = "";
             self->type_depth++;
@@ -1139,11 +1139,11 @@ impl ExprTypeParse for Expr {
                elements by value and would outlive the view. Recognise the
                spelling before the generic-argument check so the diagnostic
                names the placement instead of "expected '>'". */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("[")) {
-                int gl = self->lex->tokline;
-                int gc = self->lex->tokstart - self->lex->lstart + 1;
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")) {
+                int gl = frontend::lex::lex_tokline(self->lex);
+                int gc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("]"))
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]"))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(gl, gc),
                         strcmp(tname, "Box") == 0
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
@@ -1178,7 +1178,7 @@ impl ExprTypeParse for Expr {
                     return self->sup->fail("out of memory");
             }
             nargs++;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                 self->sup->lex_next();
                 continue;
             }
@@ -1189,13 +1189,13 @@ impl ExprTypeParse for Expr {
            the first `>` closes this list and the cursor steps back one source
            character, so the closing `lex_next` re-reads the second `>` for the
            caller. The lexer itself is untouched. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(">>")) {
-            self->lex->tokstr.ptr = self->lex->src + self->lex->tokstart + 1;
-            self->lex->tokstr.len = 1;
-            self->lex->pos = self->lex->pos - 1;
-            self->lex->tokstart = self->lex->tokstart + 1;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">>")) {
+            frontend::lex::lex_set_tokstr_ptr(self->lex, frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 1);
+            frontend::lex::lex_set_tokstr_len(self->lex, 1);
+            frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) - 1);
+            frontend::lex::lex_set_tokstart(self->lex, frontend::lex::lex_tokstart(self->lex) + 1);
         }
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is(">"))
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, ">"))
             return self->sup->fail("expected '>' after the type arguments");
         self->sup->lex_next();
         if (nargs != nt2) {

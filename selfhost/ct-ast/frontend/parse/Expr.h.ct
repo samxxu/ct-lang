@@ -222,8 +222,8 @@ pub void expr_iter_pop(struct Expr *self);
    expression is left untouched; the classifier never consumes anything. */
 static int closure_ahead(struct Expr *self)
 {
-    const char *s = self->lex->src;
-    int i = self->lex->tokstart;
+    const char *s = frontend::lex::lex_src(self->lex);
+    int i = frontend::lex::lex_tokstart(self->lex);
     int depth = 0;
 
     if (s[i] != '(') return 0;
@@ -2485,7 +2485,7 @@ impl ExprOps for Expr {
            trait's method budget stays put. */
         left = self->parse_bitor();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("&&")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "&&")) {
             self->sup->lex_next();
             /* L44-4: the right operand is short-circuited, so an early return
                there would be skipped on some paths. */
@@ -2500,13 +2500,13 @@ impl ExprOps for Expr {
             (*runtime::arena::arena_node(self->arena, n)).aux = B_AND;
             left = n;
         }
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("||")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "||")) {
             self->sup->lex_next();
             self->try_ban++;
             right = self->parse_bitor();
             self->try_ban--;
             if (right < 0) return -1;
-            while (self->lex->tok == T_PUNCT && self->lex->tok_is("&&")) {
+            while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "&&")) {
                 self->sup->lex_next();
                 self->try_ban++;
                 inner = self->parse_bitor();
@@ -2526,7 +2526,7 @@ impl ExprOps for Expr {
             (*runtime::arena::arena_node(self->arena, n)).aux = B_OR;
             left = n;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("?")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "?")) {
             int a, b;
             /* L44-4: the condition is evaluated before either arm and an
                early return there would skip the arm selection. */
@@ -2556,17 +2556,17 @@ impl ExprOps for Expr {
            statement's own assignment (`x = 1;`) still goes through the statement
            layer, which is where AutoDrop keeps its bookkeeping. Parsing the right
            side here again makes the operator right-associative. */
-        if (self->assign_ok && self->lex->tok == T_PUNCT
-            && (self->lex->tok_is("=")
-                || self->lex->tok_is("+=") || self->lex->tok_is("-=")
-                || self->lex->tok_is("*=") || self->lex->tok_is("/=")
-                || self->lex->tok_is("%=") || self->lex->tok_is("&=")
-                || self->lex->tok_is("|=") || self->lex->tok_is("^=")
-                || self->lex->tok_is("<<=") || self->lex->tok_is(">>="))) {
+        if (self->assign_ok && frontend::lex::lex_tok(self->lex) == T_PUNCT
+            && (frontend::lex::lex_tok_is(self->lex, "=")
+                || frontend::lex::lex_tok_is(self->lex, "+=") || frontend::lex::lex_tok_is(self->lex, "-=")
+                || frontend::lex::lex_tok_is(self->lex, "*=") || frontend::lex::lex_tok_is(self->lex, "/=")
+                || frontend::lex::lex_tok_is(self->lex, "%=") || frontend::lex::lex_tok_is(self->lex, "&=")
+                || frontend::lex::lex_tok_is(self->lex, "|=") || frontend::lex::lex_tok_is(self->lex, "^=")
+                || frontend::lex::lex_tok_is(self->lex, "<<=") || frontend::lex::lex_tok_is(self->lex, ">>="))) {
             int op = 0, k2;
-            char oc = self->lex->tok_first();
-            int aline = self->lex->tokline;
-            int acol = self->lex->tokstart - self->lex->lstart + 1;
+            char oc = frontend::lex::lex_tok_first(self->lex);
+            int aline = frontend::lex::lex_tokline(self->lex);
+            int acol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             k2 = (*runtime::arena::arena_node(self->arena, left)).kind;
             /* P-7.2: a `const T[]` view is read-only; the check is here, not
                left to cc, so the diagnostic names the slice rule. */
@@ -2585,7 +2585,7 @@ impl ExprOps for Expr {
                 || self->container_subscript_kind(left) == 4) {
                 int cl = (*runtime::arena::arena_node(self->arena, left)).line;
                 int cc = (*runtime::arena::arena_node(self->arena, left)).num;
-                if (!self->lex->tok_is("="))
+                if (!frontend::lex::lex_tok_is(self->lex, "="))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                         "a custom subscript supports only '='; use set(k, v)",
                         self->sup->mem->path);
@@ -2670,10 +2670,10 @@ impl ExprOps for Expr {
 
         n = left;
         for (;;) {
-            if (!(self->lex->tok == T_ID && self->lex->tok_is("into")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "into")))
                 return n;
-            line = self->lex->tokline;
-            col = self->lex->tokstart - self->lex->lstart + 1;
+            line = frontend::lex::lex_tokline(self->lex);
+            col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             if (!allow) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "'into' block is not allowed here", self->sup->mem->path);
@@ -2727,7 +2727,7 @@ impl ExprOps for Expr {
                 }
             }
             self->sup->lex_next();
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{"))) {
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))) {
                 self->sup->fail("expected '{' after 'into'");
                 return -1;
             }
@@ -2735,13 +2735,13 @@ impl ExprOps for Expr {
             if (n < 0) return -1;
             /* a suffix after the block belongs to the whole expression:
                `cfg into { … }.port` reads the promoted receiver's port */
-            if (self->lex->tok == T_PUNCT
-                && (self->lex->tok_is(".")
-                    || self->lex->tok_is("->")
-                    || self->lex->tok_is("[")
-                    || self->lex->tok_is("(")
-                    || self->lex->tok_is("++")
-                    || self->lex->tok_is("--"))) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                && (frontend::lex::lex_tok_is(self->lex, ".")
+                    || frontend::lex::lex_tok_is(self->lex, "->")
+                    || frontend::lex::lex_tok_is(self->lex, "[")
+                    || frontend::lex::lex_tok_is(self->lex, "(")
+                    || frontend::lex::lex_tok_is(self->lex, "++")
+                    || frontend::lex::lex_tok_is(self->lex, "--"))) {
                 self->postfix_seed = n;
                 n = self->parse_postfix();
                 if (n < 0) return -1;
@@ -2835,7 +2835,7 @@ impl ExprOps for Expr {
 
         left = self->parse_bxor();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("|")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "|")) {
             self->sup->lex_next();
             right = self->parse_bxor();
             if (right < 0) return -1;
@@ -2856,7 +2856,7 @@ impl ExprOps for Expr {
 
         left = self->parse_bitand();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("^")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "^")) {
             self->sup->lex_next();
             right = self->parse_bitand();
             if (right < 0) return -1;
@@ -2877,7 +2877,7 @@ impl ExprOps for Expr {
 
         left = self->parse_cmp();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("&")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "&")) {
             self->sup->lex_next();
             right = self->parse_cmp();
             if (right < 0) return -1;
@@ -2898,9 +2898,9 @@ impl ExprOps for Expr {
 
         left = self->parse_add();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT
-               && (self->lex->tok_is("<<") || self->lex->tok_is(">>"))) {
-            op = (self->lex->tok_first() == '<') ? B_SHL : B_SHR;
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT
+               && (frontend::lex::lex_tok_is(self->lex, "<<") || frontend::lex::lex_tok_is(self->lex, ">>"))) {
+            op = (frontend::lex::lex_tok_first(self->lex) == '<') ? B_SHL : B_SHR;
             self->sup->lex_next();
             right = self->parse_add();
             if (right < 0) return -1;
@@ -2921,14 +2921,14 @@ impl ExprOps for Expr {
 
         left = self->parse_shift();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT) {
             op = 0;
-            if (self->lex->tok_is("<")) op = B_LT;
-            else if (self->lex->tok_is(">")) op = B_GT;
-            else if (self->lex->tok_is("<=")) op = B_LE;
-            else if (self->lex->tok_is(">=")) op = B_GE;
-            else if (self->lex->tok_is("==")) op = B_EQ;
-            else if (self->lex->tok_is("!=")) op = B_NE;
+            if (frontend::lex::lex_tok_is(self->lex, "<")) op = B_LT;
+            else if (frontend::lex::lex_tok_is(self->lex, ">")) op = B_GT;
+            else if (frontend::lex::lex_tok_is(self->lex, "<=")) op = B_LE;
+            else if (frontend::lex::lex_tok_is(self->lex, ">=")) op = B_GE;
+            else if (frontend::lex::lex_tok_is(self->lex, "==")) op = B_EQ;
+            else if (frontend::lex::lex_tok_is(self->lex, "!=")) op = B_NE;
             if (op == 0) break;
             self->sup->lex_next();
             right = self->parse_shift();
@@ -2950,13 +2950,13 @@ impl ExprOps for Expr {
 
         left = self->parse_mul();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT && (self->lex->tok_is("+") || self->lex->tok_is("-"))) {
-            op = (self->lex->tok_first() == '+') ? B_ADD : B_SUB;
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "+") || frontend::lex::lex_tok_is(self->lex, "-"))) {
+            op = (frontend::lex::lex_tok_first(self->lex) == '+') ? B_ADD : B_SUB;
             self->sup->lex_next();
             right = self->parse_mul();
             if (right < 0) return -1;
             if (bind_conv_arith(self, left, right,
-                                runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1)) != 0)
+                                runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1)) != 0)
                 return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
@@ -2975,16 +2975,16 @@ impl ExprOps for Expr {
 
         left = self->parse_unary();
         if (left < 0) return -1;
-        while (self->lex->tok == T_PUNCT && (self->lex->tok_is("*")
-               || self->lex->tok_is("/") || self->lex->tok_is("%"))) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "*")
+               || frontend::lex::lex_tok_is(self->lex, "/") || frontend::lex::lex_tok_is(self->lex, "%"))) {
             op = B_MUL;
-            if (self->lex->tok_first() == '/') op = B_DIV;
-            else if (self->lex->tok_first() == '%') op = B_MOD;
+            if (frontend::lex::lex_tok_first(self->lex) == '/') op = B_DIV;
+            else if (frontend::lex::lex_tok_first(self->lex) == '%') op = B_MOD;
             self->sup->lex_next();
             right = self->parse_unary();
             if (right < 0) return -1;
             if (bind_conv_arith(self, left, right,
-                                runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1)) != 0)
+                                runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1)) != 0)
                 return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
@@ -3006,23 +3006,23 @@ impl ExprOps for Expr {
            may not import (a cycle), so the parser's hook is asked twice: once
            for the `match (...) {` lookahead, once for the reader. A bare
            `match(x)` call or a variable named `match` keeps the old path. */
-        if (self->lex->tok == T_ID && self->lex->tok_is("match")
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "match")
             && self->st_hook != 0 && self->st_hook(3, 0) != 0)
             return self->st_hook(2, 0);
 
-        if (self->lex->tok == T_ID && (self->lex->tok_is("sizeof")
-                                       || self->lex->tok_is("_Alignof")
-                                       || self->lex->tok_is("alignof"))) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && (frontend::lex::lex_tok_is(self->lex, "sizeof")
+                                       || frontend::lex::lex_tok_is(self->lex, "_Alignof")
+                                       || frontend::lex::lex_tok_is(self->lex, "alignof"))) {
             const char *tbuf;
             int kind, rc;
             int sline, scol;
             /* 1 = sizeof, 2 = C11 `_Alignof`, 4 = `alignof` (stdalign.h) */
-            kind = self->lex->tok_is("sizeof") ? 1
-                   : self->lex->tok_is("_Alignof") ? 2 : 4;
-            sline = self->lex->tokline;
-            scol = self->lex->tokstart - self->lex->lstart + 1;
+            kind = frontend::lex::lex_tok_is(self->lex, "sizeof") ? 1
+                   : frontend::lex::lex_tok_is(self->lex, "_Alignof") ? 2 : 4;
+            sline = frontend::lex::lex_tokline(self->lex);
+            scol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
                 && self->next_is_type_name()) {
                 self->sup->lex_next();
                 if (self->parse_type_text(&tbuf) != 0) return -1;
@@ -3067,17 +3067,17 @@ impl ExprOps for Expr {
         /* `(params) => expr` opens a closure literal. The check runs before
            the cast branch: a typed parameter list starts with a type word, so
            `next_is_type_name` would otherwise read `(int x)` as a cast. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
             && closure_ahead(self))
             return self->parse_closure();
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
             && self->next_is_type_name()) {
             const char *tbuf;
             int cline, ccol;
             /* The diagnostic points at the cast's `(`; the type reader moves
                the cursor past it. */
-            cline = self->lex->tokline;
-            ccol = self->lex->tokstart - self->lex->lstart + 1;
+            cline = frontend::lex::lex_tokline(self->lex);
+            ccol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
             if (self->parse_type_text(&tbuf) != 0) return -1;
             if (self->sup->expect(")") != 0) return -1;
@@ -3085,7 +3085,7 @@ impl ExprOps for Expr {
                a declaration initialiser, and the emitter adds the vptr items a
                trait-carrying struct needs. A postfix suffix still applies, so
                the node rides through `postfix_seed` instead of returning here. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                 /* a compound literal's braces go to the arena string pool for the
                    same reason a declaration initialiser does (`aux = 1`,
                    `num` = offset) */
@@ -3100,8 +3100,8 @@ impl ExprOps for Expr {
                 {
                     /* SH-115: a compound literal is a struct brace
                        initializer too; judge its literal items. */
-                    int bl = self->lex->tokline;
-                    int bc = self->lex->tokstart - self->lex->lstart + 1;
+                    int bl = frontend::lex::lex_tokline(self->lex);
+                    int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     if (self->sup->init_raw(&raw) != 0) return -1;
                     if (self->sup->raw_method_call(raw))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
@@ -3156,9 +3156,9 @@ impl ExprOps for Expr {
         /* prefix `++` / `--`: the same increment as the postfix form, but the
            value is the updated one (D-9 of this batch). It binds like the other
            unary operators, so `s[--n]` and `*--p` work as in C. */
-        if (self->lex->tok == T_PUNCT && (self->lex->tok_is("++")
-                                          || self->lex->tok_is("--"))) {
-            int pre = (self->lex->tok_first() == '+') ? P_INC : P_DEC;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "++")
+                                          || frontend::lex::lex_tok_is(self->lex, "--"))) {
+            int pre = (frontend::lex::lex_tok_first(self->lex) == '+') ? P_INC : P_DEC;
             self->sup->lex_next();
             e = self->parse_unary();
             if (e < 0) return -1;
@@ -3175,9 +3175,9 @@ impl ExprOps for Expr {
             (*runtime::arena::arena_node(self->arena, n)).aux = pre;
             return n;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("-")) op = U_NEG;
-        else if (self->lex->tok == T_PUNCT && self->lex->tok_is("!")) op = U_NOT;
-        else if (self->lex->tok == T_PUNCT && self->lex->tok_is("~")) op = U_BNOT;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "-")) op = U_NEG;
+        else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "!")) op = U_NOT;
+        else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "~")) op = U_BNOT;
         if (op != 0) {
             self->sup->lex_next();
             e = self->parse_unary();
@@ -3188,7 +3188,7 @@ impl ExprOps for Expr {
             (*runtime::arena::arena_node(self->arena, n)).aux = op;
             return n;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("&")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "&")) {
             int save;
             self->sup->lex_next();
             save = self->fnval_ok;
@@ -3208,7 +3208,7 @@ impl ExprOps for Expr {
             (*runtime::arena::arena_node(self->arena, n)).a = e;
             return n;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("*")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*")) {
             self->sup->lex_next();
             e = self->parse_unary();
             if (e < 0) return -1;
@@ -3296,28 +3296,28 @@ impl ExprOps for Expr {
             if (n < 0) return -1;
         }
         for (;;) {
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("$")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "$")) {
                 n = pf_dollar(self, n);
                 if (n < 0) return -1;
                 continue;
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("[")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")) {
                 n = pf_subscript(self, n);
                 if (n < 0) return -1;
                 continue;
             }
-            if (self->lex->tok == T_PUNCT && (self->lex->tok_is(".")
-                                     || self->lex->tok_is("->"))) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, ".")
+                                     || frontend::lex::lex_tok_is(self->lex, "->"))) {
                 n = pf_member(self, n);
                 if (n < 0) return -1;
                 continue;
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
                 n = pf_callptr(self, n);
                 if (n < 0) return -1;
                 continue;
             }
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is("?")) {
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "?")) {
         int qline, qcol;
         const char *qty;
         int qad = 0;
@@ -3327,19 +3327,19 @@ impl ExprOps for Expr {
            (T1), so the lookahead never consumes. */
         okind = self->opt_suffix_kind();
         if (okind != 0) {
-            oline = self->lex->tokline;
-            ocol = self->lex->tokstart - self->lex->lstart + 1;
+            oline = frontend::lex::lex_tokline(self->lex);
+            ocol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();      /* the `?` */
             if (okind == 1) {
                 self->sup->lex_next();  /* the `.` */
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a field name after '?.'");
-                fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
+                fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                     frontend::lex::lex_tokstr_len(self->lex));
                 if (!fname) return self->sup->fail("out of memory");
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT
-                    && self->lex->tok_is("("))
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                    && frontend::lex::lex_tok_is(self->lex, "("))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(oline, ocol),
                         "optional method calls are not supported; assign the receiver to a variable first",
                         self->sup->mem->path);
@@ -3358,8 +3358,8 @@ impl ExprOps for Expr {
             continue;
         }
         if (!self->q_suffix_ahead()) break;
-        qline = self->lex->tokline;
-        qcol = self->lex->tokstart - self->lex->lstart + 1;
+        qline = frontend::lex::lex_tokline(self->lex);
+        qcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         /* L44-4: the expansion returns from the function, so a `?`
            inside an unevaluated / condition position or a deferred
            body would change control flow; a file-scope `?` has no
@@ -3394,7 +3394,7 @@ impl ExprOps for Expr {
     }
             break;
         }
-        if (self->lex->tok == T_PUNCT && (self->lex->tok_is("++") || self->lex->tok_is("--"))) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "++") || frontend::lex::lex_tok_is(self->lex, "--"))) {
             int k;
             if (is_range_index(self->arena, n))
                 return self->sup->fail("the range index '$' is not a variable");
@@ -3409,7 +3409,7 @@ impl ExprOps for Expr {
             m = self->sup->new_node(N_POST);
             if (m < 0) return -1;
             (*runtime::arena::arena_node(self->arena, m)).a = n;
-            (*runtime::arena::arena_node(self->arena, m)).aux = (self->lex->tok_first() == '+') ? P_INC : P_DEC;
+            (*runtime::arena::arena_node(self->arena, m)).aux = (frontend::lex::lex_tok_first(self->lex) == '+') ? P_INC : P_DEC;
             self->sup->lex_next();
             return m;
         }
@@ -3431,25 +3431,25 @@ impl ExprOps for Expr {
         /* PH-81 S1b: `new T { ... }` builds a `Box<T>`; `new` stays an
            ordinary identifier everywhere else (contextual keyword). */
         if (self->new_ahead()) return self->parse_new_expr();
-        if (self->lex->tok == T_ID && self->lex->tok_is("_Generic"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "_Generic"))
             return pp_generic(self);
-        if (self->lex->tok == T_NUM) return pp_number(self);
-        if (self->lex->tok == T_STR) return pp_string(self);
-        if (self->lex->tok == T_ID && self->lex->tok_is("offsetof")
+        if (frontend::lex::lex_tok(self->lex) == T_NUM) return pp_number(self);
+        if (frontend::lex::lex_tok(self->lex) == T_STR) return pp_string(self);
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "offsetof")
             && self->offsetof_ahead())
             return pp_offsetof(self);
-        if (self->lex->tok == T_ID && self->lex->tok_is("va_arg")
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "va_arg")
             && self->offsetof_ahead())
             return pp_va_arg(self);
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("$"))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "$"))
             return pp_dollar(self);
-        if (self->lex->tok == T_ID) return pp_ident(self);
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+        if (frontend::lex::lex_tok(self->lex) == T_ID) return pp_ident(self);
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
             return pp_paren(self);
         /* Phase 30 S4: a leading `.name` inside an `into` block is the
            receiver's field or method. */
-        if (self->into_node >= 0 && self->lex->tok == T_PUNCT
-            && self->lex->tok_is("."))
+        if (self->into_node >= 0 && frontend::lex::lex_tok(self->lex) == T_PUNCT
+            && frontend::lex::lex_tok_is(self->lex, "."))
             return pp_into_self(self);
         return self->sup->fail("expected an expression");
     }
@@ -3511,12 +3511,12 @@ impl ExprOps for Expr {
         if (!seg[0]) { rc = self->sup->fail("out of memory"); goto done; }
         nseg = 1;
         for (;;) {
-            if (self->lex->tok != T_PUNCT || !self->lex->tok_is("::")) {
+            if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "::")) {
                 rc = self->sup->fail("expected '::'");
                 goto done;
             }
             self->sup->lex_next();
-            if (self->lex->tok != T_ID) {
+            if (frontend::lex::lex_tok(self->lex) != T_ID) {
                 rc = self->sup->fail("expected a name after '::'");
                 goto done;
             }
@@ -3534,12 +3534,12 @@ impl ExprOps for Expr {
                 self->qsegcap = ncap;
                 seg = grown;
             }
-            seg[nseg] = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
+            seg[nseg] = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                     frontend::lex::lex_tokstr_len(self->lex));
             if (!seg[nseg]) { rc = self->sup->fail("out of memory"); goto done; }
             nseg++;
             self->sup->lex_next();
-            if (self->lex->tok != T_PUNCT || !self->lex->tok_is("::")) break;
+            if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "::")) break;
         }
         /* the qualifier: every segment but the last, joined with '_' */
         for (i = 0; i < nseg - 1; i++) {
@@ -3560,13 +3560,13 @@ impl ExprOps for Expr {
         if (strncmp(qpath, "core_utf16_", 11) == 0) {
             memmove(qpath, qpath + 11, strlen(qpath + 11) + 1);
         }
-        is_call = (self->lex->tok == T_PUNCT && self->lex->tok_is("("));
+        is_call = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("));
         /* A static trait from a `.m.ct` unit: `host::Trait.method(...)`. The
            qualified C spelling names the trait; the source host path is what
            the emitter matches the map against. A static trait has no iface, so
            only a `.` here is legal. */
-        if (!is_call && nseg >= 2 && self->lex->tok == T_PUNCT
-            && self->lex->tok_is(".")) {
+        if (!is_call && nseg >= 2 && frontend::lex::lex_tok(self->lex) == T_PUNCT
+            && frontend::lex::lex_tok_is(self->lex, ".")) {
             char *tq = 0;
             int tqcap = 0, st = -1;
             if (tool::sh::ct_text_fmt(&tq, 64, "%s_%s", qpath, seg[nseg - 1]) == 0) {
@@ -3804,7 +3804,7 @@ impl ExprOps for Expr {
 
         if (self->sup->expect("(") != 0) return -1;
         base = self->narg_pos;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
             self->sup->lex_next();
             self->arg_base = base;
             return 0;
@@ -3813,8 +3813,8 @@ impl ExprOps for Expr {
         tail = -1;
         k = 0;
         for (;;) {
-            int aline = self->lex->tokline;
-            int acol = self->lex->tokstart - self->lex->lstart + 1;
+            int aline = frontend::lex::lex_tokline(self->lex);
+            int acol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             /* the frame grows before the argument is parsed, so a nested
                call appends after this slot instead of over the earlier ones */
             if (ensure_arg_capacity(self, base + k + 1) != 0) return -1;
@@ -3829,7 +3829,7 @@ impl ExprOps for Expr {
             if (tail < 0) first = e;
             else (*runtime::arena::arena_node(self->arena, tail)).next = e;
             tail = e;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                 self->sup->lex_next();
                 continue;
             }
@@ -3912,22 +3912,22 @@ static int pp_generic(struct Expr *self)
         if (self->arena->str_put(gname[k]) != 0)
             return self->sup->fail("string pool is full");
     self->sup->lex_next();
-    if (self->lex->tok != T_PUNCT || !self->lex->tok_is("("))
+    if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "("))
         return self->sup->fail("expected '(' after _Generic");
     depth = 0;
     prev_tag = 0;
     for (;;) {
         const char *tbuf;
         int m;
-        if (self->lex->tok == T_EOF) return self->sup->fail("unterminated _Generic");
+        if (frontend::lex::lex_tok(self->lex) == T_EOF) return self->sup->fail("unterminated _Generic");
         if (self->arena->str_put(' ') != 0)
             return self->sup->fail("string pool is full");
         /* an integer token keeps its value, not its spelling */
-        if (self->lex->tok == T_NUM && !self->lex->tokfloat)
-            tbuf = runtime::text::ct_internf("%ld", self->lex->toknum);
+        if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex))
+            tbuf = runtime::text::ct_internf("%ld", frontend::lex::lex_toknum(self->lex));
         else
-            tbuf = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            tbuf = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
         if (!tbuf) return self->sup->fail("out of memory");
         /* the body is copied verbatim, so a bare type parameter here
            would reach the output as an undeclared name; refuse it
@@ -3940,8 +3940,8 @@ static int pp_generic(struct Expr *self)
         for (m = 0; tbuf[m]; m++)
             if (self->arena->str_put(tbuf[m]) != 0)
                 return self->sup->fail("string pool is full");
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) depth++;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
             depth--;
             if (depth == 0) {
                 self->sup->lex_next();
@@ -3961,26 +3961,26 @@ static int pp_number(struct Expr *self)
     int n, nu, nl, sl;
     /* SEC-21/F19a: the scanner saturates at LONG_MAX; a value that did
        not fit is a diagnostic, never a silently clipped constant. */
-    if (!self->lex->tokfloat && self->lex->tokovf)
+    if (!frontend::lex::lex_tokfloat(self->lex) && frontend::lex::lex_tokovf(self->lex))
         return self->sup->fail("an integer literal is too large for 'long'");
     /* an integer keeps its value (`long`, emitted in decimal); a
        floating literal keeps its spelling, since neither the value nor
        the `f` / `L` suffix survives a `long` */
-    n = self->sup->new_node(self->lex->tokfloat ? N_FNUM : N_NUM);
+    n = self->sup->new_node(frontend::lex::lex_tokfloat(self->lex) ? N_FNUM : N_NUM);
     if (n < 0) return -1;
-    if (self->lex->tokfloat) {
-            (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+    if (frontend::lex::lex_tokfloat(self->lex)) {
+            (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
             if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
     }
     else {
-        (*runtime::arena::arena_node(self->arena, n)).num = self->lex->toknum;
+        (*runtime::arena::arena_node(self->arena, n)).num = frontend::lex::lex_toknum(self->lex);
         /* An integer suffix is spelling, not value: `U` may appear once
            and `L` twice, and the emitted form always orders them U then
            L (`uLL`, `LLu`, `lL` all become `ULL` / `LL`). */
         nu = 0;
         nl = 0;
-        for (sl = 0; sl < self->lex->toksuffix.len; sl++) {
-            char sfx = self->lex->toksuffix.ptr[sl];
+        for (sl = 0; sl < frontend::lex::lex_toksuffix_len(self->lex); sl++) {
+            char sfx = frontend::lex::lex_toksuffix_ptr(self->lex)[sl];
             if (sfx == 'u' || sfx == 'U') nu++;
             else nl++;
         }
@@ -4004,17 +4004,17 @@ static int pp_string(struct Expr *self)
     /* LANG-32 S2: the node's `num` is the string-pool offset, so the
        source column the template diagnostics point at rides in `attr`
        (a slot no string-literal reader uses). */
-    int col0 = self->lex->tokstart - self->lex->lstart + 1;
+    int col0 = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     n = self->sup->new_node(N_STR);
     if (n < 0) return -1;
     /* adjacent literals concatenate; they are copied into the pool so the
        joined string is not limited by MAX_TEXT */
-    while (self->lex->tok == T_STR) {
+    while (frontend::lex::lex_tok(self->lex) == T_STR) {
         int m = 0;
-        if (self->lex->toktrunc)
+        if (frontend::lex::lex_toktrunc(self->lex))
             return self->sup->fail("string literal exceeds 65536 bytes; split it");
-        while (m < self->lex->tokstr.len) {
-            if (self->arena->str_put((unsigned char)self->lex->tokstr.ptr[m]) != 0)
+        while (m < frontend::lex::lex_tokstr_len(self->lex)) {
+            if (self->arena->str_put((unsigned char)frontend::lex::lex_tokstr_ptr(self->lex)[m]) != 0)
                 return self->sup->fail("string pool is full");
             m++;
         }
@@ -4040,9 +4040,9 @@ static int pp_offsetof(struct Expr *self)
     if (self->sup->expect("(") != 0) return -1;
     if (self->parse_type_text(&tbuf) != 0) return -1;
     if (self->sup->expect(",") != 0) return -1;
-    if (self->lex->tok != T_ID) return self->sup->fail("expected a field name");
-    fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                         self->lex->tokstr.len);
+    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a field name");
+    fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                         frontend::lex::lex_tokstr_len(self->lex));
     if (!fname) return self->sup->fail("out of memory");
     /* Phase 26 fix (SH-62): a type parameter has no field list here;
        the instance emission substitutes `T` and C checks the field. */
@@ -4136,23 +4136,23 @@ static int pp_dollar(struct Expr *self)
 static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
 {
     int args;
-    if ((frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0
-         || (self->lex->tok_is("box")
+    if ((frontend::sym::ct_tmpl_find(frontend::lex::lex_tok_cstr(self->lex), self->cur_unit) >= 0
+         || (frontend::lex::lex_tok_is(self->lex, "box")
              && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0))
         && self->static_call_ahead()) {
         const char *ibase;
         const char *sm;
         int mn;
         if (self->parse_inst_type_text(&ibase) != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("::")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")))
             return self->sup->fail("expected '::' after the instance type");
         self->sup->lex_next();
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
-        sm = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                          self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
+        sm = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                          frontend::lex::lex_tokstr_len(self->lex));
         if (!sm) return self->sup->fail("out of memory");
         self->sup->lex_next();
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("(")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")))
             return self->sup->fail("a static method call needs an argument list");
         args = self->parse_args();
         if (args < 0) return -1;
@@ -4240,8 +4240,8 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
         const char *sres2;
         const char *sqn2;
         int sres2_is_type = 0;
-        sres2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                             self->lex->tokstr.len);
+        sres2 = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!sres2) return self->sup->fail("out of memory");
         if (frontend::sym::sym_adt_find_struct(self->sym, sres2) < 0) {
             sqn2 = frontend::sym::sym_type_resolve_text(self->sym, sres2);
@@ -4260,28 +4260,28 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
         const char *stext2;
         int stext2_len;
         const char *ssuf2_ptr; int ssuf2_len;
-        sp2 = self->lex->pos; sbol2 = self->lex->bol;
-        stok2 = self->lex->tok; snum2 = self->lex->toknum;
-        sline2 = self->lex->line; stokline2 = self->lex->tokline;
-        sstart2 = self->lex->tokstart; slstart2 = self->lex->lstart;
-        sfloat2 = self->lex->tokfloat; strunc2 = self->lex->toktrunc;
-        stext2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                              self->lex->tokstr.len);
+        sp2 = frontend::lex::lex_pos(self->lex); sbol2 = frontend::lex::lex_bol(self->lex);
+        stok2 = frontend::lex::lex_tok(self->lex); snum2 = frontend::lex::lex_toknum(self->lex);
+        sline2 = frontend::lex::lex_line(self->lex); stokline2 = frontend::lex::lex_tokline(self->lex);
+        sstart2 = frontend::lex::lex_tokstart(self->lex); slstart2 = frontend::lex::lex_lstart(self->lex);
+        sfloat2 = frontend::lex::lex_tokfloat(self->lex); strunc2 = frontend::lex::lex_toktrunc(self->lex);
+        stext2 = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                              frontend::lex::lex_tokstr_len(self->lex));
         if (!stext2) return self->sup->fail("out of memory");
-        stext2_len = self->lex->tokstr.len;
-        ssuf2_ptr = self->lex->toksuffix.ptr; ssuf2_len = self->lex->toksuffix.len;
+        stext2_len = frontend::lex::lex_tokstr_len(self->lex);
+        ssuf2_ptr = frontend::lex::lex_toksuffix_ptr(self->lex); ssuf2_len = frontend::lex::lex_toksuffix_len(self->lex);
         self->sup->lex_next();   /* the struct name */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".")) {
             self->sup->lex_next();
-            if (self->lex->tok == T_ID) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID) {
                 const char *sibase;
                 const char *sm2;
                 int mn2;
-                sm2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                   self->lex->tokstr.len);
+                sm2 = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                   frontend::lex::lex_tokstr_len(self->lex));
                 if (!sm2) return self->sup->fail("out of memory");
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
                     sibase = runtime::text::ct_internf("struct %s", sres2);
                     if (!sibase) return self->sup->fail("out of memory");
                     args = self->parse_args();
@@ -4338,14 +4338,14 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
             }
         }
         /* not a static call: rewind so the variable path handles it */
-        self->lex->pos = sp2; self->lex->bol = sbol2;
-        self->lex->tok = stok2; self->lex->toknum = snum2;
-        self->lex->line = sline2; self->lex->tokline = stokline2;
-        self->lex->tokstart = sstart2; self->lex->lstart = slstart2;
-        self->lex->tokfloat = sfloat2; self->lex->toktrunc = strunc2;
-        self->lex->tokstr.ptr = self->lex->src + sstart2;
-        self->lex->tokstr.len = stext2_len;
-        self->lex->toksuffix.ptr = ssuf2_ptr; self->lex->toksuffix.len = ssuf2_len;
+        frontend::lex::lex_set_pos(self->lex, sp2); frontend::lex::lex_set_bol(self->lex, sbol2);
+        frontend::lex::lex_set_tok(self->lex, stok2); frontend::lex::lex_set_toknum(self->lex, snum2);
+        frontend::lex::lex_set_line(self->lex, sline2); frontend::lex::lex_set_tokline(self->lex, stokline2);
+        frontend::lex::lex_set_tokstart(self->lex, sstart2); frontend::lex::lex_set_lstart(self->lex, slstart2);
+        frontend::lex::lex_set_tokfloat(self->lex, sfloat2); frontend::lex::lex_set_toktrunc(self->lex, strunc2);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, frontend::lex::lex_src(self->lex) + sstart2);
+        frontend::lex::lex_set_tokstr_len(self->lex, stext2_len);
+        frontend::lex::lex_set_toksuffix_ptr(self->lex, ssuf2_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, ssuf2_len);
         } else if (sres2_is_type) {
             /* LANG-7: the receiver names a declared type (typedef, enum,
                trait) but not a struct with static methods. The variable
@@ -4360,34 +4360,34 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
             const char *tm2;
             const char *ttext2_ptr; int ttext2_len;
             const char *tsuf2_ptr; int tsuf2_len;
-            tp2 = self->lex->pos; tbol2 = self->lex->bol;
-            ttok2 = self->lex->tok; tnum2 = self->lex->toknum;
-            tline2 = self->lex->line; ttokline2 = self->lex->tokline;
-            tstart2 = self->lex->tokstart; tlstart2 = self->lex->lstart;
-            tfloat2 = self->lex->tokfloat; ttrunc2 = self->lex->toktrunc;
-            ttext2_ptr = self->lex->tokstr.ptr; ttext2_len = self->lex->tokstr.len;
-            tsuf2_ptr = self->lex->toksuffix.ptr; tsuf2_len = self->lex->toksuffix.len;
+            tp2 = frontend::lex::lex_pos(self->lex); tbol2 = frontend::lex::lex_bol(self->lex);
+            ttok2 = frontend::lex::lex_tok(self->lex); tnum2 = frontend::lex::lex_toknum(self->lex);
+            tline2 = frontend::lex::lex_line(self->lex); ttokline2 = frontend::lex::lex_tokline(self->lex);
+            tstart2 = frontend::lex::lex_tokstart(self->lex); tlstart2 = frontend::lex::lex_lstart(self->lex);
+            tfloat2 = frontend::lex::lex_tokfloat(self->lex); ttrunc2 = frontend::lex::lex_toktrunc(self->lex);
+            ttext2_ptr = frontend::lex::lex_tokstr_ptr(self->lex); ttext2_len = frontend::lex::lex_tokstr_len(self->lex);
+            tsuf2_ptr = frontend::lex::lex_toksuffix_ptr(self->lex); tsuf2_len = frontend::lex::lex_toksuffix_len(self->lex);
             tm2 = "";
             self->sup->lex_next();   /* the type name */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".")) {
                 self->sup->lex_next();
-                if (self->lex->tok == T_ID) {
-                    tm2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                       self->lex->tokstr.len);
+                if (frontend::lex::lex_tok(self->lex) == T_ID) {
+                    tm2 = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                       frontend::lex::lex_tokstr_len(self->lex));
                     if (!tm2) return self->sup->fail("out of memory");
                     self->sup->lex_next();
-                    if (!(self->lex->tok == T_PUNCT
-                          && self->lex->tok_is("(")))
+                    if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT
+                          && frontend::lex::lex_tok_is(self->lex, "(")))
                         tm2 = "";
                 }
             }
-            self->lex->pos = tp2; self->lex->bol = tbol2;
-            self->lex->tok = ttok2; self->lex->toknum = tnum2;
-            self->lex->line = tline2; self->lex->tokline = ttokline2;
-            self->lex->tokstart = tstart2; self->lex->lstart = tlstart2;
-            self->lex->tokfloat = tfloat2; self->lex->toktrunc = ttrunc2;
-            self->lex->tokstr.ptr = ttext2_ptr; self->lex->tokstr.len = ttext2_len;
-            self->lex->toksuffix.ptr = tsuf2_ptr; self->lex->toksuffix.len = tsuf2_len;
+            frontend::lex::lex_set_pos(self->lex, tp2); frontend::lex::lex_set_bol(self->lex, tbol2);
+            frontend::lex::lex_set_tok(self->lex, ttok2); frontend::lex::lex_set_toknum(self->lex, tnum2);
+            frontend::lex::lex_set_line(self->lex, tline2); frontend::lex::lex_set_tokline(self->lex, ttokline2);
+            frontend::lex::lex_set_tokstart(self->lex, tstart2); frontend::lex::lex_set_lstart(self->lex, tlstart2);
+            frontend::lex::lex_set_tokfloat(self->lex, tfloat2); frontend::lex::lex_set_toktrunc(self->lex, ttrunc2);
+            frontend::lex::lex_set_tokstr_ptr(self->lex, ttext2_ptr); frontend::lex::lex_set_tokstr_len(self->lex, ttext2_len);
+            frontend::lex::lex_set_toksuffix_ptr(self->lex, tsuf2_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, tsuf2_len);
             if (tm2[0])
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                     tool::sh::ct_scratch_fmt(
@@ -4420,13 +4420,13 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
     if (qf == 3) {
         const char *mname;
         int mn;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(".")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".")))
             return self->sup->fail("a static trait has no interface value");
         self->sup->lex_next();
-        if (self->lex->tok != T_ID)
+        if (frontend::lex::lex_tok(self->lex) != T_ID)
             return self->sup->fail("expected a method name");
-        mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                             self->lex->tokstr.len);
+        mname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!mname) return self->sup->fail("out of memory");
         self->sup->lex_next();
         args = self->parse_args();
@@ -4656,7 +4656,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         (*runtime::arena::arena_node(self->arena, n)).b = -1;
         return n;
     }
-    if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
+    if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "(")) {
         qc = frontend::sym::sym_scope_find_qualified(self->sym, qv, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (!qc) {
             const char *etn;
@@ -4678,7 +4678,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
         return n;
     }
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
         *qc_out = qc;
         return -2;
     }
@@ -4863,8 +4863,8 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         }
     }
     {
-        int cl_line = self->lex->tokline;
-        int cl_col = self->lex->tokstart - self->lex->lstart + 1;
+        int cl_line = frontend::lex::lex_tokline(self->lex);
+        int cl_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         args = self->parse_args();
         if (args < 0) return -1;
         self->call_line = cl_line;
@@ -5130,9 +5130,9 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
            Only the `name<...>(` shape is eligible. The scan is inline:
            `v1-PH-0` is at the 512-function budget, so this diagnostic
            may not add a top-level helper (SH-109). */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
-            const char *gsrc = self->sup->lex->src;
-            int guse = self->sup->lex->pos;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
+            const char *gsrc = frontend::lex::lex_src(self->sup->lex);
+            int guse = frontend::lex::lex_pos(self->sup->lex);
             int gpos = 0, gdepth = 0, ghint = 0;
             int gnlen = (int)strlen(nm);
             while (gsrc[gpos] && !ghint) {
@@ -5338,7 +5338,7 @@ static int pp_paren(struct Expr *self)
        `f((a, b))`): both operands evaluate, the value is the last one.
        The node is the one the statement form builds; each operand is a
        full expression, so an assignment may appear on either side. */
-    while (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+    while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
         int r, w;
         self->sup->lex_next();
         r = self->parse_expr();
@@ -5374,10 +5374,10 @@ static int pp_ident(struct Expr *self)
     int id_line, id_col;
     (void)self;
 
-    id_line = self->lex->tokline;
-    id_col = self->lex->tokstart - self->lex->lstart + 1;
-    if ((frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0
-         || (self->lex->tok_is("box")
+    id_line = frontend::lex::lex_tokline(self->lex);
+    id_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+    if ((frontend::sym::ct_tmpl_find(frontend::lex::lex_tok_cstr(self->lex), self->cur_unit) >= 0
+         || (frontend::lex::lex_tok_is(self->lex, "box")
              && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0))
         && self->static_call_ahead())
         return pp_tmpl_static(self, id_line, id_col);
@@ -5387,7 +5387,7 @@ static int pp_ident(struct Expr *self)
     }
     n = self->sup->new_node(N_VAR);
     if (n < 0) return -1;
-    (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+    (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
     if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
     /* Phase 78 S2a: remember that this name is a ref/out parameter, so
        the emitter spells `(*name)` and the `out` walk can tell the
@@ -5403,7 +5403,7 @@ static int pp_ident(struct Expr *self)
     /* Phase 31 S23b (L31-23): a view whose container was mutated after
        it was taken is stale. A name followed by `=` is being rebound,
        not read, so it is not a use of the old view. */
-    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("="))
+    if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "="))
         && view_use(self, (*runtime::arena::arena_node(self->arena, n)).text2, runtime::text::pos_new(id_line, id_col)) != 0)
         return -1;
     /* Phase 26 fix (SH-64): an identifier that names the current
@@ -5422,7 +5422,7 @@ static int pp_ident(struct Expr *self)
     /* Phase 26: `name<type>(...)` names a generic instance. Only a name
        the symbol table already holds as a template enters this branch,
        so `a < b` on a variable stays a comparison (D26-1/D26-3). */
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
         int gfi = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (gfi >= 0 && frontend::sym::sym_fn_at(self->sym, gfi)->ntparams == 1) {
             const char *targ;
@@ -5436,7 +5436,7 @@ static int pp_ident(struct Expr *self)
                 return self->sup->fail(runtime::text::ct_internf(
                          "'%s' cannot be a generic type argument", targ));
             }
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(">")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">")))
                 return self->sup->fail("expected '>' after the generic type argument");
             self->sup->lex_next();
             gi = self->generic_instance(gfi, targ, runtime::text::pos_new(id_line, id_col));
@@ -5448,10 +5448,10 @@ static int pp_ident(struct Expr *self)
     {
         const char *qc = "";
         int qr = -2;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("::"))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::"))
             qr = pp_qual(self, n, id_line, id_col, &qc);
         if (qr != -2) return qr;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
             return pp_call(self, n, qc, id_line, id_col);
     }
     return pp_name_value(self, n, id_line, id_col);
@@ -5463,8 +5463,8 @@ static int pp_ident(struct Expr *self)
 
 static int pf_dollar(struct Expr *self, int n)
 {
-    int dl = self->lex->tokline;
-    int dc = self->lex->tokstart - self->lex->lstart + 1;
+    int dl = frontend::lex::lex_tokline(self->lex);
+    int dc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     const char *mname;
     int mvi, mv, mas;
     if (!(self->mat_state & (1L << 62)))
@@ -5482,10 +5482,10 @@ static int pf_dollar(struct Expr *self, int n)
             "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
             self->sup->mem->path);
     self->sup->lex_next();
-    if (self->lex->tok != T_ID)
+    if (frontend::lex::lex_tok(self->lex) != T_ID)
         return self->sup->fail("expected a variable name after '$'");
-    mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                         self->lex->tokstr.len);
+    mname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                         frontend::lex::lex_tokstr_len(self->lex));
     if (!mname) return self->sup->fail("out of memory");
     mvi = frontend::sym::sym_scope_find_var(self->sym, mname);
     if (mvi < 0)
@@ -5573,9 +5573,9 @@ static int pf_subscript(struct Expr *self, int n)
         }
     }
     if (s_slice || (s_array && slice_range_ahead(self->lex))) {
-        int bl = self->lex->tokline;
+        int bl = frontend::lex::lex_tokline(self->lex);
         self->sup->note_slice();
-        int bc = self->lex->tokstart - self->lex->lstart + 1;
+        int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         const char *selem;
         int sc = s_slice ? frontend::sym::sym_scope_var_at(self->sym, svi)->slice_const : 0;
         int hi = -1;
@@ -5584,10 +5584,10 @@ static int pf_subscript(struct Expr *self, int n)
         self->sup->lex_next();          /* `[` */
         idx = self->parse_expr();
         if (idx < 0) return -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("..")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..")) {
             self->sup->lex_next();
-            if (!(self->lex->tok == T_PUNCT
-                  && self->lex->tok_is("]"))) {
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT
+                  && frontend::lex::lex_tok_is(self->lex, "]"))) {
                 hi = self->parse_expr();
                 if (hi < 0) return -1;
             }
@@ -5708,8 +5708,8 @@ static int pf_subscript_sugar(struct Expr *self, int n, const char *bty)
 {
     int m, idx;
     int rt, rd2;
-    int bl = self->lex->tokline;
-    int bc = self->lex->tokstart - self->lex->lstart + 1;
+    int bl = frontend::lex::lex_tokline(self->lex);
+    int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     self->sup->lex_next();
     idx = self->parse_expr();
     if (idx < 0) return -1;
@@ -5767,8 +5767,8 @@ static int pf_subscript_nested(struct Expr *self, int n, const char *bty)
                || strncmp((*runtime::arena::arena_node(self->arena, n)).text, "Map_", 4) == 0;
     if (star && strchr(pty, '*') == 0
         && (pointee_map || strncmp(pty, "struct Vec_", 11) == 0)) {
-        bl = self->lex->tokline;
-        bc = self->lex->tokstart - self->lex->lstart + 1;
+        bl = frontend::lex::lex_tokline(self->lex);
+        bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();
         idx = self->parse_expr();
         if (idx < 0) return -1;
@@ -5808,8 +5808,8 @@ static int pf_subscript_nested(struct Expr *self, int n, const char *bty)
 static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
 {
     int m, idx;
-    int bl = self->lex->tokline;
-    int bc = self->lex->tokstart - self->lex->lstart + 1;
+    int bl = frontend::lex::lex_tokline(self->lex);
+    int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     int rd3 = 0;
     int wop = 0;
     self->sup->lex_next();
@@ -5825,20 +5825,20 @@ static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
        (only `=` has a `set` spelling), raised at the ordinary
        write check point. `&o[k]` keeps L52-7 through
        `container_addr_check`. */
-    wop = self->lex->tok == T_PUNCT
-          && (self->lex->tok_is("=")
-              || self->lex->tok_is("+=")
-              || self->lex->tok_is("-=")
-              || self->lex->tok_is("*=")
-              || self->lex->tok_is("/=")
-              || self->lex->tok_is("%=")
-              || self->lex->tok_is("&=")
-              || self->lex->tok_is("|=")
-              || self->lex->tok_is("^=")
-              || self->lex->tok_is("<<=")
-              || self->lex->tok_is(">>=")
-              || self->lex->tok_is("++")
-              || self->lex->tok_is("--"));
+    wop = frontend::lex::lex_tok(self->lex) == T_PUNCT
+          && (frontend::lex::lex_tok_is(self->lex, "=")
+              || frontend::lex::lex_tok_is(self->lex, "+=")
+              || frontend::lex::lex_tok_is(self->lex, "-=")
+              || frontend::lex::lex_tok_is(self->lex, "*=")
+              || frontend::lex::lex_tok_is(self->lex, "/=")
+              || frontend::lex::lex_tok_is(self->lex, "%=")
+              || frontend::lex::lex_tok_is(self->lex, "&=")
+              || frontend::lex::lex_tok_is(self->lex, "|=")
+              || frontend::lex::lex_tok_is(self->lex, "^=")
+              || frontend::lex::lex_tok_is(self->lex, "<<=")
+              || frontend::lex::lex_tok_is(self->lex, ">>=")
+              || frontend::lex::lex_tok_is(self->lex, "++")
+              || frontend::lex::lex_tok_is(self->lex, "--"));
     m = self->sup->new_node(N_MCALL);
     if (m < 0) return -1;
     (*runtime::arena::arena_node(self->arena, m)).aux = 3;
@@ -5876,8 +5876,8 @@ static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
 static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
 {
     int m, idx;
-    int bl = self->lex->tokline;
-    int bc = self->lex->tokstart - self->lex->lstart + 1;
+    int bl = frontend::lex::lex_tokline(self->lex);
+    int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     int gm, rt, rd2;
     self->sup->lex_next();
     idx = self->parse_expr();
@@ -5890,20 +5890,20 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
        read form only), so this check runs before the sugar
        node is built. */
     {
-        int wop = self->lex->tok == T_PUNCT
-                  && (self->lex->tok_is("=")
-                      || self->lex->tok_is("+=")
-                      || self->lex->tok_is("-=")
-                      || self->lex->tok_is("*=")
-                      || self->lex->tok_is("/=")
-                      || self->lex->tok_is("%=")
-                      || self->lex->tok_is("&=")
-                      || self->lex->tok_is("|=")
-                      || self->lex->tok_is("^=")
-                      || self->lex->tok_is("<<=")
-                      || self->lex->tok_is(">>=")
-                      || self->lex->tok_is("++")
-                      || self->lex->tok_is("--"));
+        int wop = frontend::lex::lex_tok(self->lex) == T_PUNCT
+                  && (frontend::lex::lex_tok_is(self->lex, "=")
+                      || frontend::lex::lex_tok_is(self->lex, "+=")
+                      || frontend::lex::lex_tok_is(self->lex, "-=")
+                      || frontend::lex::lex_tok_is(self->lex, "*=")
+                      || frontend::lex::lex_tok_is(self->lex, "/=")
+                      || frontend::lex::lex_tok_is(self->lex, "%=")
+                      || frontend::lex::lex_tok_is(self->lex, "&=")
+                      || frontend::lex::lex_tok_is(self->lex, "|=")
+                      || frontend::lex::lex_tok_is(self->lex, "^=")
+                      || frontend::lex::lex_tok_is(self->lex, "<<=")
+                      || frontend::lex::lex_tok_is(self->lex, ">>=")
+                      || frontend::lex::lex_tok_is(self->lex, "++")
+                      || frontend::lex::lex_tok_is(self->lex, "--"));
         m = self->const_key_fold(bty, n, idx, runtime::text::pos_new(bl, bc), wop);
         if (m < 0) return -1;
         if (m > 0) {
@@ -5927,7 +5927,7 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
        path owns the resolution, so a read-side miss defers to
        it instead of rejecting a legal `x[k] = v`. */
     {
-        int def = (self->lex->tok == T_PUNCT && self->lex->tok_is("="));
+        int def = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "="));
         gm = self->custom_index_method(bty, "get", 1, runtime::text::pos_new(bl, bc), 0,
                                        idx, m, def);
         if (gm < 0 && gm != -2) return -1;
@@ -5953,7 +5953,7 @@ static int pf_member(struct Expr *self, int n)
     const char *fname;
     int mline, mcol, m;
     int arrow;
-    arrow = (self->lex->tok_first() == '-') ? 1 : 0;
+    arrow = (frontend::lex::lex_tok_first(self->lex) == '-') ? 1 : 0;
     /* Phase 30: `.name` is the receiver sugar, so a pointer or a
        left-value value receiver goes through `->` (the promoted
        variable is a pointer in both cases). */
@@ -5970,28 +5970,28 @@ static int pf_member(struct Expr *self, int n)
         }
     }
     self->sup->lex_next();
-    if (self->lex->tok != T_ID) return self->sup->fail("expected a field or method name");
+    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a field or method name");
     /* S1a-0 C2p-7: the member name is a pool text, so a 2000-byte
        field name reaches the symbol lookup and the emitted
        access whole (the old `tok_copy` into a 160-byte row cut it). */
-    fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                         self->lex->tokstr.len);
+    fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                         frontend::lex::lex_tokstr_len(self->lex));
     if (!fname) return self->sup->fail("out of memory");
-    mline = self->lex->tokline;
-    mcol = self->lex->tokstart - self->lex->lstart + 1;
+    mline = frontend::lex::lex_tokline(self->lex);
+    mcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     self->sup->lex_next();
     /* LANG-26: `x.as<T>()` is the explicit wide conversion. The
        type argument is the target the lookup must answer; the
        call takes no arguments. `as` only, no other method name
        changes meaning. */
     if ((strcmp(fname, "as") == 0 || strcmp(fname, "to") == 0)
-        && self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
         const char *targ;
         self->sup->lex_next();
         if (self->parse_type_text(&targ) != 0) return -1;
         if (self->sup->expect(">") != 0) return -1;
         if (self->sup->expect("(") != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")))
             return self->sup->fail("a conversion call takes no arguments");
         self->sup->lex_next();
         if (strcmp(fname, "to") == 0)
@@ -6001,7 +6001,7 @@ static int pf_member(struct Expr *self, int n)
         if (m < 0) return -1;
         return m;
     }
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
         return pf_member_call(self, n, fname, mline, mcol, arrow);
     return pf_member_field(self, n, fname, arrow, mline, mcol);
 }
@@ -6959,8 +6959,8 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
                              || strcmp(dbase, "U16Str") == 0) aux = 11;
                 }
                 if (aux != 0) {
-                    if (!(self->lex->tok == T_PUNCT
-                          && self->lex->tok_is("[")))
+                    if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT
+                          && frontend::lex::lex_tok_is(self->lex, "[")))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
                             self->sup->mem->path);
@@ -6998,8 +6998,8 @@ static int pf_callptr(struct Expr *self, int n)
     /* a call through a pointer expression: `(*p)(x)` (D-7). A plain
        `name(...)` was already consumed by `parse_primary`. */
     {
-        int pcl = self->lex->tokline;
-        int pcc = self->lex->tokstart - self->lex->lstart + 1;
+        int pcl = frontend::lex::lex_tokline(self->lex);
+        int pcc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         args = self->parse_args();
         if (args < 0) return -1;
         m = self->sup->new_node(N_CALL);

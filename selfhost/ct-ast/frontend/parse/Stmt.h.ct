@@ -195,8 +195,8 @@ static int agg_lookahead_has_method(struct Stmt *self)
     const char *p;
     const char *end;
 
-    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{"))) return 0;
-    p = self->lex->tokstr.ptr;
+    if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))) return 0;
+    p = frontend::lex::lex_tokstr_ptr(self->lex);
     end = agg_span_end(p);
     return self->sup->raw_method_call_n(p, (int)(end - p));
 }
@@ -269,8 +269,8 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
     count = 0;
     first = -1;
     tail = -1;
-    bl = self->lex->tokline;
-    bc = self->lex->tokstart - self->lex->lstart + 1;
+    bl = frontend::lex::lex_tokline(self->lex);
+    bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     self->sup->lex_next();              /* `{` */
     for (;;) {
         int eline;
@@ -282,23 +282,23 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         int m;
         int a;
 
-        if (self->lex->tok == T_EOF)
+        if (frontend::lex::lex_tok(self->lex) == T_EOF)
             return self->sup->fail("unterminated aggregate initializer");
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("}")) break;
-        if (self->lex->tok == T_PUNCT
-            && (self->lex->tok_is("{") || self->lex->tok_is(".")
-                || self->lex->tok_is("[")))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}")) break;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+            && (frontend::lex::lex_tok_is(self->lex, "{") || frontend::lex::lex_tok_is(self->lex, ".")
+                || frontend::lex::lex_tok_is(self->lex, "[")))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "aggregate initializer with a method call is not supported yet "
                 "in this form; use a flat positional list on an automatic local, "
                 "or assign each field after `{0}`",
                 self->mem->path);
         if (count >= frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "too many items in the aggregate initializer",
                 self->mem->path);
-        eline = self->lex->tokline;
-        ecol = self->lex->tokstart - self->lex->lstart + 1;
+        eline = frontend::lex::lex_tokline(self->lex);
+        ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         e = self->ex->parse_expr();
         if (e < 0) return -1;
         if ((*runtime::arena::arena_node(self->arena, e)).kind == N_OPT
@@ -366,7 +366,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         if (tail >= 0) (*runtime::arena::arena_node(self->arena, tail)).next = a;
         tail = a;
         count++;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
             self->sup->lex_next();
             continue;
         }
@@ -645,28 +645,28 @@ static int borrow_decl_ahead(struct Stmt *self)
     int save_lstart, save_bol, save_pos, look;
     long save_num;
 
-    save_tok = self->lex->tok;
-    save_num = self->lex->toknum;
-    save_float = self->lex->tokfloat;
-    save_line = self->lex->line;
-    save_tokline = self->lex->tokline;
-    save_start = self->lex->tokstart;
-    save_lstart = self->lex->lstart;
-    save_bol = self->lex->bol;
-    save_pos = self->lex->pos;
-    save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+    save_tok = frontend::lex::lex_tok(self->lex);
+    save_num = frontend::lex::lex_toknum(self->lex);
+    save_float = frontend::lex::lex_tokfloat(self->lex);
+    save_line = frontend::lex::lex_line(self->lex);
+    save_tokline = frontend::lex::lex_tokline(self->lex);
+    save_start = frontend::lex::lex_tokstart(self->lex);
+    save_lstart = frontend::lex::lex_lstart(self->lex);
+    save_bol = frontend::lex::lex_bol(self->lex);
+    save_pos = frontend::lex::lex_pos(self->lex);
+    save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
     self->sup->lex_next();
     look = self->is_decl_start();
-    self->lex->tok = save_tok;
-    self->lex->toknum = save_num;
-    self->lex->tokfloat = save_float;
-    self->lex->line = save_line;
-    self->lex->tokline = save_tokline;
-    self->lex->tokstart = save_start;
-    self->lex->lstart = save_lstart;
-    self->lex->bol = save_bol;
-    self->lex->pos = save_pos;
-    self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+    frontend::lex::lex_set_tok(self->lex, save_tok);
+    frontend::lex::lex_set_toknum(self->lex, save_num);
+    frontend::lex::lex_set_tokfloat(self->lex, save_float);
+    frontend::lex::lex_set_line(self->lex, save_line);
+    frontend::lex::lex_set_tokline(self->lex, save_tokline);
+    frontend::lex::lex_set_tokstart(self->lex, save_start);
+    frontend::lex::lex_set_lstart(self->lex, save_lstart);
+    frontend::lex::lex_set_bol(self->lex, save_bol);
+    frontend::lex::lex_set_pos(self->lex, save_pos);
+    frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
     return look;
 }
 
@@ -799,7 +799,7 @@ static int str_escape_op(struct Stmt *self, int op, int e, const char *name, int
     int k, vi;
 
     if (op == 4) {
-        const char *p = self->lex->src;
+        const char *p = frontend::lex::lex_src(self->lex);
         const char *end;
         const char *m;
         int ln = 1;
@@ -921,26 +921,26 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
 {
     int e, head, tail, count, line, col;
 
-    line = self->lex->tokline;
-    col = self->lex->tokstart - self->lex->lstart + 1;
+    line = frontend::lex::lex_tokline(self->lex);
+    col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     head = -1;
     tail = -1;
     count = 0;
     self->sup->lex_next();              /* `{` */
-    while (!(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
+    while (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
         int el, eline, ecol;
         const char *ety = "";
         const char *tr;
         int ip = 0;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{"))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
                 self->mem->path);
         if (count >= 1024)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "too many initializer elements (limit 1024)", self->mem->path);
-        eline = self->lex->tokline;
-        ecol = self->lex->tokstart - self->lex->lstart + 1;
+        eline = frontend::lex::lex_tokline(self->lex);
+        ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         el = self->ex->parse_expr();
         if (el < 0) return -1;
         if (self->sup->iface_ref_type_text(elem, &tr, &ip)) {
@@ -968,7 +968,7 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
         else (*runtime::arena::arena_node(self->arena, tail)).next = el;
         tail = el;
         count++;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(",")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")))
             break;
         self->sup->lex_next();
     }
@@ -1137,23 +1137,23 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
     int e, head, tail, count, line, col;
     int keys[1024];
 
-    line = self->lex->tokline;
-    col = self->lex->tokstart - self->lex->lstart + 1;
+    line = frontend::lex::lex_tokline(self->lex);
+    col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     head = -1;
     tail = -1;
     count = 0;
     self->sup->lex_next();              /* `{` */
-    while (!(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
+    while (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
         int it, k, v, kline, kcol, vline, vcol;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{"))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
                 self->mem->path);
         if (count >= 1024)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "too many initializer items (limit 1024)", self->mem->path);
-        kline = self->lex->tokline;
-        kcol = self->lex->tokstart - self->lex->lstart + 1;
+        kline = frontend::lex::lex_tokline(self->lex);
+        kcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         k = self->ex->parse_expr();
         if (k < 0) return -1;
         {
@@ -1180,12 +1180,12 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         }
         if (count < 1024) keys[count] = k;
         if (self->sup->expect(":") != 0) return -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{"))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
                 self->mem->path);
-        vline = self->lex->tokline;
-        vcol = self->lex->tokstart - self->lex->lstart + 1;
+        vline = frontend::lex::lex_tokline(self->lex);
+        vcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         v = self->ex->parse_expr();
         if (v < 0) return -1;
         {
@@ -1213,7 +1213,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         else (*runtime::arena::arena_node(self->arena, tail)).next = it;
         tail = it;
         count++;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(",")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")))
             break;
         self->sup->lex_next();
     }
@@ -1289,60 +1289,60 @@ impl StmtOps for Stmt {
         /* D-029: `(int, int) => int f = add;` opens with a type, not with an
            expression. The raw-source lookahead tells it from a parenthesised
            expression and from a closure literal. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
             return self->ex->functor_type_ahead();
-        if (self->lex->tok != T_ID) return 0;
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
         /* P-7.2 / LANG-24: `Box<T> name` (and its deprecated `box<T>` alias)
            is a declaration shape; a bare `Box box;` stays an ordinary
            declaration once `Box` resolves as a user type. */
-        if (self->lex->tok_is("box")
-            || (self->lex->tok_is("Box")
+        if (frontend::lex::lex_tok_is(self->lex, "box")
+            || (frontend::lex::lex_tok_is(self->lex, "Box")
                 && frontend::sym::ct_tmpl_find("Box", -1) >= 0))
             return self->ex->tok_is_type_name();
         /* an alignment or atomic specifier may open a block-scope declaration */
-        if (self->lex->tok_is("_Alignas")) return 1;
-        if (self->lex->tok_is("_Atomic")) return 1;
-        if (self->lex->tok_is("atomic")) {
+        if (frontend::lex::lex_tok_is(self->lex, "_Alignas")) return 1;
+        if (frontend::lex::lex_tok_is(self->lex, "_Atomic")) return 1;
+        if (frontend::lex::lex_tok_is(self->lex, "atomic")) {
             /* Phase 41: `atomic` is contextual. Peek one token; a supported
                or unsupported type word makes this a declaration so parse_type
                can emit L41-1. `atomic;` / `atomic = 1` stay expressions. */
-            save_tok = self->lex->tok;
-            save_num = self->lex->toknum;
-            save_float = self->lex->tokfloat;
-            save_line = self->lex->line;
-            save_tokline = self->lex->tokline;
-            save_start = self->lex->tokstart;
-            save_lstart = self->lex->lstart;
-            save_bol = self->lex->bol;
-            save_pos = self->lex->pos;
-            save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+            save_tok = frontend::lex::lex_tok(self->lex);
+            save_num = frontend::lex::lex_toknum(self->lex);
+            save_float = frontend::lex::lex_tokfloat(self->lex);
+            save_line = frontend::lex::lex_line(self->lex);
+            save_tokline = frontend::lex::lex_tokline(self->lex);
+            save_start = frontend::lex::lex_tokstart(self->lex);
+            save_lstart = frontend::lex::lex_lstart(self->lex);
+            save_bol = frontend::lex::lex_bol(self->lex);
+            save_pos = frontend::lex::lex_pos(self->lex);
+            save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
             self->sup->lex_next();
-            look = self->lex->tok == T_ID
-                   && (self->ex->is_type_word(self->lex->tok_cstr())
-                       || self->lex->tok_is("_Atomic")
-                       || self->lex->tok_is("own"));
-            self->lex->tok = save_tok;
-            self->lex->toknum = save_num;
-            self->lex->tokfloat = save_float;
-            self->lex->line = save_line;
-            self->lex->tokline = save_tokline;
-            self->lex->tokstart = save_start;
-            self->lex->lstart = save_lstart;
-            self->lex->bol = save_bol;
-            self->lex->pos = save_pos;
-            self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+            look = frontend::lex::lex_tok(self->lex) == T_ID
+                   && (self->ex->is_type_word(frontend::lex::lex_tok_cstr(self->lex))
+                       || frontend::lex::lex_tok_is(self->lex, "_Atomic")
+                       || frontend::lex::lex_tok_is(self->lex, "own"));
+            frontend::lex::lex_set_tok(self->lex, save_tok);
+            frontend::lex::lex_set_toknum(self->lex, save_num);
+            frontend::lex::lex_set_tokfloat(self->lex, save_float);
+            frontend::lex::lex_set_line(self->lex, save_line);
+            frontend::lex::lex_set_tokline(self->lex, save_tokline);
+            frontend::lex::lex_set_tokstart(self->lex, save_start);
+            frontend::lex::lex_set_lstart(self->lex, save_lstart);
+            frontend::lex::lex_set_bol(self->lex, save_bol);
+            frontend::lex::lex_set_pos(self->lex, save_pos);
+            frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
             return look;
         }
         /* PH-57: a qualified type (`net::Conn`) starts a declaration even
            though the first segment alone is not a type name. */
         {
-            const char *p = self->lex->src + self->lex->tokstart
-                            + self->lex->tokstr.len;
+            const char *p = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex)
+                            + frontend::lex::lex_tokstr_len(self->lex);
             const char *qn;
             while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
             if (p[0] == ':' && p[1] == ':') {
-                qn = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                  self->lex->tokstr.len);
+                qn = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                  frontend::lex::lex_tokstr_len(self->lex));
                 if (!qn) return 0;
                 while (p[0] == ':' && p[1] == ':') {
                     int qs;
@@ -1385,43 +1385,43 @@ impl StmtOps for Stmt {
                     && frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
             }
         }
-        if (self->ex->is_type_word(self->lex->tok_cstr())) return 1;
-        rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
+        if (self->ex->is_type_word(frontend::lex::lex_tok_cstr(self->lex))) return 1;
+        rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)));
         if (!rn) return 0;
         if (frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
         for (i = 0; kw[i]; i++)
-            if (self->lex->tok_is(kw[i])) return 0;
+            if (frontend::lex::lex_tok_is(self->lex, kw[i])) return 0;
         /* A type name this unit never saw -- a typedef from a header, such as
            `time_t`. It is a type rather than an operand when the next token is
            the declarator's name, directly (`time_t now`) or behind some stars
            (`time_t *t`); a name that already resolves to a variable or a
            function is an operand, which keeps `a * b;` an expression. */
-        if (frontend::sym::sym_scope_find_var(self->sym, self->lex->tok_cstr()) >= 0) return 0;
-        if (frontend::sym::sym_fn_find(self->sym, self->lex->tok_cstr()) >= 0) return 0;
-        save_tok = self->lex->tok;
-        save_num = self->lex->toknum;
-        save_float = self->lex->tokfloat;
-        save_line = self->lex->line;
-        save_tokline = self->lex->tokline;
-        save_start = self->lex->tokstart;
-        save_lstart = self->lex->lstart;
-        save_bol = self->lex->bol;
-        save_pos = self->lex->pos;
-        save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+        if (frontend::sym::sym_scope_find_var(self->sym, frontend::lex::lex_tok_cstr(self->lex)) >= 0) return 0;
+        if (frontend::sym::sym_fn_find(self->sym, frontend::lex::lex_tok_cstr(self->lex)) >= 0) return 0;
+        save_tok = frontend::lex::lex_tok(self->lex);
+        save_num = frontend::lex::lex_toknum(self->lex);
+        save_float = frontend::lex::lex_tokfloat(self->lex);
+        save_line = frontend::lex::lex_line(self->lex);
+        save_tokline = frontend::lex::lex_tokline(self->lex);
+        save_start = frontend::lex::lex_tokstart(self->lex);
+        save_lstart = frontend::lex::lex_lstart(self->lex);
+        save_bol = frontend::lex::lex_bol(self->lex);
+        save_pos = frontend::lex::lex_pos(self->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("*"))
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*"))
             self->sup->lex_next();
-        look = (self->lex->tok == T_ID);
-        self->lex->tok = save_tok;
-        self->lex->toknum = save_num;
-        self->lex->tokfloat = save_float;
-        self->lex->line = save_line;
-        self->lex->tokline = save_tokline;
-        self->lex->tokstart = save_start;
-        self->lex->lstart = save_lstart;
-        self->lex->bol = save_bol;
-        self->lex->pos = save_pos;
-        self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+        look = (frontend::lex::lex_tok(self->lex) == T_ID);
+        frontend::lex::lex_set_tok(self->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->lex, save_num);
+        frontend::lex::lex_set_tokfloat(self->lex, save_float);
+        frontend::lex::lex_set_line(self->lex, save_line);
+        frontend::lex::lex_set_tokline(self->lex, save_tokline);
+        frontend::lex::lex_set_tokstart(self->lex, save_start);
+        frontend::lex::lex_set_lstart(self->lex, save_lstart);
+        frontend::lex::lex_set_bol(self->lex, save_bol);
+        frontend::lex::lex_set_pos(self->lex, save_pos);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
         return look;
     }
 
@@ -1481,7 +1481,7 @@ impl StmtOps for Stmt {
         tail = -1;
         {
         int prev_jump = 0;
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
             /* LANG-29 S4 / B5: `yield <expr>;` is the normal exit of an
                expression-match arm. It is a contextual keyword: only the
                direct block of an arm reads it, so `yield` stays an ordinary
@@ -1489,11 +1489,11 @@ impl StmtOps for Stmt {
                nothing may follow the yield inside the same block (the value
                would be dead code the type rule could not account for). */
             if (self->in_match_arm && self->yield_depth > 0
-                && self->lex->tok == T_ID && self->lex->tok_is("yield")) {
+                && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield")) {
                 int dep, yl, yc, ye;
                 dep = self->yield_depth - 1;
-                yl = self->lex->tokline;
-                yc = self->lex->tokstart - self->lex->lstart + 1;
+                yl = frontend::lex::lex_tokline(self->lex);
+                yc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 if (self->yield_count[dep] > 0) {
                     self->sup->pop_scope();
                     self->in_match_arm = save_in_match_arm;
@@ -1547,10 +1547,10 @@ impl StmtOps for Stmt {
                         return self->sup->fail("out of memory");
                     }
                 }
-                if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-                    int el = self->lex->tokline;
-                    int ec = self->lex->tokstart - self->lex->lstart + 1;
-                    int again = self->lex->tok == T_ID && self->lex->tok_is("yield");
+                if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+                    int el = frontend::lex::lex_tokline(self->lex);
+                    int ec = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                    int again = frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield");
                     self->sup->pop_scope();
                     self->in_match_arm = save_in_match_arm;
                     self->yield_depth = save_yield_depth;
@@ -1566,9 +1566,9 @@ impl StmtOps for Stmt {
             /* PH-70-R3: a statement after return/break/continue cannot execute;
                labels and empty statements are exempt (`goto` targets are legal). */
             if (prev_jump && self->ex->check_mode && *self->ex->check_mode == 2
-                && !(self->lex->tok == T_PUNCT && self->lex->tok_is(";"))
+                && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";"))
                 && !self->label_ahead())
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "unreachable code after a jump", self->mem->path);
             s = self->parse_stmt();
             if (s < 0) {
@@ -1594,11 +1594,11 @@ impl StmtOps for Stmt {
         if (self->mem->nowner > base) {
             int p, at_start;
             at_start = 1;
-            for (p = self->lex->lstart; p < self->lex->tokstart; p++)
-                if (self->lex->src[p] != ' ' && self->lex->src[p] != '\t' && self->lex->src[p] != '\r') at_start = 0;
+            for (p = frontend::lex::lex_lstart(self->lex); p < frontend::lex::lex_tokstart(self->lex); p++)
+                if (frontend::lex::lex_src(self->lex)[p] != ' ' && frontend::lex::lex_src(self->lex)[p] != '\t' && frontend::lex::lex_src(self->lex)[p] != '\r') at_start = 0;
             if (!at_start) {
                 self->sup->pop_scope();
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                     "auto-drop requires the closing '}' at the start of a line", self->mem->path);
             }
             if (autodrop_append(self, blk, base, &tail) != 0) {
@@ -1640,9 +1640,9 @@ impl StmtOps for Stmt {
         /* LANG-29 S4 / B5: `yield` is contextual — an arm block consumes it
            before this point. Anywhere else it is named here instead of
            becoming an "undeclared variable" from the expression layer. */
-        if (self->lex->tok == T_ID && self->lex->tok_is("yield")
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield")
             && !(self->in_match_arm && self->yield_depth > 0))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "'yield' is only allowed as the last statement of an expression-match arm",
                 self->mem->path);
 
@@ -1653,9 +1653,9 @@ impl StmtOps for Stmt {
            mistake is reported here instead of by the C compiler. It is accepted
            at file scope too: `top_decl` routes the keyword back into this
            branch, which keeps the construct in one place. */
-        if (self->lex->tok == T_ID
-            && (self->lex->tok_is("_Static_assert")
-                || self->lex->tok_is("static_assert")))
+        if (frontend::lex::lex_tok(self->lex) == T_ID
+            && (frontend::lex::lex_tok_is(self->lex, "_Static_assert")
+                || frontend::lex::lex_tok_is(self->lex, "static_assert")))
             return self->ps_static_assert();
         /* Phase 40 R2: errdefer is a conditional defer. It shares the single
            block stack; the on_error marker is on the N_DEFER node. */
@@ -1668,69 +1668,69 @@ impl StmtOps for Stmt {
             return self->ps_defer();
         /* `;` is a statement of its own (C's empty statement): it keeps
            `for (...) ;` and `case 1: ;` on the ordinary path and emits nothing */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("$")
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "$")
             && !self->ex->dollar_ok && self->ex->into_node < 0)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "'$' is read-only and only valid in the trailing block",
                 self->mem->path);
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             self->sup->lex_next();
             s = self->sup->new_node(N_EMPTY);
             if (s < 0) return -1;
             return s;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) return self->parse_block();
-        if (self->lex->tok == T_ID && self->lex->tok_is("return"))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) return self->parse_block();
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "return"))
             return self->ps_return();
-        if (self->lex->tok == T_ID && self->lex->tok_is("delete"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "delete"))
             return self->ps_delete();
-        if (self->lex->tok == T_ID && self->lex->tok_is("break"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "break"))
             return self->ps_break();
-        if (self->lex->tok == T_ID && self->lex->tok_is("continue"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "continue"))
             return self->ps_continue();
-        if (self->lex->tok == T_ID && self->lex->tok_is("goto")) return self->parse_goto();
-        if (self->lex->tok == T_ID && self->lex->tok_is("if"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "goto")) return self->parse_goto();
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "if"))
             return self->ps_if();
-        if (self->lex->tok == T_ID && self->lex->tok_is("while"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "while"))
             return self->ps_while();
-        if (self->lex->tok == T_ID && self->lex->tok_is("for"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "for"))
             return self->ps_for();
-        if (self->lex->tok == T_ID && self->lex->tok_is("switch"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "switch"))
             return self->ps_switch();
         /* Phase 84: `match (subject) { … }` is a statement. A plain `match(x);`
            call has no brace block after the `)`, so the expression path keeps
            it and `match` stays usable as an ordinary name. */
         if (self->match_ahead()) return self->parse_match();
-        if (self->lex->tok == T_ID && self->lex->tok_is("do"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "do"))
             return self->ps_do();
         /* `parse_switch_body` consumes every label of its own body, so a label
            seen here sits outside a switch (or in a block nested inside one).
            Named here so the message says why, instead of the undeclared-variable
            report the expression path would produce (D-8). */
-        if (self->lex->tok == T_ID
-            && (self->lex->tok_is("case") || self->lex->tok_is("default")))
+        if (frontend::lex::lex_tok(self->lex) == T_ID
+            && (frontend::lex::lex_tok_is(self->lex, "case") || frontend::lex::lex_tok_is(self->lex, "default")))
             return self->sup->fail("a case label is only allowed inside a switch");
         /* `borrow Conn *c = …` declares a borrowed pointer whose handback runs
            at scope exit; `borrow(x);` is a call to a function of that name, so
            the next token decides (see `borrow_decl_ahead`) */
-        if (self->lex->tok == T_ID && self->lex->tok_is("borrow")
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow")
             && borrow_decl_ahead(self))
             return self->ps_borrow();
-        if (self->lex->tok == T_ID && self->lex->tok_is("own"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "own"))
             return self->ps_own();
         /* Declaration prefixes: a GNU attribute and `_Alignas(…)` may precede
            the storage class. The attribute is held for `parse_decl_node`, the
            alignment spelling is prepended to the type; either form is legal
            before `static` (`__attribute__((unused)) static int x;`). */
-        if (self->lex->tok == T_ID && self->lex->tok_is("__attribute__"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "__attribute__"))
             return self->ps_attribute();
-        if (self->lex->tok == T_ID && self->lex->tok_is("_Alignas"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "_Alignas"))
             return self->ps_alignas();
         /* `static <type> name …;` -- a function-local object with static storage
            duration. The declaration itself is the ordinary one; only the
            keyword and the leak bookkeeping differ (a static object is not the
            scope's to release, and `own` would mean the opposite of static). */
-        if (self->lex->tok == T_ID && self->lex->tok_is("static"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static"))
             return self->ps_static();
         /* `loop(<count>) { … }` is a contextual keyword (D22-4): only in
            statement position and only when `(` follows. The branch sits before
@@ -1752,7 +1752,7 @@ impl StmtOps for Stmt {
         s = self->parse_expr_stmt_node();
         if (s < 0) return -1;
         if (self->defer_ahead() || self->errdefer_ahead())
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a trailing defer needs a single declaration", self->mem->path);
         if (self->sup->expect(";") != 0) return -1;
         return s;
@@ -1773,9 +1773,9 @@ impl StmtOps for Stmt {
             return self->sup->fail("a static assertion needs a constant condition");
         (*runtime::arena::arena_node(self->arena, s)).a = cnd;
         if (self->sup->accept(",")) {
-            if (self->lex->tok != T_STR)
+            if (frontend::lex::lex_tok(self->lex) != T_STR)
                 return self->sup->fail("a static assertion message must be a string literal");
-            (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+            (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
             if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
@@ -1787,8 +1787,8 @@ impl StmtOps for Stmt {
     int ps_errdefer(void)
     {
             int s;
-        int eline = self->lex->tokline;
-        int ecol = self->lex->tokstart - self->lex->lstart + 1;
+        int eline = frontend::lex::lex_tokline(self->lex);
+        int ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         int body;
         if (self->in_defer || self->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
@@ -1824,8 +1824,8 @@ impl StmtOps for Stmt {
     int ps_defer(void)
     {
             int s;
-        int dline = self->lex->tokline;
-        int dcol = self->lex->tokstart - self->lex->lstart + 1;
+        int dline = frontend::lex::lex_tokline(self->lex);
+        int dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         int body;
         if (self->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
@@ -1860,7 +1860,7 @@ impl StmtOps for Stmt {
     int ps_return(void)
     {
             int s, e;
-        int rline = self->lex->tokline, rcol = self->lex->tokstart - self->lex->lstart + 1, at_start = 1, rp, cond;
+        int rline = frontend::lex::lex_tokline(self->lex), rcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1, at_start = 1, rp, cond;
         int eline = 0, ecol = 0, is_err = 0;
         if (self->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
@@ -1868,8 +1868,8 @@ impl StmtOps for Stmt {
         if (self->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                 "a defer block cannot transfer control", self->mem->path);
-        for (rp = self->lex->lstart; rp < self->lex->tokstart; rp++)
-            if (self->lex->src[rp] != ' ' && self->lex->src[rp] != '\t' && self->lex->src[rp] != '\r') at_start = 0;
+        for (rp = frontend::lex::lex_lstart(self->lex); rp < frontend::lex::lex_tokstart(self->lex); rp++)
+            if (frontend::lex::lex_src(self->lex)[rp] != ' ' && frontend::lex::lex_src(self->lex)[rp] != '\t' && frontend::lex::lex_src(self->lex)[rp] != '\r') at_start = 0;
         /* a return nested in a block (or written mid-line) may be skipped
            at run time, so it only warns about what it leaves behind */
         cond = !at_start || self->sym->nscope > self->mem->leak_frame;
@@ -1883,7 +1883,7 @@ impl StmtOps for Stmt {
             self->sup->lex_next();
             if (self->sup->expect(":")) return -1;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             self->sup->lex_next();
             if (is_err && self->sym->ret_type[0]
                 && strcmp(self->sym->ret_type, "void") != 0)
@@ -1924,8 +1924,8 @@ impl StmtOps for Stmt {
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                 "a void function cannot return a value", self->mem->path);
         self->ex->into_ok = 1;
-        eline = self->lex->tokline;
-        ecol = self->lex->tokstart - self->lex->lstart + 1;
+        eline = frontend::lex::lex_tokline(self->lex);
+        ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         e = self->ex->parse_expr();
         self->ex->into_ok = 0;
         if (e < 0) return -1;
@@ -2125,7 +2125,7 @@ impl StmtOps for Stmt {
                 int dt = self->del_take(dn);
                 if (dt < 0) return -1;
                 if (dt > 0)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "double delete of an owned object", self->mem->path);
             }
         }
@@ -2159,12 +2159,12 @@ impl StmtOps for Stmt {
     int ps_break(void)
     {
             int s;
-        int bcol = self->lex->tokstart - self->lex->lstart + 1, is_err = 0;
+        int bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1, is_err = 0;
         if (self->in_errdefer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, bcol),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "an errdefer block cannot transfer control", self->mem->path);
         if (self->in_defer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, bcol),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_BREAK);
         if (s < 0) return -1;
@@ -2176,15 +2176,15 @@ impl StmtOps for Stmt {
             self->sup->lex_next();
             if (self->sup->expect(":")) return -1;
             if (self->nbreak == 0)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, bcol),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                     "err: break/continue is only allowed in a loop", self->mem->path);
             if (self->break_is_switch[self->nbreak - 1])
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, bcol),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                     "err: break is not allowed in a switch", self->mem->path);
         }
         if (!is_err && self->ex->check_mode && *self->ex->check_mode == 2
             && self->nbreak == 0)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, bcol),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "break is only allowed in a loop or switch", self->mem->path);
         if (self->sup->expect(";") != 0) return -1;
         if (self->nbreak > 0
@@ -2197,12 +2197,12 @@ impl StmtOps for Stmt {
     int ps_continue(void)
     {
             int s;
-        int ccol = self->lex->tokstart - self->lex->lstart + 1, is_err = 0;
+        int ccol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1, is_err = 0;
         if (self->in_errdefer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, ccol),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "an errdefer block cannot transfer control", self->mem->path);
         if (self->in_defer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, ccol),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_CONT);
         if (s < 0) return -1;
@@ -2214,12 +2214,12 @@ impl StmtOps for Stmt {
             self->sup->lex_next();
             if (self->sup->expect(":")) return -1;
             if (self->ncont == 0)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, ccol),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                     "err: break/continue is only allowed in a loop", self->mem->path);
         }
         if (!is_err && self->ex->check_mode && *self->ex->check_mode == 2
             && self->ncont == 0)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, ccol),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "continue is only allowed in a loop", self->mem->path);
         if (self->sup->expect(";") != 0) return -1;
         if (self->ncont > 0
@@ -2249,7 +2249,7 @@ impl StmtOps for Stmt {
         e = self->parse_branch();
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).b = e;
-        if (self->lex->tok == T_ID && self->lex->tok_is("else")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "else")) {
             self->sup->lex_next();
             e = self->parse_branch();
             if (e < 0) return -1;
@@ -2294,9 +2294,9 @@ impl StmtOps for Stmt {
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
         for_base = self->mem->own_base[self->sym->nscope - 1];
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             (*runtime::arena::arena_node(self->arena, s)).a = -1;
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("static")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
             /* `for (static int i = 0; …)`: the initialiser runs once and `i`
                keeps its value across calls (D-3 of batch 10 for the marker) */
             self->sup->lex_next();
@@ -2324,7 +2324,7 @@ impl StmtOps for Stmt {
             }
             if (self->defer_ahead() || self->errdefer_ahead()) {
                 self->sup->pop_scope();
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a trailing defer needs a single declaration", self->mem->path);
             }
             (*runtime::arena::arena_node(self->arena, s)).a = e;
@@ -2340,7 +2340,7 @@ impl StmtOps for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             (*runtime::arena::arena_node(self->arena, s)).b = -1;
         } else {
             self->ex->assign_ok = 1;
@@ -2359,7 +2359,7 @@ impl StmtOps for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
             (*runtime::arena::arena_node(self->arena, s)).c = -1;
         } else {
             e = self->parse_expr_stmt_node();
@@ -2403,7 +2403,7 @@ impl StmtOps for Stmt {
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = e;
         if (self->sup->expect(")") != 0) return -1;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a block after switch (...)");
         e = self->parse_switch_body();
         if (e < 0) return -1;
@@ -2422,7 +2422,7 @@ impl StmtOps for Stmt {
         jump_pop(self, 1);
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).b = e;
-        if (!(self->lex->tok == T_ID && self->lex->tok_is("while")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "while")))
             return self->sup->fail("a do statement must be followed by while (...)");
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
@@ -2441,8 +2441,8 @@ impl StmtOps for Stmt {
     int ps_borrow(void)
     {
             int s;
-        int bline = self->lex->tokline;
-        int bcol = self->lex->tokstart - self->lex->lstart + 1;
+        int bline = frontend::lex::lex_tokline(self->lex);
+        int bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         if (self->switch_depth > 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                                    "'borrow' is not supported inside a switch", self->mem->path);
@@ -2457,9 +2457,9 @@ impl StmtOps for Stmt {
     int ps_own(void)
     {
             int s;
-        int own_line = self->lex->tokline;
+        int own_line = frontend::lex::lex_tokline(self->lex);
         if (self->in_errdefer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(own_line, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(own_line, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "an own object cannot be rolled back by errdefer", self->mem->path);
         if (self->switch_depth > 0) return self->sup->fail("own is not supported inside a switch");
         self->sup->lex_next();
@@ -2477,7 +2477,7 @@ impl StmtOps for Stmt {
         if (a < 0) return -1;
         if (self->decl_attr)
             return self->sup->fail("duplicate __attribute__ on one declaration");
-        if (!(self->lex->tok == T_ID && self->lex->tok_is("static"))
+        if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static"))
             && !self->is_decl_start())
             return self->sup->fail("an attribute must prefix a declaration");
         self->decl_attr = a + 1;
@@ -2504,32 +2504,32 @@ impl StmtOps for Stmt {
             return -1;
         }
         self->sup->lex_next();
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("("))) {
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))) {
             free(dpx);
             return self->sup->fail("expected '(' after _Alignas");
         }
         depth = 0;
         for (;;) {
-            if (self->lex->tok == T_EOF) {
+            if (frontend::lex::lex_tok(self->lex) == T_EOF) {
                 free(dpx);
                 return self->sup->fail("unterminated _Alignas");
             }
-            if (self->lex->tok == T_NUM && !self->lex->tokfloat) {
-                snprintf(nbuf, sizeof nbuf, "%ld", self->lex->toknum);
+            if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex)) {
+                snprintf(nbuf, sizeof nbuf, "%ld", frontend::lex::lex_toknum(self->lex));
                 if (self->ex->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
                     free(dpx);
                     return -1;
                 }
             } else if (self->ex->type_append(dpx, TEXT_LIMIT, &np,
-                                            self->lex->tok_cstr()) != 0) {
+                                            frontend::lex::lex_tok_cstr(self->lex)) != 0) {
                 /* S1a-0 C2p-6: the token's own C string is passed straight
                    through (never stored), so its growable buffer is not
                    aliased by a local. */
                 free(dpx);
                 return -1;
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) depth++;
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                 depth--;
                 if (depth == 0) {
                     self->sup->lex_next();
@@ -2557,9 +2557,9 @@ impl StmtOps for Stmt {
     {
             int s;
         self->sup->lex_next();
-        if (self->lex->tok == T_ID && self->lex->tok_is("own"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "own"))
             return self->sup->fail("a static local cannot be 'own'");
-        if (self->lex->tok == T_ID && self->lex->tok_is("borrow"))
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow"))
             return self->sup->fail("a static local cannot be 'borrow'");
         if (!self->is_decl_start()) return self->sup->fail("expected a declaration after 'static'");
         self->static_decl = 1;
@@ -2575,7 +2575,7 @@ impl StmtOps for Stmt {
         int b, s, base, tail;
         (void)self;
 
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) return self->parse_block();
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) return self->parse_block();
         if (self->sup->push_scope() != 0) return -1;
         if (self->ndefer_blocks >= 256) {
             self->sup->pop_scope();
@@ -2732,8 +2732,8 @@ impl StmtOps for Stmt {
            the line; clear the slot before parsing so it cannot leak */
         ap = self->decl_attr ? self->decl_attr - 1 : -1;
         self->decl_attr = 0;
-        dcol = self->lex->tokstart - self->lex->lstart + 1;
-        dline = self->lex->tokline;
+        dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+        dline = frontend::lex::lex_tokline(self->lex);
         iline = dline;
         icol = dcol;
         /* S1a-0 C2p-3: the type spelling is a pool text, so a 2000-byte struct
@@ -2748,8 +2748,8 @@ impl StmtOps for Stmt {
            the symbol row. */
         is_slice = 0;
         slice_const = 0;
-        slice_line = self->lex->tokline;
-        slice_col = self->lex->tokstart - self->lex->lstart + 1;
+        slice_line = frontend::lex::lex_tokline(self->lex);
+        slice_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         if (self->sup->slice_brackets_ahead(&slice_line, &slice_col)) {
             self->sup->lex_next();
             if (self->sup->expect("]") != 0) return -1;
@@ -2781,7 +2781,7 @@ impl StmtOps for Stmt {
                 if (!name) return self->sup->fail("out of memory");
                 first_decl = 0;
             } else {
-            while (self->lex->tok == T_PUNCT && self->lex->tok_is("*")) {
+            while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*")) {
                 stars++;
                 self->sup->lex_next();
             }
@@ -2806,12 +2806,12 @@ impl StmtOps for Stmt {
                 typebuf = runtime::text::ct_internf("%s *", typebuf);
                 if (!typebuf) return self->sup->fail("out of memory");
             }
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a variable name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a variable name");
             /* LANG-51 / D-037: a by-value local of an opaque exported type is
                a Ct error, in the definition unit too. */
-            if (self->sup->opaque_value_check(typebuf, runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1)) != 0) return -1;
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            if (self->sup->opaque_value_check(typebuf, runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1)) != 0) return -1;
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
@@ -2855,8 +2855,8 @@ impl StmtOps for Stmt {
                     if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
             }
             {
-                int dim_line = self->lex->tokline;
-                int dim_col = self->lex->tokstart - self->lex->lstart + 1;
+                int dim_line = frontend::lex::lex_tokline(self->lex);
+                int dim_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 if (self->ex->parse_array_dims(n) != 0) return -1;
                 /* Phase 24 L24-10: `$` has no meaning in a dimension, with or
                    without a range initialiser (`int a[$] = 5;` included). Every
@@ -2892,7 +2892,7 @@ impl StmtOps for Stmt {
                         return self->sup->fail("out of memory");
                 }
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("=")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")) {
                 /* Phase 78 S2a: a local with an initialiser holds a value, so
                    an owning value may be passed as an `out` actual later. */
                 int dvi = frontend::sym::sym_scope_find_var(self->sym, name);
@@ -2906,9 +2906,9 @@ impl StmtOps for Stmt {
                     int svi, off2, k2, sroot, ek;
                     const char *raw2;
                     const char *cname2;
-                    if (self->lex->tok == T_PUNCT
-                        && self->lex->tok_is("{"))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                        && frontend::lex::lex_tok_is(self->lex, "{"))
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             "a slice 'T[]' has no initializer list; initialize it from an array or another slice",
                             self->mem->path);
                     e = self->ex->parse_expr();
@@ -2995,7 +2995,7 @@ impl StmtOps for Stmt {
                         int svi2 = frontend::sym::sym_scope_find_var(self->sym, name);
                         if (svi2 >= 0) frontend::sym::sym_scope_var_at(self->sym, svi2)->slice_escape = sroot;
                     }
-                } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+                } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                     /* local `static` tables can be long, so the text goes to the
                        arena string pool (`aux = 1`, `num` = offset) */
                     const char *elemtype;
@@ -3015,7 +3015,7 @@ impl StmtOps for Stmt {
                            initialization, so it is refused with the global
                            text (L31-10). */
                         if (self->static_decl)
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                 "a Vec brace initializer is only supported in a local declaration",
                                 self->mem->path);
                         e = parse_vec_brace_init(self, elemtype, iname);
@@ -3028,7 +3028,7 @@ impl StmtOps for Stmt {
                            static initialization (the global refusal lands in
                            its own slice). */
                         if (self->static_decl)
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                 "a Map brace initializer is only supported in a local declaration",
                                 self->mem->path);
                         e = parse_map_brace_init(self, entrytype, mapname,
@@ -3052,8 +3052,8 @@ impl StmtOps for Stmt {
                         /* SH-115: the raw list is still source text, but a
                            literal item's type is decidable; judge those before
                            the interface-field rewrite moves the bytes. */
-                        int bl = self->lex->tokline;
-                        int bc = self->lex->tokstart - self->lex->lstart + 1;
+                        int bl = frontend::lex::lex_tokline(self->lex);
+                        int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                         if (self->sup->init_raw(&raw) != 0) return -1;
                         if (self->sup->raw_method_call(raw))
                             return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
@@ -3090,8 +3090,8 @@ impl StmtOps for Stmt {
                     /* `int (*p)(int) = strcmp;` may name a C library function */
                     if (strstr(typebuf, "(*")) self->ex->fnval_ok = 1;
                     self->ex->into_ok = 1;
-                    eline = self->lex->tokline;
-                    ecol = self->lex->tokstart - self->lex->lstart + 1;
+                    eline = frontend::lex::lex_tokline(self->lex);
+                    ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     iline = eline;
                     icol = ecol;
                     {
@@ -3335,7 +3335,7 @@ impl StmtOps for Stmt {
         int scol;
         (void)self;
 
-        scol = self->lex->tokstart - self->lex->lstart + 1;
+        scol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->ex->into_ok = 1;
         /* A statement's own assignment is the statement layer's job (it owns
            the AutoDrop/leak bookkeeping); a value-position assignment is only
@@ -3393,13 +3393,13 @@ impl StmtOps for Stmt {
                 self->sup->mem->path);
             return -1;
         }
-        if (self->lex->tok == T_PUNCT && (self->lex->tok_is("+=") || self->lex->tok_is("-=")
-                                 || self->lex->tok_is("*=") || self->lex->tok_is("/=")
-                                 || self->lex->tok_is("%=") || self->lex->tok_is("&=")
-                                 || self->lex->tok_is("|=") || self->lex->tok_is("^=")
-                                 || self->lex->tok_is("<<=") || self->lex->tok_is(">>="))) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "+=") || frontend::lex::lex_tok_is(self->lex, "-=")
+                                 || frontend::lex::lex_tok_is(self->lex, "*=") || frontend::lex::lex_tok_is(self->lex, "/=")
+                                 || frontend::lex::lex_tok_is(self->lex, "%=") || frontend::lex::lex_tok_is(self->lex, "&=")
+                                 || frontend::lex::lex_tok_is(self->lex, "|=") || frontend::lex::lex_tok_is(self->lex, "^=")
+                                 || frontend::lex::lex_tok_is(self->lex, "<<=") || frontend::lex::lex_tok_is(self->lex, ">>="))) {
             int op = 0, k2;
-            char oc = self->lex->tok_first();
+            char oc = frontend::lex::lex_tok_first(self->lex);
             k2 = (*runtime::arena::arena_node(self->arena, e)).kind;
             if (k2 == N_SLICE_INDEX && (*runtime::arena::arena_node(self->arena, e)).aux == 1)
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
@@ -3442,7 +3442,7 @@ impl StmtOps for Stmt {
             if (check_closure_assign(self, n, scol) != 0) return -1;
             if (check_borrow_store(self, n) != 0) return -1;
             if (self->mem->leak_active && self->sup->leak_assign(n) != 0) return -1;
-        } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("=")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")) {
             int k, ip;
             int rline, rcol;
             /* S1a-0 C2p-4: the assignment target's type is a pool text, so a
@@ -3585,17 +3585,17 @@ impl StmtOps for Stmt {
                assignment to a `Vec` gets the dedicated text (L31-11) instead of
                the generic "expected an expression" the primary parser gives.
                `tt` is filled by the query above, so the target type is known. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")
                 && (strncmp(tt, "struct Vec_", 11) == 0 || strncmp(tt, "Vec_", 4) == 0))
                 return self->sup->fail(
                     "a brace list is not an expression; use Vec<T>::from or push");
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")
                 && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
                 return self->sup->fail(
                     "a brace list is not an expression; use Map<K, V>::from or put");
             self->ex->into_ok = 1;
-            rline = self->lex->tokline;
-            rcol = self->lex->tokstart - self->lex->lstart + 1;
+            rline = frontend::lex::lex_tokline(self->lex);
+            rcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             rhs = self->ex->parse_expr();
             self->ex->into_ok = 0;
             self->ex->fnval_ok = 0;
@@ -3717,7 +3717,7 @@ impl StmtOps for Stmt {
            arguments are comma-separated by the same token. Each operand is
            itself parsed by this function, so `a, b, c` nests to the right --
            the evaluation is left to right either way, which is all `,` says. */
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
             self->sup->lex_next();
             rhs = self->parse_expr_stmt_node();
             if (rhs < 0) return -1;

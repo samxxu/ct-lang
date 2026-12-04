@@ -41,6 +41,10 @@ gt0()  { # gt0 <regexp> <paths> <what>
 src='selfhost/ct-ast'
 lex="$src/frontend/lex/Lexer.h.ct"
 cons="$src/frontend/lex $src/frontend/parse $src/build $src/program $src/frontend/sym $src/frontend/type"
+# R2-3: the boundary itself is now the free function `lex_tok_cstr` in
+# Lexer.h.ct; the "never store / never return" rules judge consumers, so the
+# lexer unit is excluded from those two checks.
+cons2="$src/frontend/parse $src/build $src/program $src/frontend/sym $src/frontend/type"
 
 # ---- 1) no token text buffer / NUL-dependent call remains ------------------
 eq0 'toktext' "$src" "the old toktext buffer is still referenced"
@@ -58,8 +62,8 @@ gt0 'tok_is\(' "$cons" "no length compare in the consumers"
 gt0 'tok_copy\(' "$cons" "no caller-owned copy at the boundary"
 gt0 'tok_cstr\(' "$cons" "no C-boundary conversion"
 # tok_cstr's result is only an immediate argument: never stored
-eq0 '(^|[^=!<>])=[^=;]*tok_cstr\(\)' "$cons" "tok_cstr() result stored in a variable"
-eq0 'return[^;]*tok_cstr\(\)' "$cons" "tok_cstr() result returned"
+eq0 '(^|[^=!<>])=[^=;]*tok_cstr\(\)' "$cons2" "tok_cstr() result stored in a variable"
+eq0 'return[^;]*tok_cstr\(\)' "$cons2" "tok_cstr() result returned"
 # diagnostic formatting carries the length
 gt0 '%\.\*s' "$cons" "no length-bounded diagnostic format"
 

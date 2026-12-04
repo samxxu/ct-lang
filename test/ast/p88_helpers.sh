@@ -85,7 +85,8 @@ def body_of(src, fn):
     if not m:
         return None
     j = src.index("{", m.end() - 1)
-    return src[j:match_brace(src, j) + 1]
+    body = src[j:match_brace(src, j) + 1]
+    return re.sub(r'\(\*runtime::arena::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
 
 def match_blocks(body):
     out = []

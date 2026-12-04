@@ -862,7 +862,7 @@ impl StmtMatch for Stmt {
         (*runtime::arena::arena_node(self->arena, id)).a = -1;
         (*runtime::arena::arena_node(self->arena, id)).b = 0;
         (*runtime::arena::arena_node(self->arena, id)).next = -1;
-        (*runtime::arena::arena_node(self->arena, id)).line = self->lex->tokline;
+        (*runtime::arena::arena_node(self->arena, id)).line = frontend::lex::lex_tokline(self->lex);
         (*runtime::arena::arena_node(self->arena, id)).num = num;
         return id;
     }
@@ -880,7 +880,7 @@ impl StmtMatch for Stmt {
         if (pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
         rc = self->pat_parse_atom(type, path);
         if (rc < 0) { pat_groups_clear(base, nbase); return -1; }
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("|")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "|")))
             { pat_groups_clear(base, nbase); return rc; }
         acc = (struct PatGroup *)0;
         nacc = 0;
@@ -888,7 +888,7 @@ impl StmtMatch for Stmt {
             pat_groups_clear(base, nbase);
             return -1;
         }
-        while (self->lex->tok == T_PUNCT && self->lex->tok_is("|")) {
+        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "|")) {
             self->sup->lex_next();
             pat_groups_clear(g_pat.grp, g_pat.ngrp);
             g_pat.grp = (struct PatGroup *)0;
@@ -931,17 +931,17 @@ impl StmtMatch for Stmt {
         char msgbuf[3 * MAX_TEXT];
         char lit[64];
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         kind = self->pat_classify(type, &adt, &si, &ptr);
         if (kind == PAT_K_PTR) {
             /* a pointer payload can only be bound whole or ignored */
-            if (self->lex->tok != T_ID)
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)",
                     self->mem->path);
         }
-        if (self->lex->tok == T_ID && self->lex->tok_is("_")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "_")) {
             self->sup->lex_next();
             id = self->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
@@ -950,34 +950,34 @@ impl StmtMatch for Stmt {
             if (path[0] == 0) pat_root_set(PAT_WILD, -1);
             return id;
         }
-        if (self->lex->tok == T_NUM
-            || (self->lex->tok == T_PUNCT && self->lex->tok_is("-"))
-            || (self->lex->tok == T_STR
-                && self->lex->tokstr.len > 0
-                && self->lex->tokstr.ptr[0] == '\'')) {
+        if (frontend::lex::lex_tok(self->lex) == T_NUM
+            || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "-"))
+            || (frontend::lex::lex_tok(self->lex) == T_STR
+                && frontend::lex::lex_tokstr_len(self->lex) > 0
+                && frontend::lex::lex_tokstr_ptr(self->lex)[0] == '\'')) {
             long val;
             int is_char, neg;
 
             neg = 0;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("-")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "-")) {
                 neg = 1;
                 self->sup->lex_next();
-                if (self->lex->tok != T_NUM)
+                if (frontend::lex::lex_tok(self->lex) != T_NUM)
                     return self->sup->fail("expected an integer after '-' in a pattern");
             }
-            is_char = !neg && self->lex->tok == T_STR;
+            is_char = !neg && frontend::lex::lex_tok(self->lex) == T_STR;
             if (is_char) {
                 char cview[MAX_TEXT];
-                val = pat_char_value(self->lex->tokstr.ptr, self->lex->tokstr.len);
+                val = pat_char_value(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
                 if (val < 0)
                     return self->sup->fail("expected a one-character pattern literal");
-                if (self->lex->tok_copy(cview, (int)sizeof cview) != 0)
+                if (frontend::lex::lex_tok_copy(self->lex, cview, (int)sizeof cview) != 0)
                     return self->sup->fail("a character pattern literal is too long");
                 snprintf(lit, sizeof lit, "'%s'", cview);
             } else {
-                if (self->lex->tokfloat)
+                if (frontend::lex::lex_tokfloat(self->lex))
                     return self->sup->fail("a floating literal cannot be a pattern");
-                val = self->lex->toknum;
+                val = frontend::lex::lex_toknum(self->lex);
                 if (neg) val = -val;
                 snprintf(lit, sizeof lit, "%ld", val);
             }
@@ -1004,12 +1004,12 @@ impl StmtMatch for Stmt {
             if (path[0] == 0) pat_root_set(PAT_LITERAL, -1);
             return id;
         }
-        if (self->lex->tok == T_STR && self->lex->tokstr.len > 0
-            && self->lex->tokstr.ptr[0] == '"')
+        if (frontend::lex::lex_tok(self->lex) == T_STR && frontend::lex::lex_tokstr_len(self->lex) > 0
+            && frontend::lex::lex_tokstr_ptr(self->lex)[0] == '"')
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
                 self->mem->path);
-        if (self->lex->tok != T_ID)
+        if (frontend::lex::lex_tok(self->lex) != T_ID)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "expected a pattern",
                                             self->mem->path);
         /* v1-PH-2 S6: `Opt<int>.Some(v)` names the instance explicitly. The
@@ -1019,8 +1019,8 @@ impl StmtMatch for Stmt {
         gpat = 0;
         adt_override = -1;
         {
-            const char *gp = self->lex->src + self->lex->tokstart
-                             + self->lex->tokstr.len;
+            const char *gp = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex)
+                             + frontend::lex::lex_tokstr_len(self->lex);
             while (*gp == ' ' || *gp == '\t' || *gp == '\n' || *gp == '\r') gp++;
             if (*gp == '<') {
                 int gd = 0;
@@ -1062,12 +1062,12 @@ impl StmtMatch for Stmt {
                 return self->sup->fail("the ADT row is missing");
             bname = adts2[adt_override].full;
         } else {
-            bname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            bname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!bname) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".")) {
             /* a variant pattern */
             const char *vname;
             int v;
@@ -1126,10 +1126,10 @@ impl StmtMatch for Stmt {
                 }
             }
             self->sup->lex_next();
-            if (self->lex->tok != T_ID)
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
                 return self->sup->fail("expected a variant name");
-            vname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            vname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!vname) return self->sup->fail("out of memory");
             v = frontend::sym::ct_adt_variant(adt, vname);
             if (v < 0) {
@@ -1137,12 +1137,12 @@ impl StmtMatch for Stmt {
                 snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
                          vname, adts[adt].name);
                 return tool::diag::ct_sem_error(
-                    runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msgbuf,
+                    runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1), msgbuf,
                     self->mem->path);
             }
             adts = frontend::sym::ct_adts(&nadts);
             self->sup->lex_next();
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("(")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")))
                 return self->sup->fail("expected '(' after a variant name");
             self->sup->lex_next();
             id = self->pat_desc(PAT_VARIANT, vname,
@@ -1189,7 +1189,7 @@ impl StmtMatch for Stmt {
                 }
             }
             if (self->sup->accept(",")) { /* trailing comma */ }
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
                          adts[adt].name, vname,
@@ -1221,7 +1221,7 @@ impl StmtMatch for Stmt {
             if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
             return id;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
             /* a struct pattern */
             struct StructDef *sd;
             int seen_n, rest, any_refutable;
@@ -1274,18 +1274,18 @@ impl StmtMatch for Stmt {
                 int fi, child, wrap;
                 const char *fname;
 
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("..")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..")) {
                     self->sup->lex_next();
                     rest = 1;
                     break;
                 }
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("}")) break;
-                if (self->lex->tok != T_ID) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}")) break;
+                if (frontend::lex::lex_tok(self->lex) != T_ID) {
                     free(seen);
                     return self->sup->fail("expected a struct pattern field");
                 }
-                fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
+                fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                     frontend::lex::lex_tokstr_len(self->lex));
                 if (!fname) { free(seen); return self->sup->fail("out of memory"); }
                 fi = -1;
                 {
@@ -1299,7 +1299,7 @@ impl StmtMatch for Stmt {
                              fname, sd->name);
                     free(seen);
                     return tool::diag::ct_sem_error(
-                        runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msgbuf,
+                        runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1), msgbuf,
                         self->mem->path);
                 }
                 if (seen[fi]) {
@@ -1307,13 +1307,13 @@ impl StmtMatch for Stmt {
                              "duplicate field '%s' in a struct pattern", fname);
                     free(seen);
                     return tool::diag::ct_sem_error(
-                        runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msgbuf,
+                        runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1), msgbuf,
                         self->mem->path);
                 }
                 seen[fi] = 1;
                 seen_n++;
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                     const char *fp;
                     const char *sep;
                     self->sup->lex_next();
@@ -1406,8 +1406,8 @@ impl StmtMatch for Stmt {
         int rc, kind, adt, si, ptr;
         int line, col;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         if (g_pat.adt >= 0) {
             struct Adt *adts;
             int nadts;
@@ -1492,9 +1492,9 @@ impl StmtMatch for Stmt {
         int depth;
         (void)self;
 
-        if (self->lex->tok != T_ID) return 0;
-        if (!self->lex->tok_is("match")) return 0;
-        p = self->lex->src + self->lex->tokstart + 5;
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
+        if (!frontend::lex::lex_tok_is(self->lex, "match")) return 0;
+        p = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 5;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
             break;
@@ -1555,8 +1555,8 @@ impl StmtMatch for Stmt {
         struct Adt *adts;
         int nadts;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();                       /* consume `match` */
         if (self->sup->expect("(") != 0) return -1;
         self->ex->assign_ok = 1;
@@ -1623,7 +1623,7 @@ impl StmtMatch for Stmt {
         ncov = 0;
         seen_catch = 0;
         guarded_catch = 0;
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{"))) {
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))) {
             free(covered);
             return self->sup->fail("expected a block after match (...)");
         }
@@ -1643,10 +1643,10 @@ impl StmtMatch for Stmt {
         (*runtime::arena::arena_node(self->arena, s)).num = col;
         arms = -1;
         tail = -1;
-        while (self->lex->tok != T_EOF
-               && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            arm_line = self->lex->tokline;
-            arm_col = self->lex->tokstart - self->lex->lstart + 1;
+        while (frontend::lex::lex_tok(self->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            arm_line = frontend::lex::lex_tokline(self->lex);
+            arm_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             arm_num = -1;
             arm_sig = "";
             arm_conds = "";
@@ -1678,7 +1678,7 @@ impl StmtMatch for Stmt {
             }
             if (self->pat_commit() != 0) { free(covered); return -1; }
             arm_bind = g_pat.bind_head;
-            guarded = (self->lex->tok == T_ID && self->lex->tok_is("if"));
+            guarded = (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "if"));
             if (!guarded) {
                 if (adt >= 0) {
                     for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
@@ -1844,9 +1844,9 @@ impl StmtMatch for Stmt {
         int depth;
         (void)self;
 
-        if (self->lex->tok != T_ID) return 0;
-        if (!self->lex->tok_is("match")) return 0;
-        p = self->lex->src + self->lex->tokstart + 5;
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
+        if (!frontend::lex::lex_tok_is(self->lex, "match")) return 0;
+        p = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 5;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
             break;
@@ -1909,8 +1909,8 @@ impl StmtMatch for Stmt {
         struct Adt *adts;
         int nadts;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();                       /* consume `match` */
         if (self->sup->expect("(") != 0) return -1;
         self->ex->assign_ok = 1;
@@ -1962,7 +1962,7 @@ impl StmtMatch for Stmt {
         seen_wild = 0;
         have_type = 0;
         rtype = "";
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a block after match (...)");
         self->sup->lex_next();
         s = self->sup->new_node(N_MATCH);
@@ -1976,13 +1976,13 @@ impl StmtMatch for Stmt {
         (*runtime::arena::arena_node(self->arena, s)).sflags = (*runtime::arena::arena_node(self->arena, s)).sflags | 8;  /* expression form */
         arms = -1;
         tail = -1;
-        while (self->lex->tok != T_EOF
-               && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
             int arm_line, arm_col, variant;
             int bind_head;
             int pushed;
-            arm_line = self->lex->tokline;
-            arm_col = self->lex->tokstart - self->lex->lstart + 1;
+            arm_line = frontend::lex::lex_tokline(self->lex);
+            arm_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             variant = -1;
             bind_head = -1;
             pushed = 0;
@@ -2009,7 +2009,7 @@ impl StmtMatch for Stmt {
             if (self->pat_commit() != 0) return -1;
             pushed = 1;
             bind_head = g_pat.bind_head;
-            guarded = (self->lex->tok == T_ID && self->lex->tok_is("if"));
+            guarded = (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "if"));
             if (!guarded) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
                     int v = pat_group_variant(ngi);
@@ -2063,7 +2063,7 @@ impl StmtMatch for Stmt {
             block_form = 0;
             yline = arm_line;
             ycol = arm_col;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                 block_form = 1;
                 int q, last, deferring;
                 self->match_arm_pending = 1;
@@ -2108,8 +2108,8 @@ impl StmtMatch for Stmt {
                     }
                 }
             } else {
-                yline = self->lex->tokline;
-                ycol = self->lex->tokstart - self->lex->lstart + 1;
+                yline = frontend::lex::lex_tokline(self->lex);
+                ycol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 self->ex->assign_ok = 1;
                 self->ex->try_ban++;
                 yexpr = self->ex->parse_expr();
@@ -2221,11 +2221,11 @@ impl StmtMatch for Stmt {
             if (arms < 0) arms = arm;
             else (*runtime::arena::arena_node(self->arena, tail)).next = arm;
             tail = arm;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                 self->sup->lex_next();
                 continue;
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("}")) break;
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}")) break;
             /* a braced arm ends at its `}`: the comma is optional, the next
                token already starts the following pattern */
             if (block_form) continue;

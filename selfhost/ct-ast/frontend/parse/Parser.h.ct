@@ -455,18 +455,18 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
     const char *key, *msg, *tname, *mname, *decl;
 
     if (self->unit_is_map) return 0;
-    if (!(self->lex->tok == T_ID && self->lex->tok_is("index"))) return 0;
+    if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))) return 0;
     m = &self->sym->traits[ti].m[mi];
     tname = self->sym->traits[ti].name;
     mname = m->name;
     decl = m->type_at(0);
-    mkline = self->lex->tokline;
-    mkcol = self->lex->tokstart - self->lex->lstart + 1;
+    mkline = frontend::lex::lex_tokline(self->lex);
+    mkcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     m->is_index = 1;
     self->sup->lex_next();
     /* `index index`: a second marker in the same position (D034-7). */
-    if (self->lex->tok == T_ID && self->lex->tok_is("index"))
-        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+    if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))
+        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
             "the 'index' marker goes after the parameter list and before ';'",
             self->mem->path);
     /* D034-6: the write slot must return void (`o[k] = v` is a statement). */
@@ -637,11 +637,11 @@ static int raw_text_node(struct Parser *self)
     const char *src;
     int line, curline, i, ls, j, end, after, len, off, n, atbol;
 
-    src = self->lex->src;
-    line = self->lex->tokline;
-    if (self->lex->tokstart != self->lex->lstart)
+    src = frontend::lex::lex_src(self->lex);
+    line = frontend::lex::lex_tokline(self->lex);
+    if (frontend::lex::lex_tokstart(self->lex) != frontend::lex::lex_lstart(self->lex))
         return self->sup->fail_at(line, "#ct-raw must start at column 1");
-    i = self->lex->pos;
+    i = frontend::lex::lex_pos(self->lex);
     if (src[i] != '\n')
         return self->sup->fail_at(line, "unclosed #ct-raw (expected #ct-endraw)");
     i = i + 1;
@@ -675,9 +675,9 @@ static int raw_text_node(struct Parser *self)
     (*runtime::arena::arena_node(self->arena, n)).num = off;
     (*runtime::arena::arena_node(self->arena, n)).a = len;
     /* resume lexing on the line after the marker */
-    self->lex->line = curline;
-    self->lex->pos = after;
-    self->lex->bol = 1;
+    frontend::lex::lex_set_line(self->lex, curline);
+    frontend::lex::lex_set_pos(self->lex, after);
+    frontend::lex::lex_set_bol(self->lex, 1);
     self->sup->lex_next();
     return n;
 }
@@ -690,28 +690,28 @@ impl ParseDeclOps for Parser {
         const char *text_ptr; int text_len;
         (void)self;
 
-        pos = self->lex->pos;
-        bol = self->lex->bol;
-        tok = self->lex->tok;
-        line = self->lex->line;
-        tokline = self->lex->tokline;
-        tokstart = self->lex->tokstart;
-        lstart = self->lex->lstart;
-        num = self->lex->toknum;
-        text_ptr = self->lex->tokstr.ptr; text_len = self->lex->tokstr.len;
+        pos = frontend::lex::lex_pos(self->lex);
+        bol = frontend::lex::lex_bol(self->lex);
+        tok = frontend::lex::lex_tok(self->lex);
+        line = frontend::lex::lex_line(self->lex);
+        tokline = frontend::lex::lex_tokline(self->lex);
+        tokstart = frontend::lex::lex_tokstart(self->lex);
+        lstart = frontend::lex::lex_lstart(self->lex);
+        num = frontend::lex::lex_toknum(self->lex);
+        text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); text_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
         is_def = 0;
-        if (self->lex->tok == T_ID) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID) {
             self->sup->lex_next();
             /* Phase 29: skip `struct Name<T[, U]>`'s parameter list, so the
                body below is still what decides the declaration kind. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                 int depth = 0;
-                while (self->lex->tok != T_EOF) {
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+                while (frontend::lex::lex_tok(self->lex) != T_EOF) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                         depth++;
-                    } else if (self->lex->tok == T_PUNCT
-                               && self->lex->tok_is(">")) {
+                    } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                               && frontend::lex::lex_tok_is(self->lex, ">")) {
                         depth--;
                         if (depth <= 0) {
                             self->sup->lex_next();
@@ -723,20 +723,20 @@ impl ParseDeclOps for Parser {
             }
         }
         /* a body (`{`) or a forward declaration (`;`) both start a CT struct */
-        if (self->lex->tok == T_PUNCT && (self->lex->tok_is("{") || self->lex->tok_is(";")))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "{") || frontend::lex::lex_tok_is(self->lex, ";")))
             is_def = 1;
         /* restoring the cursor must restore the line state too: the lookahead
            may cross a newline, and a stale `line` shifts every later
            diagnostic in the file */
-        self->lex->pos = pos;
-        self->lex->bol = bol;
-        self->lex->tok = tok;
-        self->lex->line = line;
-        self->lex->tokline = tokline;
-        self->lex->tokstart = tokstart;
-        self->lex->lstart = lstart;
-        self->lex->toknum = num;
-        self->lex->tokstr.ptr = text_ptr; self->lex->tokstr.len = text_len;
+        frontend::lex::lex_set_pos(self->lex, pos);
+        frontend::lex::lex_set_bol(self->lex, bol);
+        frontend::lex::lex_set_tok(self->lex, tok);
+        frontend::lex::lex_set_line(self->lex, line);
+        frontend::lex::lex_set_tokline(self->lex, tokline);
+        frontend::lex::lex_set_tokstart(self->lex, tokstart);
+        frontend::lex::lex_set_lstart(self->lex, lstart);
+        frontend::lex::lex_set_toknum(self->lex, num);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, text_len);
         return is_def;
     }
 
@@ -749,31 +749,31 @@ impl ParseDeclOps for Parser {
         const char *text_ptr; int text_len;
         (void)self;
 
-        pos = self->lex->pos;
-        bol = self->lex->bol;
-        tok = self->lex->tok;
-        line = self->lex->line;
-        tokline = self->lex->tokline;
-        tokstart = self->lex->tokstart;
-        lstart = self->lex->lstart;
-        num = self->lex->toknum;
-        text_ptr = self->lex->tokstr.ptr; text_len = self->lex->tokstr.len;
+        pos = frontend::lex::lex_pos(self->lex);
+        bol = frontend::lex::lex_bol(self->lex);
+        tok = frontend::lex::lex_tok(self->lex);
+        line = frontend::lex::lex_line(self->lex);
+        tokline = frontend::lex::lex_tokline(self->lex);
+        tokstart = frontend::lex::lex_tokstart(self->lex);
+        lstart = frontend::lex::lex_lstart(self->lex);
+        num = frontend::lex::lex_toknum(self->lex);
+        text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); text_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
         is_alias = 0;
-        if (self->lex->tok == T_ID) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID) {
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("="))
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "="))
                 is_alias = 1;
         }
-        self->lex->pos = pos;
-        self->lex->bol = bol;
-        self->lex->tok = tok;
-        self->lex->line = line;
-        self->lex->tokline = tokline;
-        self->lex->tokstart = tokstart;
-        self->lex->lstart = lstart;
-        self->lex->toknum = num;
-        self->lex->tokstr.ptr = text_ptr; self->lex->tokstr.len = text_len;
+        frontend::lex::lex_set_pos(self->lex, pos);
+        frontend::lex::lex_set_bol(self->lex, bol);
+        frontend::lex::lex_set_tok(self->lex, tok);
+        frontend::lex::lex_set_line(self->lex, line);
+        frontend::lex::lex_set_tokline(self->lex, tokline);
+        frontend::lex::lex_set_tokstart(self->lex, tokstart);
+        frontend::lex::lex_set_lstart(self->lex, lstart);
+        frontend::lex::lex_set_toknum(self->lex, num);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, text_len);
         return is_alias;
     }
 
@@ -787,8 +787,8 @@ impl ParseDeclOps for Parser {
         const char *target;
         (void)self;
 
-        line = self->lex->tokline;
-        col = self->lex->tokstart - self->lex->lstart + 1;
+        line = frontend::lex::lex_tokline(self->lex);
+        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         if (!self->unit_is_hdr && !self->unit_is_map)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "a type alias is only allowed in a .h.ct or .m.ct unit", self->mem->path);
@@ -796,12 +796,12 @@ impl ParseDeclOps for Parser {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "a type alias in a .m.ct unit must be 'pub'", self->mem->path);
         self->sup->lex_next();                       /* consume `type` */
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a name after 'type'");
-        name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                            self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name after 'type'");
+        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                            frontend::lex::lex_tokstr_len(self->lex));
         if (!name) return self->sup->fail("out of memory");
         self->sup->lex_next();
-        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("=")))
+        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")))
             return self->sup->fail("expected '=' in a type alias declaration");
         if (self->sym->begin_type_alias(name, self->mem->path, line, is_pub,
                                         self->cur_unit) != 0)
@@ -910,12 +910,12 @@ impl ParseDeclOps for Parser {
         const char *alias, *last;
         int i, has_as, import_line, rc;
 
-        import_line = self->lex->tokline;
+        import_line = frontend::lex::lex_tokline(self->lex);
         has_as = 0;
         rc = 0;
         self->sup->lex_next();                       /* consume `import` */
         for (;;) {
-            if (self->lex->tok != T_ID) { rc = self->sup->fail("expected an import path"); goto done; }
+            if (frontend::lex::lex_tok(self->lex) != T_ID) { rc = self->sup->fail("expected an import path"); goto done; }
             if (nseg >= segcap) {
                 int ncap = segcap > 0 ? segcap * 2 : 16;
                 TokView *grown;
@@ -926,11 +926,11 @@ impl ParseDeclOps for Parser {
                 seg = grown;
                 segcap = ncap;
             }
-            seg[nseg].ptr = self->lex->tokstr.ptr;
-            seg[nseg].len = self->lex->tokstr.len;
+            seg[nseg].ptr = frontend::lex::lex_tokstr_ptr(self->lex);
+            seg[nseg].len = frontend::lex::lex_tokstr_len(self->lex);
             nseg++;
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("::")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")) {
                 self->sup->lex_next();
                 continue;
             }
@@ -939,12 +939,12 @@ impl ParseDeclOps for Parser {
         last = runtime::text::ct_intern_len(seg[nseg - 1].ptr, seg[nseg - 1].len);
         if (!last) { rc = self->sup->fail("out of memory"); goto done; }
         alias = last;
-        if (self->lex->tok == T_ID && self->lex->tok_is("as")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "as")) {
             has_as = 1;
             self->sup->lex_next();
-            if (self->lex->tok != T_ID) { rc = self->sup->fail("expected an alias after 'as'"); goto done; }
-            alias = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) { rc = self->sup->fail("expected an alias after 'as'"); goto done; }
+            alias = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!alias) { rc = self->sup->fail("out of memory"); goto done; }
             self->sup->lex_next();
         }
@@ -1043,7 +1043,7 @@ impl ParseDeclOps for Parser {
         int n;
         (void)self;
 
-        if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
             if (is_pub) return self->sup->fail("duplicate 'pub'");
             self->sup->lex_next();
             return self->top_decl(1);
@@ -1052,35 +1052,35 @@ impl ParseDeclOps for Parser {
         /* A `.m.ct` unit is a mapping-only unit: its whitelist is `pub trait`,
            `map` and `_Static_assert`; everything else is refused here so the
            message names what the unit is not allowed to carry. */
-        if (self->unit_is_map && !(self->lex->tok == T_ID
-                && (self->lex->tok_is("trait")
-                    || self->lex->tok_is("map")
-                    || (self->lex->tok_is("type") && self->type_alias_ahead())
-                    || self->lex->tok_is("_Static_assert")
-                    || self->lex->tok_is("static_assert")))) {
+        if (self->unit_is_map && !(frontend::lex::lex_tok(self->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->lex, "trait")
+                    || frontend::lex::lex_tok_is(self->lex, "map")
+                    || (frontend::lex::lex_tok_is(self->lex, "type") && self->type_alias_ahead())
+                    || frontend::lex::lex_tok_is(self->lex, "_Static_assert")
+                    || frontend::lex::lex_tok_is(self->lex, "static_assert")))) {
             int dline, dcol, dn, dk;
-            dline = self->lex->tokline;
-            dcol = self->lex->tokstart - self->lex->lstart + 1;
-            if (self->lex->tok == T_ID && self->lex->tok_is("impl"))
+            dline = frontend::lex::lex_tokline(self->lex);
+            dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "impl"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                     "a .m.ct unit cannot contain an impl", self->mem->path);
-            if (self->lex->tok == T_ID
-                && (self->lex->tok_is("typedef")
-                    || self->lex->tok_is("struct")
-                    || self->lex->tok_is("union")
-                    || self->lex->tok_is("enum")))
+            if (frontend::lex::lex_tok(self->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->lex, "typedef")
+                    || frontend::lex::lex_tok_is(self->lex, "struct")
+                    || frontend::lex::lex_tok_is(self->lex, "union")
+                    || frontend::lex::lex_tok_is(self->lex, "enum")))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a type", self->mem->path);
-            if (self->lex->tok == T_ID
-                && (self->lex->tok_is("static")
-                    || self->lex->tok_is("inline")))
+            if (frontend::lex::lex_tok(self->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->lex, "static")
+                    || frontend::lex::lex_tok_is(self->lex, "inline")))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a function", self->mem->path);
-            if (self->lex->tok == T_ID
-                && (self->lex->tok_is("extern")
-                    || self->lex->tok_is("own")
-                    || self->lex->tok_is("__attribute__")
-                    || self->lex->tok_is("_Alignas")))
+            if (frontend::lex::lex_tok(self->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->lex, "extern")
+                    || frontend::lex::lex_tok_is(self->lex, "own")
+                    || frontend::lex::lex_tok_is(self->lex, "__attribute__")
+                    || frontend::lex::lex_tok_is(self->lex, "_Alignas")))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                     "a .m.ct unit cannot declare a global variable", self->mem->path);
             dn = self->parse_func(0, 0, 0);
@@ -1102,7 +1102,7 @@ impl ParseDeclOps for Parser {
            alignment spelling is prepended to the type. Either may sit before
            the storage class (`__attribute__((unused)) static int g;`,
            `_Alignas(16) static int g;`). */
-        if (self->lex->tok == T_ID && self->lex->tok_is("__attribute__")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "__attribute__")) {
             int a, r;
             if (self->sup->attr_pool(&a) < 0) return -1;
             if (a < 0) return -1;
@@ -1120,7 +1120,7 @@ impl ParseDeclOps for Parser {
             }
             return r;
         }
-        if (self->lex->tok == T_ID && self->lex->tok_is("_Alignas")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "_Alignas")) {
             int r, np, depth;
             const char *tbuf;
             char *dpx = 0;
@@ -1135,24 +1135,24 @@ impl ParseDeclOps for Parser {
             if (tool::sh::ct_text_cat(&dpx, &dcap, "_Alignas") != 0)
                 return self->sup->fail("out of memory");
             self->sup->lex_next();
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("(")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")))
                 return self->sup->fail("expected '(' after _Alignas");
             depth = 0;
             for (;;) {
-                if (self->lex->tok == T_EOF) return self->sup->fail("unterminated _Alignas");
-                if (self->lex->tok == T_NUM && !self->lex->tokfloat)
-                    tbuf = runtime::text::ct_internf("%ld", self->lex->toknum);
+                if (frontend::lex::lex_tok(self->lex) == T_EOF) return self->sup->fail("unterminated _Alignas");
+                if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex))
+                    tbuf = runtime::text::ct_internf("%ld", frontend::lex::lex_toknum(self->lex));
                 else
-                    tbuf = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                        self->lex->tokstr.len);
+                    tbuf = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                        frontend::lex::lex_tokstr_len(self->lex));
                 if (!tbuf) return self->sup->fail("out of memory");
                 if (np > 0 && tool::sh::ct_text_cat(&dpx, &dcap, " ") != 0)
                     return self->sup->fail("out of memory");
                 if (tool::sh::ct_text_cat(&dpx, &dcap, tbuf) != 0)
                     return self->sup->fail("out of memory");
                 np = 1;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) depth++;
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                     depth--;
                     if (depth == 0) {
                         self->sup->lex_next();
@@ -1175,7 +1175,7 @@ impl ParseDeclOps for Parser {
             }
             return r;
         }
-        if (self->lex->tok == T_ID && self->lex->tok_is("own")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "own")) {
             /* PH-49 L49-3: a return-position `own` stays rejected, but the
                message names the supported form. A `(` before the first `=` / `;`
                is a function declarator (`own struct P *make(void) {`); a
@@ -1186,85 +1186,85 @@ impl ParseDeclOps for Parser {
             int save_tok, save_float, save_line, save_tokline, save_start;
             int save_lstart, save_bol, save_pos, look;
             long save_num;
-            save_tok = self->lex->tok;
-            save_num = self->lex->toknum;
-            save_float = self->lex->tokfloat;
-            save_line = self->lex->line;
-            save_tokline = self->lex->tokline;
-            save_start = self->lex->tokstart;
-            save_lstart = self->lex->lstart;
-            save_bol = self->lex->bol;
-            save_pos = self->lex->pos;
-            save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+            save_tok = frontend::lex::lex_tok(self->lex);
+            save_num = frontend::lex::lex_toknum(self->lex);
+            save_float = frontend::lex::lex_tokfloat(self->lex);
+            save_line = frontend::lex::lex_line(self->lex);
+            save_tokline = frontend::lex::lex_tokline(self->lex);
+            save_start = frontend::lex::lex_tokstart(self->lex);
+            save_lstart = frontend::lex::lex_lstart(self->lex);
+            save_bol = frontend::lex::lex_bol(self->lex);
+            save_pos = frontend::lex::lex_pos(self->lex);
+            save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
             self->sup->lex_next();
             look = 0;
-            while (self->lex->tok != T_EOF) {
-                if (self->lex->tok == T_PUNCT
-                    && (self->lex->tok_is(";")
-                        || self->lex->tok_is("{")
-                        || self->lex->tok_is("=")))
+            while (frontend::lex::lex_tok(self->lex) != T_EOF) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                    && (frontend::lex::lex_tok_is(self->lex, ";")
+                        || frontend::lex::lex_tok_is(self->lex, "{")
+                        || frontend::lex::lex_tok_is(self->lex, "=")))
                     break;
-                if (self->lex->tok == T_PUNCT
-                    && self->lex->tok_is("(")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                    && frontend::lex::lex_tok_is(self->lex, "(")) {
                     look = 1;
                     break;
                 }
                 self->sup->lex_next();
             }
-            self->lex->tok = save_tok;
-            self->lex->toknum = save_num;
-            self->lex->tokfloat = save_float;
-            self->lex->line = save_line;
-            self->lex->tokline = save_tokline;
-            self->lex->tokstart = save_start;
-            self->lex->lstart = save_lstart;
-            self->lex->bol = save_bol;
-            self->lex->pos = save_pos;
-            self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+            frontend::lex::lex_set_tok(self->lex, save_tok);
+            frontend::lex::lex_set_toknum(self->lex, save_num);
+            frontend::lex::lex_set_tokfloat(self->lex, save_float);
+            frontend::lex::lex_set_line(self->lex, save_line);
+            frontend::lex::lex_set_tokline(self->lex, save_tokline);
+            frontend::lex::lex_set_tokstart(self->lex, save_start);
+            frontend::lex::lex_set_lstart(self->lex, save_lstart);
+            frontend::lex::lex_set_bol(self->lex, save_bol);
+            frontend::lex::lex_set_pos(self->lex, save_pos);
+            frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
             if (look)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                     "'own' in a return type is not supported;"
                     " mark the call site instead: 'own struct <T> *p = factory();'",
                     self->mem->path);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                 "'own' is only allowed inside a function body", self->mem->path);
         }
         /* `borrow` at file scope has no exit to hand the pointer back at, and
            passing it through as a type name emits C the C compiler rejects
            (SH-34) */
-        if (self->lex->tok == T_ID && self->lex->tok_is("borrow"))
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow"))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                 "'borrow' is only allowed inside a function body", self->mem->path);
-        if (self->lex->tok == T_ID && self->lex->tok_is("typedef")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "typedef")) {
             n = self->parse_typedef(is_pub);
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("type")
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "type")
                    && self->type_alias_ahead()) {
             n = self->parse_type_alias(is_pub);
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("trait")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "trait")) {
             n = self->parse_trait(is_pub);
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("impl")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "impl")) {
             n = self->parse_impl(is_pub);
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("map")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "map")) {
             n = mapbuild_get()->parse(self->cur_unit);
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("enum")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "enum")) {
             /* `enum Tag { ... }`: the tag is required, and the braces follow the
                name directly (there is no forward form) (D-2). */
             n = self->parse_enum_def(is_pub, 1);
             if (n >= 0) self->sup->accept(";");
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("struct")
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "struct")
                    && self->struct_def_ahead()) {
             n = self->parse_record_def(0);
             /* CT writes `struct X { ... }` bare (the old pipeline accepts both) */
             if (n >= 0) self->sup->accept(";");
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("union")
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "union")
                    && self->struct_def_ahead()) {
             n = self->parse_record_def(1);
             if (n >= 0) self->sup->accept(";");
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("static")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
             self->sup->lex_next();
             /* `static inline` and `inline static` mean the same thing in C */
-            if (self->lex->tok == T_ID && self->lex->tok_is("inline")) {
-                int iline = self->lex->tokline, icol = self->lex->tokstart - self->lex->lstart + 1;
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "inline")) {
+                int iline = frontend::lex::lex_tokline(self->lex), icol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 self->sup->lex_next();
                 n = self->parse_func(1, is_pub, 0);
                 if (n > 0 && (*runtime::arena::arena_node(self->arena, n)).kind != N_FUNC)
@@ -1274,11 +1274,11 @@ impl ParseDeclOps for Parser {
             } else {
                 n = self->parse_func(1, is_pub, 0);
             }
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("inline")) {
-            int iline = self->lex->tokline, icol = self->lex->tokstart - self->lex->lstart + 1;
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "inline")) {
+            int iline = frontend::lex::lex_tokline(self->lex), icol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             int in_static = 0;
             self->sup->lex_next();
-            if (self->lex->tok == T_ID && self->lex->tok_is("static")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
                 in_static = 1;
                 self->sup->lex_next();
             }
@@ -1287,15 +1287,15 @@ impl ParseDeclOps for Parser {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
                     "'inline' can only declare a function", self->mem->path);
             if (n > 0) (*runtime::arena::arena_node(self->arena, n)).num = 1;
-        } else if (self->lex->tok == T_ID
-                   && (self->lex->tok_is("_Static_assert")
-                       || self->lex->tok_is("static_assert"))) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID
+                   && (frontend::lex::lex_tok_is(self->lex, "_Static_assert")
+                       || frontend::lex::lex_tok_is(self->lex, "static_assert"))) {
             /* a file-scope static assertion is the statement form; the statement
                layer owns the grammar and the constant check */
             n = self->st->parse_stmt();
-        } else if (self->lex->tok == T_ID && self->lex->tok_is("extern")) {
+        } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "extern")) {
             if (self->c_strict && !self->unit_is_map)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a strict C boundary forbids direct C declarations;"
                     " use <base>.shim.h or a .m.ct mapping",
                     self->mem->path);
@@ -1305,8 +1305,8 @@ impl ParseDeclOps for Parser {
                The position is captured here because parsing consumes the whole
                declaration, which would leave the lexer on the next line. */
             int eline, ecol;
-            eline = self->lex->tokline;
-            ecol = self->lex->tokstart - self->lex->lstart + 1;
+            eline = frontend::lex::lex_tokline(self->lex);
+            ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
             n = self->parse_func(0, is_pub, 1);
             if (n == NO_NODE) {
@@ -1345,9 +1345,9 @@ impl ParseDeclOps for Parser {
         self->sup->lex_next();
         for (;;) {
             const char *seg;
-            if (self->lex->tok != T_ID) { rc = self->sup->fail("expected a namespace name"); goto done; }
-            seg = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                               self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) { rc = self->sup->fail("expected a namespace name"); goto done; }
+            seg = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                               frontend::lex::lex_tokstr_len(self->lex));
             if (!seg) { rc = self->sup->fail("out of memory"); goto done; }
             if (!first && tool::sh::ct_text_cat(&path, &pathcap, "::") != 0) {
                 rc = self->sup->fail("namespace is too long"); goto done;
@@ -1361,7 +1361,7 @@ impl ParseDeclOps for Parser {
             }
             first = 0;
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("::")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")) {
                 self->sup->lex_next();
                 continue;
             }
@@ -1374,7 +1374,7 @@ impl ParseDeclOps for Parser {
         /* Only the file-scoped form is accepted: a block would let one unit
            declare several namespaces, which the per-unit prefix and the
            directory check both assume away. */
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, ";")) {
             rc = self->sup->fail("a namespace is file-scoped: write 'namespace A::B;'");
             goto done;
         }
@@ -1864,7 +1864,7 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
             return self->sup->fail("type is too long");
         snprintf(ctype[nargs], MAX_TEXT, "%s", abuf);
         nargs++;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
             self->sup->lex_next();
             continue;
         }
@@ -1872,11 +1872,11 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
     }
     /* As in parse_inst_type, let the first half of `>>` close this list and
        leave the second half for the enclosing type argument list. */
-    if (self->lex->tok == T_PUNCT && self->lex->tok_is(">>")) {
-        self->lex->tokstr.ptr = self->lex->src + self->lex->tokstart + 1;
-        self->lex->tokstr.len = 1;
-        self->lex->pos = self->lex->pos - 1;
-        self->lex->tokstart = self->lex->tokstart + 1;
+    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">>")) {
+        frontend::lex::lex_set_tokstr_ptr(self->lex, frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 1);
+        frontend::lex::lex_set_tokstr_len(self->lex, 1);
+        frontend::lex::lex_set_pos(self->lex, frontend::lex::lex_pos(self->lex) - 1);
+        frontend::lex::lex_set_tokstart(self->lex, frontend::lex::lex_tokstart(self->lex) + 1);
     }
     if (self->sup->expect(">") != 0) return -1;
     ti = frontend::sym::sym_adt_trait_inst(self->sym, tname, nargs, arg, ctype, self->cur_unit);
@@ -1898,7 +1898,7 @@ static int enum_adt_ahead(struct Parser *self)
     const char *p;
     int brace, pdepth;
 
-    p = self->lex->src + self->lex->tokstart;
+    p = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex);
     if (*p != '{') return 0;
     brace = 0;
     for (;;) {
@@ -1990,18 +1990,18 @@ impl ParseOps for Parser {
 
         out[0] = 0;
         for (;;) {
-            int txl = self->lex->tokstr.len;
-            int tl = self->lex->tokline;
-            int tc = self->lex->tokstart - self->lex->lstart + 1;
+            int txl = frontend::lex::lex_tokstr_len(self->lex);
+            int tl = frontend::lex::lex_tokline(self->lex);
+            int tc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
 
-            if (self->lex->tok == T_ID) {
-                if (self->lex->tok_is("_")) *bad = 1;
+            if (frontend::lex::lex_tok(self->lex) == T_ID) {
+                if (frontend::lex::lex_tok_is(self->lex, "_")) *bad = 1;
                 if (n + txl + 1 >= cap)
                     return self->sup->fail("an impl pattern is too long");
-                self->lex->tok_copy(out + n, cap - n);
+                frontend::lex::lex_tok_copy(self->lex, out + n, cap - n);
                 n += txl;
                 self->sup->lex_next();
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                 depth++;
                 /* depth counts the `Box` layers below the impl's own template:
                    depth 4 (five `Box`) stays legal, depth 5 (six) reports
@@ -2015,7 +2015,7 @@ impl ParseOps for Parser {
                     return self->sup->fail("an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "<");
                 self->sup->lex_next();
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is(">>")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">>")) {
                 /* D29-2: the lexer keeps `>>` as one token. Two open layers
                    spend both characters; one open layer spends the first and
                    leaves the rewritten `>` for the caller's own list. */
@@ -2031,22 +2031,22 @@ impl ParseOps for Parser {
                     if (n + 2 >= cap)
                         return self->sup->fail("an impl pattern is too long");
                     n += snprintf(out + n, (size_t)(cap - n), ">");
-                    self->lex->tokstr.ptr = self->lex->src + self->lex->tokstart + 1;
-                    self->lex->tokstr.len = 1;
-                    self->lex->tokstart = self->lex->tokstart + 1;
+                    frontend::lex::lex_set_tokstr_ptr(self->lex, frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 1);
+                    frontend::lex::lex_set_tokstr_len(self->lex, 1);
+                    frontend::lex::lex_set_tokstart(self->lex, frontend::lex::lex_tokstart(self->lex) + 1);
                     break;
                 } else {
                     break;
                 }
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is(">")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">")) {
                 if (depth == 0) break;
                 depth--;
                 n += snprintf(out + n, (size_t)(cap - n), ">");
                 self->sup->lex_next();
                 if (depth == 0) break;
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is(",") && depth == 0) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",") && depth == 0) {
                 break;
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is("*")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*")) {
                 /* A concrete pointer argument (`Map<char *, V>`) stays legal;
                    the unsupported *suffix on a type parameter* is detected by
                    the caller once the whole spelling is known (L33-5). */
@@ -2054,25 +2054,25 @@ impl ParseOps for Parser {
                     return self->sup->fail("an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "*");
                 self->sup->lex_next();
-            } else if (self->lex->tok == T_PUNCT
-                       && (self->lex->tok_is("[") || self->lex->tok_is("]")
-                           || self->lex->tok_is("(") || self->lex->tok_is(")")
-                           || self->lex->tok_is("&"))) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT
+                       && (frontend::lex::lex_tok_is(self->lex, "[") || frontend::lex::lex_tok_is(self->lex, "]")
+                           || frontend::lex::lex_tok_is(self->lex, "(") || frontend::lex::lex_tok_is(self->lex, ")")
+                           || frontend::lex::lex_tok_is(self->lex, "&"))) {
                 *bad = 1;
                 if (n + txl + 1 >= cap)
                     return self->sup->fail("an impl pattern is too long");
-                self->lex->tok_copy(out + n, cap - n);
+                frontend::lex::lex_tok_copy(self->lex, out + n, cap - n);
                 n += txl;
                 self->sup->lex_next();
-            } else if (self->lex->tok == T_NUM) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_NUM) {
                 /* An integer literal has no token text; the spelling is rebuilt
                    from the value and the suffix. */
                 *bad = 1;
                 if (n + 32 >= cap)
                     return self->sup->fail("an impl pattern is too long");
                 n += snprintf(out + n, (size_t)(cap - n), "%ld%.*s",
-                              self->lex->toknum, self->lex->toksuffix.len,
-                              self->lex->toksuffix.ptr);
+                              frontend::lex::lex_toknum(self->lex), frontend::lex::lex_toksuffix_len(self->lex),
+                              frontend::lex::lex_toksuffix_ptr(self->lex));
                 self->sup->lex_next();
             } else {
                 return self->sup->fail("expected a type in the impl pattern");
@@ -2100,91 +2100,91 @@ impl ParseOps for Parser {
            prologue loop below records the unit's `#include` headers. */
         self->sup->map_sig_begin(self->unit_is_map);
         self->sup->lex_next();
-        while (self->lex->tok != T_EOF) {
-            if (self->lex->tok == T_PP) {
-                if (self->lex->toktrunc)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+        while (frontend::lex::lex_tok(self->lex) != T_EOF) {
+            if (frontend::lex::lex_tok(self->lex) == T_PP) {
+                if (frontend::lex::lex_toktrunc(self->lex))
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                         "preprocessor line exceeds 65536 bytes; split it or move it to a header",
                         self->mem->path);
                 /* SH-124: the include set is the evidence a cast can name a
                    standard header typedef (`(time_t)`, `(clock_t)`). It used to
                    be recorded for `.m.ct` signatures only; a cast is judged in
                    any unit, so every unit records its prologue. */
-                if (self->lex->tok_prefix("#include"))
-                    self->sup->map_include(self->lex->tok_cstr());
+                if (frontend::lex::lex_tok_prefix(self->lex, "#include"))
+                    self->sup->map_include(frontend::lex::lex_tok_cstr(self->lex));
                 if (self->c_strict && !self->unit_is_map
-                    && pp_is(self->lex->tok_cstr(), "#ct-raw"))
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                    && pp_is(frontend::lex::lex_tok_cstr(self->lex), "#ct-raw"))
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                         "a strict C boundary forbids #ct-raw", self->mem->path);
                 if (self->c_strict && !self->unit_is_map
-                    && self->lex->tok_prefix("#define")) {
+                    && frontend::lex::lex_tok_prefix(self->lex, "#define")) {
                     /* A function-like macro (`#define F(x) ...`) can drag
                        arbitrary C in through its expansion; only object-like
                        constants stay. C requires `(` right after the name. */
-                    const char *d = self->lex->tokstr.ptr + 7;
-                    const char *dend = self->lex->tokstr.ptr + self->lex->tokstr.len;
+                    const char *d = frontend::lex::lex_tokstr_ptr(self->lex) + 7;
+                    const char *dend = frontend::lex::lex_tokstr_ptr(self->lex) + frontend::lex::lex_tokstr_len(self->lex);
                     while (d < dend && (*d == ' ' || *d == '\t')) d++;
                     while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
                            || (*d >= '0' && *d <= '9') || *d == '_')) d++;
                     if (d < dend && *d == '(')
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                             "a strict C boundary forbids function-like '#define';"
                             " use an object-like macro or <base>.shim.h",
                             self->mem->path);
                 }
                 if (self->c_strict && !self->unit_is_map
-                    && self->lex->tok_prefix("#include")) {
-                    const char *t = self->lex->tokstr.ptr + 8;
-                    int tlen = self->lex->tokstr.len - 8;
+                    && frontend::lex::lex_tok_prefix(self->lex, "#include")) {
+                    const char *t = frontend::lex::lex_tokstr_ptr(self->lex) + 8;
+                    int tlen = frontend::lex::lex_tokstr_len(self->lex) - 8;
                     const char *want;
                     while (tlen > 0 && (*t == ' ' || *t == '\t')) { t++; tlen--; }
                     want = runtime::text::ct_internf("\"%s.shim.h\"", self->c_base);
                     if (!want) return self->sup->fail("out of memory");
                     if (tlen != (int)strlen(want) || memcmp(t, want, (size_t)tlen) != 0)
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                             "a strict C boundary forbids '#include';"
                             " use .m.ct or <base>.shim.h",
                             self->mem->path);
                 }
                 if (self->unit_is_map
-                    && self->lex->tok_prefix("#define")) {
+                    && frontend::lex::lex_tok_prefix(self->lex, "#define")) {
                     /* A mapping unit is the C boundary, but a function-like
                        macro would let a consumer pull arbitrary C in through
                        expansion; object-like constants stay (D65-4). */
-                    const char *d = self->lex->tokstr.ptr + 7;
-                    const char *dend = self->lex->tokstr.ptr + self->lex->tokstr.len;
+                    const char *d = frontend::lex::lex_tokstr_ptr(self->lex) + 7;
+                    const char *dend = frontend::lex::lex_tokstr_ptr(self->lex) + frontend::lex::lex_tokstr_len(self->lex);
                     while (d < dend && (*d == ' ' || *d == '\t')) d++;
                     while (d < dend && ((*d >= 'a' && *d <= 'z') || (*d >= 'A' && *d <= 'Z')
                            || (*d >= '0' && *d <= '9') || *d == '_')) d++;
                     if (d < dend && *d == '(')
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                             "a strict .m.ct allows #include and object-like macros only",
                             self->mem->path);
                 }
                 if (self->unit_is_map
-                    && !(self->lex->tok_prefix("#include")
-                         || self->lex->tok_prefix("#define")))
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+                    && !(frontend::lex::lex_tok_prefix(self->lex, "#include")
+                         || frontend::lex::lex_tok_prefix(self->lex, "#define")))
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                         "a .m.ct unit allows only #include and #define in its prologue;"
                         " put the C implementation in <base>.shim.h",
                         self->mem->path);
-                if (pp_is(self->lex->tok_cstr(), "#ct-raw")) {
+                if (pp_is(frontend::lex::lex_tok_cstr(self->lex), "#ct-raw")) {
                     n = raw_text_node(self);
                     if (n < 0) return -1;
                     if (self->append_node(prog, n) != 0) return -1;
                     continue;
                 }
-                if (pp_is(self->lex->tok_cstr(), "#ct-endraw"))
-                    return self->sup->fail_at(self->lex->tokline, "#ct-endraw without #ct-raw");
+                if (pp_is(frontend::lex::lex_tok_cstr(self->lex), "#ct-endraw"))
+                    return self->sup->fail_at(frontend::lex::lex_tokline(self->lex), "#ct-endraw without #ct-raw");
                 n = self->sup->new_node(N_PP);
                 if (n < 0) return -1;
-                (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+                (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
                 if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
                 if (self->append_node(prog, n) != 0) return -1;
                 self->sup->lex_next();
                 continue;
             }
-            if (self->lex->tok == T_ID && self->lex->tok_is("import")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "import")) {
                 /* Imports are the unit's leading declarations. Accepting one
                    here would drop it from `scan_imports` and leave a symbol
                    that never resolves, so name the move instead (SH-57). */
@@ -2204,18 +2204,18 @@ impl ParseOps for Parser {
                 if (self->skip_import() != 0) return -1;
                 continue;
             }
-            if (self->lex->tok == T_ID && self->lex->tok_is("namespace")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "namespace")) {
                 if (self->parse_namespace(prog) != 0) return -1;
                 self->seen_decl = 1;
                 continue;
             }
             /* Phase 38: a defer block has no file-scope meaning; diagnose it
                here instead of letting `top_decl` report a missing type. */
-            if (self->lex->tok == T_ID && self->lex->tok_is("defer")) {
-                const char *p = self->lex->src + self->lex->tokstart + 5;
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "defer")) {
+                const char *p = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + 5;
                 while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
                 if (*p == '{')
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "defer is only allowed inside a function", self->mem->path);
             }
             n = self->top_decl(0);
@@ -2258,12 +2258,12 @@ impl ParseOps for Parser {
            declaration's and must not leak into a later one */
         lead = self->pending_attr ? self->pending_attr - 1 : -1;
         self->pending_attr = 0;
-        if (self->lex->tok == T_ID && self->lex->tok_is("errdefer")
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "errdefer")
             && self->st->errdefer_ahead())
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                 "errdefer is not allowed here", self->mem->path);
-        func_line = self->lex->tokline;
-        func_col = self->lex->tokstart - self->lex->lstart + 1;
+        func_line = frontend::lex::lex_tokline(self->lex);
+        func_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->ex->saw_atomic = 0;
         if (self->ex->parse_type_text(&ret) != 0) return -1;
         /* P-7.2: `T[] name(` is a function returning a slice (a view the
@@ -2286,9 +2286,9 @@ impl ParseOps for Parser {
             name = runtime::text::ct_intern(self->ex->fnptr_name);
             if (!name) return self->sup->fail("out of memory");
         } else {
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a name");
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name");
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
@@ -2301,33 +2301,33 @@ impl ParseOps for Parser {
         is_generic = 0;
         tparam = 0;
         bound = "";
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
             /* Phase 34 (O1): L26-2 lifted — `pub T id<T>(T x)` is legal.
                Template body must live in a `.h.ct` header; the `.ct` import
                rule (only a .h.ct unit can be imported) already enforces the
                visibility contract, so no new diagnostic is needed. */
             self->sup->lex_next();
-            if (self->lex->tok != T_ID)
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
                 return self->sup->fail("expected a type parameter name");
             tparam = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
             if (!tparam) return self->sup->fail("out of memory");
-            snprintf(tparam, TEXT_LIMIT, "%.*s", self->lex->tokstr.len,
-                     self->lex->tokstr.ptr);
+            snprintf(tparam, TEXT_LIMIT, "%.*s", frontend::lex::lex_tokstr_len(self->lex),
+                     frontend::lex::lex_tokstr_ptr(self->lex));
             self->sup->lex_next();
             /* Phase 28 (D28-1): one optional trait bound, written C++-style
                between the parameter and `>`: `T max2<T: Compare>(T a, T b)`.
                The trait is resolved and validated here, so the template body
                and every instance work from one checked spelling. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                 const char *raw;
                 int bline, bcol, bi;
                 self->sup->lex_next();
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a trait name after ':'");
-                bline = self->lex->tokline;
-                bcol = self->lex->tokstart - self->lex->lstart + 1;
-                raw = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                   self->lex->tokstr.len);
+                bline = frontend::lex::lex_tokline(self->lex);
+                bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                raw = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                   frontend::lex::lex_tokstr_len(self->lex));
                 if (!raw) return self->sup->fail("out of memory");
                 self->sup->lex_next();
                 bound = frontend::sym::sym_type_resolve_text(self->sym, raw);
@@ -2347,13 +2347,13 @@ impl ParseOps for Parser {
                         tool::sh::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
                         self->mem->path);
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("+"))
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "only one trait bound is supported", self->mem->path);
                 /* Phase 35 S4 (D35-4): `T: Iter<int>` names an instance. The
                    bound is stored under its encoded name, so the dispatch in a
                    bounded body finds the very row the impl filled. */
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                     char *bbuf;
                     if (bi < 0)
                         return self->sup->fail("unknown trait in a generic bound");
@@ -2365,9 +2365,9 @@ impl ParseOps for Parser {
                     if (!bound) return self->sup->fail("out of memory");
                 }
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(","))
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ","))
                 return self->sup->fail("only one type parameter is supported");
-            if (self->lex->tok != T_PUNCT || !self->lex->tok_is(">"))
+            if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, ">"))
                 return self->sup->fail("expected '>' after the type parameter");
             self->sup->lex_next();
             is_generic = 1;
@@ -2384,7 +2384,7 @@ impl ParseOps for Parser {
                 }
             }
         }
-        if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
+        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "(")) {
             int g, e;
             /* P-7.2 (P-4.1): a file-scope variable would outlive the view it
                stores. A function return type is judged by the return lint. */
@@ -2439,8 +2439,8 @@ impl ParseOps for Parser {
                     if (!(*runtime::arena::arena_node(self->arena, g)).text3) return self->sup->fail("out of memory");
             }
             {
-                int dim_line = self->lex->tokline;
-                int dim_col = self->lex->tokstart - self->lex->lstart + 1;
+                int dim_line = frontend::lex::lex_tokline(self->lex);
+                int dim_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 if (self->ex->parse_array_dims(g) != 0) return -1;
                 if ((*runtime::arena::arena_node(self->arena, g)).text3[0]) {
                     int vi = frontend::sym::sym_scope_find_var(self->sym, name);
@@ -2472,7 +2472,7 @@ impl ParseOps for Parser {
             }
             if (attr >= 0) (*runtime::arena::arena_node(self->arena, g)).attr = attr;
             if (self->sup->accept("=")) {
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                     /* A keyword or message table is easily longer than the
                        `text` field, so the rewritten initialiser is copied into
                        the arena string pool; `aux = 1` records that and `num`
@@ -2487,8 +2487,8 @@ impl ParseOps for Parser {
                     {
                         /* SH-115: the same literal-item judgement as a local
                            declaration; the `{` keeps its own source position. */
-                        int bl = self->lex->tokline;
-                        int bc = self->lex->tokstart - self->lex->lstart + 1;
+                        int bl = frontend::lex::lex_tokline(self->lex);
+                        int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                         if (self->sup->init_raw(&raw) != 0) return -1;
                         if (self->sup->raw_method_call(raw))
                             return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
@@ -2600,7 +2600,7 @@ impl ParseOps for Parser {
             }
             attr = lead;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             self->sup->lex_next();
             /* A template without a body cannot be monomorphised in this unit. */
             if (is_generic) {
@@ -2926,14 +2926,14 @@ impl ParseOps for Parser {
         first = 0;
         tail = 0;
         if (self->sup->expect("(") != 0) return -1;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
             self->sup->lex_next();
             return 0;
         }
         for (;;) {
             /* `...` closes the list: C requires at least one named parameter
                before it, and it is not a parameter of its own */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
                 /* D-035 D3.2: an instance method always has the implicit
                    `self` parameter (`void *self` in the emitted C), so its
                    list may be `(...)`; a free function / `static` method has
@@ -2949,18 +2949,18 @@ impl ParseOps for Parser {
             seen_borrow = 0;
             seen_ref = 0;
             seen_out = 0;
-            bline = self->lex->tokline;
-            bcol = self->lex->tokstart - self->lex->lstart + 1;
-            if (self->lex->tok == T_ID && self->lex->tok_is("borrow")) {
+            bline = frontend::lex::lex_tokline(self->lex);
+            bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow")) {
                 seen_borrow = 1;
                 self->sup->lex_next();
-            } else if (self->lex->tok == T_ID && self->lex->tok_is("ref")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "ref")) {
                 /* `ref` / `out` are contextual: only the first token of a
                    parameter list entry is the annotation, so `int out;`,
                    `time_t *ref;` and a parameter named `out` stay identifiers. */
                 seen_ref = 1;
                 self->sup->lex_next();
-            } else if (self->lex->tok == T_ID && self->lex->tok_is("out")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "out")) {
                 seen_out = 1;
                 self->sup->lex_next();
             }
@@ -2971,8 +2971,8 @@ impl ParseOps for Parser {
                symbol row. Parameters are allowed placements (A.4). */
             is_slice = 0;
             slice_const = 0;
-            slice_line = self->lex->tokline;
-            slice_col = self->lex->tokstart - self->lex->lstart + 1;
+            slice_line = frontend::lex::lex_tokline(self->lex);
+            slice_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             if (self->sup->slice_brackets_ahead(&slice_line, &slice_col)) {
                 self->sup->lex_next();
                 if (self->sup->expect("]") != 0) return -1;
@@ -2992,14 +2992,14 @@ impl ParseOps for Parser {
                 /* the declarator name came with the type (`int (*cb)(void *)`) */
                 name = self->ex->fnptr_name;
             } else {
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(")") &&
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")") &&
                     strcmp(typebuf, "void") == 0) {
                     self->sup->lex_next();
                     return 0;
                 }
-                if (self->lex->tok != T_ID) return self->sup->fail("expected a parameter name");
-                name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                    self->lex->tokstr.len);
+                if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a parameter name");
+                name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                    frontend::lex::lex_tokstr_len(self->lex));
                 if (!name) return self->sup->fail("out of memory");
                 self->sup->lex_next();
             }
@@ -3081,7 +3081,7 @@ impl ParseOps for Parser {
             else (*runtime::arena::arena_node(self->arena, tail)).next = p;
             tail = p;
             self->nparams++;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                 self->sup->lex_next();
                 continue;
             }
@@ -3102,28 +3102,28 @@ impl ParseOps for Parser {
         const char *stext_ptr; int stext_len;
         (void)self;
 
-        if (self->lex->tok != T_ID) return 0;
-        if (!self->lex->tok_is("struct") && !self->lex->tok_is("union")) return 0;
-        sp = self->lex->pos;
-        sbol = self->lex->bol;
-        stok = self->lex->tok;
-        snum = self->lex->toknum;
-        sline = self->lex->line;
-        stokline = self->lex->tokline;
-        sstart = self->lex->tokstart;
-        slstart = self->lex->lstart;
-        stext_ptr = self->lex->tokstr.ptr; stext_len = self->lex->tokstr.len;
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
+        if (!frontend::lex::lex_tok_is(self->lex, "struct") && !frontend::lex::lex_tok_is(self->lex, "union")) return 0;
+        sp = frontend::lex::lex_pos(self->lex);
+        sbol = frontend::lex::lex_bol(self->lex);
+        stok = frontend::lex::lex_tok(self->lex);
+        snum = frontend::lex::lex_toknum(self->lex);
+        sline = frontend::lex::lex_line(self->lex);
+        stokline = frontend::lex::lex_tokline(self->lex);
+        sstart = frontend::lex::lex_tokstart(self->lex);
+        slstart = frontend::lex::lex_lstart(self->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
         self->sup->lex_next();
-        r = (self->lex->tok == T_PUNCT && self->lex->tok_is("{"));
-        self->lex->pos = sp;
-        self->lex->bol = sbol;
-        self->lex->tok = stok;
-        self->lex->toknum = snum;
-        self->lex->line = sline;
-        self->lex->tokline = stokline;
-        self->lex->tokstart = sstart;
-        self->lex->lstart = slstart;
-        self->lex->tokstr.ptr = stext_ptr; self->lex->tokstr.len = stext_len;
+        r = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"));
+        frontend::lex::lex_set_pos(self->lex, sp);
+        frontend::lex::lex_set_bol(self->lex, sbol);
+        frontend::lex::lex_set_tok(self->lex, stok);
+        frontend::lex::lex_set_toknum(self->lex, snum);
+        frontend::lex::lex_set_line(self->lex, sline);
+        frontend::lex::lex_set_tokline(self->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->lex, sstart);
+        frontend::lex::lex_set_lstart(self->lex, slstart);
+        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
         return r;
     }
 
@@ -3244,8 +3244,8 @@ impl ParseOps for Parser {
 
         if (self->sup->expect("{") != 0) return -1;
         tail = -1;
-        while (self->lex->tok != T_EOF
-               && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
+        while (frontend::lex::lex_tok(self->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
             m = self->parse_field_def();
             if (m < 0) return -1;
             if (reg && self->register_field(m) != 0) return -1;
@@ -3268,14 +3268,14 @@ impl ParseOps for Parser {
 
         m = self->sup->new_node(N_FIELD);
         if (m < 0) return -1;
-        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
         if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, m)).aux = 2;
         self->sup->lex_next();
         if (self->parse_record_body(m, 0) != 0) return -1;
         if ((*runtime::arena::arena_node(self->arena, m)).a < 0)
             return self->sup->fail("an anonymous record needs a member");
-        if (self->lex->tok == T_ID)
+        if (frontend::lex::lex_tok(self->lex) == T_ID)
             return self->sup->fail("an anonymous record member cannot have a name; tag the record instead");
         if (self->sup->expect(";") != 0) return -1;
         return m;
@@ -3303,7 +3303,7 @@ impl ParseOps for Parser {
         if (self->record_body_ahead()) return self->parse_anon_member();
         {
             int fpub = 0;
-            if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                 fpub = 1;
                 self->sup->lex_next();
             }
@@ -3324,7 +3324,7 @@ impl ParseOps for Parser {
                 if (strncmp(fb, "struct ", 7) == 0) fb += 7;
                 while (*fb == ' ' || *fb == '\t') fb++;
                 if (strcmp(fb, "Str") == 0 || strcmp(fb, "U16Str") == 0)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site",
                         self->mem->path);
             }
@@ -3345,12 +3345,12 @@ impl ParseOps for Parser {
             if (self->ex->fnptr_state) {
                 name = runtime::text::ct_intern(self->ex->fnptr_name);
                 if (!name) return self->sup->fail("out of memory");
-            } else if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                 name = "";
             } else {
                 if (count > 0) {
                     const char *t2;
-                    while (self->lex->tok == T_PUNCT && self->lex->tok_is("*")) {
+                    while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*")) {
                         stars++;
                         self->sup->lex_next();
                     }
@@ -3362,13 +3362,13 @@ impl ParseOps for Parser {
                     }
                     typebuf = t2;
                 }
-                if (self->lex->tok != T_ID) return self->sup->fail("expected a field name");
-                self->field_col = self->lex->tokstart - self->lex->lstart + 1;
+                if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a field name");
+                self->field_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 /* LANG-51 / D-037: an opaque exported type cannot be embedded
                    by value in any struct (exported or not). */
-                if (self->sup->opaque_value_check(typebuf, runtime::text::pos_new(self->lex->tokline, self->field_col)) != 0) return -1;
-                name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                    self->lex->tokstr.len);
+                if (self->sup->opaque_value_check(typebuf, runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), self->field_col)) != 0) return -1;
+                name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                    frontend::lex::lex_tokstr_len(self->lex));
                 if (!name) return self->sup->fail("out of memory");
                 if (self->sup->decl_name_check(name) != 0) return -1;
                 self->sup->lex_next();
@@ -3390,7 +3390,7 @@ impl ParseOps for Parser {
             ar = self->sup->attr_pool(&ao);
             if (ar < 0) return -1;
             if (ao >= 0) (*runtime::arena::arena_node(self->arena, m)).attr = ao;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                 if ((*runtime::arena::arena_node(self->arena, m)).text3[0])
                     return self->sup->fail("a bit-field cannot be an array");
                 /* C wants an integer; a pointer or a record spelled out here is
@@ -3399,7 +3399,7 @@ impl ParseOps for Parser {
                     || strncmp(typebuf, "union ", 6) == 0)
                     return self->sup->fail("a bit-field must have an integer type");
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(";"))
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";"))
                     return self->sup->fail("expected a bit-field width");
                 w = self->ex->parse_expr();
                 if (w < 0) return -1;
@@ -3415,7 +3415,7 @@ impl ParseOps for Parser {
             else (*runtime::arena::arena_node(self->arena, tail)).next = m;
             tail = m;
             count++;
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(","))) break;
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ","))) break;
             if (self->ex->fnptr_state) return self->sup->fail("a function pointer declares one name");
             self->sup->lex_next();
             self->ex->fnptr_state = 0;
@@ -3436,7 +3436,7 @@ impl ParseOps for Parser {
        else (a marker above the struct, or on a field's line) does not count. */
     int record_line_allows_cycle(int line)
     {
-        const char *src = self->lex->src;
+        const char *src = frontend::lex::lex_src(self->lex);
         const char *p;
         const char *e;
         const char *m;
@@ -3449,10 +3449,10 @@ impl ParseOps for Parser {
            `tokstart` past it, walk back to the nearest `\n` instead. Either way
            the search never restarts at the top of the file (SEC-08: that made
            every struct declaration O(file)). */
-        if (self->lex->lstart >= 0 && self->lex->lstart <= self->lex->tokstart) {
-            p = src + self->lex->lstart;
+        if (frontend::lex::lex_lstart(self->lex) >= 0 && frontend::lex::lex_lstart(self->lex) <= frontend::lex::lex_tokstart(self->lex)) {
+            p = src + frontend::lex::lex_lstart(self->lex);
         } else {
-            p = src + self->lex->tokstart;
+            p = src + frontend::lex::lex_tokstart(self->lex);
             while (p > src && p[-1] != '\n') p--;
         }
         e = p;
@@ -3485,16 +3485,16 @@ impl ParseOps for Parser {
 
         nt = 0;
         templ = 0;
-        struct_line = self->lex->tokline;
-        struct_col = self->lex->tokstart - self->lex->lstart + 1;
+        struct_line = frontend::lex::lex_tokline(self->lex);
+        struct_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         allow_cycle = self->record_line_allows_cycle(struct_line);
         brace_line = 0;
         brace_col = 1;
         kind = is_union ? N_UNION : N_STRUCT;
         self->sup->lex_next();
-        if (self->lex->tok == T_ID) {
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) == T_ID) {
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             if (self->sup->decl_name_check(name) != 0) return -1;
             qname = self->sup->ns_decl_text(name);
@@ -3521,29 +3521,29 @@ impl ParseOps for Parser {
            each with one optional trait bound (`T: Show`). The bound is kept as
            written: a consumer unit may not see the trait's declaration, so the
            satisfaction check waits for the unit that instantiates (L33-6). */
-        if (name[0] && !is_union && self->lex->tok == T_PUNCT
-            && self->lex->tok_is("<")) {
+        if (name[0] && !is_union && frontend::lex::lex_tok(self->lex) == T_PUNCT
+            && frontend::lex::lex_tok_is(self->lex, "<")) {
             self->sup->lex_next();
             for (;;) {
                 tparam = frontend::sym::ct_rows_reserve(tparam, tcap, nt + 1, &tcap);
                 bound = frontend::sym::ct_rows_reserve(bound, bcap, nt + 1, &bcap);
                 if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
                     return self->sup->fail("a generic struct has too many type parameters");
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a type parameter name");
-                self->lex->tok_copy(tparam[nt], MAX_TEXT);
+                frontend::lex::lex_tok_copy(self->lex, tparam[nt], MAX_TEXT);
                 nt++;
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                     const char *raw;
                     int bline, bcol, bi;
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a trait name after ':'");
-                    bline = self->lex->tokline;
-                    bcol = self->lex->tokstart - self->lex->lstart + 1;
-                    raw = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                       self->lex->tokstr.len);
+                    bline = frontend::lex::lex_tokline(self->lex);
+                    bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                    raw = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                       frontend::lex::lex_tokstr_len(self->lex));
                     if (!raw) return self->sup->fail("out of memory");
                     self->sup->lex_next();
                     /* L28-3 (unchanged text): the two built-in traits carry no
@@ -3558,24 +3558,24 @@ impl ParseOps for Parser {
                             tool::sh::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
                             self->mem->path);
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("+"))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             "a struct type parameter cannot carry more than one bound",
                             self->mem->path);
                     snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
                 }
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
                     continue;
                 }
                 break;
             }
-            if (self->lex->tok != T_PUNCT || !self->lex->tok_is(">"))
+            if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, ">"))
                 return self->sup->fail("expected '>' after the type parameters");
             self->sup->lex_next();
             templ = 1;
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is(";")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             /* `struct X;` -- a forward declaration: the tag is registered above,
                so `struct X *p` parses; the body may follow later */
             if (templ) return self->sup->fail("a generic struct template needs a body");
@@ -3587,14 +3587,14 @@ impl ParseOps for Parser {
         if (qname[0]) {
             int ex = frontend::sym::sym_adt_find_struct(self->sym, qname);
             if (ex >= 0 && frontend::sym::sym_adt_struct_at(self->sym, ex)->defined)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate %s '%s'",
                                              is_union ? "union" : "struct", name),
                     self->mem->path);
         }
         /* the body's `{` is where L2 reports an unresolved `use` trait */
-        brace_line = self->lex->tokline;
-        brace_col = self->lex->tokstart - self->lex->lstart + 1;
+        brace_line = frontend::lex::lex_tokline(self->lex);
+        brace_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         s = self->sup->new_node(kind);
         if (s < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).line = struct_line;
@@ -3618,9 +3618,9 @@ impl ParseOps for Parser {
         self->cur_record = "";
         self->ex->in_generic_tparam = 0;
         self->ex->in_generic_ntparam = 0;
-        if (is_union && self->lex->tok == T_ID && self->lex->tok_is("use"))
+        if (is_union && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "use"))
             return self->sup->fail("a union cannot use a trait");
-        if (!is_union && self->lex->tok == T_ID && self->lex->tok_is("use")) {
+        if (!is_union && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "use")) {
             self->sup->lex_next();
             if (qname[0] && self->parse_use_list(frontend::sym::sym_adt_find_struct(self->sym, qname)) != 0) return -1;
             /* every trait named in `use` must already be defined (the built-in
@@ -3750,12 +3750,12 @@ impl ParseOps for Parser {
         first_nopay_col = 0;
         first_val_line = 0;
         first_val_col = 0;
-        tline = self->lex->tokline;
-        tcol = self->lex->tokstart - self->lex->lstart + 1;
+        tline = frontend::lex::lex_tokline(self->lex);
+        tcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();                       /* consume `enum` */
-        if (self->lex->tok == T_ID) {
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) == T_ID) {
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             if (self->sup->decl_name_check(name) != 0) return -1;
             qname = self->sup->ns_decl_text(name);
@@ -3763,11 +3763,11 @@ impl ParseOps for Parser {
             if (self->sup->claim_type_name(name, qname, 1) != 0) return -1;
             ti = frontend::sym::sym_type_find(self->sym, qname);
             if (ti >= 0 && self->sym->types[ti].kind == 5)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate enum '%s'", name),
                     self->mem->path);
             if (ti >= 0 && self->sym->types[ti].kind == 7)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate ADT '%s'", name),
                     self->mem->path);
             self->sup->lex_next();
@@ -3778,52 +3778,52 @@ impl ParseOps for Parser {
            members still decide whether the declaration is an ADT at all; a
            generic C enum has no monomorphisation axis and keeps the L34-3
            rejection, reported at the `<`. */
-        if (name[0] && self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
-            ltline = self->lex->tokline;
-            ltcol = self->lex->tokstart - self->lex->lstart + 1;
+        if (name[0] && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
+            ltline = frontend::lex::lex_tokline(self->lex);
+            ltcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
             for (;;) {
                 tparam = frontend::sym::ct_rows_reserve(tparam, tcap, nt + 1, &tcap);
                 bound = frontend::sym::ct_rows_reserve(bound, bcap, nt + 1, &bcap);
                 if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
                     return self->sup->fail("a generic ADT has too many type parameters");
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a type parameter name");
-                self->lex->tok_copy(tparam[nt], MAX_TEXT);
+                frontend::lex::lex_tok_copy(self->lex, tparam[nt], MAX_TEXT);
                 nt++;
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                     const char *raw;
                     int bi;
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a trait name after ':'");
-                    raw = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                       self->lex->tokstr.len);
+                    raw = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                       frontend::lex::lex_tokstr_len(self->lex));
                     if (!raw) return self->sup->fail("out of memory");
                     self->sup->lex_next();
                     bi = frontend::sym::sym_adt_find_trait(self->sym, raw);
                     if ((bi >= 0 && self->sym->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             tool::sh::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
                             self->mem->path);
                     snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
                 }
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
                     continue;
                 }
                 break;
             }
-            if (self->lex->tok != T_PUNCT || !self->lex->tok_is(">"))
+            if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, ">"))
                 return self->sup->fail("expected '>' after the type parameters");
             self->sup->lex_next();
             templ = 1;
         }
         pre_adt = 0;
-        if (name[0] && self->lex->tok == T_PUNCT && self->lex->tok_is("{"))
+        if (name[0] && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))
             pre_adt = enum_adt_ahead(self);
         if (self->sup->expect("{") != 0) return -1;
         /* the tag joins the table before its members are read: a payload may
@@ -3873,36 +3873,36 @@ impl ParseOps for Parser {
         }
         /* the member rows are temporary: they become N_ENUMVAL constants (C
            enum) or ADT registry rows, never emitted AST nodes of their own */
-        while (self->lex->tok != T_EOF
-               && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            if (self->lex->tok != T_ID) return self->sup->fail("expected an enum member");
+        while (frontend::lex::lex_tok(self->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected an enum member");
             tn = self->sup->new_node(N_ADTMEM);
             if (tn < 0) return -1;
-            (*runtime::arena::arena_node(self->arena, tn)).text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+            (*runtime::arena::arena_node(self->arena, tn)).text = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
             if (!(*runtime::arena::arena_node(self->arena, tn)).text) return self->sup->fail("out of memory");
-            (*runtime::arena::arena_node(self->arena, tn)).line = self->lex->tokline;
-            (*runtime::arena::arena_node(self->arena, tn)).num = self->lex->tokstart - self->lex->lstart + 1;
+            (*runtime::arena::arena_node(self->arena, tn)).line = frontend::lex::lex_tokline(self->lex);
+            (*runtime::arena::arena_node(self->arena, tn)).num = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             (*runtime::arena::arena_node(self->arena, tn)).aux = 0;         /* 1 = payload list */
             self->sup->lex_next();
             if (self->sup->accept("(")) {
                 int ftail = -1;
                 (*runtime::arena::arena_node(self->arena, tn)).aux = 1;
                 has_payload = 1;
-                while (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
+                while (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
                     int fld, fline, fcol;
                     const char *ftype;
                     const char *fname;
-                    fline = self->lex->tokline;
-                    fcol = self->lex->tokstart - self->lex->lstart + 1;
+                    fline = frontend::lex::lex_tokline(self->lex);
+                    fcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     if (self->ex->parse_type_text(&ftype) != 0) return -1;
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a payload field name");
-                    fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                         self->lex->tokstr.len);
+                    fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                         frontend::lex::lex_tokstr_len(self->lex));
                     if (!fname) return self->sup->fail("out of memory");
                     if (self->sup->decl_name_check(fname) != 0) return -1;
                     self->sup->lex_next();
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("["))
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "["))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(fline, fcol),
                             "an ADT payload field cannot be an array", self->mem->path);
                     if (strcmp(ftype, "void") == 0)
@@ -3922,13 +3922,13 @@ impl ParseOps for Parser {
                 if (self->sup->expect(")") != 0) return -1;
                 /* D84-1: an ADT variant names its tag by position; an explicit
                    value would be a C-enum form, so it is refused where written */
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("="))
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "="))
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "an ADT variant cannot carry an explicit value", self->mem->path);
             } else if (self->sup->accept("=")) {
                 int vline, vcol;
-                vline = self->lex->tokline;
-                vcol = self->lex->tokstart - self->lex->lstart + 1;
+                vline = frontend::lex::lex_tokline(self->lex);
+                vcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 e = self->ex->parse_expr();
                 if (e < 0) return -1;
                 if (!self->ex->const_ok(e))
@@ -4155,16 +4155,16 @@ impl ParseOps for Parser {
         const char *qname;
         (void)self;
 
-        td_line = self->lex->tokline;
+        td_line = frontend::lex::lex_tokline(self->lex);
         self->sup->lex_next();
-        if (self->lex->tok == T_ID && self->lex->tok_is("enum")) {
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "enum")) {
             /* `typedef enum [Tag] { ... } Alias;`: both halves are table entries,
                so `enum Tag` and `Alias` name the same type (D-2) */
             t = self->parse_enum_def(0, 0);
             if (t < 0) return -1;
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a typedef name");
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a typedef name");
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
@@ -4216,13 +4216,13 @@ impl ParseOps for Parser {
             }
             return t;
         }
-        if (self->lex->tok == T_ID
-            && (self->lex->tok_is("struct") || self->lex->tok_is("union"))) {
-            t = self->parse_record_def(self->lex->tok_is("union"));
+        if (frontend::lex::lex_tok(self->lex) == T_ID
+            && (frontend::lex::lex_tok_is(self->lex, "struct") || frontend::lex::lex_tok_is(self->lex, "union"))) {
+            t = self->parse_record_def(frontend::lex::lex_tok_is(self->lex, "union"));
             if (t < 0) return -1;
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a typedef name");
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a typedef name");
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
@@ -4317,9 +4317,9 @@ impl ParseOps for Parser {
             /* `typedef int (*BinOp)(int, int);`: the alias came with the type */
             name = self->ex->fnptr_name;
         } else {
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a typedef name");
-            name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a typedef name");
+            name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!name) return self->sup->fail("out of memory");
             if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
@@ -4360,15 +4360,15 @@ impl ParseOps for Parser {
         (void)self;
         if (sindex < 0) return self->sup->fail("unknown struct in 'use'");
         for (;;) {
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a trait name");
-            tname = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a trait name");
+            tname = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)));
             if (!tname) return self->sup->fail("out of memory");
             uti = frontend::sym::sym_adt_find_trait(self->sym, tname);
             if (uti >= 0 && self->sym->traits[uti].is_static)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a static trait cannot be adopted", self->mem->path);
             self->sup->lex_next();
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                 char *tnbuf = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
                 if (!tnbuf) return self->sup->fail("out of memory");
                 snprintf(tnbuf, TEXT_LIMIT, "%s", tname);
@@ -4394,7 +4394,7 @@ impl ParseOps for Parser {
                     return self->sup->fail("out of memory");
                 frontend::sym::sym_adt_struct_at(self->sym, sindex)->nuse++;
             }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                 self->sup->lex_next();
                 continue;
             }
@@ -4424,14 +4424,14 @@ impl ParseOps for Parser {
         char *edge;
         (void)self;
 
-        trait_line = self->lex->tokline;
+        trait_line = frontend::lex::lex_tokline(self->lex);
         if (self->unit_is_map && !is_pub)
             return tool::diag::ct_sem_error(runtime::text::pos_new(trait_line, 1),
                 "a trait in a .m.ct unit must be 'pub'", self->mem->path);
         self->sup->lex_next();
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a trait name");
-        name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                            self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a trait name");
+        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                            frontend::lex::lex_tokstr_len(self->lex));
         if (!name) return self->sup->fail("out of memory");
         if (self->sup->decl_name_check(name) != 0) return -1;
         /* LANG-23: `Drop` / `Handback` are reserved built-in traits. The
@@ -4467,45 +4467,45 @@ impl ParseOps for Parser {
            then sits on the `{` the duplicate diagnostic points at. */
         self->sup->lex_next();
         ntp = 0;
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
             self->sup->lex_next();
             for (;;) {
                 tparam = frontend::sym::ct_rows_reserve(tparam, tcap, ntp + 1, &tcap);
                 tbound = frontend::sym::ct_rows_reserve(tbound, bcap, ntp + 1, &bcap);
                 if (!tparam || tcap < ntp + 1 || !tbound || bcap < ntp + 1)
                     return self->sup->fail("a trait has too many type parameters");
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a type parameter name");
                 for (pi = 0; pi < ntp; pi++) {
-                    if (self->lex->tok_is(tparam[pi]))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    if (frontend::lex::lex_tok_is(self->lex, tparam[pi]))
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             tool::sh::ct_scratch_fmt(
                                 "duplicate type parameter '%.*s'",
-                                self->lex->tokstr.len, self->lex->tokstr.ptr),
+                                frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)),
                             self->mem->path);
                 }
-                self->lex->tok_copy(tparam[ntp], MAX_TEXT);
+                frontend::lex::lex_tok_copy(self->lex, tparam[ntp], MAX_TEXT);
                 tbound[ntp][0] = 0;
                 self->sup->lex_next();
                 /* `T: Show` names one trait. Multi-bounds are out of scope
                    (L35-2); the trait is resolved when an instance is created
                    (S4), so a later declaration is still fine here. */
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a trait name in the bound");
-                    self->lex->tok_copy(tbound[ntp], MAX_TEXT);
+                    frontend::lex::lex_tok_copy(self->lex, tbound[ntp], MAX_TEXT);
                     self->sup->lex_next();
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("+"))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             "a type parameter supports one trait bound", self->mem->path);
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                         if (parse_trait_inst_args(self, tbound[ntp], MAX_TEXT) < 0)
                             return -1;
                     }
                 }
                 ntp++;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
                     continue;
                 }
@@ -4516,7 +4516,7 @@ impl ParseOps for Parser {
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
         if (frontend::sym::sym_adt_find_trait(self->sym, qname) >= 0)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 tool::sh::ct_scratch_fmt("duplicate trait '%s'", name),
                 self->mem->path);
         ti = self->sup->add_trait(qname);
@@ -4556,15 +4556,15 @@ impl ParseOps for Parser {
         self->sym->traits[ti].owner = self->cur_unit;
         if (self->sup->add_type(qname, 3) != 0) return -1;   /* trait = iface type */
         if (self->sup->expect("{") != 0) return -1;
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            mline = self->lex->tokline;
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            mline = frontend::lex::lex_tokline(self->lex);
             /* D-60-1: receiver mutability is postfix (`int f() mut;`). Refuse
                the prefix spelling with the placement instead of reading `mut`
                as an opaque return type and turning `int` into the method
                name. */
-            if (self->unit_is_map && self->lex->tok == T_ID
-                && self->lex->tok_is("mut"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(mline, self->lex->tokstart - self->lex->lstart + 1),
+            if (self->unit_is_map && frontend::lex::lex_tok(self->lex) == T_ID
+                && frontend::lex::lex_tok_is(self->lex, "mut"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(mline, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "receiver mutability is written after the parameter list: 'int f() mut;'",
                     self->mem->path);
             /* D-034 D2 / D7: `index` is the postfix marker, never a prefix.
@@ -4573,9 +4573,9 @@ impl ParseOps for Parser {
                type is parsed, so `index int get(…)` is one placed diagnostic
                instead of "expected a method name". A dynamic trait only; a
                `.m.ct` static trait does not recognise the marker. */
-            if (!self->unit_is_map && self->lex->tok == T_ID
-                && self->lex->tok_is("index"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(mline, self->lex->tokstart - self->lex->lstart + 1),
+            if (!self->unit_is_map && frontend::lex::lex_tok(self->lex) == T_ID
+                && frontend::lex::lex_tok_is(self->lex, "index"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(mline, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker goes after the parameter list and before ';'",
                     self->mem->path);
             /* SH-60 / D-60-2: a `.m.ct` signature is the one place where an
@@ -4588,16 +4588,16 @@ impl ParseOps for Parser {
             if (rty != 0) return -1;
             if (self->ex->fnptr_state)
                 return self->sup->fail("a trait method cannot return a function pointer");
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
-            mname_line = self->lex->tokline;
-            mname_col = self->lex->tokstart - self->lex->lstart + 1;
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
+            mname_line = frontend::lex::lex_tokline(self->lex);
+            mname_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             /* S1a-0 C1: the method block grows on demand; only the OOM valve
                (CAP_LIMIT) can stop it now. */
             if (frontend::sym::sym_adt_ensure_trait_capacity(self->sym, ti, self->sym->traits[ti].nm + 1) != 0)
                 return -1;
             mi = self->sym->traits[ti].nm;
             self->sym->traits[ti].m[mi].name = runtime::text::ct_intern_len(
-                self->lex->tokstr.ptr, self->lex->tokstr.len);
+                frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
             if (!self->sym->traits[ti].m[mi].name)
                 return self->sup->fail("out of memory");
             self->sym->traits[ti].m[mi].ret = ret;
@@ -4611,7 +4611,7 @@ impl ParseOps for Parser {
             ptail = -1;
             self->sup->lex_next();
             if (self->sup->expect("(") != 0) return -1;
-            if (self->lex->tok == T_ID && self->lex->tok_is("void")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "void")) {
                 /* `(void)` is C's empty parameter list, but `void *p` is a
                    parameter like any other: look one token ahead before taking
                    the shortcut. */
@@ -4619,20 +4619,20 @@ impl ParseOps for Parser {
                 long save_num;
                 size_t save_pos;
                 const char *save_text_ptr; int save_text_len;
-                save_tok = self->lex->tok;
-                save_num = self->lex->toknum;
-                save_line = self->lex->tokline;
-                save_pos = self->lex->pos;
-                save_srcline = self->lex->line;
-                save_bol = self->lex->bol;
-                save_text_ptr = self->lex->tokstr.ptr; save_text_len = self->lex->tokstr.len;
+                save_tok = frontend::lex::lex_tok(self->lex);
+                save_num = frontend::lex::lex_toknum(self->lex);
+                save_line = frontend::lex::lex_tokline(self->lex);
+                save_pos = frontend::lex::lex_pos(self->lex);
+                save_srcline = frontend::lex::lex_line(self->lex);
+                save_bol = frontend::lex::lex_bol(self->lex);
+                save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
                 self->sup->lex_next();
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                     self->sup->lex_next();
                     /* D-60-1: the postfix `mut` sits between `)` and `;`. */
-                    if (self->lex->tok == T_ID && self->lex->tok_is("mut")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "mut")) {
                         if (!self->unit_is_map)
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                 "receiver mutability is only valid on a .m.ct trait method",
                                 self->mem->path);
                         self->sym->traits[ti].m[mi].is_mut = 1;
@@ -4643,7 +4643,7 @@ impl ParseOps for Parser {
                         return -1;
                     if (trait_method_dup(self, ti, mi, runtime::text::pos_new(mname_line, mname_col)) != 0)
                         return -1;
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                         if (self->unit_is_map)
                             return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
                                 "a .m.ct trait cannot carry a default body", self->mem->path);
@@ -4657,26 +4657,26 @@ impl ParseOps for Parser {
                     self->sym->traits[ti].nm++;
                     continue;
                 }
-                self->lex->tok = save_tok;
-                self->lex->toknum = save_num;
-                self->lex->tokline = save_line;
-                self->lex->pos = save_pos;
-                self->lex->line = save_srcline;
-                self->lex->bol = save_bol;
-                self->lex->tokstr.ptr = save_text_ptr; self->lex->tokstr.len = save_text_len;
+                frontend::lex::lex_set_tok(self->lex, save_tok);
+                frontend::lex::lex_set_toknum(self->lex, save_num);
+                frontend::lex::lex_set_tokline(self->lex, save_line);
+                frontend::lex::lex_set_pos(self->lex, save_pos);
+                frontend::lex::lex_set_line(self->lex, save_srcline);
+                frontend::lex::lex_set_bol(self->lex, save_bol);
+                frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
             }
             np = 0;
             self->sym->traits[ti].m[mi].variadic = 0;
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
                 for (;;) {
                     /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
                        the tail, and a dynamic trait's vtable slot carries it
                        as `ret (*)(void *, <named...>, ...)`. Both spell the
                        tail as `...`; the flag is the one MethodSig field. */
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
                         self->sym->traits[ti].m[mi].variadic = 1;
                         self->sup->lex_next();
-                        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")")))
+                        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")))
                             return self->sup->fail("'...' must be the last parameter");
                         break;
                     }
@@ -4686,14 +4686,14 @@ impl ParseOps for Parser {
                     seen_borrow = 0;
                     seen_ref = 0;
                     seen_out = 0;
-                    bline = self->lex->tokline;
-                    if (self->lex->tok == T_ID && self->lex->tok_is("borrow")) {
+                    bline = frontend::lex::lex_tokline(self->lex);
+                    if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow")) {
                         seen_borrow = 1;
                         self->sup->lex_next();
-                    } else if (self->lex->tok == T_ID && self->lex->tok_is("ref")) {
+                    } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "ref")) {
                         seen_ref = 1;
                         self->sup->lex_next();
-                    } else if (self->lex->tok == T_ID && self->lex->tok_is("out")) {
+                    } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "out")) {
                         seen_out = 1;
                         self->sup->lex_next();
                     }
@@ -4702,9 +4702,9 @@ impl ParseOps for Parser {
                     self->sup->map_sig = 0;
                     if (rty != 0) return -1;
                     pname = "";
-                    if (self->lex->tok == T_ID) {
-                        pname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                             self->lex->tokstr.len);
+                    if (frontend::lex::lex_tok(self->lex) == T_ID) {
+                        pname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                             frontend::lex::lex_tokstr_len(self->lex));
                         if (!pname) return self->sup->fail("out of memory");
                         self->sup->lex_next();
                     }
@@ -4750,7 +4750,7 @@ impl ParseOps for Parser {
                         self->sym->traits[ti].m[mi].set_param(np, ptype, ann);
                     }
                     np++;
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                         self->sup->lex_next();
                         continue;
                     }
@@ -4759,9 +4759,9 @@ impl ParseOps for Parser {
             }
             if (self->sup->expect(")") != 0) return -1;
             /* D-60-1: the postfix `mut` sits between `)` and the body / `;`. */
-            if (self->lex->tok == T_ID && self->lex->tok_is("mut")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "mut")) {
                 if (!self->unit_is_map)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "receiver mutability is only valid on a .m.ct trait method",
                         self->mem->path);
                 self->sym->traits[ti].m[mi].is_mut = 1;
@@ -4773,7 +4773,7 @@ impl ParseOps for Parser {
                 return -1;
             if (trait_method_dup(self, ti, mi, runtime::text::pos_new(mname_line, mname_col)) != 0)
                 return -1;
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                 if (self->unit_is_map)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
                         "a .m.ct trait cannot carry a default body", self->mem->path);
@@ -4849,7 +4849,7 @@ impl ParseOps for Parser {
         int type_index;
         (void)self;
 
-        impl_line = self->lex->tokline;
+        impl_line = frontend::lex::lex_tokline(self->lex);
         if (is_pub)
             return tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1),
                 "a pub impl block is not supported; mark methods",
@@ -4859,14 +4859,14 @@ impl ParseOps for Parser {
            template, so it has no struct row of its own. A `<` after a generic
            trait name instead creates its concrete row and rejoins the ordinary
            impl path below; every other template keeps the struct dispatcher. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<"))
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<"))
             return self->parse_impl_inst("", 1);
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a trait name");
-        tname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                             self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a trait name");
+        tname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!tname) return self->sup->fail("out of memory");
         self->sup->lex_next();
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
             /* S1a-0 C2p-3: the receiver spelling is a pool text, so a
                2000-byte struct/trait name survives the resolver. The encoded
                generic-trait name still uses the trait helper's own row. */
@@ -4892,7 +4892,7 @@ impl ParseOps for Parser {
         /* Phase 34 S4: `impl Counter { … }` writes inherent methods on a
            non-generic struct. Only a `{` that follows a known struct takes
            this path; anything else keeps the trait-impl wording below. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("{")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
             const char *rinh;
             int si_inh;
 
@@ -4924,12 +4924,12 @@ impl ParseOps for Parser {
            `impl Drop for S` is legal and emits `S_Drop_drop` */
         if (ti < 0 && strcmp(rtrait, "Drop") != 0 && strcmp(rtrait, "Handback") != 0)
             return self->sup->fail("impl of an unknown trait");
-        if (self->lex->tok != T_ID || !self->lex->tok_is("for"))
+        if (frontend::lex::lex_tok(self->lex) != T_ID || !frontend::lex::lex_tok_is(self->lex, "for"))
             return self->sup->fail("expected 'for' after the trait name");
         self->sup->lex_next();
-        if (self->lex->tok != T_ID) return self->sup->fail("expected a struct name");
-        sname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                             self->lex->tokstr.len);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a struct name");
+        sname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!sname) return self->sup->fail("out of memory");
         rstruct = frontend::sym::sym_type_resolve_text(self->sym, sname);
         if (!rstruct) return -1;
@@ -4942,7 +4942,7 @@ impl ParseOps for Parser {
             const char *msg = runtime::text::ct_internf(
                 "impl for undefined struct '%s'", sname);
             if (!msg) return self->sup->fail("out of memory");
-            if (tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msg, self->mem->path) != 0)
+            if (tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1), msg, self->mem->path) != 0)
                 return -1;
             if (self->sup->skip_body() != 0) return -1;
             return NO_NODE;
@@ -4977,8 +4977,8 @@ impl ParseOps for Parser {
            owner emits the recursive glue) from an impl in a different unit
            (L48-2). */
         if (strcmp(rtrait, "Drop") == 0) frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl = 1;
-        brace_line = self->lex->tokline;
-        brace_col = self->lex->tokstart - self->lex->lstart + 1;
+        brace_line = frontend::lex::lex_tokline(self->lex);
+        brace_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         if (self->sup->expect("{") != 0) return -1;
         node = self->sup->new_node(N_IMPL);
         if (node < 0) return -1;
@@ -4989,37 +4989,37 @@ impl ParseOps for Parser {
         (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
         if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         tail = -1;
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            mline = self->lex->tokline;
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            mline = frontend::lex::lex_tokline(self->lex);
             /* V29-3: a vtable slot is a function pointer without a receiver, so
                `static` cannot fill it. Reading it as a return-type qualifier used
                to only warn about the signature and still ship the method in the
                vtable (docs/language-spec.md L29-3 promises a hard error). */
-            if (self->lex->tok == T_ID && self->lex->tok_is("pub"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a trait impl method cannot be pub", self->mem->path);
-            if (self->lex->tok == T_ID && self->lex->tok_is("static"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a static method cannot implement a trait", self->mem->path);
             /* D-034 D2 / D3: the `index` marker belongs to the trait
                declaration. An impl writes the same signature without it; both
                the prefix attempt and the postfix one are this one hard error,
                so the two declarations can never disagree. */
-            if (self->lex->tok == T_ID && self->lex->tok_is("index"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             if (self->ex->parse_type_text(&ret) != 0) return -1;
             if (self->ex->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
                method name matches the trait's row and reaches every emitted
                spelling whole. */
-            mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            mname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!mname) return self->sup->fail("out of memory");
-            mcol = self->lex->tokstart - self->lex->lstart + 1;
+            mcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
             if (self->sup->push_scope() != 0) return -1;
             if (self->sup->declare_var("self", stype) != 0) {
@@ -5034,9 +5034,9 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (self->lex->tok == T_ID && self->lex->tok_is("index")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index")) {
                 self->sup->pop_scope();
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             }
@@ -5311,26 +5311,26 @@ impl ParseOps for Parser {
         (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
         if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         tail = -1;
-        while (self->lex->tok != T_EOF && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            mline = self->lex->tokline;
+        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            mline = frontend::lex::lex_tokline(self->lex);
             /* P29-2: a receiverless method (`static Counter make()`) is written
                as `<Struct>_<method>` and takes no `self`. Phase 42: a method
                is private by default; `pub`/`pub static` opt in. */
             is_static = 0;
             is_pub = 0;
-            if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                 is_pub = 1;
                 self->sup->lex_next();
             }
-            if (self->lex->tok == T_ID && self->lex->tok_is("static")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
                 is_static = 1;
                 self->sup->lex_next();
-                if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+                if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                     if (is_pub) return self->sup->fail("duplicate pub on one method");
                     is_pub = 1;
                     self->sup->lex_next();
                 }
-            } else if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                 return self->sup->fail("duplicate pub on one method");
             }
             if (is_pub && (!self->unit_is_hdr || !type_is_pub))
@@ -5342,12 +5342,12 @@ impl ParseOps for Parser {
             if (self->ex->parse_type_text(&ret) != 0) return -1;
             if (self->ex->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
                method name matches the trait's row and reaches every emitted
                spelling whole. */
-            mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            mname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!mname) return self->sup->fail("out of memory");
             self->sup->lex_next();
             if (self->sup->push_scope() != 0) return -1;
@@ -5468,7 +5468,7 @@ impl ParseOps for Parser {
         htype = "void *";
         use = "";
         tmpl = tmpl_in;
-        line = self->lex->tokline;
+        line = frontend::lex::lex_tokline(self->lex);
         if (have_name) {
             /* the cursor sits on `<` */
             self->sup->lex_next();
@@ -5476,56 +5476,56 @@ impl ParseOps for Parser {
                 tn = frontend::sym::ct_rows_reserve(tn, tcap, nt + 1, &tcap);
                 if (!tn || tcap < nt + 1)
                     return self->sup->fail("a generic struct has too many type parameters");
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a type parameter name");
-                self->lex->tok_copy(tn[nt], MAX_TEXT);
+                frontend::lex::lex_tok_copy(self->lex, tn[nt], MAX_TEXT);
                 nt++;
                 self->sup->lex_next();
                 /* Phase 33 O1 (L33-2): the bound belongs to the struct
                    declaration; repeating it here would create a second source
                    of truth (D33-3). The message names both what was repeated
                    and where the repeat sits. */
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(":")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                     const char *braw;
                     int bl, bc;
                     self->sup->lex_next();
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a trait name after ':'");
-                    bl = self->lex->tokline;
-                    bc = self->lex->tokstart - self->lex->lstart + 1;
-                    braw = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                        self->lex->tokstr.len);
+                    bl = frontend::lex::lex_tokline(self->lex);
+                    bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                    braw = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                        frontend::lex::lex_tokstr_len(self->lex));
                     if (!braw) return self->sup->fail("out of memory");
                     return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc), tool::sh::ct_scratch_fmt(
                         "impl type parameter '%s' cannot repeat the bound '%s'",
                         tn[nt - 1], braw), self->mem->path);
                 }
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
                     continue;
                 }
                 break;
             }
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(">")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">")))
                 return self->sup->fail("expected '>' after the type parameters");
             self->sup->lex_next();
-            if (self->lex->tok != T_ID)
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
                 return self->sup->fail("expected a struct name");
-            tmpl = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                self->lex->tokstr.len);
+            tmpl = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                frontend::lex::lex_tokstr_len(self->lex));
             if (!tmpl) return self->sup->fail("out of memory");
             self->sup->lex_next();
             /* P36 S1a: `impl<T> Drop for Box<T>` -- the built-in trait name comes
                first, then `for`, then the struct and its type arguments. The
                built-in `Drop`/`Handback` need no trait lookup; everything else
                must resolve. */
-            if (self->lex->tok == T_ID && self->lex->tok_is("for")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "for")) {
                 const char *tname = tmpl;
                 self->sup->lex_next();
-                if (self->lex->tok != T_ID)
+                if (frontend::lex::lex_tok(self->lex) != T_ID)
                     return self->sup->fail("expected a struct name after 'for'");
-                tmpl = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                    self->lex->tokstr.len);
+                tmpl = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                    frontend::lex::lex_tokstr_len(self->lex));
                 if (!tmpl) return self->sup->fail("out of memory");
                 self->sup->lex_next();
                 if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
@@ -5537,15 +5537,15 @@ impl ParseOps for Parser {
                 use = tname;
             }
         }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
             self->sup->lex_next();
             for (;;) {
                 pat = frontend::sym::ct_rows_reserve(pat, pcap, nargs + 1, &pcap);
                 if (!pat || pcap < nargs + 1)
                     return self->sup->fail("a generic struct has too many type arguments");
                 {
-                    int aline = self->lex->tokline;
-                    int acol = self->lex->tokstart - self->lex->lstart + 1;
+                    int aline = frontend::lex::lex_tokline(self->lex);
+                    int acol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     int l4line = 0, l4col = 0, deep = 0, badp = 0;
 
                     if (self->parse_pat_arg(pat[nargs], MAX_TEXT, 0,
@@ -5590,23 +5590,23 @@ impl ParseOps for Parser {
                             self->mem->path);
                 }
                 nargs++;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
                     continue;
                 }
                 break;
             }
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(">")))
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">")))
                 return self->sup->fail("expected '>' after the type arguments");
             self->sup->lex_next();
         }
         ti = -1;
-        if (!use[0] && self->lex->tok == T_ID && self->lex->tok_is("use")) {
+        if (!use[0] && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "use")) {
             self->sup->lex_next();
-            if (self->lex->tok != T_ID)
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
                 return self->sup->fail("expected a trait name after 'use'");
-            use = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                               self->lex->tokstr.len);
+            use = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                               frontend::lex::lex_tokstr_len(self->lex));
             if (!use) return self->sup->fail("out of memory");
             ruse = frontend::sym::sym_type_resolve_text(self->sym, use);
             if (!ruse) return -1;
@@ -5619,7 +5619,7 @@ impl ParseOps for Parser {
                only in the one-to-one shape `impl<T> MyVec<T> use Iter<T>`. The
                row is created per instance (S5a), so the impl keeps the symbolic
                spelling and the emitter binds it when the struct instance binds. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                 char *full = 0;
                 int fcap = 0;
                 const char *targ;
@@ -5627,15 +5627,15 @@ impl ParseOps for Parser {
 
                 self->sup->lex_next();
                 for (;;) {
-                    if (self->lex->tok != T_ID)
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a type argument");
-                    targ = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                        self->lex->tokstr.len);
+                    targ = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                        frontend::lex::lex_tokstr_len(self->lex));
                     if (!targ) return self->sup->fail("out of memory");
                     if (na >= nt || strcmp(targ, tn[na]) != 0) bad = 1;
                     na++;
                     self->sup->lex_next();
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                         self->sup->lex_next();
                         continue;
                     }
@@ -5755,9 +5755,9 @@ impl ParseOps for Parser {
                 if (!htype) return self->sup->fail("out of memory");
             }
         }
-        while (self->lex->tok != T_EOF
-               && !(self->lex->tok == T_PUNCT && self->lex->tok_is("}"))) {
-            mline = self->lex->tokline;
+        while (frontend::lex::lex_tok(self->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
+            mline = frontend::lex::lex_tokline(self->lex);
             ret = "";
             /* P29-2: `static Vec<T> from(T *items, int n)` -- an inherent
                method with no receiver. It is emitted as `<Inst>_<method>` with
@@ -5767,31 +5767,31 @@ impl ParseOps for Parser {
                cannot do, so `use` rejects it. */
             is_static = 0;
             is_pub = 0;
-            if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                 is_pub = 1;
                 self->sup->lex_next();
                 if (use[0])
                     return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
                         "a trait impl method cannot be pub", self->mem->path);
             }
-            if (self->lex->tok == T_ID && self->lex->tok_is("static")) {
+            if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
                 if (use[0])
                     return self->sup->fail("a static method cannot implement a trait");
                 is_static = 1;
                 self->sup->lex_next();
-                if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+                if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                     if (is_pub) return self->sup->fail("duplicate pub on one method");
                     is_pub = 1;
                     self->sup->lex_next();
                 }
-            } else if (self->lex->tok == T_ID && self->lex->tok_is("pub")) {
+            } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub")) {
                 return self->sup->fail("duplicate pub on one method");
             }
             /* D-034 D3: the marker belongs to the trait declaration; a trait
                impl (including a template one) writing it is the same hard
                error as the non-generic impl path. */
-            if (use[0] && self->lex->tok == T_ID && self->lex->tok_is("index"))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+            if (use[0] && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             if (is_pub) {
@@ -5826,12 +5826,12 @@ impl ParseOps for Parser {
             if (self->ex->parse_type_text(&ret) != 0) return -1;
             if (self->ex->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
                method name matches the trait's row and reaches every emitted
                spelling whole. */
-            mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
+            mname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                 frontend::lex::lex_tokstr_len(self->lex));
             if (!mname) return self->sup->fail("out of memory");
             self->sup->lex_next();
             if (self->sup->push_scope() != 0) return -1;
@@ -5847,9 +5847,9 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (use[0] && self->lex->tok == T_ID && self->lex->tok_is("index")) {
+            if (use[0] && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index")) {
                 self->sup->pop_scope();
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             }
@@ -6038,6 +6038,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void 
     g_parse.sup = parse_support_get();
     g_parse.sup->arena = (struct Arena *)arena;
     g_parse.sup->lex = (struct Lexer *)lex;
+    g_parse.sup->stream = frontend::lex::token_stream((struct Lexer *)lex);
     g_parse.sup->sym = (struct Symbols *)sym;
     g_parse.sup->ty = (struct TypeCheck *)ty;
     g_parse.sup->mem = (struct Memory *)mem;
