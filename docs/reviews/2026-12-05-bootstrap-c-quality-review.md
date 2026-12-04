@@ -1,0 +1,205 @@
+# bootstrap/ct-ast 生成 C 代码质量评审
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `97fc1bc10`（评审执行时 HEAD 发生推进，统计以 bootstrap 树内容为准） |
+| 日期 | 2026-12-05 |
+| 席位 | REVIEW |
+| 对象 | `bootstrap/ct-ast/**/*.c` / `*.h`（Ct v1.3.1 生成） |
+| 方案 | [2026-12-05-bootstrap-c-quality-review-plan.md](2026-12-05-bootstrap-c-quality-review-plan.md) |
+| 结论 | **有条件接受**：没有复现 P0；发现 **5 个 P1 资源/错误路径问题**、若干 P2 可维护性/可移植性问题。运行质量在最小夹具上正常，但覆盖面不足，不能据此宣称“嵌入式生成质量已证明”。 |
+
+## 0. 结论摘要
+
+### 0.1 做对了什么
+
+- `bootstrap` 用 `-std=c99 -Wall -Wextra` 干净构建；`ct -ast -v` 正常；
+- `check-emit-size` 37 项全过：`hello_lit` / `hello_str` / `trait_vtbl` 的行数、vtable、死符号、行为与确定性；
+- ASan/UBSan 编译器可构建；对 `01_greeter`、`53_match_adt`、`hello_str` 与 LANG-33 夹具未报 ASan/UBSan；
+- QEMU Cortex-M3 的 `--freestanding` 样例通过：`nm -u` 为空，镜像 `352` B `.text` / `4` B `.bss`，最大静态栈帧 8 B；
+- 最小/代表性样例的对象体积不大：`hello_lit` 74 B、`hello_str` 392 B、`greeter` 720 B、`72_u16` 1,340 B（host `-Os`）。
+
+### 0.2 不能忽略的问题
+
+- **5 个 P1 资源路径**：错误路径漏 `free`、`realloc` 失败后的半更新、错误路径泄漏 `tmpname`；
+- **可维护性差**：2,452 个函数中 11 个 >500 行，最大 991 行/348 个分支；生成代码的 `_self`、`(void)`、超长函数名和重复声明使审计成本高；
+- **可移植性告警**：94 条严格告警，集中在 `long → int`、`const` 丢弃、非字面量格式串、`int ↔ size_t`；
+- **运行质量覆盖不足**：只有最小夹具和少量示例；没有周期、峰值堆、真实板、较大 trait/泛型/ADT 的 `.text`/栈数据；
+- **没有 P0 不等于没有 P0 风险**：静态分析有 `use-after-free`/null/UAF 候选，但未构造出可复现路径，按 `unconfirmed` 记录，不冒充结论。
+
+## 1. 规模与方法
+
+| 指标 | 值 |
+| --- | ---: |
+| C 文件 / 头文件 | 99 / 101（200 个文件） |
+| 物理行 | 155,590 |
+| 函数（近似解析） | 2,452 |
+| 平均函数行数 | 38.5 |
+| >100 行函数 | 185 |
+| >200 行函数 | 72 |
+| >500 行函数 | 11 |
+| >100 分支函数 | 34 |
+| 最大函数 | `LowerExpr.c:ct_lw_expr_body`：991 行 / 348 分支 |
+
+方法：
+
+- 全量编译：`-Wall -Wextra` 基线；严格告警矩阵：`-Wpedantic -Wshadow -Wconversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wformat=2`；
+- 全量 `clang --analyze`（99 个 C 文件）；
+- 函数行数/分支/参数/分配点统计（临时脚本，仅用于评审）；
+- ASan + UBSan 构建 `ct-asan`，跑代表性样例与 LANG-33 夹具；
+- `check-emit-size` + host/ARM 对象/镜像测量 + QEMU；
+- 人工深读高风险函数：`Driver`、`Parser`、`Symbols`、`EmitHoist`、`ExprTypes`、`Pkg`、`StmtMatch`、`Module` 的分配/错误路径与大型函数。
+
+未使用：`cppcheck`、`clang-tidy`、`scan-build`、`valgrind`、`perf`（本机不可用）；改用 `clang --analyze`、ASan/UBSan 与 `size`/`nm`/`-fstack-usage`。Renode 按现有脚本跳过（known-slow），没有强行用 Podman 重跑。
+
+## 2. 静态分析结果
+
+### 2.1 严格告警
+
+严格告警日志 323 行、94 条 `warning:`，主要类别：
+
+| 类别 | 数量 | 说明 |
+| --- | ---: | --- |
+| `long → int` 精度丢失 | 46 | 64 位宿主上可能截断；多数来自长度/索引 |
+| `const char * → char *` | 14 | 丢弃 const；生成代码的只读字面量风险 |
+| 非字面量格式串 | 9 | 包装函数转发 `fmt`；需确认调用方是否可控 |
+| `int → size_t` | 7 | 负值/符号转换风险 |
+| `size_t → int` | 6 | 大文件/长文本路径 |
+| 变量 shadow | 6 | 可读性/误读风险 |
+| 其他（char/mode_t/语句表达式） | 6 | 可移植性 |
+
+这些不是“94 个 bug”；但至少说明生成代码没有达到“干净 C”的标准，尤其 `long → int` 与 `const` 丢弃需要按路径复核。
+
+### 2.2 `clang --analyze`
+
+99 个文件全部扫描；**26 个文件有告警，共 109 条**：
+
+| checker | 数量 | 初判 |
+| --- | ---: | --- |
+| `deadcode.DeadStores` | 55 | 多数是生成噪声/可维护性，低危 |
+| `unix.Malloc` | 14 | **需要逐条确认，P1 候选** |
+| `unix.cstring.NullArg` | 12 | null 字符串参数；部分可能是生成代码的合法空串 |
+| `core.NullDereference` | 11 | **需要确认**，部分是分析器路径 |
+| `unix.Stream` | 7 | `fread`/EOF/文件位置；错误处理候选 |
+| `unix.Errno` | 4 | `fread` 后未检查 errno |
+| `core.CallAndMessage` | 4 | 未初始化参数 |
+| `core.UndefinedBinaryOperatorResult` | 2 | 未初始化比较 |
+
+## 3. P1 发现（已确认代码路径）
+
+### P1-1 `Driver::load_builtin` 错误返回漏 `insrc`
+
+- 生成：`bootstrap/ct-ast/Driver.c:314-358`
+- 源码：`selfhost/ct-ast/tool/driver/Driver.h.ct:191-245`
+- 证据：`insrc` 在 `:326` 分配；`find_builtin` 返回 `-2` 时 `:346-347` 直接 `return -2`；`read_file` 失败时 `:354-358` 直接 `return -1`；只有正常路径 `:519-520` 释放。
+- 影响：每个失败的内置层加载泄漏一块最多 4 MiB 的源缓冲；长驻/重复失败的构建会积累。
+- 修复归属：`.ct`/emitter；建议 cleanup 标签或所有错误出口统一 `free(insrc)`。
+
+### P1-2 `Parser::ensure_rels` 的二次 `realloc` 失败
+
+- 生成：`bootstrap/ct-ast/Parser.c:545-577`
+- 源码：`selfhost/ct-ast/frontend/parse/Parser.h.ct:879` 附近
+- 证据：`:564` 更新 `rels` 的 `realloc` 成功后，`:569-571` 第二次 `realloc(rel_line)` 失败直接返回；此时 `grown` 未赋回 `self->rels`，`self->rels` 仍指向被 `realloc` 释放/移动的旧地址。
+- 影响：OOM 路径既泄漏 `grown`，又留下悬空 `rels`；后续访问可能崩溃。
+- 修复归属：`.ct` 源；两段分配先各自成功，再一次性提交；失败释放 `grown`/保持旧指针。
+
+### P1-3 `Symbols` 的 `vals` / `set` 在普通提前返回时泄漏
+
+- 生成：`bootstrap/ct-ast/Symbols.c:5297-5300`、`:5341-5345`
+- 源码：`selfhost/ct-ast/frontend/sym/Symbols.h.ct:3930-3970` 附近
+- 证据：`vals = ct_rows_reserve(...)`、`set = calloc(...)` 分配后，`ct_impl_match` 不匹配或 `!set[k]` 时直接 `return 0`，没有释放；`method_bind` 同理。
+- 影响：**不是只在 OOM 时**；每次 impl 匹配失败都会泄漏（取决于调用频率），比 P1-2 更容易累积。
+- 修复归属：`.ct` 源；所有 `return 0/-1` 前统一释放，或改为 caller 提供临时数组。
+
+### P1-4 `EmitHoist::hoist_scan` 的 `chain` 在 `ct_internf` 失败时泄漏
+
+- 生成：`bootstrap/ct-ast/EmitHoist.c:504-511`
+- 源码：`selfhost/ct-ast/backend/emit/EmitHoist.h.ct:431-437`
+- 证据：`chain` 已分配；`ensure_hoist_capacity` 失败时 `:505-507` 正确 `free(chain)`；但 `ct_internf` 返回空时 `:509-511` 直接 `fail`，没有 `free(chain)`。
+- 影响：OOM 时泄漏；虽只发生在内存紧张，但生成器本应在此路径保持干净。
+- 修复归属：`.ct`/emitter；`free(chain)` 后再 `return fail`。
+
+### P1-5 `Pkg::index_refresh` 的 `tmpname` 泄漏
+
+- 生成：`bootstrap/ct-ast/Pkg.c:944-975`
+- 源码：`selfhost/ct-ast/tool/pkg/Pkg.h.ct` 的 `pkg_index_refresh`
+- 证据：`tmpname` 由 `pkg_pathf` 分配；`fopen` 失败、写入失败、`fflush/fclose` 失败、`rename` 失败与成功路径都没有 `free(tmpname)`。
+- 影响：每次 `ct index refresh` 泄漏一个短路径；频率低，P1/P2 边界，按 P1 资源路径记录。
+- 修复归属：`.ct` 源；统一 cleanup 释放。
+
+## 4. P2 / unconfirmed
+
+| ID | 位置 | 观察 | 处置 |
+| --- | --- | --- | --- |
+| P2-1 | `bootstrap/ct-ast/ExprTypes.c:1276-1279`；源码 `ExprTypes.h.ct:968-969` | `lit_coerce` 在 `type == NULL` 时仍执行 `p = type; while (*p...)`；分析器给出 null deref | 若调用方保证非空，加断言/文档；否则 `if (!type || !type[0]) return 0;`。**unconfirmed** |
+| P2-2 | `Cache` / `PkgStore` / `Module` 的 `fread` 路径 | 分析器报 EOF/stream indeterminate/errno 未检查；部分读可能被当完整输入 | 复核每个 `fread` 的短读处理；统一“读满或失败” |
+| P2-3 | `StmtMatch`、`Module`、`ExprInstantiate` | 分析器报 use-after-free/null deref/uninitialized；当前无法构造最小输入 | 保留 `unconfirmed`，不按 P0 计；需要针对输入 |
+| P2-4 | 94 条严格告警 | `long→int`、const 丢弃、格式串、符号转换 | 逐类定 allowlist 或修复；至少禁止新增 |
+| P2-5 | 大函数 | 11 个 >500 行，最大 991 行；`LowerExpr` 348 分支 | 见 selfhost 大文件报告；先拆边界，不按行数硬切 |
+
+## 5. 运行质量
+
+### 5.1 已测数据（host `-Os`）
+
+| 夹具 | 生成 C 行数 | `.text` | `.data` | `.bss` | 最大静态栈帧 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hello_lit` | 19 | 74 | 0 | 0 | 32 |
+| `hello_str` | 116 | 392 | 40 | 0 | 48 |
+| `trait_vtbl` | 53 | 54 | 0 | 0 | 32 |
+| `01_greeter` | 176 | 720 | 64 | 0 | — |
+| `53_match_adt` | 169 | 496 | 40 | 0 | — |
+| `70_const_key_fold` | 26 | 59 | 0 | 0 | — |
+| `71_iface_subscript` | 52 | 101 | 0 | 0 | — |
+| `72_u16_strings` | 307 | 1,340 | 36 | 0 | — |
+
+### 5.2 嵌入式（simulator-only）
+
+| 夹具 | 镜像 `.text` | `.data` | `.bss` | `nm -u` | 运行 |
+| --- | ---: | ---: | ---: | --- | --- |
+| QEMU Cortex-M3 | 352 | 0 | 4 | 空 | **OK** |
+| Renode Cortex-M4 | 1,212 | 0 | 8 | 空 | 链接 OK；运行按脚本 skip（known-slow） |
+
+QEMU 最大静态栈帧 8 B（`prog.ct`/`main` 等）；Renode 同样 8 B。两者都只覆盖最小状态机，不代表真实业务栈/周期。
+
+### 5.3 编译器自身
+
+- `ct-base` 二进制：`.text 1,851,392` B、`.data 262,144` B；
+- 编译 `72_u16_strings`：峰值 RSS 约 **26.4 MB**；
+- 没有做逐版本吞吐/分配基准；不能据此说“编译器性能好/坏”，只能说当前样例可接受。
+
+### 5.4 判断
+
+- **最小夹具没有出现“为一个目标拉入整套 runtime”的灾难性膨胀**：`hello_lit` 74 B、`hello_str` 392 B，说明 DCE/裁剪在最小路径有效；
+- **但不能外推到真实项目**：当前覆盖只有 3 个 size 夹具 + 5 个示例；没有大 trait/泛型/ADT/错误路径/`Vec`/`Map`/`net` 的 `.text` 与栈/周期数据；
+- **运行质量结论：证据不足**，只能给“最小样例可接受”，不能给“嵌入式整体可接受”。下一批必须加对象/栈/周期预算，而不是继续只数行数。
+
+## 6. 可维护性与 OO/生成模式
+
+- 2,452 个函数、平均 38.5 行，但尾部很长：185 >100 行、72 >200、11 >500；
+- 最大函数 `ct_lw_expr_body` 991 行/348 分支；`tc_maybe_box` 723 行/287 分支；
+- 生成代码函数名可达上百字符，`_self` 强转、`(void)`、重复声明与 `#line` 增加审计成本；
+- 这与 selfhost 源的大文件/大 trait 问题同源；修复应回到 `.ct` trait/函数边界，不应直接改 bootstrap；
+- 本次不判断“是否过度设计”；现有证据只支持“职责过载、生成模式重复、拆分收益高”，不支持“必须套某种设计模式”。
+
+## 7. 建议顺序
+
+1. **P1 修复**：Driver `insrc`、Parser `ensure_rels`、Symbols `vals/set`、EmitHoist `chain`、Pkg `tmpname`；每项回到 `.ct`/emitter 修复并重生成 seed；
+2. **P2 复核**：`lit_coerce` null、`fread` 短读/errno、`StmtMatch`/`Module` 的 UAF/null 候选；
+3. **门禁**：把 `clang --analyze` 的高置信类别（malloc/null/UAF）接入 CI；严格告警先做基线 allowlist，禁止新增；
+4. **运行质量**：新增 `.text`/`.data`/`.bss`/栈帧/`nm -u`/周期预算，至少覆盖 trait、泛型、ADT、容器、错误路径与 QEMU/Renode；
+5. **可维护性**：按 selfhost 大文件报告分批拆 `Pkg`、`EmitExpr`、`Parser` 等，不在 bootstrap 上直接改。
+
+## 8. 未覆盖 / 限制
+
+- 无硬件真机；QEMU/Renode 只作 `simulator/pre-pilot`，不能证明真实周期/功耗/中断栈；
+- Renode 运行按脚本 skip（known-slow），未强行用 Podman 重跑；
+- 无 `cppcheck`/`clang-tidy`/`scan-build`/`valgrind`/`perf`；静态分析以 `clang --analyze` 为主；
+- 未做完整 `check-ast`/fuzz/sanitizer 全量；ASan/UBSan 只跑代表样例；
+- 人工深读按风险抽样，不是逐行读 15.5 万行；P0 需要定向输入复现，当前没有；
+- 没有运行 Windows/MSVC/32 位/大端/非 Apple clang 的验证。
+
+## 9. 最终结论
+
+**有条件接受。** 生成 C 在最小路径上能构建、能运行、体积不大；但存在 4 个已确认的 P1 资源/错误路径问题，严格告警与静态分析候选仍未清零，运行质量只有最小夹具证据。
+
+在 5 个 P1 修复、P2 复核和运行质量预算建立之前，不应把 bootstrap 的 C 质量宣称为“生产级/嵌入式已验证”。
