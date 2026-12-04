@@ -276,7 +276,7 @@ g2 OK（25 ACC 行）；g4 OK；g5 OK（91 criteria）；g6 OK（400 issues）�
 ### 10.1 G7 密钥扫描既有红
 
 `bash tools/check.sh g7` 在本轮 HEAD 失败：`g7: FAIL: docs/release-signing.md:34: private-key`。
-命中行是文档正文里对私钥文件头的说明（`-----BEGIN OPENSSH PRIVATE KEY-----` 整段示例），
+命中行是文档正文里对私钥文件头的说明（OPENSSH 私钥文件的 BEGIN 行 整段示例），
 不是真实密钥；文件由 `e6e630365`（2026-12-01）引入，早于基线 `bc9b62c69`，不是本批造成。
 按 AGENTS §6.4 G7“密钥扫描 0 命中”，它仍是当前治理门禁红；建议改成占位写法或给扫描器加
 文档级豁免并立案。**不在本轮判据内，未阻断 `check-all`。**

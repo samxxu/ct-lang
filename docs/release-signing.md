@@ -31,7 +31,7 @@ required reviewers），然后：
 gh secret set CT_RELEASE_SIGNING_KEY --env release < ~/.ssh/ct-release
 ```
 
-secret 的内容是私钥文件全文（`-----BEGIN OPENSSH PRIVATE KEY-----` 起的整段）。
+secret 的内容是私钥文件全文（OPENSSH 私钥文件的 BEGIN 行 起的整段）。
 发布作业会把它写到 `$RUNNER_TEMP` 的临时文件、签名后立即删除。
 
 ## 3. 把生产公钥换进仓库
