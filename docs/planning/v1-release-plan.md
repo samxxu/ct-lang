@@ -25,6 +25,16 @@ TEST-31 / TEST-32；SH-134 `rejected`）。tag `v1.3.0` 指向 `994b604ef`，Git
 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [LANG-52](../../issues/lang/lang-52-print-data-channel.md)
 · [D-039](../decisions/D-039.md) · [roadmap](../roadmap.md)。
 
+## 0.2 v1.4.0（规划中，2026-12-04 立卡）
+
+下一 MINOR 只做**生成 C 清理批**，不引入新语言特性：
+
+- [LANG-53](../../issues/lang/lang-53-emit-c-cleanup.md)（`open`）：U2 用户段 `extern` 声明同裁；
+  compile 模式按需 shim、不再整段展开 `*.shim.h`；用户单元 DCE 第二阶段（keep-set 摘要进入缓存键）。
+- 顺序：S1 U2 → S2 compile 模式 → S3 用户单元 DCE → S4 缓存 → S5 测试/golden。
+- `--lib` + `.abi.h` 契约面仍全量，不在本批裁剪；`--emit-c` 仍不是稳定 C ABI。
+- phase 卡待开；在 LANG-53 进入施工前，不占用其他 MINOR 的窗口。
+
 ## 0. 一句话
 
 v1.0 = AST-only + 去掉旧管线 + B 检查器可用（opt-in）；v1.1 = 先用新语法重写 ct-ast 自身，
