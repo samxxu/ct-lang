@@ -15,7 +15,7 @@
 
 - `bootstrap` 用 `-std=c99 -Wall -Wextra` 干净构建；`ct -ast -v` 正常；
 - `check-emit-size` 37 项全过：`hello_lit` / `hello_str` / `trait_vtbl` 的行数、vtable、死符号、行为与确定性；
-- ASan/UBSan 编译器可构建；对 `01_greeter`、`53_match_adt`、`hello_str` 与 LANG-33 夹具未报 ASan/UBSan；
+- ASan/UBSan 编译器可构建；对 `01_greeter`、`53_match_adt`、`hello_str` 与 LANG-33 夹具未报 ASan/UBSan；fuzz 全量 2,964 runs 通过；
 - QEMU Cortex-M3 的 `--freestanding` 样例通过：`nm -u` 为空，镜像 `352` B `.text` / `4` B `.bss`，最大静态栈帧 8 B；
 - 最小/代表性样例的对象体积不大：`hello_lit` 74 B、`hello_str` 392 B、`greeter` 720 B、`72_u16` 1,340 B（host `-Os`）。
 
@@ -50,7 +50,7 @@
 - `check-emit-size` + host/ARM 对象/镜像测量 + QEMU；
 - 人工深读高风险函数：`Driver`、`Parser`、`Symbols`、`EmitHoist`、`ExprTypes`、`Pkg`、`StmtMatch`、`Module` 的分配/错误路径与大型函数。
 
-未使用：`cppcheck`、`clang-tidy`、`scan-build`、`valgrind`、`perf`（本机不可用）；改用 `clang --analyze`、ASan/UBSan 与 `size`/`nm`/`-fstack-usage`。Renode 按现有脚本跳过（known-slow），没有强行用 Podman 重跑。
+`cppcheck`、`clang-tidy`、`scan-build` 已补跑；`valgrind`、`perf` 仍不可用。Renode host 模式被 sandbox 的 JIT/user-dir 权限挡住，Podman machine 未启动；QEMU 已通过。
 
 ## 2. 静态分析结果
 
@@ -148,6 +148,18 @@
 - 选定文件里存在真实的高信号候选（ArrayBound/Malloc/NullArg/NullDeref/CallAndMessage），但当前只覆盖 6 个文件；
 - `cert-err33-c` 与 `reserved-identifier` 是系统性的生成模式问题，不应按 1,108 条逐条修，而应作为生成器规范/基线；
 - `bugprone-easily-swappable-parameters` 说明生成函数的 `void *self` + 长参数列表对人工审计不友好，支持“大函数/大 trait 需要拆”的结论。
+
+### 2.6 fuzz
+
+`bash test/fuzz/run.sh` 完成：
+
+```text
+fuzz: OK (2964 runs, seed 20261102, no crash / timeout / unbounded output)
+```
+
+覆盖 2,964 个变异输入；没有崩溃、超时或输出失控。fuzz 只证明这些变异下的鲁棒性，不等价于完整语义正确性。
+
+`check-ast` 全量仍在运行（已到 self-hosting 段）；当前不作为通过结论。
 
 ## 3. P1 发现（已确认代码路径）
 
@@ -260,7 +272,7 @@ QEMU 最大静态栈帧 8 B（`prog.ct`/`main` 等）；Renode 同样 8 B。两�
 - 无硬件真机；QEMU/Renode 只作 `simulator/pre-pilot`，不能证明真实周期/功耗/中断栈；
 - Renode 运行按脚本 skip（known-slow），未强行用 Podman 重跑；
 - 无 `cppcheck`/`clang-tidy`/`scan-build`/`valgrind`/`perf`；静态分析以 `clang --analyze` 为主；
-- 未做完整 `check-ast`/fuzz/sanitizer 全量；ASan/UBSan 只跑代表样例；
+- fuzz 已全量跑完；`check-ast` 全量仍在运行；ASan/UBSan 只跑代表样例；
 - 人工深读按风险抽样，不是逐行读 15.5 万行；P0 需要定向输入复现，当前没有；
 - 没有运行 Windows/MSVC/32 位/大端/非 Apple clang 的验证。
 
