@@ -21,7 +21,9 @@
 #        Widget.live are present;
 #   A4c  the product builds warning-free and prints the expected line;
 #   A4d  a second build into the same outdir is byte-identical (the per-unit
-#        cache and the raw keep tags must make the pass idempotent).
+#        cache makes the pass idempotent);
+#   A4e  the internal `/*@ct-keep*/` raw-block tags never reach the product:
+#        they are trim metadata, not user-visible C.
 #
 # Usage: bash test/ast/lang53_dce.sh <ct-ast>
 set -u
@@ -61,6 +63,12 @@ check_symbols() {
         ok "A4a $label: unreachable private functions/methods dropped"
     else
         bad "A4a $label: unreachable private functions/methods dropped" "still:$dead"
+    fi
+    if grep -q '@ct-keep' "$f" || grep -q '@ct-endkeep' "$f"; then
+        bad "A4e $label: internal keep tags stripped from the product" \
+            "$(grep -c '@ct-keep' "$f") tag line(s)"
+    else
+        ok "A4e $label: internal keep tags stripped from the product"
     fi
 }
 
