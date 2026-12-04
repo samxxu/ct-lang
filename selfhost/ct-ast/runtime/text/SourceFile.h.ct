@@ -68,6 +68,10 @@ pub int source_file_offset(struct SourceFile *f, int ln, int cl)
     return runtime::text::line_index_offset(&f->lines, ln, cl);
 }
 
+/* A half-open source span over [start,end). `end` is an offset, not a byte
+   index: `source_file_span(f, 0, f->len, &s)` ends at the one-past position
+   after the last byte, so a diagnostic can underline the whole file without
+   losing its last character. Offsets outside [0,f->len] are clamped. */
 pub void source_file_span(struct SourceFile *f, int start, int end, struct Span *out)
 {
     if (!out) return;

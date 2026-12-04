@@ -6,6 +6,11 @@
  * stores offsets only, so a caller can move the text freely as long as the
  * bytes are the same. `starts[0]` is always 0 and a trailing newline does not
  * create a line start past the end of the text.
+ *
+ * Offsets are byte offsets in the half-open range [0,len]: `len` itself is a
+ * valid one-past offset (the end of a span over the whole text), so
+ * `line_index_pos(ix, ix->len, &p)` reports the position immediately after
+ * the last byte. An offset below 0 or above len is clamped to that range.
  */
 #include <stdlib.h>
 
@@ -87,7 +92,8 @@ pub void line_index_pos(struct LineIndex *ix, int offset, struct Pos *out)
         return;
     }
     if (offset < 0) offset = 0;
-    if (offset >= ix->len) offset = ix->len > 0 ? ix->len - 1 : 0;
+    /* One-past is a real position for spans: len is not clamped to len-1. */
+    if (offset > ix->len) offset = ix->len;
     lo = 0;
     hi = ix->count - 1;
     while (lo < hi) {
