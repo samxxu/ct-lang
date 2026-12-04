@@ -198,8 +198,8 @@ rc=1
 
 ```console
 $ git revert --no-edit e88561af
-Auto-merging selfhost/ct-ast/frontend/module/Module.h.ct
-CONFLICT (modify/delete): selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct deleted in parent of e88561af (...) and modified in HEAD.  Version HEAD of ... left in tree.
+Auto-merging selfhost/ct-ast/build/Module.h.ct
+CONFLICT (modify/delete): selfhost/ct-ast/build/ModuleBoundary.h.ct deleted in parent of e88561af (...) and modified in HEAD.  Version HEAD of ... left in tree.
 Auto-merging selfhost/ct-ast/frontend/parse/Expr.h.ct
 error: could not revert e88561af...
 ```
@@ -403,8 +403,8 @@ FAIL p85m0: m0: missing ./test/probes/p85_m0_s85d_edits.tsv
 p85m0: 3 passed, 1 failed                                rc=1
 $ : > test/probes/p85_m0_s85d_edits.tsv          # 把 S85d 夹具当空集
 $ python3 tools/p85_inventory.py --root . m0
-m0: body changed or vanished: selfhost/ct-ast/frontend/module/Module.h.ct::Module.build_main
-m0: new function body: selfhost/ct-ast/frontend/module/Module.h.ct::Module.build_main
+m0: body changed or vanished: selfhost/ct-ast/build/Module.h.ct::Module.build_main
+m0: new function body: selfhost/ct-ast/build/Module.h.ct::Module.build_main
 p85_m0: 2 finding(s)                                     rc=1
 $ cp <HEAD>/test/probes/p85_m0_s85d_edits.tsv test/probes/   # 换成完整 S85d 夹具
 $ python3 tools/p85_inventory.py --root . m0
@@ -415,7 +415,7 @@ m0: function count 838 != baseline 838 + 4                rc=1
 M0 的父提交与 `10c23c77` 逐字节相同，所以这 8 行由 M0 引入：
 
 ```console
-$ git diff 10c23c77 104dfc54 -- selfhost/ct-ast/frontend/module/Module.h.ct \
+$ git diff 10c23c77 104dfc54 -- selfhost/ct-ast/build/Module.h.ct \
 >   | grep -E '^\+' | grep -v '^+++'
 +import frontend::module::ModuleBoundary;
 +                       "                 [--check-level=off|warn|error]\n"
@@ -632,13 +632,13 @@ M0 测试提交的允许清单为空文件（0 行）。M0 的独立构建、纯
 8 行 S85d 代码不在 M0、只在 `602d3a25`：
 
 ```console
-$ git diff 33f06d17^ 33f06d17 -- selfhost/ct-ast/frontend/module/Module.h.ct \
+$ git diff 33f06d17^ 33f06d17 -- selfhost/ct-ast/build/Module.h.ct \
 >   | grep -E '^\+.*(check-level|ct_diag_nsem\(\) \{)' | wc -l
 0
-$ git show 602d3a25:selfhost/ct-ast/frontend/module/Module.h.ct \
+$ git show 602d3a25:selfhost/ct-ast/build/Module.h.ct \
 >   | grep -nF '[--check-level=off|warn|error]'
 1676:                       "                 [--check-level=off|warn|error]\n"
-$ git show 602d3a25:selfhost/ct-ast/frontend/module/Module.h.ct \
+$ git show 602d3a25:selfhost/ct-ast/build/Module.h.ct \
 >   | grep -nF 'if (tool::diag::ct_diag_nsem()) {'
 2060:            if (tool::diag::ct_diag_nsem()) {
 ```

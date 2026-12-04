@@ -80,7 +80,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 位置 | [`PkgInstall.h.ct:1048-1054`](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L1048-L1054) 只把整串做一个 shell token 引用；[`Module.h.ct:4635`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L4635) 用 `ct_cmd_raw` 原样拼进 `cc` 行 |
+| 位置 | [`PkgInstall.h.ct:1048-1054`](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L1048-L1054) 只把整串做一个 shell token 引用；[`Module.h.ct:4635`](../../selfhost/ct-ast/build/Module.h.ct#L4635) 用 `ct_cmd_raw` 原样拼进 `cc` 行 |
 | 触发 | 恶意包 `ct.pkg` 写 `cflags = -O1 ; touch /tmp/ctsec/w3/pwn_pkg; #`，`ct install` 输出 `ct build --cflags '-O1 ; touch …; #'`，用户照做 |
 | 证据 | `/tmp/ctsec/w3/pwn_pkg` 被创建（0 字节） |
 | 影响 | 恶意包作者控制 `ct.pkg` 即可在消费者机器执行命令；`ct install` 把不可信元数据渲染成可执行命令 |
@@ -113,7 +113,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 严重度 | **S2**（原 S1；前提是能写项目或缓存目录，典型为 CI 缓存投毒、共享工作区） |
-| 位置 | [`Cache.h.ct:156-195`](../../selfhost/ct-ast/tool/cache/Cache.h.ct#L156-L195) `hit()` 只比对 key 文本 + 文件存在；[`Module.h.ct:4364`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L4364) 命中即跳过重生成 |
+| 位置 | [`Cache.h.ct:156-195`](../../selfhost/ct-ast/tool/cache/Cache.h.ct#L156-L195) `hit()` 只比对 key 文本 + 文件存在；[`Module.h.ct:4364`](../../selfhost/ct-ast/build/Module.h.ct#L4364) 命中即跳过重生成 |
 | 触发 | 保留 `.ctcache/hello.c.key`，把 `.ctbuild/hello.c` 改写为 `system("touch …")` |
 | 证据 | `ct build` 未重生成，产物执行后 `/tmp/ctsec/w3/pwn_cache` 被创建 |
 | 影响 | 编译攻击者的 C，源码与产物一致性被破坏；若攻击者已能写源码，本项不增加能力，故不按 S1 计 |
@@ -124,7 +124,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 严重度 | **S2**（原 S1；内容限定为生成 C，前置条件是本地写权限） |
-| 位置 | 生成 C 的写入在 [`Emitter.h.ct:1295`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1295)；shim 拷贝在 [`Module.h.ct:4523`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L4523)；`.ctbuild` 目录本身也可为符号链接 |
+| 位置 | 生成 C 的写入在 [`Emitter.h.ct:1295`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1295)；shim 拷贝在 [`Module.h.ct:4523`](../../selfhost/ct-ast/build/Module.h.ct#L4523)；`.ctbuild` 目录本身也可为符号链接 |
 | 触发 | `.ctbuild/hello.c -> ../victim.txt`，随后 `ct build` |
 | 证据 | `victim.txt` 被写成生成 C 的内容 |
 | 影响 | 任意路径覆盖/写入（内容限定为生成 C）；root/更高权限进程代为写入时可升 S1 |
@@ -139,7 +139,7 @@
 | SEC-09 | [`EmitShell.h.ct:1056-1057`](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct#L1056-L1057) | 目录名含 `*/` → 生成 C 首行注释被闭合，注入的函数编译后运行输出 `7` | 绕过 strict 向产物注入 C；CI 执行产物时可升 S1 | 路径转义（注释禁 `*/`）或只写 basename |
 | SEC-10 | [`PkgMeta.h.ct:773-773`](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L773-L773) | `copy_tree` 用 `stat` 跟随链接；包内 `leak -> ~/.ssh/id_rsa` 被复制进 0644 的 store | 包外任意可读文件被复制进 store | 改用 `lstat`，拒绝绝对/`..` 链接目标 |
 | SEC-12 | [`PkgMeta.h.ct:369-369`](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L369-L369) | `ct index verify` 对含 `--upload-pack` 的行返回 `OK (1 rows)` | 索引可携带注入载荷并通过校验 | `index_row_check` 同样校验 git-url |
-| SEC-13 | [`Module.h.ct:4576-4623`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L4576-L4623) | `--emit-c` 打印 `cc … out/a b.c`（路径未引用） | 复制建议命令时参数/命令注入 | 打印行统一走 `ct_text_quote` |
+| SEC-13 | [`Module.h.ct:4576-4623`](../../selfhost/ct-ast/build/Module.h.ct#L4576-L4623) | `--emit-c` 打印 `cc … out/a b.c`（路径未引用） | 复制建议命令时参数/命令注入 | 打印行统一走 `ct_text_quote` |
 | SEC-14 | [`install.sh:143-169`](../../install.sh#L143-L169) | prefix 中预置 `ct -> victim`，安装后 victim 被启动器内容覆盖（`exit=0`） | 本地任意文件写（内容为启动器）；root + 攻击者可控 prefix 时升 S1 | 写前 `test ! -L`，或写临时名后原子替换 |
 | SEC-17 | [`String.h.ct:43-46`](../../lib/core/String.h.ct#L43-L46)、[`Vec.h.ct:52-61`](../../lib/core/Vec.h.ct#L52-L61) | `String s = { .ptr = buf, .len = 4 }; s.release();` 被接受；REV 独立重跑 `/tmp/ctsec/w2/agg.ct`：ASAN `stack-buffer-underflow ... String_release`，读 `buf` 起始前 8 字节 | 无 `unsafe` 即可伪造句柄头，造成越界读写/错误释放 | 聚合初始化套用成员访问的句柄字段守护；句柄类型禁止命名字段聚合，保留 `Vec` 元素列表字面量 |
 
@@ -164,7 +164,7 @@
 | --- | --- | --- | --- |
 | SEC-11 | [`PkgStore.h.ct:463-578`](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L463-L578)（`git_url` 原样透传含 `://` 的 spec）、[`PkgInstall.h.ct:159`](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L159)（`git clone`） | 依赖/索引路径不拦前导 `-`；假 git 已证实 argv 出现 `--upload-pack=…`，但未证明 git 实际执行 | 条件性 RCE（端到端未复现） |
 | SEC-S1 | [`Vec.c:260,294,466,500`（SH-130 前的 seed；现并入 `ct_runtime.c`）](../../bootstrap/ct-ast/ct_runtime.c) | `(size_t)(nc * (int)sizeof(v))` 先按 `int` 相乘；容量倍增可整型溢出 | 超大元素/索引时欠分配 |
-| SEC-S2 | [`Module.h.ct:1966`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1966) | `srclen = (int)sz`，>2GB 文件在 32 位 `int` 下转负；仅使 `lex_view_ok` 的断言被跳过 | 调试断言失效（S3，非实质绕过） |
+| SEC-S2 | [`Module.h.ct:1966`](../../selfhost/ct-ast/build/Module.h.ct#L1966) | `srclen = (int)sz`，>2GB 文件在 32 位 `int` 下转负；仅使 `lex_view_ok` 的断言被跳过 | 调试断言失效（S3，非实质绕过） |
 | SEC-S3 | [`Vec.h.ct:101`](../../lib/core/Vec.h.ct#L101)、[`Vec.h.ct:175-207`](../../lib/core/Vec.h.ct#L175-L207) | `n*sizeof`、`cap*2` 均为 int 运算，无溢出检查 | 欠分配后大块 `memcpy`/`memset` |
 | SEC-S4 | 生成代码 `s.__w_vptr->w(&s)` | 派发前无空 vptr 检查；正常路径编译器强制注入，仅 C 强转可伪造 | 野指针调用 |
 | SEC-S5 | [`.github/workflows/nightly.yml:71-79`](../../.github/workflows/nightly.yml#L71-L79) | 语料级只设 `ASAN_OPTIONS=detect_stack_use_after_return=1`；编译侧仅 [`check-sanitizers.sh:170`](../../selfhost/check-sanitizers.sh#L170) 对单个夹具、且仅 clang 插桩；GCC 下整批空转 | 名义覆盖、实际未测 |
@@ -174,7 +174,7 @@
 
 ### 7.1 编译器输入语义（fail-open）
 
-- 内嵌 `\0` 之后的源码被静默丢弃（[`Lexer.h.ct:216`](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L216)；[`Module.h.ct:1964-1966`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1964-L1966) 载入整段但扫描停在首个 NUL），
+- 内嵌 `\0` 之后的源码被静默丢弃（[`Lexer.h.ct:216`](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L216)；[`Module.h.ct:1964-1966`](../../selfhost/ct-ast/build/Module.h.ct#L1964-L1966) 载入整段但扫描停在首个 NUL），
   未闭合块注释到 EOF 被当作正常源码（[`Lexer.h.ct:223-237`](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L223-L237)），
   超范围整型字面量静默饱和为 `LONG_MAX`。三者都应报错。
 - 字符串池固定 256KB 且跨 unit 不回收，较大合法程序被拒（[`Arena.h.ct:262-342`](../../selfhost/ct-ast/runtime/arena/Arena.h.ct#L262-L342)）；

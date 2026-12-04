@@ -5,8 +5,8 @@
 
 ## [x] T0 数据结构
 
-- `frontend/module/Unit.h.ct`：`Unit` 增加 `int is_map;`。
-- `frontend/module/Map.h.ct`：`Map` 增加 `is_static` / `type_host` / `host_type[160]`；
+- `program/Unit.h.ct`：`Unit` 增加 `int is_map;`。
+- `program/MapTable.h.ct`：`Map` 增加 `is_static` / `type_host` / `host_type[160]`；
   `MapBind` 增加 `recv` / `uses[16]` / `sizeofs[16]`。
 - `frontend/sym/Symbols.h.ct`：`Trait` 增加 `is_static`。
 - `frontend/parse/Parser.h.ct`：`Parser` 增加 `int unit_is_map;`。

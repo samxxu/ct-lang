@@ -100,8 +100,8 @@ version-minor: 34
 | `impl<T> Name<…>` 固有分支 | `frontend/parse/Parser.h.ct:2671-2760`（`use Drop` 也在 2756 校验） |
 | 固有方法查找 | `frontend/parse/Expr.h.ct:2996-3015`（要求 `ct_inst_find(base) >= 0`，非泛型 struct 今天返回 -1） |
 | 泛型实例编码 | `frontend/sym/Symbols.h.ct:1778-1808`（`ct_inst_encode`） |
-| 生成 `.h` 只放类型 | `frontend/module/Module.h.ct:1541-1556`、`Emitter.h.ct:emit_unit_header` |
-| `.h.ct` 才可被 import | `frontend/module/Module.h.ct:393`（`only a .h.ct unit can be imported`） |
+| 生成 `.h` 只放类型 | `build/Module.h.ct:1541-1556`、`Emitter.h.ct:emit_unit_header` |
+| `.h.ct` 才可被 import | `build/Module.h.ct:393`（`only a .h.ct unit can be imported`） |
 | 标准库位置 | `lib/std/Vec.h.ct`、`lib/std/README.md` |
 
 ## 3 语义设计

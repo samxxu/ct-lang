@@ -23,7 +23,7 @@
 | `frontend/parse/Stmt.h.ct` | 5055 | 5056 | +1 |
 | `frontend/parse/MapBuild.h.ct` | 897 | 897 | 0 |
 | `frontend/parse/ParseSupport.h.ct` | 759 | 759 | 0 |
-| `frontend/module/Module.h.ct` | 2934 | 2939 | +5 |
+| `build/Module.h.ct` | 2934 | 2939 | +5 |
 | **合计（token 路径）** | **23524** | **23614** | **+90** |
 | 发射 C 行数（自举树） | 45717 | 45817 | +100 |
 

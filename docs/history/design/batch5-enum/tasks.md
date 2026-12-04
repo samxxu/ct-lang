@@ -63,7 +63,7 @@
 - `.c` 私有类型循环与头文件 `pub` 循环的条件加上 `N_ENUM`。
 - 验收：`test/ast/30_enum` 的生成物零告警并通过 cc（含 `--line` 模式）。
 
-## [x] T8 跨单元导出（`frontend/module/Module.h.ct`）
+## [x] T8 跨单元导出（`build/Module.h.ct`）
 
 - 宏 `N_ENUM 45`、`N_ENUMVAL 46`。
 - 裸名类型导出循环加入 `N_ENUM`。

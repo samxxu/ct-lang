@@ -416,7 +416,7 @@ acme/demo 0.1.0 git file:///tmp/pkgi/ref/demo-git 9cb04d44... src sha256:0f3287.
 import demo::Util;
 ```
 
-解析规则（[Module.h.ct:498-538](../../selfhost/ct-ast/frontend/module/Module.h.ct#L498-L538)、[Module.h.ct:2388-2447](../../selfhost/ct-ast/frontend/module/Module.h.ct#L2388-L2447)）：
+解析规则（[Module.h.ct:498-538](../../selfhost/ct-ast/build/Module.h.ct#L498-L538)、[Module.h.ct:2388-2447](../../selfhost/ct-ast/build/Module.h.ct#L2388-L2447)）：
 
 - `import demo::Util` → `demo/Util`，在每个 root 下找 `<root>/demo/Util.h.ct` 或 `<root>/demo/Util.m.ct`。
 - 先试扁平布局，再试“重复首段”布局（`<root>/demo/demo/Util.*`），兼容旧树。
@@ -498,7 +498,7 @@ acme/app 0.1.0 ...
 | `ct install` 在根单元 import `.m.ct` 时误报 | **属实，仍 open** | T1 用例在 v0.63.2 复现：`cannot resolve import 'std/fs/Fs'`，rc=1；同一工程 `ct build` rc=0 |
 | `ct install` 在任何 fsguard 工程都失败 | **不准确** | 在 ct-fsguard 仓根直接跑 `ct install` 会成功（根目录没有 `.ct` 单元可扫描）；缺陷只在“工程根单元 import 了 `.m.ct`”时触发 |
 
-FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s.h.ct` 和 `%s.ct`，没有 `%s.m.ct`（[PkgStore.h.ct:440-451](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L440-L451)）；编译器本身是支持 `.m.ct` 的（[Module.h.ct:2410-2436](../../selfhost/ct-ast/frontend/module/Module.h.ct#L2410-L2436)）。FSG-02 在 ct-fsguard 仓仍标 `status: open`、`opened: 2026-11-16`（`issues/FSG-02.md:4-5`）；issue 里的锚点是旧行号 `Pkg.h.ct:1609-1618`，当前对应位置是 `Pkg.h.ct:1510-1526`（代码前移）。本次在 v0.63.2 再次复现。
+FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s.h.ct` 和 `%s.ct`，没有 `%s.m.ct`（[PkgStore.h.ct:440-451](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L440-L451)）；编译器本身是支持 `.m.ct` 的（[Module.h.ct:2410-2436](../../selfhost/ct-ast/build/Module.h.ct#L2410-L2436)）。FSG-02 在 ct-fsguard 仓仍标 `status: open`、`opened: 2026-11-16`（`issues/FSG-02.md:4-5`）；issue 里的锚点是旧行号 `Pkg.h.ct:1609-1618`，当前对应位置是 `Pkg.h.ct:1510-1526`（代码前移）。本次在 v0.63.2 再次复现。
 
 另一个重要限定：fsguard 的 `std@0.3.2` 能工作，是因为 **lock 已提交、store 已存在**；当前官方索引仍停在 `std 0.2.0` 五字段，不能用 `ct get std@0.3.2` 在新机器上重建这份 lock（§2.3）。直接 URL `ct get https://github.com/ct-pkg/std@0.3.2` 可以重建（W 用例），说明包本身已合规，缺的是索引刷新。
 
@@ -948,6 +948,6 @@ std/std 0.3.2 git https://github.com/ct-pkg/std a3f12172... . sha256:95fc010f...
 | 递归 `seen` 按裸名 first-win | [PkgText.h.ct:372-377](../../selfhost/ct-ast/tool/pkg/PkgText.h.ct#L372-L377) |
 | lock 合并按裸名去重 | [PkgInstall.h.ct:535-541](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L535-L541) |
 | install 只查 `.h.ct`/`.ct`（FSG-02） | [PkgStore.h.ct:440-451](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L440-L451) |
-| import 解析 `.h.ct`/`.m.ct` | [Module.h.ct:2410-2447](../../selfhost/ct-ast/frontend/module/Module.h.ct#L2410-L2447) |
+| import 解析 `.h.ct`/`.m.ct` | [Module.h.ct:2410-2447](../../selfhost/ct-ast/build/Module.h.ct#L2410-L2447) |
 | build 追加 lock roots 为 `-I` | [Driver.h.ct:251-258](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L251-L258) |
 | 索引测试段 | [test/pkg/run.sh:589-667](../../test/pkg/run.sh#L589-L667)、`:673-739`、`:1251-1254` |

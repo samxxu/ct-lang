@@ -240,7 +240,7 @@ DEV 的 `test/ast` 逐字节探针（非门禁，882 个夹具）：**4 个仍�
 | ADT 胶水 | `emit_adt_life_defs` 扫 `ct_adts` + `adt_owns` | `LPS_ADTLIFE` 行 |
 
 选择逻辑（`via_hdr`、foreign-element、instance helper 归属、Box 归属、ADT owns）
-搬进 `frontend/module/Module.h.ct` 的 `ct_shell_plan_add_*` 系列；`EmitShell` /
+搬进 `build/Module.h.ct` 的 `ct_shell_plan_add_*` 系列；`EmitShell` /
 `Emitter` 里对应的 AST/符号表兜底分支已删除。`write_map`（map JSON）未迁，
 见 §3d。
 

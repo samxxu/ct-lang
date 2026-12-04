@@ -14,7 +14,7 @@
   实例行复制模板的 `uses_drop`/`has_drop_impl`（`:558-561`；`StructInst.ctype` 即实参 C 拼写，
   `frontend/sym/Symbols.h.ct:784`）。
 - 每实例元素 helper `<Inst>__elem_retain/__elem_release` 由 `inst_emit_elem_helpers` 生成
-  （`backend/emit/EmitShell.h.ct:1553-1593`，调用点 `:1016-1024`，计划行 `frontend/module/Module.h.ct:754-762`
+  （`backend/emit/EmitShell.h.ct:1553-1593`，调用点 `:1016-1024`，计划行 `build/Module.h.ct:754-762`
   已覆盖全部实例），但**函数入口只认 Vec/Map**（`:1563-1565` 对其余模板返回 0）。三分支判定：
   协议（`elem_has_protocol:490`，元素自带 retain/release 对 → `T_release(e)`，容器句柄加 `h==0` 守卫）、
   fieldwise（`elem_field_owns:472` → `elem_emit_life_at` 按字段递归）、标量 → no-op。

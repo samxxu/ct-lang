@@ -77,7 +77,7 @@ $ cc -Wall -Wextra -std=c99 /tmp/layout.c -o /tmp/layout && /tmp/layout
 | `frontend/type/TypeCheck.h.ct` | `N_NEWOBJ` 的静态类型 = `box<T>` |
 | `backend/emit/Emitter.h.ct` | 每实例 `box_X__new` / `box_X__copy` / `box_X__payload_release`；`__ct_box_*` 绑定；`new` 语句表达式；结构体初始化器的 `String` 字面量拥有化 |
 | `tool/driver/Driver.h.ct` | 第 5 个内建单元 `Box.h.ct` 的按需加载（跳过注释/字符串/变量名 `box`） |
-| `frontend/module/Module.h.ct` | build 模式同样按输入源码决定是否加载 `Box.h.ct`（未用时不加 `struct ct_box_hdr;` 前向声明） |
+| `build/Module.h.ct` | build 模式同样按输入源码决定是否加载 `Box.h.ct`（未用时不加 `struct ct_box_hdr;` 前向声明） |
 | `test/ast/p81_box.sh` + `test/ast/p81_box/**` | E81 探针与夹具 |
 
 原型补丁：`prototype.patch`（32 文件、1325 insertions / 65 deletions）。

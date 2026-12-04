@@ -33,7 +33,7 @@
 ### E1 上限是「整次构建累计」
 
 `ncalls` 只在两处归零：`Module` 的整次 `build` 入口
-（[Module.h.ct:1503](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1503)）与单文件编译
+（[Module.h.ct:1503](../../selfhost/ct-ast/build/Module.h.ct#L1503)）与单文件编译
 （[Driver.h.ct:438](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L438)）。各单元只记录
 `call_start` / `call_end` 区间（`Module.h.ct:740`、`:759`），**不重置计数**。
 

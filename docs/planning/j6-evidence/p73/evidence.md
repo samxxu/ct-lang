@@ -72,7 +72,7 @@ $ git -C /Users/samxx/dsh-ws/ct-lang apply --check /tmp/p73/p73.patch
 | `frontend/parse/Parser.h.ct` | 文件作用域 `String g = "x"` / `Str g = "x"` 的同一绑定 |
 | `frontend/type/TypeCheck.h.ct` | `N_STR` 的静态类型在 `aux=1/2` 时回答 `String`/`Str` |
 | `backend/emit/Emitter.h.ct` | 每个 `String` 字面量输出 `{ ct_str_hdr h = {-1,0}; char d[...] }` 静态块；`N_STR aux=1/2` 输出对应 handle |
-| `frontend/module/Module.h.ct` | `String` / `U16String` 触发内建 `Str.h.ct` 的 liveness |
+| `build/Module.h.ct` | `String` / `U16String` 触发内建 `Str.h.ct` 的 liveness |
 | `tool/driver/Driver.h.ct` | compile 模式 `layer_wanted` 认 `String` / `U16String` |
 | `test/p73/**` | 6 个正例、6 个负例、ASan 敏感度探针、`run.sh` 与 expected 输出 |
 

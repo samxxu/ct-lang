@@ -22,7 +22,7 @@ baseline: c3f2e0ea
 | 文件 | 改动 |
 | --- | --- |
 | `lib/std/StrLegacy.h.ct`（新增） | 把 HEAD 的旧 `Str.h.ct` 原样迁到 `namespace std::str;`，C 名变为 `std_str_Str`，与裸名 `Str` 不冲突 |
-| `selfhost/ct-ast/frontend/module/Module.h.ct` | 内建层从 4 个文件扩到 5 个（`Vec`/`Option`/`Result`/`Str`/`StrLegacy`）；`builtin_live_for` 只在消费者源码含 `std::str` 时让旧单元存活 |
+| `selfhost/ct-ast/build/Module.h.ct` | 内建层从 4 个文件扩到 5 个（`Vec`/`Option`/`Result`/`Str`/`StrLegacy`）；`builtin_live_for` 只在消费者源码含 `std::str` 时让旧单元存活 |
 | `selfhost/ct-ast/tool/driver/Driver.h.ct` | compile 模式同样拼接第 5 个单元；解析内建层时保存并恢复 `sym->ns`，避免 `namespace std::str` 泄漏到用户单元 |
 | `selfhost/ct-ast/backend/emit/Emitter.h.ct` | builtins 数组 4→5（原实现静默丢弃第 5 个单元） |
 | `test/p74/coexist/**` | 正例 + 2 个负例 + 期望输出 |

@@ -154,7 +154,7 @@ S0 读物化与诊断位置 → S1 `v[] = x` → S2 `set` 补齐 / `len` / 洞�
 | B 头文件 / ABI | `backend/emit/Emitter.h.ct` | LANG-9（独占窗口） |
 | C 表达式 | `frontend/parse/Expr.h.ct`、`TypeCheck.h.ct` | LANG-4 → LANG-5 → v0-PH-62 |
 | D 词法 | `frontend/parse/Lexer.h.ct` | DF-1 → LANG-16 → LANG-8 |
-| E 驱动 / 模块 | `tool/driver/Driver.h.ct`、`frontend/module/Module.h.ct` | LANG-11 → SH-76 → SH-79 |
+| E 驱动 / 模块 | `tool/driver/Driver.h.ct`、`build/Module.h.ct` | LANG-11 → SH-76 → SH-79 |
 | F 文档 | `docs/**`、`issues/**` | S6 errata、状态回填、退役标注（可与任何车道并行） |
 
 发版仍串行：静默错误优先，一条 patch 一个主题；文档批次不占版本位。

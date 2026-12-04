@@ -85,7 +85,7 @@
 
 | ID | 位置 | 证据 | 影响 | 建议 |
 | --- | --- | --- | --- | --- |
-| FR-01 | `selfhost/ct-ast/frontend/parse/Expr.h.ct`、`backend/lir/Lower.h.ct`、`frontend/module/Module.h.ct` | `parse_postfix` 约 1658 行、`parse_primary` 约 1509、`build_main` 约 1299、`lw_one_stmt` 约 1016；110 个函数 ≥100 行；24/72 文件 >1000 行 | 认知负荷与回归面过大，评审/改动成本高 | 按表达式形态拆子函数 + 表驱动；先拆 `parse_postfix` |
+| FR-01 | `selfhost/ct-ast/frontend/parse/Expr.h.ct`、`backend/lir/Lower.h.ct`、`build/Module.h.ct` | `parse_postfix` 约 1658 行、`parse_primary` 约 1509、`build_main` 约 1299、`lw_one_stmt` 约 1016；110 个函数 ≥100 行；24/72 文件 >1000 行 | 认知负荷与回归面过大，评审/改动成本高 | 按表达式形态拆子函数 + 表驱动；先拆 `parse_postfix` |
 | FR-02 | `backend/lir/Lower.h.ct` | 6 处注释声明“必须与发射器的 `sb_*` 一致”，`lw_tir_rhs_place`/`lw_container_body`/`lw_ret_unsafe_place` 各对应一个发射器谓词 | 两条路径语义漂移时同一程序判定不一致 | 抽共享谓词单元，或加 AST/LIR 对拍 fixture |
 | FR-03 | `selfhost/check-all.sh`、`test/security/perf-sec08.sh`、`test/errors/` | 安全套件已 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 122 个文件（61 组）无任何驱动 | 安全/性能/负向文案回归不会阻断合并 | 安全套件转硬门禁；`perf-sec08` 接入 nightly；恢复或删除 `test/errors` 并订正 README |
 
@@ -102,7 +102,7 @@
 | FR-10 | `docs/patterns.en.md`、`README.md`、`examples/README.md` | 英文版删去“接口值是借用视图”警告并称 zero warnings；README 导航指向错误 §；“tour 18 簇 35 样”实际 80 条 | 同步英文警告；修正导航与计数 |
 | FR-11 | `issues/security/sec-14/22/24/08/26` | 8 项已记录残余：TOCTOU、`$top` 链接、跨进程同名、慢速滴流、归档 `..`、刷新非原子、tail 缓存、公开构造器 | 逐项排期，优先安装器 TOCTOU 与 `$top` |
 | FR-12 | `selfhost/ct-ast/frontend` ↔ `backend` | frontend→backend 40 处（32 个 parse 单元依赖 `backend::mem::Memory`）；backend→frontend 178 处；70 个文件级 `static` 单例 | 把 `Memory`/`MapTable` 下移 shared 层；收敛显式 `Context` |
-| FR-13 | `frontend/module/Module.h.ct`、`frontend/mem/Memory.h.ct` | `g_cycle_adj[256][64]` 超限静默截断（漏检循环依赖）；`own_*[4096]` 超限直接 `fail` | 改动态表，超限至少告警 |
+| FR-13 | `build/Module.h.ct`、`frontend/mem/Memory.h.ct` | `g_cycle_adj[256][64]` 超限静默截断（漏检循环依赖）；`own_*[4096]` 超限直接 `fail` | 改动态表，超限至少告警 |
 
 ### 4.3 P3（12 项，摘要）
 

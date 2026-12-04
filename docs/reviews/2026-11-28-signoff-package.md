@@ -30,8 +30,8 @@
 
 ```sh
 # 1) 设计前提成立：c_boundary_for 只查 -I 根，leaks_for 已有自身目录回退
-grep -n "int c_boundary_for" -A 22 selfhost/ct-ast/frontend/module/Module.h.ct
-grep -n "int leaks_for" -A 22 selfhost/ct-ast/frontend/module/Module.h.ct
+grep -n "int c_boundary_for" -A 22 selfhost/ct-ast/build/Module.h.ct
+grep -n "int leaks_for" -A 22 selfhost/ct-ast/build/Module.h.ct
 
 # 2) 现状没有这两处 manifest
 ls selfhost/ct-ast/ct.pkg lib/core/ct.pkg 2>/dev/null || echo "absent (expected)"

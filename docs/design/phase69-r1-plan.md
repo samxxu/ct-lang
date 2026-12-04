@@ -7,7 +7,7 @@
 
 - `ct check` 在 `Parser` 里直接拒绝 `import`：
   `Parser.h.ct:1438` → `'import' requires multi-file mode: use 'ct build' (ct check is single-unit)`；
-- 多单元加载与单元图在 `frontend/module/Module.h.ct` 的 `build_main`（`1543` 起，约 1,000 行）里，
+- 多单元加载与单元图在 `build/Module.h.ct` 的 `build_main`（`1543` 起，约 1,000 行）里，
   加载、类型检查与发射**混在同一条流程**；没有“只检查不写产物”的开关；
 - `Emitter` 的写入口是 `emit_program` / `write_header` / `write_map` / `write_model`
   （`backend/emit/Emitter.h.ct:2628`、`6228`、`5741`，导出在 `6539`–`6585`），

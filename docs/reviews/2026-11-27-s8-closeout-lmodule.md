@@ -39,7 +39,7 @@ API：`lmod_map_plan_reset` / `lmod_map_plan_add` / `lmod_map_plan_count` /
 
 | builder | 位置 | 覆盖的选择 |
 | --- | --- | --- |
-| `ct_map_plan_build` | `frontend/module/Module.h.ct` | 单元范围 `tr_start/tr_end`、`fn_start/fn_end`、`call_start/call_end`；prog 的 `N_STRUCT` / `N_IMPL`；`maps[]` 的 `is_binding` / `is_static` / `unit` / shim；静态 recipe 的 callee 文本 |
+| `ct_map_plan_build` | `build/Module.h.ct` | 单元范围 `tr_start/tr_end`、`fn_start/fn_end`、`call_start/call_end`；prog 的 `N_STRUCT` / `N_IMPL`；`maps[]` 的 `is_binding` / `is_static` / `unit` / shim；静态 recipe 的 callee 文本 |
 | `ct_model_plan_build` | 同上 | prog 的 `N_STRUCT` / `N_UNION` / `N_ENUM`（`aux & 2` 跳过）、内建单元节点跳过、容器名白名单、函数名前缀白名单 |
 
 写者（`EmitHeader.h.ct` 的 `write_map` / `write_model`）只剩 `path` /

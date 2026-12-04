@@ -213,7 +213,7 @@
 3. **默认编译路径不做类型检查**：`ct check --types` 是 opt-in；这是已定设计（v1.1 A），但意味着
    “ct build 绿”不等于“类型正确”。用户入口需要更醒目的说明（README 目前只写“受限语义检查”）。
 4. **C 边界有 cwd 后门**：`c_boundary_for` 在 `c_cwd_in_tree()` 为真时对所有输入返回 allow
-   （[Module.h.ct:392](../../selfhost/ct-ast/frontend/module/Module.h.ct#L392)、[:2427](../../selfhost/ct-ast/frontend/module/Module.h.ct#L2427)）。
+   （[Module.h.ct:392](../../selfhost/ct-ast/build/Module.h.ct#L392)、[:2427](../../selfhost/ct-ast/build/Module.h.ct#L2427)）。
    实测同一 `/tmp/p65x.ct`：从 `/tmp` 看是 `strict`，从 CT 仓根看是 `allow`。spec §4.66 只说四个
    仓内路径豁免；这是未文档化的放宽。建议收紧到 `c_path_is_core` 或写明 cwd 规则并补负例。
 5. **包链信任**：官方 `ct/std` 有内置 pin + sha256（好）；第三方索引仍无签名，`ct get` 走系统

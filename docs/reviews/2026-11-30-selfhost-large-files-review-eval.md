@@ -119,7 +119,7 @@ ctc: 1 error(s) generated
 | 单元 | 行数 | 说明 |
 | --- | ---: | --- |
 | `tool/pkg/Pkg.h.ct` | 5,673 | Windows 包管理的直接前置；`PkgIndex` 已独立，余 git/lock/store/install/meta |
-| `frontend/module/Module.h.ct` | 5,139 | import/unit/builtin/cc 命令行 |
+| `build/Module.h.ct` | 5,139 | import/unit/builtin/cc 命令行 |
 | `frontend/sym/Symbols.h.ct` | 3,954 | 类型/函数/scope/ADT |
 | `backend/lir/Lower.h.ct` | 6,666 | TIR→LIR；SH-94 未覆盖 |
 | `backend/tir/TBuilder.h.ct` | 2,827 | AST→TIR |

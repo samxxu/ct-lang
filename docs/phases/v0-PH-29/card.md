@@ -577,7 +577,7 @@ Phase 28 收口提交 `1c87fab733e0a02955bfcdeff668d10aec2017f3`。复现方式�
 | `frontend/parse/ParseSupport.h.ct` | 改既有（633） | +0~10 | +0~20 | +0~30 | 共享 token / 类型名辅助（**低置信**） |
 | `frontend/sym/Symbols.h.ct` | 改既有（1,314） | +20~40 | +150~250 | +170~290 | `Fn.bound`；`StructDef.tparams`；`StructInst` 表（新增）；编码器；碰撞检查 |
 | `frontend/type/TypeCheck.h.ct` | 改既有（913） | +10~25 | +180~290 | +190~315 | 约束满足检查复用；布局替换、`sizeof` / 字段访问、移动语义（**29 的高置信大头**） |
-| `frontend/module/Module.h.ct` | 改既有（1,728） | 0 | +60~100 | +60~100 | 内置层加载顺序（内置 → 用户 import → `vendor/`）；遮蔽告警 |
+| `build/Module.h.ct` | 改既有（1,728） | 0 | +60~100 | +60~100 | 内置层加载顺序（内置 → 用户 import → `vendor/`）；遮蔽告警 |
 | `backend/emit/Emitter.h.ct` | 改既有（3,896） | +40~95 | +200~320 | +240~415 | 实例结构体发射、impl 方法落码、`.h` 导出、命名预算（收口 `MAX_TEXT` 边界） |
 | `tool/diag/Diag.h.ct` | 改既有（511） | +0~10 | +20~35 | +20~45 | 新增 L28 / L29 文案表 |
 | `tool/pkg/Pkg.h.ct` | 改既有（2,021） | 0 | +0~20 | +0~20 | 仅路径与遮蔽检测（**低置信**；本仓不改 `ct-pkg`） |
@@ -880,7 +880,7 @@ design window: ok (12/12)
 | `Map` 索引 | 线性扫描 `entries[]`，无开放寻址 / 哈希索引 | 没有参数化 trait，无法对 `K` 做类型分派；`len` 仍 O(1)（`ct_buf` 计数），`get` / `put` / `remove` O(n) |
 | `mem.ct` | 未单独建；`Vec.h.ct` 直接调 libc `malloc` / `free` / `realloc` | 内置层只有四个类型，单独建单元反而要跨单元共享 `ct_buf` |
 | `MAX_CALLS` | `selfhost/l2/core.ct` 512 → **1024** | L2 是冻结 oracle，只放大接受能力以容纳变大的 ct-ast 源；行为不变，记为容量例外 |
-| `frontend/module/Map.h.ct` | 改名 `MapTable.h.ct`，类型 `Map` → `MapTable` | L29-7 把 `Map` 列为保留名；编译器自己的模块表不能占这个拼写 |
+| `program/MapTable.h.ct` | 改名 `MapTable.h.ct`，类型 `Map` → `MapTable` | L29-7 把 `Map` 列为保留名；编译器自己的模块表不能占这个拼写 |
 | `i` 的绑定范围 | 数组与 `Vec` 都绑定只读 `i`（D29-14）；`Map` 也绑定但任何使用都是 L29-18 | 数组原先只绑 `item`，本相统一；既有夹具中在 `foreach` 体内声明 `int i` 的写法现在命中 L29-17 |
 | L29-17 的范围 | 只覆盖循环体内的显式声明（`N_DECL`） | 嵌套 `foreach` 重绑 `item` 仍是 D27-10 的警告（`ct check` 下为错误），不叠加第二个诊断 |
 | L29-5 | **已实现** | `ct_inst_add` 在编码已存在但规范拼写不同时返回 -2，`inst_make` 报 `two type arguments encode to the same C name '<name>'`（`Expr.h.ct`，§2.2 第 6 步）。夹具无法在不扩编码表的前提下构造碰撞，故只留代码路径与逐字文案 |
@@ -911,7 +911,7 @@ design window: ok (12/12)
 | E29-13（B8）L29-9 容器按值拷贝 | 变量初始化器与赋值右侧若为**同名容器类型**的裸标识符，报硬错 | `frontend/sym/Symbols.h.ct` 的 `ct_is_container_type`；`frontend/parse/Stmt.h.ct`（声明初始化器）、`frontend/parse/Expr.h.ct`（赋值） | `test/ast/errors/container_copy.ct`；`p29_diag` 断言文案「a container is moved, not copied; use retain() or a function result」 |
 | E29-13（B8）L29-10 `own` / `borrow` 入容器 | 容器 `push` / `set` / `put` 的实参若是 `own` 或 `borrow` 绑定，报硬错 | `frontend/parse/Expr.h.ct` 的固有方法调用分支（`inst_inherent_method`） | `test/ast/errors/container_own.ct`；断言「a container cannot hold an 'own' or 'borrow' value」 |
 | E29-13（B8）L29-11 容器元素为容器 | 类型实参中出现按值容器（`Vec<…>` / `Map<…>`，指针不算）报硬错；容器 `push` / `set` / `put` 收到按值容器实参同样报错 | `frontend/parse/Expr.h.ct` 的 `inst_make` 与固有方法调用分支 | `test/ast/errors/container_element.ct`、`container_element_map.ct`；断言「a built-in container cannot be an element of another container」 |
-| E29-5 / L29-W1 `vendor/std` 遮蔽告警 | 内置层加载成功且 cwd 存在 `vendor/std` 时记一条 `std_shadow` 告警，仍用内置 `Vec`/`Map`；**compile 与 `ct build` 两条路径都触发** | `tool/driver/Driver.h.ct` 的 `load_builtin` 调用点；`frontend/module/Module.h.ct` 的 `build_main`；`tool/diag/Diag.h.ct` 的 `record_std_shadow`（JSON `"std_shadow"` / 文本 `warning`） | `test/modules/p29_builtin_std/`（含不可编译的 `vendor/std/vec.ct` 作诱饵）；断言告警文案「the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)」+ `struct Vec_int` + 输出 `7 1`，compile 与 build 各一条 |
+| E29-5 / L29-W1 `vendor/std` 遮蔽告警 | 内置层加载成功且 cwd 存在 `vendor/std` 时记一条 `std_shadow` 告警，仍用内置 `Vec`/`Map`；**compile 与 `ct build` 两条路径都触发** | `tool/driver/Driver.h.ct` 的 `load_builtin` 调用点；`build/Module.h.ct` 的 `build_main`；`tool/diag/Diag.h.ct` 的 `record_std_shadow`（JSON `"std_shadow"` / 文本 `warning`） | `test/modules/p29_builtin_std/`（含不可编译的 `vendor/std/vec.ct` 作诱饵）；断言告警文案「the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)」+ `struct Vec_int` + 输出 `7 1`，compile 与 build 各一条 |
 | E29-5 内置层只覆盖容器 | 负例证明 `std::str` 仍需 `ct get std` | 模块解析既有行为（`Module.h.ct` 的 `resolve_import`） | `test/modules/p29_builtin_std/needs_std.ct`；断言「cannot resolve import 'std/str'」 |
 | E29-6 容器 API | 补 `test/ast/143_map_api/`：`put` 重复键原位改值、`len`、`get` 命中/未命中、`entry` 与越界、`remove` 左移、`retain` 共享、`release` 到 0 | `lib/std/Vec.h.ct`（既有实现，未改） | `test/ast/143_map_api/prog.ct` + `prog.expected.out`；`check-ast.sh` 逐字节 `cmp`、`check-sanitizers.sh` 自动遍历 `test/ast/*/prog.ct` 做 ASAN 门禁（实测 `143_map_api` ok；该脚本的其余既有失败见 §10.1） |
 | E29-13（B6）泛型函数 `pub` 负例 | 无代码改动（L26-2 既有诊断） | 既有 `pub` 检查 | `test/modules/errors/generic_struct_pub_fn.ct`；断言「generic functions cannot be pub」逐字匹配 |

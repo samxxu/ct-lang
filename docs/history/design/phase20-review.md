@@ -51,7 +51,7 @@
 
 ### F1 单元基名即全局身份，产物扁平覆盖（静默）
 
-**位置**：[Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/module/Module.h.ct)
+**位置**：[Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct)
 的 `emit_unit` 输出路径、`build_main` 的 cc 行（`-I %s` 在 1063/1069，输出为 `"%s/%s.c"`）。
 
 **事实**：`out/<base>.c` / `out/<base>.h`，`base` 是**文件名去扩展名**，不含命名空间。探针 P-A：
@@ -68,7 +68,7 @@ cc -std=c99 out/main.c out/Thing.c out/Thing.c -o app     ← 同一文件编译
 **三种失败模式，按发现顺序**：
 
 1. 同一单元同时 `import a::Thing; import b::Thing;` → `one alias names two imports`（可 `as` 绕开）；
-2. 两个包都有同名单元且都有 shim → [Module.h.ct:974](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/module/Module.h.ct#L974)
+2. 两个包都有同名单元且都有 shim → [Module.h.ct:974](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct#L974)
    `shim base name 'Str' is ambiguous`，**无绕法**（shim 必须与 `.m.ct` 同基名）；
 3. 无 shim 时 → 上面的静默覆盖。
 
@@ -174,7 +174,7 @@ cc -std=c99 out/main.c out/Thing.c out/Thing.c -o app     ← 同一文件编译
 ### F6 `ct build` 不读 `ct.pkg` / `ct.lock`，`requires` 只警告
 
 **位置**：[Pkg.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/tool/pkg/Pkg.h.ct) 的 `install_main`；
-[Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/module/Module.h.ct) 的 `build_main`。
+[Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct) 的 `build_main`。
 
 **事实**：`ct build` 只认 `-I` / `--cflags` / `--ldflags`，**从不打开 `ct.pkg` 或 `vendor/ct.lock`**。
 唯一的桥是 `ct install` 打印出来的一行命令：
@@ -284,7 +284,7 @@ SH-58 判「有意边界」是对的；但理由要写对：不是「团队保�
 
 ### F15 清单第 4 条已不成立
 
-`-I <outdir>` **已经在** cc 行里（[Module.h.ct:1069](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/module/Module.h.ct#L1069)），
+`-I <outdir>` **已经在** cc 行里（[Module.h.ct:1069](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct#L1069)），
 并且在 shim 根之后（1063），顺序是有意为之：`#include "<base>.shim.h"` 必须先命中源码树里的 shim，
 生成的同名头再命中 outdir。探针 P-K 的 cc 行同时含两者。
 

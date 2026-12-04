@@ -116,7 +116,7 @@ version-minor: 41
 | `own` 的 Drop 约束 | `selfhost/ct-ast/backend/mem/Memory.h.ct:76` |
 | 调用点发射（内建改写处） | `selfhost/ct-ast/backend/emit/Emitter.h.ct:4757`（`N_CALL`） |
 | 前导块样式（运行头的样板） | `Emitter.h.ct:1266-1270`（`__ct_vt_guard` 的 `fputs`） |
-| 模块头「只放类型」 | `selfhost/ct-ast/frontend/module/Module.h.ct:1863`（`write_unit_header`） |
+| 模块头「只放类型」 | `selfhost/ct-ast/build/Module.h.ct:1863`（`write_unit_header`） |
 
 ## 3 语义与落码
 

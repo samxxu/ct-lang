@@ -49,7 +49,7 @@
 | `frontend/parse/Expr.h.ct` | 6,425 | 15 个角色 trait | if-kind 54 | 3 | 剩 17 个文法方法承担 6k 行 → **大函数** |
 | `frontend/parse/Parser.h.ct` | 6,166 | `ParseOps` 26 + `ParseDeclOps` 8 | if-kind 8 | 11 | token 游标/错误恢复混在 Parser |
 | `frontend/sym/Symbols.h.ct` | 3,954 | `SymbolOps` 54 + `TypeAliasOps` 9 | 0 | `g_symbols` | **上帝接口 + 注册表上帝对象** |
-| `frontend/module/Module.h.ct` | 5,139 | `ModuleOps` 39 | if-kind 8 | **58** | **上帝对象 + 隐式依赖** |
+| `build/Module.h.ct` | 5,139 | `ModuleOps` 39 | if-kind 8 | **58** | **上帝对象 + 隐式依赖** |
 | `tool/pkg/Pkg.h.ct` | 5,673 | `PkgOps` 36、1 impl | 0 | 1 | **命名空间式 trait + 过程式大块** |
 | `frontend/type/TypeCheck.h.ct` | 1,729 | `TypeOps` 17 | if-kind 3 | 0 | 推断与初始化重写两个变化原因 |
 | `tool/driver/Driver.h.ct` | 1,585 | `DriverOps` 4 | 0 | **29** | 缺组合根，靠全局访问器接线 |

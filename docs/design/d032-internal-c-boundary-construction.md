@@ -29,7 +29,7 @@
 
 ### M1 解析语义：包根覆盖子树 + 两处 manifest（编译器改动）
 
-1. 在 `frontend/module/Module.h.ct` 抽出"包根解析"：从单元所在目录向上找最近的 `ct.pkg`，
+1. 在 `build/Module.h.ct` 抽出"包根解析"：从单元所在目录向上找最近的 `ct.pkg`，
    **止于单元所属根**（`-I` 根或内置层根），返回该目录与其键值。
 2. `c_boundary_for` 改为用该包根：找到 `c-boundary` 键即按其值；找不到 manifest 或键 → `strict`。
 3. `leaks_for` 同批改成同一解析：同一份 `ct.pkg` 的 `leaks` 与 `c-boundary` 作用域一致；

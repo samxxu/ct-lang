@@ -81,7 +81,7 @@ $ echo $?
 $ git apply --3way docs/planning/j6-evidence/p73/p73-rebased-5736f0d5.patch
 Applied patch to 'lib/std/Str.h.ct' cleanly.
 Applied patch to 'selfhost/ct-ast/backend/emit/Emitter.h.ct' with conflicts.
-Applied patch to 'selfhost/ct-ast/frontend/module/Module.h.ct' cleanly.
+Applied patch to 'selfhost/ct-ast/build/Module.h.ct' cleanly.
 Applied patch to 'selfhost/ct-ast/frontend/parse/Expr.h.ct' with conflicts.
 Applied patch to 'selfhost/ct-ast/frontend/parse/Parser.h.ct' cleanly.
 Applied patch to 'selfhost/ct-ast/frontend/parse/Stmt.h.ct' with conflicts.
@@ -91,7 +91,7 @@ $ git status --porcelain | head
  M .gitignore
 M  lib/std/Str.h.ct
 UU selfhost/ct-ast/backend/emit/Emitter.h.ct
-M  selfhost/ct-ast/frontend/module/Module.h.ct
+M  selfhost/ct-ast/build/Module.h.ct
 UU selfhost/ct-ast/frontend/parse/Expr.h.ct
 M  selfhost/ct-ast/frontend/parse/Parser.h.ct
 UU selfhost/ct-ast/frontend/parse/Stmt.h.ct

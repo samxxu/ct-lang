@@ -17,7 +17,7 @@ version-minor: 66
 | 编号 | v0-PH-66 |
 | 目标 | `printf` 族按**直接调用**补 `<stdio.h>`，宽字符组补 `<wchar.h>`；没有调用就不带系统头；strict 下这是显式 libc 例外 |
 | 范围 | D-008 §1/§2/§4 的闭集与边界；不做 §3 的 POSIX 集、不做格式串检查、不改 `--freestanding` 承诺 |
-| 交付物 | `backend/emit/Emitter.h.ct`（补头与层 prologue）、`frontend/module/Module.h.ct`（调用扫描与去重）、`test/ast/**`、`docs/**`、golden |
+| 交付物 | `backend/emit/Emitter.h.ct`（补头与层 prologue）、`build/Module.h.ct`（调用扫描与去重）、`test/ast/**`、`docs/**`、golden |
 | 任务清单 | §4（R1–R5，共 5 项） |
 | 退出判据 | E66-1…E66-6（§5） |
 | 依赖 | D-008；v0-PH-65 `v0.64.0`；规范 1.15.0 |

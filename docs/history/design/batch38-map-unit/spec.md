@@ -52,9 +52,9 @@ struct <T>_vtbl → struct <T>_iface → 每条绑定一个 static <宿主>_<Tra
 ### 3.1 识别
 
 - `foo.m.ct` → 单元基名 `foo`、`Unit.is_map = 1`、`Unit.is_hdr = 0`。
-- `base_name`（[Module.h.ct](../../../../selfhost/ct-ast/frontend/module/Module.h.ct)）增加出参
+- `base_name`（[Module.h.ct](../../../../selfhost/ct-ast/build/Module.h.ct)）增加出参
   `int *is_map`；`.h.ct` / `.m.ct` / `.ct` 三种后缀按后缀长度判断，顺序必须是 `.h.ct` → `.m.ct` → `.ct`。
-- `Unit` 增加 `int is_map;`（[Unit.h.ct](../../../../selfhost/ct-ast/frontend/module/Unit.h.ct)）。
+- `Unit` 增加 `int is_map;`（[Unit.h.ct](../../../../selfhost/ct-ast/program/Unit.h.ct)）。
 
 ### 3.2 产物：零
 
@@ -410,11 +410,11 @@ include guard，重复包含无害）。`atoi/strlen/strcmp/sscanf/getenv` 的�
 
 ## 8. 实现清单（精确到文件与函数）
 
-### 8.1 `frontend/module/Unit.h.ct`
+### 8.1 `program/Unit.h.ct`
 
 - `struct Unit` 增加 `int is_map;`（放在 `is_hdr` 旁）。
 
-### 8.2 `frontend/module/Map.h.ct`
+### 8.2 `program/MapTable.h.ct`
 
 - `struct Map` 增加：
 
@@ -510,7 +510,7 @@ include guard，重复包含无害）。`atoi/strlen/strcmp/sscanf/getenv` 的�
   防御性检查）。
 - 数组 decay 的辅助函数放这里（`expr_type` 已有 `N_VAR` 的 `is_array` 特判可复用）。
 
-### 8.8 `frontend/module/Module.h.ct`
+### 8.8 `build/Module.h.ct`
 
 - `base_name` 增出参 `int *is_map`；三种后缀（§3.1）。
 - `resolve_import` 增出参 `int *is_map`，按 §3.3 搜索；`load_unit` 设置

@@ -138,7 +138,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 #### F03 SEC-02 `cflags/ldflags` 二次注入
 
 - **目标**：包元数据永远不能改变命令结构。
-- **改动**：`selfhost/ct-ast/tool/pkg/Pkg.h.ct`（建议命令）、`selfhost/ct-ast/frontend/module/Module.h.ct`、`ModuleBoundary.h.ct`（`ct_cmd_raw`）。
+- **改动**：`selfhost/ct-ast/tool/pkg/Pkg.h.ct`（建议命令）、`selfhost/ct-ast/build/Module.h.ct`、`ModuleBoundary.h.ct`（`ct_cmd_raw`）。
 - **实现要点**：
   - `ct build --cflags` 接收结构化 token 列表，按空白切分后**逐 token** 做 shell 引用；拒绝含 `; | & $ \` > < \n` 等元字符的 token（或整体拒绝）。
   - `ct install` 打印建议命令时同样逐 token 引用，不再把整串塞进一个单引号。
@@ -222,7 +222,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 #### F08 SEC-03 缓存产物完整性
 
 - **目标**：缓存命中必须验证产物未被篡改。
-- **改动**：`selfhost/ct-ast/tool/cache/Cache.h.ct`、`selfhost/ct-ast/frontend/module/Module.h.ct`。
+- **改动**：`selfhost/ct-ast/tool/cache/Cache.h.ct`、`selfhost/ct-ast/build/Module.h.ct`。
 - **实现要点**：key 增加产物摘要（生成 C 的 sha256/FNV），命中时重算并比对；不一致则重建。
 - **依赖**：F00。
 - **验收判据**：保留 key、改写 `.ctbuild/hello.c` → 必须重建；源码不变时仍命中（可观测“cache hit”日志）。
@@ -231,7 +231,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 #### F09 SEC-04 安全写产物
 
 - **目标**：`.ctbuild` 或其内文件为符号链接时拒绝写入。
-- **改动**：`selfhost/ct-ast/frontend/module/Module.h.ct`、`selfhost/ct-ast/backend/emit/Emitter.h.ct`、`ModuleBoundary.h.ct`。
+- **改动**：`selfhost/ct-ast/build/Module.h.ct`、`selfhost/ct-ast/backend/emit/Emitter.h.ct`、`ModuleBoundary.h.ct`。
 - **实现要点**：目录与目标文件均 `lstat`；目标存在且非普通文件 → 报错；用 `open(O_CREAT|O_EXCL|O_NOFOLLOW)` 或临时文件 + `rename`。
 - **依赖**：F00；与 F14 不存在共享代码（F09 是 C 侧写入，F14 是 shell 安装器）。
 - **验收判据**：`.ctbuild -> /tmp/x`、`.ctbuild/hello.c -> victim` 均报错且 victim 不变；普通构建不受影响。
@@ -267,7 +267,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 #### F13 SEC-13 `--emit-c` 打印引用
 
 - **目标**：打印的命令可安全复制执行。
-- **改动**：`selfhost/ct-ast/frontend/module/Module.h.ct`。
+- **改动**：`selfhost/ct-ast/build/Module.h.ct`。
 - **实现要点**：所有路径与 flag 走 `ct_text_quote`；一行一条命令。
 - **依赖**：F00；F03 的引用工具可复用。
 - **验收判据**：outdir/文件名含空格、`;`、`$()` 时，打印命令执行后行为正确且无额外命令。

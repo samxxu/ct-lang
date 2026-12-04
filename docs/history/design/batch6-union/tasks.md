@@ -34,7 +34,7 @@
 - `emit_struct_fwd` 按类别分流：kind 1 → `struct X;`，kind 6 → `union X;`。
 - `emit_program`、`emit_unit` 的私有类型循环、头文件 `pub` 循环的条件都加上 `N_UNION`。
 
-## [x] T5 跨单元导出（`frontend/module/Module.h.ct`）
+## [x] T5 跨单元导出（`build/Module.h.ct`）
 
 - `N_UNION 48`；裸名类型导出循环加入 `N_UNION`（`text2` 已是 mangling 后的 C 名，
   去前缀即裸名，与 struct / enum 共用一套代码）。

@@ -5,7 +5,7 @@
 
 ## [x] T1 数据结构
 
-- `frontend/module/Map.h.ct`：`struct Map` 增加 `char prefix[160]`、`char vtable[160]`、
+- `program/MapTable.h.ct`：`struct Map` 增加 `char prefix[160]`、`char vtable[160]`、
   `int ns_host`（vtable 名由 `prefix` 派生，实例宿主与命名空间宿主共用同一套字段）。
 - 验收：`check-ast.sh` 的构建段能编过（此步无行为变化）。
 

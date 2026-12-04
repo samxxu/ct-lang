@@ -115,7 +115,7 @@ vtable  = p + "_vtable"
 
 ## 7. 实现清单（精确到文件与函数）
 
-### 7.1 `selfhost/ct-ast/frontend/module/Map.h.ct`
+### 7.1 `selfhost/ct-ast/program/MapTable.h.ct`
 
 `struct Map` 增加：
 

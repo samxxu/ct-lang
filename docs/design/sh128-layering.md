@@ -29,8 +29,8 @@
 
 | 单元 | 目标 |
 | --- | --- |
-| `frontend/module/Module.h.ct` | `emit::Emitter`、`emit::EmitterMapText`、`emit::EmitterQuery`、`emit::EmitterText`、`emit::Init`、`tir::TBuilder`、`tir::TGraph`、`lir::Lower`、`verify::Verifier`、`mem::Memory` |
-| `frontend/module/ModuleBoundary.h.ct` | `emit::Emitter`、`mem::Memory` |
+| `build/Module.h.ct` | `emit::Emitter`、`emit::EmitterMapText`、`emit::EmitterQuery`、`emit::EmitterText`、`emit::Init`、`tir::TBuilder`、`tir::TGraph`、`lir::Lower`、`verify::Verifier`、`mem::Memory` |
+| `build/ModuleBoundary.h.ct` | `emit::Emitter`、`mem::Memory` |
 
 这张表是"驱动者知道被驱动者"的窄缝：`Module` 负责 build/emit 顺序，不能把
 emit/LIR/TIR 下移进 frontend；反过来 backend 也不 import `Module`。

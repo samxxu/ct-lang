@@ -52,10 +52,10 @@
 | `selfhost/ct-ast/backend/emit/Init.h.ct` | backend::emit | 408 | InitOps, Init, Init | 4 | 9 | g_init | 1 |
 | `selfhost/ct-ast/backend/mem/Memory.h.ct` | backend::mem | 481 | MemoryOps, Memory, Memory | 1 | 14 | g_memory | 3 |
 | `selfhost/ct-ast/frontend/lex/Lexer.h.ct` | frontend::lex | 391 | LexOps, Lexer, Lexer | 2 | 1 | g_lexer | 0 |
-| `selfhost/ct-ast/frontend/module/MapTable.h.ct` | frontend::module | 56 | Call, MapBind, MapTable | 0 | 0 | - | 0 |
-| `selfhost/ct-ast/frontend/module/Module.h.ct` | frontend::module | 2934 | ModuleOps, Module, Module | 10 | 37 | g_cycle_adj, g_cycle_nout, g_module, g_units | 13 |
-| `selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct` | frontend::module | 379 | ModuleBoundary | 14 | 0 | - | 12 |
-| `selfhost/ct-ast/frontend/module/Unit.h.ct` | frontend::module | 34 | Unit | 0 | 0 | - | 0 |
+| `selfhost/ct-ast/program/MapTable.h.ct` | frontend::module | 56 | Call, MapBind, MapTable | 0 | 0 | - | 0 |
+| `selfhost/ct-ast/build/Module.h.ct` | frontend::module | 2934 | ModuleOps, Module, Module | 10 | 37 | g_cycle_adj, g_cycle_nout, g_module, g_units | 13 |
+| `selfhost/ct-ast/build/ModuleBoundary.h.ct` | frontend::module | 379 | ModuleBoundary | 14 | 0 | - | 12 |
+| `selfhost/ct-ast/program/Unit.h.ct` | frontend::module | 34 | Unit | 0 | 0 | - | 0 |
 | `selfhost/ct-ast/frontend/parse/Expr.h.ct` | frontend::parse | 8703 | ExprOps, ExprTraitInst, ExprSubscript, ExprOptional, ExprNew, ExprAdt, ExprTypes, ExprTry, Expr, Expr | 28 | 85 | g_expr | 17 |
 | `selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct` | frontend::parse | 325 | ExprTypeText | 14 | 0 | - | 15 |
 | `selfhost/ct-ast/frontend/parse/MapBuild.h.ct` | frontend::parse | 897 | MapBuildOps, MapBuild, MapBuild | 7 | 3 | g_mapbuild | 8 |
@@ -90,7 +90,7 @@
 | `g_stmt` | `frontend/parse/Stmt.h.ct` | 本单元 `ct_stmt_bind`/`stmt_get` | 语句解析器的绑定门面 |
 | `g_symbols` | `frontend/sym/Symbols.h.ct` | 单元内 `symbols_get()`（以及跨单元 `ct_*` 注册表函数经它取表） | 符号表单例；`g_tmpls`/`g_insts`/`g_impls`/`g_adts` + 计数是它的数组 |
 | `g_type` | `frontend/type/TypeCheck.h.ct` | `type_get()` | 类型推导单例 |
-| `g_module` | `frontend/module/Module.h.ct` | `module_get()`、`build_main` | 构建上下文；`g_units`（单元表）随它走 |
+| `g_module` | `build/Module.h.ct` | `module_get()`、`build_main` | 构建上下文；`g_units`（单元表）随它走 |
 | `g_emit` | `backend/emit/Emitter.h.ct` | `ct_emit_*` 门面 | 发射器单例；`g_sb`（`StrRetain` 簿记）、`g_slice_used` 指针是它的附属状态 |
 | `g_init` | `backend/emit/Init.h.ct` | `init_get()` | vptr/初始化器子对象 |
 | `g_memory` | `backend/mem/Memory.h.ct` | `memory_get()` | 所有权分析单例 |
@@ -105,7 +105,7 @@
 | 状态 | 单元 | 用途 |
 | --- | --- | --- |
 | `g_sha_k[64]`、`g_hexd` | `tool/pkg/Pkg.h.ct` | SHA-256 常量表与十六进制字母（M0 未搬：签名用 `size_t`，且 `struct Sha256` 随之留在宿主） |
-| `g_cycle_adj[8][4]`、`g_cycle_nout[8]` | `frontend/module/Module.h.ct` | 直接环检测的邻接表（v0-PH-82） |
+| `g_cycle_adj[8][4]`、`g_cycle_nout[8]` | `build/Module.h.ct` | 直接环检测的邻接表（v0-PH-82） |
 | `g_adts`、`g_nadts` | `frontend/sym/Symbols.h.ct` | ADT 注册表（v0-PH-84）；随 `Symbols` 单例走 |
 | `g_ntraits`/`g_nfuncs` 等数组长度 | 各单元 | `pub struct` 落头文件，宏不跨单元，长度写死为字面量 |
 
@@ -130,8 +130,8 @@
 | `backend/emit/EmitterText.h.ct` | `Init.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Unit.h.ct`, `Expr.h.ct`, `Symbols.h.ct`, `SymbolsTypeText.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct` |
 | `backend/emit/Init.h.ct` | `Symbols.h.ct` |
 | `backend/mem/Memory.h.ct` | `Symbols.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
-| `frontend/module/Module.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `ModuleBoundary.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
-| `frontend/module/ModuleBoundary.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
+| `build/Module.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `ModuleBoundary.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
+| `build/ModuleBoundary.h.ct` | `Emitter.h.ct`, `Memory.h.ct`, `Lexer.h.ct`, `Unit.h.ct`, `Parser.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Cache.h.ct`, `Diag.h.ct`, `Sh.h.ct` |
 | `frontend/parse/Expr.h.ct` | `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `ExprTypeText.h.ct`, `ParseSupport.h.ct`, `Symbols.h.ct`, `SymbolsTypeText.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
 | `frontend/parse/ExprTypeText.h.ct` | `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `ParseSupport.h.ct`, `Symbols.h.ct`, `TypeCheck.h.ct`, `Arena.h.ct`, `Diag.h.ct` |
 | `frontend/parse/MapBuild.h.ct` | `Memory.h.ct`, `Lexer.h.ct`, `MapTable.h.ct`, `Expr.h.ct`, `ParseSupport.h.ct`, `Symbols.h.ct`, `Diag.h.ct` |

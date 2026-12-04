@@ -6,13 +6,13 @@
 
 ## [x] T0 数据结构
 
-- `frontend/module/Unit.h.ct`：`Unit` 增加 `has_shim` / `shim_dir[1024]` / `shim_h[1024]` /
+- `program/Unit.h.ct`：`Unit` 增加 `has_shim` / `shim_dir[1024]` / `shim_h[1024]` /
   `shim_c[1024]`。
 - 验收：构建 ct-ast 零警告；行为无变化；`bash selfhost/check-ast.sh` 全绿。
 
 ## [x] T1 探测与诊断（S0）
 
-- `frontend/module/Module.h.ct`：`#include <sys/stat.h>` / `<unistd.h>`；`load_unit` 在 `base_name`
+- `build/Module.h.ct`：`#include <sys/stat.h>` / `<unistd.h>`；`load_unit` 在 `base_name`
   之后探测同目录同名 `.shim.h` / `.shim.c`，只在 `is_map` 时探测；命中项必须是普通文件且可读
   （`S_ISREG` + `access(R_OK)`）；`.shim.c` 无 `.shim.h` 报
   `a shim source needs a matching .shim.h: <头路径>`（`<path>:1:1: error:`）。

@@ -1,7 +1,7 @@
 # 第三十九批：`.m.ct` 的 C shim 伴随层（设计）
 
 > 状态：**已实现（第三十九批，v0.15.1 之后，未 bump 版本）**。落地在
-> `selfhost/ct-ast/frontend/module/**`、`selfhost/ct-ast/backend/emit/Emitter.h.ct`、
+> `selfhost/ct-ast/build/**`、`selfhost/ct-ast/backend/emit/Emitter.h.ct`、
 > `selfhost/check-ast.sh`、`selfhost/check-warnings.sh`，例子在
 > `test/modules/map_unit_shim/` 与 `bindings/posix-socket/`。
 > 现状描述见 `docs/language-spec.md` §4.10「静态映射」。
@@ -107,7 +107,7 @@ static inline int ct_sock_errno(void) { return errno; }
 - `.shim.c` 存在而 `.shim.h` 缺失 → `tool::diag::ct_sem_error(1, 1,
   "a shim source needs a matching .shim.h: <头路径>", path)`。
 
-`Unit` 新增四个字段（[Unit.h.ct](../../../../selfhost/ct-ast/frontend/module/Unit.h.ct)）：
+`Unit` 新增四个字段（[Unit.h.ct](../../../../selfhost/ct-ast/program/Unit.h.ct)）：
 
 ```c
 int  has_shim;

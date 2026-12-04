@@ -410,7 +410,7 @@ M  lib/std/Str.h.ct
 D  lib/std/StrLegacy.h.ct
 M  lib/std/Vec.h.ct
 M  selfhost/ct-ast/backend/emit/Emitter.h.ct
-M  selfhost/ct-ast/frontend/module/Module.h.ct
+M  selfhost/ct-ast/build/Module.h.ct
 M  selfhost/ct-ast/frontend/parse/Expr.h.ct
 M  selfhost/ct-ast/frontend/parse/Parser.h.ct
 M  selfhost/ct-ast/frontend/parse/Stmt.h.ct

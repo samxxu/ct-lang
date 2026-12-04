@@ -133,7 +133,7 @@ pub int add(int a, int b) { return a + b; }
 
 **证据**：
 
-- [Module.h.ct](../../../selfhost/ct-ast/frontend/module/Module.h.ct#L1055-L1098) 的 `cc` 行现在包含
+- [Module.h.ct](../../../selfhost/ct-ast/build/Module.h.ct#L1055-L1098) 的 `cc` 行现在包含
   `-I <outdir>`，注释写明它是 shim 包含生成类型头的根；打印给用户的命令也一致。
 - 该修复来自提交 `915c12c`（尚未打 tag，见 §6）。
 
@@ -175,7 +175,7 @@ pub int add(int a, int b) { return a + b; }
 
 **证据**：
 
-- [Module.h.ct](../../../selfhost/ct-ast/frontend/module/Module.h.ct#L243-L266) 的 `scan_imports` 遇到首个
+- [Module.h.ct](../../../selfhost/ct-ast/build/Module.h.ct#L243-L266) 的 `scan_imports` 遇到首个
   非 `T_PP` / 非 `import` token 就 `break`；其后的 `import` 不会被记入依赖，于是依赖不加载、
   限定名无法解析。解析主循环虽然还会跳过 `import` 语句，但依赖已经缺了。
 - `issues/selfhost/sh57-import-after-decl-silently-dropped.md` 记录两个最小复现，状态「待修」。
@@ -438,7 +438,7 @@ C 名**（探针里是 `p_add`），而 `.m.ct` 的 recipe 是**逐字发射的 
 
 - **现象**：两个 `-I` 根各有一个 `Uart.h.ct`，导入时按根顺序先命中先用，无任何提示；
   只有**同一根内**的 `.h.ct` / `.m.ct` 同名才被判为歧义。
-- **证据**：[Module.h.ct](../../../selfhost/ct-ast/frontend/module/Module.h.ct#L271-L276) 的两遍解析与注释。
+- **证据**：[Module.h.ct](../../../selfhost/ct-ast/build/Module.h.ct#L271-L276) 的两遍解析与注释。
 - **处置**：并入 P20-06（跨根同名单元命中两个包 → 报错）。
 
 ### N2 · `requires` 不满足只告警

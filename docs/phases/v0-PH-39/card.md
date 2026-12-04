@@ -94,7 +94,7 @@ version-minor: 39
 | 主题 | 位置 |
 | --- | --- |
 | `--lib` 解析与分派 | `tool/driver/Driver.h.ct` 的 `ct_driver_run`（`build` 分支） |
-| build 主流程与输出默认值 | `frontend/module/Module.h.ct` 的 `build_main`（约 1025）与 cc 命令行拼装（约 1460–1540） |
+| build 主流程与输出默认值 | `build/Module.h.ct` 的 `build_main`（约 1025）与 cc 命令行拼装（约 1460–1540） |
 | 根单元 `pub` 扫描范围 | `Module.h.ct` 的 `fn_start` / `fn_end`（只界定本单元自身解析范围） |
 | 只有 `.h.ct` 可被 import | `Module.h.ct` 的 `resolve_import`（约 393） |
 | 模块 `.h` 只放类型 | `Module.h.ct` 的 `write_unit_header` |
