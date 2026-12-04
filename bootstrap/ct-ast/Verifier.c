@@ -8,6 +8,7 @@
 #include "TModuleTypes.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
+#include "Pos.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/verify/Verifier.h.ct"
@@ -82,6 +83,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -136,6 +138,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -292,23 +296,23 @@ int ct_backend_verify_ct_verifier_run(struct backend_tir_TModule *, int, struct 
 int ct_backend_verify_ct_verifier_errors(void);
 void ct_backend_verify_ct_verifier_set_quiet(int);
 void ct_backend_verify_ct_lir_verify_set_quiet(int);
-static __attribute__((unused)) void ct_vfail(struct backend_tir_TModule *, int, int, int, const char *, const char *);
+static __attribute__((unused)) void ct_vfail(struct backend_tir_TModule *, int, struct runtime_text_Pos, const char *, const char *);
 static __attribute__((unused)) int ct_v_decl_kind(struct backend_tir_TModule *, int);
 static __attribute__((unused)) int ct_v_check_types(struct backend_tir_TModule *, struct backend_tir_ct_tmark *);
 static __attribute__((unused)) int ct_v_check_value_class(struct backend_tir_TModule *, struct backend_tir_ct_tmark *);
 static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule *, struct backend_tir_ct_tmark *);
 static __attribute__((unused)) int ct_v_check_instances(struct backend_tir_TModule *, struct backend_tir_ct_tmark *);
-static __attribute__((unused)) void ct_lfail(struct backend_lir_LModule *, int, int, int, const char *, const char *);
+static __attribute__((unused)) void ct_lfail(struct backend_lir_LModule *, int, struct runtime_text_Pos, const char *, const char *);
 static __attribute__((unused)) int ct_lver_scope_kind(struct backend_lir_LModule *, int);
 static __attribute__((unused)) int ct_lver_scope_parent(struct backend_lir_LModule *, int);
-static __attribute__((unused)) int ct_lver_active(struct backend_lir_ct_lcleanup *, int, int, int);
+static __attribute__((unused)) int ct_lver_active(struct backend_lir_ct_lcleanup *, struct runtime_text_Pos, int);
 static __attribute__((unused)) int ct_lver_chain(struct backend_lir_LModule *, int, int, int, int *, int *);
-static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule *, int *, int, int, int, int, int, struct backend_verify_lir_expect *, int *);
-static __attribute__((unused)) int ct_lver_cmp(struct backend_lir_LModule *, struct backend_verify_lir_expect *, int, int *, int, int, int, int);
-static __attribute__((unused)) int ct_lver_v7_set(struct backend_lir_LModule *, int *, int, int, int, int, int);
+static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule *, int *, int, int, int, struct runtime_text_Pos, struct backend_verify_lir_expect *, int *);
+static __attribute__((unused)) int ct_lver_cmp(struct backend_lir_LModule *, struct backend_verify_lir_expect *, int, int *, int, int, struct runtime_text_Pos);
+static __attribute__((unused)) int ct_lver_v7_set(struct backend_lir_LModule *, int *, int, int, int, struct runtime_text_Pos);
 static __attribute__((unused)) int ct_lver_declared(struct backend_lir_LModule *, struct backend_lir_ct_lfunc *, const char *);
 static __attribute__((unused)) const char * ct_lver_drop_object(struct backend_lir_LModule *, struct backend_lir_ct_lstmt *);
-static __attribute__((unused)) int ct_lver_v8_set(struct backend_lir_LModule *, struct backend_lir_ct_lfunc *, int *, int, int, int, int);
+static __attribute__((unused)) int ct_lver_v8_set(struct backend_lir_LModule *, struct backend_lir_ct_lfunc *, int *, int, int, struct runtime_text_Pos);
 static __attribute__((unused)) int ct_lver_tmp_prefix_ok(const char *);
 static __attribute__((unused)) int ct_lver_temp_func(struct backend_lir_LModule *, int);
 static __attribute__((unused)) int ct_lver_v5(struct backend_lir_LModule *);
@@ -324,58 +328,58 @@ static int backend_verify_g_verifier_quiet;
 static int backend_verify_g_lir_quiet;
 static int backend_verify_g_lir_errors;
 
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:124 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:125 */
 void ct_backend_verify_ct_verifier_set_quiet(int quiet) {
     backend_verify_g_verifier_quiet = (quiet ? 1 : 0);
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:129 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:130 */
 void ct_backend_verify_ct_lir_verify_set_quiet(int quiet) {
     backend_verify_g_lir_quiet = (quiet ? 1 : 0);
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:134 */
-static __attribute__((unused)) void ct_vfail(struct backend_tir_TModule * m, int file, int line, int col, const char * code, const char * msg) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:135 */
+static __attribute__((unused)) void ct_vfail(struct backend_tir_TModule * m, int file, struct runtime_text_Pos srcpos, const char * code, const char * msg) {
     const char * path;
     path = "?";
     if (((file > 0) && (file <= m->nfiles)))     {
         path = m->files[(file - 1)];
     }
     if ((!backend_verify_g_verifier_quiet))     {
-        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, line, col, msg, code);
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     }
     backend_verify_g_verifier.errors++;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:146 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:147 */
 static __attribute__((unused)) int ct_v_decl_kind(struct backend_tir_TModule * m, int decl) {
     if (((decl <= 0) || (decl > m->ndecls)))     {
         return 0;
     }
     return m->decls[(decl - 1)].kind;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:154 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:155 */
 static __attribute__((unused)) int ct_v_check_types(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     for (i = mark->nexprs; i < m->nexprs; i++)     {
         if (m->exprs[i].type <= 0)         {
-            ct_vfail(m, m->exprs[i].span.file, m->exprs[i].span.line, m->exprs[i].span.col, "E-IR-101", "TIR expression has no type id");
+            ct_vfail(m, m->exprs[i].span.file, ct_runtime_text_pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101", "TIR expression has no type id");
             continue;
         }
         if (m->exprs[i].type > m->ntypes)         {
-            ct_vfail(m, m->exprs[i].span.file, m->exprs[i].span.line, m->exprs[i].span.col, "E-IR-101", "TIR expression names an unknown type id");
+            ct_vfail(m, m->exprs[i].span.file, ct_runtime_text_pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101", "TIR expression names an unknown type id");
         }
     }
     for (i = mark->ndecls; i < m->ndecls; i++)     {
         if (((m->decls[i].type <= 0) && (m->decls[i].kind != TD_TRAIT)))         {
-            ct_vfail(m, m->decls[i].span.file, m->decls[i].span.line, m->decls[i].span.col, "E-IR-101", "TIR declaration has no type id");
+            ct_vfail(m, m->decls[i].span.file, ct_runtime_text_pos_new(m->decls[i].span.line, m->decls[i].span.col), "E-IR-101", "TIR declaration has no type id");
         }
     }
     for (i = mark->ntypes; i < m->ntypes; i++)     {
         if (((m->types[i].free_param && m->types[i].used_concrete) && (m->types[i].inst == 0)))         {
-            ct_vfail(m, 0, 0, 0, "E-IR-101", ct_runtime_text_ct_internf("type '%s' keeps a free type parameter outside a template", m->types[i].cspell));
+            ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-101", ct_runtime_text_ct_internf("type '%s' keeps a free type parameter outside a template", m->types[i].cspell));
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:192 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:190 */
 static __attribute__((unused)) int ct_v_check_value_class(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     int kid;
@@ -395,11 +399,11 @@ static __attribute__((unused)) int ct_v_check_value_class(struct backend_tir_TMo
         if (m->exprs[(kid - 1)].vclass == VC_PLACE)         {
             continue;
         }
-        ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-102", ((e->kind == TK_ASSIGN) ? "assignment target is not a place" : "value-class requirement violated (place expected)"));
+        ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-102", ((e->kind == TK_ASSIGN) ? "assignment target is not a place" : "value-class requirement violated (place expected)"));
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:215 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:213 */
 static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     for (i = mark->nexprs; i < m->nexprs; i++)     {
@@ -409,18 +413,18 @@ static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule
             continue;
         }
         if (e->target_kind == RT_NONE)         {
-            ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103", "call has no resolved target");
+            ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-103", "call has no resolved target");
             continue;
         }
         if (e->target_kind == RT_VIRTUAL)         {
             int slot;
             slot = e->target_b;
             if (ct_v_decl_kind(m, e->target_a) != TD_TRAIT)             {
-                ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103", "virtual target is not a trait");
+                ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-103", "virtual target is not a trait");
             }
             else             {
                 if (((slot < 0) || (slot >= ct_backend_tir_tmod_member_count(m, e->target_a))))                 {
-                    ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103", "virtual slot does not belong to the receiver trait");
+                    ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-103", "virtual slot does not belong to the receiver trait");
                 }
             }
         }
@@ -429,19 +433,19 @@ static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule
                 int k;
                 k = ct_v_decl_kind(m, e->target_a);
                 if (((k != TD_FUNC) && (k != TD_STRUCT)))                 {
-                    ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103", "direct target is not a declaration");
+                    ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-103", "direct target is not a declaration");
                 }
             }
             else             {
                 if (e->target_kind == RT_RECIPE)                 {
                     if (((!e->target_key) || (!e->target_key[0])))                     {
-                        ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103", "recipe target has no key");
+                        ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-103", "recipe target has no key");
                     }
                 }
                 else                 {
                     if (e->target_kind == RT_INDIRECT)                     {
                         if (e->target_a <= 0)                         {
-                            ct_vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103", "indirect target has no callee type");
+                            ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-103", "indirect target has no callee type");
                         }
                     }
                 }
@@ -450,7 +454,7 @@ static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:263 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:261 */
 static __attribute__((unused)) int ct_v_check_instances(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     int rc;
@@ -458,30 +462,30 @@ static __attribute__((unused)) int ct_v_check_instances(struct backend_tir_TModu
         int kind;
         kind = ct_v_decl_kind(m, m->insts[i].tmpl);
         if (((kind != TD_FUNC) && (kind != TD_STRUCT)))         {
-            ct_vfail(m, (((m->insts[i].unit > 0) && (m->insts[i].unit <= m->nunits)) ? 0 : 0), 0, 0, "E-IR-104", "instance has no open template");
+            ct_vfail(m, (((m->insts[i].unit > 0) && (m->insts[i].unit <= m->nunits)) ? 0 : 0), ct_runtime_text_pos_new(0, 0), "E-IR-104", "instance has no open template");
             continue;
         }
         if (((kind == TD_FUNC) && (m->insts[i].nargs <= 0)))         {
-            ct_vfail(m, 0, 0, 0, "E-IR-104", "instance has no concrete argument");
+            ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-104", "instance has no concrete argument");
         }
     }
     if (m->graph.nnodes > 0)     {
         rc = ct_backend_tir_tgraph_has_cycle((&m->graph), TE_INSTANTIATE);
         if (rc < 0)         {
-            ct_vfail(m, 0, 0, 0, "E-IR-104", "cannot allocate the instance-cycle mark");
+            ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
         }
         if (rc != 0)         {
-            ct_vfail(m, 0, 0, 0, "E-IR-104", "instance closure contains a cycle");
+            ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-104", "instance closure contains a cycle");
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:293 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:291 */
 int ct_backend_verify_ct_verifier_errors(void) {
     return backend_verify_g_verifier.errors;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:300 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:298 */
 int ct_backend_verify_ct_verifier_run(struct backend_tir_TModule * m, int unit, struct backend_tir_ct_tmark * mark) {
     backend_verify_g_verifier.errors = 0;
     (void)(unit);
@@ -504,8 +508,8 @@ int ct_backend_verify_ct_verifier_run(struct backend_tir_TModule * m, int unit, 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:341 */
-static __attribute__((unused)) void ct_lfail(struct backend_lir_LModule * l, int file, int line, int col, const char * code, const char * msg) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:339 */
+static __attribute__((unused)) void ct_lfail(struct backend_lir_LModule * l, int file, struct runtime_text_Pos srcpos, const char * code, const char * msg) {
     struct backend_tir_TModule * m;
     const char * path;
     (void)(l);
@@ -515,38 +519,38 @@ static __attribute__((unused)) void ct_lfail(struct backend_lir_LModule * l, int
         path = m->files[(file - 1)];
     }
     if ((!backend_verify_g_lir_quiet))     {
-        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, line, col, msg, code);
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     }
     backend_verify_g_lir_errors++;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:356 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:354 */
 static __attribute__((unused)) int ct_lver_scope_kind(struct backend_lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes)))     {
         return 0;
     }
     return l->scopes[(scope - 1)].kind;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:362 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:360 */
 static __attribute__((unused)) int ct_lver_scope_parent(struct backend_lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes)))     {
         return 0;
     }
     return l->scopes[(scope - 1)].parent;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:368 */
-static __attribute__((unused)) int ct_lver_active(struct backend_lir_ct_lcleanup * c, int line, int col, int all) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:366 */
+static __attribute__((unused)) int ct_lver_active(struct backend_lir_ct_lcleanup * c, struct runtime_text_Pos srcpos, int all) {
     if (all)     {
         return 1;
     }
-    if (c->span.line < line)     {
+    if (c->span.line < srcpos.line)     {
         return 1;
     }
-    if (((c->span.line == line) && (c->span.col <= col)))     {
+    if (((c->span.line == srcpos.line) && (c->span.col <= srcpos.col)))     {
         return 1;
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:376 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:374 */
 static __attribute__((unused)) int ct_lver_chain(struct backend_lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout) {
     int n = 0;
     while (scope > 0)     {
@@ -569,8 +573,8 @@ static __attribute__((unused)) int ct_lver_chain(struct backend_lir_LModule * l,
     (*nout) = n;
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:401 */
-static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule * l, int * chain, int nchain, int edge, int all, int line, int col, struct backend_verify_lir_expect * out, int * nout) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:399 */
+static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule * l, int * chain, int nchain, int edge, int all, struct runtime_text_Pos srcpos, struct backend_verify_lir_expect * out, int * nout) {
     int n = 0;
     int ci;
     int k;
@@ -584,7 +588,7 @@ static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule * l
             if (((edge == 0) && c->on_error))             {
                 continue;
             }
-            if ((!ct_lver_active(c, line, col, all)))             {
+            if ((!ct_lver_active(c, srcpos, all)))             {
                 continue;
             }
             if (n >= LEXP_MAX)             {
@@ -602,7 +606,7 @@ static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule * l
             if ((((c->kind != CL_DROP) && (c->kind != CL_RELEASE)) && (c->kind != CL_HANDBACK)))             {
                 continue;
             }
-            if ((!ct_lver_active(c, line, col, all)))             {
+            if ((!ct_lver_active(c, srcpos, all)))             {
                 continue;
             }
             if (n >= LEXP_MAX)             {
@@ -616,14 +620,14 @@ static __attribute__((unused)) int ct_lver_expect(struct backend_lir_LModule * l
     (*nout) = n;
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:437 */
-static __attribute__((unused)) int ct_lver_cmp(struct backend_lir_LModule * l, struct backend_verify_lir_expect * exp, int nexp, int * ids, int nids, int file, int line, int col) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:435 */
+static __attribute__((unused)) int ct_lver_cmp(struct backend_lir_LModule * l, struct backend_verify_lir_expect * exp, int nexp, int * ids, int nids, int file, struct runtime_text_Pos srcpos) {
     int i;
     int j = 0;
     for (i = 0; i < nids; i++)     {
         struct backend_lir_ct_lstmt * s;
         if (((ids[i] <= 0) || (ids[i] > l->nstmts)))         {
-            ct_lfail(l, file, line, col, "E-IR-106", "a cleanup set names no statement");
+            ct_lfail(l, file, srcpos, "E-IR-106", "a cleanup set names no statement");
             return 1;
         }
         s = (&l->stmts[(ids[i] - 1)]);
@@ -631,23 +635,23 @@ static __attribute__((unused)) int ct_lver_cmp(struct backend_lir_LModule * l, s
             continue;
         }
         if (j >= nexp)         {
-            ct_lfail(l, file, line, col, "E-IR-106", "a cleanup statement is not in the recomputed exit set");
+            ct_lfail(l, file, srcpos, "E-IR-106", "a cleanup statement is not in the recomputed exit set");
             return 1;
         }
         if (((exp[j].kind != s->kind) || (exp[j].origin != s->origin)))         {
-            ct_lfail(l, file, line, col, "E-IR-106", "the cleanup set does not match the recomputed exit order");
+            ct_lfail(l, file, srcpos, "E-IR-106", "the cleanup set does not match the recomputed exit order");
             return 1;
         }
         j++;
     }
     if (j != nexp)     {
-        ct_lfail(l, file, line, col, "E-IR-106", "the cleanup set is missing an entry");
+        ct_lfail(l, file, srcpos, "E-IR-106", "the cleanup set is missing an entry");
         return 1;
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:473 */
-static __attribute__((unused)) int ct_lver_v7_set(struct backend_lir_LModule * l, int * ids, int nids, int error_edge, int file, int line, int col) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:471 */
+static __attribute__((unused)) int ct_lver_v7_set(struct backend_lir_LModule * l, int * ids, int nids, int error_edge, int file, struct runtime_text_Pos srcpos) {
     int i;
     int j;
     for (i = 0; i < nids; i++)     {
@@ -657,7 +661,7 @@ static __attribute__((unused)) int ct_lver_v7_set(struct backend_lir_LModule * l
         }
         s = (&l->stmts[(ids[i] - 1)]);
         if (((s->kind == LS_ERRDEFER_RUN) && (!error_edge)))         {
-            ct_lfail(l, file, line, col, "E-IR-107", "an errdefer runs on a normal exit");
+            ct_lfail(l, file, srcpos, "E-IR-107", "an errdefer runs on a normal exit");
         }
         if ((((s->kind != LS_DEFER_RUN) && (s->kind != LS_ERRDEFER_RUN)) && (s->kind != LS_DROP)))         {
             continue;
@@ -669,14 +673,14 @@ static __attribute__((unused)) int ct_lver_v7_set(struct backend_lir_LModule * l
             }
             p = (&l->stmts[(ids[j] - 1)]);
             if (((p->kind == s->kind) && (p->origin == s->origin)))             {
-                ct_lfail(l, file, line, col, "E-IR-107", "the exit repeats a cleanup entry");
+                ct_lfail(l, file, srcpos, "E-IR-107", "the exit repeats a cleanup entry");
                 break;
             }
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:502 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:500 */
 static __attribute__((unused)) int ct_lver_declared(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, const char * name) {
     int i;
     int j;
@@ -707,7 +711,7 @@ static __attribute__((unused)) int ct_lver_declared(struct backend_lir_LModule *
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:527 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:525 */
 static __attribute__((unused)) const char * ct_lver_drop_object(struct backend_lir_LModule * l, struct backend_lir_ct_lstmt * s) {
     struct backend_lir_ct_lexpr * e;
     if (((s->expr <= 0) || (s->expr > l->nexprs)))     {
@@ -719,8 +723,8 @@ static __attribute__((unused)) const char * ct_lver_drop_object(struct backend_l
     }
     return (e->text ? e->text : "");
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:539 */
-static __attribute__((unused)) int ct_lver_v8_set(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, int * ids, int nids, int file, int line, int col) {
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:537 */
+static __attribute__((unused)) int ct_lver_v8_set(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, int * ids, int nids, int file, struct runtime_text_Pos srcpos) {
     int i;
     int j;
     for (i = 0; i < nids; i++)     {
@@ -733,7 +737,7 @@ static __attribute__((unused)) int ct_lver_v8_set(struct backend_lir_LModule * l
             continue;
         }
         if ((!ct_lver_declared(l, f, ct_lver_drop_object(l, s))))         {
-            ct_lfail(l, file, line, col, "E-IR-108", "a drop names an object that is not declared here");
+            ct_lfail(l, file, srcpos, "E-IR-108", "a drop names an object that is not declared here");
         }
         for (j = 0; j < i; j++)         {
             struct backend_lir_ct_lstmt * p;
@@ -742,14 +746,14 @@ static __attribute__((unused)) int ct_lver_v8_set(struct backend_lir_LModule * l
             }
             p = (&l->stmts[(ids[j] - 1)]);
             if (((p->kind == LS_DROP) && (strcmp(ct_lver_drop_object(l, p), ct_lver_drop_object(l, s)) == 0)))             {
-                ct_lfail(l, file, line, col, "E-IR-108", "the exit drops the same object twice");
+                ct_lfail(l, file, srcpos, "E-IR-108", "the exit drops the same object twice");
                 break;
             }
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:571 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:569 */
 static __attribute__((unused)) int ct_lver_tmp_prefix_ok(const char * nm) {
     const char * p;
     if ((!nm))     {
@@ -821,7 +825,7 @@ static __attribute__((unused)) int ct_lver_tmp_prefix_ok(const char * nm) {
     }
     return 1;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:598 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:596 */
 static __attribute__((unused)) int ct_lver_temp_func(struct backend_lir_LModule * l, int block) {
     int i;
     int j;
@@ -838,25 +842,25 @@ static __attribute__((unused)) int ct_lver_temp_func(struct backend_lir_LModule 
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:611 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:609 */
 static __attribute__((unused)) int ct_lver_v5(struct backend_lir_LModule * l) {
     int i;
     int j;
     for (i = 0; i < l->ntemps; i++)     {
         struct backend_lir_ct_ltemp * t = (&l->temps[i]);
         if ((!ct_lver_tmp_prefix_ok(t->name)))         {
-            ct_lfail(l, 0, 0, 0, "E-IR-105", "a temporary does not use a compiler prefix");
+            ct_lfail(l, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "a temporary does not use a compiler prefix");
             continue;
         }
         if (((t->decl_block <= 0) || (t->decl_block > l->nblocks)))         {
-            ct_lfail(l, 0, 0, 0, "E-IR-105", "a temporary is declared outside every block");
+            ct_lfail(l, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "a temporary is declared outside every block");
             continue;
         }
         for (j = 0; j < i; j++)         {
             int fj = ct_lver_temp_func(l, l->temps[j].decl_block);
             int fi2 = ct_lver_temp_func(l, t->decl_block);
             if ((((l->temps[j].name && t->name) && (fj == fi2)) && (strcmp(l->temps[j].name, t->name) == 0)))             {
-                ct_lfail(l, 0, 0, 0, "E-IR-105", "two temporaries share one name");
+                ct_lfail(l, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "two temporaries share one name");
                 break;
             }
         }
@@ -876,22 +880,22 @@ static __attribute__((unused)) int ct_lver_v5(struct backend_lir_LModule * l) {
                 continue;
             }
             if (b->ret_temp > l->ntemps)             {
-                ct_lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-105", "a return names a temporary that does not exist");
+                ct_lfail(l, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col), "E-IR-105", "a return names a temporary that does not exist");
             }
             else             {
                 if (l->temps[(b->ret_temp - 1)].decl_block != b->id)                 {
-                    ct_lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-105", "a temporary is used outside its declaring block");
+                    ct_lfail(l, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col), "E-IR-105", "a temporary is used outside its declaring block");
                 }
             }
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:664 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:662 */
 static __attribute__((unused)) int ct_lver_loop_kind(int kind) {
     return (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:669 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:667 */
 static __attribute__((unused)) int ct_lver_v9(struct backend_lir_LModule * l) {
     int i;
     int j;
@@ -900,11 +904,11 @@ static __attribute__((unused)) int ct_lver_v9(struct backend_lir_LModule * l) {
         struct backend_lir_ct_lblock * b = (&l->blocks[i]);
         int legal = ((((((b->term == LT_NONE) || (b->term == LT_RETURN)) || (b->term == LT_JUMP)) || (b->term == LT_CONDJUMP)) || (b->term == LT_SWITCH)) || (b->term == LT_GOTO));
         if ((!legal))         {
-            ct_lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-109", "block has an illegal terminator");
+            ct_lfail(l, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col), "E-IR-109", "block has an illegal terminator");
             continue;
         }
         if (((((b->term == LT_JUMP) || (b->term == LT_GOTO)) || (b->term == LT_SWITCH)) && ((b->term_target <= 0) || (b->term_target > l->nblocks))))         {
-            ct_lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-109", "terminator jumps to a block that does not exist");
+            ct_lfail(l, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col), "E-IR-109", "terminator jumps to a block that does not exist");
         }
     }
     for (i = 0; i < l->nfuncs; i++)     {
@@ -919,7 +923,7 @@ static __attribute__((unused)) int ct_lver_v9(struct backend_lir_LModule * l) {
             }
             b = (&l->blocks[(f->blocks[j] - 1)]);
             if ((((((b->term == LT_RETURN) && (b->ret_expr > 0)) && (f->ret > 0)) && (!b->term_err)) && (strcmp(ct_backend_lir_lmod_cspell(l, f->ret), "void") == 0)))             {
-                ct_lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-109", "a void function returns a value");
+                ct_lfail(l, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col), "E-IR-109", "a void function returns a value");
             }
             for (k = 0; k < b->nstmts; k++)             {
                 struct backend_lir_ct_lstmt * s;
@@ -931,11 +935,11 @@ static __attribute__((unused)) int ct_lver_v9(struct backend_lir_LModule * l) {
                     continue;
                 }
                 if (((s->target <= 0) || (s->target > l->nblocks)))                 {
-                    ct_lfail(l, s->span.file, s->span.line, s->span.col, "E-IR-109", "jump target block does not exist");
+                    ct_lfail(l, s->span.file, ct_runtime_text_pos_new(s->span.line, s->span.col), "E-IR-109", "jump target block does not exist");
                 }
                 else                 {
                     if (((!ct_lver_loop_kind(l->blocks[(s->target - 1)].kind)) && (!((l->blocks[(s->target - 1)].kind == LB_SWITCH) && (s->aux == LJ_BREAK)))))                     {
-                        ct_lfail(l, s->span.file, s->span.line, s->span.col, "E-IR-109", "break/continue targets a non-loop block");
+                        ct_lfail(l, s->span.file, ct_runtime_text_pos_new(s->span.line, s->span.col), "E-IR-109", "break/continue targets a non-loop block");
                     }
                 }
             }
@@ -943,26 +947,26 @@ static __attribute__((unused)) int ct_lver_v9(struct backend_lir_LModule * l) {
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:725 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:723 */
 static __attribute__((unused)) int ct_lver_v10(struct backend_lir_LModule * l) {
     int i;
     for (i = 0; i < l->nrawcs; i++)     {
         struct backend_lir_ct_lrawc * r = (&l->rawcs[i]);
         if (((!r->text) || (!r->text[0])))         {
-            ct_lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110", "raw C row is empty");
+            ct_lfail(l, r->span.file, ct_runtime_text_pos_new(r->span.line, r->span.col), "E-IR-110", "raw C row is empty");
             continue;
         }
         if ((((r->origin != LR_INCLUDE) && (r->origin != LR_RECIPE)) && (r->origin != LR_INTRINSIC)))         {
-            ct_lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110", "raw C row has an unknown origin");
+            ct_lfail(l, r->span.file, ct_runtime_text_pos_new(r->span.line, r->span.col), "E-IR-110", "raw C row has an unknown origin");
             continue;
         }
         if (((!r->trusted) && strstr(r->text, "_ct_")))         {
-            ct_lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110", "untrusted raw C names a compiler-local helper");
+            ct_lfail(l, r->span.file, ct_runtime_text_pos_new(r->span.line, r->span.col), "E-IR-110", "untrusted raw C names a compiler-local helper");
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:752 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:750 */
 static __attribute__((unused)) void ct_lver_fault(struct backend_lir_LModule * l, const char * key) {
     int i;
     int j;
@@ -1005,7 +1009,7 @@ static __attribute__((unused)) void ct_lver_fault(struct backend_lir_LModule * l
                 continue;
             }
             blk = ct_backend_lir_lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
-            sid = ct_backend_lir_lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, 0, 0);
+            sid = ct_backend_lir_lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, ct_runtime_text_pos_new(0, 0));
             if (((blk <= 0) || (sid <= 0)))             {
                 return;
             }
@@ -1102,7 +1106,7 @@ static __attribute__((unused)) void ct_lver_fault(struct backend_lir_LModule * l
                 continue;
             }
             for (j = 0; j < 2; j++)             {
-                int sid = ct_backend_lir_lmod_new_stmt(l, LS_DROP, 0, 0, 0);
+                int sid = ct_backend_lir_lmod_new_stmt(l, LS_DROP, 0, ct_runtime_text_pos_new(0, 0));
                 if (sid <= 0)                 {
                     return;
                 }
@@ -1114,7 +1118,7 @@ static __attribute__((unused)) void ct_lver_fault(struct backend_lir_LModule * l
         return;
     }
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:856 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:854 */
 static __attribute__((unused)) void ct_lver_block(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, int bid) {
     struct backend_lir_ct_lblock * b;
     struct backend_verify_lir_expect exp[LEXP_MAX];
@@ -1127,22 +1131,22 @@ static __attribute__((unused)) void ct_lver_block(struct backend_lir_LModule * l
     }
     b = (&l->blocks[(bid - 1)]);
     chain[0] = b->scope;
-    if (ct_lver_expect(l, chain, 1, 0, 1, 0, 0, exp, (&nexp)) == 0)     {
+    if (ct_lver_expect(l, chain, 1, 0, 1, ct_runtime_text_pos_new(0, 0), exp, (&nexp)) == 0)     {
         if ((((b->term == LT_RETURN) || (b->term == LT_JUMP)) || (b->term == LT_GOTO)))         {
             nexp = 0;
         }
-        ct_lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail, b->span.file, b->span.line, b->span.col);
-        ct_lver_v7_set(l, b->tail_cleanups, b->ntail, 0, b->span.file, b->span.line, b->span.col);
-        ct_lver_v8_set(l, f, b->tail_cleanups, b->ntail, b->span.file, b->span.line, b->span.col);
+        ct_lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col));
+        ct_lver_v7_set(l, b->tail_cleanups, b->ntail, 0, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col));
+        ct_lver_v8_set(l, f, b->tail_cleanups, b->ntail, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col));
     }
     if (b->term == LT_RETURN)     {
         nchain = 0;
         ct_lver_chain(l, b->scope, 0, SC_FUNC, chain, (&nchain));
         nexp = 0;
-        if (ct_lver_expect(l, chain, nchain, b->term_err, 0, b->span.line, b->span.col, exp, (&nexp)) == 0)         {
-            ct_lver_cmp(l, exp, nexp, b->term_cleanups, b->ntermc, b->span.file, b->span.line, b->span.col);
-            ct_lver_v7_set(l, b->term_cleanups, b->ntermc, b->term_err, b->span.file, b->span.line, b->span.col);
-            ct_lver_v8_set(l, f, b->term_cleanups, b->ntermc, b->span.file, b->span.line, b->span.col);
+        if (ct_lver_expect(l, chain, nchain, b->term_err, 0, ct_runtime_text_pos_new(b->span.line, b->span.col), exp, (&nexp)) == 0)         {
+            ct_lver_cmp(l, exp, nexp, b->term_cleanups, b->ntermc, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col));
+            ct_lver_v7_set(l, b->term_cleanups, b->ntermc, b->term_err, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col));
+            ct_lver_v8_set(l, f, b->term_cleanups, b->ntermc, b->span.file, ct_runtime_text_pos_new(b->span.line, b->span.col));
         }
     }
     for (i = 0; i < b->nstmts; i++)     {
@@ -1169,14 +1173,14 @@ static __attribute__((unused)) void ct_lver_block(struct backend_lir_LModule * l
             ct_lver_chain(l, target_scope, 0, SC_FUNC, chain, (&nchain));
         }
         nexp = 0;
-        if (ct_lver_expect(l, chain, nchain, s->err_edge, 0, s->span.line, s->span.col, exp, (&nexp)) == 0)         {
-            ct_lver_cmp(l, exp, nexp, s->cleanups, s->ncleanups, s->span.file, s->span.line, s->span.col);
-            ct_lver_v7_set(l, s->cleanups, s->ncleanups, s->err_edge, s->span.file, s->span.line, s->span.col);
-            ct_lver_v8_set(l, f, s->cleanups, s->ncleanups, s->span.file, s->span.line, s->span.col);
+        if (ct_lver_expect(l, chain, nchain, s->err_edge, 0, ct_runtime_text_pos_new(s->span.line, s->span.col), exp, (&nexp)) == 0)         {
+            ct_lver_cmp(l, exp, nexp, s->cleanups, s->ncleanups, s->span.file, ct_runtime_text_pos_new(s->span.line, s->span.col));
+            ct_lver_v7_set(l, s->cleanups, s->ncleanups, s->err_edge, s->span.file, ct_runtime_text_pos_new(s->span.line, s->span.col));
+            ct_lver_v8_set(l, f, s->cleanups, s->ncleanups, s->span.file, ct_runtime_text_pos_new(s->span.line, s->span.col));
         }
     }
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:926 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:922 */
 static __attribute__((unused)) int ct_lver_argtemp(void) {
     struct runtime_arena_Arena * ar = ct_runtime_arena_arena_get();
     int i;
@@ -1186,41 +1190,41 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
     }
     {
         const char * fault = getenv("CT_ARGTEMP_FAULT");
-        if (((fault && fault[0]) && (ar->nargtemp > 0)))         {
-            ct_lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary has no type or result spelling");
+        if (((fault && fault[0]) && (ct_runtime_arena_arena_nargtemp(ar) > 0)))         {
+            ct_lfail(0, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ar->nargtemp; i++)     {
-        struct runtime_arena_ArgTemp * a = (&ar->argtemp[i]);
+    for (i = 0; i < ct_runtime_arena_arena_nargtemp(ar); i++)     {
+        struct runtime_arena_ArgTemp * a = ct_runtime_arena_arena_argtemp_at(ar, i);
         const char * nm;
-        if ((((a->call <= 0) || (a->call >= ar->nnode)) || ((ar->nodes[a->call].kind != N_CALL) && (ar->nodes[a->call].kind != N_MCALL))))         {
-            ct_lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary does not name a call node");
+        if ((((a->call <= 0) || (a->call >= ct_runtime_arena_arena_nnode(ar))) || (((*ct_runtime_arena_arena_node(ar, a->call)).kind != N_CALL) && ((*ct_runtime_arena_arena_node(ar, a->call)).kind != N_MCALL))))         {
+            ct_lfail(0, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
             continue;
         }
-        if ((((((a->actual <= 0) || (a->actual >= ar->nnode)) || (a->temp <= 0)) || (a->temp >= ar->nnode)) || (ar->nodes[a->temp].kind != N_VAR)))         {
-            ct_lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary is not a declared temporary");
+        if ((((((a->actual <= 0) || (a->actual >= ct_runtime_arena_arena_nnode(ar))) || (a->temp <= 0)) || (a->temp >= ct_runtime_arena_arena_nnode(ar))) || ((*ct_runtime_arena_arena_node(ar, a->temp)).kind != N_VAR)))         {
+            ct_lfail(0, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "an argument temporary is not a declared temporary");
             continue;
         }
-        nm = ar->nodes[a->temp].text2;
+        nm = (*ct_runtime_arena_arena_node(ar, a->temp)).text2;
         if (((!nm) || (strncmp(nm, "_ct_argtmp", 10) != 0)))         {
-            ct_lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary does not use the compiler prefix");
+            ct_lfail(0, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "an argument temporary does not use the compiler prefix");
             continue;
         }
         if ((((!a->type) || (!a->type[0])) || (!a->ret)))         {
-            ct_lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary has no type or result spelling");
+            ct_lfail(0, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "an argument temporary has no type or result spelling");
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ar->argtemp[j].temp > 0) && (ar->argtemp[j].temp < ar->nnode)) && ar->nodes[ar->argtemp[j].temp].text2) && (strcmp(ar->nodes[ar->argtemp[j].temp].text2, nm) == 0)))             {
-                ct_lfail(0, 0, 0, 0, "E-IR-105", "two argument temporaries share one name");
+            if (((((ct_runtime_arena_arena_argtemp_at(ar, j)->temp > 0) && (ct_runtime_arena_arena_argtemp_at(ar, j)->temp < ct_runtime_arena_arena_nnode(ar))) && (*ct_runtime_arena_arena_node(ar, ct_runtime_arena_arena_argtemp_at(ar, j)->temp)).text2) && (strcmp((*ct_runtime_arena_arena_node(ar, ct_runtime_arena_arena_argtemp_at(ar, j)->temp)).text2, nm) == 0)))             {
+                ct_lfail(0, 0, ct_runtime_text_pos_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:983 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:979 */
 int ct_backend_verify_ct_lir_verify(struct backend_lir_LModule * l) {
     const char * fault;
     int i;

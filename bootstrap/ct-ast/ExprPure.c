@@ -26,6 +26,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -80,6 +81,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -249,42 +252,42 @@ int ct_frontend_parse_arg_count(struct runtime_arena_Arena * a, int first) {
     int c = 0;
     while (first > 0)     {
         c++;
-        first = a->nodes[first].next;
+        first = (*ct_runtime_arena_arena_node(a, first)).next;
     }
     return c;
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:61 */
 int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
-    int p = (lex->tokstart + 1);
+    int p = (ct_frontend_lex_lex_tokstart(lex) + 1);
     int depth = 0;
-    while (lex->src[p])     {
-        char c = lex->src[p];
+    while (ct_frontend_lex_lex_src(lex)[p])     {
+        char c = ct_frontend_lex_lex_src(lex)[p];
         if (((c == '"') || (c == '\'')))         {
             char q = c;
             p++;
-            while ((lex->src[p] && (lex->src[p] != q)))             {
-                if (((lex->src[p] == '\\') && lex->src[(p + 1)]))                 {
+            while ((ct_frontend_lex_lex_src(lex)[p] && (ct_frontend_lex_lex_src(lex)[p] != q)))             {
+                if (((ct_frontend_lex_lex_src(lex)[p] == '\\') && ct_frontend_lex_lex_src(lex)[(p + 1)]))                 {
                     p++;
                 }
                 p++;
             }
-            if (lex->src[p])             {
+            if (ct_frontend_lex_lex_src(lex)[p])             {
                 p++;
             }
         }
         else         {
-            if (((c == '/') && (lex->src[(p + 1)] == '*')))             {
+            if (((c == '/') && (ct_frontend_lex_lex_src(lex)[(p + 1)] == '*')))             {
                 p += 2;
-                while ((lex->src[p] && (!((lex->src[p] == '*') && (lex->src[(p + 1)] == '/')))))                 {
+                while ((ct_frontend_lex_lex_src(lex)[p] && (!((ct_frontend_lex_lex_src(lex)[p] == '*') && (ct_frontend_lex_lex_src(lex)[(p + 1)] == '/')))))                 {
                     p++;
                 }
-                if (lex->src[p])                 {
+                if (ct_frontend_lex_lex_src(lex)[p])                 {
                     p += 2;
                 }
             }
             else             {
-                if (((c == '/') && (lex->src[(p + 1)] == '/')))                 {
-                    while ((lex->src[p] && (lex->src[p] != '\n')))                     {
+                if (((c == '/') && (ct_frontend_lex_lex_src(lex)[(p + 1)] == '/')))                 {
+                    while ((ct_frontend_lex_lex_src(lex)[p] && (ct_frontend_lex_lex_src(lex)[p] != '\n')))                     {
                         p++;
                     }
                 }
@@ -309,7 +312,7 @@ int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
                                 p++;
                             }
                             else                             {
-                                if ((((c == '.') && (lex->src[(p + 1)] == '.')) && (depth == 0)))                                 {
+                                if ((((c == '.') && (ct_frontend_lex_lex_src(lex)[(p + 1)] == '.')) && (depth == 0)))                                 {
                                     return 1;
                                 }
                                 else                                 {
@@ -326,7 +329,7 @@ int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:100 */
 int ct_frontend_parse_is_range_index(struct runtime_arena_Arena * a, int n) {
-    return (((n >= 0) && (a->nodes[n].kind == N_VAR)) && (strcmp(a->nodes[n].text2, "$") == 0));
+    return (((n >= 0) && ((*ct_runtime_arena_arena_node(a, n)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(a, n)).text2, "$") == 0));
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:105 */
 int ct_frontend_parse_closure_capture_index(struct frontend_sym_Closure * c, const char * name) {

@@ -10,6 +10,7 @@
 #include "Symbols.h"
 #include "Diag.h"
 #include "Sh.h"
+#include "Pos.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/MapBuild.h.ct"
@@ -37,6 +38,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -91,6 +93,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -256,7 +260,7 @@ static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapB
 void ct_frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void);
 static struct frontend_parse_MapBuild frontend_parse_g_mapbuild = { .__frontend_parse_mapbuildops_vptr = &ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable };
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:399 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:400 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct frontend_parse_MapBuild *_self = self;
     char * arg;
@@ -484,7 +488,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:566 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:567 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct frontend_parse_MapBuild *_self = self;
     char * o = ct_tool_sh_ct_scratch_alloc(TEXT_LIMIT);
@@ -582,8 +586,8 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:650 */
-static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, int line, int col, int unit) {
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:651 */
+static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, struct runtime_text_Pos srcpos, int unit) {
     struct frontend_parse_MapBuild *_self = self;
     const char * src;
     const char * dst;
@@ -593,23 +597,23 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     struct program_MapBind * b;
     int i;
     int k;
-    (void)(line);
-    (void)(col);
+    (void)(srcpos.line);
+    (void)(srcpos.col);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if ((!(*_self->unit_is_map)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map binding is only allowed in a .m.ct unit");
     }
-    if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a source type after 'binding'");
     }
     if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&src)) != 0)     {
         return (-1);
     }
-    if (((!src[0]) || (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->")))))     {
+    if (((!src[0]) || (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "->")))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '->' after a map binding's source type");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a target type after '->'");
     }
     if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&dst)) != 0)     {
@@ -621,17 +625,17 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "from"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "from"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'from' in a map binding");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
     }
-    if (_self->lex->tok != T_ID)     {
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a binding parameter name");
     }
-    param = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+    param = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
     if ((!param))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -639,7 +643,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "->"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '->' in a map binding");
     }
     if (ct_mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
@@ -679,7 +683,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     if ((!m->path))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->line = line;
+    m->line = srcpos.line;
     m->unit = unit;
     if (ct_mapb_ensure_binds(_self, m, 1) != 0)     {
         return (-1);
@@ -705,12 +709,12 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     if ((!b->wrapper))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    b->line = line;
+    b->line = srcpos.line;
     callbuf = ct_mapb_capture(_self, (&i));
     if ((!callbuf))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated map binding recipe");
     }
-    _self->lex->pos = i;
+    ct_frontend_lex_lex_set_pos(_self->lex, i);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
@@ -739,13 +743,13 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
         if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
             continue;
         }
-        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), _self->sup->mem->path);
     }
     (*_self->nmaps)++;
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:762 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:763 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, int unit) {
     struct frontend_parse_MapBuild *_self = self;
     const char * tname;
@@ -778,22 +782,22 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     int type_host;
     int want;
     (void)(_self);
-    line = _self->lex->tokline;
-    col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+    line = ct_frontend_lex_lex_tokline(_self->lex);
+    col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "binding")))     {
-        return _self->__frontend_parse_mapbuildops_vptr->parse_binding(_self, line, col, unit);
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "binding")))     {
+        return _self->__frontend_parse_mapbuildops_vptr->parse_binding(_self, ct_runtime_text_pos_new(line, col), unit);
     }
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "trait"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "trait"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'trait' or 'binding'");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->lex->tok != T_ID)     {
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a trait name");
     }
     {
         const char * rtrait_t;
-        tname = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        tname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
         if ((!tname))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -817,28 +821,28 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     hostpath = "";
     hostcn = "";
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "for"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "for"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'for'");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     ns_host = 0;
-    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "instance")))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "instance")))     {
         if (is_static)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if (_self->lex->tok != T_ID)         {
+        if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected an instance name");
         }
         for (; ; )         {
-            inst = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+            inst = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
             if ((!inst))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "::")))             {
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "::")))             {
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (_self->lex->tok != T_ID)                 {
+                if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a name after '::'");
                 }
                 continue;
@@ -852,14 +856,14 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
         icn = ct_frontend_sym_sym_scope_var_at(_self->sym, k)->cname;
     }
     else     {
-        if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "namespace")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "namespace")))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (_self->lex->tok != T_ID)             {
+            if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a namespace name");
             }
             ns_host = 1;
             for (; ; )             {
-                const char * seg = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+                const char * seg = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
                 if ((!seg))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
@@ -882,9 +886,9 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "::")))                 {
+                if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "::")))                 {
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                    if (_self->lex->tok != T_ID)                     {
+                    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a name after '::'");
                     }
                     continue;
@@ -894,11 +898,11 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
             inst = hostpath;
             icn = hostcn;
             if ((is_static && (strcmp(_self->sym->traits[ti].ns, icn) != 0)))             {
-                return ct_tool_diag_ct_sem_error(line, col, "a static trait for a namespace host must be declared in that namespace", _self->sup->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", _self->sup->mem->path);
             }
         }
         else         {
-            if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "type")))             {
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "type")))             {
                 if ((!is_static))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a type host is only allowed in a .m.ct unit");
                 }
@@ -906,13 +910,13 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
                 is_static = 1;
                 ns_host = 0;
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))                 {
+                if (((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a type after 'for type'");
                 }
                 if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&host_type)) != 0)                 {
                     return (-1);
                 }
-                if (((!host_type[0]) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "["))))                 {
+                if (((!host_type[0]) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "["))))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a type after 'for type'");
                 }
                 inst = host_type;
@@ -946,7 +950,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
         if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), _self->sup->mem->path);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), _self->sup->mem->path);
             if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -997,17 +1001,17 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     m->nb = 0;
     m->line = line;
     m->unit = unit;
-    while (((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))))     {
+    while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))     {
         if (ct_mapb_ensure_binds(_self, m, (m->nb + 1)) != 0)         {
             return (-1);
         }
         b = (&m->b[m->nb]);
-        b->line = _self->lex->tokline;
+        b->line = ct_frontend_lex_lex_tokline(_self->lex);
         b->shadowed = 0;
-        if (_self->lex->tok != T_ID)         {
+        if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a method name");
         }
-        b->method = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        b->method = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
         if ((!b->method))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -1027,29 +1031,29 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
         }
         np = 0;
         b->variadic = 0;
-        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))))         {
+        if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")"))))         {
             for (; ; )             {
-                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "...")))                 {
+                if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "...")))                 {
                     b->variadic = 1;
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))))                     {
+                    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")"))))                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "'...' must be the last binding parameter");
                     }
                     break;
                 }
-                if (_self->lex->tok != T_ID)                 {
+                if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a parameter name");
                 }
                 if (ct_mapb_ensure_params(_self, b, (np + 1)) != 0)                 {
                     return (-1);
                 }
-                b->params[np] = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+                b->params[np] = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
                 if ((!b->params[np]))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 np++;
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))                 {
+                if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ",")))                 {
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                     continue;
                 }
@@ -1077,14 +1081,14 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
         if (((!b->variadic) && _self->sym->traits[ti].m[mi].variadic))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a variadic trait method must forward '...' in its binding");
         }
-        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->"))))         {
+        if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "->"))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '->'");
         }
         callbuf = ct_mapb_capture(_self, (&i));
         if ((!callbuf))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated map call");
         }
-        _self->lex->pos = i;
+        ct_frontend_lex_lex_set_pos(_self->lex, i);
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         b->direct = 0;
         b->call = callbuf;
@@ -1175,7 +1179,7 @@ const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend
     .parse = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse
 };
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:76 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:77 */
 static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
     int cap;
     struct program_MapTable * grown;
@@ -1201,7 +1205,7 @@ static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_Map
     (*self->mapcap) = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:97 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:98 */
 static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct program_MapTable * m, int need) {
     int cap;
     struct program_MapBind * grown;
@@ -1227,7 +1231,7 @@ static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_Ma
     m->bcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:117 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:118 */
 static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild * self, struct program_MapBind * b, int need) {
     int cap;
     int i;
@@ -1270,11 +1274,11 @@ static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_M
     b->pcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:144 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:145 */
 static __attribute__((unused)) int ct_mapb_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:150 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:151 */
 static __attribute__((unused)) int ct_mapb_type_word(const char * s) {
     static const char * words[] = {
         "int", "char", "short", "long", "unsigned", "signed", "float", "double",
@@ -1288,7 +1292,7 @@ static __attribute__((unused)) int ct_mapb_type_word(const char * s) {
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:159 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:160 */
 static __attribute__((unused)) int ct_mapb_all_caps(const char * s) {
     int i;
     if ((!s[0]))     {
@@ -1302,7 +1306,7 @@ static __attribute__((unused)) int ct_mapb_all_caps(const char * s) {
     }
     return 1;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:170 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:171 */
 static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
@@ -1312,7 +1316,7 @@ static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind * 
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:182 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:183 */
 static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild * self, struct program_MapTable * m, struct program_MapBind * b) {
     char * tok;
     char prevbuf[2];
@@ -1541,10 +1545,10 @@ static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_Ma
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:369 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:370 */
 static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) {
-    const char * src = self->lex->src;
-    int i = self->lex->pos;
+    const char * src = ct_frontend_lex_lex_src(self->lex);
+    int i = ct_frontend_lex_lex_pos(self->lex);
     int start;
     int end;
     int q = 0;
@@ -1600,7 +1604,7 @@ static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapB
     (*endpos) = i;
     return buf;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1132 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1133 */
 void ct_frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     frontend_parse_g_mapbuild.lex = (struct frontend_lex_Lexer *)(lex);
     frontend_parse_g_mapbuild.sup = (struct frontend_parse_ParseSupport *)(sup);
@@ -1611,7 +1615,7 @@ void ct_frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void
     frontend_parse_g_mapbuild.mapcap = mapcap;
     frontend_parse_g_mapbuild.unit_is_map = unit_is_map;
 }
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1145 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1146 */
 struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void) {
     return (&frontend_parse_g_mapbuild);
 }

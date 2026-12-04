@@ -7,6 +7,7 @@
 #include "LowerSession.h"
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
+#include "Pos.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct"
@@ -47,6 +48,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -101,6 +103,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -255,15 +259,15 @@ struct tool_driver_Driver;
 
 static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession *, int, int, int, struct Vec_int *);
 static __attribute__((unused)) int ct_lw_drop_base(struct backend_lir_LowerSession *, struct backend_lir_ct_lcleanup *, const char * *);
-static __attribute__((unused)) int ct_lw_active(struct backend_lir_LowerSession *, struct backend_lir_ct_lcleanup *, int, int, int);
-int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession *, int, int, int, int);
-static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSession *, struct Vec_int *, int, int, int, int, int, struct Vec_int *);
+static __attribute__((unused)) int ct_lw_active(struct backend_lir_LowerSession *, struct backend_lir_ct_lcleanup *, struct runtime_text_Pos, int);
+int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession *, int, int, struct runtime_text_Pos);
+static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSession *, struct Vec_int *, int, struct runtime_text_Pos, int, int, struct Vec_int *);
 int ct_backend_lir_lw_add_cleanups_to_stmt(struct backend_lir_LowerSession *, int, struct Vec_int *);
 int ct_backend_lir_lw_add_cleanups_to_block(struct backend_lir_LowerSession *, int, struct Vec_int *);
 static __attribute__((unused)) int ct_lw_add_tail_to_block(struct backend_lir_LowerSession *, int, struct Vec_int *);
 int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession *, int, int, int);
-int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession *, int, int, int, int, int, struct Vec_int *);
-int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession *, int, int, int, int, struct Vec_int *);
+int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession *, int, int, int, struct runtime_text_Pos, struct Vec_int *);
+int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession *, int, int, struct runtime_text_Pos, struct Vec_int *);
 int ct_backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession *, int, int, int);
 int ct_backend_lir_lw_sb_tail(struct backend_lir_LowerSession *, int);
 int ct_backend_lir_lw_block_within(struct backend_lir_LowerSession *, int, int);
@@ -302,15 +306,15 @@ int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession * w, int 
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:116 */
-static __attribute__((unused)) int ct_lw_active(struct backend_lir_LowerSession * w, struct backend_lir_ct_lcleanup * c, int line, int col, int all) {
+static __attribute__((unused)) int ct_lw_active(struct backend_lir_LowerSession * w, struct backend_lir_ct_lcleanup * c, struct runtime_text_Pos srcpos, int all) {
     (void)(w);
     if (all)     {
         return 1;
     }
-    if (c->span.line < line)     {
+    if (c->span.line < srcpos.line)     {
         return 1;
     }
-    if (((c->span.line == line) && (c->span.col <= col)))     {
+    if (((c->span.line == srcpos.line) && (c->span.col <= srcpos.col)))     {
         return 1;
     }
     return 0;
@@ -411,7 +415,7 @@ static __attribute__((unused)) int ct_lw_drop_base(struct backend_lir_LowerSessi
     }
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:194 */
-static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSession * w, struct Vec_int * chain, int edge, int line, int col, int all, int parent_block, struct Vec_int * out) {
+static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSession * w, struct Vec_int * chain, int edge, struct runtime_text_Pos srcpos, int all, int parent_block, struct Vec_int * out) {
     int ci;
     int k;
     for (ci = 0; ci < ct_Vec_int_len(chain); ci++)     {
@@ -426,14 +430,14 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
             if (((edge == 0) && c->on_error))             {
                 continue;
             }
-            if (ct_lw_active(w, c, line, col, all) == 0)             {
+            if (ct_lw_active(w, c, srcpos, all) == 0)             {
                 continue;
             }
             body = (*w->cb_block_stmt)(w, c->body_stmt, LB_DEFER_BODY, parent_block);
             if (body <= 0)             {
                 return (-1);
             }
-            sid = ct_backend_lir_lmod_new_stmt(w->l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, c->span.line, c->span.col);
+            sid = ct_backend_lir_lmod_new_stmt(w->l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 w->hard = 1;
                 return (-1);
@@ -457,7 +461,7 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
             if ((((c->kind != CL_DROP) && (c->kind != CL_RELEASE)) && (c->kind != CL_HANDBACK)))             {
                 continue;
             }
-            if (ct_lw_active(w, c, line, col, all) == 0)             {
+            if (ct_lw_active(w, c, srcpos, all) == 0)             {
                 continue;
             }
             ex = (*w->cb_expr)(w, c->body_stmt);
@@ -469,7 +473,7 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
                 return (-1);
             }
             ty = ct_backend_lir_lw_type(w, w->m->exprs[(c->body_stmt - 1)].type);
-            sid = ct_backend_lir_lmod_new_stmt(w->l, LS_DROP, c->span.file, c->span.line, c->span.col);
+            sid = ct_backend_lir_lmod_new_stmt(w->l, LS_DROP, c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 w->hard = 1;
                 return (-1);
@@ -535,7 +539,7 @@ int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession * w, int blk
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
         return _ct_retval43;
     }
-    n = ct_lw_materialise(w, (&chain), 0, 0, 0, 1, blk, (&ids));
+    n = ct_lw_materialise(w, (&chain), 0, ct_runtime_text_pos_new(0, 0), 1, blk, (&ids));
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
@@ -584,14 +588,14 @@ int ct_backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession * w, int i
     int sid;
     (void)(ind_span);
     (void)(kind);
-    e = ct_backend_lir_lmod_new_expr(w->l, LE_NAME, 0, 0, 0);
+    e = ct_backend_lir_lmod_new_expr(w->l, LE_NAME, 0, ct_runtime_text_pos_new(0, 0));
     if (e <= 0)     {
         w->hard = 1;
         return (-1);
     }
     w->l->exprs[(e - 1)].text = ct_backend_lir_lw_own_at(w, i)->name;
     w->l->exprs[(e - 1)].type = ct_backend_lir_lmod_type(w->l, "void");
-    sid = ct_backend_lir_lmod_new_stmt(w->l, LS_RELEASE, 0, 0, 0);
+    sid = ct_backend_lir_lmod_new_stmt(w->l, LS_RELEASE, 0, ct_runtime_text_pos_new(0, 0));
     if (sid <= 0)     {
         w->hard = 1;
         return (-1);
@@ -601,7 +605,7 @@ int ct_backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession * w, int i
     return sid;
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:335 */
-int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession * w, int block, int edge, int is_cont, int line, int col, struct Vec_int * ids) {
+int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession * w, int block, int edge, int is_cont, struct runtime_text_Pos srcpos, struct Vec_int * ids) {
     struct Vec_int chain = { 0 };
     int loop = (is_cont ? ct_backend_lir_lw_loop_id(w) : ct_backend_lir_lw_break_id(w));
     int stop_scope;
@@ -616,7 +620,7 @@ int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession * w, int blo
         int _ct_retval48 = (-1);
         return _ct_retval48;
     }
-    n = ct_lw_materialise(w, (&chain), edge, line, col, 0, block, ids);
+    n = ct_lw_materialise(w, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
@@ -624,21 +628,21 @@ int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession * w, int blo
     return _ct_retval49;
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:350 */
-int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession * w, int block, int edge, int line, int col, struct Vec_int * ids) {
+int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession * w, int block, int edge, struct runtime_text_Pos srcpos, struct Vec_int * ids) {
     struct Vec_int chain = { 0 };
     int n;
     if (ct_lw_chain(w, w->l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
         int _ct_retval50 = (-1);
         return _ct_retval50;
     }
-    n = ct_lw_materialise(w, (&chain), edge, line, col, 0, block, ids);
+    n = ct_lw_materialise(w, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
     int _ct_retval51 = n;
     return _ct_retval51;
 }
-/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:364 */
+/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:363 */
 int ct_backend_lir_lw_lir_mentions(struct backend_lir_LowerSession * w, int eid, const char * name) {
     struct backend_lir_ct_lexpr * e;
     int i;
@@ -664,7 +668,7 @@ int ct_backend_lir_lw_lir_mentions(struct backend_lir_LowerSession * w, int eid,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:384 */
+/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:383 */
 static __attribute__((unused)) int ct_lw_lir_returns(struct backend_lir_LowerSession * w, int eid, const char * name) {
     struct backend_lir_ct_lexpr * e;
     int i;
@@ -688,8 +692,8 @@ static __attribute__((unused)) int ct_lw_lir_returns(struct backend_lir_LowerSes
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:399 */
-int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int block, int ret_expr, int line, int col) {
+/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:398 */
+int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int block, int ret_expr, struct runtime_text_Pos srcpos) {
     struct Vec_int chain = { 0 };
     int ci;
     int k;
@@ -703,7 +707,7 @@ int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int
         for (k = 0; k < sc->ncleanups; k++)         {
             struct backend_lir_ct_lcleanup * c = (&w->l->cleanups[(sc->cleanups[k] - 1)]);
             const char * nm;
-            if (ct_lw_active(w, c, line, col, 0) == 0)             {
+            if (ct_lw_active(w, c, srcpos, 0) == 0)             {
                 continue;
             }
             if (((c->kind == CL_DEFER) || (c->kind == CL_ERRDEFER)))             {
@@ -735,7 +739,7 @@ int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int
     int _ct_retval53 = hit;
     return _ct_retval53;
 }
-/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:433 */
+/* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:432 */
 int ct_backend_lir_lw_sb_tail(struct backend_lir_LowerSession * w, int blk) {
     int q;
     if ((((w->l->blocks[(blk - 1)].term == LT_RETURN) || (w->l->blocks[(blk - 1)].term == LT_JUMP)) || (w->l->blocks[(blk - 1)].term == LT_GOTO)))     {

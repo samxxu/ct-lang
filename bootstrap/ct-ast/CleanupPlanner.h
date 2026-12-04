@@ -15,6 +15,7 @@
 #include "LowerSession.h"
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -31,6 +32,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -85,6 +87,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -239,12 +243,12 @@ struct tool_driver_Driver;
 struct backend_lir_CleanupPlanner {
     int unused;
 };
-int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession *, int, int, int, int);
+int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession *, int, int, struct runtime_text_Pos);
 int ct_backend_lir_lw_add_cleanups_to_stmt(struct backend_lir_LowerSession *, int, struct Vec_int *);
 int ct_backend_lir_lw_add_cleanups_to_block(struct backend_lir_LowerSession *, int, struct Vec_int *);
 int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession *, int, int, int);
-int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession *, int, int, int, int, int, struct Vec_int *);
-int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession *, int, int, int, int, struct Vec_int *);
+int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession *, int, int, int, struct runtime_text_Pos, struct Vec_int *);
+int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession *, int, int, struct runtime_text_Pos, struct Vec_int *);
 int ct_backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession *, int, int, int);
 int ct_backend_lir_lw_sb_tail(struct backend_lir_LowerSession *, int);
 int ct_backend_lir_lw_block_within(struct backend_lir_LowerSession *, int, int);

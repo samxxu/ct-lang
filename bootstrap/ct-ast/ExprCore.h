@@ -10,6 +10,7 @@
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "Arena.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -26,6 +27,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -80,6 +82,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -237,8 +241,8 @@ struct frontend_parse_ExprOps_vtbl {
     int (*parse_expr_inner)(void *);
     int (*template_expand)(void *, int);
     int (*into_tail)(void *, int, int);
-    int (*into_block)(void *, int, const char *, int, int);
-    int (*into_member_check)(void *, int, const char *, int, int);
+    int (*into_block)(void *, int, const char *, struct runtime_text_Pos);
+    int (*into_member_check)(void *, int, const char *, struct runtime_text_Pos);
     int (*parse_bitor)(void *);
     int (*parse_bxor)(void *);
     int (*parse_bitand)(void *);
@@ -263,7 +267,7 @@ struct frontend_parse_ExprStaticType_vtbl {
     const char * (*ctype_expand_text)(void *, const char *, int);
     const char * (*fnptr_ret_text)(void *, const char *);
     const char * (*expr_fnptr_sig)(void *, int);
-    int (*fnptr_sig_check)(void *, const char *, int, int, int);
+    int (*fnptr_sig_check)(void *, const char *, int, struct runtime_text_Pos);
     const char * (*peel_ptr_text)(void *, const char *);
     int (*ctype_expand)(void *, const char *, char *, int, int);
     int (*fnptr_ret)(void *, const char *, char *, int);
@@ -301,9 +305,9 @@ struct frontend_parse_ExprTypeParse_iface {
 };
 
 struct frontend_parse_ExprInstantiate_vtbl {
-    int (*inst_make)(void *, const char *, int, char * *, char * *, const char * *, int, int, int);
+    int (*inst_make)(void *, const char *, int, char * *, char * *, const char * *, int, struct runtime_text_Pos);
     int (*inst_register_nested)(void *, const char *, int);
-    int (*generic_instance)(void *, int, const char *, int, int);
+    int (*generic_instance)(void *, int, const char *, struct runtime_text_Pos);
     int (*inst_inherent_method)(void *, const char *, const char *);
     int (*inst_static_method)(void *, const char *, const char *);
     int (*static_call_ahead)(void *);
@@ -325,8 +329,8 @@ struct frontend_parse_ExprClosure_vtbl {
     int (*formal_is_env_fn)(void *, const char *);
     int (*arg_is_closure)(void *, int);
     int (*closure_arg_count)(void *, int);
-    int (*closure_arg_check)(void *, int, int, const char *, int, int);
-    int (*map_closure_check)(void *, int, int, int, int, int);
+    int (*closure_arg_check)(void *, struct runtime_text_Pos, const char *, int, int);
+    int (*map_closure_check)(void *, struct runtime_text_Pos, int, int, int);
     int (*decl_type_compat)(void *, const char *, const char *);
     int (*parse_closure)(void *);
     int (*closure_bind)(void *, int, const char *, const char *);
@@ -339,10 +343,10 @@ struct frontend_parse_ExprClosure_iface {
 
 struct frontend_parse_ExprCallCheck_vtbl {
     int (*record_call)(void *, const char *, int);
-    int (*arity_check)(void *, int, int, const char *, int, int);
-    int (*map_arity)(void *, int, int, const char *, const char *, int);
-    int (*argtype_check)(void *, int, int, const char *, int, int, int, int);
-    int (*argtype_check_static)(void *, int, int, const char *, int, int, int);
+    int (*arity_check)(void *, struct runtime_text_Pos, const char *, int, int);
+    int (*map_arity)(void *, struct runtime_text_Pos, const char *, const char *, int);
+    int (*argtype_check)(void *, struct runtime_text_Pos, const char *, int, int, int, int);
+    int (*argtype_check_static)(void *, struct runtime_text_Pos, const char *, int, int, int);
     int (*argtype_mismatch)(void *, int, int, int, int, char *, int);
 };
 struct frontend_parse_ExprCallCheck_iface {
@@ -361,11 +365,11 @@ struct frontend_parse_ExprTraitInst_iface {
 struct frontend_parse_ExprSubscript_vtbl {
     int (*custom_index_label)(void *, const char *, char *, int);
     const char * (*custom_index_label_text)(void *, const char *);
-    int (*custom_index_method)(void *, const char *, const char *, int, int, int, int, int, int, int);
-    int (*custom_index_write_form)(void *, int, int, int);
+    int (*custom_index_method)(void *, const char *, const char *, int, struct runtime_text_Pos, int, int, int, int);
+    int (*custom_index_write_form)(void *, int, struct runtime_text_Pos);
     const char * (*custom_index_suffix)(void *, const char *, int, int, int);
-    int (*iface_index_method)(void *, const char *, const char *, int, int, int, int, int, int);
-    int (*const_key_fold)(void *, const char *, int, int, int, int, int);
+    int (*iface_index_method)(void *, const char *, const char *, int, int, struct runtime_text_Pos, int, int);
+    int (*const_key_fold)(void *, const char *, int, int, struct runtime_text_Pos, int);
 };
 struct frontend_parse_ExprSubscript_iface {
     void *self;
@@ -374,10 +378,10 @@ struct frontend_parse_ExprSubscript_iface {
 
 struct frontend_parse_ExprOptional_vtbl {
     int (*opt_suffix_kind)(void *);
-    int (*opt_field)(void *, int, const char *, int, int);
-    int (*opt_subscript)(void *, int, int, int, int);
-    int (*opt_lvalue_check)(void *, int, int, int);
-    int (*opt_result_ok)(void *, const char *, int, int, int);
+    int (*opt_field)(void *, int, const char *, struct runtime_text_Pos);
+    int (*opt_subscript)(void *, int, int, struct runtime_text_Pos);
+    int (*opt_lvalue_check)(void *, int, struct runtime_text_Pos);
+    int (*opt_result_ok)(void *, const char *, int, struct runtime_text_Pos);
 };
 struct frontend_parse_ExprOptional_iface {
     void *self;
@@ -387,7 +391,7 @@ struct frontend_parse_ExprOptional_iface {
 struct frontend_parse_ExprNew_vtbl {
     int (*new_ahead)(void *);
     int (*parse_new_expr)(void *);
-    int (*Box_member_deref)(void *, int, int, const char *, int, int, int *);
+    int (*Box_member_deref)(void *, int, int, const char *, struct runtime_text_Pos, int *);
 };
 struct frontend_parse_ExprNew_iface {
     void *self;
@@ -404,7 +408,7 @@ struct frontend_parse_ExprAdt_iface {
 };
 
 struct frontend_parse_ExprRecvMut_vtbl {
-    int (*recv_mut_check)(void *, int, const char *, int, int, int, const char *);
+    int (*recv_mut_check)(void *, int, const char *, int, struct runtime_text_Pos, const char *);
 };
 struct frontend_parse_ExprRecvMut_iface {
     void *self;
@@ -416,8 +420,8 @@ struct frontend_parse_ExprTypes_vtbl {
     const char * (*chk_type_text)(void *, int, int *);
     int (*chk_assignable)(void *, const char *, const char *, int, int);
     int (*chk_mcall_args)(void *, const char *, const char *, int);
-    int (*chk_callptr_args)(void *, const char *, const char *, int, int, int);
-    int (*chk_brace_init)(void *, const char *, const char *, int, int);
+    int (*chk_callptr_args)(void *, const char *, const char *, int, struct runtime_text_Pos);
+    int (*chk_brace_init)(void *, const char *, const char *, struct runtime_text_Pos);
     int (*slice_view_from_array)(void *, int);
     int (*lit_coerce)(void *, const char *, int);
 };
@@ -439,7 +443,7 @@ struct frontend_parse_ExprTry_iface {
 };
 
 struct frontend_parse_ExprBinding_vtbl {
-    int (*binding_convert)(void *, int, const char *, int, int);
+    int (*binding_convert)(void *, int, const char *, struct runtime_text_Pos);
 };
 struct frontend_parse_ExprBinding_iface {
     void *self;

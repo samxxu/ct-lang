@@ -31,6 +31,7 @@
 #include "ExprRecvMut.h"
 #include "ExprTry.h"
 #include "ExprTypes.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -47,6 +48,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -101,6 +103,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -265,9 +269,9 @@ int ct_frontend_parse_bind_conv_inherent(struct frontend_parse_Expr *, const cha
 int ct_frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr *, const char *, const char *, const char * *);
 int ct_frontend_parse_bind_conv_maps(struct frontend_parse_Expr *, const char *, const char *, char *, int);
 int ct_frontend_parse_bind_conv_binding(struct frontend_parse_Expr *, const char *, const char *);
-int ct_frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr *, int, const char *, const char *, int, int);
+int ct_frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr *, int, const char *, const char *, struct runtime_text_Pos);
 int ct_frontend_parse_bind_conv_any(struct frontend_parse_Expr *, const char *, const char *);
-int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr *, int, const char *, const char *, const char *, int, int);
-int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr *, int, const char *, int, int);
+int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr *, int, const char *, const char *, const char *, struct runtime_text_Pos);
+int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr *, int, const char *, struct runtime_text_Pos);
 
 #endif

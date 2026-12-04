@@ -23,6 +23,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -77,6 +78,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -258,7 +261,7 @@ const char * ct_frontend_type_type_key_text(const char * in) {
 }
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:80 */
 int ct_frontend_type_tc_new_node(struct frontend_type_TypeCheck * self, int kind) {
-    int n = self->arena->__runtime_arena_arenaops_vptr->alloc(self->arena, kind, self->lex->tokline);
+    int n = ct_runtime_arena_arena_alloc(self->arena, kind, ct_frontend_lex_lex_tokline(self->lex));
     if (n < 0)     {
         return ct_frontend_type_tc_fail(self, "too many AST nodes");
     }

@@ -11,6 +11,7 @@
 
 #include "Intern.h"
 #include "DiagRegistry.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -27,6 +28,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -81,6 +83,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -232,20 +236,20 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-int ct_tool_diag_ct_sem_error(int, int, const char *, const char *);
-int ct_tool_diag_ct_sem_note(int, int, const char *, const char *);
-int ct_tool_diag_ct_sig_warn(int, int, const char *, const char *, const char *, const char *, const char *);
-int ct_tool_diag_ct_arity_warn(int, int, const char *, const char *, const char *);
-int ct_tool_diag_ct_type_warn(int, int, const char *, const char *, const char *);
-int ct_tool_diag_ct_amb_warn(int, int, const char *, const char *, const char *);
-int ct_tool_diag_ct_recv_warn(int, int, const char *, const char *, const char *);
-int ct_tool_diag_ct_loop_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_slice_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_name_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_str_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_iface_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_deprecated_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_std_shadow_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_sem_error(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_sem_note(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_sig_warn(struct runtime_text_Pos, const char *, const char *, const char *, const char *, const char *);
+int ct_tool_diag_ct_arity_warn(struct runtime_text_Pos, const char *, const char *, const char *);
+int ct_tool_diag_ct_type_warn(struct runtime_text_Pos, const char *, const char *, const char *);
+int ct_tool_diag_ct_amb_warn(struct runtime_text_Pos, const char *, const char *, const char *);
+int ct_tool_diag_ct_recv_warn(struct runtime_text_Pos, const char *, const char *, const char *);
+int ct_tool_diag_ct_loop_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_slice_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_name_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_str_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_iface_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_deprecated_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_std_shadow_warn(struct runtime_text_Pos, const char *, const char *);
 int ct_tool_diag_ct_leak_warn(int, int, int, const char *, const char *, const char *);
 int ct_tool_diag_ct_borrow_warn(int, const char *, const char *);
 int ct_tool_diag_ct_diag_emit(int, int);
@@ -253,17 +257,17 @@ int ct_tool_diag_ct_diag_nsem(void);
 int ct_tool_diag_ct_diag_nwarn(void);
 void ct_tool_diag_ct_diag_set_leaks_error(int);
 int ct_tool_diag_ct_diag_leaks_failed(void);
-int ct_tool_diag_ct_cycle_warn(int, int, const char *, const char *);
-int ct_tool_diag_ct_cycle_limit_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_cycle_warn(struct runtime_text_Pos, const char *, const char *);
+int ct_tool_diag_ct_cycle_limit_warn(struct runtime_text_Pos, const char *, const char *);
 void ct_tool_diag_ct_diag_set_strict(int);
 void ct_tool_diag_ct_diag_set_types_level(int);
 void ct_tool_diag_ct_diag_set_types_class(int, int);
 int ct_tool_diag_ct_type_class_assign(void);
 int ct_tool_diag_ct_type_class_return(void);
 int ct_tool_diag_ct_type_class_container(void);
-int ct_tool_diag_ct_type_class_warn(int, int, const char *, const char *, const char *);
+int ct_tool_diag_ct_type_class_warn(struct runtime_text_Pos, const char *, const char *, const char *);
 void ct_tool_diag_ct_diag_set_codes(int);
-int ct_tool_diag_ct_type_fail(int, int, const char *, const char *);
+int ct_tool_diag_ct_type_fail(struct runtime_text_Pos, const char *, const char *);
 void ct_tool_diag_ct_diag_reset(void);
 
 #endif

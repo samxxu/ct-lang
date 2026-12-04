@@ -136,6 +136,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -190,6 +191,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -354,7 +357,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *sel
     int only_space;
     int si;
     (void)(_self);
-    t = (_self->arena->nodes[raw].aux ? _self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, (int)(_self->arena->nodes[raw].num)) : _self->arena->nodes[raw].text);
+    t = ((*ct_runtime_arena_arena_node(_self->arena, raw)).aux ? ct_runtime_arena_arena_str_at(_self->arena, (int)((*ct_runtime_arena_arena_node(_self->arena, raw)).num)) : (*ct_runtime_arena_arena_node(_self->arena, raw)).text);
     len = (int)(strlen(t));
     base = _self->init->__backend_emit_initops_vptr->strip_quals(_self->init, type);
     if (strncmp(base, "struct ", 7) == 0)     {
@@ -439,10 +442,10 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *s
     const char * elem;
     const char * iname;
     (void)(_self);
-    start = _self->arena->nodes[n].num;
-    count = _self->arena->nodes[n].aux;
-    elem = _self->arena->nodes[n].text;
-    iname = _self->arena->nodes[n].text2;
+    start = (*ct_runtime_arena_arena_node(_self->arena, n)).num;
+    count = (*ct_runtime_arena_arena_node(_self->arena, n)).aux;
+    elem = (*ct_runtime_arena_arena_node(_self->arena, n)).text;
+    iname = (*ct_runtime_arena_arena_node(_self->arena, n)).text2;
     if (iname[0])     {
         fprintf(_self->out, " = %s_from((%s[%d]){ ", ct_backend_emit_ct_export_name(iname), elem, count);
     }
@@ -457,7 +460,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *s
         }
         _self->range_k = (int)(k);
         _self->range_depth = (save_depth + 1);
-        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->arena->nodes[n].a) != 0)         {
+        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a) != 0)         {
             return (-1);
         }
     }
@@ -480,16 +483,16 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *s
     const char * elem;
     const char * iname;
     (void)(_self);
-    elem = _self->arena->nodes[n].text;
-    iname = _self->arena->nodes[n].text2;
-    count = _self->arena->nodes[n].aux;
+    elem = (*ct_runtime_arena_arena_node(_self->arena, n)).text;
+    iname = (*ct_runtime_arena_arena_node(_self->arena, n)).text2;
+    count = (*ct_runtime_arena_arena_node(_self->arena, n)).aux;
     if (count <= 0)     {
         fprintf(_self->out, " = %s_from(0, 0)", ct_backend_emit_ct_export_name(iname));
         return 0;
     }
     fprintf(_self->out, " = %s_from((%s[%d]){ ", ct_backend_emit_ct_export_name(iname), elem, count);
-    for (e = _self->arena->nodes[n].a; e >= 0; e = _self->arena->nodes[e].next)     {
-        if (e != _self->arena->nodes[n].a)         {
+    for (e = (*ct_runtime_arena_arena_node(_self->arena, n)).a; e >= 0; e = (*ct_runtime_arena_arena_node(_self->arena, e)).next)     {
+        if (e != (*ct_runtime_arena_arena_node(_self->arena, n)).a)         {
             fputs(", ", _self->out);
         }
         if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, e) != 0)         {
@@ -508,24 +511,24 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_map_brace_init(voi
     const char * entry;
     const char * iname;
     (void)(_self);
-    entry = _self->arena->nodes[n].text;
-    iname = _self->arena->nodes[n].text2;
-    count = _self->arena->nodes[n].aux;
+    entry = (*ct_runtime_arena_arena_node(_self->arena, n)).text;
+    iname = (*ct_runtime_arena_arena_node(_self->arena, n)).text2;
+    count = (*ct_runtime_arena_arena_node(_self->arena, n)).aux;
     if (count <= 0)     {
         fprintf(_self->out, " = %s_from(0, 0)", ct_backend_emit_ct_export_name(iname));
         return 0;
     }
     fprintf(_self->out, " = %s_from((%s[%d]){ ", ct_backend_emit_ct_export_name(iname), entry, count);
-    for (it = _self->arena->nodes[n].a; it >= 0; it = _self->arena->nodes[it].next)     {
-        if (it != _self->arena->nodes[n].a)         {
+    for (it = (*ct_runtime_arena_arena_node(_self->arena, n)).a; it >= 0; it = (*ct_runtime_arena_arena_node(_self->arena, it)).next)     {
+        if (it != (*ct_runtime_arena_arena_node(_self->arena, n)).a)         {
             fputs(", ", _self->out);
         }
         fputc('{', _self->out);
-        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->arena->nodes[it].a) != 0)         {
+        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, (*ct_runtime_arena_arena_node(_self->arena, it)).a) != 0)         {
             return (-1);
         }
         fputs(", ", _self->out);
-        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->arena->nodes[it].b) != 0)         {
+        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, (*ct_runtime_arena_arena_node(_self->arena, it)).b) != 0)         {
             return (-1);
         }
         fputc('}', _self->out);

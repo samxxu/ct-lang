@@ -109,6 +109,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -163,6 +164,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -357,25 +360,25 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
         long case_lo[64];
         long case_hi[64];
         int ncase = 0;
-        while (((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))))         {
-            if (((_self->lex->tok == T_ID) && (_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "case") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "default"))))             {
+        while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))         {
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->lex, "case") || ct_frontend_lex_lex_tok_is(_self->lex, "default"))))             {
                 {
-                    int lab_line = _self->lex->tokline;
-                    int lab_col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+                    int lab_line = ct_frontend_lex_lex_tokline(_self->lex);
+                    int lab_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
                     s = _self->__frontend_parse_stmtswitch_vptr->parse_label(_self);
-                    if (((((s >= 0) && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && (_self->arena->nodes[s].aux == 0)))                     {
+                    if (((((s >= 0) && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && ((*ct_runtime_arena_arena_node(_self->arena, s)).aux == 0)))                     {
                         long lo = 0;
                         long hi = 0;
-                        if (ct_frontend_parse_map_fold_num(_self, _self->arena->nodes[s].b, (&lo)))                         {
+                        if (ct_frontend_parse_map_fold_num(_self, (*ct_runtime_arena_arena_node(_self->arena, s)).b, (&lo)))                         {
                             hi = lo;
-                            if (((_self->arena->nodes[s].c >= 0) && (!ct_frontend_parse_map_fold_num(_self, _self->arena->nodes[s].c, (&hi)))))                             {
+                            if ((((*ct_runtime_arena_arena_node(_self->arena, s)).c >= 0) && (!ct_frontend_parse_map_fold_num(_self, (*ct_runtime_arena_arena_node(_self->arena, s)).c, (&hi)))))                             {
                                 lo = (hi + 1);
                             }
                             if (lo <= hi)                             {
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_tool_diag_ct_sem_error(lab_line, lab_col, "duplicate case value", _self->mem->path);
+                                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(lab_line, lab_col), "duplicate case value", _self->mem->path);
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -398,10 +401,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
                 return (-1);
             }
             if (tail < 0)             {
-                _self->arena->nodes[blk].a = s;
+                (*ct_runtime_arena_arena_node(_self->arena, blk)).a = s;
             }
             else             {
-                _self->arena->nodes[tail].next = s;
+                (*ct_runtime_arena_arena_node(_self->arena, tail)).next = s;
             }
             tail = s;
         }
@@ -441,24 +444,24 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *se
     if (s < 0)     {
         return (-1);
     }
-    is_def = _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "default");
-    _self->arena->nodes[s].aux = is_def;
+    is_def = ct_frontend_lex_lex_tok_is(_self->lex, "default");
+    (*ct_runtime_arena_arena_node(_self->arena, s)).aux = is_def;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if ((!is_def))     {
         val = _self->__frontend_parse_stmtswitch_vptr->parse_case_value(_self);
         if (val < 0)         {
             return (-1);
         }
-        _self->arena->nodes[s].b = val;
-        _self->arena->nodes[s].c = _self->case_hi;
+        (*ct_runtime_arena_arena_node(_self->arena, s)).b = val;
+        (*ct_runtime_arena_arena_node(_self->arena, s)).c = _self->case_hi;
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ":") != 0)     {
         return (-1);
     }
     head = (-1);
     tail = (-1);
-    while (((((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))) && (!((_self->lex->tok == T_ID) && (_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "case") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "default"))))) && (!_self->__frontend_parse_stmtswitch_vptr->label_ahead(_self))))     {
-        if ((_self->__frontend_parse_stmtops_vptr->is_decl_start(_self) || ((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "static"))))         {
+    while (((((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->lex, "case") || ct_frontend_lex_lex_tok_is(_self->lex, "default"))))) && (!_self->__frontend_parse_stmtswitch_vptr->label_ahead(_self))))     {
+        if ((_self->__frontend_parse_stmtops_vptr->is_decl_start(_self) || ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "static"))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a declaration cannot follow a case label; wrap it in a block");
         }
         c = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
@@ -469,14 +472,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *se
             head = c;
         }
         else         {
-            _self->arena->nodes[tail].next = c;
+            (*ct_runtime_arena_arena_node(_self->arena, tail)).next = c;
         }
         tail = c;
     }
-    if (((head < 0) && ((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))))     {
+    if (((head < 0) && ((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a case label needs a statement");
     }
-    _self->arena->nodes[s].a = head;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).a = head;
     return s;
 }
 
@@ -491,10 +494,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     if (e < 0)     {
         return (-1);
     }
-    if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, e)) && (_self->arena->nodes[e].kind != N_VAR)) && (_self->arena->nodes[e].kind != N_RAW)))     {
+    if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, e)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_RAW)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a case label must be an integer constant");
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..."))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "..."))))     {
         return e;
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -502,7 +505,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     if (hi < 0)     {
         return (-1);
     }
-    if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, hi)) && (_self->arena->nodes[hi].kind != N_VAR)) && (_self->arena->nodes[hi].kind != N_RAW)))     {
+    if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, hi)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_RAW)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a case label must be an integer constant");
     }
     _self->case_hi = hi;
@@ -524,34 +527,34 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_label_ahead(void *se
     const char * stext_ptr;
     int stext_len;
     (void)(_self);
-    if (_self->lex->tok != T_ID)     {
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return 0;
     }
-    sp = _self->lex->pos;
-    sbol = _self->lex->bol;
-    stok = _self->lex->tok;
-    snum = _self->lex->toknum;
-    sline = _self->lex->line;
-    stokline = _self->lex->tokline;
-    sstart = _self->lex->tokstart;
-    slstart = _self->lex->lstart;
-    stext_ptr = _self->lex->tokstr.ptr;
-    stext_len = _self->lex->tokstr.len;
+    sp = ct_frontend_lex_lex_pos(_self->lex);
+    sbol = ct_frontend_lex_lex_bol(_self->lex);
+    stok = ct_frontend_lex_lex_tok(_self->lex);
+    snum = ct_frontend_lex_lex_toknum(_self->lex);
+    sline = ct_frontend_lex_lex_line(_self->lex);
+    stokline = ct_frontend_lex_lex_tokline(_self->lex);
+    sstart = ct_frontend_lex_lex_tokstart(_self->lex);
+    slstart = ct_frontend_lex_lex_lstart(_self->lex);
+    stext_ptr = ct_frontend_lex_lex_tokstr_ptr(_self->lex);
+    stext_len = ct_frontend_lex_lex_tokstr_len(_self->lex);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     r = 0;
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ":")))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ":")))     {
         r = 1;
     }
-    _self->lex->pos = sp;
-    _self->lex->bol = sbol;
-    _self->lex->tok = stok;
-    _self->lex->toknum = snum;
-    _self->lex->line = sline;
-    _self->lex->tokline = stokline;
-    _self->lex->tokstart = sstart;
-    _self->lex->lstart = slstart;
-    _self->lex->tokstr.ptr = stext_ptr;
-    _self->lex->tokstr.len = stext_len;
+    ct_frontend_lex_lex_set_pos(_self->lex, sp);
+    ct_frontend_lex_lex_set_bol(_self->lex, sbol);
+    ct_frontend_lex_lex_set_tok(_self->lex, stok);
+    ct_frontend_lex_lex_set_toknum(_self->lex, snum);
+    ct_frontend_lex_lex_set_line(_self->lex, sline);
+    ct_frontend_lex_lex_set_tokline(_self->lex, stokline);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, sstart);
+    ct_frontend_lex_lex_set_lstart(_self->lex, slstart);
+    ct_frontend_lex_lex_set_tokstr_ptr(_self->lex, stext_ptr);
+    ct_frontend_lex_lex_set_tokstr_len(_self->lex, stext_len);
     return r;
 }
 
@@ -582,8 +585,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
     if (_self->in_defer)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a defer block cannot declare a label");
     }
-    line = _self->lex->tokline;
-    name = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+    line = ct_frontend_lex_lex_tokline(_self->lex);
+    name = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
     if ((!name))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -605,8 +608,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
         _self->labels[_self->nlabels].has[i] = 0;
     }
     _self->nlabels = (_self->nlabels + 1);
-    _self->arena->nodes[s].text2 = ct_runtime_text_ct_intern(name);
-    if ((!_self->arena->nodes[s].text2))     {
+    (*ct_runtime_arena_arena_node(_self->arena, s)).text2 = ct_runtime_text_ct_intern(name);
+    if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -615,8 +618,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
     }
     head = (-1);
     tail = (-1);
-    while (((((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))) && (!((_self->lex->tok == T_ID) && (_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "case") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "default"))))) && (!((head >= 0) && _self->__frontend_parse_stmtswitch_vptr->label_ahead(_self)))))     {
-        if ((_self->__frontend_parse_stmtops_vptr->is_decl_start(_self) || ((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "static"))))         {
+    while (((((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->lex, "case") || ct_frontend_lex_lex_tok_is(_self->lex, "default"))))) && (!((head >= 0) && _self->__frontend_parse_stmtswitch_vptr->label_ahead(_self)))))     {
+        if ((_self->__frontend_parse_stmtops_vptr->is_decl_start(_self) || ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "static"))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a declaration cannot follow a label; wrap it in a block");
         }
         c = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
@@ -627,14 +630,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
             head = c;
         }
         else         {
-            _self->arena->nodes[tail].next = c;
+            (*ct_runtime_arena_arena_node(_self->arena, tail)).next = c;
         }
         tail = c;
     }
     if (head < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a label needs a statement");
     }
-    _self->arena->nodes[s].a = head;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).a = head;
     return s;
 }
 
@@ -646,35 +649,35 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto(void *sel
     const char * name;
     (void)(_self);
     if (_self->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "an errdefer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an errdefer block cannot transfer control", _self->mem->path);
     }
     if (_self->in_defer)     {
-        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "a defer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a defer block cannot transfer control", _self->mem->path);
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_GOTO);
     if (s < 0)     {
         return (-1);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->lex->tok != T_ID)     {
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a label name");
     }
     if (ct_frontend_parse_ensure_goto_capacity(_self, (_self->ngotos + 1)) != 0)     {
         return (-1);
     }
-    name = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+    name = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
     if ((!name))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->arena->nodes[s].text2 = name;
-    if ((!_self->arena->nodes[s].text2))     {
+    (*ct_runtime_arena_arena_node(_self->arena, s)).text2 = name;
+    if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->gotos[_self->ngotos].name = name;
     if ((!_self->gotos[_self->ngotos].name))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->gotos[_self->ngotos].line = _self->arena->nodes[s].line;
+    _self->gotos[_self->ngotos].line = (*ct_runtime_arena_arena_node(_self->arena, s)).line;
     _self->gotos[_self->ngotos].depth = _self->ndefer_blocks;
     for (i = 0; i < _self->ndefer_blocks; i++)     {
         _self->gotos[_self->ngotos].path[i] = _self->defer_ids[i];
@@ -706,7 +709,7 @@ int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt * self, int n, lon
     if (n < 0)     {
         return 0;
     }
-    nd = (&self->arena->nodes[n]);
+    nd = (&(*ct_runtime_arena_arena_node(self->arena, n)));
     if (nd->kind == N_NUM)     {
         (*out) = nd->num;
         return 1;

@@ -16,6 +16,7 @@
 #include "StmtDefer.h"
 #include "TypeCheck.h"
 #include "Sh.h"
+#include "Pos.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtMatch.h.ct"
@@ -119,6 +120,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -173,6 +175,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -377,14 +381,14 @@ static __attribute__((unused)) int ct_pat_sig_add(const char *);
 static __attribute__((unused)) void ct_pat_root_set(int, int);
 static __attribute__((unused)) int ct_pat_group_bind_add(const char *, const char *, const char *);
 static __attribute__((unused)) int ct_pat_cond_bind_ok(struct frontend_sym_Symbols *, const char *);
-static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt *, int, int);
+static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt *, struct runtime_text_Pos);
 static __attribute__((unused)) int ct_pat_group_variant(int);
 static __attribute__((unused)) int ct_pat_group_mention(int);
 static __attribute__((unused)) int ct_pat_group_catch(int);
 static __attribute__((unused)) int ct_pat_arm_finish(int *);
 static __attribute__((unused)) int ct_pat_char_value(const char *, int);
 static struct frontend_parse_PatCtx frontend_parse_g_pat;
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:734 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:735 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct frontend_parse_Stmt *_self = self;
     (void)_self;
@@ -416,7 +420,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:766 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:767 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct frontend_parse_Stmt *_self = self;
     char * buf;
@@ -553,7 +557,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *se
     return result;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:845 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:846 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct frontend_parse_Stmt *_self = self;
     int id;
@@ -561,19 +565,19 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, 
     if (id < 0)     {
         return (-1);
     }
-    _self->arena->nodes[id].aux = form;
-    _self->arena->nodes[id].text = (text ? text : "");
-    _self->arena->nodes[id].text2 = (text2 ? text2 : "");
-    _self->arena->nodes[id].num = num;
-    _self->arena->nodes[id].a = (-1);
-    _self->arena->nodes[id].b = 0;
-    _self->arena->nodes[id].next = (-1);
-    _self->arena->nodes[id].line = _self->lex->tokline;
-    _self->arena->nodes[id].num = num;
+    (*ct_runtime_arena_arena_node(_self->arena, id)).aux = form;
+    (*ct_runtime_arena_arena_node(_self->arena, id)).text = (text ? text : "");
+    (*ct_runtime_arena_arena_node(_self->arena, id)).text2 = (text2 ? text2 : "");
+    (*ct_runtime_arena_arena_node(_self->arena, id)).num = num;
+    (*ct_runtime_arena_arena_node(_self->arena, id)).a = (-1);
+    (*ct_runtime_arena_arena_node(_self->arena, id)).b = 0;
+    (*ct_runtime_arena_arena_node(_self->arena, id)).next = (-1);
+    (*ct_runtime_arena_arena_node(_self->arena, id)).line = ct_frontend_lex_lex_tokline(_self->lex);
+    (*ct_runtime_arena_arena_node(_self->arena, id)).num = num;
     return id;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:867 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:868 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
     struct frontend_parse_Stmt *_self = self;
     struct frontend_parse_PatGroup * base;
@@ -589,7 +593,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *s
         ct_pat_groups_clear(base, nbase);
         return (-1);
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "|"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "|"))))     {
         ct_pat_groups_clear(base, nbase);
         return rc;
     }
@@ -599,7 +603,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *s
         ct_pat_groups_clear(base, nbase);
         return (-1);
     }
-    while (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "|")))     {
+    while (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "|")))     {
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         ct_pat_groups_clear(frontend_parse_g_pat.grp, frontend_parse_g_pat.ngrp);
         frontend_parse_g_pat.grp = (struct frontend_parse_PatGroup *)(0);
@@ -629,7 +633,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *s
     return rc;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:918 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:919 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
     struct frontend_parse_Stmt *_self = self;
     int line;
@@ -649,21 +653,21 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
     const char * gtb;
     char msgbuf[3 * MAX_TEXT];
     char lit[64];
-    line = _self->lex->tokline;
-    col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+    line = ct_frontend_lex_lex_tokline(_self->lex);
+    col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     kind = _self->__frontend_parse_stmtmatch_vptr->pat_classify(_self, type, (&adt), (&si), (&ptr));
     if (kind == PAT_K_PTR)     {
-        if (_self->lex->tok != T_ID)         {
-            return ct_tool_diag_ct_sem_error(line, col, "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)", _self->mem->path);
+        if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)         {
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)", _self->mem->path);
         }
     }
-    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "_")))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "_")))     {
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         id = _self->__frontend_parse_stmtmatch_vptr->pat_desc(_self, PAT_WILD, "", "", 0);
         if (id < 0)         {
             return (-1);
         }
-        _self->arena->nodes[id].b = 1;
+        (*ct_runtime_arena_arena_node(_self->arena, id)).b = 1;
         if (ct_pat_sig_add("*"))         {
             return (-1);
         }
@@ -672,35 +676,35 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         }
         return id;
     }
-    if ((((_self->lex->tok == T_NUM) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "-"))) || (((_self->lex->tok == T_STR) && (_self->lex->tokstr.len > 0)) && (_self->lex->tokstr.ptr[0] == '\''))))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_NUM) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "-"))) || (((ct_frontend_lex_lex_tok(_self->lex) == T_STR) && (ct_frontend_lex_lex_tokstr_len(_self->lex) > 0)) && (ct_frontend_lex_lex_tokstr_ptr(_self->lex)[0] == '\''))))     {
         long val;
         int is_char;
         int neg;
         neg = 0;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "-")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "-")))         {
             neg = 1;
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (_self->lex->tok != T_NUM)             {
+            if (ct_frontend_lex_lex_tok(_self->lex) != T_NUM)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected an integer after '-' in a pattern");
             }
         }
-        is_char = ((!neg) && (_self->lex->tok == T_STR));
+        is_char = ((!neg) && (ct_frontend_lex_lex_tok(_self->lex) == T_STR));
         if (is_char)         {
             char cview[MAX_TEXT];
-            val = ct_pat_char_value(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+            val = ct_pat_char_value(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
             if (val < 0)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a one-character pattern literal");
             }
-            if (_self->lex->__frontend_lex_lexops_vptr->tok_copy(_self->lex, cview, (int)(sizeof(cview))) != 0)             {
+            if (ct_frontend_lex_lex_tok_copy(_self->lex, cview, (int)(sizeof(cview))) != 0)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a character pattern literal is too long");
             }
             snprintf(lit, sizeof(lit), "'%s'", cview);
         }
         else         {
-            if (_self->lex->tokfloat)             {
+            if (ct_frontend_lex_lex_tokfloat(_self->lex))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a floating literal cannot be a pattern");
             }
-            val = _self->lex->toknum;
+            val = ct_frontend_lex_lex_toknum(_self->lex);
             if (neg)             {
                 val = (-val);
             }
@@ -708,14 +712,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         }
         if (kind != PAT_K_INT)         {
             snprintf(msgbuf, sizeof(msgbuf), "literal pattern '%s' does not match type '%s'", lit, type);
-            return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         id = _self->__frontend_parse_stmtmatch_vptr->pat_desc(_self, PAT_LITERAL, ct_runtime_text_ct_intern(lit), "", val);
         if (id < 0)         {
             return (-1);
         }
-        _self->arena->nodes[id].b = 0;
+        (*ct_runtime_arena_arena_node(_self->arena, id)).b = 0;
         snprintf(msgbuf, sizeof(msgbuf), "#%ld", val);
         if (ct_pat_sig_add(msgbuf))         {
             return (-1);
@@ -737,16 +741,16 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         }
         return id;
     }
-    if ((((_self->lex->tok == T_STR) && (_self->lex->tokstr.len > 0)) && (_self->lex->tokstr.ptr[0] == '"')))     {
-        return ct_tool_diag_ct_sem_error(line, col, "string literal patterns are not supported (S4: int/char/bool only)", _self->mem->path);
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_STR) && (ct_frontend_lex_lex_tokstr_len(_self->lex) > 0)) && (ct_frontend_lex_lex_tokstr_ptr(_self->lex)[0] == '"')))     {
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "string literal patterns are not supported (S4: int/char/bool only)", _self->mem->path);
     }
-    if (_self->lex->tok != T_ID)     {
-        return ct_tool_diag_ct_sem_error(line, col, "expected a pattern", _self->mem->path);
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "expected a pattern", _self->mem->path);
     }
     gpat = 0;
     adt_override = (-1);
     {
-        const char * gp = ((_self->lex->src + _self->lex->tokstart) + _self->lex->tokstr.len);
+        const char * gp = ((ct_frontend_lex_lex_src(_self->lex) + ct_frontend_lex_lex_tokstart(_self->lex)) + ct_frontend_lex_lex_tokstr_len(_self->lex));
         while ((((((*gp) == ' ') || ((*gp) == '\t')) || ((*gp) == '\n')) || ((*gp) == '\r')))         {
             gp++;
         }
@@ -797,7 +801,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             }
         }
         if (adt_override < 0)         {
-            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("'%s' is not an ADT", gtb), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("'%s' is not an ADT", gtb), _self->mem->path);
         }
         adts2 = ct_frontend_sym_ct_adts((&nadts2));
         if (((!adts2) || (adt_override >= nadts2)))         {
@@ -806,13 +810,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         bname = adts2[adt_override].full;
     }
     else     {
-        bname = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        bname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
         if ((!bname))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ".")))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ".")))     {
         const char * vname;
         int v;
         struct frontend_sym_Adt * adts;
@@ -826,7 +830,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             else             {
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names ADT '%s', but the subject is '%s'", bname, type);
             }
-            return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
         }
         {
             const char * rn;
@@ -838,7 +842,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             other = ct_frontend_sym_ct_adt_from_type(rn);
             if (other < 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names '%s', which is not an ADT", bname);
-                return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
             }
             if (other != adt)             {
                 adts = ct_frontend_sym_ct_adts((&nadts));
@@ -854,14 +858,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             if (other != adt)             {
                 adts = ct_frontend_sym_ct_adts((&nadts));
                 snprintf(msgbuf, sizeof(msgbuf), "match arm names ADT '%s', but the subject is '%s'", adts[other].name, adts[adt].name);
-                return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
             }
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if (_self->lex->tok != T_ID)         {
+        if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a variant name");
         }
-        vname = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        vname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
         if ((!vname))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -869,11 +873,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         if (v < 0)         {
             adts = ct_frontend_sym_ct_adts((&nadts));
             snprintf(msgbuf, sizeof(msgbuf), "unknown variant '%s' of ADT '%s'", vname, adts[adt].name);
-            return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), msgbuf, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), msgbuf, _self->mem->path);
         }
         adts = ct_frontend_sym_ct_adts((&nadts));
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "("))))         {
+        if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "("))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '(' after a variant name");
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -900,7 +904,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             if (i > 0)             {
                 if ((!_self->sup->__frontend_parse_supportops_vptr->accept(_self->sup, ",")))                 {
                     snprintf(msgbuf, sizeof(msgbuf), "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s", adts[adt].name, vname, i, ((i == 1) ? "" : "s"), adts[adt].variants[v].nfields, ((adts[adt].variants[v].nfields == 1) ? "" : "s"));
-                    return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
                 }
             }
             sep = ((path[0] == 0) ? (frontend_parse_g_pat.is_ptr ? "->" : ".") : ".");
@@ -913,11 +917,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
                 first = child;
             }
             else             {
-                _self->arena->nodes[last].next = child;
+                (*ct_runtime_arena_arena_node(_self->arena, last)).next = child;
             }
             last = child;
-            if ((!_self->arena->nodes[child].b))             {
-                _self->arena->nodes[id].b = 0;
+            if ((!(*ct_runtime_arena_arena_node(_self->arena, child)).b))             {
+                (*ct_runtime_arena_arena_node(_self->arena, id)).b = 0;
             }
             else             {
                 if (((i == 0) && (adts[adt].variants[v].nfields > 0)))                 {
@@ -926,9 +930,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         }
         if (_self->sup->__frontend_parse_supportops_vptr->accept(_self->sup, ","))         {
         }
-        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))))         {
+        if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")"))))         {
             snprintf(msgbuf, sizeof(msgbuf), "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s", adts[adt].name, vname, (adts[adt].variants[v].nfields + 1), (((adts[adt].variants[v].nfields + 1) == 1) ? "" : "s"), adts[adt].variants[v].nfields, ((adts[adt].variants[v].nfields == 1) ? "" : "s"));
-            return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
         }
         if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)         {
             return (-1);
@@ -936,20 +940,20 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         if (adts[adt].variants[v].nfields > 0)         {
             int all = 1;
             int q;
-            for (q = first; q >= 0; q = _self->arena->nodes[q].next)             {
-                if ((!_self->arena->nodes[q].b))                 {
+            for (q = first; q >= 0; q = (*ct_runtime_arena_arena_node(_self->arena, q)).next)             {
+                if ((!(*ct_runtime_arena_arena_node(_self->arena, q)).b))                 {
                     all = 0;
                 }
             }
-            _self->arena->nodes[id].b = all;
+            (*ct_runtime_arena_arena_node(_self->arena, id)).b = all;
         }
         else         {
-            _self->arena->nodes[id].b = 1;
+            (*ct_runtime_arena_arena_node(_self->arena, id)).b = 1;
         }
         if (((path[0] != 0) && (adts[adt].nvariants > 1)))         {
-            _self->arena->nodes[id].b = 0;
+            (*ct_runtime_arena_arena_node(_self->arena, id)).b = 0;
         }
-        _self->arena->nodes[id].a = first;
+        (*ct_runtime_arena_arena_node(_self->arena, id)).a = first;
         if (ct_pat_sig_add(")"))         {
             return (-1);
         }
@@ -958,7 +962,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
         }
         return id;
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")))     {
         struct frontend_sym_StructDef * sd;
         int seen_n;
         int rest;
@@ -973,7 +977,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             else             {
                 snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
             }
-            return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
         }
         sd = ct_frontend_sym_sym_adt_struct_at(_self->sym, si);
         if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, frontend_parse_g_pat.cbase) != 0)))         {
@@ -987,7 +991,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             }
             if (strcmp(rr, sd->name) != 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
-                return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
             }
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -1013,19 +1017,19 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             int child;
             int wrap;
             const char * fname;
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..")))             {
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "..")))             {
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 rest = 1;
                 break;
             }
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))             {
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))             {
                 break;
             }
-            if (_self->lex->tok != T_ID)             {
+            if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)             {
                 free(seen);
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a struct pattern field");
             }
-            fname = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+            fname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
             if ((!fname))             {
                 free(seen);
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -1043,17 +1047,17 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             if (fi < 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "unknown field '%s' in a struct pattern for '%s'", fname, sd->name);
                 free(seen);
-                return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), msgbuf, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), msgbuf, _self->mem->path);
             }
             if (seen[fi])             {
                 snprintf(msgbuf, sizeof(msgbuf), "duplicate field '%s' in a struct pattern", fname);
                 free(seen);
-                return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), msgbuf, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), msgbuf, _self->mem->path);
             }
             seen[fi] = 1;
             seen_n++;
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ":")))             {
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ":")))             {
                 const char * fp;
                 const char * sep;
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -1070,10 +1074,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
                 if (((child >= 0) && (ct_pat_group_bind_add(fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, ct_runtime_text_ct_intern(fp)) == (-2))))                 {
                     free(seen);
                     snprintf(msgbuf, sizeof(msgbuf), "duplicate binding '%s' in a match arm", fname);
-                    return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
                 }
                 if (child >= 0)                 {
-                    _self->arena->nodes[child].b = 1;
+                    (*ct_runtime_arena_arena_node(_self->arena, child)).b = 1;
                 }
                 if (ct_pat_sig_add("*"))                 {
                     free(seen);
@@ -1089,9 +1093,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
                 free(seen);
                 return (-1);
             }
-            _self->arena->nodes[wrap].a = child;
-            _self->arena->nodes[wrap].b = _self->arena->nodes[child].b;
-            if ((!_self->arena->nodes[child].b))             {
+            (*ct_runtime_arena_arena_node(_self->arena, wrap)).a = child;
+            (*ct_runtime_arena_arena_node(_self->arena, wrap)).b = (*ct_runtime_arena_arena_node(_self->arena, child)).b;
+            if ((!(*ct_runtime_arena_arena_node(_self->arena, child)).b))             {
                 any_refutable = 1;
             }
             snprintf(msgbuf, sizeof(msgbuf), "%d:", fi);
@@ -1103,7 +1107,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
                 first = wrap;
             }
             else             {
-                _self->arena->nodes[last].next = wrap;
+                (*ct_runtime_arena_arena_node(_self->arena, last)).next = wrap;
             }
             last = wrap;
             if (_self->sup->__frontend_parse_supportops_vptr->accept(_self->sup, ","))             {
@@ -1124,11 +1128,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
             }
             snprintf(msgbuf, sizeof(msgbuf), "struct pattern for '%s' is missing field '%s' (name it or write '..')", sd->name, ct_frontend_sym_StructDef_field_at(sd, q)->name);
             free(seen);
-            return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
         }
         free(seen);
-        _self->arena->nodes[id].b = (any_refutable ? 0 : 1);
-        _self->arena->nodes[id].a = first;
+        (*ct_runtime_arena_arena_node(_self->arena, id)).b = (any_refutable ? 0 : 1);
+        (*ct_runtime_arena_arena_node(_self->arena, id)).a = first;
         if (ct_pat_sig_add("}"))         {
             return (-1);
         }
@@ -1143,7 +1147,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
     if (id < 0)     {
         return (-1);
     }
-    _self->arena->nodes[id].b = 1;
+    (*ct_runtime_arena_arena_node(_self->arena, id)).b = 1;
     {
         const char * bp;
         if (((path[0] == 0) && frontend_parse_g_pat.is_ptr))         {
@@ -1156,7 +1160,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
     }
     if (rc == (-2))     {
         snprintf(msgbuf, sizeof(msgbuf), "duplicate binding '%s' in a match arm", bname);
-        return ct_tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, _self->mem->path);
     }
     if (rc < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -1170,7 +1174,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
     return id;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1400 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1398 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int rc;
@@ -1180,8 +1184,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *s
     int ptr;
     int line;
     int col;
-    line = _self->lex->tokline;
-    col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+    line = ct_frontend_lex_lex_tokline(_self->lex);
+    col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     if (frontend_parse_g_pat.adt >= 0)     {
         struct frontend_sym_Adt * adts;
         int nadts;
@@ -1196,7 +1200,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *s
     kind = _self->__frontend_parse_stmtmatch_vptr->pat_classify(_self, frontend_parse_g_pat.subject_type, (&adt), (&si), (&ptr));
     if (((kind == PAT_K_OTHER) || (kind == PAT_K_PTR)))     {
         frontend_parse_g_pat.cbase = (frontend_parse_g_pat.subject_type ? frontend_parse_g_pat.subject_type : "");
-        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("match needs an ADT, struct, or integer-like value, but '%s' is not supported", (frontend_parse_g_pat.subject_type ? frontend_parse_g_pat.subject_type : "")), _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("match needs an ADT, struct, or integer-like value, but '%s' is not supported", (frontend_parse_g_pat.subject_type ? frontend_parse_g_pat.subject_type : "")), _self->mem->path);
     }
     rc = _self->__frontend_parse_stmtmatch_vptr->pat_parse_one(_self, frontend_parse_g_pat.subject_type, "");
     if (rc < 0)     {
@@ -1208,7 +1212,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1435 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1433 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int i;
@@ -1232,36 +1236,36 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
-        _self->arena->nodes[bind].text = ct_runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);
-        _self->arena->nodes[bind].text2 = ct_runtime_text_ct_intern(frontend_parse_g_pat.btype[i]);
-        _self->arena->nodes[bind].text3 = ct_runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);
-        _self->arena->nodes[bind].text4 = ct_runtime_text_ct_intern(frontend_parse_g_pat.bpath[i]);
-        if (((((!_self->arena->nodes[bind].text) || (!_self->arena->nodes[bind].text2)) || (!_self->arena->nodes[bind].text3)) || (!_self->arena->nodes[bind].text4)))         {
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).text = ct_runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).text2 = ct_runtime_text_ct_intern(frontend_parse_g_pat.btype[i]);
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).text3 = ct_runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).text4 = ct_runtime_text_ct_intern(frontend_parse_g_pat.bpath[i]);
+        if (((((!(*ct_runtime_arena_arena_node(_self->arena, bind)).text) || (!(*ct_runtime_arena_arena_node(_self->arena, bind)).text2)) || (!(*ct_runtime_arena_arena_node(_self->arena, bind)).text3)) || (!(*ct_runtime_arena_arena_node(_self->arena, bind)).text4)))         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        if (ct_frontend_sym_sym_scope_declare_var(_self->sym, _self->arena->nodes[bind].text, _self->arena->nodes[bind].text2) != 0)         {
+        if (ct_frontend_sym_sym_scope_declare_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, bind)).text, (*ct_runtime_arena_arena_node(_self->arena, bind)).text2) != 0)         {
             const char * e = ct_frontend_sym_sym_scope_last_error(_self->sym);
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, e);
         }
-        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[bind].text);
+        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, bind)).text);
         if (vi >= 0)         {
             ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->initialized = 1;
         }
-        _self->arena->nodes[decl].text = ct_runtime_text_ct_intern(frontend_parse_g_pat.btype[i]);
-        _self->arena->nodes[decl].text2 = ct_runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);
-        _self->arena->nodes[decl].aux = 3;
-        _self->arena->nodes[decl].a = raw;
-        _self->arena->nodes[raw].aux = 0;
-        _self->arena->nodes[bind].a = decl;
-        _self->arena->nodes[bind].b = raw;
-        _self->arena->nodes[bind].next = (-1);
+        (*ct_runtime_arena_arena_node(_self->arena, decl)).text = ct_runtime_text_ct_intern(frontend_parse_g_pat.btype[i]);
+        (*ct_runtime_arena_arena_node(_self->arena, decl)).text2 = ct_runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);
+        (*ct_runtime_arena_arena_node(_self->arena, decl)).aux = 3;
+        (*ct_runtime_arena_arena_node(_self->arena, decl)).a = raw;
+        (*ct_runtime_arena_arena_node(_self->arena, raw)).aux = 0;
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).a = decl;
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).b = raw;
+        (*ct_runtime_arena_arena_node(_self->arena, bind)).next = (-1);
         if (first < 0)         {
             first = bind;
         }
         else         {
-            _self->arena->nodes[last].next = bind;
+            (*ct_runtime_arena_arena_node(_self->arena, last)).next = bind;
         }
         last = bind;
     }
@@ -1270,19 +1274,19 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1485 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1483 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
     const char * p;
     int depth;
     (void)(_self);
-    if (_self->lex->tok != T_ID)     {
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return 0;
     }
-    if ((!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "match")))     {
+    if ((!ct_frontend_lex_lex_tok_is(_self->lex, "match")))     {
         return 0;
     }
-    p = ((_self->lex->src + _self->lex->tokstart) + 5);
+    p = ((ct_frontend_lex_lex_src(_self->lex) + ct_frontend_lex_lex_tokstart(_self->lex)) + 5);
     for (; ; )     {
         if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
@@ -1349,7 +1353,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *sel
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1535 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1533 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;
@@ -1392,8 +1396,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
     char msg[3 * MAX_TEXT];
     struct frontend_sym_Adt * adts;
     int nadts;
-    line = _self->lex->tokline;
-    col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+    line = ct_frontend_lex_lex_tokline(_self->lex);
+    col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
@@ -1410,7 +1414,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
         return (-1);
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, e, (&tybuf)) != 0)     {
-        return ct_tool_diag_ct_sem_error(line, col, "cannot determine the type of the match subject", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "cannot determine the type of the match subject", _self->mem->path);
     }
     {
         const char * bp;
@@ -1446,7 +1450,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
     }
     if (((kind == PAT_K_OTHER) || (kind == PAT_K_PTR)))     {
         snprintf(msg, sizeof(msg), "match needs an ADT, struct, or integer-like value, but '%s' is not supported", tybuf);
-        return ct_tool_diag_ct_sem_error(line, col, msg, _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msg, _self->mem->path);
     }
     if (adt >= 0)     {
         int nv;
@@ -1477,7 +1481,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
     ncov = 0;
     seen_catch = 0;
     guarded_catch = 0;
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         free(covered);
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a block after match (...)");
     }
@@ -1487,21 +1491,21 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
         free(covered);
         return (-1);
     }
-    _self->arena->nodes[s].text = ((adt >= 0) ? ct_runtime_text_ct_intern(adts[adt].full) : "");
-    _self->arena->nodes[s].text2 = ((adt >= 0) ? "" : subject);
-    if (((!_self->arena->nodes[s].text) || (!_self->arena->nodes[s].text2)))     {
+    (*ct_runtime_arena_arena_node(_self->arena, s)).text = ((adt >= 0) ? ct_runtime_text_ct_intern(adts[adt].full) : "");
+    (*ct_runtime_arena_arena_node(_self->arena, s)).text2 = ((adt >= 0) ? "" : subject);
+    if (((!(*ct_runtime_arena_arena_node(_self->arena, s)).text) || (!(*ct_runtime_arena_arena_node(_self->arena, s)).text2)))     {
         free(covered);
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->arena->nodes[s].aux = ((is_ptr ? 1 : 0) | ((adt < 0) ? 4 : 0));
-    _self->arena->nodes[s].a = e;
-    _self->arena->nodes[s].line = line;
-    _self->arena->nodes[s].num = col;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).aux = ((is_ptr ? 1 : 0) | ((adt < 0) ? 4 : 0));
+    (*ct_runtime_arena_arena_node(_self->arena, s)).a = e;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).line = line;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).num = col;
     arms = (-1);
     tail = (-1);
-    while (((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))))     {
-        arm_line = _self->lex->tokline;
-        arm_col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+    while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))     {
+        arm_line = ct_frontend_lex_lex_tokline(_self->lex);
+        arm_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
         arm_num = (-1);
         arm_sig = "";
         arm_conds = "";
@@ -1529,11 +1533,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
         if (seen_catch)         {
             free(covered);
             if (arm_wild)             {
-                return ct_tool_diag_ct_sem_error(arm_line, arm_col, "duplicate wildcard match arm", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "duplicate wildcard match arm", _self->mem->path);
             }
-            return ct_tool_diag_ct_sem_error(arm_line, arm_col, "a wildcard match arm must be the last arm", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "a wildcard match arm must be the last arm", _self->mem->path);
         }
-        if (ct_pat_bind_finish(_self, arm_line, arm_col) != 0)         {
+        if (ct_pat_bind_finish(_self, ct_runtime_text_pos_new(arm_line, arm_col)) != 0)         {
             free(covered);
             return (-1);
         }
@@ -1542,7 +1546,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
             return (-1);
         }
         arm_bind = frontend_parse_g_pat.bind_head;
-        guarded = ((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "if"));
+        guarded = ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "if"));
         if ((!guarded))         {
             if (adt >= 0)             {
                 for (ngi = 0; ngi < frontend_parse_g_pat.ngrp; ngi++)                 {
@@ -1554,7 +1558,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
                         snprintf(msg, sizeof(msg), "duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
                         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                         free(covered);
-                        return ct_tool_diag_ct_sem_error(arm_line, arm_col, msg, _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), msg, _self->mem->path);
                     }
                     covered[v] = 1;
                     ncov++;
@@ -1624,27 +1628,27 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
             free(covered);
             return (-1);
         }
-        _self->arena->nodes[arm].num = arm_num;
-        _self->arena->nodes[arm].text = arm_name;
-        _self->arena->nodes[arm].text2 = arm_sig;
-        _self->arena->nodes[arm].text3 = ((adt >= 0) ? ct_runtime_text_ct_intern(adts[adt].full) : "");
-        _self->arena->nodes[arm].text4 = arm_conds;
-        if (((((!_self->arena->nodes[arm].text) || (!_self->arena->nodes[arm].text2)) || (!_self->arena->nodes[arm].text3)) || (!_self->arena->nodes[arm].text4)))         {
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).num = arm_num;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).text = arm_name;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).text2 = arm_sig;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).text3 = ((adt >= 0) ? ct_runtime_text_ct_intern(adts[adt].full) : "");
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).text4 = arm_conds;
+        if (((((!(*ct_runtime_arena_arena_node(_self->arena, arm)).text) || (!(*ct_runtime_arena_arena_node(_self->arena, arm)).text2)) || (!(*ct_runtime_arena_arena_node(_self->arena, arm)).text3)) || (!(*ct_runtime_arena_arena_node(_self->arena, arm)).text4)))         {
             free(covered);
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        _self->arena->nodes[arm].aux = ((arm_wild ? 1 : 0) | ((adt < 0) ? 4 : 0));
-        _self->arena->nodes[arm].a = arm_bind;
-        _self->arena->nodes[arm].b = body;
-        _self->arena->nodes[arm].d = guard;
-        _self->arena->nodes[arm].c = (-1);
-        _self->arena->nodes[arm].attr = arm_col;
-        _self->arena->nodes[arm].line = arm_line;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).aux = ((arm_wild ? 1 : 0) | ((adt < 0) ? 4 : 0));
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).a = arm_bind;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).b = body;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).d = guard;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).c = (-1);
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).attr = arm_col;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).line = arm_line;
         if (arms < 0)         {
             arms = arm;
         }
         else         {
-            _self->arena->nodes[tail].next = arm;
+            (*ct_runtime_arena_arena_node(_self->arena, tail)).next = arm;
         }
         tail = arm;
     }
@@ -1652,25 +1656,25 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
         free(covered);
         return (-1);
     }
-    _self->arena->nodes[s].b = arms;
-    for (a = arms; a >= 0; a = _self->arena->nodes[a].next)     {
-        if ((_self->arena->nodes[a].aux & 1))         {
+    (*ct_runtime_arena_arena_node(_self->arena, s)).b = arms;
+    for (a = arms; a >= 0; a = (*ct_runtime_arena_arena_node(_self->arena, a)).next)     {
+        if (((*ct_runtime_arena_arena_node(_self->arena, a)).aux & 1))         {
             continue;
         }
-        if (_self->arena->nodes[a].d >= 0)         {
+        if ((*ct_runtime_arena_arena_node(_self->arena, a)).d >= 0)         {
             continue;
         }
-        for (b = _self->arena->nodes[a].next; b >= 0; b = _self->arena->nodes[b].next)         {
-            if ((_self->arena->nodes[b].aux & 1))             {
+        for (b = (*ct_runtime_arena_arena_node(_self->arena, a)).next; b >= 0; b = (*ct_runtime_arena_arena_node(_self->arena, b)).next)         {
+            if (((*ct_runtime_arena_arena_node(_self->arena, b)).aux & 1))             {
                 continue;
             }
-            if (_self->arena->nodes[b].d >= 0)             {
+            if ((*ct_runtime_arena_arena_node(_self->arena, b)).d >= 0)             {
                 continue;
             }
-            if (((_self->arena->nodes[a].text2 && _self->arena->nodes[b].text2) && (strcmp(_self->arena->nodes[a].text2, _self->arena->nodes[b].text2) == 0)))             {
-                snprintf(msg, sizeof(msg), "duplicate match arm pattern '%s'", _self->arena->nodes[b].text2);
+            if ((((*ct_runtime_arena_arena_node(_self->arena, a)).text2 && (*ct_runtime_arena_arena_node(_self->arena, b)).text2) && (strcmp((*ct_runtime_arena_arena_node(_self->arena, a)).text2, (*ct_runtime_arena_arena_node(_self->arena, b)).text2) == 0)))             {
+                snprintf(msg, sizeof(msg), "duplicate match arm pattern '%s'", (*ct_runtime_arena_arena_node(_self->arena, b)).text2);
                 free(covered);
-                return ct_tool_diag_ct_sem_error(_self->arena->nodes[b].line, _self->arena->nodes[b].attr, msg, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, b)).line, (*ct_runtime_arena_arena_node(_self->arena, b)).attr), msg, _self->mem->path);
             }
         }
     }
@@ -1687,13 +1691,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
                     snprintf(msg, sizeof(msg), "match does not cover variant '%s.%s'"" (add the arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
                 }
                 free(covered);
-                return ct_tool_diag_ct_sem_error(line, col, msg, _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msg, _self->mem->path);
             }
         }
         else         {
             if (((_self->ex->types_mode && (*_self->ex->types_mode)) && (ncov == adts[adt].nvariants)))             {
                 snprintf(msg, sizeof(msg), "match covers every variant of '%s'; the wildcard arm is unnecessary", adts[adt].name);
-                if (ct_tool_diag_ct_type_warn(line, col, "", msg, _self->mem->path) != 0)                 {
+                if (ct_tool_diag_ct_type_warn(ct_runtime_text_pos_new(line, col), "", msg, _self->mem->path) != 0)                 {
                     free(covered);
                     return (-1);
                 }
@@ -1709,26 +1713,26 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
                 snprintf(msg, sizeof(msg), "match on '%s' needs a final '_ => { … }' arm", subject);
             }
             free(covered);
-            return ct_tool_diag_ct_sem_error(line, col, msg, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msg, _self->mem->path);
         }
     }
     free(covered);
     return s;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1838 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1835 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
     const char * p;
     int depth;
     (void)(_self);
-    if (_self->lex->tok != T_ID)     {
+    if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return 0;
     }
-    if ((!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "match")))     {
+    if ((!ct_frontend_lex_lex_tok_is(_self->lex, "match")))     {
         return 0;
     }
-    p = ((_self->lex->src + _self->lex->tokstart) + 5);
+    p = ((ct_frontend_lex_lex_src(_self->lex) + ct_frontend_lex_lex_tokstart(_self->lex)) + 5);
     for (; ; )     {
         if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
@@ -1795,7 +1799,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1888 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1885 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;
@@ -1837,8 +1841,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
     const char * ykey = "";
     struct frontend_sym_Adt * adts;
     int nadts;
-    line = _self->lex->tokline;
-    col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+    line = ct_frontend_lex_lex_tokline(_self->lex);
+    col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
@@ -1855,7 +1859,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
         return (-1);
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, e, (&tybuf)) != 0)     {
-        return ct_tool_diag_ct_sem_error(line, col, "cannot determine the type of the match subject", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "cannot determine the type of the match subject", _self->mem->path);
     }
     {
         const char * b;
@@ -1884,7 +1888,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
     adt = ct_frontend_sym_ct_adt_from_type(tname);
     if (adt < 0)     {
         snprintf(msg, sizeof(msg), "match needs an ADT value, but '%s' is not an ADT", tybuf);
-        return ct_tool_diag_ct_sem_error(line, col, msg, _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msg, _self->mem->path);
     }
     adts = ct_frontend_sym_ct_adts((&nadts));
     {
@@ -1905,7 +1909,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
     seen_wild = 0;
     have_type = 0;
     rtype = "";
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+    if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a block after match (...)");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -1913,25 +1917,25 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
     if (s < 0)     {
         return (-1);
     }
-    _self->arena->nodes[s].text = ct_runtime_text_ct_intern(adts[adt].full);
-    if ((!_self->arena->nodes[s].text))     {
+    (*ct_runtime_arena_arena_node(_self->arena, s)).text = ct_runtime_text_ct_intern(adts[adt].full);
+    if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->arena->nodes[s].aux = is_ptr;
-    _self->arena->nodes[s].a = e;
-    _self->arena->nodes[s].line = line;
-    _self->arena->nodes[s].num = col;
-    _self->arena->nodes[s].sflags = (_self->arena->nodes[s].sflags | 8);
+    (*ct_runtime_arena_arena_node(_self->arena, s)).aux = is_ptr;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).a = e;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).line = line;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).num = col;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).sflags = ((*ct_runtime_arena_arena_node(_self->arena, s)).sflags | 8);
     arms = (-1);
     tail = (-1);
-    while (((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))))     {
+    while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))     {
         int arm_line;
         int arm_col;
         int variant;
         int bind_head;
         int pushed;
-        arm_line = _self->lex->tokline;
-        arm_col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+        arm_line = ct_frontend_lex_lex_tokline(_self->lex);
+        arm_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
         variant = (-1);
         bind_head = (-1);
         pushed = 0;
@@ -1956,11 +1960,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
         arm_wild = ((frontend_parse_g_pat.ngrp == 1) && (frontend_parse_g_pat.grp[0].root_form == PAT_WILD));
         if (seen_wild)         {
             if (arm_wild)             {
-                return ct_tool_diag_ct_sem_error(arm_line, arm_col, "duplicate wildcard match arm", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "duplicate wildcard match arm", _self->mem->path);
             }
-            return ct_tool_diag_ct_sem_error(arm_line, arm_col, "a wildcard match arm must be the last arm", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "a wildcard match arm must be the last arm", _self->mem->path);
         }
-        if (ct_pat_bind_finish(_self, arm_line, arm_col) != 0)         {
+        if (ct_pat_bind_finish(_self, ct_runtime_text_pos_new(arm_line, arm_col)) != 0)         {
             return (-1);
         }
         if (_self->__frontend_parse_stmtmatch_vptr->pat_commit(_self) != 0)         {
@@ -1968,7 +1972,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
         }
         pushed = 1;
         bind_head = frontend_parse_g_pat.bind_head;
-        guarded = ((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "if"));
+        guarded = ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "if"));
         if ((!guarded))         {
             for (ngi = 0; ngi < frontend_parse_g_pat.ngrp; ngi++)             {
                 int v = ct_pat_group_variant(ngi);
@@ -1978,7 +1982,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                 if (covered[v])                 {
                     snprintf(msg, sizeof(msg), "duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                    return ct_tool_diag_ct_sem_error(arm_line, arm_col, msg, _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), msg, _self->mem->path);
                 }
                 covered[v] = 1;
                 ncov++;
@@ -2025,7 +2029,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
         block_form = 0;
         yline = arm_line;
         ycol = arm_col;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")))         {
             block_form = 1;
             int q;
             int last;
@@ -2039,8 +2043,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                 return (-1);
             }
             deferring = 0;
-            for (q = _self->arena->nodes[body].a; q >= 0; q = _self->arena->nodes[q].next)             {
-                if (((_self->arena->nodes[q].kind == N_DEFER_RUN) || (_self->arena->nodes[q].kind == N_DELETE)))                 {
+            for (q = (*ct_runtime_arena_arena_node(_self->arena, body)).a; q >= 0; q = (*ct_runtime_arena_arena_node(_self->arena, q)).next)             {
+                if ((((*ct_runtime_arena_arena_node(_self->arena, q)).kind == N_DEFER_RUN) || ((*ct_runtime_arena_arena_node(_self->arena, q)).kind == N_DELETE)))                 {
                     deferring = 1;
                 }
             }
@@ -2048,7 +2052,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                 if (pushed)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 }
-                return ct_tool_diag_ct_sem_error(arm_line, arm_col, "defer / own is not supported inside an expression-match arm", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "defer / own is not supported inside an expression-match arm", _self->mem->path);
             }
             if (_self->last_yield_count > 0)             {
                 yexpr = _self->last_yield_expr;
@@ -2059,23 +2063,23 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
             }
             else             {
                 last = (-1);
-                for (q = _self->arena->nodes[body].a; q >= 0; q = _self->arena->nodes[q].next)                 {
+                for (q = (*ct_runtime_arena_arena_node(_self->arena, body)).a; q >= 0; q = (*ct_runtime_arena_arena_node(_self->arena, q)).next)                 {
                     last = q;
                 }
-                if (((last >= 0) && (((_self->arena->nodes[last].kind == N_RET) || (_self->arena->nodes[last].kind == N_BREAK)) || (_self->arena->nodes[last].kind == N_CONT))))                 {
+                if (((last >= 0) && ((((*ct_runtime_arena_arena_node(_self->arena, last)).kind == N_RET) || ((*ct_runtime_arena_arena_node(_self->arena, last)).kind == N_BREAK)) || ((*ct_runtime_arena_arena_node(_self->arena, last)).kind == N_CONT))))                 {
                     yexpr = (-1);
                 }
                 else                 {
                     if (pushed)                     {
                         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                     }
-                    return ct_tool_diag_ct_sem_error(arm_line, arm_col, "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')", _self->mem->path);
                 }
             }
         }
         else         {
-            yline = _self->lex->tokline;
-            ycol = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+            yline = ct_frontend_lex_lex_tokline(_self->lex);
+            ycol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
             _self->ex->assign_ok = 1;
             _self->ex->try_ban++;
             yexpr = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
@@ -2095,7 +2099,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                         if (pushed)                         {
                             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                         }
-                        return ct_tool_diag_ct_sem_error(yline, ycol, "cannot determine the type yielded by this match arm", _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yline, ycol), "cannot determine the type yielded by this match arm", _self->mem->path);
                     }
                 }
                 ytyped = 1;
@@ -2107,7 +2111,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                 }
                 return (-1);
             }
-            _self->arena->nodes[body].a = (-1);
+            (*ct_runtime_arena_arena_node(_self->arena, body)).a = (-1);
         }
         asg = (-1);
         if (yexpr >= 0)         {
@@ -2115,7 +2119,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                 if (pushed)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 }
-                return ct_tool_diag_ct_sem_error(yline, ycol, "cannot determine the type yielded by this match arm", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yline, ycol), "cannot determine the type yielded by this match arm", _self->mem->path);
             }
             ykey = ct_frontend_parse_match_expr_type_key_text(ytype);
             if ((!ykey))             {
@@ -2135,7 +2139,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                     }
                     snprintf(msg, sizeof(msg), "match arm yields '%s', but an earlier arm yields '%s'", ytype, rtype);
-                    return ct_tool_diag_ct_sem_error(arm_line, arm_col, msg, _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), msg, _self->mem->path);
                 }
             }
             {
@@ -2149,29 +2153,29 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                     }
                     return (-1);
                 }
-                _self->arena->nodes[tv].text2 = ct_runtime_text_ct_intern("_ct_mres");
-                if ((!_self->arena->nodes[tv].text2))                 {
+                (*ct_runtime_arena_arena_node(_self->arena, tv)).text2 = ct_runtime_text_ct_intern("_ct_mres");
+                if ((!(*ct_runtime_arena_arena_node(_self->arena, tv)).text2))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                _self->arena->nodes[tv].line = yline;
-                _self->arena->nodes[tv].num = ycol;
-                _self->arena->nodes[asg].a = tv;
-                _self->arena->nodes[asg].b = yexpr;
-                _self->arena->nodes[asg].text = ct_runtime_text_ct_intern(ytype);
-                if ((!_self->arena->nodes[asg].text))                 {
+                (*ct_runtime_arena_arena_node(_self->arena, tv)).line = yline;
+                (*ct_runtime_arena_arena_node(_self->arena, tv)).num = ycol;
+                (*ct_runtime_arena_arena_node(_self->arena, asg)).a = tv;
+                (*ct_runtime_arena_arena_node(_self->arena, asg)).b = yexpr;
+                (*ct_runtime_arena_arena_node(_self->arena, asg)).text = ct_runtime_text_ct_intern(ytype);
+                if ((!(*ct_runtime_arena_arena_node(_self->arena, asg)).text))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                _self->arena->nodes[asg].line = yline;
-                _self->arena->nodes[asg].num = ycol;
+                (*ct_runtime_arena_arena_node(_self->arena, asg)).line = yline;
+                (*ct_runtime_arena_arena_node(_self->arena, asg)).num = ycol;
                 last = (-1);
-                for (i = _self->arena->nodes[body].a; i >= 0; i = _self->arena->nodes[i].next)                 {
+                for (i = (*ct_runtime_arena_arena_node(_self->arena, body)).a; i >= 0; i = (*ct_runtime_arena_arena_node(_self->arena, i)).next)                 {
                     last = i;
                 }
                 if (last < 0)                 {
-                    _self->arena->nodes[body].a = asg;
+                    (*ct_runtime_arena_arena_node(_self->arena, body)).a = asg;
                 }
                 else                 {
-                    _self->arena->nodes[last].next = asg;
+                    (*ct_runtime_arena_arena_node(_self->arena, last)).next = asg;
                 }
             }
         }
@@ -2182,25 +2186,25 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
             }
             return (-1);
         }
-        _self->arena->nodes[arm].aux = ((((variant < 0) && arm_wild) ? 1 : 0) | 2);
-        _self->arena->nodes[arm].num = variant;
-        _self->arena->nodes[arm].a = bind_head;
-        _self->arena->nodes[arm].b = body;
-        _self->arena->nodes[arm].c = asg;
-        _self->arena->nodes[arm].line = arm_line;
-        _self->arena->nodes[arm].attr = arm_col;
-        _self->arena->nodes[arm].d = guard;
-        _self->arena->nodes[arm].text4 = arm_conds;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).aux = ((((variant < 0) && arm_wild) ? 1 : 0) | 2);
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).num = variant;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).a = bind_head;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).b = body;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).c = asg;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).line = arm_line;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).attr = arm_col;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).d = guard;
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).text4 = arm_conds;
         if (variant >= 0)         {
-            _self->arena->nodes[arm].text = ct_runtime_text_ct_intern(adts[adt].variants[variant].name);
-            _self->arena->nodes[arm].text3 = ct_runtime_text_ct_intern(adts[adt].full);
+            (*ct_runtime_arena_arena_node(_self->arena, arm)).text = ct_runtime_text_ct_intern(adts[adt].variants[variant].name);
+            (*ct_runtime_arena_arena_node(_self->arena, arm)).text3 = ct_runtime_text_ct_intern(adts[adt].full);
         }
         else         {
-            _self->arena->nodes[arm].text = ct_runtime_text_ct_intern(tname);
-            _self->arena->nodes[arm].text3 = ct_runtime_text_ct_intern(adts[adt].full);
+            (*ct_runtime_arena_arena_node(_self->arena, arm)).text = ct_runtime_text_ct_intern(tname);
+            (*ct_runtime_arena_arena_node(_self->arena, arm)).text3 = ct_runtime_text_ct_intern(adts[adt].full);
         }
-        _self->arena->nodes[arm].text2 = arm_sig;
-        if (((((!_self->arena->nodes[arm].text) || (!_self->arena->nodes[arm].text2)) || (!_self->arena->nodes[arm].text3)) || (!_self->arena->nodes[arm].text4)))         {
+        (*ct_runtime_arena_arena_node(_self->arena, arm)).text2 = arm_sig;
+        if (((((!(*ct_runtime_arena_arena_node(_self->arena, arm)).text) || (!(*ct_runtime_arena_arena_node(_self->arena, arm)).text2)) || (!(*ct_runtime_arena_arena_node(_self->arena, arm)).text3)) || (!(*ct_runtime_arena_arena_node(_self->arena, arm)).text4)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         if (pushed)         {
@@ -2210,14 +2214,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
             arms = arm;
         }
         else         {
-            _self->arena->nodes[tail].next = arm;
+            (*ct_runtime_arena_arena_node(_self->arena, tail)).next = arm;
         }
         tail = arm;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ",")))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             continue;
         }
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))         {
             break;
         }
         if (block_form)         {
@@ -2228,12 +2232,12 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "}") != 0)     {
         return (-1);
     }
-    _self->arena->nodes[s].b = arms;
+    (*ct_runtime_arena_arena_node(_self->arena, s)).b = arms;
     if ((!have_type))     {
-        return ct_tool_diag_ct_sem_error(line, col, "an expression match needs at least one arm that yields a value", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "an expression match needs at least one arm that yields a value", _self->mem->path);
     }
-    _self->arena->nodes[s].text2 = rtype;
-    if ((!_self->arena->nodes[s].text2))     {
+    (*ct_runtime_arena_arena_node(_self->arena, s)).text2 = rtype;
+    if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     if ((!seen_wild))     {
@@ -2247,13 +2251,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
             else             {
                 snprintf(msg, sizeof(msg), "match does not cover variant '%s.%s'"" (add the arm or write '_ => { … }')", adts[adt].name, adts[adt].variants[i].name);
             }
-            return ct_tool_diag_ct_sem_error(line, col, msg, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msg, _self->mem->path);
         }
     }
     else     {
         if (((_self->ex->types_mode && (*_self->ex->types_mode)) && (ncov == adts[adt].nvariants)))         {
             snprintf(msg, sizeof(msg), "match covers every variant of '%s'; the wildcard arm is unnecessary", adts[adt].name);
-            if (ct_tool_diag_ct_type_warn(line, col, "", msg, _self->mem->path) != 0)             {
+            if (ct_tool_diag_ct_type_warn(ct_runtime_text_pos_new(line, col), "", msg, _self->mem->path) != 0)             {
                 return (-1);
             }
         }
@@ -2275,7 +2279,7 @@ const struct frontend_parse_StmtMatch_vtbl ct_frontend_parse_Stmt_frontend_parse
     .parse_match_expr = ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr
 };
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:119 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:120 */
 const char * ct_frontend_parse_match_expr_type_key_text(const char * in) {
     const char * k;
     k = ct_frontend_type_type_key_text(in);
@@ -2297,7 +2301,7 @@ const char * ct_frontend_parse_match_expr_type_key_text(const char * in) {
     }
     return ct_runtime_text_ct_intern(k);
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:209 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:210 */
 static __attribute__((unused)) int ct_pat_buf_put(char * * buf, int * len, int * cap, const char * s) {
     int n;
     int need;
@@ -2325,7 +2329,7 @@ static __attribute__((unused)) int ct_pat_buf_put(char * * buf, int * len, int *
     (*buf)[(*len)] = 0;
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:231 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:232 */
 static __attribute__((unused)) void ct_pat_group_clear(struct frontend_parse_PatGroup * g) {
     free(g->conds);
     free(g->sig);
@@ -2342,7 +2346,7 @@ static __attribute__((unused)) void ct_pat_group_clear(struct frontend_parse_Pat
     g->root_form = 0;
     g->root_variant = (-1);
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:249 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:250 */
 static __attribute__((unused)) void ct_pat_groups_clear(struct frontend_parse_PatGroup * grp, int n) {
     int i;
     if ((!grp))     {
@@ -2353,7 +2357,7 @@ static __attribute__((unused)) void ct_pat_groups_clear(struct frontend_parse_Pa
     }
     free(grp);
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:258 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:259 */
 static __attribute__((unused)) int ct_pat_group_init(struct frontend_parse_PatGroup * g) {
     g->conds = (char *)(0);
     g->condlen = 0;
@@ -2374,7 +2378,7 @@ static __attribute__((unused)) int ct_pat_group_init(struct frontend_parse_PatGr
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:277 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:278 */
 static __attribute__((unused)) int ct_pat_groups_alloc(int n, struct frontend_parse_PatGroup * * out) {
     struct frontend_parse_PatGroup * g;
     int i;
@@ -2394,7 +2398,7 @@ static __attribute__((unused)) int ct_pat_groups_alloc(int n, struct frontend_pa
     (*out) = g;
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:291 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:292 */
 static __attribute__((unused)) int ct_pat_group_copy(struct frontend_parse_PatGroup * dst, const struct frontend_parse_PatGroup * src) {
     dst->conds = (char *)(0);
     dst->condlen = 0;
@@ -2424,7 +2428,7 @@ static __attribute__((unused)) int ct_pat_group_copy(struct frontend_parse_PatGr
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:321 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:322 */
 static __attribute__((unused)) int ct_pat_groups_copy(struct frontend_parse_PatGroup * * out, int * nout, const struct frontend_parse_PatGroup * src, int n) {
     struct frontend_parse_PatGroup * g;
     int i;
@@ -2445,7 +2449,7 @@ static __attribute__((unused)) int ct_pat_groups_copy(struct frontend_parse_PatG
     (*nout) = n;
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:342 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:343 */
 static __attribute__((unused)) int ct_pat_groups_append(struct frontend_parse_PatGroup * * acc, int * nacc, const struct frontend_parse_PatGroup * src, int n) {
     struct frontend_parse_PatGroup * grown;
     int i;
@@ -2470,7 +2474,7 @@ static __attribute__((unused)) int ct_pat_groups_append(struct frontend_parse_Pa
     (*nacc) = (base + n);
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:367 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:368 */
 static __attribute__((unused)) int ct_pat_cond_add(const char * row) {
     int i;
     for (i = 0; i < frontend_parse_g_pat.ngrp; i++)     {
@@ -2480,7 +2484,7 @@ static __attribute__((unused)) int ct_pat_cond_add(const char * row) {
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:378 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:379 */
 static __attribute__((unused)) int ct_pat_sig_add(const char * s) {
     int i;
     for (i = 0; i < frontend_parse_g_pat.ngrp; i++)     {
@@ -2490,7 +2494,7 @@ static __attribute__((unused)) int ct_pat_sig_add(const char * s) {
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:389 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:390 */
 static __attribute__((unused)) void ct_pat_root_set(int form, int variant) {
     int i;
     for (i = 0; i < frontend_parse_g_pat.ngrp; i++)     {
@@ -2498,7 +2502,7 @@ static __attribute__((unused)) void ct_pat_root_set(int form, int variant) {
         frontend_parse_g_pat.grp[i].root_variant = variant;
     }
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:401 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:402 */
 static __attribute__((unused)) int ct_pat_group_bind_add(const char * name, const char * type, const char * path) {
     int i;
     int j;
@@ -2530,7 +2534,7 @@ static __attribute__((unused)) int ct_pat_group_bind_add(const char * name, cons
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:432 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:433 */
 static __attribute__((unused)) int ct_pat_cond_bind_ok(struct frontend_sym_Symbols * sym, const char * type) {
     const char * r;
     if (ct_pat_int_base(type))     {
@@ -2542,8 +2546,8 @@ static __attribute__((unused)) int ct_pat_cond_bind_ok(struct frontend_sym_Symbo
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:447 */
-static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt * self, int line, int col) {
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:448 */
+static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt * self, struct runtime_text_Pos srcpos) {
     char msgbuf[3 * MAX_TEXT];
     struct frontend_parse_PatGroup * ref;
     int i;
@@ -2573,11 +2577,11 @@ static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt
             }
             if (found < 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "or-pattern alternatives bind different names ('%s' is missing)", nm);
-                return ct_tool_diag_ct_sem_error(line, col, msgbuf, self->mem->path);
+                return ct_tool_diag_ct_sem_error(srcpos, msgbuf, self->mem->path);
             }
             if (strcmp(g->binds[found].type, ty) != 0)             {
                 snprintf(msgbuf, sizeof(msgbuf), "or-pattern alternatives bind '%s' as different types ('%s' and '%s')", nm, ty, g->binds[found].type);
-                return ct_tool_diag_ct_sem_error(line, col, msgbuf, self->mem->path);
+                return ct_tool_diag_ct_sem_error(srcpos, msgbuf, self->mem->path);
             }
             if (strcmp(g->binds[found].path, path) != 0)             {
                 same = 0;
@@ -2596,7 +2600,7 @@ static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt
                 }
                 if ((!inref))                 {
                     snprintf(msgbuf, sizeof(msgbuf), "or-pattern alternatives bind different names ('%s' is missing)", g->binds[j].name);
-                    return ct_tool_diag_ct_sem_error(line, col, msgbuf, self->mem->path);
+                    return ct_tool_diag_ct_sem_error(srcpos, msgbuf, self->mem->path);
                 }
             }
         }
@@ -2606,7 +2610,7 @@ static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt
             int ecap;
             if ((!ct_pat_cond_bind_ok(self->sym, ty)))             {
                 snprintf(msgbuf, sizeof(msgbuf), "an or-pattern cannot bind '%s' of type '%s' at different offsets"" (S5: integer payloads only)", nm, ty);
-                return ct_tool_diag_ct_sem_error(line, col, msgbuf, self->mem->path);
+                return ct_tool_diag_ct_sem_error(srcpos, msgbuf, self->mem->path);
             }
             enc = (char *)(0);
             elen = 0;
@@ -2662,7 +2666,7 @@ static __attribute__((unused)) int ct_pat_bind_finish(struct frontend_parse_Stmt
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:562 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:563 */
 static __attribute__((unused)) int ct_pat_group_variant(int gi) {
     struct frontend_parse_PatGroup * g;
     if (((gi < 0) || (gi >= frontend_parse_g_pat.ngrp)))     {
@@ -2677,7 +2681,7 @@ static __attribute__((unused)) int ct_pat_group_variant(int gi) {
     }
     return g->root_variant;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:574 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:575 */
 static __attribute__((unused)) int ct_pat_group_mention(int gi) {
     struct frontend_parse_PatGroup * g;
     if (((gi < 0) || (gi >= frontend_parse_g_pat.ngrp)))     {
@@ -2689,7 +2693,7 @@ static __attribute__((unused)) int ct_pat_group_mention(int gi) {
     }
     return g->root_variant;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:585 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:586 */
 static __attribute__((unused)) int ct_pat_group_catch(int gi) {
     struct frontend_parse_PatGroup * g;
     if (((gi < 0) || (gi >= frontend_parse_g_pat.ngrp)))     {
@@ -2704,7 +2708,7 @@ static __attribute__((unused)) int ct_pat_group_catch(int gi) {
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:602 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:603 */
 static __attribute__((unused)) int ct_pat_arm_finish(int * arm_num) {
     struct frontend_parse_PatGroup * grp;
     char * out;
@@ -2793,7 +2797,7 @@ static __attribute__((unused)) int ct_pat_arm_finish(int * arm_num) {
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:673 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:674 */
 static __attribute__((unused)) int ct_pat_char_value(const char * p, int len) {
     char c;
     if ((((len < 3) || (p[0] != '\'')) || (p[(len - 1)] != '\'')))     {
@@ -2841,7 +2845,7 @@ static __attribute__((unused)) int ct_pat_char_value(const char * p, int len) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:699 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:700 */
 static __attribute__((unused)) int ct_pat_int_base(const char * b) {
     static const char * names[] = {
         "int", "char", "bool", "_Bool", "short", "long", "signed",

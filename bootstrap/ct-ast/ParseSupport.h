@@ -10,6 +10,7 @@
 
 #include "Memory.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "TypeInfer.h"
@@ -18,6 +19,7 @@
 #include "Intern.h"
 #include "Diag.h"
 #include "Sh.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -34,6 +36,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -88,6 +91,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -242,7 +247,7 @@ struct tool_driver_Driver;
 struct frontend_parse_SupportOps_vtbl {
     int (*fail)(void *, const char *);
     int (*fail_at)(void *, int, const char *);
-    int (*fail_at_col)(void *, int, int, const char *);
+    int (*fail_at_col)(void *, struct runtime_text_Pos, const char *);
     int (*fail_driver)(void *, const char *);
     int (*report)(void *);
     void (*lex_next)(void *);
@@ -261,13 +266,13 @@ struct frontend_parse_SupportOps_vtbl {
     int (*method_trait)(void *, const char *, const char *, char *, int);
     int (*method_trait_amb)(void *, const char *, const char *, const char *, char *, int);
     const char * (*method_trait_amb_text)(void *, const char *, const char *, const char *);
-    int (*arity_warn)(void *, int, int, const char *, const char *);
-    int (*type_warn)(void *, int, int, const char *, const char *);
-    int (*amb_warn)(void *, int, int, const char *, const char *);
+    int (*arity_warn)(void *, struct runtime_text_Pos, const char *, const char *);
+    int (*type_warn)(void *, struct runtime_text_Pos, const char *, const char *);
+    int (*amb_warn)(void *, struct runtime_text_Pos, const char *, const char *);
     int (*ns_decl_name)(void *, const char *, char *, int);
     const char * (*ns_decl_text)(void *, const char *);
     int (*decl_name_check)(void *, const char *);
-    int (*opaque_value_check)(void *, const char *, int, int);
+    int (*opaque_value_check)(void *, const char *, struct runtime_text_Pos);
     int (*claim_type_name)(void *, const char *, const char *, int);
     int (*claim_value_name)(void *, const char *, const char *, int);
     int (*resolve_type)(void *, const char *, char *, int);
@@ -294,12 +299,12 @@ struct frontend_parse_SupportOps_vtbl {
     int (*str_handle_kind)(void *, const char *);
     int (*str_escape_class)(void *, int);
     int (*str_escape_class_at)(void *, int, int);
-    int (*str_store_warn)(void *, int, const char *, int, int);
+    int (*str_store_warn)(void *, int, const char *, struct runtime_text_Pos);
     int (*iface_src_local)(void *, int, int *);
     int (*iface_dst_class)(void *, int, int, int);
     int (*var_scope_index)(void *, int);
     int (*allow_escape_marker)(void *, int);
-    int (*iface_escape_warn)(void *, int, int, int, int, int);
+    int (*iface_escape_warn)(void *, int, int, int, struct runtime_text_Pos);
     int (*ensure_raw)(void *, int);
     int (*init_raw)(void *, char * *);
     int (*raw_method_call)(void *, const char *);
@@ -320,6 +325,7 @@ extern const struct frontend_parse_SupportOps_vtbl ct_frontend_parse_ParseSuppor
 struct frontend_parse_ParseSupport {
     struct runtime_arena_Arena * arena;
     struct frontend_lex_Lexer * lex;
+    struct frontend_lex_TokenStream stream;
     struct frontend_sym_Symbols * sym;
     struct frontend_type_TypeCheck * ty;
     struct backend_mem_Memory * mem;

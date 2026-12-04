@@ -12,6 +12,7 @@
 
 #include "Intern.h"
 #include "LModuleTypes.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -28,6 +29,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -82,6 +84,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -267,9 +271,9 @@ struct backend_lir_LModule * ct_backend_lir_lmod_get(void);
 void ct_backend_lir_lmod_reset(struct backend_lir_LModule *);
 int ct_backend_lir_lmod_type(struct backend_lir_LModule *, const char *);
 const char * ct_backend_lir_lmod_cspell(struct backend_lir_LModule *, int);
-int ct_backend_lir_lmod_new_expr(struct backend_lir_LModule *, int, int, int, int);
+int ct_backend_lir_lmod_new_expr(struct backend_lir_LModule *, int, int, struct runtime_text_Pos);
 int ct_backend_lir_lmod_expr_add_kid(struct backend_lir_LModule *, int, int);
-int ct_backend_lir_lmod_new_stmt(struct backend_lir_LModule *, int, int, int, int);
+int ct_backend_lir_lmod_new_stmt(struct backend_lir_LModule *, int, int, struct runtime_text_Pos);
 int ct_backend_lir_lmod_stmt_add_kid(struct backend_lir_LModule *, int, int);
 int ct_backend_lir_lmod_stmt_add_cleanup(struct backend_lir_LModule *, int, int);
 int ct_backend_lir_lmod_new_block(struct backend_lir_LModule *, int, int, int);
@@ -283,7 +287,7 @@ int ct_backend_lir_lmod_new_temp(struct backend_lir_LModule *, int, int, int);
 int ct_backend_lir_lmod_new_rawc(struct backend_lir_LModule *, int, int, const char *);
 int ct_backend_lir_lmod_add_header(struct backend_lir_LModule *, const char *);
 int ct_backend_lir_lmod_new_scope(struct backend_lir_LModule *, int, int);
-int ct_backend_lir_lmod_scope_add_cleanup(struct backend_lir_LModule *, int, int, int, int, int, int, int);
+int ct_backend_lir_lmod_scope_add_cleanup(struct backend_lir_LModule *, int, int, int, int, int, struct runtime_text_Pos);
 int ct_backend_lir_lmod_add_decl(struct backend_lir_LModule *, int);
 void ct_backend_lir_lmod_report(struct backend_lir_LModule *, const char *);
 void ct_backend_lir_lmod_report_printed(struct backend_lir_LModule *);

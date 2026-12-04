@@ -26,6 +26,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -80,6 +81,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -251,8 +254,8 @@ int ct_backend_emit_sb_life_needs_handle_guard(const char * prefix) {
 /* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:54 */
 int ct_backend_emit_impl_writes(struct runtime_arena_Arena * arena, int node, const char * name) {
     int m;
-    for (m = arena->nodes[node].a; m >= 0; m = arena->nodes[m].next)     {
-        if (strcmp(arena->nodes[m].text2, name) == 0)         {
+    for (m = (*ct_runtime_arena_arena_node(arena, node)).a; m >= 0; m = (*ct_runtime_arena_arena_node(arena, m)).next)     {
+        if (strcmp((*ct_runtime_arena_arena_node(arena, m)).text2, name) == 0)         {
             return 1;
         }
     }
@@ -261,8 +264,8 @@ int ct_backend_emit_impl_writes(struct runtime_arena_Arena * arena, int node, co
 /* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:62 */
 int ct_backend_emit_impl_exists_anywhere(struct runtime_arena_Arena * arena, int si, const char * tname) {
     int n;
-    for (n = 0; n < arena->nnode; n++)     {
-        if ((((arena->nodes[n].kind == N_IMPL) && (arena->nodes[n].aux == si)) && (strcmp(arena->nodes[n].text2, tname) == 0)))         {
+    for (n = 0; n < ct_runtime_arena_arena_nnode(arena); n++)     {
+        if (((((*ct_runtime_arena_arena_node(arena, n)).kind == N_IMPL) && ((*ct_runtime_arena_arena_node(arena, n)).aux == si)) && (strcmp((*ct_runtime_arena_arena_node(arena, n)).text2, tname) == 0)))         {
             return 1;
         }
     }
@@ -270,37 +273,37 @@ int ct_backend_emit_impl_exists_anywhere(struct runtime_arena_Arena * arena, int
 }
 /* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:71 */
 const char * ct_backend_emit_default_missing_field_text(struct runtime_arena_Arena * arena, int n, struct frontend_sym_Symbols * sym, int si) {
-    for (; n >= 0; n = arena->nodes[n].next)     {
-        if (((arena->nodes[n].kind == N_ARROW) && (arena->nodes[n].a >= 0)))         {
-            int r = arena->nodes[n].a;
-            if (((arena->nodes[r].kind == N_VAR) && (strcmp(arena->nodes[r].text2, "self") == 0)))             {
+    for (; n >= 0; n = (*ct_runtime_arena_arena_node(arena, n)).next)     {
+        if ((((*ct_runtime_arena_arena_node(arena, n)).kind == N_ARROW) && ((*ct_runtime_arena_arena_node(arena, n)).a >= 0)))         {
+            int r = (*ct_runtime_arena_arena_node(arena, n)).a;
+            if ((((*ct_runtime_arena_arena_node(arena, r)).kind == N_VAR) && (strcmp((*ct_runtime_arena_arena_node(arena, r)).text2, "self") == 0)))             {
                 int fi;
                 int found = 0;
                 for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(sym, si)->nfields; fi++)                 {
-                    if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(sym, si, fi)->name, arena->nodes[n].text2) == 0)                     {
+                    if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(sym, si, fi)->name, (*ct_runtime_arena_arena_node(arena, n)).text2) == 0)                     {
                         found = 1;
                     }
                 }
                 if ((!found))                 {
-                    return arena->nodes[n].text2;
+                    return (*ct_runtime_arena_arena_node(arena, n)).text2;
                 }
             }
         }
         {
             const char * hit;
-            hit = ct_backend_emit_default_missing_field_text(arena, arena->nodes[n].a, sym, si);
+            hit = ct_backend_emit_default_missing_field_text(arena, (*ct_runtime_arena_arena_node(arena, n)).a, sym, si);
             if (hit)             {
                 return hit;
             }
-            hit = ct_backend_emit_default_missing_field_text(arena, arena->nodes[n].b, sym, si);
+            hit = ct_backend_emit_default_missing_field_text(arena, (*ct_runtime_arena_arena_node(arena, n)).b, sym, si);
             if (hit)             {
                 return hit;
             }
-            hit = ct_backend_emit_default_missing_field_text(arena, arena->nodes[n].c, sym, si);
+            hit = ct_backend_emit_default_missing_field_text(arena, (*ct_runtime_arena_arena_node(arena, n)).c, sym, si);
             if (hit)             {
                 return hit;
             }
-            hit = ct_backend_emit_default_missing_field_text(arena, arena->nodes[n].d, sym, si);
+            hit = ct_backend_emit_default_missing_field_text(arena, (*ct_runtime_arena_arena_node(arena, n)).d, sym, si);
             if (hit)             {
                 return hit;
             }

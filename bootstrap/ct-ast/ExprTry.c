@@ -105,6 +105,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -159,6 +160,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -330,46 +333,46 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry
     const char * ssuf_ptr;
     int ssuf_len;
     int r;
-    sp = _self->lex->pos;
-    sbol = _self->lex->bol;
-    stok = _self->lex->tok;
-    snum = _self->lex->toknum;
-    sline = _self->lex->line;
-    stokline = _self->lex->tokline;
-    sstart = _self->lex->tokstart;
-    slstart = _self->lex->lstart;
-    sfloat = _self->lex->tokfloat;
-    strunc = _self->lex->toktrunc;
-    stext_ptr = _self->lex->tokstr.ptr;
-    stext_len = _self->lex->tokstr.len;
-    ssuf_ptr = _self->lex->toksuffix.ptr;
-    ssuf_len = _self->lex->toksuffix.len;
+    sp = ct_frontend_lex_lex_pos(_self->lex);
+    sbol = ct_frontend_lex_lex_bol(_self->lex);
+    stok = ct_frontend_lex_lex_tok(_self->lex);
+    snum = ct_frontend_lex_lex_toknum(_self->lex);
+    sline = ct_frontend_lex_lex_line(_self->lex);
+    stokline = ct_frontend_lex_lex_tokline(_self->lex);
+    sstart = ct_frontend_lex_lex_tokstart(_self->lex);
+    slstart = ct_frontend_lex_lex_lstart(_self->lex);
+    sfloat = ct_frontend_lex_lex_tokfloat(_self->lex);
+    strunc = ct_frontend_lex_lex_toktrunc(_self->lex);
+    stext_ptr = ct_frontend_lex_lex_tokstr_ptr(_self->lex);
+    stext_len = ct_frontend_lex_lex_tokstr_len(_self->lex);
+    ssuf_ptr = ct_frontend_lex_lex_toksuffix_ptr(_self->lex);
+    ssuf_len = ct_frontend_lex_lex_toksuffix_len(_self->lex);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     r = 1;
-    if ((((_self->lex->tok == T_ID) || (_self->lex->tok == T_NUM)) || (_self->lex->tok == T_STR)))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) || (ct_frontend_lex_lex_tok(_self->lex) == T_NUM)) || (ct_frontend_lex_lex_tok(_self->lex) == T_STR)))     {
         r = 0;
     }
     else     {
-        if (_self->lex->tok == T_PUNCT)         {
-            if ((((((((((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "-")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "!")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "~")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "&")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "*")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "++")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "--")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "&&")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "||")))             {
+        if (ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT)         {
+            if ((((((((((ct_frontend_lex_lex_tok_is(_self->lex, "(") || ct_frontend_lex_lex_tok_is(_self->lex, "-")) || ct_frontend_lex_lex_tok_is(_self->lex, "!")) || ct_frontend_lex_lex_tok_is(_self->lex, "~")) || ct_frontend_lex_lex_tok_is(_self->lex, "&")) || ct_frontend_lex_lex_tok_is(_self->lex, "*")) || ct_frontend_lex_lex_tok_is(_self->lex, "++")) || ct_frontend_lex_lex_tok_is(_self->lex, "--")) || ct_frontend_lex_lex_tok_is(_self->lex, "&&")) || ct_frontend_lex_lex_tok_is(_self->lex, "||")))             {
                 r = 0;
             }
         }
     }
-    _self->lex->pos = sp;
-    _self->lex->bol = sbol;
-    _self->lex->tok = stok;
-    _self->lex->toknum = snum;
-    _self->lex->line = sline;
-    _self->lex->tokline = stokline;
-    _self->lex->tokstart = sstart;
-    _self->lex->lstart = slstart;
-    _self->lex->tokfloat = sfloat;
-    _self->lex->toktrunc = strunc;
-    _self->lex->tokstr.ptr = stext_ptr;
-    _self->lex->tokstr.len = stext_len;
-    _self->lex->toksuffix.ptr = ssuf_ptr;
-    _self->lex->toksuffix.len = ssuf_len;
+    ct_frontend_lex_lex_set_pos(_self->lex, sp);
+    ct_frontend_lex_lex_set_bol(_self->lex, sbol);
+    ct_frontend_lex_lex_set_tok(_self->lex, stok);
+    ct_frontend_lex_lex_set_toknum(_self->lex, snum);
+    ct_frontend_lex_lex_set_line(_self->lex, sline);
+    ct_frontend_lex_lex_set_tokline(_self->lex, stokline);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, sstart);
+    ct_frontend_lex_lex_set_lstart(_self->lex, slstart);
+    ct_frontend_lex_lex_set_tokfloat(_self->lex, sfloat);
+    ct_frontend_lex_lex_set_toktrunc(_self->lex, strunc);
+    ct_frontend_lex_lex_set_tokstr_ptr(_self->lex, stext_ptr);
+    ct_frontend_lex_lex_set_tokstr_len(_self->lex, stext_len);
+    ct_frontend_lex_lex_set_toksuffix_ptr(_self->lex, ssuf_ptr);
+    ct_frontend_lex_lex_set_toksuffix_len(_self->lex, ssuf_len);
     return r;
 }
 

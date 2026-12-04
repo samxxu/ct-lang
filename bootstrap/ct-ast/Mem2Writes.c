@@ -34,6 +34,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -88,6 +89,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -329,7 +332,7 @@ static __attribute__((unused)) int ct_mem2_param_node(struct runtime_arena_Arena
     p = params;
     i = 0;
     while (((p > 0) && (i < idx)))     {
-        p = ar->nodes[p].next;
+        p = (*ct_runtime_arena_arena_node(ar, p)).next;
         i++;
     }
     return ((p > 0) ? p : (-1));
@@ -341,13 +344,13 @@ static __attribute__((unused)) int ct_mem2_fn_params(struct runtime_arena_Arena 
         return (-1);
     }
     body = ct_frontend_sym_sym_fn_at(sym, fi)->body;
-    if (((body < 0) || (body >= ar->nnode)))     {
+    if (((body < 0) || (body >= ct_runtime_arena_arena_nnode(ar))))     {
         return (-1);
     }
-    if (ar->nodes[body].kind != 3)     {
+    if ((*ct_runtime_arena_arena_node(ar, body)).kind != 3)     {
         return (-1);
     }
-    return ar->nodes[body].a;
+    return (*ct_runtime_arena_arena_node(ar, body)).a;
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:150 */
 static __attribute__((unused)) int ct_mem2_param_index(struct runtime_arena_Arena * ar, int params, const char * name) {
@@ -356,10 +359,10 @@ static __attribute__((unused)) int ct_mem2_param_index(struct runtime_arena_Aren
     p = params;
     i = 0;
     while (p > 0)     {
-        if (strcmp(ar->nodes[p].text2, name) == 0)         {
+        if (strcmp((*ct_runtime_arena_arena_node(ar, p)).text2, name) == 0)         {
             return i;
         }
-        p = ar->nodes[p].next;
+        p = (*ct_runtime_arena_arena_node(ar, p)).next;
         i++;
     }
     return (-1);
@@ -368,12 +371,12 @@ static __attribute__((unused)) int ct_mem2_param_index(struct runtime_arena_Aren
 static __attribute__((unused)) int ct_mem2_lhs_escapes(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int lhs) {
     int k;
     int vi;
-    if (((lhs < 0) || (lhs >= ar->nnode)))     {
+    if (((lhs < 0) || (lhs >= ct_runtime_arena_arena_nnode(ar))))     {
         return 0;
     }
-    k = ar->nodes[lhs].kind;
+    k = (*ct_runtime_arena_arena_node(ar, lhs)).kind;
     if (k == N_VAR)     {
-        vi = ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[lhs].text2);
+        vi = ct_frontend_sym_sym_scope_find_var(sym, (*ct_runtime_arena_arena_node(ar, lhs)).text2);
         if (vi < 0)         {
             return 0;
         }
@@ -388,13 +391,13 @@ static __attribute__((unused)) int ct_mem2_container_method(const char * name) {
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:190 */
 static __attribute__((unused)) int ct_mem2_receiver_is_container(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int recv) {
     int vi;
-    if (((recv < 0) || (recv >= ar->nnode)))     {
+    if (((recv < 0) || (recv >= ct_runtime_arena_arena_nnode(ar))))     {
         return 0;
     }
-    if (ar->nodes[recv].kind != N_VAR)     {
+    if ((*ct_runtime_arena_arena_node(ar, recv)).kind != N_VAR)     {
         return 0;
     }
-    vi = ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[recv].text2);
+    vi = ct_frontend_sym_sym_scope_find_var(sym, (*ct_runtime_arena_arena_node(ar, recv)).text2);
     if (vi < 0)     {
         return 0;
     }
@@ -405,8 +408,8 @@ static __attribute__((unused)) void ct_mem2_mark_direct(struct runtime_arena_Are
     if (pnode < 0)     {
         return;
     }
-    if (ar->nodes[pnode].num == 0)     {
-        ar->nodes[pnode].num = (long)(line);
+    if ((*ct_runtime_arena_arena_node(ar, pnode)).num == 0)     {
+        (*ct_runtime_arena_arena_node(ar, pnode)).num = (long)(line);
     }
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:211 */
@@ -426,74 +429,74 @@ int ct_frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct
     if (nstart < 0)     {
         nstart = 0;
     }
-    if (nend > ar->nnode)     {
-        nend = ar->nnode;
+    if (nend > ct_runtime_arena_arena_nnode(ar))     {
+        nend = ct_runtime_arena_arena_nnode(ar);
     }
     for (n = nstart; n < nend; n++)     {
-        k = ar->nodes[n].kind;
+        k = (*ct_runtime_arena_arena_node(ar, n)).kind;
         if (k == N_ASSIGN)         {
-            if (ar->nodes[n].aux != 0)             {
+            if ((*ct_runtime_arena_arena_node(ar, n)).aux != 0)             {
                 continue;
             }
-            rhs = ar->nodes[n].b;
-            if (((rhs < 0) || (rhs >= ar->nnode)))             {
+            rhs = (*ct_runtime_arena_arena_node(ar, n)).b;
+            if (((rhs < 0) || (rhs >= ct_runtime_arena_arena_nnode(ar))))             {
                 continue;
             }
-            if (ar->nodes[rhs].kind != N_VAR)             {
+            if ((*ct_runtime_arena_arena_node(ar, rhs)).kind != N_VAR)             {
                 continue;
             }
-            cparam = ct_mem2_param_index(ar, params, ar->nodes[rhs].text2);
+            cparam = ct_mem2_param_index(ar, params, (*ct_runtime_arena_arena_node(ar, rhs)).text2);
             if (cparam < 0)             {
                 continue;
             }
-            if ((!ct_mem2_lhs_escapes(ar, sym, ar->nodes[n].a)))             {
+            if ((!ct_mem2_lhs_escapes(ar, sym, (*ct_runtime_arena_arena_node(ar, n)).a)))             {
                 continue;
             }
             p = ct_mem2_param_node(ar, params, cparam);
-            ct_mem2_mark_direct(ar, p, (int)(ar->nodes[n].line));
+            ct_mem2_mark_direct(ar, p, (int)((*ct_runtime_arena_arena_node(ar, n)).line));
             continue;
         }
         if (k == N_MCALL)         {
-            if ((!ct_mem2_container_method(ar->nodes[n].text2)))             {
+            if ((!ct_mem2_container_method((*ct_runtime_arena_arena_node(ar, n)).text2)))             {
                 continue;
             }
-            recv = ar->nodes[n].a;
+            recv = (*ct_runtime_arena_arena_node(ar, n)).a;
             if ((!ct_mem2_receiver_is_container(ar, sym, recv)))             {
                 continue;
             }
-            for (arg = ar->nodes[n].b; arg > 0; arg = ar->nodes[arg].next)             {
-                if (ar->nodes[arg].kind != N_VAR)                 {
+            for (arg = (*ct_runtime_arena_arena_node(ar, n)).b; arg > 0; arg = (*ct_runtime_arena_arena_node(ar, arg)).next)             {
+                if ((*ct_runtime_arena_arena_node(ar, arg)).kind != N_VAR)                 {
                     continue;
                 }
-                cparam = ct_mem2_param_index(ar, params, ar->nodes[arg].text2);
+                cparam = ct_mem2_param_index(ar, params, (*ct_runtime_arena_arena_node(ar, arg)).text2);
                 if (cparam < 0)                 {
                     continue;
                 }
                 p = ct_mem2_param_node(ar, params, cparam);
-                ct_mem2_mark_direct(ar, p, (int)(ar->nodes[n].line));
+                ct_mem2_mark_direct(ar, p, (int)((*ct_runtime_arena_arena_node(ar, n)).line));
             }
             continue;
         }
         if (k == N_CALL)         {
-            if (ar->nodes[n].aux != 0)             {
+            if ((*ct_runtime_arena_arena_node(ar, n)).aux != 0)             {
                 continue;
             }
-            callee = ct_frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
+            callee = ct_frontend_sym_sym_fn_find(sym, (*ct_runtime_arena_arena_node(ar, n)).text2);
             if (callee < 0)             {
                 continue;
             }
-            if (ct_mem2_add_call(fi, callee, (int)(ar->nodes[n].line)) != 0)             {
+            if (ct_mem2_add_call(fi, callee, (int)((*ct_runtime_arena_arena_node(ar, n)).line)) != 0)             {
                 return (-1);
             }
             pos = 0;
-            for (arg = ar->nodes[n].a; arg > 0; arg = ar->nodes[arg].next)             {
-                if (ar->nodes[arg].kind == N_CLOSURE)                 {
+            for (arg = (*ct_runtime_arena_arena_node(ar, n)).a; arg > 0; arg = (*ct_runtime_arena_arena_node(ar, arg)).next)             {
+                if ((*ct_runtime_arena_arena_node(ar, arg)).kind == N_CLOSURE)                 {
                     pos += 2;
                     continue;
                 }
-                if (ar->nodes[arg].kind == N_VAR)                 {
-                    cparam = ct_mem2_param_index(ar, params, ar->nodes[arg].text2);
-                    if (((cparam >= 0) && (ct_mem2_add_arg(fi, cparam, callee, pos, (int)(ar->nodes[n].line)) != 0)))                     {
+                if ((*ct_runtime_arena_arena_node(ar, arg)).kind == N_VAR)                 {
+                    cparam = ct_mem2_param_index(ar, params, (*ct_runtime_arena_arena_node(ar, arg)).text2);
+                    if (((cparam >= 0) && (ct_mem2_add_arg(fi, cparam, callee, pos, (int)((*ct_runtime_arena_arena_node(ar, n)).line)) != 0)))                     {
                         return (-1);
                     }
                 }
@@ -539,7 +542,7 @@ int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct f
         if (p < 0)         {
             continue;
         }
-        wline = ar->nodes[p].num;
+        wline = (*ct_runtime_arena_arena_node(ar, p)).num;
         if (wline == 0)         {
             continue;
         }
@@ -548,8 +551,8 @@ int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct f
         if (p < 0)         {
             continue;
         }
-        if (ar->nodes[p].sflags == 0)         {
-            ar->nodes[p].sflags = (int)(wline);
+        if ((*ct_runtime_arena_arena_node(ar, p)).sflags == 0)         {
+            (*ct_runtime_arena_arena_node(ar, p)).sflags = (int)(wline);
         }
     }
     errors = 0;
@@ -577,7 +580,7 @@ int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct f
             if (p < 0)             {
                 continue;
             }
-            if (((ar->nodes[p].num == 0) && (ar->nodes[p].sflags == 0)))             {
+            if ((((*ct_runtime_arena_arena_node(ar, p)).num == 0) && ((*ct_runtime_arena_arena_node(ar, p)).sflags == 0)))             {
                 continue;
             }
             if ((int)((unsigned char)(ct_frontend_sym_sym_fn_pann(sym, callee, j))) == 1)             {
@@ -599,19 +602,19 @@ int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct f
             if (strcmp(ptype, "const char *") == 0)             {
                 continue;
             }
-            pname = ar->nodes[p].text2;
-            wline = ar->nodes[p].num;
+            pname = (*ct_runtime_arena_arena_node(ar, p)).text2;
+            wline = (*ct_runtime_arena_arena_node(ar, p)).num;
             if (wline == 0)             {
-                wline = ar->nodes[p].sflags;
+                wline = (*ct_runtime_arena_arena_node(ar, p)).sflags;
             }
             snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", ct_frontend_sym_sym_fn_at(sym, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
-                ct_tool_diag_ct_sem_error(frontend_parse_mem2_calls[c].line, 1, msg, path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(frontend_parse_mem2_calls[c].line, 1), msg, path);
                 errors++;
             }
             else             {
                 if (types_level > 0)                 {
-                    if (ct_tool_diag_ct_type_fail(frontend_parse_mem2_calls[c].line, 1, msg, path) != 0)                     {
+                    if (ct_tool_diag_ct_type_fail(ct_runtime_text_pos_new(frontend_parse_mem2_calls[c].line, 1), msg, path) != 0)                     {
                         errors++;
                     }
                 }

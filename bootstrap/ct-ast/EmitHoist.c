@@ -139,6 +139,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -193,6 +194,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -359,18 +362,18 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *se
     if (n < 0)     {
         return 0;
     }
-    k = _self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(_self->arena, n)).kind;
     if (k == N_CALL)     {
-        return (_self->arena->nodes[n].text3[0] ? 0 : 1);
+        return ((*ct_runtime_arena_arena_node(_self->arena, n)).text3[0] ? 0 : 1);
     }
     if ((((k == N_POST) || (k == N_PRE)) || (k == N_ASSIGN)))     {
         return 1;
     }
     if (((k == N_INDEX) || (k == N_BIN)))     {
-        return (_self->__backend_emit_emithoist_vptr->expr_unstable(_self, _self->arena->nodes[n].a) || _self->__backend_emit_emithoist_vptr->expr_unstable(_self, _self->arena->nodes[n].b));
+        return (_self->__backend_emit_emithoist_vptr->expr_unstable(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a) || _self->__backend_emit_emithoist_vptr->expr_unstable(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).b));
     }
     if ((((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_UNARY)) || (k == N_ADDR)) || (k == N_DEREF)))     {
-        return _self->__backend_emit_emithoist_vptr->expr_unstable(_self, _self->arena->nodes[n].a);
+        return _self->__backend_emit_emithoist_vptr->expr_unstable(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a);
     }
     return 0;
 }
@@ -384,18 +387,18 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *sel
     _self->nhoist = 0;
     _self->nopt = 0;
     _self->nstmt_hoists = 0;
-    root = ((_self->arena->nodes[n].kind == N_ASSIGN) ? _self->arena->nodes[n].b : _self->arena->nodes[n].a);
-    saved = _self->arena->nodes[n].next;
-    _self->arena->nodes[n].next = (-1);
+    root = (((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_ASSIGN) ? (*ct_runtime_arena_arena_node(_self->arena, n)).b : (*ct_runtime_arena_arena_node(_self->arena, n)).a);
+    saved = (*ct_runtime_arena_arena_node(_self->arena, n)).next;
+    (*ct_runtime_arena_arena_node(_self->arena, n)).next = (-1);
     if (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, root, 1) != 0)     {
-        _self->arena->nodes[n].next = saved;
+        (*ct_runtime_arena_arena_node(_self->arena, n)).next = saved;
         return (-1);
     }
     if (ct_hoist_stmt_scan(_self, root) != 0)     {
-        _self->arena->nodes[n].next = saved;
+        (*ct_runtime_arena_arena_node(_self->arena, n)).next = saved;
         return (-1);
     }
-    _self->arena->nodes[n].next = saved;
+    (*ct_runtime_arena_arena_node(_self->arena, n)).next = saved;
     return 0;
 }
 
@@ -412,27 +415,27 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
     if (n < 0)     {
         return 0;
     }
-    if ((((_self->arena->nodes[n].kind == N_OPT) && (_self->arena->nodes[n].a >= 0)) && (_self->arena->nodes[_self->arena->nodes[n].a].kind != N_VAR)))     {
+    if (((((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_OPT) && ((*ct_runtime_arena_arena_node(_self->arena, n)).a >= 0)) && ((*ct_runtime_arena_arena_node(_self->arena, (*ct_runtime_arena_arena_node(_self->arena, n)).a)).kind != N_VAR)))     {
         if (_self->nopt >= 8)         {
             return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "too many optional-chain temporaries in one statement");
         }
-        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_opt%d", _self->ntmp);
-        if ((!_self->arena->nodes[n].text3))         {
+        (*ct_runtime_arena_arena_node(_self->arena, n)).text3 = ct_runtime_text_ct_internf("_ct_opt%d", _self->ntmp);
+        if ((!(*ct_runtime_arena_arena_node(_self->arena, n)).text3))         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
         }
         _self->ntmp++;
         _self->opt_nodes[_self->nopt] = n;
         _self->nopt++;
     }
-    if (_self->arena->nodes[n].kind == N_INTO)     {
+    if ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_INTO)     {
         if (ct_backend_emit_ensure_into_capacity(_self, (_self->ninto + 1)) != 0)         {
             return (-1);
         }
-        if (((_self->arena->nodes[n].a >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].a, 0) != 0)))         {
+        if ((((*ct_runtime_arena_arena_node(_self->arena, n)).a >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a, 0) != 0)))         {
             return (-1);
         }
-        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_recv%d", _self->ntmp);
-        if ((!_self->arena->nodes[n].text3))         {
+        (*ct_runtime_arena_arena_node(_self->arena, n)).text3 = ct_runtime_text_ct_internf("_ct_recv%d", _self->ntmp);
+        if ((!(*ct_runtime_arena_arena_node(_self->arena, n)).text3))         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
         }
         _self->ntmp++;
@@ -440,29 +443,29 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
         _self->ninto++;
         return 0;
     }
-    if ((((!_self->opt_scan) && (_self->arena->nodes[n].kind == N_MCALL)) && (_self->arena->nodes[n].aux != 6)))     {
+    if ((((!_self->opt_scan) && ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_MCALL)) && ((*ct_runtime_arena_arena_node(_self->arena, n)).aux != 6)))     {
         nc = 0;
         lvl = n;
         for (; ; )         {
             int ok = 0;
             char * bt = ct_tool_sh_ct_scratch_alloc(TEXT_LIMIT);
-            root = _self->arena->nodes[lvl].a;
-            while (((root >= 0) && ((_self->arena->nodes[root].kind == N_MEMBER) || (_self->arena->nodes[root].kind == N_ARROW))))             {
-                root = _self->arena->nodes[root].a;
+            root = (*ct_runtime_arena_arena_node(_self->arena, lvl)).a;
+            while (((root >= 0) && (((*ct_runtime_arena_arena_node(_self->arena, root)).kind == N_MEMBER) || ((*ct_runtime_arena_arena_node(_self->arena, root)).kind == N_ARROW))))             {
+                root = (*ct_runtime_arena_arena_node(_self->arena, root)).a;
             }
-            if (((root < 0) || _self->arena->nodes[root].text3[0]))             {
+            if (((root < 0) || (*ct_runtime_arena_arena_node(_self->arena, root)).text3[0]))             {
                 break;
             }
-            if (_self->arena->nodes[root].kind == N_CALL)             {
-                ok = (ct_frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[root].text2) >= 0);
-                if ((((!ok) && _self->arena->nodes[root].text[0]) && ((_self->arena->nodes[lvl].aux == 9) || (_self->arena->nodes[lvl].aux == 10))))                 {
+            if ((*ct_runtime_arena_arena_node(_self->arena, root)).kind == N_CALL)             {
+                ok = (ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, root)).text2) >= 0);
+                if ((((!ok) && (*ct_runtime_arena_arena_node(_self->arena, root)).text[0]) && (((*ct_runtime_arena_arena_node(_self->arena, lvl)).aux == 9) || ((*ct_runtime_arena_arena_node(_self->arena, lvl)).aux == 10))))                 {
                     ok = 1;
                 }
             }
-            if (((((!ok) && (_self->arena->nodes[root].kind == N_BLOCK)) && _self->arena->nodes[root].text4) && (strcmp(_self->arena->nodes[root].text4, "_ct_template_format") == 0)))             {
+            if (((((!ok) && ((*ct_runtime_arena_arena_node(_self->arena, root)).kind == N_BLOCK)) && (*ct_runtime_arena_arena_node(_self->arena, root)).text4) && (strcmp((*ct_runtime_arena_arena_node(_self->arena, root)).text4, "_ct_template_format") == 0)))             {
                 ok = 1;
             }
-            if (((((!ok) && (_self->arena->nodes[root].kind == N_MCALL)) && (_self->arena->nodes[root].aux != 5)) && (_self->arena->nodes[root].aux != 6)))             {
+            if (((((!ok) && ((*ct_runtime_arena_arena_node(_self->arena, root)).kind == N_MCALL)) && ((*ct_runtime_arena_arena_node(_self->arena, root)).aux != 5)) && ((*ct_runtime_arena_arena_node(_self->arena, root)).aux != 6)))             {
                 int rd = 0;
                 if (((ct_backend_emit_hoist_ctype(root, bt, TEXT_LIMIT, (&rd)) && (rd == 0)) && ct_backend_emit_materializable_ctype(bt)))                 {
                     ok = 1;
@@ -491,7 +494,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
             }
             chain[nc] = root;
             nc++;
-            if (_self->arena->nodes[root].kind != N_MCALL)             {
+            if ((*ct_runtime_arena_arena_node(_self->arena, root)).kind != N_MCALL)             {
                 break;
             }
             lvl = root;
@@ -506,8 +509,8 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
                     free(chain);
                     return (-1);
                 }
-                _self->arena->nodes[chain[i]].text3 = ct_runtime_text_ct_internf("_ct_tmp%d", _self->ntmp);
-                if ((!_self->arena->nodes[chain[i]].text3))                 {
+                (*ct_runtime_arena_arena_node(_self->arena, chain[i])).text3 = ct_runtime_text_ct_internf("_ct_tmp%d", _self->ntmp);
+                if ((!(*ct_runtime_arena_arena_node(_self->arena, chain[i])).text3))                 {
                     return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
                 }
                 _self->ntmp++;
@@ -517,19 +520,19 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
             free(chain);
         }
     }
-    if (((_self->arena->nodes[n].a >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].a, 0) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(_self->arena, n)).a >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a, 0) != 0)))     {
         return (-1);
     }
-    if (((_self->arena->nodes[n].b >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].b, 0) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(_self->arena, n)).b >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).b, 0) != 0)))     {
         return (-1);
     }
-    if (((_self->arena->nodes[n].c >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].c, 0) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(_self->arena, n)).c >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).c, 0) != 0)))     {
         return (-1);
     }
-    if (((_self->arena->nodes[n].d >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].d, 0) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(_self->arena, n)).d >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).d, 0) != 0)))     {
         return (-1);
     }
-    if (((_self->arena->nodes[n].next >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].next, 0) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(_self->arena, n)).next >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).next, 0) != 0)))     {
         return (-1);
     }
     return 0;
@@ -552,11 +555,11 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
     }
     for (i = 0; i < _self->nopt; i++)     {
         _self->__backend_emit_emitexpr_vptr->emit_indent(_self, ind);
-        fprintf(_self->out, "%s %s;\n", _self->arena->nodes[_self->opt_nodes[i]].text4, _self->arena->nodes[_self->opt_nodes[i]].text3);
+        fprintf(_self->out, "%s %s;\n", (*ct_runtime_arena_arena_node(_self->arena, _self->opt_nodes[i])).text4, (*ct_runtime_arena_arena_node(_self->arena, _self->opt_nodes[i])).text3);
     }
     for (i = 0; i < _self->nstmt_hoists; i++)     {
         int sn = _self->stmt_hoists[i];
-        if (_self->arena->nodes[sn].kind == N_BLOCK)         {
+        if ((*ct_runtime_arena_arena_node(_self->arena, sn)).kind == N_BLOCK)         {
             k = _self->__backend_emit_emitexpr_vptr->emit_format_stmts(_self, sn, ind);
         }
         else         {
@@ -568,23 +571,23 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
     }
     for (i = 0; i < _self->nhoist; i++)     {
         int hn = _self->hoist_calls[i];
-        if (_self->arena->nodes[hn].kind == N_BLOCK)         {
+        if ((*ct_runtime_arena_arena_node(_self->arena, hn)).kind == N_BLOCK)         {
             if (_self->__backend_emit_emitexpr_vptr->emit_format_stmts(_self, hn, ind) != 0)             {
                 return (-1);
             }
             continue;
         }
-        if ((_self->arena->nodes[hn].sflags & 32) != 0)         {
+        if (((*ct_runtime_arena_arena_node(_self->arena, hn)).sflags & 32) != 0)         {
             continue;
         }
         hd = 0;
-        f = ((_self->arena->nodes[_self->hoist_calls[i]].kind == N_CALL) ? ct_frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[_self->hoist_calls[i]].text2) : (-1));
+        f = (((*ct_runtime_arena_arena_node(_self->arena, _self->hoist_calls[i])).kind == N_CALL) ? ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, _self->hoist_calls[i])).text2) : (-1));
         if (f >= 0)         {
             hty = ct_runtime_text_ct_intern(ct_frontend_sym_sym_fn_at(_self->sym, f)->ret);
         }
         else         {
-            if (((_self->arena->nodes[_self->hoist_calls[i]].kind == N_CALL) && _self->arena->nodes[_self->hoist_calls[i]].text[0]))             {
-                hty = ct_runtime_text_ct_intern(_self->arena->nodes[_self->hoist_calls[i]].text);
+            if ((((*ct_runtime_arena_arena_node(_self->arena, _self->hoist_calls[i])).kind == N_CALL) && (*ct_runtime_arena_arena_node(_self->arena, _self->hoist_calls[i])).text[0]))             {
+                hty = ct_runtime_text_ct_intern((*ct_runtime_arena_arena_node(_self->arena, _self->hoist_calls[i])).text);
             }
             else             {
                 if (((!ct_backend_emit_hoist_ctype(_self->hoist_calls[i], hbuf, TEXT_LIMIT, (&hd))) || (hd != 0)))                 {
@@ -597,7 +600,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
             return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
         }
         _self->__backend_emit_emitexpr_vptr->emit_indent(_self, ind);
-        fprintf(_self->out, "%s %s = ", hty, _self->arena->nodes[_self->hoist_calls[i]].text3);
+        fprintf(_self->out, "%s %s = ", hty, (*ct_runtime_arena_arena_node(_self->arena, _self->hoist_calls[i])).text3);
         _self->raw_call = _self->hoist_calls[i];
         if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->hoist_calls[i]) != 0)         {
             _self->raw_call = (-1);
@@ -609,15 +612,15 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
     for (i = 0; i < _self->ninto; i++)     {
         int save;
         k = _self->into_nodes[i];
-        cat = _self->arena->nodes[k].aux;
+        cat = (*ct_runtime_arena_arena_node(_self->arena, k)).aux;
         _self->__backend_emit_emitexpr_vptr->emit_indent(_self, ind);
         if (cat == 2)         {
-            fprintf(_self->out, "%s * %s = &(", _self->arena->nodes[k].text, _self->arena->nodes[k].text3);
+            fprintf(_self->out, "%s * %s = &(", (*ct_runtime_arena_arena_node(_self->arena, k)).text, (*ct_runtime_arena_arena_node(_self->arena, k)).text3);
         }
         else         {
-            fprintf(_self->out, "%s %s = ", _self->arena->nodes[k].text, _self->arena->nodes[k].text3);
+            fprintf(_self->out, "%s %s = ", (*ct_runtime_arena_arena_node(_self->arena, k)).text, (*ct_runtime_arena_arena_node(_self->arena, k)).text3);
         }
-        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->arena->nodes[k].a) != 0)         {
+        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, (*ct_runtime_arena_arena_node(_self->arena, k)).a) != 0)         {
             return (-1);
         }
         if (cat == 2)         {
@@ -626,7 +629,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
         fputs(";\n", _self->out);
         save = _self->ninto;
         _self->ninto = 0;
-        for (s = _self->arena->nodes[k].b; s >= 0; s = _self->arena->nodes[s].next)         {
+        for (s = (*ct_runtime_arena_arena_node(_self->arena, k)).b; s >= 0; s = (*ct_runtime_arena_arena_node(_self->arena, s)).next)         {
             if (_self->__backend_emit_emitexpr_vptr->emit_node(_self, s, ind) != 0)             {
                 return (-1);
             }
@@ -761,35 +764,35 @@ static __attribute__((unused)) int ct_hoist_stmt_scan(struct backend_emit_Emitte
     if (n < 0)     {
         return 0;
     }
-    k = self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
     if (((((k == N_CLOSURE) || (k == N_MATCH)) || (k == N_TRY)) || (k == N_OPT)))     {
         return 0;
     }
-    if (((k == N_BIN) && ((self->arena->nodes[n].aux == B_AND) || (self->arena->nodes[n].aux == B_OR))))     {
-        return ct_hoist_stmt_scan(self, self->arena->nodes[n].a);
+    if (((k == N_BIN) && (((*ct_runtime_arena_arena_node(self->arena, n)).aux == B_AND) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == B_OR))))     {
+        return ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
     }
     if (k == N_TERN)     {
-        return ct_hoist_stmt_scan(self, self->arena->nodes[n].a);
+        return ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
     }
-    if (((self->arena->nodes[n].a >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].a) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0) && (ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)))     {
         return (-1);
     }
-    if (((self->arena->nodes[n].b >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].b) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).b >= 0) && (ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).b) != 0)))     {
         return (-1);
     }
-    if (((self->arena->nodes[n].c >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].c) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).c >= 0) && (ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).c) != 0)))     {
         return (-1);
     }
-    if (((self->arena->nodes[n].d >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].d) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).d >= 0) && (ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).d) != 0)))     {
         return (-1);
     }
-    if (((self->arena->nodes[n].next >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].next) != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).next >= 0) && (ct_hoist_stmt_scan(self, (*ct_runtime_arena_arena_node(self->arena, n)).next) != 0)))     {
         return (-1);
     }
-    if ((((k == N_BLOCK) && self->arena->nodes[n].text4) && (strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0)))     {
-        if ((!self->arena->nodes[n].text3[0]))         {
-            self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_fmt%d", self->ntmp);
-            if ((!self->arena->nodes[n].text3))             {
+    if ((((k == N_BLOCK) && (*ct_runtime_arena_arena_node(self->arena, n)).text4) && (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text4, "_ct_template_format") == 0)))     {
+        if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text3[0]))         {
+            (*ct_runtime_arena_arena_node(self->arena, n)).text3 = ct_runtime_text_ct_internf("_ct_fmt%d", self->ntmp);
+            if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text3))             {
                 return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
             }
             self->ntmp++;
@@ -800,22 +803,22 @@ static __attribute__((unused)) int ct_hoist_stmt_scan(struct backend_emit_Emitte
         return 0;
     }
     if (((k == N_CALL) || (k == N_MCALL)))     {
-        if ((self->arena->nodes[n].sflags & 32) != 0)         {
+        if (((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 32) != 0)         {
             return 0;
         }
         ai = self->__backend_emit_emitexpr_vptr->argtemp_index(self, n);
         if (ai < 0)         {
             return 0;
         }
-        for (i = 0; i < self->arena->nargtemp; i++)         {
-            if (((self->arena->argtemp[i].call == n) && (ct_hoist_stmt_scan(self, self->arena->argtemp[i].actual) != 0)))             {
+        for (i = 0; i < ct_runtime_arena_arena_nargtemp(self->arena); i++)         {
+            if (((ct_runtime_arena_arena_argtemp_at(self->arena, i)->call == n) && (ct_hoist_stmt_scan(self, ct_runtime_arena_arena_argtemp_at(self->arena, i)->actual) != 0)))             {
                 return (-1);
             }
         }
-        self->arena->nodes[n].sflags |= 32;
-        if ((!self->arena->nodes[n].text3[0]))         {
-            self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_tmp%d", self->ntmp);
-            if ((!self->arena->nodes[n].text3))             {
+        (*ct_runtime_arena_arena_node(self->arena, n)).sflags |= 32;
+        if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text3[0]))         {
+            (*ct_runtime_arena_arena_node(self->arena, n)).text3 = ct_runtime_text_ct_internf("_ct_tmp%d", self->ntmp);
+            if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text3))             {
                 return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
             }
             self->ntmp++;

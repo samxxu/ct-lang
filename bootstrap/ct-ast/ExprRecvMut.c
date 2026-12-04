@@ -18,6 +18,7 @@
 #include "ExprSubscript.h"
 #include "ExprOptional.h"
 #include "ExprTraitInst.h"
+#include "Pos.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct"
@@ -106,6 +107,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -160,6 +162,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -313,8 +317,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable;
 
-/* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:122 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, int line, int col, const char * method) {
+/* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:123 */
+static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, struct runtime_text_Pos srcpos, const char * method) {
     struct frontend_parse_Expr *_self = self;
     char msg[MAX_TEXT * 2];
     const char * t;
@@ -325,7 +329,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void
         return 0;
     }
     why = 0;
-    k = ((recv >= 0) ? _self->arena->nodes[recv].kind : (-1));
+    k = ((recv >= 0) ? (*ct_runtime_arena_arena_node(_self->arena, recv)).kind : (-1));
     if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM)))     {
         why = 1;
     }
@@ -337,7 +341,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void
         why = 2;
     }
     if (((!why) && (k == N_VAR)))     {
-        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[recv].text2);
+        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, recv)).text2);
         if (((vi >= 0) && (strncmp(ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->type, "const ", 6) == 0)))         {
             why = 2;
         }
@@ -346,7 +350,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void
         return 0;
     }
     snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (ct_tool_diag_ct_recv_warn(line, col, method, msg, _self->sup->mem->path) != 0)     {
+    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, _self->sup->mem->path) != 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many warnings");
     }
     return 0;

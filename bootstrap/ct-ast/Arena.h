@@ -26,6 +26,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -80,6 +81,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -246,8 +249,6 @@ struct runtime_arena_ArenaOps_iface {
     const struct runtime_arena_ArenaOps_vtbl *vt;
 };
 
-extern const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable;
-
 struct runtime_arena_NodeKind {
     int tag;
 };
@@ -287,18 +288,21 @@ struct runtime_arena_ArgTemp {
     const char * type;
     const char * ret;
 };
-struct runtime_arena_Arena {
-    struct runtime_arena_Node * nodes;
-    int nnode;
-    int nodecap;
-    char * strpool;
-    int nstrpool;
-    struct runtime_arena_OutConv outconv[32];
-    int noutconv;
-    struct runtime_arena_ArgTemp argtemp[512];
-    int nargtemp;
-    const struct runtime_arena_ArenaOps_vtbl *__runtime_arena_arenaops_vptr;
-};
 struct runtime_arena_Arena * ct_runtime_arena_arena_get(void);
+struct runtime_arena_Node * ct_runtime_arena_arena_node(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_nnode(struct runtime_arena_Arena *);
+void ct_runtime_arena_arena_set_nnode(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_nargtemp(struct runtime_arena_Arena *);
+void ct_runtime_arena_arena_set_nargtemp(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_noutconv(struct runtime_arena_Arena *);
+void ct_runtime_arena_arena_set_noutconv(struct runtime_arena_Arena *, int);
+struct runtime_arena_ArgTemp * ct_runtime_arena_arena_argtemp_at(struct runtime_arena_Arena *, int);
+struct runtime_arena_OutConv * ct_runtime_arena_arena_outconv_at(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_alloc(struct runtime_arena_Arena *, int, int);
+void ct_runtime_arena_arena_reset(struct runtime_arena_Arena *);
+const char * ct_runtime_arena_arena_str_at(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_str_begin(struct runtime_arena_Arena *);
+int ct_runtime_arena_arena_str_put(struct runtime_arena_Arena *, int);
+void ct_runtime_arena_arena_str_end(struct runtime_arena_Arena *);
 
 #endif

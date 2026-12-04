@@ -8,6 +8,7 @@
 #include "EmitterCore.h"
 #include "EmitterText.h"
 #include "EmitterQuery.h"
+#include "Arena.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct"
@@ -58,6 +59,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -112,6 +114,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -1337,74 +1341,74 @@ static const char * backend_emit_g_life_prefixes[] = {
     "Vec_", "Map_", "Option_", "Result_", 0
 };
 
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:109 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:110 */
 static __attribute__((unused)) struct backend_emit_OwnershipPlanner * ct_own_obj(void) {
     if ((!backend_emit_g_own.rows))     {
         backend_emit_g_own.rows = (&backend_emit_g_own_rows);
     }
     return (&backend_emit_g_own);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:115 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:116 */
 static __attribute__((unused)) struct backend_emit_StrRetain * ct_own_state(void) {
     return (struct backend_emit_StrRetain *)(ct_own_obj()->rows);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:120 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:121 */
 struct backend_emit_OwnershipPlanner * ct_backend_emit_own_planner(void) {
     return ct_own_obj();
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:125 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:126 */
 static __attribute__((unused)) struct backend_emit_sb_live_row * ct_sb_live_at(int i) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__live__row_at(&st->live, i);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:131 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:132 */
 static __attribute__((unused)) struct backend_emit_sb_block_row * ct_sb_block_at(int i) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__block__row_at(&st->blocks, i);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:137 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:138 */
 static __attribute__((unused)) struct backend_emit_sb_field_row * ct_sb_field_at(int i) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__field__row_at(&st->fields, i);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:143 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:144 */
 static __attribute__((unused)) struct backend_emit_sb_local_row * ct_sb_local_at(int i) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__local__row_at(&st->locals, i);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:149 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:150 */
 static __attribute__((unused)) int ct_sb_live_len(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__live__row_len(&st->live);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:155 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:156 */
 static __attribute__((unused)) int ct_sb_block_len(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__block__row_len(&st->blocks);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:161 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:162 */
 static __attribute__((unused)) int ct_sb_field_len(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__field__row_len(&st->fields);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:167 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:168 */
 static __attribute__((unused)) int ct_sb_local_len(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     return ct_Vec_backend__emit__sb__local__row_len(&st->locals);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:173 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:174 */
 static __attribute__((unused)) void ct_sb_rows_clear(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     ct_Vec_backend__emit__sb__live__row_clear(&st->live);
     ct_Vec_backend__emit__sb__local__row_clear(&st->locals);
     ct_Vec_backend__emit__sb__block__row_clear(&st->blocks);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:181 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:182 */
 static __attribute__((unused)) void ct_sb_fields_clear(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     ct_Vec_backend__emit__sb__field__row_clear(&st->fields);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:187 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:188 */
 static __attribute__((unused)) void ct_sb_block_push_row(int blk, int lblk, int kind) {
     struct backend_emit_StrRetain * st = ct_own_state();
     struct backend_emit_sb_block_row r;
@@ -1413,35 +1417,35 @@ static __attribute__((unused)) void ct_sb_block_push_row(int blk, int lblk, int 
     r.kind = kind;
     ct_Vec_backend__emit__sb__block__row_push(&st->blocks, r);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:197 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:198 */
 static __attribute__((unused)) void ct_sb_live_truncate(int n) {
     struct backend_emit_StrRetain * st = ct_own_state();
     while (ct_Vec_backend__emit__sb__live__row_len(&st->live) > n)     {
         ct_Vec_backend__emit__sb__live__row_pop(&st->live);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:203 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:204 */
 static __attribute__((unused)) void ct_sb_local_truncate(int n) {
     struct backend_emit_StrRetain * st = ct_own_state();
     while (ct_Vec_backend__emit__sb__local__row_len(&st->locals) > n)     {
         ct_Vec_backend__emit__sb__local__row_pop(&st->locals);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:209 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:210 */
 static __attribute__((unused)) void ct_sb_block_pop(void) {
     struct backend_emit_StrRetain * st = ct_own_state();
     if (ct_Vec_backend__emit__sb__block__row_len(&st->blocks) > 0)     {
         ct_Vec_backend__emit__sb__block__row_pop(&st->blocks);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:215 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:216 */
 static __attribute__((unused)) void ct_sb_field_truncate(int n) {
     struct backend_emit_StrRetain * st = ct_own_state();
     while (ct_Vec_backend__emit__sb__field__row_len(&st->fields) > n)     {
         ct_Vec_backend__emit__sb__field__row_pop(&st->fields);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:220 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:221 */
 static __attribute__((unused)) void ct_sb_field_push(const char * path, int owner, int depth, int maybe) {
     struct backend_emit_sb_field_row r;
     r.path = path;
@@ -1453,7 +1457,7 @@ static __attribute__((unused)) void ct_sb_field_push(const char * path, int owne
         ct_Vec_backend__emit__sb__field__row_push(&st->fields, r);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:233 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:234 */
 static __attribute__((unused)) void ct_sb_live_push(const char * name, const char * type, int own, int adrop) {
     struct backend_emit_sb_live_row r;
     r.name = name;
@@ -1465,7 +1469,7 @@ static __attribute__((unused)) void ct_sb_live_push(const char * name, const cha
         ct_Vec_backend__emit__sb__live__row_push(&st->live, r);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:246 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:247 */
 static __attribute__((unused)) void ct_sb_local_push(const char * name, const char * type) {
     struct backend_emit_sb_local_row r;
     r.name = name;
@@ -1477,7 +1481,7 @@ static __attribute__((unused)) void ct_sb_local_push(const char * name, const ch
         ct_Vec_backend__emit__sb__local__row_push(&st->locals, r);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:397 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:398 */
 static __attribute__((unused)) int ct_sb_scalar_text(const char * t) {
     const char * b;
     size_t n;
@@ -1505,25 +1509,25 @@ static __attribute__((unused)) int ct_sb_scalar_text(const char * t) {
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:415 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:416 */
 int ct_backend_emit_sb_begin(struct backend_emit_Emitter * self, const char * method, const char * recv) {
     ct_own_obj()->emitter = self;
     ct_own_state()->method = ct_runtime_text_ct_intern((method ? method : ""));
     ct_own_state()->recv = ct_runtime_text_ct_intern((recv ? recv : ""));
     return (ct_own_state()->method && ct_own_state()->recv);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:422 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:423 */
 void ct_backend_emit_sb_clear(struct backend_emit_Emitter * self) {
     ct_own_obj()->emitter = self;
     ct_own_state()->method = "";
     ct_own_state()->recv = "";
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:428 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:429 */
 void ct_backend_emit_sb_reset(struct backend_emit_Emitter * self) {
     (void)(self);
     ct_sb_rows_clear();
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:438 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:439 */
 int ct_backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int node, int ctx) {
     struct backend_emit_Emitter * self = op->emitter;
     int srk;
@@ -1538,11 +1542,11 @@ int ct_backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int no
         return 0;
     }
     srk = ((ct_backend_emit_sb_value_type_owns(self, self->cur_ret) && ct_backend_emit_sb_life_prefix_text(self, self->cur_ret)) ? 1 : 0);
-    smove = (srk ? ct_backend_emit_sb_ret_move(self, self->arena->nodes[node].a) : (-1));
+    smove = (srk ? ct_backend_emit_sb_ret_move(self, (*ct_runtime_arena_arena_node(self->arena, node)).a) : (-1));
     if (((smove >= 0) && (!ct_sb_live_at(smove)->own)))     {
         smove = (-1);
     }
-    sretain = (((srk && (self->arena->nodes[node].a >= 0)) && (smove < 0)) && (((self->arena->nodes[node].sflags & 2) != 0) || (!ct_backend_emit_sb_rhs_fresh(self, self->arena->nodes[node].a))));
+    sretain = (((srk && ((*ct_runtime_arena_arena_node(self->arena, node)).a >= 0)) && (smove < 0)) && ((((*ct_runtime_arena_arena_node(self->arena, node)).sflags & 2) != 0) || (!ct_backend_emit_sb_rhs_fresh(self, (*ct_runtime_arena_arena_node(self->arena, node)).a))));
     if ((sretain && ((ct_backend_emit_sb_container_view("get") || ct_backend_emit_sb_container_view("entry")) || ct_backend_emit_sb_container_view("pop"))))     {
         sretain = 0;
     }
@@ -1550,11 +1554,11 @@ int ct_backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int no
     op->decision = ((!srk) ? 0 : ((smove >= 0) ? 2 : (sretain ? 1 : 0)));
     return op->decision;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:463 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:464 */
 int ct_backend_emit_own_move_index(struct backend_emit_OwnershipPlanner * op) {
     return op->ret_move;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:470 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:471 */
 int ct_backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
     int v;
     (void)(self);
@@ -1562,7 +1566,7 @@ int ct_backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
     ct_own_state()->pending = 0;
     return v;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:478 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:479 */
 int ct_backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
     int v;
     (void)(self);
@@ -1572,22 +1576,22 @@ int ct_backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
     }
     return v;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:486 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:487 */
 int ct_backend_emit_sb_mark_n(struct backend_emit_Emitter * self) {
     (void)(self);
     return ct_sb_live_len();
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:491 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:492 */
 int ct_backend_emit_sb_mark_ln(struct backend_emit_Emitter * self) {
     (void)(self);
     return ct_sb_local_len();
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:496 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:497 */
 void ct_backend_emit_sb_block_push_kind(struct backend_emit_Emitter * self, int save_sb, int save_l, int bk) {
     (void)(self);
     ct_sb_block_push_row(save_sb, save_l, bk);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:502 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:503 */
 void ct_backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, int save_sb, int save_l) {
     int bk = 0;
     if (ct_own_state()->loop_pending)     {
@@ -1602,7 +1606,7 @@ void ct_backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, i
     }
     ct_backend_emit_sb_block_push_kind(self, save_sb, save_l, bk);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:509 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:510 */
 void ct_backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save_sb, int save_l, int holdblk) {
     ct_sb_block_pop();
     ct_sb_live_truncate(save_sb);
@@ -1626,35 +1630,35 @@ void ct_backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save
         ct_backend_emit_sb_field_merge(self, ct_sb_block_len(), save_l);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:532 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:533 */
 void ct_backend_emit_sb_block_leave_plain(struct backend_emit_Emitter * self, int save_sb, int save_l) {
     ct_sb_live_truncate(save_sb);
     ct_sb_local_truncate(save_l);
     ct_sb_block_pop();
     ct_backend_emit_sb_field_merge(self, ct_sb_block_len(), save_l);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:539 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:540 */
 void ct_backend_emit_sb_loop_pending(struct backend_emit_Emitter * self, int v) {
     (void)(self);
     ct_own_state()->loop_pending = v;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:544 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:545 */
 void ct_backend_emit_sb_switch_pending(struct backend_emit_Emitter * self, int v) {
     (void)(self);
     ct_own_state()->switch_pending = v;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:549 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:550 */
 int ct_backend_emit_sb_branch_hold_next(struct backend_emit_Emitter * self) {
     (void)(self);
     ct_own_state()->branch_hold = (ct_sb_block_len() + 1);
     return ct_own_state()->branch_hold;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:555 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:556 */
 void ct_backend_emit_sb_branch_hold(struct backend_emit_Emitter * self, int v) {
     (void)(self);
     ct_own_state()->branch_hold = v;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:560 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:561 */
 int ct_backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const char * text) {
     const char * m;
     (void)(self);
@@ -1667,32 +1671,32 @@ int ct_backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const ch
     ct_own_state()->pending = 1;
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:571 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:572 */
 int ct_backend_emit_sb_live_count(struct backend_emit_Emitter * self) {
     (void)(self);
     return ct_sb_live_len();
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:576 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:577 */
 int ct_backend_emit_sb_own_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
     return ct_sb_live_at(i)->own;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:581 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:582 */
 void ct_backend_emit_sb_own_row_set(struct backend_emit_Emitter * self, int i, int v) {
     (void)(self);
     ct_sb_live_at(i)->own = v;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:586 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:587 */
 int ct_backend_emit_sb_adrop_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
     return ct_sb_live_at(i)->adrop;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:591 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:592 */
 const char * ct_backend_emit_sb_ltype_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
     return ct_sb_local_at(i)->type;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:596 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:597 */
 const char * ct_backend_emit_adt_base_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * t = ct_backend_emit_sb_norm_text(self, type);
     if ((!t))     {
@@ -1700,7 +1704,7 @@ const char * ct_backend_emit_adt_base_type_text(struct backend_emit_Emitter * se
     }
     return ct_backend_emit_base_type_text(t);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:604 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:605 */
 int ct_backend_emit_adt_own_kind(struct backend_emit_Emitter * self, const char * type, int depth) {
     const char * base;
     int ai;
@@ -1726,7 +1730,7 @@ int ct_backend_emit_adt_own_kind(struct backend_emit_Emitter * self, const char 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:619 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:620 */
 int ct_backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int depth) {
     int v;
     int f;
@@ -1748,7 +1752,7 @@ int ct_backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int de
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:634 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:635 */
 const char * ct_backend_emit_base_type_text(const char * type) {
     const char * b;
     size_t n;
@@ -1775,18 +1779,18 @@ const char * ct_backend_emit_base_type_text(const char * type) {
     }
     return ct_runtime_text_ct_intern_len(b, (int)(n));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:648 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:649 */
 static __attribute__((unused)) int ct_sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
     int k;
     if (e < 0)     {
         return 0;
     }
-    k = self->arena->nodes[e].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, e)).kind;
     if (k == N_NUM)     {
-        return (self->arena->nodes[e].num == 0);
+        return ((*ct_runtime_arena_arena_node(self->arena, e)).num == 0);
     }
     if (k == N_CAST)     {
-        return ct_sb_expr_is_zero(self, self->arena->nodes[e].a);
+        return ct_sb_expr_is_zero(self, (*ct_runtime_arena_arena_node(self->arena, e)).a);
     }
     if (k == N_RAW)     {
         const char * t = ct_backend_emit_sb_raw_text(self, e);
@@ -1810,7 +1814,7 @@ static __attribute__((unused)) int ct_sb_expr_is_zero(struct backend_emit_Emitte
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:673 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:674 */
 int ct_backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     const char * t;
     const char * fbase;
@@ -1828,48 +1832,48 @@ int ct_backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind
     int param_own;
     int ai;
     const char * pfx;
-    if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_ASSIGN) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux != 0)))     {
         return 0;
     }
-    lhs = self->arena->nodes[n].a;
-    rhs = self->arena->nodes[n].b;
+    lhs = (*ct_runtime_arena_arena_node(self->arena, n)).a;
+    rhs = (*ct_runtime_arena_arena_node(self->arena, n)).b;
     if (((lhs < 0) || (rhs < 0)))     {
         return 0;
     }
-    if (((((((self->arena->nodes[lhs].kind == N_MEMBER) && (self->arena->nodes[lhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[lhs].a].kind == N_VAR)) && self->arena->nodes[lhs].text2) && ((strcmp(self->arena->nodes[lhs].text2, "h") == 0) || (strcmp(self->arena->nodes[lhs].text2, "ptr") == 0))) && (!ct_sb_expr_is_zero(self, rhs))))     {
-        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[lhs].a].text2);
+    if ((((((((*ct_runtime_arena_arena_node(self->arena, lhs)).kind == N_MEMBER) && ((*ct_runtime_arena_arena_node(self->arena, lhs)).a >= 0)) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, lhs)).a)).kind == N_VAR)) && (*ct_runtime_arena_arena_node(self->arena, lhs)).text2) && ((strcmp((*ct_runtime_arena_arena_node(self->arena, lhs)).text2, "h") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, lhs)).text2, "ptr") == 0))) && (!ct_sb_expr_is_zero(self, rhs))))     {
+        ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, lhs)).a)).text2);
     }
-    if (self->arena->nodes[lhs].kind == N_VAR)     {
-        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[lhs].text2);
+    if ((*ct_runtime_arena_arena_node(self->arena, lhs)).kind == N_VAR)     {
+        ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, lhs)).text2);
     }
-    if (self->arena->nodes[rhs].kind == N_VAR)     {
-        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[rhs].text2);
+    if ((*ct_runtime_arena_arena_node(self->arena, rhs)).kind == N_VAR)     {
+        ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, rhs)).text2);
     }
     else     {
-        if ((((self->arena->nodes[rhs].kind == N_ADDR) && (self->arena->nodes[rhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[rhs].a].kind == N_VAR)))         {
-            ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[rhs].a].text2);
+        if (((((*ct_runtime_arena_arena_node(self->arena, rhs)).kind == N_ADDR) && ((*ct_runtime_arena_arena_node(self->arena, rhs)).a >= 0)) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, rhs)).a)).kind == N_VAR)))         {
+            ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, rhs)).a)).text2);
         }
         else         {
             const char * lt = ct_backend_emit_sb_expr_type_text(self, lhs);
             const char * rt = ct_backend_emit_sb_expr_type_text(self, rhs);
             int view = ((rt && (!ct_sb_scalar_text(rt))) && ct_backend_emit_sb_view_ret(rt));
             int tracked = (lt && ct_backend_emit_sb_value_autodrop_type(self, lt));
-            if (((view || tracked) || (self->arena->nodes[rhs].kind == N_CLOSURE)))             {
+            if (((view || tracked) || ((*ct_runtime_arena_arena_node(self->arena, rhs)).kind == N_CLOSURE)))             {
                 ct_backend_emit_sb_autodrop_mark_expr(self, rhs);
             }
         }
     }
-    k = self->arena->nodes[lhs].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, lhs)).kind;
     if (((((((k != N_VAR) && (k != N_MEMBER)) && (k != N_ARROW)) && (k != N_INDEX)) && (k != N_DEREF)) && (k != N_SLICE_INDEX)))     {
         return 0;
     }
     ct_own_state()->hitparam = 0;
     t = ct_backend_emit_sb_expr_type_text(self, lhs);
     if ((!t))     {
-        if ((!((k == N_VAR) && self->arena->nodes[n].text[0])))         {
+        if ((!((k == N_VAR) && (*ct_runtime_arena_arena_node(self->arena, n)).text[0])))         {
             return 0;
         }
-        t = self->arena->nodes[n].text;
+        t = (*ct_runtime_arena_arena_node(self->arena, n)).text;
     }
     kind = ct_frontend_sym_ct_is_string_value_type(t);
     if ((!kind))     {
@@ -1895,9 +1899,9 @@ int ct_backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind
     if (self->__backend_emit_emithoist_vptr->emit_hoists(self, ind) != 0)     {
         return (-1);
     }
-    idx = ((k == N_VAR) ? ct_backend_emit_sb_find(self, self->arena->nodes[lhs].text2) : (-1));
-    param_own = ((k == N_VAR) && ((self->arena->nodes[lhs].aux == 2) || (self->arena->nodes[lhs].aux == 3)));
-    borrowed = ((self->arena->nodes[n].sflags & 2) ? 1 : 0);
+    idx = ((k == N_VAR) ? ct_backend_emit_sb_find(self, (*ct_runtime_arena_arena_node(self->arena, lhs)).text2) : (-1));
+    param_own = ((k == N_VAR) && (((*ct_runtime_arena_arena_node(self->arena, lhs)).aux == 2) || ((*ct_runtime_arena_arena_node(self->arena, lhs)).aux == 3)));
+    borrowed = (((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 2) ? 1 : 0);
     if (k != N_VAR)     {
         wrap = (borrowed || ct_backend_emit_sb_is_place(self, rhs));
     }
@@ -1970,7 +1974,7 @@ int ct_backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind
     }
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:820 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:821 */
 int ct_backend_emit_sb_container_view(const char * method) {
     if ((!ct_own_state()->recv[0]))     {
         return 0;
@@ -1980,7 +1984,7 @@ int ct_backend_emit_sb_container_view(const char * method) {
     }
     return (strcmp(ct_own_state()->method, method) == 0);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:829 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:830 */
 static __attribute__((unused)) int ct_sb_raw_zero_init(struct backend_emit_Emitter * self, int init) {
     const char * t;
     t = ct_backend_emit_sb_raw_text(self, init);
@@ -2013,7 +2017,7 @@ static __attribute__((unused)) int ct_sb_raw_zero_init(struct backend_emit_Emitt
         return 0;
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:855 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:856 */
 int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
     const char * tp;
     const char * pfx;
@@ -2025,50 +2029,50 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
     int pay;
     int cont;
     int cborrow;
-    if (self->arena->nodes[n].kind != N_DECL)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_DECL)     {
         return 0;
     }
     if (ct_backend_emit_sb_struct_decl_check(self, n) != 0)     {
         return (-1);
     }
-    tp = self->arena->nodes[n].text;
+    tp = (*ct_runtime_arena_arena_node(self->arena, n)).text;
     kind = ct_frontend_sym_ct_is_string_value_type(tp);
     adt = (((!strchr(tp, '*')) && (ct_frontend_sym_ct_adt_from_type(tp) >= 0)) && ct_backend_emit_adt_owns(self, ct_frontend_sym_ct_adt_from_type(tp), 0));
-    bind = ((self->arena->nodes[n].aux == 3) && (ct_backend_emit_sb_life_prefix_text(self, tp) != 0));
+    bind = (((*ct_runtime_arena_arena_node(self->arena, n)).aux == 3) && (ct_backend_emit_sb_life_prefix_text(self, tp) != 0));
     pay = (ct_backend_emit_sb_payload_autodrop_type(self, tp) != 0);
     cont = (((!pay) && (!self->ginst[0])) && (ct_backend_emit_sb_container_autodrop_type(self, tp) != 0));
     cborrow = 0;
     if (cont)     {
-        int vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-        cborrow = (((self->arena->nodes[n].sflags & 2) != 0) || ((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cview));
+        int vi = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
+        cborrow = ((((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 2) != 0) || ((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cview));
     }
-    if (((self->arena->nodes[n].aux == 1) && (self->arena->nodes[n].text3[0] == 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 1) && ((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] == 0)))     {
         int before = ct_sb_local_len();
-        ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+        ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
         if (ct_sb_local_len() > before)         {
             ct_sb_local_at((ct_sb_local_len() - 1))->is_static = 1;
         }
     }
-    if (((self->arena->nodes[n].text3[0] || (self->arena->nodes[n].aux == 1)) || (self->arena->nodes[n].aux == 2)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 1)) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 2)))     {
         return 0;
     }
-    init = self->arena->nodes[n].a;
+    init = (*ct_runtime_arena_arena_node(self->arena, n)).a;
     if ((((((!kind) && (!adt)) && (!bind)) && (!pay)) && (!cont)))     {
-        ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+        ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
         ct_backend_emit_sb_mark_aggregate(self, n);
         return 0;
     }
     if (pay)     {
         if (init >= 0)         {
-            int ik = self->arena->nodes[init].kind;
+            int ik = (*ct_runtime_arena_arena_node(self->arena, init)).kind;
             if (ik == N_VAR)             {
-                ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[init].text2);
-                ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+                ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, init)).text2);
+                ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
                 ct_backend_emit_sb_mark_aggregate(self, n);
                 return 0;
             }
             if (((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)) && (!ct_sb_raw_zero_init(self, init))))             {
-                ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+                ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
                 ct_backend_emit_sb_mark_aggregate(self, n);
                 return 0;
             }
@@ -2081,14 +2085,14 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
         }
         else         {
             if (init >= 0)             {
-                int ik = self->arena->nodes[init].kind;
+                int ik = (*ct_runtime_arena_arena_node(self->arena, init)).kind;
                 if (ik == N_VAR)                 {
-                    ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[init].text2);
+                    ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, init)).text2);
                     delegate = 1;
                 }
                 else                 {
-                    if ((((((ik == N_MCALL) && self->arena->nodes[init].text2) && ((((strcmp(self->arena->nodes[init].text2, "unwrap") == 0) || (strcmp(self->arena->nodes[init].text2, "unwrap_or") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err_or") == 0))) && (self->arena->nodes[init].a >= 0)) && (self->arena->nodes[self->arena->nodes[init].a].kind == N_VAR)))                     {
-                        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[init].a].text2);
+                    if ((((((ik == N_MCALL) && (*ct_runtime_arena_arena_node(self->arena, init)).text2) && ((((strcmp((*ct_runtime_arena_arena_node(self->arena, init)).text2, "unwrap") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, init)).text2, "unwrap_or") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, init)).text2, "unwrap_err") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, init)).text2, "unwrap_err_or") == 0))) && ((*ct_runtime_arena_arena_node(self->arena, init)).a >= 0)) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, init)).a)).kind == N_VAR)))                     {
+                        ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, init)).a)).text2);
                         delegate = 1;
                     }
                     else                     {
@@ -2110,10 +2114,10 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
             }
         }
         if (delegate)         {
-            ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+            ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
             ct_backend_emit_sb_mark_aggregate(self, n);
             if (((delegate == 2) && (!cborrow)))             {
-                ct_backend_emit_sb_push(self, self->arena->nodes[n].text2, tp, 1);
+                ct_backend_emit_sb_push(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp, 1);
                 if (ct_sb_live_len() > 0)                 {
                     ct_sb_live_at((ct_sb_live_len() - 1))->adrop = 1;
                 }
@@ -2122,14 +2126,14 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
         }
     }
     if (((kind && (!bind)) && (init >= 0)))     {
-        int k = self->arena->nodes[init].kind;
+        int k = (*ct_runtime_arena_arena_node(self->arena, init)).kind;
         if ((((((k == N_INIT_RANGE) || (k == N_INIT_BRACE)) || (k == N_INIT_MBRACE)) || (k == N_RAW)) || (k == N_CLOSURE)))         {
             return 0;
         }
     }
     pfx = ct_backend_emit_sb_life_prefix_text(self, tp);
     if ((!pfx))     {
-        ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+        ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
         ct_backend_emit_sb_mark_aggregate(self, n);
         return 0;
     }
@@ -2140,10 +2144,10 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
         return (-1);
     }
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
-    if (self->__backend_emit_emitexpr_vptr->emit_type_name_dims(self, tp, self->arena->nodes[n].text2, self->arena->nodes[n].text3) != 0)     {
+    if (self->__backend_emit_emitexpr_vptr->emit_type_name_dims(self, tp, (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text3) != 0)     {
         return (-1);
     }
-    if (self->arena->nodes[n].aux == 3)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 3)     {
         fputs(" __attribute__((unused))", self->out);
     }
     borrowed = 0;
@@ -2153,9 +2157,9 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
     else     {
         int wrap;
         int ik;
-        ik = self->arena->nodes[init].kind;
-        borrowed = ((self->arena->nodes[n].sflags & 2) ? 1 : 0);
-        wrap = (((!borrowed) && (!ct_backend_emit_sb_rhs_fresh(self, init))) && (ct_backend_emit_sb_is_place(self, init) || ((ik == N_RAW) && ct_backend_emit_sb_text_place_p((self->arena->nodes[init].aux ? self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[init].num)) : self->arena->nodes[init].text)))));
+        ik = (*ct_runtime_arena_arena_node(self->arena, init)).kind;
+        borrowed = (((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 2) ? 1 : 0);
+        wrap = (((!borrowed) && (!ct_backend_emit_sb_rhs_fresh(self, init))) && (ct_backend_emit_sb_is_place(self, init) || ((ik == N_RAW) && ct_backend_emit_sb_text_place_p(((*ct_runtime_arena_arena_node(self->arena, init)).aux ? ct_runtime_arena_arena_str_at(self->arena, (int)((*ct_runtime_arena_arena_node(self->arena, init)).num)) : (*ct_runtime_arena_arena_node(self->arena, init)).text)))));
         fputs(" = ", self->out);
         if (wrap)         {
             fprintf(self->out, "%s_retain(&", ct_backend_emit_ct_export_name(pfx));
@@ -2168,14 +2172,14 @@ int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) 
         }
     }
     fputs(";\n", self->out);
-    ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-    ct_backend_emit_sb_push(self, self->arena->nodes[n].text2, tp, (borrowed ? 0 : 1));
+    ct_backend_emit_sb_lpush(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp);
+    ct_backend_emit_sb_push(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2, tp, (borrowed ? 0 : 1));
     if (((pay || cont) && (ct_sb_live_len() > 0)))     {
         ct_sb_live_at((ct_sb_live_len() - 1))->adrop = 1;
     }
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1023 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1024 */
 const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, int n) {
     const char * t;
     const char * out;
@@ -2185,16 +2189,16 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
     if (n < 0)     {
         return (const char *)(0);
     }
-    k = self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
     if (k == N_VAR)     {
-        i = ct_backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
+        i = ct_backend_emit_sb_lfind(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (i >= 0)         {
             if (ct_backend_emit_sb_is_tparam(self, ct_sb_local_at(i)->type))             {
                 ct_own_state()->hitparam = 1;
             }
             return ct_backend_emit_sb_norm_text(self, ct_sb_local_at(i)->type);
         }
-        i = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        i = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (i >= 0)         {
             if (ct_backend_emit_sb_is_tparam(self, ct_frontend_sym_sym_scope_var_at(self->sym, i)->type))             {
                 ct_own_state()->hitparam = 1;
@@ -2208,7 +2212,7 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
         int is_ptr;
         int si;
         int fi;
-        t = ct_backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
+        t = ct_backend_emit_sb_expr_type_text(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
         if ((!t))         {
             return (const char *)(0);
         }
@@ -2221,7 +2225,7 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
             return (const char *)(0);
         }
         for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)         {
-            if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0)             {
+            if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
                 if (ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])                 {
                     return (const char *)(0);
                 }
@@ -2237,7 +2241,7 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
                         struct frontend_sym_StructTmpl * tps2 = ct_frontend_sym_ct_tmpls((&ntm));
                         if (((tm >= 0) && tps2))                         {
                             for (tf = 0; tf < tps2[tm].nfields; tf++)                             {
-                                if (strcmp(ct_frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->name, self->arena->nodes[n].text2) == 0)                                 {
+                                if (strcmp(ct_frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)                                 {
                                     if (ct_backend_emit_sb_is_tparam(self, ct_frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->type))                                     {
                                         ct_own_state()->hitparam = 1;
                                     }
@@ -2253,7 +2257,7 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
         return (const char *)(0);
     }
     if (k == N_DEREF)     {
-        out = ct_backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
+        out = ct_backend_emit_sb_expr_type_text(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
         if ((!out))         {
             return (const char *)(0);
         }
@@ -2271,7 +2275,7 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
         return ct_runtime_text_ct_intern_len(out, (int)(ln));
     }
     if (k == N_INDEX)     {
-        out = ct_backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
+        out = ct_backend_emit_sb_expr_type_text(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
         if ((!out))         {
             return (const char *)(0);
         }
@@ -2290,7 +2294,7 @@ const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * sel
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1108 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1109 */
 int ct_backend_emit_sb_field_find(struct backend_emit_Emitter * self, int owner, const char * base, const char * field) {
     int i;
     (void)(self);
@@ -2301,7 +2305,7 @@ int ct_backend_emit_sb_field_find(struct backend_emit_Emitter * self, int owner,
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1116 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1117 */
 void ct_backend_emit_sb_field_if_merge(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * pre, struct backend_emit_FldSnap * thn, struct backend_emit_FldSnap * els) {
     int i;
     int j;
@@ -2333,22 +2337,22 @@ void ct_backend_emit_sb_field_if_merge(struct backend_emit_Emitter * self, struc
     }
     (void)(j);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1145 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1146 */
 int ct_backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, const char * * base, const char * * field, int * owner) {
     int b;
     int vi;
     if (lhs < 0)     {
         return 0;
     }
-    if (((self->arena->nodes[lhs].kind != N_MEMBER) && (self->arena->nodes[lhs].kind != N_ARROW)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, lhs)).kind != N_MEMBER) && ((*ct_runtime_arena_arena_node(self->arena, lhs)).kind != N_ARROW)))     {
         return 0;
     }
-    b = self->arena->nodes[lhs].a;
-    if (((b < 0) || (self->arena->nodes[b].kind != N_VAR)))     {
+    b = (*ct_runtime_arena_arena_node(self->arena, lhs)).a;
+    if (((b < 0) || ((*ct_runtime_arena_arena_node(self->arena, b)).kind != N_VAR)))     {
         return 0;
     }
-    (*base) = self->arena->nodes[b].text2;
-    (*field) = self->arena->nodes[lhs].text2;
+    (*base) = (*ct_runtime_arena_arena_node(self->arena, b)).text2;
+    (*field) = (*ct_runtime_arena_arena_node(self->arena, lhs)).text2;
     vi = ct_backend_emit_sb_lfind(self, (*base));
     if (vi >= 0)     {
         (*owner) = vi;
@@ -2361,7 +2365,7 @@ int ct_backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, co
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1170 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1171 */
 int ct_backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter * self, int owner) {
     int i;
     (void)(self);
@@ -2378,7 +2382,7 @@ int ct_backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter * self, int
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1181 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1182 */
 void ct_backend_emit_sb_field_mark(struct backend_emit_Emitter * self, const char * base, const char * field, int owner) {
     int i;
     const char * want;
@@ -2397,7 +2401,7 @@ void ct_backend_emit_sb_field_mark(struct backend_emit_Emitter * self, const cha
     }
     ct_sb_field_push(want, owner, ct_sb_block_len(), 0);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1200 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1201 */
 void ct_backend_emit_sb_field_merge(struct backend_emit_Emitter * self, int keep_depth, int keep_ln) {
     int i;
     int j = 0;
@@ -2418,7 +2422,7 @@ void ct_backend_emit_sb_field_merge(struct backend_emit_Emitter * self, int keep
     }
     ct_sb_field_truncate(j);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1219 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1220 */
 void ct_backend_emit_sb_field_restore(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
     int i;
     (void)(self);
@@ -2427,7 +2431,7 @@ void ct_backend_emit_sb_field_restore(struct backend_emit_Emitter * self, struct
         ct_sb_field_push(s->path[i], s->owner[i], ct_sb_block_len(), (s->defined[i] ? 0 : 1));
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1229 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1230 */
 void ct_backend_emit_sb_field_snap(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
     int i;
     (void)(self);
@@ -2441,7 +2445,7 @@ void ct_backend_emit_sb_field_snap(struct backend_emit_Emitter * self, struct ba
         s->defined[i] = (ct_sb_field_at(i)->maybe ? 0 : 1);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1241 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1242 */
 int ct_backend_emit_sb_field_state(struct backend_emit_Emitter * self, int owner, const char * base, const char * field, int * maybe) {
     int i = ct_backend_emit_sb_field_find(self, owner, base, field);
     (*maybe) = 0;
@@ -2451,7 +2455,7 @@ int ct_backend_emit_sb_field_state(struct backend_emit_Emitter * self, int owner
     (*maybe) = (ct_sb_field_at(i)->maybe || (ct_sb_field_at(i)->depth > ct_sb_block_len()));
     return i;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1250 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1251 */
 int ct_backend_emit_sb_find(struct backend_emit_Emitter * self, const char * name) {
     (void)(self);
     int i;
@@ -2462,16 +2466,16 @@ int ct_backend_emit_sb_find(struct backend_emit_Emitter * self, const char * nam
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1258 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1259 */
 int ct_backend_emit_sb_is_place(struct backend_emit_Emitter * self, int n) {
     int k;
     if (n < 0)     {
         return 0;
     }
-    k = self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1266 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1267 */
 int ct_backend_emit_sb_is_tparam(struct backend_emit_Emitter * self, const char * raw) {
     size_t n;
     int i;
@@ -2492,7 +2496,7 @@ int ct_backend_emit_sb_is_tparam(struct backend_emit_Emitter * self, const char 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1280 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1281 */
 int ct_backend_emit_sb_jump_base(struct backend_emit_Emitter * self, int is_cont) {
     int i;
     (void)(self);
@@ -2513,11 +2517,11 @@ int ct_backend_emit_sb_jump_base(struct backend_emit_Emitter * self, int is_cont
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1294 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1295 */
 int ct_backend_emit_sb_jump_release(struct backend_emit_Emitter * self, int ind, int is_cont) {
     return ct_backend_emit_sb_release_from(self, ct_backend_emit_sb_jump_base(self, is_cont), (-1), ind);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1299 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1300 */
 int ct_backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * name) {
     (void)(self);
     int i;
@@ -2528,7 +2532,7 @@ int ct_backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * na
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1311 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1312 */
 static __attribute__((unused)) int ct_sb_life_prefix_base(const char * base) {
     int i;
     if ((!base))     {
@@ -2541,7 +2545,7 @@ static __attribute__((unused)) int ct_sb_life_prefix_base(const char * base) {
     }
     return ct_backend_emit_inst_is_builtin_Box(base);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1323 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1324 */
 const char * ct_backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     int k;
@@ -2569,7 +2573,7 @@ const char * ct_backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * s
     }
     return adts[ai].full;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1339 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1340 */
 int ct_backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '[')))     {
@@ -2593,7 +2597,7 @@ int ct_backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter * self,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1356 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1357 */
 int ct_backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '[')))     {
@@ -2617,11 +2621,11 @@ int ct_backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter * sel
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1375 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1376 */
 int ct_backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     return (ct_backend_emit_sb_payload_autodrop_type(self, type) || ct_backend_emit_sb_container_autodrop_type(self, type));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1380 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1381 */
 void ct_backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter * self, const char * name) {
     int i;
     if (((!name) || (!name[0])))     {
@@ -2632,7 +2636,7 @@ void ct_backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter * self, 
         ct_sb_live_at(i)->own = 0;
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1388 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1389 */
 void ct_backend_emit_sb_own_clear_name(struct backend_emit_Emitter * self, const char * name) {
     int i;
     (void)(self);
@@ -2646,7 +2650,7 @@ void ct_backend_emit_sb_own_clear_name(struct backend_emit_Emitter * self, const
         }
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1400 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1401 */
 void ct_backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter * self, int expr) {
     int i;
     if (expr < 0)     {
@@ -2661,21 +2665,21 @@ void ct_backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter * self, i
         }
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1410 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1411 */
 void ct_backend_emit_sb_autodrop_arg(struct backend_emit_Emitter * self, int expr) {
     int k;
     const char * t;
     if (expr < 0)     {
         return;
     }
-    k = self->arena->nodes[expr].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, expr)).kind;
     if (k == N_VAR)     {
-        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[expr].text2);
+        ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, expr)).text2);
         return;
     }
     if (k == N_ADDR)     {
-        if (((self->arena->nodes[expr].a >= 0) && (self->arena->nodes[self->arena->nodes[expr].a].kind == N_VAR)))         {
-            ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[expr].a].text2);
+        if ((((*ct_runtime_arena_arena_node(self->arena, expr)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, expr)).a)).kind == N_VAR)))         {
+            ct_backend_emit_sb_autodrop_clear_name(self, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, expr)).a)).text2);
         }
         return;
     }
@@ -2704,7 +2708,7 @@ void ct_backend_emit_sb_autodrop_arg(struct backend_emit_Emitter * self, int exp
             break;
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1451 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1452 */
 void ct_backend_emit_sb_lpush(struct backend_emit_Emitter * self, const char * name, const char * type) {
     (void)(self);
     const char * pname;
@@ -2716,20 +2720,20 @@ void ct_backend_emit_sb_lpush(struct backend_emit_Emitter * self, const char * n
     }
     ct_sb_local_push(pname, ptype);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1460 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1461 */
 void ct_backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int decl) {
-    const char * tp = self->arena->nodes[decl].text;
+    const char * tp = (*ct_runtime_arena_arena_node(self->arena, decl)).text;
     const char * txt;
     int si;
     int fi;
     int owner;
-    if (self->arena->nodes[decl].a < 0)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, decl)).a < 0)     {
         return;
     }
-    if (self->arena->nodes[decl].b >= 0)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, decl)).b >= 0)     {
         return;
     }
-    txt = ct_backend_emit_sb_raw_text(self, self->arena->nodes[decl].a);
+    txt = ct_backend_emit_sb_raw_text(self, (*ct_runtime_arena_arena_node(self->arena, decl)).a);
     if ((!txt))     {
         return;
     }
@@ -2764,7 +2768,7 @@ void ct_backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int d
         ct_backend_emit_sb_field_mark(self, ct_sb_local_at(owner)->name, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
     }
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1491 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1492 */
 const char * ct_backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter * self, const char * t) {
     int ai;
     int n;
@@ -2783,7 +2787,7 @@ const char * ct_backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter *
     }
     return ct_runtime_text_ct_internf("struct %s", adts[ai].full);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1503 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1504 */
 const char * ct_backend_emit_sb_norm_text(struct backend_emit_Emitter * self, const char * in) {
     const char * t = in;
     const char * sub = ct_backend_emit_emit_gsub_type_text(self, in);
@@ -2805,7 +2809,7 @@ const char * ct_backend_emit_sb_norm_text(struct backend_emit_Emitter * self, co
     }
     return t;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1522 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1523 */
 int ct_backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, const char * type) {
     const char * t;
     const char * sname;
@@ -2839,7 +2843,7 @@ int ct_backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, co
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1540 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1541 */
 int ct_backend_emit_sb_path_is(const char * path, const char * base, const char * field) {
     size_t lb;
     size_t lf;
@@ -2850,7 +2854,7 @@ int ct_backend_emit_sb_path_is(const char * path, const char * base, const char 
     lf = strlen(field);
     return ((((strlen(path) == ((lb + 1) + lf)) && (strncmp(path, base, lb) == 0)) && (path[lb] == '.')) && (strcmp(((path + lb) + 1), field) == 0));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1551 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1552 */
 void ct_backend_emit_sb_push(struct backend_emit_Emitter * self, const char * name, const char * type, int own) {
     (void)(self);
     const char * pname;
@@ -2862,7 +2866,7 @@ void ct_backend_emit_sb_push(struct backend_emit_Emitter * self, const char * na
     }
     ct_sb_live_push(pname, ptype, own, 0);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1560 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1561 */
 int ct_backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first, int anon) {
     int p;
     int ai;
@@ -2870,24 +2874,24 @@ int ct_backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first
     const char * uname;
     ct_sb_rows_clear();
     ai = 0;
-    for (p = first; p >= 0; p = self->arena->nodes[p].next)     {
-        const char * nm = self->arena->nodes[p].text2;
+    for (p = first; p >= 0; p = (*ct_runtime_arena_arena_node(self->arena, p)).next)     {
+        const char * nm = (*ct_runtime_arena_arena_node(self->arena, p)).text2;
         if (((!nm[0]) && anon))         {
             uname = ct_tool_sh_ct_scratch_fmt("__arg%d", ai);
             nm = uname;
         }
-        if ((nm[0] && (self->arena->nodes[p].text3[0] == 0)))         {
+        if ((nm[0] && ((*ct_runtime_arena_arena_node(self->arena, p)).text3[0] == 0)))         {
             {
                 int before = ct_sb_local_len();
-                ct_backend_emit_sb_lpush(self, nm, self->arena->nodes[p].text);
+                ct_backend_emit_sb_lpush(self, nm, (*ct_runtime_arena_arena_node(self->arena, p)).text);
                 if (ct_sb_local_len() > before)                 {
                     ct_sb_local_at((ct_sb_local_len() - 1))->param = 1;
                 }
             }
-            if (((self->arena->nodes[p].aux != 2) && (self->arena->nodes[p].aux != 3)))             {
-                ai2 = (strchr(self->arena->nodes[p].text, '*') ? (-1) : ct_frontend_sym_ct_adt_from_type(self->arena->nodes[p].text));
-                if ((ct_frontend_sym_ct_is_string_value_type(self->arena->nodes[p].text) || ((ai2 >= 0) && ct_backend_emit_adt_owns(self, ai2, 0))))                 {
-                    ct_backend_emit_sb_push(self, nm, self->arena->nodes[p].text, 1);
+            if ((((*ct_runtime_arena_arena_node(self->arena, p)).aux != 2) && ((*ct_runtime_arena_arena_node(self->arena, p)).aux != 3)))             {
+                ai2 = (strchr((*ct_runtime_arena_arena_node(self->arena, p)).text, '*') ? (-1) : ct_frontend_sym_ct_adt_from_type((*ct_runtime_arena_arena_node(self->arena, p)).text));
+                if ((ct_frontend_sym_ct_is_string_value_type((*ct_runtime_arena_arena_node(self->arena, p)).text) || ((ai2 >= 0) && ct_backend_emit_adt_owns(self, ai2, 0))))                 {
+                    ct_backend_emit_sb_push(self, nm, (*ct_runtime_arena_arena_node(self->arena, p)).text, 1);
                 }
             }
         }
@@ -2895,17 +2899,17 @@ int ct_backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1597 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1598 */
 const char * ct_backend_emit_sb_raw_text(struct backend_emit_Emitter * self, int n) {
-    if (((n < 0) || (self->arena->nodes[n].kind != N_RAW)))     {
+    if (((n < 0) || ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_RAW)))     {
         return 0;
     }
-    if (self->arena->nodes[n].aux)     {
-        return self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[n].num));
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux)     {
+        return ct_runtime_arena_arena_str_at(self->arena, (int)((*ct_runtime_arena_arena_node(self->arena, n)).num));
     }
-    return self->arena->nodes[n].text;
+    return (*ct_runtime_arena_arena_node(self->arena, n)).text;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1603 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1604 */
 int ct_backend_emit_sb_release_from(struct backend_emit_Emitter * self, int base, int skip, int ind) {
     int i;
     const char * pfx;
@@ -2930,7 +2934,7 @@ int ct_backend_emit_sb_release_from(struct backend_emit_Emitter * self, int base
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1622 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1623 */
 int ct_backend_emit_sb_ret_mentions(struct backend_emit_Emitter * self, int expr, const char * name) {
     int r;
     if (expr < 0)     {
@@ -2940,28 +2944,28 @@ int ct_backend_emit_sb_ret_mentions(struct backend_emit_Emitter * self, int expr
         return 1;
     }
     r = expr;
-    if (self->arena->nodes[r].kind == N_COMPOUND)     {
-        r = self->arena->nodes[r].a;
+    if ((*ct_runtime_arena_arena_node(self->arena, r)).kind == N_COMPOUND)     {
+        r = (*ct_runtime_arena_arena_node(self->arena, r)).a;
     }
-    if (((r >= 0) && (self->arena->nodes[r].kind == N_RAW)))     {
-        const char * txt = self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[r].num));
+    if (((r >= 0) && ((*ct_runtime_arena_arena_node(self->arena, r)).kind == N_RAW)))     {
+        const char * txt = ct_runtime_arena_arena_str_at(self->arena, (int)((*ct_runtime_arena_arena_node(self->arena, r)).num));
         if ((txt && ct_backend_emit_sb_text_has_word(txt, name)))         {
             return 1;
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1635 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1636 */
 int ct_backend_emit_sb_ret_move(struct backend_emit_Emitter * self, int e) {
     if (e < 0)     {
         return (-1);
     }
-    if (self->arena->nodes[e].kind != N_VAR)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, e)).kind != N_VAR)     {
         return (-1);
     }
-    return ct_backend_emit_sb_find(self, self->arena->nodes[e].text2);
+    return ct_backend_emit_sb_find(self, (*ct_runtime_arena_arena_node(self->arena, e)).text2);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1641 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1642 */
 int ct_backend_emit_sb_ret_release(struct backend_emit_Emitter * self, int expr, int view, int skip, int ind) {
     int i;
     const char * pfx;
@@ -2986,7 +2990,7 @@ int ct_backend_emit_sb_ret_release(struct backend_emit_Emitter * self, int expr,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1668 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1669 */
 int ct_backend_emit_sb_retain_params(struct backend_emit_Emitter * self, int ind) {
     int i;
     const char * pfx;
@@ -3003,13 +3007,13 @@ int ct_backend_emit_sb_retain_params(struct backend_emit_Emitter * self, int ind
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1682 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1683 */
 int ct_backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
     int k;
     if (n < 0)     {
         return 1;
     }
-    k = self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
     if (((((k == N_CALL) || (k == N_MCALL)) || (k == N_STR)) || (k == N_NUM)))     {
         return 1;
     }
@@ -3022,15 +3026,15 @@ int ct_backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
     if (k == N_MATCH)     {
         return 1;
     }
-    if ((((k == N_BLOCK) && self->arena->nodes[n].text4) && (strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0)))     {
+    if ((((k == N_BLOCK) && (*ct_runtime_arena_arena_node(self->arena, n)).text4) && (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text4, "_ct_template_format") == 0)))     {
         return 1;
     }
     if (k == N_CAST)     {
-        return ct_backend_emit_sb_rhs_fresh(self, self->arena->nodes[n].a);
+        return ct_backend_emit_sb_rhs_fresh(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1705 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1706 */
 int ct_backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const char * path) {
     int i;
     for (i = 0; i < s->n; i++)     {
@@ -3040,47 +3044,47 @@ int ct_backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, con
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1712 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1713 */
 int ct_backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
     return (self->cbody != 0);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1716 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1717 */
 static __attribute__((unused)) int ct_sb_rhs_place(struct backend_emit_Emitter * self, int n) {
     int k;
     if (n < 0)     {
         return 0;
     }
-    k = self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
     if (k == N_CAST)     {
-        return ct_sb_rhs_place(self, self->arena->nodes[n].a);
+        return ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
     }
     if (k == N_TERN)     {
-        return (ct_sb_rhs_place(self, self->arena->nodes[n].b) || ct_sb_rhs_place(self, self->arena->nodes[n].c));
+        return (ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).b) || ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).c));
     }
-    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA)))     {
-        return ct_sb_rhs_place(self, self->arena->nodes[n].b);
+    if (((k == N_BIN) && ((*ct_runtime_arena_arena_node(self->arena, n)).aux == B_COMMA)))     {
+        return ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).b);
     }
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1730 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1731 */
 int ct_backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int lhs;
     int rhs;
-    if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0)))     {
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_ASSIGN) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux != 0)))     {
         return 0;
     }
     if (ct_backend_emit_sb_container_glue_body(self))     {
         return 0;
     }
-    lhs = self->arena->nodes[n].a;
+    lhs = (*ct_runtime_arena_arena_node(self->arena, n)).a;
     if (lhs < 0)     {
         return 0;
     }
     {
-        int lk = self->arena->nodes[lhs].kind;
+        int lk = (*ct_runtime_arena_arena_node(self->arena, lhs)).kind;
         if (lk == N_VAR)         {
-            const char * ln = self->arena->nodes[lhs].text2;
+            const char * ln = (*ct_runtime_arena_arena_node(self->arena, lhs)).text2;
             if ((ln && (strncmp(ln, "_ct_", 5) == 0)))             {
                 return 0;
             }
@@ -3102,7 +3106,7 @@ int ct_backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, i
     if ((!ct_backend_emit_sb_owning_struct_type(self, t)))     {
         return 0;
     }
-    rhs = self->arena->nodes[n].b;
+    rhs = (*ct_runtime_arena_arena_node(self->arena, n)).b;
     if (rhs < 0)     {
         return 0;
     }
@@ -3111,23 +3115,23 @@ int ct_backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, i
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct assignment would shallow-copy its owning String field;"" copy each owning field explicitly (for example dst.s = src.s.copy())");
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1778 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1779 */
 int ct_backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int init;
-    if (self->arena->nodes[n].kind != N_DECL)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_DECL)     {
         return 0;
     }
     if (ct_backend_emit_sb_container_glue_body(self))     {
         return 0;
     }
-    if (self->arena->nodes[n].aux == 1)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 1)     {
         return 0;
     }
-    if (self->arena->nodes[n].text3[0])     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).text3[0])     {
         return 0;
     }
-    t = self->arena->nodes[n].text;
+    t = (*ct_runtime_arena_arena_node(self->arena, n)).text;
     if (((!t) || (!t[0])))     {
         return 0;
     }
@@ -3137,7 +3141,7 @@ int ct_backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int
     if ((!ct_backend_emit_sb_owning_struct_type(self, t)))     {
         return 0;
     }
-    init = self->arena->nodes[n].a;
+    init = (*ct_runtime_arena_arena_node(self->arena, n)).a;
     if (init < 0)     {
         return 0;
     }
@@ -3146,32 +3150,32 @@ int ct_backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct declaration initialiser would shallow-copy its owning String field;"" initialise it from a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1802 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1803 */
 static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
     int k;
     int vi;
     if (n < 0)     {
         return 0;
     }
-    k = self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
     if (k == N_CAST)     {
-        return ct_sb_ret_place_unsafe(self, self->arena->nodes[n].a);
+        return ct_sb_ret_place_unsafe(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
     }
     if (k == N_TERN)     {
-        return (ct_sb_rhs_place(self, self->arena->nodes[n].b) || ct_sb_rhs_place(self, self->arena->nodes[n].c));
+        return (ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).b) || ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).c));
     }
-    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA)))     {
-        return ct_sb_rhs_place(self, self->arena->nodes[n].b);
+    if (((k == N_BIN) && ((*ct_runtime_arena_arena_node(self->arena, n)).aux == B_COMMA)))     {
+        return ct_sb_rhs_place(self, (*ct_runtime_arena_arena_node(self->arena, n)).b);
     }
     if (k == N_VAR)     {
-        vi = ct_backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
+        vi = ct_backend_emit_sb_lfind(self, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (vi >= 0)         {
             if (((!ct_sb_local_at(vi)->param) && (!ct_sb_local_at(vi)->is_static)))             {
                 return 0;
             }
             return 1;
         }
-        vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        vi = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (vi < 0)         {
             return 0;
         }
@@ -3182,14 +3186,14 @@ static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct backend_emit_Em
     }
     return (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_DEREF)) || (k == N_INDEX)) || (k == N_SLICE_INDEX));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1834 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1835 */
 int ct_backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int rhs;
-    if (self->arena->nodes[n].kind != N_RET)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_RET)     {
         return 0;
     }
-    if (self->arena->nodes[n].a < 0)     {
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).a < 0)     {
         return 0;
     }
     if (ct_backend_emit_sb_container_glue_body(self))     {
@@ -3199,13 +3203,13 @@ int ct_backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, i
     if ((((!t) || (!t[0])) || (!ct_backend_emit_sb_owning_struct_type(self, t))))     {
         return 0;
     }
-    rhs = self->arena->nodes[n].a;
+    rhs = (*ct_runtime_arena_arena_node(self->arena, n)).a;
     if ((!ct_sb_ret_place_unsafe(self, rhs)))     {
         return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct return would shallow-copy its owning String field;"" return a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1853 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1854 */
 int ct_backend_emit_sb_value_type_owns(struct backend_emit_Emitter * self, const char * type) {
     int ai;
     if ((((!type) || (!type[0])) || strchr(type, '*')))     {
@@ -3220,7 +3224,7 @@ int ct_backend_emit_sb_value_type_owns(struct backend_emit_Emitter * self, const
     ai = ct_frontend_sym_ct_adt_from_type(type);
     return ((ai >= 0) && ct_backend_emit_adt_owns(self, ai, 0));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1865 */
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1866 */
 const char * ct_backend_emit_emit_gsub_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * cur;
     int i;

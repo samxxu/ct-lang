@@ -14,6 +14,7 @@
 #include "TypeCheck.h"
 #include "TGraph.h"
 #include "TModuleTypes.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -30,6 +31,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -84,6 +86,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -244,16 +248,16 @@ const char * ct_backend_tir_tmod_cspell(struct backend_tir_TModule *, int);
 int ct_backend_tir_tmod_new_unit(struct backend_tir_TModule *, const char *, const char *, int, int);
 int ct_backend_tir_tmod_unit_add_import(struct backend_tir_TModule *, int, const char *);
 int ct_backend_tir_tmod_unit_add_decl(struct backend_tir_TModule *, int, int);
-int ct_backend_tir_tmod_new_decl(struct backend_tir_TModule *, int, const char *, int, int, int, int);
+int ct_backend_tir_tmod_new_decl(struct backend_tir_TModule *, int, const char *, int, struct runtime_text_Pos, int);
 int ct_backend_tir_tmod_decl_add_param(struct backend_tir_TModule *, int, int);
 int ct_backend_tir_tmod_decl_add_trait(struct backend_tir_TModule *, int, int);
-int ct_backend_tir_tmod_new_expr(struct backend_tir_TModule *, int, int, int, int);
+int ct_backend_tir_tmod_new_expr(struct backend_tir_TModule *, int, int, struct runtime_text_Pos);
 int ct_backend_tir_tmod_expr_add_kid(struct backend_tir_TModule *, int, int);
-int ct_backend_tir_tmod_new_stmt(struct backend_tir_TModule *, int, int, int, int, int);
+int ct_backend_tir_tmod_new_stmt(struct backend_tir_TModule *, int, int, struct runtime_text_Pos, int);
 int ct_backend_tir_tmod_stmt_add_kid(struct backend_tir_TModule *, int, int);
 int ct_backend_tir_tmod_new_scope(struct backend_tir_TModule *, int, int);
 int ct_backend_tir_tmod_scope_add_var(struct backend_tir_TModule *, int, const char *, int, int, int, int);
-int ct_backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule *, int, int, int, int, int, int, int);
+int ct_backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule *, int, int, int, int, int, struct runtime_text_Pos);
 int ct_backend_tir_tmod_new_inst(struct backend_tir_TModule *, int, int);
 int ct_backend_tir_tmod_inst_add_arg(struct backend_tir_TModule *, int, int);
 int ct_backend_tir_tmod_inst_add_member(struct backend_tir_TModule *, int, int);

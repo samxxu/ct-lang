@@ -25,6 +25,7 @@
 #include "Intern.h"
 #include "Diag.h"
 #include "Sh.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -41,6 +42,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -95,6 +97,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -350,7 +354,7 @@ int ct_frontend_parse_ct_parse_program(void);
 int ct_frontend_parse_ct_parse_skip_import(void);
 int ct_frontend_parse_ct_parse_fail(const char *);
 int ct_frontend_parse_ct_parse_fail_at(int, const char *);
-int ct_frontend_parse_ct_parse_fail_at_col(int, int, const char *);
+int ct_frontend_parse_ct_parse_fail_at_col(struct runtime_text_Pos, const char *);
 int ct_frontend_parse_ct_parse_fail_driver(const char *);
 int ct_frontend_parse_ct_parse_report(void);
 void ct_frontend_parse_ct_parse_set_json(int, int, int);

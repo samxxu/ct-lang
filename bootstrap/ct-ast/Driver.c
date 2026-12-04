@@ -37,6 +37,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -91,6 +92,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -410,8 +413,8 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
                     }
                 }
                 if (shimbuf)                 {
-                    src = _self->lex->src;
-                    srclen = (size_t)(_self->lex->srclen);
+                    src = ct_frontend_lex_lex_src(_self->lex);
+                    srclen = (size_t)(ct_frontend_lex_lex_srclen(_self->lex));
                     need = srclen;
                     hits = 0;
                     used = 0;
@@ -470,18 +473,18 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
                             used = ((le < srclen) ? (le + 1) : srclen);
                         }
                         exp[need] = 0;
-                        _self->lex->src = exp;
-                        _self->lex->srclen = (int)(need);
+                        ct_frontend_lex_lex_set_src(_self->lex, exp);
+                        ct_frontend_lex_lex_set_srclen(_self->lex, (int)(need));
                     }
                     free(shimbuf);
                 }
             }
-            _self->lex->pos = 0;
-            _self->lex->bol = 1;
-            _self->lex->line = 1;
-            _self->lex->tokline = 1;
-            _self->lex->lstart = 0;
-            _self->lex->tokstart = 0;
+            ct_frontend_lex_lex_set_pos(_self->lex, 0);
+            ct_frontend_lex_lex_set_bol(_self->lex, 1);
+            ct_frontend_lex_lex_set_line(_self->lex, 1);
+            ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+            ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+            ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
             _self->p->unit_is_hdr = 1;
             _self->p->unit_is_map = 0;
             _self->sym->cur_unit_is_hdr = 1;
@@ -504,15 +507,15 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             head = prog;
         }
         else         {
-            int last = _self->arena->nodes[head].a;
+            int last = (*ct_runtime_arena_arena_node(_self->arena, head)).a;
             if (last < 0)             {
-                _self->arena->nodes[head].a = _self->arena->nodes[prog].a;
+                (*ct_runtime_arena_arena_node(_self->arena, head)).a = (*ct_runtime_arena_arena_node(_self->arena, prog)).a;
             }
             else             {
-                while (_self->arena->nodes[last].next > 0)                 {
-                    last = _self->arena->nodes[last].next;
+                while ((*ct_runtime_arena_arena_node(_self->arena, last)).next > 0)                 {
+                    last = (*ct_runtime_arena_arena_node(_self->arena, last)).next;
                 }
-                _self->arena->nodes[last].next = _self->arena->nodes[prog].a;
+                (*ct_runtime_arena_arena_node(_self->arena, last)).next = (*ct_runtime_arena_arena_node(_self->arena, prog)).a;
             }
         }
     }
@@ -1008,15 +1011,15 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     _self->mem->path = _self->m->path;
     _self->sym->path = _self->mem->path;
     ct_backend_emit_ct_emit_set_path(_self->m->path);
-    _self->lex->pos = 0;
-    _self->lex->bol = 1;
-    _self->lex->line = 1;
-    _self->lex->tokline = 1;
-    _self->lex->lstart = 0;
-    _self->lex->tokstart = 0;
+    ct_frontend_lex_lex_set_pos(_self->lex, 0);
+    ct_frontend_lex_lex_set_bol(_self->lex, 1);
+    ct_frontend_lex_lex_set_line(_self->lex, 1);
+    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
     ct_tool_diag_ct_diag_reset();
     ct_tool_diag_ct_diag_set_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
-    _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
+    ct_runtime_arena_arena_reset(_self->arena);
     ct_frontend_sym_sym_scope_cname_reset(_self->sym);
     _self->sym->cur_unit = 0;
     _self->sym->cur_unit_is_hdr = 0;
@@ -1061,7 +1064,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         FILE * vs = fopen("vendor/std", "r");
         if (vs)         {
             fclose(vs);
-            if (ct_tool_diag_ct_std_shadow_warn(1, 1, "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
+            if (ct_tool_diag_ct_std_shadow_warn(ct_runtime_text_pos_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
                 return _self->__tool_driver_driverops_vptr->fail(_self, "too many warnings");
             }
         }
@@ -1100,12 +1103,12 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         }
     }
     ct_frontend_parse_ct_parse_clear_error();
-    _self->lex->pos = 0;
-    _self->lex->bol = 1;
-    _self->lex->line = 1;
-    _self->lex->tokline = 1;
-    _self->lex->lstart = 0;
-    _self->lex->tokstart = 0;
+    ct_frontend_lex_lex_set_pos(_self->lex, 0);
+    ct_frontend_lex_lex_set_bol(_self->lex, 1);
+    ct_frontend_lex_lex_set_line(_self->lex, 1);
+    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
     if (_self->m->__build_moduleops_vptr->read_file(_self->m, in) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
@@ -1113,12 +1116,12 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         return ct_frontend_parse_ct_parse_report();
     }
     {
-        ct_backend_emit_ct_emit_set_user_node_start(_self->arena->nnode);
+        ct_backend_emit_ct_emit_set_user_node_start(ct_runtime_arena_arena_nnode(_self->arena));
         fn_start = _self->sym->nfunc;
         prog = ct_frontend_parse_ct_parse_program();
         if (((prog >= 0) && _self->m->opts.freestanding))         {
             const char * iofn = _self->m->__build_moduleops_vptr->io_first_name(_self->m, io_from);
-            const char * src = _self->lex->src;
+            const char * src = ct_frontend_lex_lex_src(_self->lex);
             if ((src && ((ct_tool_driver_src_has_word(src, "malloc") || ct_tool_driver_src_has_word(src, "calloc")) || ct_tool_driver_src_has_word(src, "realloc"))))             {
                 iofn = "";
             }
@@ -1147,12 +1150,12 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     }
     if (stdprog >= 0)     {
         int last;
-        last = _self->arena->nodes[stdprog].a;
+        last = (*ct_runtime_arena_arena_node(_self->arena, stdprog)).a;
         if (last > 0)         {
-            while (_self->arena->nodes[last].next > 0)             {
-                last = _self->arena->nodes[last].next;
+            while ((*ct_runtime_arena_arena_node(_self->arena, last)).next > 0)             {
+                last = (*ct_runtime_arena_arena_node(_self->arena, last)).next;
             }
-            _self->arena->nodes[last].next = _self->arena->nodes[prog].a;
+            (*ct_runtime_arena_arena_node(_self->arena, last)).next = (*ct_runtime_arena_arena_node(_self->arena, prog)).a;
             prog = stdprog;
         }
         else         {

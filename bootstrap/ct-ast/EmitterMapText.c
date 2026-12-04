@@ -31,6 +31,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -85,6 +86,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -310,7 +313,7 @@ int ct_backend_emit_map_repeatable(struct runtime_arena_Arena * a, int n) {
     if (n < 0)     {
         return 0;
     }
-    k = a->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(a, n)).kind;
     if ((((k == N_VAR) || (k == N_NUM)) || (k == N_STR)))     {
         return 1;
     }
@@ -318,10 +321,10 @@ int ct_backend_emit_map_repeatable(struct runtime_arena_Arena * a, int n) {
         return 1;
     }
     if ((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_ADDR)))     {
-        return ct_backend_emit_map_repeatable(a, a->nodes[n].a);
+        return ct_backend_emit_map_repeatable(a, (*ct_runtime_arena_arena_node(a, n)).a);
     }
     if (k == N_INDEX)     {
-        return (ct_backend_emit_map_repeatable(a, a->nodes[n].a) && ct_backend_emit_map_repeatable(a, a->nodes[n].b));
+        return (ct_backend_emit_map_repeatable(a, (*ct_runtime_arena_arena_node(a, n)).a) && ct_backend_emit_map_repeatable(a, (*ct_runtime_arena_arena_node(a, n)).b));
     }
     return 0;
 }

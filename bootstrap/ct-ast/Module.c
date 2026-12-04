@@ -139,6 +139,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -193,6 +194,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -429,14 +432,14 @@ static char * build_g_pkgroot_core;
 static char * build_g_pkgroot_builtin;
 static __attribute__((unused)) struct build_Module build_g_module = { .__build_moduleops_vptr = &ct_build_Module_build_ModuleOps_vtable };
 static struct program_Unit * build_g_units;
-/* selfhost/ct-ast/build/Module.h.ct:2687 */
+/* selfhost/ct-ast/build/Module.h.ct:2685 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail(void *self, const char * msg) {
     struct build_Module *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2695 */
+/* selfhost/ct-ast/build/Module.h.ct:2693 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail_emit(void *self, const char * msg) {
     struct build_Module *_self = self;
     int line;
@@ -445,12 +448,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail_emit(voi
     line = ct_backend_emit_ct_emit_error_line();
     col = ct_backend_emit_ct_emit_error_col();
     if (line > 0)     {
-        return ct_frontend_parse_ct_parse_fail_at_col(line, col, msg);
+        return ct_frontend_parse_ct_parse_fail_at_col(ct_runtime_text_pos_new(line, col), msg);
     }
     return ct_frontend_parse_ct_parse_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2705 */
+/* selfhost/ct-ast/build/Module.h.ct:2703 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_read_file(void *self, const char * path) {
     struct build_Module *_self = self;
     FILE * f;
@@ -483,12 +486,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_read_file(voi
         free(buf);
         return (-1);
     }
-    _self->lex->src = buf;
-    _self->lex->srclen = (int)(sz);
+    ct_frontend_lex_lex_set_src(_self->lex, buf);
+    ct_frontend_lex_lex_set_srclen(_self->lex, (int)(sz));
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2743 */
+/* selfhost/ct-ast/build/Module.h.ct:2741 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_base_name(void *self, const char * path, char * out, int cap, int * is_hdr, int * is_map) {
     struct build_Module *_self = self;
     const char * slash;
@@ -522,7 +525,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_base_name(voi
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2770 */
+/* selfhost/ct-ast/build/Module.h.ct:2768 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_path_dir(void *self, const char * path, char * * out) {
     struct build_Module *_self = self;
     const char * slash;
@@ -542,7 +545,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_path_dir(void
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2799 */
+/* selfhost/ct-ast/build/Module.h.ct:2797 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(void *self, const char * from) {
     struct build_Module *_self = self;
     _self->p->scan_only = 1;
@@ -550,19 +553,19 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(
     _self->mem->path = _self->path;
     _self->sym->path = _self->mem->path;
     ct_backend_emit_ct_emit_set_path(_self->path);
-    _self->lex->pos = 0;
-    _self->lex->bol = 1;
-    _self->lex->line = 1;
-    _self->lex->lstart = 0;
-    _self->lex->tokline = 1;
-    _self->lex->tok = 0;
+    ct_frontend_lex_lex_set_pos(_self->lex, 0);
+    ct_frontend_lex_lex_set_bol(_self->lex, 1);
+    ct_frontend_lex_lex_set_line(_self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+    ct_frontend_lex_lex_set_tok(_self->lex, 0);
     ct_frontend_parse_ct_parse_lex_next();
     for (; ; )     {
-        if (_self->lex->tok == T_PP)         {
+        if (ct_frontend_lex_lex_tok(_self->lex) == T_PP)         {
             ct_frontend_parse_ct_parse_lex_next();
             continue;
         }
-        if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "import")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "import")))         {
             if (ct_frontend_parse_ct_parse_skip_import() != 0)             {
                 _self->p->scan_only = 0;
                 return (-1);
@@ -575,7 +578,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2843 */
+/* selfhost/ct-ast/build/Module.h.ct:2841 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_import(void *self, const char * from, const char * rel, char * * out, int * is_hdr, int * is_map, int line) {
     struct build_Module *_self = self;
     char * dir;
@@ -609,7 +612,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_impor
         st = ct_build_ct_root_find(root, rel, (&cand), (&cand_hdr), (&cand_map), (&msg));
         if (st < 0)         {
             if (line > 0)             {
-                return ct_tool_diag_ct_sem_error(line, 1, msg, from);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, from);
             }
             return _self->__build_moduleops_vptr->fail(_self, msg);
         }
@@ -640,7 +643,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_impor
         }
         msg = ct_tool_sh_ct_scratch_fmt("unit '%s' exists in two import roots: '%s' and '%s'", rel, first, cand);
         if (line > 0)         {
-            return ct_tool_diag_ct_sem_error(line, 1, msg, from);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, from);
         }
         return _self->__build_moduleops_vptr->fail(_self, msg);
     }
@@ -660,7 +663,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_impor
         if (_self->opts.freestanding)         {
             bmsg = ct_tool_sh_ct_scratch_fmt("import '%s' is not available in a freestanding build: the built-in layer is not loaded", rel);
             if (line > 0)             {
-                return ct_tool_diag_ct_sem_error(line, 1, bmsg, from);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), bmsg, from);
             }
             return _self->__build_moduleops_vptr->fail(_self, bmsg);
         }
@@ -668,7 +671,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_impor
         bst = ct_build_ct_root_find(broot, sub, (&bcand), (&bhdr), (&bmap), (&bmsg));
         if (bst < 0)         {
             if (line > 0)             {
-                return ct_tool_diag_ct_sem_error(line, 1, bmsg, from);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), bmsg, from);
             }
             return _self->__build_moduleops_vptr->fail(_self, bmsg);
         }
@@ -688,7 +691,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_impor
         }
         bmsg = ct_tool_sh_ct_scratch_fmt("cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)", rel, sub, broot);
         if (line > 0)         {
-            return ct_tool_diag_ct_sem_error(line, 1, bmsg, from);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), bmsg, from);
         }
         return _self->__build_moduleops_vptr->fail(_self, bmsg);
     }
@@ -720,7 +723,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_resolve_impor
     return _self->__build_moduleops_vptr->fail(_self, cand);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:2983 */
+/* selfhost/ct-ast/build/Module.h.ct:2981 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_find_builtin(void *self, const char * in, const char * base, char * * out) {
     struct build_Module *_self = self;
     char * cand;
@@ -844,13 +847,13 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_find_builtin(
     return (-1);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3107 */
+/* selfhost/ct-ast/build/Module.h.ct:3105 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_is_builtin_unit(void *self, int u) {
     struct build_Module *_self = self;
     return (ct_build_builtin_layer_slot((&_self->builtins), u) >= 0);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3114 */
+/* selfhost/ct-ast/build/Module.h.ct:3112 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(void *self, const char * path) {
     struct build_Module *_self = self;
     char * dep;
@@ -958,20 +961,20 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         if (stat(h, (&st)) == 0)         {
             if (((!S_ISREG(st.st_mode)) || (access(h, R_OK) != 0)))             {
                 msg = ct_tool_sh_ct_scratch_fmt("a shim header is not a readable file: %s", h);
-                return ct_tool_diag_ct_sem_error(1, 1, msg, path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), msg, path);
             }
             _self->program.unit_table.units[u].shim_h = h;
         }
         if (stat(c, (&st)) == 0)         {
             if ((!S_ISREG(st.st_mode)))             {
                 msg = ct_tool_sh_ct_scratch_fmt("a shim source is not a regular file: %s", c);
-                return ct_tool_diag_ct_sem_error(1, 1, msg, path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), msg, path);
             }
             _self->program.unit_table.units[u].shim_c = c;
         }
         if (((is_map && _self->program.unit_table.units[u].shim_c) && (!_self->program.unit_table.units[u].shim_h)))         {
             msg = ct_tool_sh_ct_scratch_fmt("a shim source needs a matching .shim.h: %s", h);
-            return ct_tool_diag_ct_sem_error(1, 1, msg, path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), msg, path);
         }
         if (_self->program.unit_table.units[u].shim_h)         {
             _self->program.unit_table.units[u].has_shim = 1;
@@ -981,8 +984,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     if (_self->__build_moduleops_vptr->read_file(_self, path) != 0)     {
         return (-1);
     }
-    mysrc = (char *)(_self->lex->src);
-    mysrclen = _self->lex->srclen;
+    mysrc = (char *)(ct_frontend_lex_lex_src(_self->lex));
+    mysrclen = ct_frontend_lex_lex_srclen(_self->lex);
     if (((_self->mem->in_builtin_layer && _self->program.unit_table.units[u].is_hdr) && (!_self->program.unit_table.units[u].has_shim)))     {
         char * needle = ct_tool_sh_ct_scratch_fmt("#include \"%s.shim.h\"", _self->program.unit_table.units[u].base);
         if (strstr(mysrc, needle) != 0)         {
@@ -990,7 +993,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             if (_self->__build_moduleops_vptr->path_dir(_self, path, (&dir)) != 0)             {
                 return (-1);
             }
-            return ct_tool_diag_ct_sem_error(1, 1, ct_tool_sh_ct_scratch_fmt("the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)", path, _self->program.unit_table.units[u].base, dir, _self->program.unit_table.units[u].base), path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), ct_tool_sh_ct_scratch_fmt("the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)", path, _self->program.unit_table.units[u].base, dir, _self->program.unit_table.units[u].base), path);
         }
     }
     rb = _self->p->nrels;
@@ -1009,7 +1012,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         if (_self->program.unit_table.units[d].prog < 0)         {
             char * cmsg;
             cmsg = ct_tool_sh_ct_scratch_fmt("circular import: '%s' imports '%s', which is still being loaded", _self->program.unit_table.units[u].path, _self->program.unit_table.units[d].path);
-            return ct_tool_diag_ct_sem_error(_self->p->rel_line[(rb + i)], 1, cmsg, path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->p->rel_line[(rb + i)], 1), cmsg, path);
         }
         dup = 0;
         for (k = 0; k < _self->program.unit_table.units[u].ndep; k++)         {
@@ -1027,14 +1030,14 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         _self->program.unit_table.units[u].depu[_self->program.unit_table.units[u].ndep] = d;
         _self->program.unit_table.units[u].ndep++;
     }
-    _self->lex->src = mysrc;
-    _self->lex->srclen = mysrclen;
-    _self->lex->pos = 0;
-    _self->lex->bol = 1;
-    _self->lex->line = 1;
-    _self->lex->lstart = 0;
-    _self->lex->tokline = 1;
-    _self->lex->tok = 0;
+    ct_frontend_lex_lex_set_src(_self->lex, mysrc);
+    ct_frontend_lex_lex_set_srclen(_self->lex, mysrclen);
+    ct_frontend_lex_lex_set_pos(_self->lex, 0);
+    ct_frontend_lex_lex_set_bol(_self->lex, 1);
+    ct_frontend_lex_lex_set_line(_self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+    ct_frontend_lex_lex_set_tok(_self->lex, 0);
     _self->sym->nvar = 0;
     _self->sym->nscope = 0;
     _self->sym->ntb = 0;
@@ -1060,12 +1063,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         const char * gname;
         size_t gl;
         dn = _self->program.unit_table.units[u].depu[i];
-        for (gn = _self->arena->nodes[_self->program.unit_table.units[dn].prog].a; gn >= 0; gn = _self->arena->nodes[gn].next)         {
-            if (((_self->arena->nodes[gn].kind != N_GLOBAL) || (_self->arena->nodes[gn].d != 1)))             {
+        for (gn = (*ct_runtime_arena_arena_node(_self->arena, _self->program.unit_table.units[dn].prog)).a; gn >= 0; gn = (*ct_runtime_arena_arena_node(_self->arena, gn)).next)         {
+            if ((((*ct_runtime_arena_arena_node(_self->arena, gn)).kind != N_GLOBAL) || ((*ct_runtime_arena_arena_node(_self->arena, gn)).d != 1)))             {
                 continue;
             }
-            gname = _self->arena->nodes[gn].text2;
-            if (((_self->arena->nodes[gn].aux == 2) || (!_self->program.unit_table.units[dn].nsprefix[0])))             {
+            gname = (*ct_runtime_arena_arena_node(_self->arena, gn)).text2;
+            if ((((*ct_runtime_arena_arena_node(_self->arena, gn)).aux == 2) || (!_self->program.unit_table.units[dn].nsprefix[0])))             {
                 gcn = ct_runtime_text_ct_intern(gname);
                 if ((!gcn))                 {
                     return _self->__build_moduleops_vptr->fail(_self, "out of memory");
@@ -1086,34 +1089,34 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             if ((!gcn))             {
                 return _self->__build_moduleops_vptr->fail(_self, "out of memory");
             }
-            if (ct_frontend_sym_sym_scope_declare_global(_self->sym, gname, _self->arena->nodes[gn].text, gcn, gns, 1) < 0)             {
+            if (ct_frontend_sym_sym_scope_declare_global(_self->sym, gname, (*ct_runtime_arena_arena_node(_self->arena, gn)).text, gcn, gns, 1) < 0)             {
                 return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
             }
-            if (_self->arena->nodes[gn].text3[0])             {
+            if ((*ct_runtime_arena_arena_node(_self->arena, gn)).text3[0])             {
                 int vi = ct_frontend_sym_sym_scope_find_var(_self->sym, gname);
                 if (vi >= 0)                 {
                     ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_array = 1;
-                    ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims = ct_runtime_text_ct_intern(_self->arena->nodes[gn].text3);
+                    ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims = ct_runtime_text_ct_intern((*ct_runtime_arena_arena_node(_self->arena, gn)).text3);
                     if ((!ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims))                     {
                         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
                     }
                 }
             }
         }
-        for (gn = _self->arena->nodes[_self->program.unit_table.units[dn].prog].a; gn >= 0; gn = _self->arena->nodes[gn].next)         {
+        for (gn = (*ct_runtime_arena_arena_node(_self->arena, _self->program.unit_table.units[dn].prog)).a; gn >= 0; gn = (*ct_runtime_arena_arena_node(_self->arena, gn)).next)         {
             const char * ccn;
             const char * cns;
             const char * cmn;
             size_t cl;
             int mv;
-            if (((_self->arena->nodes[gn].kind != N_ENUM) || (_self->arena->nodes[gn].d != 1)))             {
+            if ((((*ct_runtime_arena_arena_node(_self->arena, gn)).kind != N_ENUM) || ((*ct_runtime_arena_arena_node(_self->arena, gn)).d != 1)))             {
                 continue;
             }
-            if ((_self->arena->nodes[gn].aux & 2))             {
+            if (((*ct_runtime_arena_arena_node(_self->arena, gn)).aux & 2))             {
                 continue;
             }
-            for (mv = _self->arena->nodes[gn].a; mv >= 0; mv = _self->arena->nodes[mv].next)             {
-                cmn = _self->arena->nodes[mv].text2;
+            for (mv = (*ct_runtime_arena_arena_node(_self->arena, gn)).a; mv >= 0; mv = (*ct_runtime_arena_arena_node(_self->arena, mv)).next)             {
+                cmn = (*ct_runtime_arena_arena_node(_self->arena, mv)).text2;
                 if ((!_self->program.unit_table.units[dn].nsprefix[0]))                 {
                     ccn = ct_runtime_text_ct_intern(cmn);
                     cns = "";
@@ -1132,22 +1135,22 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
                 if (ct_frontend_sym_sym_scope_declare_const(_self->sym, cmn, ccn, cns, 1) < 0)                 {
                     return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
                 }
-                if (ct_frontend_sym_sym_scope_declare_const(_self->sym, cmn, ccn, _self->arena->nodes[gn].text, 1) < 0)                 {
+                if (ct_frontend_sym_sym_scope_declare_const(_self->sym, cmn, ccn, (*ct_runtime_arena_arena_node(_self->arena, gn)).text, 1) < 0)                 {
                     return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
                 }
             }
         }
-        for (gn = _self->arena->nodes[_self->program.unit_table.units[dn].prog].a; gn >= 0; gn = _self->arena->nodes[gn].next)         {
+        for (gn = (*ct_runtime_arena_arena_node(_self->arena, _self->program.unit_table.units[dn].prog)).a; gn >= 0; gn = (*ct_runtime_arena_arena_node(_self->arena, gn)).next)         {
             const char * full;
             const char * bare;
             size_t pl;
-            if (_self->arena->nodes[gn].d != 1)             {
+            if ((*ct_runtime_arena_arena_node(_self->arena, gn)).d != 1)             {
                 continue;
             }
-            if (((((_self->arena->nodes[gn].kind != N_STRUCT) && (_self->arena->nodes[gn].kind != N_TYPEDEF)) && (_self->arena->nodes[gn].kind != N_ENUM)) && (_self->arena->nodes[gn].kind != N_UNION)))             {
+            if ((((((*ct_runtime_arena_arena_node(_self->arena, gn)).kind != N_STRUCT) && ((*ct_runtime_arena_arena_node(_self->arena, gn)).kind != N_TYPEDEF)) && ((*ct_runtime_arena_arena_node(_self->arena, gn)).kind != N_ENUM)) && ((*ct_runtime_arena_arena_node(_self->arena, gn)).kind != N_UNION)))             {
                 continue;
             }
-            full = _self->arena->nodes[gn].text2;
+            full = (*ct_runtime_arena_arena_node(_self->arena, gn)).text2;
             bare = full;
             pl = strlen(_self->program.unit_table.units[dn].nsprefix);
             if (((pl > 0) && (strncmp(full, _self->program.unit_table.units[dn].nsprefix, pl) == 0)))             {
@@ -1156,12 +1159,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             if (ct_frontend_sym_sym_type_add_bare(_self->sym, bare, full) != 0)             {
                 return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
             }
-            if ((((_self->arena->nodes[gn].kind == N_ENUM) && ((_self->arena->nodes[gn].aux & 3) == 3)) && (_self->arena->nodes[gn].num > 0)))             {
+            if (((((*ct_runtime_arena_arena_node(_self->arena, gn)).kind == N_ENUM) && (((*ct_runtime_arena_arena_node(_self->arena, gn)).aux & 3) == 3)) && ((*ct_runtime_arena_arena_node(_self->arena, gn)).num > 0)))             {
                 struct frontend_sym_Adt * adts;
                 int nadts;
                 int adi;
                 adts = ct_frontend_sym_ct_adts((&nadts));
-                adi = ((int)(_self->arena->nodes[gn].num) - 1);
+                adi = ((int)((*ct_runtime_arena_arena_node(_self->arena, gn)).num) - 1);
                 if ((((adts && (adi >= 0)) && (adi < nadts)) && (ct_frontend_sym_sym_type_add_bare(_self->sym, adts[adi].name, adts[adi].full) != 0)))                 {
                     return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
                 }
@@ -1207,10 +1210,10 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     if (_self->__build_moduleops_vptr->scan_forward_type_aliases(_self, _self->program.unit_table.units[u].path, u) != 0)     {
         return (-1);
     }
-    _self->program.unit_table.units[u].node_start = _self->arena->nnode;
+    _self->program.unit_table.units[u].node_start = ct_runtime_arena_arena_nnode(_self->arena);
     {
-        int oc0 = _self->arena->noutconv;
-        int at0 = _self->arena->nargtemp;
+        int oc0 = ct_runtime_arena_arena_noutconv(_self->arena);
+        int at0 = ct_runtime_arena_arena_nargtemp(_self->arena);
         int nn;
         _self->p->sup->builtin_map_used = 0;
         _self->p->sup->has_stmt_expr = 0;
@@ -1220,15 +1223,15 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         _self->program.unit_table.units[u].builtin_map_used = _self->p->sup->builtin_map_used;
         _self->program.unit_table.units[u].has_stmt_expr = _self->p->sup->has_stmt_expr;
         _self->program.unit_table.units[u].has_agginit = _self->p->sup->has_agginit;
-        _self->program.unit_table.units[u].has_outconv = ((_self->arena->noutconv > oc0) ? 1 : 0);
-        _self->program.unit_table.units[u].has_argtemp = ((_self->arena->nargtemp > at0) ? 1 : 0);
-        for (nn = _self->program.unit_table.units[u].node_start; nn < _self->arena->nnode; nn++)         {
-            if ((((_self->arena->nodes[nn].kind == N_STRUCT) && (_self->arena->nodes[nn].aux != 0)) && ((!_self->arena->nodes[nn].text) || (!_self->arena->nodes[nn].text[0]))))             {
+        _self->program.unit_table.units[u].has_outconv = ((ct_runtime_arena_arena_noutconv(_self->arena) > oc0) ? 1 : 0);
+        _self->program.unit_table.units[u].has_argtemp = ((ct_runtime_arena_arena_nargtemp(_self->arena) > at0) ? 1 : 0);
+        for (nn = _self->program.unit_table.units[u].node_start; nn < ct_runtime_arena_arena_nnode(_self->arena); nn++)         {
+            if (((((*ct_runtime_arena_arena_node(_self->arena, nn)).kind == N_STRUCT) && ((*ct_runtime_arena_arena_node(_self->arena, nn)).aux != 0)) && ((!(*ct_runtime_arena_arena_node(_self->arena, nn)).text) || (!(*ct_runtime_arena_arena_node(_self->arena, nn)).text[0]))))             {
                 _self->program.unit_table.units[u].has_anon_typedef = 1;
             }
         }
     }
-    _self->program.unit_table.units[u].node_end = _self->arena->nnode;
+    _self->program.unit_table.units[u].node_end = ct_runtime_arena_arena_nnode(_self->arena);
     if (_self->program.unit_table.units[u].prog < 0)     {
         return (-1);
     }
@@ -1299,7 +1302,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     return u;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3566 */
+/* selfhost/ct-ast/build/Module.h.ct:3564 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_register_visible_type_aliases(void *self, int u) {
     struct build_Module *_self = self;
     int i;
@@ -1325,7 +1328,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_register_visi
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3593 */
+/* selfhost/ct-ast/build/Module.h.ct:3591 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_forward_type_aliases(void *self, const char * path, int owner) {
     struct build_Module *_self = self;
     int pos;
@@ -1348,97 +1351,97 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_forward_
     int prev2_line;
     int depth;
     (void)(_self);
-    pos = _self->lex->pos;
-    bol = _self->lex->bol;
-    line = _self->lex->line;
-    tokline = _self->lex->tokline;
-    tokstart = _self->lex->tokstart;
-    lstart = _self->lex->lstart;
-    tok = _self->lex->tok;
-    num = _self->lex->toknum;
-    tokfloat = _self->lex->tokfloat;
-    toktrunc = _self->lex->toktrunc;
-    text_ptr = _self->lex->tokstr.ptr;
-    text_len = _self->lex->tokstr.len;
-    suffix_ptr = _self->lex->toksuffix.ptr;
-    suffix_len = _self->lex->toksuffix.len;
-    _self->lex->pos = 0;
-    _self->lex->bol = 1;
-    _self->lex->line = 1;
-    _self->lex->lstart = 0;
-    _self->lex->tokline = 1;
-    _self->lex->tokstart = 0;
-    _self->lex->lstart = 0;
-    _self->lex->tok = T_ID;
-    _self->lex->tokstr.ptr = _self->lex->src;
-    _self->lex->tokstr.len = 0;
+    pos = ct_frontend_lex_lex_pos(_self->lex);
+    bol = ct_frontend_lex_lex_bol(_self->lex);
+    line = ct_frontend_lex_lex_line(_self->lex);
+    tokline = ct_frontend_lex_lex_tokline(_self->lex);
+    tokstart = ct_frontend_lex_lex_tokstart(_self->lex);
+    lstart = ct_frontend_lex_lex_lstart(_self->lex);
+    tok = ct_frontend_lex_lex_tok(_self->lex);
+    num = ct_frontend_lex_lex_toknum(_self->lex);
+    tokfloat = ct_frontend_lex_lex_tokfloat(_self->lex);
+    toktrunc = ct_frontend_lex_lex_toktrunc(_self->lex);
+    text_ptr = ct_frontend_lex_lex_tokstr_ptr(_self->lex);
+    text_len = ct_frontend_lex_lex_tokstr_len(_self->lex);
+    suffix_ptr = ct_frontend_lex_lex_toksuffix_ptr(_self->lex);
+    suffix_len = ct_frontend_lex_lex_toksuffix_len(_self->lex);
+    ct_frontend_lex_lex_set_pos(_self->lex, 0);
+    ct_frontend_lex_lex_set_bol(_self->lex, 1);
+    ct_frontend_lex_lex_set_line(_self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tok(_self->lex, T_ID);
+    ct_frontend_lex_lex_set_tokstr_ptr(_self->lex, ct_frontend_lex_lex_src(_self->lex));
+    ct_frontend_lex_lex_set_tokstr_len(_self->lex, 0);
     prev = "";
     prev2 = "";
     prev_line = 0;
     prev2_line = 0;
     depth = 0;
-    _self->lex->__frontend_lex_lexops_vptr->next(_self->lex);
-    while (_self->lex->tok != 0)     {
-        if (((_self->lex->tok == T_PP) && _self->lex->__frontend_lex_lexops_vptr->tok_prefix(_self->lex, "#ct-raw")))         {
-            while (_self->lex->src[_self->lex->pos])             {
-                int atbol = ((_self->lex->pos == 0) || (_self->lex->src[(_self->lex->pos - 1)] == '\n'));
-                if (((atbol && (strncmp((_self->lex->src + _self->lex->pos), "#ct-endraw", 10) == 0)) && ((((_self->lex->src[(_self->lex->pos + 10)] == 0) || (_self->lex->src[(_self->lex->pos + 10)] == '\n')) || (_self->lex->src[(_self->lex->pos + 10)] == '\r')) || (_self->lex->src[(_self->lex->pos + 10)] == ' '))))                 {
-                    while ((_self->lex->src[_self->lex->pos] && (_self->lex->src[_self->lex->pos] != '\n')))                     {
-                        _self->lex->pos++;
+    ct_frontend_lex_lex_next(_self->lex);
+    while (ct_frontend_lex_lex_tok(_self->lex) != 0)     {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PP) && ct_frontend_lex_lex_tok_prefix(_self->lex, "#ct-raw")))         {
+            while (ct_frontend_lex_lex_src(_self->lex)[ct_frontend_lex_lex_pos(_self->lex)])             {
+                int atbol = ((ct_frontend_lex_lex_pos(_self->lex) == 0) || (ct_frontend_lex_lex_src(_self->lex)[(ct_frontend_lex_lex_pos(_self->lex) - 1)] == '\n'));
+                if (((atbol && (strncmp((ct_frontend_lex_lex_src(_self->lex) + ct_frontend_lex_lex_pos(_self->lex)), "#ct-endraw", 10) == 0)) && ((((ct_frontend_lex_lex_src(_self->lex)[(ct_frontend_lex_lex_pos(_self->lex) + 10)] == 0) || (ct_frontend_lex_lex_src(_self->lex)[(ct_frontend_lex_lex_pos(_self->lex) + 10)] == '\n')) || (ct_frontend_lex_lex_src(_self->lex)[(ct_frontend_lex_lex_pos(_self->lex) + 10)] == '\r')) || (ct_frontend_lex_lex_src(_self->lex)[(ct_frontend_lex_lex_pos(_self->lex) + 10)] == ' '))))                 {
+                    while ((ct_frontend_lex_lex_src(_self->lex)[ct_frontend_lex_lex_pos(_self->lex)] && (ct_frontend_lex_lex_src(_self->lex)[ct_frontend_lex_lex_pos(_self->lex)] != '\n')))                     {
+                        ct_frontend_lex_lex_set_pos(_self->lex, (ct_frontend_lex_lex_pos(_self->lex) + 1));
                     }
                     break;
                 }
-                if (_self->lex->src[_self->lex->pos] == '\n')                 {
-                    _self->lex->line++;
+                if (ct_frontend_lex_lex_src(_self->lex)[ct_frontend_lex_lex_pos(_self->lex)] == '\n')                 {
+                    ct_frontend_lex_lex_set_line(_self->lex, (ct_frontend_lex_lex_line(_self->lex) + 1));
                 }
-                _self->lex->pos++;
+                ct_frontend_lex_lex_set_pos(_self->lex, (ct_frontend_lex_lex_pos(_self->lex) + 1));
             }
-            _self->lex->bol = 0;
-            _self->lex->__frontend_lex_lexops_vptr->next(_self->lex);
+            ct_frontend_lex_lex_set_bol(_self->lex, 0);
+            ct_frontend_lex_lex_next(_self->lex);
             continue;
         }
-        if (_self->lex->tok == T_PUNCT)         {
-            if (_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))             {
+        if (ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT)         {
+            if (ct_frontend_lex_lex_tok_is(_self->lex, "{"))             {
                 depth++;
             }
             else             {
-                if ((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}") && (depth > 0)))                 {
+                if ((ct_frontend_lex_lex_tok_is(_self->lex, "}") && (depth > 0)))                 {
                     depth--;
                 }
             }
         }
-        if ((((((depth == 0) && (_self->lex->tok == T_PUNCT)) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "=")) && (strcmp(prev2, "type") == 0)) && ((((prev[0] >= 'a') && (prev[0] <= 'z')) || ((prev[0] >= 'A') && (prev[0] <= 'Z'))) || (prev[0] == '_'))))         {
+        if ((((((depth == 0) && (ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(_self->lex, "=")) && (strcmp(prev2, "type") == 0)) && ((((prev[0] >= 'a') && (prev[0] <= 'z')) || ((prev[0] >= 'A') && (prev[0] <= 'Z'))) || (prev[0] == '_'))))         {
             if (_self->sym->__frontend_sym_typealiasops_vptr->add_forward_type_alias(_self->sym, prev, path, prev2_line, owner) != 0)             {
                 return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
             }
         }
         prev2 = prev;
         prev2_line = prev_line;
-        prev = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        prev = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
         if ((!prev))         {
             return _self->__build_moduleops_vptr->fail(_self, "out of memory");
         }
-        prev_line = _self->lex->tokline;
-        _self->lex->__frontend_lex_lexops_vptr->next(_self->lex);
+        prev_line = ct_frontend_lex_lex_tokline(_self->lex);
+        ct_frontend_lex_lex_next(_self->lex);
     }
-    _self->lex->pos = pos;
-    _self->lex->bol = bol;
-    _self->lex->line = line;
-    _self->lex->tokline = tokline;
-    _self->lex->tokstart = tokstart;
-    _self->lex->lstart = lstart;
-    _self->lex->tok = tok;
-    _self->lex->toknum = num;
-    _self->lex->tokfloat = tokfloat;
-    _self->lex->toktrunc = toktrunc;
-    _self->lex->tokstr.ptr = text_ptr;
-    _self->lex->tokstr.len = text_len;
-    _self->lex->toksuffix.ptr = suffix_ptr;
-    _self->lex->toksuffix.len = suffix_len;
+    ct_frontend_lex_lex_set_pos(_self->lex, pos);
+    ct_frontend_lex_lex_set_bol(_self->lex, bol);
+    ct_frontend_lex_lex_set_line(_self->lex, line);
+    ct_frontend_lex_lex_set_tokline(_self->lex, tokline);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, tokstart);
+    ct_frontend_lex_lex_set_lstart(_self->lex, lstart);
+    ct_frontend_lex_lex_set_tok(_self->lex, tok);
+    ct_frontend_lex_lex_set_toknum(_self->lex, num);
+    ct_frontend_lex_lex_set_tokfloat(_self->lex, tokfloat);
+    ct_frontend_lex_lex_set_toktrunc(_self->lex, toktrunc);
+    ct_frontend_lex_lex_set_tokstr_ptr(_self->lex, text_ptr);
+    ct_frontend_lex_lex_set_tokstr_len(_self->lex, text_len);
+    ct_frontend_lex_lex_set_toksuffix_ptr(_self->lex, suffix_ptr);
+    ct_frontend_lex_lex_set_toksuffix_len(_self->lex, suffix_len);
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3704 */
+/* selfhost/ct-ast/build/Module.h.ct:3702 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_assign_layout_owners(void *self) {
     struct build_Module *_self = self;
     int n;
@@ -1453,9 +1456,9 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_assign_layout
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3714 */
+/* selfhost/ct-ast/build/Module.h.ct:3712 */
 
-/* selfhost/ct-ast/build/Module.h.ct:3724 */
+/* selfhost/ct-ast/build/Module.h.ct:3722 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_struct_header_form(void *self, int si) {
     struct build_Module *_self = self;
     struct frontend_sym_StructDef * sd;
@@ -1477,9 +1480,9 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_struct_header
     return 1;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3738 */
+/* selfhost/ct-ast/build/Module.h.ct:3736 */
 
-/* selfhost/ct-ast/build/Module.h.ct:3756 */
+/* selfhost/ct-ast/build/Module.h.ct:3754 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_drop_visibility(void *self) {
     struct build_Module *_self = self;
     int si;
@@ -1509,8 +1512,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_drop_vi
             continue;
         }
         found = 0;
-        for (n = _self->arena->nodes[_self->program.unit_table.units[u].prog].a; n >= 0; n = _self->arena->nodes[n].next)         {
-            if ((((_self->arena->nodes[n].kind == N_IMPL) && (_self->arena->nodes[n].aux == si)) && (strcmp(_self->arena->nodes[n].text2, "Drop") == 0)))             {
+        for (n = (*ct_runtime_arena_arena_node(_self->arena, _self->program.unit_table.units[u].prog)).a; n >= 0; n = (*ct_runtime_arena_arena_node(_self->arena, n)).next)         {
+            if (((((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_IMPL) && ((*ct_runtime_arena_arena_node(_self->arena, n)).aux == si)) && (strcmp((*ct_runtime_arena_arena_node(_self->arena, n)).text2, "Drop") == 0)))             {
                 found = 1;
                 break;
             }
@@ -1520,9 +1523,9 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_drop_vi
         }
         name = ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name;
         line = 1;
-        for (n = _self->arena->nodes[_self->program.unit_table.units[u].prog].a; n >= 0; n = _self->arena->nodes[n].next)         {
-            if (((_self->arena->nodes[n].kind == N_STRUCT) && (strcmp(_self->arena->nodes[n].text2, name) == 0)))             {
-                line = _self->arena->nodes[n].line;
+        for (n = (*ct_runtime_arena_arena_node(_self->arena, _self->program.unit_table.units[u].prog)).a; n >= 0; n = (*ct_runtime_arena_arena_node(_self->arena, n)).next)         {
+            if ((((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_STRUCT) && (strcmp((*ct_runtime_arena_arena_node(_self->arena, n)).text2, name) == 0)))             {
+                line = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
                 break;
             }
         }
@@ -1532,13 +1535,13 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_drop_vi
             if (((pl > 0) && (strncmp(name, _self->program.unit_table.units[u].nsprefix, pl) == 0)))             {
                 shown = (name + pl);
             }
-            return ct_tool_diag_ct_sem_error(line, 1, ct_tool_sh_ct_scratch_fmt("Drop body for 'struct %s' is not visible through its header;"" move 'impl Drop for %s' into the unit that declares the struct", shown, shown), _self->program.unit_table.units[u].path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), ct_tool_sh_ct_scratch_fmt("Drop body for 'struct %s' is not visible through its header;"" move 'impl Drop for %s' into the unit that declares the struct", shown, shown), _self->program.unit_table.units[u].path);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3806 */
+/* selfhost/ct-ast/build/Module.h.ct:3804 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_ns_dir(void *self, int u) {
     struct build_Module *_self = self;
     char * dir;
@@ -1600,7 +1603,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_ns_dir(
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3861 */
+/* selfhost/ct-ast/build/Module.h.ct:3859 */
 static __attribute__((unused)) unsigned long ct_build_Module_build_ModuleOps_keep_digest(void *self) {
     struct build_Module *_self = self;
     unsigned long h;
@@ -1632,7 +1635,7 @@ static __attribute__((unused)) unsigned long ct_build_Module_build_ModuleOps_kee
     return (h ? h : 1);
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3893 */
+/* selfhost/ct-ast/build/Module.h.ct:3891 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cache_key_of(void *self, int u, char * * out) {
     struct build_Module *_self = self;
     char * ih;
@@ -1704,7 +1707,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cache_key_of(
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:3964 */
+/* selfhost/ct-ast/build/Module.h.ct:3962 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_lib_scan(void *self, int root_u) {
     struct build_Module *_self = self;
     int u;
@@ -1729,19 +1732,19 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_lib_scan(void
     for (u = 0; u < _self->program.unit_table.nunits; u++)     {
         if ((_self->program.unit_table.units[u].is_map && _self->program.unit_table.units[u].has_shim))         {
             msg = ct_tool_sh_ct_scratch_fmt("a --lib build cannot include the C shim of '%s'", _self->program.unit_table.units[u].path);
-            return ct_tool_diag_ct_sem_error(1, 1, msg, root_path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), msg, root_path);
         }
         for (fi = _self->program.unit_table.units[u].fn_start; fi < _self->program.unit_table.units[u].fn_end; fi++)         {
             if (((strcmp(ct_frontend_sym_sym_fn_at(_self->sym, fi)->name, "main") == 0) && (ct_frontend_sym_sym_fn_at(_self->sym, fi)->body >= 0)))             {
-                return ct_tool_diag_ct_sem_error(ct_frontend_sym_sym_fn_at(_self->sym, fi)->line, 1, "a --lib build cannot contain 'main'", _self->program.unit_table.units[u].path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_sym_sym_fn_at(_self->sym, fi)->line, 1), "a --lib build cannot contain 'main'", _self->program.unit_table.units[u].path);
             }
         }
-        for (gi = _self->arena->nodes[_self->program.unit_table.units[u].prog].a; gi >= 0; gi = _self->arena->nodes[gi].next)         {
-            if (((_self->arena->nodes[gi].kind != N_GLOBAL) || (_self->arena->nodes[gi].d != 1)))             {
+        for (gi = (*ct_runtime_arena_arena_node(_self->arena, _self->program.unit_table.units[u].prog)).a; gi >= 0; gi = (*ct_runtime_arena_arena_node(_self->arena, gi)).next)         {
+            if ((((*ct_runtime_arena_arena_node(_self->arena, gi)).kind != N_GLOBAL) || ((*ct_runtime_arena_arena_node(_self->arena, gi)).d != 1)))             {
                 continue;
             }
-            msg = ct_tool_sh_ct_scratch_fmt("'%s' cannot be exported: pub globals are not supported", _self->arena->nodes[gi].text2);
-            return ct_tool_diag_ct_sem_error(_self->arena->nodes[gi].line, 1, msg, _self->program.unit_table.units[u].path);
+            msg = ct_tool_sh_ct_scratch_fmt("'%s' cannot be exported: pub globals are not supported", (*ct_runtime_arena_arena_node(_self->arena, gi)).text2);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, gi)).line, 1), msg, _self->program.unit_table.units[u].path);
         }
     }
     count = 0;
@@ -1764,7 +1767,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_lib_scan(void
             count++;
             if (ct_frontend_sym_sym_fn_at(_self->sym, fi)->ntparams > 0)             {
                 msg = ct_tool_sh_ct_scratch_fmt("'%s' not exported: generic template has no external symbol", ct_frontend_sym_sym_fn_at(_self->sym, fi)->name);
-                if (ct_tool_diag_ct_type_warn(ct_frontend_sym_sym_fn_at(_self->sym, fi)->line, 1, "", msg, root_path) != 0)                 {
+                if (ct_tool_diag_ct_type_warn(ct_runtime_text_pos_new(ct_frontend_sym_sym_fn_at(_self->sym, fi)->line, 1), "", msg, root_path) != 0)                 {
                     return 1;
                 }
                 continue;
@@ -1806,7 +1809,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_lib_scan(void
                 }
             }
             if (bad)             {
-                return ct_tool_diag_ct_sem_error(ct_frontend_sym_sym_fn_at(_self->sym, fi)->line, 1, msg, root_path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_sym_sym_fn_at(_self->sym, fi)->line, 1), msg, root_path);
             }
             if (_self->opts.abi_n < 256)             {
                 _self->opts.abi_exports[_self->opts.abi_n++] = fi;
@@ -1815,11 +1818,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_lib_scan(void
     }
     if (count == 0)     {
         msg = ct_tool_sh_ct_scratch_fmt("no exported functions in '%s'", root_path);
-        return ct_tool_diag_ct_sem_error(1, 1, msg, root_path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), msg, root_path);
     }
     if (nonroot > 0)     {
         msg = ct_tool_sh_ct_scratch_fmt("%d pub function(s) are not part of the ABI surface (imported or extern)", nonroot);
-        if (ct_tool_diag_ct_type_warn(1, 1, "", msg, root_path) != 0)         {
+        if (ct_tool_diag_ct_type_warn(ct_runtime_text_pos_new(1, 1), "", msg, root_path) != 0)         {
             return 1;
         }
     }
@@ -1830,7 +1833,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_lib_scan(void
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4099 */
+/* selfhost/ct-ast/build/Module.h.ct:4097 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_module_src_wants_Box(void *self, const char * path) {
     struct build_Module *_self = self;
     FILE * f;
@@ -1910,7 +1913,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_module_src_wa
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4152 */
+/* selfhost/ct-ast/build/Module.h.ct:4150 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_module_inputs_want_Box(void *self, const char * * ins, int n) {
     struct build_Module *_self = self;
     int i;
@@ -1928,7 +1931,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_module_inputs
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4171 */
+/* selfhost/ct-ast/build/Module.h.ct:4169 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cc_options(void *self, struct build_CcOptions * o, int emit_only) {
     struct build_Module *_self = self;
     int u;
@@ -2051,7 +2054,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cc_options(vo
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4272 */
+/* selfhost/ct-ast/build/Module.h.ct:4270 */
 static __attribute__((unused)) void ct_build_Module_build_ModuleOps_cc_options_free(void *self, struct build_CcOptions * o) {
     struct build_Module *_self = self;
     (void)_self;
@@ -2066,7 +2069,7 @@ static __attribute__((unused)) void ct_build_Module_build_ModuleOps_cc_options_f
     o->nshims = 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4285 */
+/* selfhost/ct-ast/build/Module.h.ct:4283 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_build_main(void *self, int argc, char * * argv) {
     struct build_Module *_self = self;
     struct build_BuildRun r;
@@ -2113,7 +2116,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_build_main(vo
     return _self->__build_moduleops_vptr->br_finish(_self, (&r));
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4318 */
+/* selfhost/ct-ast/build/Module.h.ct:4316 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_options(void *self, struct build_BuildRun * r, int argc, char * * argv) {
     struct build_Module *_self = self;
     r->inputs = (const char * *)(calloc((size_t)(argc), sizeof((*r->inputs))));
@@ -2555,7 +2558,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_options(vo
         char * nmsg;
         char * nfile;
         if (ct_pkg_ns_clash(_self, (&nmsg), (&nfile)))         {
-            ct_tool_diag_ct_sem_error(1, 1, nmsg, nfile);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), nmsg, nfile);
             fprintf(stderr, "ctc: %d error(s) generated\n", ct_tool_diag_ct_diag_nsem());
             {
                 r->rc = 1;
@@ -2566,11 +2569,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_options(vo
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4686 */
+/* selfhost/ct-ast/build/Module.h.ct:4684 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     _self->program.unit_table.nunits = 0;
-    _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
+    ct_runtime_arena_arena_reset(_self->arena);
     ct_frontend_sym_sym_scope_cname_reset(_self->sym);
     _self->sym->cur_unit = 0;
     _self->sym->cur_unit_is_hdr = (_self->p ? _self->p->unit_is_hdr : 0);
@@ -2602,10 +2605,10 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     _self->sym->ntachain = 0;
     _self->sym->alias_decl = 0;
     _self->p->ns_decl = "";
-    _self->lex->line = 1;
-    _self->lex->tokline = 1;
-    _self->lex->lstart = 0;
-    _self->lex->tokstart = 0;
+    ct_frontend_lex_lex_set_line(_self->lex, 1);
+    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
+    ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
     _self->p->ncalls = 0;
     ct_tool_diag_ct_diag_reset();
     ct_tool_diag_ct_diag_set_strict((_self->opts.check_mode ? 1 : 2));
@@ -2632,7 +2635,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4766 */
+/* selfhost/ct-ast/build/Module.h.ct:4764 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_builtin(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     _self->sym->builtin_tmpl_hi = CAP_LIMIT;
@@ -2686,7 +2689,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
                 FILE * vs = fopen("vendor/std", "r");
                 if (vs)                 {
                     fclose(vs);
-                    if (ct_tool_diag_ct_std_shadow_warn(1, 1, "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)                     {
+                    if (ct_tool_diag_ct_std_shadow_warn(ct_runtime_text_pos_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)                     {
                         _self->__build_moduleops_vptr->fail(_self, "too many warnings");
                         {
                             r->rc = ct_frontend_parse_ct_parse_report();
@@ -2713,7 +2716,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4863 */
+/* selfhost/ct-ast/build/Module.h.ct:4861 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_inputs(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     _self->sym->nfunc_base = _self->sym->nfunc;
@@ -2794,7 +2797,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_input
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:4944 */
+/* selfhost/ct-ast/build/Module.h.ct:4942 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_lib(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     if (_self->opts.lib_mode)     {
@@ -3061,7 +3064,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_lib(void *
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5161 */
+/* selfhost/ct-ast/build/Module.h.ct:5159 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_cache(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     for (r->u = 0; r->u < _self->program.unit_table.nunits; r->u++)     {
@@ -3180,7 +3183,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_cache(void
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5262 */
+/* selfhost/ct-ast/build/Module.h.ct:5260 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_emit(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     if (_self->__build_moduleops_vptr->setup_builtin_live(_self) != 0)     {
@@ -3344,7 +3347,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_emit(void 
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5440 */
+/* selfhost/ct-ast/build/Module.h.ct:5438 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_file_ok(void *self, const char * path) {
     struct build_Module *_self = self;
     (void)_self;
@@ -3357,7 +3360,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_file_ok(vo
     return 1;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5454 */
+/* selfhost/ct-ast/build/Module.h.ct:5452 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_amalgam(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     char * * rtc;
@@ -3588,7 +3591,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_amalgam(vo
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5647 */
+/* selfhost/ct-ast/build/Module.h.ct:5645 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_trim_builtin(void *self) {
     struct build_Module *_self = self;
     char * * files;
@@ -3657,7 +3660,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_trim_built
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5705 */
+/* selfhost/ct-ast/build/Module.h.ct:5703 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_finish(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
     if (((!_self->opts.diag_emitted) && (ct_tool_diag_ct_diag_emit(_self->opts.diag_json, 1) != 0)))     {
@@ -3728,7 +3731,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_finish(voi
         return 1;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5774 */
+/* selfhost/ct-ast/build/Module.h.ct:5772 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_copy_shim(void *self, int u, int keep_dead_builtin) {
     struct build_Module *_self = self;
     FILE * sf;
@@ -3773,7 +3776,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_copy_shim(
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5818 */
+/* selfhost/ct-ast/build/Module.h.ct:5816 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_ar_objects(void *self, char * * cmd, int * cap) {
     struct build_Module *_self = self;
     int u;
@@ -3794,7 +3797,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_ar_objects
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5840 */
+/* selfhost/ct-ast/build/Module.h.ct:5838 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_emit_program(void *self, int prog) {
     struct build_Module *_self = self;
     const char * why;
@@ -3816,7 +3819,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_emit_program(
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5867 */
+/* selfhost/ct-ast/build/Module.h.ct:5865 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_setup_builtin_live(void *self) {
     struct build_Module *_self = self;
     int u;
@@ -3879,7 +3882,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_setup_builtin
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5941 */
+/* selfhost/ct-ast/build/Module.h.ct:5939 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_c_boundary_for(void *self, const char * path) {
     struct build_Module *_self = self;
     int r;
@@ -3903,7 +3906,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_c_boundary_fo
     return 1;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5972 */
+/* selfhost/ct-ast/build/Module.h.ct:5970 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_leaks_for(void *self, const char * path) {
     struct build_Module *_self = self;
     const char * v;
@@ -3919,7 +3922,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_leaks_for(voi
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:5990 */
+/* selfhost/ct-ast/build/Module.h.ct:5988 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cycle_check(void *self) {
     struct build_Module *_self = self;
     int nrows;
@@ -3947,7 +3950,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cycle_check(v
         if (((!start) || (!len)))         {
             free(start);
             free(len);
-            ct_tool_diag_ct_cycle_limit_warn(1, 1, "out of memory while allocating the direct-cycle graph; the analysis is incomplete", _self->path);
+            ct_tool_diag_ct_cycle_limit_warn(ct_runtime_text_pos_new(1, 1), "out of memory while allocating the direct-cycle graph; the analysis is incomplete", _self->path);
             return 1;
         }
     }
@@ -3988,7 +3991,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cycle_check(v
                     if (dcol < 1)                     {
                         dcol = 1;
                     }
-                    if (ct_tool_diag_ct_cycle_limit_warn(dline, dcol, dmsg, ct_cycle_file(_self, i)) != 0)                     {
+                    if (ct_tool_diag_ct_cycle_limit_warn(ct_runtime_text_pos_new(dline, dcol), dmsg, ct_cycle_file(_self, i)) != 0)                     {
                         rc = 1;
                     }
                     dropped = 1;
@@ -4002,7 +4005,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cycle_check(v
                 next = ((adj_cap > 0) ? (adj_cap * 2) : 256);
                 grown = (int *)(realloc(adj, ((size_t)(next) * sizeof(int))));
                 if ((!grown))                 {
-                    ct_tool_diag_ct_cycle_limit_warn(1, 1, "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", _self->path);
+                    ct_tool_diag_ct_cycle_limit_warn(ct_runtime_text_pos_new(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", _self->path);
                     rc = 1;
                     break;
                 }
@@ -4065,7 +4068,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cycle_check(v
     return rc;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6100 */
+/* selfhost/ct-ast/build/Module.h.ct:6098 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_io_header_mask_tail(void *self, int from) {
     struct build_Module *_self = self;
     const char * h;
@@ -4090,7 +4093,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_io_header_mas
     return mask;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6118 */
+/* selfhost/ct-ast/build/Module.h.ct:6116 */
 static __attribute__((unused)) const char * ct_build_Module_build_ModuleOps_io_first_name(void *self, int from) {
     struct build_Module *_self = self;
     int i;
@@ -4106,7 +4109,7 @@ static __attribute__((unused)) const char * ct_build_Module_build_ModuleOps_io_f
     return "";
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6131 */
+/* selfhost/ct-ast/build/Module.h.ct:6129 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_io_first_line(void *self, int from) {
     struct build_Module *_self = self;
     int i;
@@ -4122,14 +4125,14 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_io_first_line
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6144 */
+/* selfhost/ct-ast/build/Module.h.ct:6142 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_io_call_count(void *self) {
     struct build_Module *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_io_call_count();
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6155 */
+/* selfhost/ct-ast/build/Module.h.ct:6153 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_header(void *self, const char * outc) {
     struct build_Module *_self = self;
     const char * why;
@@ -4149,7 +4152,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_header(
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6170 */
+/* selfhost/ct-ast/build/Module.h.ct:6168 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_map(void *self, const char * dest, int prog, int u) {
     struct build_Module *_self = self;
     const char * why;
@@ -4166,7 +4169,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_map(voi
     return 0;
 }
 
-/* selfhost/ct-ast/build/Module.h.ct:6184 */
+/* selfhost/ct-ast/build/Module.h.ct:6182 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_write_model(void *self, const char * dest, int prog) {
     struct build_Module *_self = self;
     const char * why;
@@ -4538,14 +4541,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inc
         return 1;
     }
     pp = 0;
-    for (n = ((prog >= 0) ? ar->nodes[prog].a : (-1)); n >= 0; n = ar->nodes[n].next)     {
-        if (ar->nodes[n].kind != N_PP)         {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(ar, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(ar, n)).next)     {
+        if ((*ct_runtime_arena_arena_node(ar, n)).kind != N_PP)         {
             continue;
         }
-        if (strncmp(ar->nodes[n].text, "#include", 8) != 0)         {
+        if (strncmp((*ct_runtime_arena_arena_node(ar, n)).text, "#include", 8) != 0)         {
             continue;
         }
-        if (ct_shell_inc(unit, LINC_H_POST, ar->nodes[n].text) != 0)         {
+        if (ct_shell_inc(unit, LINC_H_POST, (*ct_runtime_arena_arena_node(ar, n)).text) != 0)         {
             return 1;
         }
         pp++;
@@ -4553,11 +4556,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inc
     if (uu->has_shim)     {
         int dup = 0;
         const char * shimline = ct_tool_sh_ct_scratch_fmt("#include \"%s.shim.h\"", uu->base);
-        for (n = ((prog >= 0) ? ar->nodes[prog].a : (-1)); n >= 0; n = ar->nodes[n].next)         {
-            if (ar->nodes[n].kind != N_PP)             {
+        for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(ar, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(ar, n)).next)         {
+            if ((*ct_runtime_arena_arena_node(ar, n)).kind != N_PP)             {
                 continue;
             }
-            if (strcmp(ar->nodes[n].text, shimline) == 0)             {
+            if (strcmp((*ct_runtime_arena_arena_node(ar, n)).text, shimline) == 0)             {
                 dup = 1;
                 break;
             }
@@ -4900,7 +4903,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_hea
     int fi;
     int n2;
     struct frontend_sym_StructInst * ins;
-    si = ct_frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
     if (si < 0)     {
         return 0;
     }
@@ -5470,12 +5473,12 @@ static __attribute__((unused)) __attribute__((unused)) int ct_spell_plan_add_map
                 }
             }
         }
-        for (n = self->arena->nodes[self->program.unit_table.units[d].prog].a; n >= 0; n = self->arena->nodes[n].next)         {
+        for (n = (*ct_runtime_arena_arena_node(self->arena, self->program.unit_table.units[d].prog)).a; n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)         {
             const char * t;
-            if (self->arena->nodes[n].kind != N_PP)             {
+            if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_PP)             {
                 continue;
             }
-            t = self->arena->nodes[n].text;
+            t = (*ct_runtime_arena_arena_node(self->arena, n)).text;
             if (((io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))             {
                 continue;
             }
@@ -5517,8 +5520,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_spell_plan_add_map
 /* selfhost/ct-ast/build/Module.h.ct:1426 */
 static __attribute__((unused)) __attribute__((unused)) int ct_decl_is_pub(struct build_Module * self, int kind, const char * name) {
     int n;
-    for (n = 0; n < self->arena->nnode; n++)     {
-        if ((((self->arena->nodes[n].kind == kind) && (self->arena->nodes[n].d == 1)) && (strcmp(self->arena->nodes[n].text2, name) == 0)))         {
+    for (n = 0; n < ct_runtime_arena_arena_nnode(self->arena); n++)     {
+        if (((((*ct_runtime_arena_arena_node(self->arena, n)).kind == kind) && ((*ct_runtime_arena_arena_node(self->arena, n)).d == 1)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, name) == 0)))         {
             return 1;
         }
     }
@@ -5531,14 +5534,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inp
     int adi;
     int nadts;
     struct frontend_sym_Adt * adts = ct_frontend_sym_ct_adts((&nadts));
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
-        if (self->arena->nodes[n].kind != N_IMPL)         {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_IMPL)         {
             continue;
         }
-        if (self->arena->nodes[n].text2[0])         {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).text2[0])         {
             continue;
         }
-        si = self->arena->nodes[n].aux;
+        si = (*ct_runtime_arena_arena_node(self->arena, n)).aux;
         if (si == (-1))         {
             continue;
         }
@@ -5641,8 +5644,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_has_drop_impl
     if ((((u < 0) || (u >= self->program.unit_table.nunits)) || (si < 0)))     {
         return 0;
     }
-    for (n = self->arena->nodes[self->program.unit_table.units[u].prog].a; n >= 0; n = self->arena->nodes[n].next)     {
-        if ((((self->arena->nodes[n].kind == N_IMPL) && (self->arena->nodes[n].aux == si)) && (strcmp(self->arena->nodes[n].text2, "Drop") == 0)))         {
+    for (n = (*ct_runtime_arena_arena_node(self->arena, self->program.unit_table.units[u].prog)).a; n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        if (((((*ct_runtime_arena_arena_node(self->arena, n)).kind == N_IMPL) && ((*ct_runtime_arena_arena_node(self->arena, n)).aux == si)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "Drop") == 0)))         {
             return 1;
         }
     }
@@ -5654,18 +5657,18 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_init_needed(s
     struct backend_emit_Init * init = ct_backend_emit_init_get();
     const char * lit;
     int k;
-    if (a->nodes[n].kind != N_GLOBAL)     {
+    if ((*ct_runtime_arena_arena_node(a, n)).kind != N_GLOBAL)     {
         return 0;
     }
-    if ((!init->__backend_emit_initops_vptr->type_needs_init(init, a->nodes[n].text)))     {
+    if ((!init->__backend_emit_initops_vptr->type_needs_init(init, (*ct_runtime_arena_arena_node(a, n)).text)))     {
         return 0;
     }
-    if (((!a->nodes[n].text3[0]) && (!ct_frontend_type_tc_type_has_array_init(self->ty, a->nodes[n].text))))     {
+    if (((!(*ct_runtime_arena_arena_node(a, n)).text3[0]) && (!ct_frontend_type_tc_type_has_array_init(self->ty, (*ct_runtime_arena_arena_node(a, n)).text))))     {
         return 0;
     }
-    k = a->nodes[n].a;
-    if ((((((k >= 0) && (a->nodes[k].kind == N_RAW)) && a->nodes[n].text3[0]) && init->__backend_emit_initops_vptr->type_has_vptr(init, a->nodes[n].text)) && (!init->__backend_emit_initops_vptr->type_needs_nested_init(init, a->nodes[n].text))))     {
-        lit = (a->nodes[k].aux ? a->__runtime_arena_arenaops_vptr->str_at(a, (int)(a->nodes[k].num)) : a->nodes[k].text);
+    k = (*ct_runtime_arena_arena_node(a, n)).a;
+    if ((((((k >= 0) && ((*ct_runtime_arena_arena_node(a, k)).kind == N_RAW)) && (*ct_runtime_arena_arena_node(a, n)).text3[0]) && init->__backend_emit_initops_vptr->type_has_vptr(init, (*ct_runtime_arena_arena_node(a, n)).text)) && (!init->__backend_emit_initops_vptr->type_needs_nested_init(init, (*ct_runtime_arena_arena_node(a, n)).text))))     {
+        lit = ((*ct_runtime_arena_arena_node(a, k)).aux ? ct_runtime_arena_arena_str_at(a, (int)((*ct_runtime_arena_arena_node(a, k)).num)) : (*ct_runtime_arena_arena_node(a, k)).text);
         if (ct_backend_emit_init_has_elem_groups(lit))         {
             return 0;
         }
@@ -5725,18 +5728,18 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             }
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
-        if (self->arena->nodes[n].kind != N_IMPL)         {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_IMPL)         {
             continue;
         }
-        si = self->arena->nodes[n].aux;
+        si = (*ct_runtime_arena_arena_node(self->arena, n)).aux;
         if (si < 0)         {
             continue;
         }
-        if ((!self->arena->nodes[n].text2[0]))         {
+        if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2[0]))         {
             continue;
         }
-        tname = self->arena->nodes[n].text2;
+        tname = (*ct_runtime_arena_arena_node(self->arena, n)).text2;
         if (((strcmp(tname, "Drop") == 0) || (strcmp(tname, "Handback") == 0)))         {
             continue;
         }
@@ -5744,11 +5747,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             return 1;
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
-        if (((self->arena->nodes[n].kind != N_STRUCT) || (!self->arena->nodes[n].text2[0])))         {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        if ((((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_STRUCT) || (!(*ct_runtime_arena_arena_node(self->arena, n)).text2[0])))         {
             continue;
         }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+        si = ct_frontend_sym_sym_adt_find_struct(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (si < 0)         {
             continue;
         }
@@ -5807,18 +5810,18 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
         }
     }
     if ((is_header && (unit >= 0)))     {
-        for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)         {
-            if (self->arena->nodes[n].kind != N_IMPL)             {
+        for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)         {
+            if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_IMPL)             {
                 continue;
             }
-            si = self->arena->nodes[n].aux;
+            si = (*ct_runtime_arena_arena_node(self->arena, n)).aux;
             if (si < 0)             {
                 continue;
             }
-            if ((!self->arena->nodes[n].text2[0]))             {
+            if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2[0]))             {
                 continue;
             }
-            tname = self->arena->nodes[n].text2;
+            tname = (*ct_runtime_arena_arena_node(self->arena, n)).text2;
             if ((!ct_vtable_exported(self, si, tname)))             {
                 continue;
             }
@@ -5826,11 +5829,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
                 return 1;
             }
         }
-        for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)         {
-            if (((self->arena->nodes[n].kind != N_STRUCT) || (!self->arena->nodes[n].text2[0])))             {
+        for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)         {
+            if ((((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_STRUCT) || (!(*ct_runtime_arena_arena_node(self->arena, n)).text2[0])))             {
                 continue;
             }
-            si = ct_frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+            si = ct_frontend_sym_sym_adt_find_struct(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
             if (si < 0)             {
                 continue;
             }
@@ -5862,16 +5865,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             }
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
-        int k = self->arena->nodes[n].kind;
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        int k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
         if (k == N_IMPL)         {
-            if (((self->arena->nodes[n].aux >= 0) && self->arena->nodes[n].text2[0]))             {
+            if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux >= 0) && (*ct_runtime_arena_arena_node(self->arena, n)).text2[0]))             {
                 if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_IMPLDEF, unit, n, 1, 0, 0) != 0)                 {
                     return 1;
                 }
             }
             else             {
-                if (((!self->arena->nodes[n].text2[0]) && (self->arena->nodes[n].aux != (-1))))                 {
+                if (((!(*ct_runtime_arena_arena_node(self->arena, n)).text2[0]) && ((*ct_runtime_arena_arena_node(self->arena, n)).aux != (-1))))                 {
                     if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_IMPLDEF, unit, n, 2, 0, 0) != 0)                     {
                         return 1;
                     }
@@ -5879,7 +5882,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             }
         }
         else         {
-            if (((k == N_STRUCT) && self->arena->nodes[n].text2[0]))             {
+            if (((k == N_STRUCT) && (*ct_runtime_arena_arena_node(self->arena, n)).text2[0]))             {
                 if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_IMPLDEF, unit, n, 3, 0, 0) != 0)                 {
                     return 1;
                 }
@@ -5908,18 +5911,18 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             return 1;
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
         if (ct_unit_init_needed(self, n))         {
             if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_UNITINIT, unit, n, 0, 0, 0) != 0)             {
                 return 1;
             }
         }
     }
-    for (n = 0; n < self->arena->nnode; n++)     {
-        if (self->arena->nodes[n].kind != N_STR)         {
+    for (n = 0; n < ct_runtime_arena_arena_nnode(self->arena); n++)     {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_STR)         {
             continue;
         }
-        if (self->arena->nodes[n].aux != 1)         {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).aux != 1)         {
             continue;
         }
         if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_STRLIT, unit, n, 0, 0, 0) != 0)         {
@@ -5936,10 +5939,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
     int pi;
     const char * pseen[256];
     const struct program_Unit * uu = ((unit >= 0) ? (&self->program.unit_table.units[unit]) : 0);
-    for (n = ((prog >= 0) ? ar->nodes[prog].a : (-1)); n >= 0; n = ar->nodes[n].next)     {
-        int k = ar->nodes[n].kind;
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(ar, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(ar, n)).next)     {
+        int k = (*ct_runtime_arena_arena_node(ar, n)).kind;
         if (k == N_PP)         {
-            const char * t = ar->nodes[n].text;
+            const char * t = (*ct_runtime_arena_arena_node(ar, n)).text;
             int aux = ((strncmp(t, "#include", 8) == 0) ? 1 : 0);
             if (aux)             {
                 int dup = 0;
@@ -5968,18 +5971,18 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
             }
             else             {
                 if (((((k == N_STRUCT) || (k == N_TYPEDEF)) || (k == N_ENUM)) || (k == N_UNION)))                 {
-                    if ((((is_header && (unit >= 0)) && (k == N_STRUCT)) && (ar->nodes[n].d == 1)))                     {
+                    if ((((is_header && (unit >= 0)) && (k == N_STRUCT)) && ((*ct_runtime_arena_arena_node(ar, n)).d == 1)))                     {
                         if (ct_shell_plan_add_header_insts(self, unit, n) != 0)                         {
                             return 1;
                         }
                     }
-                    if (ct_backend_lir_lmod_plan_shell_add(LPS_TYPE, unit, n, ((ar->nodes[n].d == 1) ? 1 : 0), 0) != 0)                     {
+                    if (ct_backend_lir_lmod_plan_shell_add(LPS_TYPE, unit, n, (((*ct_runtime_arena_arena_node(ar, n)).d == 1) ? 1 : 0), 0) != 0)                     {
                         return 1;
                     }
                 }
                 else                 {
                     if (k == N_GLOBAL)                     {
-                        int aux = (((ar->nodes[n].d == 1) ? 1 : 0) | ((ar->nodes[n].aux == 2) ? 2 : 0));
+                        int aux = ((((*ct_runtime_arena_arena_node(ar, n)).d == 1) ? 1 : 0) | (((*ct_runtime_arena_arena_node(ar, n)).aux == 2) ? 2 : 0));
                         if (ct_backend_lir_lmod_plan_shell_add(LPS_GLOBAL, unit, n, aux, 0) != 0)                         {
                             return 1;
                         }
@@ -5992,7 +5995,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
                         }
                         else                         {
                             if (k == N_FUNC)                             {
-                                int cur = ct_frontend_sym_sym_fn_find(self->sym, ar->nodes[n].text2);
+                                int cur = ct_frontend_sym_sym_fn_find(self->sym, (*ct_runtime_arena_arena_node(ar, n)).text2);
                                 int aux = (((cur >= 0) && (ct_frontend_sym_sym_fn_at(self->sym, cur)->ntparams > 0)) ? 1 : 0);
                                 if (ct_backend_lir_lmod_plan_shell_add(LPS_FUNC, unit, n, aux, 0) != 0)                                 {
                                     return 1;
@@ -6061,8 +6064,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
                 continue;
             }
             if (ct_frontend_sym_sym_adt_struct_at(self->sym, si)->has_drop_impl)             {
-                for (n = ar->nodes[self->program.unit_table.units[unit].prog].a; n >= 0; n = ar->nodes[n].next)                 {
-                    if ((((ar->nodes[n].kind == N_IMPL) && (ar->nodes[n].aux == si)) && (strcmp(ar->nodes[n].text2, "Drop") == 0)))                     {
+                for (n = (*ct_runtime_arena_arena_node(ar, self->program.unit_table.units[unit].prog)).a; n >= 0; n = (*ct_runtime_arena_arena_node(ar, n)).next)                 {
+                    if (((((*ct_runtime_arena_arena_node(ar, n)).kind == N_IMPL) && ((*ct_runtime_arena_arena_node(ar, n)).aux == si)) && (strcmp((*ct_runtime_arena_arena_node(ar, n)).text2, "Drop") == 0)))                     {
                         has_body = 1;
                         break;
                     }
@@ -6130,15 +6133,15 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(str
             }
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
-        if (self->arena->nodes[n].kind != N_STRUCT)         {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_STRUCT)         {
             continue;
         }
         parent = ct_backend_lir_lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_STRUCT, u, (-1), self->arena->nodes[n].line, 0, 0, self->arena->nodes[n].text2, self->arena->nodes[n].text2, 0, 0, 0) != 0)         {
+        if (ct_map_plan_add(LMP_STRUCT, u, (-1), (*ct_runtime_arena_arena_node(self->arena, n)).line, 0, 0, (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text2, 0, 0, 0) != 0)         {
             return 1;
         }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+        si = ct_frontend_sym_sym_adt_find_struct(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (si >= 0)         {
             for (i = 0; i < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; i++)             {
                 if (ct_map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0, ct_frontend_sym_sym_adt_struct_at(self->sym, si)->use[i], 0, 0, 0, 0) != 0)                 {
@@ -6152,25 +6155,25 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(str
             return 1;
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
         const char * tname;
-        if (self->arena->nodes[n].kind != N_IMPL)         {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_IMPL)         {
             continue;
         }
-        si = self->arena->nodes[n].aux;
+        si = (*ct_runtime_arena_arena_node(self->arena, n)).aux;
         if (si < 0)         {
             continue;
         }
-        if ((!self->arena->nodes[n].text2[0]))         {
+        if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2[0]))         {
             continue;
         }
-        tname = self->arena->nodes[n].text2;
-        for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next)         {
+        tname = (*ct_runtime_arena_arena_node(self->arena, n)).text2;
+        for (m = (*ct_runtime_arena_arena_node(self->arena, n)).a; m >= 0; m = (*ct_runtime_arena_arena_node(self->arena, m)).next)         {
             int count = 0;
-            for (i = self->arena->nodes[m].a; i > 0; i = self->arena->nodes[i].next)             {
+            for (i = (*ct_runtime_arena_arena_node(self->arena, m)).a; i > 0; i = (*ct_runtime_arena_arena_node(self->arena, i)).next)             {
                 count++;
             }
-            if (ct_map_plan_add(LMP_IMPL, u, (-1), self->arena->nodes[n].line, count, 0, ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, tname, self->arena->nodes[m].text2, self->arena->nodes[m].text, 0) != 0)             {
+            if (ct_map_plan_add(LMP_IMPL, u, (-1), (*ct_runtime_arena_arena_node(self->arena, n)).line, count, 0, ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, tname, (*ct_runtime_arena_arena_node(self->arena, m)).text2, (*ct_runtime_arena_arena_node(self->arena, m)).text, 0) != 0)             {
                 return 1;
             }
         }
@@ -6258,8 +6261,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
     int skip;
     int parent;
     ct_backend_lir_lmod_map_plan_reset();
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
-        int k = self->arena->nodes[n].kind;
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
+        int k = (*ct_runtime_arena_arena_node(self->arena, n)).kind;
         if (((k != N_STRUCT) && (k != N_UNION)))         {
             continue;
         }
@@ -6269,7 +6272,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
             if (((bu < 0) || (bu >= self->program.unit_table.nunits)))             {
                 continue;
             }
-            for (bn = self->arena->nodes[self->program.unit_table.units[bu].prog].a; bn >= 0; bn = self->arena->nodes[bn].next)             {
+            for (bn = (*ct_runtime_arena_arena_node(self->arena, self->program.unit_table.units[bu].prog)).a; bn >= 0; bn = (*ct_runtime_arena_arena_node(self->arena, bn)).next)             {
                 if (bn == n)                 {
                     skip = 1;
                     break;
@@ -6279,14 +6282,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
         if (skip)         {
             continue;
         }
-        if ((((((((strcmp(self->arena->nodes[n].text2, "ct_buf") == 0) || (strcmp(self->arena->nodes[n].text2, "Vec") == 0)) || (strcmp(self->arena->nodes[n].text2, "Map") == 0)) || (strcmp(self->arena->nodes[n].text2, "MapEntry") == 0)) || (strcmp(self->arena->nodes[n].text2, "Option") == 0)) || (strcmp(self->arena->nodes[n].text2, "Result") == 0)) || (strcmp(self->arena->nodes[n].text2, "Str") == 0)))         {
+        if ((((((((strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "ct_buf") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "Vec") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "Map") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "MapEntry") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "Option") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "Result") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "Str") == 0)))         {
             continue;
         }
         parent = ct_backend_lir_lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MSTRUCT, (-1), (-1), self->arena->nodes[n].line, 0, (k == N_UNION), self->arena->nodes[n].text2, 0, 0, 0, 0) != 0)         {
+        if (ct_map_plan_add(LMP_MSTRUCT, (-1), (-1), (*ct_runtime_arena_arena_node(self->arena, n)).line, 0, (k == N_UNION), (*ct_runtime_arena_arena_node(self->arena, n)).text2, 0, 0, 0, 0) != 0)         {
             return 1;
         }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+        si = ct_frontend_sym_sym_adt_find_struct(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
         if (si >= 0)         {
             for (i = 0; i < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; i++)             {
                 if (ct_map_plan_add(LMP_MSTRUCT_FIELD, (-1), parent, 0, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->line, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->col, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->name, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->type, 0, 0, 0) != 0)                 {
@@ -6295,12 +6298,12 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
             }
         }
     }
-    for (n = ((prog >= 0) ? self->arena->nodes[prog].a : (-1)); n >= 0; n = self->arena->nodes[n].next)     {
+    for (n = ((prog >= 0) ? (*ct_runtime_arena_arena_node(self->arena, prog)).a : (-1)); n >= 0; n = (*ct_runtime_arena_arena_node(self->arena, n)).next)     {
         int m;
-        if (self->arena->nodes[n].kind != N_ENUM)         {
+        if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_ENUM)         {
             continue;
         }
-        if ((self->arena->nodes[n].aux & 2))         {
+        if (((*ct_runtime_arena_arena_node(self->arena, n)).aux & 2))         {
             continue;
         }
         skip = 0;
@@ -6309,7 +6312,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
             if (((bu < 0) || (bu >= self->program.unit_table.nunits)))             {
                 continue;
             }
-            for (bn = self->arena->nodes[self->program.unit_table.units[bu].prog].a; bn >= 0; bn = self->arena->nodes[bn].next)             {
+            for (bn = (*ct_runtime_arena_arena_node(self->arena, self->program.unit_table.units[bu].prog)).a; bn >= 0; bn = (*ct_runtime_arena_arena_node(self->arena, bn)).next)             {
                 if (bn == n)                 {
                     skip = 1;
                     break;
@@ -6320,15 +6323,15 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
             continue;
         }
         parent = ct_backend_lir_lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MENUM, (-1), (-1), self->arena->nodes[n].line, 0, 0, self->arena->nodes[n].text, 0, 0, 0, 0) != 0)         {
+        if (ct_map_plan_add(LMP_MENUM, (-1), (-1), (*ct_runtime_arena_arena_node(self->arena, n)).line, 0, 0, (*ct_runtime_arena_arena_node(self->arena, n)).text, 0, 0, 0, 0) != 0)         {
             return 1;
         }
-        for ((m = self->arena->nodes[n].a, i = 0); m >= 0; (m = self->arena->nodes[m].next, i++))         {
+        for ((m = (*ct_runtime_arena_arena_node(self->arena, n)).a, i = 0); m >= 0; (m = (*ct_runtime_arena_arena_node(self->arena, m)).next, i++))         {
             int val = 0;
-            if (((self->arena->nodes[m].a >= 0) && (self->arena->nodes[self->arena->nodes[m].a].kind == N_NUM)))             {
-                val = (int)(self->arena->nodes[self->arena->nodes[m].a].num);
+            if ((((*ct_runtime_arena_arena_node(self->arena, m)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, m)).a)).kind == N_NUM)))             {
+                val = (int)((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, m)).a)).num);
             }
-            if (ct_map_plan_add(LMP_MENUM_M, (-1), parent, 0, val, 0, self->arena->nodes[m].text2, 0, 0, 0, 0) != 0)             {
+            if (ct_map_plan_add(LMP_MENUM_M, (-1), parent, 0, val, 0, (*ct_runtime_arena_arena_node(self->arena, m)).text2, 0, 0, 0, 0) != 0)             {
                 return 1;
             }
         }
@@ -6492,13 +6495,13 @@ static __attribute__((unused)) __attribute__((unused)) int ct_cycle_emit(struct 
             return 0;
         }
         msg = ct_tool_sh_ct_scratch_fmt("reference cycle suppressed by 'ct: allow-cycle': %s", chain);
-        return ct_tool_diag_ct_sem_note(ct_frontend_sym_sym_adt_struct_at(m->sym, mark)->line, ct_frontend_sym_sym_adt_struct_at(m->sym, mark)->col, msg, ct_cycle_file(m, mark));
+        return ct_tool_diag_ct_sem_note(ct_runtime_text_pos_new(ct_frontend_sym_sym_adt_struct_at(m->sym, mark)->line, ct_frontend_sym_sym_adt_struct_at(m->sym, mark)->col), msg, ct_cycle_file(m, mark));
     }
     msg = ct_tool_sh_ct_scratch_fmt("potential reference cycle: %s; instances may leak unless the cycle is broken by hand", chain);
     file = ct_cycle_file(m, a);
-    return ct_tool_diag_ct_cycle_warn(ct_frontend_sym_sym_adt_struct_at(m->sym, a)->line, ct_frontend_sym_sym_adt_struct_at(m->sym, a)->col, msg, file);
+    return ct_tool_diag_ct_cycle_warn(ct_runtime_text_pos_new(ct_frontend_sym_sym_adt_struct_at(m->sym, a)->line, ct_frontend_sym_sym_adt_struct_at(m->sym, a)->col), msg, file);
 }
-/* selfhost/ct-ast/build/Module.h.ct:2334 */
+/* selfhost/ct-ast/build/Module.h.ct:2332 */
 static __attribute__((unused)) __attribute__((unused)) int ct_module_src_declares_Box(const char * path) {
     FILE * f;
     char line[1024];
@@ -6582,7 +6585,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_module_src_declare
     fclose(f);
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2410 */
+/* selfhost/ct-ast/build/Module.h.ct:2408 */
 static __attribute__((unused)) __attribute__((unused)) void ct_pkgroot_note_builtin(const char * cand, const char * base) {
     size_t cl;
     size_t bl;
@@ -6599,7 +6602,7 @@ static __attribute__((unused)) __attribute__((unused)) void ct_pkgroot_note_buil
     }
     build_g_pkgroot_builtin = ct_tool_sh_ct_scratch_fmt("%.*s", (int)(((cl - bl) - 1)), cand);
 }
-/* selfhost/ct-ast/build/Module.h.ct:2424 */
+/* selfhost/ct-ast/build/Module.h.ct:2422 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_under(const char * path, const char * root, size_t * len) {
     size_t l;
     if (((path == 0) || (root == 0)))     {
@@ -6622,7 +6625,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_under(cons
     }
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2443 */
+/* selfhost/ct-ast/build/Module.h.ct:2441 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_manifest_at(const char * dir) {
     char * p;
     FILE * f;
@@ -6637,7 +6640,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_manifest_a
     fclose(f);
     return 1;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2456 */
+/* selfhost/ct-ast/build/Module.h.ct:2454 */
 static __attribute__((unused)) __attribute__((unused)) char * ct_pkgroot_parent(const char * dir) {
     const char * slash;
     if (((dir == 0) || (strcmp(dir, "/") == 0)))     {
@@ -6652,7 +6655,7 @@ static __attribute__((unused)) __attribute__((unused)) char * ct_pkgroot_parent(
     }
     return ct_tool_sh_ct_scratch_fmt("%.*s", (int)((slash - dir)), dir);
 }
-/* selfhost/ct-ast/build/Module.h.ct:2467 */
+/* selfhost/ct-ast/build/Module.h.ct:2465 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_cwd(void) {
     char buf[4096];
     if (build_g_pkgroot_cwd == 0)     {
@@ -6663,7 +6666,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_c
     }
     return build_g_pkgroot_cwd;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2481 */
+/* selfhost/ct-ast/build/Module.h.ct:2479 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_core(void) {
     const char * env;
     char * n;
@@ -6681,14 +6684,14 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_c
     build_g_pkgroot_core = n;
     return build_g_pkgroot_core;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2499 */
+/* selfhost/ct-ast/build/Module.h.ct:2497 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_builtin_provenance_root(void) {
     if (build_g_pkgroot_builtin != 0)     {
         return build_g_pkgroot_builtin;
     }
     return ct_pkgroot_core();
 }
-/* selfhost/ct-ast/build/Module.h.ct:2507 */
+/* selfhost/ct-ast/build/Module.h.ct:2505 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_for(const char * * incdirs, int ninc, const char * path, char * * out) {
     char * dir;
     char * ndir;
@@ -6774,7 +6777,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_for(const 
     }
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2581 */
+/* selfhost/ct-ast/build/Module.h.ct:2579 */
 static __attribute__((unused)) __attribute__((unused)) int ct_src_validate(const char * b, int n, const char * path) {
     int i;
     int line;
@@ -6802,7 +6805,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_src_validate(const
     for (i = 0; i < n; i++)     {
         unsigned char c = (unsigned char)(b[i]);
         if (c == 0)         {
-            return ct_tool_diag_ct_sem_error(line, col, "the source contains an embedded NUL byte", path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "the source contains an embedded NUL byte", path);
         }
         if (block)         {
             if ((((c == '*') && ((i + 1) < n)) && (b[(i + 1)] == '/')))             {
@@ -6846,10 +6849,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_src_validate(const
                 continue;
             }
             if (c == '\n')             {
-                return ct_tool_diag_ct_sem_error(line, col, "a string or character literal contains a bare newline; use '\\n'", path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
             }
             if ((((c == '?') && ((i + 1) < n)) && (b[(i + 1)] == '?')))             {
-                return ct_tool_diag_ct_sem_error(line, col, "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
             }
             if (c == q)             {
                 str = 0;
@@ -6891,21 +6894,21 @@ static __attribute__((unused)) __attribute__((unused)) int ct_src_validate(const
         col++;
     }
     if (block)     {
-        return ct_tool_diag_ct_sem_error(blk_line, blk_col, "an unterminated block comment reaches the end of the file", path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
     }
     if ((str || chr))     {
-        return ct_tool_diag_ct_sem_error(lit_line, lit_col, "an unterminated string or character literal reaches the end of the file", path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
     }
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:2676 */
+/* selfhost/ct-ast/build/Module.h.ct:2674 */
 static __attribute__((unused)) __attribute__((unused)) int ct_br_status_code(int st) {
     if ((st & 127))     {
         return (128 + (st & 127));
     }
     return ((st >> 8) & 255);
 }
-/* selfhost/ct-ast/build/Module.h.ct:6203 */
+/* selfhost/ct-ast/build/Module.h.ct:6201 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_ensure_unit_capacity(struct build_Module * m, int need) {
     int cap;
     struct program_Unit * grown;
@@ -6933,7 +6936,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_ensure_unit_ca
     ct_backend_emit_ct_emit_bind_units(grown);
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6225 */
+/* selfhost/ct-ast/build/Module.h.ct:6223 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_ensure_incdir_capacity(struct build_Module * m, int need) {
     int cap;
     const char * * grown;
@@ -6960,7 +6963,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_ensure_incdir_
     m->program.imports.inccap = cap;
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6247 */
+/* selfhost/ct-ast/build/Module.h.ct:6245 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_ensure_unit_dep_capacity(struct build_Module * m, int u, int need) {
     int cap;
     char * deps;
@@ -6994,7 +6997,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_ensure_unit_de
     m->program.unit_table.units[u].depcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6274 */
+/* selfhost/ct-ast/build/Module.h.ct:6272 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_io_header_mask(struct build_Module * m, int unit) {
     const char * h;
     int i;
@@ -7020,11 +7023,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_io_header_mask
     }
     return mask;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6291 */
+/* selfhost/ct-ast/build/Module.h.ct:6289 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_builtin_slot(struct build_Module * m, int u) {
     return ct_build_builtin_layer_slot((&m->builtins), u);
 }
-/* selfhost/ct-ast/build/Module.h.ct:6296 */
+/* selfhost/ct-ast/build/Module.h.ct:6294 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_builtin_live_for(struct build_Module * m, int u) {
     int slot;
     int i;
@@ -7051,7 +7054,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_builtin_live_f
     }
     return m->program.tgraph_live[slot];
 }
-/* selfhost/ct-ast/build/Module.h.ct:6324 */
+/* selfhost/ct-ast/build/Module.h.ct:6322 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_write_unit_header(struct build_Module * m, int u) {
     {
         int bs = ct_mod_builtin_slot(m, u);
@@ -7069,7 +7072,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_write_unit_hea
     }
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6339 */
+/* selfhost/ct-ast/build/Module.h.ct:6337 */
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_emit_unit(struct build_Module * m, int u) {
     {
         int bs = ct_mod_builtin_slot(m, u);
@@ -7091,7 +7094,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_emit_unit(stru
     }
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6370 */
+/* selfhost/ct-ast/build/Module.h.ct:6368 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkg_ns_clash(struct build_Module * m, char * * msg, char * * file) {
     const char * ns;
     char * nroot;
@@ -7124,11 +7127,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkg_ns_clash(struc
     }
     return 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6413 */
+/* selfhost/ct-ast/build/Module.h.ct:6411 */
 struct build_Module * ct_build_module_get(void) {
     return (&build_g_module);
 }
-/* selfhost/ct-ast/build/Module.h.ct:6421 */
+/* selfhost/ct-ast/build/Module.h.ct:6419 */
 void ct_build_ct_module_free_flags(void) {
     free(build_g_module.opts.cflags);
     free(build_g_module.opts.ldflags);
@@ -7137,11 +7140,11 @@ void ct_build_ct_module_free_flags(void) {
     build_g_module.opts.ldflags = 0;
     build_g_module.opts.ldflagscap = 0;
 }
-/* selfhost/ct-ast/build/Module.h.ct:6436 */
+/* selfhost/ct-ast/build/Module.h.ct:6434 */
 int ct_build_ct_module_io_mask(int unit) {
     return ct_mod_io_header_mask((&build_g_module), unit);
 }
-/* selfhost/ct-ast/build/Module.h.ct:6441 */
+/* selfhost/ct-ast/build/Module.h.ct:6439 */
 void ct_build_ct_module_bind(void * arena, void * lex, void * sym, void * ty, void * mem, void * p, void * cache) {
     build_g_module.arena = (struct runtime_arena_Arena *)(arena);
     build_g_module.lex = (struct frontend_lex_Lexer *)(lex);

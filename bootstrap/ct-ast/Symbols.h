@@ -13,6 +13,7 @@
 #include "SymbolsTypeText.h"
 #include "Intern.h"
 #include "Sh.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -29,6 +30,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -83,6 +85,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -658,13 +662,13 @@ int ct_frontend_sym_ct_tmpl_find(const char *, int);
 int ct_frontend_sym_ct_tmpl_add(const char *, const char *, int, char * *, char * *, int, int, const char *, int);
 int ct_frontend_sym_ct_inst_find(const char *);
 int ct_frontend_sym_ct_struct_mixed_vis(struct frontend_sym_Symbols *, int);
-int ct_frontend_sym_ct_inst_add(const char *, const char *, int, char * *, char * *, int, int, int, int);
+int ct_frontend_sym_ct_inst_add(const char *, const char *, int, char * *, char * *, int, int, struct runtime_text_Pos);
 int ct_frontend_sym_ct_inst_resolve(const char *, char *, int);
 struct frontend_sym_Adt * ct_frontend_sym_ct_adts(int *);
 int ct_frontend_sym_ct_adt_find(const char *);
 int ct_frontend_sym_ct_adt_from_type(const char *);
 int ct_frontend_sym_ct_adt_add(const char *, const char *, int, int, const char *, int);
-int ct_frontend_sym_ct_adt_add_variant(int, const char *, const char *, int, int);
+int ct_frontend_sym_ct_adt_add_variant(int, const char *, const char *, struct runtime_text_Pos);
 int ct_frontend_sym_ct_adt_add_field(int, int, const char *, const char *);
 int ct_frontend_sym_ct_adt_variant(int, const char *);
 int ct_frontend_sym_ct_adt_has_variant(int, const char *);

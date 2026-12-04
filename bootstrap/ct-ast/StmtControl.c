@@ -108,6 +108,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -162,6 +163,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -323,26 +326,26 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(voi
     if (n < 0)     {
         return 0;
     }
-    k = _self->arena->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(_self->arena, n)).kind;
     if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))     {
         return 1;
     }
     if (k == N_BLOCK)     {
-        m = _self->arena->nodes[n].a;
+        m = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
         if (m < 0)         {
             return 0;
         }
-        while (_self->arena->nodes[m].next >= 0)         {
-            m = _self->arena->nodes[m].next;
+        while ((*ct_runtime_arena_arena_node(_self->arena, m)).next >= 0)         {
+            m = (*ct_runtime_arena_arena_node(_self->arena, m)).next;
         }
         return _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, m);
     }
     if (k == N_IF)     {
-        int e = _self->arena->nodes[n].c;
+        int e = (*ct_runtime_arena_arena_node(_self->arena, n)).c;
         if (e < 0)         {
             return 0;
         }
-        return (_self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, _self->arena->nodes[n].b) && _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, e));
+        return (_self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).b) && _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, e));
     }
     return 0;
 }
@@ -354,24 +357,24 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void 
         return 0;
     }
     {
-        int k = _self->arena->nodes[n].kind;
+        int k = (*ct_runtime_arena_arena_node(_self->arena, n)).kind;
         if (((((k == N_RET) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_DOWHILE)))         {
             return 1;
         }
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].a))     {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].b))     {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).b))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].c))     {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).c))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].d))     {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).d))     {
         return 1;
     }
-    return _self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].next);
+    return _self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).next);
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
@@ -386,7 +389,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_chec
     if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, body))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(line, 0, "non-void function may not return a value", _self->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "non-void function may not return a value", _self->mem->path);
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */

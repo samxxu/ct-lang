@@ -23,6 +23,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -77,6 +78,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -228,11 +231,38 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable;
+static const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable __attribute__((unused));
 
+struct runtime_arena_Arena {
+    struct runtime_arena_Node * nodes;
+    int nnode;
+    int nodecap;
+    char * strpool;
+    int nstrpool;
+    struct runtime_arena_OutConv outconv[32];
+    int noutconv;
+    struct runtime_arena_ArgTemp argtemp[512];
+    int nargtemp;
+    const struct runtime_arena_ArenaOps_vtbl *__runtime_arena_arenaops_vptr;
+};
 struct runtime_arena_Arena * ct_runtime_arena_arena_get(void);
+struct runtime_arena_Node * ct_runtime_arena_arena_node(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_nnode(struct runtime_arena_Arena *);
+void ct_runtime_arena_arena_set_nnode(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_nargtemp(struct runtime_arena_Arena *);
+void ct_runtime_arena_arena_set_nargtemp(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_noutconv(struct runtime_arena_Arena *);
+void ct_runtime_arena_arena_set_noutconv(struct runtime_arena_Arena *, int);
+struct runtime_arena_ArgTemp * ct_runtime_arena_arena_argtemp_at(struct runtime_arena_Arena *, int);
+struct runtime_arena_OutConv * ct_runtime_arena_arena_outconv_at(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_alloc(struct runtime_arena_Arena *, int, int);
+void ct_runtime_arena_arena_reset(struct runtime_arena_Arena *);
+const char * ct_runtime_arena_arena_str_at(struct runtime_arena_Arena *, int);
+int ct_runtime_arena_arena_str_begin(struct runtime_arena_Arena *);
+int ct_runtime_arena_arena_str_put(struct runtime_arena_Arena *, int);
+void ct_runtime_arena_arena_str_end(struct runtime_arena_Arena *);
 static struct runtime_arena_Arena runtime_arena_g_arena = { .__runtime_arena_arenaops_vptr = &ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable };
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:235 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:244 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) {
     struct runtime_arena_Arena *_self = self;
     int cap;
@@ -266,7 +296,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) 
     return 0;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:268 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:277 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self) {
     struct runtime_arena_Arena *_self = self;
     if (_self->strpool)     {
@@ -276,7 +306,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self
     return (_self->strpool ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:281 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:290 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int kind, int line) {
     struct runtime_arena_Arena *_self = self;
     int n;
@@ -311,13 +341,13 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int k
     return n;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:313 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:322 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_begin(void *self) {
     struct runtime_arena_Arena *_self = self;
     return _self->nstrpool;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:318 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:327 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int c) {
     struct runtime_arena_Arena *_self = self;
     if ((_self->nstrpool + 2) >= 262144)     {
@@ -331,7 +361,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:327 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:336 */
 static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
     struct runtime_arena_Arena *_self = self;
     if (_self->__runtime_arena_arenaops_vptr->grow_strpool(_self) != 0)     {
@@ -341,7 +371,7 @@ static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
     _self->nstrpool++;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:334 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:343 */
 static const char * ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *self, int off) {
     struct runtime_arena_Arena *_self = self;
     if ((!_self->strpool))     {
@@ -350,7 +380,7 @@ static const char * ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *s
     return (_self->strpool + off);
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:343 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:352 */
 static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_reset(void *self) {
     struct runtime_arena_Arena *_self = self;
     _self->nnode = 0;
@@ -358,7 +388,7 @@ static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_reset(void *self) {
     _self->nargtemp = 0;
 }
 
-const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable = {
+static const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable __attribute__((unused)) = {
     .grow_nodes = ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes,
     .grow_strpool = ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool,
     .alloc = ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc,
@@ -369,7 +399,70 @@ const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_Ar
     .reset = ct_runtime_arena_Arena_runtime_arena_ArenaOps_reset
 };
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:356 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:360 */
+struct runtime_arena_Node * ct_runtime_arena_arena_node(struct runtime_arena_Arena * a, int i) {
+    if ((((!a) || (i < 0)) || (i >= a->nnode)))     {
+        return 0;
+    }
+    return (&a->nodes[i]);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:390 */
+int ct_runtime_arena_arena_nnode(struct runtime_arena_Arena * a) {
+    return a->nnode;
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:391 */
+void ct_runtime_arena_arena_set_nnode(struct runtime_arena_Arena * a, int v) {
+    a->nnode = v;
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:392 */
+int ct_runtime_arena_arena_nargtemp(struct runtime_arena_Arena * a) {
+    return a->nargtemp;
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:393 */
+void ct_runtime_arena_arena_set_nargtemp(struct runtime_arena_Arena * a, int v) {
+    a->nargtemp = v;
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:394 */
+int ct_runtime_arena_arena_noutconv(struct runtime_arena_Arena * a) {
+    return a->noutconv;
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:395 */
+void ct_runtime_arena_arena_set_noutconv(struct runtime_arena_Arena * a, int v) {
+    a->noutconv = v;
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:396 */
+struct runtime_arena_ArgTemp * ct_runtime_arena_arena_argtemp_at(struct runtime_arena_Arena * a, int i) {
+    return (&a->argtemp[i]);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:397 */
+struct runtime_arena_OutConv * ct_runtime_arena_arena_outconv_at(struct runtime_arena_Arena * a, int i) {
+    return (&a->outconv[i]);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:398 */
+int ct_runtime_arena_arena_alloc(struct runtime_arena_Arena * a, int kind, int line) {
+    return a->__runtime_arena_arenaops_vptr->alloc(a, kind, line);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:399 */
+void ct_runtime_arena_arena_reset(struct runtime_arena_Arena * a) {
+    a->__runtime_arena_arenaops_vptr->reset(a);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:400 */
+const char * ct_runtime_arena_arena_str_at(struct runtime_arena_Arena * a, int off) {
+    return a->__runtime_arena_arenaops_vptr->str_at(a, off);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:401 */
+int ct_runtime_arena_arena_str_begin(struct runtime_arena_Arena * a) {
+    return a->__runtime_arena_arenaops_vptr->str_begin(a);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:402 */
+int ct_runtime_arena_arena_str_put(struct runtime_arena_Arena * a, int c) {
+    return a->__runtime_arena_arenaops_vptr->str_put(a, c);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:403 */
+void ct_runtime_arena_arena_str_end(struct runtime_arena_Arena * a) {
+    a->__runtime_arena_arenaops_vptr->str_end(a);
+}
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:410 */
 struct runtime_arena_Arena * ct_runtime_arena_arena_get(void) {
     return (&runtime_arena_g_arena);
 }

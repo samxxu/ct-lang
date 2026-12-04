@@ -46,6 +46,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -100,6 +101,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -528,7 +531,7 @@ static __attribute__((unused)) int ct_tg_scan_node(struct backend_tir_ct_layers 
     int i;
     const char * row[4];
     int from;
-    k = ar->nodes[n].kind;
+    k = (*ct_runtime_arena_arena_node(ar, n)).kind;
     if ((((k == TG_N_STR) || (k == TG_N_RAW)) || (k == TG_N_PP)))     {
         return 0;
     }
@@ -536,10 +539,10 @@ static __attribute__((unused)) int ct_tg_scan_node(struct backend_tir_ct_layers 
     if (from < 0)     {
         return (-1);
     }
-    row[0] = ar->nodes[n].text;
-    row[1] = ar->nodes[n].text2;
-    row[2] = ar->nodes[n].text3;
-    row[3] = ar->nodes[n].text4;
+    row[0] = (*ct_runtime_arena_arena_node(ar, n)).text;
+    row[1] = (*ct_runtime_arena_arena_node(ar, n)).text2;
+    row[2] = (*ct_runtime_arena_arena_node(ar, n)).text3;
+    row[3] = (*ct_runtime_arena_arena_node(ar, n)).text4;
     for (i = 0; i < 4; i++)     {
         int s;
         if (((!row[i]) || (!row[i][0])))         {
@@ -813,8 +816,8 @@ int ct_backend_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, 
             break;
         }
         end = units[u].node_end;
-        if (end > arena->nnode)         {
-            end = arena->nnode;
+        if (end > ct_runtime_arena_arena_nnode(arena))         {
+            end = ct_runtime_arena_arena_nnode(arena);
         }
         for (n = units[u].node_start; ((n < end) && (rc == 0)); n++)         {
             rc = ct_tg_scan_node((&l), (&g), arena, sym, units, u, n);

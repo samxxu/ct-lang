@@ -26,6 +26,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -80,6 +81,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -349,30 +352,30 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payloa
     }
     inst = ct_frontend_sym_ct_inst_find(base);
     ins = ct_frontend_sym_ct_insts((&ninst));
-    for (n = 0; n < _self->arena->nnode; n++)     {
-        if (_self->arena->nodes[n].kind != N_IMPL)         {
+    for (n = 0; n < ct_runtime_arena_arena_nnode(_self->arena); n++)     {
+        if ((*ct_runtime_arena_arena_node(_self->arena, n)).kind != N_IMPL)         {
             continue;
         }
-        if (_self->arena->nodes[n].text2[0])         {
+        if ((*ct_runtime_arena_arena_node(_self->arena, n)).text2[0])         {
             continue;
         }
-        if (_self->arena->nodes[n].aux == si)         {
+        if ((*ct_runtime_arena_arena_node(_self->arena, n)).aux == si)         {
         }
         else         {
-            if (((((_self->arena->nodes[n].aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp(_self->arena->nodes[n].text, ins[inst].tmpl) == 0)))             {
+            if ((((((*ct_runtime_arena_arena_node(_self->arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp((*ct_runtime_arena_arena_node(_self->arena, n)).text, ins[inst].tmpl) == 0)))             {
             }
             else             {
                 continue;
             }
         }
-        for (m = _self->arena->nodes[n].a; m >= 0; m = _self->arena->nodes[m].next)         {
-            if (strcmp(_self->arena->nodes[m].text2, "release") != 0)             {
+        for (m = (*ct_runtime_arena_arena_node(_self->arena, n)).a; m >= 0; m = (*ct_runtime_arena_arena_node(_self->arena, m)).next)         {
+            if (strcmp((*ct_runtime_arena_arena_node(_self->arena, m)).text2, "release") != 0)             {
                 continue;
             }
-            if (((_self->arena->nodes[m].a > 0) || _self->arena->nodes[m].c))             {
+            if ((((*ct_runtime_arena_arena_node(_self->arena, m)).a > 0) || (*ct_runtime_arena_arena_node(_self->arena, m)).c))             {
                 continue;
             }
-            if ((!(((_self->arena->nodes[m].d == 1) || (_self->cur_unit == (-1))) || (ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->owner == _self->cur_unit))))             {
+            if ((!((((*ct_runtime_arena_arena_node(_self->arena, m)).d == 1) || (_self->cur_unit == (-1))) || (ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->owner == _self->cur_unit))))             {
                 continue;
             }
             fprintf(_self->out, "%s_release(&%s.%s); ", ct_backend_emit_ct_export_name(base), tmp, field);

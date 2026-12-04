@@ -29,6 +29,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -83,6 +84,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -760,12 +763,12 @@ int ct_frontend_parse_ct_overload_count(int impl_node, const char * name) {
     int m;
     int n;
     ar = ct_runtime_arena_arena_get();
-    if (((((!ar) || (impl_node < 0)) || (impl_node >= ar->nnode)) || (!name)))     {
+    if (((((!ar) || (impl_node < 0)) || (impl_node >= ct_runtime_arena_arena_nnode(ar))) || (!name)))     {
         return 0;
     }
     n = 0;
-    for (m = ar->nodes[impl_node].a; m >= 0; m = ar->nodes[m].next)     {
-        if ((((ar->nodes[m].kind == N_METHOD) && ar->nodes[m].text2) && (strcmp(ar->nodes[m].text2, name) == 0)))         {
+    for (m = (*ct_runtime_arena_arena_node(ar, impl_node)).a; m >= 0; m = (*ct_runtime_arena_arena_node(ar, m)).next)     {
+        if (((((*ct_runtime_arena_arena_node(ar, m)).kind == N_METHOD) && (*ct_runtime_arena_arena_node(ar, m)).text2) && (strcmp((*ct_runtime_arena_arena_node(ar, m)).text2, name) == 0)))         {
             n++;
         }
     }
@@ -777,18 +780,18 @@ int ct_frontend_parse_ct_overload_pos(int impl_node, int m) {
     int k;
     int pos;
     ar = ct_runtime_arena_arena_get();
-    if ((((((!ar) || (impl_node < 0)) || (impl_node >= ar->nnode)) || (m < 0)) || (m >= ar->nnode)))     {
+    if ((((((!ar) || (impl_node < 0)) || (impl_node >= ct_runtime_arena_arena_nnode(ar))) || (m < 0)) || (m >= ct_runtime_arena_arena_nnode(ar))))     {
         return (-1);
     }
-    if ((!ar->nodes[m].text2))     {
+    if ((!(*ct_runtime_arena_arena_node(ar, m)).text2))     {
         return (-1);
     }
     pos = (-1);
-    for (k = ar->nodes[impl_node].a; k >= 0; k = ar->nodes[k].next)     {
-        if (ar->nodes[k].kind != N_METHOD)         {
+    for (k = (*ct_runtime_arena_arena_node(ar, impl_node)).a; k >= 0; k = (*ct_runtime_arena_arena_node(ar, k)).next)     {
+        if ((*ct_runtime_arena_arena_node(ar, k)).kind != N_METHOD)         {
             continue;
         }
-        if (((!ar->nodes[k].text2) || (strcmp(ar->nodes[k].text2, ar->nodes[m].text2) != 0)))         {
+        if (((!(*ct_runtime_arena_arena_node(ar, k)).text2) || (strcmp((*ct_runtime_arena_arena_node(ar, k)).text2, (*ct_runtime_arena_arena_node(ar, m)).text2) != 0)))         {
             continue;
         }
         pos++;
@@ -959,15 +962,15 @@ const char * ct_frontend_parse_ct_trait_impl_slot_text(int ti, struct runtime_ar
     if (((((!sym) || (!ar)) || (ti < 0)) || (ti >= sym->ntraits)))     {
         return "";
     }
-    if (((mnode < 0) || (mnode >= ar->nnode)))     {
+    if (((mnode < 0) || (mnode >= ct_runtime_arena_arena_nnode(ar))))     {
         return "";
     }
-    name = ar->nodes[mnode].text2;
+    name = (*ct_runtime_arena_arena_node(ar, mnode)).text2;
     if ((!name))     {
         return "";
     }
-    for (k = ar->nodes[mnode].a; ((k > 0) && (np < 64)); k = ar->nodes[k].next)     {
-        txt[np] = (ar->nodes[k].text3[0] ? ct_runtime_text_ct_intern_join(ar->nodes[k].text, ar->nodes[k].text3) : ar->nodes[k].text);
+    for (k = (*ct_runtime_arena_arena_node(ar, mnode)).a; ((k > 0) && (np < 64)); k = (*ct_runtime_arena_arena_node(ar, k)).next)     {
+        txt[np] = ((*ct_runtime_arena_arena_node(ar, k)).text3[0] ? ct_runtime_text_ct_intern_join((*ct_runtime_arena_arena_node(ar, k)).text, (*ct_runtime_arena_arena_node(ar, k)).text3) : (*ct_runtime_arena_arena_node(ar, k)).text);
         if ((!txt[np]))         {
             return (const char *)(0);
         }

@@ -27,6 +27,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -81,6 +82,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -303,7 +306,7 @@ int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) 
     if (((n < self->units[self->cur_unit].node_start) || (n >= self->units[self->cur_unit].node_end)))     {
         return 0;
     }
-    fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
+    fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), (*ct_runtime_arena_arena_node(self->arena, n)).line);
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:491 */

@@ -163,6 +163,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -217,6 +218,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -579,7 +582,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
                 continue;
             }
             fn = ct_backend_lir_lmod_plan_row_node(r);
-            if (ct_backend_emit_emit_closures(_self, _self->arena->nodes[fn].text2, _self->arena->nodes[fn].line) != 0)             {
+            if (ct_backend_emit_emit_closures(_self, (*ct_runtime_arena_arena_node(_self->arena, fn)).text2, (*ct_runtime_arena_arena_node(_self->arena, fn)).line) != 0)             {
                 return (-1);
             }
             if (_self->__backend_emit_emitexpr_vptr->emit_node(_self, fn, 0) != 0)             {
@@ -644,7 +647,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, in
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
     if (((n >= 0) && (!_self->errmsg[0])))     {
-        _self->failline = _self->arena->nodes[n].line;
+        _self->failline = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
     }
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);
 }
@@ -654,7 +657,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from_col(void *self
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
     if (((n >= 0) && (!_self->errmsg[0])))     {
-        _self->failline = _self->arena->nodes[n].line;
+        _self->failline = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
         _self->failcol = col;
     }
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);

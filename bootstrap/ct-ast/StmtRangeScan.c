@@ -24,6 +24,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -78,6 +79,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -238,16 +241,16 @@ int ct_frontend_parse_range_bound_value_text(struct frontend_lex_Lexer *, long *
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:34 */
 void ct_frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out, int cap) {
     int i = 0;
-    if (lx->tok == T_NUM)     {
-        int s = lx->tokstart;
-        while ((((s + i) < lx->pos) && (i < (cap - 1))))         {
-            out[i] = lx->src[(s + i)];
+    if (ct_frontend_lex_lex_tok(lx) == T_NUM)     {
+        int s = ct_frontend_lex_lex_tokstart(lx);
+        while ((((s + i) < ct_frontend_lex_lex_pos(lx)) && (i < (cap - 1))))         {
+            out[i] = ct_frontend_lex_lex_src(lx)[(s + i)];
             i++;
         }
     }
     else     {
-        while (((i < lx->tokstr.len) && (i < (cap - 1))))         {
-            out[i] = lx->tokstr.ptr[i];
+        while (((i < ct_frontend_lex_lex_tokstr_len(lx)) && (i < (cap - 1))))         {
+            out[i] = ct_frontend_lex_lex_tokstr_ptr(lx)[i];
             i++;
         }
     }
@@ -259,17 +262,17 @@ void ct_frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:57 */
 const char * ct_frontend_parse_range_spelling_text(struct frontend_lex_Lexer * lx) {
     const char * t;
-    if (lx->tok == T_NUM)     {
-        int n = (lx->pos - lx->tokstart);
+    if (ct_frontend_lex_lex_tok(lx) == T_NUM)     {
+        int n = (ct_frontend_lex_lex_pos(lx) - ct_frontend_lex_lex_tokstart(lx));
         if (n > 0)         {
-            t = ct_runtime_text_ct_intern_len((lx->src + lx->tokstart), n);
+            t = ct_runtime_text_ct_intern_len((ct_frontend_lex_lex_src(lx) + ct_frontend_lex_lex_tokstart(lx)), n);
         }
         else         {
             t = (const char *)(0);
         }
     }
     else     {
-        t = ct_runtime_text_ct_intern_len(lx->tokstr.ptr, lx->tokstr.len);
+        t = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(lx), ct_frontend_lex_lex_tokstr_len(lx));
     }
     if ((!t))     {
         return (const char *)(0);
@@ -294,7 +297,7 @@ int ct_frontend_parse_range_bound_value_text(struct frontend_lex_Lexer * lx, lon
     if (spell)     {
         (*spell) = text;
     }
-    if (((lx->tok != T_NUM) || lx->tokfloat))     {
+    if (((ct_frontend_lex_lex_tok(lx) != T_NUM) || ct_frontend_lex_lex_tokfloat(lx)))     {
         return 1;
     }
     p = text;

@@ -29,6 +29,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -83,6 +84,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -268,24 +271,24 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
     int d;
     (void)(_self);
     d = n;
-    if (_self->arena->nodes[n].kind == N_DECLS)     {
-        d = _self->arena->nodes[n].a;
+    if ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_DECLS)     {
+        d = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
     }
     while (d >= 0)     {
         const char * base;
         const char * msg;
-        const char * tp = _self->arena->nodes[d].text;
-        const char * name = _self->arena->nodes[d].text2;
+        const char * tp = (*ct_runtime_arena_arena_node(_self->arena, d)).text;
+        const char * name = (*ct_runtime_arena_arena_node(_self->arena, d)).text2;
         size_t bl;
         int si;
         int vi;
         int i;
         int zero;
         if (strncmp(tp, "_Atomic(", 8) == 0)         {
-            return ct_tool_diag_ct_sem_error(line, 1, "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
         }
-        if (_self->arena->nodes[d].text3[0] != 0)         {
-            return ct_tool_diag_ct_sem_error(line, 1, "'own' does not support arrays", _self->path);
+        if ((*ct_runtime_arena_arena_node(_self->arena, d)).text3[0] != 0)         {
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), "'own' does not support arrays", _self->path);
         }
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
@@ -299,8 +302,8 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
             return _self->__backend_mem_memoryops_vptr->fail(_self, "out of memory");
         }
         si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
-        zero = (((_self->arena->nodes[d].a >= 0) && (_self->arena->nodes[_self->arena->nodes[d].a].kind == N_NUM)) && (_self->arena->nodes[_self->arena->nodes[d].a].num == 0));
-        if ((((!_self->__backend_mem_memoryops_vptr->expr_alloc(_self, _self->arena->nodes[d].a)) && (!((si >= 0) && _self->__backend_mem_memoryops_vptr->own_factory_ok(_self, _self->arena->nodes[d].a, si)))) && (!zero)))         {
+        zero = ((((*ct_runtime_arena_arena_node(_self->arena, d)).a >= 0) && ((*ct_runtime_arena_arena_node(_self->arena, (*ct_runtime_arena_arena_node(_self->arena, d)).a)).kind == N_NUM)) && ((*ct_runtime_arena_arena_node(_self->arena, (*ct_runtime_arena_arena_node(_self->arena, d)).a)).num == 0));
+        if ((((!_self->__backend_mem_memoryops_vptr->expr_alloc(_self, (*ct_runtime_arena_arena_node(_self->arena, d)).a)) && (!((si >= 0) && _self->__backend_mem_memoryops_vptr->own_factory_ok(_self, (*ct_runtime_arena_arena_node(_self->arena, d)).a, si)))) && (!zero)))         {
             if (si >= 0)             {
                 msg = ct_runtime_text_ct_internf("'own' requires a malloc, calloc or factory call returning 'struct %s *'", base);
             }
@@ -310,17 +313,17 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
             if ((!msg))             {
                 return _self->__backend_mem_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_tool_diag_ct_sem_error(line, 1, msg, _self->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->path);
         }
         if (((si < 0) || (!ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop)))         {
             msg = ct_runtime_text_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg))             {
                 return _self->__backend_mem_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_tool_diag_ct_sem_error(line, 1, msg, _self->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->path);
         }
         if (zero)         {
-            d = _self->arena->nodes[d].next;
+            d = (*ct_runtime_arena_arena_node(_self->arena, d)).next;
             continue;
         }
         vi = ct_frontend_sym_sym_scope_find_var(_self->sym, name);
@@ -334,7 +337,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
                 if ((!msg))                 {
                     return _self->__backend_mem_memoryops_vptr->fail(_self, "out of memory");
                 }
-                return ct_tool_diag_ct_sem_error(line, 1, msg, _self->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->path);
             }
         }
         if (vi >= 0)         {
@@ -347,7 +350,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
         _self->own_var[_self->nowner] = vi;
         _self->own_decl[_self->nowner] = d;
         _self->nowner++;
-        d = _self->arena->nodes[d].next;
+        d = (*ct_runtime_arena_arena_node(_self->arena, d)).next;
     }
     return 0;
 }
@@ -359,13 +362,13 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_alloc(void *self, in
     if (e < 0)     {
         return 0;
     }
-    if (_self->arena->nodes[e].kind != N_CALL)     {
+    if ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_CALL)     {
         return 0;
     }
-    if (strcmp(_self->arena->nodes[e].text2, "malloc") == 0)     {
+    if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, "malloc") == 0)     {
         return 1;
     }
-    if (strcmp(_self->arena->nodes[e].text2, "calloc") == 0)     {
+    if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, "calloc") == 0)     {
         return 1;
     }
     return 0;
@@ -382,13 +385,13 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self
     if (((si < 0) || (si >= _self->sym->nstructs)))     {
         return 0;
     }
-    if (((e < 0) || (_self->arena->nodes[e].kind != N_CALL)))     {
+    if (((e < 0) || ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_CALL)))     {
         return 0;
     }
-    fi = ct_frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[e].text2);
+    fi = ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
     if (fi < 0)     {
         for (i = 0; i < _self->sym->nfunc; i++)         {
-            if (strcmp(ct_frontend_sym_sym_fn_at(_self->sym, i)->name, _self->arena->nodes[e].text2) == 0)             {
+            if (strcmp(ct_frontend_sym_sym_fn_at(_self->sym, i)->name, (*ct_runtime_arena_arena_node(_self->arena, e)).text2) == 0)             {
                 fi = i;
                 break;
             }
@@ -434,22 +437,22 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self,
     if (e < 0)     {
         return 0;
     }
-    k = _self->arena->nodes[e].kind;
+    k = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
     struct runtime_arena_NodeKind _ct_match22 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
     if (_ct_match22.tag == 10)     {
-        return (strcmp(_self->arena->nodes[e].text2, name) == 0);
+        return (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0);
     }
     else if (1 && (((_ct_match22.tag == 24)) || ((_ct_match22.tag == 25))))     {
-        if (strcmp(_self->arena->nodes[e].text2, name) == 0)         {
+        if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0)         {
             return 1;
         }
-        return _self->__backend_mem_memoryops_vptr->expr_mentions(_self, _self->arena->nodes[e].a, name);
+        return _self->__backend_mem_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name);
     }
     else if (_ct_match22.tag == 7)     {
-        if (strcmp(_self->arena->nodes[e].text2, name) == 0)         {
+        if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0)         {
             return 1;
         }
-        for (p = _self->arena->nodes[e].a; p >= 0; p = _self->arena->nodes[p].next)         {
+        for (p = (*ct_runtime_arena_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_runtime_arena_arena_node(_self->arena, p)).next)         {
             if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, p, name))             {
                 return 1;
             }
@@ -458,16 +461,16 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self,
     }
     else     {
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, _self->arena->nodes[e].a, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name))     {
         return 1;
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, _self->arena->nodes[e].b, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).b, name))     {
         return 1;
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, _self->arena->nodes[e].c, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).c, name))     {
         return 1;
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, _self->arena->nodes[e].d, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).d, name))     {
         return 1;
     }
     return 0;
@@ -482,19 +485,19 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, 
     if (e < 0)     {
         return 0;
     }
-    k = _self->arena->nodes[e].kind;
+    k = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
     struct runtime_arena_NodeKind _ct_match23 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
     if (_ct_match23.tag == 10)     {
-        return (strcmp(_self->arena->nodes[e].text2, name) == 0);
+        return (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0);
     }
     else if (1 && (((_ct_match23.tag == 24)) || ((_ct_match23.tag == 25))))     {
         return 0;
     }
     else if (_ct_match23.tag == 26)     {
-        return _self->__backend_mem_memoryops_vptr->expr_returns(_self, _self->arena->nodes[e].a, name);
+        return _self->__backend_mem_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name);
     }
     else if (_ct_match23.tag == 7)     {
-        for (p = _self->arena->nodes[e].a; p >= 0; p = _self->arena->nodes[p].next)         {
+        for (p = (*ct_runtime_arena_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_runtime_arena_arena_node(_self->arena, p)).next)         {
             if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, p, name))             {
                 return 1;
             }
@@ -503,16 +506,16 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, 
     }
     else     {
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, _self->arena->nodes[e].a, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name))     {
         return 1;
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, _self->arena->nodes[e].b, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).b, name))     {
         return 1;
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, _self->arena->nodes[e].c, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).c, name))     {
         return 1;
     }
-    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, _self->arena->nodes[e].d, name))     {
+    if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).d, name))     {
         return 1;
     }
     return 0;
@@ -551,7 +554,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int
     int heap;
     int call_owned;
     (void)(_self);
-    e = _self->arena->nodes[n].a;
+    e = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
     if (e < 0)     {
         return 0;
     }
@@ -561,9 +564,9 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int
     {
         const char * base;
         const char * sname;
-        const char * tp = _self->arena->nodes[n].text;
+        const char * tp = (*ct_runtime_arena_arena_node(_self->arena, n)).text;
         size_t bl = strlen(tp);
-        if ((((bl > 0) && (tp[(bl - 1)] == '*')) && (_self->arena->nodes[n].text3[0] == 0)))         {
+        if ((((bl > 0) && (tp[(bl - 1)] == '*')) && ((*ct_runtime_arena_arena_node(_self->arena, n)).text3[0] == 0)))         {
             while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))             {
                 bl--;
             }
@@ -578,20 +581,20 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int
                 sname = base;
             }
             si = ct_frontend_sym_sym_adt_find_struct(_self->sym, sname);
-            if ((((!heap) && (si >= 0)) && (_self->arena->nodes[e].kind == N_CALL)))             {
-                int fi = ct_frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[e].text2);
+            if ((((!heap) && (si >= 0)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind == N_CALL)))             {
+                int fi = ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
                 if (((fi >= 0) && ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned))                 {
                     call_owned = _self->__backend_mem_memoryops_vptr->ret_same_struct(_self, ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret, si);
                 }
             }
         }
     }
-    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[n].text2);
+    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, n)).text2);
     if (((vi >= 0) && (si >= 0)))     {
         ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->st = si;
         if ((heap || call_owned))         {
             ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->owned = 1;
-            ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->own_line = _self->arena->nodes[n].line;
+            ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->own_line = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
         }
     }
     for (i = 0; i < _self->sym->nvar; i++)     {
@@ -639,19 +642,19 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, i
     int i;
     int k;
     (void)(_self);
-    lhs = _self->arena->nodes[n].a;
-    rhs = _self->arena->nodes[n].b;
+    lhs = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
+    rhs = (*ct_runtime_arena_arena_node(_self->arena, n)).b;
     bv = (-1);
     if (lhs >= 0)     {
-        k = _self->arena->nodes[lhs].kind;
+        k = (*ct_runtime_arena_arena_node(_self->arena, lhs)).kind;
         struct runtime_arena_NodeKind _ct_match24 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
         if (_ct_match24.tag == 10)         {
-            bv = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[lhs].text2);
+            bv = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, lhs)).text2);
         }
         else if (1 && (((_ct_match24.tag == 24)) || ((_ct_match24.tag == 25))))         {
-            int b = _self->arena->nodes[lhs].a;
-            if (((b >= 0) && (_self->arena->nodes[b].kind == N_VAR)))             {
-                bv = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[b].text2);
+            int b = (*ct_runtime_arena_arena_node(_self->arena, lhs)).a;
+            if (((b >= 0) && ((*ct_runtime_arena_arena_node(_self->arena, b)).kind == N_VAR)))             {
+                bv = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, b)).text2);
             }
         }
         else         {
@@ -662,7 +665,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, i
             continue;
         }
         if (i == bv)         {
-            if (((ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop && (lhs >= 0)) && (_self->arena->nodes[lhs].kind == N_VAR)))             {
+            if (((ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop && (lhs >= 0)) && ((*ct_runtime_arena_arena_node(_self->arena, lhs)).kind == N_VAR)))             {
                 ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop = 0;
             }
             continue;
@@ -725,10 +728,10 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_delete(void *self, i
     struct backend_mem_Memory *_self = self;
     int vi;
     (void)(_self);
-    if (((e < 0) || (_self->arena->nodes[e].kind != N_VAR)))     {
+    if (((e < 0) || ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_VAR)))     {
         return 0;
     }
-    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
+    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
     if (vi < 0)     {
         return 0;
     }

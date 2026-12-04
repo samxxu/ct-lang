@@ -106,6 +106,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -160,6 +161,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -333,7 +336,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
     int nargs;
     n = (int)(strlen(out));
     {
-        const char * tok = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        const char * tok = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
         if ((!tok))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -347,7 +350,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "internal: generic trait row vanished");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "<"))))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) != T_PUNCT) || (!ct_frontend_lex_lex_tok_is(_self->lex, "<"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_runtime_text_ct_internf("generic trait '%s' needs type arguments in a type position", tname));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -369,12 +372,12 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
             return (-1);
         }
         _self->type_depth--;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "[")))         {
-            int gl = _self->lex->tokline;
-            int gc = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "[")))         {
+            int gl = ct_frontend_lex_lex_tokline(_self->lex);
+            int gc = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "]")))             {
-                return ct_tool_diag_ct_sem_error(gl, gc, "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", _self->sup->mem->path);
+            if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "]")))             {
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", _self->sup->mem->path);
             }
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '>' after the type arguments");
         }
@@ -426,19 +429,19 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
             }
         }
         nargs++;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))         {
+        if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ",")))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             continue;
         }
         break;
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">>")))     {
-        _self->lex->tokstr.ptr = ((_self->lex->src + _self->lex->tokstart) + 1);
-        _self->lex->tokstr.len = 1;
-        _self->lex->pos = (_self->lex->pos - 1);
-        _self->lex->tokstart = (_self->lex->tokstart + 1);
+    if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ">>")))     {
+        ct_frontend_lex_lex_set_tokstr_ptr(_self->lex, ((ct_frontend_lex_lex_src(_self->lex) + ct_frontend_lex_lex_tokstart(_self->lex)) + 1));
+        ct_frontend_lex_lex_set_tokstr_len(_self->lex, 1);
+        ct_frontend_lex_lex_set_pos(_self->lex, (ct_frontend_lex_lex_pos(_self->lex) - 1));
+        ct_frontend_lex_lex_set_tokstart(_self->lex, (ct_frontend_lex_lex_tokstart(_self->lex) + 1));
     }
-    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">"))))     {
+    if (((ct_frontend_lex_lex_tok(_self->lex) != T_PUNCT) || (!ct_frontend_lex_lex_tok_is(_self->lex, ">"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '>' after the type arguments");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);

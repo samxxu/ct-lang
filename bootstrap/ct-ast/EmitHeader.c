@@ -68,6 +68,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -122,6 +123,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -312,7 +315,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self
     }
     fputs(")", _self->out);
     if (ct_frontend_sym_sym_fn_at(_self->sym, i)->attr >= 0)     {
-        fprintf(_self->out, " %s", _self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, ct_frontend_sym_sym_fn_at(_self->sym, i)->attr));
+        fprintf(_self->out, " %s", ct_runtime_arena_arena_str_at(_self->arena, ct_frontend_sym_sym_fn_at(_self->sym, i)->attr));
     }
     fputs(";\n", _self->out);
     return 0;

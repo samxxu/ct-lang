@@ -115,6 +115,7 @@ struct Result_char_p_int;
 struct tool_sh_Sh;
 struct Vec_char_p;
 struct frontend_sym_SymbolsTypeText;
+struct runtime_text_Pos;
 struct frontend_sym_TypeAlias;
 struct frontend_sym_FnParam;
 struct frontend_sym_FnParamSet;
@@ -169,6 +170,8 @@ struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
+struct runtime_text_Span;
+struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
 struct frontend_type_TypeInfer;
 struct frontend_type_TypeInitRewrite;
@@ -505,13 +508,13 @@ static __attribute__((unused)) int ct_lw_hoist_scan_body(struct backend_lir_Lowe
 static __attribute__((unused)) int ct_lw_closure_arg(struct backend_lir_LowerSession * w, struct backend_tir_ct_texpr * t, int for_pair) {
     int e;
     if (for_pair)     {
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_CLOSURE_PAIR, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_CLOSURE_PAIR, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e > 0)         {
             w->l->exprs[(e - 1)].num = ct_backend_lir_lw_closure_var(w, t->text);
         }
     }
     else     {
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_CLOSURE_ARG, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_CLOSURE_ARG, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e > 0)         {
             w->l->exprs[(e - 1)].num = t->num;
             w->l->exprs[(e - 1)].text = t->text;
@@ -523,7 +526,7 @@ static __attribute__((unused)) int ct_lw_closure_arg(struct backend_lir_LowerSes
     }
     return e;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:335 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:333 */
 static __attribute__((unused)) int ct_lw_expr_actual(struct backend_lir_LowerSession * w, int teid) {
     struct backend_tir_ct_texpr * t;
     if (((teid <= 0) || (teid > w->m->nexprs)))     {
@@ -538,7 +541,7 @@ static __attribute__((unused)) int ct_lw_expr_actual(struct backend_lir_LowerSes
     }
     return ct_backend_lir_lw_expr(w, teid);
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:346 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:344 */
 static __attribute__((unused)) int ct_lw_expr_kid(struct backend_lir_LowerSession * w, int parent, int kid) {
     int e;
     if (kid <= 0)     {
@@ -550,7 +553,7 @@ static __attribute__((unused)) int ct_lw_expr_kid(struct backend_lir_LowerSessio
     }
     return ct_backend_lir_lmod_expr_add_kid(w->l, parent, e);
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:357 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:355 */
 const char * ct_backend_lir_lw_export_c_name(const char * name) {
     const char * m;
     if (((!name) || (!name[0])))     {
@@ -583,7 +586,7 @@ const char * ct_backend_lir_lw_export_c_name(const char * name) {
     }
     return ct_runtime_text_ct_internf("ct_%s", name);
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:385 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:383 */
 const char * ct_backend_lir_lw_rewrite_raw(struct backend_lir_LowerSession * w, const char * t) {
     int len;
     int i = 0;
@@ -691,14 +694,14 @@ const char * ct_backend_lir_lw_rewrite_raw(struct backend_lir_LowerSession * w, 
         return (r ? r : t);
     }
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:481 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:479 */
 static __attribute__((unused)) int ct_lw_call_name(struct backend_lir_LowerSession * w, struct backend_tir_ct_texpr * t) {
     if ((((t->target_kind == RT_DIRECT) && (t->target_a > 0)) && (t->target_a <= w->m->ndecls)))     {
         return t->target_a;
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:492 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:490 */
 static __attribute__((unused)) int ct_lw_explicit_release(struct backend_lir_LowerSession * w, struct backend_tir_ct_texpr * t) {
     const char * member;
     const char * dot;
@@ -734,7 +737,7 @@ static __attribute__((unused)) int ct_lw_explicit_release(struct backend_lir_Low
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:516 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:514 */
 int ct_backend_lir_lw_expr(struct backend_lir_LowerSession * w, int teid) {
     int r;
     if (w->expr_depth > 400)     {
@@ -746,7 +749,7 @@ int ct_backend_lir_lw_expr(struct backend_lir_LowerSession * w, int teid) {
     w->expr_depth--;
     return r;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:528 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:526 */
 static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
     struct backend_tir_ct_texpr * t;
     int e;
@@ -767,7 +770,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
     if (((teid != w->bypass_te) && (t->kind != TK_INTO_TARGET)))     {
         int ht = ct_backend_lir_lw_hoist_lookup(w, teid);
         if (ht > 0)         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_TEMP, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -781,11 +784,11 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
     struct backend_tir_TExprKind _ct_match54 __attribute__((unused)) = ((struct backend_tir_TExprKind){ .tag = t->kind });
     if (_ct_match54.tag == 1)     {
         if (t->op == 1)         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_NUM, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_NUM, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         }
         else         {
             if (t->op == 2)             {
-                e = ct_backend_lir_lmod_new_expr(w->l, LE_FNUM, t->span.file, t->span.line, t->span.col);
+                e = ct_backend_lir_lmod_new_expr(w->l, LE_FNUM, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             }
             else             {
                 ct_backend_lir_lw_abort(w, "L374");
@@ -802,7 +805,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
         return e;
     }
     else if (_ct_match54.tag == 13)     {
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_STRLIT, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_STRLIT, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -815,7 +818,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
     }
     else if (1 && (((_ct_match54.tag == 2)) || ((_ct_match54.tag == 3))))     {
         const char * ntext = t->text;
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_NAME, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_NAME, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -842,7 +845,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             return e;
         }
         if (((t->kind == TK_NAME_LOCAL) && (((((t->target_kind == RT_VAR) && (t->target_a > 0)) && (t->target_a <= w->m->nvars)) && w->m->vars[(t->target_a - 1)].is_ref) || ct_backend_lir_lw_name_is_ref(w, t->text))))         {
-            int d = ct_backend_lir_lmod_new_expr(w->l, LE_DEREF, t->span.file, t->span.line, t->span.col);
+            int d = ct_backend_lir_lmod_new_expr(w->l, LE_DEREF, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (d <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -866,7 +869,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             if ((((((((!arrow) && w->func_has_self) && (t->kids[0] > 0)) && (t->kids[0] <= w->m->nexprs)) && (w->m->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL)) && w->m->exprs[(t->kids[0] - 1)].text) && (strcmp(w->m->exprs[(t->kids[0] - 1)].text, "self") == 0)))             {
                 arrow = 1;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, (arrow ? LE_ARROW : LE_FIELD), t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, (arrow ? LE_ARROW : LE_FIELD), t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         }
         if (e <= 0)         {
             w->hard = 1;
@@ -900,7 +903,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                     le->text = nn;
                     return kid;
                 }
-                e = ct_backend_lir_lmod_new_expr(w->l, LE_ADDR, t->span.file, t->span.line, t->span.col);
+                e = ct_backend_lir_lmod_new_expr(w->l, LE_ADDR, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                 if (e <= 0)                 {
                     w->hard = 1;
                     return 0;
@@ -914,22 +917,22 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             }
         }
         if (t->kind == TK_INDEX)         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_INDEX, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_INDEX, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         }
         else         {
             if (t->kind == TK_DEREF)             {
-                e = ct_backend_lir_lmod_new_expr(w->l, LE_DEREF, t->span.file, t->span.line, t->span.col);
+                e = ct_backend_lir_lmod_new_expr(w->l, LE_DEREF, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             }
             else             {
                 if (t->kind == TK_ADDR)                 {
-                    e = ct_backend_lir_lmod_new_expr(w->l, LE_ADDR, t->span.file, t->span.line, t->span.col);
+                    e = ct_backend_lir_lmod_new_expr(w->l, LE_ADDR, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                 }
                 else                 {
                     if (t->kind == TK_UNARY)                     {
-                        e = ct_backend_lir_lmod_new_expr(w->l, LE_UNARY, t->span.file, t->span.line, t->span.col);
+                        e = ct_backend_lir_lmod_new_expr(w->l, LE_UNARY, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                     }
                     else                     {
-                        e = ct_backend_lir_lmod_new_expr(w->l, LE_CAST, t->span.file, t->span.line, t->span.col);
+                        e = ct_backend_lir_lmod_new_expr(w->l, LE_CAST, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                     }
                 }
             }
@@ -967,14 +970,14 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             }
         }
         if (t->kind == TK_BINARY)         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_BINARY, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_BINARY, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         }
         else         {
             if (t->kind == TK_ASSIGN)             {
-                e = ct_backend_lir_lmod_new_expr(w->l, LE_ASSIGN, t->span.file, t->span.line, t->span.col);
+                e = ct_backend_lir_lmod_new_expr(w->l, LE_ASSIGN, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             }
             else             {
-                e = ct_backend_lir_lmod_new_expr(w->l, LE_TERN, t->span.file, t->span.line, t->span.col);
+                e = ct_backend_lir_lmod_new_expr(w->l, LE_TERN, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             }
         }
         if (e <= 0)         {
@@ -995,7 +998,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             ct_backend_lir_lw_abort(w, "L443");
             return 0;
         }
-        e = ct_backend_lir_lmod_new_expr(w->l, ((t->kind == TK_POSTFIX) ? LE_POST : LE_PRE), t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, ((t->kind == TK_POSTFIX) ? LE_POST : LE_PRE), t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -1017,7 +1020,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             }
         }
         if (ct_backend_lir_lw_closure_var(w, t->text) >= 0)         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_CLOSURE_CALL, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_CLOSURE_CALL, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1054,7 +1057,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 ct_backend_lir_lw_abort(w, "L4532");
                 return 0;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_VMCALL, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_VMCALL, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1082,7 +1085,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             return e;
         }
         if (((t->target_kind == RT_INDIRECT) && ((t->op == 2) || (t->op == 3))))         {
-            e = ct_backend_lir_lmod_new_expr(w->l, ((t->op == 2) ? LE_FNCALL : LE_CALLEXPR), t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, ((t->op == 2) ? LE_FNCALL : LE_CALLEXPR), t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1114,7 +1117,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 k++;
             }
             nm[j] = 0;
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_MCALL, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_MCALL, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1153,7 +1156,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 k++;
             }
             nm[j] = 0;
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_MCALL, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_MCALL, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1183,7 +1186,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             ct_backend_lir_lw_abort(w, "L453");
             return 0;
         }
-        e = ct_backend_lir_lmod_new_expr(w->l, ((t->kind == TK_CALL) ? LE_CALL : LE_INTRINSIC), t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, ((t->kind == TK_CALL) ? LE_CALL : LE_INTRINSIC), t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -1244,7 +1247,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                     need_ref = 0;
                 }
                 if (need_ref)                 {
-                    int aref = ct_backend_lir_lmod_new_expr(w->l, LE_REF, t->span.file, t->span.line, t->span.col);
+                    int aref = ct_backend_lir_lmod_new_expr(w->l, LE_REF, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                     if (aref <= 0)                     {
                         w->hard = 1;
                         return 0;
@@ -1271,7 +1274,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 ct_backend_lir_lw_abort(w, "Lglueinit");
                 return 0;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, kind, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, kind, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1294,7 +1297,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             ct_backend_lir_lw_abort(w, "Lnsmap");
             return 0;
         }
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_BOX, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_BOX, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -1325,7 +1328,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             }
             int kid;
             w->l->tmp_next++;
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_NEWOBJ, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_NEWOBJ, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1363,7 +1366,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 }
             }
         }
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_RAW, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_RAW, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -1376,7 +1379,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
         {
             int temp = ((t->nkids >= 1) ? ct_backend_lir_lw_hoist_lookup(w, t->kids[0]) : 0);
             int saved = w->bypass_te;
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_OPT, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_OPT, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1405,7 +1408,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 ct_backend_lir_lw_abort(w, "L7630");
                 return 0;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_TEMP, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1424,7 +1427,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 ct_backend_lir_lw_abort(w, "L7640");
                 return 0;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_TEMP, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1454,7 +1457,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 return 0;
             }
             v = (&a->variants[(int)(t->num)]);
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_ADTCTOR, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_ADTCTOR, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1504,7 +1507,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 w->hard = 1;
                 return 0;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_MATCHEXPR, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_MATCHEXPR, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1593,7 +1596,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 w->hard = 1;
                 return 0;
             }
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_TRY, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_TRY, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1612,7 +1615,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
     }
     else if (_ct_match54.tag == 30)     {
         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_SLICE, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_SLICE, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1665,7 +1668,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                         }
                     }
                 }
-                e = ct_backend_lir_lmod_new_expr(w->l, LE_COMPOUND, t->span.file, t->span.line, t->span.col);
+                e = ct_backend_lir_lmod_new_expr(w->l, LE_COMPOUND, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                 if (e <= 0)                 {
                     w->hard = 1;
                     return 0;
@@ -1675,7 +1678,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
                 w->l->exprs[(e - 1)].type = ct_backend_lir_lw_type(w, t->type);
                 for (i = 0; i < t->nkids; i++)                 {
                     if (i == rw_kid)                     {
-                        int ke = ct_backend_lir_lmod_new_expr(w->l, LE_RAW, t->span.file, t->span.line, t->span.col);
+                        int ke = ct_backend_lir_lmod_new_expr(w->l, LE_RAW, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
                         if (ke <= 0)                         {
                             w->hard = 1;
                             return 0;
@@ -1699,7 +1702,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
     }
     else if (_ct_match54.tag == 24)     {
         if ((t->target_key && t->target_key[0]))         {
-            e = ct_backend_lir_lmod_new_expr(w->l, LE_OFFSETOF, t->span.file, t->span.line, t->span.col);
+            e = ct_backend_lir_lmod_new_expr(w->l, LE_OFFSETOF, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
             if (e <= 0)             {
                 w->hard = 1;
                 return 0;
@@ -1709,7 +1712,7 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
             w->l->exprs[(e - 1)].type = ct_backend_lir_lw_type(w, t->type);
             return e;
         }
-        e = ct_backend_lir_lmod_new_expr(w->l, LE_SIZEOF, t->span.file, t->span.line, t->span.col);
+        e = ct_backend_lir_lmod_new_expr(w->l, LE_SIZEOF, t->span.file, ct_runtime_text_pos_new(t->span.line, t->span.col));
         if (e <= 0)         {
             w->hard = 1;
             return 0;
@@ -1738,13 +1741,13 @@ static __attribute__((unused)) int ct_lw_expr_body(struct backend_lir_LowerSessi
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1437 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1417 */
 void ct_backend_lir_lw_conds_init(struct backend_lir_ct_cond_text * c) {
     c->buf = (char *)(0);
     c->len = 0;
     c->cap = 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1444 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1424 */
 int ct_backend_lir_lw_conds_append(struct backend_lir_ct_cond_text * c, const char * s) {
     int n;
     int need;
@@ -1772,13 +1775,13 @@ int ct_backend_lir_lw_conds_append(struct backend_lir_ct_cond_text * c, const ch
     c->buf[c->len] = 0;
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1468 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1448 */
 const char * ct_backend_lir_lw_conds_take(struct backend_lir_ct_cond_text * c) {
     const char * text = ct_runtime_text_ct_intern((c->buf ? c->buf : ""));
     ct_backend_lir_lw_conds_free(c);
     return text;
 }
-/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1476 */
+/* selfhost/ct-ast/backend/lir/LowerExpr.h.ct:1456 */
 void ct_backend_lir_lw_conds_free(struct backend_lir_ct_cond_text * c) {
     if (c->buf)     {
         free(c->buf);
