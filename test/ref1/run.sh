@@ -14,6 +14,7 @@ set -u
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 1
+mkdir -p .temp || exit 1
 
 task="${1:-all}"
 fail=0
@@ -158,6 +159,9 @@ section_r13() {
         bad "emit -> frontend::module import count = 0" "found $n"
     fi
     run "layering_check green" python3 tools/layering_check.py --check
+    # The mechanical gate: no lower layer may import the build orchestration.
+    run "reverse-dependency gate (emit !-> build)" \
+        python3 tools/layering_check.py --reverse-deps
 }
 
 section_r14() {
