@@ -5,7 +5,7 @@
 > Chinese is normative. This English mirror is informative only; where the two differ,
 > the Chinese text wins.
 >
-> Artefact format since v0-PH-83 · **current version 1.2.6** · contract [§4.4（中文）](planning/ct-pkg-get-contract.md), item 6 of [D-014（中文）](decisions/D-014.md)
+> Artefact format since v0-PH-83 · **current version 1.3.0** · contract [§4.4（中文）](planning/ct-pkg-get-contract.md), item 6 of [D-014（中文）](decisions/D-014.md)
 
 Every MINOR release ships one Linux x64 artefact, used by the `ct-pkg/index` CI and by users who
 pin a version without installing from source. The artefact **is not committed to git**
@@ -43,11 +43,11 @@ lib/core/Box.h.ct
 ...
 $ tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
 $ /tmp/ct-dist/ct -v
-ct v1.2.6
+ct v1.3.0
 ```
 
-The version string comes from `CTC_VERSION` in `selfhost/ct-ast/main.ct` (currently `1.2.6`) and
-changes with the release; the `v1.2.6` in the examples is only the current value, not a fixed
+The version string comes from `CTC_VERSION` in `selfhost/ct-ast/main.ct` (currently `1.3.0`) and
+changes with the release; the `v1.3.0` in the examples is only the current value, not a fixed
 contract. **The concrete hex of `.sha256` is not written into the document**:
 `selfhost/make-dist.sh` regenerates it on every release, and the final
 `dist/ct-linux-x64.tar.gz.sha256` plus the Release asset are authoritative; this document gives
@@ -120,7 +120,7 @@ $ curl -fsSL https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/bus
     -o .temp/ph83/linux/busybox
 
 $ sh selfhost/run-linux-binary.sh dist-ct/ct -v
-ct v1.2.6
+ct v1.3.0
 ```
 
 It needs `qemu-system-x86_64`, `cpio` and `gzip`; if any is missing the script exits 77 (skip)
@@ -137,7 +137,7 @@ ok   the tarball contains ct, ctc, 2 licences and 13 lib/core files
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)
-ok   unpacked ct -v prints 'ct v1.2.6'
+ok   unpacked ct -v prints 'ct v1.3.0'
 p83_dist: OK
 ```
 

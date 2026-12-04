@@ -1,15 +1,10 @@
 # 变更日志 / Changelog
 
-> 本文件记录已打 tag 的版本；**`v1.3.0（未发布 / 待 bump）` 段是仓库内准备记录**，
-> 尚未 bump 版本号、尚未打 tag。
-> 中文为准，命令与标识符保持原样。
+> 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
-## v1.3.0（未发布 / 待 bump；版本号与 tag 由所有者手工执行）
+## v1.3.0（2026-12-04）
 
-> **现状：未发布。** `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`、`README.md`、
-> `docs/README.md`、`AGENTS.md` 的当前版本仍为 **`1.2.6`**。本段只说明本树相对
-> `v1.2.6` 已准备了什么；**不表示已 bump `1.3.0`，也不表示已打 tag**。收口时由所有者
-> 把版本落点一起移动到 `1.3.0`、补本段日期并创建 annotated tag。
+> 破坏性 MINOR（D-037 的 ABI 方向 C），不是 patch。
 
 本批为**破坏性 MINOR**（D-037 的 ABI 方向 C），不是 patch；主要交付是
 [LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`）与
@@ -18,8 +13,7 @@
 [TEST-31](issues/testing/test31-emit-size-budget.md) /
 [TEST-32](issues/testing/test32-lib-contract-full-surface.md) 均 `verified`，
 [SH-134](issues/selfhost/sh134-core-unit-split.md) `rejected`），另含 `v1.2.6` tag
-之后入树的 fix 与测试台账收口。**本段只表示仓库内已准备完毕；版本号与 tag
-仍由所有者手工执行。**
+之后入树的 fix 与测试台账收口。本段为 v1.3.0 正式发布记录。
 
 ### 破坏性变更：LANG-51 导出头 ABI 方向 C
 
