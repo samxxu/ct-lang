@@ -9884,6 +9884,15 @@ else
     bad "lang53 S2 (compile-mode single trim)" \
         "$(grep -m3 'FAIL' "$work/lang53c.err" | tr '\n' ' ')"
 fi
+# S3 / E3-11: a user unit's unreachable private functions and methods are
+# pruned from both `--emit-c` shapes and the default build; main, the pub
+# surface, an address-taken callback, a raw block and a dispatched method stay.
+if bash test/ast/lang53_dce.sh "$work/ct-ast" >"$work/lang53d.out" 2>"$work/lang53d.err"; then
+    ok "lang53 S3: $(tail -n 1 "$work/lang53d.out")"
+else
+    bad "lang53 S3 (user-unit DCE)" \
+        "$(grep -m3 'FAIL' "$work/lang53d.err" | tr '\n' ' ')"
+fi
 
 echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="

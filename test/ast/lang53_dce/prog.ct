@@ -1,0 +1,60 @@
+/* LANG-53 S3 / E3-11: a user unit's unreachable private functions and methods
+ * are pruned from the `--emit-c` product, while the export surface, an
+ * address-taken callback, a raw block and a live method survive.
+ *
+ * `dead_private` / `Widget.dead` are never named from a kept item; every other
+ * helper below is a root of a different kind:
+ *   live_private  a private function main calls,
+ *   ptr_target    a private function whose address main takes,
+ *   pub_entry     the non-static (pub) surface a C host may call,
+ *   raw_live /
+ *   raw_dead      copied C inside a raw block (opaque to the trim),
+ *   Widget.live   a method main dispatches. */
+#ct-raw
+static int __attribute__((unused)) raw_dead(int n)
+{
+    return n + 100;
+}
+
+static int __attribute__((unused)) raw_live(int n)
+{
+    return n + 1;
+}
+#ct-endraw
+
+struct Widget {
+    int v;
+}
+
+impl Widget {
+    int live() {
+        return self->v + 1;
+    }
+    int dead() {
+        return self->v + 2;
+    }
+}
+
+int dead_private(int n) {
+    return n + 3;
+}
+
+int live_private(int n) {
+    return n + 4;
+}
+
+int ptr_target(int n) {
+    return n + 5;
+}
+
+pub int pub_entry(int n) {
+    return n + 6;
+}
+
+int main(void)
+{
+    struct Widget w = { .v = 1 };
+    int (*fp)(int) = ptr_target;
+    printf("%d %d %d %d\n", live_private(1), w.live(), fp(2), raw_live(3));
+    return 0;
+}
