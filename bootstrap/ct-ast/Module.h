@@ -22,6 +22,8 @@
 #include "Unit.h"
 #include "UnitGraph.h"
 #include "BuiltinLayer.h"
+#include "RunOptions.h"
+#include "Program.h"
 #include "RuntimeAmalgam.h"
 #include "CcCommand.h"
 #include "MapTable.h"
@@ -214,6 +216,10 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct build_UnitGraph;
 struct build_BuiltinLayer;
+struct build_RunOptions;
+struct program_UnitTable;
+struct program_ImportTable;
+struct program_Program;
 struct build_ct_amal_buf;
 struct build_ct_amal_item;
 struct build_ct_amal_list;
@@ -240,10 +246,6 @@ struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
-struct build_UnitTable;
-struct build_ImportTable;
-struct build_Program;
-struct build_RunOptions;
 struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
@@ -351,64 +353,6 @@ struct build_BuildRun {
     int root_u;
     int rc;
 };
-struct build_UnitTable {
-    struct program_Unit * units;
-    int nunits;
-    int unitcap;
-};
-struct build_ImportTable {
-    const char * * incdirs;
-    int ninc;
-    int inccap;
-    const char * nsroot;
-};
-struct build_Program {
-    struct build_UnitTable unit_table;
-    struct build_ImportTable imports;
-    int build_mode;
-    struct build_BuiltinLayer builtins;
-    int tgraph_live[9];
-    int tgraph_done;
-    int computed_live;
-    char * outdir;
-    char * map_path;
-    int have_map;
-    char * model_path;
-    int have_model;
-};
-struct build_RunOptions {
-    int line_mode;
-    int line_force;
-    const char * prog;
-    int diag_json;
-    int diag_codes;
-    int diag_emitted;
-    int check_mode;
-    int types_level;
-    const char * std_flag;
-    const char * version;
-    int emit_c;
-    int emit_layout;
-    int lib_mode;
-    int lib_root;
-    int model_unit;
-    int abi_mode;
-    int abi_exports[256];
-    int abi_n;
-    int runtime_checks;
-    int freestanding;
-    int c_boundary;
-    int show_c_boundary;
-    int show_io_headers;
-    char alloc_map[256];
-    const char * exe;
-    const char * outdir_opt;
-    const char * cc;
-    char * cflags;
-    int cflagscap;
-    char * ldflags;
-    int ldflagscap;
-};
 struct build_Module {
     struct runtime_arena_Arena * arena;
     struct frontend_lex_Lexer * lex;
@@ -418,8 +362,9 @@ struct build_Module {
     struct frontend_parse_Parser * p;
     struct tool_cache_Cache * cache;
     const char * path;
-    struct build_Program program;
+    struct program_Program program;
     struct build_RunOptions opts;
+    struct build_BuiltinLayer builtins;
     const struct build_ModuleOps_vtbl *__build_moduleops_vptr;
 };
 struct build_Module * ct_build_module_get(void);
