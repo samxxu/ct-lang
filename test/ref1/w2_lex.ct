@@ -1,0 +1,46 @@
+/* REF-1 W2 R2-3 fixture: TokenStream is the cursor session.
+   `lex_init` starts the lexer over a literal buffer; peek/next/expect/mark/
+   reset/span and the token predicate are asserted against a hand-computed
+   token stream. Kind values: T_EOF=0, T_ID=1, T_NUM=2, T_PUNCT=4 (the macros
+   stay in Lexer.h.ct; a unit boundary does not carry them). */
+import frontend::lex::Lexer;
+import frontend::lex::TokenStream;
+import runtime::text::Span;
+
+static int one(void)
+{
+    struct Lexer *l = frontend::lex::lexer_get();
+    struct TokenStream ts;
+    struct Span sp;
+    int bad = 0;
+
+    frontend::lex::lex_init(l, "let x = 41;\n", 12);
+    ts = frontend::lex::token_stream(l);
+    if (frontend::lex::ts_peek(&ts) != 1) bad++;
+    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
+    frontend::lex::ts_mark(&ts);
+    frontend::lex::ts_next(&ts);
+    if (frontend::lex::ts_peek(&ts) != 1) bad++;
+    if (!frontend::lex::ts_tok_is(&ts, "x")) bad++;
+    frontend::lex::ts_reset(&ts);
+    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
+    if (!frontend::lex::ts_expect(&ts, 1, "let")) bad++;
+    if (!frontend::lex::ts_expect(&ts, 1, "x")) bad++;
+    if (frontend::lex::ts_expect(&ts, 1, "nope")) bad++;   /* no advance */
+    if (!frontend::lex::ts_tok_is(&ts, "=")) bad++;
+    frontend::lex::ts_span(&ts, &sp);
+    if (sp.start.line != 1 || sp.start.col != 7) bad++;
+    if (sp.end.col != 8) bad++;
+    if (frontend::lex::ts_line(&ts) != 1 || frontend::lex::ts_col(&ts) != 7) bad++;
+    frontend::lex::ts_next(&ts);
+    if (frontend::lex::ts_peek(&ts) != 2) bad++;           /* 41 */
+    frontend::lex::ts_next(&ts);                           /* ; */
+    frontend::lex::ts_next(&ts);                           /* EOF */
+    if (frontend::lex::ts_peek(&ts) != 0) bad++;
+    return bad;
+}
+
+int main(void)
+{
+    return one();
+}

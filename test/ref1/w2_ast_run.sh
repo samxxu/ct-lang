@@ -11,6 +11,7 @@ if [ ! -x "$ct" ]; then
         exit 1
     }
 fi
+rm -rf .ctbuild
 work=.temp/ref1-w2-ast
 rm -rf "$work"; mkdir -p "$work"
 if ! "$ct" build -I selfhost/ct-ast test/ref1/w2_ast.ct -o "$work/prog" \

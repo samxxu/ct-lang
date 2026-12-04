@@ -56,8 +56,8 @@ section_r15() {
     # (+1 = 223). The plan's 108-node decomposition stays the W6/G1 target, so
     # --expect 108 is an E5-7 criterion, not a W2 one.
     run "types.tsv present" test -s selfhost/ct-ast/types.tsv
-    run "types.tsv 223 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 223
+    run "types.tsv 224 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 224
 
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
     run "direct_read baseline (max 8746)" \
@@ -186,9 +186,35 @@ section_r24() {
     else
         bad "0 direct nodes[] reads" "$n remain"
     fi
-    run "types.tsv 223 rows" python3 tools/module_check.py --types --expect 223
+    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 224
     # Behavioural fixture: two nodes through arena_node + NodeRef.
     run "ast fixture (arena_node + NodeRef)" sh test/ref1/w2_ast_run.sh
+}
+
+section_r23() {
+    echo "== R2-3 lex: TokenStream + lex-> entry =="
+    if [ -f selfhost/ct-ast/frontend/lex/TokenStream.h.ct ]; then
+        ok "lex/TokenStream.h.ct exists"
+    else
+        bad "lex/TokenStream.h.ct exists" "missing"
+    fi
+    if grep -q 'pub struct TokenStream {' selfhost/ct-ast/frontend/lex/TokenStream.h.ct 2>/dev/null; then
+        ok "TokenStream is a session type"
+    else
+        bad "TokenStream is a session type" "declaration missing"
+    fi
+    # The acceptance is the J-1 direct-read metric (comments/strings blanked):
+    # no consumer reads a Lexer field.
+    n=$(python3 -c 'import sys; sys.path.insert(0, "tools"); import direct_read_check as d; print(d.count_tree(".")["self->lex->"]["lines"])')
+    if [ "$n" -eq 0 ]; then
+        ok "0 direct self->lex-> field reads"
+    else
+        bad "0 direct self->lex-> field reads" "$n remain"
+    fi
+    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 224
+    # Behavioural fixture: initialise the cursor, then peek/next/expect/mark/
+    # reset/span on a hand-computed token stream.
+    run "lex fixture (TokenStream session)" sh test/ref1/w2_lex_run.sh
 }
 
 section_r22() {
@@ -212,8 +238,8 @@ section_r22() {
         bad "0 bare (int line, int col) parameter pairs" "$n remain"
     fi
     # The four types are in the pinned inventory and the module declaration.
-    run "types.tsv 223 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 223
+    run "types.tsv 224 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 224
     run "recursive module declarations still green" \
         python3 tools/module_check.py --check --recursive \
         --baseline tools/ref1-module-baseline.tsv
@@ -264,6 +290,7 @@ run_section() {
         R1-5) section_r15 ;;
         R2-2) section_r22 ;;
         R2-4) section_r24 ;;
+        R2-3) section_r23 ;;
         all)
             section_r11
             section_r12
@@ -272,9 +299,10 @@ run_section() {
             section_r15
             section_r22
             section_r24
+            section_r23
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-4]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4]\n' "$0" >&2
             exit 2
             ;;
     esac
