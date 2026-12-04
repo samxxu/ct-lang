@@ -50,6 +50,10 @@ python3 tools/module_check.py --selftest
 ```
 
 可选 `--root R` / `--json` / `--module <name>`，默认根为当前目录。
+
+> `--two-instance` 是 **W6/G1 目标**，当前尚未实现；W2 的双实例证据在
+> `test/ref1/w2_*.ct`（`sh test/ref1/run.sh`），见 §2.3 的 W2 注。
+
 ### 2.2 `--check --recursive` 判据
 
 1. 一级目录**恰为** 14 个：`source lex ast grammar symbols semantics tir lir emit program build diag pkg cli`；
@@ -75,10 +79,19 @@ python3 tools/module_check.py --selftest
 > （无行为，纯数据），有行为的按字段/方法规模记 `value`/`session`/`host`；W2–W6 新建/改名后
 > 重新分类。`--expect 108` 保留为 W6/G1 的 E5-7 判据，届时按设计清单重钉；W1 不得为了变绿
 > 预先造 19 个空壳类型（D-040 D1 的反面约束）。清单文件为 `selfhost/ct-ast/types.tsv`。
-| `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具，构造两个实例并断言一条不变量；`row` 类型免 | 夹具齐全 |
+| `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具，构造两个实例并断言一条不变量；`row` 类型免。**W6/G1 目标；命令尚未实现**（W2 的双实例由 `test/ref1/w2_*.ct` 覆盖，见下方 W2 注） | 夹具齐全 |
 | `--limits` | 行为类型字段/方法数 ≤ 阈值；`kind=row` 免字段限制，方法仍受限；超限报 `path:line type: field 13 > 12` | 12/12 |
 | `--exports` | 每模块对外入口 ≤3（facade 方法或窄 `pub` 函数族）；主类型 facade 方法 ≤10 | 3 / 10 |
 | `--opaque` | 指定叶子的字段可见性 = 0，生成头不出现字段定义；对外方法 `Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10 | 叶子清单 |
+
+> **W2 注（2026-12-05，D-045）**：`--opaque` 的“对外方法 ≤6/≤5”是 **G1 完整形态**；W2/P1 的机械判据只判
+> 字段可见性 = 0（生成头只有 tag），不判方法计数。当前 `module_check --opaque` 只实现字段部分，
+> 因此“`--opaque` 绿”不能被解释成“6/5 已达成”。方法计数在 G1 前补齐并附负例；W2 报告只写
+> “不透明已落地，计数是 G1 债”。见 [D-045](../decisions/D-045.md)。
+>
+> **W2 注（双实例）**：`--two-instance` 是 **W6/G1 目标**，当前命令不存在；W2 本轮把新增的
+> `Pos`/`Span`/`LineIndex`/`SourceFile`/`NodeRef`/`TokenStream` 双实例断言放在
+> `test/ref1/w2_*.ct`（`sh test/ref1/run.sh` 覆盖）。不把“命令未实现”写成 W2 红。
 
 ### 2.4 负例（`--selftest` 必须可跑）
 

@@ -1,0 +1,7 @@
+# REF-1 W2 修复轮 R2-8 seed re-pin (D-044 §7): per-file sha256 before/after and line delta.
+# Columns: path<TAB>sha_before<TAB>sha_after<TAB>added<TAB>deleted
+# before = 33fc4aa18 (R2-8 source commit), after = ac101af03 (chore(seed)).
+# '-' means the file is new in this re-pin.
+bootstrap/ct-ast/TokenStream.c	c6b383026568efab11b14851ccc7f4118c1483809fc68047908c4327064b5087	97a0c65a21833976bd5df0ba13d0b7f23cf81087f296d471df05b06ec3daf756	29	16
+bootstrap/ct-ast/TokenStream.h	105bf42bd66b489f62bc25de36283b19d904d3bc9419c79575c3a3805bbc4b00	e77b6b57da7cbf708c774cfff2634611edeb399a1b971b182438b03fd2468b51	2	1
+bootstrap/MANIFEST.sha256	eb61ca45725a00d161f23e4111654ddaf25cea42ece654faf9728dee75ff00b4	11fb7f0d69fdbbcef4a9ba05a35a55bae8564af3ddbb5af6b022f8e011d3c7d9	2	2
