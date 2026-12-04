@@ -84,6 +84,9 @@ section_r15() {
 
 section_r11() {
     echo "== R1-1 Module split: every type <=40 fields =="
+    # The structural fixture pins what "split" means: the five types exist,
+    # each is <=40 fields, and the original 56 leaf fields are all preserved.
+    run "Module split preserves every field" python3 test/ref1/check_split.py
     # `Module` is 56 fields at the baseline. The split moves them into
     # Program/UnitTable/RunOptions; each resulting type is capped at 40.
     run "Module <=40 fields after split" \
