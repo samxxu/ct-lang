@@ -15,7 +15,7 @@
 
 - `bootstrap` 用 `-std=c99 -Wall -Wextra` 干净构建；`ct -ast -v` 正常；
 - `check-emit-size` 37 项全过：`hello_lit` / `hello_str` / `trait_vtbl` 的行数、vtable、死符号、行为与确定性；
-- ASan/UBSan 编译器可构建；对 `01_greeter`、`53_match_adt`、`hello_str` 与 LANG-33 夹具未报 ASan/UBSan；fuzz 全量 2,964 runs 通过；
+- ASan/UBSan 编译器可构建；对 `01_greeter`、`53_match_adt`、`hello_str` 与 LANG-33 夹具未报 ASan/UBSan；fuzz 全量 2,964 runs 通过；`check-ast` 全量 **1845 passed, 0 failed, 6 skipped**；
 - QEMU Cortex-M3 的 `--freestanding` 样例通过：`nm -u` 为空，镜像 `352` B `.text` / `4` B `.bss`，最大静态栈帧 8 B；
 - 最小/代表性样例的对象体积不大：`hello_lit` 74 B、`hello_str` 392 B、`greeter` 720 B、`72_u16` 1,340 B（host `-Os`）。
 
@@ -159,7 +159,18 @@ fuzz: OK (2964 runs, seed 20261102, no crash / timeout / unbounded output)
 
 覆盖 2,964 个变异输入；没有崩溃、超时或输出失控。fuzz 只证明这些变异下的鲁棒性，不等价于完整语义正确性。
 
-`check-ast` 全量仍在运行（已到 self-hosting 段）；当前不作为通过结论。
+`check-ast` 全量已完成：**1845 passed, 0 failed, 6 skipped**（详见 §2.7）。
+
+### 2.7 `check-ast` 全量
+
+```text
+== summary: 1845 passed, 0 failed, 6 skipped ==
+```
+
+- 全量通过；0 failed；
+- 6 个 skip 是环境相关（例如 Darwin `PATH_MAX=1024` 的 real-long-path 用例，Linux CI 会跑）；
+- 覆盖 LANG-53、SH-126/SH-127、P31/P36、self-hosting 等段落；
+- 这不改变 P1 代码路径结论；测试通过证明现有用例未覆盖这些错误路径。
 
 ## 3. P1 发现（已确认代码路径）
 
@@ -272,7 +283,7 @@ QEMU 最大静态栈帧 8 B（`prog.ct`/`main` 等）；Renode 同样 8 B。两�
 - 无硬件真机；QEMU/Renode 只作 `simulator/pre-pilot`，不能证明真实周期/功耗/中断栈；
 - Renode 运行按脚本 skip（known-slow），未强行用 Podman 重跑；
 - 无 `cppcheck`/`clang-tidy`/`scan-build`/`valgrind`/`perf`；静态分析以 `clang --analyze` 为主；
-- fuzz 已全量跑完；`check-ast` 全量仍在运行；ASan/UBSan 只跑代表样例；
+- fuzz 与 `check-ast` 全量均已跑完；ASan/UBSan 只跑代表样例；
 - 人工深读按风险抽样，不是逐行读 15.5 万行；P0 需要定向输入复现，当前没有；
 - 没有运行 Windows/MSVC/32 位/大端/非 Apple clang 的验证。
 
