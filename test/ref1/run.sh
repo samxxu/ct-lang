@@ -310,6 +310,13 @@ section_r27() {
     run "source one-past boundary (offset == len)" sh test/ref1/w2_source_run.sh
 }
 
+section_r28() {
+    echo "== R2-8 lex: TokenStream snapshot + trunc boundaries =="
+    # reset without a mark fails; only the latest mark is live; a toktrunc
+    # token's span covers its full source spelling.
+    run "lex snapshot/trunc boundaries" sh test/ref1/w2_lex_run.sh
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -322,6 +329,7 @@ run_section() {
         R2-3) section_r23 ;;
         R2-5) section_r25 ;;
         R2-7) section_r27 ;;
+        R2-8) section_r28 ;;
         all)
             section_r11
             section_r12
@@ -333,9 +341,10 @@ run_section() {
             section_r23
             section_r25
             section_r27
+            section_r28
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8]\n' "$0" >&2
             exit 2
             ;;
     esac
