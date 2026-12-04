@@ -51,6 +51,13 @@ section_r15() {
     run "fn_size selftest" python3 tools/fn_size.py --selftest
     run "module_check selftest" python3 tools/module_check.py --selftest
 
+    # J-1 §2.3: types.tsv is the pinned type-node inventory. W1 pins the
+    # actual declared rows (218); the plan's 108-node decomposition is the
+    # W6/G1 target, so --expect 108 is an E5-7 criterion, not a W1 one.
+    run "types.tsv present" test -s selfhost/ct-ast/types.tsv
+    run "types.tsv 218 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 218
+
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
     run "direct_read baseline (max 8746)" \
         python3 tools/direct_read_check.py --check --max 8746
