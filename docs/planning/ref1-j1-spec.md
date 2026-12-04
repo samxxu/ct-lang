@@ -257,7 +257,7 @@ grep -rhE '^\s*namespace\b' selfhost/ct-ast --include='*.ct' | wc -l      # 108
   `check-seed.sh` 3、`check-install.sh` 2、`check-dist-install.sh` 2、`seed-ct.sh` 1），
   迁移时必须同步，否则 `check-all` 会先红。
 - `test/docs/check-docs.py` 有 71 处路径/豁免字符串，`test/**` 共 1,053 处，`bootstrap/**` 生成 C
-  含 2,600+ 处（生成物，随 seed 重钉，不手改）。这三类不进“35 处工具路径”的计数，
+  含 2,523 处（当前树实测；生成物，随 seed 重钉，不手改）。这三类不进“35 处工具路径”的计数，
   但进迁移检查清单（见 §5.6）。
 
 ### 5.5 与材料 1,243 / 94 / 16 的对账
