@@ -1,0 +1,15 @@
+# REF-1 W1 type baseline (aaa99bbe0). Every type over the W1 caps
+# (fields > 40 or methods > 50) before R1-1 splits them. The file is a
+# ratchet: a pinned type may not grow, and a new over-cap type is red. The
+# W1 objects themselves (Module and the Program/UnitTable/RunOptions family)
+# are NOT excused: their acceptance check passes --type without --baseline.
+backend/emit/EmitterCore.h.ct	Emitter	73	65
+backend/lir/LModuleTypes.h.ct	LModule	48	0
+backend/lir/LModuleTypes.h.ct	ct_lstmt	42	0
+backend/tir/TModuleTypes.h.ct	TModule	53	0
+frontend/module/Module.h.ct	Module	56	58
+frontend/parse/ExprCore.h.ct	Expr	70	103
+frontend/parse/ParseSupport.h.ct	ParseSupport	21	66
+frontend/parse/Parser.h.ct	Parser	43	33
+frontend/parse/StmtCore.h.ct	Stmt	48	74
+frontend/sym/Symbols.h.ct	Symbols	60	89

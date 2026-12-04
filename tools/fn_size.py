@@ -35,6 +35,7 @@ Exit: 0 ok, 1 a cap is exceeded or the selftest misbehaves, 2 usage.
 """
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -350,23 +351,171 @@ def selftest():
             fails.append("a split tree with parse_postfix + pf_ok was red: %s"
                          % errors[0])
 
+    # REF-1 J-1 §4.5: --all boundary, comment braces, multi-line declarator
+    # and the baseline ratchet.
+    rel = "frontend/parse/Big.h.ct"
+
+    def all_case(name, lines, want_red, cap=250, baseline=None,
+                 want_measured=None, want_lines=None):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, CT_ROOT, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("".join(lines))
+            items, errors, _ = all_judge(root, cap, None, baseline or {})
+            if want_red and not errors:
+                fails.append("%s: expected red, got green" % name)
+            if not want_red and errors:
+                fails.append("%s: expected green, got %s" % (name, errors[0]))
+            if want_measured is not None:
+                got = [i for i in items if i["name"] == want_measured]
+                if not got:
+                    fails.append("%s: %s was not measured" % (name,
+                                                               want_measured))
+                else:
+                    expected = (want_lines if want_lines is not None
+                                else sum(s.count("\n") for s in lines))
+                    if got[0]["lines"] != expected:
+                        fails.append("%s: measured %d, expected %d"
+                                     % (name, got[0]["lines"], expected))
+
+    def fn(name, body_lines):
+        out = ["static int %s(void)\n{\n" % name]
+        out += ["    n = n + 1;\n" for _ in range(body_lines - 3)]
+        out += ["}\n"]
+        return out
+
+    all_case("251-line function is red", fn("big", 251), True)
+    all_case("250-line function is green", fn("ok", 250), False,
+             want_measured="ok")
+    all_case("300-line function with a brace-comment is green at 250",
+             ["/* } { } */\n"] + fn("okc", 249), False,
+             want_measured="okc", want_lines=249)
+    all_case("multi-line declarator is unmeasured",
+             ["static int\n", "multi(int x)\n", "{\n", "    return 0;\n", "}\n"],
+             False)
+    all_case("baseline pins a 260-line function",
+             fn("pinned", 260), False,
+             baseline={(rel, "pinned"): 260}, want_measured="pinned")
+    all_case("baseline does not excuse growth past the pin",
+             fn("pinned", 261), True,
+             baseline={(rel, "pinned"): 260})
+    all_case("baseline does not excuse a new giant",
+             fn("newgiant", 260), True, baseline={(rel, "pinned"): 260})
+
     if fails:
         for f in fails:
             print("fn_size selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("fn_size: selftest ok (oversized parse_postfix/parse_primary/"
-          "parse_stmt/build_main/helper red, split tree green)")
+          "parse_stmt/build_main/helper red, split tree green; --all "
+          "251/250 boundary, comment braces, multi-line declarator, "
+          "baseline ratchet)")
     return 0
 
 
-def main():
+# ---------------------------------------------------------------------------
+# REF-1 J-1 §4: --all (whole tree) and --prefix (new/changed functions).
+# ---------------------------------------------------------------------------
+BASELINE_COMMIT = "2d444630f"
+
+
+def load_baseline(path):
+    """Read `<rel>\t<name>\t<lines>` rows. Returns {(rel, name): lines}."""
+    allow = {}
+    if not path:
+        return allow
+    with open(path, encoding="utf-8") as fh:
+        for lineno, line in enumerate(fh, 1):
+            text = line.strip()
+            if not text or text.startswith("#"):
+                continue
+            parts = text.split("\t")
+            if len(parts) != 3:
+                raise SystemExit("fn_size: %s:%d: expected path<TAB>name<TAB>lines"
+                                 % (path, lineno))
+            rel, name, lines = parts
+            allow[(rel, name)] = int(lines)
+    return allow
+
+
+def all_judge(root, cap, prefixes=None, baseline=None):
+    """Return (items, violations, baselined) for --all / --prefix.
+
+    `prefixes` limits the functions checked (None = every function).  A
+    baseline row pins an existing over-cap function to its *current* size: it
+    is allowed only while the function does not grow past the pinned line
+    count, so the ratchet cannot be used to excuse a new giant.
+    """
+    baseline = baseline or {}
+    items = []
+    violations = []
+    baselined = []
+    for (rel, name), (start, end, lines) in sorted(measure(root).items()):
+        if prefixes and not any(name.startswith(p) for p in prefixes):
+            continue
+        items.append({"file": rel, "name": name, "start": start,
+                      "lines": lines})
+        if lines <= cap:
+            continue
+        pinned = baseline.get((rel, name))
+        if pinned is not None and lines <= pinned:
+            baselined.append({"file": rel, "name": name, "start": start,
+                              "lines": lines, "pinned": pinned})
+            continue
+        violations.append(
+            "%s in %s is %d lines (cap %d), at line %d"
+            % (name, rel, lines, cap, start))
+    return items, violations, baselined
+
+
+def check_all(root, cap, prefixes, baseline_path, as_json):
+    baseline = load_baseline(baseline_path)
+    items, violations, baselined = all_judge(root, cap, prefixes, baseline)
+    if as_json:
+        print(json.dumps({
+            "tool": "fn_size",
+            "baseline": BASELINE_COMMIT,
+            "max": cap,
+            "prefixes": prefixes or [],
+            "items": items,
+            "baselined": baselined,
+            "violations": violations,
+        }, indent=2, sort_keys=True))
+    else:
+        print("fn_size: %d function(s) measured, cap %d, baseline %s"
+              % (len(items), cap, BASELINE_COMMIT))
+        for b in baselined:
+            print("fn_size: baselined %s in %s %d/%d lines (cap %d)"
+                  % (b["name"], b["file"], b["lines"], b["pinned"], cap))
+    for v in violations:
+        print("fn_size: FAIL: " + v, file=sys.stderr)
+    return 1 if violations else 0
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--root", default=".")
-    args = ap.parse_args()
+    ap.add_argument("--all", action="store_true",
+                    help="measure every function in the tree")
+    ap.add_argument("--prefix", default="",
+                    help="comma-separated function-name prefixes")
+    ap.add_argument("--max", type=int)
+    ap.add_argument("--baseline", default="",
+                    help="pin existing over-cap functions (<rel>TAB<name>TAB<lines>)")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
+    if args.all or args.prefix:
+        if args.max is None:
+            ap.print_usage(sys.stderr)
+            return 2
+        prefixes = [p for p in args.prefix.split(",") if p]
+        return check_all(args.root, args.max, prefixes or None,
+                         args.baseline, args.json)
     if not args.check:
         ap.print_usage(sys.stderr)
         return 2

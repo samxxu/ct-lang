@@ -1,0 +1,33 @@
+# REF-1 W1 baseline (aaa99bbe0): .h.ct units that declare more than one main
+# type. Recursive unit-name-lint was not enforced before R1-5, so these are
+# pinned debt owned by the wave that splits each unit (W3 Expr/Parser/Stmt,
+# W4 Symbols, W5 Emitter/Lower). A pinned file may keep its recorded count; a
+# new violation or a count above the pin is red.
+selfhost/ct-ast/frontend/sym/Symbols.h.ct	30
+selfhost/ct-ast/frontend/lex/Lexer.h.ct	2
+selfhost/ct-ast/frontend/module/CcCommand.h.ct	2
+selfhost/ct-ast/frontend/module/MapTable.h.ct	3
+selfhost/ct-ast/frontend/module/Module.h.ct	2
+selfhost/ct-ast/frontend/parse/ExprCore.h.ct	1
+selfhost/ct-ast/frontend/parse/StdTable.h.ct	2
+selfhost/ct-ast/frontend/parse/StmtCore.h.ct	2
+selfhost/ct-ast/frontend/parse/StmtMatch.h.ct	4
+selfhost/ct-ast/runtime/arena/Arena.h.ct	5
+selfhost/ct-ast/backend/tir/TBuilder.h.ct	2
+selfhost/ct-ast/backend/tir/TModuleTypes.h.ct	4
+selfhost/ct-ast/backend/lir/LModule.h.ct	4
+selfhost/ct-ast/backend/lir/LModuleTypes.h.ct	5
+selfhost/ct-ast/backend/lir/Lower.h.ct	1
+selfhost/ct-ast/backend/verify/Verifier.h.ct	2
+selfhost/ct-ast/backend/emit/EmitExpr.h.ct	2
+selfhost/ct-ast/backend/emit/EmitShell.h.ct	2
+selfhost/ct-ast/backend/emit/Emitter.h.ct	1
+selfhost/ct-ast/backend/emit/EmitterCore.h.ct	1
+selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct	8
+selfhost/ct-ast/tool/diag/Diag.h.ct	2
+selfhost/ct-ast/tool/diag/DiagRegistry.h.ct	3
+selfhost/ct-ast/tool/pkg/Pkg.h.ct	1
+selfhost/ct-ast/tool/pkg/PkgLock.h.ct	3
+selfhost/ct-ast/tool/pkg/PkgMeta.h.ct	3
+selfhost/ct-ast/tool/pkg/PkgStore.h.ct	3
+selfhost/ct-ast/tool/pkg/PkgText.h.ct	3

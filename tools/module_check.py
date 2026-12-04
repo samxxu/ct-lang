@@ -1,0 +1,917 @@
+#!/usr/bin/env python3
+"""module_check.py - the module declaration gate (REF-1 J-1 §2).
+
+The refactor turns "directory = module" into a checked fact.  Every directory
+that holds `.ct` units carries a `module.toml` with four sections:
+
+    module  = "program"            # one of the 14 target modules
+    owns    = ["Unit.h.ct", ...]   # every unit of this slice
+    types   = ["Unit", ...]        # the type nodes this slice declares
+    exports = ["Unit", ...]        # the narrow public surface
+    deps    = ["ast", ...]         # modules this slice may import
+    rows    = ["Node"]             # kind=row types (fields exempt from --limits)
+    opaque  = ["Lexer"]            # leaves whose storage must stay private
+
+`--check --recursive` judges the declarations, not the prose:
+
+  1. every unit directory (including the root, for `main.ct`) has module.toml;
+  2. the unit's `namespace` equals its directory (root main.ct excepted);
+  3. the directory's `.ct` set equals `owns`;
+  4. every `import` resolves to a declared unit and to a module in `deps`
+     (same-module imports excepted); `deps` names are in the 14-module set
+     and are not self-references;
+  5. the module dependency graph has no cycle outside the pinned baseline.
+
+The 14-directory / old-directory-gone assertion is `--tree`: that is the G1
+check (D-040 D2, decided at P5 end), not a W1 gate.
+
+Commands:
+    python3 tools/module_check.py --check --recursive [--baseline FILE]
+    python3 tools/module_check.py --tree
+    python3 tools/module_check.py --types [--expect 108]
+    python3 tools/module_check.py --limits --fields 40 [--methods 50]
+                                    [--type NAME ...] [--baseline FILE]
+    python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
+    python3 tools/module_check.py --exports --max 3 --facade-max 10
+    python3 tools/module_check.py --selftest
+    python3 tools/module_check.py --json
+
+Exit: 0 pass, 1 a violation, 2 usage/IO.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fn_size import code_view  # noqa: E402
+
+TOOL = "module_check"
+BASELINE_COMMIT = "2d444630f"
+CT_ROOT = os.path.join("selfhost", "ct-ast")
+TARGETS = ["source", "lex", "ast", "grammar", "symbols", "semantics",
+           "tir", "lir", "emit", "program", "build", "diag", "pkg", "cli"]
+LEGACY = ["frontend", "backend", "runtime", "tool"]
+
+NS_RE = re.compile(r"^namespace\s+([A-Za-z0-9_:]+)\s*;", re.M)
+IMPORT_RE = re.compile(r"^import\s+([A-Za-z0-9_:]+)", re.M)
+STRUCT_RE = re.compile(r"^(pub\s+)?(struct|union)\s+([A-Za-z_]\w*)\s*\{")
+ENUM_RE = re.compile(r"^(pub\s+)?enum\s+([A-Za-z_]\w*)\s*\{")
+TRAIT_RE = re.compile(r"^(pub\s+)?trait\s+([A-Za-z_]\w*)\s*\{")
+USE_RE = re.compile(r"^\}\s+use\s+([^;]+);")
+IMPL_RE = re.compile(r"^impl\s+([A-Za-z_]\w*)\s+for\s+([A-Za-z_]\w*)\s*\{")
+FIELD_RE = re.compile(r"^\s{4}[^/;{}][^;{}]*;\s*$")
+
+
+class ConfigError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# module.toml - a deliberately small parser (no third-party dependency).
+# ---------------------------------------------------------------------------
+def parse_toml(path):
+    cfg = {}
+    key = None
+    pending = ""
+    with open(path, encoding="utf-8") as fh:
+        for lineno, raw in enumerate(fh, 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if pending:
+                pending += " " + line
+                if "]" in line:
+                    cfg[key] = _array(pending, path, lineno)
+                    pending = ""
+                continue
+            m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$", line)
+            if not m:
+                raise ConfigError("%s:%d: not key = value" % (path, lineno))
+            key = m.group(1)
+            val = m.group(2).strip()
+            if val.startswith("["):
+                if "]" in val:
+                    cfg[key] = _array(val, path, lineno)
+                else:
+                    pending = val
+            elif val.startswith('"') and val.endswith('"'):
+                cfg[key] = val[1:-1]
+            else:
+                raise ConfigError("%s:%d: unsupported value %r"
+                                  % (path, lineno, val))
+    if pending:
+        raise ConfigError("%s: unterminated array for %s" % (path, key))
+    return cfg
+
+
+def _array(text, path, lineno):
+    body = text.strip()
+    if not (body.startswith("[") and body.endswith("]")):
+        raise ConfigError("%s:%d: malformed array" % (path, lineno))
+    body = body[1:-1].strip()
+    if not body:
+        return []
+    out = []
+    for item in body.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if not (item.startswith('"') and item.endswith('"')):
+            raise ConfigError("%s:%d: array item %r is not a string"
+                              % (path, lineno, item))
+        out.append(item[1:-1])
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Tree scanning
+# ---------------------------------------------------------------------------
+class Unit(object):
+    __slots__ = ("rel", "dir", "base", "path", "ns", "imports", "raw",
+                 "code", "is_header")
+
+    def __init__(self, rel, path, raw, code):
+        self.rel = rel
+        self.path = path
+        self.dir = os.path.dirname(rel) or "."
+        self.is_header = rel.endswith(".h.ct")
+        name = os.path.basename(rel)
+        self.base = name[:-5] if name.endswith(".h.ct") else name[:-3]
+        m = NS_RE.search(code)
+        self.ns = m.group(1) if m else ""
+        self.imports = IMPORT_RE.findall(code)
+        self.raw = raw
+        self.code = code
+
+
+def scan_units(root):
+    base = os.path.join(root, CT_ROOT)
+    units = []
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames.sort()
+        for name in sorted(filenames):
+            if not name.endswith(".ct"):
+                continue
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, base)
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                raw_lines, code_lines = code_view(fh.read())
+            units.append(Unit(rel, path, "".join(raw_lines),
+                              "".join(code_lines)))
+    return units
+
+
+def discover_modules(root):
+    """Return {dir_rel: cfg} for every directory that has module.toml."""
+    base = os.path.join(root, CT_ROOT)
+    found = {}
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames.sort()
+        if "module.toml" not in filenames:
+            continue
+        rel = os.path.relpath(dirpath, base)
+        path = os.path.join(dirpath, "module.toml")
+        found[rel] = parse_toml(path)
+    return found
+
+
+def dir_of_ns(ns):
+    return ns.replace("::", "/") if ns else "."
+
+
+def declared_types(unit):
+    """(name, kind) for struct/union/enum declarations in one unit."""
+    out = []
+    for line in unit.code.splitlines():
+        m = STRUCT_RE.match(line)
+        if m:
+            out.append((m.group(3), m.group(2)))
+            continue
+        m = ENUM_RE.match(line)
+        if m:
+            out.append((m.group(2), "enum"))
+    # A forward declaration and the definition can both appear; keep the
+    # definition's first occurrence only.
+    seen = set()
+    unique = []
+    for name, kind in out:
+        if name in seen:
+            continue
+        seen.add(name)
+        unique.append((name, kind))
+    return unique
+
+
+def struct_info(unit, name):
+    """(fields, traits) for `struct|union <name> { ... } [use A, B;]`.
+
+    The `use` list sits on the struct's closing line (`} use ModuleOps;`), so
+    it belongs to that type only -- never to every type in the same unit.
+    """
+    lines = unit.code.splitlines()
+    for i, line in enumerate(lines):
+        m = STRUCT_RE.match(line)
+        if not m or m.group(3) != name:
+            continue
+        depth = line.count("{") - line.count("}")
+        fields = 0
+        traits = []
+        for body in lines[i + 1:]:
+            if depth == 0:
+                um = re.match(r"^\}\s+use\s+([^;]+);", body)
+                if um:
+                    traits = [x.strip() for x in um.group(1).split(",")]
+                break
+            if depth == 1 and FIELD_RE.match(body):
+                fields += 1
+            depth += body.count("{") - body.count("}")
+        return fields, traits
+    return None, []
+
+
+def struct_fields(unit, name):
+    return struct_info(unit, name)[0]
+
+
+def trait_methods(unit, trait):
+    lines = unit.code.splitlines()
+    for i, line in enumerate(lines):
+        m = TRAIT_RE.match(line)
+        if not m or m.group(2) != trait:
+            continue
+        depth = line.count("{") - line.count("}")
+        n = 0
+        for body in lines[i + 1:]:
+            if depth == 0:
+                break
+            if depth == 1 and re.match(r"^\s{4}[A-Za-z_][^;{}]*\)\s*;\s*$", body):
+                n += 1
+            depth += body.count("{") - body.count("}")
+        return n
+    return 0
+
+
+def impl_methods(unit, type_name):
+    lines = unit.code.splitlines()
+    total = 0
+    for i, line in enumerate(lines):
+        m = IMPL_RE.match(line)
+        if not m or m.group(2) != type_name:
+            continue
+        depth = line.count("{") - line.count("}")
+        body = lines[i + 1:]
+        j = 0
+        while j < len(body) and depth > 0:
+            text = body[j]
+            if depth == 1 and re.match(
+                    r"^\s{4}[A-Za-z_][^;{}()]*\s*\([^;{}]*\)\s*$", text):
+                # The opening brace is on the next non-blank line.
+                k = j + 1
+                while k < len(body) and not body[k].strip():
+                    k += 1
+                if k < len(body) and body[k].strip() == "{":
+                    total += 1
+            depth += text.count("{") - text.count("}")
+            j += 1
+    return total
+
+
+def method_count(units, type_name, owner=None):
+    """Methods impl'd for a type, plus the trait prototypes its struct `use`s."""
+    impl = sum(impl_methods(u, type_name) for u in units)
+    proto = 0
+    if owner is not None:
+        _, traits = struct_info(owner, type_name)
+        for trait in traits:
+            proto += trait_methods(owner, trait)
+    return max(impl, proto)
+
+
+# ---------------------------------------------------------------------------
+# Import resolution
+# ---------------------------------------------------------------------------
+def make_resolver(units):
+    ns_to_dir = {}
+    for u in units:
+        if u.ns:
+            ns_to_dir.setdefault(u.ns, u.dir)
+    by_dir_unit = {}
+    for u in units:
+        by_dir_unit[(u.dir, u.base)] = u
+
+    def resolve(imp):
+        parts = imp.split("::")
+        for k in range(len(parts) - 1, 0, -1):
+            ns = "::".join(parts[:k])
+            if ns in ns_to_dir:
+                return ns_to_dir[ns], parts[k]
+        return None, None
+
+    return ns_to_dir, by_dir_unit, resolve
+
+
+# ---------------------------------------------------------------------------
+# --check
+# ---------------------------------------------------------------------------
+def load_cycle_baseline(path):
+    """Rows `A -> B` allowed to take part in a module cycle."""
+    allow = set()
+    if not path:
+        return allow
+    with open(path, encoding="utf-8") as fh:
+        for lineno, line in enumerate(fh, 1):
+            text = line.strip()
+            if not text or text.startswith("#"):
+                continue
+            m = re.match(r"^([a-z]+)\s*->\s*([a-z]+)$", text)
+            if not m:
+                raise SystemExit("module_check: %s:%d: expected `A -> B`"
+                                 % (path, lineno))
+            allow.add((m.group(1), m.group(2)))
+    return allow
+
+
+def cycle_edges(edges):
+    """Return every edge that lies on a cycle (same SCC or a self-loop)."""
+    nodes = set(edges) | {t for ts in edges.values() for t in ts}
+    index = {}
+    low = {}
+    stack = []
+    on_stack = set()
+    sccs = []
+    counter = [0]
+
+    def strong(v):
+        index[v] = counter[0]
+        low[v] = counter[0]
+        counter[0] += 1
+        stack.append(v)
+        on_stack.add(v)
+        for w in sorted(edges.get(v, ())):
+            if w not in index:
+                strong(w)
+                low[v] = min(low[v], low[w])
+            elif w in on_stack:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on_stack.discard(w)
+                comp.append(w)
+                if w == v:
+                    break
+            sccs.append(comp)
+
+    for v in sorted(nodes):
+        if v not in index:
+            strong(v)
+
+    bad = set()
+    for comp in sccs:
+        members = set(comp)
+        for a in comp:
+            for b in edges.get(a, ()):
+                if b in members:
+                    bad.add((a, b))
+    return bad, sccs
+
+
+def check_modules(root, recursive, baseline_path):
+    errors = []
+    units = scan_units(root)
+    dirs = sorted({u.dir for u in units})
+    configs = discover_modules(root)
+
+    # 1. every unit directory has a declaration.
+    for d in dirs:
+        if d not in configs:
+            errors.append("%s: no module.toml" % d)
+    # The root holds only main.ct (module=cli); known directories that only
+    # appear when their wave lands are allowed to be absent.
+
+    # 2/3. namespace == directory; owns == directory contents.
+    per_dir = {}
+    for u in units:
+        per_dir.setdefault(u.dir, []).append(u)
+    for d in dirs:
+        cfg = configs.get(d)
+        if cfg is None:
+            continue
+        if "module" not in cfg:
+            errors.append("%s/module.toml: missing `module`" % d)
+        elif cfg["module"] not in TARGETS:
+            errors.append("%s/module.toml: module %r is not one of the 14"
+                          % (d, cfg["module"]))
+        owns = cfg.get("owns", [])
+        files = sorted(os.path.basename(u.rel) for u in per_dir[d])
+        if sorted(owns) != files:
+            missing = sorted(set(files) - set(owns))
+            extra = sorted(set(owns) - set(files))
+            if missing:
+                errors.append("%s/module.toml: owns misses %s"
+                              % (d, ", ".join(missing)))
+            if extra:
+                errors.append("%s/module.toml: owns lists non-existent %s"
+                              % (d, ", ".join(extra)))
+        for u in per_dir[d]:
+            expected = dir_of_ns(u.ns)
+            if expected != u.dir:
+                errors.append("%s: namespace %r does not match directory %r"
+                              % (u.rel, u.ns, u.dir))
+        # every declared type in `types` exists in this slice.
+        declared = {name for u in per_dir[d] for name, _ in declared_types(u)}
+        for name in cfg.get("types", []):
+            if name not in declared:
+                errors.append("%s/module.toml: types lists undeclared %s"
+                              % (d, name))
+
+    # 4. imports resolve and are declared in deps.
+    ns_to_dir, by_dir_unit, resolve = make_resolver(units)
+    dir_module = {d: c["module"] for d, c in configs.items() if "module" in c}
+    for u in units:
+        src = dir_module.get(u.dir)
+        for imp in u.imports:
+            tdir, tbase = resolve(imp)
+            if tdir is None:
+                errors.append("%s: import %s has no known namespace"
+                              % (u.rel, imp))
+                continue
+            if (tdir, tbase) not in by_dir_unit:
+                errors.append("%s: import %s names no unit %s/*.ct"
+                              % (u.rel, imp, tdir))
+                continue
+            tmod = dir_module.get(tdir)
+            if tmod is None:
+                errors.append("%s: import %s targets undeclared module dir %s"
+                              % (u.rel, imp, tdir))
+                continue
+            if src and tmod != src:
+                deps = configs[u.dir].get("deps", [])
+                if tmod not in deps:
+                    errors.append("%s: import %s -> module %s not in deps"
+                                  % (u.rel, imp, tmod))
+
+    for d, cfg in configs.items():
+        mod = cfg.get("module")
+        deps = cfg.get("deps", [])
+        for dep in deps:
+            if dep not in TARGETS:
+                errors.append("%s/module.toml: dep %r is not one of the 14"
+                              % (d, dep))
+            if dep == mod:
+                errors.append("%s/module.toml: self-dependency %s" % (d, dep))
+
+    # 5. cycles (observed edges; declared deps must cover them, so the same
+    # edges appear in the declaration graph).
+    edges = {}
+    for u in units:
+        src = dir_module.get(u.dir)
+        for imp in u.imports:
+            tdir, tbase = resolve(imp)
+            tmod = dir_module.get(tdir) if tdir else None
+            if src and tmod and tmod != src:
+                edges.setdefault(src, set()).add(tmod)
+    bad, sccs = cycle_edges(edges)
+    allow = load_cycle_baseline(baseline_path)
+    for a, b in sorted(bad):
+        if (a, b) not in allow:
+            errors.append("module cycle edge %s -> %s is not in the baseline"
+                          % (a, b))
+    cycles = sorted(sorted(c) for c in sccs if len(c) > 1)
+    return errors, units, configs, edges, cycles
+
+
+# ---------------------------------------------------------------------------
+# --check --tree (G1)
+# ---------------------------------------------------------------------------
+def check_tree(root):
+    errors = []
+    base = os.path.join(root, CT_ROOT)
+    entries = sorted(os.listdir(base))
+    dirs = [e for e in entries if os.path.isdir(os.path.join(base, e))]
+    if dirs != sorted(TARGETS):
+        missing = sorted(set(TARGETS) - set(dirs))
+        extra = sorted(set(dirs) - set(TARGETS))
+        if missing:
+            errors.append("top-level modules missing: %s" % ", ".join(missing))
+        if extra:
+            errors.append("top-level entries are not modules: %s"
+                          % ", ".join(extra))
+    for leg in LEGACY:
+        if os.path.isdir(os.path.join(base, leg)):
+            errors.append("legacy directory %s/ still exists" % leg)
+    files = [e for e in entries if os.path.isfile(os.path.join(base, e))]
+    allowed = {"main.ct", "module.toml", "ct.pkg", "README.md"}
+    for f in files:
+        if f not in allowed:
+            errors.append("root carries %s (only main.ct is allowed)" % f)
+    for d in TARGETS:
+        p = os.path.join(base, d)
+        if os.path.isdir(p) and not os.path.isfile(os.path.join(p, "module.toml")):
+            errors.append("%s/module.toml is missing" % d)
+    return errors
+
+
+# ---------------------------------------------------------------------------
+# --limits / --types / --opaque / --exports
+# ---------------------------------------------------------------------------
+def load_type_baseline(path):
+    """Rows `<path>TAB<type>TAB<fields>TAB<methods>` pinned debt."""
+    allow = {}
+    if not path:
+        return allow
+    with open(path, encoding="utf-8") as fh:
+        for lineno, line in enumerate(fh, 1):
+            text = line.strip()
+            if not text or text.startswith("#"):
+                continue
+            parts = text.split("\t")
+            if len(parts) != 4:
+                raise SystemExit(
+                    "module_check: %s:%d: expected path<TAB>type<TAB>fields"
+                    "<TAB>methods" % (path, lineno))
+            allow[(parts[0], parts[1])] = (int(parts[2]), int(parts[3]))
+    return allow
+
+
+def collect_types(root):
+    units = scan_units(root)
+    rows = set()
+    try:
+        configs = discover_modules(root)
+    except ConfigError:
+        configs = {}
+    for d, cfg in configs.items():
+        for name in cfg.get("rows", []):
+            rows.add(name)
+    out = []
+    for u in units:
+        for name, kind in declared_types(u):
+            fields = struct_info(u, name)[0] if kind in ("struct", "union") else None
+            out.append({
+                "file": u.rel,
+                "type": name,
+                "kind": kind,
+                "fields": fields,
+                "methods": method_count(units, name, u),
+                "row": name in rows or kind == "enum",
+            })
+    return out
+
+
+def check_limits(root, field_cap, method_cap, wanted, baseline_path):
+    allow = load_type_baseline(baseline_path)
+    errors = []
+    items = []
+    for t in collect_types(root):
+        if wanted and t["type"] not in wanted:
+            continue
+        fields = t["fields"]
+        methods = t["methods"]
+        items.append(dict(t))
+        if t["row"]:
+            fields = None  # kind=row types are exempt from the field cap
+        pinned = allow.get((t["file"], t["type"]))
+        if pinned is not None:
+            fed, med = pinned
+            if fields is not None and fields > fed:
+                errors.append("%s:%s fields %d > pinned %d"
+                              % (t["file"], t["type"], fields, fed))
+            if methods > med:
+                errors.append("%s:%s methods %d > pinned %d"
+                              % (t["file"], t["type"], methods, med))
+            continue
+        if field_cap is not None and fields is not None and fields > field_cap:
+            errors.append("%s:%s fields %d > %d"
+                          % (t["file"], t["type"], fields, field_cap))
+        if method_cap is not None and methods > method_cap:
+            errors.append("%s:%s methods %d > %d"
+                          % (t["file"], t["type"], methods, method_cap))
+    return errors, items
+
+
+def check_opaque(root, leaves):
+    units = scan_units(root)
+    errors = []
+    for leaf in leaves:
+        found = False
+        for u in units:
+            for line in u.code.splitlines():
+                m = STRUCT_RE.match(line)
+                if m and m.group(3) == leaf:
+                    found = True
+                    if m.group(1):
+                        errors.append("%s: %s is `pub struct` (fields exported)"
+                                      % (u.rel, leaf))
+        if not found:
+            errors.append("opaque leaf %s is not declared as a struct" % leaf)
+    return errors
+
+
+def check_types(root, expect):
+    types = collect_types(root)
+    total = len(types)
+    if expect is not None and total != expect:
+        return ["types.tsv would have %d rows, expected %d" % (total, expect)], total
+    return [], total
+
+
+def check_exports(root, cap, facade_cap):
+    units = scan_units(root)
+    configs = discover_modules(root)
+    per_module = {}
+    facade = {}
+    for u in units:
+        d = u.dir
+        cfg = configs.get(d, {})
+        mod = cfg.get("module", d)
+        for line in u.code.splitlines():
+            if re.match(r"^pub\s+(struct|union|enum|trait)\s+[A-Za-z_]", line):
+                per_module[mod] = per_module.get(mod, 0) + 1
+    for u in units:
+        for name, _ in declared_types(u):
+            facade[name] = max(facade.get(name, 0),
+                               method_count(units, name, u))
+    errors = []
+    for mod, n in sorted(per_module.items()):
+        if n > cap:
+            errors.append("module %s exposes %d types (cap %d)" % (mod, n, cap))
+    for name, n in sorted(facade.items()):
+        cfg_mod = None
+        for d, cfg in configs.items():
+            if cfg.get("module") == name:
+                cfg_mod = d
+        if cfg_mod and n > facade_cap:
+            errors.append("%s facade has %d methods (cap %d)"
+                          % (name, n, facade_cap))
+    return errors
+
+
+# ---------------------------------------------------------------------------
+# --selftest
+# ---------------------------------------------------------------------------
+def write_selftest_tree(root, modules=None, legacy=False):
+    base = os.path.join(root, CT_ROOT)
+    modules = modules or {}
+    for d, spec in modules.items():
+        path = os.path.join(base, d)
+        os.makedirs(path, exist_ok=True)
+        for name, text in spec.get("units", {}).items():
+            with open(os.path.join(path, name), "w", encoding="utf-8") as fh:
+                fh.write(text)
+        lines = ['module = "%s"' % spec["module"],
+                 'owns = [%s]' % ", ".join('"%s"' % n for n in spec["units"]),
+                 'types = [%s]' % ", ".join('"%s"' % n for n in spec.get("types", [])),
+                 'exports = []',
+                 'deps = [%s]' % ", ".join('"%s"' % n for n in spec.get("deps", []))]
+        if spec.get("rows"):
+            lines.append('rows = [%s]' % ", ".join('"%s"' % n for n in spec["rows"]))
+        with open(os.path.join(path, "module.toml"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+    for leg in LEGACY if legacy else []:
+        os.makedirs(os.path.join(base, leg), exist_ok=True)
+
+
+def selftest():
+    fails = []
+
+    def expect(name, want_errors, **kw):
+        with tempfile.TemporaryDirectory() as root:
+            write_selftest_tree(root, **kw)
+            errors, _, _, _, _ = check_modules(root, True, "")
+            if want_errors and not errors:
+                fails.append("%s: expected red, got green" % name)
+            if not want_errors and errors:
+                fails.append("%s: expected green, got %s" % (name, errors[0]))
+
+    decl = 'module = "program"\nowns = []\n'
+    good = {
+        "program": {
+            "module": "program",
+            "units": {"Unit.h.ct":
+                      "namespace program;\npub struct Unit {\n    int a;\n}\n"},
+            "types": ["Unit"],
+        },
+    }
+    expect("clean single module", False, modules=good)
+    # 1. a legacy directory (checked by --tree).
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=good, legacy=True)
+        if not check_tree(root):
+            fails.append("legacy directory: expected --tree red")
+    # 2. an import missing from deps, and the reverse import.
+    bad_dep = {
+        "program": {
+            "module": "program",
+            "units": {"Unit.h.ct":
+                      "namespace program;\npub struct Unit {\n    int a;\n}\n"
+                      "import grammar::Parser;\n"},
+            "types": ["Unit"], "deps": [],
+        },
+        "grammar": {
+            "module": "grammar",
+            "units": {"Parser.h.ct":
+                      "namespace grammar;\npub struct Parser {\n    int a;\n}\n"},
+            "types": ["Parser"], "deps": ["program"],
+        },
+    }
+    expect("import outside deps", True, modules=bad_dep)
+    cyc = {
+        "program": {
+            "module": "program",
+            "units": {"Unit.h.ct":
+                      "namespace program;\nimport grammar::Parser;\n"
+                      "pub struct Unit {\n    int a;\n}\n"},
+            "types": ["Unit"], "deps": ["grammar"],
+        },
+        "grammar": {
+            "module": "grammar",
+            "units": {"Parser.h.ct":
+                      "namespace grammar;\nimport program::Unit;\n"
+                      "pub struct Parser {\n    int a;\n}\n"},
+            "types": ["Parser"], "deps": ["program"],
+        },
+    }
+    expect("module cycle", True, modules=cyc)
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=cyc)
+        base = os.path.join(root, CT_ROOT)
+        bpath = os.path.join(root, "cycles.tsv")
+        with open(bpath, "w", encoding="utf-8") as fh:
+            fh.write("program -> grammar\ngrammar -> program\n")
+        errors, _, _, _, _ = check_modules(root, True, bpath)
+        if errors:
+            fails.append("pinned cycle: expected green, got %s" % errors[0])
+        bpath2 = os.path.join(root, "one.tsv")
+        with open(bpath2, "w", encoding="utf-8") as fh:
+            fh.write("program -> grammar\n")
+        errors, _, _, _, _ = check_modules(root, True, bpath2)
+        if not errors:
+            fails.append("half-pinned cycle: expected red")
+    # 3. --types count mismatch.
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=good)
+        errors, n = check_types(root, 2)
+        if not errors:
+            fails.append("--types 1 != 2: expected red")
+        errors, n = check_types(root, 1)
+        if errors:
+            fails.append("--types 1 == 1: expected green")
+    # 4. 13 fields: behavior type red, row type green.
+    with tempfile.TemporaryDirectory() as root:
+        units = {"A.h.ct": "namespace program;\npub struct A {\n"
+                           + "".join("    int f%d;\n" % i for i in range(13))
+                           + "}\n",
+                 "Row.h.ct": "namespace program;\nstruct Row {\n"
+                             + "".join("    int f%d;\n" % i for i in range(13))
+                             + "}\n"}
+        spec = {"program": {"module": "program", "units": units,
+                            "types": ["A", "Row"], "rows": ["Row"]}}
+        write_selftest_tree(root, modules=spec)
+        errors, items = check_limits(root, 12, None, None, "")
+        if not any("A fields 13 > 12" in e for e in errors):
+            fails.append("13-field behavior type: expected red")
+        if any("Row fields" in e for e in errors):
+            fails.append("13-field row type: expected green")
+    # 5. opaque leaf: a pub struct is red, a private struct green.
+    with tempfile.TemporaryDirectory() as root:
+        spec = {"source": {"module": "source", "units": {
+            "Lexer.h.ct": "namespace source;\npub struct Lexer {\n    int a;\n}\n",
+            "Arena.h.ct": "namespace source;\nstruct Arena {\n    int a;\n}\n"},
+            "types": ["Lexer", "Arena"]}}
+        write_selftest_tree(root, modules=spec)
+        errors = check_opaque(root, ["Lexer", "Arena"])
+        if not any("Lexer" in e and "pub struct" in e for e in errors):
+            fails.append("pub leaf: expected red")
+        if any("Arena" in e for e in errors):
+            fails.append("private leaf: expected green")
+    # 6. exports cap.
+    with tempfile.TemporaryDirectory() as root:
+        spec = {"grammar": {"module": "grammar", "units": {
+            "A.h.ct": "namespace grammar;\npub struct A {\n    int a;\n}\n",
+            "B.h.ct": "namespace grammar;\npub struct B {\n    int b;\n}\n"},
+            "types": ["A", "B"]}}
+        write_selftest_tree(root, modules=spec)
+        errors = check_exports(root, 1, 10)
+        if not any("exposes 2 types" in e for e in errors):
+            fails.append("exports over cap: expected red")
+
+    if fails:
+        for f in fails:
+            print("module_check selftest: FAIL: %s" % f, file=sys.stderr)
+        return 1
+    print("module_check: selftest ok (legacy dir, undeclared import, cycle "
+          "pin, --types count, 13-field row exemption, opaque leaf, exports cap)")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+def emit_json(**kw):
+    print(json.dumps(kw, indent=2, sort_keys=True))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--recursive", action="store_true")
+    ap.add_argument("--tree", action="store_true")
+    ap.add_argument("--types", action="store_true")
+    ap.add_argument("--expect", type=int)
+    ap.add_argument("--limits", action="store_true")
+    ap.add_argument("--fields", type=int)
+    ap.add_argument("--methods", type=int)
+    ap.add_argument("--type", action="append", default=[])
+    ap.add_argument("--opaque", action="store_true")
+    ap.add_argument("--leaves", default="")
+    ap.add_argument("--exports", action="store_true")
+    ap.add_argument("--max", type=int)
+    ap.add_argument("--facade-max", type=int, default=10)
+    ap.add_argument("--baseline", default="")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--root", default=".")
+    args = ap.parse_args(argv)
+
+    if args.selftest:
+        return selftest()
+    if not os.path.isdir(os.path.join(args.root, CT_ROOT)):
+        print("module_check: no %s under %s" % (CT_ROOT, args.root),
+              file=sys.stderr)
+        return 2
+
+    if args.tree:
+        errors = check_tree(args.root)
+        if args.json:
+            emit_json(tool=TOOL, mode="tree", violations=errors)
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.limits:
+        errors, items = check_limits(args.root, args.fields, args.methods,
+                                     set(args.type) or None, args.baseline)
+        if args.json:
+            emit_json(tool=TOOL, mode="limits", items=items, violations=errors)
+        else:
+            shown = [t for t in items if t["fields"] is not None]
+            for t in sorted(shown, key=lambda x: -(x["fields"] or 0))[:5]:
+                print("module_check: %-24s fields %3d methods %3d  %s"
+                      % (t["type"], t["fields"], t["methods"], t["file"]))
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.types:
+        errors, total = check_types(args.root, args.expect)
+        if args.json:
+            emit_json(tool=TOOL, mode="types", count=total, violations=errors)
+        else:
+            print("module_check: %d declared type node(s)" % total)
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.opaque:
+        leaves = [x for x in args.leaves.split(",") if x]
+        errors = check_opaque(args.root, leaves)
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.exports:
+        cap = args.max if args.max is not None else 3
+        errors = check_exports(args.root, cap, args.facade_max)
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.check:
+        errors, units, configs, edges, cycles = check_modules(
+            args.root, args.recursive, args.baseline)
+        if args.json:
+            emit_json(tool=TOOL, mode="check", units=len(units),
+                      modules=len(configs),
+                      cycles=[" <-> ".join(c) for c in cycles],
+                      violations=errors)
+        else:
+            print("module_check: %d unit(s), %d module declaration(s), "
+                  "%d observed dep edge(s), %d cycle(s)"
+                  % (len(units), len(configs),
+                     sum(len(v) for v in edges.values()), len(cycles)))
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    ap.print_usage(sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
