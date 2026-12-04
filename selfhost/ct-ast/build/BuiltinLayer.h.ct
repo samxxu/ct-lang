@@ -18,7 +18,7 @@
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 
-namespace frontend::module;
+namespace build;
 
 /* One slot per layer file (Vec / Option / Result / Str / String / U16Str /
    U16String / Box / CharStr). Box is conditional; the mapping unit is slot 8. */

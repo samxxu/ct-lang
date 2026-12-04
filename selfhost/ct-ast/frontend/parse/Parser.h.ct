@@ -24,8 +24,8 @@ import frontend::sym::SymbolsTypeText;
 
 import backend::mem::Memory;
 import frontend::lex::Lexer;
-import frontend::module::MapTable::Call as Call;
-import frontend::module::MapTable;
+import program::MapTable::Call as Call;
+import program::MapTable;
 import frontend::parse::Expr;
 import frontend::parse::MapBuild;
 import frontend::parse::Mem2Writes;

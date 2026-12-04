@@ -21,15 +21,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-import frontend::module::ModuleBoundary;
+import build::ModuleBoundary;
 
 import backend::emit::Emitter;
 import backend::tir::TBuilder;
 import backend::lir::Lower;
 import backend::mem::Memory;
 import frontend::lex::Lexer;
-import frontend::module::Module;
-import frontend::module::RuntimeAmalgam;
+import build::Module;
+import build::RuntimeAmalgam;
 import frontend::parse::Parser;
 import frontend::parse::Mem2Writes;
 import frontend::sym::Symbols;
@@ -39,7 +39,7 @@ import tool::diag::Diag;
 import tool::driver::SourceScan;
 import tool::pkg::Pkg;
 import tool::sh::Sh;
-import frontend::module::ModuleBoundary;
+import build::ModuleBoundary;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_FLAGS 1024                  /* mirrors Module.h.ct's --cflags cap */
@@ -839,7 +839,7 @@ impl DriverOps for Driver {
                     fp = &self->m->opts.ldflags;
                     fcap = &self->m->opts.ldflagscap;
                 }
-                if (frontend::module::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
+                if (build::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
                     fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
                     return 1;
                 }
@@ -1268,7 +1268,7 @@ impl DriverOps for Driver {
             && !self->m->program.have_map && !self->m->program.have_model
             && !self->m->opts.abi_mode && !self->m->opts.line_mode
             && !self->p->unit_is_hdr && !self->p->unit_is_map
-            && frontend::module::ct_amalgam_trim_compile(out) != 0) {
+            && build::ct_amalgam_trim_compile(out) != 0) {
             remove(out);
             return 1;
         }

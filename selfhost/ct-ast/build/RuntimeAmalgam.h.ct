@@ -36,7 +36,7 @@
 
 import tool::sh::Sh;
 
-namespace frontend::module;
+namespace build;
 
 /* A growable output block. Unlike `tool::sh::ct_text_*` there is no 64 KiB
    formal bound: the compiler's own runtime is larger than that. */

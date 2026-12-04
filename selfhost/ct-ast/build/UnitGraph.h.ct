@@ -16,9 +16,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-import frontend::module::Unit;
+import program::Unit;
 
-namespace frontend::module;
+namespace build;
 
 /* A non-owning view of the module layer's unit rows. */
 pub struct UnitGraph {

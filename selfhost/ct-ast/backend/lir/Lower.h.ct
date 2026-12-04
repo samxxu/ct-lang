@@ -45,7 +45,7 @@
 
 import runtime::text::Intern;
 import runtime::arena::Arena;
-import frontend::module::Unit;
+import program::Unit;
 import backend::tir::TModule;
 import backend::tir::TModuleTypes::ct_tmark as ct_tmark;
 import backend::tir::TModuleTypes::ct_tdecl as ct_tdecl;

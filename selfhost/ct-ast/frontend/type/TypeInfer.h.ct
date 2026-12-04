@@ -20,7 +20,7 @@ import frontend::sym::SymbolsTypeText;
 import runtime::text::Intern;
 import tool::diag::Diag;
 import frontend::lex::Lexer;
-import frontend::module::MapTable;
+import program::MapTable;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::StructTmpl as StructTmpl;
 import frontend::sym::Symbols::StructInst as StructInst;

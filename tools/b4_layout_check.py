@@ -43,7 +43,7 @@ import p85_inventory as inv
 
 CT = os.path.join("selfhost", "ct-ast")
 EXPR = os.path.join(CT, "frontend", "parse", "Expr.h.ct")
-MODULE = os.path.join(CT, "frontend", "module", "Module.h.ct")
+MODULE = os.path.join(CT, "build", "Module.h.ct")
 EMIT_EXPR = os.path.join(CT, "backend", "emit", "EmitExpr.h.ct")
 EMIT_SHELL = os.path.join(CT, "backend", "emit", "EmitShell.h.ct")
 EMIT_DECL = os.path.join(CT, "backend", "emit", "EmitDecl.h.ct")

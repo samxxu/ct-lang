@@ -13,7 +13,7 @@
  * `base` / `ns` / `nsprefix` are interned pool pointers, so a row reset is a
  * pointer drop, not a free, and a long unit name is kept whole.
  */
-namespace frontend::module;
+namespace program;
 pub struct Unit {
     char *path;                 /* owned by the run's scratch pool */
     const char *base;           /* interned: the file's base name */

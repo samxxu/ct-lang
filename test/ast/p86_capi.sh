@@ -40,7 +40,7 @@ gt0()  { # gt0 <regexp> <paths> <what>
 
 src='selfhost/ct-ast'
 lex="$src/frontend/lex/Lexer.h.ct"
-cons="$src/frontend/lex $src/frontend/parse $src/frontend/module $src/frontend/sym $src/frontend/type"
+cons="$src/frontend/lex $src/frontend/parse $src/build $src/program $src/frontend/sym $src/frontend/type"
 
 # ---- 1) no token text buffer / NUL-dependent call remains ------------------
 eq0 'toktext' "$src" "the old toktext buffer is still referenced"

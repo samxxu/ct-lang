@@ -17,10 +17,10 @@
 import frontend::sym::SymbolsTypeText;
 import backend::emit::Init;
 import frontend::lex::Lexer;
-import frontend::module::MapTable::Call as Call;
-import frontend::module::MapTable::MapBind as MapBind;
-import frontend::module::MapTable;
-import frontend::module::Unit;
+import program::MapTable::Call as Call;
+import program::MapTable::MapBind as MapBind;
+import program::MapTable;
+import program::Unit;
 import frontend::parse::Expr;
 import frontend::sym::Symbols::Field as Field;
 import frontend::sym::Symbols::MethodSig as MethodSig;

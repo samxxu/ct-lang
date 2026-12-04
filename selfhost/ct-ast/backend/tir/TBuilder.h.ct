@@ -35,7 +35,7 @@
 
 import runtime::text::Intern;
 import runtime::arena::Arena;
-import frontend::module::Unit;
+import program::Unit;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Fn as Fn;
 import frontend::sym::Symbols::Var as Var;

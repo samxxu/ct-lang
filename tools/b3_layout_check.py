@@ -37,7 +37,7 @@ import tempfile
 
 CT = os.path.join("selfhost", "ct-ast")
 TIR_DIR = os.path.join(CT, "backend", "tir")
-MODULE_DIR = os.path.join(CT, "frontend", "module")
+MODULE_DIR = os.path.join(CT, "build")
 SYM_DIR = os.path.join(CT, "frontend", "sym")
 
 # scope -> {dir, units, owner, s10}

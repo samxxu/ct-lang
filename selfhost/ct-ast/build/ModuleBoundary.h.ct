@@ -16,7 +16,7 @@
 import backend::emit::Emitter;
 import backend::mem::Memory;
 import frontend::lex::Lexer;
-import frontend::module::Unit;
+import program::Unit;
 import frontend::parse::Parser;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
@@ -27,7 +27,7 @@ import tool::diag::Diag;
 import tool::sh::Sh;
 
 
-namespace frontend::module;
+namespace build;
 
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */

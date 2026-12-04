@@ -5,9 +5,9 @@
 # new violation or a count above the pin is red.
 selfhost/ct-ast/frontend/sym/Symbols.h.ct	30
 selfhost/ct-ast/frontend/lex/Lexer.h.ct	2
-selfhost/ct-ast/frontend/module/CcCommand.h.ct	2
-selfhost/ct-ast/frontend/module/MapTable.h.ct	3
-selfhost/ct-ast/frontend/module/Module.h.ct	2
+selfhost/ct-ast/build/CcCommand.h.ct	2
+selfhost/ct-ast/program/MapTable.h.ct	3
+selfhost/ct-ast/build/Module.h.ct	2
 selfhost/ct-ast/frontend/parse/ExprCore.h.ct	1
 selfhost/ct-ast/frontend/parse/StdTable.h.ct	2
 selfhost/ct-ast/frontend/parse/StmtCore.h.ct	2

@@ -7,7 +7,7 @@ backend/emit/EmitterCore.h.ct	Emitter	73	65
 backend/lir/LModuleTypes.h.ct	LModule	48	0
 backend/lir/LModuleTypes.h.ct	ct_lstmt	42	0
 backend/tir/TModuleTypes.h.ct	TModule	53	0
-frontend/module/Module.h.ct	Module	56	58
+build/Module.h.ct	Module	56	58
 frontend/parse/ExprCore.h.ct	Expr	70	103
 frontend/parse/ParseSupport.h.ct	ParseSupport	21	66
 frontend/parse/Parser.h.ct	Parser	43	33

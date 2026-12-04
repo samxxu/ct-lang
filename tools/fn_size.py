@@ -19,7 +19,7 @@ Enforced (`--check`):
 
   * SH-126 B4: `parse_primary` in `frontend/parse/Expr.h.ct` <= 150 lines and
     every `pp_*` extraction of that split <= 400 lines.
-  * SH-126 B4: `Module::build_main` in `frontend/module/Module.h.ct` <= 150
+  * SH-126 B4: `Module::build_main` in `build/Module.h.ct` <= 150
     lines and every `br_*` stage helper <= 400 lines.
 
 The line count is signature line through closing brace inclusive, so the
@@ -53,7 +53,7 @@ TRACKED = {
     # SH-126 B4: the build driver. The split turns the monolithic command
     # body into a run context plus one stage per responsibility; the
     # dispatcher that remains is capped like the parser dispatchers.
-    ("frontend/module/Module.h.ct", "build_main"): 150,
+    ("build/Module.h.ct", "build_main"): 150,
 }
 # (prefix, cap): the parse_postfix pieces keep the 400-line acceptance cap;
 # the lw_one_stmt slices get the issue's 500-line cap for the later functions;
@@ -256,14 +256,14 @@ def write_stmt_stub(root):
 
 
 def write_module_stub(root):
-    path = os.path.join(root, CT_ROOT, "frontend", "module", "Module.h.ct")
+    path = os.path.join(root, CT_ROOT, "build", "Module.h.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int build_main(void)\n{\n    return 0;\n}\n")
 
 
 def write_module_fixture(root, name, body_lines):
-    path = os.path.join(root, CT_ROOT, "frontend", "module", "Module.h.ct")
+    path = os.path.join(root, CT_ROOT, "build", "Module.h.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     body = "".join("    n = n + 1;\n" for _ in range(body_lines - 2))
     text = "static int %s(void)\n{\n%s}\n" % (name, body)

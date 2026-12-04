@@ -23,7 +23,7 @@
 
 import frontend::sym::SymbolsTypeText;
 import backend::emit::Init;
-import frontend::module::MapTable::MapBind as MapBind;
+import program::MapTable::MapBind as MapBind;
 import frontend::parse::ExprTypeText;
 import frontend::sym::Symbols::MethodSig as MethodSig;
 import frontend::sym::Symbols::Closure as Closure;
@@ -36,8 +36,8 @@ import backend::emit::EmitInvariant;
 import backend::emit::EmitHoist;
 import backend::emit::EmitInit;
 import backend::emit::EmitHeader;
-import frontend::module::MapTable::Call as Call;
-import frontend::module::MapTable;
+import program::MapTable::Call as Call;
+import program::MapTable;
 import frontend::sym::Symbols::Field as Field;
 import frontend::sym::Symbols;
 import frontend::type::TypeCheck;

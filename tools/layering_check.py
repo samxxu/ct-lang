@@ -11,7 +11,7 @@ fails on:
   2. more `frontend/parse` units importing `backend::mem::Memory` than
      `PARSE_MEMORY_BUDGET` -- the ratchet may only go down;
   3. any other `frontend -> backend` import that is neither one of the two
-     known seams (`frontend/module/Module.h.ct`, `ModuleBoundary.h.ct`) nor
+     known seams (`build/Module.h.ct`, `ModuleBoundary.h.ct`) nor
      carries an explicit `SH-128` marker on the import line or the line above
      (a new exception must be visible in review and entered in the ledger);
   4. more `backend -> frontend` import lines than `BACKEND_FRONTEND_BUDGET`;
@@ -50,20 +50,7 @@ BACKEND_FRONTEND_BUDGET = 178
 # The build driver seam: `frontend/module` names the back end it drives
 # (emit / LIR / TIR / verify) and the Memory pass.  Each pair is one import
 # line; a new one must be argued in the ledger, not slipped in.
-FRONTEND_BACKEND_SEAMS = {
-    ("frontend/module/Module.h.ct", "backend::emit::Emitter"),
-    ("frontend/module/Module.h.ct", "backend::emit::EmitterMapText"),
-    ("frontend/module/Module.h.ct", "backend::emit::EmitterQuery"),
-    ("frontend/module/Module.h.ct", "backend::emit::EmitterText"),
-    ("frontend/module/Module.h.ct", "backend::emit::Init"),
-    ("frontend/module/Module.h.ct", "backend::lir::Lower"),
-    ("frontend/module/Module.h.ct", "backend::mem::Memory"),
-    ("frontend/module/Module.h.ct", "backend::tir::TBuilder"),
-    ("frontend/module/Module.h.ct", "backend::tir::TGraph"),
-    ("frontend/module/Module.h.ct", "backend::verify::Verifier"),
-    ("frontend/module/ModuleBoundary.h.ct", "backend::emit::Emitter"),
-    ("frontend/module/ModuleBoundary.h.ct", "backend::mem::Memory"),
-}
+FRONTEND_BACKEND_SEAMS = set()  # the build composition root moved out of frontend/ (R1-2)
 
 # The parsed-AST seam: the back end consumes the parser's node tables, not the
 # parser itself.  Anything wider in `frontend::parse` is a layering change.
@@ -200,9 +187,6 @@ def selftest():
         # backend -> frontend data type) passes.
         for rel in ("frontend/parse/A.h.ct", "frontend/parse/B.h.ct"):
             write_unit(tmp, rel, "import backend::mem::Memory;\n")
-        write_unit(tmp, "frontend/module/Module.h.ct",
-                   "import backend::emit::Emitter;\n"
-                   "import backend::mem::Memory;\n")
         write_unit(tmp, "backend/emit/E.h.ct", "import frontend::sym::Symbols;\n")
         if run_check(tmp) != 0:
             failures.append("the allowed layout was rejected")

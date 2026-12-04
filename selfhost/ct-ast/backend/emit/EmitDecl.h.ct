@@ -18,9 +18,9 @@
 #include <ctype.h>
 
 import frontend::lex::Lexer;
-import frontend::module::MapTable::Call as Call;
-import frontend::module::MapTable;
-import frontend::module::Unit;
+import program::MapTable::Call as Call;
+import program::MapTable;
+import program::Unit;
 import frontend::parse::Expr;
 import frontend::parse::ExprTypeText;
 import frontend::sym::Symbols::Field as Field;

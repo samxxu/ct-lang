@@ -31,12 +31,12 @@ import backend::lir::Lower;
 import backend::verify::Verifier;
 import backend::mem::Memory;
 import frontend::lex::Lexer;
-import frontend::module::Unit;
-import frontend::module::UnitGraph;
-import frontend::module::BuiltinLayer;
-import frontend::module::RuntimeAmalgam;
-import frontend::module::CcCommand;
-import frontend::module::MapTable;
+import program::Unit;
+import build::UnitGraph;
+import build::BuiltinLayer;
+import build::RuntimeAmalgam;
+import build::CcCommand;
+import program::MapTable;
 import frontend::parse::Parser;
 import frontend::parse::Expr;
 import frontend::parse::Mem2Writes;
@@ -55,7 +55,7 @@ import runtime::text::Intern;
 import tool::cache::Cache;
 import tool::diag::Diag;
 import tool::sh::Sh;
-import frontend::module::ModuleBoundary;
+import build::ModuleBoundary;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
@@ -150,7 +150,7 @@ import frontend::module::ModuleBoundary;
 #define N_SASSERT 55
 #define N_RAW_TEXT 58
 
-namespace frontend::module;
+namespace build;
 
 /* S1b-S2b: the LIR body seam, bound to the emitter for one unit's `.c`. A
    body the lowerer covered end to end is printed from LIR; everything else

@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-import frontend::module::MapTable::MapBind as MapBind;
+import program::MapTable::MapBind as MapBind;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::StructInst as StructInst;
 import frontend::sym::Symbols::StructTmpl as StructTmpl;

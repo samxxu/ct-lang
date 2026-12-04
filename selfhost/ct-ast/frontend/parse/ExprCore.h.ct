@@ -11,8 +11,8 @@
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 import frontend::lex::Lexer;
-import frontend::module::MapTable::Call as Call;
-import frontend::module::MapTable;
+import program::MapTable::Call as Call;
+import program::MapTable;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import runtime::arena::Arena;

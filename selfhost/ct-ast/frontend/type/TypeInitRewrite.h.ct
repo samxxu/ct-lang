@@ -17,7 +17,7 @@
 import frontend::sym::SymbolsTypeText;
 import runtime::text::Intern;
 import frontend::lex::Lexer;
-import frontend::module::MapTable;
+import program::MapTable;
 import frontend::sym::Symbols;
 import runtime::arena::Arena;
 import runtime::arena::Arena::NodeKind as NodeKind;

@@ -17,9 +17,9 @@
 import backend::emit::Emitter;
 import backend::mem::Memory;
 import frontend::lex::Lexer;
-import frontend::module::MapTable;
-import frontend::module::Module;
-import frontend::module::Unit;
+import program::MapTable;
+import build::Module;
+import program::Unit;
 import frontend::parse::Parser;
 import frontend::sym::Symbols;
 import frontend::type::TypeCheck;
@@ -97,7 +97,7 @@ int main(int argc, char **argv)
        options; seed the options the struct does not zero-init: `prog` (the entry
        name `-v` and the usage lines print) and the version (the banner and the
        cache key). */
-    m = frontend::module::module_get();
+    m = build::module_get();
     m->opts.prog = "ct-ast";
     m->opts.line_force = -1;
     m->opts.std_flag = "-std=c99";
@@ -112,7 +112,7 @@ int main(int argc, char **argv)
     ty->nmaps = &p->nmaps;
     /* the module driver draws on the same collaborators; wire it once they are
        all in place. It owns the unit table and the options the emitter reads. */
-    frontend::module::ct_module_bind(arena, lex, sym, ty, mem, p, cache);
+    build::ct_module_bind(arena, lex, sym, ty, mem, p, cache);
 
     base = main_last_slash(argv[0]);
     base = base ? base + 1 : argv[0];
@@ -170,7 +170,7 @@ int main(int argc, char **argv)
         /* S1a-0 C2g: the run's --cflags/--ldflags accumulators.
            S1a-0 C2l: the run-scoped path blocks (unit paths, output/map/model
            paths, emitter paths) are released together after the command. */
-        frontend::module::ct_module_free_flags();
+        build::ct_module_free_flags();
         tool::diag::ct_diag_reset();
         tool::sh::ct_scratch_free_all();
         return rc;

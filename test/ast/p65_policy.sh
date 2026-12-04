@@ -60,7 +60,7 @@ check "CT tree default"  strict "$CT" --show-c-boundary test/ast/p65_policy/insi
 # D-032 (Q-2): the internal layers' allow is an ordinary manifest key, and one
 # manifest covers the subtree -- no per-unit and no per-subdirectory manifest.
 check "selfhost/ct-ast unit"        allow  "$CT" --show-c-boundary selfhost/ct-ast/main.ct
-check "selfhost/ct-ast child unit"  allow  "$CT" --show-c-boundary selfhost/ct-ast/frontend/module/Module.h.ct
+check "selfhost/ct-ast child unit"  allow  "$CT" --show-c-boundary selfhost/ct-ast/build/Module.h.ct
 check "lib/core unit"               allow  "$CT" --show-c-boundary lib/core/Vec.h.ct
 check "lib/core/utf16 subtree"      allow  "$CT" --show-c-boundary lib/core/utf16/U16Str.h.ct
 check "examples default"            strict "$CT" --show-c-boundary examples/37_nested_pattern/nested_pattern.ct

@@ -11,7 +11,7 @@
  * are still their initial sizes), so this header carries no fixed-length rows:
  * a `pub struct` lands in a header with no macros and could not name a cap.
  */
-namespace frontend::module;
+namespace program;
 /* One `callee(...)` in a function body, for the map's call graph. */
 pub struct Call {
     const char *caller;

@@ -15,8 +15,8 @@
 
 import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
-import frontend::module::MapTable::Call as Call;
-import frontend::module::MapTable;
+import program::MapTable::Call as Call;
+import program::MapTable;
 import backend::mem::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::StdTable;

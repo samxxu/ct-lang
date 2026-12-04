@@ -20,10 +20,10 @@
  */
 #include <stdio.h>
 
-import frontend::module::ModuleBoundary;
+import build::ModuleBoundary;
 import tool::sh::Sh;
 
-namespace frontend::module;
+namespace build;
 
 #define MAX_CMD 8192                 /* one composed cc command line */
 
