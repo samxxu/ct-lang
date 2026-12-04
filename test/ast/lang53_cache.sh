@@ -17,7 +17,10 @@
 #   A5c  the same matrix for `--emit-c=single` (the shape S2 trims);
 #   A5d  the cache key of a unit differs between a default build and an
 #        `--emit-c` build in the same outdir: the keep-set digest is part of
-#        `cache_key_of`, so the two products cannot be served to each other.
+#        `cache_key_of`, so the two products cannot be served to each other;
+#   A5e  a default build that rewrites a user unit (the S3 private-function
+#        trim) stores the trimmed bytes, so the next build is a cache hit:
+#        the product's mtime does not move and the dead helper stays gone.
 #
 # Usage: bash test/ast/lang53_cache.sh <ct-ast>
 set -u
@@ -167,6 +170,52 @@ elif [ "$k_default" = "$k_emit" ]; then
         "the default and --emit-c builds share one key"
 else
     ok "A5d keep-set digest separates the two shapes"
+fi
+
+# ---- A5e: the trimmed unit is a cache hit on the next build --------------
+# The S3 trim rewrites a user unit in place. If the key file still records the
+# pre-trim bytes, every build misses and rewrites the product. Pin the product
+# to a fixed old mtime: a hit leaves it alone, a miss moves it.
+hit="$work/hit-inc"
+mkdir -p "$hit"
+cat >"$proj/util.h.ct" <<'CT'
+pub int util_value(void);
+
+static int util_dead(void)
+{
+    return 99;
+}
+
+int util_value(void)
+{
+    return 7;
+}
+CT
+main_one
+if ! "$ctast" build --outdir "$hit" -I "$proj" "$proj/main.ct" -o "$hit/prog" \
+        >"$work/hit0.log" 2>&1; then
+    bad "A5e default first build" "$(tail -n 2 "$work/hit0.log")"
+else
+    if grep -q '\butil_dead\b' "$hit/util.c"; then
+        bad "A5e the dead private helper is trimmed" "util_dead still in util.c"
+    else
+        ok "A5e the dead private helper is trimmed"
+    fi
+    mtime_of() {
+        if stat -c %Y "$1" 2>/dev/null; then :
+        else stat -f %m "$1" 2>/dev/null || echo 0; fi
+    }
+    touch -t 200001010000 "$hit/util.c"
+    before=$(mtime_of "$hit/util.c")
+    if ! "$ctast" build --outdir "$hit" -I "$proj" "$proj/main.ct" -o "$hit/prog" \
+            >"$work/hit1.log" 2>&1; then
+        bad "A5e default warm build" "$(tail -n 2 "$work/hit1.log")"
+    elif [ "$(mtime_of "$hit/util.c")" = "$before" ]; then
+        ok "A5e the trimmed unit is a cache hit on the next build"
+    else
+        bad "A5e the trimmed unit is a cache hit on the next build" \
+            "util.c was rewritten (key/digest mismatch)"
+    fi
 fi
 
 echo
