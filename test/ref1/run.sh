@@ -351,6 +351,17 @@ sys.exit(1 if bad else 0)
     fi
 }
 
+section_r31() {
+    echo "== R3-1 Expr: 70 fields split into <=20-field family hosts =="
+    # W3 caps every type at 20 fields (roadmap §3 R3-1). The fixture pins the
+    # split shape: nine expression-family hosts, one `ct_ExprSlices` record and
+    # all 70 baseline leaf fields preserved exactly once.
+    run "Expr split fixture (9 hosts + slices)" \
+        python3 test/ref1/check_expr_split.py
+    run "Expr <=20 fields" \
+        python3 tools/module_check.py --limits --fields 20 --type Expr
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -364,6 +375,7 @@ run_section() {
         R2-5) section_r25 ;;
         R2-7) section_r27 ;;
         R2-8) section_r28 ;;
+        R3-1) section_r31 ;;
         R3-2) section_r32 ;;
         all)
             section_r11
@@ -378,9 +390,10 @@ run_section() {
             section_r27
             section_r28
             section_r32
+            section_r31
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-2]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-2]\n' "$0" >&2
             exit 2
             ;;
     esac
