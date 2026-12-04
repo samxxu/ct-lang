@@ -8,7 +8,8 @@
 
 本批为**破坏性 MINOR**（D-037 的 ABI 方向 C），不是 patch；主要交付是
 [LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`）、
-[D-039](docs/decisions/D-039.md) 的字符串出口拆分与
+[LANG-52](issues/lang/lang-52-print-data-channel.md)（`verified`）与
+[D-039](docs/decisions/D-039.md) 的字符串出口拆分、
 生成 C 的 DCE 批次（[SH-133](issues/selfhost/sh133-emit-c-dead-code-elimination.md) /
 [SH-135](issues/selfhost/sh135-default-build-dead-code-elimination.md) /
 [TEST-31](issues/testing/test31-emit-size-budget.md) /

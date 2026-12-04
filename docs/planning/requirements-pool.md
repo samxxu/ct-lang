@@ -653,3 +653,44 @@ v0-PH-52 的 D52-6 指向本条。
 ### 来源
 
 用户 2026-12-04 实测与拍板（「这样编译出来一个这么大的文件，让使用者一看就要吓到了」；要求排在当前 phase、`1.3.0` 之前完成）+ 本仓实测（见 [SH-133](../../issues/selfhost/sh133-emit-c-dead-code-elimination.md) §2）。
+
+## REQ-STROUT-1 — 字符串出口必须区分数据通道与格式通道
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-STROUT-1` |
+| `what` | `Str` / `String` / `CharStr` 的 `print` / `println` 只写字节：接收者的 `ptr`/`len` 或 NUL 终止内容原样输出，`%`（含 `%n`）与内嵌 `\0` 都是数据，不经 `va_list`、不调用格式化 kernel；`println` 只在末尾补一个 `\n`。格式化必须显式使用 `printf(...)`：`char *` 直映射 C `printf`，`Str` / `String` 经长度感知的格式路径；`printf` 不自动换行。数据通道的生成 C 不得依赖 `ct_str_emit` / `ct_str_emit_cstr`。 |
+| `why` | 2026-12-04 所有者指出：`"hello".println()` 本应接近纯 C，却被 `ct_str_emit_cstr` 适配层承接；`println` 同时承担“写数据”和“格式化”两种语义，既让 hello 产物带上 shim，也让不可信文本存在格式串解释风险。拆开后，数据路径零 shim、`%`/`\0` 安全；格式解释变成显式 `printf` 的选择。 |
+| `priority` | **P1（用户可见的产物质量与安全边界；`1.3.0` 破坏性 MINOR 窗口）** |
+| `status` | `done`（`994b604ef`；[D-039](../decisions/D-039.md) 已定；LANG-30 / LANG-35 的格式化旧语义由本条取代，测试与文档已迁移） |
+| `owner` | REQ（口径）；ARCH（D-039 / §4.78）；DEV（Str/String/CharStr 与 shim）；VERIFY（字节/格式/负例）；REV（golden 与 release 签收） |
+| `last-touched` | 2026-12-04 |
+| `block` | 空（未阻塞；破坏性变更随 `1.3.0` 发布） |
+
+### 验收判据（可执行）
+
+统一夹具在 `test/ast/lang30_print/`、`test/ast/lang35_print.sh`、`test/ast/lang33_charstr.sh` 与 `test/ast/emit_size/`。
+
+| # | 判据 | 命令 / 锚点 |
+| --- | --- | --- |
+| A1 | `"hello".println()` 的生成 C 不再出现 `ct_str_emit_cstr` / `ct_str_emit`，`main` 直接调用 `fprintf` / `fputs` / `fwrite` 之一；运行输出 `hello\n` | `sh test/ast/lang30_print.sh` / `grep -c 'ct_str_emit'` = 0 |
+| A2 | `String msg = "Hello, Ct!"; msg.println();` 的 `println` 函数体是 `fwrite` + `fputc`，无 `va_start` / `va_list` / `ct_str_emit`；运行输出逐字节正确 | `sh test/ast/lang35_print.sh` 的 data 段；`hello_str` 运行断言 |
+| A3 | `Str` / `String` 的 `print` / `println` 对 `%`、`%n`、内嵌 `\0` 只写字节；`printf` 才解释格式 | `test/ast/lang35_print.sh` 的 data/format 对照 |
+| A4 | `CharStr.print` / `println` 映射 `fputs` / `fprintf`；`CharStr.printf` 映射 C `printf`，`NULL` 接收者为空串 | `sh test/ast/lang33_charstr.sh` 与 `lang35` 的 CharStr 段 |
+| A5 | `Str.printf` / `String.printf` 对字面量格式直接是 C `printf`；对长度感知接收者走一次 `ct_str_emit`，且不追加换行 | `lang35/data + printf split` 与 `lang30` 的 printf 断言 |
+| A6 | 删除 `ct_str_emit_cstr` / `ct_str_write_cstr` 后，树内无引用；`Str.shim.h` 仍保留 `ct_str_emit` 仅服务 `printf` 与模板 raw 段 | `grep -rn 'ct_str_emit_cstr\\|ct_str_write_cstr' lib test selfhost` 为空 |
+| A7 | 迁移完整：树内所有 `println(...)` 格式化调用改为 `printf(...)`，没有静默改语义；spec §4.78 / tutorial / idioms / stable-subset 已改写 | `check-docs` OK；`lang30` / `lang35` 绿 |
+| A8 | 体积与零 shim 回归：`hello_str --emit-c=single` ≤150 行且不含 `ct_str_emit`；`hello_lit` 不含格式化 kernel；`check-emit-size` 全绿 | `sh selfhost/check-emit-size.sh /tmp/emit-size`（37 checks） |
+| A9 | 全量门禁与发布：`check-ast` 关键项、`check-warnings`、docs、goldens、P85 语料哈希通过；`v1.3.0` release 含源码/二进制/校验和/签名 | `994b604ef`；`v1.3.0` tag；release 资产清单 |
+
+### 范围外
+
+- 不新增 `printlnf`；带换行的格式化用 `printf("...\\n", ...)`，API 面只保留 `printf`。
+- 不做编译期格式串类型校验；`printf` 仍是显式格式 API，格式串正确性由调用者与 C 编译器负责。
+- 不改变 `write` / `puts` 的兼容别名语义；它们与 `print` / `println` 同为数据通道。
+- 不保证 `--emit-c` 是稳定 C ABI；契约面仍走 `--lib`。
+- 不解决 `String` / `CharStr` 单元仍 `#include "Str.shim.h"` 的问题；该 include 是单元级组织（SH-134 条件项），不是 `println` 的格式化依赖。
+
+### 来源
+
+用户 2026-12-04 拍板（「Printf 的目标是没有任何代码作为 SHIM。也就是直接生成的是纯 C 代码。但是现在的 println 做不到啊，加了自己的 SHIM 实现。」）+ [D-039](../decisions/D-039.md) + 本仓实测（`hello_str` 636 → 117 行；`hello_lit` 21 行，`println` 走 `fprintf`）。
