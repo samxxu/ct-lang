@@ -4,12 +4,12 @@
     "errdefer": 5,
     "fixed_buf": 13,
     "global_state": 0,
-    "intern": 91,
+    "intern": 96,
     "match": 9,
     "snprintf": 13,
     "switch": 2,
-    "vec": 20,
-    "vec_op": 22
+    "vec": 30,
+    "vec_op": 23
   },
   "backend/lir": {
     "array_field": 44,
@@ -59,6 +59,18 @@
     "vec": 0,
     "vec_op": 0
   },
+  "build": {
+    "array_field": 14,
+    "errdefer": 0,
+    "fixed_buf": 10,
+    "global_state": 0,
+    "intern": 15,
+    "match": 0,
+    "snprintf": 7,
+    "switch": 0,
+    "vec": 6,
+    "vec_op": 0
+  },
   "frontend/lex": {
     "array_field": 0,
     "errdefer": 0,
@@ -69,18 +81,6 @@
     "snprintf": 0,
     "switch": 0,
     "vec": 0,
-    "vec_op": 0
-  },
-  "frontend/module": {
-    "array_field": 14,
-    "errdefer": 0,
-    "fixed_buf": 10,
-    "global_state": 0,
-    "intern": 15,
-    "match": 0,
-    "snprintf": 9,
-    "switch": 0,
-    "vec": 1,
     "vec_op": 0
   },
   "frontend/parse": {
@@ -130,6 +130,18 @@
     "switch": 0,
     "vec": 11,
     "vec_op": 7
+  },
+  "program": {
+    "array_field": 0,
+    "errdefer": 0,
+    "fixed_buf": 0,
+    "global_state": 0,
+    "intern": 0,
+    "match": 0,
+    "snprintf": 0,
+    "switch": 0,
+    "vec": 0,
+    "vec_op": 0
   },
   "runtime": {
     "array_field": 0,
