@@ -319,4 +319,4 @@ python3 tools/fn_size.py --check && python3 tools/fn_size.py --selftest
   尚未实现。W1 开工前由 R1-5 实现并附红证；未实现前本 spec 只是验收契约。
 - `types.tsv` 与 14 个 `module.toml` 是 W1 的交付物，不由本 spec 预造。
 - 代码行 86,477 是发布树口径；D1 的 86,422 已过时，J-4 重钉后由 VERIFY 复算并在 W1 报告里贴原值。
-- REF-1 不 bump；`v1-PH-4` 冻结但 1.4.0 保留，见 [REF-1 工作流 §5](ref1-workstream.md)。
+- REF-1 归 `v1-PH-3` 第三阶段，版本保持 1.3.1；不涉及 1.4.0/1.5.0，见 [REF-1 工作流](ref1-workstream.md)。

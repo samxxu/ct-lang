@@ -78,11 +78,10 @@
 
 ### 2.1 规则
 
-1. **REF-1 各波不 bump 版本**；版本只在 phase 收口（W6 → `不 bump`）移动一次。
+1. **REF-1 各波不 bump 版本**；REF-1 归 `v1-PH-3` 第三阶段，版本保持 `1.3.1`，W6 只判「G1 交付」。
 2. **同一批生成物不得并行**：发布窗口与 wave 若会改同一批 `.ct`/golden/seed，发布优先；
    wave 暂停新提交，发布会话收口后再继续。
-3. `1.4.0` **不发布**（`v1-PH-4` 冻结，范围已并入 `v1.3.1`）；`1.5.0` 是 REF-1 的唯一收口版本，
-   且不需要 V-1 版本偏离；`v1-PH-4` 冻结但 1.4.0 保留，不跳过。
+3. REF-1 不新增 phase、不 bump 版本；`v1-PH-4`/`v1-PH-5` 都不参与 REF-1，`1.4.0`/`1.5.0` 不涉及。
 4. `1.3.x` hotfix 在 REF-1 期间默认暂停；只有“线上 P0 且不触碰 wave 冻结文件”才允许，
    由 REQ 填矩阵行、EDITOR 签收、DEV 确认路径无交集后放行。
 5. 每次开工一个 wave 前，REQ 在矩阵对应行签字；未签字 = 禁止开工（R0 条文的执行口径）。
@@ -91,15 +90,15 @@
 
 图例：✅ 可并行（无同批产物）；⚠ 有条件并行（需 REQ/EDITOR 签字且路径无交集）；❌ 禁止。
 
-| REF-1 wave | `v1.3.1`（已发布） | `1.3.x` hotfix | `1.4.0` | `1.5.0` 收口 |
-| --- | --- | --- | --- | --- |
-| W0 治理（文档） | ✅ 已收口 | ✅ 只改文档，不动生成物 | — 不发布 | ❌ 未到收口 |
-| W1 P0 `program` | ✅ | ⚠ 不得触碰 `frontend/module`、`backend/emit`、`bootstrap/` | — | ❌ |
-| W2 P1 `source/lex/ast` | ✅ | ⚠ 不得触碰 `runtime/arena`、`frontend/lex`、seed | — | ❌ |
-| W3 P2 `grammar/semantics` | ✅ | ❌ 诊断/生成物面冲突，默认禁止 | — | ❌ |
-| W4 P3 `symbols/tir/diag` | ✅ | ⚠ 只允许不触碰 `frontend/sym`、`backend/tir`、`tool/diag` 的修复 | — | ❌ |
-| W5 P4 `emit/lir` | ✅ | ❌ 发射器/golden 面冲突，默认禁止 | — | ❌ |
-| W6 P5 收口 | ✅ | ❌ 收口冻结：不发 hotfix | — | ✅ 唯一收口窗口 |
+| REF-1 wave | 版本（保持 1.3.1） | `1.3.x` hotfix | G1 交付（不 bump） |
+| --- | --- | --- | --- |
+| W0 治理（文档） | ✅ 已收口 | ✅ 只改文档，不动生成物 | — |
+| W1 P0 `program` | ✅ | ⚠ 不得触碰 `frontend/module`、`backend/emit`、`bootstrap/` | — |
+| W2 P1 `source/lex/ast` | ✅ | ⚠ 不得触碰 `runtime/arena`、`frontend/lex`、seed | — |
+| W3 P2 `grammar/semantics` | ✅ | ❌ 诊断/生成物面冲突，默认禁止 | — |
+| W4 P3 `symbols/tir/diag` | ✅ | ⚠ 只允许不触碰 `frontend/sym`、`backend/tir`、`tool/diag` 的修复 | — |
+| W5 P4 `emit/lir` | ✅ | ❌ 发射器/golden 面冲突，默认禁止 | — |
+| W6 P5 收口 | ✅ | ❌ 收口冻结：不发 hotfix | ✅ 唯一收口窗口 |
 
 ### 2.3 冲突判定命令（放行前跑）
 
@@ -171,7 +170,6 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 - **W1 未决口径（2026-12-05）**：裸 `module_check --check --recursive` 仍报 8 条 pinned 环边（W3 债），W1 判绿用 `--baseline tools/ref1-module-baseline.tsv`；J-1 §2.2-3 的「无环」与卡面 E5-2 的裸命令需 EDITOR/REQ 确认口径，建议 W2 前补 decision（[报告 §10.4](ref1-w1-report.md)）。
 - **W2 复核（2026-12-05）**：REVIEW 独立复跑（[W2 报告 §11](ref1-w2-report.md)）：四类直读 8,746 → 2,895、`self->lex->` 与 `->arena->nodes[` 归零、`198 → 0`、`types.tsv` 224、REF-1 **56/0**、check-all 10 道、`check-seed` 102+104 两轮、goldens 4/4、sanitizer 711、D-044 203/203 逐文件、J-5 三件（goldens / 开销 / 真实 `git revert`）全部复现；红证按实际父提交复跑计数与报告一致。判定 **W2「P1 交付」REVIEW 通过**；报告 §2/§3 的 rebase 前旧 sha 按 §11.3 映射，§5 的 `check-docs OK` 在 `0c263f4b4` 实为红（2 处 `v1-PH-5` 死链），复核轮已修复并复绿。VERIFY/EDITOR/REQ 与用户补签未齐，**不得写 W2 收口**。
 - **W2 未决口径（2026-12-05，修复轮后）**：① D-040 D3「对外入口 `Lexer` ≤6 / `Arena` ≤5」实测生成头 `Lexer` 40、`Arena` 16（trait 6/8）；[D-045](../decisions/D-045.md) 已起草（proposed，**EDITOR/REQ 待签**），口径为“D3 计数是 G1 终局目标，W2 只判不透明”，未签前 W2 不得写 6/5 已达成；② 路线 §2.2「本波触及对象 ≤500」下，W2 机械改动了 6 个存量 >500 行函数（`emit_impls` 532、`em_expr_mcall` 660、`lw_expr_body` 891、`parse_type` 611、`parse_decl_node` 559、`run` 866），仍待 EDITOR/REQ 裁定；③ 新类型未消费边界已修：R2-7 的 one-past（`96d11b2e4`/`613eaf08f`）、R2-8 的 `ts_reset` 显式失败与 `ts_span` 的 `toktrunc`（`868ea60fd`/`33fc4aa18`），seed 随 R2-8 重钉（`ac101af03`，3 文件）；④ `module_check --two-instance` 是 W6/G1 目标、命令尚未实现；W2 由 `w2_lex.ct` 双实例覆盖，J-1 spec 已加 W2 注。
-- **V-1 deviation**：`1.4.0` 空位、`1.5.0` 收口见 [REF-1 卡 §5](ref1-workstream.md)；
-  未签前 W6 不得 bump `1.5.0`。
+- **版本**：REF-1 归 `v1-PH-3` 第三阶段，版本保持 `1.3.1`；W6 只判「G1 交付」，不 bump、不 tag。
 - **J-11 行**：W1–W6 每行开工前由 REQ 签；本文件只给矩阵与规则，不代签。W1 已实施，但本文件未见 W1 行独立签字记录，待 REQ 确认/补签。
 - **J-8 窗口**：`RW-W3-1`、`RW-W5-1` 等只在开窗时登记实际提交；本文件只给预期，不预填 sha。

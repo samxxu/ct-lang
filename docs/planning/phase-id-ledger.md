@@ -5,8 +5,8 @@ window: W2
 > 迁移：DOC-74 / DOC-83，裁定 [D-019](../decisions/D-019.md)；脚本 `tools/migrate-phase-ids.py`。
 > 版本列是 PN-2 的规范化映射 `v<M>.<n>.0`；已收口的历史 tag 保留原偏移，见 [version-legacy-offsets.tsv](version-legacy-offsets.tsv)，迁移不改任何版本号。
 > `battle/**`、历史 tag、历史提交信息与代码/测试字符串为原始证据，不在迁移范围（PN-5/PN-6）。
-> `v1-PH-5` 于 2026-12-05 撤销：REF-1 改为无 phase 维护工作流，不占号、不 bump。
-> `v1-PH-4` 仍冻结但**未撤销，1.4.0 保留，不跳过**。
+> `v1-PH-5` 于 2026-12-05 撤销：REF-1 归 `v1-PH-3` 第三阶段维护工作流，不新增 phase、不 bump。
+> `v1-PH-4` 仍冻结但未参与 REF-1；REF-1 不涉及 1.4.0/1.5.0。
 
 | 旧 ID | 新 ID | 旧路径 | 新路径 | 版本 | 状态 |
 | --- | --- | --- | --- | --- | --- |
