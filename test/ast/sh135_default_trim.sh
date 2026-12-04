@@ -119,6 +119,59 @@ else
     bad "A2 run: stdout 'Hello, Ct!', exit 0" "$(cat "$work/hello.err" 2>/dev/null | head -n 2 | tr '\n' ' ')"
 fi
 
+# ------------------------------------------------- A1b static prototype pairing
+# CI-18: the SH-133/135 keep set can trim a static definition while the
+# generated declaration survives. GCC reports the orphan as
+# "declared 'static' but never defined [-Wunused-function]" (clang does not),
+# so the field could only surface on ubuntu-gcc. A static function declaration
+# is legal only beside its definition in the same translation unit; a product
+# that keeps one without the other is broken regardless of compiler.
+dangling_static_protos() { # <dir> -> newline-separated `file: name` list
+    for f in "$1"/*.c; do
+        [ -f "$f" ] || continue
+        protos="$work/protos.tmp"
+        defs="$work/defs.tmp"
+        sed -nE 's/^static .*[ *]([A-Za-z_][A-Za-z0-9_]*)\([^;]*\);$/\1/p' "$f" \
+            | LC_ALL=C sort -u >"$protos"
+        sed -nE 's/^static .*[ *]([A-Za-z_][A-Za-z0-9_]*)\([^;]*\) *\{.*$/\1/p' "$f" \
+            | LC_ALL=C sort -u >"$defs"
+        comm -23 "$protos" "$defs" | sed "s|^|$(basename "$f"): |"
+    done
+}
+
+box_src="$root/examples/52_box_new/prog.ct"
+box_out="$work/box"
+if build_default "$box_src" "$box_out" "$work/box.bin" >/dev/null 2>&1; then
+    ok "A1b default build examples/52_box_new"
+    orphans=$(dangling_static_protos "$box_out")
+    if [ -z "$orphans" ]; then
+        ok "A1b default build has no static prototype without a definition"
+    else
+        bad "A1b default build keeps a static prototype without a definition" \
+            "$(printf '%s' "$orphans" | tr '\n' ' ')"
+    fi
+    got=$("$work/box.bin" 2>"$work/box.err") && [ "$got" = "4 4" ] \
+        && ok "A1b examples/52_box_new still prints '4 4'" \
+        || bad "A1b examples/52_box_new output changed" "$(cat "$work/box.err" 2>/dev/null | head -n 2 | tr '\n' ' ')"
+else
+    bad "A1b default build examples/52_box_new" "$(tail -n 3 "$work/build.log" | tr '\n' ' ')"
+fi
+
+box_emit="$work/box-emit"
+mkdir -p "$box_emit"
+if "$ctast" build --emit-c "$box_src" -o "$box_emit" >"$work/box-emit.log" 2>&1; then
+    ok "A1b --emit-c examples/52_box_new"
+    orphans=$(dangling_static_protos "$box_emit")
+    if [ -z "$orphans" ]; then
+        ok "A1b --emit-c has no static prototype without a definition"
+    else
+        bad "A1b --emit-c keeps a static prototype without a definition" \
+            "$(printf '%s' "$orphans" | tr '\n' ' ')"
+    fi
+else
+    bad "A1b --emit-c examples/52_box_new" "$(tail -n 3 "$work/box-emit.log" | tr '\n' ' ')"
+fi
+
 # ---------------------------------------------------------------- A3 cache
 toggle="$work/toggle.ct"
 write_toggle() { # <with-println: 1|0>
