@@ -174,8 +174,9 @@ check-sanitizers: OK (711 checks, no sanitizer report)
 
 - 一任务一提交：R2-2 `2c96ec6de`、R2-4 `f30729144`、R2-3 `fb13561a2`、
   R2-5 每叶 `fb24884e8`（Arena）/`1b530abb4`（Lexer）。
-- J-5 ③ 演练：`sh test/probes/j5_rollback.sh` 从 HEAD 归档、反向应用两片不透明提交，
-  重建后两头恢复完整布局且 `-Wall -Wextra` 编译通过。
+- J-5 ③ 演练：`sh test/probes/j5_rollback.sh` 在临时 git worktree 中对两片不透明提交
+  执行真实 `git revert -n`（只有 p88 live-pin 文档冲突，保留 HEAD 文档），重建后两头恢复
+  完整布局且 `-Wall -Wextra` 编译通过。
 - seed 与源提交同批回滚（D-044 §2.6）；只退 seed 会让 `check-seed` 红。
 
 ## 7 指标（before → after）
@@ -202,8 +203,8 @@ check-sanitizers: OK (711 checks, no sanitizer report)
 2. **调用开销探针**：`sh test/probes/j5_leaf_overhead.sh` 在两棵发射树上编译同一
    1,000 万次夹具（-O2，5 次取最小）：`lex_next` **2.768 → 2.724 ns/op（−1.6%）**，
    `arena_get` **0.438 → 0.437 ns/op**；≤3% 通过。
-3. **回滚路径**：`sh test/probes/j5_rollback.sh` 反向应用两片不透明提交后重建通过、
-   两头恢复布局；每叶单独提交。
+3. **回滚路径**：`sh test/probes/j5_rollback.sh` 在临时 worktree 里 `git revert` 两片不透明
+   提交（仅文档冲突保留 HEAD），重建通过、两头恢复布局；每叶单独提交。
 
 ## 9 未闭环（不得写成已签）
 
