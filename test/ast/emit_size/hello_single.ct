@@ -1,0 +1,12 @@
+/* LANG-53 S2 / E3-10: the compile-mode single product (`ct <file>
+ * --emit-c=single`) must be trimmed to the layer bodies and shim helpers the
+ * program reaches. `hello_str` is the owning-handle floor; a baseline v1.3.0
+ * compiler expanded every `static inline` helper of `Str.shim.h` and the whole
+ * live `Str` unit into the product (~1293 lines). The budget is 150 lines. */
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}

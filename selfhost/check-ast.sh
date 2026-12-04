@@ -9876,6 +9876,14 @@ else
     bad "lang53 S1 (U2 extern declarations)" \
         "$(grep -m3 'FAIL' "$work/lang53u2.err" | tr '\n' ' ')"
 fi
+# S2 / E3-10: the compile-mode single product carries only the layer bodies and
+# shim helpers the program reaches, within the signed-off 150-line budget.
+if bash test/ast/lang53_compile.sh "$work/ct-ast" >"$work/lang53c.out" 2>"$work/lang53c.err"; then
+    ok "lang53 S2: $(tail -n 1 "$work/lang53c.out")"
+else
+    bad "lang53 S2 (compile-mode single trim)" \
+        "$(grep -m3 'FAIL' "$work/lang53c.err" | tr '\n' ' ')"
+fi
 
 echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
