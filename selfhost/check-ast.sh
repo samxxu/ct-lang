@@ -9893,6 +9893,15 @@ else
     bad "lang53 S3 (user-unit DCE)" \
         "$(grep -m3 'FAIL' "$work/lang53d.err" | tr '\n' ' ')"
 fi
+# S4 / E3-12: the keep-set digest enters the cache key; adding/removing a
+# `println` keeps an incremental build byte-identical to a clean one, and the
+# default build cannot reuse an `--emit-c` unit (or the reverse).
+if bash test/ast/lang53_cache.sh "$work/ct-ast" >"$work/lang53k.out" 2>"$work/lang53k.err"; then
+    ok "lang53 S4: $(tail -n 1 "$work/lang53k.out")"
+else
+    bad "lang53 S4 (cache keep-set digest)" \
+        "$(grep -m3 'FAIL' "$work/lang53k.err" | tr '\n' ' ')"
+fi
 
 echo
 echo "== summary: $pass passed, $fail failed, $skipped skipped =="
