@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1622 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49169 emitted_after=127487 io_cap=2048
+     emitted_before=49169 emitted_after=127515 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -479,6 +479,12 @@
       127359 -> 127487（+128，仅编译器自身源码；`--emit-c` 产物不变，
       裁剪只作用于默认构建的内置层）；用户语料、25 goldens、自举两轮与
       seed 两轮不变，切片清单仍为 76)
+     (SH-136 后复测：`ct_spell_plan_add_mappro` 的可达性行由
+      `int reach[MAX_UNITS]` 改为按 `nunits` 分配的 `calloc` 堆块，去重行
+      由 `char seen[64][256]` 改为按实际行数增长的指针表（64 行后不再去重、
+      超长行被截断记忆两处一并修）；`Module.h.ct` +57 行，发射 C
+      127487 -> 127515（+28，仅编译器自身源码；用户语料、25 goldens、
+      自举两轮与 seed 两轮不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单

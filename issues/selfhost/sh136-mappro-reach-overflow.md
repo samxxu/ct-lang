@@ -164,7 +164,77 @@ SUMMARY: AddressSanitizer: stack-buffer-overflow in ct_spell_plan_add_mappro
 
 test 提交只含夹具、sanitizer 门禁挂点与本条红证；实现提交随后转绿。
 
-## 7 DEV 处置（实现提交，待填）
+## 7 绿证（DEV，实现提交）
+
+`baseline: a1f2d30ce`；红证父提交 `b6254dc1f`。实现位置：
+[`Module.h.ct`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1381) 的
+`ct_spell_plan_add_mappro`：
+
+- `reach`：`int *` + `calloc(self->nunits, sizeof(*reach))`；分配失败走
+  `self->fail("out of memory")`。两处 `lmod_spell_add < 0` 与成功返回都先
+  `free(reach)`，没有一条错误路径漏放。
+- `seen`：`const char **` 指针表，初值 8 行、满时 `realloc` 倍增；N_PP 行
+  直接指向 interned 文本，shim 行由 `ct_scratch_fmt` 生成，全文 `strcmp`
+  去重。两处 `lmod_spell_add` 失败与两处分配失败都同时释放 `seen` / `reach`。
+- 闭包遍历、io mask、首次出现优先的顺序与输出行集合不变；只是去掉了
+  `MAX_UNITS=64`、`seen[64]`、255 字节这三个与语言无关的上限。
+- `bootstrap/ct-ast` 与 `MANIFEST.sha256` 由 `selfhost/gen-seed.sh` 用上一版
+  冻结 seed 重新生成，未手改；`docs/history/p88_metrics.md` 的 live pin
+  127487 -> 127515。
+
+验证（新 seed 构建 ASan/UBSan ct-ast；全程独立 TMPDIR）：
+
+```console
+$ CC=clang CFLAGS="-Wall -Wextra -std=c99 -fsanitize=address,undefined -fno-omit-frame-pointer" \
+      sh selfhost/seed-ct.sh build .temp/reachfix/work/ct-asan-new
+$ ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+      bash test/ast/sh136_reach_overflow.sh .temp/reachfix/work/ct-asan-new
+ok   A: 70-unit build: exit 0, no sanitizer report
+ok   A: unit table grew past MAX_UNITS (71 user .c files, need >= 70)
+ok   A: the last unit (u69) produced its .c
+ok   B: map-prologue fixture: exit 0, no sanitizer report
+ok   B: a repeated long line is emitted once (seen remembers the full line)
+ok   B: the long sibling line with a shared 255-byte prefix survives
+ok   B: a line past the 64th distinct entry is still deduped
+ok   B: all 70 distinct macros are emitted once
+ok   B: a duplicate include is emitted once
+sh136-reach-overflow: OK (9 checks)                # exit 0
+
+$ ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+      .temp/reachfix/work/ct-asan-new build --emit-c -I selfhost/ct-ast \
+      selfhost/ct-ast/main.ct -o .temp/reachfix/work/selfhost-emit
+$ echo $?
+0                                                  # 95 .c, sane
+$ diff -r -q -x .ctcache bootstrap/ct-ast .temp/reachfix/work/selfhost-emit
+# 空：seed 与自举发射逐字节一致
+
+$ bash selfhost/check-seed.sh
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+
+$ bash selfhost/check-all.sh
+  check-ast: summary: 1839 passed, 0 failed, 6 skipped
+  check-warnings: 710 ok, 0 failed
+  check-semantics: OK (24 assertions)
+  check-goldens-ast: 25/25
+  check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+  security probes: 10 PASS, 0 EXPECTED-FAIL
+  check-emit-size: OK (37 checks)
+  lib-contract: OK (27 checks)
+  check-all: OK (10 hard gates green)              # exit 0
+
+$ bash selfhost/check-sanitizers.sh
+  ok    SH-136: 70-unit build, reachability row in bounds
+  check-sanitizers: OK (710 checks, no sanitizer report)   # exit 0
+
+$ bash test/ast/p88_metrics.sh .temp/reachfix/work/ct-ast
+  p88metrics: emitted C 49169 -> 127515
+  p88metrics: 9 passed, 0 failed
+
+$ grep -n 'CTC_VERSION "' selfhost/ct-ast/main.ct
+57:#define CTC_VERSION "1.2.6"
+```
+
+版本仍 `1.2.6`；未 push、未 tag。SH-136 状态仍 `open`，等 REV 复核。
 
 ## 8 范围外
 
