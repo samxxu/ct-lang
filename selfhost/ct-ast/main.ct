@@ -98,14 +98,14 @@ int main(int argc, char **argv)
        name `-v` and the usage lines print) and the version (the banner and the
        cache key). */
     m = frontend::module::module_get();
-    m->prog = "ct-ast";
-    m->line_force = -1;
-    m->std_flag = "-std=c99";
-    m->version = CTC_VERSION;
+    m->opts.prog = "ct-ast";
+    m->opts.line_force = -1;
+    m->opts.std_flag = "-std=c99";
+    m->opts.version = CTC_VERSION;
     /* the parser (frontend::parse) reads the same collaborators; bind it once
        they are all in place so its own support object is wired too */
     p = frontend::parse::parse_get();
-    frontend::parse::ct_parse_bind(arena, lex, sym, ty, mem, &m->build_mode, &m->check_mode);
+    frontend::parse::ct_parse_bind(arena, lex, sym, ty, mem, &m->program.build_mode, &m->opts.check_mode);
     /* S1a-0 C1: the map table grows while parsing, so both the type pass and
        the emitter hold the parser's slot rather than a snapshot pointer. */
     ty->maps = &p->maps;
@@ -116,16 +116,16 @@ int main(int argc, char **argv)
 
     base = main_last_slash(argv[0]);
     base = base ? base + 1 : argv[0];
-    if (main_eq(base, "ct")) m->prog = "ct";
-    else if (main_eq(base, "ctc")) m->prog = "ctc";
+    if (main_eq(base, "ct")) m->opts.prog = "ct";
+    else if (main_eq(base, "ctc")) m->opts.prog = "ctc";
     /* the emitter (backend::emit) reads the same collaborators, the module
        tables, the options and the version; `out`/`path` follow through the
        setters as the driver re-points them. Bind after the entry-name branch
        because `prog` is part of the wired state. */
-    backend::emit::ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, &m->outdir, m->prog);
-    backend::emit::ct_emit_bind_layout(&m->emit_layout);
-    backend::emit::ct_emit_bind_tables(m->units, &m->nunits, &p->maps, &p->nmaps, &p->calls, &p->ncalls, &m->build_mode, &m->line_mode, &m->runtime_checks, &m->abi_mode, &m->lib_root, m->abi_exports, &m->abi_n);
-    backend::emit::ct_emit_bind_flags(&m->freestanding, m->alloc_map, &p->slice_used);
+    backend::emit::ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, &m->program.outdir, m->opts.prog);
+    backend::emit::ct_emit_bind_layout(&m->opts.emit_layout);
+    backend::emit::ct_emit_bind_tables(m->program.unit_table.units, &m->program.unit_table.nunits, &p->maps, &p->nmaps, &p->calls, &p->ncalls, &m->program.build_mode, &m->opts.line_mode, &m->opts.runtime_checks, &m->opts.abi_mode, &m->opts.lib_root, m->opts.abi_exports, &m->opts.abi_n);
+    backend::emit::ct_emit_bind_flags(&m->opts.freestanding, m->opts.alloc_map, &p->slice_used);
     backend::emit::ct_emit_bind_parse(&p->nparams, p->pend_fields, &p->npend);
     /* the compile-mode driver (tool::driver) holds the output sink and the
        collaborators of one run; bind it once they are all in place. */
@@ -137,34 +137,34 @@ int main(int argc, char **argv)
        other spelling is a usage error, never a compile run. */
     if (argc > 1 && main_eq(argv[1], "index")) {
         if (argc > 2 && main_eq(argv[2], "verify"))
-            return tool::pkg::ct_index_verify(argc - 3, argv + 3, m->prog, CTC_VERSION);
+            return tool::pkg::ct_index_verify(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
         if (argc > 2 && main_eq(argv[2], "refresh"))
-            return tool::pkg::ct_index_refresh(argc - 3, argv + 3, m->prog, CTC_VERSION);
+            return tool::pkg::ct_index_refresh(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
         if (argc == 2 || (argc == 3 && (main_eq(argv[2], "-h")
                                         || main_eq(argv[2], "--help")))) {
-            printf("usage: %s index verify [<file>] [--json] [-q]\n", m->prog);
+            printf("usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
             printf("  read-only: check all rows (file: <file> > CT_INDEX > $CT_HOME/index/index)\n");
-            printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", m->prog);
+            printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
             printf("  rebuild six-field rows from local package trees; no network\n");
             return argc == 2 ? 2 : 0;
         }
-        fprintf(stderr, "%s: unknown index subcommand '%s'\n", m->prog, argv[2]);
-        fprintf(stderr, "usage: %s index verify [<file>] [--json] [-q]\n", m->prog);
-        fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", m->prog);
+        fprintf(stderr, "%s: unknown index subcommand '%s'\n", m->opts.prog, argv[2]);
+        fprintf(stderr, "usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
+        fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
         return 2;
     }
     if (argc > 1 && main_eq(argv[1], "get"))
-        return tool::pkg::ct_pkg_get(argc - 2, argv + 2, m->prog, CTC_VERSION);
+        return tool::pkg::ct_pkg_get(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "install"))
-        return tool::pkg::ct_pkg_install(argc - 2, argv + 2, m->prog, CTC_VERSION);
+        return tool::pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "update"))
-        return tool::pkg::ct_pkg_update(argc - 2, argv + 2, m->prog, CTC_VERSION);
+        return tool::pkg::ct_pkg_update(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "verify"))
-        return tool::pkg::ct_pkg_verify(argc - 2, argv + 2, m->prog, CTC_VERSION);
+        return tool::pkg::ct_pkg_verify(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "migrate"))
-        return tool::pkg::ct_pkg_migrate(argc - 2, argv + 2, m->prog, CTC_VERSION);
+        return tool::pkg::ct_pkg_migrate(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "pkg"))
-        return tool::pkg::ct_pkg_install(argc - 2, argv + 2, m->prog, CTC_VERSION);
+        return tool::pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     {
         int rc = tool::driver::ct_driver_run(argc, argv);
         /* S1a-0 C2g: the run's --cflags/--ldflags accumulators.

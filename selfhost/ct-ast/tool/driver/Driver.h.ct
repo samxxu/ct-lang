@@ -199,7 +199,7 @@ impl DriverOps for Driver {
            put `<stdio.h>` and the `Str` unit's `malloc` calls into a product
            that must link under `-nostdlib`; build mode already prunes, so the
            two modes disagreed. */
-        if (self->m->freestanding) return -1;
+        if (self->m->opts.freestanding) return -1;
         head = -1;
         {
             FILE *fi = fopen(in, "r");
@@ -427,13 +427,13 @@ impl DriverOps for Driver {
 
         in = NULL;
         out = NULL;
-        self->m->check_mode = 0;
+        self->m->opts.check_mode = 0;
         self->p->types_mode = 0;
         /* SH-115 + v1-PH-1 S3: `ct build` defaults to `--check-level=error`;
            `ct check` keeps its own opt-in (`--types`). The build branch below
            sets the default before it parses the flag, so `--check-level=off`
            remains the silent escape hatch and restores the pre-SH-115 build. */
-        self->m->types_level = 0;
+        self->m->opts.types_level = 0;
         /* S7 REQ-TYPE-1: the default-path class gate is per run. `build` and
            `check --types` leave it at 0 and keep their own severity; the
            compile branch below raises it. */
@@ -480,7 +480,7 @@ impl DriverOps for Driver {
                `error`. The flag loop below overrides it for `off` / `warn` /
                `error`; `ct check` never enters this branch with its own
                inputs, so its opt-in `--types` behaviour is unchanged. */
-            self->m->types_level = 2;
+            self->m->opts.types_level = 2;
             /* S2: `build` reads ./ct.lock and the roots become explicit `-I`
                entries after the user's own flags. `--locked` is consumed here
                because `build_main` has no concept of strictness. */
@@ -538,7 +538,7 @@ impl DriverOps for Driver {
                         fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
                         return 1;
                     }
-                    self->m->types_level = lv;
+                    self->m->opts.types_level = lv;
                     continue;
                 }
                 if (bi >= 250) {
@@ -567,9 +567,9 @@ impl DriverOps for Driver {
                 int ai = 2;
                 const char *inp = NULL;
                 for (ai = 2; ai < argc; ai++)
-                    if (strcmp(argv[ai], "--diag-codes") == 0) self->m->diag_codes = 1;
+                    if (strcmp(argv[ai], "--diag-codes") == 0) self->m->opts.diag_codes = 1;
                 ai = 2;
-                self->m->check_mode = 1;
+                self->m->opts.check_mode = 1;
                 tool::diag::ct_diag_set_strict(1);
                 while (ai < argc && argv[ai][0] == '-') ai++;
                 if (ai < argc) inp = argv[ai];
@@ -587,7 +587,7 @@ impl DriverOps for Driver {
                         barg[bi++] = (char *)"-I";
                         barg[bi++] = dir;
                     }
-                    if (self->m->diag_codes) barg[bi++] = (char *)"--diag-codes";
+                    if (self->m->opts.diag_codes) barg[bi++] = (char *)"--diag-codes";
                     barg[bi] = 0;
                     backend::emit::ct_emit_set_no_write(1);
                     {
@@ -611,12 +611,12 @@ impl DriverOps for Driver {
            may downgrade it to `warn` or turn it `off`. `ct check` never
            reaches here with `check_mode == 0`, so its `--types` opt-in is
            untouched. */
-        if (self->m->check_mode == 0)
+        if (self->m->opts.check_mode == 0)
             tool::diag::ct_diag_set_types_class(7, 2);
-        self->m->build_mode = 0;
-        self->m->line_mode = 0;
-        self->m->line_force = -1;
-        self->m->have_map = 0;
+        self->m->program.build_mode = 0;
+        self->m->opts.line_mode = 0;
+        self->m->opts.line_force = -1;
+        self->m->program.have_map = 0;
         for (i = 1; i < argc; i++) {
             if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
                 printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n"
@@ -636,27 +636,27 @@ impl DriverOps for Driver {
                        "       %s migrate\n"
                        "       %s update\n"
                        "       %s pkg check <dir>\n",
-                       self->m->prog, self->m->prog, self->m->prog, self->m->prog,
-                       self->m->prog, self->m->prog, self->m->prog, self->m->prog,
-                       self->m->prog);
+                       self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog,
+                       self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog,
+                       self->m->opts.prog);
                 return 0;
             }
             if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) {
-                printf("%s v%s\n", self->m->prog, self->version);
+                printf("%s v%s\n", self->m->opts.prog, self->version);
                 return 0;
             }
             if (strcmp(argv[i], "--diag-codes") == 0) {
-                self->m->diag_codes = 1;
+                self->m->opts.diag_codes = 1;
                 continue;
             }
             if (strncmp(argv[i], "--diagnostics=", 14) == 0) {
                 const char *v = argv[i] + 14;
                 if (strcmp(v, "json") == 0) {
-                    self->m->diag_json = 1;
+                    self->m->opts.diag_json = 1;
                     continue;
                 }
                 if (strcmp(v, "text") == 0) {
-                    self->m->diag_json = 0;
+                    self->m->opts.diag_json = 0;
                     continue;
                 }
                 fprintf(stderr, "ctc: unknown diagnostics format '%s'\n", v);
@@ -665,30 +665,30 @@ impl DriverOps for Driver {
             if (strncmp(argv[i], "--std=", 6) == 0) {
                 const char *v = argv[i] + 6;
                 if (strcmp(v, "c99") == 0) {
-                    self->m->std_flag = "-std=c99";
+                    self->m->opts.std_flag = "-std=c99";
                     continue;
                 }
                 if (strcmp(v, "gnu99") == 0) {
-                    self->m->std_flag = "-std=gnu99";
+                    self->m->opts.std_flag = "-std=gnu99";
                     continue;
                 }
                 if (strcmp(v, "c11") == 0) {
-                    self->m->std_flag = "-std=c11";
+                    self->m->opts.std_flag = "-std=c11";
                     continue;
                 }
                 fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
                 return 1;
             }
             if (strcmp(argv[i], "--emit-c") == 0) {
-                self->m->emit_c = 1;   /* compile mode already emits only C */
-                self->m->emit_layout = 2;
+                self->m->opts.emit_c = 1;   /* compile mode already emits only C */
+                self->m->opts.emit_layout = 2;
                 continue;
             }
             if (strncmp(argv[i], "--emit-c=", 9) == 0) {
                 const char *v = argv[i] + 9;
                 if (strcmp(v, "single") == 0) {
-                    self->m->emit_c = 1;
-                    self->m->emit_layout = 2;
+                    self->m->opts.emit_c = 1;
+                    self->m->opts.emit_layout = 2;
                     continue;
                 }
                 if (strcmp(v, "multi") == 0) {
@@ -724,29 +724,29 @@ impl DriverOps for Driver {
                constructor and the implicit heap; --alloc names the target's
                allocator so heap-owning values stop pulling libc. */
             if (strcmp(argv[i], "--freestanding") == 0) {
-                self->m->freestanding = 1;
+                self->m->opts.freestanding = 1;
                 continue;
             }
             if (strcmp(argv[i], "--allow-c-boundary") == 0) {
-                self->m->c_boundary = 0;
+                self->m->opts.c_boundary = 0;
                 continue;
             }
             if (strcmp(argv[i], "--show-c-boundary") == 0) {
-                self->m->show_c_boundary = 1;
+                self->m->opts.show_c_boundary = 1;
                 continue;
             }
             if (strcmp(argv[i], "--show-io-headers") == 0) {
-                self->m->show_io_headers = 1;
+                self->m->opts.show_io_headers = 1;
                 continue;
             }
             if (strncmp(argv[i], "--c-boundary=", 13) == 0) {
                 const char *v = argv[i] + 13;
                 if (strcmp(v, "strict") == 0) {
-                    self->m->c_boundary = 1;
+                    self->m->opts.c_boundary = 1;
                     continue;
                 }
                 if (strcmp(v, "allow") == 0) {
-                    self->m->c_boundary = 0;
+                    self->m->opts.c_boundary = 0;
                     continue;
                 }
                 fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
@@ -758,8 +758,8 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 i++;
-                if (snprintf(self->m->alloc_map, sizeof self->m->alloc_map, "%s", argv[i])
-                        >= (int)sizeof self->m->alloc_map) {
+                if (snprintf(self->m->opts.alloc_map, sizeof self->m->opts.alloc_map, "%s", argv[i])
+                        >= (int)sizeof self->m->opts.alloc_map) {
                     fprintf(stderr, "ctc: --alloc value is too long\n");
                     return 1;
                 }
@@ -802,7 +802,7 @@ impl DriverOps for Driver {
                accepted here so `ct check --semantics` is a valid spelling. */
             if (strcmp(argv[i], "--semantics") == 0) {
                 /* PH-70: 2 = check + flow/semantic findings; 1 = plain check. */
-                self->m->check_mode = 2;
+                self->m->opts.check_mode = 2;
                 continue;
             }
             if (strcmp(argv[i], "--outdir") == 0) {
@@ -811,7 +811,7 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 i++;
-                self->m->outdir_opt = argv[i];
+                self->m->opts.outdir_opt = argv[i];
                 continue;
             }
             if (strcmp(argv[i], "--cc") == 0) {
@@ -820,7 +820,7 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 i++;
-                self->m->cc = argv[i];
+                self->m->opts.cc = argv[i];
                 continue;
             }
             if (strcmp(argv[i], "--cflags") == 0 || strcmp(argv[i], "--ldflags") == 0) {
@@ -833,11 +833,11 @@ impl DriverOps for Driver {
                 char **fp;
                 int *fcap;
                 if (is_cf) {
-                    fp = &self->m->cflags;
-                    fcap = &self->m->cflagscap;
+                    fp = &self->m->opts.cflags;
+                    fcap = &self->m->opts.cflagscap;
                 } else {
-                    fp = &self->m->ldflags;
-                    fcap = &self->m->ldflagscap;
+                    fp = &self->m->opts.ldflags;
+                    fcap = &self->m->opts.ldflagscap;
                 }
                 if (frontend::module::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
                     fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
@@ -856,18 +856,18 @@ impl DriverOps for Driver {
                    parity with `build`. */
                 fprintf(stderr, "ctc: warning: -I is ignored by %s mode; "
                                 "imports require 'ct build'\n",
-                        self->m->check_mode ? "check" : "compile");
+                        self->m->opts.check_mode ? "check" : "compile");
                 i++;
                 continue;
             }
             if (strcmp(argv[i], "--line") == 0) {
-                self->m->line_mode = 1;
-                self->m->line_force = 1;
+                self->m->opts.line_mode = 1;
+                self->m->opts.line_force = 1;
                 continue;
             }
             if (strcmp(argv[i], "--no-line") == 0) {
-                self->m->line_mode = 0;
-                self->m->line_force = 0;
+                self->m->opts.line_mode = 0;
+                self->m->opts.line_force = 0;
                 continue;
             }
             if (strcmp(argv[i], "--emit-map") == 0) {
@@ -876,8 +876,8 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 i++;
-                self->m->map_path = tool::sh::ct_scratch_dup(argv[i]);
-                self->m->have_map = 1;
+                self->m->program.map_path = tool::sh::ct_scratch_dup(argv[i]);
+                self->m->program.have_map = 1;
                 continue;
             }
             if (strcmp(argv[i], "--emit-model") == 0) {
@@ -886,8 +886,8 @@ impl DriverOps for Driver {
                     return 1;
                 }
                 i++;
-                self->m->model_path = tool::sh::ct_scratch_dup(argv[i]);
-                self->m->have_model = 1;
+                self->m->program.model_path = tool::sh::ct_scratch_dup(argv[i]);
+                self->m->program.have_model = 1;
                 continue;
             }
             if (strcmp(argv[i], "-o") == 0) {
@@ -910,39 +910,39 @@ impl DriverOps for Driver {
             in = argv[i];
         }
         if (!in) {
-            fprintf(stderr, "usage: %s <input.ct> [-o <output.c>]\n", self->m->prog);
+            fprintf(stderr, "usage: %s <input.ct> [-o <output.c>]\n", self->m->opts.prog);
             return 1;
         }
         /* compile mode resolves no imports, so a mapping unit has no consumer
            and no output; it is a `build`-only input. `ct check` (19.4) writes
            nothing by design, so a `.m.ct` unit is a perfectly good input there
            -- its declarations and default bodies are what gets checked. */
-        if (!self->m->check_mode) {
+        if (!self->m->opts.check_mode) {
             size_t pl = strlen(in);
             if (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) {
                 fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit%s\n",
-                        self->m->diag_codes ? " [E-DRIVER-003]" : "");
+                        self->m->opts.diag_codes ? " [E-DRIVER-003]" : "");
                 return 1;
             }
         }
         /* `ct check` resolves no output path at all: it never opens a file, so
            asking for one could only fail on a path it does not need (SH-49). */
-        if (!out && !self->m->check_mode) {
+        if (!out && !self->m->opts.check_mode) {
             if (self->default_output(in, &out) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
         }
 
-        if (self->m->show_c_boundary) {
+        if (self->m->opts.show_c_boundary) {
             printf("%s\n", self->m->c_boundary_for(in) ? "strict" : "allow");
             return 0;
         }
         self->m->path = in;
         /* LANG-10 7b: a parse failure follows the chosen diagnostics channel
            (compile/check -> stdout). Set before any lexer/parser call. */
-        frontend::parse::ct_parse_set_json(self->m->diag_json, 0, self->m->diag_codes);
-        tool::diag::ct_diag_set_codes(self->m->diag_codes);
+        frontend::parse::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
+        tool::diag::ct_diag_set_codes(self->m->opts.diag_codes);
         self->mem->path = self->m->path;
         self->sym->path = self->mem->path;
         backend::emit::ct_emit_set_path(self->m->path);
@@ -1080,7 +1080,7 @@ impl DriverOps for Driver {
             backend::emit::ct_emit_set_user_node_start(self->arena->nnode);
             fn_start = self->sym->nfunc;
             prog = frontend::parse::ct_parse_program();
-            if (prog >= 0 && self->m->freestanding) {
+            if (prog >= 0 && self->m->opts.freestanding) {
                 const char *iofn = self->m->io_first_name(io_from);
                 /* Let the heap diagnostic win when the program also uses the
                    allocator: "pass --alloc" is the first thing to fix there. */
@@ -1095,7 +1095,7 @@ impl DriverOps for Driver {
                     return 1;
                 }
             }
-            if (prog >= 0 && self->m->show_io_headers) {
+            if (prog >= 0 && self->m->opts.show_io_headers) {
                 int mask = self->m->io_header_mask_tail(io_from);
                 if (mask & 1) printf("stdio.h\n");
                 if (mask & 2) printf("wchar.h\n");
@@ -1130,8 +1130,8 @@ impl DriverOps for Driver {
            flush. */
         if (self->m->cycle_check() != 0)
             return frontend::parse::ct_parse_report();
-        if (!self->m->check_mode && tool::diag::ct_diag_leaks_failed()) {
-            tool::diag::ct_diag_emit(self->m->diag_json, 0);
+        if (!self->m->opts.check_mode && tool::diag::ct_diag_leaks_failed()) {
+            tool::diag::ct_diag_emit(self->m->opts.diag_json, 0);
             return 1;
         }
         /* REQ-MEM-2 S7-c: the single-unit paths (`ct check`, and a build that
@@ -1143,7 +1143,7 @@ impl DriverOps for Driver {
             /* `compile` / `check` are always strict here; the `warn`/`off`
                levels belong to the multi-unit build path in `Module`. */
             if (frontend::parse::mem2_finish_unit(self->arena, self->sym,
-                    fn_start, self->sym->nfunc, 1, self->m->types_level, in) != 0) {
+                    fn_start, self->sym->nfunc, 1, self->m->opts.types_level, in) != 0) {
                 if (tool::diag::ct_diag_nsem())
                     fprintf(stderr, "ctc: %d error(s) generated\n",
                             tool::diag::ct_diag_nsem());
@@ -1154,8 +1154,8 @@ impl DriverOps for Driver {
         /* `ct check` (19.4): the semantic findings are this entry's output and
            its exit code -- 1 when any was reported, 0 when clean. Nothing is
            emitted, so compile and build artifacts cannot change. */
-        if (self->m->check_mode) {
-            if (tool::diag::ct_diag_emit(self->m->diag_json, 0) != 0) return 1;
+        if (self->m->opts.check_mode) {
+            if (tool::diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
             if (tool::diag::ct_diag_nwarn() > 0) return 1;
             return 0;
         }
@@ -1164,10 +1164,10 @@ impl DriverOps for Driver {
            map/model/abi/line/freestanding special mode -- those shells are
            still emitter-owned -- and `--ir=off` / `CT_LIR=0` stay the oracle.
            An explicit `--ir=` / CT_LIR always wins in `ct_lir_default_compile`. */
-        if (!self->m->line_mode && !self->m->have_map && !self->m->have_model
-            && !self->m->abi_mode && !self->p->unit_is_hdr
-            && !self->p->unit_is_map && !self->m->freestanding
-            && !self->m->alloc_map[0] && !self->m->runtime_checks)
+        if (!self->m->opts.line_mode && !self->m->program.have_map && !self->m->program.have_model
+            && !self->m->opts.abi_mode && !self->p->unit_is_hdr
+            && !self->p->unit_is_map && !self->m->opts.freestanding
+            && !self->m->opts.alloc_map[0] && !self->m->opts.runtime_checks)
             backend::lir::ct_lir_default_compile();
         /* S1b-S1: the TIR shadow (CT_TIR=1) is built and V1-V4 verified here,
            before the output file is opened; a failure leaves no `.c`.
@@ -1199,16 +1199,16 @@ impl DriverOps for Driver {
            `--emit-model`, `--line`, abi, `.h.ct` / `.m.ct` inputs) gets the
            byte-identical output it had before. */
         {
-            int do_trim = self->m->emit_c && self->m->emit_layout == 2
-                          && !self->m->have_map && !self->m->have_model
-                          && !self->m->abi_mode && !self->m->line_mode
+            int do_trim = self->m->opts.emit_c && self->m->opts.emit_layout == 2
+                          && !self->m->program.have_map && !self->m->program.have_model
+                          && !self->m->opts.abi_mode && !self->m->opts.line_mode
                           && !self->p->unit_is_hdr && !self->p->unit_is_map;
             backend::emit::ct_emit_set_self_trim(do_trim);
         }
         f = fopen(out, "w");
         if (!f) {
             fprintf(stderr, "ctc: cannot write '%s'%s\n", out,
-                    self->m->diag_codes ? " [E-DRIVER-004]" : "");
+                    self->m->opts.diag_codes ? " [E-DRIVER-004]" : "");
             return 1;
         }
         self->out = f;
@@ -1224,7 +1224,7 @@ impl DriverOps for Driver {
         {
             int mask = self->m->io_header_mask_tail(io_from);
             int adn = 0;
-            if (self->m->freestanding) mask = 0;
+            if (self->m->opts.freestanding) mask = 0;
             backend::emit::ct_emit_bind_io_mask(mask);
             if (mask & 1) fputs("#include <stdio.h>\n", self->out);
             if (mask & 2) fputs("#include <wchar.h>\n", self->out);
@@ -1232,7 +1232,7 @@ impl DriverOps for Driver {
             frontend::sym::ct_adts(&adn);
             if (adn > 0) fputs("#include <stddef.h>\n", self->out);
         }
-        if (self->m->line_mode) fprintf(self->out, "#line 1 \"%s\"\n",
+        if (self->m->opts.line_mode) fprintf(self->out, "#line 1 \"%s\"\n",
                                         tool::sh::ct_stable_path(self->m->path));
         /* S1b-S2b: the body seam. The program shell (banner, declarations,
            prototypes, generated glue) stays with the emitter; a function body
@@ -1240,8 +1240,8 @@ impl DriverOps for Driver {
            switch can therefore only change the bytes of a body LIR owns, and
            `test/ir/run.sh` compares those bytes with the unswitched path. */
         if (backend::lir::ct_lir_on() && backend::lir::ct_lir_emit_on()
-            && !self->m->line_mode && !self->m->have_map
-            && !self->m->have_model && !self->m->abi_mode
+            && !self->m->opts.line_mode && !self->m->program.have_map
+            && !self->m->program.have_model && !self->m->opts.abi_mode
             && !self->p->unit_is_hdr && !self->p->unit_is_map) {
             backend::emit::ct_emit_set_body_hook(drv_lir_body);
         }
@@ -1254,7 +1254,7 @@ impl DriverOps for Driver {
         }
         if (fclose(f) != 0) {
             fprintf(stderr, "ctc: cannot write '%s'%s\n", out,
-                    self->m->diag_codes ? " [E-DRIVER-004]" : "");
+                    self->m->opts.diag_codes ? " [E-DRIVER-004]" : "");
             return 1;
         }
         backend::lir::ct_lir_report_printed();
@@ -1264,9 +1264,9 @@ impl DriverOps for Driver {
            `ct build --emit-c` shapes use. Only the plain one-file C product is
            touched: map / model / abi / header / mapping modes keep their
            output byte-for-byte. */
-        if (self->m->emit_c && self->m->emit_layout == 2
-            && !self->m->have_map && !self->m->have_model
-            && !self->m->abi_mode && !self->m->line_mode
+        if (self->m->opts.emit_c && self->m->opts.emit_layout == 2
+            && !self->m->program.have_map && !self->m->program.have_model
+            && !self->m->opts.abi_mode && !self->m->opts.line_mode
             && !self->p->unit_is_hdr && !self->p->unit_is_map
             && frontend::module::ct_amalgam_trim_compile(out) != 0) {
             remove(out);
@@ -1275,13 +1275,13 @@ impl DriverOps for Driver {
         if (self->m->write_header(out) != 0) {
             return frontend::parse::ct_parse_report();
         }
-        if (self->m->have_map && self->m->write_map(self->m->map_path, prog, -1) != 0) {
+        if (self->m->program.have_map && self->m->write_map(self->m->program.map_path, prog, -1) != 0) {
             return frontend::parse::ct_parse_report();
         }
-        if (self->m->have_model && self->m->write_model(self->m->model_path, prog) != 0) {
+        if (self->m->program.have_model && self->m->write_model(self->m->program.model_path, prog) != 0) {
             return frontend::parse::ct_parse_report();
         }
-        if (tool::diag::ct_diag_emit(self->m->diag_json, 0) != 0) return 1;
+        if (tool::diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
         return 0;
     }
 }
