@@ -171,7 +171,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 434 | 136 | [Parser.h.ct:4427-4860](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L4427-L4860) | `parse_trait` | ① trait 头/泛型；② 方法签名循环；③ 默认体（若有）；④ 槽登记 |
 | 429 | 124 | [Parser.h.ct:4863-5291](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L4863-L5291) | `parse_impl` | ① 目标类型；② `use` 列表；③ 方法循环；④ Drop 检查 |
 | 405 | 164 | [Stmt.h.ct:3348-3752](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L3348-L3752) | `parse_expr_stmt_node` | 表达式语句、赋值、调用、后缀链、raw 初始化各自早退；先抽“语句形态分类” |
-| 375 | 112 | [StmtMatch.h.ct:1894-2268](../../selfhost/ct-ast/frontend/parse/StmtMatch.h.ct#L1894-L2268) | `parse_match_expr` | ① 表达式 match 头；② 臂/守卫；③ `yield` 帧；④ 结果临时 |
+| 375 | 112 | [StmtMatch.h.ct:1894-2266](../../selfhost/ct-ast/frontend/parse/StmtMatch.h.ct#L1894-L2266) | `parse_match_expr` | ① 表达式 match 头；② 臂/守卫；③ `yield` 帧；④ 结果临时 |
 | 371 | 38 | [TypeInfer.h.ct:423-793](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L423-L793) | `tc_maybe_box` | 决策密度低、长度高：主要是多段“接口类型/结构体查找/装箱节点”流水线；按 ① 接口名解析、② 结构体与 `use` 校验、③ 装箱节点构造 抽函数 |
 | 367 | 82 | [Module.h.ct:4406-4772](../../selfhost/ct-ast/build/Module.h.ct#L4406-L4772) | `br_options` | 参数解析可抽 `br_opt_*`（输出、cc、缓存、库模式、include） |
 | 361 | 134 | [MapBuild.h.ct:765-1125](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L765-L1125) | `parse` | ① `binding`/`trait` 头；② host 形态（instance/namespace/type）；③ 配方循环；④ 槽完整性校验 |
