@@ -2802,49 +2802,50 @@ directly—no `cstr()` first and no manual `String` concatenation.
 int main(void)
 {
     Str tag = "net";
-    tag.print();                       // zero arguments: prints "net" itself, no newline
+    tag.print();                       // data channel: prints "net" itself, no newline
     printf("\n");
 
-    Str msg = "Hello %s, I am %s, and %d years old";
-    msg.println("Tom", "Jason", 31);   // Hello Tom, I am Jason, and 31 years old
+    Str msg = "Hello %s, I am %s, and %d years old\n";
+    msg.printf("Tom", "Jason", 31);    // format channel; put \n in the format
 
-    String owned = "%s:%d".to_string();
-    owned.println("port", 8080);       // port:8080
+    String owned = "%s:%d\n".to_string();
+    owned.printf("port", 8080);        // port:8080 + newline
     owned.release();
 
-    "raw %s / %d / %ld".println("x", 7, 1234567890L);
-    "100%%".println();                 // 100% (write %% to print a percent sign)
+    "raw %s / %d / %ld\n".printf("x", 7, 1234567890L);
+    "100%%\n".printf();                // 100% (write %% in printf)
+    "100%\n".println();                // data channel: 100% verbatim
     return 0;
 }
 ```
 
-- All three types behave identically: the same format string + the same arguments produce
-  byte-identical output.
-- The receiver is also the format string, so `%` is interpreted: to print `100%` you must write
-  `"100%%"`; `"100%"` is undefined exactly like C `printf("100%")`, so do not rely on it.
-- `Str` / `String` are length-prefixed views, and as format strings they truncate at the first
-  `\0` (same as `char *`): `"a\0b".println()` writes `a` + newline, while `len()` is still 3.
-- **32 KB threshold**: when the receiver is 32768 bytes or longer it no longer goes through format
-  interpretation; the whole string is written as raw bytes and `%s` / `%d` appear verbatim (long
-  text is usually a concatenated message body, so treating it as data is safer and avoids putting
-  the whole string on the stack). Split very long content that needs formatting into several
-  pieces.
-- With zero arguments it prints the receiver itself; `println` adds exactly one `'\n'` to `print`.
+- `print` / `println` are the **data channel**: they write the receiver's bytes, never interpret
+  `%`, and keep an embedded `\0` as data; `println` adds exactly one `'\n'` to `print`. Neither
+  accepts extra arguments.
+- `printf` is the **format channel**: the receiver is a C format string, the tail is passed through,
+  and `%` is interpreted by C. It does **not** add a newline; put `\n` in the format when needed.
+- `Str` / `String` data writes use `fwrite`, so an embedded `\0` is preserved; `char *` data writes
+  use `fputs`, so the first `\0` truncates. The format channel (`Str` / `String.printf`) builds a
+  NUL view, so it also truncates at the first `\0`.
+- **The 32 KB threshold belongs to the format channel only**: `Str` / `String.printf` writes a
+  receiver of 32768 bytes or longer as raw bytes; the data channel has no threshold and always
+  writes every byte.
 - The variadic tail is not type- or count-checked; mistakes surface only at run time and are the
   caller's responsibility; the first time a Ct method receives the tail, stderr gets one warning
   (the `.m.ct` `char *` recipe is silent).
-- There is exactly one implementation: `Str` / `String` go `va_start(ap, self)` → `ct_str_emit`;
-  `char *` goes `ct_str_emit_cstr` → the same kernel; the format-string view is on the stack (at
-  32 KB or more it is written directly), with zero heap allocation and no buffer copy.
+- Implementation: the data channel is `fwrite` / `fputc` (`char *` uses `fputs` / `fprintf`) and
+  never touches `va_list`; `char *printf` is C `printf`; only `Str` / `String.printf` goes through
+  `ct_str_emit`. `ct_str_emit_cstr` is deleted.
 - The complete specification is [spec §4.78](language-spec.en.md), the ruling is
-  [D-030（中文）](decisions/D-030.md); for the brace template form see §22.2.
+  [D-039（中文）](decisions/D-039.md); for the brace template form see §22.2.
 
 ### 22.2 Template literals: the only entry `.format()` (LANG-32 / LANG-37, available since v1.2)
 
 > English is informative; the Chinese `tutorial.md` is normative.
 
 `.format()` on a string literal receiver expands `{name}` / `{a.b.c}` into a **new owning
-`String`**; `print` / `println` do not parse braces and only take the §22.1 C-format pass-through.
+`String`**; `print` / `println` / `printf` do not parse braces; the first two are the data channel
+and `printf` is the §22.1 C-format channel.
 
 ```ct
 struct User { int age; String name; }
@@ -2876,12 +2877,13 @@ int main(void)
   (`format() takes no arguments`). The old D035-3b (a template statement has no value) is retired.
 - To write a stream use `Str` / `String` `print_to(out)` / `println_to(out)`: the parameter is
   `void *`, and neither `%` nor braces are parsed; `ct_str_stdout()` / `ct_str_stderr()` provide
-  the standard-stream handles (usable under strict). Do not use `String.println()` on a formatted
-  result that contains `%` — that is the C-format pass-through and `%` would be interpreted again.
+  the standard-stream handles (usable under strict). `println()` is data-only; use `printf(...)`
+  when the text needs C format interpretation.
 - A literal receiver calling a non-template method materialises a **compile-time length `Str`**
-  view when no visible `char *` host declares the method; the `char *` candidate wins, so
-  `"a\0b".print()` stays 1 byte when the built-in layer is loaded.
-- Methods may be variadic (`int println(...)` / `int add(int a, ...)`): for an instance method
+  view when no visible `char *` host declares the method; the `char *` candidate wins. `char *`
+  `.print()` uses `fputs` and stops at the first `\0`; a materialised `Str` uses `fwrite` and keeps
+  every byte (`"a\0b".print()` is 1 byte on the `char *` path, 3 on the `Str` path).
+- Methods may be variadic (`int printf(...)` / `int add(int a, ...)`): for an instance method
   `self` is the C-required named parameter and the vtable slot is
   `ret (*)(void *, <named...>, ...)`. The variadic tail is **not** type- or count-checked; the
   first call through a tail prints one `ctc: warning: … passed through unchecked …` to stderr and

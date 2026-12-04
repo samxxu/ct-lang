@@ -89,7 +89,7 @@ int main(void)
 | [两档写法](docs/tutorial.md#核心范式字符串起手--工厂藏构建--对象方法链) | 轻量路径把方法挂在基础类型上；完整路径是字符串 → 工厂 → trait 对象 → 方法链 |
 | [trait、泛型与容器](docs/tutorial.md#1-第一个程序一个-trait一个-struct一次实现) | `trait` / `impl` / `use`、默认方法、接口值；泛型函数与 `T: Trait` 约束、泛型 struct / trait、单态化；`Vec` / `Map` / `Option` / `Result` |
 | [内存与参数](docs/tutorial.md#8-内存dropdeleteown泄漏告警) | `Drop` / `delete`、`own`、`defer` / `errdefer`、`borrow` + `Handback`、泄漏告警；`ref` / `out` 与 `T[]` 切片 |
-| [字符串](docs/tutorial.md#11-最小样例接口值与-string) | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）；`core::CharStr` 是 `char *` 的宿主映射（以 `\0` 结尾、零 import）。`Str` / `String` 以 `{ptr,len}` 为契约、按 `len` 保留内嵌 `\0`；`print()` / `println()` 对 `Str` / `String` / `char *` 三类接收者共用一套变参透传，均在首个 `\0` 截断 |
+| [字符串](docs/tutorial.md#11-最小样例接口值与-string) | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）；`core::CharStr` 是 `char *` 的宿主映射（以 `\0` 结尾、零 import）。`Str` / `String` 以 `{ptr,len}` 为契约、按 `len` 保留内嵌 `\0`；`print()` / `println()` 是数据通道（`Str` / `String` 保留 NUL，`char *` 在首个 `\0` 截断），`printf(...)` 是显式格式通道 |
 | [ADT 与单对象句柄](docs/tutorial.md#18-最小-adt-与-matchphase-84v0840-起可用) | `enum` 成员带负载即和类型，穷尽 `match` 与 S4–S6 模式；`Box<T>` + `new T { … }`、`b.f` 自动解引用 |
 | [模块、映射与透传](docs/tutorial.md#7-模块化namespaceimportpub多文件) | `namespace` / `import` / `pub` / 多文件 `ct build`；`map trait … for instance`、`.m.ct`、shim、`#ct-raw` |
 | [库、原子与错误出口](docs/tutorial.md#1015-原子并发atomic-t-与-ct_atomic_phase-41) | C ABI 静态库（`--lib`）、`atomic T` + `ct_atomic_*`、方法级 `pub`、`return err:` / `expr?` |
@@ -330,7 +330,8 @@ int main(void)
   `std::str::String` → `std::str::CharStr`（std 0.20）→ `core::CharStr`（v1.2 起零 import）；
   std 0.21 删除包内 `CharStr`，迁移期 core 遮蔽并 warn。
 - **稳定性分档**：v1.0 起 C 核心、trait 语义、生成 C 命名契约、ABI、诊断格式与 CLI 子命令已冻结；
-  v1.2 新增面中，常量键折叠、接口值下标、函子签名糖、`print` / `println`、C 边界默认 `strict`
+  v1.2/v1.3 新增面中，常量键折叠、接口值下标、函子签名糖、`print` / `println` 数据通道与
+  `printf` 格式通道、C 边界默认 `strict`
   与 ADT 模式扩展（字面量 / 守卫 / 泛型 ADT）已冻结；UTF-16 类型对（`U16String` / `U16Str`）
   仍在冻结中，其余按 [stable-subset](docs/stable-subset.md) 的三档授权。
 

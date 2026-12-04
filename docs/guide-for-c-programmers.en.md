@@ -25,9 +25,10 @@
 > the escape layer and the old model). New code should pick its types from this
 > document first; only when you drop to the escape layer do you need memory-guide.
 >
-> **v1.2 new-feature entry points**: `Str` / `String` `print` / `println`
-> ([§4.78](language-spec.en.md), byte semantics, zero allocation, replacing
-> `printf("%s", cstr())`), constant-key folding `p["x"]` → `p.x` (I1,
+> **v1.3 new-feature entry points**: `Str` / `String` / `char *` `print()` / `println()` are
+> the data channel ([§4.78](language-spec.en.md): zero shim, zero allocation, `%` and an
+> embedded `\0` are data); `printf(...)` is the explicit format channel (no automatic
+> newline). Constant-key folding `p["x"]` → `p.x` (I1,
 > [§4.79](language-spec.en.md)), and interface subscript `s[k]` / `s[k] = v`
 > (I2, [§4.80](language-spec.en.md)). None of these changes this document's C-first
 > positioning: for new code still read [idioms](idioms.en.md) and

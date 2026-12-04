@@ -1,11 +1,10 @@
 // lang30_print - the stdout entry points of `Str` / `String` (LANG-30 /
-// REQ-PRINT-1, v1.2), after LANG-35 made both variadic and format-directed.
+// REQ-PRINT-1, v1.2; LANG-52 split data from formatting in 1.3).
 //
-// Each call treats the receiver as a C format string: zero arguments print the
-// receiver itself, `println` adds one '\n', UTF-8 passes through unchanged,
-// and the length-prefixed view is NUL-terminated for the format pass -- so an
-// embedded NUL truncates exactly like `char *` (`"a\0b"` prints `a`). This
-// supersedes the pre-LANG-35 "write exactly len bytes" rule.
+// `print` / `println` are data-only: the receiver's `ptr`/`len` bytes are
+// written as-is, `%` is ordinary data, and an embedded NUL is data (so
+// `"a\0b"` writes three bytes, not `a`). `println` adds exactly one '\n'.
+// The formatting path is `printf(...)`; this fixture exercises data only.
 int main(void) {
     Str empty = "";
 
@@ -19,8 +18,8 @@ int main(void) {
     Str utf = "héllo—世界";        /* UTF-8 is passed through byte for byte */
     utf.println();
 
-    Str nul = "a\0b";              /* len is 3, but the format view stops at '\0' */
-    nul.print();                   /* prints exactly "a" */
+    Str nul = "a\0b";              /* len is 3; data output keeps the NUL */
+    nul.print();                   /* prints exactly "a\0b" */
     printf(" %d\n", nul.len());    /* len is still 3: the view is data, not a copy */
 
     String owned = "world".to_string();
@@ -28,7 +27,7 @@ int main(void) {
     owned.println();
     owned.release();
 
-    Str view = nul.slice(0, 2);    /* "a\0": also stops at the NUL */
+    Str view = nul.slice(0, 2);    /* "a\0": both bytes are data */
     view.println();
     /* The exit code is the live owning-buffer count: the printing path must
        not leave an allocation behind (`owned` above was released). */

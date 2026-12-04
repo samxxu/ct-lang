@@ -162,25 +162,27 @@ impl String {
         return p;
     }
 
-    /* LANG-35 / C16: same variadic contract as `Str.print`, forwarded through
-       `as_str()` so the owning handle never copies its buffer. The kernel
-       (`ct_str_emit`, from `Str.shim.h`) does the formatting; the receiver's
-       `ptr` / `len` are the format string. */
-    pub void print(...) {
+    /* Data-only stdout: the owned buffer's bytes are written as-is;
+       `%` is ordinary data, never a format string. */
+    pub void print() {
+        Str v = self->as_str();
+        (void)fwrite(v.ptr, 1, (size_t)v.len, stdout);
+    }
+
+    pub void println() {
+        Str v = self->as_str();
+        (void)fwrite(v.ptr, 1, (size_t)v.len, stdout);
+        (void)fputc('\n', stdout);
+    }
+
+    /* Formatting exit through `as_str()`; the receiver is the C format
+       string. `print` / `println` stay data-only. */
+    pub void printf(...) {
         Str v;
         va_list ap;
         v = self->as_str();
         va_start(ap, self);
         ct_str_emit(v.ptr, v.len, ap, 0);
-        va_end(ap);
-    }
-
-    pub void println(...) {
-        Str v;
-        va_list ap;
-        v = self->as_str();
-        va_start(ap, self);
-        ct_str_emit(v.ptr, v.len, ap, 1);
         va_end(ap);
     }
 

@@ -258,9 +258,9 @@ if [ ! -f "$real/CharStr.m.ct" ] || [ ! -f "$real/Str.shim.h" ]; then
 elif [ -e "$real/CharStr.shim.h" ]; then
     bad "S2 shim" "lib/core/CharStr.shim.h must not exist (D-036 D5.1)"
 elif grep -q '^namespace core;' "$real/CharStr.m.ct" \
-     && [ "$(grep -c -- ' -> ' "$real/CharStr.m.ct")" -eq 36 ] \
+     && [ "$(grep -c -- ' -> ' "$real/CharStr.m.ct")" -eq 37 ] \
      && grep -q -- '-> ct_str_len(s)' "$real/CharStr.m.ct"; then
-    ok "S2: CharStr lives in core with 36 bindings over ct_str_*"
+    ok "S2: CharStr lives in core with 37 bindings (data/printf split)"
 else
     bad "S2 CharStr shape" "namespace / binding count / recipe prefix"
 fi
@@ -301,11 +301,12 @@ fi
 # ---- S3: one C base, shared by Str / String / CharStr --------------------
 if ! grep -q '#include "Str.shim.h"' "$real/Str.h.ct"; then
     bad "S3 Str base" "Str.h.ct does not include Str.shim.h"
-elif ! grep -q 'ct_str_emit(self->ptr, self->len, ap, 0)' "$real/Str.h.ct" \
-     || ! grep -q 'ct_str_emit(self->ptr, self->len, ap, 1)' "$real/Str.h.ct" \
+elif ! grep -q 'fwrite(self->ptr, 1, (size_t)self->len, stdout)' "$real/Str.h.ct" \
+     || ! grep -q "fputc('\\\\n', stdout)" "$real/Str.h.ct" \
+     || ! grep -q 'ct_str_emit(self->ptr, self->len, ap, 0)' "$real/Str.h.ct" \
      || ! grep -q 'ct_str_find_n(self->ptr, self->len' "$real/Str.h.ct" \
      || ! grep -q 'ct_str_compare_n(a.ptr, a.len, b.ptr, b.len)' "$real/Str.h.ct"; then
-    bad "S3 Str calls" "Str does not route print/println/find/compare through the base"
+    bad "S3 Str calls" "Str does not route data print/println and printf/find/compare through the base"
 else
     ok "S3: Str includes and calls the shared ct_str_* base"
 fi
@@ -336,15 +337,15 @@ elif ! "$cc" -std=c99 -I "$real" -I "$work/s3/out" "$work/s3/out"/*.c \
     bad "S3 shared-base cc" "$(head -3 "$work/s3/cc.err" | tr '\n' ' ')"
 else
     "$work/s3/a.out" >"$work/s3/out.bin"; rc=$?
-    printf 'ax\naa\n' >"$work/s3/want.bin"
+    printf 'ax\na\0ba\0b\n' >"$work/s3/want.bin"
     if [ "$rc" -ne 0 ]; then
         bad "S3 shared-base run" "exit $rc"
     elif ! cmp -s "$work/s3/want.bin" "$work/s3/out.bin"; then
-        bad "S3 byte semantics" "both routes must stop at the first NUL (LANG-35 format view)"
-    elif has "$work/s3/out/main.c" 'ct_str_emit_cstr(' \
+        bad "S3 byte semantics" "Str data keeps the NUL; char* stops at it"
+    elif has "$work/s3/out/main.c" 'fprintf(' \
          && grep -A20 '^static inline void ct_str_emit(' "$real/Str.shim.h" | grep -q 'vfprintf(stdout' \
          && grep -A20 '^static inline void ct_str_emit(' "$real/Str.shim.h" | grep -q 'fputc'; then
-        ok "S3: one base; both NUL-stop like C printf; unsigned compare"
+        ok "S3: one base; data keeps NUL; printf still has one vfprintf"
     else
         bad "S3 base definitions" "vfprintf/fputc are not in the ct_str_emit definition"
     fi

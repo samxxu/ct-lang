@@ -1,5 +1,5 @@
 gate	corpus	compiler	compiler_version	std	flag_set	category	count	commit	date
-G2	greeter	clang	21.0.0	c11	nm-g	T	56	a09d13e0	2026-12-03
+G2	greeter	clang	21.0.0	c11	nm-g	T	58	0791378f	2026-12-04
 G4	greeter	clang	21.0.0	c11	struct	duplicate-include	0	a09d13e0	2026-12-03
 G4	greeter	clang	21.0.0	c11	struct	duplicate-prototype	0	a09d13e0	2026-12-03
 G4	greeter	clang	21.0.0	c11	struct	ct-sret	0	a09d13e0	2026-12-03

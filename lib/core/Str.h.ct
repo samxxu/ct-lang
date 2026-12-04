@@ -141,25 +141,26 @@ impl Str {
         return p;
     }
 
-    /* LANG-35 / C16: `print` is variadic and forwards C `printf` semantics.
-       The borrowed view supplies the format string as `ptr` + `len`; the
-       shared kernel `ct_str_emit` (defined in `Str.shim.h`) builds the
-       NUL-terminated view, calls `vfprintf` once and ignores the result the
-       same way `printf` does. Zero arguments are legal and print the view
-       itself (with `%` interpreted, exactly as C); the variadic tail is
-       unchecked and the responsibility of the caller (D035-W1). */
-    pub void print(...) {
+    /* Data-only stdout: the receiver's `ptr`/`len` bytes are written as-is;
+       `%` is ordinary data, never a format string. The call lowers to
+       `fwrite` / `fputc`, so no shim kernel is involved. */
+    pub void print() {
+        (void)fwrite(self->ptr, 1, (size_t)self->len, stdout);
+    }
+
+    /* `print()` plus exactly one '\n'. */
+    pub void println() {
+        (void)fwrite(self->ptr, 1, (size_t)self->len, stdout);
+        (void)fputc('\n', stdout);
+    }
+
+    /* Formatting exit: the receiver is the C format string, the tail is
+       forwarded to `vfprintf` through `ct_str_emit`. This is the only path
+       that interprets `%`; `print` / `println` stay data-only. */
+    pub void printf(...) {
         va_list ap;
         va_start(ap, self);
         ct_str_emit(self->ptr, self->len, ap, 0);
-        va_end(ap);
-    }
-
-    /* `print()` plus one '\n'; only the newline bit differs. */
-    pub void println(...) {
-        va_list ap;
-        va_start(ap, self);
-        ct_str_emit(self->ptr, self->len, ap, 1);
         va_end(ap);
     }
 
@@ -175,10 +176,10 @@ impl Str {
         ct_str_write(out, self->ptr, self->len, 1);
     }
 
-    /* F20 / SEC-26: data-only stdout exits. Unlike `print` / `println`, the
-       receiver is never a format string: `%` (including `%n`) is written as
-       bytes and an embedded `\0` is data, not a terminator. Use these for
-       text whose value is not a compile-time literal. */
+    /* F20 / SEC-26: data-only stdout aliases of `print` / `println`. `%`
+       (including `%n`) is written as bytes and an embedded `\0` is data,
+       not a terminator. Kept for compatibility; new code can use
+       `print` / `println` directly. */
     pub void write() {
         ct_str_write(ct_str_stdout(), self->ptr, self->len, 0);
     }

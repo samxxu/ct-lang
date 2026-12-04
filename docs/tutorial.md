@@ -2488,42 +2488,43 @@ ct build greet.ct -o greet && ./greet
 int main(void)
 {
     Str tag = "net";
-    tag.print();                       // 零参：输出自身 "net"，无换行
+    tag.print();                       // 数据通道：输出自身 "net"，无换行
     printf("\n");
 
-    Str msg = "Hello %s, I am %s, and %d years old";
-    msg.println("Tom", "Jason", 31);   // Hello Tom, I am Jason, and 31 years old
+    Str msg = "Hello %s, I am %s, and %d years old\n";
+    msg.printf("Tom", "Jason", 31);    // 格式通道；\n 写在格式串里
 
-    String owned = "%s:%d".to_string();
-    owned.println("port", 8080);       // port:8080
+    String owned = "%s:%d\n".to_string();
+    owned.printf("port", 8080);        // port:8080 + 换行
     owned.release();
 
-    "raw %s / %d / %ld".println("x", 7, 1234567890L);
-    "100%%".println();                 // 100%（打印百分号要写 %%）
+    "raw %s / %d / %ld\n".printf("x", 7, 1234567890L);
+    "100%%\n".printf();                // 100%（printf 里百分号写 %%）
+    "100%\n".println();                // 数据通道：100% 原样输出
     return 0;
 }
 ```
 
-- 三个类型行为完全一致：同一格式串 + 同一组实参，输出逐字节相同。
-- receiver 也是格式串，所以 `%` 会被解释：要输出 `100%` 必须写 `"100%%"`；
-  `"100%"` 与 C `printf("100%")` 一样未定义，不要依赖。
-- `Str` / `String` 是长度前缀视图，作为格式串时在首个 `\0` 截断（与 `char *` 一致）：
-  `"a\0b".println()` 输出 `a` + 换行，`len()` 仍是 3。
-- **32 KB 阈值**：receiver 长度 ≥ 32768 字节时不再走格式解释，整串按原始字节写出，
-  `%s` / `%d` 原样出现（长文本多为拼接出来的消息体，当数据更安全，也避免栈上放整串）。
-  需要格式化的超长内容请拆成多段。
-- 零实参输出自身；`println` 只比 `print` 多一个 `'\n'`。
-- 可变段不检查类型与个数，错误在运行期才出现，责任在调用方；Ct 方法第一次收到尾部时
+- `print` / `println` 是**数据通道**：只写 receiver 的字节，`%` 不解释，内嵌 `\0` 也是数据；
+  `println` 只比 `print` 多一个 `'\n'`，两者都不接受额外实参。
+- `printf` 是**格式通道**：receiver 是 C 格式串，尾段透传，`%` 按 C 解释；它**不**自动换行。
+  要换行就把 `\n` 写进格式串。
+- `Str` / `String` 的数据通道用 `fwrite`，保留内嵌 `\0`；`char *` 的数据通道用 `fputs`，
+  首个 `\0` 截断。格式通道（`Str`/`String.printf`）会构造 NUL 视图，所以也在首个 `\0` 截断。
+- **32 KB 阈值只属于格式通道**：`Str` / `String.printf` 的 receiver 长度 ≥ 32768 字节时，
+  不再做格式解释，整串按原始字节写出；数据通道没有阈值，总是写全部字节。
+- 可变段不检查类型与个数，错误在运行期才出现，责任在调用方；`printf` 第一次收到尾部时
   stderr 有一条 warning（`.m.ct` 的 `char *` recipe 静默）。
-- 实现只有一份：`Str` / `String` 走 `va_start(ap, self)` → `ct_str_emit`；`char *` 走
-  `ct_str_emit_cstr` → 同一内核；格式串视图在栈上（≥ 32 KB 直接写出），零堆分配、不复制缓冲区。
-- 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-030](decisions/D-030.md)；
+- 实现：数据通道是 `fwrite` / `fputc`（`char *` 是 `fputs` / `fprintf`），不经过 `va_list`；
+  `char *printf` 直接是 C `printf`；`Str` / `String.printf` 才走 `ct_str_emit`。
+  `ct_str_emit_cstr` 已删除。
+- 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-039](decisions/D-039.md)；
   花括号模板写法见 §22.2。
 
 ### 22.2 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37，v1.2 起可用）
 
 字符串字面量接收者上的 `.format()` 把 `{name}` / `{a.b.c}` 展开成一个**新的 owning `String`**；
-`print` / `println` 不解析花括号，只做 §22.1 的 C 格式透传。
+`print` / `println` / `printf` 都不解析花括号；前两者是数据通道，`printf` 是 §22.1 的 C 格式通道。
 
 ```ct
 struct User { int age; String name; }
@@ -2553,10 +2554,10 @@ int main(void)
   `format() takes no arguments`）。D035-3b（模板语句不产值）随之废止。
 - 写出流用 `Str` / `String` 的 `print_to(out)` / `println_to(out)`：参数是 `void *`，
   不解析 `%` / 花括号；`ct_str_stdout()` / `ct_str_stderr()` 给标准流句柄（strict 边界可用）。
-  不要用 `String.println()` 打印含 `%` 的格式化结果——那是格式透传，`%` 会被再次解释。
+  不要用 `println()` 打印格式化结果——它只写字节；格式化请用 `printf(...)`。
 - 字面量接收者调非模板方法时，若可见的 `char *` 宿主没有该方法，按**编译期定长 `Str`** 物化；
-  `char *` 候选优先；两条路径的格式串都在首个 `\0` 截断（LANG-35），所以
-  `"a\0b".print()` 是 1 字节。
+  `char *` 候选优先。`char *` 的 `.print()` 走 `fputs`，在首个 `\0` 截断；物化成 `Str` 后
+  走 `fwrite`，保留全部字节。`"a\0b".print()` 在 `char *` 路径是 1 字节，在 `Str` 路径是 3 字节。
 - 方法也可以变参（`int println(...)` / `int add(int a, ...)`）：实例方法的 `self` 就是 C 要求的
   具名参数，vtable 槽是 `ret (*)(void *, <具名...>, ...)`。可变段**不检查**类型与个数，第一次
   进尾时 stderr 有一条 `ctc: warning: … passed through unchecked …`；错误在运行期才暴露，责任

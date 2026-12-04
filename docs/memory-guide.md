@@ -6,7 +6,12 @@
 > `String` / `Str` / `Box<T>` / `Vec<T>` / ADT）。本文保留 `own` / `borrow` / `Drop` 的
 > 指针层模型，主要面向逃生层、旧代码与自定义分配器。
 >
-> **v1.2 新特性入口（不改变本文定位）**：新代码的输出用 `Str` / `String` 的 `print` / `println`（[§4.78](language-spec.md)，零分配、不经过 `cstr()`；receiver 就是 C 格式串，只用于常量格式串，不可信文本改用 `write()` / `puts()`）；读用户 struct 用常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）；接口值下标用 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项属句柄层与语法层，本文仍只讲 `own` / `borrow` / `Drop` 的指针层。
+> **v1.3 新特性入口（不改变本文定位）**：新代码的输出用 `Str` / `String` 的
+> `print()` / `println()`（[§4.78](language-spec.md)，零 shim、零分配、不经过 `cstr()`；
+> `%` 与内嵌 `\0` 都是数据，不可信文本安全），需要 C 格式化时显式用 `printf(...)`；
+> 读用户 struct 用常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）；
+> 接口值下标用 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这些属句柄层与
+> 语法层，本文仍只讲 `own` / `borrow` / `Drop` 的指针层。
 >
 > **代码形态**：本文示例是 `own` / `borrow` / `Drop` 的指针层代码。完整 shim 形态见
 > [bindings-and-patterns §2](bindings-and-patterns.md#2-可变参数-c-函数三个-curl_setopt_-shim)；本文只在 §2 首次出现处保留

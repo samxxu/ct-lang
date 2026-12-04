@@ -10,9 +10,10 @@
 > pointer-layer model of `own` / `borrow` / `Drop` and mainly targets the escape layer, old code
 > and custom allocators.
 >
-> **v1.2 new-feature entry points (this does not change the document's positioning)**: new code
-> prints through `Str` / `String`'s `print` / `println` ([§4.78](language-spec.en.md), zero
-> allocation, no `cstr()`); reading a user struct uses constant-key folding `p["x"]` → `p.x` (I1,
+> **v1.3 new-feature entry points (this does not change the document's positioning)**: new code
+> prints through `Str` / `String`'s data channel `print` / `println` ([§4.78](language-spec.en.md),
+> zero shim and zero allocation; `%` and an embedded `\0` are data), or `printf(...)` for C
+> formatting; reading a user struct uses constant-key folding `p["x"]` → `p.x` (I1,
 > [§4.79](language-spec.en.md)); keyed access on an interface value uses `s[k]` / `s[k] = v`
 > (I2, [§4.80](language-spec.en.md)). These three belong to the handle layer and the syntax
 > layer; this document still covers only the pointer layer of `own` / `borrow` / `Drop`.

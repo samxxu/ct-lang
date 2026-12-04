@@ -45,10 +45,13 @@ often:
    `T[]` or `T a[N]`; a warning in v0.x, a hard error since v1.0 ([§4.69](language-spec.en.md)).
 3. **The bare type of a string literal is still `char *`**: for owning write `String s = "x";`,
    for borrowing write `Str v = "x";` ([§4.70](language-spec.en.md)).
-4. **String output prefers `print()` / `println()`** (LANG-30, byte semantics, zero
-   allocation); use `cstr()` only when handing a string to C's `%s` / a parameter — it
-   allocates, the caller owns the `free`, and `.data` is not guaranteed to be
-   NUL-terminated ([§4.70](language-spec.en.md)).
+4. **String output prefers `print()` / `println()`** (LANG-52 data channel, zero shim,
+   zero allocation): they write bytes, so `%` and an embedded `\0` are data and
+   untrusted text is safe. Use `printf(...)` explicitly for C formatting (the receiver
+   is the format string; no automatic newline). `write()` / `puts()` are data aliases.
+   Use `cstr()` only when handing a string to C's `%s` / a parameter — it allocates,
+   the caller owns the `free`, and `.data` is not guaranteed to be NUL-terminated
+   ([§4.70](language-spec.en.md)).
 
 ## 2. Ownership: first ask "who frees it"
 

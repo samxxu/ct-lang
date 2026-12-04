@@ -69,18 +69,16 @@ struct String ct_String_retain(struct String *);
 void ct_String_release(struct String *);
 
 /* PH-80: immortal String literal headers */
-static struct { struct ct_str_hdr h; char d[sizeof("Tom")]; } ct_str_lit_7720 __attribute__((unused)) = { { -1, 0 }, "Tom" };
-static struct { struct ct_str_hdr h; char d[sizeof("Jerry")]; } ct_str_lit_7723 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
+static struct { struct ct_str_hdr h; char d[sizeof("Tom")]; } ct_str_lit_7707 __attribute__((unused)) = { { -1, 0 }, "Tom" };
+static struct { struct ct_str_hdr h; char d[sizeof("Jerry")]; } ct_str_lit_7710 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
 
 static __attribute__((unused)) int ct_str_len(const char *) __attribute__((unused));
 static __attribute__((unused)) void ct_str_emit(const char *, int, va_list, int) __attribute__((unused));
-static __attribute__((unused)) void ct_str_emit_cstr(const char *, int, ...) __attribute__((unused));
 static __attribute__((unused)) void ct_str_emit_raw(int, ...) __attribute__((unused));
 static __attribute__((unused)) int ct_str_append(void *, const char *, int) __attribute__((unused));
 static __attribute__((unused)) int ct_str_append_int(void *, long) __attribute__((unused));
 static __attribute__((unused)) int ct_str_append_bool(void *, int) __attribute__((unused));
 static __attribute__((unused)) void ct_str_write(void *, const char *, int, int) __attribute__((unused));
-static __attribute__((unused)) void ct_str_write_cstr(void *, const char *, int) __attribute__((unused));
 static __attribute__((unused)) void * ct_str_stdout(void) __attribute__((unused));
 static __attribute__((unused)) void * ct_str_stderr(void) __attribute__((unused));
 static __attribute__((unused)) int ct_str_find_n(const char *, int, const char *, int, int) __attribute__((unused));
@@ -135,8 +133,9 @@ int ct_Str_codepoint_at(struct Str *, int i);
 struct Str ct_Str_get(struct Str *, int i);
 struct Str ct_Str_as_str(struct Str *);
 char * ct_Str_cstr(struct Str *);
-void ct_Str_print(struct Str *, ...);
-void ct_Str_println(struct Str *, ...);
+void ct_Str_print(struct Str *);
+void ct_Str_println(struct Str *);
+void ct_Str_printf(struct Str *, ...);
 void ct_Str_print_to(struct Str *, void * out);
 void ct_Str_println_to(struct Str *, void * out);
 void ct_Str_write(struct Str *);
@@ -154,8 +153,9 @@ int ct_String_codepoint_at(struct String *, int i);
 struct Str ct_String_get(struct String *, int i);
 struct Str ct_String_as_str(struct String *);
 char * ct_String_cstr(struct String *);
-void ct_String_print(struct String *, ...);
-void ct_String_println(struct String *, ...);
+void ct_String_print(struct String *);
+void ct_String_println(struct String *);
+void ct_String_printf(struct String *, ...);
 void ct_String_write(struct String *);
 void ct_String_puts(struct String *);
 void ct_String_print_to(struct String *, void * out);
@@ -275,21 +275,23 @@ char * ct_Str_cstr(struct Str *self) {
     return p;
 }
 
-void ct_Str_print(struct Str *self, ...) {
+void ct_Str_print(struct Str *self) {
+    struct Str *_self = self;
+    (void)(fwrite(_self->ptr, 1, (size_t)(_self->len), stdout));
+}
+
+void ct_Str_println(struct Str *self) {
+    struct Str *_self = self;
+    (void)(fwrite(_self->ptr, 1, (size_t)(_self->len), stdout));
+    (void)(fputc('\n', stdout));
+}
+
+void ct_Str_printf(struct Str *self, ...) {
     struct Str *_self = self;
     (void)_self;
     va_list ap;
     va_start(ap, self);
     ct_str_emit(_self->ptr, _self->len, ap, 0);
-    va_end(ap);
-}
-
-void ct_Str_println(struct Str *self, ...) {
-    struct Str *_self = self;
-    (void)_self;
-    va_list ap;
-    va_start(ap, self);
-    ct_str_emit(_self->ptr, _self->len, ap, 1);
     va_end(ap);
 }
 
@@ -454,7 +456,20 @@ char * ct_String_cstr(struct String *self) {
     return p;
 }
 
-void ct_String_print(struct String *self, ...) {
+void ct_String_print(struct String *self) {
+    struct String *_self = self;
+    struct Str v = ct_String_as_str(_self);
+    (void)(fwrite(v.ptr, 1, (size_t)(v.len), stdout));
+}
+
+void ct_String_println(struct String *self) {
+    struct String *_self = self;
+    struct Str v = ct_String_as_str(_self);
+    (void)(fwrite(v.ptr, 1, (size_t)(v.len), stdout));
+    (void)(fputc('\n', stdout));
+}
+
+void ct_String_printf(struct String *self, ...) {
     struct String *_self = self;
     (void)_self;
     struct Str v;
@@ -462,17 +477,6 @@ void ct_String_print(struct String *self, ...) {
     v = ct_String_as_str(_self);
     va_start(ap, self);
     ct_str_emit(v.ptr, v.len, ap, 0);
-    va_end(ap);
-}
-
-void ct_String_println(struct String *self, ...) {
-    struct String *_self = self;
-    (void)_self;
-    struct Str v;
-    va_list ap;
-    v = ct_String_as_str(_self);
-    va_start(ap, self);
-    ct_str_emit(v.ptr, v.len, ap, 1);
     va_end(ap);
 }
 
@@ -689,12 +693,6 @@ static __attribute__((unused)) inline void ct_str_emit(const char * fmt, int n, 
     if (newline)     {
         (void)(fputc('\n', stdout));
     }
-}
-static __attribute__((unused)) inline void ct_str_emit_cstr(const char * s, int newline, ...) {
-    va_list ap;
-    va_start(ap, newline);
-    ct_str_emit(s, ct_str_len(s), ap, newline);
-    va_end(ap);
 }
 static __attribute__((unused)) inline void ct_str_emit_raw(int newline, ...) {
     va_list ap;
@@ -1215,9 +1213,6 @@ static __attribute__((unused)) inline void * ct_str_stdout(void) {
 static __attribute__((unused)) inline void * ct_str_stderr(void) {
     return (void *)(stderr);
 }
-static __attribute__((unused)) inline void ct_str_write_cstr(void * out, const char * s, int newline) {
-    ct_str_write(out, s, ct_str_len(s), newline);
-}
 int ct_str_seq_len(const char * p, int off, int len) {
     unsigned char c;
     if (((off < 0) || (off >= len)))     {
@@ -1345,8 +1340,8 @@ static __attribute__((unused)) struct Person ct_person(struct String name, int a
     return _ct_retval7;
 }
 int main(void) {
-    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7720.d, (int)(sizeof(ct_str_lit_7720.d) - 1) }), 36);
-    struct String jerry = ((struct String){ (char *)ct_str_lit_7723.d, (int)(sizeof(ct_str_lit_7723.d) - 1) });
+    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7707.d, (int)(sizeof(ct_str_lit_7707.d) - 1) }), 36);
+    struct String jerry = ((struct String){ (char *)ct_str_lit_7710.d, (int)(sizeof(ct_str_lit_7710.d) - 1) });
     p.__greeter_vptr->greet(&p);
     p.__greeter_vptr->greet_name(&p, jerry);
     int _ct_retval8 = 0;

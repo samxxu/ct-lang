@@ -8,11 +8,12 @@
  * `Str.shim.h` next to `Str.h.ct`, copies it into the product, and includes it
  * from a consumer's `.c` before the call sites.
  *
- * The print path is one kernel, `ct_str_emit` (a NUL-terminated format view,
- * one `vfprintf`, an optional `'\n'`), plus two thin variadic adapters: the
- * `char *` user path `ct_str_emit_cstr`, and the compiler's raw template
- * adapter `ct_str_emit_raw` (constant `"%.*s"`, data never parsed). The other
- * shared primitives are `ct_str_len`, `ct_str_find_n` and `ct_str_compare_n`.
+ * `print` / `println` are data-only and lower to `fwrite` / `fputc`; the one
+ * formatting path is `ct_str_emit` (a NUL-terminated format view, one
+ * `vfprintf`, no newline), reached by `Str.printf` / `String.printf` and by
+ * the compiler's raw template adapter `ct_str_emit_raw` (constant `"%.*s"`,
+ * data never parsed). The other shared primitives are `ct_str_len`,
+ * `ct_str_find_n` and `ct_str_compare_n`.
  * The rest are the migrated old-prefixed recipes under the `ct_` prefix (`ct_`
  * is the family already used by `ct_str_seq_len` / `ct_str_alloc` /
  * `ct_str_view`).
@@ -75,13 +76,11 @@
    position, and a header include is unaffected. */
 static int ct_str_len(const char *s) __attribute__((unused));
 static void ct_str_emit(const char *fmt, int n, va_list ap, int newline) __attribute__((unused));
-static void ct_str_emit_cstr(const char *s, int newline, ...) __attribute__((unused));
 static void ct_str_emit_raw(int newline, ...) __attribute__((unused));
 static int ct_str_append(void *dst, const char *p, int n) __attribute__((unused));
 static int ct_str_append_int(void *dst, long v) __attribute__((unused));
 static int ct_str_append_bool(void *dst, int v) __attribute__((unused));
 static void ct_str_write(void *out, const char *p, int n, int newline) __attribute__((unused));
-static void ct_str_write_cstr(void *out, const char *s, int newline) __attribute__((unused));
 static void *ct_str_stdout(void) __attribute__((unused));
 static void *ct_str_stderr(void) __attribute__((unused));
 static int ct_str_find_n(const char *s, int slen,
@@ -163,21 +162,6 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)
         (void)vfprintf(stdout, view, ap);
     }
     if (newline) (void)fputc('\n', stdout);
-}
-
-/* LANG-35 S2: the `char *` variadic adapter. A `.m.ct` recipe cannot build a
-   `va_list`, so `CharStr.print` / `CharStr.println` forward their tail here;
-   the adapter measures the NUL-terminated receiver (`strlen`, through
-   `ct_str_len`) and hands the kernel the newline bit. `char *` needs no format
-   view of its own: `ct_str_emit` copies the measured range anyway, which is
-   also what truncates an embedded `\0` exactly like C `printf`. */
-static inline void ct_str_emit_cstr(const char *s, int newline, ...)
-{
-    va_list ap;
-
-    va_start(ap, newline);
-    ct_str_emit(s, ct_str_len(s), ap, newline);
-    va_end(ap);
 }
 
 /* LANG-32 F1: the raw-byte adapter behind a compiler-expanded template
@@ -721,13 +705,6 @@ static inline void *ct_str_stdout(void)
 static inline void *ct_str_stderr(void)
 {
     return (void *)stderr;
-}
-
-
-/* LANG-37/CharStr: write a NUL-terminated receiver as raw data (no % parsing). */
-static inline void ct_str_write_cstr(void *out, const char *s, int newline)
-{
-    ct_str_write(out, s, ct_str_len(s), newline);
 }
 
 #endif

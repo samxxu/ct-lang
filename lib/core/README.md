@@ -32,11 +32,12 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 `utf16/U16String.h.ct`。编译器按 `Vec, Option, Result, Str, String, U16Str, U16String,
 Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
 `CharStr.m.ct` 没有自己的 `.shim.h`：它的 prologue 直接 `#include "Str.shim.h"`，与 `Str`
-共用同一个 C 基座：打印路径是内核 `ct_str_emit` + `char *` 变参适配器 `ct_str_emit_cstr`
-+ 模板原始字节适配器 `ct_str_emit_raw`（LANG-35 F1；常量 `"%.*s"`，数据不进格式串），
-其余共享原语是 `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`（LANG-35 删除了旧的四个
-固定参数打印导出，见 [spec §4.78](../../docs/language-spec.md)）。基座是 header-only 的
-`static inline`，因此两份 shim 可以同 TU 共存。
+共用同一个 C 基座：`print` / `println` 是数据通道（`fwrite` / `fputc`，`char *` 用
+`fputs` / `fprintf`），`printf` 是唯一格式通道（`ct_str_emit`，`char *` 直接映射 C
+`printf`），模板仍用 `ct_str_emit_raw`（常量 `"%.*s"`，数据不进格式串）；其余共享原语是
+`ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`。`ct_str_emit_cstr` /
+`ct_str_write_cstr` 已在 LANG-52 删除（[spec §4.78](../../docs/language-spec.md)）。基座是
+header-only 的 `static inline`，因此两份 shim 可以同 TU 共存。
 
 ## 命名空间（DOC-87 Stage 2）
 

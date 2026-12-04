@@ -34,7 +34,7 @@ sample and the terminology entry; see [language-spec](language-spec.en.md) for d
 | --- | --- | --- | --- |
 | Constant-key folding (I1): `p["x"]` → `p.x` | [§4.79](language-spec.en.md#479-constant-key-folding-v1-ph-2-s8a-ct-ast-only) | [70_const_key_fold](../examples/70_const_key_fold/) | [glossary constant-key folding（中文）](glossary.md#1-语言构造) |
 | Interface-value subscript (I2): `s[k]` / `s[k] = v` | [§4.80](language-spec.en.md#480-interface-value-subscript-v12--d-034-ct-ast-only) | [71_iface_subscript](../examples/71_iface_subscript/) | [glossary `index`（中文）](glossary.md#1-语言构造) |
-| `Str` / `String` `print` / `println` | [§4.78](language-spec.en.md#478-str--string-stdout-output-print--println-v1-ph-2-s8c-ct-ast-only) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.en.md#1-ct-is-built-on-top-of-c-not-a-c-superset) |
+| `Str` / `String` `print()` / `println()` (data) and `printf(...)` (format) | [§4.78](language-spec.en.md) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.en.md#1-ct-is-built-on-top-of-c-not-a-c-superset) |
 | Pattern extensions S4 / S5, generic ADT S6 | [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.en.md) chapter 18 |
 | Functor signature sugar `(A,B) => R` | [§4.77](language-spec.en.md#477-functor-signature-sugar-a-b--r-v1-ph-2-s3-ct-ast-only) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.en.md#11-prefer--avoid-quick-reference) |
 | `U16String` / `U16Str` | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1（中文）](glossary.md#1-语言构造) |

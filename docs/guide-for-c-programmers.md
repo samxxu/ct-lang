@@ -18,7 +18,12 @@
 > memory-guide 讲 `own` / `borrow` / `Drop` 的指针层（逃生层与旧模型）。
 > 新代码优先按本文选型；落到逃生层时再看 memory-guide。
 >
-> **v1.2 新特性入口**：`Str` / `String` / `char *` 的 `print(...)` / `println(...)`（[§4.78](language-spec.md)，变参 C 格式透传、零堆分配，可替代 `printf("%s", cstr())`，`%` 与内嵌 `\0` 按文档）、常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）、接口值下标 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项不改变本文的 C-first 定位：新代码仍先读 [idioms](idioms.md) 与 [tutorial](tutorial.md)，只有落到 C 边界时才用本文的指针口径。
+> **v1.3 新特性入口**：`Str` / `String` / `char *` 的 `print()` / `println()` 是数据通道
+> （[§4.78](language-spec.md)，零 shim、零堆分配，`%` 与内嵌 `\0` 都是数据），
+> `printf(...)` 是显式格式通道（不自动换行）；另有常量键折叠 `p["x"]` → `p.x`（I1，
+> [§4.79](language-spec.md)）、接口值下标 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。
+> 这些不改变本文的 C-first 定位：新代码仍先读 [idioms](idioms.md) 与 [tutorial](tutorial.md)，
+> 只有落到 C 边界时才用本文的指针口径。
 
 ---
 
@@ -164,7 +169,8 @@ match (m) {
 ```
 
 `Text` 的负载是 `String`，字面量可直接在构造实参位绑定：`Msg.Text("100% done")`；输出用 `puts()` /
-`write()`，不要用 `println()` 把运行时文本当格式串（`%n` 会写内存）。
+`write()`，或直接用 `println()`（数据通道，`%` 不会被解释）；只有常量格式串才用
+`printf(...)`，运行时文本不要当格式串（`%n` 会写内存）。
 
 C 侧之所以还出现 `char *` / `malloc` / `->`，是因为它展示的是 C 互操作边界；Ct 侧不要求这些。
 原有的 C 指针段保留作对照，等价 Ct 写法以本节与 §3–§7 为准。
@@ -524,7 +530,7 @@ Ct 的护栏水位是「比 C 严格得多，比 Rust 松」。以下残余**存
 | ADT 的 owning payload（`String` / `Box` / `Vec` / 嵌套 ADT） | 构造/拷贝/绑定漏 retain 会悬垂或双释放 | 编译器生成 `T_retain`/`T_release` 浅共享；作用域出口释放一次（LANG-29 S2 / B3）；裸 `Str` payload 硬错 |
 | `String` / `Box<T>` / `Vec<T>` / `Map<K,V>` 字段（宿主无 `use Drop`，或写了显式 `impl Drop`） | 泄漏 | 宿主 `use Drop` 且无显式 impl → 字段胶水（容器级联到元素）；否则显式 `release()` |
 | `Vec<T>` / `Map<K,V>` 全局位置、容器指针/数组字段 | 无作用域出口或无单一句柄 → 泄漏 | 显式 `release()` 或由协议/析构路径处理 |
-| `print` / `println` 把运行时文本当格式串 | `%n` 可写内存，格式指令被解释 | 只对常量格式串用；不可信文本用 `write()` / `puts()`（[§4.78](language-spec.md)） |
+| `printf` 把运行时文本当格式串 | `%n` 可写内存，格式指令被解释 | 只对常量格式串用；不可信文本用 `print()` / `println()` / `write()` / `puts()`（[§4.78](language-spec.md)） |
 | 公开不安全构造器（`ct_str_view`、`Vec::from`） | 可绕过借用/所有权检查，造出悬垂视图或错配长度 | 只在明确知道 `ptr` / `len` 与 owner 寿命时用；优先 `as_str()` / `push` 等安全入口 |
 | 逃生层 own 指针的一切经典错误 | 泄漏/悬垂/double free | 泄漏告警（保守、不保证）；ASan |
 

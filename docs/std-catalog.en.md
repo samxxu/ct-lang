@@ -26,7 +26,7 @@
 | `Option<T>` | has a value / no value | `has` + `value` |
 | `Result<T,E>` | success / failure | `ok` + `value` / `err` |
 | `Str` | length-carrying string | `char *data` + `int len` |
-| `CharStr` | `char *` host mapping | `length()` / `len()` / `print()` / `println()` and 31 more, zero import; NUL-terminated, zero allocation |
+| `CharStr` | `char *` host mapping | `length()` / `len()` / `print()` / `println()` / `printf(...)` and 32 more, zero import; `print` / `println` are the data channel (`fputs` / `fprintf`), `printf` maps to C `printf` (§4.78); NUL-terminated, zero allocation |
 
 These are **compiler-reserved names**, not part of the `std` package; `std::vec` / `std::map`
 were deleted in std 0.3.0. `CharStr` has shipped with the built-in layer since LANG-33 / D-036

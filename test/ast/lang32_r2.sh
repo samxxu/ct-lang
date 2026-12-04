@@ -112,10 +112,10 @@ rm -rf "$work/bytes.mod"
 if ! build_emit "$work/bytes.ct" "$work/bytes.mod" >"$work/bytes.log" 2>&1; then
     bad "ct build (char* priority)" "$(head -2 "$work/bytes.log")"
 else
-    if grep -rq 'ct_str_emit_cstr(' "$work/bytes.mod"; then
-        ok "build product keeps ct_str_emit_cstr( (char* candidate wins)"
+    if grep -rq 'fputs(' "$work/bytes.mod"; then
+        ok "build product keeps fputs( (char* candidate wins)"
     else
-        bad "build product" "ct_str_emit_cstr( is gone: the literal no longer uses CharStr"
+        bad "build product" "fputs( is gone: the literal no longer uses CharStr"
     fi
     if grep -rq 'ct_str_len(' "$work/bytes.mod"; then
         ok "build product keeps ct_str_len( for \"a\\0b\".len()"
@@ -155,10 +155,9 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 4. compile-mode `Str` semantics for an embedded NUL: LANG-35 makes the
-#    receiver a C format string, so the NUL-terminated view stops at '\0' even
-#    when no `char *` host exists (the pre-LANG-35 "write len bytes" rule is
-#    superseded by S3's documented truncation).
+# 4. compile-mode `Str` semantics for an embedded NUL: `print` is data-only
+#    (LANG-52), so all `len` bytes are written even when no `char *` host
+#    exists. The formatting path `.printf(...)` is the one that stops at '\0'.
 # ---------------------------------------------------------------------------
 cat >"$work/cnul.ct" <<'CT'
 int main(void) {
@@ -168,8 +167,8 @@ int main(void) {
 CT
 if compile "$work/cnul.ct" "$work/cnul.c" >"$work/cnul.log" 2>&1 \
    && cc_run "$work/cnul.c" "$work/cnul.bin" "$work/cnul.out" \
-   && printf 'a' | cmp -s - "$work/cnul.out"; then
-    ok "ct compile: no CharStr -> Str format view stops at NUL (a)"
+   && printf 'a\0b' | cmp -s - "$work/cnul.out"; then
+    ok "ct compile: no CharStr -> Str data keeps the NUL (a\\0b)"
 else
     bad "ct compile embedded NUL" "$(od -An -c "$work/cnul.out" 2>/dev/null | head -2 | tr '\n' ' ')"
 fi

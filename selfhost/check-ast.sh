@@ -1213,8 +1213,9 @@ fi
 
 # LANG-32 S1 / D-035 D1: a string literal in receiver position falls back to a
 # compile-time `Str` view only when no visible `char *` host offers the method,
-# so `ct compile` accepts `"hello".println()` while build/check keep D-036's
-# NUL-terminated `CharStr` semantics (`"a\0b".print()` stays one byte).
+# so `ct compile` accepts `"hello".println()` via a `Str` data view (keeping all
+# bytes), while build/check keep D-036's NUL-terminated `CharStr` semantics
+# (`"a\0b".print()` stays one byte on the `char *` path).
 if bash test/ast/lang32_r2.sh "$work/ct-ast" >"$work/lang32r2.out" 2>"$work/lang32r2.err"; then
     ok "lang32/r2 literal receiver -> Str"
 else
@@ -1302,9 +1303,9 @@ fi
 # S2/S3 pin the three variadic methods, their byte-identical matrix, `%`
 # interpretation and the D035-W1 tail notice.
 if bash test/ast/lang35_print.sh "$work/ct-ast" >"$work/lang35.out" 2>"$work/lang35.err"; then
-    ok "lang35/unified variadic print"
+    ok "lang35/data + printf split"
 else
-    bad "lang35/unified variadic print" "$(cat "$work/lang35.out" "$work/lang35.err" | head -12)"
+    bad "lang35/data + printf split" "$(cat "$work/lang35.out" "$work/lang35.err" | head -12)"
 fi
 
 # LANG-36 S1: a struct with an owning `String` field is a `Vec` / `Map`

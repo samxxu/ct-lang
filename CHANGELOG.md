@@ -7,7 +7,8 @@
 > 破坏性 MINOR（D-037 的 ABI 方向 C），不是 patch。
 
 本批为**破坏性 MINOR**（D-037 的 ABI 方向 C），不是 patch；主要交付是
-[LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`）与
+[LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`）、
+[D-039](docs/decisions/D-039.md) 的字符串出口拆分与
 生成 C 的 DCE 批次（[SH-133](issues/selfhost/sh133-emit-c-dead-code-elimination.md) /
 [SH-135](issues/selfhost/sh135-default-build-dead-code-elimination.md) /
 [TEST-31](issues/testing/test31-emit-size-budget.md) /
@@ -48,6 +49,25 @@
    等层单元进入产物与头包含；产物文件集可能比 `v1.2.6` 大。
 8. **不回归**：`Foo { Vec<Foo*> }` 指针字段、`Vec<int>`、`Map<int,int>`、`Vec<Foo *>`、
    `Map<char *, Foo *>` 不变。
+
+### 破坏性变更：`print` / `println` 数据通道，`printf` 格式通道（D-039）
+
+`print` / `println` 只写 receiver 的字节，不再解释 `%`、不再接受额外实参；
+`println` 追加恰好一个 `'\n'`。格式化改为显式出口 `printf(...)`，不自动换行。
+
+- **纯数据路径零 shim**：`Str` / `String` 的 `print` / `println` 生成 `fwrite` + `fputc`；
+  `char *` 的 `.m.ct` recipe 生成 `fputs` / `fprintf`。`"hello".println()` 的
+  `--emit-c=single` 产物不再调用 `ct_str_emit_cstr`，`hello_lit` 21 行、
+  `hello_str` 约 99 行。
+- **格式路径**：`char *printf` 直接映射 C `printf`（零 shim）；`Str` / `String.printf`
+  经唯一内核 `ct_str_emit` 构造 NUL 视图，保留 32 KB 阈值。删除
+  `ct_str_emit_cstr` / `ct_str_write_cstr`；`ct_str_emit_raw` 保留给模板。
+- **迁移**：`"x=%d".println(x)` → `"x=%d\n".printf(x)`（或
+  `"x=%d".printf(x); "\n".print();`）；`write` / `puts` 仍是数据通道别名。
+- **字节语义**：`Str` / `String` 的数据通道保留内嵌 `\0`；`char *` 的数据通道与
+  格式通道都在首个 NUL 截断；`%` 只有 `printf` 解释。完整表格见
+  [§4.78](docs/language-spec.md)。
+- **不回归**：`--lib` / `.abi.h` / `struct` 布局 / vtable / `ct_*` 符号名不变。
 
 ### DCE 批次：自用面裁剪 + 契约面守卫（`v1.2.6` tag 之后入树）
 

@@ -101,7 +101,7 @@ This table is a capability index; terms and details are in [glossary（中文）
 | [Two tracks](docs/tutorial.en.md) | The light path attaches methods to base types; the full path is string → factory → trait object → method chain |
 | [traits, generics, containers](docs/tutorial.en.md) | `trait` / `impl` / `use`, default methods, interface values; generic functions with `T: Trait` bounds, generic structs / traits, monomorphisation; `Vec` / `Map` / `Option` / `Result` |
 | [Memory and parameters](docs/tutorial.en.md) | `Drop` / `delete`, `own`, `defer` / `errdefer`, `borrow` + `Handback`, leak warnings; `ref` / `out` and `T[]` slices |
-| [Strings](docs/tutorial.en.md) | `String` owns (refcounted, literals are immortal), `Str` is a borrowed zero-copy view; `core::CharStr` is the host mapping for `char *` (`\0`-terminated, zero import). `Str` / `String` use a `{ptr,len}` contract and keep embedded `\0` by `len`; `print()` / `println()` share one variadic pass-through for all three receiver families (`Str` / `String` / `char *`), truncating each at the first `\0` |
+| [Strings](docs/tutorial.en.md) | `String` owns (refcounted, literals are immortal), `Str` is a borrowed zero-copy view; `core::CharStr` is the host mapping for `char *` (`\0`-terminated, zero import). `Str` / `String` use a `{ptr,len}` contract and keep embedded `\0` by `len`; `print()` / `println()` are the data channel (`Str` / `String` keep the NUL, `char *` stops at the first `\0`), and `printf(...)` is the explicit format channel |
 | [ADTs and single-object handles](docs/tutorial.en.md) | an `enum` whose members carry payloads is a sum type, with exhaustive `match` and S4–S6 patterns; `Box<T>` + `new T { … }`, automatic `b.f` dereference |
 | [Modules, mappings and passthrough](docs/tutorial.en.md) | `namespace` / `import` / `pub` / multi-file `ct build`; `map trait … for instance`, `.m.ct`, shims, `#ct-raw` |
 | [Libraries, atomics and error exits](docs/tutorial.en.md) | C ABI static libraries (`--lib`), `atomic T` + `ct_atomic_*`, method-level `pub`, `return err:` / `expr?` |
@@ -362,7 +362,8 @@ to export a C ABI static library use `ct build --lib`.
   package `CharStr`, with core shadowing plus a warning during migration.
 - **Stability tiers**: since v1.0 the C core, trait semantics, generated-C naming contract, ABI,
   diagnostics format and CLI subcommands are frozen; among v1.2 additions, constant-key folding,
-  interface-value subscript, functor sugar, `print` / `println`, the default `strict` C boundary and
+  interface-value subscript, functor sugar, the `print` / `println` data channel, `printf` format
+  channel, the default `strict` C boundary and
   the ADT pattern extensions (literal / guard / generic ADT) are frozen; the UTF-16 pair (`U16String` /
   `U16Str`) is still freezing; the rest follows the three tiers of
   [stable-subset（中文）](docs/stable-subset.md).

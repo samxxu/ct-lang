@@ -1,23 +1,21 @@
 #!/usr/bin/env bash
-# LANG-35 / C16 / Q-23: one variadic print path behind `Str`, `String` and
-# `CharStr` (`char *`).
+# LANG-35 / C16 / Q-23, updated by LANG-52 (1.3): `print` / `println` are the
+# data channel; `printf(...)` is the one formatting channel behind `Str`,
+# `String` and `CharStr` (`char *`).
 #
-# The claims this fixture pins (issue §3/§5):
-#   S1  `ct_str_emit(fmt, n, ap, newline)` is the single kernel: it builds the
-#       NUL-terminated format view for a length-prefixed receiver, calls
-#       `vfprintf(stdout, ...)` exactly once, and appends `'\n'` only when
-#       asked. A `char *` receiver needs no view (the adapter measures it).
-#   S2  the three types all declare `void print(...)` / `void println(...)`;
-#       the old fixed-arity exports are gone (no compatibility shell); a plain
-#       `char *` call still reaches `ct_str_emit_cstr`.
-#   S3  three types x {zero argument, `%s`, `%d`, `%%`, mixed `%s`/`%d`/`%ld`}
-#       are byte-identical for the same format string and actuals; `"abc"` and
-#       UTF-8 pass through; `%` is interpreted (`"100%%"` -> `100%`) and a bare
-#       `"100%"` matches C `printf`; the variadic tail stays unchecked with one
-#       D035-W1 notice per method (the `.m.ct` recipe stays silent).
-#   J8  the 32 KB stack threshold (S1a): below `CT_STR_EMIT_STACK_CAP` the
-#       receiver is a format string, at or above it the bytes are data and
-#       `%s` is not parsed; 32767 / 32768 pin the exact boundary.
+# The claims this fixture pins:
+#   S1  `ct_str_emit(fmt, n, ap, 0)` remains the single formatting kernel:
+#       stack NUL view, one `vfprintf`, no newline, no heap allocation.
+#   S2  `print` / `println` take no variadic tail; `Str` / `String.printf`
+#       forwards the tail, `char *printf` maps directly to C `printf`, and the
+#       old `ct_str_emit_cstr` adapter is gone.
+#   S3  `printf` formats `%s` / `%d` / `%%` / mixed / UTF-8; `println` writes
+#       `%` and an embedded `\0` as data; the variadic tail stays unchecked with
+#       one D035-W1 notice for the `printf` method (the `.m.ct` recipe is silent).
+#   J8  the 32 KB stack threshold belongs to `Str.printf`: below
+#       `CT_STR_EMIT_STACK_CAP` the receiver is a format string, at or above it
+#       the bytes are data and `%s` is not parsed; 32767 / 32768 pin the exact
+#       boundary. The data channel has no threshold.
 #
 # Usage: bash test/ast/lang35_print.sh <ct-ast>
 set -u
@@ -179,11 +177,11 @@ import core::String;
 import core::CharStr;
 
 int main(void) {
-    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
-    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
-    s.println("Tom", 31, 1234567890L);
-    o.println("Tom", 31, 1234567890L);
-    "%s|%d|%ld|%%|h\303\251llo\342\206\222".println("Tom", 31, 1234567890L);
+    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
+    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
+    s.printf("Tom", 31, 1234567890L);
+    o.printf("Tom", 31, 1234567890L);
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
 
     Str z = "zero";
     String zo = "zero";
@@ -198,15 +196,15 @@ mkdir -p "$work/s2out"
 if ! ( cd "$work" && "$CT" build --emit-c -o s2out s2.ct ) >"$work/s2.log" 2>&1; then
     bad "S2 build" "$(head -3 "$work/s2.log" | tr '\n' ' ')"
 else
-    if grep -q 'Str_println(&s, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
-       && grep -q 'String_println(&o, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
-       && grep -q 'ct_str_emit_cstr(("%s|%d|%ld|%%|h' "$work/s2out/s2.c" \
+    if grep -q 'Str_printf(&s, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
+       && grep -q 'String_printf(&o, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
+       && grep -q 'printf((' "$work/s2out/s2.c" \
        && grep -q 'Str_println(&z)' "$work/s2out/s2.c" \
        && grep -q 'String_println(&zo)' "$work/s2out/s2.c" \
-       && grep -q 'ct_str_emit_cstr(("zero"), 1)' "$work/s2out/s2.c"; then
-        ok "S2: Str/String carry ', ...'; CharStr forwards to ct_str_emit_cstr"
+       && grep -q 'fprintf(CT_STDOUT, "%s' "$work/s2out/s2.c"; then
+        ok "S2: Str/String printf; CharStr printf/fprintf; zero-arg println stays data"
     else
-        bad "S2 emitted shape" "$(grep -E 'Str_println|String_println|ct_str_emit_cstr' "$work/s2out/s2.c" | head -6 | tr '\n' ' ')"
+        bad "S2 emitted shape" "$(grep -E 'Str_printf|String_printf|Str_println|String_println|fprintf\\(CT_STDOUT' "$work/s2out/s2.c" | head -6 | tr '\n' ' ')"
     fi
 fi
 if ! ( cd "$work" && "$CT" build -o s2.bin s2.ct ) >"$work/s2b.log" 2>&1; then
@@ -231,11 +229,11 @@ fi
 # exercises the literal receiver path as well.
 cat >"$work/s3.ct" <<'CT'
 int main(void) {
-    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
-    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
-    s.println("Tom", 31, 1234567890L);
-    o.println("Tom", 31, 1234567890L);
-    "%s|%d|%ld|%%|h\303\251llo\342\206\222".println("Tom", 31, 1234567890L);
+    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
+    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222\n";
+    s.printf("Tom", 31, 1234567890L);
+    o.printf("Tom", 31, 1234567890L);
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222\n".printf("Tom", 31, 1234567890L);
 
     Str z = "zero";
     String zo = "zero";
@@ -245,14 +243,14 @@ int main(void) {
 
     Str fa = "A%d";
     String fb = "B%d";
-    fa.print(1);
+    fa.printf(1);
     "|".print();
-    fb.print(2);
+    fb.printf(2);
     "|".print();
-    "C%d".print(3);
+    "C%d".printf(3);
     "\n".print();
 
-    "100%%".println();
+    "100%%\n".printf();
     "100%".println();
 
     Str nul = "a\0b";
@@ -270,40 +268,28 @@ elif ! "$cc" -std=c99 "$work/s3.c" -o "$work/s3.bin" 2>"$work/s3.cc"; then
 elif ! "$work/s3.bin" >"$work/s3.out" 2>"$work/s3.err"; then
     bad "S3 run" "exit $? $(head -2 "$work/s3.err")"
 else
-    # C's own `printf("100%")` is the parity oracle for the bare percent.
-    cat >"$work/pct.c" <<'C'
-#include <stdio.h>
-int main(void) { printf("100%"); return 0; }
-C
-    if ! "$cc" -std=c99 "$work/pct.c" -o "$work/pct.bin" 2>"$work/pct.cc" \
-       || ! "$work/pct.bin" >"$work/pct.out" 2>&1; then
-        bad "S3 percent oracle" "$(head -2 "$work/pct.cc" "$work/pct.out" 2>/dev/null | tr '\n' ' ')"
+    {
+        printf '%s\n' \
+            'Tom|31|1234567890|%|héllo→' \
+            'Tom|31|1234567890|%|héllo→' \
+            'Tom|31|1234567890|%|héllo→' \
+            'zero' 'zero' 'zero' \
+            'A1|B2|C3' \
+            '100%' \
+            '100%'
+        printf 'a\0b\na\0b\na\0b\n'
+    } >"$work/s3.expected"
+    if cmp -s "$work/s3.expected" "$work/s3.out"; then
+        ok "S3: printf formats; println writes %/NUL as data; both newline correctly"
     else
-        {
-            printf '%s\n' \
-                'Tom|31|1234567890|%|héllo→' \
-                'Tom|31|1234567890|%|héllo→' \
-                'Tom|31|1234567890|%|héllo→' \
-                'zero' 'zero' 'zero' \
-                'A1|B2|C3' \
-                '100%'
-            cat "$work/pct.out"
-            printf '\n'
-            printf 'a\na\na\n'
-        } >"$work/s3.expected"
-        if cmp -s "$work/s3.expected" "$work/s3.out"; then
-            ok "S3: three types x zero/%s/%d/%%/mixed/UTF-8, % and NUL match C"
-        else
-            bad "S3 bytes" "$(diff <(od -An -c "$work/s3.expected") <(od -An -c "$work/s3.out") | head -10 | tr '\n' ' ')"
-        fi
+        bad "S3 bytes" "$(diff <(od -An -c "$work/s3.expected") <(od -An -c "$work/s3.out") | head -10 | tr '\n' ' ')"
     fi
-    nprint=$(grep -c "warning: the '\.\.\.' arguments of 'print' are passed through unchecked" "$work/s3.log" || true)
-    nprintln=$(grep -c "warning: the '\.\.\.' arguments of 'println' are passed through unchecked" "$work/s3.log" || true)
+    nprintf=$(grep -c "warning: the '\.\.\.' arguments of 'printf' are passed through unchecked" "$work/s3.log" || true)
     ntotal=$(grep -c "warning: the '\.\.\.' arguments of" "$work/s3.log" || true)
-    if [ "$nprint" = "1" ] && [ "$nprintln" = "1" ] && [ "$ntotal" = "2" ]; then
-        ok "S3: one D035-W1 notice per method (CharStr recipe stays silent)"
+    if [ "$nprintf" = "1" ] && [ "$ntotal" = "1" ]; then
+        ok "S3: one D035-W1 notice for the printf method (CharStr recipe stays silent)"
     else
-        bad "S3 warning count" "print=$nprint println=$nprintln total=$ntotal (want 1/1/2)"
+        bad "S3 warning count" "printf=$nprintf total=$ntotal (want 1/1)"
     fi
 fi
 
@@ -469,9 +455,9 @@ rep() { # <n> <char>
 }
 j8_case() { # <tag> <receiver-len>
     tag=$1; n=$2
-    { printf 'int main(void)\n{\n    "'
+    { printf 'int main(void)\n{\n    Str s = "'
       rep $((n - 2)) 'x'
-      printf '%%s".println("Z");\n    return 0;\n}\n'
+      printf '%%s";\n    s.printf("Z");\n    "\\n".print();\n    return 0;\n}\n'
     } >"$work/$tag.ct"
     if ! ( cd "$work" && "$CT" build "$tag.ct" -o "$tag.bin" ) >"$work/$tag.log" 2>&1; then
         bad "J8 $tag build" "$(head -3 "$work/$tag.log" | tr '\n' ' ')"

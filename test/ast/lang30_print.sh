@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
-# LANG-30 / REQ-PRINT-1: `Str.print()` / `Str.println()` and the `String`
-# forwarding pair (v1.2, v1-PH-2 S8c), after LANG-35 made both variadic.
-#
-# The claims this fixture pins (card §4, LANG-35 S2/S3):
+# LANG-30 / REQ-PRINT-1, updated by LANG-52 (1.3): `Str.print` / `println` and
+# the `String` forwarding pair are data-only; `printf(...)` is the formatting
+# exit. The fixture pins:
 #   1. `ct compile` and `ct build` both accept the API;
 #   2. output is byte-identical to the expected file: an empty view writes zero
 #      bytes, `println` adds exactly one '\n', UTF-8 passes through unchanged,
-#      and the format view truncates at the first NUL exactly like `char *`
-#      (`"a\0b"` prints `a`, not three bytes) -- LANG-35 supersedes the
-#      pre-format byte-range rule;
-#   3. the emitted `ct_Str_print` / `ct_Str_println` body calls the shared
-#      `ct_str_emit` kernel with `va_start(ap, self)` and the newline bit;
-#      neither body names `fwrite`, `fputc`, `malloc`, `free` or `cstr` (the
-#      kernel's view is a stack VLA, so the print path stays heap-free);
-#   4. `String.print` / `String.println` forward to `as_str()` (same shape);
+#      and `%` / an embedded NUL are data (`"a\0b"` writes three bytes);
+#   3. `ct_Str_print` / `ct_Str_println` lower to `fwrite` / `fputc`; the
+#      formatting body `ct_Str_printf` still calls the shared `ct_str_emit`
+#      kernel with `va_start(ap, self)`;
+#   4. `String.print` / `String.println` are data-only too; `String.printf`
+#      forwards through `as_str()` and `ct_str_emit`;
 #   5. ASAN + LSan see no report from the fixture.
 #
-# `ct_str_write` / `ct_str_println` / `ct_str_print_cstr` /
-# `ct_str_println_cstr` were deleted by LANG-35 S2 (no compatibility shell);
-# the only print exports are `ct_str_emit` and the variadic `char *` adapter
-# `ct_str_emit_cstr`.
+# `ct_str_emit_cstr` / `ct_str_write_cstr` are gone (the `char *` mapping now
+# expands to `fprintf` / `fputs`); `ct_str_emit` remains as the one formatting
+# kernel behind `printf`.
 #
 # Usage: bash test/ast/lang30_print.sh <ct-ast>
 set -u
@@ -35,7 +31,6 @@ fail=0
 ok()  { pass=$((pass + 1)); printf 'ok   %s\n' "$1"; }
 bad() { fail=$((fail + 1)); printf 'FAIL lang30: %s%s\n' "$1" "${2:+: $2}" >&2; }
 
-# no-allocation <file> <c-function>: the definition body names no allocator.
 extract_fn() { # file function -> body on stdout
     sed -n -E "/^[a-z].*[[:space:]]$2\(struct [A-Za-z_]+ \*self[,)].*\{$/,/^\}$/p" "$1"
 }
@@ -71,52 +66,59 @@ else
     ok "ct compile + run (byte-identical output, 0 live String buffers)"
 fi
 
-# ---- 2. zero-allocation bodies and the one shared kernel ----------------
-# D-036 D6 / LANG-35 S1: the `Str` bodies forward the va_list to the shared
-# `ct_str_emit` kernel; its format view is a stack VLA, so the print path keeps
-# the zero-heap-allocation claim and there is exactly one `vfprintf`.
+# ---- 2. data-only bodies, formatting body, one shared kernel --------------
 if no_alloc "$tmp/prog.c" ct_Str_print \
-        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 0)' "$tmp/ct_Str_print.body" \
-        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_print.body" \
-        && ! grep -q 'fwrite' "$tmp/ct_Str_print.body"; then
-    ok "ct_Str_print: ct_str_emit(..., 0) with va_start(ap, self), no allocator"
+        && grep -q 'fwrite(_self->ptr, 1, (size_t)(_self->len), stdout)' "$tmp/ct_Str_print.body" \
+        && ! grep -q 'ct_str_emit\|va_start\|fputc' "$tmp/ct_Str_print.body"; then
+    ok "ct_Str_print: fwrite only, no format kernel"
 else
-    bad "ct_Str_print body" "expected ct_str_emit(..., 0) and no fwrite/allocator"
+    bad "ct_Str_print body" "expected a data-only fwrite and no ct_str_emit/va_start"
 fi
 if no_alloc "$tmp/prog.c" ct_Str_println \
-        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 1)' "$tmp/ct_Str_println.body" \
-        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_println.body" \
-        && ! grep -q 'fputc' "$tmp/ct_Str_println.body"; then
-    ok "ct_Str_println: ct_str_emit(..., 1) with va_start(ap, self), no allocator"
+        && grep -q 'fwrite(_self->ptr, 1, (size_t)(_self->len), stdout)' "$tmp/ct_Str_println.body" \
+        && grep -q "fputc('\\\\n', stdout)" "$tmp/ct_Str_println.body" \
+        && ! grep -q 'ct_str_emit\|va_start' "$tmp/ct_Str_println.body"; then
+    ok "ct_Str_println: fwrite + fputc, no format kernel"
 else
-    bad "ct_Str_println body" "expected ct_str_emit(..., 1) and no fputc/allocator"
+    bad "ct_Str_println body" "expected fwrite + fputc and no ct_str_emit/va_start"
+fi
+if no_alloc "$tmp/prog.c" ct_Str_printf \
+        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 0)' "$tmp/ct_Str_printf.body" \
+        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_printf.body"; then
+    ok "ct_Str_printf: the one formatting body (ct_str_emit, va_start)"
+else
+    bad "ct_Str_printf body" "expected ct_str_emit(..., 0) and va_start(ap, self)"
 fi
 if sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
    && [ "$(grep -c 'vfprintf(stdout' "$tmp/prog.c")" = "1" ] \
    && ! sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\('; then
     ok "shared kernel: one vfprintf, stack view, no heap allocator"
 else
-    bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit (fwrite is the long-string path)"
+    bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit"
 fi
-# LANG-37 reuses the name `ct_str_write` for the pure-write kernel
-# (`void *out, const char *p, int n, int newline`, `Str.shim.h`); it is not the
-# old deleted print export. The other three names must stay gone.
-if grep -q 'ct_str_println\|ct_str_print_cstr\|ct_str_println_cstr' "$tmp/prog.c"; then
-    bad "old print exports" "a deleted plain variant is still referenced"
+if grep -q 'ct_str_emit_cstr\|ct_str_write_cstr' "$tmp/prog.c"; then
+    bad "retired adapters" "ct_str_emit_cstr / ct_str_write_cstr are still referenced"
 else
-    ok "old plain print exports are gone (no compatibility shell)"
+    ok "retired char* / write_cstr adapters are gone"
 fi
 
-# The forwarding pair forwards to the borrowed view (the compiler renders the
-# `Str *` view as a call to `String_as_str`) and adds no allocation.
 for fn in ct_String_print ct_String_println; do
-    if no_alloc "$tmp/prog.c" "$fn" && grep -q 'String_as_str' "$tmp/$fn.body" \
-       && grep -q 'ct_str_emit(v.ptr, v.len, ap' "$tmp/$fn.body"; then
-        ok "$fn: forwards to as_str(), no allocation"
+    if no_alloc "$tmp/prog.c" "$fn" \
+       && grep -q 'String_as_str' "$tmp/$fn.body" \
+       && grep -q 'fwrite(v.ptr, 1, (size_t)(v.len), stdout)' "$tmp/$fn.body" \
+       && ! grep -q 'ct_str_emit\|va_start' "$tmp/$fn.body"; then
+        ok "$fn: as_str + data-only fwrite, no format kernel"
     else
-        bad "$fn body" "expected a String_as_str + ct_str_emit call and no allocator"
+        bad "$fn body" "expected String_as_str + fwrite and no ct_str_emit/va_start"
     fi
 done
+if no_alloc "$tmp/prog.c" ct_String_printf \
+   && grep -q 'String_as_str' "$tmp/ct_String_printf.body" \
+   && grep -q 'ct_str_emit(v.ptr, v.len, ap' "$tmp/ct_String_printf.body"; then
+    ok "ct_String_printf: forwards to as_str(), then ct_str_emit"
+else
+    bad "ct_String_printf body" "expected String_as_str + ct_str_emit and no allocator"
+fi
 
 # ---- 3. build mode ---------------------------------------------------------
 if ! ( cd "$root" && "$CT" build "$fixture/prog.ct" -o "$tmp/prog.bin" ) \
@@ -131,11 +133,7 @@ else
 fi
 
 # ---- 4. ASAN + LSan --------------------------------------------------------
-# LSan is not implemented on every platform (Apple clang reports
-# "detect_leaks is not supported"); there the fixture's `ct_str_live_count()`
-# exit code and the body scan above carry the zero-leak claim, and this step
-# still judges ASAN/UBSAN. On Linux the LSan run is the stronger check.
-asan_run() { # asan-options
+asan_run() {
     ASAN_OPTIONS="$1" UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" \
         "$tmp/prog.asan" >"$tmp/asan.out" 2>"$tmp/asan.err"
 }
@@ -146,8 +144,6 @@ else
     lsan=0
     asan_out=$fixture/prog.expected.out
     if [ "$(uname -s)" = "Linux" ]; then
-        # LSan is implemented on Linux; ask for it and fall back only if the
-        # runtime says the platform has no leak checker.
         if asan_run "detect_leaks=1"; then
             lsan=1
         elif grep -q 'detect_leaks is not supported' "$tmp/asan.err"; then
@@ -166,7 +162,7 @@ else
     elif ! cmp -s "$asan_out" "$tmp/asan.out"; then
         bad "asan output" "differs from the expected bytes"
     elif [ "$lsan" -eq 1 ]; then
-        ok "ASAN + LSan clean, zero allocation on the print path"
+        ok "ASAN + LSan clean, zero allocation on the data path"
     else
         ok "ASAN clean (LSan unsupported here; zero alloc via body scan + live count)"
     fi

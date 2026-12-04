@@ -17,6 +17,9 @@
  * a second shim next to this file.
  */
 #include "Str.shim.h"
+/* A recipe may name a macro but not a lowercase C global; `stdout` is the one
+   stream the data-only exits use. */
+#define CT_STDOUT stdout
 
 namespace core;
 
@@ -53,10 +56,11 @@ pub trait CharStr {
     int parse_long_long(long long *out);
     int parse_unsigned_long(unsigned long *out);
     int parse_real(double *out);
-    void print(...);
-    void println(...);
+    void print();
+    void println();
     void print_to(void *out);
     void println_to(void *out);
+    void printf(...);
 }
 
 map trait CharStr for type char * {
@@ -92,8 +96,11 @@ map trait CharStr for type char * {
     parse_long_long(s, out) -> ct_str_parse_long_long(s, out);
     parse_unsigned_long(s, out) -> ct_str_parse_unsigned_long(s, out);
     parse_real(s, out) -> ct_str_parse_real(s, out);
-    print(s, ...) -> ct_str_emit_cstr(s, 0, ...);
-    println(s, ...) -> ct_str_emit_cstr(s, 1, ...);
-    print_to(s, out) -> ct_str_write_cstr(out, s, 0);
-    println_to(s, out) -> ct_str_write_cstr(out, s, 1);
+    /* Data-only stdout/stderr exits: `s` is bytes, never a format string. */
+    print(s) -> fputs((s) ? (s) : "", CT_STDOUT);
+    println(s) -> fprintf(CT_STDOUT, "%s\n", (s) ? (s) : "");
+    print_to(s, out) -> fputs((s) ? (s) : "", (FILE *)out);
+    println_to(s, out) -> fprintf((FILE *)out, "%s\n", (s) ? (s) : "");
+    /* The one formatting exit; the caller owns the format string. */
+    printf(s, ...) -> printf((s) ? (s) : "", ...);
 }
