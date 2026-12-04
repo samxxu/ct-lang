@@ -204,7 +204,9 @@ pub struct ArgTemp {
     const char *type;/* C spelling of the temporary's (formal's) type */
     const char *ret; /* C spelling of the callee's result ('void' or empty) */
 }
-pub struct Arena {
+/* R2-5: not exported -- consumers hold `struct Arena *` and reach it only
+   through arena_node / arena_* (D-037: the header carries the tag). */
+struct Arena {
     /* The two pools are calloc'd on first use (SH-42): as inline arrays in a
        file-scope `static` instance they put ~69 MB of zeroes into __DATA and
        shipped an 88 MB compiler. The lengths stay literal -- the generated

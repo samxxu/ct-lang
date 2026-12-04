@@ -830,9 +830,9 @@ static int str_escape_op(struct Stmt *self, int op, int e, const char *name, int
         int si, im = 0;
         vi = frontend::sym::sym_scope_find_var(self->sym, name);
         if (vi < 0 || e < 0) return 0;
-        if (ar->nodes[e].kind == N_STR && ar->nodes[e].aux == 1) im = 1;
-        else if (ar->nodes[e].kind == N_VAR) {
-            si = frontend::sym::sym_scope_find_var(self->sym, ar->nodes[e].text2);
+        if ((*runtime::arena::arena_node(ar, e)).kind == N_STR && (*runtime::arena::arena_node(ar, e)).aux == 1) im = 1;
+        else if ((*runtime::arena::arena_node(ar, e)).kind == N_VAR) {
+            si = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(ar, e)).text2);
             if (si >= 0) im = frontend::sym::sym_scope_var_at(self->sym, si)->str_immortal;
         }
         frontend::sym::sym_scope_var_at(self->sym, vi)->str_immortal = im;
@@ -845,7 +845,7 @@ static int str_escape_op(struct Stmt *self, int op, int e, const char *name, int
         vi = frontend::sym::sym_scope_find_var(self->sym, name);
         if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->str_escape = k;
         if (k != 2) return 0;
-        if (e >= 0 && ar->nodes[e].kind == N_VAR) return 0;
+        if (e >= 0 && (*runtime::arena::arena_node(ar, e)).kind == N_VAR) return 0;
         if (str_escape_op(self, 4, -1, 0, 0, runtime::text::pos_new(stmt_line, 0), 0, 0)
             || str_escape_op(self, 4, -1, 0, 0, runtime::text::pos_new(srcpos.line, 0), 0, 0))
             return 0;

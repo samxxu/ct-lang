@@ -1104,8 +1104,8 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         ct_lir_set_switch(0);
         return 0;
     }
-    if (runtime::arena::arena_get()->noutconv > 0
-        || runtime::arena::arena_get()->nargtemp > 0) w->no_bodies = 1;
+    if (runtime::arena::arena_noutconv(runtime::arena::arena_get()) > 0
+        || runtime::arena::arena_nargtemp(runtime::arena::arena_get()) > 0) w->no_bodies = 1;
     if (lw_tables_have_long_text(w, &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",

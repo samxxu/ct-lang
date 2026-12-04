@@ -929,30 +929,30 @@ static int lver_argtemp(void)
        so the check itself is proven to be able to fail (G5). */
     {
         const char *fault = getenv("CT_ARGTEMP_FAULT");
-        if (fault && fault[0] && ar->nargtemp > 0) {
+        if (fault && fault[0] && runtime::arena::arena_nargtemp(ar) > 0) {
             lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ar->nargtemp; i++) {
-        struct ArgTemp *a = &ar->argtemp[i];
+    for (i = 0; i < runtime::arena::arena_nargtemp(ar); i++) {
+        struct ArgTemp *a = runtime::arena::arena_argtemp_at(ar, i);
         const char *nm;
-        if (a->call <= 0 || a->call >= ar->nnode
-            || (ar->nodes[a->call].kind != N_CALL
-                && ar->nodes[a->call].kind != N_MCALL)) {
+        if (a->call <= 0 || a->call >= runtime::arena::arena_nnode(ar)
+            || ((*runtime::arena::arena_node(ar, a->call)).kind != N_CALL
+                && (*runtime::arena::arena_node(ar, a->call)).kind != N_MCALL)) {
             lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary does not name a call node");
             continue;
         }
-        if (a->actual <= 0 || a->actual >= ar->nnode
-            || a->temp <= 0 || a->temp >= ar->nnode
-            || ar->nodes[a->temp].kind != N_VAR) {
+        if (a->actual <= 0 || a->actual >= runtime::arena::arena_nnode(ar)
+            || a->temp <= 0 || a->temp >= runtime::arena::arena_nnode(ar)
+            || (*runtime::arena::arena_node(ar, a->temp)).kind != N_VAR) {
             lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary is not a declared temporary");
             continue;
         }
-        nm = ar->nodes[a->temp].text2;
+        nm = (*runtime::arena::arena_node(ar, a->temp)).text2;
         if (!nm || strncmp(nm, "_ct_argtmp", 10) != 0) {
             lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary does not use the compiler prefix");
@@ -964,9 +964,9 @@ static int lver_argtemp(void)
             continue;
         }
         for (j = 0; j < i; j++)
-            if (ar->argtemp[j].temp > 0 && ar->argtemp[j].temp < ar->nnode
-                && ar->nodes[ar->argtemp[j].temp].text2
-                && strcmp(ar->nodes[ar->argtemp[j].temp].text2, nm) == 0) {
+            if (runtime::arena::arena_argtemp_at(ar, j)->temp > 0 && runtime::arena::arena_argtemp_at(ar, j)->temp < runtime::arena::arena_nnode(ar)
+                && (*runtime::arena::arena_node(ar, runtime::arena::arena_argtemp_at(ar, j)->temp)).text2
+                && strcmp((*runtime::arena::arena_node(ar, runtime::arena::arena_argtemp_at(ar, j)->temp)).text2, nm) == 0) {
                 lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;

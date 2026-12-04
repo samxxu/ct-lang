@@ -128,7 +128,7 @@ static int mem2_param_node(struct Arena *ar, int params, int idx)
     p = params;
     i = 0;
     while (p > 0 && i < idx) {
-        p = ar->nodes[p].next;
+        p = (*runtime::arena::arena_node(ar, p)).next;
         i++;
     }
     return p > 0 ? p : -1;
@@ -141,9 +141,9 @@ static int mem2_fn_params(struct Arena *ar, struct Symbols *sym, int fi)
     int body;
     if (fi < 0 || fi >= sym->nfunc) return -1;
     body = frontend::sym::sym_fn_at(sym, fi)->body;
-    if (body < 0 || body >= ar->nnode) return -1;
-    if (ar->nodes[body].kind != 3) return -1;
-    return ar->nodes[body].a;
+    if (body < 0 || body >= runtime::arena::arena_nnode(ar)) return -1;
+    if ((*runtime::arena::arena_node(ar, body)).kind != 3) return -1;
+    return (*runtime::arena::arena_node(ar, body)).a;
 }
 
 /* The parameter index a variable name names, or -1. */
@@ -154,8 +154,8 @@ static int mem2_param_index(struct Arena *ar, int params, const char *name)
     p = params;
     i = 0;
     while (p > 0) {
-        if (strcmp(ar->nodes[p].text2, name) == 0) return i;
-        p = ar->nodes[p].next;
+        if (strcmp((*runtime::arena::arena_node(ar, p)).text2, name) == 0) return i;
+        p = (*runtime::arena::arena_node(ar, p)).next;
         i++;
     }
     return -1;
@@ -168,10 +168,10 @@ static int mem2_lhs_escapes(struct Arena *ar, struct Symbols *sym, int lhs)
 {
     int k;
     int vi;
-    if (lhs < 0 || lhs >= ar->nnode) return 0;
-    k = ar->nodes[lhs].kind;
+    if (lhs < 0 || lhs >= runtime::arena::arena_nnode(ar)) return 0;
+    k = (*runtime::arena::arena_node(ar, lhs)).kind;
     if (k == N_VAR) {
-        vi = frontend::sym::sym_scope_find_var(sym, ar->nodes[lhs].text2);
+        vi = frontend::sym::sym_scope_find_var(sym, (*runtime::arena::arena_node(ar, lhs)).text2);
         if (vi < 0) return 0;
         return frontend::sym::sym_scope_var_at(sym, vi)->is_global || frontend::sym::sym_scope_var_at(sym, vi)->is_static;
     }
@@ -190,9 +190,9 @@ static int mem2_container_method(const char *name)
 static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int recv)
 {
     int vi;
-    if (recv < 0 || recv >= ar->nnode) return 0;
-    if (ar->nodes[recv].kind != N_VAR) return 0;
-    vi = frontend::sym::sym_scope_find_var(sym, ar->nodes[recv].text2);
+    if (recv < 0 || recv >= runtime::arena::arena_nnode(ar)) return 0;
+    if ((*runtime::arena::arena_node(ar, recv)).kind != N_VAR) return 0;
+    vi = frontend::sym::sym_scope_find_var(sym, (*runtime::arena::arena_node(ar, recv)).text2);
     if (vi < 0) return 0;
     return frontend::sym::ct_is_container_type(frontend::sym::sym_scope_var_at(sym, vi)->type);
 }
@@ -202,7 +202,7 @@ static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int
 static void mem2_mark_direct(struct Arena *ar, int pnode, int line)
 {
     if (pnode < 0) return;
-    if (ar->nodes[pnode].num == 0) ar->nodes[pnode].num = (long)line;
+    if ((*runtime::arena::arena_node(ar, pnode)).num == 0) (*runtime::arena::arena_node(ar, pnode)).num = (long)line;
 }
 
 /* Scan one definition body. `nstart`/`nend` are the arena counters the parser
@@ -223,54 +223,54 @@ pub int mem2_scan_function(struct Arena *ar, struct Symbols *sym, int fi,
 
     if (!ar || !sym || params < 0) return 0;
     if (nstart < 0) nstart = 0;
-    if (nend > ar->nnode) nend = ar->nnode;
+    if (nend > runtime::arena::arena_nnode(ar)) nend = runtime::arena::arena_nnode(ar);
     for (n = nstart; n < nend; n++) {
-        k = ar->nodes[n].kind;
+        k = (*runtime::arena::arena_node(ar, n)).kind;
         if (k == N_ASSIGN) {
             /* only plain `lhs = rhs`; `+=` cannot copy a pointer */
-            if (ar->nodes[n].aux != 0) continue;
-            rhs = ar->nodes[n].b;
-            if (rhs < 0 || rhs >= ar->nnode) continue;
-            if (ar->nodes[rhs].kind != N_VAR) continue;
-            cparam = mem2_param_index(ar, params, ar->nodes[rhs].text2);
+            if ((*runtime::arena::arena_node(ar, n)).aux != 0) continue;
+            rhs = (*runtime::arena::arena_node(ar, n)).b;
+            if (rhs < 0 || rhs >= runtime::arena::arena_nnode(ar)) continue;
+            if ((*runtime::arena::arena_node(ar, rhs)).kind != N_VAR) continue;
+            cparam = mem2_param_index(ar, params, (*runtime::arena::arena_node(ar, rhs)).text2);
             if (cparam < 0) continue;
-            if (!mem2_lhs_escapes(ar, sym, ar->nodes[n].a)) continue;
+            if (!mem2_lhs_escapes(ar, sym, (*runtime::arena::arena_node(ar, n)).a)) continue;
             p = mem2_param_node(ar, params, cparam);
-            mem2_mark_direct(ar, p, (int)ar->nodes[n].line);
+            mem2_mark_direct(ar, p, (int)(*runtime::arena::arena_node(ar, n)).line);
             continue;
         }
         if (k == N_MCALL) {
-            if (!mem2_container_method(ar->nodes[n].text2)) continue;
-            recv = ar->nodes[n].a;
+            if (!mem2_container_method((*runtime::arena::arena_node(ar, n)).text2)) continue;
+            recv = (*runtime::arena::arena_node(ar, n)).a;
             if (!mem2_receiver_is_container(ar, sym, recv)) continue;
-            for (arg = ar->nodes[n].b; arg > 0; arg = ar->nodes[arg].next) {
-                if (ar->nodes[arg].kind != N_VAR) continue;
-                cparam = mem2_param_index(ar, params, ar->nodes[arg].text2);
+            for (arg = (*runtime::arena::arena_node(ar, n)).b; arg > 0; arg = (*runtime::arena::arena_node(ar, arg)).next) {
+                if ((*runtime::arena::arena_node(ar, arg)).kind != N_VAR) continue;
+                cparam = mem2_param_index(ar, params, (*runtime::arena::arena_node(ar, arg)).text2);
                 if (cparam < 0) continue;
                 p = mem2_param_node(ar, params, cparam);
-                mem2_mark_direct(ar, p, (int)ar->nodes[n].line);
+                mem2_mark_direct(ar, p, (int)(*runtime::arena::arena_node(ar, n)).line);
             }
             continue;
         }
         if (k == N_CALL) {
             /* aux 0 is a resolved named call; 1/2 are calls through a pointer
                and stay outside the summary (baseline §5 P5). */
-            if (ar->nodes[n].aux != 0) continue;
-            callee = frontend::sym::sym_fn_find(sym, ar->nodes[n].text2);
+            if ((*runtime::arena::arena_node(ar, n)).aux != 0) continue;
+            callee = frontend::sym::sym_fn_find(sym, (*runtime::arena::arena_node(ar, n)).text2);
             if (callee < 0) continue;
-            if (mem2_add_call(fi, callee, (int)ar->nodes[n].line) != 0) return -1;
+            if (mem2_add_call(fi, callee, (int)(*runtime::arena::arena_node(ar, n)).line) != 0) return -1;
             pos = 0;
-            for (arg = ar->nodes[n].a; arg > 0; arg = ar->nodes[arg].next) {
-                if (ar->nodes[arg].kind == N_CLOSURE) {
+            for (arg = (*runtime::arena::arena_node(ar, n)).a; arg > 0; arg = (*runtime::arena::arena_node(ar, arg)).next) {
+                if ((*runtime::arena::arena_node(ar, arg)).kind == N_CLOSURE) {
                     /* a closure fills the callee's (fn, env) pair */
                     pos += 2;
                     continue;
                 }
-                if (ar->nodes[arg].kind == N_VAR) {
-                    cparam = mem2_param_index(ar, params, ar->nodes[arg].text2);
+                if ((*runtime::arena::arena_node(ar, arg)).kind == N_VAR) {
+                    cparam = mem2_param_index(ar, params, (*runtime::arena::arena_node(ar, arg)).text2);
                     if (cparam >= 0
                         && mem2_add_arg(fi, cparam, callee, pos,
-                                        (int)ar->nodes[n].line) != 0)
+                                        (int)(*runtime::arena::arena_node(ar, n)).line) != 0)
                         return -1;
                 }
                 pos++;
@@ -312,13 +312,13 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
         cparams = mem2_fn_params(ar, sym, mem2_args[e].callee);
         p = mem2_param_node(ar, cparams, mem2_args[e].argpos);
         if (p < 0) continue;
-        wline = ar->nodes[p].num;
+        wline = (*runtime::arena::arena_node(ar, p)).num;
         if (wline == 0) continue;
         cparams = mem2_fn_params(ar, sym, mem2_args[e].caller);
         p = mem2_param_node(ar, cparams, mem2_args[e].cparam);
         if (p < 0) continue;
-        if (ar->nodes[p].sflags == 0)
-            ar->nodes[p].sflags = (int)wline;
+        if ((*runtime::arena::arena_node(ar, p)).sflags == 0)
+            (*runtime::arena::arena_node(ar, p)).sflags = (int)wline;
     }
 
     errors = 0;
@@ -334,7 +334,7 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
         for (j = 0; j < frontend::sym::sym_fn_at(sym, callee)->nparams; j++) {
             p = mem2_param_node(ar, cparams, j);
             if (p < 0) continue;
-            if (ar->nodes[p].num == 0 && ar->nodes[p].sflags == 0) continue;
+            if ((*runtime::arena::arena_node(ar, p)).num == 0 && (*runtime::arena::arena_node(ar, p)).sflags == 0) continue;
             if ((int)(unsigned char)frontend::sym::sym_fn_pann(sym, callee, j) == 1) continue; /* borrow */
             ptype = frontend::sym::sym_fn_ptype(sym, callee, j);
             if (!ptype || strchr(ptype, '*') == 0) continue;
@@ -348,9 +348,9 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
             if (strcmp(ptype, "void *") == 0) continue;
             if (strcmp(ptype, "char *") == 0) continue;
             if (strcmp(ptype, "const char *") == 0) continue;
-            pname = ar->nodes[p].text2;
-            wline = ar->nodes[p].num;
-            if (wline == 0) wline = ar->nodes[p].sflags;
+            pname = (*runtime::arena::arena_node(ar, p)).text2;
+            wline = (*runtime::arena::arena_node(ar, p)).num;
+            if (wline == 0) wline = (*runtime::arena::arena_node(ar, p)).sflags;
             snprintf(msg, sizeof msg,
                      "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
                      frontend::sym::sym_fn_at(sym, callee)->name, pname ? pname : "?", wline);

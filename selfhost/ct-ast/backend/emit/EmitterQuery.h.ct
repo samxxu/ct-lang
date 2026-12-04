@@ -54,42 +54,42 @@ pub int sb_life_needs_handle_guard(const char *prefix)
 pub int impl_writes(struct Arena *arena, int node, const char *name)
 {
     int m;
-    for (m = arena->nodes[node].a; m >= 0; m = arena->nodes[m].next)
-        if (strcmp(arena->nodes[m].text2, name) == 0) return 1;
+    for (m = (*runtime::arena::arena_node(arena, node)).a; m >= 0; m = (*runtime::arena::arena_node(arena, m)).next)
+        if (strcmp((*runtime::arena::arena_node(arena, m)).text2, name) == 0) return 1;
     return 0;
 }
 
 pub int impl_exists_anywhere(struct Arena *arena, int si, const char *tname)
 {
     int n;
-    for (n = 0; n < arena->nnode; n++)
-        if (arena->nodes[n].kind == N_IMPL && arena->nodes[n].aux == si
-            && strcmp(arena->nodes[n].text2, tname) == 0) return 1;
+    for (n = 0; n < runtime::arena::arena_nnode(arena); n++)
+        if ((*runtime::arena::arena_node(arena, n)).kind == N_IMPL && (*runtime::arena::arena_node(arena, n)).aux == si
+            && strcmp((*runtime::arena::arena_node(arena, n)).text2, tname) == 0) return 1;
     return 0;
 }
 
 const char *default_missing_field_text(struct Arena *arena, int n,
                                        struct Symbols *sym, int si)
 {
-    for (; n >= 0; n = arena->nodes[n].next) {
-        if (arena->nodes[n].kind == N_ARROW && arena->nodes[n].a >= 0) {
-            int r = arena->nodes[n].a;
-            if (arena->nodes[r].kind == N_VAR && strcmp(arena->nodes[r].text2, "self") == 0) {
+    for (; n >= 0; n = (*runtime::arena::arena_node(arena, n)).next) {
+        if ((*runtime::arena::arena_node(arena, n)).kind == N_ARROW && (*runtime::arena::arena_node(arena, n)).a >= 0) {
+            int r = (*runtime::arena::arena_node(arena, n)).a;
+            if ((*runtime::arena::arena_node(arena, r)).kind == N_VAR && strcmp((*runtime::arena::arena_node(arena, r)).text2, "self") == 0) {
                 int fi, found = 0;
                 for (fi = 0; fi < frontend::sym::sym_adt_struct_at(sym, si)->nfields; fi++)
-                    if (strcmp(frontend::sym::sym_adt_struct_field_at(sym, si, fi)->name, arena->nodes[n].text2) == 0) found = 1;
-                if (!found) return arena->nodes[n].text2;
+                    if (strcmp(frontend::sym::sym_adt_struct_field_at(sym, si, fi)->name, (*runtime::arena::arena_node(arena, n)).text2) == 0) found = 1;
+                if (!found) return (*runtime::arena::arena_node(arena, n)).text2;
             }
         }
         {
             const char *hit;
-            hit = default_missing_field_text(arena, arena->nodes[n].a, sym, si);
+            hit = default_missing_field_text(arena, (*runtime::arena::arena_node(arena, n)).a, sym, si);
             if (hit) return hit;
-            hit = default_missing_field_text(arena, arena->nodes[n].b, sym, si);
+            hit = default_missing_field_text(arena, (*runtime::arena::arena_node(arena, n)).b, sym, si);
             if (hit) return hit;
-            hit = default_missing_field_text(arena, arena->nodes[n].c, sym, si);
+            hit = default_missing_field_text(arena, (*runtime::arena::arena_node(arena, n)).c, sym, si);
             if (hit) return hit;
-            hit = default_missing_field_text(arena, arena->nodes[n].d, sym, si);
+            hit = default_missing_field_text(arena, (*runtime::arena::arena_node(arena, n)).d, sym, si);
             if (hit) return hit;
         }
     }

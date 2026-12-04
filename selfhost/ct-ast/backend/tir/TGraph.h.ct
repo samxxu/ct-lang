@@ -329,16 +329,16 @@ static int tg_scan_node(struct ct_layers *l, struct TGraph *g, struct Arena *ar,
     const char *row[4];
     int from;
 
-    k = ar->nodes[n].kind;
+    k = (*runtime::arena::arena_node(ar, n)).kind;
     /* A string literal, the compiler's own raw fragment and a `#` line never
        contribute a source identifier. */
     if (k == TG_N_STR || k == TG_N_RAW || k == TG_N_PP) return 0;
     from = tgraph_node(g, GN_UNIT, u);
     if (from < 0) return -1;
-    row[0] = ar->nodes[n].text;
-    row[1] = ar->nodes[n].text2;
-    row[2] = ar->nodes[n].text3;
-    row[3] = ar->nodes[n].text4;
+    row[0] = (*runtime::arena::arena_node(ar, n)).text;
+    row[1] = (*runtime::arena::arena_node(ar, n)).text2;
+    row[2] = (*runtime::arena::arena_node(ar, n)).text3;
+    row[3] = (*runtime::arena::arena_node(ar, n)).text4;
     for (i = 0; i < 4; i++) {
         int s;
 
@@ -538,7 +538,7 @@ pub int tgraph_builtin_live(struct Unit *units, int nunits,
             break;
         }
         end = units[u].node_end;
-        if (end > arena->nnode) end = arena->nnode;
+        if (end > runtime::arena::arena_nnode(arena)) end = runtime::arena::arena_nnode(arena);
         for (n = units[u].node_start; n < end && rc == 0; n++)
             rc = tg_scan_node(&l, &g, arena, sym, units, u, n);
     }
