@@ -60,24 +60,24 @@ pub int arg_count(struct Arena *a, int first)
 
 pub int slice_range_ahead(struct Lexer *lex)
 {
-    int p = lex->tokstart + 1;
+    int p = frontend::lex::lex_tokstart(lex) + 1;
     int depth = 0;
-    while (lex->src[p]) {
-        char c = lex->src[p];
+    while (frontend::lex::lex_src(lex)[p]) {
+        char c = frontend::lex::lex_src(lex)[p];
         if (c == '"' || c == '\'') {
             char q = c;
             p++;
-            while (lex->src[p] && lex->src[p] != q) {
-                if (lex->src[p] == '\\' && lex->src[p + 1]) p++;
+            while (frontend::lex::lex_src(lex)[p] && frontend::lex::lex_src(lex)[p] != q) {
+                if (frontend::lex::lex_src(lex)[p] == '\\' && frontend::lex::lex_src(lex)[p + 1]) p++;
                 p++;
             }
-            if (lex->src[p]) p++;
-        } else if (c == '/' && lex->src[p + 1] == '*') {
+            if (frontend::lex::lex_src(lex)[p]) p++;
+        } else if (c == '/' && frontend::lex::lex_src(lex)[p + 1] == '*') {
             p += 2;
-            while (lex->src[p] && !(lex->src[p] == '*' && lex->src[p + 1] == '/')) p++;
-            if (lex->src[p]) p += 2;
-        } else if (c == '/' && lex->src[p + 1] == '/') {
-            while (lex->src[p] && lex->src[p] != '\n') p++;
+            while (frontend::lex::lex_src(lex)[p] && !(frontend::lex::lex_src(lex)[p] == '*' && frontend::lex::lex_src(lex)[p + 1] == '/')) p++;
+            if (frontend::lex::lex_src(lex)[p]) p += 2;
+        } else if (c == '/' && frontend::lex::lex_src(lex)[p + 1] == '/') {
+            while (frontend::lex::lex_src(lex)[p] && frontend::lex::lex_src(lex)[p] != '\n') p++;
         } else if (c == '(' || c == '[' || c == '{') {
             depth++;
             p++;
@@ -88,7 +88,7 @@ pub int slice_range_ahead(struct Lexer *lex)
             if (depth == 0) return 0;
             depth--;
             p++;
-        } else if (c == '.' && lex->src[p + 1] == '.' && depth == 0) {
+        } else if (c == '.' && frontend::lex::lex_src(lex)[p + 1] == '.' && depth == 0) {
             return 1;
         } else {
             p++;

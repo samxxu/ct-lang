@@ -35,15 +35,15 @@ pub void range_spelling(struct Lexer *lx, char *out, int cap)
 {
     int i = 0;
 
-    if (lx->tok == T_NUM) {
-        int s = lx->tokstart;
-        while (s + i < lx->pos && i < cap - 1) {
-            out[i] = lx->src[s + i];
+    if (frontend::lex::lex_tok(lx) == T_NUM) {
+        int s = frontend::lex::lex_tokstart(lx);
+        while (s + i < frontend::lex::lex_pos(lx) && i < cap - 1) {
+            out[i] = frontend::lex::lex_src(lx)[s + i];
             i++;
         }
     } else {
-        while (i < lx->tokstr.len && i < cap - 1) {
-            out[i] = lx->tokstr.ptr[i];
+        while (i < frontend::lex::lex_tokstr_len(lx) && i < cap - 1) {
+            out[i] = frontend::lex::lex_tokstr_ptr(lx)[i];
             i++;
         }
     }
@@ -58,12 +58,12 @@ pub const char *range_spelling_text(struct Lexer *lx)
 {
     const char *t;
 
-    if (lx->tok == T_NUM) {
-        int n = lx->pos - lx->tokstart;
-        if (n > 0) t = runtime::text::ct_intern_len(lx->src + lx->tokstart, n);
+    if (frontend::lex::lex_tok(lx) == T_NUM) {
+        int n = frontend::lex::lex_pos(lx) - frontend::lex::lex_tokstart(lx);
+        if (n > 0) t = runtime::text::ct_intern_len(frontend::lex::lex_src(lx) + frontend::lex::lex_tokstart(lx), n);
         else t = (const char *)0;
     } else {
-        t = runtime::text::ct_intern_len(lx->tokstr.ptr, lx->tokstr.len);
+        t = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(lx), frontend::lex::lex_tokstr_len(lx));
     }
     if (!t) return (const char *)0;
     if (!t[0]) t = runtime::text::ct_intern("end of file");
@@ -80,7 +80,7 @@ pub int range_bound_value_text(struct Lexer *lx, long *out, const char **spell)
     text = range_spelling_text(lx);
     if (!text) return 1;
     if (spell) *spell = text;
-    if (lx->tok != T_NUM || lx->tokfloat) return 1;
+    if (frontend::lex::lex_tok(lx) != T_NUM || frontend::lex::lex_tokfloat(lx)) return 1;
     p = text;
     if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
         base = 16;

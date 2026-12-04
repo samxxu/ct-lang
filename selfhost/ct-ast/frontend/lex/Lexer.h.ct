@@ -64,7 +64,9 @@ pub trait LexOps {
     int  tok_first(void);
 }
 
-pub struct Lexer {
+/* R2-5: not exported -- consumers hold `struct Lexer *` and reach it only
+   through lex_* / TokenStream (D-037: the header carries the tag). */
+struct Lexer {
     const char *src;
     int  pos;
     int  bol;
