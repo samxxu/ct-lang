@@ -87,15 +87,20 @@ v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-re
 
 ### 8.1 S1–S5 状态
 
-| 任务 | 状态 | 提交（test 红 → 实现） | 验收证据 |
-| --- | --- | --- | --- |
-| S1 U2 / 声明同源 | 实现完成，待 VERIFY | `3c3f828c7` → `846f17432` | `test/ast/lang53_u2.sh`：`lang53-u2: OK (10 checks)`；`hello_lit` 两形态无 `ct_U16String_Drop_drop` 声明 |
-| S2 compile 模式 keep-set | 实现完成，待 VERIFY | `8839e937f` → `42852ffc0` | `lang53-compile: OK (7 checks)`：`hello_single` compile-mode single **1300 → 111 行**；stdout/退出码与 `ct build` 逐字节同；`--emit-map`/`--line`/普通 compile 与基线逐字节同 |
-| S3 用户单元 DCE | 实现完成，待 VERIFY | `83a2860c2` → `007dbdd0c` | `lang53-dce: OK (12 checks)`；`check-warnings: 711 ok, 0 failed`；自举 seed `--emit-c` 产物 153,954 → 152,919 行且两轮不动点 |
-| S4 缓存 keep-set 摘要 | 实现完成，待 VERIFY | `80e82d24a` → `dc1df961a` | `lang53-cache: OK (6 checks)`：默认 build 与 `--emit-c=single` 的增删 `println` 矩阵均增量 == clean；同 outdir 两形态 `main.c.key` 不同 |
-| S5 夹具/golden/P85/P88 | 完成（golden 待 REV 签收） | 各片 test 提交 | 4 个 `lang53_*.sh` 已接 check-ast；`check-goldens-ast: 25/25` + `check-emit-goldens: 4/4`；`p85_m0: 4 passed`；`p88` 自举不动点见 check-ast |
+| 任务 | 状态 | 提交（test 红 → 实现） | 红证 baseline | 验收证据 |
+| --- | --- | --- | --- | --- |
+| S1 U2 / 声明同源 | 实现完成，待 VERIFY | `4ae32aef3` → `d9e45ed63` | `e6b634a31` | `test/ast/lang53_u2.sh`：`lang53-u2: OK (10 checks)`；`hello_lit` 两形态无 `ct_U16String_Drop_drop` 声明 |
+| S2 compile 模式 keep-set | 实现完成，待 VERIFY | `317694eac` → `733b6fec9` | `d9e45ed63` | `lang53-compile: OK (7 checks)`：`hello_single` compile-mode single **1300 → 111 行**；stdout/退出码与 `ct build` 逐字节同；`--line`/普通 compile 与基线逐字节同（`--emit-map` 的 `.c` 口径见 E3 订正） |
+| S3 用户单元 DCE | 实现完成，待 VERIFY | `d80b54100` → `229a13fad` | `733b6fec9` | `lang53-dce: OK (12 checks)`；`check-warnings: 711 ok, 0 failed`；自举 `--emit-c` 产物行数口径与两轮不动点见 §8.7（E5 订正） |
+| S4 缓存 keep-set 摘要 | 实现完成，待 VERIFY | `08940dd67` → `c5ccfdcea` | `229a13fad` | `lang53-cache: OK (6 checks)`：默认 build 与 `--emit-c=single` 的增删 `println` 矩阵均增量 == clean；同 outdir 两形态 `main.c.key` 不同 |
+| S5 夹具/golden/P85/P88 | 完成（golden 待 REV 签收） | `6761f225f`（各片 test + 收口） | 各片 test 提交的父提交 | 4 个 `lang53_*.sh` 已接 check-ast；`check-goldens-ast: 25/25` + `check-emit-goldens: 4/4`；`p85_m0: 4 passed`；`p88` 自举不动点见 check-ast |
 
 顺序与卡一致：S1 → S2 → S3 → S4 → S5；S3 的缓存结论先于 S4 落地。
+
+> E1 订正：本表原引 `issue/lang53` 的 8 个提交（`3c3f828c7`…`dc1df961a`），
+> 它们不在本分支 HEAD 的祖先里；上表已换成 HEAD 实际链。四个 test 提交的
+> 父提交即各自 baseline，且都是 HEAD 的祖先（逐一
+> `git merge-base --is-ancestor <baseline> HEAD` 为真）。
 
 ### 8.2 实现口径（与任务卡的对应）
 
