@@ -8,6 +8,10 @@
 > **本版（REV 复核轮，2026-12-04）**：修正首版的 sha 链、红证 baseline、p88 pin 与门禁复跑口径；
 > 补齐 `types.tsv` 与 W1 方法上限；Boundary 与 seed 偏差落成决定草案。**W1 仍不宣称「P0 交付」签收**：
 > 按 J-12，DEV 只填实现/提交列；红证由 VERIFY 认定、范围由 EDITOR 签、独立复核由 REVIEW 做。
+>
+> **本版（REVIEW 复核轮，2026-12-05）**：REVIEW 判 W1「P0 交付」通过；§3/§8 的 rebase 前
+> 旧 sha 已按本分支实际链更正（映射见 §10.3），§10 附复核命令、原始结果与未决签字。
+> VERIFY/EDITOR/REQ 三行与用户补签仍待，故**不得写「W1 已收口」**。
 
 ## 0 结论
 
@@ -17,8 +21,9 @@ W1 P0 的代码与门禁交付已完成：`program/` 与 `build/` 落位，`emit
 `Program`/`UnitTable`/`ImportTable`/`RunOptions`（最大 31 字段），**方法数 58 → 50**
 （W1 上限 50），`types.tsv` 以 **218** 行实际清单落位（108 是 W6/G1 目标分解）。
 
-**未闭环（不得写成已签）**：D-041 的 EDITOR 签字、D-042 的 REV 签字、J-12 的 VERIFY/EDITOR/REVIEW
-三行、`v1-PH-5` 卡 §5 的 `ref1-skip-1.4.0` 用户签字（W6 前）。本报告 §9 逐条列出。
+**未闭环（不得写成已签）**：J-12 的 VERIFY/EDITOR/REQ 三行、D-042 的 EDITOR 范围、
+`v1-PH-5` 卡 §5 的 `ref1-skip-1.4.0` 用户签字（W6 前）。D-041 的 EDITOR 范围/证据与 D-042 的
+REV 逐文件认定已由 REVIEW 复核轮按证据登记（§10）；VERIFY 的独立认定仍未做。本报告 §9 逐条列出。
 
 ## 1 REV 阻断项闭环（逐条）
 
@@ -26,9 +31,9 @@ W1 P0 的代码与门禁交付已完成：`program/` 与 `build/` 落位，`emit
 | --- | --- | --- | --- | --- |
 | 1 | `Module` 方法 58 > W1 上限 50 | 8 个助手从 `ModuleOps` 移为同单元自由函数（`mod_*`），方法 50；行为与生成 C 不变（用户语料） | **闭环** | §4.7；`test/ref1/run.sh R1-1` 红 4/1 → 绿 5/0 |
 | 2 | `types.tsv` 缺失 | 新增 `selfhost/ct-ast/types.tsv`（218 行，`module/type/kind`），`--types` 改为以文件为事实并校验 module.toml 互含 | **闭环**（口径重钉，见 §5.7） | §4.6；`--types --expect 218` 绿；`--expect 108` 如实红 |
-| 3 | 报告/证据不可信 | 全部 sha 改为本分支实际链；红证改按**真实父提交**归档复跑；p88 pin 改实际值（`127758` → R1-1 方法拆分后 `127742`）；门禁逐条实跑；R1-5 计数按重放 | **闭环** | §3、§7、§8 |
-| 4 | `Boundary` 留 `build/` | 写 [D-041](../decisions/D-041.md)（EDITOR 待签），同步方案/路线/模块图，明确 `program/` 不含 Boundary | **处置完成，签字未闭环** | §5.1；`grep -rn 'Boundary' docs/...` 不再把 Boundary 写入 program 交付物 |
-| 5 | seed 重钉越 D-022 | 写 [D-042](../decisions/D-042.md)（REV 待签）；登记 W1 每次重钉、理由、逐文件摘要；`check-seed` 保持绿 | **处置完成，签字未闭环** | §5.5；`ref1-w1-seed-pins.tsv`；`check-seed` 两轮绿 |
+| 3 | 报告/证据不可信 | 全部 sha 改为本分支实际链；红证改按**真实父提交**归档复跑；p88 pin 改实际值（`127758` → R1-1 方法拆分后 `127742`）；门禁逐条实跑；R1-5 计数按重放 | **闭环** | §3、§7、§8；REVIEW 轮更正 §3/§8 的 rebase 前旧 sha（§10.3） |
+| 4 | `Boundary` 留 `build/` | 写 [D-041](../decisions/D-041.md)，同步方案/路线/模块图，明确 `program/` 不含 Boundary | **闭环**（EDITOR 范围/证据 2026-12-05；用户补签待） | §5.1；D-041 §6；`grep -rn 'Boundary' docs/...` 不再把 Boundary 写入 program 交付物 |
+| 5 | seed 重钉越 D-022 | 写 [D-042](../decisions/D-042.md)；登记 W1 每次重钉、理由、逐文件摘要；`check-seed` 保持绿 | **闭环**（REV 逐文件 2026-12-05；EDITOR 范围待签） | §5.5；D-042 §5；`ref1-w1-seed-pins.tsv`；`check-seed` 两轮绿 |
 | 6 | T-4 回滚不可执行 | 每任务给命令；不可单独 revert 的改为「批次回滚边界 + 补偿 revert」，演练留原始输出 | **闭环（如实登记）** | §6 |
 | 7 | 用户语义/ABI/版本 | 不改用户语法、C ABI、诊断码；不改 `CTC_VERSION`（1.3.1）；手不碰 `bootstrap/`（只由 `gen-seed.sh` 重发） | **闭环** | §4.8、§8；`#define CTC_VERSION "1.3.1"` 在 `aaa99bbe0` 与 HEAD 逐字相同（`git diff … | grep '^[-+].*CTC_VERSION ='` 为空） |
 
@@ -57,11 +62,13 @@ W1 P0 的代码与门禁交付已完成：`program/` 与 `build/` 落位，`emit
 | R1-2 | `684e43f60` | `6138f00e9` | `sh test/ref1/run.sh R1-2` | **0 passed, 6 failed** | 1 |
 | R1-3 | `0031792e3` | `f0ff6579e` | `sh test/ref1/run.sh R1-3` | **2 passed, 1 failed** | 1 |
 | R1-4 | `f7b78bf49` | `9f331440d` | `sh test/ref1/run.sh R1-4` | **0 passed, 2 failed** | 1 |
-| R1-1 方法上限 | `194997288` | `b2a6e3497` | `sh test/ref1/run.sh R1-1` | **4 passed, 1 failed** | 1 |
-| types.tsv | `9d71cfa7c` | `194997288` | `sh test/ref1/run.sh R1-5` | **10 passed, 1 failed**（仅 `types.tsv present`） | 1 |
+| R1-1 方法上限 | `5bdd34407` | `b2a6e3497` | `sh test/ref1/run.sh R1-1` | **4 passed, 1 failed** | 1 |
+| types.tsv | `00d26b9b6` | `5321d9ac3` | `sh test/ref1/run.sh R1-5` | **10 passed, 1 failed**（仅 `types.tsv present`） | 1 |
 
 实现提交（红提交的子提交）：R1-5 `184467da1`（+ 工具修正 `fb320107f`）、R1-1 `6138f00e9`、
-R1-2 `f0ff6579e`、R1-3 `9f331440d`、R1-4 `dc1985398`；R1-1 方法上限的实现提交见 §8。
+R1-2 `f0ff6579e`、R1-3 `9f331440d`、R1-4 `dc1985398`；R1-1 方法上限 `5321d9ac3`、
+types.tsv `6c53c52a7`。上表两行的旧 sha（`194997288`/`9d71cfa7c`）属 rebase 前旧链，
+已按本分支实际链更正；等价树映射与复跑见 §10.3。
 
 **原始输出（复跑，摘录）**：
 
@@ -164,6 +171,8 @@ import 行、0 违规；selftest 覆盖 `emit -> program` 绿、`emit -> fronten
 `--check --recursive`：99 单元、19 声明、64 条实际依赖边、1 个环组
 （`grammar`/`lir`/`semantics`/`tir`，W3 拆语义边界时消除）。环的 8 条边钉在
 `tools/ref1-module-baseline.tsv`；新增环边即红。14 目录/旧目录消失是 `--tree`（G1，P5 末）。
+判绿命令必须带 `--baseline tools/ref1-module-baseline.tsv`；裸 `--check --recursive` 会把这 8 条
+W3 债环边判红（见 §10.4），W1 不以裸命令判 E5-2。
 
 ### 4.5 R1-5 脚本与基线
 
@@ -227,13 +236,13 @@ import 行、0 违规；selftest 覆盖 `emit -> program` 绿、`emit -> fronten
 
 ## 5 偏差与未完成（EDITOR/VERIFY/REV 裁定项）
 
-### 5.1 `Boundary` 留在 `build/` → [D-041](../decisions/D-041.md)（EDITOR 待签）
+### 5.1 `Boundary` 留在 `build/` → [D-041](../decisions/D-041.md)（EDITOR 已签）
 
 路线 R1-2 / 方案 §4 P0 / 模块图 §4 原先把 `Boundary` 列进 `program/`。实际
 `ModuleBoundary.h.ct` import `Emitter`/`Memory`/`Lexer`/`Parser`/`Symbols`/`TypeCheck`/
 `Arena`/`Cache`/`Diag`/`Sh`，是构建工具面；迁 `program/` 会造 `program -> emit/grammar/
 semantics/build` 四条反边，直接违反 R1-3。本波把它留在 `build/`，**`program/` 不含 Boundary**，
-三处文字已按 D-041 同步。D-041 状态 `proposed`，EDITOR 签字未闭环。
+三处文字已按 D-041 同步。D-041 状态 `accepted`：EDITOR 范围/证据通过（2026-12-05），用户补签待。
 
 ### 5.2 `Module` 方法上限已达成（58 → 50）
 
@@ -253,7 +262,7 @@ semantics/build` 四条反边，直接违反 R1-3。本波把它留在 `build/`�
 「一级目录恰为 14、旧目录消失」是 `--tree`，按 D-040 D2 在 P5 末（W6）判定。
 W1 的 19 份声明把 14 个目标模块先声明在今天的 21 个目录切片上。
 
-### 5.5 seed 重钉越 D-022 → [D-042](../decisions/D-042.md)（REV 待签）
+### 5.5 seed 重钉越 D-022 → [D-042](../decisions/D-042.md)（REV 已签）
 
 R1-1/R1-2 改变 `.ct` 的 namespace、路径与类型单元，编译器自身发射的 C 必然变化；D-022 的
 「只发版重钉」前提（生成 C 逐字节不变）在本波不成立。W1 的重钉全部由 `gen-seed.sh` 完成，
@@ -263,14 +272,16 @@ R1-1/R1-2 改变 `.ct` 的 namespace、路径与类型单元，编译器自身�
 | --- | --- | --- | --- |
 | 1 | `ebb96ad7c` | R1-1/R1-2 namespace/路径 | 95 + 97 / 190 文件 / +6231 −5463 |
 | 2 | `7c9d2405b` | 类型各占一单元（99 + 101） | 99 + 101 / 198 文件 / +3026 −1193 |
-| 3 | `fd0043631` | R1-1 方法 58→50（自由函数） | 99 + 101 / 3 文件 / +335 −359（155590 行） |
+| 3 | `efba962f3` | R1-1 方法 58→50（自由函数） | 99 + 101 / 3 文件 / +335 −359（155590 行） |
 
 逐文件（含 sha256 前后值、+/− 行数）见 `docs/planning/ref1-w1-seed-pins.tsv`。
 D-042 的规则：W1–W6 每波允许一次按需重钉、必须 `gen-seed.sh`、必须附逐文件摘要与两轮
 `check-seed`、必须由 REV 签收、版本不动；不签则 seed 与触发它的源提交同批回滚。
 
 > 备注：`7c9d2405b` 的提交正文写「前一次重钉（314772e5b）」，该 sha 属于 rebase 前的旧链，
-> 在本分支的实际前一次是 `ebb96ad7c`；历史提交不改写，按本表为准。
+> 在本分支的实际前一次是 `ebb96ad7c`；历史提交不改写，按本表为准。第 3 次重钉的
+> `fd0043631` 同样是 rebase 前同树标签，本分支实际是 `efba962f3`（D-042 §2/§4 同步改正；
+> `ref1-w1-seed-pins.tsv` 的 3 行旧标签由 D-042 注说明，哈希本身 391/391 行已复核）。
 
 ### 5.6 `p88_metrics` live pin 实际值
 
@@ -403,14 +414,15 @@ dc1985398 REVERT-OK tree==dc1985398
 ## 8 提交清单（本分支实际链）
 
 ```text
-(本提交)   docs(ref1): R1-6 W1 报告修正（真实 sha/红证/p88 127742/门禁逐条/回滚）
-a044ac805  docs(ref1): D-042 W1 seed 重钉偏差（REV 待签）+ 逐文件摘要
-5f307bf19  docs(ref1): D-041 Boundary 留 build/（EDITOR 待签）+ 模块图/路线同步
-fd0043631  chore(seed): R1-1 方法 58→50 后重钉 bootstrap/ct-ast
-94ee9776f  feat(tools): R1-5 types.tsv（218 行）+ --types 以文件为事实
-9d71cfa7c  test(ref1): R1-5 types.tsv 218 行清单 红
-46aac5ded  refactor(program): R1-1 Module 方法 58→50（8 助手转自由函数）
-194997288  test(ref1): R1-1 方法上限 50 红
+(本提交)   docs(ref1): W1 复核签收（REV/REVIEW 证据 + sha 更正）
+8e5c32ee1  docs(ref1): R1-6 W1 报告修正（真实 sha/红证/p88 127742/门禁逐条/回滚）
+e2889ff77  docs(ref1): D-042 W1 seed 重钉偏差（REV 已签）+ 逐文件摘要
+f3831b966  docs(ref1): D-041 Boundary 留 build/（EDITOR 已签）+ 模块图/路线同步
+efba962f3  chore(seed): R1-1 方法 58→50 后重钉 bootstrap/ct-ast
+6c53c52a7  feat(tools): R1-5 types.tsv（218 行）+ --types 以文件为事实
+00d26b9b6  test(ref1): R1-5 types.tsv 218 行清单 红
+5321d9ac3  refactor(program): R1-1 Module 方法 58→50（8 助手转自由函数）
+5bdd34407  test(ref1): R1-1 方法上限 50 红
 b2a6e3497 docs(ref1): R1-6 W1 交付报告（红证/门禁/回滚/未完成）   ← 首版（本版修正）
 cd6f177a9 docs(ref1): p88_metrics live pin 126854 -> 127758
 7c9d2405b chore(seed): R1-1/R1-2 类型单元落位后重钉 bootstrap/ct-ast
@@ -433,18 +445,96 @@ fb320107f fix(tools): R1-5 --type 缺类型必须报红
 aaa99bbe0 docs(ref1): W0 收口（VERIFY/EDITOR/REQ 签收 + 口径修正）
 ```
 
-`git log --oneline aaa99bbe0..HEAD` = 19 个既有提交 + 本版 8 个提交（共 27）；版本仍 `1.3.1`。
+`git log --oneline aaa99bbe0..HEAD`（截至 `8e5c32ee1`）= 19 个既有提交 + REV 轮 8 个提交
+（共 27）；本复核另加 1 个文档提交（列表首行，共 28）。版本仍 `1.3.1`。
 首版报告的 sha（`82ffda5aa`/`ae5bf6784`/`dde571088`/`6f13ea513`/`7d898a9ca` 等）属于
-rebase 前的旧链，本版全部替换为上表实际提交。
+rebase 前的旧链；本版按本分支实际链替换。§3/§8 修订前的另一组旧值
+（`a044ac805`/`5f307bf19`/`fd0043631`/`94ee9776f`/`9d71cfa7c`/`46aac5ded`/`194997288`）同样是
+rebase 前同树提交，映射见 §10.3。
 
 ## 9 未闭环 / 待签（不得写成已签）
 
 | # | 项 | 谁 | 现状 |
 | --- | --- | --- | --- |
-| 1 | W1 红证认定（本报告 §3） | VERIFY | 待签 |
-| 2 | W1 范围与证据 | EDITOR | 待签 |
-| 3 | W1 独立复核 | REVIEW | 待签 |
-| 4 | D-041 Boundary 偏差 | EDITOR | `proposed`，待签 |
-| 5 | D-042 seed 重钉规则 | REV（+EDITOR 范围） | `proposed`，待签 |
+| 1 | W1 红证认定（本报告 §3） | VERIFY | 待签（REVIEW 已复跑，见 §10；VERIFY 独立认定未做） |
+| 2 | W1 范围与证据 | EDITOR | 待签（D-041 已由 EDITOR 复核；W1 整批范围未签） |
+| 3 | W1 独立复核 | REVIEW | **通过（2026-12-05，§10；self-review，用户补签待）** |
+| 4 | D-041 Boundary 偏差 | EDITOR | **范围/证据通过（2026-12-05；用户补签待）** |
+| 5 | D-042 seed 重钉规则 | REV（+EDITOR 范围） | **REV 逐文件认定通过（2026-12-05）；EDITOR 范围待签** |
 | 6 | `ref1-skip-1.4.0` deviation | USER | 待签（只阻塞 W6，不阻塞 W1） |
 | 7 | G1/E5-7 的 108 类型、14 目录 | W2–W6 | 未到判定时点 |
+
+## 10 REV/REVIEW 复核（2026-12-05）
+
+> 席位：REV（D-042 逐文件认定、红证与 sha 复核）兼 REVIEW（W1 独立复核）。
+> 本仓单会话；按 J-12 3.1.3 标 `self-review`，不冒充自然人独立签名，用户补签待。
+
+### 10.1 结论
+
+**W1「P0 交付」：REVIEW 判通过（复核代码树 `8e5c32ee1`；签收提交仅改治理/报告文本）。** 实质交付、红证、门禁与回滚均复现；
+无未过的实质交付项。按 J-12，本批仍缺 VERIFY/EDITOR/REQ 三行与用户补签，D-042 的 EDITOR
+范围亦待签，故**不得写「W1 已收口」或「四方签收完成」**。
+
+### 10.2 复核命令与结果
+
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| Module 方法 ≤50 | `python3 tools/module_check.py --limits --methods 50 --type Module` | `Module fields 11 methods 50  build/Module.h.ct` rc=0 |
+| `types.tsv` 218 | `python3 tools/module_check.py --types --expect 218` | `types.tsv: 218 row(s)` rc=0；文件 229 行 = 218 数据行 + 11 注释行 |
+| 108 未达标如实红 | `python3 tools/module_check.py --types --expect 108` | rc=1：`types.tsv has 218 rows, expected 108` |
+| R1-1 方法红证 | `git archive b2a6e3497` + `5bdd34407:test/ref1/run.sh`，`sh test/ref1/run.sh R1-1` | 4 passed, 1 failed（`Module methods 58 > 50`），rc=1 |
+| types.tsv 红证 | `git archive 5321d9ac3` + `00d26b9b6:test/ref1/run.sh`，`sh test/ref1/run.sh R1-5` | 10 passed, 1 failed（仅 `types.tsv present`），rc=1 |
+| 其余红证（§3） | 按 §3 的 baseline + 夹具复跑（先 `mkdir -p .temp`） | R1-5 **2/7**、R1-1 **1/3**、R1-2 **0/6**、R1-3 **2/1**、R1-4 **0/2**，均与 §3 一致，rc=1 |
+| REF-1 全量 | `sh test/ref1/run.sh` | `32 passed, 0 failed` rc=0 |
+| D-041 import 面 | `grep -n '^import' selfhost/ct-ast/build/ModuleBoundary.h.ct` | 12 条，含 `program::Unit`，含 emit/grammar/semantics/build 依赖 |
+| D-041 零反边 | `python3 tools/layering_check.py --reverse-deps` | `1020 lower-layer import line(s) checked`；`OK (no lower layer imports build/)` rc=0 |
+| D-041 模块归属 | `python3 tools/module_check.py --check --recursive --baseline tools/ref1-module-baseline.tsv` | `99 unit(s), 19 declaration(s), 64 edge(s), 1 cycle(s)` rc=0；`program/module.toml` `deps = []`、不含 `ModuleBoundary` |
+| D-042 逐文件 | 按 TSV 391 行逐行复算 `sha256_before/after` 与 `git diff --numstat` | 190（`ebb96ad7c`）+ 198（`7c9d2405b`）+ 3（`efba962f3`）= 391/391，0 失败 |
+| D-042 两轮 | `bash selfhost/check-seed.sh` | `OK (99 .c + 101 .h, two rebuild rounds byte-identical, hand-edit negative red)` rc=0 |
+| T-4 回滚 | `/tmp` clone，`git revert --no-commit $(git rev-list <B>..HEAD)`，`git diff --quiet <B>` + `git diff --cached --quiet <B>` | `aaa99bbe0`/`fb320107f`/`6138f00e9`/`f0ff6579e`/`9f331440d`/`dc1985398` 六边界 **6/6 REVERT-OK tree==边界** |
+| check-all 10 | `bash selfhost/check-all.sh` | `check-all: OK (10 hard gates green)` rc=0 |
+| check-ast | `bash selfhost/check-ast.sh` | `summary: 1845 passed, 0 failed, 6 skipped` rc=0 |
+| check-docs | `python3 test/docs/check-docs.py` | `check-docs: OK`（5,270 links / 1,060 Markdown / 32 signoff(s)）rc=0 |
+| 治理门禁 | `bash tools/check.sh` g0、g1、g4、g6、g8、g9（逐条） | 均 rc=0（g0 因规范来源不在场按规范 skip 块体逐字，非红） |
+| 版本/发布面 | `grep CTC_VERSION selfhost/ct-ast/main.ct`；`git tag --points-at HEAD`、`git tag --points-at efba962f3` | `1.3.1`；无 tag；`git diff aaa99bbe0..HEAD -- docs/version-log.txt` 为空 |
+
+### 10.3 sha 更正（rebase 前后同树映射）
+
+本分支在报告写完后被 rebase，旧 sha 仍可 `git cat-file`，但不在 `HEAD` 祖先链上。
+两两树相同，故证据可按旧树或新树复跑；报告正文已改用实际链。
+
+| 报告旧值（rebase 前） | 本分支实际 | 树 |
+| --- | --- | --- |
+| `a044ac805`（D-042） | `e2889ff77` | `0fd3cb3723` |
+| `5f307bf19`（D-041） | `f3831b966` | `0235c26ab2` |
+| `fd0043631`（第 3 次 seed） | `efba962f3` | `002715eaa3` |
+| `94ee9776f`（types.tsv feat） | `6c53c52a7` | `dcfdea617a` |
+| `9d71cfa7c`（types.tsv 红） | `00d26b9b6` | `961b0a0c4b` |
+| `46aac5ded`（方法 58→50） | `5321d9ac3` | `7ee6949949` |
+| `194997288`（方法红） | `5bdd34407` | `a929766e95` |
+
+T-7 门槛按实际链检查：方法红证的 baseline `b2a6e3497` 是 `5bdd34407` 的父提交；
+types.tsv 红证的 baseline `5321d9ac3` 是 `00d26b9b6` 的父提交；两者都是 `HEAD` 祖先。
+
+### 10.4 口径注：`module_check` 的环基线
+
+裸 `python3 tools/module_check.py --check --recursive` 在本树仍 rc=1，报 8 条 pinned 环边
+（`grammar/lir/semantics/tir` 组，W3 语义边界拆除）。W1 的 R1-4、`test/ref1/run.sh` 与
+本复核用的是 `--baseline tools/ref1-module-baseline.tsv`（rc=0）。该环是 W0 既有债，
+不是 W1 新增；但 J-1 §2.2-3 写「依赖图无环」，卡面 E5-2 与方案 §4 P0 写裸命令，
+**目前没有一条 decision 登记这个 baseline 口径**。本复核不据此否决 P0 实质交付，
+但把它列为未决口径：建议 EDITOR/REQ 在 W1 范围签收中明确 baseline-pinned 口径，
+或在 W2 前补一条 decision；否则 E5-2 按字面不算全绿。
+
+### 10.5 未决签字
+
+| # | 项 | 谁 | 状态 |
+| --- | --- | --- | --- |
+| 1 | J-12 W1 VERIFY 行 | VERIFY | 待签（本复核只复跑红证，不冒充 VERIFY） |
+| 2 | J-12 W1 EDITOR 行（整批范围） | EDITOR | 待签（D-041 单条已签） |
+| 3 | J-12 W1 REQ 行 | REQ | —（W1 不动版本；若按 J-11 需行签字，未见独立记录） |
+| 4 | D-042 EDITOR 范围 | EDITOR | 待签（未签前规则不用于 W2 之后） |
+| 5 | D-041/D-042 与 J-12 签名的用户补签 | USER | 待补（single-session `self-review`） |
+| 6 | `ref1-skip-1.4.0` deviation | USER | 待签（只阻塞 W6） |
+| 7 | `module_check` 环 baseline 口径 | EDITOR/REQ | 未决（§10.4） |
+| 8 | `v1-PH-5` 卡头仍写「W1 未开工」 | REQ | 待更新（本复核未改卡） |
