@@ -861,6 +861,14 @@ fail:
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         else if (strncmp(base, "union ", 6) == 0) base += 6;
         if (ckf_builtin_base(base)) return 0;
+        /* LANG-51 / D-037: a mixed-visibility exported type is opaque in the
+           public header even when the project owns its field rows, so the
+           symbol table may still know the private fields. A constant-key read
+           spells a by-value field access; that is the same Ct-stage error as
+           any other by-value use of the opaque type, not an `cc` incomplete
+           type. A complete-layout type and a plain forward declaration fall
+           through unchanged (the latter keeps the L52-1 wording below). */
+        if (self->sup->opaque_value_check(bty, line, col) != 0) return -1;
         si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0) return 0;
         /* A forward declaration has no field rows yet; leave it to the

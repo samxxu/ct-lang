@@ -677,6 +677,9 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprSub
     if (ct_ckf_builtin_base(base))     {
         return 0;
     }
+    if (_self->sup->__frontend_parse_supportops_vptr->opaque_value_check(_self->sup, bty, line, col) != 0)     {
+        return (-1);
+    }
     si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (si < 0)     {
         return 0;
