@@ -198,11 +198,6 @@ pub trait ModuleOps {
     int  read_file(const char *path);
     int  base_name(const char *path, char *out, int cap, int *is_hdr, int *is_map);
     int  path_dir(const char *path, char **out);
-    /* S1a-0 C1: the three module tables grow by doubling from their old caps
-       (MAX_UNITS / MAX_IMPORTS / MAX_INCDIRS) to their `*_MAX` ceiling. */
-    int  ensure_unit_capacity(int need);
-    int  ensure_incdir_capacity(int need);
-    int  ensure_unit_dep_capacity(int u, int need);
     int  scan_imports(const char *from);
     int  resolve_import(const char *from, const char *rel, char **out,
                         int *is_hdr, int *is_map, int line);
@@ -212,8 +207,6 @@ pub trait ModuleOps {
        inside the layer (`Vec.h.ct`, `Option.h.ct`, `Result.h.ct`). */
     int  find_builtin(const char *in, const char *base, char **out);
     int  is_builtin_unit(int u);
-    int  builtin_slot(int u);
-    int  builtin_live_for(int u);
     /* LANG-51: set the built-in layer's live row (graph answer + the forced
        closure for type-only instance uses). Shared by the normal build and
        `--lib`, which plans its products before `br_emit`. */
@@ -226,7 +219,6 @@ pub trait ModuleOps {
     int  leaks_for(const char *path);
     /* PH-82: the direct-cycle warning over the `Box<X>` field graph (depth 3). */
     int  cycle_check(void);
-    int  io_header_mask(int unit);
     int  io_header_mask_tail(int from);
     int  io_call_count(void);
     const char *io_first_name(int from);
@@ -271,8 +263,6 @@ pub trait ModuleOps {
     int  br_ar_objects(char **cmd, int *cap);
     int  build_main(int argc, char **argv);
     int  emit_program(int prog);
-    int  emit_unit(int u);
-    int  write_unit_header(int u);
     int  write_header(const char *outc);
     int  write_map(const char *dest, int prog, int u);
     int  write_model(const char *dest, int prog);
@@ -306,6 +296,19 @@ pub struct Module {
        loaded by `Module`, not part of the program model `emit`/`parse` read. */
     struct BuiltinLayer builtins;
 } use ModuleOps;
+
+/* R1-1 method ceiling (W1 <=50): table growth, the built-in slot queries
+   and the per-unit writers are helpers of the build orchestration, not
+   ModuleOps domain methods. They take the facade as an explicit first
+   parameter so Module keeps only its use-case methods. */
+static int mod_ensure_unit_capacity(struct Module *m, int need);
+static int mod_ensure_incdir_capacity(struct Module *m, int need);
+static int mod_ensure_unit_dep_capacity(struct Module *m, int u, int need);
+static int mod_io_header_mask(struct Module *m, int unit);
+static int mod_builtin_slot(struct Module *m, int u);
+static int mod_builtin_live_for(struct Module *m, int u);
+static int mod_write_unit_header(struct Module *m, int u);
+static int mod_emit_unit(struct Module *m, int u);
 
 /* Declared here, after the struct, so the parameter spells the mangled type. */
 static int ct_pkg_ns_clash(struct Module *m, char **msg, char **file);
@@ -455,7 +458,7 @@ static int ct_unit_needs_layer(struct Module *self, int unit, int lu)
    a contract build emits every loaded layer unit (nm surface pinned by p39 r5). */
 static int ct_unit_dead_builtin(struct Module *self, int u)
 {
-    int bs = self->builtin_slot(u);
+    int bs = mod_builtin_slot(self, u);
     if (bs < 0 || !self->program.computed_live) return 0;
     return !builtin_layer_live(&self->builtins, bs);
 }
@@ -492,7 +495,7 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
        a user unit includes the merged header, never the per-unit layer headers
        (the module layer still lists those for the runtime pieces, whose .c
        text is merged with its own header includes dropped). */
-    if (self->opts.emit_layout != 0 && self->builtin_slot(unit) < 0) {
+    if (self->opts.emit_layout != 0 && mod_builtin_slot(self, unit) < 0) {
         /* `--emit-c` always publishes ct_runtime.h (an empty layer still has
            the guard), so the user TU has one stable include. */
         return ct_shell_inc(unit, pos, "#include \"ct_runtime.h\"");
@@ -558,7 +561,7 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
     const struct Unit *uu = &self->program.unit_table.units[unit];
 
     if (!is_header) {
-        int mask = self->io_header_mask(unit);
+        int mask = mod_io_header_mask(self, unit);
         if ((mask & 1) && ct_shell_inc(unit, LINC_C_IO, "#include <stdio.h>") != 0)
             return 1;
         if ((mask & 2) && ct_shell_inc(unit, LINC_C_IO, "#include <wchar.h>") != 0)
@@ -1340,7 +1343,7 @@ static int ct_spell_plan_add_mappro(struct Module *self, int unit)
             }
         }
     }
-    io_mask = self->io_header_mask(unit);
+    io_mask = mod_io_header_mask(self, unit);
     for (d = 0; d < self->program.unit_table.nunits; d++) {
         int bmap_used = 0;
         if (!self->program.unit_table.units[d].is_map || self->program.unit_table.units[d].prog < 0) continue;
@@ -2782,77 +2785,8 @@ impl ModuleOps for Module {
         return 0;
     }
 
-    /* S1a-0 C1: the unit table doubles from MAX_UNITS; each move rebinds the
-       emitter, which holds `units` as a pointer (a realloc invalidates it).
-       The new rows are zeroed so a fresh Unit starts at ndep 0 / dep NULL. */
-    int ensure_unit_capacity(int need)
-    {
-        int cap;
-        struct Unit *grown;
-        (void)self;
-        if (need <= self->program.unit_table.unitcap) return 0;
-        cap = self->program.unit_table.unitcap > 0 ? self->program.unit_table.unitcap : MAX_UNITS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct Unit *)realloc(self->program.unit_table.units, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->program.unit_table.unitcap, 0,
-               (size_t)(cap - self->program.unit_table.unitcap) * sizeof(*grown));
-        self->program.unit_table.units = grown;
-        self->program.unit_table.unitcap = cap;
-        backend::emit::ct_emit_bind_units(grown);
-        return 0;
-    }
 
-    /* S1a-0 C1: the `-I` roots double from MAX_INCDIRS; only the table moves,
-       the strings stay owned by argv. */
-    int ensure_incdir_capacity(int need)
-    {
-        int cap;
-        const char **grown;
-        (void)self;
-        if (need <= self->program.imports.inccap) return 0;
-        cap = self->program.imports.inccap > 0 ? self->program.imports.inccap : MAX_INCDIRS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (const char **)realloc((void *)self->program.imports.incdirs,
-                                       (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->program.imports.inccap, 0,
-               (size_t)(cap - self->program.imports.inccap) * sizeof(*grown));
-        self->program.imports.incdirs = grown;
-        self->program.imports.inccap = cap;
-        return 0;
-    }
 
-    /* S1a-0 C1: one unit's dependency rows (`dep` text + `depu` indices) grow
-       together from MAX_IMPORTS; both new halves are zeroed. */
-    int ensure_unit_dep_capacity(int u, int need)
-    {
-        int cap;
-        char *deps;
-        int *ids;
-        (void)self;
-        if (need <= self->program.unit_table.units[u].depcap) return 0;
-        cap = self->program.unit_table.units[u].depcap > 0 ? self->program.unit_table.units[u].depcap : MAX_IMPORTS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        deps = (char *)realloc(self->program.unit_table.units[u].dep, (size_t)cap * MAX_TEXT);
-        if (!deps) return self->fail("out of memory");
-        memset(deps + (size_t)self->program.unit_table.units[u].depcap * MAX_TEXT, 0,
-               (size_t)(cap - self->program.unit_table.units[u].depcap) * MAX_TEXT);
-        ids = (int *)realloc(self->program.unit_table.units[u].depu, (size_t)cap * sizeof(*ids));
-        if (!ids) return self->fail("out of memory");
-        memset(ids + self->program.unit_table.units[u].depcap, 0,
-               (size_t)(cap - self->program.unit_table.units[u].depcap) * sizeof(*ids));
-        self->program.unit_table.units[u].dep = deps;
-        self->program.unit_table.units[u].depu = ids;
-        self->program.unit_table.units[u].depcap = cap;
-        return 0;
-    }
 
     /* Imports are the leading declarations of a unit, so one pass finds them
        before anything is parsed. The dependencies are not loaded yet, so this
@@ -3187,7 +3121,7 @@ impl ModuleOps for Module {
 
         for (u = 0; u < self->program.unit_table.nunits; u++)
             if (strcmp(self->program.unit_table.units[u].path, path) == 0) return u;
-        if (self->ensure_unit_capacity(self->program.unit_table.nunits + 1) != 0) return -1;
+        if (mod_ensure_unit_capacity(self, self->program.unit_table.nunits + 1) != 0) return -1;
         u = self->program.unit_table.nunits;
         self->program.unit_table.nunits++;
         self->program.unit_table.units[u].path = tool::sh::ct_scratch_dup(path);
@@ -3346,7 +3280,7 @@ impl ModuleOps for Module {
             for (k = 0; k < self->program.unit_table.units[u].ndep; k++)
                 if (self->program.unit_table.units[u].depu[k] == d) dup = 1;
             if (dup) continue;
-            if (self->ensure_unit_dep_capacity(u, self->program.unit_table.units[u].ndep + 1) != 0)
+            if (mod_ensure_unit_dep_capacity(self, u, self->program.unit_table.units[u].ndep + 1) != 0)
                 return -1;
             snprintf(self->program.unit_table.units[u].dep + (size_t)self->program.unit_table.units[u].ndep * MAX_TEXT,
                      MAX_TEXT, "%s", self->program.unit_table.units[d].base);
@@ -4274,7 +4208,7 @@ impl ModuleOps for Module {
             int bs;
             char *mdir;
             if (!self->program.unit_table.units[u].is_map) continue;
-            bs = self->builtin_slot(u);
+            bs = mod_builtin_slot(self, u);
             if (bs >= 0) {
                 /* D-036 D3.2: the layer's mapping root enters the line only
                    when a consumer resolved one of its bindings. */
@@ -4309,7 +4243,7 @@ impl ModuleOps for Module {
                 int bs;
                 char *src;
                 if (self->program.unit_table.units[u].is_map) continue;
-                bs = self->builtin_slot(u);
+                bs = mod_builtin_slot(self, u);
                 if (self->opts.emit_c && bs >= 0) continue;
                 if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
                 src = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir,
@@ -4646,7 +4580,7 @@ impl ModuleOps for Module {
                     { r->rc = 1; return 1; }
                 }
                 r->i++;
-                if (self->ensure_incdir_capacity(self->program.imports.ninc + 1) != 0) {
+                if (mod_ensure_incdir_capacity(self, self->program.imports.ninc + 1) != 0) {
                     fprintf(stderr, "ctc: out of memory\n");
                     { r->rc = 1; return 1; }
                 }
@@ -4685,7 +4619,7 @@ impl ModuleOps for Module {
                 for (k = 0; k < builtin_layer_count(&self->builtins); k++)
                     if (builtin_layer_unit(&self->builtins, k) == r->i) bu = 1;
                 if (bu) continue;
-                mask |= self->io_header_mask(r->i);
+                mask |= mod_io_header_mask(self, r->i);
             }
             if (mask & 1) printf("stdio.h\n");
             if (mask & 2) printf("wchar.h\n");
@@ -5057,8 +4991,8 @@ impl ModuleOps for Module {
                 for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
                     if (self->program.unit_table.units[r->u].is_map) continue;
                     if (ct_unit_dead_builtin(self, r->u)) continue;
-                    if (self->emit_unit(r->u) != 0) { r->rc = 1; return 1; }
-                    if (self->program.unit_table.units[r->u].is_hdr && self->write_unit_header(r->u) != 0) { r->rc = 1; return 1; }
+                    if (mod_emit_unit(self, r->u) != 0) { r->rc = 1; return 1; }
+                    if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) { r->rc = 1; return 1; }
                 }
                 /* v1-PH-2 S9: `--lib` publishes headers, so it publishes the
                    shims those headers include: copy every `<base>.shim.h` next
@@ -5400,7 +5334,7 @@ impl ModuleOps for Module {
                     backend::emit::ct_emit_set_body_hook(mod_lir_body);
                 }
             }
-            if (self->emit_unit(r->u) != 0) {
+            if (mod_emit_unit(self, r->u) != 0) {
                 /* the `.c` was already opened, so a failure leaves half a file;
                    a failed unit must not leave an artefact behind */
                 outc = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir,
@@ -5409,7 +5343,7 @@ impl ModuleOps for Module {
                 { r->rc = frontend::parse::ct_parse_report(); return 1; }
             }
             backend::lir::ct_lir_report_printed();
-            if (self->program.unit_table.units[r->u].is_hdr && self->write_unit_header(r->u) != 0) {
+            if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) {
                 /* symmetric with the `.c` above: a half-written `.h` looks like
                    a real artefact, so drop it too */
                 outc = tool::sh::ct_scratch_fmt("%s/%s.h", self->program.outdir,
@@ -5424,7 +5358,7 @@ impl ModuleOps for Module {
                final, trimmed bytes and its digest matches the key file. */
             outc = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
-            if (!self->opts.emit_c && self->builtin_slot(r->u) < 0
+            if (!self->opts.emit_c && mod_builtin_slot(self, r->u) < 0
                 && self->br_file_ok(outc)
                 && (ct_amalgam_trim_user(outc) != 0
                     || ct_amalgam_strip_tags(outc) != 0)) {
@@ -5551,7 +5485,7 @@ impl ModuleOps for Module {
             char *cpath, *hpath;
 
             if (self->program.unit_table.units[u].is_map) continue;
-            bs = self->builtin_slot(u);
+            bs = mod_builtin_slot(self, u);
             base = self->program.unit_table.units[u].base;
             hb = strcmp(base, "String") == 0 ? "String_" : base;
             cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
@@ -5616,7 +5550,7 @@ impl ModuleOps for Module {
                     const char *base, *hb;
                     char *cpath, *hpath;
                     if (self->program.unit_table.units[u].is_map) continue;
-                    if (self->builtin_slot(u) < 0) continue;
+                    if (mod_builtin_slot(self, u) < 0) continue;
                     base = self->program.unit_table.units[u].base;
                     hb = strcmp(base, "String") == 0 ? "String_" : base;
                     cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
@@ -5674,7 +5608,7 @@ impl ModuleOps for Module {
                 char *key;
 
                 if (self->program.unit_table.units[u].is_map) continue;
-                if (self->builtin_slot(u) >= 0) continue;
+                if (mod_builtin_slot(self, u) >= 0) continue;
                 if (!r->dirty[u]) continue;
                 base = self->program.unit_table.units[u].base;
                 cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
@@ -5738,7 +5672,7 @@ impl ModuleOps for Module {
             hb = strcmp(base, "String") == 0 ? "String_" : base;
             cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
             hpath = tool::sh::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
-            bs = self->builtin_slot(u);
+            bs = mod_builtin_slot(self, u);
             if (bs >= 0) {
                 /* a dead layer unit has no product to trim */
                 if (!builtin_layer_live(&self->builtins, bs)) continue;
@@ -5853,9 +5787,9 @@ cmd_too_long:
            not part of the product either -- unless a built-in mapping's
            prologue names it. */
         if (self->is_builtin_unit(u) && !keep_dead_builtin) {
-            int bs = self->builtin_slot(u);
+            int bs = mod_builtin_slot(self, u);
             int live = self->program.computed_live ? builtin_layer_live(&self->builtins, bs)
-                                           : self->builtin_live_for(u);
+                                           : mod_builtin_live_for(self, u);
             if (!live) return 0;
         }
         sf = fopen(self->program.unit_table.units[u].shim_h, "rb");
@@ -5934,7 +5868,7 @@ cmd_too_long:
     {
         int u;
         for (u = 0; u < builtin_layer_count(&self->builtins); u++)
-            builtin_layer_set_live(&self->builtins, u, self->builtin_live_for(
+            builtin_layer_set_live(&self->builtins, u, mod_builtin_live_for(self, 
                 builtin_layer_unit(&self->builtins, u)));
         self->program.computed_live = 1;
         /* LANG-51: the semantic graph is a call graph, so a type-only use
@@ -5947,7 +5881,7 @@ cmd_too_long:
             while (changed) {
                 changed = 0;
                 for (fu = 0; fu < self->program.unit_table.nunits; fu++) {
-                    int own = self->builtin_slot(fu);
+                    int own = mod_builtin_slot(self, fu);
                     if (own >= 0 && !builtin_layer_live(&self->builtins, own))
                         continue;
                     for (fl = 0; fl < builtin_layer_count(&self->builtins); fl++) {
@@ -5990,33 +5924,6 @@ cmd_too_long:
         return 0;
     }
 
-    int builtin_live_for(int u)
-    {
-        int slot, i, rc;
-        (void)self;
-
-        if (!self->is_builtin_unit(u)) return 1;
-        slot = self->builtin_slot(u);
-        if (slot < 0) return 1;
-        /* D-036 D3.4: the layer's mapping unit has no import edge, so the
-           semantic graph cannot see it; its liveness is exactly "a consumer
-           resolved one of its bindings". */
-        if (self->program.unit_table.units[u].is_map) return self->program.unit_table.units[u].builtin_map_used;
-        if (!self->program.tgraph_done) {
-            rc = backend::tir::tgraph_builtin_live(self->program.unit_table.units, self->program.unit_table.nunits,
-                                                   builtin_layer_units(&self->builtins),
-                                                   builtin_layer_count(&self->builtins),
-                                                   self->arena,
-                                                   self->sym, self->program.tgraph_live);
-            if (rc != 0) {
-                /* a caller outside the module layer has no node ranges: keep
-                   the conservative answer (nothing pruned) */
-                for (i = 0; i < 9; i++) self->program.tgraph_live[i] = 1;
-            }
-            self->program.tgraph_done = 1;
-        }
-        return self->program.tgraph_live[slot];
-    }
 
     /* v1-PH-2 S9 (REQ-STRICT-1) + D-032 (Q-2): the policy for one unit path.
        The CLI wins; then the environment; then the unit's package manifest
@@ -6186,24 +6093,6 @@ cmd_too_long:
     }
 
     /* PH-66 R1: bit0 = <stdio.h>, bit1 = <wchar.h>; `to` is exclusive. */
-    /* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. `unit < 0` covers every
-       call (compile mode merges the layer and the input into one unit). */
-    int io_header_mask(int unit)
-    {
-        const char *h;
-        int i, mask = 0;
-
-        (void)self;
-        for (i = 0; i < frontend::parse::ct_parse_io_call_count(); i++) {
-            if (unit >= 0 && frontend::parse::ct_parse_io_call_unit(i) != unit) continue;
-            if (frontend::parse::ct_parse_io_call_known(i)) continue;
-            h = io_header_for(frontend::parse::ct_parse_io_call_name(i));
-            if (h == 0) continue;
-            if (strcmp(h, "stdio.h") == 0) mask |= 1;
-            else mask |= 2;
-        }
-        return mask;
-    }
 
     /* Compile mode: the layer units are parsed first but only the ones the
        input uses are spliced, so only calls recorded after `from` belong to
@@ -6258,46 +6147,8 @@ cmd_too_long:
         return frontend::parse::ct_parse_io_call_count();
     }
 
-    int builtin_slot(int u)
-    {
-        return builtin_layer_slot(&self->builtins, u);
-    }
 
-    int emit_unit(int u)
-    {
-        {
-            int bs = self->builtin_slot(u);
-            if (bs >= 0 && self->program.computed_live && !builtin_layer_live(&self->builtins, bs)) return 0;
-        }
-        const char *why;
-        /* a diagnostic raised while emitting this unit must name this unit: the
-           error store reads `mem->path`, the capacity messages `sym->path` */
-        self->path = self->program.unit_table.units[u].path;
-        self->mem->path = self->path;
-        self->sym->path = self->mem->path;
-        backend::emit::ct_emit_bind_io_mask(self->io_header_mask(u));
-        if (backend::emit::ct_emit_unit(u) != 0) {
-            why = backend::emit::ct_emit_last_error();
-            if (why[0]) return self->fail_emit(why);
-            return -1;
-        }
-        return 0;
-    }
 
-    int write_unit_header(int u)
-    {
-        {
-            int bs = self->builtin_slot(u);
-            if (bs >= 0 && self->program.computed_live && !builtin_layer_live(&self->builtins, bs)) return 0;
-        }
-        const char *why;
-        if (backend::emit::ct_emit_unit_header(u) != 0) {
-            why = backend::emit::ct_emit_last_error();
-            if (why[0]) return self->fail_emit(why);
-            return -1;
-        }
-        return 0;
-    }
 
     /* Compile mode has no unit table, so the rule is read from the input path:
        a `.h.ct` source publishes its header, a plain `.ct` one does not. */
@@ -6343,6 +6194,169 @@ cmd_too_long:
         return 0;
     }
 }
+
+/* R1-1: the eight helpers moved off ModuleOps (method cap 50).  Bodies are
+   unchanged apart from the explicit facade parameter. */
+/* S1a-0 C1: the unit table doubles from MAX_UNITS; each move rebinds the
+   emitter, which holds `units` as a pointer (a realloc invalidates it).
+   The new rows are zeroed so a fresh Unit starts at ndep 0 / dep NULL. */
+static int mod_ensure_unit_capacity(struct Module *m, int need)
+{
+    int cap;
+    struct Unit *grown;
+    (void)m;
+    if (need <= m->program.unit_table.unitcap) return 0;
+    cap = m->program.unit_table.unitcap > 0 ? m->program.unit_table.unitcap : MAX_UNITS;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return m->fail("out of memory");
+    grown = (struct Unit *)realloc(m->program.unit_table.units, (size_t)cap * sizeof(*grown));
+    if (!grown) return m->fail("out of memory");
+    memset(grown + m->program.unit_table.unitcap, 0,
+           (size_t)(cap - m->program.unit_table.unitcap) * sizeof(*grown));
+    m->program.unit_table.units = grown;
+    m->program.unit_table.unitcap = cap;
+    backend::emit::ct_emit_bind_units(grown);
+    return 0;
+}
+
+/* S1a-0 C1: the `-I` roots double from MAX_INCDIRS; only the table moves,
+   the strings stay owned by argv. */
+static int mod_ensure_incdir_capacity(struct Module *m, int need)
+{
+    int cap;
+    const char **grown;
+    (void)m;
+    if (need <= m->program.imports.inccap) return 0;
+    cap = m->program.imports.inccap > 0 ? m->program.imports.inccap : MAX_INCDIRS;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return m->fail("out of memory");
+    grown = (const char **)realloc((void *)m->program.imports.incdirs,
+                                   (size_t)cap * sizeof(*grown));
+    if (!grown) return m->fail("out of memory");
+    memset(grown + m->program.imports.inccap, 0,
+           (size_t)(cap - m->program.imports.inccap) * sizeof(*grown));
+    m->program.imports.incdirs = grown;
+    m->program.imports.inccap = cap;
+    return 0;
+}
+
+/* S1a-0 C1: one unit's dependency rows (`dep` text + `depu` indices) grow
+   together from MAX_IMPORTS; both new halves are zeroed. */
+static int mod_ensure_unit_dep_capacity(struct Module *m, int u, int need)
+{
+    int cap;
+    char *deps;
+    int *ids;
+    (void)m;
+    if (need <= m->program.unit_table.units[u].depcap) return 0;
+    cap = m->program.unit_table.units[u].depcap > 0 ? m->program.unit_table.units[u].depcap : MAX_IMPORTS;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return m->fail("out of memory");
+    deps = (char *)realloc(m->program.unit_table.units[u].dep, (size_t)cap * MAX_TEXT);
+    if (!deps) return m->fail("out of memory");
+    memset(deps + (size_t)m->program.unit_table.units[u].depcap * MAX_TEXT, 0,
+           (size_t)(cap - m->program.unit_table.units[u].depcap) * MAX_TEXT);
+    ids = (int *)realloc(m->program.unit_table.units[u].depu, (size_t)cap * sizeof(*ids));
+    if (!ids) return m->fail("out of memory");
+    memset(ids + m->program.unit_table.units[u].depcap, 0,
+           (size_t)(cap - m->program.unit_table.units[u].depcap) * sizeof(*ids));
+    m->program.unit_table.units[u].dep = deps;
+    m->program.unit_table.units[u].depu = ids;
+    m->program.unit_table.units[u].depcap = cap;
+    return 0;
+}
+
+/* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. `unit < 0` covers every
+   call (compile mode merges the layer and the input into one unit). */
+static int mod_io_header_mask(struct Module *m, int unit)
+{
+    const char *h;
+    int i, mask = 0;
+
+    (void)m;
+    for (i = 0; i < frontend::parse::ct_parse_io_call_count(); i++) {
+        if (unit >= 0 && frontend::parse::ct_parse_io_call_unit(i) != unit) continue;
+        if (frontend::parse::ct_parse_io_call_known(i)) continue;
+        h = io_header_for(frontend::parse::ct_parse_io_call_name(i));
+        if (h == 0) continue;
+        if (strcmp(h, "stdio.h") == 0) mask |= 1;
+        else mask |= 2;
+    }
+    return mask;
+}
+
+static int mod_builtin_slot(struct Module *m, int u)
+{
+    return builtin_layer_slot(&m->builtins, u);
+}
+
+static int mod_builtin_live_for(struct Module *m, int u)
+{
+    int slot, i, rc;
+    (void)m;
+
+    if (!m->is_builtin_unit(u)) return 1;
+    slot = mod_builtin_slot(m, u);
+    if (slot < 0) return 1;
+    /* D-036 D3.4: the layer's mapping unit has no import edge, so the
+       semantic graph cannot see it; its liveness is exactly "a consumer
+       resolved one of its bindings". */
+    if (m->program.unit_table.units[u].is_map) return m->program.unit_table.units[u].builtin_map_used;
+    if (!m->program.tgraph_done) {
+        rc = backend::tir::tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
+                                               builtin_layer_units(&m->builtins),
+                                               builtin_layer_count(&m->builtins),
+                                               m->arena,
+                                               m->sym, m->program.tgraph_live);
+        if (rc != 0) {
+            /* a caller outside the module layer has no node ranges: keep
+               the conservative answer (nothing pruned) */
+            for (i = 0; i < 9; i++) m->program.tgraph_live[i] = 1;
+        }
+        m->program.tgraph_done = 1;
+    }
+    return m->program.tgraph_live[slot];
+}
+
+static int mod_write_unit_header(struct Module *m, int u)
+{
+    {
+        int bs = mod_builtin_slot(m, u);
+        if (bs >= 0 && m->program.computed_live && !builtin_layer_live(&m->builtins, bs)) return 0;
+    }
+    const char *why;
+    if (backend::emit::ct_emit_unit_header(u) != 0) {
+        why = backend::emit::ct_emit_last_error();
+        if (why[0]) return m->fail_emit(why);
+        return -1;
+    }
+    return 0;
+}
+
+static int mod_emit_unit(struct Module *m, int u)
+{
+    {
+        int bs = mod_builtin_slot(m, u);
+        if (bs >= 0 && m->program.computed_live && !builtin_layer_live(&m->builtins, bs)) return 0;
+    }
+    const char *why;
+    /* a diagnostic raised while emitting this unit must name this unit: the
+       error store reads `mem->path`, the capacity messages `sym->path` */
+    m->path = m->program.unit_table.units[u].path;
+    m->mem->path = m->path;
+    m->sym->path = m->mem->path;
+    backend::emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
+    if (backend::emit::ct_emit_unit(u) != 0) {
+        why = backend::emit::ct_emit_last_error();
+        if (why[0]) return m->fail_emit(why);
+        return -1;
+    }
+    return 0;
+}
+
 
 /* Shell-line helpers for the one-step build (Phase 17.6). */
 
@@ -6421,7 +6435,7 @@ pub void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, 
 pub int ct_module_io_mask(int unit);
 int ct_module_io_mask(int unit)
 {
-    return g_module.io_header_mask(unit);
+    return mod_io_header_mask(&g_module, unit);
 }
 
 void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void *p, void *cache)

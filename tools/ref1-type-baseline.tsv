@@ -3,11 +3,12 @@
 # ratchet: a pinned type may not grow, and a new over-cap type is red. The
 # W1 objects themselves (Module and the Program/UnitTable/RunOptions family)
 # are NOT excused: their acceptance check passes --type without --baseline.
+# Module was removed by the R1-1 method split (58 -> 50): it is inside both
+# W1 caps now, and the un-pinned --type Module check is the ratchet.
 backend/emit/EmitterCore.h.ct	Emitter	73	65
 backend/lir/LModuleTypes.h.ct	LModule	48	0
 backend/lir/LModuleTypes.h.ct	ct_lstmt	42	0
 backend/tir/TModuleTypes.h.ct	TModule	53	0
-build/Module.h.ct	Module	56	58
 frontend/parse/ExprCore.h.ct	Expr	70	103
 frontend/parse/ParseSupport.h.ct	ParseSupport	21	66
 frontend/parse/Parser.h.ct	Parser	43	33
