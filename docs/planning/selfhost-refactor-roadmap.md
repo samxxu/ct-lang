@@ -18,7 +18,7 @@
 | Wave | 对应 | 主题 | 关键交付 | 退出判据 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
 | W0 | 治理 | 预算与判据签收、卡面对账、REF-1 开卡 | D1–D4 + G1 澄清签收；J-1/J-4/J-8/J-11/J-12 在案 | 五份治理物齐备 | `v1.3.1` 已发布 |
-| W1 | P0 | 程序模型与门禁基础设施 | `program` 抽出；`emit` 不再 import `frontend::module`；`module.toml`；递归 `module_check` | 「P0 交付」；本波类型 ≤40 字段 | W0 |
+| W1 | P0 | 程序模型与门禁基础设施 | `program` 抽出（不含 `Boundary`，见 D-041）；`emit` 不再 import `frontend::module`；`module.toml`；递归 `module_check` | 「P0 交付」；本波类型 ≤40 字段 | W0 |
 | W2 | P1 | 基础类型与叶子入口 | `SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 不透明 | 「P1 交付」；J-5 三件；本波函数 ≤500 | W1 |
 | W3 | P2 | 语义边界 + **巨型类型拆分主战场** | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；J-7 三件套 | 「P2 交付」；本波类型 ≤20 字段/≤25 方法；函数 ≤400 | W2 |
 | W4 | P3 | 符号、影子 IR、诊断 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 「P3 交付」；本波类型 ≤15 字段；函数 ≤300 | W3 |
@@ -85,7 +85,7 @@
 | ID | 任务 | 产出 | 前置 | 验收 | 席位 |
 | --- | --- | --- | --- | --- | --- |
 | R1-1 | **先拆** `Module`（56 字段/6,529 行）为 `Program`/`UnitTable`/`MapTable` 等 | 拆分后的类型 | R0-4 | 每类型 ≤40 字段 | DEV |
-| R1-2 | 抽出 `program/`（`Unit`/`MapTable`/`MapBind`/`Call`/`Boundary`） | 新目录与 import 重写 | R1-1 | 目录与类型落位 | DEV |
+| R1-2 | 抽出 `program/`（`Unit`/`MapTable`/`MapBind`/`Call`；`Boundary` 留 `build/`，见 [D-041](../decisions/D-041.md)） | 新目录与 import 重写 | R1-1 | 目录与类型落位 | DEV |
 | R1-3 | `emit` 去 `frontend::module`；反向依赖门禁 | 零反向 import | R1-2 | `grep` = 0；layering 绿 | DEV |
 | R1-4 | `module.toml` + `module_check --check --recursive` | 14 份模块声明（先建已有模块） | R1-2 | 递归检查绿 | ARCH / DEV |
 | R1-5 | `unit-name-lint` 递归 + `fn_size` 前缀 + `direct_read_check` | 三个门禁脚本 | R0-2 | 脚本可跑、基线在案 | DEV |

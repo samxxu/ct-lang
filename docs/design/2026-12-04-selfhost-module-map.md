@@ -84,7 +84,7 @@
 
 **9 emit**：`Emitter`[有,73] → `HeaderWriter`[新]、`BodyWriter`[新]、`ShellWriter`[有=EmitShell]、`EmitBuf`[有,3]、`MatchWriter`[有=EmitExpr match 段]、`StrRetain`[有,11]、`InitWriter`[有=Init]。
 
-**10 program**：`Program`[新]/`Unit`[有,30] → `UnitTable`[新]、`ImportTable`[新=Module 的 rels]、`MapTable`[有,20]、`MapBind`[有,15]、`CallGraph`[有=Call,3]、`Boundary`[有=ModuleBoundary]。
+**10 program**：`Program`[新]/`Unit`[有,30] → `UnitTable`[新]、`ImportTable`[新=Module 的 rels]、`MapTable`[有,20]、`MapBind`[有,15]、`CallGraph`[有=Call,3]。`Boundary`[有=ModuleBoundary] **留 `build/`**（[D-041](../decisions/D-041.md)：它 import emit/grammar/semantics/build，不是程序模型；`program/` 不含 Boundary）。
 
 **11 build**：`Module`[有,56]/`BuildRun`[有,19] → `Stage`[有=br_*]、`UnitGraph`[有,2]、`BuiltinLayer`[有,3]、`CcCommand`[有=CcOptions,12]、`Cache`[有,1]、`AmalgamWriter`[有=RuntimeAmalgam]。
 
@@ -130,7 +130,7 @@
 
 | 步 | 动作 | 阻断/风险 | 验收 |
 | --- | --- | --- | --- |
-| P0 | 抽 `program`（Unit/MapTable/Call/Boundary 移出 build） | 低；纯搬 + emit 改 import | `layering` 与 import 环；emit 不再 import build |
+| P0 | 抽 `program`（Unit/MapTable/Call 移出 build；Boundary 留 build，见 D-041） | 低；纯搬 + emit 改 import | `layering` 与 import 环；emit 不再 import build |
 | P1 | 建 `source`（Span/Pos）+ `TokenStream` + `NodeRef` | 中；198 处位置参数、2,754 处 `lex->` | 新类型单测；表示边界棘轮下调 |
 | P2 | 抽 `semantics`：`chk_*` 与 `Memory` 从 parse 拔成一遍检查 | 高；行为等价需 345 诊断逐字 + `--types` 用例 | 生成 C 逐字节；`parse→type/mem` 计数归零 |
 | P3 | 给 grammar 补 `CallSite`/`TypeSpelling`/`PrecedenceChain` | 高；`aux` 协议退场 | 5 组调用形用例 + `match` 穷尽 |

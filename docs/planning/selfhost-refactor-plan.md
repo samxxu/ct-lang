@@ -118,9 +118,9 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 ### P0 程序模型与门禁基础设施
 
 - **范围**：抽出 `program`；把 J-1/J-4 从「判据」变成可跑命令。
-- **关键迁移**：`Unit`/`MapTable`/`MapBind`/`Call`/`Boundary` 移出 `frontend/module`，统一落顶层 `program/`（若脚本先写 `frontend/program/`，必须在同一批平移，不得留中间路径）；`emit` 删除对 `frontend::module` 的 import；新建 `module.toml`；`module_check` 递归化；`unit-name-lint.sh` 递归化；`fn_size.py` 前缀扩展；新增 `direct_read_check.py` 与 J-4 迁移面清单。
+- **关键迁移**：`Unit`/`MapTable`/`MapBind`/`Call` 移出 `frontend/module`，统一落顶层 `program/`；`Boundary`（`ModuleBoundary`）**留 `build/`**（[D-041](../decisions/D-041.md)：它 import emit/grammar/semantics/build，属构建工具面，迁 `program/` 会造四条反边）（若脚本先写 `frontend/program/`，必须在同一批平移，不得留中间路径）；`emit` 删除对 `frontend::module` 的 import；新建 `module.toml`；`module_check` 递归化；`unit-name-lint.sh` 递归化；`fn_size.py` 前缀扩展；新增 `direct_read_check.py` 与 J-4 迁移面清单。
 - **验收命令**：`grep -rn 'import frontend::module' selfhost/ct-ast/backend/emit | wc -l`（=0）；`python3 tools/layering_check.py`；`python3 tools/module_check.py --check --recursive`；`sh selfhost/unit-name-lint.sh selfhost/ct-ast`；`python3 tools/fn_size.py --check --all --max 250`；`sh selfhost/check-ast.sh`。
-- **回滚边界**：一模块一提交；`git revert <sha>`；不重钉 seed；生成 C 应逐字节不变，变化即 P0 缺陷。
+- **回滚边界**：一模块一提交；`git revert <sha>`；W1 的 seed 重钉按 [D-042](../decisions/D-042.md) 与源提交同批回滚；用户语料生成 C 应逐字节不变，变化即 P0 缺陷（编译器自身 seed 随 namespace/路径变化，见 D-042）。
 - **签收席位**：DEV 实现、VERIFY 红证、EDITOR 范围与证据；ARCH 提供 `module.toml` 规格。
 - **前置证据**：预算 ADR 已签；J-4 清单已重钉；卡面账实已对齐；J-1 脚本规格已定。
 
