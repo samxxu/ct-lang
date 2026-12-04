@@ -33,7 +33,7 @@ TEST-31 / TEST-32；SH-134 `rejected`）。tag `v1.3.0` 指向 `994b604ef`，Git
   compile 模式按需 shim、不再整段展开 `*.shim.h`；用户单元 DCE 第二阶段（keep-set 摘要进入缓存键）。
 - 顺序：S1 U2 → S2 compile 模式 → S3 用户单元 DCE → S4 缓存 → S5 测试/golden。
 - `--lib` + `.abi.h` 契约面仍全量，不在本批裁剪；`--emit-c` 仍不是稳定 C ABI。
-- phase 卡待开；在 LANG-53 进入施工前，不占用其他 MINOR 的窗口。
+- phase 卡已开：[v1-PH-4](../phases/v1-PH-4/card.md)（2026-12-04，规划中，未开工）。
 
 ## 0. 一句话
 
