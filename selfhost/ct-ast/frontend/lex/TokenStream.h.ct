@@ -10,8 +10,18 @@
  *   peek    the current token kind, without advancing;
  *   next    advance to the next token;
  *   mark    snapshot the cursor (token, position, line state, text view);
- *   reset   restore a snapshot, exactly as mark recorded it;
+ *   reset   restore the most recent snapshot, exactly as mark recorded it;
  *   expect  advance only when the current token is the wanted kind + text.
+ *
+ * Snapshot rules (R2-8):
+ *   - mark overwrites: the stream holds exactly one live snapshot, the most
+ *     recent one. A nested snapshot must be its own TokenStream value.
+ *   - reset with no prior mark is an explicit failure: it returns 0 and
+ *     leaves the cursor exactly where it is. It never "restores" the
+ *     construction defaults (which would silently turn the current token
+ *     into T_EOF).
+ *   - reset does not consume the snapshot; calling it twice restores the same
+ *     mark both times.
  *
  * `span` turns the current token into the `source` Span (start inclusive,
  * end one past the last byte, same line), so a diagnostic no longer
@@ -29,9 +39,12 @@ namespace frontend::lex;
 /* `lex` is the cursor being driven; the `mark_*` fields are the snapshot a
    balanced mark/reset pair restores. Only one snapshot is live at a time,
    which is what every current backtracking site needs; a nested mark must be
-   its own TokenStream value. */
+   its own TokenStream value. `marked` is 0 until the first `ts_mark`; reset
+   checks it so an unmarked reset fails instead of restoring the construction
+   defaults. */
 pub struct TokenStream {
     struct Lexer *lex;
+    int marked;
     int mark_pos;
     int mark_line;
     int mark_bol;
@@ -53,7 +66,7 @@ pub struct TokenStream token_stream(struct Lexer *l);
 pub void ts_next(struct TokenStream *ts);
 pub int  ts_peek(struct TokenStream *ts);
 pub void ts_mark(struct TokenStream *ts);
-pub void ts_reset(struct TokenStream *ts);
+pub int  ts_reset(struct TokenStream *ts);
 pub int  ts_tok_is(struct TokenStream *ts, const char *s);
 pub int  ts_expect(struct TokenStream *ts, int kind, const char *text);
 pub void ts_span(struct TokenStream *ts, struct Span *out);
@@ -67,6 +80,7 @@ pub struct TokenStream token_stream(struct Lexer *l)
 {
     struct TokenStream ts;
     ts.lex = l;
+    ts.marked = 0;
     ts.mark_pos = 0;
     ts.mark_line = 1;
     ts.mark_bol = 1;
@@ -117,13 +131,17 @@ pub void ts_mark(struct TokenStream *ts)
     ts->mark_text_len = frontend::lex::lex_tokstr_len(l);
     ts->mark_suffix_ptr = frontend::lex::lex_toksuffix_ptr(l);
     ts->mark_suffix_len = frontend::lex::lex_toksuffix_len(l);
+    ts->marked = 1;
 }
 
-pub void ts_reset(struct TokenStream *ts)
+/* Restore the most recent snapshot: 1 when a mark was live (the cursor moved
+   back to it), 0 when there was no mark (the cursor is untouched). */
+pub int ts_reset(struct TokenStream *ts)
 {
     struct Lexer *l;
 
-    if (!ts || !ts->lex) return;
+    if (!ts || !ts->lex) return 0;
+    if (!ts->marked) return 0;
     l = ts->lex;
     frontend::lex::lex_set_pos(l, ts->mark_pos);
     frontend::lex::lex_set_line(l, ts->mark_line);
@@ -140,6 +158,7 @@ pub void ts_reset(struct TokenStream *ts)
     frontend::lex::lex_set_tokstr_len(l, ts->mark_text_len);
     frontend::lex::lex_set_toksuffix_ptr(l, ts->mark_suffix_ptr);
     frontend::lex::lex_set_toksuffix_len(l, ts->mark_suffix_len);
+    return 1;
 }
 
 pub int ts_tok_is(struct TokenStream *ts, const char *s)
@@ -160,12 +179,19 @@ pub int ts_expect(struct TokenStream *ts, int kind, const char *text)
 
 /* The current token as a source span. A token's text is on one line, so the
    end column is start + byte length; an empty token yields a degenerate span
-   at the start. */
+   at the start.
+
+   A truncated token keeps only TEXT_LIMIT bytes in `tokstr` (`toktrunc` is
+   1) but the lexer still advanced over the whole spelling. The span must
+   cover the bytes the source really has, so use the cursor distance
+   `pos - tokstart` in that case; otherwise a diagnostic on a too-long name
+   would underline a prefix and stop one TEXT_LIMIT short of the real end. */
 pub void ts_span(struct TokenStream *ts, struct Span *out)
 {
     int line = 1;
     int col = 1;
     int len = 0;
+    int real;
 
     if (!out) return;
     if (ts && ts->lex) {
@@ -175,6 +201,11 @@ pub void ts_span(struct TokenStream *ts, struct Span *out)
         if (col < 1) col = 1;
         len = frontend::lex::lex_tokstr_len(ts->lex);
         if (len < 0) len = 0;
+        if (frontend::lex::lex_toktrunc(ts->lex)) {
+            real = frontend::lex::lex_pos(ts->lex)
+                 - frontend::lex::lex_tokstart(ts->lex);
+            if (real > len) len = real;
+        }
     }
     *out = runtime::text::span_new(runtime::text::pos_new(line, col),
                                    runtime::text::pos_new(line, col + len));
