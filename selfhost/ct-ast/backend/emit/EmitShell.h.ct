@@ -495,7 +495,7 @@ pub int elem_has_protocol(struct Emitter *self, const char *elem)
     if (si < 0) return 0;
     got_r = 0;
     got_rel = 0;
-    for (k = 0; k < self->arena->nnode; k++) {
+    for (k = 0; k < runtime::arena::arena_nnode(self->arena); k++) {
         if ((*runtime::arena::arena_node(self->arena, k)).kind != N_IMPL) continue;
         if ((*runtime::arena::arena_node(self->arena, k)).aux != si) continue;
         if ((*runtime::arena::arena_node(self->arena, k)).text2[0]) continue;  /* trait impl */
@@ -798,7 +798,7 @@ pub int emit_raw_text(struct Emitter *self, int n)
     int i;
     int nl = 0;
 
-    text = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num);
+    text = runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num);
     for (i = 0; text[i]; i++)
         if (text[i] == '\n') nl++;
     /* LANG-53 S3: copied C is opaque to the trim; bracket it as a root so a
@@ -873,7 +873,7 @@ pub int emit_string_literals(struct Emitter *self, int prog)
         if (backend::lir::lmod_plan_row_kind(r) != LPS_STRLIT) continue;
         if (backend::lir::lmod_plan_row_unit(r) != u) continue;
         n = backend::lir::lmod_plan_row_node(r);
-        lit = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num);
+        lit = runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num);
         if (!any) fputs("\n/* PH-80: immortal String literal headers */\n", self->out);
         fprintf(self->out,
                 "static struct { struct ct_str_hdr h; char d[sizeof(%s)]; }"
@@ -1558,7 +1558,7 @@ pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem)
     if (si < 0) return 0;
     want = runtime::text::ct_internf("struct %s", base);
     if (!want) return -1;
-    for (k = 0; k < self->arena->nnode; k++) {
+    for (k = 0; k < runtime::arena::arena_nnode(self->arena); k++) {
         if ((*runtime::arena::arena_node(self->arena, k)).kind != N_IMPL) continue;
         if ((*runtime::arena::arena_node(self->arena, k)).aux != si) continue;
         if ((*runtime::arena::arena_node(self->arena, k)).text2[0]) continue;
@@ -2018,7 +2018,7 @@ static int header_layout_check(struct Emitter *self, int u)
         if (backend::lir::lmod_plan_row_unit(r) != u) continue;
         if (!(backend::lir::lmod_plan_row_aux(r) & 1)) continue;
         nnode = backend::lir::lmod_plan_row_node(r);
-        if (nnode < 0 || nnode >= self->arena->nnode) continue;
+        if (nnode < 0 || nnode >= runtime::arena::arena_nnode(self->arena)) continue;
         if ((*runtime::arena::arena_node(self->arena, nnode)).kind != N_STRUCT) continue;
         si = frontend::sym::sym_adt_find_struct(self->sym, (*runtime::arena::arena_node(self->arena, nnode)).text2);
         if (si < 0) continue;

@@ -511,7 +511,7 @@ impl ExprTypes for Expr {
                    already bound to String/Str answers that type. */
                 if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) return "String";
                 if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) return "Str";
-                return self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\''
+                return runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\''
                        ? "int" : "char *";
                 }
                 NodeKind.NK_VAR() => { return chk_type_static_text(self, n); }
@@ -963,7 +963,7 @@ impl ExprTypes for Expr {
             }
         }
         if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_STR) return 0;
-        if (self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, e)).num)[0] == '\'')
+        if (runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, e)).num)[0] == '\'')
             return 0;                          /* a character literal */
         p = type;
         while (*p == ' ' || *p == '\t') p++;

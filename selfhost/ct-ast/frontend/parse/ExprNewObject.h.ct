@@ -268,13 +268,13 @@ impl ExprNew for Expr {
                 free(fixed);
                 return -1;
             }
-            off = self->arena->str_begin();
+            off = runtime::arena::arena_str_begin(self->arena);
             for (k = 0; fixed[k]; k++)
-                if (self->arena->str_put(fixed[k]) != 0) {
+                if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
                     free(fixed);
                     return self->sup->fail("initializer is too long");
                 }
-            self->arena->str_end();
+            runtime::arena::arena_str_end(self->arena);
             free(fixed);
             (*runtime::arena::arena_node(self->arena, r)).num = off;
             (*runtime::arena::arena_node(self->arena, r)).aux = 1;

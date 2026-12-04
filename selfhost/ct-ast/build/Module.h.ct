@@ -1427,7 +1427,7 @@ static int ct_decl_is_pub(struct Module *self, int kind, const char *name)
 {
     int n;
 
-    for (n = 0; n < self->arena->nnode; n++)
+    for (n = 0; n < runtime::arena::arena_nnode(self->arena); n++)
         if ((*runtime::arena::arena_node(self->arena, n)).kind == kind && (*runtime::arena::arena_node(self->arena, n)).d == 1
             && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, name) == 0) return 1;
     return 0;
@@ -1773,7 +1773,7 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
             if (backend::lir::lmod_plan_shell_add_stage(LPS_UNITINIT, unit, n,
                                                         0, 0, 0) != 0)
                 return 1;
-    for (n = 0; n < self->arena->nnode; n++) {
+    for (n = 0; n < runtime::arena::arena_nnode(self->arena); n++) {
         if ((*runtime::arena::arena_node(self->arena, n)).kind != N_STR) continue;
         if ((*runtime::arena::arena_node(self->arena, n)).aux != 1) continue;
         if (backend::lir::lmod_plan_shell_add_stage(LPS_STRLIT, unit, n, 0, 0,
@@ -3472,10 +3472,10 @@ impl ModuleOps for Module {
            are pre-scanned so a use before the declaration names the alias. */
         if (self->register_visible_type_aliases(u) != 0) return -1;
         if (self->scan_forward_type_aliases(self->program.unit_table.units[u].path, u) != 0) return -1;
-        self->program.unit_table.units[u].node_start = self->arena->nnode;
+        self->program.unit_table.units[u].node_start = runtime::arena::arena_nnode(self->arena);
         {
-            int oc0 = self->arena->noutconv;
-            int at0 = self->arena->nargtemp;
+            int oc0 = runtime::arena::arena_noutconv(self->arena);
+            int at0 = runtime::arena::arena_nargtemp(self->arena);
             int nn;
             /* D-036 D3.2: the activation flag belongs to this unit's parse. */
             self->p->sup->builtin_map_used = 0;
@@ -3486,16 +3486,16 @@ impl ModuleOps for Module {
             self->program.unit_table.units[u].builtin_map_used = self->p->sup->builtin_map_used;
             self->program.unit_table.units[u].has_stmt_expr = self->p->sup->has_stmt_expr;
             self->program.unit_table.units[u].has_agginit = self->p->sup->has_agginit;
-            self->program.unit_table.units[u].has_outconv = self->arena->noutconv > oc0 ? 1 : 0;
-            self->program.unit_table.units[u].has_argtemp = self->arena->nargtemp > at0 ? 1 : 0;
-            for (nn = self->program.unit_table.units[u].node_start; nn < self->arena->nnode; nn++)
+            self->program.unit_table.units[u].has_outconv = runtime::arena::arena_noutconv(self->arena) > oc0 ? 1 : 0;
+            self->program.unit_table.units[u].has_argtemp = runtime::arena::arena_nargtemp(self->arena) > at0 ? 1 : 0;
+            for (nn = self->program.unit_table.units[u].node_start; nn < runtime::arena::arena_nnode(self->arena); nn++)
                 if ((*runtime::arena::arena_node(self->arena, nn)).kind == N_STRUCT
                     && (*runtime::arena::arena_node(self->arena, nn)).aux != 0
                     && (!(*runtime::arena::arena_node(self->arena, nn)).text
                         || !(*runtime::arena::arena_node(self->arena, nn)).text[0]))
                     self->program.unit_table.units[u].has_anon_typedef = 1;
         }
-        self->program.unit_table.units[u].node_end = self->arena->nnode;
+        self->program.unit_table.units[u].node_end = runtime::arena::arena_nnode(self->arena);
         if (self->program.unit_table.units[u].prog < 0) return -1;
         /* Every local alias now exists: rewrite the exported targets in terms of
            the underlying spelling so an importer never depends on a private one. */
@@ -4684,7 +4684,7 @@ impl ModuleOps for Module {
     int br_prepare(struct BuildRun *r)
     {
         self->program.unit_table.nunits = 0;
-        self->arena->reset();
+        runtime::arena::arena_reset(self->arena);
         /* SEC-22: the C-name registry spans the whole run (every unit is
            parsed even on a cache hit; the cache only skips emission). */
         frontend::sym::sym_scope_cname_reset(self->sym);

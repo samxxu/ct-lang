@@ -854,7 +854,7 @@ impl ExprStaticType for Expr {
         if (k == N_STR) {
             /* a character literal keeps its quotes in the pool; a string does
                not form an integer constant */
-            return self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\'';
+            return runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\'';
         }
         if (k == N_VAR) return frontend::sym::sym_scope_is_const_name(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (k == N_UNARY)

@@ -623,7 +623,7 @@ static int r2_plain_literal(struct Expr *self, int n)
 {
     if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_STR) return 0;
     if ((*runtime::arena::arena_node(self->arena, n)).aux != 0) return 0;
-    if (self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\'') return 0;
+    if (runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\'') return 0;
     return 1;
 }
 
@@ -782,7 +782,7 @@ static int tmpl_bad(struct Expr *self, struct Pos srcpos, const char *detail)
    it to one escaped-content buffer, so the scan sees the source bytes once. */
 static char *tmpl_flat_text(struct Expr *self, int lit)
 {
-    const char *raw = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, lit)).num);
+    const char *raw = runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, lit)).num);
     char *buf;
     int n, k;
     size_t len = strlen(raw);
@@ -821,12 +821,12 @@ static int tmpl_str_node(struct Expr *self, const char *seg, int aux,
     int n, k, off;
 
     if (!seg) return -1;
-    off = self->arena->str_begin();
-    if (self->arena->str_put('"') != 0) return -1;
+    off = runtime::arena::arena_str_begin(self->arena);
+    if (runtime::arena::arena_str_put(self->arena, '"') != 0) return -1;
     for (k = 0; seg[k]; k++)
-        if (self->arena->str_put((unsigned char)seg[k]) != 0) return -1;
-    if (self->arena->str_put('"') != 0) return -1;
-    self->arena->str_end();
+        if (runtime::arena::arena_str_put(self->arena, (unsigned char)seg[k]) != 0) return -1;
+    if (runtime::arena::arena_str_put(self->arena, '"') != 0) return -1;
+    runtime::arena::arena_str_end(self->arena);
     n = self->sup->new_node(N_STR);
     if (n < 0) return -1;
     (*runtime::arena::arena_node(self->arena, n)).num = off;
@@ -1411,10 +1411,10 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     const char *name;
     int t, vi, seq;
 
-    if (self->arena->nargtemp >= 512) return -1;
+    if (runtime::arena::arena_nargtemp(self->arena) >= 512) return -1;
     cty = argtemp_c_type(self, ft);
     if (!cty) return self->sup->fail("out of memory");
-    seq = self->arena->nargtemp;
+    seq = runtime::arena::arena_nargtemp(self->arena);
     for (;;) {
         name = runtime::text::ct_internf("_ct_argtmp%d", seq);
         if (!name) return self->sup->fail("out of memory");
@@ -1430,15 +1430,15 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     if (frontend::sym::sym_scope_declare_var(self->sym, name, ft) != 0) return -1;
     vi = frontend::sym::sym_scope_find_var(self->sym, name);
     if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
-    self->arena->argtemp[self->arena->nargtemp].call = call;
-    self->arena->argtemp[self->arena->nargtemp].actual = cur;
-    self->arena->argtemp[self->arena->nargtemp].temp = t;
-    self->arena->argtemp[self->arena->nargtemp].type = cty;
-    self->arena->argtemp[self->arena->nargtemp].ret =
+    runtime::arena::arena_argtemp_at(self->arena, runtime::arena::arena_nargtemp(self->arena))->call = call;
+    runtime::arena::arena_argtemp_at(self->arena, runtime::arena::arena_nargtemp(self->arena))->actual = cur;
+    runtime::arena::arena_argtemp_at(self->arena, runtime::arena::arena_nargtemp(self->arena))->temp = t;
+    runtime::arena::arena_argtemp_at(self->arena, runtime::arena::arena_nargtemp(self->arena))->type = cty;
+    runtime::arena::arena_argtemp_at(self->arena, runtime::arena::arena_nargtemp(self->arena))->ret =
         ret ? runtime::text::ct_intern(ret) : runtime::text::ct_intern("void");
-    if (!self->arena->argtemp[self->arena->nargtemp].ret)
+    if (!runtime::arena::arena_argtemp_at(self->arena, runtime::arena::arena_nargtemp(self->arena))->ret)
         return self->sup->fail("out of memory");
-    self->arena->nargtemp++;
+    runtime::arena::arena_set_nargtemp(self->arena, runtime::arena::arena_nargtemp(self->arena) + 1);
     return t;
 }
 
@@ -1541,11 +1541,11 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (check_refout_arg(self, cur, ann, ft) != 0) return -1;
             fwd = bind_conv_explicit(self, cur, ft, srcpos);
             if (fwd < 0) return -1;
-            if (self->arena->noutconv >= 32)
+            if (runtime::arena::arena_noutconv(self->arena) >= 32)
                 return self->sup->fail("too many 'out' conversion temporaries in one unit");
             /* a user-visible name is avoided; `_ct_` is reserved for user
                declarations, so the compiler's own temp uses `_ct_outconvN` */
-            seq = self->arena->noutconv;
+            seq = runtime::arena::arena_noutconv(self->arena);
             for (;;) {
                 name = runtime::text::ct_internf("_ct_outconv%d", seq);
                 if (!name) return self->sup->fail("out of memory");
@@ -1571,18 +1571,18 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             (*runtime::arena::arena_node(self->arena, wb)).b = rev;
             (*runtime::arena::arena_node(self->arena, wb)).line = srcpos.line;
             (*runtime::arena::arena_node(self->arena, wb)).num = srcpos.col;
-            self->arena->outconv[self->arena->noutconv].call = call;
-            self->arena->outconv[self->arena->noutconv].actual = cur;
-            self->arena->outconv[self->arena->noutconv].temp = t;
-            self->arena->outconv[self->arena->noutconv].fwd = fwd;
-            self->arena->outconv[self->arena->noutconv].writeback = wb;
-            self->arena->outconv[self->arena->noutconv].formal = runtime::text::ct_intern(ft);
-            if (!self->arena->outconv[self->arena->noutconv].formal)
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->call = call;
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->actual = cur;
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->temp = t;
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->fwd = fwd;
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->writeback = wb;
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->formal = runtime::text::ct_intern(ft);
+            if (!runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->formal)
                 return self->sup->fail("out of memory");
-            self->arena->outconv[self->arena->noutconv].ret = runtime::text::ct_intern(ret);
-            if (!self->arena->outconv[self->arena->noutconv].ret)
+            runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->ret = runtime::text::ct_intern(ret);
+            if (!runtime::arena::arena_outconv_at(self->arena, runtime::arena::arena_noutconv(self->arena))->ret)
                 return self->sup->fail("out of memory");
-            self->arena->noutconv++;
+            runtime::arena::arena_set_noutconv(self->arena, runtime::arena::arena_noutconv(self->arena) + 1);
             if (prev < 0) args = t;
             else (*runtime::arena::arena_node(self->arena, prev)).next = t;
             (*runtime::arena::arena_node(self->arena, t)).next = nxt;
@@ -3111,11 +3111,11 @@ impl ExprOps for Expr {
                     /* REV F10: the `{` source column for the template scan. */
                     (*runtime::arena::arena_node(self->arena, rn)).attr = bc;
                 }
-                off = self->arena->str_begin();
+                off = runtime::arena::arena_str_begin(self->arena);
                 for (k = 0; raw[k]; k++)
-                    if (self->arena->str_put(raw[k]) != 0)
+                    if (runtime::arena::arena_str_put(self->arena, raw[k]) != 0)
                         return self->sup->fail("initializer is too long");
-                self->arena->str_end();
+                runtime::arena::arena_str_end(self->arena);
                 (*runtime::arena::arena_node(self->arena, rn)).num = off;
                 (*runtime::arena::arena_node(self->arena, rn)).aux = 1;
                 cn = self->sup->new_node(N_COMPOUND);
@@ -3907,9 +3907,9 @@ static int pp_generic(struct Expr *self)
     int off, depth, k, prev_tag;
     n = self->sup->new_node(N_RAW);
     if (n < 0) return -1;
-    off = self->arena->str_begin();
+    off = runtime::arena::arena_str_begin(self->arena);
     for (k = 0; gname[k]; k++)
-        if (self->arena->str_put(gname[k]) != 0)
+        if (runtime::arena::arena_str_put(self->arena, gname[k]) != 0)
             return self->sup->fail("string pool is full");
     self->sup->lex_next();
     if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "("))
@@ -3920,7 +3920,7 @@ static int pp_generic(struct Expr *self)
         const char *tbuf;
         int m;
         if (frontend::lex::lex_tok(self->lex) == T_EOF) return self->sup->fail("unterminated _Generic");
-        if (self->arena->str_put(' ') != 0)
+        if (runtime::arena::arena_str_put(self->arena, ' ') != 0)
             return self->sup->fail("string pool is full");
         /* an integer token keeps its value, not its spelling */
         if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex))
@@ -3938,7 +3938,7 @@ static int pp_generic(struct Expr *self)
         prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
                    || strcmp(tbuf, "enum") == 0;
         for (m = 0; tbuf[m]; m++)
-            if (self->arena->str_put(tbuf[m]) != 0)
+            if (runtime::arena::arena_str_put(self->arena, tbuf[m]) != 0)
                 return self->sup->fail("string pool is full");
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) depth++;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
@@ -3950,7 +3950,7 @@ static int pp_generic(struct Expr *self)
         }
         self->sup->lex_next();
     }
-    self->arena->str_end();
+    runtime::arena::arena_str_end(self->arena);
     (*runtime::arena::arena_node(self->arena, n)).num = off;
     (*runtime::arena::arena_node(self->arena, n)).aux = 1;
     return n;
@@ -4000,7 +4000,7 @@ static int pp_number(struct Expr *self)
 static int pp_string(struct Expr *self)
 {
     int n;
-    int off = self->arena->str_begin();
+    int off = runtime::arena::arena_str_begin(self->arena);
     /* LANG-32 S2: the node's `num` is the string-pool offset, so the
        source column the template diagnostics point at rides in `attr`
        (a slot no string-literal reader uses). */
@@ -4014,13 +4014,13 @@ static int pp_string(struct Expr *self)
         if (frontend::lex::lex_toktrunc(self->lex))
             return self->sup->fail("string literal exceeds 65536 bytes; split it");
         while (m < frontend::lex::lex_tokstr_len(self->lex)) {
-            if (self->arena->str_put((unsigned char)frontend::lex::lex_tokstr_ptr(self->lex)[m]) != 0)
+            if (runtime::arena::arena_str_put(self->arena, (unsigned char)frontend::lex::lex_tokstr_ptr(self->lex)[m]) != 0)
                 return self->sup->fail("string pool is full");
             m++;
         }
         self->sup->lex_next();
     }
-    self->arena->str_end();
+    runtime::arena::arena_str_end(self->arena);
     (*runtime::arena::arena_node(self->arena, n)).num = off;
     (*runtime::arena::arena_node(self->arena, n)).attr = col0;
     return n;

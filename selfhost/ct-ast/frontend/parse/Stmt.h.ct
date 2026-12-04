@@ -385,11 +385,11 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
     (*runtime::arena::arena_node(self->arena, n)).b = first;
     e = self->sup->new_node(N_RAW);
     if (e < 0) return -1;
-    off = self->arena->str_begin();
+    off = runtime::arena::arena_str_begin(self->arena);
     for (k = 0; "{ 0 }"[k]; k++)
-        if (self->arena->str_put("{ 0 }"[k]) != 0)
+        if (runtime::arena::arena_str_put(self->arena, "{ 0 }"[k]) != 0)
             return self->sup->fail("initializer is too long");
-    self->arena->str_end();
+    runtime::arena::arena_str_end(self->arena);
     (*runtime::arena::arena_node(self->arena, e)).num = off;
     (*runtime::arena::arena_node(self->arena, e)).aux = 1;
     (*runtime::arena::arena_node(self->arena, e)).attr = bc;
@@ -1009,7 +1009,7 @@ static int map_decode_str_text(struct Stmt *self, int n, const char **out)
     if (n < 0) return 0;
     if ((*runtime::arena::arena_node(self->arena, n)).kind != N_STR) return 0;
     if (tool::sh::ct_text_init(&buf, &cap, 32) != 0) return 0;
-    s = self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).num);
+    s = runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).num);
     while (s[i]) {
         int c;
         if (s[i] != '"') { i++; continue; }
@@ -2943,11 +2943,11 @@ impl StmtOps for Stmt {
                                 if (!raw2) return self->sup->fail("out of memory");
                                 e = self->sup->new_node(N_RAW);
                                 if (e < 0) return -1;
-                                off2 = self->arena->str_begin();
+                                off2 = runtime::arena::arena_str_begin(self->arena);
                                 for (k2 = 0; raw2[k2]; k2++)
-                                    if (self->arena->str_put(raw2[k2]) != 0)
+                                    if (runtime::arena::arena_str_put(self->arena, raw2[k2]) != 0)
                                         return self->sup->fail("initializer is too long");
-                                self->arena->str_end();
+                                runtime::arena::arena_str_end(self->arena);
                                 (*runtime::arena::arena_node(self->arena, e)).num = off2;
                                 (*runtime::arena::arena_node(self->arena, e)).aux = 1;
                                 sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
@@ -3070,13 +3070,13 @@ impl StmtOps for Stmt {
                         free(fixed);
                         return -1;
                     }
-                    off = self->arena->str_begin();
+                    off = runtime::arena::arena_str_begin(self->arena);
                     for (k = 0; fixed[k]; k++)
-                        if (self->arena->str_put(fixed[k]) != 0) {
+                        if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
                             free(fixed);
                             return self->sup->fail("initializer is too long");
                         }
-                    self->arena->str_end();
+                    runtime::arena::arena_str_end(self->arena);
                     free(fixed);
                     (*runtime::arena::arena_node(self->arena, e)).num = off;
                     (*runtime::arena::arena_node(self->arena, e)).aux = 1;

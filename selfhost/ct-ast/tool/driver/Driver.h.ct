@@ -956,7 +956,7 @@ impl DriverOps for Driver {
         /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
            from the input's own package directory here. */
         tool::diag::ct_diag_set_leaks_error(self->m->leaks_for(in));
-        self->arena->reset();
+        runtime::arena::arena_reset(self->arena);
         /* SEC-22: one registration pass per compile run. */
         frontend::sym::sym_scope_cname_reset(self->sym);
         self->sym->cur_unit = 0;
@@ -1077,7 +1077,7 @@ impl DriverOps for Driver {
                layer (its own shim included); the input program starts here.
                The emitter reads this watermark to tag a layer function body
                for the compile-mode self-consumption trim. */
-            backend::emit::ct_emit_set_user_node_start(self->arena->nnode);
+            backend::emit::ct_emit_set_user_node_start(runtime::arena::arena_nnode(self->arena));
             fn_start = self->sym->nfunc;
             prog = frontend::parse::ct_parse_program();
             if (prog >= 0 && self->m->opts.freestanding) {

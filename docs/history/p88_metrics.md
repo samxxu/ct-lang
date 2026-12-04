@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=129192 io_cap=2048
+     emitted_before=49115 emitted_after=129262 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1126,3 +1126,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   发射 C 128114 → **129192**（+1078：入口函数声明/定义与调用形状）；
   用户语料逐字节（25 goldens 4/4）、自举两轮不变。Lexer.h.ct 482 → 565
   行，p86 的度量行同步（391 → 565）。
+
+- **REF-1 W2 P1（R2-5 Arena 入口补齐）后的 live 校准**：Arena 的池计数
+  `nnode` / `nargtemp` / `noutconv`、两张改写表 `argtemp[i]` / `outconv[i]`
+  与字面池 `str_at/str_begin/str_put/str_end`、`alloc`/`reset` 对外改为
+  `arena_*` 入口（`arena_get()->` 两处同步），23 个单元 197 处
+  `->arena->` 成员访问归零，为 Arena 不透明做前置。只改编译器自身源码，
+  发射 C 129192 → **129262**（+70）；用户语料逐字节、自举两轮不变。

@@ -343,7 +343,7 @@ impl EmitInit for Emitter {
            offset in `num`. An `N_RAW` naming a macro or a function keeps its
            spelling in `text` as before. */
         t = (*runtime::arena::arena_node(self->arena, raw)).aux
-                ? self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, raw)).num)
+                ? runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, raw)).num)
                 : (*runtime::arena::arena_node(self->arena, raw)).text;
         len = (int)strlen(t);
         base = self->init->strip_quals(type);

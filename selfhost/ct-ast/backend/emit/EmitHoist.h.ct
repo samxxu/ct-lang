@@ -256,9 +256,9 @@ static int hoist_stmt_scan(struct Emitter *self, int n)
         /* The parser replaced each owning actual with `_ct_argtmpN`, so the
            original expression is only reachable through the side table. A
            nested format / argument temporary must be emitted first. */
-        for (i = 0; i < self->arena->nargtemp; i++)
-            if (self->arena->argtemp[i].call == n
-                && hoist_stmt_scan(self, self->arena->argtemp[i].actual) != 0)
+        for (i = 0; i < runtime::arena::arena_nargtemp(self->arena); i++)
+            if (runtime::arena::arena_argtemp_at(self->arena, i)->call == n
+                && hoist_stmt_scan(self, runtime::arena::arena_argtemp_at(self->arena, i)->actual) != 0)
                 return -1;
         (*runtime::arena::arena_node(self->arena, n)).sflags |= 32;
         if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]) {

@@ -1011,7 +1011,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
                && (sb_is_place(self, init)
                    || (ik == N_RAW
                        && sb_text_place_p((*runtime::arena::arena_node(self->arena, init)).aux
-                              ? self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, init)).num)
+                              ? runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, init)).num)
                               : (*runtime::arena::arena_node(self->arena, init)).text)));
         fputs(" = ", self->out);
         if (wrap) fprintf(self->out, "%s_retain(&", ct_export_name(pfx));
@@ -1603,7 +1603,7 @@ pub int sb_push_params(struct Emitter *self, int first, int anon)
 pub const char *sb_raw_text(struct Emitter *self, int n)
 {
     if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_RAW) return 0;
-    if ((*runtime::arena::arena_node(self->arena, n)).aux) return self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux) return runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num);
     return (*runtime::arena::arena_node(self->arena, n)).text;
 }
 pub int sb_release_from(struct Emitter *self, int base, int skip, int ind)
@@ -1633,7 +1633,7 @@ pub int sb_ret_mentions(struct Emitter *self, int expr, const char *name)
     r = expr;
     if ((*runtime::arena::arena_node(self->arena, r)).kind == N_COMPOUND) r = (*runtime::arena::arena_node(self->arena, r)).a;
     if (r >= 0 && (*runtime::arena::arena_node(self->arena, r)).kind == N_RAW) {
-        const char *txt = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, r)).num);
+        const char *txt = runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, r)).num);
         if (txt && sb_text_has_word(txt, name)) return 1;
     }
     return 0;

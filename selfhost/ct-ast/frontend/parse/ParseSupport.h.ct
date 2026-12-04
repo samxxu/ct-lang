@@ -383,7 +383,7 @@ impl SupportOps for ParseSupport {
 
     int new_node(int kind)
     {
-        int n = self->arena->alloc(kind, frontend::lex::lex_tokline(self->lex));
+        int n = runtime::arena::arena_alloc(self->arena, kind, frontend::lex::lex_tokline(self->lex));
         if (n < 0) return self->fail("too many AST nodes");
         return n;
     }
@@ -1015,7 +1015,7 @@ impl SupportOps for ParseSupport {
                so the prototype and the definition spell it the same way */
             if ((*runtime::arena::arena_node(self->arena, p)).attr >= 0) {
                 pdm = runtime::text::ct_internf("%s %s", pdm,
-                          self->arena->str_at((*runtime::arena::arena_node(self->arena, p)).attr));
+                          runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, p)).attr));
                 if (!pdm) return self->fail("out of memory");
             }
             if (frontend::sym::sym_fn_set_param(self->sym, i, k, pty, pdm, ann) != 0)
@@ -1039,7 +1039,7 @@ impl SupportOps for ParseSupport {
 
         *out = -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "__attribute__"))) return 0;
-        *out = self->arena->str_begin();
+        *out = runtime::arena::arena_str_begin(self->arena);
         got = 0;
         first = 1;
         prev = "";
@@ -1074,10 +1074,10 @@ impl SupportOps for ParseSupport {
                                  || (cc >= '0' && cc <= '9') || cc == '_'))
                         sep = 1;
                 }
-                if (sep && self->arena->str_put(' ') != 0)
+                if (sep && runtime::arena::arena_str_put(self->arena, ' ') != 0)
                     return self->fail("__attribute__ is too long");
                 for (k = 0; tbuf[k]; k++)
-                    if (self->arena->str_put(tbuf[k]) != 0)
+                    if (runtime::arena::arena_str_put(self->arena, tbuf[k]) != 0)
                         return self->fail("__attribute__ is too long");
                 first = 0;
                 prev = tbuf;
@@ -1092,7 +1092,7 @@ impl SupportOps for ParseSupport {
                 self->lex_next();
             }
         }
-        self->arena->str_end();
+        runtime::arena::arena_str_end(self->arena);
         return got;
     }
 

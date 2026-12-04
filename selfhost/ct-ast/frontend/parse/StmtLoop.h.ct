@@ -628,7 +628,7 @@ impl StmtLoop for Stmt {
            a `Map` body has no `i` at all (L29-18), because insertion order is
            not an ordinal the loop promises. The scan only sees nodes the body
            itself created: the arena grows monotonically while it is parsed. */
-        for (nd = body; nd < self->arena->nnode; nd++) {
+        for (nd = body; nd < runtime::arena::arena_nnode(self->arena); nd++) {
             int k0 = (*runtime::arena::arena_node(self->arena, nd)).kind;
             if (k0 == N_DECL
                 && (strcmp((*runtime::arena::arena_node(self->arena, nd)).text2, "item") == 0

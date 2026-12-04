@@ -361,6 +361,45 @@ struct Node *arena_node(struct Arena *a, int i)
     return &a->nodes[i];
 }
 
+/* ------------------------------------------------------------------------- *
+ * REF-1 W2 (R2-5): the one external face of the arena.
+ *
+ * R2-4 moved the 4,178 node reads behind `arena_node`. The other storage a
+ * consumer still named -- the pool count, the two rewrite tables and the
+ * literal-pool primitives -- moves here for the same reason: the layout can
+ * change (and, with `struct Arena` no longer exported, does) without editing a
+ * consumer. `str_*` keep the ArenaOps protocol; these are the free wrappers.
+ * ------------------------------------------------------------------------- */
+pub int arena_nnode(struct Arena *a);
+pub void arena_set_nnode(struct Arena *a, int v);
+pub int arena_nargtemp(struct Arena *a);
+pub void arena_set_nargtemp(struct Arena *a, int v);
+pub int arena_noutconv(struct Arena *a);
+pub void arena_set_noutconv(struct Arena *a, int v);
+pub struct ArgTemp *arena_argtemp_at(struct Arena *a, int i);
+pub struct OutConv *arena_outconv_at(struct Arena *a, int i);
+pub int arena_alloc(struct Arena *a, int kind, int line);
+pub void arena_reset(struct Arena *a);
+pub const char *arena_str_at(struct Arena *a, int off);
+pub int arena_str_begin(struct Arena *a);
+pub int arena_str_put(struct Arena *a, int c);
+pub void arena_str_end(struct Arena *a);
+
+pub int arena_nnode(struct Arena *a) { return a->nnode; }
+pub void arena_set_nnode(struct Arena *a, int v) { a->nnode = v; }
+pub int arena_nargtemp(struct Arena *a) { return a->nargtemp; }
+pub void arena_set_nargtemp(struct Arena *a, int v) { a->nargtemp = v; }
+pub int arena_noutconv(struct Arena *a) { return a->noutconv; }
+pub void arena_set_noutconv(struct Arena *a, int v) { a->noutconv = v; }
+pub struct ArgTemp *arena_argtemp_at(struct Arena *a, int i) { return &a->argtemp[i]; }
+pub struct OutConv *arena_outconv_at(struct Arena *a, int i) { return &a->outconv[i]; }
+pub int arena_alloc(struct Arena *a, int kind, int line) { return a->alloc(kind, line); }
+pub void arena_reset(struct Arena *a) { a->reset(); }
+pub const char *arena_str_at(struct Arena *a, int off) { return a->str_at(off); }
+pub int arena_str_begin(struct Arena *a) { return a->str_begin(); }
+pub int arena_str_put(struct Arena *a, int c) { return a->str_put(c); }
+pub void arena_str_end(struct Arena *a) { a->str_end(); }
+
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. It starts all-zero
    and grows its pools on first use. */

@@ -160,7 +160,7 @@ impl EmitHeader for Emitter {
         fputs(")", self->out);
         /* a GNU attribute rides after the parameter list, where the source had it */
         if (frontend::sym::sym_fn_at(self->sym, i)->attr >= 0)
-            fprintf(self->out, " %s", self->arena->str_at(frontend::sym::sym_fn_at(self->sym, i)->attr));
+            fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, frontend::sym::sym_fn_at(self->sym, i)->attr));
         fputs(";\n", self->out);
         return 0;
     }

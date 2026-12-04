@@ -127,7 +127,7 @@ impl EmitterTryOps for Emitter {
         if (si < 0) return 0;
         inst = frontend::sym::ct_inst_find(base);
         ins = frontend::sym::ct_insts(&ninst);
-        for (n = 0; n < self->arena->nnode; n++) {
+        for (n = 0; n < runtime::arena::arena_nnode(self->arena); n++) {
             if ((*runtime::arena::arena_node(self->arena, n)).kind != N_IMPL) continue;
             if ((*runtime::arena::arena_node(self->arena, n)).text2[0]) continue;   /* trait impl */
             if ((*runtime::arena::arena_node(self->arena, n)).aux == si) {

@@ -806,7 +806,7 @@ pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibas
         inst = frontend::sym::ct_inst_find(base);
         if (inst < 0) {
             int ni2, mi2;
-            for (ni2 = 0; ni2 < self->arena->nnode; ni2++) {
+            for (ni2 = 0; ni2 < runtime::arena::arena_nnode(self->arena); ni2++) {
                 if ((*runtime::arena::arena_node(self->arena, ni2)).kind != N_IMPL) continue;
                 if ((*runtime::arena::arena_node(self->arena, ni2)).text2[0]) continue;
                 if ((*runtime::arena::arena_node(self->arena, ni2)).aux == -1) continue;
@@ -1115,7 +1115,7 @@ static int tc_expr_str(struct TypeCheck *self, int n, char *out, int cap)
             const char *t;
             if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) t = "String";
             else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) t = "Str";
-            else t = self->arena->str_at((int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\''
+            else t = runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\''
                      ? "int" : "char *";
             if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
             return 0;

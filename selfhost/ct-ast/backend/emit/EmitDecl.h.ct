@@ -136,7 +136,7 @@ pub int unit_init_needed(struct Emitter *e, int n)
     if (a >= 0 && (*runtime::arena::arena_node(e->arena, a)).kind == N_RAW && (*runtime::arena::arena_node(e->arena, n)).text3[0]
         && e->init->type_has_vptr((*runtime::arena::arena_node(e->arena, n)).text)
         && !e->init->type_needs_nested_init((*runtime::arena::arena_node(e->arena, n)).text)) {
-        lit = (*runtime::arena::arena_node(e->arena, a)).aux ? e->arena->str_at((int)(*runtime::arena::arena_node(e->arena, a)).num)
+        lit = (*runtime::arena::arena_node(e->arena, a)).aux ? runtime::arena::arena_str_at(e->arena, (int)(*runtime::arena::arena_node(e->arena, a)).num)
                                      : (*runtime::arena::arena_node(e->arena, a)).text;
         if (init_has_elem_groups(lit)) return 0;
     }
@@ -190,7 +190,7 @@ impl EmitDecl for Emitter {
         if (self->emit_type_name_dims((*runtime::arena::arena_node(self->arena, n)).text, cn,
                                       (*runtime::arena::arena_node(self->arena, n)).text3) != 0) return -1;
         if ((*runtime::arena::arena_node(self->arena, n)).attr >= 0)
-            fprintf(self->out, " %s", self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).attr));
+            fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).attr));
         return 0;
     }
 
@@ -209,7 +209,7 @@ impl EmitDecl for Emitter {
         int n;
         (void)self;
 
-        for (n = 0; n < self->arena->nnode; n++)
+        for (n = 0; n < runtime::arena::arena_nnode(self->arena); n++)
             if ((*runtime::arena::arena_node(self->arena, n)).kind == kind && (*runtime::arena::arena_node(self->arena, n)).d == 1
                 && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, name) == 0) return 1;
         return 0;
@@ -1261,7 +1261,7 @@ pub int em_decl_enum(struct Emitter *self, int n, int ind, int with_semi, int nk
        between the body and the alias, the one position clang and GCC
        both honour for `packed` / `aligned` on the type */
     if ((*runtime::arena::arena_node(self->arena, n)).attr >= 0)
-        fprintf(self->out, " %s", self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).attr));
+        fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).attr));
     if ((*runtime::arena::arena_node(self->arena, n)).aux) fprintf(self->out, " %s", (*runtime::arena::arena_node(self->arena, n)).text2);
     fputs(";\n", self->out);
     return 0;
@@ -1385,7 +1385,7 @@ pub int em_decl_struct(struct Emitter *self, int n, int ind, int with_semi, int 
        between the body and the alias, the one position clang and GCC
        both honour for `packed` / `aligned` on the type */
     if ((*runtime::arena::arena_node(self->arena, n)).attr >= 0)
-        fprintf(self->out, " %s", self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).attr));
+        fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).attr));
     if ((*runtime::arena::arena_node(self->arena, n)).aux) fprintf(self->out, " %s", (*runtime::arena::arena_node(self->arena, n)).text2);
     fputs(";\n", self->out);
     return 0;
@@ -1403,7 +1403,7 @@ pub int em_decl_typedef(struct Emitter *self, int n, int ind, int with_semi, int
     if (self->emit_type_name_dims((*runtime::arena::arena_node(self->arena, n)).text, (*runtime::arena::arena_node(self->arena, n)).text2,
                                   (*runtime::arena::arena_node(self->arena, n)).text3) != 0) return -1;
     if ((*runtime::arena::arena_node(self->arena, n)).attr >= 0)
-        fprintf(self->out, " %s", self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).attr));
+        fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).attr));
     fputs(";\n", self->out);
     return 0;
 }
@@ -1439,7 +1439,7 @@ pub int em_decl_union(struct Emitter *self, int n, int ind, int with_semi, int n
        between the body and the alias, the one position clang and GCC
        both honour for `packed` / `aligned` on the type */
     if ((*runtime::arena::arena_node(self->arena, n)).attr >= 0)
-        fprintf(self->out, " %s", self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).attr));
+        fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).attr));
     if ((*runtime::arena::arena_node(self->arena, n)).aux) fprintf(self->out, " %s", (*runtime::arena::arena_node(self->arena, n)).text2);
     fputs(";\n", self->out);
     return 0;
@@ -1525,7 +1525,7 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     fputs("}", self->out);
     if (is_typedef) fprintf(self->out, " %s", alias);
     if (n >= 0 && (*runtime::arena::arena_node(self->arena, n)).attr >= 0)
-        fprintf(self->out, " %s", self->arena->str_at((*runtime::arena::arena_node(self->arena, n)).attr));
+        fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, (*runtime::arena::arena_node(self->arena, n)).attr));
     fputs(";\n", self->out);
     /* E84-5: the ABI promises exactly two facts about the layout, and both are
        assertable without naming a platform number. SH-131: the C99 negative
@@ -2124,7 +2124,7 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
     int m, k, si, is_static, adi;
     const char *tagp;
 
-    if (n < 0 || n >= self->arena->nnode) return 0;
+    if (n < 0 || n >= runtime::arena::arena_nnode(self->arena)) return 0;
     if ((*runtime::arena::arena_node(self->arena, n)).kind != N_IMPL) return 0;
     si = (*runtime::arena::arena_node(self->arena, n)).aux;
     if (si == -1) return 0;   /* template impl */
