@@ -1,0 +1,94 @@
+/*
+ * SourceFile.h.ct - a source text, its path, its line index and its slices.
+ *
+ * REF-1 W2 (R2-2). The unit is the one owner of the LineIndex; the text and
+ * path are borrowed from the caller and must outlive the SourceFile.
+ * `source_file_slice` hands back a borrowed view into that same text; it never
+ * copies bytes, matching the compiler's TokView convention.
+ */
+#include <stdlib.h>
+
+import runtime::text::Pos;
+import runtime::text::Span;
+import runtime::text::LineIndex;
+
+namespace runtime::text;
+
+pub struct SourceFile {
+    const char *path;
+    const char *text;
+    int  len;
+    struct LineIndex lines;
+}
+
+pub struct SourceFile *source_file_new(const char *path, const char *text, int len);
+pub void source_file_free(struct SourceFile *f);
+pub void source_file_pos(struct SourceFile *f, int offset, struct Pos *out);
+pub int source_file_offset(struct SourceFile *f, int ln, int cl);
+pub void source_file_span(struct SourceFile *f, int start, int end, struct Span *out);
+pub const char *source_file_slice(struct SourceFile *f, int start, int end,
+                                  int *out_len);
+
+pub struct SourceFile *source_file_new(const char *path, const char *text, int len)
+{
+    struct SourceFile *f;
+
+    f = (struct SourceFile *)calloc(1, sizeof(struct SourceFile));
+    if (!f) return 0;
+    f->path = path;
+    f->text = text;
+    f->len = len;
+    if (runtime::text::line_index_build(&f->lines, text, len) != 0) {
+        free(f);
+        return 0;
+    }
+    return f;
+}
+
+pub void source_file_free(struct SourceFile *f)
+{
+    if (!f) return;
+    runtime::text::line_index_free(&f->lines);
+    free(f);
+}
+
+pub void source_file_pos(struct SourceFile *f, int offset, struct Pos *out)
+{
+    if (!out) return;
+    if (!f) {
+        *out = runtime::text::pos_new(1, 1);
+        return;
+    }
+    runtime::text::line_index_pos(&f->lines, offset, out);
+}
+
+pub int source_file_offset(struct SourceFile *f, int ln, int cl)
+{
+    if (!f) return 0;
+    return runtime::text::line_index_offset(&f->lines, ln, cl);
+}
+
+pub void source_file_span(struct SourceFile *f, int start, int end, struct Span *out)
+{
+    if (!out) return;
+    if (!f) {
+        *out = runtime::text::span_new(runtime::text::pos_new(1, 1),
+                                       runtime::text::pos_new(1, 1));
+        return;
+    }
+    source_file_pos(f, start, &out->start);
+    source_file_pos(f, end, &out->end);
+}
+
+pub const char *source_file_slice(struct SourceFile *f, int start, int end,
+                                  int *out_len)
+{
+    if (out_len) *out_len = 0;
+    if (!f || !f->text) return "";
+    if (start < 0) start = 0;
+    if (end < start) end = start;
+    if (end > f->len) end = f->len;
+    if (start > f->len) start = f->len;
+    if (out_len) *out_len = end - start;
+    return f->text + start;
+}

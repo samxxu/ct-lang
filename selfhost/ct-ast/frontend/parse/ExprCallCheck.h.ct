@@ -44,6 +44,7 @@ import frontend::parse::ExprRecvMut;
 import frontend::parse::ExprTry;
 import frontend::parse::ExprTypes;
 import frontend::parse::ExprBinding;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -206,16 +207,16 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
 }
 
 impl ExprCallCheck for Expr {
-    int arity_check(int line, int col, const char *callee, int got, int want)
+    int arity_check(struct Pos srcpos, const char *callee, int got, int want)
     {
         if (got == want) return 0;
-        if (self->sup->arity_warn(line, col, callee,
+        if (self->sup->arity_warn(srcpos, callee,
                 tool::sh::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
             return self->sup->fail("too many warnings");
         return 0;
     }
 
-    int map_arity(int line, int col, const char *trait, const char *method, int got)
+    int map_arity(struct Pos srcpos, const char *trait, const char *method, int got)
     {
         int ti, mi, want;
         ti = frontend::sym::sym_adt_find_trait(self->sym, trait);
@@ -225,7 +226,7 @@ impl ExprCallCheck for Expr {
         if (mi >= self->sym->traits[ti].nm) return 0;
         want = self->sym->traits[ti].m[mi].nparams;
         if (self->sym->traits[ti].m[mi].variadic && got >= want) return 0;
-        return self->arity_check(line, col, method, got, want);
+        return self->arity_check(srcpos, method, got, want);
     }
 
     int argtype_mismatch(int args, int fi, int ti, int mi, char *msg, int cap)
@@ -236,7 +237,7 @@ impl ExprCallCheck for Expr {
         return r;
     }
 
-    int argtype_check(int line, int col, const char *callee, int args, int fi, int ti, int mi)
+    int argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi)
     {
         const char *msg = "";
         int r;
@@ -248,18 +249,18 @@ impl ExprCallCheck for Expr {
                path uses (`argtype_check_static`). SH-115: it stays hard at
                every `--check-level`; a `warn` downgrade would let the C
                compiler (which is not run with -Werror) build a bad call. */
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(srcpos,
                 tool::sh::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
                 self->sup->mem->path);
         }
         if (r == 1) {
-            if (self->sup->type_warn(line, col, callee, msg) != 0)
+            if (self->sup->type_warn(srcpos, callee, msg) != 0)
                 return self->sup->fail("too many warnings");
         }
         return 0;
     }
 
-    int argtype_check_static(int line, int col, const char *callee, int args, int ti, int mi)
+    int argtype_check_static(struct Pos srcpos, const char *callee, int args, int ti, int mi)
     {
         const char *msg = "";
 
@@ -267,7 +268,7 @@ impl ExprCallCheck for Expr {
             return 0;
         /* SH-115: hard at every level -- the recipe may splice the actual into
            the generated call and cc will not necessarily reject it. */
-        return tool::diag::ct_sem_error(line, col,
+        return tool::diag::ct_sem_error(srcpos,
             tool::sh::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
             self->sup->mem->path);
     }

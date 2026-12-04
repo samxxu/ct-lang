@@ -25,6 +25,7 @@ import runtime::arena::Arena;
 import runtime::text::Intern;
 import tool::diag::Diag;
 import tool::sh::Sh;
+import runtime::text::Pos;
 
 /* Mirror of Symbols.h.ct's whole-program function budget (macros do not cross
    units). Raised 256 -> 512 together with the other three mirrors. */
@@ -52,7 +53,7 @@ namespace frontend::parse;
 pub trait SupportOps {
     int  fail(const char *msg);
     int  fail_at(int line, const char *msg);
-    int  fail_at_col(int line, int col, const char *msg);
+    int  fail_at_col(struct Pos srcpos, const char *msg);
     int  fail_driver(const char *msg);
     int  report(void);
     void lex_next(void);
@@ -75,9 +76,9 @@ pub trait SupportOps {
     /* S1a-0 C2p-6: pool-text form (NULL = no second trait). */
     const char *method_trait_amb_text(const char *stype, const char *method,
                                       const char *first);
-    int  arity_warn(int line, int col, const char *callee, const char *msg);
-    int  type_warn(int line, int col, const char *callee, const char *msg);
-    int  amb_warn(int line, int col, const char *method, const char *msg);
+    int  arity_warn(struct Pos srcpos, const char *callee, const char *msg);
+    int  type_warn(struct Pos srcpos, const char *callee, const char *msg);
+    int  amb_warn(struct Pos srcpos, const char *method, const char *msg);
     int  ns_decl_name(const char *name, char *out, int cap);
     const char *ns_decl_text(const char *name);
     /* SEC-22: one check at every declaration-name introduction point. A name
@@ -90,7 +91,7 @@ pub trait SupportOps {
        error in every unit, including the one that declares it. `type` is the
        declaration spelling; the check skips pointers / arrays / function
        pointers and recurses through a generic instance's arguments. */
-    int  opaque_value_check(const char *type, int line, int col);
+    int  opaque_value_check(const char *type, struct Pos srcpos);
     /* SEC-22: the program-level `cname -> source name` registry. A tag lives in
        its own space; a typedef / trait name is ordinary but unit-local. */
     int  claim_type_name(const char *name, const char *qname, int space);
@@ -131,7 +132,7 @@ pub trait SupportOps {
     int  str_handle_kind(const char *t);
     int  str_escape_class(int e);
     int  str_escape_class_at(int e, int depth);
-    int  str_store_warn(int e, const char *type, int line, int col);
+    int  str_store_warn(int e, const char *type, struct Pos srcpos);
     /* LANG-46: an interface value that boxes an automatic-storage local is
        stored where it outlives the frame. `lhs` / `lhs_kind` describe the
        assignment target, `rhs` the boxed source. */
@@ -139,7 +140,7 @@ pub trait SupportOps {
     int  iface_dst_class(int lhs, int lhs_kind, int vi);
     int  var_scope_index(int vi);
     int  allow_escape_marker(int line);
-    int  iface_escape_warn(int lhs, int lhs_kind, int rhs, int line, int col);
+    int  iface_escape_warn(int lhs, int lhs_kind, int rhs, struct Pos srcpos);
     /* S1a-0 C1: the captured brace-initializer text grows on demand; the
        caller receives a pointer into the support object's buffer. */
     int  ensure_raw(int need);
@@ -318,11 +319,11 @@ static int opaque_value_type(struct ParseSupport *self, const char *type,
 }
 
 impl SupportOps for ParseSupport {
-    int opaque_value_check(const char *type, int line, int col)
+    int opaque_value_check(const char *type, struct Pos srcpos)
     {
         const char *name = "";
         if (!opaque_value_type(self, type, 0, &name)) return 0;
-        return tool::diag::ct_sem_error(line < 1 ? 1 : line, col < 1 ? 1 : col,
+        return tool::diag::ct_sem_error(runtime::text::pos_new(srcpos.line < 1 ? 1 : srcpos.line, srcpos.col < 1 ? 1 : srcpos.col),
             tool::sh::ct_scratch_fmt(
                 "opaque type '%s' cannot be used by value; use a pointer (D-037)",
                 name && name[0] ? name : "?"),
@@ -340,7 +341,7 @@ impl SupportOps for ParseSupport {
             || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
             int line = self->lex ? self->lex->tokline : 1;
             int col = self->lex ? (self->lex->tokstart - self->lex->lstart + 1) : 0;
-            if (tool::diag::ct_name_warn(line, col,
+            if (tool::diag::ct_name_warn(runtime::text::pos_new(line, col),
                     runtime::text::ct_internf(
                         "declaration name '%s' is reserved for the C implementation",
                         name),
@@ -494,7 +495,7 @@ impl SupportOps for ParseSupport {
     /* LANG-22: a non-immortal `Str` / `U16Str` view is being stored in a
        container element, an ADT payload or a global / static. Warning only
        (compile/build) and an error under `ct check`, the SH-106 policy. */
-    int str_store_warn(int e, const char *type, int line, int col)
+    int str_store_warn(int e, const char *type, struct Pos srcpos)
     {
         char msg[MAX_TEXT * 2];
         int hk = self->str_handle_kind(type);
@@ -504,7 +505,7 @@ impl SupportOps for ParseSupport {
         snprintf(msg, sizeof msg,
                  "storing a non-immortal '%s' view; the owner must outlive the container",
                  hk == 4 ? "U16Str" : "Str");
-        return tool::diag::ct_str_warn(line, col, msg, self->mem->path);
+        return tool::diag::ct_str_warn(srcpos, msg, self->mem->path);
     }
 
     /* LANG-46: 1 when `line` carries the `ct: allow-escape` marker, the same
@@ -631,13 +632,13 @@ impl SupportOps for ParseSupport {
     /* LANG-46: lint `lhs = rhs` when an interface target boxes an automatic
        local. The message names the source and says the interface only borrows
        it, matching the patterns.md warning. */
-    int iface_escape_warn(int lhs, int lhs_kind, int rhs, int line, int col)
+    int iface_escape_warn(int lhs, int lhs_kind, int rhs, struct Pos srcpos)
     {
         int vi;
         int cls;
         int src;
         const char *name;
-        if (self->allow_escape_marker(line)) return 0;
+        if (self->allow_escape_marker(srcpos.line)) return 0;
         if (self->iface_src_local(rhs, &vi) != 0) return 0;
         src = self->arena->nodes[rhs].kind == N_ADDR
               ? self->arena->nodes[rhs].a : rhs;
@@ -645,14 +646,14 @@ impl SupportOps for ParseSupport {
         cls = self->iface_dst_class(lhs, lhs_kind, vi);
         if (cls == 0) return 0;
         if (cls == 2)
-            return tool::diag::ct_iface_warn(line, col, tool::sh::ct_scratch_fmt(
+            return tool::diag::ct_iface_warn(srcpos, tool::sh::ct_scratch_fmt(
                 "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
                 name), self->mem->path);
         if (cls == 3)
-            return tool::diag::ct_iface_warn(line, col, tool::sh::ct_scratch_fmt(
+            return tool::diag::ct_iface_warn(srcpos, tool::sh::ct_scratch_fmt(
                 "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
                 name), self->mem->path);
-        return tool::diag::ct_iface_warn(line, col, tool::sh::ct_scratch_fmt(
+        return tool::diag::ct_iface_warn(srcpos, tool::sh::ct_scratch_fmt(
             "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
             name), self->mem->path);
     }
@@ -763,18 +764,18 @@ impl SupportOps for ParseSupport {
     /* `fail_at` with the column the emitter recorded beside the line (REV F7/F8:
        the literal's `"`). A non-positive column falls back to 1, the old
        `fail_at` behaviour. */
-    int fail_at_col(int line, int col, const char *msg)
+    int fail_at_col(struct Pos srcpos, const char *msg)
     {
         (void)self;
-        if (col < 1) return self->fail_at(line, msg);
+        if (srcpos.col < 1) return self->fail_at(srcpos.line, msg);
         if (!self->errmsg || !self->errmsg[0]) {
             const char *recorded = runtime::text::ct_internf("%s", msg);
             if (!recorded) return -1;
             self->errmsg = recorded;
             self->errfile[0] = 0;
             if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
-            self->errline = line;
-            self->errcol = col;
+            self->errline = srcpos.line;
+            self->errcol = srcpos.col;
             snprintf(self->errcode, sizeof self->errcode, "%s",
                      tool::diag::ct_diag_code_for_error(self->errmsg));
             if (!self->errcode[0]) snprintf(self->errcode, sizeof self->errcode, "E-PARSE-999");
@@ -1162,22 +1163,22 @@ impl SupportOps for ParseSupport {
     /* A call-site arity mismatch (19.1). The caller (the expression grammar)
        knows the position and the signature; this unit only supplies the path
        the driver re-points at each unit. */
-    int arity_warn(int line, int col, const char *callee, const char *msg)
+    int arity_warn(struct Pos srcpos, const char *callee, const char *msg)
     {
-        return tool::diag::ct_arity_warn(line, col, callee, msg, self->mem->path);
+        return tool::diag::ct_arity_warn(srcpos, callee, msg, self->mem->path);
     }
 
     /* A call-site argument type mismatch (19.2); same warning path as arity. */
-    int type_warn(int line, int col, const char *callee, const char *msg)
+    int type_warn(struct Pos srcpos, const char *callee, const char *msg)
     {
-        return tool::diag::ct_type_warn(line, col, callee, msg, self->mem->path);
+        return tool::diag::ct_type_warn(srcpos, callee, msg, self->mem->path);
     }
 
     /* A bare call two traits of the receiver both declare (19.3, SH-46);
        same warning path as arity. */
-    int amb_warn(int line, int col, const char *method, const char *msg)
+    int amb_warn(struct Pos srcpos, const char *method, const char *msg)
     {
-        return tool::diag::ct_amb_warn(line, col, method, msg, self->mem->path);
+        return tool::diag::ct_amb_warn(srcpos, method, msg, self->mem->path);
     }
 
     const char *ns_decl_text(const char *name)
@@ -1275,9 +1276,8 @@ impl SupportOps for ParseSupport {
             snprintf(msg, sizeof msg,
                      "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                      trait);
-            return tool::diag::ct_sem_error(self->arena->nodes[n].line,
-                                            self->arena->nodes[n].num > 0
-                                                ? self->arena->nodes[n].num : 1,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, self->arena->nodes[n].num > 0
+                                                ? self->arena->nodes[n].num : 1),
                                             msg, self->mem->path);
         }
         self->ty->errmsg = "";

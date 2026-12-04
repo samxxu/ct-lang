@@ -265,7 +265,7 @@ impl StmtUninit for Stmt {
             for (j = 0; j < self->nx; j++)
                 if (strcmp(self->u_addr[j], self->u_decl[i]) == 0) { defd = 1; break; }
             if (defd) continue;
-            return tool::diag::ct_sem_error(line, 0,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
                 "read of uninitialized variable", self->mem->path);
         }
         return 0;

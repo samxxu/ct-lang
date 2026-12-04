@@ -16,6 +16,7 @@ import frontend::parse::Expr;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import runtime::arena::Arena;
+import runtime::text::Pos;
 
 namespace frontend::parse;
 pub trait StmtOps {
@@ -34,7 +35,7 @@ pub trait StmtOps {
 
     int  parse_expr_stmt_node(void);
 
-    int  closure_global_init(int e, const char *name, int line, int col);
+    int  closure_global_init(int e, const char *name, struct Pos srcpos);
 
     /* SH-126 B3: one statement form per method; `parse_stmt` is dispatch only. */
     int  ps_static_assert(void);

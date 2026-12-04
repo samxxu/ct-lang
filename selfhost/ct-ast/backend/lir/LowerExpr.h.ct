@@ -316,12 +316,10 @@ static int lw_closure_arg(struct LowerSession *w, struct ct_texpr *t, int for_pa
     int e;
 
     if (for_pair) {
-        e = lmod_new_expr(w->l, LE_CLOSURE_PAIR, t->span.file, t->span.line,
-                          t->span.col);
+        e = lmod_new_expr(w->l, LE_CLOSURE_PAIR, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
         if (e > 0) w->l->exprs[e - 1].num = backend::lir::lw_closure_var(w, t->text);
     } else {
-        e = lmod_new_expr(w->l, LE_CLOSURE_ARG, t->span.file, t->span.line,
-                          t->span.col);
+        e = lmod_new_expr(w->l, LE_CLOSURE_ARG, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
         if (e > 0) {
             w->l->exprs[e - 1].num = t->num;
             w->l->exprs[e - 1].text = t->text;
@@ -543,8 +541,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
     if (teid != w->bypass_te && t->kind != TK_INTO_TARGET) {
         int ht = backend::lir::lw_hoist_lookup(w, teid);
         if (ht > 0) {
-            e = lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_TEMP, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             /* an `into` that addressed its receiver in place is read as the
                value: `(*_ct_recvN)`; every other temp prints as itself. */
@@ -558,9 +555,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
     match ((TExprKind){ .tag = t->kind }) {
         TExprKind.TK_LITERAL() => {
             if (t->op == 1) e = lmod_new_expr(w->l, LE_NUM, t->span.file,
-                                             t->span.line, t->span.col);
+                                             runtime::text::pos_new(t->span.line, t->span.col));
             else if (t->op == 2) e = lmod_new_expr(w->l, LE_FNUM, t->span.file,
-                                                   t->span.line, t->span.col);
+                                                   runtime::text::pos_new(t->span.line, t->span.col));
             else { backend::lir::lw_abort(w, "L374"); return 0; }
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].num = t->num;
@@ -572,8 +569,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             /* PH-80: a literal bound to `String` / `Str` becomes the matching
                handle; the emitter's shapes are two compound literals the LIR
                carries as their own kind. */
-            e = lmod_new_expr(w->l, LE_STRLIT, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_STRLIT, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;
             w->l->exprs[e - 1].op = t->op;
@@ -583,7 +579,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
         }
         TExprKind.TK_NAME_LOCAL() | TExprKind.TK_NAME_GLOBAL() => {
             const char *ntext = t->text;
-            e = lmod_new_expr(w->l, LE_NAME, t->span.file, t->span.line, t->span.col);
+            e = lmod_new_expr(w->l, LE_NAME, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             /* SH-131: a global name that is a program function (a function
                used as a value, e.g. a function-pointer field) spells the
@@ -615,8 +611,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                      && t->target_a <= w->m->nvars
                      && w->m->vars[t->target_a - 1].is_ref)
                     || backend::lir::lw_name_is_ref(w, t->text))) {
-                int d = lmod_new_expr(w->l, LE_DEREF, t->span.file, t->span.line,
-                                      t->span.col);
+                int d = lmod_new_expr(w->l, LE_DEREF, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (d <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[d - 1].type = w->l->exprs[e - 1].type;
                 if (lmod_expr_add_kid(w->l, d, e) != 0) { w->hard = 1; return 0; }
@@ -639,7 +634,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     && strcmp(w->m->exprs[t->kids[0] - 1].text, "self") == 0)
                     arrow = 1;
                 e = lmod_new_expr(w->l, arrow ? LE_ARROW : LE_FIELD,
-                                  t->span.file, t->span.line, t->span.col);
+                                  t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             }
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;
@@ -677,8 +672,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     }
                     /* not the expected shape: fall back to the safe wrap by
                        building a fresh LE_ADDR around the lowered child */
-                    e = lmod_new_expr(w->l, LE_ADDR, t->span.file, t->span.line,
-                                      t->span.col);
+                    e = lmod_new_expr(w->l, LE_ADDR, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                     if (e <= 0) { w->hard = 1; return 0; }
                     w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
                     if (lmod_expr_add_kid(w->l, e, kid) != 0) { w->hard = 1; return 0; }
@@ -686,14 +680,14 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 }
             }
             if (t->kind == TK_INDEX) e = lmod_new_expr(w->l, LE_INDEX, t->span.file,
-                                                       t->span.line, t->span.col);
+                                                       runtime::text::pos_new(t->span.line, t->span.col));
             else if (t->kind == TK_DEREF) e = lmod_new_expr(w->l, LE_DEREF, t->span.file,
-                                                            t->span.line, t->span.col);
+                                                            runtime::text::pos_new(t->span.line, t->span.col));
             else if (t->kind == TK_ADDR) e = lmod_new_expr(w->l, LE_ADDR, t->span.file,
-                                                           t->span.line, t->span.col);
+                                                           runtime::text::pos_new(t->span.line, t->span.col));
             else if (t->kind == TK_UNARY) e = lmod_new_expr(w->l, LE_UNARY, t->span.file,
-                                                            t->span.line, t->span.col);
-            else e = lmod_new_expr(w->l, LE_CAST, t->span.file, t->span.line, t->span.col);
+                                                            runtime::text::pos_new(t->span.line, t->span.col));
+            else e = lmod_new_expr(w->l, LE_CAST, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             w->l->exprs[e - 1].op = t->op;
@@ -723,10 +717,10 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 }
             }
             if (t->kind == TK_BINARY) e = lmod_new_expr(w->l, LE_BINARY, t->span.file,
-                                                        t->span.line, t->span.col);
+                                                        runtime::text::pos_new(t->span.line, t->span.col));
             else if (t->kind == TK_ASSIGN) e = lmod_new_expr(w->l, LE_ASSIGN, t->span.file,
-                                                             t->span.line, t->span.col);
-            else e = lmod_new_expr(w->l, LE_TERN, t->span.file, t->span.line, t->span.col);
+                                                             runtime::text::pos_new(t->span.line, t->span.col));
+            else e = lmod_new_expr(w->l, LE_TERN, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             w->l->exprs[e - 1].op = t->op;
@@ -737,7 +731,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
         TExprKind.TK_POSTFIX() | TExprKind.TK_PREFIX() => {
             if (t->nkids < 1) { backend::lir::lw_abort(w, "L443"); return 0; }
             e = lmod_new_expr(w->l, t->kind == TK_POSTFIX ? LE_POST : LE_PRE,
-                              t->span.file, t->span.line, t->span.col);
+                              t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             w->l->exprs[e - 1].op = t->op;
@@ -767,7 +761,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 /* `f(args)` on a closure binding: the trampoline plus its
                    stack environment, then the actuals (D21-14). */
                 e = lmod_new_expr(w->l, LE_CLOSURE_CALL, t->span.file,
-                                  t->span.line, t->span.col);
+                                  runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].num = backend::lir::lw_closure_var(w, t->text);
                 w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
@@ -799,8 +793,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 while (t->target_key[trait_len] && t->target_key[trait_len] != '.')
                     trait_len++;
                 if (trait_len == 0) { backend::lir::lw_abort(w, "L4532"); return 0; }
-                e = lmod_new_expr(w->l, LE_VMCALL, t->span.file, t->span.line,
-                                  t->span.col);
+                e = lmod_new_expr(w->l, LE_VMCALL, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = t->text;
                 w->l->exprs[e - 1].member =
@@ -826,7 +819,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                    a callee expression prints `<expr>(args)` and its first
                    child is that callee. */
                 e = lmod_new_expr(w->l, t->op == 2 ? LE_FNCALL : LE_CALLEXPR,
-                                  t->span.file, t->span.line, t->span.col);
+                                  t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = t->text;
                 w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
@@ -854,8 +847,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     k++;
                 }
                 nm[j] = 0;
-                e = lmod_new_expr(w->l, LE_MCALL, t->span.file, t->span.line,
-                                  t->span.col);
+                e = lmod_new_expr(w->l, LE_MCALL, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = runtime::text::ct_internf("ct_%s", nm);
                 w->l->exprs[e - 1].op = t->aux;
@@ -889,8 +881,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     k++;
                 }
                 nm[j] = 0;
-                e = lmod_new_expr(w->l, LE_MCALL, t->span.file, t->span.line,
-                                  t->span.col);
+                e = lmod_new_expr(w->l, LE_MCALL, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = runtime::text::ct_internf("ct_%s", nm);
                 w->l->exprs[e - 1].op = t->aux;
@@ -914,7 +905,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 return 0;
             }
             e = lmod_new_expr(w->l, t->kind == TK_CALL ? LE_CALL : LE_INTRINSIC,
-                              t->span.file, t->span.line, t->span.col);
+                              t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             if (t->target_kind == RT_DIRECT) {
                 int d = lw_call_name(w, t);
@@ -994,7 +985,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     }
                     if (need_ref) {
                         int aref = lmod_new_expr(w->l, LE_REF, t->span.file,
-                                                 t->span.line, t->span.col);
+                                                 runtime::text::pos_new(t->span.line, t->span.col));
                         if (aref <= 0) { w->hard = 1; return 0; }
                         w->l->exprs[aref - 1].type = w->l->exprs[kid - 1].type;
                         if (lmod_expr_add_kid(w->l, aref, kid) != 0) {
@@ -1018,7 +1009,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 backend::lir::lw_abort(w, "Lglueinit");
                 return 0;
             }
-            e = lmod_new_expr(w->l, kind, t->span.file, t->span.line, t->span.col);
+            e = lmod_new_expr(w->l, kind, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;
             w->l->exprs[e - 1].member = t->target_key;
@@ -1038,7 +1029,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 backend::lir::lw_abort(w, "Lnsmap");
                 return 0;
             }
-            e = lmod_new_expr(w->l, LE_BOX, t->span.file, t->span.line, t->span.col);
+            e = lmod_new_expr(w->l, LE_BOX, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;    /* trait */
             w->l->exprs[e - 1].member = t->member; /* struct */
@@ -1067,8 +1058,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             }
             int kid;
             w->l->tmp_next++;
-            e = lmod_new_expr(w->l, LE_NEWOBJ, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_NEWOBJ, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;     /* struct name */
             w->l->exprs[e - 1].member = t->member; /* payload type */
@@ -1101,7 +1091,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     }
                 }
             }
-            e = lmod_new_expr(w->l, LE_RAW, t->span.file, t->span.line, t->span.col);
+            e = lmod_new_expr(w->l, LE_RAW, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = lw_rewrite_raw(w, t->text);
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
@@ -1115,8 +1105,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                hoist map must not replace it here. */
             int temp = t->nkids >= 1 ? backend::lir::lw_hoist_lookup(w, t->kids[0]) : 0;
             int saved = w->bypass_te;
-            e = lmod_new_expr(w->l, LE_OPT, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_OPT, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             if (temp > 0) w->bypass_te = t->kids[0];
             w->l->exprs[e - 1].text = t->text;
@@ -1135,8 +1124,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                were emitted at the statement head. */
             int temp = backend::lir::lw_hoist_into_lookup(w, (int)t->num);
             if (temp <= 0) { backend::lir::lw_abort(w, "L7630"); return 0; }
-            e = lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_TEMP, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].num = temp;
             w->l->exprs[e - 1].op = t->aux == 2 ? 1 : 0;
@@ -1149,8 +1137,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             int owner = (int)t->num;
             int temp = backend::lir::lw_hoist_into_lookup(w, owner);
             if (temp <= 0) { backend::lir::lw_abort(w, "L7640"); return 0; }
-            e = lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_TEMP, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].num = temp;
             if (t->aux == 1) w->l->exprs[e - 1].op = 0;
@@ -1170,8 +1157,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 return 0;
             }
             v = &a->variants[(int)t->num];
-            e = lmod_new_expr(w->l, LE_ADTCTOR, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_ADTCTOR, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = a->full;
             w->l->exprs[e - 1].num = t->num;
@@ -1218,8 +1204,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             temp = lmod_new_temp(w->l, LTK_MATCH, backend::lir::lw_type(w, t->type),
                                  w->hoist_block);
             if (temp <= 0) { w->hard = 1; return 0; }
-            e = lmod_new_expr(w->l, LE_MATCHEXPR, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_MATCHEXPR, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = a->full;
             w->l->exprs[e - 1].member = t->member;   /* result type spelling */
@@ -1294,8 +1279,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                                  lmod_type(w->l, t->text ? t->text : ""),
                                  w->hoist_block);
             if (temp <= 0) { w->hard = 1; return 0; }
-            e = lmod_new_expr(w->l, LE_TRY, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_TRY, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].num = temp;
             w->l->exprs[e - 1].text = runtime::text::ct_intern(
@@ -1316,8 +1300,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             /* P-7.2 slice forms: index (`_ct_slice_at`), get (`_ct_slice_get`)
                and range (`_ct_slice_range`, or the plain `{ptr,len}` pair for
                a whole-array view). `op` is the form, `num` the range's view. */
-            e = lmod_new_expr(w->l, LE_SLICE, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_SLICE, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;
             w->l->exprs[e - 1].op = t->op;
@@ -1373,8 +1356,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                         }
                     }
                 }
-                e = lmod_new_expr(w->l, LE_COMPOUND, t->span.file, t->span.line,
-                                  t->span.col);
+                e = lmod_new_expr(w->l, LE_COMPOUND, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = t->text;
                 w->l->exprs[e - 1].op = t->op;
@@ -1382,7 +1364,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 for (i = 0; i < t->nkids; i++) {
                     if (i == rw_kid) {
                         int ke = lmod_new_expr(w->l, LE_RAW, t->span.file,
-                                               t->span.line, t->span.col);
+                                               runtime::text::pos_new(t->span.line, t->span.col));
                         if (ke <= 0) { w->hard = 1; return 0; }
                         w->l->exprs[ke - 1].text = rewritten;
                         w->l->exprs[ke - 1].type =
@@ -1400,16 +1382,14 @@ static int lw_expr_body(struct LowerSession *w, int teid)
         }
         TExprKind.TK_SIZEOF() => {
             if (t->target_key && t->target_key[0]) {
-                e = lmod_new_expr(w->l, LE_OFFSETOF, t->span.file, t->span.line,
-                                  t->span.col);
+                e = lmod_new_expr(w->l, LE_OFFSETOF, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = t->text;
                 w->l->exprs[e - 1].member = t->target_key;
                 w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
                 return e;
             }
-            e = lmod_new_expr(w->l, LE_SIZEOF, t->span.file, t->span.line,
-                              t->span.col);
+            e = lmod_new_expr(w->l, LE_SIZEOF, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;
             w->l->exprs[e - 1].op = t->op;

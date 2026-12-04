@@ -2305,16 +2305,14 @@ static int cycle_emit(struct Module *m, int a, int b, int c)
         if (!m->opts.check_mode) return 0;
         msg = tool::sh::ct_scratch_fmt(
             "reference cycle suppressed by 'ct: allow-cycle': %s", chain);
-        return tool::diag::ct_sem_note(frontend::sym::sym_adt_struct_at(m->sym, mark)->line,
-                                       frontend::sym::sym_adt_struct_at(m->sym, mark)->col, msg,
+        return tool::diag::ct_sem_note(runtime::text::pos_new(frontend::sym::sym_adt_struct_at(m->sym, mark)->line, frontend::sym::sym_adt_struct_at(m->sym, mark)->col), msg,
                                        cycle_file(m, mark));
     }
     msg = tool::sh::ct_scratch_fmt(
         "potential reference cycle: %s; instances may leak unless the cycle is broken by hand",
         chain);
     file = cycle_file(m, a);
-    return tool::diag::ct_cycle_warn(frontend::sym::sym_adt_struct_at(m->sym, a)->line,
-                                     frontend::sym::sym_adt_struct_at(m->sym, a)->col, msg, file);
+    return tool::diag::ct_cycle_warn(runtime::text::pos_new(frontend::sym::sym_adt_struct_at(m->sym, a)->line, frontend::sym::sym_adt_struct_at(m->sym, a)->col), msg, file);
 }
 
 /* DOC-87 Stage 1: the built-in layer directory and its environment key were
@@ -2600,7 +2598,7 @@ static int src_validate(const char *b, int n, const char *path)
         unsigned char c = (unsigned char)b[i];
 
         if (c == 0)
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "the source contains an embedded NUL byte", path);
         if (block) {
             if (c == '*' && i + 1 < n && b[i + 1] == '/') {
@@ -2627,10 +2625,10 @@ static int src_validate(const char *b, int n, const char *path)
                 continue;
             }
             if (c == '\n')
-                return tool::diag::ct_sem_error(line, col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a string or character literal contains a bare newline; use '\\n'", path);
             if (c == '?' && i + 1 < n && b[i + 1] == '?')
-                return tool::diag::ct_sem_error(line, col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
             if (c == q) { str = 0; chr = 0; col++; continue; }
             col++;
@@ -2663,10 +2661,10 @@ static int src_validate(const char *b, int n, const char *path)
         col++;
     }
     if (block)
-        return tool::diag::ct_sem_error(blk_line, blk_col,
+        return tool::diag::ct_sem_error(runtime::text::pos_new(blk_line, blk_col),
             "an unterminated block comment reaches the end of the file", path);
     if (str || chr)
-        return tool::diag::ct_sem_error(lit_line, lit_col,
+        return tool::diag::ct_sem_error(runtime::text::pos_new(lit_line, lit_col),
             "an unterminated string or character literal reaches the end of the file", path);
     return 0;
 }
@@ -2698,7 +2696,7 @@ impl ModuleOps for Module {
         (void)self;
         line = backend::emit::ct_emit_error_line();
         col = backend::emit::ct_emit_error_col();
-        if (line > 0) return frontend::parse::ct_parse_fail_at_col(line, col, msg);
+        if (line > 0) return frontend::parse::ct_parse_fail_at_col(runtime::text::pos_new(line, col), msg);
         return frontend::parse::ct_parse_fail_driver(msg);
     }
 
@@ -2867,7 +2865,7 @@ impl ModuleOps for Module {
             root = (r < 0) ? dir : self->program.imports.incdirs[r];
             st = ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
             if (st < 0) {
-                if (line > 0) return tool::diag::ct_sem_error(line, 1, msg, from);
+                if (line > 0) return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, from);
                 return self->fail(msg);
             }
             if (st == 0) continue;
@@ -2896,7 +2894,7 @@ impl ModuleOps for Module {
             msg = tool::sh::ct_scratch_fmt(
                 "unit '%s' exists in two import roots: '%s' and '%s'",
                 rel, first, cand);
-            if (line > 0) return tool::diag::ct_sem_error(line, 1, msg, from);
+            if (line > 0) return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, from);
             return self->fail(msg);
         }
         if (hit) {
@@ -2920,13 +2918,13 @@ impl ModuleOps for Module {
                 bmsg = tool::sh::ct_scratch_fmt(
                     "import '%s' is not available in a freestanding build: the built-in layer is not loaded",
                     rel);
-                if (line > 0) return tool::diag::ct_sem_error(line, 1, bmsg, from);
+                if (line > 0) return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), bmsg, from);
                 return self->fail(bmsg);
             }
             broot = builtin_provenance_root();
             bst = ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
             if (bst < 0) {
-                if (line > 0) return tool::diag::ct_sem_error(line, 1, bmsg, from);
+                if (line > 0) return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), bmsg, from);
                 return self->fail(bmsg);
             }
             if (bst > 0 && (bhdr || bmap)) {
@@ -2946,7 +2944,7 @@ impl ModuleOps for Module {
             bmsg = tool::sh::ct_scratch_fmt(
                 "cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)",
                 rel, sub, broot);
-            if (line > 0) return tool::diag::ct_sem_error(line, 1, bmsg, from);
+            if (line > 0) return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), bmsg, from);
             return self->fail(bmsg);
         }
         for (r = -1; r < self->program.imports.ninc; r++) {
@@ -3195,7 +3193,7 @@ impl ModuleOps for Module {
                 if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
                     msg = tool::sh::ct_scratch_fmt(
                         "a shim header is not a readable file: %s", h);
-                    return tool::diag::ct_sem_error(1, 1, msg, path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
                 }
                 self->program.unit_table.units[u].shim_h = h;
             }
@@ -3203,14 +3201,14 @@ impl ModuleOps for Module {
                 if (!S_ISREG(st.st_mode)) {
                     msg = tool::sh::ct_scratch_fmt(
                         "a shim source is not a regular file: %s", c);
-                    return tool::diag::ct_sem_error(1, 1, msg, path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
                 }
                 self->program.unit_table.units[u].shim_c = c;
             }
             if (is_map && self->program.unit_table.units[u].shim_c && !self->program.unit_table.units[u].shim_h) {
                 msg = tool::sh::ct_scratch_fmt(
                     "a shim source needs a matching .shim.h: %s", h);
-                return tool::diag::ct_sem_error(1, 1, msg, path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
             }
             if (self->program.unit_table.units[u].shim_h) {
                 self->program.unit_table.units[u].has_shim = 1;
@@ -3233,7 +3231,7 @@ impl ModuleOps for Module {
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
                 if (self->path_dir(path, &dir) != 0) return -1;
-                return tool::diag::ct_sem_error(1, 1,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1),
                     tool::sh::ct_scratch_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
                         path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base),
@@ -3272,7 +3270,7 @@ impl ModuleOps for Module {
                 cmsg = tool::sh::ct_scratch_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return tool::diag::ct_sem_error(self->p->rel_line[rb + i], 1, cmsg, path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(self->p->rel_line[rb + i], 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -3790,7 +3788,7 @@ impl ModuleOps for Module {
                 size_t pl = strlen(self->program.unit_table.units[u].nsprefix);
                 if (pl > 0 && strncmp(name, self->program.unit_table.units[u].nsprefix, pl) == 0)
                     shown = name + pl;
-                return tool::diag::ct_sem_error(line, 1,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1),
                          tool::sh::ct_scratch_fmt(
                              "Drop body for 'struct %s' is not visible through its header;"
                              " move 'impl Drop for %s' into the unit that declares the struct",
@@ -3984,12 +3982,12 @@ impl ModuleOps for Module {
                 msg = tool::sh::ct_scratch_fmt(
                     "a --lib build cannot include the C shim of '%s'",
                     self->program.unit_table.units[u].path);
-                return tool::diag::ct_sem_error(1, 1, msg, root_path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, root_path);
             }
             for (fi = self->program.unit_table.units[u].fn_start; fi < self->program.unit_table.units[u].fn_end; fi++) {
                 if (strcmp(frontend::sym::sym_fn_at(self->sym, fi)->name, "main") == 0
                     && frontend::sym::sym_fn_at(self->sym, fi)->body >= 0) {
-                    return tool::diag::ct_sem_error(frontend::sym::sym_fn_at(self->sym, fi)->line, 1,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::sym::sym_fn_at(self->sym, fi)->line, 1),
                         "a --lib build cannot contain 'main'", self->program.unit_table.units[u].path);
                 }
             }
@@ -4000,7 +3998,7 @@ impl ModuleOps for Module {
                 msg = tool::sh::ct_scratch_fmt(
                     "'%s' cannot be exported: pub globals are not supported",
                     self->arena->nodes[gi].text2);
-                return tool::diag::ct_sem_error(self->arena->nodes[gi].line, 1,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[gi].line, 1),
                                                 msg, self->program.unit_table.units[u].path);
             }
         }
@@ -4021,7 +4019,7 @@ impl ModuleOps for Module {
                     msg = tool::sh::ct_scratch_fmt(
                         "'%s' not exported: generic template has no external symbol",
                         frontend::sym::sym_fn_at(self->sym, fi)->name);
-                    if (tool::diag::ct_type_warn(frontend::sym::sym_fn_at(self->sym, fi)->line, 1, "", msg, root_path) != 0)
+                    if (tool::diag::ct_type_warn(runtime::text::pos_new(frontend::sym::sym_fn_at(self->sym, fi)->line, 1), "", msg, root_path) != 0)
                         return 1;
                     continue;
                 }
@@ -4068,19 +4066,19 @@ impl ModuleOps for Module {
                     }
                 }
                 if (bad)
-                    return tool::diag::ct_sem_error(frontend::sym::sym_fn_at(self->sym, fi)->line, 1, msg, root_path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::sym::sym_fn_at(self->sym, fi)->line, 1), msg, root_path);
                 if (self->opts.abi_n < 256) self->opts.abi_exports[self->opts.abi_n++] = fi;
             }
         }
         if (count == 0) {
             msg = tool::sh::ct_scratch_fmt("no exported functions in '%s'", root_path);
-            return tool::diag::ct_sem_error(1, 1, msg, root_path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, root_path);
         }
         if (nonroot > 0) {
             msg = tool::sh::ct_scratch_fmt(
                 "%d pub function(s) are not part of the ABI surface (imported or extern)",
                 nonroot);
-            if (tool::diag::ct_type_warn(1, 1, "", msg, root_path) != 0) return 1;
+            if (tool::diag::ct_type_warn(runtime::text::pos_new(1, 1), "", msg, root_path) != 0) return 1;
         }
         /* S8 emitter contract: the export set is plan data; the ABI writer
            renders it instead of re-deriving it from the symbol table. */
@@ -4675,7 +4673,7 @@ impl ModuleOps for Module {
             char *nmsg;
             char *nfile;
             if (ct_pkg_ns_clash(self, &nmsg, &nfile)) {
-                tool::diag::ct_sem_error(1, 1, nmsg, nfile);
+                tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), nmsg, nfile);
                 fprintf(stderr, "ctc: %d error(s) generated\n", tool::diag::ct_diag_nsem());
                 { r->rc = 1; return 1; }
             }
@@ -4828,7 +4826,7 @@ impl ModuleOps for Module {
                     FILE *vs = fopen("vendor/std", "r");
                     if (vs) {
                         fclose(vs);
-                        if (tool::diag::ct_std_shadow_warn(1, 1,
+                        if (tool::diag::ct_std_shadow_warn(runtime::text::pos_new(1, 1),
                                 "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                                 "vendor/std") != 0) {
                             self->fail("too many warnings");
@@ -6006,7 +6004,7 @@ cmd_too_long:
             if (!start || !len) {
                 free(start);
                 free(len);
-                tool::diag::ct_cycle_limit_warn(1, 1,
+                tool::diag::ct_cycle_limit_warn(runtime::text::pos_new(1, 1),
                     "out of memory while allocating the direct-cycle graph; the analysis is incomplete",
                     self->path);
                 return 1;
@@ -6036,7 +6034,7 @@ cmd_too_long:
                         int dcol = frontend::sym::sym_adt_struct_at(self->sym, i)->col;
                         if (dline < 1) dline = 1;
                         if (dcol < 1) dcol = 1;
-                        if (tool::diag::ct_cycle_limit_warn(dline, dcol, dmsg,
+                        if (tool::diag::ct_cycle_limit_warn(runtime::text::pos_new(dline, dcol), dmsg,
                                                             cycle_file(self, i)) != 0)
                             rc = 1;
                         dropped = 1;
@@ -6048,7 +6046,7 @@ cmd_too_long:
                     next = adj_cap > 0 ? adj_cap * 2 : 256;
                     grown = (int *)realloc(adj, (size_t)next * sizeof(int));
                     if (!grown) {
-                        tool::diag::ct_cycle_limit_warn(1, 1,
+                        tool::diag::ct_cycle_limit_warn(runtime::text::pos_new(1, 1),
                             "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported",
                             self->path);
                         rc = 1;

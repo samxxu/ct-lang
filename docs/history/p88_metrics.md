@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=127742 io_cap=2048
+     emitted_before=49115 emitted_after=128106 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1103,3 +1103,11 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `write_unit_header` 失败改走 `fail_emit` 以保留字段行/列。只改编译器
   自身源码，发射 C 118778 → 118917（+139）；用户语料 1,254 文件逐字节、
   25 goldens、自举两轮与 seed 两轮（95 .c + 97 .h）不变。
+
+- **REF-1 W2 P1（R2-2 四个 source 位置类型）后的 live 校准**：
+  `Pos` / `Span` / `LineIndex` / `SourceFile` 落 `runtime/text`，120 个
+  函数、202 处声明、897 个调用点的 `(int line, int col)` 位置对改为
+  `struct Pos`（`pos_new` 构造）。只改编译器自身源码，发射 C 127742 →
+  **128106**（+364：四个类型的声明/头、`pos_new` 调用形状与参数改名）；
+  用户语料与 `test/cases` 的发射 C 不变（25 goldens 逐字节、`16
+  emit/codegen` 4/4），自举两轮不变。`emitter_after` 1655 不变。

@@ -355,10 +355,10 @@ pub int mem2_finish_unit(struct Arena *ar, struct Symbols *sym,
                      "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
                      frontend::sym::sym_fn_at(sym, callee)->name, pname ? pname : "?", wline);
             if (check_mode) {
-                tool::diag::ct_sem_error(mem2_calls[c].line, 1, msg, path);
+                tool::diag::ct_sem_error(runtime::text::pos_new(mem2_calls[c].line, 1), msg, path);
                 errors++;
             } else if (types_level > 0) {
-                if (tool::diag::ct_type_fail(mem2_calls[c].line, 1, msg, path) != 0)
+                if (tool::diag::ct_type_fail(runtime::text::pos_new(mem2_calls[c].line, 1), msg, path) != 0)
                     errors++;
             }
         }

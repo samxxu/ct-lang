@@ -10,7 +10,11 @@
 # `--expect 108` is a G1 exit criterion (E5-7), not a W1 assertion.
 # Recompute: python3 tools/module_check.py --types --expect 218
 source	Intern	row
+source	LineIndex	row
+source	Pos	row
+source	SourceFile	row
 source	Sh	row
+source	Span	row
 lex	Lexer	host
 lex	TokView	row
 ast	Arena	session

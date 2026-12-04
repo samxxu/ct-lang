@@ -900,8 +900,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
         for (i = 0; i < backend::lir::lw_param_count(w); i++) {
             int rsid = lmod_new_stmt(w->l, LS_RETAINPARAM,
                                      w->l->blocks[root - 1].span.file,
-                                     w->l->blocks[root - 1].span.line,
-                                     w->l->blocks[root - 1].span.col);
+                                     runtime::text::pos_new(w->l->blocks[root - 1].span.line, w->l->blocks[root - 1].span.col));
             if (rsid <= 0) { w->hard = 1; return 0; }
             if (backend::lir::lw_sb_add2(w, backend::lir::lw_param_at(w, i)->name, root,
                            backend::lir::lw_param_at(w, i)->kind,
@@ -974,7 +973,7 @@ static int lw_copy_scopes(struct LowerSession *w)
             if (cid <= 0 || cid > w->m->ncleanups) return -1;
             c = &w->m->cleanups[cid - 1];
             if (lmod_scope_add_cleanup(w->l, ls, c->kind, c->body, c->on_error,
-                                       c->span.file, c->span.line, c->span.col) <= 0)
+                                       c->span.file, runtime::text::pos_new(c->span.line, c->span.col)) <= 0)
                 return -1;
         }
     }

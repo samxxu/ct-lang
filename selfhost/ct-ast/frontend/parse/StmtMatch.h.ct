@@ -32,6 +32,7 @@ import frontend::parse::StmtCore;
 import frontend::parse::StmtDefer;
 import frontend::type::TypeCheck;
 import tool::sh::Sh;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT 160
@@ -444,7 +445,7 @@ static int pat_cond_bind_ok(struct Symbols *sym, const char *type)
    set with the same types. A name read through different accessors is legal
    for an integer-family payload (the emitter emits a conditional accessor);
    anything else is refused rather than silently shallow-copied. */
-static int pat_bind_finish(struct Stmt *self, int line, int col)
+static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
 {
     char msgbuf[3 * MAX_TEXT];
     struct PatGroup *ref;
@@ -470,13 +471,13 @@ static int pat_bind_finish(struct Stmt *self, int line, int col)
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind different names ('%s' is missing)",
                          nm);
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(srcpos, msgbuf, self->mem->path);
             }
             if (strcmp(g->binds[found].type, ty) != 0) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind '%s' as different types ('%s' and '%s')",
                          nm, ty, g->binds[found].type);
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(srcpos, msgbuf, self->mem->path);
             }
             if (strcmp(g->binds[found].path, path) != 0) same = 0;
         }
@@ -493,7 +494,7 @@ static int pat_bind_finish(struct Stmt *self, int line, int col)
                     snprintf(msgbuf, sizeof msgbuf,
                              "or-pattern alternatives bind different names ('%s' is missing)",
                              g->binds[j].name);
-                    return tool::diag::ct_sem_error(line, col, msgbuf,
+                    return tool::diag::ct_sem_error(srcpos, msgbuf,
                                                     self->mem->path);
                 }
             }
@@ -505,7 +506,7 @@ static int pat_bind_finish(struct Stmt *self, int line, int col)
                 snprintf(msgbuf, sizeof msgbuf,
                          "an or-pattern cannot bind '%s' of type '%s' at different offsets"
                          " (S5: integer payloads only)", nm, ty);
-                return tool::diag::ct_sem_error(line, col, msgbuf,
+                return tool::diag::ct_sem_error(srcpos, msgbuf,
                                                 self->mem->path);
             }
             enc = (char *)0;
@@ -936,7 +937,7 @@ impl StmtMatch for Stmt {
         if (kind == PAT_K_PTR) {
             /* a pointer payload can only be bound whole or ignored */
             if (self->lex->tok != T_ID)
-                return tool::diag::ct_sem_error(line, col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)",
                     self->mem->path);
         }
@@ -983,7 +984,7 @@ impl StmtMatch for Stmt {
             if (kind != PAT_K_INT) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "literal pattern '%s' does not match type '%s'", lit, type);
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->mem->path);
             }
             self->sup->lex_next();
             id = self->pat_desc(PAT_LITERAL, runtime::text::ct_intern(lit), "", val);
@@ -1005,11 +1006,11 @@ impl StmtMatch for Stmt {
         }
         if (self->lex->tok == T_STR && self->lex->tokstr.len > 0
             && self->lex->tokstr.ptr[0] == '"')
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
                 self->mem->path);
         if (self->lex->tok != T_ID)
-            return tool::diag::ct_sem_error(line, col, "expected a pattern",
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "expected a pattern",
                                             self->mem->path);
         /* v1-PH-2 S6: `Opt<int>.Some(v)` names the instance explicitly. The
            raw source decides before the token is consumed, because the type
@@ -1053,7 +1054,7 @@ impl StmtMatch for Stmt {
                 }
             }
             if (adt_override < 0)
-                return tool::diag::ct_sem_error(line, col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt("'%s' is not an ADT", gtb),
                     self->mem->path);
             adts2 = frontend::sym::ct_adts(&nadts2);
@@ -1083,7 +1084,7 @@ impl StmtMatch for Stmt {
                     snprintf(msgbuf, sizeof msgbuf,
                              "match arm names ADT '%s', but the subject is '%s'",
                              bname, type);
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->mem->path);
             }
             {
                 const char *rn;
@@ -1094,7 +1095,7 @@ impl StmtMatch for Stmt {
                 if (other < 0) {
                     snprintf(msgbuf, sizeof msgbuf,
                              "match arm names '%s', which is not an ADT", bname);
-                    return tool::diag::ct_sem_error(line, col, msgbuf,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
                                                     self->mem->path);
                 }
                 if (other != adt) {
@@ -1120,7 +1121,7 @@ impl StmtMatch for Stmt {
                     snprintf(msgbuf, sizeof msgbuf,
                              "match arm names ADT '%s', but the subject is '%s'",
                              adts[other].name, adts[adt].name);
-                    return tool::diag::ct_sem_error(line, col, msgbuf,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
                                                     self->mem->path);
                 }
             }
@@ -1136,8 +1137,7 @@ impl StmtMatch for Stmt {
                 snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
                          vname, adts[adt].name);
                 return tool::diag::ct_sem_error(
-                    self->lex->tokline,
-                    self->lex->tokstart - self->lex->lstart + 1, msgbuf,
+                    runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msgbuf,
                     self->mem->path);
             }
             adts = frontend::sym::ct_adts(&nadts);
@@ -1170,7 +1170,7 @@ impl StmtMatch for Stmt {
                                  adts[adt].name, vname, i, i == 1 ? "" : "s",
                                  adts[adt].variants[v].nfields,
                                  adts[adt].variants[v].nfields == 1 ? "" : "s");
-                        return tool::diag::ct_sem_error(line, col, msgbuf,
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
                                                         self->mem->path);
                     }
                 }
@@ -1197,7 +1197,7 @@ impl StmtMatch for Stmt {
                          adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
                          adts[adt].variants[v].nfields,
                          adts[adt].variants[v].nfields == 1 ? "" : "s");
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->mem->path);
             }
             if (self->sup->expect(")") != 0) return -1;
             if (adts[adt].variants[v].nfields > 0) {
@@ -1238,7 +1238,7 @@ impl StmtMatch for Stmt {
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', but the subject is '%s'",
                              bname, type);
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->mem->path);
             }
             sd = frontend::sym::sym_adt_struct_at(self->sym, si);
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
@@ -1253,7 +1253,7 @@ impl StmtMatch for Stmt {
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', but the subject is '%s'",
                              bname, type);
-                    return tool::diag::ct_sem_error(line, col, msgbuf,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
                                                     self->mem->path);
                 }
             }
@@ -1299,8 +1299,7 @@ impl StmtMatch for Stmt {
                              fname, sd->name);
                     free(seen);
                     return tool::diag::ct_sem_error(
-                        self->lex->tokline,
-                        self->lex->tokstart - self->lex->lstart + 1, msgbuf,
+                        runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msgbuf,
                         self->mem->path);
                 }
                 if (seen[fi]) {
@@ -1308,8 +1307,7 @@ impl StmtMatch for Stmt {
                              "duplicate field '%s' in a struct pattern", fname);
                     free(seen);
                     return tool::diag::ct_sem_error(
-                        self->lex->tokline,
-                        self->lex->tokstart - self->lex->lstart + 1, msgbuf,
+                        runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1), msgbuf,
                         self->mem->path);
                 }
                 seen[fi] = 1;
@@ -1333,7 +1331,7 @@ impl StmtMatch for Stmt {
                         free(seen);
                         snprintf(msgbuf, sizeof msgbuf,
                                  "duplicate binding '%s' in a match arm", fname);
-                        return tool::diag::ct_sem_error(line, col, msgbuf,
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
                                                         self->mem->path);
                     }
                     if (child >= 0) self->arena->nodes[child].b = 1;
@@ -1368,7 +1366,7 @@ impl StmtMatch for Stmt {
                          "struct pattern for '%s' is missing field '%s' (name it or write '..')",
                          sd->name, sd->field_at(q)->name);
                 free(seen);
-                return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->mem->path);
             }
             free(seen);            /* A struct pattern is irrefutable when every field is constrained
                by an irrefutable subpattern; `..` leaves the rest unconstrained
@@ -1395,7 +1393,7 @@ impl StmtMatch for Stmt {
         if (rc == -2) {
             snprintf(msgbuf, sizeof msgbuf,
                      "duplicate binding '%s' in a match arm", bname);
-            return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->mem->path);
         }
         if (rc < 0) return self->sup->fail("out of memory");
         if (pat_sig_add("*")) return -1;
@@ -1424,7 +1422,7 @@ impl StmtMatch for Stmt {
         kind = self->pat_classify(g_pat.subject_type, &adt, &si, &ptr);
         if (kind == PAT_K_OTHER || kind == PAT_K_PTR) {
             g_pat.cbase = g_pat.subject_type ? g_pat.subject_type : "";
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                     "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                     g_pat.subject_type ? g_pat.subject_type : ""),
@@ -1570,7 +1568,7 @@ impl StmtMatch for Stmt {
         if (self->sup->expect(")") != 0) return -1;
         /* the subject type is read now, while its local is still in scope */
         if (self->sup->expr_type_text(e, &tybuf) != 0)
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "cannot determine the type of the match subject", self->mem->path);
         {
             const char *bp;
@@ -1603,7 +1601,7 @@ impl StmtMatch for Stmt {
             snprintf(msg, sizeof msg,
                      "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                      tybuf);
-            return tool::diag::ct_sem_error(line, col, msg, self->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->mem->path);
         }
         if (adt >= 0) {
             int nv;
@@ -1667,14 +1665,14 @@ impl StmtMatch for Stmt {
             if (seen_catch) {
                 free(covered);
                 if (arm_wild)
-                    return tool::diag::ct_sem_error(arm_line, arm_col,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                         "duplicate wildcard match arm", self->mem->path);
-                return tool::diag::ct_sem_error(arm_line, arm_col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                     "a wildcard match arm must be the last arm", self->mem->path);
             }
             /* bindings enter scope before the guard: `p if cond` may name a
                binding, and the emitter writes the declarations before it. */
-            if (pat_bind_finish(self, arm_line, arm_col) != 0) {
+            if (pat_bind_finish(self, runtime::text::pos_new(arm_line, arm_col)) != 0) {
                 free(covered);
                 return -1;
             }
@@ -1692,7 +1690,7 @@ impl StmtMatch for Stmt {
                                      adts[adt].name, adts[adt].variants[v].name);
                             self->sup->pop_scope();
                             free(covered);
-                            return tool::diag::ct_sem_error(arm_line, arm_col,
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                                                             msg, self->mem->path);
                         }
                         covered[v] = 1;
@@ -1792,8 +1790,7 @@ impl StmtMatch for Stmt {
                     snprintf(msg, sizeof msg, "duplicate match arm pattern '%s'",
                              self->arena->nodes[b].text2);
                     free(covered);
-                    return tool::diag::ct_sem_error(self->arena->nodes[b].line,
-                        self->arena->nodes[b].attr, msg, self->mem->path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[b].line, self->arena->nodes[b].attr), msg, self->mem->path);
                 }
             }
         }
@@ -1814,14 +1811,14 @@ impl StmtMatch for Stmt {
                                  " (add the arm or write '_ => { … }')",
                                  adts[adt].name, adts[adt].variants[i].name);
                     free(covered);
-                    return tool::diag::ct_sem_error(line, col, msg, self->mem->path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->mem->path);
                 }
             } else if (self->ex->types_mode && *self->ex->types_mode
                        && ncov == adts[adt].nvariants) {
                 snprintf(msg, sizeof msg,
                          "match covers every variant of '%s'; the wildcard arm is unnecessary",
                          adts[adt].name);
-                if (tool::diag::ct_type_warn(line, col, "", msg, self->mem->path) != 0) {
+                if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "", msg, self->mem->path) != 0) {
                     free(covered);
                     return -1;
                 }
@@ -1835,7 +1832,7 @@ impl StmtMatch for Stmt {
                 snprintf(msg, sizeof msg,
                          "match on '%s' needs a final '_ => { … }' arm", subject);
             free(covered);
-            return tool::diag::ct_sem_error(line, col, msg, self->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->mem->path);
         }
         free(covered);
         return s;
@@ -1924,7 +1921,7 @@ impl StmtMatch for Stmt {
         if (e < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
         if (self->sup->expr_type_text(e, &tybuf) != 0)
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "cannot determine the type of the match subject", self->mem->path);
         {
             const char *b;
@@ -1948,7 +1945,7 @@ impl StmtMatch for Stmt {
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);
-            return tool::diag::ct_sem_error(line, col, msg, self->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->mem->path);
         }
         adts = frontend::sym::ct_adts(&nadts);
         /* S1a-0 C3: the variant count is dynamic, so the coverage scratch grows
@@ -2003,12 +2000,12 @@ impl StmtMatch for Stmt {
             arm_wild = (g_pat.ngrp == 1 && g_pat.grp[0].root_form == PAT_WILD);
             if (seen_wild) {
                 if (arm_wild)
-                    return tool::diag::ct_sem_error(arm_line, arm_col,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                         "duplicate wildcard match arm", self->mem->path);
-                return tool::diag::ct_sem_error(arm_line, arm_col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                     "a wildcard match arm must be the last arm", self->mem->path);
             }
-            if (pat_bind_finish(self, arm_line, arm_col) != 0) return -1;
+            if (pat_bind_finish(self, runtime::text::pos_new(arm_line, arm_col)) != 0) return -1;
             if (self->pat_commit() != 0) return -1;
             pushed = 1;
             bind_head = g_pat.bind_head;
@@ -2022,7 +2019,7 @@ impl StmtMatch for Stmt {
                                  "duplicate match arm for variant '%s.%s'",
                                  adts[adt].name, adts[adt].variants[v].name);
                         self->sup->pop_scope();
-                        return tool::diag::ct_sem_error(arm_line, arm_col, msg,
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col), msg,
                                                         self->mem->path);
                     }
                     covered[v] = 1;
@@ -2085,7 +2082,7 @@ impl StmtMatch for Stmt {
                         deferring = 1;
                 if (deferring && self->last_yield_count > 0) {
                     if (pushed) self->sup->pop_scope();
-                    return tool::diag::ct_sem_error(arm_line, arm_col,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                         "defer / own is not supported inside an expression-match arm",
                         self->mem->path);
                 }
@@ -2105,7 +2102,7 @@ impl StmtMatch for Stmt {
                         yexpr = -1;             /* diverging arm */
                     } else {
                         if (pushed) self->sup->pop_scope();
-                        return tool::diag::ct_sem_error(arm_line, arm_col,
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                             "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
                             self->mem->path);
                     }
@@ -2128,7 +2125,7 @@ impl StmtMatch for Stmt {
                         ytype = self->ex->chk_type_text(yexpr, &yz);
                         if (!ytype) {
                             if (pushed) self->sup->pop_scope();
-                            return tool::diag::ct_sem_error(yline, ycol,
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(yline, ycol),
                                 "cannot determine the type yielded by this match arm",
                                 self->mem->path);
                         }
@@ -2146,7 +2143,7 @@ impl StmtMatch for Stmt {
             if (yexpr >= 0) {
                 if (!ytyped) {
                     if (pushed) self->sup->pop_scope();
-                    return tool::diag::ct_sem_error(yline, ycol,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(yline, ycol),
                         "cannot determine the type yielded by this match arm",
                         self->mem->path);
                 }
@@ -2164,7 +2161,7 @@ impl StmtMatch for Stmt {
                     snprintf(msg, sizeof msg,
                              "match arm yields '%s', but an earlier arm yields '%s'",
                              ytype, rtype);
-                    return tool::diag::ct_sem_error(arm_line, arm_col, msg,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col), msg,
                                                     self->mem->path);
                 }
                 /* `_ct_mres` is a placeholder: the emitter patches it to the
@@ -2237,7 +2234,7 @@ impl StmtMatch for Stmt {
         if (self->sup->expect("}") != 0) return -1;
         self->arena->nodes[s].b = arms;
         if (!have_type) {
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "an expression match needs at least one arm that yields a value",
                 self->mem->path);
         }
@@ -2255,13 +2252,13 @@ impl StmtMatch for Stmt {
                     snprintf(msg, sizeof msg, "match does not cover variant '%s.%s'"
                              " (add the arm or write '_ => { … }')",
                              adts[adt].name, adts[adt].variants[i].name);
-                return tool::diag::ct_sem_error(line, col, msg, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->mem->path);
             }
         } else if (self->ex->types_mode && *self->ex->types_mode && ncov == adts[adt].nvariants) {
             snprintf(msg, sizeof msg,
                      "match covers every variant of '%s'; the wildcard arm is unnecessary",
                      adts[adt].name);
-            if (tool::diag::ct_type_warn(line, col, "", msg, self->mem->path) != 0)
+            if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "", msg, self->mem->path) != 0)
                 return -1;
         }
         return s;

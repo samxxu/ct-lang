@@ -209,8 +209,7 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
                produced per carrier. */
             if ((self->arena->nodes[n].sflags & 16) == 0) {
                 self->arena->nodes[n].sflags |= 16;
-                tool::diag::ct_sem_error(self->arena->nodes[n].line,
-                                         self->arena->nodes[n].num,
+                tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[n].line, self->arena->nodes[n].num),
                                          "a template print is a statement and does not produce a value",
                                          self->sym->path);
             }

@@ -163,7 +163,7 @@ static int lw_match_bind_stmt(struct LowerSession *w, const char *type, const ch
     int sid;
     int k;
 
-    sid = lmod_new_stmt(w->l, LS_MATCHBIND, 0, 0, 0);
+    sid = lmod_new_stmt(w->l, LS_MATCHBIND, 0, runtime::text::pos_new(0, 0));
     if (sid <= 0) { w->hard = 1; return -1; }
     w->l->stmts[sid - 1].spelling = runtime::text::ct_intern(type ? type : "");
     w->l->stmts[sid - 1].name = runtime::text::ct_intern(name ? name : "");
@@ -294,7 +294,7 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                 }
                 re = backend::lir::lw_expr(w, yt->kids[1]);
                 if (re <= 0) return 0;
-                sid = lmod_new_stmt(w->l, LS_MATCHYIELD, 0, 0, 0);
+                sid = lmod_new_stmt(w->l, LS_MATCHYIELD, 0, runtime::text::pos_new(0, 0));
                 if (sid <= 0) { w->hard = 1; return 0; }
                 w->l->stmts[sid - 1].expr = re;
                 w->l->stmts[sid - 1].target = match_temp;
@@ -310,7 +310,7 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
         if (ext && backend::lir::lw_sb_tail(w, inner) != 0) return 0;
         if (ext) {
             int wid = lmod_new_stmt(w->l, LS_MATCHWRAP, arm->span.file,
-                                    arm->span.line, arm->span.col);
+                                    runtime::text::pos_new(arm->span.line, arm->span.col));
             if (wid <= 0) { w->hard = 1; return 0; }
             if (arm->guard > 0) {
                 int ge = backend::lir::lw_expr(w, arm->guard);
@@ -348,7 +348,7 @@ static int lw_emit_hoists(struct LowerSession *w, int block)
                 w->bypass_te = 0;
                 if (init_le <= 0) return -1;
             }
-            sid = lmod_new_stmt(w->l, LS_TEMPDECL, 0, 0, 0);
+            sid = lmod_new_stmt(w->l, LS_TEMPDECL, 0, runtime::text::pos_new(0, 0));
             if (sid <= 0) { w->hard = 1; return -1; }
             w->l->stmts[sid - 1].origin = hs.temp;
             w->l->stmts[sid - 1].expr = init_le;
@@ -403,7 +403,7 @@ static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
         fprintf(stderr, "lir: stmt %d kind=%d kids=%d\n", tsid, s->kind, s->nkids);
     match ((TStmtKind){ .tag = s->kind }) {
         TStmtKind.TS_EMPTY() => {
-            sid = lmod_new_stmt(w->l, LS_EMPTY, s->span.file, s->span.line, s->span.col);
+            sid = lmod_new_stmt(w->l, LS_EMPTY, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
             if (sid <= 0) { w->hard = 1; return 0; }
             *out = sid;
             return 0;
@@ -466,7 +466,7 @@ static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
         TStmtKind.TS_BLOCK() => {
             blk = lw_block_stmt(w, tsid, LB_BLOCK, block);
             if (blk <= 0) return 0;
-            sid = lmod_new_stmt(w->l, LS_BLOCK, s->span.file, s->span.line, s->span.col);
+            sid = lmod_new_stmt(w->l, LS_BLOCK, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
             if (sid <= 0) { w->hard = 1; return 0; }
             w->l->stmts[sid - 1].body_blk = blk;
             *out = sid;
@@ -503,7 +503,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                 v->name ? v->name : "",
                 backend::tir::tmod_cspell(w->m, v->type), s->nkids);
     if (v->is_ref) { backend::lir::lw_abort(w, "L740"); return 0; }
-    sid = lmod_new_stmt(w->l, LS_DECL, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_DECL, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].type = backend::lir::lw_type(w, v->type);
     w->l->stmts[sid - 1].name = v->name;
@@ -731,7 +731,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                     }
                 }
                 e = lmod_new_expr(w->l, LE_RAW, s->span.file,
-                                  s->span.line, s->span.col);
+                                  runtime::text::pos_new(s->span.line, s->span.col));
                 if (e <= 0) { w->hard = 1; return 0; }
                 w->l->exprs[e - 1].text = runtime::text::ct_intern_len(buf, m);
                 w->l->exprs[e - 1].type = backend::lir::lw_type(w, v->type);
@@ -759,7 +759,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     if (s->nkids == 1) {
         if (init_text) {
             e = lmod_new_expr(w->l, LE_RAW, s->span.file,
-                              s->span.line, s->span.col);
+                              runtime::text::pos_new(s->span.line, s->span.col));
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = init_text;
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, v->type);
@@ -791,7 +791,7 @@ static int lw_stmt_decls(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
     int sid;
     (void)tsid;
     int i;
-    sid = lmod_new_stmt(w->l, LS_DECLS, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_DECLS, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     for (i = 0; i < s->nkids; i++) {
         int sub = 0;
@@ -869,7 +869,7 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                 }
             }
         }
-        sid = lmod_new_stmt(w->l, LS_ASSIGN, s->span.file, s->span.line, s->span.col);
+        sid = lmod_new_stmt(w->l, LS_ASSIGN, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
         if (sid <= 0) { w->hard = 1; return 0; }
         w->l->stmts[sid - 1].aux = t->op;
         /* D-013 §3 / sb_assign: an owning-handle write is always
@@ -912,7 +912,7 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
         if (e <= 0) return 0;
         w->l->stmts[sid - 1].rhs = e;
     } else {
-        sid = lmod_new_stmt(w->l, LS_EXPR, s->span.file, s->span.line, s->span.col);
+        sid = lmod_new_stmt(w->l, LS_EXPR, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
         if (sid <= 0) { w->hard = 1; return 0; }
         e = backend::lir::lw_expr(w, s->kids[0]);
         if (e <= 0) return 0;
@@ -974,8 +974,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
         b = &w->l->blocks[bid - 1];
         b->ret_expr = e;
     }
-    if (backend::lir::lw_return_cleanups(w, block, s->err_edge, s->span.line,
-                           s->span.col, &ids) != 0) return 0;
+    if (backend::lir::lw_return_cleanups(w, block, s->err_edge, runtime::text::pos_new(s->span.line, s->span.col), &ids) != 0) return 0;
     if (backend::lir::lw_add_cleanups_to_block(w, block, &ids) != 0) return 0;
     if (ids.len() > 0) ids.release();
     {
@@ -1091,7 +1090,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
             b->ret_pfx = ret_pfx;
         } else if (b->ret_expr > 0 && w->ret_type > 0 && !void_ret
                    && backend::lir::lw_active_for_return(w, block, b->ret_expr,
-                                           s->span.line, s->span.col)) {
+                                           runtime::text::pos_new(s->span.line, s->span.col))) {
             int t = lmod_new_temp(w->l, LTK_RET, w->ret_type, block);
             if (t <= 0) { w->hard = 1; return 0; }
             b = &w->l->blocks[bid - 1];
@@ -1102,7 +1101,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
        unless the exit got a brace-less block of its own. */
     if (!w->stmt_is_last) {
         sid = lmod_new_stmt(w->l, LS_RETBLOCK, s->span.file,
-                            s->span.line, s->span.col);
+                            runtime::text::pos_new(s->span.line, s->span.col));
         if (sid <= 0) { w->hard = 1; return 0; }
         w->l->stmts[sid - 1].body_blk = (int)(b - w->l->blocks) + 1;
         *out = sid;
@@ -1135,7 +1134,7 @@ static int lw_stmt_if(struct LowerSession *w, struct ct_tstmt *s, int tsid, int 
         else_blk = lw_block_stmt(w, k, LB_ELSE, block);
         if (else_blk <= 0) return 0;
     }
-    sid = lmod_new_stmt(w->l, LS_IF, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_IF, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].cond = cond;
     w->l->stmts[sid - 1].then_blk = then_blk;
@@ -1157,7 +1156,7 @@ static int lw_stmt_while(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
     if (w->m->stmts[s->kids[1] - 1].kind != TS_BLOCK) { backend::lir::lw_abort(w, "L840"); return 0; }
     body_blk = lw_block_stmt(w, s->kids[1], LB_WHILE_BODY, block);
     if (body_blk <= 0) return 0;
-    sid = lmod_new_stmt(w->l, LS_WHILE, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_WHILE, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].cond = cond;
     w->l->stmts[sid - 1].body_blk = body_blk;
@@ -1208,7 +1207,7 @@ static int lw_stmt_for(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
         body_blk = lw_block_stmt(w, k, LB_FOR_BODY, block);
         if (body_blk <= 0) return 0;
     }
-    sid = lmod_new_stmt(w->l, LS_FOR, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_FOR, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].init_stmt = init;
     w->l->stmts[sid - 1].cond = cond;
@@ -1239,8 +1238,7 @@ static int lw_stmt_loop(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     }
     if (n >= 2) has_range = 1;
     if (n < 1 || n > 2) { backend::lir::lw_abort(w, "L901"); return 0; }
-    sid = lmod_new_stmt(w->l, LS_LOOP, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_LOOP, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].aux = has_range;
     e = backend::lir::lw_expr(w, s->kids[0]);
@@ -1276,8 +1274,7 @@ static int lw_stmt_foreach(struct LowerSession *w, struct ct_tstmt *s, int tsid,
         && w->m->stmts[s->kids[n - 1] - 1].kind == TS_BLOCK) {
         body = s->kids[n - 1];
     }
-    sid = lmod_new_stmt(w->l, LS_FOREACH, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_FOREACH, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
     w->l->stmts[sid - 1].item_type = s->text;
@@ -1304,7 +1301,7 @@ static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     (void)tsid;
     Vec<int> ids;
     if (s->nkids != 0) { backend::lir::lw_abort(w, "L885"); return 0; }
-    sid = lmod_new_stmt(w->l, LS_JUMP, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_JUMP, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].aux = s->kind == TS_BREAK ? LJ_BREAK : LJ_CONTINUE;
     w->l->stmts[sid - 1].err_edge = s->err_edge;
@@ -1312,8 +1309,7 @@ static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                                     ? backend::lir::lw_break_id(w) : backend::lir::lw_loop_id(w);
     w->l->stmts[sid - 1].scope = s->scope;
     if (backend::lir::lw_jump_cleanups(w, block, s->err_edge,
-                         s->kind == TS_CONT, s->span.line,
-                         s->span.col, &ids) != 0) return 0;
+                         s->kind == TS_CONT, runtime::text::pos_new(s->span.line, s->span.col), &ids) != 0) return 0;
     if (backend::lir::lw_add_cleanups_to_stmt(w, sid, &ids) != 0) return 0;
     if (ids.len() > 0) ids.release();
     /* SH-132 CQ-3: a block that ends in break/continue runs every scope
@@ -1379,8 +1375,7 @@ static int lw_stmt_delete(struct LowerSession *w, struct ct_tstmt *s, int tsid, 
     b = runtime::text::ct_intern_len(sp, (int)bl);
     if (!b) { w->hard = 1; return 0; }
     base = b;
-    sid = lmod_new_stmt(w->l, LS_DROP, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_DROP, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].expr = e;
     w->l->stmts[sid - 1].type = backend::lir::lw_type(w, te->type);
@@ -1406,8 +1401,7 @@ static int lw_stmt_switch(struct LowerSession *w, struct ct_tstmt *s, int tsid, 
     if (cond <= 0) return 0;
     swblk = lw_block_stmt(w, s->kids[1], LB_SWITCH, block);
     if (swblk <= 0) return 0;
-    sid = lmod_new_stmt(w->l, LS_SWITCH, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_SWITCH, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].cond = cond;
     w->l->stmts[sid - 1].body_blk = swblk;
@@ -1429,8 +1423,7 @@ static int lw_stmt_case(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
         if (i == 0) v1 = ve;
         else v2 = ve;
     }
-    sid = lmod_new_stmt(w->l, LS_CASE, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_CASE, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].aux = s->aux;
     w->l->stmts[sid - 1].expr = v1;
@@ -1467,8 +1460,7 @@ static int lw_stmt_do(struct LowerSession *w, struct ct_tstmt *s, int tsid, int 
     if (body <= 0) return 0;
     cond = backend::lir::lw_expr(w, s->kids[1]);
     if (cond <= 0) return 0;
-    sid = lmod_new_stmt(w->l, LS_DO, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_DO, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].cond = cond;
     w->l->stmts[sid - 1].body_blk = body;
@@ -1495,8 +1487,7 @@ static int lw_stmt_match(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
         if (w->m->stmts[s->kids[j] - 1].guard >= 0) ext = 1;
     temp = lmod_new_temp(w->l, LTK_MATCH, 0, block);
     if (temp <= 0) { w->hard = 1; return 0; }
-    sid = lmod_new_stmt(w->l, LS_MATCH, s->span.file, s->span.line,
-                        s->span.col);
+    sid = lmod_new_stmt(w->l, LS_MATCH, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     e = backend::lir::lw_expr(w, s->kids[0]);
     if (e <= 0) return 0;
@@ -1540,7 +1531,7 @@ static int lw_stmt_goto(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
     (void)tsid;
     (void)block;
     if (!s->text || !s->text[0]) { backend::lir::lw_abort(w, "L899"); return 0; }
-    sid = lmod_new_stmt(w->l, LS_GOTO, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_GOTO, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].name = s->text;
     *out = sid;
@@ -1554,7 +1545,7 @@ static int lw_stmt_label(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
     (void)tsid;
     int k;
     if (!s->text || !s->text[0]) { backend::lir::lw_abort(w, "L907"); return 0; }
-    sid = lmod_new_stmt(w->l, LS_LABEL, s->span.file, s->span.line, s->span.col);
+    sid = lmod_new_stmt(w->l, LS_LABEL, s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
     if (sid <= 0) { w->hard = 1; return 0; }
     w->l->stmts[sid - 1].name = s->text;
     /* The statements a label owns print one indentation level deeper

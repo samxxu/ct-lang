@@ -46,6 +46,7 @@ import frontend::parse::ExprTypes;
 import frontend::parse::ExprBinding;
 import frontend::parse::ExprCallCheck;
 import frontend::parse::ExprClosure;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -139,7 +140,7 @@ pub int expr_generic_param(struct Expr *self, const char *name)
 }
 
 impl ExprInstantiate for Expr {
-    int generic_instance(int gfi, const char *targ, int line, int col)
+    int generic_instance(int gfi, const char *targ, struct Pos srcpos)
     {
         const char *cname;
         const char *itxt;
@@ -217,8 +218,8 @@ impl ExprInstantiate for Expr {
         self->sym->ginsts[i].targ = runtime::text::ct_intern(targ);
         if (!self->sym->ginsts[i].targ) return self->sup->fail("out of memory");
         self->sym->ginsts[i].cname = inst->cname;
-        self->sym->ginsts[i].line = line;
-        self->sym->ginsts[i].col = col;
+        self->sym->ginsts[i].line = srcpos.line;
+        self->sym->ginsts[i].col = srcpos.col;
         self->sym->nginsts++;
         return i;
     }
@@ -416,7 +417,7 @@ impl ExprInstantiate for Expr {
     }
 
     int inst_make(const char *tname, int nargs, char **args, char **cargs,
-                  const char **enc_out, int depth, int line, int col)
+                  const char **enc_out, int depth, struct Pos srcpos)
     {
         struct StructTmpl *tp;
         const char *enc;
@@ -481,7 +482,7 @@ impl ExprInstantiate for Expr {
         }
         carried2 = (tp[ti2].is_pub && tp[ti2].owner == self->cur_unit) ? 1 : 0;
         k = frontend::sym::ct_inst_add(enc, tname, nargs, args, cargs,
-                                       self->cur_unit, carried2, line, col);
+                                       self->cur_unit, carried2, srcpos);
         if (k == -2) {
             return self->sup->fail(runtime::text::ct_internf(
                      "two type arguments encode to the same C name '%s'", enc));
@@ -649,7 +650,7 @@ impl ExprInstantiate for Expr {
         if (!enc) return 0;
         if (frontend::sym::ct_inst_find(enc) >= 0) return 0;
         return self->inst_make(name, nargs, cargs, cargs, &enc, depth,
-                               0, 0);
+                               runtime::text::pos_new(0, 0));
     }
 
     int inst_inherent_method(const char *ibase, const char *fname)

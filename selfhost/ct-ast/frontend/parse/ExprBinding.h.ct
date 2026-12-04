@@ -43,6 +43,7 @@ import frontend::parse::ExprTraitInst;
 import frontend::parse::ExprRecvMut;
 import frontend::parse::ExprTry;
 import frontend::parse::ExprTypes;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -275,7 +276,7 @@ pub int bind_conv_binding(struct Expr *self, const char *stype, const char *targ
 }
 
 pub int bind_conv_call_binding(struct Expr *self, int recv, const char *stype,
-                                  const char *target, int line, int col)
+                                  const char *target, struct Pos srcpos)
 {
     int n = self->sup->new_node(N_MCALL);
     if (n < 0) return -1;
@@ -287,8 +288,8 @@ pub int bind_conv_call_binding(struct Expr *self, int recv, const char *stype,
     self->arena->nodes[n].sflags = self->arena->nodes[n].sflags | 4;
     self->arena->nodes[n].a = recv;
     self->arena->nodes[n].b = -1;
-    self->arena->nodes[n].line = line;
-    self->arena->nodes[n].num = col;
+    self->arena->nodes[n].line = srcpos.line;
+    self->arena->nodes[n].num = srcpos.col;
     return n;
 }
 
@@ -303,7 +304,7 @@ pub int bind_conv_any(struct Expr *self, const char *stype, const char *method)
     return 0;
 }
 
-pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const char *method, const char *target, int line, int col)
+pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const char *method, const char *target, struct Pos srcpos)
 {
     int n, ptr = 0;
     const char *ibase;
@@ -330,8 +331,8 @@ pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const cha
             self->arena->nodes[n].sflags |= 4;
             self->arena->nodes[n].a = recv;
             self->arena->nodes[n].b = -1;
-            self->arena->nodes[n].line = line;
-            self->arena->nodes[n].num = col;
+            self->arena->nodes[n].line = srcpos.line;
+            self->arena->nodes[n].num = srcpos.col;
             return n;
         }
     }
@@ -347,12 +348,12 @@ pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const cha
     self->arena->nodes[n].sflags |= 4;
     self->arena->nodes[n].a = recv;
     self->arena->nodes[n].b = -1;
-    self->arena->nodes[n].line = line;
-    self->arena->nodes[n].num = col;
+    self->arena->nodes[n].line = srcpos.line;
+    self->arena->nodes[n].num = srcpos.col;
     return n;
 }
 
-pub int bind_conv_site(struct Expr *self, int expr, const char *target, int line, int col)
+pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct Pos srcpos)
 {
     /* S1a-0 C2p-4: the source type is a pool text, so a 2000-byte host type
        reaches the binding registry instead of failing the 160-byte row. */
@@ -383,27 +384,27 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, int line
         const char *rk = bind_conv_key_text(ret);
         if (!rk) return expr;
         if (strcmp(rk, tk) == 0)
-            return bind_conv_call(self, expr, st, "as", target, line, col);
-        return tool::diag::ct_sem_error(line, col,
+            return bind_conv_call(self, expr, st, "as", target, srcpos);
+        return tool::diag::ct_sem_error(srcpos,
             tool::sh::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
             self->sup->mem->path);
     }
     if (mm == -2)
-        return tool::diag::ct_sem_error(line, col,
+        return tool::diag::ct_sem_error(srcpos,
             "method is private to its unit", self->sup->mem->path);
     if (mm == -3)
-        return tool::diag::ct_sem_error(line, col,
+        return tool::diag::ct_sem_error(srcpos,
             "an 'as' conversion takes no arguments", self->sup->mem->path);
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
     if (bind_conv_binding(self, st, target) > 0)
-        return bind_conv_call_binding(self, expr, st, target, line, col);
+        return bind_conv_call_binding(self, expr, st, target, srcpos);
     nm = bind_conv_maps_text(self, st, "as", &ret);
     if (nm > 0)
-        return bind_conv_call(self, expr, st, "as", target, line, col);
+        return bind_conv_call(self, expr, st, "as", target, srcpos);
     /* No candidate. Under `--types` the existing kernel owns the
        "expected/got" diagnostic (its wording is pinned by p32/p43/p86), so
        leave the expression alone. In compile mode an aggregate-to-aggregate
@@ -421,7 +422,7 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, int line
         || strstr(st, "Box_") != 0 || strstr(target, "Box_") != 0)
         return expr;
     if (bind_conv_struct_like(self, st) && bind_conv_struct_like(self, target)) {
-        return tool::diag::ct_sem_error(line, col,
+        return tool::diag::ct_sem_error(srcpos,
             tool::sh::ct_scratch_fmt(
                  "no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', "
                  "import a mapping trait that declares 'as', or import a mapping unit "
@@ -433,8 +434,8 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, int line
 }
 
 impl ExprBinding for Expr {
-    int binding_convert(int expr, const char *target, int line, int col)
+    int binding_convert(int expr, const char *target, struct Pos srcpos)
     {
-        return bind_conv_site(self, expr, target, line, col);
+        return bind_conv_site(self, expr, target, srcpos);
     }
 }

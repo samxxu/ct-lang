@@ -41,6 +41,7 @@ import frontend::parse::ExprOptional;
 import frontend::parse::ExprTraitInst;
 import frontend::parse::ExprRecvMut;
 import frontend::parse::ExprTry;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -246,7 +247,7 @@ impl ExprTypes for Expr {
        prototype the tables cannot pin, answers 0 and the call stays silent
        (D32-4's "undecidable is not an error"). */
     int chk_callptr_args(const char *ftype, const char *callee, int args,
-                         int line, int col)
+                         struct Pos srcpos)
     {
         const char *ps;
         const char *last;
@@ -280,7 +281,7 @@ impl ExprTypes for Expr {
             if (ps[off] == ',') off++;
             if (strcmp(pt, "void") == 0 && ai < 0) break;
             if (ai < 0) {
-                if (self->sup->arity_warn(line, col, callee,
+                if (self->sup->arity_warn(srcpos, callee,
                         tool::sh::ct_scratch_fmt("takes more arguments, %d given", k)) != 0)
                     return -1;
                 break;
@@ -293,8 +294,8 @@ impl ExprTypes for Expr {
                         self->chk_line = self->arg_line[self->arg_base + k];
                         self->chk_col = self->arg_col[self->arg_base + k];
                     } else {
-                        self->chk_line = line;
-                        self->chk_col = col;
+                        self->chk_line = srcpos.line;
+                        self->chk_col = srcpos.col;
                     }
                     self->chk_arg = k + 1;
                     if (self->chk_assignable(pt, out, z, 6) != 0) return -1;
@@ -304,7 +305,7 @@ impl ExprTypes for Expr {
             ai = self->arena->nodes[ai].next;
         }
         if (!variadic && ai >= 0) {
-            if (self->sup->arity_warn(line, col, callee,
+            if (self->sup->arity_warn(srcpos, callee,
                     tool::sh::ct_scratch_fmt("takes fewer arguments, %d given", k + 1)) != 0)
                 return -1;
         }
@@ -317,7 +318,7 @@ impl ExprTypes for Expr {
        field. A nested brace / expression / array designator is skipped, so
        only a confidently wrong literal is reported, in the same
        `initializer:` words the non-brace path uses. */
-    int chk_brace_init(const char *type, const char *raw, int line, int col)
+    int chk_brace_init(const char *type, const char *raw, struct Pos srcpos)
     {
         const char *base;
         const char *fname;
@@ -367,7 +368,7 @@ impl ExprTypes for Expr {
                 }
             }
             if (!only_zero)
-                return tool::diag::ct_sem_error(line, col,
+                return tool::diag::ct_sem_error(srcpos,
                     "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
                     self->sup->mem->path);
         }
@@ -437,8 +438,8 @@ impl ExprTypes for Expr {
             if (!actual) continue;
             /* the item's own source position, counted from the `{` the caller
                passed in; the diagnostic then names the item, not the brace */
-            aline = line;
-            acol = col;
+            aline = srcpos.line;
+            acol = srcpos.col;
             for (k = 0; k < s0; k++) {
                 if (raw[k] == '\n') { aline++; acol = 1; }
                 else acol++;
@@ -643,32 +644,32 @@ impl ExprTypes for Expr {
     
                 opty = self->static_ctype_text(self->arena->nodes[n].a, &ad, 0);
                 if (!opty || ad != 0) {
-                    tool::diag::ct_sem_error(line, col, "'?' needs a Result operand",
+                    tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
                                              self->sup->mem->path);
                     return (const char *)0;
                 }
                 otag = self->result_tag_text(opty);
                 if (!otag) {
-                    tool::diag::ct_sem_error(line, col, "'?' needs a Result operand",
+                    tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
                                              self->sup->mem->path);
                     return (const char *)0;
                 }
                 oi = frontend::sym::ct_inst_find(otag);
                 oval = self->result_cols_text(oi, &oerr);
                 if (!oval) {
-                    tool::diag::ct_sem_error(line, col, "'?' needs a Result operand",
+                    tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
                                              self->sup->mem->path);
                     return (const char *)0;
                 }
                 if (!self->sym->ret_type[0]) {
-                    tool::diag::ct_sem_error(line, col, "'?' is not allowed here",
+                    tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' is not allowed here",
                                              self->sup->mem->path);
                     return (const char *)0;
                 }
                 if (strcmp(self->sym->ret_type, "void") != 0) {
                     rtag = self->result_tag_text(self->sym->ret_type);
                     if (!rtag) {
-                        tool::diag::ct_sem_error(line, col,
+                        tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                             "postfix '?' needs a function returning Result",
                             self->sup->mem->path);
                         return (const char *)0;
@@ -676,13 +677,13 @@ impl ExprTypes for Expr {
                     oi = frontend::sym::ct_inst_find(rtag);
                     rval = self->result_cols_text(oi, &rerr);
                     if (!rval) {
-                        tool::diag::ct_sem_error(line, col,
+                        tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                             "postfix '?' needs a function returning Result",
                             self->sup->mem->path);
                         return (const char *)0;
                     }
                     if (strcmp(oerr, rerr) != 0) {
-                        tool::diag::ct_sem_error(line, col, tool::sh::ct_scratch_fmt(
+                        tool::diag::ct_sem_error(runtime::text::pos_new(line, col), tool::sh::ct_scratch_fmt(
                             "'?': expected error type '%s', got '%s'", rerr, oerr),
                             self->sup->mem->path);
                         return (const char *)0;
@@ -771,13 +772,13 @@ impl ExprTypes for Expr {
         /* SH-115: a `$` target / hard-return mismatch is a C-invalid
            assignment, so it does not downgrade under `--check-level=warn`. */
         if (diag == 7 || diag == 8)
-            return tool::diag::ct_sem_error(self->chk_line, self->chk_col, msg,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->chk_line, self->chk_col), msg,
                                             self->sup->mem->path);
         /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
            a hard error (level 2) or the explicit `warn` downgrade; with no
            class level it is the same `record_type_warn` call as before, so
            `ct build` and `ct check --types` are unchanged. */
-        return tool::diag::ct_type_class_warn(self->chk_line, self->chk_col, "", msg,
+        return tool::diag::ct_type_class_warn(runtime::text::pos_new(self->chk_line, self->chk_col), "", msg,
                                               self->sup->mem->path);
     }
 
@@ -892,7 +893,7 @@ impl ExprTypes for Expr {
                     continue;
                 }
                 if (!frontend::sym::ct_is_container_type(ibase))
-                    return tool::diag::ct_sem_error(self->chk_line, self->chk_col,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->chk_line, self->chk_col),
                         "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                         self->sup->mem->path);
             }
@@ -957,8 +958,7 @@ impl ExprTypes for Expr {
                 msg = tool::sh::ct_scratch_fmt(
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
-                return tool::diag::ct_sem_error(self->arena->nodes[e].line,
-                                                self->arena->nodes[e].num, msg,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, self->arena->nodes[e].num), msg,
                                                 self->sup->mem->path);
             }
         }
@@ -982,7 +982,7 @@ impl ExprTypes for Expr {
             return 0;
         }
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
-            tool::diag::ct_sem_error(self->arena->nodes[e].line, 1,
+            tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[e].line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
                 self->sup->mem->path);
             return -1;

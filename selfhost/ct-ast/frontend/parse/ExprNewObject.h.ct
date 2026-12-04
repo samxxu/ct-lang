@@ -23,6 +23,7 @@ import frontend::sym::Symbols;
 import runtime::arena::Arena;
 import runtime::arena::Arena::Node as Node;
 import tool::diag::Diag;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define N_ARROW 25
@@ -46,7 +47,7 @@ impl ExprNew for Expr {
        The two handle fields are private: `.h` / `.ptr` are refused outside the
        built-in layer, exactly like `String.ptr`. Returns 1 when the final node
        was built, 0 when the receiver is not a Box, -1 on a diagnostic. */
-    int Box_member_deref(int recv, int arrow, const char *fname, int line, int col, int *out)
+    int Box_member_deref(int recv, int arrow, const char *fname, struct Pos srcpos, int *out)
     {
         const char *ty = "";
         const char *p;
@@ -76,7 +77,7 @@ impl ExprNew for Expr {
         in_layer = self->sup->mem->in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(srcpos,
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
                 self->sup->mem->path);
         }
@@ -92,8 +93,8 @@ impl ExprNew for Expr {
         self->arena->nodes[mn].a = pn;
         self->arena->nodes[mn].text2 = runtime::text::ct_intern(fname);
         if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[mn].line = line;
-        self->arena->nodes[mn].num = col;
+        self->arena->nodes[mn].line = srcpos.line;
+        self->arena->nodes[mn].num = srcpos.col;
         *out = mn;
         return 1;
     }
@@ -175,42 +176,42 @@ impl ExprNew for Expr {
         nline = self->lex->tokline;
         ncol = self->lex->tokstart - self->lex->lstart + 1;
         if (self->static_init)
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
                 self->sup->mem->path);
         self->sup->lex_next();              /* new */
         if (self->lex->tok == T_PUNCT && self->lex->tok_is("{"))
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
                 self->sup->mem->path);
         if (self->parse_type_text(&tbuf) != 0) return -1;
         if (strncmp(tbuf, "struct ", 7) != 0)
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
                 self->sup->mem->path);
         base = tbuf + 7;
         if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
                 self->sup->mem->path);
         si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0)
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
                 self->sup->mem->path);
         if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template || frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst)
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
                 self->sup->mem->path);
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "MapEntry_", 9) == 0
             || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
             || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
                 self->sup->mem->path);
         if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
-            return tool::diag::ct_sem_error(nline, ncol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
                 self->sup->mem->path);
         if (frontend::sym::ct_tmpl_find("Box", self->cur_unit) < 0)
@@ -220,7 +221,7 @@ impl ExprNew for Expr {
             const char *nmsg = runtime::text::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
             if (!nmsg) return self->sup->fail("out of memory");
-            return tool::diag::ct_sem_error(nline, ncol, nmsg, self->sup->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), nmsg, self->sup->mem->path);
         }
         {
             /* SH-115: the payload is the template's brace initializer, so the
@@ -229,10 +230,10 @@ impl ExprNew for Expr {
             int bc = self->lex->tokstart - self->lex->lstart + 1;
             if (self->sup->init_raw(&raw) != 0) return -1;
             if (self->sup->raw_method_call(raw))
-                return tool::diag::ct_sem_error(bl, bc,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
                     self->sup->mem->path);
-            if (self->chk_brace_init(tbuf, raw, bl, bc) != 0) return -1;
+            if (self->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;
@@ -248,7 +249,7 @@ impl ExprNew for Expr {
             aa[0] = (char *)tbuf;
             cc[0] = (char *)tbuf;
             if (self->inst_make("Box", 1, aa, cc, &enc, 0,
-                                nline, ncol) != 0) {
+                                runtime::text::pos_new(nline, ncol)) != 0) {
                 free(fixed);
                 return -1;
             }

@@ -838,8 +838,7 @@ impl ExprTypeParse for Expr {
                                      "or include the header that typedefs it",
                                      self->lex->tok_cstr(), self->lex->tok_cstr());
                             if (!umsg) return self->sup->fail("out of memory");
-                            return tool::diag::ct_sem_error(self->lex->tokline,
-                                self->lex->tokstart - self->lex->lstart + 1,
+                            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                                 umsg, self->sup->mem->path);
                         }
                         if (self->type_append(out, cap, &n, rname) != 0) return -1;
@@ -1145,7 +1144,7 @@ impl ExprTypeParse for Expr {
                 int gc = self->lex->tokstart - self->lex->lstart + 1;
                 self->sup->lex_next();
                 if (self->lex->tok == T_PUNCT && self->lex->tok_is("]"))
-                    return tool::diag::ct_sem_error(gl, gc,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(gl, gc),
                         strcmp(tname, "Box") == 0
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
                             : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
@@ -1257,7 +1256,7 @@ impl ExprTypeParse for Expr {
                   nargs, carg);
         if (!enc) return self->sup->fail("out of memory");
         if (self->inst_make(tname, nargs, carg, ctype,
-                            &enc, 0, pline, pcol) != 0)
+                            &enc, 0, runtime::text::pos_new(pline, pcol)) != 0)
             return -1;
         self->last_bare_tag = runtime::text::ct_internf("struct %s", enc);
         if (!self->last_bare_tag) return self->sup->fail("out of memory");

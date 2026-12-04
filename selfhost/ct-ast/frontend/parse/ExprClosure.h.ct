@@ -44,6 +44,7 @@ import frontend::parse::ExprTry;
 import frontend::parse::ExprTypes;
 import frontend::parse::ExprBinding;
 import frontend::parse::ExprCallCheck;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -128,8 +129,8 @@ pub int closure_walk_mutate(struct Expr *self, int ci, int n);
 
 pub int closure_capture_error(struct Expr *self, int line, const char *msg)
 {
-    tool::diag::ct_sem_error(line, 1, msg, self->sup->mem->path);
-    tool::diag::ct_sem_note(line, 1, CT_EXPR_CLOSURE_HINT, self->sup->mem->path);
+    tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, self->sup->mem->path);
+    tool::diag::ct_sem_note(runtime::text::pos_new(line, 1), CT_EXPR_CLOSURE_HINT, self->sup->mem->path);
     return -1;
 }
 
@@ -363,7 +364,7 @@ impl ExprClosure for Expr {
         return n;
     }
 
-    int closure_arg_check(int line, int col, const char *callee, int args, int fi)
+    int closure_arg_check(struct Pos srcpos, const char *callee, int args, int fi)
     {
         const char *e8;
         int cur, pos, ok, np;
@@ -384,18 +385,18 @@ impl ExprClosure for Expr {
                          && self->type_is_void_ptr(frontend::sym::sym_fn_ptype(self->sym, fi, pos + 1));
                 if (!ok) {
                     if (self->type_is_fnptr(ft) && !self->formal_is_env_fn(ft)) {
-                        tool::diag::ct_sem_error(line, col,
+                        tool::diag::ct_sem_error(srcpos,
                             "a closure cannot be used where a plain function pointer is expected",
                             self->sup->mem->path);
-                        tool::diag::ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT,
+                        tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                                 self->sup->mem->path);
                     } else {
-                        tool::diag::ct_sem_error(line, col,
+                        tool::diag::ct_sem_error(srcpos,
                             "a closure argument must fill a '(fn, env)' parameter pair",
                             self->sup->mem->path);
-                        tool::diag::ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT,
+                        tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                                 self->sup->mem->path);
-                        tool::diag::ct_sem_note(line, col, e8, self->sup->mem->path);
+                        tool::diag::ct_sem_note(srcpos, e8, self->sup->mem->path);
                     }
                     return -1;
                 }
@@ -421,7 +422,7 @@ impl ExprClosure for Expr {
         return 0;
     }
 
-    int map_closure_check(int line, int col, int args, int ti, int mi)
+    int map_closure_check(struct Pos srcpos, int args, int ti, int mi)
     {
         const char *ft;
         int cur, pos, ok, np;
@@ -441,10 +442,10 @@ impl ExprClosure for Expr {
                    got ''). */
                 if (self->sym->traits[ti].m[mi].variadic
                     && (pos >= np || pos + 1 >= np)) {
-                    tool::diag::ct_sem_error(line, col,
+                    tool::diag::ct_sem_error(srcpos,
                         "a map recipe cannot pass a closure through '...'",
                         self->sup->mem->path);
-                    tool::diag::ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT,
+                    tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                             self->sup->mem->path);
                     return -1;
                 }
@@ -452,10 +453,10 @@ impl ExprClosure for Expr {
                     ok = self->formal_is_env_fn(ft)
                          && self->type_is_void_ptr(self->sym->traits[ti].m[mi].type_at(pos + 1));
                 if (!ok) {
-                    tool::diag::ct_sem_error(line, col, tool::sh::ct_scratch_fmt(
+                    tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
                         "a closure argument must fill a '(fn, env)' parameter pair (got '%s')",
                         ft), self->sup->mem->path);
-                    tool::diag::ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT,
+                    tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
                                             self->sup->mem->path);
                     return -1;
                 }

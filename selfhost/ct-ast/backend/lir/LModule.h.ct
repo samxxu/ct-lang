@@ -52,6 +52,7 @@ import backend::lir::LModuleTypes::LModule as LModule;
 import backend::lir::LModuleTypes::LMapRow as LMapRow;
 import backend::lir::LModuleTypes::LSpellRow as LSpellRow;
 import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define CAP_LIMIT 65536
@@ -440,9 +441,9 @@ pub struct LModule *lmod_get(void);
 pub void lmod_reset(struct LModule *self);
 pub int lmod_type(struct LModule *self, const char *spelling);
 pub const char *lmod_cspell(struct LModule *self, int tid);
-pub int lmod_new_expr(struct LModule *self, int kind, int file, int line, int col);
+pub int lmod_new_expr(struct LModule *self, int kind, int file, struct Pos srcpos);
 pub int lmod_expr_add_kid(struct LModule *self, int expr, int kid);
-pub int lmod_new_stmt(struct LModule *self, int kind, int file, int line, int col);
+pub int lmod_new_stmt(struct LModule *self, int kind, int file, struct Pos srcpos);
 pub int lmod_stmt_add_kid(struct LModule *self, int stmt, int kid);
 pub int lmod_stmt_add_cleanup(struct LModule *self, int stmt, int kid);
 pub int lmod_new_block(struct LModule *self, int kind, int scope, int parent);
@@ -458,8 +459,7 @@ pub int lmod_new_rawc(struct LModule *self, int origin, int trusted, const char 
 pub int lmod_add_header(struct LModule *self, const char *text);
 pub int lmod_new_scope(struct LModule *self, int parent, int kind);
 pub int lmod_scope_add_cleanup(struct LModule *self, int scope, int kind,
-                               int body_stmt, int on_error, int file, int line,
-                               int col);
+                               int body_stmt, int on_error, int file, struct Pos srcpos);
 pub int lmod_add_decl(struct LModule *self, int func);
 pub void lmod_report(struct LModule *self, const char *unit);
 pub void lmod_report_printed(struct LModule *self);
@@ -764,7 +764,7 @@ pub const char *lmod_cspell(struct LModule *self, int tid)
     return self->types[tid - 1].cspell;
 }
 
-pub int lmod_new_expr(struct LModule *self, int kind, int file, int line, int col)
+pub int lmod_new_expr(struct LModule *self, int kind, int file, struct Pos srcpos)
 {
     int slot, id;
 
@@ -775,8 +775,8 @@ pub int lmod_new_expr(struct LModule *self, int kind, int file, int line, int co
     self->exprs[slot].id = id;
     self->exprs[slot].kind = kind;
     self->exprs[slot].span.file = file;
-    self->exprs[slot].span.line = line;
-    self->exprs[slot].span.col = col;
+    self->exprs[slot].span.line = srcpos.line;
+    self->exprs[slot].span.col = srcpos.col;
     self->nexprs++;
     return id;
 }
@@ -794,7 +794,7 @@ pub int lmod_expr_add_kid(struct LModule *self, int expr, int kid)
     return 0;
 }
 
-pub int lmod_new_stmt(struct LModule *self, int kind, int file, int line, int col)
+pub int lmod_new_stmt(struct LModule *self, int kind, int file, struct Pos srcpos)
 {
     int slot, id;
 
@@ -805,8 +805,8 @@ pub int lmod_new_stmt(struct LModule *self, int kind, int file, int line, int co
     self->stmts[slot].id = id;
     self->stmts[slot].kind = kind;
     self->stmts[slot].span.file = file;
-    self->stmts[slot].span.line = line;
-    self->stmts[slot].span.col = col;
+    self->stmts[slot].span.line = srcpos.line;
+    self->stmts[slot].span.col = srcpos.col;
     self->nstmts++;
     return id;
 }
@@ -1048,8 +1048,7 @@ pub int lmod_new_scope(struct LModule *self, int parent, int kind)
 }
 
 pub int lmod_scope_add_cleanup(struct LModule *self, int scope, int kind,
-                               int body_stmt, int on_error, int file, int line,
-                               int col)
+                               int body_stmt, int on_error, int file, struct Pos srcpos)
 {
     struct ct_lscope *s;
     int slot, id;
@@ -1068,8 +1067,8 @@ pub int lmod_scope_add_cleanup(struct LModule *self, int scope, int kind,
     self->cleanups[slot].on_error = on_error;
     self->cleanups[slot].scope = scope;
     self->cleanups[slot].span.file = file;
-    self->cleanups[slot].span.line = line;
-    self->cleanups[slot].span.col = col;
+    self->cleanups[slot].span.line = srcpos.line;
+    self->cleanups[slot].span.col = srcpos.col;
     self->ncleanups++;
     s->cleanups[s->ncleanups] = id;
     s->ncleanups++;

@@ -201,7 +201,7 @@ impl ExprTraitInst for Expr {
                 int gc = self->lex->tokstart - self->lex->lstart + 1;
                 self->sup->lex_next();
                 if (self->lex->tok == T_PUNCT && self->lex->tok_is("]"))
-                    return tool::diag::ct_sem_error(gl, gc,
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         self->sup->mem->path);
                 return self->sup->fail("expected '>' after the type arguments");

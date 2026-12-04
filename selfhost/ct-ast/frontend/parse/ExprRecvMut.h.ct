@@ -38,6 +38,7 @@ import frontend::parse::ExprNewObject;
 import frontend::parse::ExprSubscript;
 import frontend::parse::ExprOptional;
 import frontend::parse::ExprTraitInst;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -119,7 +120,7 @@ pub struct ExprRecvMut {
 
 
 impl ExprRecvMut for Expr {
-    int recv_mut_check(int recv, const char *rtype, int is_mut, int line, int col,
+    int recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
                        const char *method)
     {
         char msg[MAX_TEXT * 2];
@@ -140,7 +141,7 @@ impl ExprRecvMut for Expr {
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
-        if (tool::diag::ct_recv_warn(line, col, method, msg, self->sup->mem->path) != 0)
+        if (tool::diag::ct_recv_warn(srcpos, method, msg, self->sup->mem->path) != 0)
             return self->sup->fail("too many warnings");
         return 0;
     }

@@ -56,6 +56,7 @@ import backend::tir::TModuleTypes::ct_tmember as ct_tmember;
 import backend::tir::TModuleTypes::ct_troot as ct_troot;
 import backend::tir::TModuleTypes::ct_tmark as ct_tmark;
 import backend::tir::TModuleTypes::TModule as TModule;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define CAP_LIMIT 65536
@@ -335,19 +336,19 @@ pub int tmod_new_unit(struct TModule *self, const char *name, const char *ns,
 pub int tmod_unit_add_import(struct TModule *self, int unit, const char *name);
 pub int tmod_unit_add_decl(struct TModule *self, int unit, int decl);
 pub int tmod_new_decl(struct TModule *self, int kind, const char *name,
-                      int file, int line, int col, int unit);
+                      int file, struct Pos srcpos, int unit);
 pub int tmod_decl_add_param(struct TModule *self, int decl, int type);
 pub int tmod_decl_add_trait(struct TModule *self, int decl, int trait);
-pub int tmod_new_expr(struct TModule *self, int kind, int file, int line, int col);
+pub int tmod_new_expr(struct TModule *self, int kind, int file, struct Pos srcpos);
 pub int tmod_expr_add_kid(struct TModule *self, int expr, int kid);
-pub int tmod_new_stmt(struct TModule *self, int kind, int file, int line, int col,
+pub int tmod_new_stmt(struct TModule *self, int kind, int file, struct Pos srcpos,
                       int scope);
 pub int tmod_stmt_add_kid(struct TModule *self, int stmt, int kid);
 pub int tmod_new_scope(struct TModule *self, int parent, int kind);
 pub int tmod_scope_add_var(struct TModule *self, int scope, const char *name,
                            int type, int ownkind, int decl, int is_param);
 pub int tmod_scope_add_cleanup(struct TModule *self, int scope, int kind, int body,
-                               int on_error, int file, int line, int col);
+                               int on_error, int file, struct Pos srcpos);
 pub int tmod_new_inst(struct TModule *self, int tmpl, int unit);
 pub int tmod_inst_add_arg(struct TModule *self, int inst, int type);
 pub int tmod_inst_add_member(struct TModule *self, int inst, int member);
@@ -542,7 +543,7 @@ pub int tmod_unit_add_decl(struct TModule *self, int unit, int decl)
 }
 
 pub int tmod_new_decl(struct TModule *self, int kind, const char *name,
-                      int file, int line, int col, int unit)
+                      int file, struct Pos srcpos, int unit)
 {
     int slot, id;
 
@@ -554,8 +555,8 @@ pub int tmod_new_decl(struct TModule *self, int kind, const char *name,
     self->decls[slot].kind = kind;
     self->decls[slot].name = name ? name : "";
     self->decls[slot].span.file = file;
-    self->decls[slot].span.line = line;
-    self->decls[slot].span.col = col;
+    self->decls[slot].span.line = srcpos.line;
+    self->decls[slot].span.col = srcpos.col;
     self->decls[slot].unit = unit;
     self->ndecls++;
     return id;
@@ -587,7 +588,7 @@ pub int tmod_decl_add_trait(struct TModule *self, int decl, int trait)
     return 0;
 }
 
-pub int tmod_new_expr(struct TModule *self, int kind, int file, int line, int col)
+pub int tmod_new_expr(struct TModule *self, int kind, int file, struct Pos srcpos)
 {
     int slot, id;
 
@@ -598,8 +599,8 @@ pub int tmod_new_expr(struct TModule *self, int kind, int file, int line, int co
     self->exprs[slot].id = id;
     self->exprs[slot].kind = kind;
     self->exprs[slot].span.file = file;
-    self->exprs[slot].span.line = line;
-    self->exprs[slot].span.col = col;
+    self->exprs[slot].span.line = srcpos.line;
+    self->exprs[slot].span.col = srcpos.col;
     self->nexprs++;
     return id;
 }
@@ -617,7 +618,7 @@ pub int tmod_expr_add_kid(struct TModule *self, int expr, int kid)
     return 0;
 }
 
-pub int tmod_new_stmt(struct TModule *self, int kind, int file, int line, int col,
+pub int tmod_new_stmt(struct TModule *self, int kind, int file, struct Pos srcpos,
                       int scope)
 {
     int slot, id;
@@ -629,8 +630,8 @@ pub int tmod_new_stmt(struct TModule *self, int kind, int file, int line, int co
     self->stmts[slot].id = id;
     self->stmts[slot].kind = kind;
     self->stmts[slot].span.file = file;
-    self->stmts[slot].span.line = line;
-    self->stmts[slot].span.col = col;
+    self->stmts[slot].span.line = srcpos.line;
+    self->stmts[slot].span.col = srcpos.col;
     self->stmts[slot].scope = scope;
     self->nstmts++;
     return id;
@@ -696,7 +697,7 @@ pub int tmod_scope_add_var(struct TModule *self, int scope, const char *name,
 }
 
 pub int tmod_scope_add_cleanup(struct TModule *self, int scope, int kind, int body,
-                               int on_error, int file, int line, int col)
+                               int on_error, int file, struct Pos srcpos)
 {
     struct ct_tscope *s;
     int slot, id;
@@ -714,8 +715,8 @@ pub int tmod_scope_add_cleanup(struct TModule *self, int scope, int kind, int bo
     self->cleanups[slot].body = body;
     self->cleanups[slot].on_error = on_error;
     self->cleanups[slot].span.file = file;
-    self->cleanups[slot].span.line = line;
-    self->cleanups[slot].span.col = col;
+    self->cleanups[slot].span.line = srcpos.line;
+    self->cleanups[slot].span.col = srcpos.col;
     self->cleanups[slot].scope = scope;
     self->ncleanups++;
     s->cleanups[s->ncleanups] = id;

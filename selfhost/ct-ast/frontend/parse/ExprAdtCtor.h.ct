@@ -130,21 +130,20 @@ impl ExprAdt for Expr {
             }
         }
         if (adt < 0) {
-            return tool::diag::ct_sem_error(tline, tcol,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                 tool::sh::ct_scratch_fmt("'%s' is not an ADT", rn),
                 self->sup->mem->path);
         }
         v = frontend::sym::ct_adt_variant(adt, vname);
         if (v < 0) {
             adts = frontend::sym::ct_adts(&nadts);
-            return tool::diag::ct_sem_error(vline, vcol, tool::sh::ct_scratch_fmt(
+            return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol), tool::sh::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
                 self->sup->mem->path);
         }
         if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("("))) {
             adts = frontend::sym::ct_adts(&nadts);
-            return tool::diag::ct_sem_error(self->lex->tokline,
-                self->lex->tokstart - self->lex->lstart + 1,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                 tool::sh::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
                 self->sup->mem->path);
@@ -157,7 +156,7 @@ impl ExprAdt for Expr {
         nargs = 0;
         for (a = args; a > 0; a = self->arena->nodes[a].next) nargs++;
         if (nargs != nfields) {
-            return tool::diag::ct_sem_error(tline, tcol, tool::sh::ct_scratch_fmt(
+            return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol), tool::sh::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
                 self->sup->mem->path);
@@ -182,7 +181,7 @@ impl ExprAdt for Expr {
                 if (!self->arg_is_closure(cur)) {
                     int na;
                     if (self->lit_coerce(ft, cur) != 0) return -1;
-                    na = self->binding_convert(cur, ft, aline, acol);
+                    na = self->binding_convert(cur, ft, runtime::text::pos_new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
                         self->arena->nodes[na].next = nx;
@@ -208,7 +207,7 @@ impl ExprAdt for Expr {
             aline = (self->arg_base + k < self->argcap) ? self->arg_line[self->arg_base + k] : tline;
             acol = (self->arg_base + k < self->argcap) ? self->arg_col[self->arg_base + k] : tcol;
             if (self->sup->str_store_warn(a, adts[adt].variants[v].fields[k].type,
-                                          aline, acol) != 0)
+                                          runtime::text::pos_new(aline, acol)) != 0)
                 return -1;
             az = 0;
             aty = self->chk_type_text(a, &az);
@@ -224,7 +223,7 @@ impl ExprAdt for Expr {
             if (rc != 1) continue;
             aline = (self->arg_base + k < self->argcap) ? self->arg_line[self->arg_base + k] : tline;
             acol = (self->arg_base + k < self->argcap) ? self->arg_col[self->arg_base + k] : tcol;
-            return tool::diag::ct_sem_error(aline, acol, tool::sh::ct_scratch_fmt(
+            return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol), tool::sh::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
                 adts[adt].variants[v].fields[k].type, aty), self->sup->mem->path);

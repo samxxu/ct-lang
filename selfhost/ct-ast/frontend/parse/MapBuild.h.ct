@@ -29,6 +29,7 @@ import runtime::text::Intern;
 import frontend::sym::Symbols;
 import tool::diag::Diag;
 import tool::sh::Sh;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define TEXT_LIMIT 65536
@@ -50,7 +51,7 @@ pub trait MapBuildOps {
     int  check_call(char *b, const char *inst);
     int  rewrite_globals(const char *s, const char **out);
     int  parse(int unit);
-    int  parse_binding(int line, int col, int unit);
+    int  parse_binding(struct Pos srcpos, int unit);
 }
 
 /* The tables the mapper fills belong to the parser (they are part of the unit
@@ -650,7 +651,7 @@ impl MapBuildOps for MapBuild {
        it declares no method name, no wrapper and no vtable — the pair itself
        is the lookup key and `from` is only the recipe's binding parameter
        holder. */
-    int parse_binding(int line, int col, int unit)
+    int parse_binding(struct Pos srcpos, int unit)
     {
         /* S1a-0 C2p-4: both sides are read as pool texts, so a 2000-byte host
            type is not refused by the old MAX_TEXT scratch rows. */
@@ -662,8 +663,8 @@ impl MapBuildOps for MapBuild {
         struct MapBind *b;
         int i, k;
 
-        (void)line;
-        (void)col;
+        (void)srcpos.line;
+        (void)srcpos.col;
         self->sup->lex_next();                       /* consume `binding` */
         if (!*self->unit_is_map)
             return self->sup->fail("a map binding is only allowed in a .m.ct unit");
@@ -716,7 +717,7 @@ impl MapBuildOps for MapBuild {
         m->used = 0;
         m->path = runtime::text::ct_intern(self->sup->mem->path);
         if (!m->path) return self->sup->fail("out of memory");
-        m->line = line;
+        m->line = srcpos.line;
         m->unit = unit;
         if (mapb_ensure_binds(self, m, 1) != 0) return -1;
         m->nb = 1;
@@ -734,7 +735,7 @@ impl MapBuildOps for MapBuild {
         b->shadowed = 0;
         b->wrapper = runtime::text::ct_intern("");
         if (!b->wrapper) return self->sup->fail("out of memory");
-        b->line = line;
+        b->line = srcpos.line;
         /* capture the recipe verbatim, exactly like the static `map trait`
            path: it is validated as one call, then expanded at the use site */
         callbuf = mapb_capture(self, &i);
@@ -752,7 +753,7 @@ impl MapBuildOps for MapBuild {
             if ((*self->maps)[k].unit != unit) continue;
             if (strcmp((*self->maps)[k].host_type, src) != 0) continue;
             if (strcmp((*self->maps)[k].bind_dst, dst) != 0) continue;
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(srcpos,
                 tool::sh::ct_scratch_fmt(
                      "duplicate map binding for '%s' -> '%s' (first at %s:%d)",
                      src, dst, (*self->maps)[k].path, (*self->maps)[k].line),
@@ -789,7 +790,7 @@ impl MapBuildOps for MapBuild {
         col = self->lex->tokstart - self->lex->lstart + 1;
         self->sup->lex_next();                       /* consume `map` */
         if (self->lex->tok == T_ID && self->lex->tok_is("binding"))
-            return self->parse_binding(line, col, unit);
+            return self->parse_binding(runtime::text::pos_new(line, col), unit);
         if (!(self->lex->tok == T_ID && self->lex->tok_is("trait")))
             return self->sup->fail("expected 'trait' or 'binding'");
         self->sup->lex_next();
@@ -885,7 +886,7 @@ impl MapBuildOps for MapBuild {
             inst = hostpath;
             icn = hostcn;
             if (is_static && strcmp(self->sym->traits[ti].ns, icn) != 0)
-                return tool::diag::ct_sem_error(line, col,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a static trait for a namespace host must be declared in that namespace",
                     self->sup->mem->path);
         } else if (self->lex->tok == T_ID && self->lex->tok_is("type")) {
@@ -936,7 +937,7 @@ impl MapBuildOps for MapBuild {
            type-host ambiguity check at the call site covers its duplicates.) */
         for (k2 = 0; !is_static && k2 < *self->nmaps; k2++)
             if (strcmp((*self->maps)[k2].prefix, prefix) == 0) {
-                tool::diag::ct_sem_error(line, col,
+                tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
                          tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),

@@ -158,7 +158,7 @@ impl StmtControl for Stmt {
         if (!self->ex->check_mode || *self->ex->check_mode != 2) return 0;
         if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
         if (self->body_has_jump(body)) return 0;
-        return tool::diag::ct_sem_error(line, 0,
+        return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
             "non-void function may not return a value", self->mem->path);
     }
 

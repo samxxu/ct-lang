@@ -1021,7 +1021,7 @@ impl DriverOps for Driver {
             FILE *vs = fopen("vendor/std", "r");
             if (vs) {
                 fclose(vs);
-                if (tool::diag::ct_std_shadow_warn(1, 1,
+                if (tool::diag::ct_std_shadow_warn(runtime::text::pos_new(1, 1),
                         "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                         "vendor/std") != 0)
                     return self->fail("too many warnings");

@@ -47,6 +47,7 @@ import frontend::parse::ExprCallCheck;
 import frontend::parse::ExprClosure;
 import frontend::parse::ExprInstantiate;
 import frontend::parse::ExprTypeParse;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -615,7 +616,7 @@ impl ExprStaticType for Expr {
                 && !(self->lex->tok == T_PUNCT
                      && (self->lex->tok_is("[") || self->lex->tok_is("=")))) {
                 warned = 1;
-                if (tool::diag::ct_slice_warn(dline, dcol,
+                if (tool::diag::ct_slice_warn(runtime::text::pos_new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
                         self->sup->mem->path) != 0)
                     return -1;
@@ -1068,25 +1069,21 @@ impl ExprStaticType for Expr {
                            || self->arena->nodes[at].kind == N_ARROW))
             at = self->arena->nodes[at].a;
         if (k == 1)
-            return tool::diag::ct_sem_error(self->arena->nodes[at].line,
-                                            self->arena->nodes[at].num,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[at].line, self->arena->nodes[at].num),
                                             "a Vec subscript is read-only; use set(i, v)",
                                             self->sup->mem->path);
         if (k == 3)
-            return tool::diag::ct_sem_error(self->arena->nodes[at].line,
-                                            self->arena->nodes[at].num,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[at].line, self->arena->nodes[at].num),
                                             "a custom subscript supports only '='; use set(k, v)",
                                             self->sup->mem->path);
         /* D-034 D7 (stage two): only the plain `=` statement writes through
            the indexed `set`; `+=` / `++` / `--` keep the L52-6 wording that the
            inherent protocol already uses. */
         if (k == 4)
-            return tool::diag::ct_sem_error(self->arena->nodes[at].line,
-                                            self->arena->nodes[at].num,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[at].line, self->arena->nodes[at].num),
                                             "a custom subscript supports only '='; use set(k, v)",
                                             self->sup->mem->path);
-        return tool::diag::ct_sem_error(self->arena->nodes[at].line,
-                                        self->arena->nodes[at].num,
+        return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[at].line, self->arena->nodes[at].num),
                                         "a Map subscript is read-only; use put(k, v)",
                                         self->sup->mem->path);
     }
@@ -1103,12 +1100,10 @@ impl ExprStaticType for Expr {
         /* D-034 D4: `&o[k]` keeps the v0-PH-52 L52-7 wording (the interface
            path only widens the object, not the text). */
         if (k == 3 || k == 4)
-            return tool::diag::ct_sem_error(self->arena->nodes[at].line,
-                                            self->arena->nodes[at].num,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[at].line, self->arena->nodes[at].num),
                                             "cannot take the address of a custom subscript; bind it to a local first",
                                             self->sup->mem->path);
-        return tool::diag::ct_sem_error(self->arena->nodes[at].line,
-                                        self->arena->nodes[at].num,
+        return tool::diag::ct_sem_error(runtime::text::pos_new(self->arena->nodes[at].line, self->arena->nodes[at].num),
                                         "cannot take the address of a container subscript; bind it to a local first",
                                         self->sup->mem->path);
     }
@@ -1203,7 +1198,7 @@ impl ExprStaticType for Expr {
        positioned error. Only arity and return type are judged here; parameter
        spellings are left to C (a typedef alias is not expanded by the parser,
        and a false positive would be worse than the C compiler's own error). */
-    int fnptr_sig_check(const char *formal, int e, int line, int col)
+    int fnptr_sig_check(const char *formal, int e, struct Pos srcpos)
     {
         const char *actual;
         const char *fret;
@@ -1222,7 +1217,7 @@ impl ExprStaticType for Expr {
         fn = fnptr_param_count(fps);
         an = fnptr_param_count(aps);
         if (fn != an)
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(srcpos,
                 runtime::text::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
                     formal, actual), self->sup->mem->path);
@@ -1230,7 +1225,7 @@ impl ExprStaticType for Expr {
         ak = frontend::type::type_key_text(aret);
         if (!fk || !ak) return 0;
         if (strcmp(fk, ak) != 0)
-            return tool::diag::ct_sem_error(line, col,
+            return tool::diag::ct_sem_error(srcpos,
                 runtime::text::ct_internf(
                     "function pointer type mismatch: expected '%s', got '%s': return type differs",
                     formal, actual), self->sup->mem->path);

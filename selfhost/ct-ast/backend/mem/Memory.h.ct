@@ -128,11 +128,11 @@ impl MemoryOps for Memory {
             size_t bl;
             int si, vi, i, zero;
             if (strncmp(tp, "_Atomic(", 8) == 0)
-                return tool::diag::ct_sem_error(line, 1,
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1),
                     "an owned value cannot be atomic: 'own' needs a struct that uses Drop",
                     self->path);
             if (self->arena->nodes[d].text3[0] != 0)
-                return tool::diag::ct_sem_error(line, 1, "'own' does not support arrays", self->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), "'own' does not support arrays", self->path);
             /* The declared base is needed before the initializer test: PH-49
                matches a factory call's return spelling against this struct. */
             if (strncmp(tp, "struct ", 7) == 0) tp += 7;
@@ -161,13 +161,13 @@ impl MemoryOps for Memory {
                     msg = runtime::text::ct_internf(
                         "'own' requires a malloc or calloc initialiser");
                 if (!msg) return self->fail("out of memory");
-                return tool::diag::ct_sem_error(line, 1, msg, self->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, self->path);
             }
             if (si < 0 || !frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) {
                 msg = runtime::text::ct_internf(
                     "struct '%s' does not use trait 'Drop'", base);
                 if (!msg) return self->fail("out of memory");
-                return tool::diag::ct_sem_error(line, 1, msg, self->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, self->path);
             }
             if (zero) {
                 d = self->arena->nodes[d].next;
@@ -189,7 +189,7 @@ impl MemoryOps for Memory {
                     msg = runtime::text::ct_internf(
                         "duplicate 'own' binding for '%s'", name);
                     if (!msg) return self->fail("out of memory");
-                    return tool::diag::ct_sem_error(line, 1, msg, self->path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, self->path);
                 }
             }
             if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop = 1;

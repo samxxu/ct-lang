@@ -22,6 +22,7 @@
 import frontend::sym::SymbolsTypeText;
 import runtime::text::Intern;
 import tool::sh::Sh;
+import runtime::text::Pos;
 
 /* F11 / SEC-08: FNV-1a over a name, shared by the `tindex` and `sindex`
    bucket tables. */
@@ -882,7 +883,7 @@ pub int ct_inst_find(const char *name);
    so its header form is a tag and only pointer use is legal. All-`pub` and
    all-private rows (the `Box` / `Option` / `String` shape) are complete. */
 pub int ct_struct_mixed_vis(struct Symbols *sym, int si);
-pub int ct_inst_add(const char *name, const char *tmpl, int nargs, char **args, char **cargs, int owner, int carried, int line, int col);
+pub int ct_inst_add(const char *name, const char *tmpl, int nargs, char **args, char **cargs, int owner, int carried, struct Pos srcpos);
 /* Phase 29 §2.2: the canonical spelling of one type argument (trim, collapse
    whitespace, glue `*` to the previous token) and the encoded instance name. */
 /* Phase 29 L29-9/L29-11: 1 when `type` is a by-value built-in container
@@ -966,7 +967,7 @@ pub int ct_adt_from_type(const char *spelling);
 /* Create the row for `full`; returns its index, -1 on a cap overflow, -2 when a
    row with that spelling already exists (the caller reports the duplicate). */
 pub int ct_adt_add(const char *name, const char *full, int is_pub, int owner, const char *path, int line);
-pub int ct_adt_add_variant(int adt, const char *name, const char *cname, int line, int col);
+pub int ct_adt_add_variant(int adt, const char *name, const char *cname, struct Pos srcpos);
 pub int ct_adt_add_field(int adt, int v, const char *name, const char *type);
 /* The variant row of `adt` named `name`; -1 when the variant does not exist. */
 pub int ct_adt_variant(int adt, const char *name);
@@ -3701,7 +3702,7 @@ int ct_struct_mixed_vis(struct Symbols *sym, int si)
 
 int ct_inst_add(const char *name, const char *tmpl, int nargs,
                 char **args, char **cargs,
-                int owner, int carried, int line, int col)
+                int owner, int carried, struct Pos srcpos)
 {
     int i, n, k, row;
     struct StructInst *t;
@@ -3743,8 +3744,8 @@ int ct_inst_add(const char *name, const char *tmpl, int nargs,
     }
     t[n].owner = owner;
     t[n].carried = carried;
-    t[n].line = line;
-    t[n].col = col;
+    t[n].line = srcpos.line;
+    t[n].col = srcpos.col;
     t[n].layout_owner = -1;
     g_ninsts++;
     return n;
@@ -4212,7 +4213,7 @@ int ct_adt_has_variant(int adt, const char *name)
     return ct_adt_variant(adt, name) >= 0 ? 1 : 0;
 }
 
-int ct_adt_add_variant(int adt, const char *name, const char *cname, int line, int col)
+int ct_adt_add_variant(int adt, const char *name, const char *cname, struct Pos srcpos)
 {
     int n, v;
     struct Adt *a = ct_adts(&n);
@@ -4228,8 +4229,8 @@ int ct_adt_add_variant(int adt, const char *name, const char *cname, int line, i
     a[adt].variants[v].nfields = 0;
     a[adt].variants[v].fcap = 0;
     a[adt].variants[v].fields = 0;
-    a[adt].variants[v].line = line;
-    a[adt].variants[v].col = col;
+    a[adt].variants[v].line = srcpos.line;
+    a[adt].variants[v].col = srcpos.col;
     a[adt].nvariants++;
     return v;
 }
@@ -4319,8 +4320,7 @@ int ct_adt_inst_add(int tmpl, const char *full, int nargs, char **cargs)
     for (v = 0; v < a[tmpl].nvariants; v++) {
         vrow = ct_adt_add_variant(arow, a[tmpl].variants[v].name,
                                   a[tmpl].variants[v].cname,
-                                  a[tmpl].variants[v].line,
-                                  a[tmpl].variants[v].col);
+                                  runtime::text::pos_new(a[tmpl].variants[v].line, a[tmpl].variants[v].col));
         if (vrow < 0) return -1;
         a = g_adts;
         for (f = 0; f < a[tmpl].variants[v].nfields; f++) {

@@ -16,6 +16,7 @@ import program::MapTable;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import runtime::arena::Arena;
+import runtime::text::Pos;
 
 namespace frontend::parse;
 /* `cur_func` and the call table stay the parser's (the driver reads them back),
@@ -43,9 +44,9 @@ pub trait ExprOps {
        block here is L30-1. */
     int  into_tail(int left, int allow);
 
-    int  into_block(int recv, const char *type, int line, int col);
+    int  into_block(int recv, const char *type, struct Pos srcpos);
 
-    int  into_member_check(int base, const char *fname, int line, int col);
+    int  into_member_check(int base, const char *fname, struct Pos srcpos);
 
     int  parse_bitor(void);
 
@@ -101,7 +102,7 @@ pub trait ExprStaticType {
        or another function pointer, compare arity and return type. Emits a
        positioned diagnostic on a mismatch and returns -1; every undecidable
        shape returns 0. */
-    int fnptr_sig_check(const char *formal, int e, int line, int col);
+    int fnptr_sig_check(const char *formal, int e, struct Pos srcpos);
     const char *peel_ptr_text(const char *ty);
 
     /* `typedef` alias -> the spelling it was declared with (name lookup). */
@@ -175,7 +176,7 @@ pub trait ExprInstantiate {
        `col` are the first type argument's source position (0 when a nested
        registration has no argument list of its own). */
     int  inst_make(const char *tname, int nargs, char **args, char **cargs,
-                   const char **enc_out, int depth, int line, int col);
+                   const char **enc_out, int depth, struct Pos srcpos);
 
     /* Phase 29: a substituted field spelling may itself name an instance
        (`MapEntry<K, V>`); register it so the emitter can print its layout. */
@@ -183,7 +184,7 @@ pub trait ExprInstantiate {
 
     /* Phase 26: register (or reuse) the instance of template `gfi` for the
        concrete type spelling `targ`; returns its index in `sym->ginsts`. */
-    int  generic_instance(int gfi, const char *targ, int line, int col);
+    int  generic_instance(int gfi, const char *targ, struct Pos srcpos);
 
     /* Phase 29: the method node `impl<T> Name<Args>` declares for the receiver
        type `ibase` (a `struct <instance>` spelling), or -1. */
@@ -238,11 +239,11 @@ pub trait ExprClosure {
 
     int  closure_arg_count(int args);
 
-    int  closure_arg_check(int line, int col, const char *callee, int args, int fi);
+    int  closure_arg_check(struct Pos srcpos, const char *callee, int args, int fi);
 
     /* 25.1: the static-recipe counterpart -- a closure actual may only fill a
        `(fn, env)` pair of the host method (L25-1). */
-    int  map_closure_check(int line, int col, int args, int ti, int mi);
+    int  map_closure_check(struct Pos srcpos, int args, int ti, int mi);
 
     int  decl_type_compat(const char *formal, const char *actual);
 
@@ -260,18 +261,18 @@ pub trait ExprClosure {
 pub trait ExprCallCheck {
     int  record_call(const char *callee, int line);
 
-    int  arity_check(int line, int col, const char *callee, int got, int want);
+    int  arity_check(struct Pos srcpos, const char *callee, int got, int want);
 
-    int  map_arity(int line, int col, const char *trait, const char *method, int got);
+    int  map_arity(struct Pos srcpos, const char *trait, const char *method, int got);
 
-    int  argtype_check(int line, int col, const char *callee, int args, int fi, int ti, int mi);
+    int  argtype_check(struct Pos srcpos, const char *callee, int args, int fi, int ti, int mi);
 
     /* SH-60: a static map's actuals are compared with the host trait's
        signature (same rules as 19.2) but a confident mismatch is a hard error,
        not a warning: the recipe splices the actual into the generated call, so
        nothing else can catch it, and `ct check` never sees an imported
        mapping unit. */
-    int  argtype_check_static(int line, int col, const char *callee, int args, int ti, int mi);
+    int  argtype_check_static(struct Pos srcpos, const char *callee, int args, int ti, int mi);
 
     /* 25.1: the silent half of `argtype_check` -- 0 compatible / undecidable,
        1 a confident mismatch written to `msg`. A type host with several
@@ -297,11 +298,11 @@ pub trait ExprSubscript {
        in a subscript diagnostic is quoted whole. */
     const char *custom_index_label_text(const char *bty);
     int  custom_index_method(const char *bty, const char *name, int want,
-                             int line, int col, int writable, int idx_node,
+                             struct Pos srcpos, int writable, int idx_node,
                              int call_node, int defer);
     /* D-028: the write-form decision (1 = set, 2 = borrow write) and the
        C-symbol suffix for an overloaded method. */
-    int  custom_index_write_form(int e, int line, int col);
+    int  custom_index_write_form(int e, struct Pos srcpos);
     const char *custom_index_suffix(const char *bty, int m, int row, int node);
     /* D-034 (I2) / v1-PH-2: an interface value's `o[k]` resolves against the
        TRAIT declaration -- the methods marked `index` -- never the impl. The
@@ -309,14 +310,14 @@ pub trait ExprSubscript {
        frozen D034 text, and `call_node` (when >= 0) receives the vtable slot
        suffix. 0 = resolved, -1 = a diagnostic was emitted. */
     int  iface_index_method(const char *trname, const char *name, int want,
-                            int idx_node, int line, int col, int writable,
+                            int idx_node, struct Pos srcpos, int writable,
                             int call_node);
     /* LANG-31 / D-031: the constant-key fold. Answers a field-access node
        (> 0) when the key is one string literal naming a visible field, 0 when
        the caller must keep the D-028 `get` path, and -1 after a diagnostic
        (`D031-1` ambiguity / `D031-2` unknown field). `writable` is 1 for a
        write / increment target, which never folds. */
-    int  const_key_fold(const char *bty, int recv, int idx, int line, int col,
+    int  const_key_fold(const char *bty, int recv, int idx, struct Pos srcpos,
                         int writable);
 }
 
@@ -325,10 +326,10 @@ pub trait ExprSubscript {
    the two builders allocate `N_OPT` and emit the frozen L53 diagnostics. */
 pub trait ExprOptional {
     int  opt_suffix_kind(void);
-    int  opt_field(int recv, const char *fname, int line, int col);
-    int  opt_subscript(int recv, int idx, int line, int col);
-    int  opt_lvalue_check(int n, int line, int col);
-    int  opt_result_ok(const char *ty, int subscript, int line, int col);
+    int  opt_field(int recv, const char *fname, struct Pos srcpos);
+    int  opt_subscript(int recv, int idx, struct Pos srcpos);
+    int  opt_lvalue_check(int n, struct Pos srcpos);
+    int  opt_result_ok(const char *ty, int subscript, struct Pos srcpos);
 }
 
 /* Phase 32: the opt-in `--types` gate. Its own trait because `ExprOps` already
@@ -341,7 +342,7 @@ pub trait ExprNew {
     int  new_ahead(void);
     int  parse_new_expr(void);
     int  Box_member_deref(int recv, int arrow, const char *fname,
-                          int line, int col, int *out);
+                          struct Pos srcpos, int *out);
 }
 
 /* Phase 84: `Type.Variant(args)` construction. Its own small trait because
@@ -358,7 +359,7 @@ pub trait ExprAdt {
    not a dataflow analysis. The generated C is untouched. The helper lives in
    its own small trait because `ExprOps` is at MAX_METHODS. */
 pub trait ExprRecvMut {
-    int  recv_mut_check(int recv, const char *rtype, int is_mut, int line, int col,
+    int  recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
                         const char *method);
 }
 
@@ -389,14 +390,14 @@ pub trait ExprTypes {
        *field* (`o.add(...)`) and a pointer-expression callee (`(*p)(...)`);
        silent when the spelling is not a function pointer. */
     int  chk_callptr_args(const char *ftype, const char *callee, int args,
-                          int line, int col);
+                          struct Pos srcpos);
     /* SH-115: a struct's brace initializer is judged item by item when one
        item is exactly one literal, so `struct P p = { .x = "s" }` produces the
        same `initializer:` finding as `int x = "s"`. Non-literal items are
        left to C -- no expression is re-parsed and no false positive is
        possible. Local, file-scope, compound-literal and `new T { ... }`
        initializers share it. */
-    int  chk_brace_init(const char *type, const char *raw, int line, int col);
+    int  chk_brace_init(const char *type, const char *raw, struct Pos srcpos);
     /* PH-79 fix SH-100: an array value where a `T[]` is expected becomes a
        view node (`N_SLICE_RANGE` aux 3). `n` is returned unchanged when it is
        already a slice, is not an array, or is a `T a[]` parameter (decayed to
@@ -429,7 +430,7 @@ pub trait ExprTry {
 }
 
 pub trait ExprBinding {
-    int  binding_convert(int expr, const char *target, int line, int col);
+    int  binding_convert(int expr, const char *target, struct Pos srcpos);
 }
 
 pub struct Expr {

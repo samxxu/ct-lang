@@ -37,6 +37,7 @@ import frontend::parse::ExprPure;
 import frontend::parse::ExprCore;
 import frontend::parse::ExprAdtCtor;
 import frontend::parse::ExprNewObject;
+import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -416,7 +417,7 @@ fail:
 
 static int ci_emit_failure(struct Expr *self, int code, const char *bty,
                            const char *name, int want, int writable,
-                           int idx_node, int line, int col)
+                           int idx_node, struct Pos srcpos)
 {
     const char *label, *msg, *cands, *actual;
     const char *path = self->sup->mem->path;
@@ -481,7 +482,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
                 "type '%s' has no subscript: declare 'V get(K)' in impl %s",
                 label, label);
     }
-    return tool::diag::ct_sem_error(line, col, msg, path);
+    return tool::diag::ct_sem_error(srcpos, msg, path);
 }
 
 
@@ -609,7 +610,7 @@ impl ExprSubscript for Expr {
        `call_node` receives the D-028 C-symbol suffix. Returns the method node
        on success; a diagnostic has already been emitted on failure. */
     int custom_index_method(const char *bty, const char *name, int want,
-                            int line, int col, int writable, int idx_node,
+                            struct Pos srcpos, int writable, int idx_node,
                             int call_node, int defer)
     {
         int m, row, inode, code;
@@ -632,7 +633,7 @@ impl ExprSubscript for Expr {
             return m;
         }
         return ci_emit_failure(self, code, bty, name, want, writable,
-                               idx_node, line, col);
+                               idx_node, srcpos);
     }
 
     /* D-034 (I2) / v1-PH-2: the interface-value subscript. The receiver's
@@ -646,7 +647,7 @@ impl ExprSubscript for Expr {
        node; the node itself is the explicit `o.get(k)` shape, so the emitter
        needs no interface branch of its own. */
     int iface_index_method(const char *trname, const char *name, int want,
-                           int idx_node, int line, int col, int writable,
+                           int idx_node, struct Pos srcpos, int writable,
                            int call_node)
     {
         int ti, j, nidx = 0, nfit = 0, match = -1, nmatch = 0, zero = 0;
@@ -675,7 +676,7 @@ impl ExprSubscript for Expr {
                 msg = tool::sh::ct_scratch_fmt(
                     "trait '%s' declares no indexed get; 'o[k]' is not available",
                     label);
-            return tool::diag::ct_sem_error(line, col, msg, self->sup->mem->path);
+            return tool::diag::ct_sem_error(srcpos, msg, self->sup->mem->path);
         }
         /* The existing L52-4 arity wording, with the interface as its type. */
         if (nfit == 0) {
@@ -687,14 +688,14 @@ impl ExprSubscript for Expr {
                 msg = tool::sh::ct_scratch_fmt(
                     "type '%s' has no subscript: 'get' must take 1 parameter",
                     label);
-            return tool::diag::ct_sem_error(line, col, msg, self->sup->mem->path);
+            return tool::diag::ct_sem_error(srcpos, msg, self->sup->mem->path);
         }
         actual = idx_node >= 0 ? self->chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = tool::sh::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
                 label);
-            return tool::diag::ct_sem_error(line, col, msg, self->sup->mem->path);
+            return tool::diag::ct_sem_error(srcpos, msg, self->sup->mem->path);
         }
         ak = frontend::type::type_key_text(actual);
         if (!ak) return self->sup->fail("out of memory");
@@ -737,7 +738,7 @@ impl ExprSubscript for Expr {
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
             }
-            return tool::diag::ct_sem_error(line, col, msg, self->sup->mem->path);
+            return tool::diag::ct_sem_error(srcpos, msg, self->sup->mem->path);
         }
         if (nmatch > 1) {
             /* The declaration-side D034-5 check makes this unreachable for a
@@ -745,7 +746,7 @@ impl ExprSubscript for Expr {
             msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 label, name, self->sym->traits[ti].m[match].type_at(0));
-            return tool::diag::ct_sem_error(line, col, msg, self->sup->mem->path);
+            return tool::diag::ct_sem_error(srcpos, msg, self->sup->mem->path);
         }
         if (call_node >= 0 && call_node < self->arena->nnode) {
             const char *suf = ct_trait_slot_suffix(ti, match);
@@ -763,7 +764,7 @@ oom:
        `get` answers `V *`, so the caller rewrites to `*x[k] = v`; a failure
        emits the canonical diagnostic and answers -1. The C-symbol suffix is
        stored on `e` in both success cases. */
-    int custom_index_write_form(int e, int line, int col)
+    int custom_index_write_form(int e, struct Pos srcpos)
     {
         const char *bty;
         const char *suf;
@@ -791,7 +792,7 @@ oom:
         }
         /* The set-side probe owns the wording: no set at all stays L52-2,
            a set whose key type differs is the new no-match text. */
-        return ci_emit_failure(self, code, bty, "set", 2, 1, idx, line, col);
+        return ci_emit_failure(self, code, bty, "set", 2, 1, idx, srcpos);
     }
 
     /* D-028 §1.3: the C-symbol suffix for the chosen method. The first
@@ -834,7 +835,7 @@ fail:
        diagnostic (the field equivalent of L52-1). The fold is a plain
        `N_MEMBER`, so TIR (`TK_FIELD`) / LIR (`LE_FIELD`) and the AST emitter
        all inherit the ordinary field path: no `get`, no temporary. */
-    int const_key_fold(const char *bty, int recv, int idx, int line, int col,
+    int const_key_fold(const char *bty, int recv, int idx, struct Pos srcpos,
                        int writable)
     {
         const char *lit, *fname, *base, *actual, *label, *msg;
@@ -868,7 +869,7 @@ fail:
            any other by-value use of the opaque type, not an `cc` incomplete
            type. A complete-layout type and a plain forward declaration fall
            through unchanged (the latter keeps the L52-1 wording below). */
-        if (self->sup->opaque_value_check(bty, line, col) != 0) return -1;
+        if (self->sup->opaque_value_check(bty, srcpos) != 0) return -1;
         si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0) return 0;
         /* A forward declaration has no field rows yet; leave it to the
@@ -894,15 +895,15 @@ fail:
                 msg = tool::sh::ct_scratch_fmt(
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",
                     label, fname, actual, fname);
-                return tool::diag::ct_sem_error(line, col, msg,
+                return tool::diag::ct_sem_error(srcpos, msg,
                                                 self->sup->mem->path);
             }
             m = self->sup->new_node(N_MEMBER);
             if (m < 0) return -1;
             self->arena->nodes[m].a = recv;
             self->arena->nodes[m].text2 = fname;
-            self->arena->nodes[m].line = line;
-            self->arena->nodes[m].num = col;
+            self->arena->nodes[m].line = srcpos.line;
+            self->arena->nodes[m].num = srcpos.col;
             return m;
         }
         /* Field miss: any `get` declaration keeps the D-028 wording (its
@@ -921,7 +922,7 @@ fail:
             msg = tool::sh::ct_scratch_fmt(
                 "type '%s' has no field '%s'", label, fname);
         }
-        return tool::diag::ct_sem_error(line, col, msg, self->sup->mem->path);
+        return tool::diag::ct_sem_error(srcpos, msg, self->sup->mem->path);
     }
 
 }

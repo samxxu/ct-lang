@@ -31,6 +31,7 @@ import frontend::sym::SymbolsTypeText;
 import backend::emit::EmitterCore;
 import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
+import runtime::arena::Arena;
 
 namespace backend::emit;
 

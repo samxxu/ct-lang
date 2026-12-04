@@ -41,6 +41,7 @@ import backend::lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
 import backend::lir::LModuleTypes::ct_lscope as ct_lscope;
 import backend::lir::LModuleTypes::ct_lexpr as ct_lexpr;
 import backend::lir::LModuleTypes::LModule as LModule;
+import runtime::text::Pos;
 
 /* mirrors of TModule.h.ct; test/ir/run.sh compares both unit blocks */
 #define TK_ADDR              7
@@ -131,7 +132,7 @@ pub void ct_lir_verify_set_quiet(int quiet)
     g_lir_quiet = quiet ? 1 : 0;
 }
 
-static void vfail(struct TModule *m, int file, int line, int col,
+static void vfail(struct TModule *m, int file, struct Pos srcpos,
                   const char *code, const char *msg)
 {
     const char *path;
@@ -139,7 +140,7 @@ static void vfail(struct TModule *m, int file, int line, int col,
     path = "?";
     if (file > 0 && file <= m->nfiles) path = m->files[file - 1];
     if (!g_verifier_quiet)
-        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, line, col, msg, code);
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     g_verifier.errors++;
 }
 
@@ -157,28 +158,25 @@ static int v_check_types(struct TModule *m, struct ct_tmark *mark)
 
     for (i = mark->nexprs; i < m->nexprs; i++) {
         if (m->exprs[i].type <= 0) {
-            vfail(m, m->exprs[i].span.file, m->exprs[i].span.line,
-                  m->exprs[i].span.col, "E-IR-101",
+            vfail(m, m->exprs[i].span.file, runtime::text::pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101",
                   "TIR expression has no type id");
             continue;
         }
         if (m->exprs[i].type > m->ntypes) {
-            vfail(m, m->exprs[i].span.file, m->exprs[i].span.line,
-                  m->exprs[i].span.col, "E-IR-101",
+            vfail(m, m->exprs[i].span.file, runtime::text::pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101",
                   "TIR expression names an unknown type id");
         }
     }
     for (i = mark->ndecls; i < m->ndecls; i++) {
         if (m->decls[i].type <= 0 && m->decls[i].kind != TD_TRAIT) {
-            vfail(m, m->decls[i].span.file, m->decls[i].span.line,
-                  m->decls[i].span.col, "E-IR-101",
+            vfail(m, m->decls[i].span.file, runtime::text::pos_new(m->decls[i].span.line, m->decls[i].span.col), "E-IR-101",
                   "TIR declaration has no type id");
         }
     }
     for (i = mark->ntypes; i < m->ntypes; i++) {
         if (m->types[i].free_param && m->types[i].used_concrete
             && m->types[i].inst == 0) {
-            vfail(m, 0, 0, 0, "E-IR-101",
+            vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-101",
                   runtime::text::ct_internf(
                       "type '%s' keeps a free type parameter outside a template",
                       m->types[i].cspell));
@@ -202,7 +200,7 @@ static int v_check_value_class(struct TModule *m, struct ct_tmark *mark)
         kid = e->kids[0];
         if (kid <= 0 || kid > m->nexprs) continue;
         if (m->exprs[kid - 1].vclass == VC_PLACE) continue;
-        vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-102",
+        vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-102",
               e->kind == TK_ASSIGN
                   ? "assignment target is not a place"
                   : "value-class requirement violated (place expected)");
@@ -221,7 +219,7 @@ static int v_check_targets(struct TModule *m, struct ct_tmark *mark)
         e = &m->exprs[i];
         if (e->kind != TK_CALL && e->kind != TK_INTRINSIC) continue;
         if (e->target_kind == RT_NONE) {
-            vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103",
+            vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
                   "call has no resolved target");
             continue;
         }
@@ -229,28 +227,28 @@ static int v_check_targets(struct TModule *m, struct ct_tmark *mark)
             int slot;
             slot = e->target_b;
             if (v_decl_kind(m, e->target_a) != TD_TRAIT) {
-                vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103",
+                vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
                       "virtual target is not a trait");
             } else if (slot < 0
                        || slot >= backend::tir::tmod_member_count(m, e->target_a)) {
-                vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103",
+                vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
                       "virtual slot does not belong to the receiver trait");
             }
         } else if (e->target_kind == RT_DIRECT) {
             int k;
             k = v_decl_kind(m, e->target_a);
             if (k != TD_FUNC && k != TD_STRUCT) {
-                vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103",
+                vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
                       "direct target is not a declaration");
             }
         } else if (e->target_kind == RT_RECIPE) {
             if (!e->target_key || !e->target_key[0]) {
-                vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103",
+                vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
                       "recipe target has no key");
             }
         } else if (e->target_kind == RT_INDIRECT) {
             if (e->target_a <= 0) {
-                vfail(m, e->span.file, e->span.line, e->span.col, "E-IR-103",
+                vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
                       "indirect target has no callee type");
             }
         }
@@ -269,23 +267,23 @@ static int v_check_instances(struct TModule *m, struct ct_tmark *mark)
         kind = v_decl_kind(m, m->insts[i].tmpl);
         if (kind != TD_FUNC && kind != TD_STRUCT) {
             vfail(m, m->insts[i].unit > 0 && m->insts[i].unit <= m->nunits
-                      ? 0 : 0, 0, 0, "E-IR-104",
+                      ? 0 : 0, runtime::text::pos_new(0, 0), "E-IR-104",
                   "instance has no open template");
             continue;
         }
         if (kind == TD_FUNC && m->insts[i].nargs <= 0) {
-            vfail(m, 0, 0, 0, "E-IR-104",
+            vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-104",
                   "instance has no concrete argument");
         }
     }
     if (m->graph.nnodes > 0) {
         rc = backend::tir::tgraph_has_cycle(&m->graph, TE_INSTANTIATE);
         if (rc < 0) {
-            vfail(m, 0, 0, 0, "E-IR-104", "cannot allocate the instance-cycle mark");
+            vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
         }
         if (rc != 0)
-            vfail(m, 0, 0, 0, "E-IR-104", "instance closure contains a cycle");
+            vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-104", "instance closure contains a cycle");
     }
     return 0;
 }
@@ -338,7 +336,7 @@ pub struct lir_expect {
 
 static int g_lir_errors;
 
-static void lfail(struct LModule *l, int file, int line, int col,
+static void lfail(struct LModule *l, int file, struct Pos srcpos,
                   const char *code, const char *msg)
 {
     struct TModule *m;
@@ -349,7 +347,7 @@ static void lfail(struct LModule *l, int file, int line, int col,
     path = "?";
     if (m && file > 0 && file <= m->nfiles) path = m->files[file - 1];
     if (!g_lir_quiet)
-        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, line, col, msg, code);
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     g_lir_errors++;
 }
 
@@ -365,11 +363,11 @@ static int lver_scope_parent(struct LModule *l, int scope)
     return l->scopes[scope - 1].parent;
 }
 
-static int lver_active(struct ct_lcleanup *c, int line, int col, int all)
+static int lver_active(struct ct_lcleanup *c, struct Pos srcpos, int all)
 {
     if (all) return 1;
-    if (c->span.line < line) return 1;
-    if (c->span.line == line && c->span.col <= col) return 1;
+    if (c->span.line < srcpos.line) return 1;
+    if (c->span.line == srcpos.line && c->span.col <= srcpos.col) return 1;
     return 0;
 }
 
@@ -399,7 +397,7 @@ static int lver_chain(struct LModule *l, int scope, int stop_scope, int stop_kin
    `autodrop_append` already stores release / handback in reverse declaration
    order, so reversing again would flip them. */
 static int lver_expect(struct LModule *l, int *chain, int nchain, int edge,
-                       int all, int line, int col, struct lir_expect *out,
+                       int all, struct Pos srcpos, struct lir_expect *out,
                        int *nout)
 {
     int n = 0, ci, k;
@@ -410,7 +408,7 @@ static int lver_expect(struct LModule *l, int *chain, int nchain, int edge,
             struct ct_lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
             if (c->kind != CL_DEFER && c->kind != CL_ERRDEFER) continue;
             if (edge == 0 && c->on_error) continue;
-            if (!lver_active(c, line, col, all)) continue;
+            if (!lver_active(c, srcpos, all)) continue;
             if (n >= LEXP_MAX) return -1;
             out[n].kind = c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN : LS_DEFER_RUN;
             out[n].origin = c->id;
@@ -423,7 +421,7 @@ static int lver_expect(struct LModule *l, int *chain, int nchain, int edge,
             struct ct_lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
-            if (!lver_active(c, line, col, all)) continue;
+            if (!lver_active(c, srcpos, all)) continue;
             if (n >= LEXP_MAX) return -1;
             out[n].kind = LS_DROP;
             out[n].origin = c->id;
@@ -435,14 +433,14 @@ static int lver_expect(struct LModule *l, int *chain, int nchain, int edge,
 }
 
 static int lver_cmp(struct LModule *l, struct lir_expect *exp, int nexp,
-                    int *ids, int nids, int file, int line, int col)
+                    int *ids, int nids, int file, struct Pos srcpos)
 {
     int i, j = 0;
 
     for (i = 0; i < nids; i++) {
         struct ct_lstmt *s;
         if (ids[i] <= 0 || ids[i] > l->nstmts) {
-            lfail(l, file, line, col, "E-IR-106",
+            lfail(l, file, srcpos, "E-IR-106",
                   "a cleanup set names no statement");
             return 1;
         }
@@ -450,19 +448,19 @@ static int lver_cmp(struct LModule *l, struct lir_expect *exp, int nexp,
         if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
             && s->kind != LS_DROP) continue;
         if (j >= nexp) {
-            lfail(l, file, line, col, "E-IR-106",
+            lfail(l, file, srcpos, "E-IR-106",
                   "a cleanup statement is not in the recomputed exit set");
             return 1;
         }
         if (exp[j].kind != s->kind || exp[j].origin != s->origin) {
-            lfail(l, file, line, col, "E-IR-106",
+            lfail(l, file, srcpos, "E-IR-106",
                   "the cleanup set does not match the recomputed exit order");
             return 1;
         }
         j++;
     }
     if (j != nexp) {
-        lfail(l, file, line, col, "E-IR-106",
+        lfail(l, file, srcpos, "E-IR-106",
               "the cleanup set is missing an entry");
         return 1;
     }
@@ -471,7 +469,7 @@ static int lver_cmp(struct LModule *l, struct lir_expect *exp, int nexp,
 
 /* V7: errdefer runs on error edges only, and no exit repeats an entry. */
 static int lver_v7_set(struct LModule *l, int *ids, int nids, int error_edge,
-                       int file, int line, int col)
+                       int file, struct Pos srcpos)
 {
     int i, j;
 
@@ -480,7 +478,7 @@ static int lver_v7_set(struct LModule *l, int *ids, int nids, int error_edge,
         if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
         s = &l->stmts[ids[i] - 1];
         if (s->kind == LS_ERRDEFER_RUN && !error_edge) {
-            lfail(l, file, line, col, "E-IR-107",
+            lfail(l, file, srcpos, "E-IR-107",
                   "an errdefer runs on a normal exit");
         }
         if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
@@ -490,7 +488,7 @@ static int lver_v7_set(struct LModule *l, int *ids, int nids, int error_edge,
             if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
             p = &l->stmts[ids[j] - 1];
             if (p->kind == s->kind && p->origin == s->origin) {
-                lfail(l, file, line, col, "E-IR-107",
+                lfail(l, file, srcpos, "E-IR-107",
                       "the exit repeats a cleanup entry");
                 break;
             }
@@ -537,7 +535,7 @@ static const char *lver_drop_object(struct LModule *l, struct ct_lstmt *s)
 /* V8: an object is dropped at most once per exit, and only a declared
    object is dropped. (Move-after-use stays on the AST path for S2.) */
 static int lver_v8_set(struct LModule *l, struct ct_lfunc *f, int *ids, int nids,
-                       int file, int line, int col)
+                       int file, struct Pos srcpos)
 {
     int i, j;
 
@@ -547,7 +545,7 @@ static int lver_v8_set(struct LModule *l, struct ct_lfunc *f, int *ids, int nids
         s = &l->stmts[ids[i] - 1];
         if (s->kind != LS_DROP) continue;
         if (!lver_declared(l, f, lver_drop_object(l, s))) {
-            lfail(l, file, line, col, "E-IR-108",
+            lfail(l, file, srcpos, "E-IR-108",
                   "a drop names an object that is not declared here");
         }
         for (j = 0; j < i; j++) {
@@ -556,7 +554,7 @@ static int lver_v8_set(struct LModule *l, struct ct_lfunc *f, int *ids, int nids
             p = &l->stmts[ids[j] - 1];
             if (p->kind == LS_DROP
                 && strcmp(lver_drop_object(l, p), lver_drop_object(l, s)) == 0) {
-                lfail(l, file, line, col, "E-IR-108",
+                lfail(l, file, srcpos, "E-IR-108",
                       "the exit drops the same object twice");
                 break;
             }
@@ -615,12 +613,12 @@ static int lver_v5(struct LModule *l)
     for (i = 0; i < l->ntemps; i++) {
         struct ct_ltemp *t = &l->temps[i];
         if (!lver_tmp_prefix_ok(t->name)) {
-            lfail(l, 0, 0, 0, "E-IR-105",
+            lfail(l, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "a temporary does not use a compiler prefix");
             continue;
         }
         if (t->decl_block <= 0 || t->decl_block > l->nblocks) {
-            lfail(l, 0, 0, 0, "E-IR-105",
+            lfail(l, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "a temporary is declared outside every block");
             continue;
         }
@@ -632,7 +630,7 @@ static int lver_v5(struct LModule *l)
             int fi2 = lver_temp_func(l, t->decl_block);
             if (l->temps[j].name && t->name && fj == fi2
                 && strcmp(l->temps[j].name, t->name) == 0) {
-                lfail(l, 0, 0, 0, "E-IR-105",
+                lfail(l, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                       "two temporaries share one name");
                 break;
             }
@@ -647,10 +645,10 @@ static int lver_v5(struct LModule *l)
             b = &l->blocks[f->blocks[j] - 1];
             if (b->ret_temp <= 0) continue;
             if (b->ret_temp > l->ntemps) {
-                lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-105",
+                lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-105",
                       "a return names a temporary that does not exist");
             } else if (l->temps[b->ret_temp - 1].decl_block != b->id) {
-                lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-105",
+                lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-105",
                       "a temporary is used outside its declaring block");
             }
         }
@@ -676,13 +674,13 @@ static int lver_v9(struct LModule *l)
                  || b->term == LT_JUMP || b->term == LT_CONDJUMP
                  || b->term == LT_SWITCH || b->term == LT_GOTO;
         if (!legal) {
-            lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-109",
+            lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-109",
                   "block has an illegal terminator");
             continue;
         }
         if ((b->term == LT_JUMP || b->term == LT_GOTO || b->term == LT_SWITCH)
             && (b->term_target <= 0 || b->term_target > l->nblocks)) {
-            lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-109",
+            lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-109",
                   "terminator jumps to a block that does not exist");
         }
     }
@@ -696,7 +694,7 @@ static int lver_v9(struct LModule *l)
             if (b->term == LT_RETURN && b->ret_expr > 0 && f->ret > 0
                 && !b->term_err
                 && strcmp(backend::lir::lmod_cspell(l, f->ret), "void") == 0) {
-                lfail(l, b->span.file, b->span.line, b->span.col, "E-IR-109",
+                lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-109",
                       "a void function returns a value");
             }
             for (k = 0; k < b->nstmts; k++) {
@@ -705,12 +703,12 @@ static int lver_v9(struct LModule *l)
                 s = &l->stmts[b->stmts[k] - 1];
                 if (s->kind != LS_JUMP) continue;
                 if (s->target <= 0 || s->target > l->nblocks) {
-                    lfail(l, s->span.file, s->span.line, s->span.col,
+                    lfail(l, s->span.file, runtime::text::pos_new(s->span.line, s->span.col),
                           "E-IR-109", "jump target block does not exist");
                 } else if (!lver_loop_kind(l->blocks[s->target - 1].kind)
                            && !(l->blocks[s->target - 1].kind == LB_SWITCH
                                 && s->aux == LJ_BREAK)) {
-                    lfail(l, s->span.file, s->span.line, s->span.col,
+                    lfail(l, s->span.file, runtime::text::pos_new(s->span.line, s->span.col),
                           "E-IR-109", "break/continue targets a non-loop block");
                 }
             }
@@ -729,18 +727,18 @@ static int lver_v10(struct LModule *l)
     for (i = 0; i < l->nrawcs; i++) {
         struct ct_lrawc *r = &l->rawcs[i];
         if (!r->text || !r->text[0]) {
-            lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110",
+            lfail(l, r->span.file, runtime::text::pos_new(r->span.line, r->span.col), "E-IR-110",
                   "raw C row is empty");
             continue;
         }
         if (r->origin != LR_INCLUDE && r->origin != LR_RECIPE
             && r->origin != LR_INTRINSIC) {
-            lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110",
+            lfail(l, r->span.file, runtime::text::pos_new(r->span.line, r->span.col), "E-IR-110",
                   "raw C row has an unknown origin");
             continue;
         }
         if (!r->trusted && strstr(r->text, "_ct_")) {
-            lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110",
+            lfail(l, r->span.file, runtime::text::pos_new(r->span.line, r->span.col), "E-IR-110",
                   "untrusted raw C names a compiler-local helper");
         }
     }
@@ -775,7 +773,7 @@ static void lver_fault(struct LModule *l, const char *key)
             int blk, sid;
             if (b->ntail == 0 && b->ntermc == 0) continue;
             blk = backend::lir::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
-            sid = backend::lir::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, 0, 0);
+            sid = backend::lir::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, runtime::text::pos_new(0, 0));
             if (blk <= 0 || sid <= 0) return;
             l->stmts[sid - 1].body_blk = blk;
             l->stmts[sid - 1].origin = c->id;
@@ -842,7 +840,7 @@ static void lver_fault(struct LModule *l, const char *key)
                 }
             if (!name) continue;
             for (j = 0; j < 2; j++) {
-                int sid = backend::lir::lmod_new_stmt(l, LS_DROP, 0, 0, 0);
+                int sid = backend::lir::lmod_new_stmt(l, LS_DROP, 0, runtime::text::pos_new(0, 0));
                 if (sid <= 0) return;
                 l->stmts[sid - 1].name = name;
                 backend::lir::lmod_block_add_tail(l, f->root, sid);
@@ -866,28 +864,27 @@ static void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
        block that ends in a `return` has already run every scope cleanup on
        the return edge (CQ-3, SH-132), so its closing-brace tail is empty. */
     chain[0] = b->scope;
-    if (lver_expect(l, chain, 1, 0, 1, 0, 0, exp, &nexp) == 0) {
+    if (lver_expect(l, chain, 1, 0, 1, runtime::text::pos_new(0, 0), exp, &nexp) == 0) {
         if (b->term == LT_RETURN || b->term == LT_JUMP || b->term == LT_GOTO)
             nexp = 0;
         lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail,
-                 b->span.file, b->span.line, b->span.col);
+                 b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
         lver_v7_set(l, b->tail_cleanups, b->ntail, 0,
-                    b->span.file, b->span.line, b->span.col);
+                    b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
         lver_v8_set(l, f, b->tail_cleanups, b->ntail,
-                    b->span.file, b->span.line, b->span.col);
+                    b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
     }
     if (b->term == LT_RETURN) {
         nchain = 0;
         lver_chain(l, b->scope, 0, SC_FUNC, chain, &nchain);
         nexp = 0;
-        if (lver_expect(l, chain, nchain, b->term_err, 0, b->span.line,
-                        b->span.col, exp, &nexp) == 0) {
+        if (lver_expect(l, chain, nchain, b->term_err, 0, runtime::text::pos_new(b->span.line, b->span.col), exp, &nexp) == 0) {
             lver_cmp(l, exp, nexp, b->term_cleanups, b->ntermc,
-                     b->span.file, b->span.line, b->span.col);
+                     b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
             lver_v7_set(l, b->term_cleanups, b->ntermc, b->term_err,
-                        b->span.file, b->span.line, b->span.col);
+                        b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
             lver_v8_set(l, f, b->term_cleanups, b->ntermc,
-                        b->span.file, b->span.line, b->span.col);
+                        b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
         }
     }
     for (i = 0; i < b->nstmts; i++) {
@@ -906,14 +903,13 @@ static void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
         else
             lver_chain(l, target_scope, 0, SC_FUNC, chain, &nchain);
         nexp = 0;
-        if (lver_expect(l, chain, nchain, s->err_edge, 0, s->span.line,
-                        s->span.col, exp, &nexp) == 0) {
+        if (lver_expect(l, chain, nchain, s->err_edge, 0, runtime::text::pos_new(s->span.line, s->span.col), exp, &nexp) == 0) {
             lver_cmp(l, exp, nexp, s->cleanups, s->ncleanups,
-                     s->span.file, s->span.line, s->span.col);
+                     s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
             lver_v7_set(l, s->cleanups, s->ncleanups, s->err_edge,
-                        s->span.file, s->span.line, s->span.col);
+                        s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
             lver_v8_set(l, f, s->cleanups, s->ncleanups,
-                        s->span.file, s->span.line, s->span.col);
+                        s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
         }
     }
 }
@@ -934,7 +930,7 @@ static int lver_argtemp(void)
     {
         const char *fault = getenv("CT_ARGTEMP_FAULT");
         if (fault && fault[0] && ar->nargtemp > 0) {
-            lfail(0, 0, 0, 0, "E-IR-105",
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             return 0;
         }
@@ -945,25 +941,25 @@ static int lver_argtemp(void)
         if (a->call <= 0 || a->call >= ar->nnode
             || (ar->nodes[a->call].kind != N_CALL
                 && ar->nodes[a->call].kind != N_MCALL)) {
-            lfail(0, 0, 0, 0, "E-IR-105",
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary does not name a call node");
             continue;
         }
         if (a->actual <= 0 || a->actual >= ar->nnode
             || a->temp <= 0 || a->temp >= ar->nnode
             || ar->nodes[a->temp].kind != N_VAR) {
-            lfail(0, 0, 0, 0, "E-IR-105",
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary is not a declared temporary");
             continue;
         }
         nm = ar->nodes[a->temp].text2;
         if (!nm || strncmp(nm, "_ct_argtmp", 10) != 0) {
-            lfail(0, 0, 0, 0, "E-IR-105",
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary does not use the compiler prefix");
             continue;
         }
         if (!a->type || !a->type[0] || !a->ret) {
-            lfail(0, 0, 0, 0, "E-IR-105",
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             continue;
         }
@@ -971,7 +967,7 @@ static int lver_argtemp(void)
             if (ar->argtemp[j].temp > 0 && ar->argtemp[j].temp < ar->nnode
                 && ar->nodes[ar->argtemp[j].temp].text2
                 && strcmp(ar->nodes[ar->argtemp[j].temp].text2, nm) == 0) {
-                lfail(0, 0, 0, 0, "E-IR-105",
+                lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;
             }

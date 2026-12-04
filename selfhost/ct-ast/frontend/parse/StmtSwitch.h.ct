@@ -264,7 +264,7 @@ impl StmtSwitch for Stmt {
                             for (ci = 0; ci < ncase; ci++)
                                 if (lo <= case_hi[ci] && hi >= case_lo[ci])
                                     return tool::diag::ct_sem_error(
-                                        lab_line, lab_col,
+                                        runtime::text::pos_new(lab_line, lab_col),
                                         "duplicate case value", self->mem->path);
                             if (ncase < 64) {
                                 case_lo[ncase] = lo;
@@ -478,12 +478,10 @@ impl StmtSwitch for Stmt {
         (void)self;
 
         if (self->in_errdefer)
-            return tool::diag::ct_sem_error(self->lex->tokline,
-                self->lex->tokstart - self->lex->lstart + 1,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                 "an errdefer block cannot transfer control", self->mem->path);
         if (self->in_defer)
-            return tool::diag::ct_sem_error(self->lex->tokline,
-                self->lex->tokstart - self->lex->lstart + 1,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->lex->tokline, self->lex->tokstart - self->lex->lstart + 1),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_GOTO);
         if (s < 0) return -1;
