@@ -65,9 +65,9 @@ int main(void)
     /* The shipped emitter namespaces the global (`backend_emit_g_emit`); the
      * L2-era spelling `g_emit` no longer exists in the frozen seed's C. */
     em = backend_emit_g_emit;
-    em.arena = &arena;
-    em.out = tmpfile();
-    if (!em.out) {
+    em.env.arena = &arena;
+    em.env.out = tmpfile();
+    if (!em.env.out) {
         printf("  FAIL could not open a temporary sink\n");
         return 1;
     }
@@ -80,8 +80,8 @@ int main(void)
         g_failed++;
     } else {
         g_checks++;
-        rewind(em.out);
-        if (!fgets(line, sizeof line, em.out)) line[0] = 0;
+        rewind(em.env.out);
+        if (!fgets(line, sizeof line, em.env.out)) line[0] = 0;
         eq_str("em_expr_num", line, "42UL");
     }
 
@@ -96,7 +96,7 @@ int main(void)
     eq_str("map_recipe_callee underscores", ct_backend_emit_map_recipe_callee_text("snprintf(dst, n)"), "snprintf");
     eq_str("map_recipe_callee non-identifier", ct_backend_emit_map_recipe_callee_text("(nan)"), "");
 
-    fclose(em.out);
+    fclose(em.env.out);
     printf("unit-emitter: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }
