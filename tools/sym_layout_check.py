@@ -646,8 +646,8 @@ def selftest():
 
     def s10_inline_realloc(root):
         edit(os.path.join(root, SYMBOLS),
-             "    if (sym_rows_ensure((void **)&self->types,",
-             "    realloc(0, 1);\n    if (sym_rows_ensure((void **)&self->types,")
+             "        if (sym_rows_ensure((void **)&self->types.types,",
+             "        realloc(0, 1);\n        if (sym_rows_ensure((void **)&self->types.types,")
 
     def s10_no_helper(root):
         edit(os.path.join(root, SYMBOLS),
@@ -655,8 +655,8 @@ def selftest():
 
     def s10_no_route(root):
         edit(os.path.join(root, SYMBOLS),
-             "if (sym_rows_ensure((void **)&self->bares, &self->tbcap, need,",
-             "if (realloc(self->bares, (size_t)need),")
+             "if (sym_rows_ensure((void **)&self->bares.bares, &self->bares.tbcap, need,",
+             "if (realloc(self->bares.bares, (size_t)need),")
 
     def external_entry(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
