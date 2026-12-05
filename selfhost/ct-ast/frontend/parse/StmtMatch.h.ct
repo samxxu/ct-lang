@@ -2147,7 +2147,7 @@ impl StmtMatch for ct_StmtMatch {
                 {
                     int yz = 0;
                     if (self->e->sup->expr_type_text(yexpr, &ytype) != 0) {
-                        ytype = self->e->ex->slices.types->chk_type_text(yexpr, &yz);
+                        ytype = semantics::chk_type_text(yexpr, &yz);
                         if (!ytype) {
                             if (pushed) self->e->sup->pop_scope();
                             return tool::diag::ct_sem_error(runtime::text::pos_new(yline, ycol),

@@ -185,6 +185,9 @@ struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
+struct semantics_TypeChk;
+struct semantics_ct_ChkPos;
+struct semantics_ct_ChkHost;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -1941,7 +1944,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_parse_match_e
             {
                 int yz = 0;
                 if (_self->e->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->e->sup, yexpr, (&ytype)) != 0)                 {
-                    ytype = _self->e->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e->ex->slices.types, yexpr, (&yz));
+                    ytype = ct_semantics_chk_type_text(yexpr, (&yz));
                     if ((!ytype))                     {
                         if (pushed)                         {
                             _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);

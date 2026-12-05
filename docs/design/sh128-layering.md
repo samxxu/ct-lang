@@ -13,12 +13,12 @@
 | 方向 | 基线实测 | 规则 |
 | --- | --- | --- |
 | `frontend → runtime` / `frontend → tool` | 共享层 | 允许；`runtime` / `tool` 不反向依赖 `frontend` / `backend` |
-| `frontend → backend` | **40 行 import** | 只允许两类：①`frontend/module` 的构建驱动缝（12 行，见 §2）；②`frontend/parse → backend::mem::Memory`（28 单元 → 本片后 26） |
+| `frontend → backend` | **40 行 import** | 只允许三类：①`frontend/module` 的构建驱动缝（12 行，见 §2）；②`frontend/parse → semantics::Memory`（28 单元 → 26）；③`frontend/parse → semantics::TypeChk`（2 单元，R3-4 第二片，见 §2.3） |
 | `backend → frontend` | **178 行 import** | 只允许只读数据面：`Symbols*` / `MapTable` / `Unit` / `TypeCheck` / `Lexer`，以及已解析 AST 缝 `parse::Expr` / `parse::ExprTypeText`（≤178 行棘轮） |
 | `backend → runtime` / `backend → tool` | 共享层 | 允许 |
 | `backend → backend` / `frontend → frontend` | 树内 | 允许，但不得成环（`p85_inventory.py cycles` 现为 0） |
 
-机械判定：`frontend/parse` 只准 import `backend::mem::Memory`；其他
+机械判定：`frontend/parse` 只准 import `semantics::Memory` / `semantics::TypeChk`；其他
 `frontend → backend` 行必须在 §2 的缝表里，或在 import 行（或其上一行）带
 `SH-128` 例外标记并登记到本文。`backend → frontend::parse` 只认
 `Expr` / `ExprTypeText`。
@@ -57,6 +57,19 @@ emit/LIR/TIR 下移进 frontend；反过来 backend 也不 import `Module`。
 
 > 评审 FR-12 写"32 个 parse 单元依赖 `Memory`"，按 `import` 行实测是 28
 > 个单元（基线 40 行 = 28 parse + 12 module 缝）。本表以源码为准。
+
+### 2.3 `frontend/parse → semantics::TypeChk`（R3-4 第二片，2 单元）
+
+`chk_*` 判断面入口化后，parse 只经 `semantics::TypeChk` 的入口取值/判型：
+
+| 单元 | 用途 | 上限 |
+| --- | --- | --- |
+| `frontend/parse/ExprCore.h.ct` | `ct_ChkPos`（判断位置值对象） | 1 |
+| `frontend/parse/ExprTypes.h.ct` | `chk_bind`（绑定判断调度表） | 1 |
+
+2 单元是棘轮上限（`PARSE_TYPECHK_BUDGET`），只减不增；
+`semantics::Other` 一类的新语义单元仍然照旧报红（selftest 负例）。
+其余调用点经 `ExprCore → TypeChk` 的传递 import 取得原型，不新增 import 行。
 
 ## 3 `backend → frontend`（178 行，只读数据面）
 

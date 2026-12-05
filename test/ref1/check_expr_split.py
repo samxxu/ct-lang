@@ -72,6 +72,14 @@ def field_names(unit, name):
     return []
 
 
+def field_names_for(units, name):
+    for u in units:
+        f = field_names(u, name)
+        if f:
+            return f
+    return []
+
+
 def declared(units, name):
     for u in units:
         f = field_names(u, name)
@@ -116,20 +124,34 @@ def main():
     # Every original leaf field survives exactly once, in Expr or one host.
     # `e` (the host back-pointer) and `slices` (the composition record) are the
     # links the split adds; they are not leaves of the baseline.
+    # R3-4 second slice: the three judgement-position fields became one value
+    # object (`semantics::ct_ChkPos`) held as `pos` on `ct_ExprStaticType`, and
+    # the object owns `line` / `col` / `arg`. The three leaves are therefore
+    # accounted for in the semantics slice, not in `Expr` or a host.
+    moved = {"chk_line", "chk_col", "chk_arg"}
+    pos_ok = ("pos" in names.get("ct_ExprStaticType", [])
+              and set(field_names_for(units, "ct_ChkPos")) >= {"line", "col", "arg"})
     have = []
     for t in ["Expr"] + HOSTS:
         have.extend([n for n in names.get(t, []) if n not in ("e", "slices")])
+    if pos_ok:
+        have = [n for n in have if n != "pos"]
+        expected = [n for n in ORIGINAL_FIELDS if n not in moved]
+    else:
+        expected = ORIGINAL_FIELDS
     dup = sorted({n for n in have if have.count(n) > 1})
     if dup:
         fails.append("fields declared more than once: %s" % " ".join(dup))
-    missing = [n for n in ORIGINAL_FIELDS if n not in have]
+    missing = [n for n in expected if n not in have]
     if missing:
         fails.append("%d original Expr fields are gone: %s"
                      % (len(missing), " ".join(missing)))
-    extra = [n for n in have if n not in ORIGINAL_FIELDS]
+    extra = [n for n in have if n not in expected]
     if extra:
         fails.append("%d fields were not in the baseline Expr: %s"
                      % (len(extra), " ".join(extra)))
+    if not pos_ok and "pos" in have:
+        fails.append("ct_ExprStaticType.pos is not backed by semantics::ct_ChkPos")
 
     if fails:
         for f in fails:

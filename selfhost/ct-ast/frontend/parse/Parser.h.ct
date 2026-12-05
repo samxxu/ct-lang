@@ -2313,7 +2313,7 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
                     return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                         "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
                         semantics::mem_path(self->mem));
-                if (self->ex->slices.types->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
+                if (semantics::chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
                     return -1;
                 /* REV F10: the `{` source column for the template scan. */
                 (*runtime::arena::arena_node(self->arena, e)).attr = bc;

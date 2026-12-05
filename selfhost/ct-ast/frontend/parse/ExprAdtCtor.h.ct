@@ -230,7 +230,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                                           runtime::text::pos_new(aline, acol)) != 0)
                 return -1;
             az = 0;
-            aty = self->e->slices.types->chk_type_text(a, &az);
+            aty = semantics::chk_type_text(a, &az);
             if (!aty) continue;
             if (az && strchr(adts[adt].variants[v].fields[k].type, '*')) continue;
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
@@ -458,7 +458,7 @@ impl ExprNew for ct_ExprAdtCtor {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
                     semantics::mem_path(self->e->sup->mem));
-            if (self->e->slices.types->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
+            if (semantics::chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;

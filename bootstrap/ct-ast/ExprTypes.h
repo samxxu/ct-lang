@@ -13,6 +13,7 @@
 #include "Lexer.h"
 #include "MapTable.h"
 #include "Memory.h"
+#include "TypeChk.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
@@ -111,6 +112,9 @@ struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
+struct semantics_TypeChk;
+struct semantics_ct_ChkPos;
+struct semantics_ct_ChkHost;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;

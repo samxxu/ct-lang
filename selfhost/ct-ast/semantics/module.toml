@@ -1,6 +1,7 @@
-# REF-1 R3-4 semantics slice: the AutoDrop / leak analysis (Memory).
+# REF-1 R3-4 semantics slice: the AutoDrop / leak analysis (Memory) and the
+# type/assignment judgement entry (TypeChk).
 module = "semantics"
-owns = ["Memory.h.ct"]
-types = ["Memory"]
-exports = ["Memory", "MemoryOps", "mem_path", "mem_set_path"]
+owns = ["Memory.h.ct", "TypeChk.h.ct"]
+types = ["Memory", "TypeChk", "ct_ChkHost", "ct_ChkPos"]
+exports = ["Memory", "MemoryOps", "TypeChk", "chk_bind", "ct_ChkHost", "chk_assignable", "chk_brace_init", "chk_callptr_args", "chk_mcall_args", "chk_type", "chk_type_text", "ct_ChkPos", "mem_path", "mem_set_path"]
 deps = ["ast", "diag", "source", "symbols"]

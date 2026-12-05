@@ -162,6 +162,9 @@ struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
+struct semantics_TypeChk;
+struct semantics_ct_ChkPos;
+struct semantics_ct_ChkHost;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -6571,7 +6574,7 @@ static __attribute__((unused)) int ct_pfun_global_var(struct frontend_parse_Pars
                 if (self->sup->__frontend_parse_supportops_vptr->raw_method_call(self->sup, raw))                 {
                     return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", ct_semantics_mem_path(self->mem));
                 }
-                if (self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(self->ex->slices.types, ret, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                 {
+                if (ct_semantics_chk_brace_init(ret, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                 {
                     return (-1);
                 }
                 (*ct_runtime_arena_arena_node(self->arena, e)).attr = bc;

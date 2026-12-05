@@ -3107,7 +3107,7 @@ impl ExprOps for Expr {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             semantics::mem_path(self->sup->mem));
-                    if (self->slices.types->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
+                    if (semantics::chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*runtime::arena::arena_node(self->arena, rn)).attr = bc;
                 }
@@ -4903,7 +4903,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         const char *an0 = (*runtime::arena::arena_node(self->arena, n)).text2;
         const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
         if (ft
-            && self->slices.types->chk_callptr_args(ft, an0, args,
+            && semantics::chk_callptr_args(ft, an0, args,
                                       runtime::text::pos_new(self->slices.call_check->call_line, self->slices.call_check->call_col)) != 0)
             return -1;
     }
@@ -5536,10 +5536,8 @@ static int pf_dollar(struct Expr *self, int n)
            class gate; `--types` / `build` are unchanged. */
         if ((self->types_mode && *self->types_mode)
             || tool::diag::ct_type_class_assign()) {
-            self->slices.static_type->chk_line = dl;
-            self->slices.static_type->chk_col = dc;
-            self->slices.static_type->chk_arg = 0;
-            if (self->slices.types->chk_assignable(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, rty, 0, 8) != 0)
+            semantics::chk_pos_set(&self->slices.static_type->pos, runtime::text::pos_new(dl, dc), 0);
+            if (semantics::chk_assignable(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, rty, 0, 8) != 0)
                 return -1;
         }
         (void)mz;
@@ -6557,7 +6555,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        `--types` / `build` keep the whole-B switch. */
                     if ((self->types_mode && *self->types_mode)
                         || tool::diag::ct_type_class_container()) {
-                        if (self->slices.types->chk_mcall_args(ibase, fname, args) != 0)
+                        if (semantics::chk_mcall_args(ibase, fname, args) != 0)
                             return -1;
                     }
                     /* L29-10 / L29-11: a container never stores an
@@ -6702,7 +6700,7 @@ static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname, int
           ? self->slices.static_type->static_ctype_text(mf, &fad, 0)
           : (const char *)0;
     if (fpt && fad == 0
-        && self->slices.types->chk_callptr_args(fpt, fname, args, runtime::text::pos_new(mline, mcol)) != 0)
+        && semantics::chk_callptr_args(fpt, fname, args, runtime::text::pos_new(mline, mcol)) != 0)
         return -1;
     return 0;
 }
@@ -7063,7 +7061,7 @@ static int pf_callptr(struct Expr *self, int n)
                          && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind
                             == N_VAR)
                     lbl = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2;
-                if (self->slices.types->chk_callptr_args(ppt, lbl, args, runtime::text::pos_new(pcl, pcc)) != 0)
+                if (semantics::chk_callptr_args(ppt, lbl, args, runtime::text::pos_new(pcl, pcc)) != 0)
                     return -1;
             }
         }

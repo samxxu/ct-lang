@@ -11,6 +11,7 @@
 #include "Symbols.h"
 #include "Arena.h"
 #include "Pos.h"
+#include "TypeChk.h"
 
 #include "ct_runtime.h"
 
@@ -92,6 +93,9 @@ struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
+struct semantics_TypeChk;
+struct semantics_ct_ChkPos;
+struct semantics_ct_ChkHost;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -436,12 +440,6 @@ struct frontend_parse_ExprRecvMut_iface {
 };
 
 struct frontend_parse_ExprTypes_vtbl {
-    int (*chk_type)(void *, int, char *, int, int *);
-    const char * (*chk_type_text)(void *, int, int *);
-    int (*chk_assignable)(void *, const char *, const char *, int, int);
-    int (*chk_mcall_args)(void *, const char *, const char *, int);
-    int (*chk_callptr_args)(void *, const char *, const char *, int, struct runtime_text_Pos);
-    int (*chk_brace_init)(void *, const char *, const char *, struct runtime_text_Pos);
     int (*slice_view_from_array)(void *, int);
     int (*lit_coerce)(void *, const char *, int);
 };
@@ -472,9 +470,7 @@ struct frontend_parse_ExprBinding_iface {
 
 struct frontend_parse_ct_ExprStaticType {
     struct frontend_parse_Expr * e;
-    int chk_line;
-    int chk_col;
-    int chk_arg;
+    struct semantics_ct_ChkPos pos;
     const struct frontend_parse_ExprStaticType_vtbl *__frontend_parse_exprstatictype_vptr;
 };
 struct frontend_parse_ct_ExprTypeParse {

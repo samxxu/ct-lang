@@ -114,6 +114,9 @@ symbols	TypeRow	row
 symbols	Var	row
 symbols	VarTable	row
 semantics	Memory	host
+semantics	TypeChk	row
+semantics	ct_ChkHost	row
+semantics	ct_ChkPos	row
 semantics	TypeCheck	row
 semantics	TypeInfer	row
 semantics	TypeInitRewrite	row

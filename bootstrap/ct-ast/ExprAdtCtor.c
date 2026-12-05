@@ -102,6 +102,9 @@ struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
+struct semantics_TypeChk;
+struct semantics_ct_ChkPos;
+struct semantics_ct_ChkHost;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -473,7 +476,7 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_parse_adt_cto
             return (-1);
         }
         az = 0;
-        aty = _self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e->slices.types, a, (&az));
+        aty = ct_semantics_chk_type_text(a, (&az));
         if ((!aty))         {
             continue;
         }
@@ -748,7 +751,7 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprNew_parse_new_exp
         if (_self->e->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->e->sup, raw))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", ct_semantics_mem_path(_self->e->sup->mem));
         }
-        if (_self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->e->slices.types, tbuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)         {
+        if (ct_semantics_chk_brace_init(tbuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)         {
             return (-1);
         }
     }

@@ -44,9 +44,15 @@ BACKEND_DIR = "backend"
 # lowering it is expected, raising it needs an explicit SH-128 exception.
 PARSE_MEMORY_BUDGET = 26
 # R3-4: `Memory` moved into the `semantics` slice, so the AutoDrop seam is
-# `semantics::Memory`.  The parser may reach that one symbol and no other
+# `semantics::Memory`.  The parser may reach that symbol and no other
 # semantics unit; the budget above still counts the units that do.
 MEMORY_SEAM = "semantics::Memory"
+# R3-4 second slice: the type/assignment judgement surface moved behind
+# `semantics::TypeChk` (`ct_ChkPos` + the `chk_*` entries).  Two parse units
+# import it (the host declaration and the bind); the budget is a ratchet.
+TYPECHK_SEAM = "semantics::TypeChk"
+PARSE_TYPECHK_BUDGET = 2
+PARSE_SEMANTICS_SEAMS = (MEMORY_SEAM, TYPECHK_SEAM)
 # SH-128: 178 backend->frontend import lines at the baseline; the slice does
 # not add any, so the number is pinned until a later slice lowers it.
 BACKEND_FRONTEND_BUDGET = 178
@@ -105,6 +111,7 @@ def check(root):
     imports = read_imports(root)
     errors = []
     parse_memory = []          # unmarked parse->Memory units
+    parse_typechk = []         # unmarked parse->TypeChk units
     parse_memory_marked = []   # SH-128-marked parse->Memory units
     front_back = []            # every frontend->backend line
     back_front = []            # every backend->frontend line
@@ -113,16 +120,18 @@ def check(root):
     for rel, lineno, module, marked in imports:
         where = "%s:%d" % (rel, lineno)
         if rel.startswith(PARSE_DIR + os.sep) and module.startswith("semantics::"):
-            if module != MEMORY_SEAM:
+            if module not in PARSE_SEMANTICS_SEAMS:
                 if not marked:
                     errors.append(
                         "%s: parse unit imports '%s'; the parser may only "
-                        "reach semantics::Memory (the AutoDrop pass, see "
+                        "reach semantics::Memory / semantics::TypeChk (see "
                         "docs/design/sh128-layering.md)" % (where, module))
             elif marked:
                 parse_memory_marked.append(rel)
-            else:
+            elif module == MEMORY_SEAM:
                 parse_memory.append(rel)
+            else:
+                parse_typechk.append(rel)
         if rel.startswith(FRONTEND_DIR + os.sep) and module.startswith("backend::"):
             front_back.append((rel, module, marked))
             if rel.startswith(PARSE_DIR + os.sep):
@@ -148,13 +157,19 @@ def check(root):
                     "%s: back end imports '%s'; only the parsed-AST seam "
                     "(%s) is allowed" % (where, module, ", ".join(sorted(BACKEND_PARSE_SEAMS))))
 
-    units = sorted(set(parse_memory) | set(parse_memory_marked))
+    units = sorted(set(parse_memory) | set(parse_typechk) | set(parse_memory_marked))
     unmarked_units = sorted(set(parse_memory))
     if len(unmarked_units) > PARSE_MEMORY_BUDGET:
         errors.append(
             "frontend/parse has %d units importing semantics::Memory "
             "(budget %d); remove a dead import or lower the dependency"
             % (len(unmarked_units), PARSE_MEMORY_BUDGET))
+    typechk_units = sorted(set(parse_typechk))
+    if len(typechk_units) > PARSE_TYPECHK_BUDGET:
+        errors.append(
+            "frontend/parse has %d units importing semantics::TypeChk "
+            "(budget %d); remove a dead import or lower the dependency"
+            % (len(typechk_units), PARSE_TYPECHK_BUDGET))
     if len(back_front) > BACKEND_FRONTEND_BUDGET:
         errors.append(
             "backend->frontend is %d import lines (budget %d); a back end "
@@ -164,6 +179,7 @@ def check(root):
     stats = {
         "front_back": len(front_back),
         "parse_memory_units": len(unmarked_units),
+        "parse_typechk_units": len(typechk_units),
         "parse_memory_marked": len(parse_memory_marked),
         "back_front": len(back_front),
         "back_parse": len(back_parse),
@@ -196,6 +212,8 @@ def report(root):
     print("layering: frontend->backend %d import line(s)" % stats["front_back"])
     print("layering: parse->Memory %d unit(s) (budget %d)"
           % (stats["parse_memory_units"], PARSE_MEMORY_BUDGET))
+    print("layering: parse->TypeChk %d unit(s) (budget %d)"
+          % (stats["parse_typechk_units"], PARSE_TYPECHK_BUDGET))
     if stats["parse_memory_marked"]:
         print("layering: parse->Memory %d marked exception(s)"
               % stats["parse_memory_marked"])
@@ -231,6 +249,7 @@ def selftest():
         for rel in ("frontend/parse/A.h.ct", "frontend/parse/B.h.ct"):
             write_unit(tmp, rel, "import semantics::Memory;\n")
         write_unit(tmp, "backend/emit/E.h.ct", "import frontend::sym::Symbols;\n")
+        write_unit(tmp, "frontend/parse/T.h.ct", "import semantics::TypeChk;\n")
         if run_check(tmp) != 0:
             failures.append("the allowed layout was rejected")
         else:
@@ -243,6 +262,14 @@ def selftest():
         else:
             print("selftest: parse->backend::emit is rejected")
         os.remove(os.path.join(tmp, CT_AST, "frontend/parse/C.h.ct"))
+
+        # Case 2b: parse -> a semantics unit that is not a declared seam is red.
+        write_unit(tmp, "frontend/parse/S.h.ct", "import semantics::Other;\n")
+        if run_check(tmp) == 0:
+            failures.append("a parse->semantics::Other import was accepted")
+        else:
+            print("selftest: parse->semantics::Other is rejected")
+        os.remove(os.path.join(tmp, CT_AST, "frontend/parse/S.h.ct"))
 
         # Case 3: the same import with an explicit SH-128 marker is accepted
         # (a documented exception, visible in review).
@@ -280,6 +307,17 @@ def selftest():
             failures.append("a Memory budget overflow was accepted")
         else:
             print("selftest: Memory budget overflow is rejected")
+        for i in range(PARSE_MEMORY_BUDGET + 1):
+            os.remove(os.path.join(tmp, CT_AST, "frontend/parse/M%d.h.ct" % i))
+
+        # Case 5: one unit over the TypeChk budget is red (budget + 1).
+        for i in range(PARSE_TYPECHK_BUDGET + 1):
+            write_unit(tmp, "frontend/parse/T%d.h.ct" % i,
+                       "import semantics::TypeChk;\n")
+        if run_check(tmp) == 0:
+            failures.append("a TypeChk budget overflow was accepted")
+        else:
+            print("selftest: TypeChk budget overflow is rejected")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if failures:
