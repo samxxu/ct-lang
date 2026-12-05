@@ -312,6 +312,13 @@ struct cli_Driver;
 
 static __attribute__((unused)) int ct_pkg_index_verify(int, char * *, const char *, const char *);
 int ct_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
+static __attribute__((unused)) int ct_pir_parse_args(int, char * *, const char *, const char *, int *, char * *, char * *);
+static __attribute__((unused)) int ct_pir_load_rows(const char *, const char *, const char *, struct pkg_IndexRow * *, int *, int *, int *, char * *);
+static __attribute__((unused)) void ct_pir_print_errors(char *, int, int);
+static __attribute__((unused)) void ct_pir_sort_rows(struct pkg_IndexRow *, int);
+static __attribute__((unused)) int ct_pir_format_rows(struct pkg_IndexRow *, int, char * *, size_t *, const char *, const char *);
+static __attribute__((unused)) int ct_pir_check_index(const char *, const char *, size_t, int, const char *);
+static __attribute__((unused)) int ct_pir_write_index(const char *, const char *, size_t, int, const char *);
 int ct_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
 int ct_pkg_ct_pkg_get(int, char * *, const char *, const char *);
 int ct_pkg_ct_pkg_install(int, char * *, const char *, const char *);
@@ -557,81 +564,14 @@ static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, 
         fprintf(stderr, "%s: out of memory while verifying '%s'\n", prog, path);
         return 2;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:425 */
-int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
-    char * list_path;
-    char * out_path;
-    char * list_dir;
-    int list_dircap;
-    char * line;
-    char * rowbuf;
-    int linecap;
-    int rowbufcap;
-    struct pkg_DepList deps;
-    const char * kind;
-    char * nsroot;
-    char * imsg;
-    char * msg;
-    int imsgcap;
-    int msgcap;
-    char * key;
-    char * prev;
-    int keycap;
-    int prevcap;
-    char * tmpname;
-    char * errs;
-    char * buf;
-    char * old;
-    struct pkg_IndexRow * rows;
-    struct pkg_IndexRow tmp;
-    struct stat st;
-    const char * slash;
-    FILE * lf;
-    FILE * f;
+/* selfhost/ct-ast/pkg/Pkg.h.ct:433 */
+static __attribute__((unused)) int ct_pir_parse_args(int argc, char * * argv, const char * prog, const char * version, int * check, char * * list_path, char * * out_path) {
     int ai;
-    int check;
     int have_list;
     int have_out;
-    int nerr;
-    int cerr;
-    int nrows;
-    int seen;
-    int lineno;
-    int rows_cap;
-    int ntok;
-    int i;
-    int j;
-    int w;
-    int c;
-    int diffline;
-    int fr;
-    int av[3];
-    int bv[3];
-    size_t total;
-    size_t off;
-    size_t n;
-    size_t m;
-    line = 0;
-    linecap = 0;
-    rowbuf = 0;
-    rowbufcap = 0;
-    list_path = 0;
-    out_path = 0;
-    list_dir = 0;
-    list_dircap = 0;
-    deps.spec = 0;
-    deps.n = 0;
-    deps.cap = 0;
-    kind = "";
-    imsg = 0;
-    imsgcap = 0;
-    msg = 0;
-    msgcap = 0;
-    key = 0;
-    keycap = 0;
-    prev = 0;
-    prevcap = 0;
-    check = 0;
+    (*check) = 0;
+    (*list_path) = 0;
+    (*out_path) = 0;
     have_list = 0;
     have_out = 0;
     for (ai = 0; ai < argc; ai++)     {
@@ -641,14 +581,14 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
             printf("  --out <index>      six-field output, replaced atomically\n");
             printf("  --check            write nothing; exit 1 when <index> is stale\n");
             printf("  exit: 0 written/up to date, 1 bad package/list/row or stale, 2 usage/I/O\n");
-            return 0;
+            return 1;
         }
         if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", prog, version);
-            return 0;
+            return 1;
         }
         if (strcmp(argv[ai], "--check") == 0)         {
-            check = 1;
+            (*check) = 1;
             continue;
         }
         if (strcmp(argv[ai], "--packages") == 0)         {
@@ -657,8 +597,8 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
                 fprintf(stderr, "%s: --packages needs a file\n", prog);
                 return 2;
             }
-            list_path = ct_pkg_pkgo_text_dup((&pkg_g_pkg), argv[ai]);
-            if ((!list_path))             {
+            (*list_path) = ct_pkg_pkgo_text_dup((&pkg_g_pkg), argv[ai]);
+            if ((!(*list_path)))             {
                 return 2;
             }
             have_list = 1;
@@ -670,8 +610,8 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
                 fprintf(stderr, "%s: --out needs a file\n", prog);
                 return 2;
             }
-            out_path = ct_pkg_pkgo_text_dup((&pkg_g_pkg), argv[ai]);
-            if ((!out_path))             {
+            (*out_path) = ct_pkg_pkgo_text_dup((&pkg_g_pkg), argv[ai]);
+            if ((!(*out_path)))             {
                 return 2;
             }
             have_out = 1;
@@ -688,6 +628,59 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
         fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", prog);
         return 2;
     }
+    return 0;
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:497 */
+static __attribute__((unused)) int ct_pir_load_rows(const char * list_path, const char * prog, const char * out_path, struct pkg_IndexRow * * rows_out, int * nrows_out, int * seen_out, int * nerr_out, char * * errs_out) {
+    char * list_dir;
+    int list_dircap;
+    char * line;
+    char * rowbuf;
+    int linecap;
+    int rowbufcap;
+    struct pkg_DepList deps;
+    const char * kind;
+    char * imsg;
+    char * msg;
+    int imsgcap;
+    int msgcap;
+    char * key;
+    char * prev;
+    int keycap;
+    int prevcap;
+    char * errs;
+    char * nsroot;
+    struct pkg_IndexRow * rows;
+    FILE * lf;
+    const char * slash;
+    int fr;
+    int nrow;
+    int seen;
+    int nerr;
+    int cerr;
+    int nrows;
+    int lineno;
+    int rows_cap;
+    int ntok;
+    int i;
+    list_dir = 0;
+    list_dircap = 0;
+    line = 0;
+    linecap = 0;
+    rowbuf = 0;
+    rowbufcap = 0;
+    deps.spec = 0;
+    deps.n = 0;
+    deps.cap = 0;
+    kind = "";
+    imsg = 0;
+    imsgcap = 0;
+    msg = 0;
+    msgcap = 0;
+    key = 0;
+    keycap = 0;
+    prev = 0;
+    prevcap = 0;
     slash = strrchr(list_path, '/');
     if (slash != NULL)     {
         int dl = (int)((slash - list_path));
@@ -836,15 +829,15 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
         if (ct_pkg_pkg_text_setf((&pkg_g_pkg), (&key), (&keycap), "%s/%s %s", r->pub, r->name, r->ver) != 0)         {
             goto refresh_oom;
         }
-        j = 0;
+        nrow = 0;
         for (i = 0; i < nrows; i++)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&prev), (&prevcap), "%s/%s %s", rows[i].pub, rows[i].name, rows[i].ver);
             if (strcmp(prev, key) == 0)             {
-                j = 1;
+                nrow = 1;
                 break;
             }
         }
-        if (j)         {
+        if (nrow)         {
             ct_pkg_pkg_text_setf((&pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
             if (ct_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
                 goto refresh_oom;
@@ -853,35 +846,54 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
         }
         nrows++;
     }
-    if (fr < 0)     {
+    if (((fr < 0) || ferror(lf)))     {
         fclose(lf);
         free(errs);
         free(rows);
-        fprintf(stderr, "%s: package list line is over 65536 bytes\n", prog);
-        return 2;
-    }
-    if (ferror(lf))     {
-        fclose(lf);
-        free(errs);
-        free(rows);
-        fprintf(stderr, "%s: error reading the package list '%s'\n", prog, list_path);
+        if (fr < 0)         {
+            fprintf(stderr, "%s: package list line is over 65536 bytes\n", prog);
+        }
+        else         {
+            fprintf(stderr, "%s: error reading the package list '%s'\n", prog, list_path);
+        }
         return 2;
     }
     fclose(lf);
-    lf = NULL;
-    printf("index: %s\n", out_path);
-    if (nerr > 0)     {
-        for (i = 0; i < nerr; i++)         {
-            char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
-            int eline;
-            memcpy((&eline), rec, sizeof(eline));
-            printf("line %d: %s: %s\n", eline, (rec + INDEX_ERR_KIND_OFF), (rec + INDEX_ERR_MSG_OFF));
+    (*rows_out) = rows;
+    (*nrows_out) = nrows;
+    (*seen_out) = seen;
+    (*nerr_out) = nerr;
+    (*errs_out) = errs;
+    return 0;
+    refresh_oom:
+        ;
+        if (lf != NULL)         {
+            fclose(lf);
         }
-        printf("index refresh: FAIL (%d error(s) in %d package row(s))\n", nerr, seen);
         free(errs);
         free(rows);
-        return 1;
+        fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
+        return 2;
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:721 */
+static __attribute__((unused)) void ct_pir_print_errors(char * errs, int nerr, int seen) {
+    int i;
+    for (i = 0; i < nerr; i++)     {
+        char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
+        int eline;
+        memcpy((&eline), rec, sizeof(eline));
+        printf("line %d: %s: %s\n", eline, (rec + INDEX_ERR_KIND_OFF), (rec + INDEX_ERR_MSG_OFF));
     }
+    printf("index refresh: FAIL (%d error(s) in %d package row(s))\n", nerr, seen);
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:734 */
+static __attribute__((unused)) void ct_pir_sort_rows(struct pkg_IndexRow * rows, int nrows) {
+    struct pkg_IndexRow tmp;
+    int i;
+    int j;
+    int c;
+    int av[3];
+    int bv[3];
     for (i = 1; i < nrows; i++)     {
         memcpy((&tmp), (&rows[i]), sizeof(tmp));
         j = (i - 1);
@@ -914,14 +926,20 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
         }
         memcpy((&rows[(j + 1)]), (&tmp), sizeof(tmp));
     }
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:763 */
+static __attribute__((unused)) int ct_pir_format_rows(struct pkg_IndexRow * rows, int nrows, char * * buf_out, size_t * off_out, const char * prog, const char * out_path) {
+    char * buf;
+    size_t total;
+    size_t off;
+    int i;
+    int w;
     total = 1;
     for (i = 0; i < nrows; i++)     {
         total += ((((((strlen(rows[i].name) + strlen(rows[i].ver)) + strlen(rows[i].pub)) + strlen(rows[i].url)) + strlen(rows[i].tag)) + strlen(rows[i].dig)) + 6);
     }
     buf = (char *)(malloc(total));
     if (buf == NULL)     {
-        free(errs);
-        free(rows);
         fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
         return 2;
     }
@@ -930,129 +948,165 @@ int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const c
         w = snprintf((buf + off), (total - off), "%s %s %s %s %s %s\n", rows[i].name, rows[i].ver, rows[i].pub, rows[i].url, rows[i].tag, rows[i].dig);
         if (((w < 0) || ((size_t)(w) >= (total - off))))         {
             free(buf);
-            free(errs);
-            free(rows);
             fprintf(stderr, "%s: cannot format the generated index\n", prog);
             return 2;
         }
         off += (size_t)(w);
     }
     buf[off] = 0;
-    free(errs);
-    free(rows);
-    if (check)     {
-        if (stat(out_path, (&st)) != 0)         {
-            fprintf(stderr, "%s: index '%s' does not exist; run without --check\n", prog, out_path);
-            free(buf);
-            return 1;
-        }
-        if ((!S_ISREG(st.st_mode)))         {
-            fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
-            free(buf);
-            return 2;
-        }
-        f = fopen(out_path, "rb");
-        if (f == NULL)         {
-            fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
-            free(buf);
-            return 2;
-        }
-        n = (size_t)(st.st_size);
-        old = (char *)(malloc((n + 1)));
-        if (old == NULL)         {
-            fclose(f);
-            free(buf);
-            fprintf(stderr, "%s: out of memory while checking '%s'\n", prog, out_path);
-            return 2;
-        }
-        if (((n > 0) && (fread(old, 1, n, f) != n)))         {
-            fclose(f);
-            free(old);
-            free(buf);
-            fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
-            return 2;
-        }
-        if (ferror(f))         {
-            fclose(f);
-            free(old);
-            free(buf);
-            fprintf(stderr, "%s: error reading the package index '%s'\n", prog, out_path);
-            return 2;
-        }
-        fclose(f);
-        old[n] = 0;
-        if (((n == off) && ((off == 0) || (memcmp(old, buf, off) == 0))))         {
-            free(old);
-            free(buf);
-            printf("index refresh: OK (%d rows, up to date)\n", nrows);
-            return 0;
-        }
-        m = ((off < n) ? off : n);
-        diffline = 1;
-        for (i = 0; (size_t)(i) < m; i++)         {
-            if (buf[i] != old[i])             {
-                break;
-            }
-            if (buf[i] == '\n')             {
-                diffline++;
-            }
-        }
-        printf("line %d: check: index differs from the regenerated rows\n", diffline);
-        free(old);
-        free(buf);
-        printf("index refresh: FAIL (index differs)\n");
+    (*buf_out) = buf;
+    (*off_out) = off;
+    return 0;
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:800 */
+static __attribute__((unused)) int ct_pir_check_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog) {
+    struct stat st;
+    FILE * f;
+    char * old;
+    size_t n;
+    size_t m;
+    int i;
+    int diffline;
+    if (stat(out_path, (&st)) != 0)     {
+        fprintf(stderr, "%s: index '%s' does not exist; run without --check\n", prog, out_path);
         return 1;
     }
+    if ((!S_ISREG(st.st_mode)))     {
+        fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
+        return 2;
+    }
+    f = fopen(out_path, "rb");
+    if (f == NULL)     {
+        fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
+        return 2;
+    }
+    n = (size_t)(st.st_size);
+    old = (char *)(malloc((n + 1)));
+    if (old == NULL)     {
+        fclose(f);
+        fprintf(stderr, "%s: out of memory while checking '%s'\n", prog, out_path);
+        return 2;
+    }
+    if (((n > 0) && (fread(old, 1, n, f) != n)))     {
+        fclose(f);
+        free(old);
+        fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
+        return 2;
+    }
+    if (ferror(f))     {
+        fclose(f);
+        free(old);
+        fprintf(stderr, "%s: error reading the package index '%s'\n", prog, out_path);
+        return 2;
+    }
+    fclose(f);
+    old[n] = 0;
+    if (((n == off) && ((off == 0) || (memcmp(old, buf, off) == 0))))     {
+        free(old);
+        printf("index refresh: OK (%d rows, up to date)\n", nrows);
+        return 0;
+    }
+    m = ((off < n) ? off : n);
+    diffline = 1;
+    for (i = 0; (size_t)(i) < m; i++)     {
+        if (buf[i] != old[i])         {
+            break;
+        }
+        if (buf[i] == '\n')         {
+            diffline++;
+        }
+    }
+    printf("line %d: check: index differs from the regenerated rows\n", diffline);
+    free(old);
+    printf("index refresh: FAIL (index differs)\n");
+    return 1;
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:861 */
+static __attribute__((unused)) int ct_pir_write_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog) {
+    struct stat st;
+    char * tmpname;
+    FILE * f;
     if (((stat(out_path, (&st)) == 0) && (!S_ISREG(st.st_mode))))     {
         fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
-        free(buf);
         return 2;
     }
     tmpname = ct_pkg_pkg_pathf((&pkg_g_pkg), "%s.tmp.%ld", out_path, (long)(getpid()));
     if ((!tmpname))     {
         fprintf(stderr, "%s: cannot name the temporary index for '%s'\n", prog, out_path);
-        free(buf);
         return 2;
     }
     f = fopen(tmpname, "wb");
     if (f == NULL)     {
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        free(buf);
         return 2;
     }
     if (((off > 0) && (fwrite(buf, 1, off, f) != off)))     {
         fclose(f);
         remove(tmpname);
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        free(buf);
         return 2;
     }
     if (((fflush(f) != 0) || (fclose(f) != 0)))     {
         remove(tmpname);
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        free(buf);
         return 2;
     }
     if (rename(tmpname, out_path) != 0)     {
         remove(tmpname);
         fprintf(stderr, "%s: cannot replace the index '%s'\n", prog, out_path);
-        free(buf);
         return 2;
     }
-    free(buf);
     printf("index refresh: OK (%d rows)\n", nrows);
     return 0;
-    refresh_oom:
-        ;
-        if (lf != NULL)         {
-            fclose(lf);
-        }
+}
+/* selfhost/ct-ast/pkg/Pkg.h.ct:902 */
+int ct_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
+    int check;
+    int rc;
+    int nrows;
+    int seen;
+    int nerr;
+    char * list_path;
+    char * out_path;
+    char * errs;
+    char * buf;
+    struct pkg_IndexRow * rows;
+    size_t off;
+    rc = ct_pir_parse_args(argc, argv, prog, version, (&check), (&list_path), (&out_path));
+    if (rc == 1)     {
+        return 0;
+    }
+    if (rc != 0)     {
+        return rc;
+    }
+    rows = 0;
+    errs = 0;
+    nrows = 0;
+    seen = 0;
+    nerr = 0;
+    rc = ct_pir_load_rows(list_path, prog, out_path, (&rows), (&nrows), (&seen), (&nerr), (&errs));
+    if (rc != 0)     {
+        return rc;
+    }
+    printf("index: %s\n", out_path);
+    if (nerr > 0)     {
+        ct_pir_print_errors(errs, nerr, seen);
         free(errs);
         free(rows);
-        fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
-        return 2;
+        return 1;
+    }
+    ct_pir_sort_rows(rows, nrows);
+    rc = ct_pir_format_rows(rows, nrows, (&buf), (&off), prog, out_path);
+    free(errs);
+    free(rows);
+    if (rc != 0)     {
+        return rc;
+    }
+    rc = (check ? ct_pir_check_index(out_path, buf, off, nrows, prog) : ct_pir_write_index(out_path, buf, off, nrows, prog));
+    free(buf);
+    return rc;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:895 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:966 */
 int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap) {
     FILE * f;
     char * line;
@@ -1248,7 +1302,7 @@ int ct_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, in
     (void)(prog);
     return 0;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1084 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1155 */
 int ct_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     pkg_g_pkg.prog = prog;
@@ -1259,7 +1313,7 @@ int ct_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * v
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1101 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1172 */
 int ct_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     pkg_g_pkg.prog = prog;
@@ -1268,7 +1322,7 @@ int ct_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1113 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1184 */
 int ct_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     pkg_g_pkg.prog = prog;
@@ -1295,7 +1349,7 @@ int ct_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char 
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1143 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1214 */
 int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     int strict = 0;
@@ -1330,7 +1384,7 @@ int ct_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char 
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1178 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1249 */
 int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     pkg_g_pkg.prog = prog;
@@ -1356,14 +1410,14 @@ int ct_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return ai;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1207 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1278 */
 int ct_pkg_ct_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     rc = ct_pkg_index_verify(argc, argv, prog, version);
     ct_pkg_pkgo_owned_free((&pkg_g_pkg));
     return rc;
 }
-/* selfhost/ct-ast/pkg/Pkg.h.ct:1219 */
+/* selfhost/ct-ast/pkg/Pkg.h.ct:1290 */
 int ct_pkg_ct_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     rc = ct_pkg_pkg_index_refresh(argc, argv, prog, version);

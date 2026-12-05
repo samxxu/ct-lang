@@ -422,52 +422,23 @@ oom:
    same SHA-256 stream the contract publishes. Nothing here fetches: the
    caller has already materialised the package trees, so this slice can be
    accepted without network or credentials. */
-int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version)
+/* `ct index refresh --packages <list> --out <index> [--check]` (PKG-18).
+   The package list is a local stand-in for the index repo's fixed repo set:
+   one `<dir> <git-url> <tag>` row per line. Name, version and publisher come
+   from the tree's `ct.pkg`; the tag must be `v<version>`; the digest is
+   `dir_digest`, the same function `ct get` re-checks after checkout and the
+   same SHA-256 stream the contract publishes. Nothing here fetches: the
+   caller has already materialised the package trees, so this slice can be
+   accepted without network or credentials. */
+static int pir_parse_args(int argc, char **argv, const char *prog,
+                           const char *version, int *check,
+                           char **list_path, char **out_path)
 {
-    char *list_path, *out_path, *list_dir;
-    int list_dircap;
-    /* S1a-0 C2h: the list line, the generated row, the two duplicate keys and
-       every diagnostic message grow from MAX_PKG_LINE to TEXT_LIMIT. */
-    char *line, *rowbuf;
-    int linecap, rowbufcap;
-    struct DepList deps;
-    const char *kind;
-    char *nsroot;
-    char *imsg, *msg;
-    int imsgcap, msgcap;
-    char *key, *prev;
-    int keycap, prevcap;
-    char *tmpname;
-    char *errs, *buf, *old;
-    struct IndexRow *rows, tmp;
-    struct stat st;
-    const char *slash;
-    FILE *lf, *f;
-    int ai, check, have_list, have_out, nerr, cerr, nrows, seen, lineno, rows_cap;
-    int ntok, i, j, w, c, diffline, fr, av[3], bv[3];
-    size_t total, off, n, m;
+    int ai, have_list, have_out;
 
-    line = 0;
-    linecap = 0;
-    rowbuf = 0;
-    rowbufcap = 0;
-    list_path = 0;
-    out_path = 0;
-    list_dir = 0;
-    list_dircap = 0;
-    deps.spec = 0;
-    deps.n = 0;
-    deps.cap = 0;
-    kind = "";
-    imsg = 0;
-    imsgcap = 0;
-    msg = 0;
-    msgcap = 0;
-    key = 0;
-    keycap = 0;
-    prev = 0;
-    prevcap = 0;
-    check = 0;
+    *check = 0;
+    *list_path = 0;
+    *out_path = 0;
     have_list = 0;
     have_out = 0;
     for (ai = 0; ai < argc; ai++) {
@@ -477,14 +448,14 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
             printf("  --out <index>      six-field output, replaced atomically\n");
             printf("  --check            write nothing; exit 1 when <index> is stale\n");
             printf("  exit: 0 written/up to date, 1 bad package/list/row or stale, 2 usage/I/O\n");
-            return 0;
+            return 1;
         }
         if (strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0) {
             printf("%s v%s\n", prog, version);
-            return 0;
+            return 1;
         }
         if (strcmp(argv[ai], "--check") == 0) {
-            check = 1;
+            *check = 1;
             continue;
         }
         if (strcmp(argv[ai], "--packages") == 0) {
@@ -493,8 +464,8 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
                 fprintf(stderr, "%s: --packages needs a file\n", prog);
                 return 2;
             }
-            list_path = pkgo_text_dup(&g_pkg, argv[ai]);
-            if (!list_path) return 2;
+            *list_path = pkgo_text_dup(&g_pkg, argv[ai]);
+            if (!*list_path) return 2;
             have_list = 1;
             continue;
         }
@@ -504,8 +475,8 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
                 fprintf(stderr, "%s: --out needs a file\n", prog);
                 return 2;
             }
-            out_path = pkgo_text_dup(&g_pkg, argv[ai]);
-            if (!out_path) return 2;
+            *out_path = pkgo_text_dup(&g_pkg, argv[ai]);
+            if (!*out_path) return 2;
             have_out = 1;
             continue;
         }
@@ -520,6 +491,49 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
         fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", prog);
         return 2;
     }
+    return 0;
+}
+
+static int pir_load_rows(const char *list_path, const char *prog,
+                         const char *out_path, struct IndexRow **rows_out,
+                         int *nrows_out, int *seen_out, int *nerr_out,
+                         char **errs_out)
+{
+    char *list_dir;
+    int list_dircap;
+    char *line, *rowbuf;
+    int linecap, rowbufcap;
+    struct DepList deps;
+    const char *kind;
+    char *imsg, *msg;
+    int imsgcap, msgcap;
+    char *key, *prev;
+    int keycap, prevcap;
+    char *errs, *nsroot;
+    struct IndexRow *rows;
+    FILE *lf;
+    const char *slash;
+    int fr, nrow, seen, nerr, cerr, nrows, lineno, rows_cap;
+    int ntok, i;
+
+    list_dir = 0;
+    list_dircap = 0;
+    line = 0;
+    linecap = 0;
+    rowbuf = 0;
+    rowbufcap = 0;
+    deps.spec = 0;
+    deps.n = 0;
+    deps.cap = 0;
+    kind = "";
+    imsg = 0;
+    imsgcap = 0;
+    msg = 0;
+    msgcap = 0;
+    key = 0;
+    keycap = 0;
+    prev = 0;
+    prevcap = 0;
 
     /* Relative package directories resolve from the list file, so moving a
        fixture or an index checkout keeps its rows valid. */
@@ -663,13 +677,13 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
         if (pkg_text_setf(&g_pkg, &key, &keycap, "%s/%s %s",
                           r->pub, r->name, r->ver) != 0)
             goto refresh_oom;
-        j = 0;
+        nrow = 0;
         for (i = 0; i < nrows; i++) {
             pkg_text_setf(&g_pkg, &prev, &prevcap, "%s/%s %s",
                           rows[i].pub, rows[i].name, rows[i].ver);
-            if (strcmp(prev, key) == 0) { j = 1; break; }
+            if (strcmp(prev, key) == 0) { nrow = 1; break; }
         }
-        if (j) {
+        if (nrow) {
             pkg_text_setf(&g_pkg, &msg, &msgcap,
                           "index row '%s' appears more than once", key);
             if (index_err_add(&errs, &nerr, &cerr, lineno, "duplicate", msg) != 0)
@@ -678,37 +692,49 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
         }
         nrows++;
     }
-    if (fr < 0) {
+    if (fr < 0 || ferror(lf)) {
         fclose(lf);
         free(errs);
         free(rows);
-        fprintf(stderr, "%s: package list line is over 65536 bytes\n", prog);
-        return 2;
-    }
-    if (ferror(lf)) {
-        fclose(lf);
-        free(errs);
-        free(rows);
-        fprintf(stderr, "%s: error reading the package list '%s'\n", prog, list_path);
+        if (fr < 0)
+            fprintf(stderr, "%s: package list line is over 65536 bytes\n", prog);
+        else
+            fprintf(stderr, "%s: error reading the package list '%s'\n", prog, list_path);
         return 2;
     }
     fclose(lf);
-    lf = NULL;
+    *rows_out = rows;
+    *nrows_out = nrows;
+    *seen_out = seen;
+    *nerr_out = nerr;
+    *errs_out = errs;
+    return 0;
 
-    printf("index: %s\n", out_path);
-    if (nerr > 0) {
-        for (i = 0; i < nerr; i++) {
-            char *rec = errs + (size_t)i * (size_t)INDEX_ERR_STRIDE;
-            int eline;
-            memcpy(&eline, rec, sizeof eline);
-            printf("line %d: %s: %s\n", eline, rec + INDEX_ERR_KIND_OFF,
-                   rec + INDEX_ERR_MSG_OFF);
-        }
-        printf("index refresh: FAIL (%d error(s) in %d package row(s))\n", nerr, seen);
-        free(errs);
-        free(rows);
-        return 1;
+refresh_oom:
+    if (lf != NULL) fclose(lf);
+    free(errs);
+    free(rows);
+    fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
+    return 2;
+}
+
+static void pir_print_errors(char *errs, int nerr, int seen)
+{
+    int i;
+    for (i = 0; i < nerr; i++) {
+        char *rec = errs + (size_t)i * (size_t)INDEX_ERR_STRIDE;
+        int eline;
+        memcpy(&eline, rec, sizeof eline);
+        printf("line %d: %s: %s\n", eline, rec + INDEX_ERR_KIND_OFF,
+               rec + INDEX_ERR_MSG_OFF);
     }
+    printf("index refresh: FAIL (%d error(s) in %d package row(s))\n", nerr, seen);
+}
+
+static void pir_sort_rows(struct IndexRow *rows, int nrows)
+{
+    struct IndexRow tmp;
+    int i, j, c, av[3], bv[3];
 
     for (i = 1; i < nrows; i++) {
         memcpy(&tmp, &rows[i], sizeof tmp);
@@ -732,6 +758,15 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
         }
         memcpy(&rows[j + 1], &tmp, sizeof tmp);
     }
+}
+
+static int pir_format_rows(struct IndexRow *rows, int nrows,
+                           char **buf_out, size_t *off_out,
+                           const char *prog, const char *out_path)
+{
+    char *buf;
+    size_t total, off;
+    int i, w;
 
     /* S1a-0 C2h: size the output from the rows themselves, not from one
        MAX_PKG_LINE per row; six fields, five spaces and a newline. */
@@ -741,8 +776,6 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
                + strlen(rows[i].url) + strlen(rows[i].tag) + strlen(rows[i].dig) + 6;
     buf = (char *)malloc(total);
     if (buf == NULL) {
-        free(errs);
-        free(rows);
         fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
         return 2;
     }
@@ -753,125 +786,163 @@ int pkg_index_refresh(int argc, char **argv, const char *prog, const char *versi
                      rows[i].url, rows[i].tag, rows[i].dig);
         if (w < 0 || (size_t)w >= total - off) {
             free(buf);
-            free(errs);
-            free(rows);
             fprintf(stderr, "%s: cannot format the generated index\n", prog);
             return 2;
         }
         off += (size_t)w;
     }
     buf[off] = 0;
-    free(errs);
-    free(rows);
+    *buf_out = buf;
+    *off_out = off;
+    return 0;
+}
 
-    if (check) {
-        if (stat(out_path, &st) != 0) {
-            fprintf(stderr, "%s: index '%s' does not exist; run without --check\n",
-                    prog, out_path);
-            free(buf);
-            return 1;
-        }
-        if (!S_ISREG(st.st_mode)) {
-            fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
-            free(buf);
-            return 2;
-        }
-        f = fopen(out_path, "rb");
-        if (f == NULL) {
-            fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
-            free(buf);
-            return 2;
-        }
-        n = (size_t)st.st_size;
-        old = (char *)malloc(n + 1);
-        if (old == NULL) {
-            fclose(f);
-            free(buf);
-            fprintf(stderr, "%s: out of memory while checking '%s'\n", prog, out_path);
-            return 2;
-        }
-        if (n > 0 && fread(old, 1, n, f) != n) {
-            fclose(f);
-            free(old);
-            free(buf);
-            fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
-            return 2;
-        }
-        if (ferror(f)) {
-            fclose(f);
-            free(old);
-            free(buf);
-            fprintf(stderr, "%s: error reading the package index '%s'\n", prog, out_path);
-            return 2;
-        }
-        fclose(f);
-        old[n] = 0;
-        if (n == off && (off == 0 || memcmp(old, buf, off) == 0)) {
-            free(old);
-            free(buf);
-            printf("index refresh: OK (%d rows, up to date)\n", nrows);
-            return 0;
-        }
-        m = (off < n) ? off : n;
-        diffline = 1;
-        for (i = 0; (size_t)i < m; i++) {
-            if (buf[i] != old[i]) break;
-            if (buf[i] == '\n') diffline++;
-        }
-        printf("line %d: check: index differs from the regenerated rows\n", diffline);
-        free(old);
-        free(buf);
-        printf("index refresh: FAIL (index differs)\n");
+static int pir_check_index(const char *out_path, const char *buf, size_t off,
+                           int nrows, const char *prog)
+{
+    struct stat st;
+    FILE *f;
+    char *old;
+    size_t n, m;
+    int i, diffline;
+
+    if (stat(out_path, &st) != 0) {
+        fprintf(stderr, "%s: index '%s' does not exist; run without --check\n",
+                prog, out_path);
         return 1;
     }
+    if (!S_ISREG(st.st_mode)) {
+        fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
+        return 2;
+    }
+    f = fopen(out_path, "rb");
+    if (f == NULL) {
+        fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
+        return 2;
+    }
+    n = (size_t)st.st_size;
+    old = (char *)malloc(n + 1);
+    if (old == NULL) {
+        fclose(f);
+        fprintf(stderr, "%s: out of memory while checking '%s'\n", prog, out_path);
+        return 2;
+    }
+    if (n > 0 && fread(old, 1, n, f) != n) {
+        fclose(f);
+        free(old);
+        fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
+        return 2;
+    }
+    if (ferror(f)) {
+        fclose(f);
+        free(old);
+        fprintf(stderr, "%s: error reading the package index '%s'\n", prog, out_path);
+        return 2;
+    }
+    fclose(f);
+    old[n] = 0;
+    if (n == off && (off == 0 || memcmp(old, buf, off) == 0)) {
+        free(old);
+        printf("index refresh: OK (%d rows, up to date)\n", nrows);
+        return 0;
+    }
+    m = (off < n) ? off : n;
+    diffline = 1;
+    for (i = 0; (size_t)i < m; i++) {
+        if (buf[i] != old[i]) break;
+        if (buf[i] == '\n') diffline++;
+    }
+    printf("line %d: check: index differs from the regenerated rows\n", diffline);
+    free(old);
+    printf("index refresh: FAIL (index differs)\n");
+    return 1;
+}
+
+static int pir_write_index(const char *out_path, const char *buf, size_t off,
+                           int nrows, const char *prog)
+{
+    struct stat st;
+    char *tmpname;
+    FILE *f;
 
     if (stat(out_path, &st) == 0 && !S_ISREG(st.st_mode)) {
         fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
-        free(buf);
         return 2;
     }
     tmpname = pkg_pathf(&g_pkg, "%s.tmp.%ld", out_path, (long)getpid());
     if (!tmpname) {
         fprintf(stderr, "%s: cannot name the temporary index for '%s'\n", prog, out_path);
-        free(buf);
         return 2;
     }
     f = fopen(tmpname, "wb");
     if (f == NULL) {
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        free(buf);
         return 2;
     }
     if (off > 0 && fwrite(buf, 1, off, f) != off) {
         fclose(f);
         remove(tmpname);
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        free(buf);
         return 2;
     }
     if (fflush(f) != 0 || fclose(f) != 0) {
         remove(tmpname);
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
-        free(buf);
         return 2;
     }
     if (rename(tmpname, out_path) != 0) {
         remove(tmpname);
         fprintf(stderr, "%s: cannot replace the index '%s'\n", prog, out_path);
-        free(buf);
         return 2;
     }
-    free(buf);
     printf("index refresh: OK (%d rows)\n", nrows);
     return 0;
+}
 
-refresh_oom:
-    if (lf != NULL) fclose(lf);
+int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version)
+{
+    int check, rc, nrows, seen, nerr;
+    char *list_path, *out_path, *errs, *buf;
+    struct IndexRow *rows;
+    size_t off;
+
+    rc = pir_parse_args(argc, argv, prog, version, &check, &list_path, &out_path);
+    if (rc == 1) return 0;
+    if (rc != 0) return rc;
+
+    rows = 0;
+    errs = 0;
+    nrows = 0;
+    seen = 0;
+    nerr = 0;
+    rc = pir_load_rows(list_path, prog, out_path, &rows, &nrows, &seen, &nerr, &errs);
+    if (rc != 0) return rc;
+    printf("index: %s\n", out_path);
+    if (nerr > 0) {
+        pir_print_errors(errs, nerr, seen);
+        free(errs);
+        free(rows);
+        return 1;
+    }
+    pir_sort_rows(rows, nrows);
+    rc = pir_format_rows(rows, nrows, &buf, &off, prog, out_path);
     free(errs);
     free(rows);
-    fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
-    return 2;
+    if (rc != 0) return rc;
+    rc = check ? pir_check_index(out_path, buf, off, nrows, prog)
+               : pir_write_index(out_path, buf, off, nrows, prog);
+    free(buf);
+    return rc;
 }
+
+/* `ct index refresh --packages <list> --out <index> [--check]` (PKG-18).
+   The package list is a local stand-in for the index repo's fixed repo set:
+   one `<dir> <git-url> <tag>` row per line. Name, version and publisher come
+   from the tree's `ct.pkg`; the tag must be `v<version>`; the digest is
+   `dir_digest`, the same function `ct get` re-checks after checkout and the
+   same SHA-256 stream the contract publishes. Nothing here fetches: the
+   caller has already materialised the package trees, so this slice can be
+   accepted without network or credentials. */
 
 
 
