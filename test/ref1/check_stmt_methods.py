@@ -31,6 +31,7 @@ CAP = 25
 FAMILIES = [
     ("ct_StmtUninit", ["StmtUninit"]),
     ("ct_StmtControl", ["StmtControl"]),
+    ("ct_StmtSwitch", ["StmtSwitch"]),
 ]
 CHECK_STMT_CAP = False
 
