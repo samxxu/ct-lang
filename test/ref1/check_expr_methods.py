@@ -30,6 +30,7 @@ CAP = 25
 # One entry per implemented slice. The mapping is family -> (host, traits).
 FAMILIES = [
     ("ct_ExprStaticType", ["ExprStaticType"]),
+    ("ct_ExprTypeParse", ["ExprTypeParse"]),
 ]
 CHECK_EXPR_CAP = False
 
