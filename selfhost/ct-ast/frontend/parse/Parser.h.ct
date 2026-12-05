@@ -2723,7 +2723,7 @@ impl ParseOps for Parser {
             self->sup->pop_scope();
             return -1;
         }
-        if (self->st->uninit_check(b, func_line) != 0) {
+        if (self->st->slices.uninit->uninit_check(b, func_line) != 0) {
             self->sup->pop_scope();
             return -1;
         }

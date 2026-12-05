@@ -396,6 +396,7 @@ struct frontend_parse_ct_StmtUninit {
     int nx;
     const char * del_names[64];
     int ndel;
+    const struct frontend_parse_StmtUninit_vtbl *__frontend_parse_stmtuninit_vptr;
 };
 struct frontend_parse_ct_StmtControl {
     struct frontend_parse_Stmt * e;
@@ -476,7 +477,6 @@ struct frontend_parse_Stmt {
     const struct frontend_parse_StmtLoop_vtbl *__frontend_parse_stmtloop_vptr;
     const struct frontend_parse_StmtSwitch_vtbl *__frontend_parse_stmtswitch_vptr;
     const struct frontend_parse_StmtControl_vtbl *__frontend_parse_stmtcontrol_vptr;
-    const struct frontend_parse_StmtUninit_vtbl *__frontend_parse_stmtuninit_vptr;
 };
 
 #endif

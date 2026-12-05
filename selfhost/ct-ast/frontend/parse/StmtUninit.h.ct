@@ -116,20 +116,32 @@ pub struct StmtUninit {
 }
 
 
-impl StmtUninit for Stmt {
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtUninit g_stmt_uninit;
+
+pub struct ct_StmtUninit *stmt_uninit_host(void);
+struct ct_StmtUninit *stmt_uninit_host(void)
+{
+    return &g_stmt_uninit;
+}
+
+impl StmtUninit for ct_StmtUninit {
     /* PH-71-R1: the base variable of a `delete` expression (`r`, `p->next`). */
     int del_base(int n, char *out, int cap)
     {
         int k;
 
         if (n < 0) return -1;
-        k = (*runtime::arena::arena_node(self->arena, n)).kind;
+        k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
         if (k == N_VAR) {
-            snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->arena, n)).text2);
+            snprintf(out, (size_t)cap, "%s", (*runtime::arena::arena_node(self->e->arena, n)).text2);
             return 0;
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF)
-            return self->del_base((*runtime::arena::arena_node(self->arena, n)).a, out, cap);
+            return self->e->slices.uninit->del_base((*runtime::arena::arena_node(self->e->arena, n)).a, out, cap);
         return -1;
     }
 
@@ -139,22 +151,22 @@ impl StmtUninit for Stmt {
     {
         int i;
 
-        for (i = 0; i < self->slices.uninit->ndel; i++)
-            if (strcmp(self->slices.uninit->del_names[i], name) == 0) return 1;
-        if (self->slices.uninit->ndel < 64) {
-            self->slices.uninit->del_names[self->slices.uninit->ndel] = runtime::text::ct_intern(name);
-            if (!self->slices.uninit->del_names[self->slices.uninit->ndel]) return self->sup->fail("out of memory");
-            self->slices.uninit->ndel = self->slices.uninit->ndel + 1;
+        for (i = 0; i < self->e->slices.uninit->ndel; i++)
+            if (strcmp(self->e->slices.uninit->del_names[i], name) == 0) return 1;
+        if (self->e->slices.uninit->ndel < 64) {
+            self->e->slices.uninit->del_names[self->e->slices.uninit->ndel] = runtime::text::ct_intern(name);
+            if (!self->e->slices.uninit->del_names[self->e->slices.uninit->ndel]) return self->e->sup->fail("out of memory");
+            self->e->slices.uninit->ndel = self->e->slices.uninit->ndel + 1;
         }
         return 0;
     }
 
     int u_reset(void)
     {
-        self->slices.uninit->nu = 0;
-        self->slices.uninit->na = 0;
-        self->slices.uninit->nr = 0;
-        self->slices.uninit->nx = 0;
+        self->e->slices.uninit->nu = 0;
+        self->e->slices.uninit->na = 0;
+        self->e->slices.uninit->nr = 0;
+        self->e->slices.uninit->nx = 0;
         return 0;
     }
 
@@ -167,16 +179,16 @@ impl StmtUninit for Stmt {
         int *count;
         int i;
 
-        if (which == 0) { names = self->slices.uninit->u_decl; count = &self->slices.uninit->nu; }
-        else if (which == 1) { names = self->slices.uninit->u_asg; count = &self->slices.uninit->na; }
-        else if (which == 2) { names = self->slices.uninit->u_rd; count = &self->slices.uninit->nr; }
-        else { names = self->slices.uninit->u_addr; count = &self->slices.uninit->nx; }
+        if (which == 0) { names = self->e->slices.uninit->u_decl; count = &self->e->slices.uninit->nu; }
+        else if (which == 1) { names = self->e->slices.uninit->u_asg; count = &self->e->slices.uninit->na; }
+        else if (which == 2) { names = self->e->slices.uninit->u_rd; count = &self->e->slices.uninit->nr; }
+        else { names = self->e->slices.uninit->u_addr; count = &self->e->slices.uninit->nx; }
         if (!s || !s[0]) return 0;
         for (i = 0; i < *count; i++)
             if (strcmp(names[i], s) == 0) return 0;
         if (*count < 48) {
             names[*count] = runtime::text::ct_intern(s);
-            if (!names[*count]) return self->sup->fail("out of memory");
+            if (!names[*count]) return self->e->sup->fail("out of memory");
             *count = *count + 1;
         }
         return 0;
@@ -185,17 +197,17 @@ impl StmtUninit for Stmt {
     int u_mark_lvalue(int n)
     {
         if (n < 0) return 0;
-        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
-            self->u_add(1, (*runtime::arena::arena_node(self->arena, n)).text2);
+        if ((*runtime::arena::arena_node(self->e->arena, n)).kind == N_VAR) {
+            self->e->slices.uninit->u_add(1, (*runtime::arena::arena_node(self->e->arena, n)).text2);
             return 0;
         }
-        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_ADDR)
-            return self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
-        if ((*runtime::arena::arena_node(self->arena, n)).kind == N_MEMBER
-            || (*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW
-            || (*runtime::arena::arena_node(self->arena, n)).kind == N_INDEX
-            || (*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF)
-            return self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
+        if ((*runtime::arena::arena_node(self->e->arena, n)).kind == N_ADDR)
+            return self->e->slices.uninit->u_mark_lvalue((*runtime::arena::arena_node(self->e->arena, n)).a);
+        if ((*runtime::arena::arena_node(self->e->arena, n)).kind == N_MEMBER
+            || (*runtime::arena::arena_node(self->e->arena, n)).kind == N_ARROW
+            || (*runtime::arena::arena_node(self->e->arena, n)).kind == N_INDEX
+            || (*runtime::arena::arena_node(self->e->arena, n)).kind == N_DEREF)
+            return self->e->slices.uninit->u_mark_lvalue((*runtime::arena::arena_node(self->e->arena, n)).a);
         return 0;
     }
 
@@ -204,81 +216,71 @@ impl StmtUninit for Stmt {
         int k;
 
         if (n < 0) return 0;
-        k = (*runtime::arena::arena_node(self->arena, n)).kind;
+        k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
         if (k == N_DECL) {
-            if ((*runtime::arena::arena_node(self->arena, n)).a < 0) {
-                self->u_add(0, (*runtime::arena::arena_node(self->arena, n)).text2);
-                self->slices.uninit->u_dline[self->slices.uninit->nu - 1] = (*runtime::arena::arena_node(self->arena, n)).line;
+            if ((*runtime::arena::arena_node(self->e->arena, n)).a < 0) {
+                self->e->slices.uninit->u_add(0, (*runtime::arena::arena_node(self->e->arena, n)).text2);
+                self->e->slices.uninit->u_dline[self->e->slices.uninit->nu - 1] = (*runtime::arena::arena_node(self->e->arena, n)).line;
             }
-            self->u_scan((*runtime::arena::arena_node(self->arena, n)).a);
-            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+            self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).a);
+            return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
         }
         if (k == N_ASSIGN) {
-            self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
-            self->u_scan((*runtime::arena::arena_node(self->arena, n)).b);
-            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+            self->e->slices.uninit->u_mark_lvalue((*runtime::arena::arena_node(self->e->arena, n)).a);
+            self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).b);
+            return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
         }
         if (k == N_POST) {
-            self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
-            self->u_scan((*runtime::arena::arena_node(self->arena, n)).b);
-            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+            self->e->slices.uninit->u_mark_lvalue((*runtime::arena::arena_node(self->e->arena, n)).a);
+            self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).b);
+            return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
         }
         if (k == N_ADDR) {
-            if ((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR)
-                self->u_add(3, (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
-            self->u_scan((*runtime::arena::arena_node(self->arena, n)).a);
-            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+            if ((*runtime::arena::arena_node(self->e->arena, (*runtime::arena::arena_node(self->e->arena, n)).a)).kind == N_VAR)
+                self->e->slices.uninit->u_add(3, (*runtime::arena::arena_node(self->e->arena, (*runtime::arena::arena_node(self->e->arena, n)).a)).text2);
+            self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).a);
+            return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
         }
         if (k == N_VAR) {
-            self->u_add(2, (*runtime::arena::arena_node(self->arena, n)).text2);
-            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+            self->e->slices.uninit->u_add(2, (*runtime::arena::arena_node(self->e->arena, n)).text2);
+            return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
         }
         if (k == N_MEMBER || k == N_ARROW || k == N_INDEX || k == N_DEREF) {
             /* A member/subscript access may write through the base (e.g.
                `strcpy(c.name, ...)`), so treat the base as defined. */
-            self->u_mark_lvalue((*runtime::arena::arena_node(self->arena, n)).a);
-            self->u_scan((*runtime::arena::arena_node(self->arena, n)).b);
-            self->u_scan((*runtime::arena::arena_node(self->arena, n)).c);
-            return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+            self->e->slices.uninit->u_mark_lvalue((*runtime::arena::arena_node(self->e->arena, n)).a);
+            self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).b);
+            self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).c);
+            return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
         }
-        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).a)) return 1;
-        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).b)) return 1;
-        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).c)) return 1;
-        if (self->u_scan((*runtime::arena::arena_node(self->arena, n)).d)) return 1;
-        return self->u_scan((*runtime::arena::arena_node(self->arena, n)).next);
+        if (self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).a)) return 1;
+        if (self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).b)) return 1;
+        if (self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).c)) return 1;
+        if (self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).d)) return 1;
+        return self->e->slices.uninit->u_scan((*runtime::arena::arena_node(self->e->arena, n)).next);
     }
 
     int uninit_check(int body, int line)
     {
         int i;
 
-        if (!self->ex->check_mode || *self->ex->check_mode != 2) return 0;
+        if (!self->e->ex->check_mode || *self->e->ex->check_mode != 2) return 0;
         if (body < 0) return 0;
-        self->u_scan(body);
-        for (i = 0; i < self->slices.uninit->nu; i++) {
+        self->e->slices.uninit->u_scan(body);
+        for (i = 0; i < self->e->slices.uninit->nu; i++) {
             int j, seen = 0, defd = 0;
-            for (j = 0; j < self->slices.uninit->nr; j++)
-                if (strcmp(self->slices.uninit->u_rd[j], self->slices.uninit->u_decl[i]) == 0) { seen = 1; break; }
+            for (j = 0; j < self->e->slices.uninit->nr; j++)
+                if (strcmp(self->e->slices.uninit->u_rd[j], self->e->slices.uninit->u_decl[i]) == 0) { seen = 1; break; }
             if (!seen) continue;
-            for (j = 0; j < self->slices.uninit->na; j++)
-                if (strcmp(self->slices.uninit->u_asg[j], self->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
-            for (j = 0; j < self->slices.uninit->nx; j++)
-                if (strcmp(self->slices.uninit->u_addr[j], self->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
+            for (j = 0; j < self->e->slices.uninit->na; j++)
+                if (strcmp(self->e->slices.uninit->u_asg[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
+            for (j = 0; j < self->e->slices.uninit->nx; j++)
+                if (strcmp(self->e->slices.uninit->u_addr[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
             if (defd) continue;
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
-                "read of uninitialized variable", self->mem->path);
+                "read of uninitialized variable", self->e->mem->path);
         }
         return 0;
     }
 }
 
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_StmtUninit g_stmt_uninit;
-
-pub struct ct_StmtUninit *stmt_uninit_host(void);
-struct ct_StmtUninit *stmt_uninit_host(void)
-{
-    return &g_stmt_uninit;
-}

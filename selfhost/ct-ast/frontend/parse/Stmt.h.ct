@@ -2440,8 +2440,8 @@ impl StmtOps for Stmt {
         if (check_borrow_delete(self, e) != 0) return -1;
         if (self->ex->check_mode && *self->ex->check_mode) {
             char dn[160];
-            if (self->del_base(e, dn, sizeof dn) == 0) {
-                int dt = self->del_take(dn);
+            if (self->slices.uninit->del_base(e, dn, sizeof dn) == 0) {
+                int dt = self->slices.uninit->del_take(dn);
                 if (dt < 0) return -1;
                 if (dt > 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),

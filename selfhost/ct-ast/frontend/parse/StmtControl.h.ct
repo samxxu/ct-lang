@@ -170,7 +170,7 @@ impl StmtControl for Stmt {
         self->slices.control->f_string_local = 0;
         self->nbreak = 0;
         self->ncont = 0;
-        self->u_reset();
+        self->slices.uninit->u_reset();
         self->slices.uninit->ndel = 0;
         self->slices.defer->ndefer_blocks = 0;
         self->slices.defer->ndefer_next_id = 0;

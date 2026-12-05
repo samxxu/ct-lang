@@ -211,7 +211,8 @@ pub struct ct_StmtUninit {
     const char *u_addr[48]; int nx;
     /* PH-71-R1: variables explicitly released by `delete` in this function. */
     const char *del_names[64]; int ndel;
-}
+} use StmtUninit;
+
 
 pub struct ct_StmtControl {
     struct Stmt *e;
@@ -346,4 +347,4 @@ pub struct Stmt {
     int  ncont;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
-} use StmtOps, StmtDeferOps, StmtMatch, StmtLoop, StmtSwitch, StmtControl, StmtUninit;
+} use StmtOps, StmtDeferOps, StmtMatch, StmtLoop, StmtSwitch, StmtControl;

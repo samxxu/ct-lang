@@ -1983,7 +1983,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->st->__frontend_parse_stmtuninit_vptr->uninit_check(_self->st, b, func_line) != 0)     {
+    if (_self->st->slices.uninit->__frontend_parse_stmtuninit_vptr->uninit_check(_self->st->slices.uninit, b, func_line) != 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }

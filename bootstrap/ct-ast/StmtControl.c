@@ -420,7 +420,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *se
     _self->slices.control->f_string_local = 0;
     _self->nbreak = 0;
     _self->ncont = 0;
-    _self->__frontend_parse_stmtuninit_vptr->u_reset(_self);
+    _self->slices.uninit->__frontend_parse_stmtuninit_vptr->u_reset(_self->slices.uninit);
     _self->slices.uninit->ndel = 0;
     _self->slices.defer->ndefer_blocks = 0;
     _self->slices.defer->ndefer_next_id = 0;

@@ -376,8 +376,7 @@ static struct frontend_parse_Stmt frontend_parse_g_stmt = { .__frontend_parse_st
         .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable,
         .__frontend_parse_stmtloop_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable,
         .__frontend_parse_stmtswitch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable,
-        .__frontend_parse_stmtcontrol_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable,
-        .__frontend_parse_stmtuninit_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtUninit_vtable };
+        .__frontend_parse_stmtcontrol_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable };
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1590 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -1250,8 +1249,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_delete(void *self) {
     }
     if ((_self->ex->check_mode && (*_self->ex->check_mode)))     {
         char dn[160];
-        if (_self->__frontend_parse_stmtuninit_vptr->del_base(_self, e, dn, sizeof(dn)) == 0)         {
-            int dt = _self->__frontend_parse_stmtuninit_vptr->del_take(_self, dn);
+        if (_self->slices.uninit->__frontend_parse_stmtuninit_vptr->del_base(_self->slices.uninit, e, dn, sizeof(dn)) == 0)         {
+            int dt = _self->slices.uninit->__frontend_parse_stmtuninit_vptr->del_take(_self->slices.uninit, dn);
             if (dt < 0)             {
                 return (-1);
             }
