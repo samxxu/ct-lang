@@ -130,8 +130,8 @@
 | R5-1 | **先拆** `lw_expr_body` 910、`em_expr_mcall` 663 | 函数拆分 | R4-5 | ≤250 行 | DEV |
 | R5-2 | **先拆** `Emitter`（73 字段/6,016 行）与 `Lower` | writer 拆分 | R5-1 | ≤12 字段/≤15 方法 | DEV |
 | R5-3 | `lw_pw_*` 打印器归 `emit`；`g_lir_out` 退场 | 打印器归位 | R5-2 | `g_lir_out` = 0 | DEV |
-| R5-4 | `OwnershipAnalyzer` 由 emit/LIR 双消费 | 单一份所有权决策 | R5-3 | 重复决策删除 | DEV |
-| R5-5 | P4 证据与签收 | P4 报告 | R5-4 | 「P4 交付」 | VERIFY / EDITOR |
+| R5-4 | `OwnershipAnalyzer` 由 emit/LIR 双消费 | 单一份所有权决策 | R5-3 | 重复决策删除（W5 豁免，后移 W6 R6-4a；[D-047](../decisions/D-047.md)） | DEV |
+| R5-5 | P4 证据与签收 | P4 报告 | R5-1/R5-2/R5-3（R5-4 后移 W6，[D-047](../decisions/D-047.md)） | 「P4 交付」 | VERIFY / EDITOR |
 
 ### W6 P5 构建/CLI/包与收口
 
@@ -140,8 +140,12 @@
 | R6-1 | **先拆** `Driver::run` 868 为 `Command` + 子命令 | 命令类型 | R5-5 | ≤250 行 | DEV |
 | R6-2 | `build` 只做编排；`Module` 收口 | 编排层 | R6-1 | 依赖只到 program/semantics/emit/lir | DEV |
 | R6-3 | `pkg` 证据化增量（不新增子模块） | 包模块 | R6-1 | co-change <0.4 才增 | DEV |
-| R6-4 | 全量 DoD 复跑与 G1 判定 | DoD 报告 | R6-2/R6-3 | 「G1 交付」；类型 ≤12/12；函数 ≤250 | VERIFY / EDITOR / REQ |
+| R6-4a | **先做** R5-4 后移：`OwnershipAnalyzer` 单 owner（[D-047](../decisions/D-047.md)） | 统一 return-place 决策 + 两个表示适配器 | R6-3 | D-047 §4 A1–A6；1,477/1,511 与 87 语料不变 | DEV |
+| R6-4 | 全量 DoD 复跑与 G1 判定 | DoD 报告 | R6-4a/R6-2/R6-3 | 「G1 交付」；类型 ≤12/12；函数 ≤250 | VERIFY / EDITOR / REQ |
 | R6-5 | 文件大小评估（改造后，不作为本阶段门禁） | 评估报告 | R6-4 | 另行裁定 | REQ |
+
+> R6-4a 由 [D-047](../decisions/D-047.md) 授权（R5-4 从 W5 后移），**排在 R6-4 之前**：
+> R6-4a 未结清，R6-4 不得写「G1 交付」。W6 重排任务不改变该位置约束。
 
 ## 4 每波退出判据
 
@@ -154,6 +158,12 @@
 | W4 | `Symbols` ≤15 字段、对外 ≤10 方法；`TBuilder`/`TModule` ≤15 字段；本波函数 ≤300 |
 | W5 | `g_lir_out` = 0；`Emitter`/`Lower` ≤12 字段；三个巨函数 ≤250；本波类型 ≤12/≤15 |
 | W6 | 全量 DoD 绿；G1 交付；类型 ≤12/12；函数 ≤250；命名按判决 §3 |
+
+> **W5 的 E5-6 口径（2026-12-05）**：`fn_size --all --max 250` 是 §2.2 与 D-040 §4 的
+> **W6 终局**；W5 判「本波触及对象」（三个巨函数 + 打印器切片 + 本波类型）。基线
+> `ff1d13a2a` 有 29 个 >250，W5 结清 4 个，HEAD 余 25 个清单外存量归 W6——W5 不因该命令
+> 字面红而回退，也不宣称全树 250 已达成。R5-4 由 [D-047](../decisions/D-047.md) 后移
+> W6 的 R6-4a（R6-4 前结清），见 §3 W6 表。
 
 > 任一判据未过，不得开下一波；不允许用“下一波顺手补”过波。
 
