@@ -453,9 +453,12 @@ static __attribute__((unused)) int ct_pat_arm_finish(int *);
 static __attribute__((unused)) int ct_pat_char_value(const char *, int);
 struct grammar_ct_StmtMatch * ct_grammar_stmt_match_host(void);
 static __attribute__((unused)) int ct_ppa_struct_pattern(struct grammar_ct_StmtMatch *, const char *, const char *, int, int, const char *, struct source_Pos);
+static __attribute__((unused)) int ct_pm_subject(struct grammar_Stmt *, const char *, int *, const char * *);
+static __attribute__((unused)) int ct_pm_alloc_cover(struct grammar_Stmt *, int, struct symbols_Adt * *, int *, int * *, int * *);
+static __attribute__((unused)) int ct_pm_arm_cover(struct grammar_Stmt *, int, int, int, struct symbols_Adt *, int *, int *, int *, int *, int *, int, int);
 static struct grammar_PatCtx grammar_g_pat;
 static struct grammar_ct_StmtMatch grammar_g_stmt_match = { .__grammar_stmtmatch_vptr = &ct_grammar_ct_StmtMatch_grammar_StmtMatch_vtable };
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:912 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1004 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct grammar_ct_StmtMatch *_self = self;
     (void)_self;
@@ -487,7 +490,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_begin(void *self, int a
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:944 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1036 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct grammar_ct_StmtMatch *_self = self;
     char * buf;
@@ -624,7 +627,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_classify(void *self, co
     return result;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1023 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1115 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct grammar_ct_StmtMatch *_self = self;
     int id;
@@ -644,7 +647,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_desc(void *self, int fo
     return id;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1045 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1137 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
     struct grammar_ct_StmtMatch *_self = self;
     struct grammar_PatGroup * base;
@@ -700,7 +703,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_one(void *self, c
     return rc;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1096 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1188 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
     struct grammar_ct_StmtMatch *_self = self;
     int line;
@@ -1065,7 +1068,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_atom(void *self, 
     return id;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1423 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1515 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_top(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int rc;
@@ -1103,7 +1106,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_top(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1458 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1550 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_commit(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int i;
@@ -1165,7 +1168,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_commit(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1508 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1600 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_match_ahead(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     const char * p;
@@ -1244,7 +1247,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_match_ahead(void *self) {
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1558 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1650 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int s;
@@ -1307,32 +1310,8 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     if (ct_grammar_ps_expr_type_text(_self->e->sup, e, (&tybuf)) != 0)     {
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "cannot determine the type of the match subject", ct_semantics_mem_path(_self->e->mem));
     }
-    {
-        const char * bp;
-        size_t n;
-        bp = tybuf;
-        while ((((*bp) == ' ') || ((*bp) == '\t')))         {
-            bp++;
-        }
-        n = strlen(bp);
-        is_ptr = 0;
-        while (((n > 0) && ((bp[(n - 1)] == ' ') || (bp[(n - 1)] == '*'))))         {
-            if (bp[(n - 1)] == '*')             {
-                is_ptr = 1;
-            }
-            n--;
-        }
-        subjbuf = (char *)(malloc((n + 1)));
-        if ((!subjbuf))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-        }
-        memcpy(subjbuf, bp, n);
-        subjbuf[n] = 0;
-        subject = ct_source_ct_intern(subjbuf);
-        free(subjbuf);
-        if ((!subject))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-        }
+    if (ct_pm_subject(_self->e, tybuf, (&is_ptr), (&subject)) != 0)     {
+        return (-1);
     }
     adt = ct_symbols_ct_adt_from_type(subject);
     kind = _self->e->slices.match->__grammar_stmtmatch_vptr->pat_classify(_self->e->slices.match, subject, (&adt), (&si), (&ptr));
@@ -1343,31 +1322,8 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
         snprintf(msg, sizeof(msg), "match needs an ADT, struct, or integer-like value, but '%s' is not supported", tybuf);
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), msg, ct_semantics_mem_path(_self->e->mem));
     }
-    if (adt >= 0)     {
-        int nv;
-        adts = ct_symbols_ct_adts((&nadts));
-        nv = ((adts[adt].nvariants > 0) ? adts[adt].nvariants : 1);
-        covered = (int *)(calloc((size_t)((2 * nv)), sizeof((*covered))));
-        if ((!covered))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-        }
-        for (i = 0; i < nv; i++)         {
-            covered[i] = 0;
-        }
-        mention = (covered + nv);
-        for (i = 0; i < nv; i++)         {
-            mention[i] = 0;
-        }
-    }
-    else     {
-        adts = (struct symbols_Adt *)(0);
-        nadts = 0;
-        covered = (int *)(calloc(2, sizeof((*covered))));
-        if ((!covered))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-        }
-        mention = (covered + 1);
-        mention[0] = 0;
+    if (ct_pm_alloc_cover(_self->e, adt, (&adts), (&nadts), (&covered), (&mention)) != 0)     {
+        return (-1);
     }
     ncov = 0;
     seen_catch = 0;
@@ -1438,39 +1394,9 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
         }
         arm_bind = grammar_g_pat.bind_head;
         guarded = ((ct_lex_lex_tok(_self->e->lex) == T_ID) && ct_lex_lex_tok_is(_self->e->lex, "if"));
-        if ((!guarded))         {
-            if (adt >= 0)             {
-                for (ngi = 0; ngi < grammar_g_pat.ngrp; ngi++)                 {
-                    int v = ct_pat_group_variant(ngi);
-                    if (v < 0)                     {
-                        continue;
-                    }
-                    if (covered[v])                     {
-                        snprintf(msg, sizeof(msg), "duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
-                        ct_grammar_ps_pop_scope(_self->e->sup);
-                        free(covered);
-                        return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), msg, ct_semantics_mem_path(_self->e->mem));
-                    }
-                    covered[v] = 1;
-                    ncov++;
-                }
-            }
-            if (arm_catch)             {
-                seen_catch = 1;
-            }
-        }
-        else         {
-            if (adt >= 0)             {
-                for (ngi = 0; ngi < grammar_g_pat.ngrp; ngi++)                 {
-                    int v = ct_pat_group_mention(ngi);
-                    if (v >= 0)                     {
-                        mention[v] = 1;
-                    }
-                }
-            }
-            if (arm_catch)             {
-                guarded_catch = 1;
-            }
+        if (ct_pm_arm_cover(_self->e, adt, guarded, arm_catch, adts, covered, mention, (&ncov), (&seen_catch), (&guarded_catch), arm_line, arm_col) != 0)         {
+            free(covered);
+            return (-1);
         }
         if (ct_pat_arm_finish((&arm_num)) != 0)         {
             ct_grammar_ps_pop_scope(_self->e->sup);
@@ -1611,7 +1537,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1860 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1893 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_expr_match_ahead(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     const char * p;
@@ -1690,7 +1616,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_expr_match_ahead(void *self
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1910 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1943 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int s;
@@ -2967,4 +2893,105 @@ static __attribute__((unused)) int ct_ppa_struct_pattern(struct grammar_ct_StmtM
         ct_pat_root_set(PAT_STRUCT, (-1));
     }
     return id;
+}
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:913 */
+static __attribute__((unused)) int ct_pm_subject(struct grammar_Stmt * self, const char * tybuf, int * is_ptr, const char * * subject) {
+    char * subjbuf;
+    const char * bp;
+    size_t n;
+    bp = tybuf;
+    while ((((*bp) == ' ') || ((*bp) == '\t')))     {
+        bp++;
+    }
+    n = strlen(bp);
+    (*is_ptr) = 0;
+    while (((n > 0) && ((bp[(n - 1)] == ' ') || (bp[(n - 1)] == '*'))))     {
+        if (bp[(n - 1)] == '*')         {
+            (*is_ptr) = 1;
+        }
+        n--;
+    }
+    subjbuf = (char *)(malloc((n + 1)));
+    if ((!subjbuf))     {
+        return ct_grammar_ps_fail(self->sup, "out of memory");
+    }
+    memcpy(subjbuf, bp, n);
+    subjbuf[n] = 0;
+    (*subject) = ct_source_ct_intern(subjbuf);
+    free(subjbuf);
+    if ((!(*subject)))     {
+        return ct_grammar_ps_fail(self->sup, "out of memory");
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:940 */
+static __attribute__((unused)) int ct_pm_alloc_cover(struct grammar_Stmt * self, int adt, struct symbols_Adt * * adts, int * nadts, int * * covered, int * * mention) {
+    int i;
+    if (adt >= 0)     {
+        int nv;
+        (*adts) = ct_symbols_ct_adts(nadts);
+        nv = (((*adts)[adt].nvariants > 0) ? (*adts)[adt].nvariants : 1);
+        (*covered) = (int *)(calloc((size_t)((2 * nv)), sizeof((*(*covered)))));
+        if ((!(*covered)))         {
+            return ct_grammar_ps_fail(self->sup, "out of memory");
+        }
+        for (i = 0; i < nv; i++)         {
+            (*covered)[i] = 0;
+        }
+        (*mention) = ((*covered) + nv);
+        for (i = 0; i < nv; i++)         {
+            (*mention)[i] = 0;
+        }
+    }
+    else     {
+        (*adts) = (struct symbols_Adt *)(0);
+        (*nadts) = 0;
+        (*covered) = (int *)(calloc(2, sizeof((*(*covered)))));
+        if ((!(*covered)))         {
+            return ct_grammar_ps_fail(self->sup, "out of memory");
+        }
+        (*mention) = ((*covered) + 1);
+        (*mention)[0] = 0;
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:966 */
+static __attribute__((unused)) int ct_pm_arm_cover(struct grammar_Stmt * self, int adt, int guarded, int arm_catch, struct symbols_Adt * adts, int * covered, int * mention, int * ncov, int * seen_catch, int * guarded_catch, int arm_line, int arm_col) {
+    int ngi;
+    char msg[3 * MAX_TEXT];
+    if ((!guarded))     {
+        if (adt >= 0)         {
+            for (ngi = 0; ngi < grammar_g_pat.ngrp; ngi++)             {
+                int v = ct_pat_group_variant(ngi);
+                if (v < 0)                 {
+                    continue;
+                }
+                if (covered[v])                 {
+                    snprintf(msg, sizeof(msg), "duplicate match arm for variant '%s.%s'", adts[adt].name, adts[adt].variants[v].name);
+                    ct_grammar_ps_pop_scope(self->sup);
+                    free(covered);
+                    return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), msg, ct_semantics_mem_path(self->mem));
+                }
+                covered[v] = 1;
+                ncov++;
+            }
+        }
+        if (arm_catch)         {
+            (*seen_catch) = 1;
+        }
+    }
+    else     {
+        if (adt >= 0)         {
+            for (ngi = 0; ngi < grammar_g_pat.ngrp; ngi++)             {
+                int v = ct_pat_group_mention(ngi);
+                if (v >= 0)                 {
+                    mention[v] = 1;
+                }
+            }
+        }
+        if (arm_catch)         {
+            (*guarded_catch) = 1;
+        }
+    }
+    return 0;
 }

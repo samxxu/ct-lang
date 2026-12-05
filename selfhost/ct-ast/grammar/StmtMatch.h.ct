@@ -914,6 +914,98 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
             return id;
 }
 
+/* The match subject's C spelling without its stars (the ADT/struct name the
+   pattern layer classifies); `is_ptr` records a trailing `*`. */
+static int pm_subject(struct Stmt *self, const char *tybuf, int *is_ptr, const char **subject)
+{
+    char *subjbuf;
+
+        const char *bp;
+        size_t n;
+        bp = tybuf;
+        while (*bp == ' ' || *bp == '\t') bp++;
+        n = strlen(bp);
+        *is_ptr = 0;
+        while (n > 0 && (bp[n - 1] == ' ' || bp[n - 1] == '*')) {
+            if (bp[n - 1] == '*') *is_ptr = 1;
+            n--;
+        }
+        subjbuf = (char *)malloc(n + 1);
+        if (!subjbuf) return ps_fail(self->sup, "out of memory");
+        memcpy(subjbuf, bp, n);
+        subjbuf[n] = 0;
+        *subject = source::ct_intern(subjbuf);
+        free(subjbuf);
+        if (!*subject) return ps_fail(self->sup, "out of memory");
+    
+    return 0;
+}
+
+/* Variant coverage scratch: two int rows (`covered` then `mention`) sized by
+   the ADT's variant count, or one row of each for a non-ADT subject. */
+static int pm_alloc_cover(struct Stmt *self, int adt, struct Adt **adts, int *nadts, int **covered, int **mention)
+{
+    int i;
+    if (adt >= 0) {
+        int nv;
+        *adts = symbols::ct_adts(nadts);
+        nv = (*adts)[adt].nvariants > 0 ? (*adts)[adt].nvariants : 1;
+        *covered = (int *)calloc((size_t)(2 * nv), sizeof(**covered));
+        if (!*covered) return ps_fail(self->sup, "out of memory");
+        for (i = 0; i < nv; i++) (*covered)[i] = 0;
+        *mention = *covered + nv;
+        for (i = 0; i < nv; i++) (*mention)[i] = 0;
+    } else {
+        *adts = (struct Adt *)0;
+        *nadts = 0;
+        *covered = (int *)calloc(2, sizeof(**covered));
+        if (!*covered) return ps_fail(self->sup, "out of memory");
+        *mention = *covered + 1;
+        (*mention)[0] = 0;
+    }
+    return 0;
+}
+
+/* Arm bookkeeping: an unguarded arm claims its variants (a duplicate is the
+   hard error); a guarded arm only mentions them, because the guard may be
+   false at run time and the next arm must still be able to take the variant. */
+static int pm_arm_cover(struct Stmt *self, int adt, int guarded, int arm_catch, struct Adt *adts, int *covered, int *mention, int *ncov, int *seen_catch, int *guarded_catch, int arm_line, int arm_col)
+{
+    int ngi;
+    char msg[3 * MAX_TEXT];
+        if (!guarded) {
+            if (adt >= 0) {
+                for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
+                    int v = pat_group_variant(ngi);
+                    if (v < 0) continue;
+                    if (covered[v]) {
+                        snprintf(msg, sizeof msg,
+                                 "duplicate match arm for variant '%s.%s'",
+                                 adts[adt].name, adts[adt].variants[v].name);
+                        ps_pop_scope(self->sup);
+                        free(covered);
+                        return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
+                                                        msg, semantics::mem_path(self->mem));
+                    }
+                    covered[v] = 1;
+                    ncov++;
+                }
+            }
+            if (arm_catch) *seen_catch = 1;
+        } else {
+            /* a guarded arm never covers a variant: the guard may be false
+               at run time, so the next arm must still be able to take it */
+            if (adt >= 0) {
+                for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
+                    int v = pat_group_mention(ngi);
+                    if (v >= 0) mention[v] = 1;
+                }
+            }
+            if (arm_catch) *guarded_catch = 1;
+        }
+    return 0;
+}
+
 impl StmtMatch for ct_StmtMatch {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
@@ -1595,25 +1687,7 @@ impl StmtMatch for ct_StmtMatch {
         if (ps_expr_type_text(self->e->sup, e, &tybuf) != 0)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", semantics::mem_path(self->e->mem));
-        {
-            const char *bp;
-            size_t n;
-            bp = tybuf;
-            while (*bp == ' ' || *bp == '\t') bp++;
-            n = strlen(bp);
-            is_ptr = 0;
-            while (n > 0 && (bp[n - 1] == ' ' || bp[n - 1] == '*')) {
-                if (bp[n - 1] == '*') is_ptr = 1;
-                n--;
-            }
-            subjbuf = (char *)malloc(n + 1);
-            if (!subjbuf) return ps_fail(self->e->sup, "out of memory");
-            memcpy(subjbuf, bp, n);
-            subjbuf[n] = 0;
-            subject = source::ct_intern(subjbuf);
-            free(subjbuf);
-            if (!subject) return ps_fail(self->e->sup, "out of memory");
-        }
+        if (pm_subject(self->e, tybuf, &is_ptr, &subject) != 0) return -1;
         adt = symbols::ct_adt_from_type(subject);
         kind = self->e->slices.match->pat_classify(subject, &adt, &si, &ptr);
         if (kind != PAT_K_OTHER && kind != PAT_K_PTR
@@ -1628,23 +1702,7 @@ impl StmtMatch for ct_StmtMatch {
                      tybuf);
             return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
         }
-        if (adt >= 0) {
-            int nv;
-            adts = symbols::ct_adts(&nadts);
-            nv = adts[adt].nvariants > 0 ? adts[adt].nvariants : 1;
-            covered = (int *)calloc((size_t)(2 * nv), sizeof(*covered));
-            if (!covered) return ps_fail(self->e->sup, "out of memory");
-            for (i = 0; i < nv; i++) covered[i] = 0;
-            mention = covered + nv;
-            for (i = 0; i < nv; i++) mention[i] = 0;
-        } else {
-            adts = (struct Adt *)0;
-            nadts = 0;
-            covered = (int *)calloc(2, sizeof(*covered));
-            if (!covered) return ps_fail(self->e->sup, "out of memory");
-            mention = covered + 1;
-            mention[0] = 0;
-        }
+        if (pm_alloc_cover(self->e, adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
         seen_catch = 0;
         guarded_catch = 0;
@@ -1704,35 +1762,10 @@ impl StmtMatch for ct_StmtMatch {
             if (self->e->slices.match->pat_commit() != 0) { free(covered); return -1; }
             arm_bind = g_pat.bind_head;
             guarded = (lex::lex_tok(self->e->lex) == T_ID && lex::lex_tok_is(self->e->lex, "if"));
-            if (!guarded) {
-                if (adt >= 0) {
-                    for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                        int v = pat_group_variant(ngi);
-                        if (v < 0) continue;
-                        if (covered[v]) {
-                            snprintf(msg, sizeof msg,
-                                     "duplicate match arm for variant '%s.%s'",
-                                     adts[adt].name, adts[adt].variants[v].name);
-                            ps_pop_scope(self->e->sup);
-                            free(covered);
-                            return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                                                            msg, semantics::mem_path(self->e->mem));
-                        }
-                        covered[v] = 1;
-                        ncov++;
-                    }
-                }
-                if (arm_catch) seen_catch = 1;
-            } else {
-                /* a guarded arm never covers a variant: the guard may be false
-                   at run time, so the next arm must still be able to take it */
-                if (adt >= 0) {
-                    for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
-                        int v = pat_group_mention(ngi);
-                        if (v >= 0) mention[v] = 1;
-                    }
-                }
-                if (arm_catch) guarded_catch = 1;
+            if (pm_arm_cover(self->e, adt, guarded, arm_catch, adts, covered, mention,
+                             &ncov, &seen_catch, &guarded_catch, arm_line, arm_col) != 0) {
+                free(covered);
+                return -1;
             }
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
