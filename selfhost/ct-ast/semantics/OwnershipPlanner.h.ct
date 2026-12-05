@@ -1,14 +1,16 @@
 /*
- * OwnershipPlanner.h.ct - the owning-handle decisions of the emitter
+ * OwnershipPlanner.h.ct - the owning-handle decisions (semantics slice)
  * (SH-126 B4, OO §5.4 / D0 step 4).
  *
  * `EmitExpr` used to carry the ownership bookkeeping inline: the `StrRetain`
  * state, the per-scope owning locals, the field-reassignment rows and the
  * retain / release / move decisions, interleaved with the printing code. The
  * state and the decisions now live here; `EmitExpr` (and the shell / decl
- * units) only call them while printing. The planner never calls back into
- * `EmitExpr`: it depends on the `Emitter` type, the symbol tables and the
- * intern pool only, so the import graph stays acyclic.
+ * units) only call them while printing. R3-4 moved the unit into the semantics
+ * slice and removed its dependency on the `Emitter` type: the printer state and
+ * the six call-backs it needs arrive through the injected `ct_OwnHost` value
+ * object, so this unit imports no `backend::emit` / `backend::lir` unit and the
+ * import graph stays acyclic.
  *
  * The type-spelling questions the decisions need (`base_type_text`,
  * `adt_base_type_text`, `adt_own_kind`, `adt_owns`, `emit_gsub_type_text`)
@@ -28,12 +30,46 @@
 import runtime::text::Intern;
 import frontend::sym::Symbols;
 import frontend::sym::SymbolsTypeText;
-import backend::emit::EmitterCore;
-import backend::emit::EmitterText;
-import backend::emit::EmitterQuery;
+import frontend::type::TypeCheck;
+import tool::sh::Sh;
 import runtime::arena::Arena;
 
-namespace backend::emit;
+namespace semantics;
+
+/* The host the decisions run against. The emitter fills this value object at
+   bind time; the pointer fields track the emitter's live scalars (`out`,
+   `ntmp`, the generic substitution rows) and the function pointers are the six
+   call-backs the printer half needs. No backend type appears in this record,
+   so the planner never imports the unit that owns it. */
+pub struct ct_OwnHost {
+    void *ctx;
+    struct Arena *arena;
+    struct Symbols *sym;
+    struct TypeCheck *ty;
+    FILE **out;
+    int *ntmp;
+    const char **cur_ret;
+    const char **ginst;
+    int *cbody;
+    const char ***gtparam;
+    const char ***gtarg;
+    int *gtntparam;
+    int (*emit_expr)(void *ctx, int n);
+    int (*emit_indent)(void *ctx, int n);
+    int (*emit_hoists)(void *ctx, int ind);
+    int (*emit_type_name_dims)(void *ctx, const char *type, const char *name,
+                               const char *dims);
+    int (*hoist_rvalue)(void *ctx, int n);
+    int (*fail_from)(void *ctx, int n, const char *msg);
+    int (*node_mentions)(void *ctx, int n, const char *name);
+    const char *(*export_name)(const char *name);
+    const char *(*prefix)(int kind);
+    int (*text_place_p)(const char *e);
+    int (*view_ret)(const char *t);
+    int (*text_has_word)(const char *txt, const char *w);
+    int (*life_needs_handle_guard)(const char *prefix);
+    int (*is_builtin_box)(const char *name);
+};
 
 /* The ownership planner is the stateful object: it holds the private row
    tables (through a `void *`, so the generated header needs no `Vec`), the
@@ -41,7 +77,7 @@ namespace backend::emit;
    still presents the old `sb_*` names to the shell / decl / expr units. */
 pub struct OwnershipPlanner {
     void *rows;              /* private `struct StrRetain *` */
-    struct Emitter *emitter; /* bound by `sb_begin` / `sb_clear` */
+    struct ct_OwnHost *host; /* bound by `sb_begin` / `sb_clear` */
     int decision;            /* the last `own_decide` tag */
     int ret_move;            /* move row index from the RETURN decision */
 }
@@ -305,89 +341,89 @@ pub int own_move_index(struct OwnershipPlanner *op);
 
 /* exported / forward prototypes: a callee may be defined after its caller */
 static int sb_scalar_text(const char *t);
-pub int sb_begin(struct Emitter *self, const char *method, const char *recv);
-pub void sb_clear(struct Emitter *self);
-pub void sb_reset(struct Emitter *self);
+pub int sb_begin(struct ct_OwnHost *self, const char *method, const char *recv);
+pub void sb_clear(struct ct_OwnHost *self);
+pub void sb_reset(struct ct_OwnHost *self);
 /* SH-126 B4 O3: the narrow block / pending / row entry `EmitExpr` calls.
    The state stays in this unit; the printer never names a `StrRetain` field. */
-pub int sb_funcbody_take(struct Emitter *self);
-pub int sb_branch_hold_take(struct Emitter *self);
-pub int sb_mark_n(struct Emitter *self);
-pub int sb_mark_ln(struct Emitter *self);
-pub void sb_block_push_pending(struct Emitter *self, int save_sb, int save_l);
-pub void sb_block_push_kind(struct Emitter *self, int save_sb, int save_l,
+pub int sb_funcbody_take(struct ct_OwnHost *self);
+pub int sb_branch_hold_take(struct ct_OwnHost *self);
+pub int sb_mark_n(struct ct_OwnHost *self);
+pub int sb_mark_ln(struct ct_OwnHost *self);
+pub void sb_block_push_pending(struct ct_OwnHost *self, int save_sb, int save_l);
+pub void sb_block_push_kind(struct ct_OwnHost *self, int save_sb, int save_l,
                             int bk);
-pub void sb_block_leave(struct Emitter *self, int save_sb, int save_l,
+pub void sb_block_leave(struct ct_OwnHost *self, int save_sb, int save_l,
                         int holdblk);
-pub void sb_block_leave_plain(struct Emitter *self, int save_sb, int save_l);
-pub void sb_loop_pending(struct Emitter *self, int v);
-pub void sb_switch_pending(struct Emitter *self, int v);
-pub int sb_branch_hold_next(struct Emitter *self);
-pub void sb_branch_hold(struct Emitter *self, int v);
-pub int sb_method_begin(struct Emitter *self, const char *text);
-pub int sb_live_count(struct Emitter *self);
-pub int sb_own_row(struct Emitter *self, int i);
-pub void sb_own_row_set(struct Emitter *self, int i, int v);
-pub int sb_adrop_row(struct Emitter *self, int i);
-pub const char *sb_ltype_row(struct Emitter *self, int i);
-static int sb_expr_is_zero(struct Emitter *self, int e);
-pub int sb_assign(struct Emitter *self, int n, int ind);
+pub void sb_block_leave_plain(struct ct_OwnHost *self, int save_sb, int save_l);
+pub void sb_loop_pending(struct ct_OwnHost *self, int v);
+pub void sb_switch_pending(struct ct_OwnHost *self, int v);
+pub int sb_branch_hold_next(struct ct_OwnHost *self);
+pub void sb_branch_hold(struct ct_OwnHost *self, int v);
+pub int sb_method_begin(struct ct_OwnHost *self, const char *text);
+pub int sb_live_count(struct ct_OwnHost *self);
+pub int sb_own_row(struct ct_OwnHost *self, int i);
+pub void sb_own_row_set(struct ct_OwnHost *self, int i, int v);
+pub int sb_adrop_row(struct ct_OwnHost *self, int i);
+pub const char *sb_ltype_row(struct ct_OwnHost *self, int i);
+static int sb_expr_is_zero(struct ct_OwnHost *self, int e);
+pub int sb_assign(struct ct_OwnHost *self, int n, int ind);
 pub int sb_container_view(const char *method);
-static int sb_raw_zero_init(struct Emitter *self, int init);
-pub int sb_decl(struct Emitter *self, int n, int ind);
-pub const char *sb_expr_type_text(struct Emitter *self, int n);
-pub int sb_field_find(struct Emitter *self, int owner, const char *base, const char *field);
-pub void sb_field_if_merge(struct Emitter *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els);
-pub int sb_field_key(struct Emitter *self, int lhs, const char **base,
+static int sb_raw_zero_init(struct ct_OwnHost *self, int init);
+pub int sb_decl(struct ct_OwnHost *self, int n, int ind);
+pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n);
+pub int sb_field_find(struct ct_OwnHost *self, int owner, const char *base, const char *field);
+pub void sb_field_if_merge(struct ct_OwnHost *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els);
+pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
                         const char **field, int *owner);
-pub int sb_field_loop_unsafe(struct Emitter *self, int owner);
-pub void sb_field_mark(struct Emitter *self, const char *base, const char *field, int owner);
-pub void sb_field_merge(struct Emitter *self, int keep_depth, int keep_ln);
-pub void sb_field_restore(struct Emitter *self, struct FldSnap *s);
-pub void sb_field_snap(struct Emitter *self, struct FldSnap *s);
-pub int sb_field_state(struct Emitter *self, int owner, const char *base, const char *field, int *maybe);
-pub int sb_find(struct Emitter *self, const char *name);
-pub int sb_is_place(struct Emitter *self, int n);
-pub int sb_is_tparam(struct Emitter *self, const char *raw);
-pub int sb_jump_base(struct Emitter *self, int is_cont);
-pub int sb_jump_release(struct Emitter *self, int ind, int is_cont);
-pub int sb_lfind(struct Emitter *self, const char *name);
-pub const char *sb_life_prefix_text(struct Emitter *self, const char *type);
-pub int sb_payload_autodrop_type(struct Emitter *self, const char *type);
-pub int sb_container_autodrop_type(struct Emitter *self, const char *type);
-pub int sb_value_autodrop_type(struct Emitter *self, const char *type);
-pub void sb_autodrop_clear_name(struct Emitter *self, const char *name);
-pub void sb_own_clear_name(struct Emitter *self, const char *name);
-pub void sb_autodrop_mark_expr(struct Emitter *self, int expr);
-pub void sb_autodrop_arg(struct Emitter *self, int expr);
-pub void sb_lpush(struct Emitter *self, const char *name, const char *type);
-pub void sb_mark_aggregate(struct Emitter *self, int decl);
-pub const char *sb_norm_own_type_text(struct Emitter *self, const char *t);
-pub const char *sb_norm_text(struct Emitter *self, const char *in);
-pub int sb_owning_struct_type(struct Emitter *self, const char *type);
+pub int sb_field_loop_unsafe(struct ct_OwnHost *self, int owner);
+pub void sb_field_mark(struct ct_OwnHost *self, const char *base, const char *field, int owner);
+pub void sb_field_merge(struct ct_OwnHost *self, int keep_depth, int keep_ln);
+pub void sb_field_restore(struct ct_OwnHost *self, struct FldSnap *s);
+pub void sb_field_snap(struct ct_OwnHost *self, struct FldSnap *s);
+pub int sb_field_state(struct ct_OwnHost *self, int owner, const char *base, const char *field, int *maybe);
+pub int sb_find(struct ct_OwnHost *self, const char *name);
+pub int sb_is_place(struct ct_OwnHost *self, int n);
+pub int sb_is_tparam(struct ct_OwnHost *self, const char *raw);
+pub int sb_jump_base(struct ct_OwnHost *self, int is_cont);
+pub int sb_jump_release(struct ct_OwnHost *self, int ind, int is_cont);
+pub int sb_lfind(struct ct_OwnHost *self, const char *name);
+pub const char *sb_life_prefix_text(struct ct_OwnHost *self, const char *type);
+pub int sb_payload_autodrop_type(struct ct_OwnHost *self, const char *type);
+pub int sb_container_autodrop_type(struct ct_OwnHost *self, const char *type);
+pub int sb_value_autodrop_type(struct ct_OwnHost *self, const char *type);
+pub void sb_autodrop_clear_name(struct ct_OwnHost *self, const char *name);
+pub void sb_own_clear_name(struct ct_OwnHost *self, const char *name);
+pub void sb_autodrop_mark_expr(struct ct_OwnHost *self, int expr);
+pub void sb_autodrop_arg(struct ct_OwnHost *self, int expr);
+pub void sb_lpush(struct ct_OwnHost *self, const char *name, const char *type);
+pub void sb_mark_aggregate(struct ct_OwnHost *self, int decl);
+pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t);
+pub const char *sb_norm_text(struct ct_OwnHost *self, const char *in);
+pub int sb_owning_struct_type(struct ct_OwnHost *self, const char *type);
 pub int sb_path_is(const char *path, const char *base, const char *field);
-pub void sb_push(struct Emitter *self, const char *name, const char *type, int own);
-pub int sb_push_params(struct Emitter *self, int first, int anon);
-pub const char *sb_raw_text(struct Emitter *self, int n);
-pub int sb_release_from(struct Emitter *self, int base, int skip, int ind);
-pub int sb_ret_mentions(struct Emitter *self, int expr, const char *name);
-pub int sb_ret_move(struct Emitter *self, int e);
-pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int ind);
-pub int sb_retain_params(struct Emitter *self, int ind);
-pub int sb_rhs_fresh(struct Emitter *self, int n);
+pub void sb_push(struct ct_OwnHost *self, const char *name, const char *type, int own);
+pub int sb_push_params(struct ct_OwnHost *self, int first, int anon);
+pub const char *sb_raw_text(struct ct_OwnHost *self, int n);
+pub int sb_release_from(struct ct_OwnHost *self, int base, int skip, int ind);
+pub int sb_ret_mentions(struct ct_OwnHost *self, int expr, const char *name);
+pub int sb_ret_move(struct ct_OwnHost *self, int e);
+pub int sb_ret_release(struct ct_OwnHost *self, int expr, int view, int skip, int ind);
+pub int sb_retain_params(struct ct_OwnHost *self, int ind);
+pub int sb_rhs_fresh(struct ct_OwnHost *self, int n);
 pub int sb_snap_find(struct FldSnap *s, int owner, const char *path);
-pub int sb_container_glue_body(struct Emitter *self);
-static int sb_rhs_place(struct Emitter *self, int n);
-pub int sb_struct_assign_check(struct Emitter *self, int n);
-pub int sb_struct_decl_check(struct Emitter *self, int n);
-static int sb_ret_place_unsafe(struct Emitter *self, int n);
-pub int sb_struct_return_check(struct Emitter *self, int n);
-pub int sb_value_type_owns(struct Emitter *self, const char *type);
-pub const char *adt_base_type_text(struct Emitter *self, const char *type);
-pub int adt_own_kind(struct Emitter *self, const char *type, int depth);
-pub int adt_owns(struct Emitter *self, int adi, int depth);
+pub int sb_container_glue_body(struct ct_OwnHost *self);
+static int sb_rhs_place(struct ct_OwnHost *self, int n);
+pub int sb_struct_assign_check(struct ct_OwnHost *self, int n);
+pub int sb_struct_decl_check(struct ct_OwnHost *self, int n);
+static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n);
+pub int sb_struct_return_check(struct ct_OwnHost *self, int n);
+pub int sb_value_type_owns(struct ct_OwnHost *self, const char *type);
+pub const char *adt_base_type_text(struct ct_OwnHost *self, const char *type);
+pub int adt_own_kind(struct ct_OwnHost *self, const char *type, int depth);
+pub int adt_owns(struct ct_OwnHost *self, int adi, int depth);
 pub const char *base_type_text(const char *type);
-pub const char *emit_gsub_type_text(struct Emitter *self, const char *type);
+pub const char *emit_gsub_type_text(struct ct_OwnHost *self, const char *type);
 
 /* S10: the scalar-typedef vocabulary is one C data block. The predicate used
    to spell twelve `n == <len> && strncmp(...)` tests out; the rows are the
@@ -416,20 +452,20 @@ static int sb_scalar_text(const char *t)
             return 1;
     return 0;
 }
-pub int sb_begin(struct Emitter *self, const char *method, const char *recv)
+pub int sb_begin(struct ct_OwnHost *self, const char *method, const char *recv)
 {
-    own_obj()->emitter = self;
+    own_obj()->host = self;
     own_state()->method = runtime::text::ct_intern(method ? method : "");
     own_state()->recv = runtime::text::ct_intern(recv ? recv : "");
     return own_state()->method && own_state()->recv;
 }
-pub void sb_clear(struct Emitter *self)
+pub void sb_clear(struct ct_OwnHost *self)
 {
-    own_obj()->emitter = self;
+    own_obj()->host = self;
     own_state()->method = "";
     own_state()->recv = "";
 }
-pub void sb_reset(struct Emitter *self)
+pub void sb_reset(struct ct_OwnHost *self)
 {
     (void)self;
     sb_rows_clear();
@@ -441,15 +477,15 @@ pub void sb_reset(struct Emitter *self)
    suppression moved here with it. */
 pub int own_decide(struct OwnershipPlanner *op, int node, int ctx)
 {
-    struct Emitter *self = op->emitter;
+    struct ct_OwnHost *self = op->host;
     int srk, smove, sretain;
 
     op->decision = 0;
     op->ret_move = -1;
     if (!self) return 0;
     if (ctx != OWN_CTX_RETURN) return 0;
-    srk = (sb_value_type_owns(self, self->cur_ret)
-           && sb_life_prefix_text(self, self->cur_ret)) ? 1 : 0;
+    srk = (sb_value_type_owns(self, (*self->cur_ret))
+           && sb_life_prefix_text(self, (*self->cur_ret))) ? 1 : 0;
     smove = srk ? sb_ret_move(self, (*runtime::arena::arena_node(self->arena, node)).a) : -1;
     if (smove >= 0 && !sb_live_at(smove)->own) smove = -1;
     sretain = (srk && (*runtime::arena::arena_node(self->arena, node)).a >= 0 && smove < 0
@@ -471,7 +507,7 @@ pub int own_move_index(struct OwnershipPlanner *op)
 
 /* The block / pending / row entry. Bodies are the ones `EmitExpr` carried
    inline; only the receiver and the unit changed (SH-126 B4 O3, segment ①). */
-pub int sb_funcbody_take(struct Emitter *self)
+pub int sb_funcbody_take(struct ct_OwnHost *self)
 {
     int v;
     (void)self;
@@ -479,7 +515,7 @@ pub int sb_funcbody_take(struct Emitter *self)
     own_state()->pending = 0;
     return v;
 }
-pub int sb_branch_hold_take(struct Emitter *self)
+pub int sb_branch_hold_take(struct ct_OwnHost *self)
 {
     int v;
     (void)self;
@@ -487,30 +523,30 @@ pub int sb_branch_hold_take(struct Emitter *self)
     if (v) own_state()->branch_hold = 0;
     return v;
 }
-pub int sb_mark_n(struct Emitter *self)
+pub int sb_mark_n(struct ct_OwnHost *self)
 {
     (void)self;
     return sb_live_len();
 }
-pub int sb_mark_ln(struct Emitter *self)
+pub int sb_mark_ln(struct ct_OwnHost *self)
 {
     (void)self;
     return sb_local_len();
 }
-pub void sb_block_push_kind(struct Emitter *self, int save_sb, int save_l,
+pub void sb_block_push_kind(struct ct_OwnHost *self, int save_sb, int save_l,
                             int bk)
 {
     (void)self;
     sb_block_push_row(save_sb, save_l, bk);
 }
-pub void sb_block_push_pending(struct Emitter *self, int save_sb, int save_l)
+pub void sb_block_push_pending(struct ct_OwnHost *self, int save_sb, int save_l)
 {
     int bk = 0;
     if (own_state()->loop_pending) { bk = 1; own_state()->loop_pending = 0; }
     else if (own_state()->switch_pending) { bk = 2; own_state()->switch_pending = 0; }
     sb_block_push_kind(self, save_sb, save_l, bk);
 }
-pub void sb_block_leave(struct Emitter *self, int save_sb, int save_l,
+pub void sb_block_leave(struct ct_OwnHost *self, int save_sb, int save_l,
                         int holdblk)
 {
     sb_block_pop();
@@ -533,35 +569,35 @@ pub void sb_block_leave(struct Emitter *self, int save_sb, int save_l,
         sb_field_merge(self, sb_block_len(), save_l);
     }
 }
-pub void sb_block_leave_plain(struct Emitter *self, int save_sb, int save_l)
+pub void sb_block_leave_plain(struct ct_OwnHost *self, int save_sb, int save_l)
 {
     sb_live_truncate(save_sb);
     sb_local_truncate(save_l);
     sb_block_pop();
     sb_field_merge(self, sb_block_len(), save_l);
 }
-pub void sb_loop_pending(struct Emitter *self, int v)
+pub void sb_loop_pending(struct ct_OwnHost *self, int v)
 {
     (void)self;
     own_state()->loop_pending = v;
 }
-pub void sb_switch_pending(struct Emitter *self, int v)
+pub void sb_switch_pending(struct ct_OwnHost *self, int v)
 {
     (void)self;
     own_state()->switch_pending = v;
 }
-pub int sb_branch_hold_next(struct Emitter *self)
+pub int sb_branch_hold_next(struct ct_OwnHost *self)
 {
     (void)self;
     own_state()->branch_hold = sb_block_len() + 1;
     return own_state()->branch_hold;
 }
-pub void sb_branch_hold(struct Emitter *self, int v)
+pub void sb_branch_hold(struct ct_OwnHost *self, int v)
 {
     (void)self;
     own_state()->branch_hold = v;
 }
-pub int sb_method_begin(struct Emitter *self, const char *text)
+pub int sb_method_begin(struct ct_OwnHost *self, const char *text)
 {
     const char *m;
     (void)self;
@@ -572,32 +608,32 @@ pub int sb_method_begin(struct Emitter *self, const char *text)
     own_state()->pending = 1;
     return 1;
 }
-pub int sb_live_count(struct Emitter *self)
+pub int sb_live_count(struct ct_OwnHost *self)
 {
     (void)self;
     return sb_live_len();
 }
-pub int sb_own_row(struct Emitter *self, int i)
+pub int sb_own_row(struct ct_OwnHost *self, int i)
 {
     (void)self;
     return sb_live_at(i)->own;
 }
-pub void sb_own_row_set(struct Emitter *self, int i, int v)
+pub void sb_own_row_set(struct ct_OwnHost *self, int i, int v)
 {
     (void)self;
     sb_live_at(i)->own = v;
 }
-pub int sb_adrop_row(struct Emitter *self, int i)
+pub int sb_adrop_row(struct ct_OwnHost *self, int i)
 {
     (void)self;
     return sb_live_at(i)->adrop;
 }
-pub const char *sb_ltype_row(struct Emitter *self, int i)
+pub const char *sb_ltype_row(struct ct_OwnHost *self, int i)
 {
     (void)self;
     return sb_local_at(i)->type;
 }
-pub const char *adt_base_type_text(struct Emitter *self, const char *type)
+pub const char *adt_base_type_text(struct ct_OwnHost *self, const char *type)
 {
     const char *t = sb_norm_text(self, type);
 
@@ -605,7 +641,7 @@ pub const char *adt_base_type_text(struct Emitter *self, const char *type)
     return base_type_text(t);
 }
 /* 1 when an ADT field / value of this spelling carries an owning leaf. */
-pub int adt_own_kind(struct Emitter *self, const char *type, int depth)
+pub int adt_own_kind(struct ct_OwnHost *self, const char *type, int depth)
 {
     const char *base;
     int ai;
@@ -614,13 +650,13 @@ pub int adt_own_kind(struct Emitter *self, const char *type, int depth)
     if (frontend::sym::ct_is_string_value_type(type)) return 1;
     base = adt_base_type_text(self, type);
     if (base && (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)) return 1;
-    if (base && inst_is_builtin_Box(base)) return 1;
+    if (base && self->is_builtin_box(base)) return 1;
     ai = frontend::sym::ct_adt_from_type(type);
     if (ai >= 0 && adt_owns(self, ai, depth + 1)) return 1;
     return 0;
 }
 /* 1 when any variant of this ADT carries an owning payload field. */
-pub int adt_owns(struct Emitter *self, int adi, int depth)
+pub int adt_owns(struct ct_OwnHost *self, int adi, int depth)
 {
     int v, f, n;
     struct Adt *adts;
@@ -649,7 +685,7 @@ pub const char *base_type_text(const char *type)
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     return runtime::text::ct_intern_len(b, (int)n);
 }
-static int sb_expr_is_zero(struct Emitter *self, int e)
+static int sb_expr_is_zero(struct ct_OwnHost *self, int e)
 {
     int k;
 
@@ -674,7 +710,7 @@ static int sb_expr_is_zero(struct Emitter *self, int e)
     }
     return 0;
 }
-pub int sb_assign(struct Emitter *self, int n, int ind)
+pub int sb_assign(struct ct_OwnHost *self, int n, int ind)
 {
     const char *t;
     const char *fbase, *ffield;
@@ -715,7 +751,7 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     else {
         const char *lt = sb_expr_type_text(self, lhs);
         const char *rt = sb_expr_type_text(self, rhs);
-        int view = rt && !sb_scalar_text(rt) && sb_view_ret(rt);
+        int view = rt && !sb_scalar_text(rt) && self->view_ret(rt);
         int tracked = lt && sb_value_autodrop_type(self, lt);
         /* a view of the handle reaches another variable, or an owning
            destination takes the value; a plain `String v = a.unwrap()` is a
@@ -749,8 +785,8 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     if (!pfx) return 0;
     t = sb_norm_own_type_text(self, t);
     if (!t) return -1;
-    if (self->hoist_rvalue(n) != 0) return -1;
-    if (self->emit_hoists(ind) != 0) return -1;
+    if (self->hoist_rvalue(self->ctx, n) != 0) return -1;
+    if (self->emit_hoists(self->ctx, ind) != 0) return -1;
     idx = (k == N_VAR) ? sb_find(self, (*runtime::arena::arena_node(self->arena, lhs)).text2) : -1;
     /* P-5.2 (SH-117): an `out` / `ref` owning string target is the caller's
        storage, not a tracked local. The caller-side rule already requires an
@@ -788,34 +824,34 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
                      " the compiler cannot release the old owning value safely"
                      " (initialise the struct with '{ 0 }', or release it explicitly)",
                      fbase, ffield);
-            return self->fail_from(n, fmsg);
+            return self->fail_from(self->ctx, n, fmsg);
         }
         if (st >= 0 && !maybe) release_old = 1;
     }
-    self->emit_indent(ind);
-    fputs("{ ", self->out);
+    self->emit_indent(self->ctx, ind);
+    fputs("{ ", (*self->out));
     if (release_old) {
-        fprintf(self->out, "%s _ct_sold%d = ", t, self->ntmp);
-        if (self->emit_expr(lhs) != 0) return -1;
-        fputs("; ", self->out);
-        self->ntmp++;
+        fprintf((*self->out), "%s _ct_sold%d = ", t, (*self->ntmp));
+        if (self->emit_expr(self->ctx, lhs) != 0) return -1;
+        fputs("; ", (*self->out));
+        (*self->ntmp)++;
     }
     if (needsrc) {
-        fprintf(self->out, "%s _ct_src%d = ", t, self->ntmp);
-        if (self->emit_expr(rhs) != 0) return -1;
-        fputs("; ", self->out);
-        self->ntmp++;
+        fprintf((*self->out), "%s _ct_src%d = ", t, (*self->ntmp));
+        if (self->emit_expr(self->ctx, rhs) != 0) return -1;
+        fputs("; ", (*self->out));
+        (*self->ntmp)++;
     }
-    if (self->emit_expr(lhs) != 0) return -1;
-    fputs(" = ", self->out);
-    if (wrap) fprintf(self->out, "%s_retain(&", ct_export_name(pfx));
-    if (needsrc) fprintf(self->out, "_ct_src%d", self->ntmp - 1);
-    else if (self->emit_expr(rhs) != 0) return -1;
-    if (wrap) fputs(")", self->out);
-    fputs("; ", self->out);
+    if (self->emit_expr(self->ctx, lhs) != 0) return -1;
+    fputs(" = ", (*self->out));
+    if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
+    if (needsrc) fprintf((*self->out), "_ct_src%d", (*self->ntmp) - 1);
+    else if (self->emit_expr(self->ctx, rhs) != 0) return -1;
+    if (wrap) fputs(")", (*self->out));
+    fputs("; ", (*self->out));
     if (release_old)
-        fprintf(self->out, "%s_release(&_ct_sold%d); ", ct_export_name(pfx), self->ntmp - 1);
-    fputs("}\n", self->out);
+        fprintf((*self->out), "%s_release(&_ct_sold%d); ", self->export_name(pfx), (*self->ntmp) - 1);
+    fputs("}\n", (*self->out));
     if (idx >= 0) sb_live_at(idx)->own = borrowed ? 0 : 1;
     if ((k == N_MEMBER || k == N_ARROW) && fbase[0])
         sb_field_mark(self, fbase, ffield, fowner);
@@ -830,7 +866,7 @@ pub int sb_container_view(const char *method)
 }
 /* LANG-43: 1 when a raw aggregate initialiser can only spell a zero payload
    (`{ 0 }`, `{ 0, 0 }`, empty braces). Anything else may name a place. */
-static int sb_raw_zero_init(struct Emitter *self, int init)
+static int sb_raw_zero_init(struct ct_OwnHost *self, int init)
 {
     const char *t;
 
@@ -856,7 +892,7 @@ static int sb_raw_zero_init(struct Emitter *self, int init)
         return 0;
     }
 }
-pub int sb_decl(struct Emitter *self, int n, int ind)
+pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
 {
     const char *tp;
     const char *pfx;
@@ -882,7 +918,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
        own `release` may be defined later in the unit and has no forward
        prototype inside the body, so a scope-exit call there would not build.
        Such a local stays on the conservative side (leak, never abort). */
-    cont = !pay && !self->ginst[0] && sb_container_autodrop_type(self, tp) != 0;
+    cont = !pay && !(*self->ginst)[0] && sb_container_autodrop_type(self, tp) != 0;
     cborrow = 0;
     if (cont) {
         int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
@@ -993,16 +1029,16 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
         sb_mark_aggregate(self, n);
         return 0;
     }
-    if (self->hoist_rvalue(n) != 0) return -1;
-    if (self->emit_hoists(ind) != 0) return -1;
-    self->emit_indent(ind);
-    if (self->emit_type_name_dims(tp, (*runtime::arena::arena_node(self->arena, n)).text2,
+    if (self->hoist_rvalue(self->ctx, n) != 0) return -1;
+    if (self->emit_hoists(self->ctx, ind) != 0) return -1;
+    self->emit_indent(self->ctx, ind);
+    if (self->emit_type_name_dims(self->ctx, tp, (*runtime::arena::arena_node(self->arena, n)).text2,
                                   (*runtime::arena::arena_node(self->arena, n)).text3) != 0) return -1;
     if ((*runtime::arena::arena_node(self->arena, n)).aux == 3)
-        fputs(" __attribute__((unused))", self->out);
+        fputs(" __attribute__((unused))", (*self->out));
     borrowed = 0;
     if (init < 0) {
-        fputs(" = { 0 }", self->out);
+        fputs(" = { 0 }", (*self->out));
     } else {
         int wrap, ik;
         ik = (*runtime::arena::arena_node(self->arena, init)).kind;
@@ -1010,21 +1046,21 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
         wrap = !borrowed && !sb_rhs_fresh(self, init)
                && (sb_is_place(self, init)
                    || (ik == N_RAW
-                       && sb_text_place_p((*runtime::arena::arena_node(self->arena, init)).aux
+                       && self->text_place_p((*runtime::arena::arena_node(self->arena, init)).aux
                               ? runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, init)).num)
                               : (*runtime::arena::arena_node(self->arena, init)).text)));
-        fputs(" = ", self->out);
-        if (wrap) fprintf(self->out, "%s_retain(&", ct_export_name(pfx));
-        if (self->emit_expr(init) != 0) return -1;
-        if (wrap) fputs(")", self->out);
+        fputs(" = ", (*self->out));
+        if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
+        if (self->emit_expr(self->ctx, init) != 0) return -1;
+        if (wrap) fputs(")", (*self->out));
     }
-    fputs(";\n", self->out);
+    fputs(";\n", (*self->out));
     sb_lpush(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp);
     sb_push(self, (*runtime::arena::arena_node(self->arena, n)).text2, tp, borrowed ? 0 : 1);
     if ((pay || cont) && sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
     return 1;
 }
-pub const char *sb_expr_type_text(struct Emitter *self, int n)
+pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
 {
     const char *t;
     const char *out;
@@ -1109,7 +1145,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
     }
     return (const char *)0;
 }
-pub int sb_field_find(struct Emitter *self, int owner, const char *base, const char *field)
+pub int sb_field_find(struct ct_OwnHost *self, int owner, const char *base, const char *field)
 {
     int i;
     (void)self;
@@ -1117,7 +1153,7 @@ pub int sb_field_find(struct Emitter *self, int owner, const char *base, const c
         if (sb_field_at(i)->owner == owner && sb_path_is(sb_field_at(i)->path, base, field)) return i;
     return -1;
 }
-pub void sb_field_if_merge(struct Emitter *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
+pub void sb_field_if_merge(struct ct_OwnHost *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
 {
     int i, j;
     (void)self;
@@ -1146,7 +1182,7 @@ pub void sb_field_if_merge(struct Emitter *self, struct FldSnap *pre, struct Fld
     }
     (void)j;
 }
-pub int sb_field_key(struct Emitter *self, int lhs, const char **base,
+pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
                         const char **field, int *owner)
 {
     int b, vi;
@@ -1171,7 +1207,7 @@ pub int sb_field_key(struct Emitter *self, int lhs, const char **base,
     }
     return 0;
 }
-pub int sb_field_loop_unsafe(struct Emitter *self, int owner)
+pub int sb_field_loop_unsafe(struct ct_OwnHost *self, int owner)
 {
     int i;
     (void)self;
@@ -1182,7 +1218,7 @@ pub int sb_field_loop_unsafe(struct Emitter *self, int owner)
     }
     return 0;
 }
-pub void sb_field_mark(struct Emitter *self, const char *base, const char *field, int owner)
+pub void sb_field_mark(struct ct_OwnHost *self, const char *base, const char *field, int owner)
 {
     int i;
     const char *want;
@@ -1201,7 +1237,7 @@ pub void sb_field_mark(struct Emitter *self, const char *base, const char *field
     if (!want) return;              /* OOM: the field is not tracked */
     sb_field_push(want, owner, sb_block_len(), 0);
 }
-pub void sb_field_merge(struct Emitter *self, int keep_depth, int keep_ln)
+pub void sb_field_merge(struct ct_OwnHost *self, int keep_depth, int keep_ln)
 {
     int i, j = 0;
     (void)self;
@@ -1220,7 +1256,7 @@ pub void sb_field_merge(struct Emitter *self, int keep_depth, int keep_ln)
     }
     sb_field_truncate(j);
 }
-pub void sb_field_restore(struct Emitter *self, struct FldSnap *s)
+pub void sb_field_restore(struct ct_OwnHost *self, struct FldSnap *s)
 {
     int i;
     (void)self;
@@ -1230,7 +1266,7 @@ pub void sb_field_restore(struct Emitter *self, struct FldSnap *s)
                       s->defined[i] ? 0 : 1);
 }
 /* Snapshot the field table for an if-arm merge. */
-pub void sb_field_snap(struct Emitter *self, struct FldSnap *s)
+pub void sb_field_snap(struct ct_OwnHost *self, struct FldSnap *s)
 {
     int i;
     (void)self;
@@ -1242,7 +1278,7 @@ pub void sb_field_snap(struct Emitter *self, struct FldSnap *s)
         s->defined[i] = sb_field_at(i)->maybe ? 0 : 1;
     }
 }
-pub int sb_field_state(struct Emitter *self, int owner, const char *base, const char *field, int *maybe)
+pub int sb_field_state(struct ct_OwnHost *self, int owner, const char *base, const char *field, int *maybe)
 {
     int i = sb_field_find(self, owner, base, field);
     *maybe = 0;
@@ -1251,7 +1287,7 @@ pub int sb_field_state(struct Emitter *self, int owner, const char *base, const 
     return i;
 }
 /* The innermost tracked binding named `name`, or -1. */
-pub int sb_find(struct Emitter *self, const char *name)
+pub int sb_find(struct ct_OwnHost *self, const char *name)
 {
     (void)self;
     int i;
@@ -1259,7 +1295,7 @@ pub int sb_find(struct Emitter *self, const char *name)
         if (strcmp(sb_live_at(i)->name, name) == 0) return i;
     return -1;
 }
-pub int sb_is_place(struct Emitter *self, int n)
+pub int sb_is_place(struct ct_OwnHost *self, int n)
 {
     int k;
     if (n < 0) return 0;
@@ -1267,7 +1303,7 @@ pub int sb_is_place(struct Emitter *self, int n)
     return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
            || k == N_DEREF || k == N_SLICE_INDEX;
 }
-pub int sb_is_tparam(struct Emitter *self, const char *raw)
+pub int sb_is_tparam(struct ct_OwnHost *self, const char *raw)
 {
     size_t n;
     int i;
@@ -1275,13 +1311,13 @@ pub int sb_is_tparam(struct Emitter *self, const char *raw)
     n = strlen(raw);
     while (n > 0 && (raw[n - 1] == ' ' || raw[n - 1] == '\t' || raw[n - 1] == '*')) n--;
     if (n == 0) return 0;
-    for (i = 0; i < self->gtntparam; i++)
-        if (self->gtparam[i] && self->gtparam[i][0]
-            && strlen(self->gtparam[i]) == n
-            && strncmp(raw, self->gtparam[i], n) == 0) return 1;
+    for (i = 0; i < (*self->gtntparam); i++)
+        if ((*self->gtparam)[i] && (*self->gtparam)[i][0]
+            && strlen((*self->gtparam)[i]) == n
+            && strncmp(raw, (*self->gtparam)[i], n) == 0) return 1;
     return 0;
 }
-pub int sb_jump_base(struct Emitter *self, int is_cont)
+pub int sb_jump_base(struct ct_OwnHost *self, int is_cont)
 {
     int i;
     (void)self;
@@ -1295,12 +1331,12 @@ pub int sb_jump_base(struct Emitter *self, int is_cont)
     if (sb_block_len() > 0) return sb_block_at(sb_block_len() - 1)->blk;
     return 0;
 }
-pub int sb_jump_release(struct Emitter *self, int ind, int is_cont)
+pub int sb_jump_release(struct ct_OwnHost *self, int ind, int is_cont)
 {
     return sb_release_from(self, sb_jump_base(self, is_cont), -1, ind);
 }
 /* The innermost local / parameter of `name`, or -1. */
-pub int sb_lfind(struct Emitter *self, const char *name)
+pub int sb_lfind(struct ct_OwnHost *self, const char *name)
 {
     (void)self;
     int i;
@@ -1314,7 +1350,7 @@ static const char *g_life_prefixes[] = {
     "Vec_", "Map_", "Option_", "Result_", 0
 };
 
-static int sb_life_prefix_base(const char *base)
+static int sb_life_prefix_base(struct ct_OwnHost *self, const char *base)
 {
     int i;
 
@@ -1323,26 +1359,26 @@ static int sb_life_prefix_base(const char *base)
         if (strncmp(base, g_life_prefixes[i],
                     strlen(g_life_prefixes[i])) == 0)
             return 1;
-    return inst_is_builtin_Box(base);
+    return self->is_builtin_box(base);
 }
 
-pub const char *sb_life_prefix_text(struct Emitter *self, const char *type)
+pub const char *sb_life_prefix_text(struct ct_OwnHost *self, const char *type)
 {
     const char *base;
     int k, ai, n;
     struct Adt *adts;
     if (!type || !type[0] || strchr(type, '*')) return 0;
     k = frontend::sym::ct_is_string_value_type(type);
-    if (k) return sb_prefix(k);
+    if (k) return self->prefix(k);
     base = adt_base_type_text(self, type);
-    if (sb_life_prefix_base(base)) return base;
+    if (sb_life_prefix_base(self, base)) return base;
     ai = frontend::sym::ct_adt_from_type(type);
     if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
     adts = frontend::sym::ct_adts(&n);
     if (!adts || ai >= n) return 0;
     return adts[ai].full;
 }
-pub int sb_payload_autodrop_type(struct Emitter *self, const char *type)
+pub int sb_payload_autodrop_type(struct ct_OwnHost *self, const char *type)
 {
     const char *base;
 
@@ -1359,7 +1395,7 @@ pub int sb_payload_autodrop_type(struct Emitter *self, const char *type)
     if (strncmp(base, "Result_", 7) == 0) return 1;
     return 0;
 }
-pub int sb_container_autodrop_type(struct Emitter *self, const char *type)
+pub int sb_container_autodrop_type(struct ct_OwnHost *self, const char *type)
 {
     const char *base;
 
@@ -1375,15 +1411,15 @@ pub int sb_container_autodrop_type(struct Emitter *self, const char *type)
     if (!base) return 0;
     if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)
         return 1;
-    if (inst_is_builtin_Box(base)) return 1;
+    if (self->is_builtin_box(base)) return 1;
     return 0;
 }
-pub int sb_value_autodrop_type(struct Emitter *self, const char *type)
+pub int sb_value_autodrop_type(struct ct_OwnHost *self, const char *type)
 {
     return sb_payload_autodrop_type(self, type)
            || sb_container_autodrop_type(self, type);
 }
-pub void sb_autodrop_clear_name(struct Emitter *self, const char *name)
+pub void sb_autodrop_clear_name(struct ct_OwnHost *self, const char *name)
 {
     int i;
 
@@ -1391,7 +1427,7 @@ pub void sb_autodrop_clear_name(struct Emitter *self, const char *name)
     i = sb_find(self, name);
     if (i >= 0 && sb_live_at(i)->adrop) sb_live_at(i)->own = 0;
 }
-pub void sb_own_clear_name(struct Emitter *self, const char *name)
+pub void sb_own_clear_name(struct ct_OwnHost *self, const char *name)
 {
     int i;
 
@@ -1403,17 +1439,17 @@ pub void sb_own_clear_name(struct Emitter *self, const char *name)
             return;
         }
 }
-pub void sb_autodrop_mark_expr(struct Emitter *self, int expr)
+pub void sb_autodrop_mark_expr(struct ct_OwnHost *self, int expr)
 {
     int i;
 
     if (expr < 0) return;
     for (i = sb_live_len() - 1; i >= 0; i--) {
         if (!sb_live_at(i)->adrop || !sb_live_at(i)->own) continue;
-        if (self->node_mentions(expr, sb_live_at(i)->name)) sb_live_at(i)->own = 0;
+        if (self->node_mentions(self->ctx, expr, sb_live_at(i)->name)) sb_live_at(i)->own = 0;
     }
 }
-pub void sb_autodrop_arg(struct Emitter *self, int expr)
+pub void sb_autodrop_arg(struct ct_OwnHost *self, int expr)
 {
     int k;
     const char *t;
@@ -1454,7 +1490,7 @@ pub void sb_autodrop_arg(struct Emitter *self, int expr)
         break;
     }
 }
-pub void sb_lpush(struct Emitter *self, const char *name, const char *type)
+pub void sb_lpush(struct ct_OwnHost *self, const char *name, const char *type)
 {
     (void)self;
     const char *pname, *ptype;
@@ -1463,7 +1499,7 @@ pub void sb_lpush(struct Emitter *self, const char *name, const char *type)
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     sb_local_push(pname, ptype);
 }
-pub void sb_mark_aggregate(struct Emitter *self, int decl)
+pub void sb_mark_aggregate(struct ct_OwnHost *self, int decl)
 {
     const char *tp = (*runtime::arena::arena_node(self->arena, decl)).text;
     const char *txt;
@@ -1494,7 +1530,7 @@ pub void sb_mark_aggregate(struct Emitter *self, int decl)
         sb_field_mark(self, sb_local_at(owner)->name, frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
     }
 }
-pub const char *sb_norm_own_type_text(struct Emitter *self, const char *t)
+pub const char *sb_norm_own_type_text(struct ct_OwnHost *self, const char *t)
 {
     int ai, n;
     struct Adt *adts;
@@ -1506,7 +1542,7 @@ pub const char *sb_norm_own_type_text(struct Emitter *self, const char *t)
     if (!adts || ai >= n) return t;
     return runtime::text::ct_internf("struct %s", adts[ai].full);
 }
-pub const char *sb_norm_text(struct Emitter *self, const char *in)
+pub const char *sb_norm_text(struct ct_OwnHost *self, const char *in)
 {
     const char *t = in;
     const char *sub = emit_gsub_type_text(self, in);
@@ -1525,7 +1561,7 @@ pub const char *sb_norm_text(struct Emitter *self, const char *in)
     return t;
 }
 /* 1 when `type` is a by-value struct carrying an owning String-typed field. */
-pub int sb_owning_struct_type(struct Emitter *self, const char *type)
+pub int sb_owning_struct_type(struct ct_OwnHost *self, const char *type)
 {
     const char *t, *sname;
     int is_ptr, si, fi;
@@ -1554,7 +1590,7 @@ pub int sb_path_is(const char *path, const char *base, const char *field)
         && path[lb] == '.'
         && strcmp(path + lb + 1, field) == 0;
 }
-pub void sb_push(struct Emitter *self, const char *name, const char *type, int own)
+pub void sb_push(struct ct_OwnHost *self, const char *name, const char *type, int own)
 {
     (void)self;
     const char *pname, *ptype;
@@ -1563,7 +1599,7 @@ pub void sb_push(struct Emitter *self, const char *name, const char *type, int o
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     sb_live_push(pname, ptype, own, 0);
 }
-pub int sb_push_params(struct Emitter *self, int first, int anon)
+pub int sb_push_params(struct ct_OwnHost *self, int first, int anon)
 {
     int p, ai, ai2;
     const char *uname;
@@ -1600,13 +1636,13 @@ pub int sb_push_params(struct Emitter *self, int first, int anon)
     return 0;
 }
 /* The captured text of an N_RAW initialiser. */
-pub const char *sb_raw_text(struct Emitter *self, int n)
+pub const char *sb_raw_text(struct ct_OwnHost *self, int n)
 {
     if (n < 0 || (*runtime::arena::arena_node(self->arena, n)).kind != N_RAW) return 0;
     if ((*runtime::arena::arena_node(self->arena, n)).aux) return runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num);
     return (*runtime::arena::arena_node(self->arena, n)).text;
 }
-pub int sb_release_from(struct Emitter *self, int base, int skip, int ind)
+pub int sb_release_from(struct ct_OwnHost *self, int base, int skip, int ind)
 {
     int i;
     const char *pfx;
@@ -1616,35 +1652,35 @@ pub int sb_release_from(struct Emitter *self, int base, int skip, int ind)
         if (i == skip || !sb_live_at(i)->own) continue;
         pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
-        self->emit_indent(ind);
-        if (sb_life_needs_handle_guard(pfx))
-            fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    sb_live_at(i)->name, ct_export_name(pfx), sb_live_at(i)->name);
+        self->emit_indent(self->ctx, ind);
+        if (self->life_needs_handle_guard(pfx))
+            fprintf((*self->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
+                    sb_live_at(i)->name, self->export_name(pfx), sb_live_at(i)->name);
         else
-            fprintf(self->out, "%s_release(&%s);\n", ct_export_name(pfx), sb_live_at(i)->name);
+            fprintf((*self->out), "%s_release(&%s);\n", self->export_name(pfx), sb_live_at(i)->name);
     }
     return 0;
 }
-pub int sb_ret_mentions(struct Emitter *self, int expr, const char *name)
+pub int sb_ret_mentions(struct ct_OwnHost *self, int expr, const char *name)
 {
     int r;
     if (expr < 0) return 0;
-    if (self->node_mentions(expr, name)) return 1;
+    if (self->node_mentions(self->ctx, expr, name)) return 1;
     r = expr;
     if ((*runtime::arena::arena_node(self->arena, r)).kind == N_COMPOUND) r = (*runtime::arena::arena_node(self->arena, r)).a;
     if (r >= 0 && (*runtime::arena::arena_node(self->arena, r)).kind == N_RAW) {
         const char *txt = runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, r)).num);
-        if (txt && sb_text_has_word(txt, name)) return 1;
+        if (txt && self->text_has_word(txt, name)) return 1;
     }
     return 0;
 }
-pub int sb_ret_move(struct Emitter *self, int e)
+pub int sb_ret_move(struct ct_OwnHost *self, int e)
 {
     if (e < 0) return -1;
     if ((*runtime::arena::arena_node(self->arena, e)).kind != N_VAR) return -1;
     return sb_find(self, (*runtime::arena::arena_node(self->arena, e)).text2);
 }
-pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int ind)
+pub int sb_ret_release(struct ct_OwnHost *self, int expr, int view, int skip, int ind)
 {
     int i;
     const char *pfx;
@@ -1661,17 +1697,17 @@ pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int i
             && sb_ret_mentions(self, expr, sb_live_at(i)->name)) continue;
         pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
-        self->emit_indent(ind);
-        if (sb_life_needs_handle_guard(pfx))
-            fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    sb_live_at(i)->name, ct_export_name(pfx), sb_live_at(i)->name);
+        self->emit_indent(self->ctx, ind);
+        if (self->life_needs_handle_guard(pfx))
+            fprintf((*self->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
+                    sb_live_at(i)->name, self->export_name(pfx), sb_live_at(i)->name);
         else
-            fprintf(self->out, "%s_release(&%s);\n", ct_export_name(pfx), sb_live_at(i)->name);
+            fprintf((*self->out), "%s_release(&%s);\n", self->export_name(pfx), sb_live_at(i)->name);
     }
     return 0;
 }
 /* The entry retain of every registered by-value owning parameter. */
-pub int sb_retain_params(struct Emitter *self, int ind)
+pub int sb_retain_params(struct ct_OwnHost *self, int ind)
 {
     int i;
     const char *pfx;
@@ -1679,13 +1715,13 @@ pub int sb_retain_params(struct Emitter *self, int ind)
         if (!sb_live_at(i)->own) continue;
         pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
-        self->emit_indent(ind);
-        fprintf(self->out, "%s = %s_retain(&%s);\n", sb_live_at(i)->name,
-                ct_export_name(pfx), sb_live_at(i)->name);
+        self->emit_indent(self->ctx, ind);
+        fprintf((*self->out), "%s = %s_retain(&%s);\n", sb_live_at(i)->name,
+                self->export_name(pfx), sb_live_at(i)->name);
     }
     return 0;
 }
-pub int sb_rhs_fresh(struct Emitter *self, int n)
+pub int sb_rhs_fresh(struct ct_OwnHost *self, int n)
 {
     int k;
     if (n < 0) return 1;
@@ -1715,11 +1751,11 @@ pub int sb_snap_find(struct FldSnap *s, int owner, const char *path)
         if (s->owner[i] == owner && strcmp(s->path[i], path) == 0) return i;
     return -1;
 }
-pub int sb_container_glue_body(struct Emitter *self)
+pub int sb_container_glue_body(struct ct_OwnHost *self)
 {
-    return self->cbody != 0;
+    return (*self->cbody) != 0;
 }
-static int sb_rhs_place(struct Emitter *self, int n)
+static int sb_rhs_place(struct ct_OwnHost *self, int n)
 {
     int k;
     if (n < 0) return 0;
@@ -1733,7 +1769,7 @@ static int sb_rhs_place(struct Emitter *self, int n)
     return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
         || k == N_DEREF || k == N_SLICE_INDEX;
 }
-pub int sb_struct_assign_check(struct Emitter *self, int n)
+pub int sb_struct_assign_check(struct ct_OwnHost *self, int n)
 {
     const char *t;
     int lhs, rhs;
@@ -1777,11 +1813,11 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
     rhs = (*runtime::arena::arena_node(self->arena, n)).b;
     if (rhs < 0) return 0;
     if (!sb_rhs_place(self, rhs)) return 0;
-    return self->fail_from(n,
+    return self->fail_from(self->ctx, n,
         "whole-struct assignment would shallow-copy its owning String field;"
         " copy each owning field explicitly (for example dst.s = src.s.copy())");
 }
-pub int sb_struct_decl_check(struct Emitter *self, int n)
+pub int sb_struct_decl_check(struct ct_OwnHost *self, int n)
 {
     const char *t;
     int init;
@@ -1800,12 +1836,12 @@ pub int sb_struct_decl_check(struct Emitter *self, int n)
     init = (*runtime::arena::arena_node(self->arena, n)).a;
     if (init < 0) return 0;
     if (!sb_rhs_place(self, init)) return 0;
-    return self->fail_from(n,
+    return self->fail_from(self->ctx, n,
         "whole-struct declaration initialiser would shallow-copy its owning String field;"
         " initialise it from a call result or copy each owning field explicitly"
         " (for example dst.s = src.s.copy())");
 }
-static int sb_ret_place_unsafe(struct Emitter *self, int n)
+static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n)
 {
     int k, vi;
     if (n < 0) return 0;
@@ -1837,7 +1873,7 @@ static int sb_ret_place_unsafe(struct Emitter *self, int n)
     return k == N_MEMBER || k == N_ARROW || k == N_DEREF || k == N_INDEX
         || k == N_SLICE_INDEX;
 }
-pub int sb_struct_return_check(struct Emitter *self, int n)
+pub int sb_struct_return_check(struct ct_OwnHost *self, int n)
 {
     const char *t;
     int rhs;
@@ -1847,16 +1883,16 @@ pub int sb_struct_return_check(struct Emitter *self, int n)
        Its `get` / `pop` return an element value by copy by design (the caller
        must not release a `get` view), so the user alias rule does not apply. */
     if (sb_container_glue_body(self)) return 0;
-    t = self->cur_ret;
+    t = (*self->cur_ret);
     if (!t || !t[0] || !sb_owning_struct_type(self, t)) return 0;
     rhs = (*runtime::arena::arena_node(self->arena, n)).a;
     if (!sb_ret_place_unsafe(self, rhs)) return 0;
-    return self->fail_from(n,
+    return self->fail_from(self->ctx, n,
         "whole-struct return would shallow-copy its owning String field;"
         " return a call result or copy each owning field explicitly"
         " (for example dst.s = src.s.copy())");
 }
-pub int sb_value_type_owns(struct Emitter *self, const char *type)
+pub int sb_value_type_owns(struct ct_OwnHost *self, const char *type)
 {
     int ai;
     if (!type || !type[0] || strchr(type, '*')) return 0;
@@ -1868,18 +1904,18 @@ pub int sb_value_type_owns(struct Emitter *self, const char *type)
     ai = frontend::sym::ct_adt_from_type(type);
     return ai >= 0 && adt_owns(self, ai, 0);
 }
-pub const char *emit_gsub_type_text(struct Emitter *self, const char *type)
+pub const char *emit_gsub_type_text(struct ct_OwnHost *self, const char *type)
 {
     const char *cur;
     int i;
 
-    if (self->gtntparam <= 0) return (const char *)0;
+    if ((*self->gtntparam) <= 0) return (const char *)0;
     cur = type ? type : "";
-    for (i = 0; i < self->gtntparam; i++) {
-        if (!self->gtparam[i] || !self->gtparam[i][0]) continue;
-        if (!self->gtarg[i]) continue;
-        cur = frontend::sym::ct_generic_subst_text(cur, self->gtparam[i],
-                                                    self->gtarg[i]);
+    for (i = 0; i < (*self->gtntparam); i++) {
+        if (!(*self->gtparam)[i] || !(*self->gtparam)[i][0]) continue;
+        if (!(*self->gtarg)[i]) continue;
+        cur = frontend::sym::ct_generic_subst_text(cur, (*self->gtparam)[i],
+                                                    (*self->gtarg)[i]);
         if (!cur) return (const char *)0;
     }
     /* A substituted spelling may still name an instance. The char* reader is

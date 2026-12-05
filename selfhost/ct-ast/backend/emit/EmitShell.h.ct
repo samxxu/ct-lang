@@ -43,7 +43,8 @@ import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
 import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
-import backend::emit::OwnershipPlanner;
+import backend::emit::OwnBind;
+import semantics::OwnershipPlanner;
 import tool::sh::Sh;
 import backend::emit::EmitterTry;
 import backend::emit::EmitInvariant;
@@ -223,7 +224,7 @@ pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *ds
         fprintf(self->out, "    *(%s) = *(%s);\n", dst, src);
         return 0;
     }
-    base = base_type_text(b);
+    base = semantics::base_type_text(b);
     if (!base) return 0;
     if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
         fprintf(self->out, "    *(%s) = *(%s);\n", dst, src);
@@ -294,7 +295,7 @@ pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char 
     if (!Box_type_owns(self, ctype, depth) || depth > 16) return 0;
     b = ctype;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
-    base = base_type_text(b);
+    base = semantics::base_type_text(b);
     if (!base) return 0;
     if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
         fprintf(self->out, "    ct_%s_Drop_drop(%s);\n", base, expr);
@@ -370,7 +371,7 @@ pub int Box_type_owns(struct Emitter *self, const char *ctype, int depth)
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     else if (strncmp(b, "union ", 6) == 0) return 0;
     else if (strncmp(b, "enum ", 5) == 0) return 0;
-    base = base_type_text(b);
+    base = semantics::base_type_text(b);
     if (!base) return 0;
     if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) return 1;
     if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
@@ -412,7 +413,7 @@ pub int elem_type_owns(struct Emitter *self, const char *ctype, int depth)
     if (frontend::sym::ct_is_string_value_type(ctype)) return 1;
     if (frontend::sym::ct_is_container_type(ctype)) return 1;
     ai = frontend::sym::ct_adt_from_type(ctype);
-    if (ai >= 0) return adt_owns(self, ai, depth);
+    if (ai >= 0) return semantics::adt_owns(own_host(), ai, depth);
     base = ctype;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     if (inst_is_builtin_Box(base)) return 1;
@@ -459,7 +460,7 @@ pub int elem_has_protocol(struct Emitter *self, const char *elem)
        `T_retain` / `T_release` pair, so the container glue binds to it. */
     {
         int adi = frontend::sym::ct_adt_from_type(elem);
-        if (adi >= 0) return adt_owns(self, adi, 0);
+        if (adi >= 0) return semantics::adt_owns(own_host(), adi, 0);
     }
     if (strncmp(elem, "struct ", 7) != 0) return 0;
     /* S1a-0 C2p-8: a view of the element spelling plus one interned prefix,
@@ -535,7 +536,7 @@ static int elem_emit_life_at(struct Emitter *self, const char *ctype, const char
 
     if (!ctype || !ctype[0] || depth > 16) return 0;
     if (strchr(ctype, '*')) return 0;
-    pfx = sb_life_prefix_text(self, ctype);
+    pfx = semantics::sb_life_prefix_text(own_host(), ctype);
     if (pfx) {
         if (!retain && (strncmp(pfx, "Vec_", 4) == 0 || strncmp(pfx, "Map_", 4) == 0))
             fprintf(self->out, "    if ((%s)->h != 0) (void)%s_release(%s);\n",
@@ -1245,12 +1246,12 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
         cname = ct_export_join(iname, (*runtime::arena::arena_node(self->arena, m)).text2, suf);
     }
     if (!cname) return self->fail("out of memory");
-    if (!sb_begin(self, (*runtime::arena::arena_node(self->arena, m)).text2, iname))
+    if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->arena, m)).text2, iname))
         return self->fail("out of memory");
     /* Phase 44: a postfix `?` in the body propagates the (instance-bound)
        return type of the method. */
     {
-        const char *sub = emit_gsub_type_text(self, mret);
+        const char *sub = semantics::emit_gsub_type_text(own_host(), mret);
         self->cur_ret = sub ? sub : runtime::text::ct_intern(mret);
         if (!self->cur_ret) return self->fail("out of memory");
     }
@@ -1312,8 +1313,8 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
     }
     /* SH-102: a by-value `String` / `U16String` parameter owns its reference
        for the body; the same list is released before the closing brace. */
-    sb_push_params(self, (*runtime::arena::arena_node(self->arena, m)).a, 0);
-    sb_retain_params(self, 1);
+    semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, m)).a, 0);
+    semantics::sb_retain_params(own_host(), 1);
     self->sym->self_mode = statik ? 0 : 1;
     body = (*runtime::arena::arena_node(self->arena, m)).b;
     for (k = (*runtime::arena::arena_node(self->arena, m)).a; k > 0; k = (*runtime::arena::arena_node(self->arena, k)).next)

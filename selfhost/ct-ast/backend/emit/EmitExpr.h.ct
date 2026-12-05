@@ -47,7 +47,8 @@ import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
 import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
-import backend::emit::OwnershipPlanner;
+import backend::emit::OwnBind;
+import semantics::OwnershipPlanner;
 import tool::sh::Sh;
 import backend::lir::LModule;
 import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
@@ -345,7 +346,7 @@ impl EmitExpr for Emitter {
         const char *sub;
         (void)self;
 
-        sub = emit_gsub_type_text(self, type);
+        sub = semantics::emit_gsub_type_text(own_host(), type);
         if (sub) {
             type = sub;
         } else if (strchr(type, '<')) {
@@ -1046,7 +1047,7 @@ impl EmitExpr for Emitter {
            temporary; a void call needs none */
         rt = ret;
         {
-            const char *retsub = emit_gsub_type_text(self, ret);
+            const char *retsub = semantics::emit_gsub_type_text(own_host(), ret);
             if (retsub) rt = retsub;
         }
         rid = -1;
@@ -1106,7 +1107,7 @@ impl EmitExpr for Emitter {
             const char *pfx;
             const char *name;
             if (runtime::arena::arena_argtemp_at(self->arena, i)->call != n) continue;
-            pfx = sb_life_prefix_text(self, runtime::arena::arena_argtemp_at(self->arena, i)->type);
+            pfx = semantics::sb_life_prefix_text(own_host(), runtime::arena::arena_argtemp_at(self->arena, i)->type);
             if (!pfx) continue;
             name = (*runtime::arena::arena_node(self->arena, runtime::arena::arena_argtemp_at(self->arena, i)->temp)).text2;
             if (sb_life_needs_handle_guard(pfx))
@@ -1136,7 +1137,7 @@ impl EmitExpr for Emitter {
         rid = -1;
         {
             const char *rt = ret;
-            const char *retsub = emit_gsub_type_text(self, ret);
+            const char *retsub = semantics::emit_gsub_type_text(own_host(), ret);
             if (retsub) rt = retsub;
             if (ret[0] && strcmp(ret, "void") != 0) {
                 rid = self->ntmp;
@@ -1202,7 +1203,7 @@ impl EmitExpr for Emitter {
         self->emit_indent(ind);
         rt = ret;
         {
-            const char *retsub = emit_gsub_type_text(self, ret);
+            const char *retsub = semantics::emit_gsub_type_text(own_host(), ret);
             if (retsub) rt = retsub;
         }
         if (!discard && ret[0] && strcmp(ret, "void") != 0)
@@ -1223,7 +1224,7 @@ impl EmitExpr for Emitter {
             const char *pfx;
             const char *name;
             if (runtime::arena::arena_argtemp_at(self->arena, i)->call != n) continue;
-            pfx = sb_life_prefix_text(self, runtime::arena::arena_argtemp_at(self->arena, i)->type);
+            pfx = semantics::sb_life_prefix_text(own_host(), runtime::arena::arena_argtemp_at(self->arena, i)->type);
             if (!pfx) continue;
             name = (*runtime::arena::arena_node(self->arena, runtime::arena::arena_argtemp_at(self->arena, i)->temp)).text2;
             self->emit_indent(ind);
@@ -1478,7 +1479,7 @@ pub int em_expr_addr(struct Emitter *self, int n, int nk)
        handle that escaped through `&`. */
     if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR)
-        sb_autodrop_clear_name(self,
+        semantics::sb_autodrop_clear_name(own_host(),
                                (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
 
     fputs("(&", self->out);
@@ -1515,9 +1516,9 @@ pub int em_expr_adtctor(struct Emitter *self, int n, int nk)
             /* LANG-29 S2 / B3: the payload stores the value, so an owning
                argument that stays owned elsewhere is retained here (a fresh
                call result / nested constructor moves its own reference in). */
-            pfx = sb_life_prefix_text(self, adts2[adi2].variants[v2].fields[f2].type);
-            retain = pfx && !sb_rhs_fresh(self, a2)
-                     && (sb_is_place(self, a2)
+            pfx = semantics::sb_life_prefix_text(own_host(), adts2[adi2].variants[v2].fields[f2].type);
+            retain = pfx && !semantics::sb_rhs_fresh(own_host(), a2)
+                     && (semantics::sb_is_place(own_host(), a2)
                          || (*runtime::arena::arena_node(self->arena, a2)).kind == N_RAW);
             fprintf(self->out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
             if (retain) fprintf(self->out, "%s_retain(&", ct_export_name(pfx));
@@ -1551,7 +1552,7 @@ pub int em_expr_assign(struct Emitter *self, int n, int nk)
     /* LANG-36 S2 / F2: an assignment in expression position (a `for`
        initialiser / step, a comma expression, a parenthesised assignment)
        is the same whole-struct copy as a statement; run the same guard. */
-    if (sb_struct_assign_check(self, n) != 0) return -1;
+    if (semantics::sb_struct_assign_check(own_host(), n) != 0) return -1;
     const char *aop = " = ";
     if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) aop = " += ";
     else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) aop = " -= ";
@@ -1702,7 +1703,7 @@ pub int em_expr_call(struct Emitter *self, int n, int nk)
         int a0;
         for (a0 = (*runtime::arena::arena_node(self->arena, n)).a; a0 >= 0;
              a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
-            sb_autodrop_arg(self, a0);
+            semantics::sb_autodrop_arg(own_host(), a0);
     }
     int c;
     (void)c;
@@ -1837,7 +1838,7 @@ pub int em_expr_cast(struct Emitter *self, int n, int nk)
     const char *ct = (*runtime::arena::arena_node(self->arena, n)).text;
     const char *ctsub;
     int save_disc;
-    ctsub = emit_gsub_type_text(self, ct);
+    ctsub = semantics::emit_gsub_type_text(own_host(), ct);
     if (ctsub) ct = ctsub;
     /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
        instead of writing `(struct X)(…)` into the product. */
@@ -1971,7 +1972,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                auto-drop row. A `match` binding owns its payload but is
                released by `sb_release_from` at the block tail, and the
                automatic release must not repeat the explicit one. */
-            sb_own_clear_name(self,
+            semantics::sb_own_clear_name(own_host(),
                 (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
         /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
            argument's reference over (the payload moves); clear the caller's
@@ -1981,12 +1982,12 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set_ok") == 0
                 || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set_err") == 0)
             && (*runtime::arena::arena_node(self->arena, n)).a >= 0) {
-            const char *rt = sb_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a);
-            if (rt && sb_payload_autodrop_type(self, rt)) {
+            const char *rt = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
+            if (rt && semantics::sb_payload_autodrop_type(own_host(), rt)) {
                 for (a0 = (*runtime::arena::arena_node(self->arena, n)).b; a0 >= 0;
                      a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
                     if ((*runtime::arena::arena_node(self->arena, a0)).kind == N_VAR)
-                        sb_own_clear_name(self,
+                        semantics::sb_own_clear_name(own_host(),
                             (*runtime::arena::arena_node(self->arena, a0)).text2);
             }
         }
@@ -2000,7 +2001,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             if (mname && (strcmp(mname, "push") == 0
                           || strcmp(mname, "set") == 0
                           || strcmp(mname, "put") == 0)) {
-                const char *rt = sb_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a);
+                const char *rt = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
                 /* A field receiver (`h->nested`) has no planner row; the
                    parser recorded the resolved receiver base on the node
                    (`pf_call_inherent` sets `text = ibase`, aux 9/10). */
@@ -2015,7 +2016,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             if (!keep_owner)
                 for (a0 = (*runtime::arena::arena_node(self->arena, n)).b; a0 >= 0;
                      a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
-                    sb_autodrop_arg(self, a0);
+                    semantics::sb_autodrop_arg(own_host(), a0);
         }
     }
 
@@ -2669,7 +2670,7 @@ pub int em_expr_offsetof(struct Emitter *self, int n, int nk)
        source unit supplies `#include <stddef.h>` (D-8) */
     const char *ot = (*runtime::arena::arena_node(self->arena, n)).text;
     const char *otsub;
-    otsub = emit_gsub_type_text(self, ot);
+    otsub = semantics::emit_gsub_type_text(own_host(), ot);
     if (otsub) ot = otsub;
     fprintf(self->out, "offsetof(%s, %s)", ot, (*runtime::arena::arena_node(self->arena, n)).text2);
     return 0;
@@ -2768,7 +2769,7 @@ pub int em_expr_sizeof(struct Emitter *self, int n, int nk)
         const char *st = (*runtime::arena::arena_node(self->arena, n)).text;
         const char *stsub;
         int a = (*runtime::arena::arena_node(self->arena, n)).aux;
-        stsub = emit_gsub_type_text(self, st);
+        stsub = semantics::emit_gsub_type_text(own_host(), st);
         if (stsub) st = stsub;
         fprintf(self->out, "%s(%s)", kw[a < 0 || a > 4 ? 1 : a], st);
         return 0;
@@ -3193,7 +3194,7 @@ pub int em_expr_vaarg(struct Emitter *self, int n, int nk)
     const char *vtsub;
     /* Phase 26 fix (SH-62): `va_arg(ap, T)` is a fifth type position;
        it had the same silent `T` leak as `sizeof(T)`. */
-    vtsub = emit_gsub_type_text(self, vt);
+    vtsub = semantics::emit_gsub_type_text(own_host(), vt);
     if (vtsub) vt = vtsub;
     fputs("va_arg(", self->out);
     if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
@@ -3315,7 +3316,7 @@ pub int em_inline_assign(struct Emitter *self, int n, int nk)
 
     /* LANG-36 S2 / F2: the inline writer is the `for (b = a; …)` path, which
        used to bypass the statement guard. */
-    if (sb_struct_assign_check(self, n) != 0) return -1;
+    if (semantics::sb_struct_assign_check(own_host(), n) != 0) return -1;
     const char *aop = " = ";
     if ((*runtime::arena::arena_node(self->arena, n)).aux == 1) aop = " += ";
     else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) aop = " -= ";
@@ -3353,7 +3354,7 @@ pub int em_inline_decl_field(struct Emitter *self, int n, int nk)
     /* LANG-36 S2: a `for` initialiser declaration is emitted inline, without
        the statement path's sb_decl call, so the same initialiser guard runs
        here. */
-    if (nk == N_DECL && sb_struct_decl_check(self, n) != 0) return -1;
+    if (nk == N_DECL && semantics::sb_struct_decl_check(own_host(), n) != 0) return -1;
     /* A closure binding declares no C variable: only its environment's
        stack instance is written, and the name is recorded so a later
        call expands to the trampoline (Phase 21 S3). */
@@ -3435,7 +3436,7 @@ pub int em_inline_decls(struct Emitter *self, int n, int nk)
         /* LANG-36 S2: every declarator in a `for` initialiser is a
            declaration initialiser; the first one goes through the inline
            dispatcher, the rest are written here directly. */
-        if (sb_struct_decl_check(self, c) != 0) return -1;
+        if (semantics::sb_struct_decl_check(own_host(), c) != 0) return -1;
         if (first) {
             if (self->emit_inline(c) != 0) return -1;
         } else {
@@ -3535,18 +3536,18 @@ pub int em_node_block(struct Emitter *self, int n, int ind, int nk)
 
     int save_nclvar, save_sb, save_l, funcbody, holdblk;
     save_nclvar = self->nclvar;   /* a closure bound here dies with the block */
-    funcbody = sb_funcbody_take(self);
+    funcbody = semantics::sb_funcbody_take(own_host());
     /* the arm block of an `if` keeps its marks for `sb_field_if_merge`;
        the depth match keeps a nested `if` from consuming an outer
        arm's marker */
-    holdblk = sb_branch_hold_take(self);
+    holdblk = semantics::sb_branch_hold_take(own_host());
     /* a function body's closing brace ends the parameters' lives too */
-    save_sb = funcbody ? 0 : sb_mark_n(self);
-    save_l = sb_mark_ln(self);
-    sb_block_push_pending(self, save_sb, save_l);
+    save_sb = funcbody ? 0 : semantics::sb_mark_n(own_host());
+    save_l = semantics::sb_mark_ln(own_host());
+    semantics::sb_block_push_pending(own_host(), save_sb, save_l);
     self->emit_indent(ind);
     fputs("{\n", self->out);
-    if (funcbody) sb_retain_params(self, ind + 1);
+    if (funcbody) semantics::sb_retain_params(own_host(), ind + 1);
     {
         int last = 0;
         for (c = (*runtime::arena::arena_node(self->arena, n)).a; c >= 0; c = (*runtime::arena::arena_node(self->arena, c)).next) {
@@ -3559,9 +3560,9 @@ pub int em_node_block(struct Emitter *self, int n, int ind, int nk)
            already released every live owner on the return edge, so the closing
            brace must not print a second (dead) release. */
         if (!(last > 0 && (*runtime::arena::arena_node(self->arena, last)).kind == N_RET))
-            sb_release_from(self, save_sb, -1, ind + 1);
+            semantics::sb_release_from(own_host(), save_sb, -1, ind + 1);
     }
-    sb_block_leave(self, save_sb, save_l, holdblk);
+    semantics::sb_block_leave(own_host(), save_sb, save_l, holdblk);
     self->nclvar = save_nclvar;
     self->emit_indent(ind);
     fputs("}\n", self->out);
@@ -3581,7 +3582,7 @@ pub int em_node_break(struct Emitter *self, int n, int ind, int nk)
         if (self->emit_node(r, ind) != 0) return -1;
     /* SH-102: the jump skips the current block's closing brace, so its
        owning string handles are released here instead. */
-    if (sb_jump_release(self, ind, 0) != 0) return -1;
+    if (semantics::sb_jump_release(own_host(), ind, 0) != 0) return -1;
     self->emit_indent(ind);
     fputs("break;\n", self->out);
     return 0;
@@ -3618,12 +3619,12 @@ pub int em_node_case(struct Emitter *self, int n, int ind, int nk)
     /* SH-102: a case body has no N_BLOCK of its own; a `break` here must
        not release the enclosing scope's handles. */
     {
-        int sbase = sb_mark_n(self), lbase = sb_mark_ln(self);
-        sb_block_push_kind(self, sbase, lbase, 0);
+        int sbase = semantics::sb_mark_n(own_host()), lbase = semantics::sb_mark_ln(own_host());
+        semantics::sb_block_push_kind(own_host(), sbase, lbase, 0);
         for (c = (*runtime::arena::arena_node(self->arena, n)).a; c >= 0; c = (*runtime::arena::arena_node(self->arena, c)).next)
             if (self->emit_node(c, ind + 1) != 0) return -1;
-        sb_release_from(self, sbase, -1, ind + 1);
-        sb_block_leave_plain(self, sbase, lbase);
+        semantics::sb_release_from(own_host(), sbase, -1, ind + 1);
+        semantics::sb_block_leave_plain(own_host(), sbase, lbase);
     }
     return 0;
 }
@@ -3637,7 +3638,7 @@ pub int em_node_cont(struct Emitter *self, int n, int ind, int nk)
     int r;
     for (r = (*runtime::arena::arena_node(self->arena, n)).b; r >= 0; r = (*runtime::arena::arena_node(self->arena, r)).next)
         if (self->emit_node(r, ind) != 0) return -1;
-    if (sb_jump_release(self, ind, 1) != 0) return -1;
+    if (semantics::sb_jump_release(own_host(), ind, 1) != 0) return -1;
     self->emit_indent(ind);
     fputs("continue;\n", self->out);
     return 0;
@@ -3767,7 +3768,7 @@ pub int em_node_decls(struct Emitter *self, int n, int ind, int nk)
         /* SH-102: `String y = x, z = y;` is two declarations here; each
            one retains its place initialiser and registers its own
            binding, so the later declarator sees the earlier one. */
-        int sh = sb_decl(self, c, ind);
+        int sh = semantics::sb_decl(own_host(), c, ind);
         if (sh < 0) return -1;
         if (sh == 0) {
             /* SH-131: a top-level `?` initialiser is unwrapped into ordinary
@@ -3942,12 +3943,12 @@ pub int em_node_dowhile(struct Emitter *self, int n, int ind, int nk)
        `emit_node`, which would put the closing brace on its own line */
     b = (*runtime::arena::arena_node(self->arena, n)).b;
     {
-        int sbase = sb_mark_n(self), lbase = sb_mark_ln(self);
-        sb_block_push_kind(self, sbase, lbase, 1);
+        int sbase = semantics::sb_mark_n(own_host()), lbase = semantics::sb_mark_ln(own_host());
+        semantics::sb_block_push_kind(own_host(), sbase, lbase, 1);
         for (c = (*runtime::arena::arena_node(self->arena, b)).a; c >= 0; c = (*runtime::arena::arena_node(self->arena, c)).next)
             if (self->emit_node(c, ind + 1) != 0) return -1;
-        sb_release_from(self, sbase, -1, ind + 1);
-        sb_block_leave_plain(self, sbase, lbase);
+        semantics::sb_release_from(own_host(), sbase, -1, ind + 1);
+        semantics::sb_block_leave_plain(own_host(), sbase, lbase);
     }
     self->emit_indent(ind);
     fputs("} while (", self->out);
@@ -4019,14 +4020,14 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
        old-value release here, in statement position only. */
     {
         int sh;
-        if (sb_struct_assign_check(self, n) != 0) return -1;
-        sh = sb_decl(self, n, ind);
+        if (semantics::sb_struct_assign_check(own_host(), n) != 0) return -1;
+        sh = semantics::sb_decl(own_host(), n, ind);
         if (sh < 0) return -1;
         if (sh > 0) {
             if (emit_decl_chain(self, n, ind) != 0) return -1;
             return 0;
         }
-        sh = sb_assign(self, n, ind);
+        sh = semantics::sb_assign(own_host(), n, ind);
         if (sh < 0) return -1;
         if (sh > 0) return 0;
     }
@@ -4098,10 +4099,10 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
         if ((*runtime::arena::arena_node(self->arena, n)).c >= 0
             && self->emit_inline((*runtime::arena::arena_node(self->arena, n)).c) != 0) return -1;
         fputs(") ", self->out);
-        sb_loop_pending(self, 1);
+        semantics::sb_loop_pending(own_host(), 1);
         {
             int r = self->emit_node((*runtime::arena::arena_node(self->arena, n)).d, ind + 1);
-            sb_loop_pending(self, 0);
+            semantics::sb_loop_pending(own_host(), 0);
             if (r != 0) return -1;
         }
         self->emit_indent(ind);
@@ -4116,10 +4117,10 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
     fputs("; ", self->out);
     if ((*runtime::arena::arena_node(self->arena, n)).c >= 0 && self->emit_inline((*runtime::arena::arena_node(self->arena, n)).c) != 0) return -1;
     fputs(") ", self->out);
-    sb_loop_pending(self, 1);
+    semantics::sb_loop_pending(own_host(), 1);
     {
         int r = self->emit_node((*runtime::arena::arena_node(self->arena, n)).d, ind);
-        sb_loop_pending(self, 0);
+        semantics::sb_loop_pending(own_host(), 0);
         return r;
     }
 }
@@ -4214,13 +4215,13 @@ pub int em_node_foreach(struct Emitter *self, int n, int ind, int nk)
        continue baseline is pushed (and released) here. `item` is not a
        tracked binding: for a `Vec` / `Map` it is a borrowed view. */
     {
-        int sbase = sb_mark_n(self), lbase = sb_mark_ln(self);
-        sb_block_push_kind(self, sbase, lbase, 1);
+        int sbase = semantics::sb_mark_n(own_host()), lbase = semantics::sb_mark_ln(own_host());
+        semantics::sb_block_push_kind(own_host(), sbase, lbase, 1);
         for (c = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).d)).a; c >= 0;
              c = (*runtime::arena::arena_node(self->arena, c)).next)
             if (self->emit_node(c, ind + 2) != 0) return -1;
-        sb_release_from(self, sbase, -1, ind + 2);
-        sb_block_leave_plain(self, sbase, lbase);
+        semantics::sb_release_from(own_host(), sbase, -1, ind + 2);
+        semantics::sb_block_leave_plain(own_host(), sbase, lbase);
     }
     self->emit_indent(ind + 1);
     fputs("}\n", self->out);
@@ -4304,7 +4305,7 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     /* Phase 26: an active instance substitutes the return type and
        writes its own C name instead of the template's. */
     rname = (*runtime::arena::arena_node(self->arena, n)).text;
-    rnamesub = emit_gsub_type_text(self, rname);
+    rnamesub = semantics::emit_gsub_type_text(own_host(), rname);
     if (rnamesub) rname = rnamesub;
     fprintf(self->out, "%s %s(", rname,
             self->gtname[0] ? self->gtname
@@ -4365,9 +4366,9 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     if (!self->cur_ret) return self->fail("out of memory");
     /* SH-102: the by-value string parameters own a reference for the
        duration of the body; the opening block writes the retains. */
-    if (!sb_method_begin(self, (*runtime::arena::arena_node(self->arena, n)).text2))
+    if (!semantics::sb_method_begin(own_host(), (*runtime::arena::arena_node(self->arena, n)).text2))
         return self->fail("out of memory");
-    sb_push_params(self, (*runtime::arena::arena_node(self->arena, n)).a, 0);
+    semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, n)).a, 0);
 
     return self->emit_node((*runtime::arena::arena_node(self->arena, n)).b, ind);
 }
@@ -4397,24 +4398,24 @@ pub int em_node_if(struct Emitter *self, int n, int ind, int nk)
     fputs(") ", self->out);
     /* SH-102 R6: merge the two arms' field definitions so a field
        defined before the `if` (or in both arms) stays defined. */
-    sb_field_snap(self, &pre);
-    sb_branch_hold_next(self);
+    semantics::sb_field_snap(own_host(), &pre);
+    semantics::sb_branch_hold_next(own_host());
     if (self->emit_node((*runtime::arena::arena_node(self->arena, n)).b, ind) != 0) return -1;
-    sb_branch_hold(self, 0);
-    sb_field_snap(self, &thn);
+    semantics::sb_branch_hold(own_host(), 0);
+    semantics::sb_field_snap(own_host(), &thn);
     if ((*runtime::arena::arena_node(self->arena, n)).c >= 0) {
-        sb_field_restore(self, &pre);
+        semantics::sb_field_restore(own_host(), &pre);
         self->emit_indent(ind);
         fputs("else ", self->out);
-        sb_branch_hold_next(self);
+        semantics::sb_branch_hold_next(own_host());
         if (self->emit_node((*runtime::arena::arena_node(self->arena, n)).c, ind) != 0) return -1;
-        sb_branch_hold(self, 0);
-        sb_field_snap(self, &els);
+        semantics::sb_branch_hold(own_host(), 0);
+        semantics::sb_field_snap(own_host(), &els);
     } else {
-        sb_field_restore(self, &pre);
-        sb_field_snap(self, &els);
+        semantics::sb_field_restore(own_host(), &pre);
+        semantics::sb_field_snap(own_host(), &els);
     }
-    sb_field_if_merge(self, &pre, &thn, &els);
+    semantics::sb_field_if_merge(own_host(), &pre, &thn, &els);
     return 0;
 }
 
@@ -4461,10 +4462,10 @@ pub int em_node_loop(struct Emitter *self, int n, int ind, int nk)
         if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).b) != 0) return -1;
         fprintf(self->out, ")), _ct_loop_n_%d); i < _ct_loop_hi_%d; i++) ", k, k);
     }
-    sb_loop_pending(self, 1);
+    semantics::sb_loop_pending(own_host(), 1);
     {
         int r = self->emit_node((*runtime::arena::arena_node(self->arena, n)).d, ind);
-        sb_loop_pending(self, 0);
+        semantics::sb_loop_pending(own_host(), 0);
         return r;
     }
 }
@@ -4516,7 +4517,7 @@ pub int em_node_match(struct Emitter *self, int n, int ind, int nk)
     if (ext) {
         self->emit_indent(ind);
         fprintf(self->out, "int _ct_matched%d __attribute__((unused)) = 0;\n", k);
-        sb_branch_hold(self, 0);
+        semantics::sb_branch_hold(own_host(), 0);
     }
     for (arm = (*runtime::arena::arena_node(self->arena, n)).b; arm >= 0;
          arm = (*runtime::arena::arena_node(self->arena, arm)).next, idx++) {
@@ -4604,14 +4605,14 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
     /* LANG-36 S2 / F2: the return form of the whole-struct shallow copy.
        The AST writer owns the diagnostic, so the LIR seam aborts into this
        path; a local return is still a move and is not diagnosed. */
-    if (sb_struct_return_check(self, n) != 0) return -1;
+    if (semantics::sb_struct_return_check(own_host(), n) != 0) return -1;
     /* SH-131: a match expression in return position becomes ordinary
        statements plus `return <result temp>`. Only a non-owning result takes
        this path; an owning one keeps the established materialisation. */
     if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_MATCH
         && ((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).sflags & 8) != 0
-        && !sb_value_type_owns(self, self->cur_ret)) {
+        && !semantics::sb_value_type_owns(own_host(), self->cur_ret)) {
         char mval[64];
         int mv = (*runtime::arena::arena_node(self->arena, n)).a;
         mval[0] = 0;
@@ -4634,11 +4635,11 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        the value it feeds. LANG-29 S2 / B3 extends the same contract to an
        owning ADT return type. */
     int srk, smove, sretain, sret, od;
-    rpfx = sb_value_type_owns(self, self->cur_ret)
-           ? sb_life_prefix_text(self, self->cur_ret) : 0;
+    rpfx = semantics::sb_value_type_owns(own_host(), self->cur_ret)
+           ? semantics::sb_life_prefix_text(own_host(), self->cur_ret) : 0;
     srk = rpfx ? 1 : 0;
-    od = own_decide(own_planner(), n, OWN_CTX_RETURN);
-    smove = own_move_index(own_planner());
+    od = semantics::own_decide(semantics::own_planner(), n, OWN_CTX_RETURN);
+    smove = semantics::own_move_index(semantics::own_planner());
     /* LANG-43/44: a return expression that reaches the handle other than as
        the bare moved value (a view of it, a closure over it, a call that
        stores it) keeps the handle alive: skip the scope release (leak, so a
@@ -4646,10 +4647,10 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        already models. */
     if (srk && (*runtime::arena::arena_node(self->arena, n)).a >= 0
         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind != N_VAR)
-        sb_autodrop_mark_expr(self, (*runtime::arena::arena_node(self->arena, n)).a);
+        semantics::sb_autodrop_mark_expr(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
     else if (!srk && (*runtime::arena::arena_node(self->arena, n)).a >= 0
              && sb_view_ret(self->cur_ret))
-        sb_autodrop_mark_expr(self, (*runtime::arena::arena_node(self->arena, n)).a);
+        semantics::sb_autodrop_mark_expr(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
     else if (!srk && (*runtime::arena::arena_node(self->arena, n)).a >= 0) {
         /* LANG-44: a container return keeps the old move shape (no retain on
            the way out), so the local handle is handed to the caller instead of
@@ -4657,17 +4658,17 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
            and keeps the whole local alive (leak, never dangle). */
         int ce = (*runtime::arena::arena_node(self->arena, n)).a;
         if ((*runtime::arena::arena_node(self->arena, ce)).kind == N_VAR) {
-            int ci = sb_find(self, (*runtime::arena::arena_node(self->arena, ce)).text2);
-            if (ci >= 0 && sb_adrop_row(self, ci)) sb_own_row_set(self, ci, 0);
-        } else if (sb_container_autodrop_type(self, self->cur_ret)) {
-            sb_autodrop_mark_expr(self, ce);
+            int ci = semantics::sb_find(own_host(), (*runtime::arena::arena_node(self->arena, ce)).text2);
+            if (ci >= 0 && semantics::sb_adrop_row(own_host(), ci)) semantics::sb_own_row_set(own_host(), ci, 0);
+        } else if (semantics::sb_container_autodrop_type(own_host(), self->cur_ret)) {
+            semantics::sb_autodrop_mark_expr(own_host(), ce);
         }
     }
     /* an escape: a borrowed-string function hands back a `Str` view
        where the caller expects an owning `String` */
     if (srk && (*runtime::arena::arena_node(self->arena, n)).a >= 0
         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
-        const char *et = sb_expr_type_text(self, (*runtime::arena::arena_node(self->arena, n)).a);
+        const char *et = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
         if (et
             && sb_view_ret(et) && !strchr(et, '*')
             && frontend::sym::ct_is_string_value_type(et) == 0)
@@ -4688,7 +4689,7 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
     /* any value a release could invalidate is materialised first: a
        `String` handle, or a scalar read out of one (`a.len()`). */
     if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
-        && (sretain || sb_live_count(self) > 0
+        && (sretain || semantics::sb_live_count(own_host()) > 0
             || ((*runtime::arena::arena_node(self->arena, n)).aux != 1
                 && (*runtime::arena::arena_node(self->arena, n)).text[0])))
         sret = self->ntmp;
@@ -4772,8 +4773,8 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        return releases its owner too -- a local owner's lifetime ends with the
        frame (that escape is exactly what SH-106 lints), and a by-value
        parameter keeps its caller's reference alive, so the view stays valid. */
-    if (sb_live_count(self) > 0)
-        sb_ret_release(self, (*runtime::arena::arena_node(self->arena, n)).a,
+    if (semantics::sb_live_count(own_host()) > 0)
+        semantics::sb_ret_release(own_host(), (*runtime::arena::arena_node(self->arena, n)).a,
                        (!srk && sb_view_ret(self->cur_ret)), smove, ind);
     self->emit_indent(ind);
     if ((*runtime::arena::arena_node(self->arena, n)).a < 0) {
@@ -4828,10 +4829,10 @@ pub int em_node_switch(struct Emitter *self, int n, int ind, int nk)
     fputs("switch (", self->out);
     if (self->emit_cond((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
     fputs(") ", self->out);
-    sb_switch_pending(self, 1);
+    semantics::sb_switch_pending(own_host(), 1);
     {
         int r = self->emit_node((*runtime::arena::arena_node(self->arena, n)).b, ind);
-        sb_switch_pending(self, 0);
+        semantics::sb_switch_pending(own_host(), 0);
         return r;
     }
 }
@@ -4847,10 +4848,10 @@ pub int em_node_while(struct Emitter *self, int n, int ind, int nk)
     fputs("while (", self->out);
     if (self->emit_cond((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
     fputs(") ", self->out);
-    sb_loop_pending(self, 1);
+    semantics::sb_loop_pending(own_host(), 1);
     {
         int r = self->emit_node((*runtime::arena::arena_node(self->arena, n)).b, ind);
-        sb_loop_pending(self, 0);
+        semantics::sb_loop_pending(own_host(), 0);
         return r;
     }
 }
@@ -5086,9 +5087,9 @@ pub int emit_match_arm_ext(struct Emitter *self, int arm, int ind, int k,
     b = (*runtime::arena::arena_node(self->arena, arm)).b;
     if (b < 0) return self->fail_from(arm, "the match arm has no body");
     guard = (*runtime::arena::arena_node(self->arena, arm)).d;
-    save_sb = sb_mark_n(self);
-    save_l = sb_mark_ln(self);
-    sb_block_push_kind(self, save_sb, save_l, 0);
+    save_sb = semantics::sb_mark_n(own_host());
+    save_l = semantics::sb_mark_ln(own_host());
+    semantics::sb_block_push_kind(own_host(), save_sb, save_l, 0);
     if (match_bind_emit(self, arm, ind, k) != 0) return -1;
     level = ind;
     if (guard >= 0) {
@@ -5111,8 +5112,8 @@ pub int emit_match_arm_ext(struct Emitter *self, int arm, int ind, int k,
         self->emit_indent(ind);
         fputs("}\n", self->out);
     }
-    sb_release_from(self, save_sb, -1, ind);
-    sb_block_leave_plain(self, save_sb, save_l);
+    semantics::sb_release_from(own_host(), save_sb, -1, ind);
+    semantics::sb_block_leave_plain(own_host(), save_sb, save_l);
     self->emit_indent(ind - 1);
     fputs("}\n", self->out);
     return 0;
@@ -5745,10 +5746,10 @@ pub int match_expr_emit_at(struct Emitter *self, int n, int ind,
        block's parameter (`T`); substitute it before normalising, or the
        temporary would be declared as the literal name `T`. */
     {
-        const char *rsub = emit_gsub_type_text(self, rtype);
+        const char *rsub = semantics::emit_gsub_type_text(own_host(), rtype);
         if (rsub) rtype = rsub;
     }
-    rnorm = sb_norm_own_type_text(self, rtype);
+    rnorm = semantics::sb_norm_own_type_text(own_host(), rtype);
     if (!rnorm) rnorm = rtype;
     if (ind >= 0) {
         self->emit_indent(ind);
@@ -5999,7 +6000,7 @@ pub const char *emit_overload_suffix(struct Emitter *self, int impl_node, int m)
     if (pos <= 0) return "";
     if (tool::sh::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
     for (p = (*runtime::arena::arena_node(self->arena, m)).a; p > 0; p = (*runtime::arena::arena_node(self->arena, p)).next) {
-        const char *ty = emit_gsub_type_text(self, (*runtime::arena::arena_node(self->arena, p)).text);
+        const char *ty = semantics::emit_gsub_type_text(own_host(), (*runtime::arena::arena_node(self->arena, p)).text);
         const char *ek;
         if (!ty) ty = (*runtime::arena::arena_node(self->arena, p)).text;
         ek = frontend::parse::ct_overload_key_text(ty);

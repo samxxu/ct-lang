@@ -1,0 +1,145 @@
+/*
+ * OwnBind.h.ct - the emitter side of the ownership planner's injected host
+ * (REF-1 W3 R3-4, second slice).
+ *
+ * `semantics/OwnershipPlanner.h.ct` no longer names `struct Emitter`: its
+ * decisions receive the printer state and the six call-backs through the
+ * `ct_OwnHost` value object. This unit is where that object is filled from the
+ * one emitter instance, so the semantics slice stays free of the back end and
+ * the printer keeps its one entry (`own_host`).
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import backend::emit::EmitterCore;
+import backend::emit::EmitterText;
+import backend::emit::EmitterQuery;
+import semantics::OwnershipPlanner;
+
+namespace backend::emit;
+/* A stateless unit: a unit file is named after its main type. Nothing
+   instantiates the record. */
+pub struct OwnBind {
+    int unused;
+}
+
+static struct ct_OwnHost g_own_host;
+
+static int oh_emit_expr(void *ctx, int n)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->emit_expr(n);
+}
+
+static int oh_emit_indent(void *ctx, int n)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->emit_indent(n);
+}
+
+static int oh_emit_hoists(void *ctx, int ind)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->emit_hoists(ind);
+}
+
+static int oh_emit_type_name_dims(void *ctx, const char *type, const char *name,
+                                   const char *dims)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->emit_type_name_dims(type, name, dims);
+}
+
+static int oh_hoist_rvalue(void *ctx, int n)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->hoist_rvalue(n);
+}
+
+static int oh_fail_from(void *ctx, int n, const char *msg)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->fail_from(n, msg);
+}
+
+static int oh_node_mentions(void *ctx, int n, const char *name)
+{
+    struct Emitter *e = (struct Emitter *)ctx;
+    return e->node_mentions(n, name);
+}
+
+static const char *oh_export_name(const char *name)
+{
+    return ct_export_name(name);
+}
+
+static const char *oh_prefix(int kind)
+{
+    return sb_prefix(kind);
+}
+
+static int oh_text_place_p(const char *e)
+{
+    return sb_text_place_p(e);
+}
+
+static int oh_view_ret(const char *t)
+{
+    return sb_view_ret(t);
+}
+
+static int oh_text_has_word(const char *txt, const char *w)
+{
+    return sb_text_has_word(txt, w);
+}
+
+static int oh_life_needs_handle_guard(const char *prefix)
+{
+    return sb_life_needs_handle_guard(prefix);
+}
+
+static int oh_is_builtin_box(const char *name)
+{
+    return inst_is_builtin_Box(name);
+}
+
+pub struct ct_OwnHost *own_host(void);
+pub void own_host_init(struct Emitter *e);
+
+/* The one host object. `own_host_init` runs once from `ct_emit_bind`; every
+   pointer field then tracks the emitter's live scalar. */
+struct ct_OwnHost *own_host(void)
+{
+    return &g_own_host;
+}
+
+void own_host_init(struct Emitter *e)
+{
+    g_own_host.ctx = (void *)e;
+    g_own_host.arena = e->arena;
+    g_own_host.sym = e->sym;
+    g_own_host.ty = e->ty;
+    g_own_host.out = &e->out;
+    g_own_host.ntmp = &e->ntmp;
+    g_own_host.cur_ret = &e->cur_ret;
+    g_own_host.ginst = &e->ginst;
+    g_own_host.cbody = &e->cbody;
+    g_own_host.gtparam = &e->gtparam;
+    g_own_host.gtarg = &e->gtarg;
+    g_own_host.gtntparam = &e->gtntparam;
+    g_own_host.emit_expr = oh_emit_expr;
+    g_own_host.emit_indent = oh_emit_indent;
+    g_own_host.emit_hoists = oh_emit_hoists;
+    g_own_host.emit_type_name_dims = oh_emit_type_name_dims;
+    g_own_host.hoist_rvalue = oh_hoist_rvalue;
+    g_own_host.fail_from = oh_fail_from;
+    g_own_host.node_mentions = oh_node_mentions;
+    g_own_host.export_name = oh_export_name;
+    g_own_host.prefix = oh_prefix;
+    g_own_host.text_place_p = oh_text_place_p;
+    g_own_host.view_ret = oh_view_ret;
+    g_own_host.text_has_word = oh_text_has_word;
+    g_own_host.life_needs_handle_guard = oh_life_needs_handle_guard;
+    g_own_host.is_builtin_box = oh_is_builtin_box;
+}

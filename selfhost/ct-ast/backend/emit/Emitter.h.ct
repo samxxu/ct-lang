@@ -45,7 +45,8 @@ import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
 import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
-import backend::emit::OwnershipPlanner;
+import backend::emit::OwnBind;
+import semantics::OwnershipPlanner;
 import tool::sh::Sh;
 import backend::emit::EmitterTry;
 import backend::emit::EmitInvariant;
@@ -1423,7 +1424,8 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.user_node_start = -1;
     g_emit.self_trim = 0;
     g_emit.user_trim = 0;
-    sb_clear(&g_emit);
+    own_host_init(&g_emit);
+    semantics::sb_clear(own_host());
 }
 
 pub void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps, void *calls, int *ncalls, int *build_mode, int *line_mode, int *runtime_checks, int *abi_mode, int *abi_root, int *abi_exports, int *abi_n);

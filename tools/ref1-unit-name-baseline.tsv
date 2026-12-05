@@ -23,7 +23,7 @@ selfhost/ct-ast/backend/emit/EmitExpr.h.ct	2
 selfhost/ct-ast/backend/emit/EmitShell.h.ct	2
 selfhost/ct-ast/backend/emit/Emitter.h.ct	1
 selfhost/ct-ast/backend/emit/EmitterCore.h.ct	1
-selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct	8
+selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	8
 selfhost/ct-ast/tool/diag/Diag.h.ct	2
 selfhost/ct-ast/tool/diag/DiagRegistry.h.ct	3
 selfhost/ct-ast/tool/pkg/Pkg.h.ct	1

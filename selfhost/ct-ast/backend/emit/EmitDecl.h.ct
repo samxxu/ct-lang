@@ -38,7 +38,8 @@ import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
 import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
-import backend::emit::OwnershipPlanner;
+import backend::emit::OwnBind;
+import semantics::OwnershipPlanner;
 import backend::emit::EmitHeader;
 import backend::emit::EmitExpr;
 import tool::sh::Sh;
@@ -701,10 +702,10 @@ impl EmitDecl for Emitter {
                 fputs(") {\n", self->out);
                 fprintf(self->out, "    %s *_self = self;\n", sname);
                 /* SH-102: retain the by-value string parameters at entry. */
-                if (!sb_begin(self, (*runtime::arena::arena_node(self->arena, m)).text2, sname))
+                if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->arena, m)).text2, sname))
                     return self->fail("out of memory");
-                sb_push_params(self, (*runtime::arena::arena_node(self->arena, m)).a, 0);
-                sb_retain_params(self, 1);
+                semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, m)).a, 0);
+                semantics::sb_retain_params(own_host(), 1);
                 self->sym->self_mode = 1;
                 /* Phase 44: a postfix `?` in an impl body propagates the
                    method's declared return type. */
@@ -900,10 +901,10 @@ impl EmitDecl for Emitter {
                 if (!is_static)
                     fprintf(self->out, "    %s *_self = self;\n", sname);
                 /* SH-102: retain the by-value string parameters at entry. */
-                if (!sb_begin(self, (*runtime::arena::arena_node(self->arena, m)).text2, sname))
+                if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->arena, m)).text2, sname))
                     return self->fail("out of memory");
-                sb_push_params(self, (*runtime::arena::arena_node(self->arena, m)).a, 0);
-                sb_retain_params(self, 1);
+                semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, m)).a, 0);
+                semantics::sb_retain_params(own_host(), 1);
                 self->sym->self_mode = is_static ? 0 : 1;
                 /* Phase 44: a postfix `?` in an inherent method body
                    propagates the method's declared return type. */
@@ -1076,7 +1077,7 @@ impl EmitDecl for Emitter {
                    generic field (`Vec<int>`), so resolve it to the concrete
                    `struct Vec_int` before the field is classified. */
                 if (strchr(ft, '<')) {
-                    const char *sub = sb_norm_text(self, ft);
+                    const char *sub = semantics::sb_norm_text(own_host(), ft);
                     if (sub) ft = sub;
                 }
                 for (q = ft; *q; q++)
@@ -1555,7 +1556,7 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     /* LANG-29 S2 / B3: the owning-value protocol is declared with the layout so
        the element glue and every copy site see it before its definition. A pub
        ADT publishes it from the header; a private one keeps it static. */
-    if (adt_owns(self, adi, 0)) {
+    if (semantics::adt_owns(own_host(), adi, 0)) {
         int link = adts[adi].is_pub && !backend::lir::lmod_plan_shell_header() ? 0 : 1;
         fputs(link ? "static " : "", self->out);
         fprintf(self->out, "struct %s %s_retain(struct %s *);\n", tag,
@@ -1708,9 +1709,9 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     fputs(") {\n", e->out);
     fprintf(e->out, "    %s *_self = self;\n", stype);
     /* SH-102: retain the method's by-value string parameters at entry. */
-    if (!sb_begin(e, sig->name, stype)) return e->fail("out of memory");
-    sb_push_params(e, sig->pnode, 1);
-    sb_retain_params(e, 1);
+    if (!semantics::sb_begin(own_host(), sig->name, stype)) return e->fail("out of memory");
+    semantics::sb_push_params(own_host(), sig->pnode, 1);
+    semantics::sb_retain_params(own_host(), 1);
     e->sym->self_mode = 1;
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*runtime::arena::arena_node(e->arena, p)).next) {
@@ -2042,8 +2043,8 @@ pub int sb_end_body(struct Emitter *self, int ind, int last)
        dead code after the return -- and a `view` return would read as one more
        release after the value left. Reset the bookkeeping either way. */
     if (last > 0 && (*runtime::arena::arena_node(self->arena, last)).kind == N_RET) r = 0;
-    else r = sb_release_from(self, 0, -1, ind);
-    sb_reset(self);
+    else r = semantics::sb_release_from(own_host(), 0, -1, ind);
+    semantics::sb_reset(own_host());
     return r;
 }
 

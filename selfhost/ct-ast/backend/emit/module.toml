@@ -1,6 +1,6 @@
 # REF-1 W1 R1-4 module declaration: one design decision + its data.
 module = "emit"
-owns = ["EmitDecl.h.ct", "EmitExpr.h.ct", "EmitHeader.h.ct", "EmitHoist.h.ct", "EmitInit.h.ct", "EmitInvariant.h.ct", "EmitShell.h.ct", "Emitter.h.ct", "EmitterCore.h.ct", "EmitterMapText.h.ct", "EmitterQuery.h.ct", "EmitterText.h.ct", "EmitterTry.h.ct", "Init.h.ct", "OwnershipPlanner.h.ct"]
-types = ["EmitBuf", "EmitDecl", "EmitExpr", "EmitHeader", "EmitHoist", "EmitInit", "EmitInvariant", "EmitShell", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "FldSnap", "Init", "OwnDecision", "OwnershipPlanner", "StrRetain", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row"]
-exports = ["EmitBuf", "EmitDecl", "EmitExpr", "EmitHeader", "EmitHoist", "EmitInit", "EmitInvariant", "EmitOps", "EmitShell", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "EmitterTryOps", "FldSnap", "Init", "InitOps", "LModulePlan", "OwnDecision", "OwnershipPlanner"]
+owns = ["EmitDecl.h.ct", "EmitExpr.h.ct", "EmitHeader.h.ct", "EmitHoist.h.ct", "EmitInit.h.ct", "EmitInvariant.h.ct", "EmitShell.h.ct", "Emitter.h.ct", "EmitterCore.h.ct", "EmitterMapText.h.ct", "EmitterQuery.h.ct", "EmitterText.h.ct", "EmitterTry.h.ct", "Init.h.ct", "OwnBind.h.ct"]
+types = ["EmitBuf", "EmitDecl", "EmitExpr", "EmitHeader", "EmitHoist", "EmitInit", "EmitInvariant", "EmitShell", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "Init", "OwnBind"]
+exports = ["EmitBuf", "EmitDecl", "EmitExpr", "EmitHeader", "EmitHoist", "EmitInit", "EmitInvariant", "EmitOps", "EmitShell", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "EmitterTryOps", "Init", "InitOps", "LModulePlan", "OwnBind"]
 deps = ["ast", "grammar", "lex", "lir", "program", "semantics", "source", "symbols"]
