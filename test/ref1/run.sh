@@ -552,6 +552,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 pkg_index_refresh pir_
     run "pp_qual <=250 (pp_qual_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 pp_qual pp_qual_
+    run "pp_call <=250 (pp_call_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 pp_call pp_call_
 }
 
 section_r6cycle() {
