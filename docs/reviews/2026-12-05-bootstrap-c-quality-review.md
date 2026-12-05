@@ -196,7 +196,7 @@ selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:679:40: warning: '%s' directive ou
 - 生成：`bootstrap/ct-ast/Driver.c:314-358`
 - 源码：`selfhost/ct-ast/tool/driver/Driver.h.ct:191-245`
 - 证据：`insrc` 在 `:326` 分配；`find_builtin` 返回 `-2` 时 `:346-347` 直接 `return -2`；`read_file` 失败时 `:354-358` 直接 `return -1`；只有正常路径 `:519-520` 释放。
-- 影响：每个失败的内置层加载泄漏一块最多 4 MiB 的源缓冲；长驻/重复失败的构建会积累。
+- 影响：单次失败的内置层加载泄漏一块最多 4 MiB 的源缓冲；CLI 进程退出后由 OS 回收，不会跨进程累积；只有同一进程内重复调用 `load_builtin` 才可能累积。
 - 修复归属：`.ct`/emitter；建议 cleanup 标签或所有错误出口统一 `free(insrc)`。
 
 ### P1-2 `Parser::ensure_rels` 的二次 `realloc` 失败
