@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1657 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=131632 io_cap=2048
+     emitted_before=49115 emitted_after=133016 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1055,7 +1055,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （94 .c + 96 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
 
 - **SH-126 B4 OwnershipPlanner 拆分后的 live 校准**：所有权状态与 61 个
-  `sb_*` / 类型拼写 helper 搬入 `backend/emit/OwnershipPlanner.h.ct`；
+  `sb_*` / 类型拼写 helper 搬入 `semantics/OwnershipPlanner.h.ct`；
   `EmitExpr` 只留打印路径。`Emitter.h.ct` 1610 → 1611（新增一行 planner
   import，p88 的 emitter 行数按该文件计）；发射 C 116482 → 116840
   （+358：新单元函数体；只改编译器自身源码）。用户语料 1,254 文件逐字节、
@@ -1169,3 +1169,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   48 行/59 声明符 → 15 字段（6 个 `ct_Stmt*` 族宿主），方法分族另计。
   只改编译器自身源码，发射 C 129338 → **131190**；行为不变（342 负例逐字、
   `--types`、goldens 4/4、seed 两轮逐字节）。
+
+- **REF-1 W3（R3-4 第二片：Memory 字段 / `chk_*` / OwnershipPlanner 入口化）
+  后的 live 校准**：`Memory` 其余 12 字段的 111 处直读改 24 个 `mem_*`
+  入口；`chk_*` 判断面改 `semantics::TypeChk` 的 `ct_ChkHost` 调度表 +
+  `ct_ChkPos` 值对象（71 处直调/直读归零）；`OwnershipPlanner` 迁入
+  `semantics/`，打印/查询依赖改注入的 `ct_OwnHost`（新 `OwnBind` 单元）。
+  只改编译器自身源码，发射 C 131632 → **133016**（+1384）；`Emitter.h.ct`
+  1655 → **1657**（+2：`OwnBind` import 与 `own_host_init`）；用户语料逐字节
+  （25 goldens 4/4、J-7 342 诊断逐字、`--types` 58）、自举与 seed 两轮不变。

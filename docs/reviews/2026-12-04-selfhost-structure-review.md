@@ -98,7 +98,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 10 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct) | 2,268 | 把逐单元 C 拼成 `--emit-c` 产物 | **不拆（P3）** | 单一职责；只可抽“文件清单/片段拼接”纯函数 |
 | 11 | [EmitShell.h.ct](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct) | 2,221 | unit 体/头、实例与 ADT glue、布局校验 | **拆（P2）** | `ShellUnitBody`、`ShellHeader`、`ShellGlue`、`ShellLayoutCheck`；LANG-51 区段单独成单元 |
 | 12 | [EmitDecl.h.ct](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
-| 13 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct) | 1,900 | 所有权状态、赋值/声明/返回判定 | **拆（P2）** | `OwnState`、`OwnAssign`、`OwnDecl`、`OwnRelease` |
+| 13 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 1,900 | 所有权状态、赋值/声明/返回判定 | **拆（P2）** | `OwnState`、`OwnAssign`、`OwnDecl`、`OwnRelease` |
 | 14 | [LowerStmt.h.ct](../../selfhost/ct-ast/backend/lir/LowerStmt.h.ct) | 1,668 | 语句派发、块、per-kind 切片、hoist | **缓拆（P3）** | 已按 SH-126 拆过；只把 `lw_stmt_decl`/`lw_stmt_ret` 再切片 |
 | 15 | [PkgInstall.h.ct](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct) | 1,627 | 安装主流程、拉取、记录、迁移 | **拆（P2）** | `PkgInstallMain`、`PkgFetch`、`PkgRecord`、`PkgMigrate` |
 | 16 | [Emitter.h.ct](../../selfhost/ct-ast/backend/emit/Emitter.h.ct) | 1,622 | 发射器入口与绑定、共享状态 | **不拆（P3）** | 共享基座；拆散会增加跨单元状态传递 |
@@ -299,7 +299,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 策略 / 回调缝 | `st_hook`（[ExprCore.h.ct:612](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct#L612)）、`LowerSession` 的 `cb_expr`/`cb_block_stmt`/`cb_match_arm`（[LowerSession.h.ct:148](../../selfhost/ct-ast/backend/lir/LowerSession.h.ct#L148)）、`g_body_hook`（[EmitExpr.h.ct:164](../../selfhost/ct-ast/backend/emit/EmitExpr.h.ct#L164)） | **保留**。它们是为了打断 import 环，用函数指针是正确取舍；但 op 码目前是裸整数 |
 | 构建器 / 运行上下文 | `TBuilder`、`BuildRun`、`LModulePlan`、`CcOptions` | **保留**。状态与阶段已经分开 |
 | 门面 + 自由函数入口族 | `sym_type_*`/`sym_fn_*`/`sym_scope_*`/`sym_adt_*`，1,616 处调用，`sym_layout` 报 4 组已收窄、0 处直调 | **保留并推广**。这是拆 `SymbolOps`/`SupportOps` 的最低风险路径 |
-| 表驱动 | 诊断码 registry、关键字表（`static const char *kw[]`）、标量类型表（[OwnershipPlanner.h.ct:395](../../selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct#L395-L417)） | **保留**。注意标量类型表只覆盖发射侧，解析/类型侧仍有重复 |
+| 表驱动 | 诊断码 registry、关键字表（`static const char *kw[]`）、标量类型表（[OwnershipPlanner.h.ct:395](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct#L395-L417)） | **保留**。注意标量类型表只覆盖发射侧，解析/类型侧仍有重复 |
 
 ### 5.2 不算模式、但合理的“隐式状态机”
 
@@ -458,7 +458,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 60 | 176 | 50 | `frontend/parse/Parser.h.ct:5299-5474` | `parse_impl_inherent` |
 | 61 | 174 | 38 | `frontend/parse/Expr.h.ct:4233-4406` | `pp_struct_static` |
 | 62 | 170 | 46 | `backend/emit/EmitShell.h.ct:1168-1337` | `impl_emit_method_inner` |
-| 63 | 168 | 73 | `backend/emit/OwnershipPlanner.h.ct:858-1025` | `sb_decl` |
+| 63 | 168 | 73 | `semantics/OwnershipPlanner.h.ct:858-1025` | `sb_decl` |
 | 64 | 168 | 50 | `backend/lir/Lower.h.ct:789-956` | `lw_lower_func` |
 | 65 | 165 | 69 | `frontend/parse/Expr.h.ct:1444-1608` | `bind_outconv_rewrite` |
 | 66 | 162 | 62 | `frontend/parse/Expr.h.ct:4695-4856` | `pp_atomic` |
@@ -476,7 +476,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 78 | 150 | 66 | `frontend/parse/Expr.h.ct:5563-5712` | `pf_subscript` |
 | 79 | 150 | 39 | `frontend/parse/ExprAdtCtor.h.ct:96-245` | `parse_adt_ctor` |
 | 80 | 150 | 33 | `tool/pkg/PkgInstall.h.ct:765-914` | `pkgo_get` |
-| 81 | 147 | 71 | `backend/emit/OwnershipPlanner.h.ct:676-822` | `sb_assign` |
+| 81 | 147 | 71 | `semantics/OwnershipPlanner.h.ct:676-822` | `sb_assign` |
 | 82 | 142 | 37 | `frontend/parse/Stmt.h.ct:257-398` | `parse_struct_agg_init` |
 | 83 | 141 | 54 | `frontend/parse/Parser.h.ct:3297-3437` | `parse_field_def` |
 | 84 | 140 | 51 | `backend/emit/EmitExpr.h.ct:5371-5510` | `map_subst_arg` |
