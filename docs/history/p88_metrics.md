@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=138277 io_cap=2048
+     emitted_before=49115 emitted_after=138205 io_cap=2048
+     (R6-2 `Module` 50→12 方法后复测：38 个阶段/查询方法移出 facade 成为
+      顶层函数（9 个 `pub` 窄入口给 Driver），vtable/thunk 消失使编译器
+      自身发射 C 138277 -> 138205（-72）；79 用户语料逐字节、25 goldens、
+      自举两轮与 seed 两轮不变，切片清单仍为 76)
      (R6-2 `load_unit` 448→171 + 4 个 `mod_lu_*` 阶段、`br_options`
       367→122 + 3 个 `br_opt_*` 阶段后复测：编译器自身发射 C
       138210 -> 138277（+67）；79 用户语料逐字节、25 goldens、自举两轮

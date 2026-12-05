@@ -822,7 +822,7 @@ static __attribute__((unused)) int ct_cmd_check(struct tool_driver_Driver * self
         char * dir = (char *)(0);
         char * barg[10];
         int bi = 0;
-        if (self->m->__build_moduleops_vptr->path_dir(self->m, inp, (&dir)) != 0)         {
+        if (ct_build_module_path_dir(self->m, inp, (&dir)) != 0)         {
             dir = (char *)(0);
         }
         barg[bi++] = (char *)("build");
@@ -1182,7 +1182,7 @@ static __attribute__((unused)) int ct_cmd_resolve_input(struct tool_driver_Drive
     }
     cmd->out = out;
     if (self->m->opts.show_c_boundary)     {
-        printf("%s\n", (self->m->__build_moduleops_vptr->c_boundary_for(self->m, in) ? "strict" : "allow"));
+        printf("%s\n", (ct_build_module_c_boundary_for(self->m, in) ? "strict" : "allow"));
         return 2;
     }
     return 0;
@@ -1217,7 +1217,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
     ct_frontend_lex_lex_set_lstart(self->lex, 0);
     ct_frontend_lex_lex_set_tokstart(self->lex, 0);
     ct_tool_diag_ct_diag_reset();
-    ct_tool_diag_ct_diag_set_leaks_error(self->m->__build_moduleops_vptr->leaks_for(self->m, in));
+    ct_tool_diag_ct_diag_set_leaks_error(ct_build_module_leaks_for(self->m, in));
     ct_runtime_arena_arena_reset(self->arena);
     ct_frontend_sym_sym_scope_cname_reset(self->sym);
     ct_frontend_sym_sym_scope_of(self->sym)->cur_unit = 0;
@@ -1258,7 +1258,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
         ct_frontend_sym_sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
     }
     ct_frontend_sym_sym_fns_of(self->sym)->nfunc_base = ct_frontend_sym_sym_fns_of(self->sym)->nfunc;
-    io_from = self->m->__build_moduleops_vptr->io_call_count(self->m);
+    io_from = ct_build_module_io_call_count(self->m);
     if (stdprog >= 0)     {
         FILE * vs = fopen("vendor/std", "r");
         if (vs)         {
@@ -1276,7 +1276,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
         self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
         self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
         ct_frontend_sym_sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
-        self->p->state.c_strict = (((!self->p->unit_is_map) && self->m->__build_moduleops_vptr->c_boundary_for(self->m, in)) ? 1 : 0);
+        self->p->state.c_strict = (((!self->p->unit_is_map) && ct_build_module_c_boundary_for(self->m, in)) ? 1 : 0);
         {
             const char * b = in;
             const char * r;
@@ -1311,7 +1311,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
     if (self->m->__build_moduleops_vptr->read_file(self->m, in) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
-    if (self->m->__build_moduleops_vptr->scan_forward_type_aliases(self->m, in, self->p->cur_unit) != 0)     {
+    if (ct_build_module_scan_forward_type_aliases(self->m, in, self->p->cur_unit) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
     {
@@ -1319,18 +1319,18 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
         fn_start = ct_frontend_sym_sym_fns_of(self->sym)->nfunc;
         prog = ct_frontend_parse_ct_parse_program();
         if (((prog >= 0) && self->m->opts.freestanding))         {
-            const char * iofn = self->m->__build_moduleops_vptr->io_first_name(self->m, io_from);
+            const char * iofn = ct_build_module_io_first_name(self->m, io_from);
             const char * src = ct_frontend_lex_lex_src(self->lex);
             if ((src && ((ct_tool_driver_src_has_word(src, "malloc") || ct_tool_driver_src_has_word(src, "calloc")) || ct_tool_driver_src_has_word(src, "realloc"))))             {
                 iofn = "";
             }
             if (iofn[0])             {
-                fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"" build; provide it through a shim\n", in, self->m->__build_moduleops_vptr->io_first_line(self->m, io_from), iofn);
+                fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"" build; provide it through a shim\n", in, ct_build_module_io_first_line(self->m, io_from), iofn);
                 return 1;
             }
         }
         if (((prog >= 0) && self->m->opts.show_io_headers))         {
-            int mask = self->m->__build_moduleops_vptr->io_header_mask_tail(self->m, io_from);
+            int mask = ct_build_module_io_header_mask_tail(self->m, io_from);
             if ((mask & 1))             {
                 printf("stdio.h\n");
             }
@@ -1361,7 +1361,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
             prog = stdprog;
         }
     }
-    if (self->m->__build_moduleops_vptr->cycle_check(self->m) != 0)     {
+    if (ct_build_module_cycle_check(self->m) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
     if (((!self->m->opts.check_mode) && ct_tool_diag_ct_diag_leaks_failed()))     {
@@ -1440,7 +1440,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct tool_driver_Driver * self,
     }
     fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n", self->out);
     {
-        int mask = self->m->__build_moduleops_vptr->io_header_mask_tail(self->m, io_from);
+        int mask = ct_build_module_io_header_mask_tail(self->m, io_from);
         int adn = 0;
         if (self->m->opts.freestanding)         {
             mask = 0;

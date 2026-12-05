@@ -27,7 +27,7 @@ import sys
 CAP = 250
 TARGETS = {
     "load_unit": ("build/Module.h.ct", "mod_lu_"),
-    "br_options": ("build/Module.h.ct", "br_opt_"),
+    "module_br_options": ("build/Module.h.ct", "br_opt_"),
 }
 ORCHESTRATOR = "build_main"
 ORCH_PATH = "build/Module.h.ct"
@@ -98,7 +98,7 @@ def main():
     else:
         src = os.path.join(root, "selfhost", "ct-ast", ORCH_PATH)
         body = body_of(src, ORCHESTRATOR) or ""
-        stages = set(re.findall(r"\b(br_[a-z0-9_]+)\s*\(", body))
+        stages = set(re.findall(r"\b(?:module_)?(br_[a-z0-9_]+)\s*\(", body))
         if len(stages) < 5:
             fails.append("%s dispatches to %d br_* stage(s); expected >=5"
                          % (ORCHESTRATOR, len(stages)))
