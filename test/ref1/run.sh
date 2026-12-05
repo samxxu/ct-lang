@@ -560,6 +560,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse_foreach pf_foreach_
     run "top_decl <=250 (top_decl_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 top_decl top_decl_
+    run "tb_stmt <=250 (tb_stmt_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 tb_stmt tb_stmt_
 }
 
 section_r6cycle() {
