@@ -147,4 +147,10 @@
   ②`types.tsv` 284 行如实钉（只降不升棘轮），108 不再当作声明行数；EDITOR 确认 `kind=row`
   字段与方法一并豁免、`rows` 仍受 `--types` 校验。D-049 EDITOR/REQ 确认按 checkpoint 拆分
   （`Verifier`→tir、`LirExpect`→lir）不改变 14 模块集合。**G1 交付仍未达成**；版本仍 1.3.1。
+- 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](../decisions/D-048.md) 选 **B**
+  （108 为 `.ct` 单元数、`types.tsv` 284 如实钉）与 [D-049](../decisions/D-049.md) 记录式签收；
+  **19 份 module.toml / 4 个旧阶段目录物理迁移为 14 个模块目录**（108 `.h.ct` + `main.ct`，93 条
+  namespace、1,148 条旧 import/限定引用重写，`--tree` 绿）；`pkg_index_refresh` 450→≤250。
+  **G1 交付仍未达成**：R6-2c 未开工、函数 >250 余 20 个、13 条类型超限未拆；版本仍 1.3.1，
+  见 [W6d 报告](ref1-w6d-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
