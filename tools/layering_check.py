@@ -134,12 +134,14 @@ def selftest():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--reverse-deps", action="store_true",
+                    help="legacy alias: the forbidden-edge check")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--root", default=".")
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
-    if not args.check:
+    if not args.check and not args.reverse_deps:
         ap.print_usage(sys.stderr)
         return 2
     errors = check(args.root)

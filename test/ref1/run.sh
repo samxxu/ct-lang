@@ -140,16 +140,17 @@ section_r12() {
             bad "$(basename "$f") namespace program" "wrong namespace"
         fi
     done
-    # No unit still imports the old program data path.
-    if grep -rEq '^import program::(Unit|MapTable|MapBind|Call|ModuleBoundary)' \
+    # No unit still imports the old `frontend::module` data path (the program
+    # model moved to `program/` in R1-2; a `program::` import is the new path).
+    if grep -rEq '^import frontend::module::(Unit|MapTable|MapBind|Call|ModuleBoundary)' \
             selfhost/ct-ast --include='*.ct'; then
-        bad "no old program imports" "$(grep -rEl '^import program::(Unit|MapTable)' \
+        bad "no old program imports" "$(grep -rEl '^import frontend::module::(Unit|MapTable)' \
             selfhost/ct-ast --include='*.ct' | head -3 | tr '\n' ' ')"
     else
         ok "no old program imports"
     fi
     # No unit still declares the old namespace.
-    if grep -rq '^namespace program;' selfhost/ct-ast --include='*.ct'; then
+    if grep -rq '^namespace frontend::module;' selfhost/ct-ast --include='*.ct'; then
         bad "no program namespace" "the old namespace is still declared"
     else
         ok "no program namespace"
@@ -272,13 +273,13 @@ section_r22() {
 }
 
 section_r13() {
-    echo "== R1-3 emit no longer imports program =="
-    n=$(grep -rcE '^import program' selfhost/ct-ast/emit \
+    echo "== R1-3 emit no longer imports frontend::module =="
+    n=$(grep -rcE '^import frontend::module' selfhost/ct-ast/emit \
         --include='*.ct' 2>/dev/null | awk -F: '{s += $2} END {print s + 0}')
     if [ "$n" -eq 0 ]; then
-        ok "emit -> program import count = 0"
+        ok "emit -> frontend::module import count = 0"
     else
-        bad "emit -> program import count = 0" "found $n"
+        bad "emit -> frontend::module import count = 0" "found $n"
     fi
     run "layering_check green" python3 tools/layering_check.py --check
     # The mechanical gate: no lower layer may import the build orchestration.

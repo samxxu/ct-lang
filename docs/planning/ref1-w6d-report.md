@@ -140,13 +140,13 @@ program/semantics/source/symbols/tir），不是 program/semantics/emit/lir。
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
 | check-all 10 道 | `bash selfhost/check-all.sh` | **OK（10 hard gates green）** |
-| check-ast | `bash selfhost/check-ast.sh` | **1845 passed, 0 failed, 6 skipped**（迁移后）；函数片后 1844/1 的 p88 数字已同步并单跑转绿 |
+| check-ast | `bash selfhost/check-ast.sh` | **1845 passed, 0 failed, 6 skipped**（最终 check-all 内） |
 | seed 两轮 | `bash selfhost/check-seed.sh` | **OK（106 .c + 108 .h，两轮逐字节，手改负例红）** |
 | goldens | `check-goldens-ast.sh` / `check-emit-goldens.sh` | **25/25 · 4/4**（`CT_C_BOUNDARY=allow`） |
 | pkg | `bash test/pkg/run.sh` | **165 passed, 0 failed** |
 | security | `bash test/security/run.sh` | **10 PASS, 0 EXPECTED-FAIL** |
 | sanitizer | `bash selfhost/check-sanitizers.sh` | **OK（711 checks）** |
-| REF-1 | `sh test/ref1/run.sh` | **117 passed, 0 failed** |
+| REF-1 | `sh test/ref1/run.sh` | **118 passed, 0 failed** |
 | J-7 | `sh test/ref1/j7_baseline.sh <bin>` | **3/3** |
 | docs | `python3 test/docs/check-docs.py` | **OK** |
 
