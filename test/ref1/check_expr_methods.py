@@ -37,8 +37,9 @@ FAMILIES = [
     ("ct_ExprSubscript", ["ExprSubscript"]),
     ("ct_ExprOptional", ["ExprOptional", "ExprTraitInst"]),
     ("ct_ExprAdtCtor", ["ExprAdt", "ExprNew"]),
+    ("ct_ExprTypes", ["ExprTypes", "ExprTry"]),
 ]
-CHECK_EXPR_CAP = False
+CHECK_EXPR_CAP = True
 
 
 def impl_targets(units, trait):

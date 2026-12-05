@@ -369,6 +369,8 @@ section_r31m() {
     # and every host stays <= 25 methods.
     run "Expr method fixture (families on hosts)" \
         python3 test/ref1/check_expr_methods.py
+    run "Expr <=25 methods" \
+        python3 tools/module_check.py --limits --methods 25 --type Expr
 }
 
 run_section() {
