@@ -1337,7 +1337,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver
             if ((mask & 2))             {
                 printf("wchar.h\n");
             }
-            return 0;
+            return 2;
         }
     }
     if (prog < 0)     {

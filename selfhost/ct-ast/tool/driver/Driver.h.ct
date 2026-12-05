@@ -1222,7 +1222,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
                 int mask = self->m->io_header_mask_tail(io_from);
                 if (mask & 1) printf("stdio.h\n");
                 if (mask & 2) printf("wchar.h\n");
-                return 0;
+                return 2;
             }
         }
         if (prog < 0) {
