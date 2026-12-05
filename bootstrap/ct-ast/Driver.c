@@ -3,6 +3,7 @@
 #include "Driver.h"
 #include "ModuleBoundary.h"
 #include "Emitter.h"
+#include "LirPrint.h"
 #include "TBuilder.h"
 #include "Lower.h"
 #include "Memory.h"
@@ -247,6 +248,7 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
+struct backend_emit_LirPrint;
 struct build_UnitGraph;
 struct build_BuiltinLayer;
 struct build_RunOptions;
@@ -345,14 +347,14 @@ static const char * tool_driver_g_layer_files[] = {
     "Box.h.ct"
 };
 static struct tool_driver_Driver tool_driver_g_driver = { .__tool_driver_driverops_vptr = &ct_tool_driver_Driver_tool_driver_DriverOps_vtable };
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:156 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:157 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_fail(void *self, const char * msg) {
     struct tool_driver_Driver *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_fail(msg);
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:162 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:163 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self, const char * in, char * * out) {
     struct tool_driver_Driver *_self = self;
     size_t n;
@@ -367,7 +369,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:182 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:183 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, const char * in) {
     struct tool_driver_Driver *_self = self;
     char * cand;
@@ -587,7 +589,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
     return head;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:412 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:413 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, char * * argv) {
     struct tool_driver_Driver *_self = self;
     const char * in;
@@ -1347,11 +1349,11 @@ static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver
     .run = ct_tool_driver_Driver_tool_driver_DriverOps_run
 };
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:85 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:86 */
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
-    return ct_backend_lir_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return ct_backend_emit_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1287 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1288 */
 void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     tool_driver_g_driver.arena = (struct runtime_arena_Arena *)(arena);
     tool_driver_g_driver.lex = (struct frontend_lex_Lexer *)(lex);
@@ -1361,7 +1363,7 @@ void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * 
     tool_driver_g_driver.p = (struct frontend_parse_Parser *)(p);
     tool_driver_g_driver.version = version;
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1299 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1300 */
 int ct_tool_driver_ct_driver_run(int argc, char * * argv) {
     return tool_driver_g_driver.__tool_driver_driverops_vptr->run(&tool_driver_g_driver, argc, argv);
 }

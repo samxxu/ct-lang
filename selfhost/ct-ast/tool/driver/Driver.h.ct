@@ -24,6 +24,7 @@
 import build::ModuleBoundary;
 
 import backend::emit::Emitter;
+import backend::emit::LirPrint;
 import backend::tir::TBuilder;
 import backend::lir::Lower;
 import semantics::Memory;
@@ -94,7 +95,7 @@ static const char *g_layer_files[] = {
 static int drv_lir_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
-    return backend::lir::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return backend::emit::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
 
 

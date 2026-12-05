@@ -107,6 +107,7 @@ struct ct_closure_table {
    `g_lower` singleton could not provide. */
 /* R5-2: the cursor state of one lowering run. */
 pub struct LowerCursor {
+    FILE *out;          /* R5-3: the printer sink, was the process-wide output global */
     struct TModule *m;
     struct LModule *l;
     int unit;

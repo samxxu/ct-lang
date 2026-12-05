@@ -238,6 +238,7 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
+struct backend_emit_LirPrint;
 struct build_UnitGraph;
 struct build_BuiltinLayer;
 struct build_RunOptions;
@@ -334,6 +335,7 @@ struct backend_lir_ct_closure_binding {
     const char * name;
 };
 struct backend_lir_LowerCursor {
+    FILE * out;
     struct backend_tir_TModule * m;
     struct backend_lir_LModule * l;
     int unit;

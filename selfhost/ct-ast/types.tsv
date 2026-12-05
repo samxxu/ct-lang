@@ -225,6 +225,7 @@ emit	EmitterText	row
 emit	EmitterTry	row
 semantics	FldSnap	row
 emit	Init	session
+emit	LirPrint	row
 emit	EmitEnv	row
 emit	EmitUnitView	row
 emit	EmitModes	row

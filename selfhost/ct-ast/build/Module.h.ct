@@ -25,6 +25,7 @@
 #include "Module.shim.h"
 
 import backend::emit::Emitter;
+import backend::emit::LirPrint;
 import backend::tir::TBuilder;
 import backend::tir::TGraph;
 import backend::lir::Lower;
@@ -160,7 +161,7 @@ namespace build;
 static int mod_lir_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
-    return backend::lir::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+    return backend::emit::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
 /* Shell-line helpers for the one-step build (Phase 17.6); defined after the
    impl. They are free functions, not methods: the L2 build path caps impl
