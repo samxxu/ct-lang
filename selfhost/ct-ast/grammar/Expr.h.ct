@@ -2064,6 +2064,7 @@ static int pp_qual_elided(struct Expr *self, int n, const char *qc,
 static int pp_qual_recv(struct Expr *self, int n, const char *qc,
                         const char *qv, const char *nbuf,
                         int id_line, int id_col);
+static int pp_call_template_guard(struct Expr *self, int n);
 static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id_col);
 static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col);
 static int pp_name_value(struct Expr *self, int n, int id_line, int id_col);
@@ -4895,20 +4896,26 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
     return -2;
 }
 
+/* L26-1: a template cannot be called without naming a type argument; the
+   instance does not exist before this point. */
+static int pp_call_template_guard(struct Expr *self, int n)
+{
+    int gchk = symbols::sym_fn_find(self->sym, (*ast::arena_node(self->arena, n)).text2);
+    if (gchk >= 0 && symbols::sym_fn_at(self->sym, gchk)->ntparams == 1) {
+        return ps_fail(self->sup, source::ct_internf(
+            "generic function '%s' needs a type argument",
+            (*ast::arena_node(self->arena, n)).text2));
+    }
+    return 0;
+}
+
 static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id_col)
 {
     int args;
     int fi;
-    /* L26-1: a template cannot be called without naming a type
-       argument; the instance does not exist before this point. */
-    {
-        int gchk = symbols::sym_fn_find(self->sym, (*ast::arena_node(self->arena, n)).text2);
-        if (gchk >= 0 && symbols::sym_fn_at(self->sym, gchk)->ntparams == 1) {
-            return ps_fail(self->sup, source::ct_internf(
-                "generic function '%s' needs a type argument",
-                (*ast::arena_node(self->arena, n)).text2));
-        }
-    }
+    /* L26-1: a template cannot be called without naming a type argument;
+       the instance does not exist before this point. */
+    if (pp_call_template_guard(self, n) != 0) return -1;
     {
         int cl_line = lex::lex_tokline(self->lex);
         int cl_col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
