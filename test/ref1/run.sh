@@ -543,6 +543,14 @@ section_r62() {
         python3 test/ref1/check_r6_2_methods.py
 }
 
+section_r6fn() {
+    echo "== R6-fn: W6 terminal function cap <=250 =="
+    # E5-7's terminal cap. The highest-value debts are pinned one by one so a
+    # split that leaves a 300-line body or renames it into a helper is red.
+    run "pkg_index_refresh <=250 (pir_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 pkg_index_refresh pir_
+}
+
 section_r6cycle() {
     echo "== R6-cycle: module graph acyclic without a cycle pin (E5-7) =="
     # The W1 baseline pinned the eight grammar/lir/semantics/tir cycle edges.
@@ -660,6 +668,7 @@ run_section() {
         R6-2) section_r62 ;;
         R6-cycle) section_r6cycle ;;
         R6-tree) section_r6tree ;;
+        R6-fn) section_r6fn ;;
         R6-DOD) section_r6dod ;;
         R6-4a) section_r64a ;;
         all)
@@ -693,11 +702,12 @@ run_section() {
             section_r62
             section_r6cycle
             section_r6tree
+            section_r6fn
             section_r6dod
             section_r64a
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-DOD|R6-4a]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a]\n' "$0" >&2
             exit 2
             ;;
     esac
