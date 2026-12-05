@@ -2194,6 +2194,182 @@ static int ptr_tparams(struct Parser *self, char ***tparam, char ***tbound,
     return 0;
 }
 
+/* R3-2: the file-scope variable branch of `parse_func` (an `extern` global,
+   a `static` global, or a plain file-scope declaration). The caller has
+   already read the type and the name. */
+static int pfun_global_var(struct Parser *self, const char *ret, const char *name,
+                           int ret_slice, int is_extern, int is_static, int is_pub,
+                           int func_line, int func_col, int lead)
+{
+    int g, e, ar, attr;
+    const char *cname;
+    const char *gns = "";
+
+    /* P-7.2 (P-4.1): a file-scope variable would outlive the view it stores.
+       A function return type is judged by the return lint. */
+    if (ret_slice)
+        return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
+            "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter",
+            semantics::mem_path(self->mem));
+    /* The name was checked once when it was read (SEC-22), before the
+       function/global branch; nothing to repeat here. */
+    /* A namespaced global is emitted under a prefixed C name, the same rule
+       `pub` functions follow; `extern` is exempt because the symbol belongs to
+       the C library and keeps its own spelling. `gns` is the underscore form a
+       qualified reference matches (`a_b`). */
+    if (is_extern || !self->sym->ns || !self->sym->ns[0]) {
+        cname = runtime::text::ct_intern(name);
+        gns = "";
+    } else {
+        /* S1a-0 C2p: the namespace is a pool text, so its underscore form is
+           one too -- the old `gns[160]` cut a declaration in a namespace
+           longer than 159 bytes, and a qualified reference could then no
+           longer match it. */
+        size_t nl;
+        cname = runtime::text::ct_intern_join(self->sym->ns, name);
+        if (!cname) return self->sup->fail("out of memory");
+        nl = strlen(self->sym->ns);
+        gns = runtime::text::ct_intern_len(self->sym->ns, (int)nl - 1);
+        if (!gns) return self->sup->fail("out of memory");
+    }
+    if (!cname) return self->sup->fail("out of memory");
+    /* LANG-51 / D-037: a file-scope value of an opaque exported type is a
+       by-value use. */
+    if (self->sup->opaque_value_check(ret, runtime::text::pos_new(func_line, func_col)) != 0)
+        return -1;
+    g = self->sup->new_node(N_GLOBAL);
+    if (g < 0) return -1;
+    (*runtime::arena::arena_node(self->arena, g)).text = ret;
+    (*runtime::arena::arena_node(self->arena, g)).text2 = runtime::text::ct_intern(name);
+    if (!(*runtime::arena::arena_node(self->arena, g)).text2) return self->sup->fail("out of memory");
+    (*runtime::arena::arena_node(self->arena, g)).aux = is_static;
+    (*runtime::arena::arena_node(self->arena, g)).d = is_pub;
+    (*runtime::arena::arena_node(self->arena, g)).line = func_line;
+    /* SEC-22: register the emitted C name before the symbol row. An `extern`
+       names a foreign C symbol, so it is not ours to audit. */
+    if (!is_extern
+        && self->sup->claim_value_name(name, cname, is_static) != 0)
+        return -1;
+    /* a file-scope name is visible to every function body */
+    if (frontend::sym::sym_scope_declare_global(self->sym, name, ret, cname, gns, 0) < 0)
+        return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
+    if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0]) {
+            (*runtime::arena::arena_node(self->arena, g)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
+            if (!(*runtime::arena::arena_node(self->arena, g)).text3) return self->sup->fail("out of memory");
+    }
+    {
+        int dim_line = frontend::lex::lex_tokline(self->lex);
+        int dim_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+        if (self->ex->slices.static_type->parse_array_dims(g) != 0) return -1;
+        if ((*runtime::arena::arena_node(self->arena, g)).text3[0]) {
+            int vi = frontend::sym::sym_scope_find_var(self->sym, name);
+            if (vi >= 0) {
+                /* V29-4e: a file-scope array is an array too. The subscript
+                   checker counts dimensions from `is_array`, so leaving it
+                   clear made `Vec<int> g[2]; g[0]` look like indexing a
+                   container value. */
+                frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
+                    runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, g)).text3);
+                if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
+                    return self->sup->fail("out of memory");
+            }
+        }
+        /* Phase 24 L24-10: same check as the block-scope declarator */
+        if (strchr((*runtime::arena::arena_node(self->arena, g)).text3, '$'))
+            return tool::diag::ct_sem_error(runtime::text::pos_new(dim_line, dim_col),
+                                            "'$' cannot be used in an array dimension",
+                                            semantics::mem_path(self->mem));
+    }
+    attr = -1;
+    ar = self->sup->attr_pool(&attr);
+    if (ar < 0) return -1;
+    if (lead >= 0) {
+        if (attr >= 0)
+            return self->sup->fail("duplicate __attribute__ on one declaration");
+        attr = lead;
+    }
+    if (attr >= 0) (*runtime::arena::arena_node(self->arena, g)).attr = attr;
+    if (self->sup->accept("=")) {
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
+            /* A keyword or message table is easily longer than the `text`
+               field, so the rewritten initialiser is copied into the arena
+               string pool; `aux = 1` records that and `num` holds the offset
+               (see `emit_raw_init`). */
+            char *raw;
+            char *fixed;
+            int off, k, fixedcap;
+            /* V29-4: a Vec / Map has no C aggregate initializer. */
+            if (self->ex->slices.static_type->container_global_init_check(ret) != 0) return -1;
+            e = self->sup->new_node(N_RAW);
+            if (e < 0) return -1;
+            {
+                /* SH-115: the same literal-item judgement as a local
+                   declaration; the `{` keeps its own source position. */
+                int bl = frontend::lex::lex_tokline(self->lex);
+                int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                if (self->sup->init_raw(&raw) != 0) return -1;
+                if (self->sup->raw_method_call(raw))
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
+                        "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
+                        semantics::mem_path(self->mem));
+                if (self->ex->slices.types->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
+                    return -1;
+                /* REV F10: the `{` source column for the template scan. */
+                (*runtime::arena::arena_node(self->arena, e)).attr = bc;
+            }
+            fixed = (char *)0;
+            fixedcap = 0;
+            if (self->sup->rewrite_init_text(ret, raw, &fixed, &fixedcap) != 0) {
+                free(fixed);
+                return -1;
+            }
+            off = runtime::arena::arena_str_begin(self->arena);
+            for (k = 0; fixed[k]; k++)
+                if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
+                    free(fixed);
+                    return self->sup->fail("initializer is too long");
+                }
+            runtime::arena::arena_str_end(self->arena);
+            free(fixed);
+            (*runtime::arena::arena_node(self->arena, e)).num = off;
+            (*runtime::arena::arena_node(self->arena, e)).aux = 1;
+        } else if (self->st->slices.loop->range_init_ahead()) {
+            /* Phase 24: file-scope `= 0..n($…)` -- the global branch parses
+               its own initialiser, so it needs its own entry. */
+            e = self->st->slices.loop->parse_range_init(g, ret);
+            if (e < 0) return -1;
+        } else {
+            e = self->ex->parse_expr();
+            if (e < 0) return -1;
+            /* D-029: a file-scope function-pointer initializer follows the
+               same signature rule as a local one. */
+            if (self->ex->slices.static_type->fnptr_sig_check(ret, e, runtime::text::pos_new(func_line, func_col)) != 0)
+                return -1;
+            /* PH-80: a file-scope `String g = "x"` / `Str g = "x"` is the
+               same literal binding as a local declaration. */
+            if (self->ex->slices.types->lit_coerce(ret, e) != 0) return -1;
+        }
+        /* LANG-22: a file-scope `Str` / `U16Str` stores a view that outlives
+           every frame; only an immortal literal, a view of another global /
+           static, or a caller-owned view is safe. */
+        if (e >= 0
+            && self->sup->str_store_warn(e, ret, runtime::text::pos_new(func_line, func_col)) != 0)
+            return -1;
+        (*runtime::arena::arena_node(self->arena, g)).a = e;
+    }
+    /* E2 at file scope: the environment would die with the call that created
+       it while the global outlives every frame. `.h.ct` units reach the same
+       rule through a `pub` global, so this also keeps a closure out of the
+       header. */
+    if ((*runtime::arena::arena_node(self->arena, g)).a >= 0
+        && self->st->closure_global_init((*runtime::arena::arena_node(self->arena, g)).a, name,
+                                         runtime::text::pos_new(func_line, func_col)) != 0)
+        return -1;
+    if (self->sup->expect(";") != 0) return -1;
+    return g;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -2465,8 +2641,6 @@ impl ParseOps for Parser {
         int f, b, params, fi, func_line, func_col, ar, attr, lead, body_start;
         const char *ret;
         const char *name;
-        const char *cname;
-        const char *gns = "";
         char *tparam;
         const char *bound;
         char *gparam[1];
@@ -2604,170 +2778,8 @@ impl ParseOps for Parser {
             }
         }
         if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "(")) {
-            int g, e;
-            /* P-7.2 (P-4.1): a file-scope variable would outlive the view it
-               stores. A function return type is judged by the return lint. */
-            if (ret_slice)
-                return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
-                    "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter",
-                    semantics::mem_path(self->mem));
-            /* The name was checked once when it was read (SEC-22), before the
-               function/global branch; nothing to repeat here. */
-            /* A namespaced global is emitted under a prefixed C name, the same
-               rule `pub` functions follow; `extern` is exempt because the symbol
-               belongs to the C library and keeps its own spelling. `gns` is the
-               underscore form a qualified reference matches (`a_b`). */
-            if (is_extern || !self->sym->ns || !self->sym->ns[0]) {
-                cname = runtime::text::ct_intern(name);
-                gns = "";
-            } else {
-                /* S1a-0 C2p: the namespace is a pool text, so its underscore
-                   form is one too -- the old `gns[160]` cut a declaration in a
-                   namespace longer than 159 bytes, and a qualified reference
-                   could then no longer match it. */
-                size_t nl;
-                cname = runtime::text::ct_intern_join(self->sym->ns, name);
-                if (!cname) return self->sup->fail("out of memory");
-                nl = strlen(self->sym->ns);
-                gns = runtime::text::ct_intern_len(self->sym->ns, (int)nl - 1);
-                if (!gns) return self->sup->fail("out of memory");
-            }
-            if (!cname) return self->sup->fail("out of memory");
-            /* LANG-51 / D-037: a file-scope value of an opaque exported type
-               is a by-value use. */
-            if (self->sup->opaque_value_check(ret, runtime::text::pos_new(func_line, func_col)) != 0)
-                return -1;
-            g = self->sup->new_node(N_GLOBAL);
-            if (g < 0) return -1;
-            (*runtime::arena::arena_node(self->arena, g)).text = ret;
-            (*runtime::arena::arena_node(self->arena, g)).text2 = runtime::text::ct_intern(name);
-            if (!(*runtime::arena::arena_node(self->arena, g)).text2) return self->sup->fail("out of memory");
-            (*runtime::arena::arena_node(self->arena, g)).aux = is_static;
-            (*runtime::arena::arena_node(self->arena, g)).d = is_pub;
-            (*runtime::arena::arena_node(self->arena, g)).line = func_line;
-            /* SEC-22: register the emitted C name before the symbol row. An
-               `extern` names a foreign C symbol, so it is not ours to audit. */
-            if (!is_extern
-                && self->sup->claim_value_name(name, cname, is_static) != 0)
-                return -1;
-            /* a file-scope name is visible to every function body */
-            if (frontend::sym::sym_scope_declare_global(self->sym, name, ret, cname, gns, 0) < 0)
-                return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-            if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0]) {
-                    (*runtime::arena::arena_node(self->arena, g)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
-                    if (!(*runtime::arena::arena_node(self->arena, g)).text3) return self->sup->fail("out of memory");
-            }
-            {
-                int dim_line = frontend::lex::lex_tokline(self->lex);
-                int dim_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                if (self->ex->slices.static_type->parse_array_dims(g) != 0) return -1;
-                if ((*runtime::arena::arena_node(self->arena, g)).text3[0]) {
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, name);
-                    if (vi >= 0) {
-                        /* V29-4e: a file-scope array is an array too. The
-                           subscript checker counts dimensions from `is_array`,
-                           so leaving it clear made `Vec<int> g[2]; g[0]` look
-                           like indexing a container value. */
-                        frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
-                        frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
-                            runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, g)).text3);
-                        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
-                            return self->sup->fail("out of memory");
-                    }
-                }
-                /* Phase 24 L24-10: same check as the block-scope declarator */
-                if (strchr((*runtime::arena::arena_node(self->arena, g)).text3, '$'))
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(dim_line, dim_col),
-                                                    "'$' cannot be used in an array dimension",
-                                                    semantics::mem_path(self->mem));
-            }
-            attr = -1;
-            ar = self->sup->attr_pool(&attr);
-            if (ar < 0) return -1;
-            if (lead >= 0) {
-                if (attr >= 0)
-                    return self->sup->fail("duplicate __attribute__ on one declaration");
-                attr = lead;
-            }
-            if (attr >= 0) (*runtime::arena::arena_node(self->arena, g)).attr = attr;
-            if (self->sup->accept("=")) {
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
-                    /* A keyword or message table is easily longer than the
-                       `text` field, so the rewritten initialiser is copied into
-                       the arena string pool; `aux = 1` records that and `num`
-                       holds the offset (see `emit_raw_init`). */
-                    char *raw;
-                    char *fixed;
-                    int off, k, fixedcap;
-                    /* V29-4: a Vec / Map has no C aggregate initializer. */
-                    if (self->ex->slices.static_type->container_global_init_check(ret) != 0) return -1;
-                    e = self->sup->new_node(N_RAW);
-                    if (e < 0) return -1;
-                    {
-                        /* SH-115: the same literal-item judgement as a local
-                           declaration; the `{` keeps its own source position. */
-                        int bl = frontend::lex::lex_tokline(self->lex);
-                        int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                        if (self->sup->init_raw(&raw) != 0) return -1;
-                        if (self->sup->raw_method_call(raw))
-                            return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
-                                "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
-                                semantics::mem_path(self->mem));
-                        if (self->ex->slices.types->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
-                            return -1;
-                        /* REV F10: the `{` source column for the template scan. */
-                        (*runtime::arena::arena_node(self->arena, e)).attr = bc;
-                    }
-                    fixed = (char *)0;
-                    fixedcap = 0;
-                    if (self->sup->rewrite_init_text(ret, raw, &fixed, &fixedcap) != 0) {
-                        free(fixed);
-                        return -1;
-                    }
-                    off = runtime::arena::arena_str_begin(self->arena);
-                    for (k = 0; fixed[k]; k++)
-                        if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
-                            free(fixed);
-                            return self->sup->fail("initializer is too long");
-                        }
-                    runtime::arena::arena_str_end(self->arena);
-                    free(fixed);
-                    (*runtime::arena::arena_node(self->arena, e)).num = off;
-                    (*runtime::arena::arena_node(self->arena, e)).aux = 1;
-                } else if (self->st->slices.loop->range_init_ahead()) {
-                    /* Phase 24: file-scope `= 0..n($…)` -- the global branch
-                       parses its own initialiser, so it needs its own entry. */
-                    e = self->st->slices.loop->parse_range_init(g, ret);
-                    if (e < 0) return -1;
-                } else {
-                    e = self->ex->parse_expr();
-                    if (e < 0) return -1;
-                    /* D-029: a file-scope function-pointer initializer follows
-                       the same signature rule as a local one. */
-                    if (self->ex->slices.static_type->fnptr_sig_check(ret, e, runtime::text::pos_new(func_line, func_col)) != 0)
-                        return -1;
-                    /* PH-80: a file-scope `String g = "x"` / `Str g = "x"` is
-                       the same literal binding as a local declaration. */
-                    if (self->ex->slices.types->lit_coerce(ret, e) != 0) return -1;
-                }
-                /* LANG-22: a file-scope `Str` / `U16Str` stores a view that
-                   outlives every frame; only an immortal literal, a view of
-                   another global / static, or a caller-owned view is safe. */
-                if (e >= 0
-                    && self->sup->str_store_warn(e, ret, runtime::text::pos_new(func_line, func_col)) != 0)
-                    return -1;
-                (*runtime::arena::arena_node(self->arena, g)).a = e;
-            }
-            /* E2 at file scope: the environment would die with the call that
-               created it while the global outlives every frame. `.h.ct` units
-               reach the same rule through a `pub` global, so this also keeps a
-               closure out of the header. */
-            if ((*runtime::arena::arena_node(self->arena, g)).a >= 0
-                && self->st->closure_global_init((*runtime::arena::arena_node(self->arena, g)).a, name,
-                                                 runtime::text::pos_new(func_line, func_col)) != 0)
-                return -1;
-            if (self->sup->expect(";") != 0) return -1;
-            return g;
+            return pfun_global_var(self, ret, name, ret_slice, is_extern, is_static,
+                                   is_pub, func_line, func_col, lead);
         }
         if (self->ex->slices.type_parse->saw_atomic)
             return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
