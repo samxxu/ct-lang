@@ -436,6 +436,25 @@ section_r34() {
         python3 tools/layering_check.py --check
 }
 
+section_r41() {
+    echo "== R4-1 Symbols: opaque, 60 fields split into <=15-field tables =="
+    # W4 caps every type at 15 fields (roadmap §2.2) and R4-1 makes `Symbols`
+    # opaque: `Scope` + one record per table (types/bare/alias/import/ADT/fn/
+    # cname) + a parse context. The fixture pins the split, the field
+    # preservation and the zero cross-unit field reads.
+    run "Symbols split fixture (opaque + 9 tables)" \
+        python3 test/ref1/check_symbols_split.py
+    run "Symbols <=15 fields" \
+        python3 tools/module_check.py --limits --fields 15 --type Symbols
+    run "Symbols tables <=15 fields" \
+        python3 tools/module_check.py --limits --fields 15 \
+        --type Scope --type ParseCtx --type TypeTable --type BareTable \
+        --type AliasTable --type ImportAliasTable --type AdtTable \
+        --type FnRegistry --type CNameTable
+    run "module_check --opaque Symbols" \
+        python3 tools/module_check.py --opaque --leaves Symbols
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -455,6 +474,7 @@ run_section() {
         R3-3) section_r33 ;;
         R3-3m) section_r33m ;;
         R3-4) section_r34 ;;
+        R4-1) section_r41 ;;
         all)
             section_r11
             section_r12
@@ -473,9 +493,10 @@ run_section() {
             section_r33
             section_r33m
             section_r34
+            section_r41
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1]\n' "$0" >&2
             exit 2
             ;;
     esac
