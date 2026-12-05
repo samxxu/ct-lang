@@ -2057,6 +2057,13 @@ static int pp_ident(struct Expr *self);
 static int pp_tmpl_static(struct Expr *self, int id_line, int id_col);
 static int pp_struct_static(struct Expr *self, int id_line, int id_col);
 static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char **qc_out);
+static int pp_qual_trait_ns(struct Expr *self, int n, const char *qv,
+                            int id_line, int id_col);
+static int pp_qual_elided(struct Expr *self, int n, const char *qc,
+                          const char *qv, int id_line, int id_col);
+static int pp_qual_recv(struct Expr *self, int n, const char *qc,
+                        const char *qv, const char *nbuf,
+                        int id_line, int id_col);
 static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id_col);
 static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col);
 static int pp_name_value(struct Expr *self, int n, int id_line, int id_col);
@@ -4423,6 +4430,247 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
     return -2;
 }
 
+static int pp_qual_trait_ns(struct Expr *self, int n, const char *qv,
+                            int id_line, int id_col)
+{
+    int args;
+
+    const char *mname;
+    int mn;
+    if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ".")))
+        return ps_fail(self->sup, "a static trait has no interface value");
+    ps_lex_next(self->sup);
+    if (lex::lex_tok(self->lex) != T_ID)
+        return ps_fail(self->sup, "expected a method name");
+    mname = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                         lex::lex_tokstr_len(self->lex));
+    if (!mname) return ps_fail(self->sup, "out of memory");
+    ps_lex_next(self->sup);
+    args = self->parse_args();
+    if (args < 0) return -1;
+    mn = ps_new_node(self->sup, N_MCALL);
+    if (mn < 0) return -1;
+    (*ast::arena_node(self->arena, mn)).a = -1;
+    (*ast::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
+    (*ast::arena_node(self->arena, mn)).aux = 5;
+    (*ast::arena_node(self->arena, mn)).text = source::ct_intern((*ast::arena_node(self->arena, n)).text2);
+    if (!(*ast::arena_node(self->arena, mn)).text) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mn)).text2 = source::ct_intern(mname);
+    if (!(*ast::arena_node(self->arena, mn)).text2) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mn)).text3 = qv;
+    if (!(*ast::arena_node(self->arena, mn)).text3) return ps_fail(self->sup, "out of memory");
+    if (self->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*ast::arena_node(self->arena, n)).text2,
+                        mname, arg_count(self->arena, args)
+                        + self->slices.closure->closure_arg_count(args)) != 0)
+        return -1;
+    /* 25.1: the trait segment is explicit, so the signature
+       is this unit's to compare -- same 19.2 rules as a
+       resolved trait method, and no receiver precedes the
+       method's own parameters. */
+    {
+        int ti3, mi3;
+        ti3 = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text2);
+        if (ti3 >= 0) {
+            for (mi3 = 0; mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
+                if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, mname) == 0) break;
+            if (mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm) {
+                if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
+                                            ti3, mi3) != 0)
+                    return -1;
+                /* LANG-40: a recipe's named formals take the
+                   same `String`/literal -> `Str` binding. */
+                if (args > 0) {
+                    int na = strview_rewrite(self, args, 1, ti3, mi3,
+                                             source::pos_new(id_line, id_col));
+                    if (na < 0) return -1;
+                    args = na;
+                    (*ast::arena_node(self->arena, mn)).b = args;
+                }
+                if (self->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), mname, args,
+                                               ti3, mi3) != 0)
+                    return -1;
+            }
+        }
+    }
+    return mn;
+
+}
+
+
+/* Q2-A: `ns::method(...)` with the trait segment elided. The
+   qualifier is a static map namespace host and the method name is
+   unique (parse_qual_path checked both), so this is the same recipe
+   call `ns::Trait.method(...)` builds above. */
+static int pp_qual_elided(struct Expr *self, int n, const char *qc,
+                          const char *qv, int id_line, int id_col)
+{
+    int args;
+
+    int mn;
+    args = self->parse_args();
+    if (args < 0) return -1;
+    mn = ps_new_node(self->sup, N_MCALL);
+    if (mn < 0) return -1;
+    (*ast::arena_node(self->arena, mn)).a = -1;
+    (*ast::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
+    (*ast::arena_node(self->arena, mn)).aux = 5;
+    (*ast::arena_node(self->arena, mn)).text = source::ct_intern((*ast::arena_node(self->arena, n)).text2);
+    if (!(*ast::arena_node(self->arena, mn)).text) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mn)).text2 = qc;
+    if (!(*ast::arena_node(self->arena, mn)).text2) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mn)).text3 = qv;
+    if (!(*ast::arena_node(self->arena, mn)).text3) return ps_fail(self->sup, "out of memory");
+    if (self->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*ast::arena_node(self->arena, n)).text2,
+                        qc, arg_count(self->arena, args)
+                        + self->slices.closure->closure_arg_count(args)) != 0)
+        return -1;
+    /* 25.1: the namespace host resolved a unique trait, so its
+       method signature is known here -- compare the actuals
+       against it, receiver-free like the form above. */
+    {
+        int ti3, mi3;
+        ti3 = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text2);
+        if (ti3 >= 0) {
+            for (mi3 = 0; mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
+                if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0) break;
+            if (mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm) {
+                if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
+                                            ti3, mi3) != 0)
+                    return -1;
+                if (args > 0) {
+                    int na = strview_rewrite(self, args, 1, ti3, mi3,
+                                             source::pos_new(id_line, id_col));
+                    if (na < 0) return -1;
+                    args = na;
+                    (*ast::arena_node(self->arena, mn)).b = args;
+                }
+                if (self->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), qc, args,
+                                               ti3, mi3) != 0)
+                    return -1;
+            }
+        }
+    }
+    return mn;
+
+}
+
+
+/* P20-01: `Trait::method(recv, ...)` -- the first actual is the
+   receiver, so the node is the same static-recipe call as a
+   type-host method (`aux == 6`), with the forced trait in `text3`. */
+static int pp_qual_recv(struct Expr *self, int n, const char *qc,
+                        const char *qv, const char *nbuf,
+                        int id_line, int id_col)
+{
+    int args;
+
+    const char *rtype;
+    int mn, rest, got;
+    args = self->parse_args();
+    if (args < 0) return -1;
+    if (args == 0)
+        return ps_fail(self->sup, "a qualified method call needs a receiver argument");
+    /* the receiver stands apart from the trait method's own
+       parameters, exactly as in `Trait::ns.method(...)` */
+    got = arg_count(self->arena, args) - 1;
+    if (ps_expr_type_text(self->sup, args, &rtype) != 0)
+        return ps_fail(self->sup, "cannot infer the receiver type of a qualified method call");
+    if ((*ast::arena_node(self->arena, args)).kind == N_VAR) {
+        int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, args)).text2);
+        if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->is_array) {
+            rtype = source::ct_internf("%s *", rtype);
+            if (!rtype) return ps_fail(self->sup, "out of memory");
+        }
+    }
+    rest = (*ast::arena_node(self->arena, args)).next;
+    (*ast::arena_node(self->arena, args)).next = -1;
+    /* D25-3: a closure in the tail fills two recipe slots, so
+       the count the method signature is compared with grows by
+       one for each; the receiver is already out of `rest`. */
+    got += self->slices.closure->closure_arg_count(rest);
+    mn = ps_new_node(self->sup, N_MCALL);
+    if (mn < 0) return -1;
+    (*ast::arena_node(self->arena, mn)).a = args;
+    (*ast::arena_node(self->arena, mn)).b = rest;
+    (*ast::arena_node(self->arena, mn)).aux = 6;
+    (*ast::arena_node(self->arena, mn)).text = source::ct_intern(rtype);
+    if (!(*ast::arena_node(self->arena, mn)).text) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mn)).text2 = qc;
+    if (!(*ast::arena_node(self->arena, mn)).text2) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mn)).text3 = nbuf;
+    if (!(*ast::arena_node(self->arena, mn)).text3) return ps_fail(self->sup, "out of memory");
+    /* The trait's own signature is the judge: `nparams` counts
+       the method's parameters, never the receiver. */
+    {
+        int ti3, mi3;
+        ti3 = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text2);
+        if (ti3 >= 0) {
+            for (mi3 = 0; mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
+                if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0) break;
+            if (mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm) {
+                if (!(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].variadic
+                      && got >= symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams)
+                    && self->slices.call_check->arity_check(source::pos_new(id_line, id_col), qc, got,
+                                         symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams) != 0)
+                    return -1;
+                /* 25.1: the receiver stays apart, so the
+                   remaining actuals are compared with the
+                   method's own parameters as written. */
+                if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), rest,
+                                            ti3, mi3) != 0)
+                    return -1;
+                if (rest > 0) {
+                    int na = strview_rewrite(self, rest, 1, ti3, mi3,
+                                             source::pos_new(id_line, id_col));
+                    if (na < 0) return -1;
+                    rest = na;
+                    (*ast::arena_node(self->arena, mn)).b = rest;
+                }
+                if (self->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), qc, rest,
+                                               ti3, mi3) != 0)
+                    return -1;
+                /* SH-60 / D-60-1: `Trait::method(recv, ...)`
+                   keeps the receiver as the first actual, so
+                   the same literal / top-level-const rule
+                   applies. */
+                if (self->slices.call_check->recv_mut_check(args, rtype,
+                                         symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].is_mut,
+                                         source::pos_new(id_line, id_col), qc) != 0)
+                    return -1;
+            }
+        }
+    }
+    /* D-036 D3 / D4.6: a qualified call still activates the
+       built-in mapping it lands on (the layer unit is not an
+       import edge, so the prologue would otherwise be missing).
+       A qualified call onto a shadowed package row marks that
+       row `used`, which keeps its prologue / `-I` / shim copy:
+       the D4.4 escape hatch must stay compilable. */
+    {
+        int mi, bi;
+        const char *rk3 = semantics::type_key_text(rtype);
+        for (mi = 0; rk3 && mi < *ps_ty(self->sup)->nmaps; mi++) {
+            struct MapTable *hm3 = &(*ps_ty(self->sup)->maps)[mi];
+            const char *hk3;
+            if (!hm3->is_static || !hm3->type_host) continue;
+            if (!hm3->is_builtin && !hm3->shadowed) continue;
+            if (strcmp(hm3->trait, nbuf) != 0) continue;
+            hk3 = semantics::type_key_text(hm3->host_type);
+            if (!hk3 || strcmp(hk3, rk3) != 0) continue;
+            for (bi = 0; bi < hm3->nb; bi++)
+                if (strcmp(hm3->b[bi].method, qc) == 0) {
+                    if (hm3->is_builtin)
+                        ps_set_builtin_map_used(self->sup, 1);
+                    if (hm3->shadowed) hm3->used = 1;
+                    break;
+                }
+        }
+    }
+    return mn;
+
+}
+
+
 static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char **qc_out)
 {
     const char *qc = "";
@@ -4431,241 +4679,14 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
     const char *nbuf = "";
     const char *tag = "";
     int qf;
-    int args;
-    (void)qf;
     tsrc = (*ast::arena_node(self->arena, n)).text2;
     if (self->parse_qual_path((*ast::arena_node(self->arena, n)).text2,
                               &nbuf, &qc, &qv, &qf) != 0)
         return -1;
     (*ast::arena_node(self->arena, n)).text2 = nbuf;
-    /* `Trait::ns`: a namespace-host interface value (SH-20). The
-       host has no object, so the node carries no operand (`a`), the
-       vtable is named after `text2` and `text3` keeps the source
-       spelling for the emitter's diagnostics. */
-    if (qf == 3) {
-        const char *mname;
-        int mn;
-        if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ".")))
-            return ps_fail(self->sup, "a static trait has no interface value");
-        ps_lex_next(self->sup);
-        if (lex::lex_tok(self->lex) != T_ID)
-            return ps_fail(self->sup, "expected a method name");
-        mname = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                             lex::lex_tokstr_len(self->lex));
-        if (!mname) return ps_fail(self->sup, "out of memory");
-        ps_lex_next(self->sup);
-        args = self->parse_args();
-        if (args < 0) return -1;
-        mn = ps_new_node(self->sup, N_MCALL);
-        if (mn < 0) return -1;
-        (*ast::arena_node(self->arena, mn)).a = -1;
-        (*ast::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
-        (*ast::arena_node(self->arena, mn)).aux = 5;
-        (*ast::arena_node(self->arena, mn)).text = source::ct_intern((*ast::arena_node(self->arena, n)).text2);
-        if (!(*ast::arena_node(self->arena, mn)).text) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, mn)).text2 = source::ct_intern(mname);
-        if (!(*ast::arena_node(self->arena, mn)).text2) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, mn)).text3 = qv;
-        if (!(*ast::arena_node(self->arena, mn)).text3) return ps_fail(self->sup, "out of memory");
-        if (self->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*ast::arena_node(self->arena, n)).text2,
-                            mname, arg_count(self->arena, args)
-                            + self->slices.closure->closure_arg_count(args)) != 0)
-            return -1;
-        /* 25.1: the trait segment is explicit, so the signature
-           is this unit's to compare -- same 19.2 rules as a
-           resolved trait method, and no receiver precedes the
-           method's own parameters. */
-        {
-            int ti3, mi3;
-            ti3 = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text2);
-            if (ti3 >= 0) {
-                for (mi3 = 0; mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
-                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, mname) == 0) break;
-                if (mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm) {
-                    if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
-                                                ti3, mi3) != 0)
-                        return -1;
-                    /* LANG-40: a recipe's named formals take the
-                       same `String`/literal -> `Str` binding. */
-                    if (args > 0) {
-                        int na = strview_rewrite(self, args, 1, ti3, mi3,
-                                                 source::pos_new(id_line, id_col));
-                        if (na < 0) return -1;
-                        args = na;
-                        (*ast::arena_node(self->arena, mn)).b = args;
-                    }
-                    if (self->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), mname, args,
-                                                   ti3, mi3) != 0)
-                        return -1;
-                }
-            }
-        }
-        return mn;
-    }
-    /* Q2-A: `ns::method(...)` with the trait segment elided. The
-       qualifier is a static map's namespace host and the method name
-       is unique (parse_qual_path checked both), so this is the same
-       recipe call `ns::Trait.method(...)` builds above. */
-    if (qf == 4) {
-        int mn;
-        args = self->parse_args();
-        if (args < 0) return -1;
-        mn = ps_new_node(self->sup, N_MCALL);
-        if (mn < 0) return -1;
-        (*ast::arena_node(self->arena, mn)).a = -1;
-        (*ast::arena_node(self->arena, mn)).b = (args == 0) ? -1 : args;
-        (*ast::arena_node(self->arena, mn)).aux = 5;
-        (*ast::arena_node(self->arena, mn)).text = source::ct_intern((*ast::arena_node(self->arena, n)).text2);
-        if (!(*ast::arena_node(self->arena, mn)).text) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, mn)).text2 = qc;
-        if (!(*ast::arena_node(self->arena, mn)).text2) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, mn)).text3 = qv;
-        if (!(*ast::arena_node(self->arena, mn)).text3) return ps_fail(self->sup, "out of memory");
-        if (self->slices.call_check->map_arity(source::pos_new(id_line, id_col), (*ast::arena_node(self->arena, n)).text2,
-                            qc, arg_count(self->arena, args)
-                            + self->slices.closure->closure_arg_count(args)) != 0)
-            return -1;
-        /* 25.1: the namespace host resolved a unique trait, so its
-           method signature is known here -- compare the actuals
-           against it, receiver-free like the form above. */
-        {
-            int ti3, mi3;
-            ti3 = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text2);
-            if (ti3 >= 0) {
-                for (mi3 = 0; mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
-                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0) break;
-                if (mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm) {
-                    if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), args,
-                                                ti3, mi3) != 0)
-                        return -1;
-                    if (args > 0) {
-                        int na = strview_rewrite(self, args, 1, ti3, mi3,
-                                                 source::pos_new(id_line, id_col));
-                        if (na < 0) return -1;
-                        args = na;
-                        (*ast::arena_node(self->arena, mn)).b = args;
-                    }
-                    if (self->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), qc, args,
-                                                   ti3, mi3) != 0)
-                        return -1;
-                }
-            }
-        }
-        return mn;
-    }
-    /* P20-01: `Trait::method(recv, ...)` — the first actual is the
-       receiver, so the node is the same static-recipe call as a
-       type-host method (`aux == 6`), with the forced trait in
-       `text3`. That is what lets two packages bind `len` to
-       `char *` and the caller pick one. Writing the node directly
-       must not skip the arity check the other static-recipe forms
-       run, or an extra actual is dropped by the recipe with no
-       diagnostic. */
-    if (qf == 5) {
-        const char *rtype;
-        int mn, rest, got;
-        args = self->parse_args();
-        if (args < 0) return -1;
-        if (args == 0)
-            return ps_fail(self->sup, "a qualified method call needs a receiver argument");
-        /* the receiver stands apart from the trait method's own
-           parameters, exactly as in `Trait::ns.method(...)` */
-        got = arg_count(self->arena, args) - 1;
-        if (ps_expr_type_text(self->sup, args, &rtype) != 0)
-            return ps_fail(self->sup, "cannot infer the receiver type of a qualified method call");
-        if ((*ast::arena_node(self->arena, args)).kind == N_VAR) {
-            int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, args)).text2);
-            if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->is_array) {
-                rtype = source::ct_internf("%s *", rtype);
-                if (!rtype) return ps_fail(self->sup, "out of memory");
-            }
-        }
-        rest = (*ast::arena_node(self->arena, args)).next;
-        (*ast::arena_node(self->arena, args)).next = -1;
-        /* D25-3: a closure in the tail fills two recipe slots, so
-           the count the method signature is compared with grows by
-           one for each; the receiver is already out of `rest`. */
-        got += self->slices.closure->closure_arg_count(rest);
-        mn = ps_new_node(self->sup, N_MCALL);
-        if (mn < 0) return -1;
-        (*ast::arena_node(self->arena, mn)).a = args;
-        (*ast::arena_node(self->arena, mn)).b = rest;
-        (*ast::arena_node(self->arena, mn)).aux = 6;
-        (*ast::arena_node(self->arena, mn)).text = source::ct_intern(rtype);
-        if (!(*ast::arena_node(self->arena, mn)).text) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, mn)).text2 = qc;
-        if (!(*ast::arena_node(self->arena, mn)).text2) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, mn)).text3 = nbuf;
-        if (!(*ast::arena_node(self->arena, mn)).text3) return ps_fail(self->sup, "out of memory");
-        /* The trait's own signature is the judge: `nparams` counts
-           the method's parameters, never the receiver. */
-        {
-            int ti3, mi3;
-            ti3 = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text2);
-            if (ti3 >= 0) {
-                for (mi3 = 0; mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
-                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0) break;
-                if (mi3 < symbols::sym_adt_of(self->sym)->traits[ti3].nm) {
-                    if (!(symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].variadic
-                          && got >= symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams)
-                        && self->slices.call_check->arity_check(source::pos_new(id_line, id_col), qc, got,
-                                             symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams) != 0)
-                        return -1;
-                    /* 25.1: the receiver stays apart, so the
-                       remaining actuals are compared with the
-                       method's own parameters as written. */
-                    if (self->slices.closure->map_closure_check(source::pos_new(id_line, id_col), rest,
-                                                ti3, mi3) != 0)
-                        return -1;
-                    if (rest > 0) {
-                        int na = strview_rewrite(self, rest, 1, ti3, mi3,
-                                                 source::pos_new(id_line, id_col));
-                        if (na < 0) return -1;
-                        rest = na;
-                        (*ast::arena_node(self->arena, mn)).b = rest;
-                    }
-                    if (self->slices.call_check->argtype_check_static(source::pos_new(id_line, id_col), qc, rest,
-                                                   ti3, mi3) != 0)
-                        return -1;
-                    /* SH-60 / D-60-1: `Trait::method(recv, ...)`
-                       keeps the receiver as the first actual, so
-                       the same literal / top-level-const rule
-                       applies. */
-                    if (self->slices.call_check->recv_mut_check(args, rtype,
-                                             symbols::sym_adt_of(self->sym)->traits[ti3].m[mi3].is_mut,
-                                             source::pos_new(id_line, id_col), qc) != 0)
-                        return -1;
-                }
-            }
-        }
-        /* D-036 D3 / D4.6: a qualified call still activates the
-           built-in mapping it lands on (the layer unit is not an
-           import edge, so the prologue would otherwise be missing).
-           A qualified call onto a shadowed package row marks that
-           row `used`, which keeps its prologue / `-I` / shim copy:
-           the D4.4 escape hatch must stay compilable. */
-        {
-            int mi, bi;
-            const char *rk3 = semantics::type_key_text(rtype);
-            for (mi = 0; rk3 && mi < *ps_ty(self->sup)->nmaps; mi++) {
-                struct MapTable *hm3 = &(*ps_ty(self->sup)->maps)[mi];
-                const char *hk3;
-                if (!hm3->is_static || !hm3->type_host) continue;
-                if (!hm3->is_builtin && !hm3->shadowed) continue;
-                if (strcmp(hm3->trait, nbuf) != 0) continue;
-                hk3 = semantics::type_key_text(hm3->host_type);
-                if (!hk3 || strcmp(hk3, rk3) != 0) continue;
-                for (bi = 0; bi < hm3->nb; bi++)
-                    if (strcmp(hm3->b[bi].method, qc) == 0) {
-                        if (hm3->is_builtin)
-                            ps_set_builtin_map_used(self->sup, 1);
-                        if (hm3->shadowed) hm3->used = 1;
-                        break;
-                    }
-            }
-        }
-        return mn;
-    }
+    if (qf == 3) return pp_qual_trait_ns(self, n, qv, id_line, id_col);
+    if (qf == 4) return pp_qual_elided(self, n, qc, qv, id_line, id_col);
+    if (qf == 5) return pp_qual_recv(self, n, qc, qv, nbuf, id_line, id_col);
     if (qf == 2) {
         tag = source::ct_internf("%s|%s", tsrc, qv);
         if (!tag) return ps_fail(self->sup, "out of memory");
@@ -4681,6 +4702,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         (*ast::arena_node(self->arena, n)).b = -1;
         return n;
     }
+
     if (lex::lex_tok(self->lex) != T_PUNCT || !lex::lex_tok_is(self->lex, "(")) {
         qc = symbols::sym_scope_find_qualified(self->sym, qv, (*ast::arena_node(self->arena, n)).text2);
         if (!qc) {
