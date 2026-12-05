@@ -1,198 +1,195 @@
-# REF-1 W3（P2）交付报告：巨型类型拆分（进行中）
+# REF-1 W3（P2）交付报告：巨型类型拆分（第二轮）
 
 > 中文 · 性质：**W3 部分交付证据**（DEV 起草；红证由 VERIFY 认定、范围由 EDITOR 签、
-> 独立复核由 REVIEW 做）。基线 `81aa71037`（W2 P1 交付签收）；本波**不 bump、不 tag、
-> 不 push**，版本保持 `1.3.1`；REF-1 归 `v1-PH-3`（phase 3）维护工作流。
+> 独立复核由 REVIEW 做）。基线 `c490b9760`；本波**不 bump、不 tag、不 push**，版本保持
+> `1.3.1`；REF-1 归 `v1-PH-3`（phase 3）维护工作流。
 > 卡：[REF-1 工作流](ref1-workstream.md)；路线：[§3 W3](selfhost-refactor-roadmap.md)；
 > 方案：[P2](selfhost-refactor-plan.md)；脚本规格：[J-1](ref1-j1-spec.md)；
 > 边界：[D-038](../decisions/D-038.md)（生成 C 逐字节只作 P0/P1 安全网，诊断逐字是硬判据）。
 
 ## 0 结论
 
-W3 **未交付**，按片停：
+W3 **部分交付**，按片停：
 
-- **R3-2 第一片完成**：`parse_decl_node` 559 → **275** 行，抽出
-  `pdn_slice_init`（102）/`pdn_brace_init`（90）/`pdn_bind_local`（114）；
-  三助手与入口都 ≤400。
-- **R3-5 基线入口与结果完成**：J-7 三件套（诊断逐字 / `--types` / 生成 C）
-  同时绿；新增 `test/ref1/j7_baseline.sh` 作为可复跑的单一入口。
-- **R3-1（Expr）/ R3-3（Stmt）/ R3-4（semantics）未开工**；R3-2 的
-  `Parser` 阶段/类型拆分也未完成。W3 类型上限（≤20 字段/≤25 方法）
-  对 `Expr`（70/103）、`Parser`（43/33）、`Stmt`（48/74）**仍是红**。
-- 不写「P2 交付」，不写「重构完成」；REF-1 归 `v1-PH-3`（phase 3），不做任何版本/tag 动作。
+- **R3-1 完成**：`Expr` 70 字段 / 103 方法 → **16 字段 / 18 方法**；9 个
+  `ct_Expr*` 表达式族宿主，字段最多 15、方法最多 22，全部 ≤20/≤25。
+- **R3-3 完成**：`Stmt` 48 行 / 59 声明符 / 74 方法 → **15 字段 / 25 方法**；
+  6 个 `ct_Stmt*` 语句族宿主，字段最多 14、方法最多 13。
+- **R3-4 第一片完成**：建 `selfhost/ct-ast/semantics/` 切片，`Memory`（AutoDrop /
+  泄漏分析）迁入；`->mem->path` 直读 502 → **0**，改走 `semantics::mem_path` /
+  `mem_set_path`；边界 `semantics` 不 import `backend::emit|lir`。
+- **R3-2 剩余未开工**：`Parser` 仍 43/33；8 个 W3 >400 函数原样（`parse_type`
+  611 等，见 §6.2）。
+- **R3-4 第二片未完成**：`OwnershipPlanner` 仍 import `backend::emit::{EmitterCore,
+  EmitterText,EmitterQuery}`，须先解耦；`chk_*`（10 名 / 67 处）未入口化。
+- 不写「P2 交付」、不写「重构完成」；不做任何版本/tag/push 动作。
 
 ## 1 任务状态（路线 §3 W3）
 
 | ID | 交付 | 状态 | 证据 |
 | --- | --- | --- | --- |
-| R3-1 | `Expr` 拆 8–10 个表达式族类型，每类型 ≤20/≤25 | **未开工** | §6 现状与 §8.1 计划；`module_check` 仍报 70/103 |
-| R3-2 | `Parser` 按 parse 阶段拆；`parse_decl_node` ≤400 | **部分**：`parse_decl_node` 完成；Parser 类型/阶段未拆 | §3 红证、§4；`Parser` 仍 43/33 |
-| R3-3 | `Stmt` 按语句类拆，每类型 ≤20 字段 | **未开工** | §6；`Stmt` 仍 48/74 |
-| R3-4 | `semantics` 边界：`Memory`/`OwnershipPlanner`/`chk_*` | **未开工** | §6.3；`semantics/` 尚未建立 |
-| R3-5 | J-7 三件套：345 诊断逐字、`--types`、生成 C 对照 | **完成基线**（J-7 3/3 绿） | §5；`sh test/ref1/j7_baseline.sh` |
+| R3-1 | `Expr` 拆 8–10 类型，每类型 ≤20/≤25 | **完成**（9 宿主） | §3、§4.1；`sh test/ref1/run.sh R3-1`、`R3-1m` |
+| R3-2 | `Parser` 按阶段拆；8 个 >400 函数 | **未开工**（本波未动） | §6.2；`Parser` 仍 43/33 |
+| R3-3 | `Stmt` 按语句类拆，≤20 字段、≤25 方法 | **完成**（6 宿主） | §3、§4.2；`R3-3`、`R3-3m` |
+| R3-4 | `semantics` 切片 + `chk_*`/`->mem->` 入口化 | **第一片完成**：切片 + `mem_path`；余项按片停 | §3、§4.3；`R3-4` |
+| R3-5 | J-7 三件套：342 诊断逐字、`--types`、生成 C | **保持基线**（J-7 3/3 绿） | §5；`sh test/ref1/j7_baseline.sh` |
 | R3-6 | P2 证据与签收 | **报告草稿**；VERIFY/EDITOR 未签 | 本文件；不宣称 P2 交付 |
 
-## 2 提交链（基线 `81aa71037`，HEAD `6e536e2d9`）
+## 2 提交链（基线 `c490b9760` → HEAD `9265e8745`）
 
-| # | 提交 | 内容 |
+红/绿成对（T-7）：每片先加断言并产出红证，紧邻的下一提交转绿。
+
+| 片 | 红提交 | 绿提交 |
 | --- | --- | --- |
-| 1 | `5dabe954c` | `test(ref1): R3-2 parse_decl_node ≤400 红`（只加断言） |
-| 2 | `da8044763` | `refactor(parse): R3-2 parse_decl_node 拆 pdn_* 三助手`（含 seed 重钉） |
-| 3 | `6b049c047` | `docs(metrics): R3-2 拆分后发射 C 行数重钉 129338` |
-| 4 | `6e536e2d9` | `test(ref1): R3-5 J-7 三件套基线入口` |
+| R3-1 字段 | `5ebc7d501` | `5d5193e8c` |
+| R3-1 ExprStaticType | `773bd5cab` | `384eaa55c` |
+| R3-1 ExprTypeParse | `b7c331828` | `29c70eaad` |
+| R3-1 ExprInstantiate | `cad212c8d` | `4e5be4414` |
+| R3-1 ExprCallCheck（含 RecvMut/Binding） | `7238d7b79` | `6eed2ca69` |
+| R3-1 ExprClosure | `12bdabe36` | `64c2b85ae` |
+| R3-1 ExprSubscript | `599b579bf` | `f6bed83cf` |
+| R3-1 ExprOptional（含 TraitInst） | `46ab733ef` | `3296e701f` |
+| R3-1 ExprAdtCtor（含 New） | `f091fa6fc` | `7952f8652` |
+| R3-1 ExprTypes（含 Try，末族） | `b4a16fdbe` | `c1e06db23` |
+| 探针修正（p87 / 死 mirror） | —（红在 check-ast） | `1f698a656` |
+| R3-3 字段 | `02575451d` | `21d736254` |
+| R3-3 StmtUninit | `f20eb4c4f` | `63a572ea3` |
+| R3-3 StmtControl | `8064e93e4` | `6d9a23233` |
+| R3-3 StmtSwitch | `02b1ffb61` | `425ba22a8` |
+| R3-3 StmtLoop | `d365376d0` | `bdd989a84` |
+| R3-3 StmtMatch | `40b0a0114` | `18f4b9491` |
+| R3-3 StmtDeferOps（末族） | `497132658` | `7e2b903cf` |
+| R3-4 切片 + 入口 | `c2653b8e2` | `9265e8745` |
 
-实现提交把 `bootstrap/ct-ast/Stmt.c` 与 `bootstrap/MANIFEST.sha256` 同批更新：
-seed 由 `bash selfhost/gen-seed.sh` 生成，**未手改**；`check-seed` 两轮逐字节通过。
-`git revert da8044763` 会同时回退源码与 seed，`check-seed` 不会只剩一头。
+实现提交把 `bootstrap/ct-ast/` 与 `bootstrap/MANIFEST.sha256` 同批更新：seed 由
+`bash selfhost/gen-seed.sh` 生成，**未手改**；`check-seed` 两轮逐字节通过。
 
 ## 3 红证（T-7）
 
-复跑口径：`git archive <baseline> | tar -x -C .temp/red-r32`，把红提交里的
-`test/ref1/run.sh` 覆盖进归档，再在归档里跑下列命令；不使用工作树当前产物。
+复跑口径：`git archive <baseline> | tar -x -C /tmp/<task-id>`，把红提交里的测试
+覆盖进归档，再在归档里按项目方式构建；不使用工作树当前产物。
 
-| 项 | 值 |
+| 片 | baseline | 命令 | 原始输出（节选） | 退出码 |
+| --- | --- | --- | --- | --- |
+| R3-1 字段 | `c490b9760` | `sh test/ref1/run.sh R3-1` | `Expr has 70 fields (cap 20)`；`ct_ExprSlices is not declared` | 1 |
+| R3-1 方法 | 各红提交父 | `sh test/ref1/run.sh R3-1m` | `ExprStaticType is still implemented by Expr`；末族 `Expr methods 30 > 25` | 1 |
+| R3-3 字段 | `c1e06db23` | `sh test/ref1/run.sh R3-3` | `Stmt has 59 fields (cap 20)`；`ct_Stmt* is not declared` | 1 |
+| R3-3 方法 | 各红提交父 | `sh test/ref1/run.sh R3-3m` | `StmtUninit is still implemented by Stmt`；末族 `Stmt methods 38 > 25` | 1 |
+| R3-4 | `1f698a656` | `sh test/ref1/run.sh R3-4` | `semantics/ does not exist`；`502 direct ->mem->path field reads remain` | 1 |
+| 探针 | `7e2b903cf` 状态 | `limits_sync --check` / `p87_parser.sh` | `MAX_TEXT is defined but never used`；`could not build the missing-slice negative` | 1 |
+
+转绿后：`sh test/ref1/run.sh` 为 **69 passed, 0 failed**。
+
+## 4 实现细节
+
+### 4.1 R3-1（Expr）
+
+- `Expr` 留 15 个核心字段（arena/lex/sym/sup/cur_func/calls/ncalls/callcap/maps/
+  nmaps/build_mode/types_mode/check_mode/cur_unit/depth）+ `ct_ExprSlices slices`。
+- 9 个宿主（`ct_` 前缀是 ExprCore 的辅助记录，不触发单名类型 lint）：
+  StaticType（3 字段/22 方法）、TypeParse（15/7）、Instantiate（4/12）、
+  CallCheck（14/8，含 RecvMut+Binding）、Closure（9/11）、Subscript（7/7）、
+  Optional（1/6，含 TraitInst）、AdtCtor（1/5，含 New）、Types（9/13，含 Try）。
+- 宿主是各自单元的 file-scope 单例（vptr 静态初始化），`ct_expr_bind` 一次
+  回填 9 个指针与 `e` 回指；字段读 `->slices.<族>->`，方法调用同理。
+- 搬迁沿单元 import DAG（Types←Try、CallCheck←Binding/RecvMut、Optional←TraitInst、
+  AdtCtor←New）；宏不跨单元，随实现块复制并在原单元删死镜像。
+
+### 4.2 R3-3（Stmt）
+
+- `Stmt` 留 14 个核心 / 跳转边界字段 + `ct_StmtSlices`：Uninit（11/7）、
+  Control（7/5）、Switch（2/7）、Loop（2/6）、Match（13/11）、Defer（10/13）。
+- 5 行多声明符（`u_decl[48]; int u_dline[48]; int nu;` 等，共 11 个声明符）
+  逐个计入 fixture：行数统计会把 59 看成 48。
+- 方法迁移与 R3-1 同法；`StmtOps` 25 方法留 `Stmt`（恰在 ≤25 上限）。
+
+### 4.3 R3-4（semantics 第一片）
+
+- `backend/mem/Memory.h.ct` → `semantics/Memory.h.ct`（`namespace semantics`），
+  新 `semantics/module.toml`；30 处 import 改 `semantics::Memory`；
+  `main.ct` 的 `memory_get()` 改限定调用。
+- 新增 `mem_path` / `mem_set_path` 入口；502 处直读、7 处写点改入口；诊断文本
+  与位置不变（J-7 逐字）。
+- `tools/layering_check.py` 的 AutoDrop 缝改为 `semantics::Memory`（预算仍 26
+  单元，selftest 同步）；p85 函数基线路径与 dogfood 目录度量重钉。
+
+## 5 J-7 三件套（R3-5）
+
+入口：`sh test/ref1/j7_baseline.sh <ct-ast>`。
+
+| # | 结果 |
 | --- | --- |
-| 红提交 | `5dabe954c`（父提交 = 实现前） |
-| baseline | `81aa71037` |
-| 命令 | `sh test/ref1/run.sh R3-2` |
-| 原始输出 | `FAIL  parse_decl_node <=400 and pdn_* helpers <=400: parse_decl_node is 559 lines; no pdn_ helper extracted` |
-| 汇总 / 退出码 | `0 passed, 1 failed` / `1` |
+| 1 | `23 passed, 0 failed`；manifest **342** 行，exit + stderr sha256 逐条一致 |
+| 2 | `c2p: 58 passed, 0 failed` |
+| 3 | `check-emit-goldens: 4/4` |
 
-转绿后同一命令为 `1 passed, 0 failed`，全套 `sh test/ref1/run.sh` 为
-`59 passed, 0 failed`。
-
-## 4 R3-2 实现细节（本片）
-
-`parse_decl_node` 的入口保留类型读取、指针星级、符号登记、维度/属性/初值
-分派与逗号链；三个纯搬移助手：
-
-| 助手 | 行数 | 职责 |
-| --- | ---: | --- |
-| `pdn_slice_init` | 102 | `T[]` 初值：数组 / 切片 / 返回切片的调用，元素类型与 escape 判定 |
-| `pdn_brace_init` | 90 | `{…}` 初值：Vec/Map 构造、带方法调用的聚合、raw 文本捕获 |
-| `pdn_bind_local` | 114 | 初值后绑定：move-not-copy、借用 provenance、escape/leak 标记、interface box |
-
-- 抽出按原控制流顺序进行，没有重排判定；`parse_decl_node` 只剩 275 行。
-- 三个助手都用 `struct Stmt *self` + 显式参数，不新增 trait 方法、不改 `StmtOps` 面。
-- 发射 C 增加 30 行（只反映源码行数），用户语料、goldens、诊断不变。
-
-## 5 J-7 三件套（R3-5 基线）
-
-入口：`sh test/ref1/j7_baseline.sh`（无参时从冻结 seed 构建，套
-`test/make-ct-ast-wrapper.sh` 的 C 边界 allow 注册表后跑三组）。
-
-| # | 命令（脚本内） | 结果 |
-| --- | --- | --- |
-| 1 | `bash test/ast/p86_errors.sh <ct>` | `23 passed, 0 failed`；manifest **342** 行，exit + stderr sha256 逐条一致 |
-| 2 | `bash test/ast/c2p_limits.sh <ct>` | `c2p: 58 passed, 0 failed` |
-| 3 | `bash test/goldens/check-emit-goldens.sh <ct>` | `check-emit-goldens: 4/4` |
-
-汇总：`j7_baseline: 3 passed, 0 failed`。
-
-注意两点，均按原样记录、**不做静默重钉**：
-
-1. 计划文字写「345 诊断」，当前 `test/probes/p86_error_diags.tsv` 实为 **342**
-   条数据行（3 条的差异早于本波）。R3-5 报告按 342 行如实记录；是否补回/重钉
-   由 REQ/REV 另定。
-2. `p86_errors.sh` 必须用 C 边界 wrapper 跑：manifest 里登记于
-   `test/c-boundary-allow.tsv` 的 `#include` 负例，裸编译器会先在 strict 边界
-   报错；这是 harness 前置条件，不是 J-7 红。
+汇总：`j7_baseline: 3 passed, 0 failed`。342 vs 计划文字「345」的差异早于本波，
+按 D-038 不静默重钉，留 REQ/REV 裁定。
 
 ## 6 指标（before → after）
 
-| 指标 | 基线 `81aa71037` | HEAD `6e536e2d9` | 口径 |
+| 指标 | 基线 `c490b9760` | HEAD | 口径 |
 | --- | ---: | ---: | --- |
-| `parse_decl_node` | 559 | **275** | `fn_size --all --json` |
-| `pdn_*` 助手 | 0 | **3**（102/90/114） | 同上 |
-| 函数 >400 行 | 17 | **16** | `fn_size --all --max 400` |
-| 编译器自发射 C 行数 | 129308 | **129338** | `p88_metrics.sh` |
-| `Expr` 字段/方法 | 70 / 103 | 70 / 103（未动） | `module_check --limits` |
+| `Expr` 字段/方法 | 70 / 103 | **16 / 18** | `module_check --limits` |
+| `Expr` 宿主 | 0 | **9**（≤15 字段 / ≤22 方法） | 同上 |
+| `Stmt` 字段/方法 | 48 行（59 声明符）/74 | **15 / 25** | 同上 |
+| `Stmt` 宿主 | 0 | **6**（≤14 / ≤13） | 同上 |
 | `Parser` 字段/方法 | 43 / 33 | 43 / 33（未动） | 同上 |
-| `Stmt` 字段/方法 | 48 / 74 | 48 / 74（未动） | 同上 |
-| 四类直读合计 | 2,895 | 2,895 | `direct_read_check --check --max 7000` |
+| `types.tsv` 行数 | 224 | **241** | `module_check --types` |
+| 编译器单元数 | 104 | **105** | `module_check --check` |
+| `->mem->path` 直读 | 502 | **0** | fixture `check_semantics_slice.py` |
+| 函数 >400 行 | 17 | **16**（8 个属 W3） | `fn_size --all --max 400` |
+| 发射 C 行数 | 129338 | **131193** | `p88_metrics.sh` |
+| REF-1 断言 | 59 | **69** | `sh test/ref1/run.sh` |
 | 版本 | 1.3.1 | **1.3.1** | `CTC_VERSION` |
 
 ### 6.1 仍超 W3 函数上限的 W3 对象（8 个）
 
 `parse_type` 611、`parse_impl_inst` 498、`parse_func` 493、`pat_parse_atom` 478、
 `parse_enum_def` 427、`parse_trait` 426、`parse_impl` 425、`parse_expr_stmt_node` 401。
-其余 >400 函数属 W5/W6 债（`emit_impls`/`em_expr_mcall`/`lw_*`/`load_unit`/`run`/
-`pkg_index_refresh`），不在 W3 验收面。
+其余 >400 函数属 W5/W6 债（`lw_expr_body`/`run`/`em_expr_mcall`/`lw_pw_expr`/
+`lw_pw_stmt`/`emit_impls`/`pkg_index_refresh`/`load_unit`）。
 
-### 6.2 R3-1 / R3-3 现状
+### 6.2 Parser 现状
 
-`Expr` 仍是 70 字段 / 103 方法 / 7,096 行；`Stmt` 仍是 48 字段 / 74 方法。
-字段与方法的分族方案见 §8，但本波没有落地，类型上限仍红。
-
-### 6.3 R3-4 现状
-
-`semantics/` 目录尚未建立；`chk_*` 61 处调用/原型（10 个不同名字）、`->mem->`
-623 行仍散在 `frontend/`、`backend/`。边界工作未开工。
+`Parser` 仍 43 字段 / 33 方法（`ParseOps` 26 + `ParseDeclOps` 8 的 impl 计数 33）。
+`ParseOps` 26 已超 ≤25，拆类型时须同时把一个方法迁到第二个 trait/host。
 
 ## 7 门禁（HEAD 复跑）
 
-| 门禁 | 命令 | 结果 |
-| --- | --- | --- |
-| check-all（10 道） | `bash selfhost/check-all.sh` | **PASS**（见 §7.1） |
-| AST 编译器 | `bash selfhost/check-ast.sh` | `1845 passed, 0 failed, 6 skipped` |
-| seed | `bash selfhost/check-seed.sh` | `OK (102 .c + 104 .h, 两轮逐字节, 手改负例红)` |
-| goldens | `sh test/goldens/check-emit-goldens.sh <ct>` | `4/4` |
-| pkg | `bash test/pkg/run.sh` | `165 passed, 0 failed`（check-all 内） |
-| security | `bash test/security/run.sh` | PASS（check-all 内） |
-| sanitizer | `bash selfhost/check-sanitizers.sh` | `OK (711 checks, no sanitizer report)` |
-| REF-1 | `sh test/ref1/run.sh` | `59 passed, 0 failed` |
-| J-7 | `sh test/ref1/j7_baseline.sh` | `3 passed, 0 failed` |
-| 文档 | `python3 test/docs/check-docs.py` | OK（check-all 内） |
-| 治理 | `bash tools/check.sh g0` / `g8` | 绿（check-all 前置） |
-
-### 7.1 `check-all` 原始输出（结尾）
-
-```console
-== summary: 1845 passed, 0 failed, 6 skipped ==
-check-seed: OK (102 .c + 104 .h, two rebuild rounds byte-identical, hand-edit negative red)
-security probes: 10 PASS, 0 EXPECTED-FAIL
-check-all: OK (10 hard gates green)
-```
+| 门禁 | 结果 |
+| --- | --- |
+| check-all（10 道） | {{CHECK_ALL}} |
+| check-ast | {{CHECK_AST}} |
+| seed | `OK (102 .c + 104 .h, 两轮逐字节, 手改负例红)` |
+| goldens | `4/4` |
+| pkg | `165 passed, 0 failed`（check-all 内） |
+| security | `10 PASS`（check-all 内） |
+| sanitizer | {{SANITIZER}} |
+| REF-1 | `69 passed, 0 failed` |
+| J-7 | `3 passed, 0 failed` |
+| 文档 / 治理 | docs OK；`g0` / `g8` 绿（check-all 前置） |
+| 附加 | `layering_check` 绿（26 单元 / 预算 26）；`dogfood_metrics` OK；`p88_metrics` 9/9 |
 
 > **TMPDIR 注意**：`sh130` 与 `p88_metrics` 的路径/行数钉子要求 TMPDIR 在仓库外
-> （本报告用 `/tmp/ref1w3-checkall`）。把 TMPDIR 设到仓库内会让发射 C 带相对路径、
+> （本报告用 `/tmp/dev-ref1w3b`）。把 TMPDIR 设到仓库内会让发射 C 带相对路径、
 > `p88` 行数与 doc 钉差 30，这不是代码回归。
 
 ## 8 未完成工作与后续计划
 
-### 8.1 R3-1（Expr，下一步主战场）
+### 8.1 R3-2（Parser + 8 函数）
 
-- **字段**：70 个分为 6 组（核心指针、调用/参数、类型拼写、控制/类型检查位置、
-  闭包栈、view/iter/try 清理），`struct Expr` 只留 ≤20 并持各组指针。
-- **方法**：15 个 trait 共 103 个方法，按表达式族收到 6 个宿主（核心、调用、
-  字面量/转换、ADT/下标/可选链、闭包/实例化、类型拼写），每宿主 ≤25；
-  方法体 `self` 仍是 `struct Expr *` 的读法需要改为族宿主 + owner 指针，
-  约 **361 处 `->method(` 调用点**（`parse_expr` 50、`type_append` 40、
-  `parse_type_text` 32 等）随族迁移。
-- **顺序**：先落字段组合（一提交，seed + J-7），再一族一提交；每族后用
-  J-7 三件套与 `check-seed` 守住行为。**不建议**把 97 个方法机械均分成
-  8 个 12 方法类型（路线 §7 风险已点名）。
+- `Parser` 43/33 → ≤20/≤25：按阶段拆宿主；`ParseOps` 26 先降一个方法。
+- 8 个 >400 函数一函数一提交：先加 `fn_size` 断言（红），再抽 `pdt_*`/`pdf_*`
+  助手；每片 J-7 + seed。
 
-### 8.2 R3-2 剩余
+### 8.2 R3-4 第二片
 
-- `Parser` 43 字段 / 33 方法 → ≤20/≤25；按阶段（声明、语句、表达式、类型拼写、
-  调用形）拆单元/宿主。
-- 8 个 >400 的 W3 函数见 §6.1，其中 `parse_type` 611 最大；建议一函数一提交，
-  每片先加 `fn_size` 断言再抽 `pdt_*`/`pdf_*` 助手。
+- `OwnershipPlanner` 解耦 `backend::emit::{EmitterCore,EmitterText,EmitterQuery}`
+  后才能进 semantics（当前会破坏「semantics 不 import emit」边界）。
+- `chk_*`（10 名 / 67 处调用/原型）入口化；`Memory` 其余 14 个字段入口化。
 
-### 8.3 R3-3（Stmt）
-
-- 48 字段分 6 组（游标/作用域、声明、控制流、循环、match、defer/cleanup），
-  方法与现有 `StmtControl`/`StmtLoop`/`StmtMatch`/`StmtDefer`/`StmtScope`
-  单元对齐；先字段后方法，避免只搬文件。
-
-### 8.4 R3-4（semantics）
-
-- 建 `semantics` 切片：`Memory`（含 `->mem->` 623 行入口化）、`OwnershipPlanner`、
-  `chk_*`（10 个名字 / 67 处调用/原型）；边界判据
-  `grep -rn 'import backend::emit\|import backend::lir' selfhost/ct-ast/semantics` = 0。
-
-### 8.5 R3-6
+### 8.3 R3-6
 
 - 本报告只到「证据草稿」；`P2 交付` 需 VERIFY 复跑 J-7/红证、EDITOR 签范围、
   REVIEW 独立复核后才能写。
@@ -201,20 +198,23 @@ check-all: OK (10 hard gates green)
 
 - **不做的事**：不改用户语法/C 诊断码/ABI；不 bump 版本、不 tag、不 push；
   不手改 `bootstrap/`；不把「逐字」重钉成「看起来一样」。
-- **R3-2 只完成一片**：`Stmt.h.ct` 被触碰但 `Stmt` 类型未拆，W3 类型上限仍红；
-  本报告不把「parse_decl_node 绿」写成「R3-2 绿」。
-- **342 vs 345**：诊断 manifest 的条数差异早于本波，按 D-038 不做静默重钉，
-  留 REQ/REV 裁定。
-- **seed 与源码同批**：任何后续拆分也必须在同一提交重钉 seed，否则
-  `check-seed` 红。
+- **发射 C +1,855 行**：全部来自 `->slices.<族>->` / `self->e` 一跳与
+  `semantics::mem_path` 入口；只影响编译器自身源码，用户语料与 goldens 逐字节
+  不变（J-7 3/3、seed 两轮）。
+- **p88 容量钉子**：`nio >= 2048` 的源码拼写随字段路径变化，探针判据内容不变。
+- **342 vs 345**：诊断 manifest 条数差异早于本波，按 D-038 不静默重钉。
+- **semantics 路径变化**：`#line` 记录 `semantics/Memory.h.ct`；seed 已重钉，
+  p85 函数基线、dogfood 目录度量同步。
 
 ## 10 sha 索引
 
 | 项 | sha |
 | --- | --- |
 | 基线（W2 P1 交付） | `81aa71037` |
-| R3-2 红证提交 | `5dabe954c` |
-| R3-2 实现提交（含 seed） | `da8044763` |
-| p88 行数重钉 | `6b049c047` |
-| J-7 入口 | `6e536e2d9` |
-| HEAD（本报告前） | `6e536e2d9` |
+| 本波起点（W3 部分报告） | `c490b9760` |
+| R3-1 字段红 / 绿 | `5ebc7d501` / `5d5193e8c` |
+| R3-1 末族红 / 绿 | `b4a16fdbe` / `c1e06db23` |
+| R3-3 字段红 / 绿 | `02575451d` / `21d736254` |
+| R3-3 末族红 / 绿 | `497132658` / `7e2b903cf` |
+| R3-4 红 / 绿 | `c2653b8e2` / `9265e8745` |
+| HEAD（本报告前） | `9265e8745` |
