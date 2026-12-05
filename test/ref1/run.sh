@@ -472,6 +472,19 @@ section_r41b() {
         --type FnRegistry --type CNameTable
 }
 
+section_r42a() {
+    echo "== R4-2a TModule: stats/files split (53 -> 42 fields) =="
+    # W4 caps types at 15 fields; R4-2a is the first slice, so the `TModule`
+    # cap here is the intermediate 40 (the final <=15 gate is R4-2b).
+    run "TModule stats/files split fixture" \
+        python3 test/ref1/check_tmodule_split.py --slice a
+    run "TModule <=42 fields (R4-2a intermediate)" \
+        python3 tools/module_check.py --limits --fields 42 --type TModule
+    run "TirStats/TirFiles <=15 fields" \
+        python3 tools/module_check.py --limits --fields 15 \
+        --type TirStats --type TirFiles
+}
+
 section_r43() {
     echo "== R4-3 Diag: the error state is a session (two instances) =="
     # R4-3 (roadmap §3 W4): `Diag` stops being an implicit singleton receiver.
@@ -504,6 +517,7 @@ run_section() {
         R3-4) section_r34 ;;
         R4-1) section_r41 ;;
         R4-1b) section_r41b ;;
+        R4-2a) section_r42a ;;
         R4-3) section_r43 ;;
         all)
             section_r11
@@ -525,10 +539,11 @@ run_section() {
             section_r34
             section_r41
             section_r41b
+            section_r42a
             section_r43
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-3]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-3]\n' "$0" >&2
             exit 2
             ;;
     esac
