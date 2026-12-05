@@ -142,4 +142,9 @@
 - 2026-12-04：W0 五项治理物落盘；本工作流只记录 W0 已收口（2026-12-04），W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
 - 2026-12-06：W6 继续（worktree `wt-ref1w6c`，基线 `f95d90c32`）：R6-types 类型口径审计——`kind=row` 按 `types.tsv` 豁免、`--limits` 只约束 value/session/host，超限 49→13；**108 与 284 的口径冲突落 [D-048](../decisions/D-048.md)（proposed，REQ/EDITOR 待裁定）**。R6-cycle 断环：`Verifier` 按 TIR/LIR checkpoint 拆为 `backend/verify/Verifier.h.ct`（tir）与 `backend/lir/LirExpect.h.ct`（lir），8 条环 pin 撤除，`--check --recursive` **1→0 cycle**（109 单元）；D-049 proposed。**G1 交付仍未达成**（`--tree` 红：19 个 module.toml / 旧目录仍在；284 类型；13 项类型超限；21 个函数 >250；R6-2c 与 14 目录迁移未做）。版本仍 1.3.1，不写「收口」，见 [W6c 报告](ref1-w6c-report.md)。
+- 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](../decisions/D-048.md) 与
+  [D-049](../decisions/D-049.md) 记录式签收。D-048 REQ 裁定选 **B**：①`.ct` 单元数 108–109；
+  ②`types.tsv` 284 行如实钉（只降不升棘轮），108 不再当作声明行数；EDITOR 确认 `kind=row`
+  字段与方法一并豁免、`rows` 仍受 `--types` 校验。D-049 EDITOR/REQ 确认按 checkpoint 拆分
+  （`Verifier`→tir、`LirExpect`→lir）不改变 14 模块集合。**G1 交付仍未达成**；版本仍 1.3.1。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
