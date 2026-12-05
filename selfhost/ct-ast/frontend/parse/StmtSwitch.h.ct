@@ -301,7 +301,7 @@ impl StmtSwitch for ct_StmtSwitch {
             tail = s;
         }
         }
-        if (self->e->defer_flush_block(blk, &tail) != 0) {
+        if (self->e->slices.defer->defer_flush_block(blk, &tail) != 0) {
             self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
             jump_pop(self->e, 0);
             self->e->sup->pop_scope();
@@ -314,7 +314,7 @@ impl StmtSwitch for ct_StmtSwitch {
             return -1;
         }
         self->e->sup->pop_scope();
-        (void)self->e->defer_mark_block();
+        (void)self->e->slices.defer->defer_mark_block();
         self->e->slices.defer->ndefer_blocks = self->e->slices.defer->ndefer_blocks - 1;
         return blk;
     }

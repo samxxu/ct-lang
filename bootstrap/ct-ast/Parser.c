@@ -1529,7 +1529,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
     (void)(_self);
     lead = (_self->pending_attr ? (_self->pending_attr - 1) : (-1));
     _self->pending_attr = 0;
-    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "errdefer")) && _self->st->__frontend_parse_stmtdeferops_vptr->errdefer_ahead(_self->st)))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "errdefer")) && _self->st->slices.defer->__frontend_parse_stmtdeferops_vptr->errdefer_ahead(_self->st->slices.defer)))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "errdefer is not allowed here", _self->mem->path);
     }
     func_line = ct_frontend_lex_lex_tokline(_self->lex);
@@ -6703,7 +6703,7 @@ static __attribute__((unused)) int ct_enum_adt_ahead(struct frontend_parse_Parse
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:6018 */
 static __attribute__((unused)) int ct_parser_st_hook(int op, int arg) {
     if (op == 1)     {
-        return frontend_parse_g_parse.st->__frontend_parse_stmtdeferops_vptr->try_attach(frontend_parse_g_parse.st, arg);
+        return frontend_parse_g_parse.st->slices.defer->__frontend_parse_stmtdeferops_vptr->try_attach(frontend_parse_g_parse.st->slices.defer, arg);
     }
     if (op == 2)     {
         return frontend_parse_g_parse.st->slices.match->__frontend_parse_stmtmatch_vptr->parse_match_expr(frontend_parse_g_parse.st->slices.match);

@@ -428,7 +428,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
             tail = s;
         }
     }
-    if (_self->e->__frontend_parse_stmtdeferops_vptr->defer_flush_block(_self->e, blk, (&tail)) != 0)     {
+    if (_self->e->slices.defer->__frontend_parse_stmtdeferops_vptr->defer_flush_block(_self->e->slices.defer, blk, (&tail)) != 0)     {
         _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
         ct_frontend_parse_jump_pop(_self->e, 0);
         _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
@@ -441,7 +441,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
         return (-1);
     }
     _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
-    (void)(_self->e->__frontend_parse_stmtdeferops_vptr->defer_mark_block(_self->e));
+    (void)(_self->e->slices.defer->__frontend_parse_stmtdeferops_vptr->defer_mark_block(_self->e->slices.defer));
     _self->e->slices.defer->ndefer_blocks = (_self->e->slices.defer->ndefer_blocks - 1);
     return blk;
 }

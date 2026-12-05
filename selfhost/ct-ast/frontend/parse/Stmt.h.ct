@@ -1902,7 +1902,7 @@ impl StmtOps for Stmt {
         }
         /* Phase 38: a block's defers run (reverse source order) before its
            implicit `own` releases; both groups keep their own LIFO order. */
-        if (self->defer_flush_block(blk, &tail) != 0) {
+        if (self->slices.defer->defer_flush_block(blk, &tail) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -1936,7 +1936,7 @@ impl StmtOps for Stmt {
             return -1;
         }
         self->sup->pop_scope();
-        (void)self->defer_mark_block();
+        (void)self->slices.defer->defer_mark_block();
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         if (arm_here) {
             int dep = self->slices.match->yield_depth - 1;
@@ -1978,12 +1978,12 @@ impl StmtOps for Stmt {
             return self->ps_static_assert();
         /* Phase 40 R2: errdefer is a conditional defer. It shares the single
            block stack; the on_error marker is on the N_DEFER node. */
-        if (self->errdefer_ahead())
+        if (self->slices.defer->errdefer_ahead())
             return self->ps_errdefer();
         /* Phase 38: `defer { … }` at statement position. The body is parsed as
            an ordinary block; a nested defer or a control transfer inside it is
            rejected here, before any code is emitted. */
-        if (self->defer_ahead())
+        if (self->slices.defer->defer_ahead())
             return self->ps_defer();
         /* `;` is a statement of its own (C's empty statement): it keeps
            `for (...) ;` and `case 1: ;` on the ordinary path and emits nothing */
@@ -2064,13 +2064,13 @@ impl StmtOps for Stmt {
         if (self->is_decl_start()) {
             s = self->parse_decl_node();
             if (s < 0) return -1;
-            if (self->parse_trailing_defer(s) != 0) return -1;
+            if (self->slices.defer->parse_trailing_defer(s) != 0) return -1;
             if (self->sup->expect(";") != 0) return -1;
             return s;
         }
         s = self->parse_expr_stmt_node();
         if (s < 0) return -1;
-        if (self->defer_ahead() || self->errdefer_ahead())
+        if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead())
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a trailing defer needs a single declaration", self->mem->path);
         if (self->sup->expect(";") != 0) return -1;
@@ -2131,9 +2131,9 @@ impl StmtOps for Stmt {
         self->slices.defer->in_defer = 0;
         self->slices.defer->in_errdefer = 0;
         if (body < 0) return -1;
-        if (self->errdefer_own_refs(body) != 0) return -1;
+        if (self->slices.defer->errdefer_own_refs(body) != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = body;
-        if (self->defer_add(s) != 0) return -1;
+        if (self->slices.defer->defer_add(s) != 0) return -1;
         self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks - 1] = 1;
         s = self->sup->new_node(N_EMPTY);
         if (s < 0) return -1;
@@ -2169,7 +2169,7 @@ impl StmtOps for Stmt {
         self->slices.defer->in_defer = 0;
         if (body < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = body;
-        if (self->defer_add(s) != 0) return -1;
+        if (self->slices.defer->defer_add(s) != 0) return -1;
         /* the deferred body runs at an exit, never in sequence */
         s = self->sup->new_node(N_EMPTY);
         if (s < 0) return -1;
@@ -2195,7 +2195,7 @@ impl StmtOps for Stmt {
         s = self->sup->new_node(N_RET);
         if (s < 0) return -1;
         self->sup->lex_next();
-        if (self->err_ahead()) {
+        if (self->slices.defer->err_ahead()) {
             is_err = 1;
             (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
             if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
@@ -2232,8 +2232,8 @@ impl StmtOps for Stmt {
                 s = retire_before_return(self, s, !cond);
                 if (s < 0) return -1;
             }
-            if (self->defer_active_depth() > 0
-                && self->defer_prepend(s, 0, is_err) != 0) return -1;
+            if (self->slices.defer->defer_active_depth() > 0
+                && self->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
             if (is_err) (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern("err");
             if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
             return s;
@@ -2410,7 +2410,7 @@ impl StmtOps for Stmt {
             s = retire_before_return(self, s, !cond);
             if (s < 0) return -1;
         }
-        if (self->defer_active_depth() > 0) {
+        if (self->slices.defer->defer_active_depth() > 0) {
             /* D38-3: the value is evaluated before the defers run, so a
                defer that rewrites a local cannot change what is returned */
             if ((*runtime::arena::arena_node(self->arena, s)).a >= 0 && self->sym->ret_type[0]
@@ -2419,7 +2419,7 @@ impl StmtOps for Stmt {
                 (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(self->sym->ret_type);
                 if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
             }
-            if (self->defer_prepend(s, 0, is_err) != 0) return -1;
+            if (self->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
         }
         if (is_err) (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern("err");
         if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
@@ -2488,7 +2488,7 @@ impl StmtOps for Stmt {
         s = self->sup->new_node(N_BREAK);
         if (s < 0) return -1;
         self->sup->lex_next();
-        if (self->err_ahead()) {
+        if (self->slices.defer->err_ahead()) {
             is_err = 1;
             (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
             if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
@@ -2509,7 +2509,7 @@ impl StmtOps for Stmt {
         if (self->nbreak > 0
             && retire_before_jump(self, s, self->break_base[self->nbreak - 1]) < 0) return -1;
         if (self->nbreak > 0
-            && self->defer_prepend(s, self->slices.defer->defer_break_base[self->nbreak - 1], is_err) != 0) return -1;
+            && self->slices.defer->defer_prepend(s, self->slices.defer->defer_break_base[self->nbreak - 1], is_err) != 0) return -1;
         return s;
     }
 
@@ -2526,7 +2526,7 @@ impl StmtOps for Stmt {
         s = self->sup->new_node(N_CONT);
         if (s < 0) return -1;
         self->sup->lex_next();
-        if (self->err_ahead()) {
+        if (self->slices.defer->err_ahead()) {
             is_err = 1;
             (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
             if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
@@ -2544,7 +2544,7 @@ impl StmtOps for Stmt {
         if (self->ncont > 0
             && retire_before_jump(self, s, self->cont_base[self->ncont - 1]) < 0) return -1;
         if (self->ncont > 0
-            && self->defer_prepend(s, self->slices.defer->defer_cont_base[self->ncont - 1], is_err) != 0) return -1;
+            && self->slices.defer->defer_prepend(s, self->slices.defer->defer_cont_base[self->ncont - 1], is_err) != 0) return -1;
         return s;
     }
 
@@ -2641,7 +2641,7 @@ impl StmtOps for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (self->defer_ahead() || self->errdefer_ahead()) {
+            if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
                 self->sup->pop_scope();
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a trailing defer needs a single declaration", self->mem->path);
@@ -2919,7 +2919,7 @@ impl StmtOps for Stmt {
         }
         (*runtime::arena::arena_node(self->arena, b)).a = s;
         tail = s;
-        if (self->defer_flush_block(b, &tail) != 0) {
+        if (self->slices.defer->defer_flush_block(b, &tail) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -2934,7 +2934,7 @@ impl StmtOps for Stmt {
             return -1;
         }
         self->sup->pop_scope();
-        (void)self->defer_mark_block();
+        (void)self->slices.defer->defer_mark_block();
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         return b;
     }

@@ -2259,7 +2259,7 @@ impl ParseOps for Parser {
         lead = self->pending_attr ? self->pending_attr - 1 : -1;
         self->pending_attr = 0;
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "errdefer")
-            && self->st->errdefer_ahead())
+            && self->st->slices.defer->errdefer_ahead())
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                 "errdefer is not allowed here", self->mem->path);
         func_line = frontend::lex::lex_tokline(self->lex);
@@ -6017,7 +6017,7 @@ static struct MapTable  *g_maps;
    reuses it to snapshot the failure cleanup of a postfix `?` node. */
 static int parser_st_hook(int op, int arg)
 {
-    if (op == 1) return g_parse.st->try_attach(arg);
+    if (op == 1) return g_parse.st->slices.defer->try_attach(arg);
     /* LANG-29 S4 / B5: op 3 is the expression-form lookahead, op 2 the reader. */
     if (op == 2) return g_parse.st->slices.match->parse_match_expr();
     if (op == 3) return g_parse.st->slices.match->expr_match_ahead();

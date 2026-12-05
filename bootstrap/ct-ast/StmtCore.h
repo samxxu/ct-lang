@@ -450,6 +450,7 @@ struct frontend_parse_ct_StmtDefer {
     int ndefer_next_id;
     int defer_break_base[256];
     int defer_cont_base[256];
+    const struct frontend_parse_StmtDeferOps_vtbl *__frontend_parse_stmtdeferops_vptr;
 };
 struct frontend_parse_ct_StmtSlices {
     struct frontend_parse_ct_StmtUninit * uninit;
@@ -476,7 +477,6 @@ struct frontend_parse_Stmt {
     int ncont;
     struct frontend_parse_ct_StmtSlices slices;
     const struct frontend_parse_StmtOps_vtbl *__frontend_parse_stmtops_vptr;
-    const struct frontend_parse_StmtDeferOps_vtbl *__frontend_parse_stmtdeferops_vptr;
 };
 
 #endif

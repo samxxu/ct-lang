@@ -303,7 +303,8 @@ pub struct ct_StmtDefer {
     int  ndefer_next_id;
     int  defer_break_base[256];
     int  defer_cont_base[256];
-}
+} use StmtDeferOps;
+
 
 /* R3-3: the field composition. `Stmt` keeps the cursor and the jump
    boundaries the statement dispatcher itself owns; each family's state
@@ -351,4 +352,4 @@ pub struct Stmt {
     int  ncont;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
-} use StmtOps, StmtDeferOps;
+} use StmtOps;
