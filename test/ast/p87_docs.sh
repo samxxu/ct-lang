@@ -76,12 +76,12 @@ tc_lines=$(git show "$p87_base:selfhost/ct-ast/frontend/type/TypeCheck.h.ct" 2>/
 if [ -z "$expr_lines" ] || [ "$expr_lines" = "0" ]; then
     bad "cannot read Expr.h.ct from baseline $p87_base"
 fi
-if grep -qF "| \`frontend/parse/Expr.h.ct\` | 8710 | $expr_lines |" "$metrics"; then
+if grep -qF "| \`grammar/Expr.h.ct\` | 8710 | $expr_lines |" "$metrics"; then
     ok
 else
     bad "metrics no longer records the current Expr.h.ct line count ($expr_lines)"
 fi
-if grep -qF "| \`frontend/type/TypeCheck.h.ct\` | 1082 | $tc_lines |" "$metrics"; then
+if grep -qF "| \`semantics/TypeCheck.h.ct\` | 1082 | $tc_lines |" "$metrics"; then
     ok
 else
     bad "metrics no longer records the current TypeCheck.h.ct line count ($tc_lines)"

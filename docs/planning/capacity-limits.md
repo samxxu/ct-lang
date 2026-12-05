@@ -3,7 +3,7 @@
 > 中文
 >
 > **状态**：S1a-0 已收口（2026-11-26，C1–C4）。本文只描述当前策略，不再是逐常量清单；
-> 常量的唯一权威是 [`Limits.h.ct`](../../selfhost/ct-ast/frontend/sym/Limits.h.ct)。
+> 常量的唯一权威是 [`Limits.h.ct`](../../selfhost/ct-ast/symbols/Limits.h.ct)。
 > 目标：不再有“固定语言上限 + 越界硬报错”；计数表按需增长，只保留 OOM 保护与深度 / 错误恢复保护。
 
 ## 0 结论
@@ -95,7 +95,7 @@
 
 ## 6 关联
 
-- [`Limits.h.ct`](../../selfhost/ct-ast/frontend/sym/Limits.h.ct)（唯一权威）
+- [`Limits.h.ct`](../../selfhost/ct-ast/symbols/Limits.h.ct)（唯一权威）
 - [`tools/limits_sync.py`](../../tools/limits_sync.py)（镜像校验）
 - [language-spec §7](../language-spec.md)（用户文档）
 - [stable-subset](../stable-subset.md)（冻结面）

@@ -2,13 +2,13 @@
 # Commands and raw outputs; medians over 5 runs on the same host.
 
 ## 1. source lines (wc -l)
-$ for f in selfhost/ct-ast/frontend/lex/Lexer.h.ct ...; do git show 1e2c30f7:$f | wc -l; wc -l $f; done
-selfhost/ct-ast/frontend/lex/Lexer.h.ct                    baseline 391 current 458
-selfhost/ct-ast/frontend/parse/Expr.h.ct                   baseline 8703 current 8710
-selfhost/ct-ast/frontend/parse/Parser.h.ct                 baseline 4785 current 4795
-selfhost/ct-ast/frontend/parse/Stmt.h.ct                   baseline 5055 current 5056
-selfhost/ct-ast/frontend/parse/MapBuild.h.ct               baseline 897 current 897
-selfhost/ct-ast/frontend/parse/ParseSupport.h.ct           baseline 759 current 759
+$ for f in selfhost/ct-ast/lex/Lexer.h.ct ...; do git show 1e2c30f7:$f | wc -l; wc -l $f; done
+selfhost/ct-ast/lex/Lexer.h.ct                    baseline 391 current 458
+selfhost/ct-ast/grammar/Expr.h.ct                   baseline 8703 current 8710
+selfhost/ct-ast/grammar/Parser.h.ct                 baseline 4785 current 4795
+selfhost/ct-ast/grammar/Stmt.h.ct                   baseline 5055 current 5056
+selfhost/ct-ast/grammar/MapBuild.h.ct               baseline 897 current 897
+selfhost/ct-ast/grammar/ParseSupport.h.ct           baseline 759 current 759
 selfhost/ct-ast/frontend/module/Module.h.ct                baseline 2934 current 2939
 
 ## 2. emitted C lines (compiler self-build, *.c + *.h)

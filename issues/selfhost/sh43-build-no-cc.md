@@ -5,7 +5,7 @@
 | 模块 | selfhost（CLI / 工具链） |
 | 严重度 | Info（已文档化的行为，属工具缺口而非缺陷；是否补能力需维护者决定） |
 | 锚点 | commit `61e35e4`（`v0.16.1`，2026-11-01） |
-| 文件 | [README.md](../../README.md)（`ct build` 条目）、[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct) |
+| 文件 | [README.md](../../README.md)（`ct build` 条目）、[Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct) |
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-22，REV：Phase 17.6 已落地，`21a8da08`；HEAD `38cd4ae4` 重建 ct-ast v0.88.2 复跑，默认产出可执行文件，`--emit-c` 在 `CC=/nonexistent/cc` 下仍 rc=0） |
 

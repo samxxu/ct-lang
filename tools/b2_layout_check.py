@@ -40,10 +40,10 @@ import sys
 import tempfile
 
 CT = os.path.join("selfhost", "ct-ast")
-DIAG_DIR = os.path.join(CT, "tool", "diag")
-DRIVER_DIR = os.path.join(CT, "tool", "driver")
-PARSE_DIR = os.path.join(CT, "frontend", "parse")
-TYPE_DIR = os.path.join(CT, "frontend", "type")
+DIAG_DIR = os.path.join(CT, "diag")
+DRIVER_DIR = os.path.join(CT, "cli")
+PARSE_DIR = os.path.join(CT, "grammar")
+TYPE_DIR = os.path.join(CT, "semantics")
 
 # scope -> {units: unit -> (main type, allowed scope-local imports),
 #           owner: function -> unit,      s10: finished S10 slice or None}
@@ -407,7 +407,7 @@ def selftest():
         elif kind == "reverse_import":
             base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
             with open(base, "a", encoding="utf-8") as fh:
-                fh.write("\nimport tool::diag::Diag;\n")
+                fh.write("\nimport diag::Diag;\n")
         elif kind == "parse_vec":
             ps = os.path.join(root, PARSE_DIR, "ParseSupport.h.ct")
             with open(ps, "a", encoding="utf-8") as fh:

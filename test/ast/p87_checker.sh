@@ -25,7 +25,7 @@ fail=0
 ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p87checker: $1" >&2; }
 
-tc=selfhost/ct-ast/frontend/type/TypeInfer.h.ct
+tc=selfhost/ct-ast/semantics/TypeInfer.h.ct
 if [ ! -f "$tc" ]; then
     echo "FAIL p87checker: $tc is missing" >&2
     exit 1
@@ -41,7 +41,7 @@ if not m:
     print("the expr_type definition is missing", file=sys.stderr)
     sys.exit(1)
 body = m.group(1)
-body = re.sub(r'\(\*runtime::arena::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
+body = re.sub(r'\(\*ast::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
 if body.count("self->arena->nodes[n].kind") != 1:
     problems.append("the dispatch must read nodes[n].kind exactly once, found %d"
                     % body.count("self->arena->nodes[n].kind"))

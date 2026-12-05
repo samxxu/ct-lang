@@ -34,7 +34,7 @@
 ```console
 $ python3 tools/module_check.py --types --expect 284
 module_check: types.tsv: 284 row(s)   # rc=0
-$ awk -F'\t' '!/^#/{print $3}' selfhost/ct-ast/types.tsv | sort | uniq -c
+$ awk -F'\t' '!/^#/{print $3}' selfhost/types.tsv | sort | uniq -c
  268 row
   10 host
    5 session

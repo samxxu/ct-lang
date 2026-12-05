@@ -49,22 +49,22 @@ LEGACY = ["frontend", "backend", "runtime", "tool"]
 
 # namespace prefix -> new prefix (ordered longest first by use of plain str)
 NS = {
-    "frontend::parse::": "grammar::",
-    "frontend::lex::": "lex::",
-    "frontend::sym::": "symbols::",
-    "frontend::type::": "semantics::",
-    "frontend::module::": "program::",
-    "backend::tir::": "tir::",
-    "backend::verify::": "tir::",
-    "backend::lir::": "lir::",
-    "backend::emit::": "emit::",
-    "runtime::arena::": "ast::",
-    "runtime::text::": "source::",
-    "tool::sh::": "source::",
-    "tool::cache::": "build::",
-    "tool::diag::": "diag::",
-    "tool::driver::": "cli::",
-    "tool::pkg::": "pkg::",
+    "grammar::": "grammar::",
+    "lex::": "lex::",
+    "symbols::": "symbols::",
+    "semantics::": "semantics::",
+    "program::": "program::",
+    "tir::": "tir::",
+    "tir::": "tir::",
+    "lir::": "lir::",
+    "emit::": "emit::",
+    "ast::": "ast::",
+    "source::": "source::",
+    "source::": "source::",
+    "build::": "build::",
+    "diag::": "diag::",
+    "cli::": "cli::",
+    "pkg::": "pkg::",
 }
 
 # relative path in tests/tools -> new relative path (same order)
@@ -203,6 +203,11 @@ def main():
         old_cfg[d] = parse_toml(p)
     merged = {t: {"types": [], "exports": [], "deps": [], "rows": []}
               for t in TARGETS}
+    root_cfg_path = os.path.join(CT, "module.toml")
+    if os.path.isfile(root_cfg_path):
+        root_cfg = parse_toml(root_cfg_path)
+        for k in ("types", "exports", "deps", "rows"):
+            merged["cli"][k].extend(root_cfg.get(k, []))
     for d, cfg in old_cfg.items():
         t = DIRS[d]
         for k in ("types", "exports", "deps", "rows"):

@@ -1,0 +1,6 @@
+# REF-1 W6d: one module directory, one declaration (D-040 D2).
+module = "diag"
+owns = ["Diag.h.ct", "DiagRegistry.h.ct"]
+types = ["Diag", "DiagCodeRow", "DiagRegistry", "DiagWarnCodeRow", "Warn"]
+exports = ["DiagRegistry"]
+deps = ["source"]

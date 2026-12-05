@@ -8,7 +8,7 @@
 | 优先级 | **P2（v1.2 本迭代；2026-12-01 改判）** |
 | 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
-| 文件 | [EmitShell.h.ct](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct)、[ParseSupport.h.ct](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct)、[Symbols.h.ct](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct) |
+| 文件 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/EmitShell.h.ct)、[ParseSupport.h.ct](../../selfhost/ct-ast/grammar/ParseSupport.h.ct)、[Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct) |
 | 任务卡 | [F19a](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19a；2026-12-01 改判 v1.2 本迭代） |
 | 报告项 | [§6.2](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
 | 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
@@ -100,13 +100,13 @@ emit 层未转义/未消歧；mangle 只做分隔符替换；无保留名诊断�
 
 ### 可执行步骤
 
-1. **保留名硬错（6 个 GNU 拼写）**：在 `[ParseSupport.h.ct:277-280](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L277-L280)` 的 `bad[]` 加入 `__attribute__`、`__asm__`、`__typeof__`、`__inline__`、`__restrict`、`__volatile__`；在**所有声明名引入点**调用 `name_c_reserved`：函数名、全局/局部变量、参数名、struct 字段名、tag、typedef、trait。现有 `Parser.h.ct:2294`、`Parser.h.ct:2396`、`Stmt.h.ct:2741` 只是下限。**不改属性语法**，`test/ast/54_attribute` 与 `#ct-raw` 必须继续绿。
+1. **保留名硬错（6 个 GNU 拼写）**：在 `[ParseSupport.h.ct:277-280](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L277-L280)` 的 `bad[]` 加入 `__attribute__`、`__asm__`、`__typeof__`、`__inline__`、`__restrict`、`__volatile__`；在**所有声明名引入点**调用 `name_c_reserved`：函数名、全局/局部变量、参数名、struct 字段名、tag、typedef、trait。现有 `Parser.h.ct:2294`、`Parser.h.ct:2396`、`Stmt.h.ct:2741` 只是下限。**不改属性语法**，`test/ast/54_attribute` 与 `#ct-raw` 必须继续绿。
 2. **保留族 warning**：新增 `W-NAME-002`，对 `__*` / `_[A-Z]*` 但不在 6 个硬错表中的声明名给 warning；`__ct_` 仍为硬错。全族硬错需要 ADR 扩封闭清单，本迭代不升。
 3. **登记结构**：在 build 级上下文（`Driver`/`Module`，不能只放 per-unit `SymbolTable`）增加 `CNameRow { const char *cname; const char *src; const char *file; int line; int space; int linkage; int unit; }` 与开放寻址索引，仿 `tindex` 增长；`ct build`/`ct check` 起始 reset。`space` 区分 tag 与 ordinary；`linkage` 区分 `static` 与外部；`unit` 记录来源单元。**增量构建**命中缓存时，必须从缓存元数据恢复全部 unit 的声明清单，或在 emit 前对全部 unit 做一次审计；只登记本次解析的 unit 会漏掉“新 unit + 缓存 unit”的碰撞。
 4. **源名**：Parser 目前只有 `ns`（`a_b_`）；增加 `ns_src`（`a::b`）并在进入/退出 namespace 时同步，登记时把 `ns_src + name` 作为 `src`，不要从 `cname` 反解。
-5. **登记点**：在算出 qname 后、写入符号表前调用 `cname_claim()`：`[ParseSupport.h.ct:821 add_func](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L821)`、`[Symbols.h.ct:1615 declare_global](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1615)`、`[Symbols.h.ct:1680 declare_const](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1680)`，以及 `Parser.h.ct:3477/3736/4158/4213` 的 struct/union/enum tag、typedef、trait 分支。必须在 `add_func` 按 C 名合并行之前登记，否则同单元碰撞会被符号表吞掉。
+5. **登记点**：在算出 qname 后、写入符号表前调用 `cname_claim()`：`[ParseSupport.h.ct:821 add_func](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L821)`、`[Symbols.h.ct:1615 declare_global](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1615)`、`[Symbols.h.ct:1680 declare_const](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1680)`，以及 `Parser.h.ct:3477/3736/4158/4213` 的 struct/union/enum tag、typedef、trait 分支。必须在 `add_func` 按 C 名合并行之前登记，否则同单元碰撞会被符号表吞掉。
 6. **冲突策略**：同单元同 `cname` 但 `src` 不同 → `E-PARSE-022`；跨单元双方外部链接 → `E-PARSE-022`；同源重复声明/re-export 放行；跨单元至少一方 `static` 放行；tag 与 ordinary 不同 space 放行。错误消息同时给出两个源名、共同 C 名与首处位置，例如：`'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at b2_root.ct:1); rename one`。
-7. **码表**：`[Diag.h.ct:58](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L58)` 增加 `E-PARSE-022` 与 `W-NAME-002` 的固定短语映射；同步 `docs/diagnostics/codes.md`、`codes.en.md`。
+7. **码表**：`[Diag.h.ct:58](../../selfhost/ct-ast/diag/Diag.h.ct#L58)` 增加 `E-PARSE-022` 与 `W-NAME-002` 的固定短语映射；同步 `docs/diagnostics/codes.md`、`codes.en.md`。
 8. **实现顺序**：第 1 步（6 个硬错）可独立先行；第 2 步 warning 与 3–7 的登记分开测试。每步都必须 `gen-seed.sh` 重生并过 `check-seed.sh`。
 
 ### 验收

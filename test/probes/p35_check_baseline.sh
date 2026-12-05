@@ -161,7 +161,7 @@ EOF
     printf '#   $ ct check test/probes/fixtures/p35_iface_mismatch.ct\n'
     printf "#   test/probes/fixtures/p35_iface_mismatch.ct:1:1: error: 'sh' is an interface value of a different trait\n"
     printf '#\n# source anchors:\n'
-    (cd "$root" && grep -n "interface type mismatch" selfhost/ct-ast/frontend/type/TypeCheck.h.ct)
+    (cd "$root" && grep -n "interface type mismatch" selfhost/ct-ast/semantics/TypeCheck.h.ct)
     (cd "$root" && grep -n "is an interface value of a different trait" \
         selfhost/l1/ctc.ct selfhost/l2/core.ct | head -4)
 } >"$old"

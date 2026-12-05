@@ -31,7 +31,7 @@ CAP = 250
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 CT = os.path.join(ROOT, "selfhost", "ct-ast")
 SEM = os.path.join(CT, "semantics", "OwnershipPlanner.h.ct")
-LIR = os.path.join(CT, "backend", "lir", "LowerTypes.h.ct")
+LIR = os.path.join(CT, "lir", "LowerTypes.h.ct")
 
 ARMS = ["OWN_PK_OTHER", "OWN_PK_CAST", "OWN_PK_TERN", "OWN_PK_COMMA",
         "OWN_PK_NAME_MOVE", "OWN_PK_NAME_UNTRACKED", "OWN_PK_NAME_UNSAFE",

@@ -35,9 +35,9 @@ $ ct build u.ct -I . -o u
 ## 2 根因
 
 1. 规范说“同一实例只有一份定义，由**模板所在单元**发布到生成头”（[§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29)）。`Vec<Foo>` 的模板在 `lib/core`，`Foo` 只在消费方 `x.h.ct`，模板单元无法知道 `Foo`，实例只能落到消费方 `.c`。
-2. 发射器按“首次提及”发实例布局（[Emitter.h.ct:615-619](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L615-L619)）；导出头的类型 pass 只发结构体字段类型，不触发实例定义，首次提及实际发生在 `.c`。
-3. 头文件只按 `LModulePlan` 的 `LPS_STRUCTFWD` 行发前向声明（[EmitHeader.h.ct:179-196](../../selfhost/ct-ast/backend/emit/EmitHeader.h.ct#L179-L196)），前向声明不足以支撑按值字段。
-4. `inst_visible_in_unit` / `host_hidden` 把“看不到实例定义”的单元胶体退化为空（[EmitDecl.h.ct:981-1040](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L981-L1040)），所以即使补头文件，也要同步修可见性判定。
+2. 发射器按“首次提及”发实例布局（[Emitter.h.ct:615-619](../../selfhost/ct-ast/emit/Emitter.h.ct#L615-L619)）；导出头的类型 pass 只发结构体字段类型，不触发实例定义，首次提及实际发生在 `.c`。
+3. 头文件只按 `LModulePlan` 的 `LPS_STRUCTFWD` 行发前向声明（[EmitHeader.h.ct:179-196](../../selfhost/ct-ast/emit/EmitHeader.h.ct#L179-L196)），前向声明不足以支撑按值字段。
+4. `inst_visible_in_unit` / `host_hidden` 把“看不到实例定义”的单元胶体退化为空（[EmitDecl.h.ct:981-1040](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L981-L1040)），所以即使补头文件，也要同步修可见性判定。
 
 ## 2.1 状态纠正（2026-12-02）
 
@@ -68,7 +68,7 @@ $ ct build u.ct -I . -o u
 - 仅对 S1 判为「完整布局」的类型，在头内首次提及前发完整布局与依赖闭包。
 - 顺序固定：元素 struct 定义 → 内层实例 → `MapEntry` → `Map` → 外层实例 → 使用它的导出 struct。
 - 覆盖 `Vec<String>`、`Vec<UserStruct>`、`Map<String,UserStruct>`、`Map<String,UserStruct *>`、`MapEntry`、嵌套实例（`Vec<Vec<Foo>>`）；指针字段只需 tag。
-- 复用 `inst_emit_one` / `inst_layout_closure` / `inst_visible_in_unit`（[EmitDecl.h.ct:1781](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1781)、[:1839](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1839)、[:1867](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1867)）。
+- 复用 `inst_emit_one` / `inst_layout_closure` / `inst_visible_in_unit`（[EmitDecl.h.ct:1781](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L1781)、[:1839](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L1839)、[:1867](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L1867)）。
 
 ### S3 不透明类的头形态与双视图删除
 

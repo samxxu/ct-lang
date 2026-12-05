@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 发射器） |
 | 严重度 | Medium（既有可编译输入变为不可编译产物，退出码仍为 0） |
 | 锚点 | commit `8b047f5`（2026-11-01）+ 工作树在途改动 |
-| 文件 | [backend/emit/Emitter.h.ct:1935-1980](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1935-L1980)（`N_DELETE` 的两条释放路径） |
+| 文件 | [backend/emit/Emitter.h.ct:1935-1980](../../selfhost/ct-ast/emit/Emitter.h.ct#L1935-L1980)（`N_DELETE` 的两条释放路径） |
 | 状态 | verified |
 | 处置证据 | 已修（2026-11-01）：`Emitter.h.ct` 的 `N_DELETE` 只在实参可赋值时追加 ` = 0; `，否则生成 `if (e) { …; }`；门禁正例 `bw_delete.ct` |
 
@@ -50,7 +50,7 @@ g1.c:10:37: error: expression is not assignable
 ## 建议
 
 只在实参可赋值时置空——`N_VAR` / `N_MEMBER` / `N_ARROW` / `N_INDEX` / `N_DEREF` 五种
-（`parse_stmt` 的赋值目标判定已在 [:1431](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L1431) 列过同一张清单，
+（`parse_stmt` 的赋值目标判定已在 [:1431](../../selfhost/ct-ast/grammar/Stmt.h.ct#L1431) 列过同一张清单，
 可直接复用）；其它形态维持 `if (e) free(e);`。
 
 顺带评估：置空会**再求值一次**实参，若实参含副作用（`delete pop();`）语义已变，这条也建议一并处理。

@@ -211,7 +211,7 @@ check-install: OK (seed-built ct, clean copy, version 1.2.6)   # 28 ok, 0 FAIL
        nodecap=4096 cap=8192 ... nodecap=65536 cap=131072
 ```
 
-首次 `cap=4096`（`MAX_NODES/64`，[Arena.h.ct:251](../../selfhost/ct-ast/runtime/arena/Arena.h.ct#L251)），
+首次 `cap=4096`（`MAX_NODES/64`，[Arena.h.ct:251](../../selfhost/ct-ast/ast/Arena.h.ct#L251)），
 50k 共 6 次 `grow_nodes`（4096→8192→16384→32768→65536→131072），与卡片 §7.2/§7.3 一致。
 
 ### 7.3 50k 不回归

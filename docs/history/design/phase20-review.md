@@ -94,7 +94,7 @@ cc -std=c99 out/main.c out/Thing.c out/Thing.c -o app     ← 同一文件编译
 
 ### F2 命名空间单元无法 `use` 跨单元 trait
 
-**位置**：[Parser.h.ct:496](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Parser.h.ct#L496) 的导入绑定与
+**位置**：[Parser.h.ct:496](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Parser.h.ct#L496) 的导入绑定与
 `use` 的 trait 查找。
 
 **事实**（P-E / P-F）：同一份代码，
@@ -112,7 +112,7 @@ cc -std=c99 out/main.c out/Thing.c out/Thing.c -o app     ← 同一文件编译
 
 ### F3 单文件程序 + `pub trait` + `impl` 生成不可编译的 C
 
-**位置**：[Emitter.h.ct:1089](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct#L1089)
+**位置**：[Emitter.h.ct:1089](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct#L1089)
 `emit_vtable_fwd` 在单单元（`emit_program`）路径下的调用。
 
 **事实**（P-C / P-D）：`pub trait P` + `impl P for S` 在 `ct build x.ct`（整个程序一个单元）下，
@@ -128,7 +128,7 @@ cc -std=c99 out/main.c out/Thing.c out/Thing.c -o app     ← 同一文件编译
 
 ### F4 类型宿主歧义没有逃生口
 
-**位置**：[Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct) 的类型宿主派发
+**位置**：[Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct) 的类型宿主派发
 （`aux == 6` 分支）与 `map_visible`。
 
 **事实**（P-G / P-J）：两个包都把 `len` 绑到 `char *` 时，唯一可用的写法 `s.len()`
@@ -173,7 +173,7 @@ cc -std=c99 out/main.c out/Thing.c out/Thing.c -o app     ← 同一文件编译
 
 ### F6 `ct build` 不读 `ct.pkg` / `ct.lock`，`requires` 只警告
 
-**位置**：[Pkg.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/tool/pkg/Pkg.h.ct) 的 `install_main`；
+**位置**：[Pkg.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/pkg/Pkg.h.ct) 的 `install_main`；
 [Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct) 的 `build_main`。
 
 **事实**：`ct build` 只认 `-I` / `--cflags` / `--ldflags`，**从不打开 `ct.pkg` 或 `vendor/ct.lock`**。
@@ -196,9 +196,9 @@ ct build -I vendor/std --cflags "-I vendor/zlib/zlib" --ldflags "-lz" <all *.ct>
 
 ### F7 `.m.ct` 除了 trait + recipe 什么都声明不了
 
-**位置**：[Parser.h.ct:795](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Parser.h.ct#L795)。
+**位置**：[Parser.h.ct:795](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Parser.h.ct#L795)。
 
-**事实**（P-M）：`#ct-raw` 在 `.m.ct` 里被拒（[Parser.h.ct:797](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Parser.h.ct#L797)），
+**事实**（P-M）：`#ct-raw` 在 `.m.ct` 里被拒（[Parser.h.ct:797](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Parser.h.ct#L797)），
 `pub struct`、`pub fn` 同样被拒。所以映射单元只能放「trait + 绑定」，
 任何需要类型或函数体的映射都必须拆成 `.h.ct` + `.m.ct`（+ 可选 `.shim.h` / `.shim.c`）。
 
@@ -230,7 +230,7 @@ SH-58 判「有意边界」是对的；但理由要写对：不是「团队保�
 ### F9 `.h.ct` 能出口 `pub fn`，std 的全 shim 政策是自限
 
 探针 P-B：`.h.ct` 里的 `pub fn` 有原型、有 mangle、跨单元可调用、可运行
-（[Emitter.h.ct:971](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct#L971) 无条件为 `pub` 函数写原型）。
+（[Emitter.h.ct:971](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct#L971) 无条件为 `pub` 函数写原型）。
 所以「`.h.ct` 不能出口函数」是**错误前提**，清单第 3 条不成立。
 
 但 std 现在的政策（映射模块 = `.m.ct` + `.shim.h`，绝不出口函数）**不是纯损失**：
@@ -278,7 +278,7 @@ SH-58 判「有意边界」是对的；但理由要写对：不是「团队保�
 
 ### F14 包管理器容量上限
 
-`MAX_PKG_DEPS 16`、`MAX_PKG_DEPTH 8`（[Pkg.h.ct:24/27](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/tool/pkg/Pkg.h.ct#L24)）。
+`MAX_PKG_DEPS 16`、`MAX_PKG_DEPTH 8`（[Pkg.h.ct:24/27](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/pkg/Pkg.h.ct#L24)）。
 16 个直接依赖对上层应用偏紧，且超限时的报错是否可诊断需要确认。不建议在 Phase 20 调，
 但要在文档里写成已知上限，避免作者撞上后以为是 bug。
 

@@ -55,7 +55,7 @@
 
 ## 4 实现落点
 
-- [Emitter.h.ct](../../selfhost/ct-ast/backend/emit/Emitter.h.ct) `hoist_scan`：接收者链收集时
+- [Emitter.h.ct](../../selfhost/ct-ast/emit/Emitter.h.ct) `hoist_scan`：接收者链收集时
   对 `N_MCALL` 增加「静态类型可物化」判定；不可物化的 hop 不入链，错误仍由既有形态检查给出。
 - 同文件 `em_expr_mcall`：接收者种类白名单接受**已物化**（`text3` 非空）的 `N_MCALL`；
   未物化的 `N_MCALL` 仍按原诊断硬错。

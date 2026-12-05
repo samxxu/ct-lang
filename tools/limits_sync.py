@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """limits_sync.py - one authority for the ct-ast capacity caps (SH-94).
 
-`selfhost/ct-ast/frontend/sym/Limits.h.ct` is the only place a cap value is
+`selfhost/ct-ast/symbols/Limits.h.ct` is the only place a cap value is
 chosen. The other `.h.ct` units still have to spell the macro themselves:
 ct macros do not cross a translation unit (each `.h.ct` becomes its own `.c`,
 and the generated header carries types only), so a cap used in N units needs N
@@ -37,7 +37,7 @@ import shutil
 import sys
 import tempfile
 
-AUTHORITY = os.path.join("selfhost", "ct-ast", "frontend", "sym", "Limits.h.ct")
+AUTHORITY = os.path.join("selfhost", "ct-ast", "symbols", "Limits.h.ct")
 SCAN_ROOT = os.path.join("selfhost", "ct-ast")
 CAP = re.compile(r"^#define\s+(MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+([0-9]+)\s*(?:/\*.*\*/)?\s*$")
 CAP_LINE = re.compile(r"^(?P<pre>#define\s+(?P<name>MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+)(?P<val>[0-9]+)(?P<post>\s*(?:/\*.*\*/)?\s*)$")
@@ -164,17 +164,17 @@ def selftest():
     root = tempfile.mkdtemp(prefix="limits-sync.")
     try:
         os.makedirs(os.path.join(root, os.path.dirname(AUTHORITY)))
-        os.makedirs(os.path.join(root, SCAN_ROOT, "frontend", "parse"))
+        os.makedirs(os.path.join(root, SCAN_ROOT, "grammar"))
         auth = os.path.join(root, AUTHORITY)
         with open(auth, "w", encoding="utf-8") as fh:
             fh.write("#define MAX_TEST 16\n#define MAX_OTHER 64\n#define CAP_LIMIT 65536\n")
-        unit = os.path.join(root, SCAN_ROOT, "frontend", "parse", "A.h.ct")
+        unit = os.path.join(root, SCAN_ROOT, "grammar", "A.h.ct")
         with open(unit, "w", encoding="utf-8") as fh:
             fh.write("#define MAX_TEST    16\n#define MAX_OTHER   64\n"
                      "#define CAP_LIMIT   65536\n"
                      "static int a_test = MAX_TEST + MAX_OTHER;\n"
                      "static int a_cap = CAP_LIMIT;\n")
-        other = os.path.join(root, SCAN_ROOT, "frontend", "parse", "B.h.ct")
+        other = os.path.join(root, SCAN_ROOT, "grammar", "B.h.ct")
         with open(other, "w", encoding="utf-8") as fh:
             fh.write("#define MAX_TEST   16\n#define CAP_LIMIT 65536\n"
                      "static int b_test = MAX_TEST;\n"

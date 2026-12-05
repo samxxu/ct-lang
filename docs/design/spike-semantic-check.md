@@ -30,12 +30,12 @@ CLI 探针：`ct --help` 只有 `compile` 形态，**没有 `check` 模式**。
 
 ## 3. 已有覆盖（不需要重做）
 
-- 方法存在性：[Emitter.h.ct:2693](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2693)（`no method '%s' for type '%s'`）。
-- impl ↔ trait 签名不匹配：[Parser.h.ct:2056](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2056)，经 [Diag.h.ct:192](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L192) 打印。
-- 字段存在性：[Expr.h.ct:1438](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1438)。
-- `impl` 完整性：[Parser.h.ct:2123](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2123)。
-- map 绑定参数个数：[MapBuild.h.ct:735](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L735)。
-- **数据已在**：`Fn.ptype[16][160]` / `nparams`（[Symbols.h.ct:40-45](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L40-L45)）、`MethodSig.ptype[16][160]` / `nparams`（[:96-98](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L96-L98)）、实参链 [Expr.h.ct:1162-1167](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1162-L1167) / [:1260-1263](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1260-L1263)。
+- 方法存在性：[Emitter.h.ct:2693](../../selfhost/ct-ast/emit/Emitter.h.ct#L2693)（`no method '%s' for type '%s'`）。
+- impl ↔ trait 签名不匹配：[Parser.h.ct:2056](../../selfhost/ct-ast/grammar/Parser.h.ct#L2056)，经 [Diag.h.ct:192](../../selfhost/ct-ast/diag/Diag.h.ct#L192) 打印。
+- 字段存在性：[Expr.h.ct:1438](../../selfhost/ct-ast/grammar/Expr.h.ct#L1438)。
+- `impl` 完整性：[Parser.h.ct:2123](../../selfhost/ct-ast/grammar/Parser.h.ct#L2123)。
+- map 绑定参数个数：[MapBuild.h.ct:735](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L735)。
+- **数据已在**：`Fn.ptype[16][160]` / `nparams`（[Symbols.h.ct:40-45](../../selfhost/ct-ast/symbols/Symbols.h.ct#L40-L45)）、`MethodSig.ptype[16][160]` / `nparams`（[:96-98](../../selfhost/ct-ast/symbols/Symbols.h.ct#L96-L98)）、实参链 [Expr.h.ct:1162-1167](../../selfhost/ct-ast/grammar/Expr.h.ct#L1162-L1167) / [:1260-1263](../../selfhost/ct-ast/grammar/Expr.h.ct#L1260-L1263)。
 
 ## 4. 缺口
 

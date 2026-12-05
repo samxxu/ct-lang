@@ -39,20 +39,20 @@ gt0()  { # gt0 <regexp> <paths> <what>
 }
 
 src='selfhost/ct-ast'
-lex="$src/frontend/lex/Lexer.h.ct"
-cons="$src/frontend/lex $src/frontend/parse $src/build $src/program $src/frontend/sym $src/frontend/type"
+lex="$src/lex/Lexer.h.ct"
+cons="$src/lex $src/grammar $src/build $src/program $src/symbols $src/semantics"
 # R2-3: the boundary itself is now the free function `lex_tok_cstr` in
 # Lexer.h.ct; the "never store / never return" rules judge consumers, so the
 # lexer unit is excluded from those two checks.
-cons2="$src/frontend/parse $src/build $src/program $src/frontend/sym $src/frontend/type"
+cons2="$src/grammar $src/build $src/program $src/symbols $src/semantics"
 
 # ---- 1) no token text buffer / NUL-dependent call remains ------------------
 eq0 'toktext' "$src" "the old toktext buffer is still referenced"
 eq0 'strcmp\(self->lex->tok' "$cons" "strcmp on the current token"
 eq0 'strncmp\(self->lex->tok' "$cons" "strncmp on the current token"
 eq0 'strlen\(self->lex->tok' "$cons" "strlen on the current token"
-eq0 'strdup\(' "$src/frontend" "strdup in the token path"
-eq0 'strcpy\(|strcat\(' "$src/frontend/lex" "strcpy/strcat in the lexer"
+eq0 'strdup\(' "$src" "strdup in the token path"
+eq0 'strcpy\(|strcat\(' "$src/lex" "strcpy/strcat in the lexer"
 # a `%s` over a view is exactly the over-read this task removes
 eq0 '%s[^;]*tokstr' "$cons" "a %s format over a token view"
 eq0 '(^|[^A-Za-z_])printf\([^;]*(tokstr|tok_cstr)' "$cons" "printf of a token view"

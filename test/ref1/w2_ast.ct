@@ -1,31 +1,31 @@
 /* REF-1 W2 R2-4 fixture: the node pool is reached through the entry.
    `arena_node` is the pointer view (out of range -> 0); `NodeRef` is the
    index+kind value view. Two nodes are allocated and both views are checked. */
-import runtime::arena::Arena;
-import runtime::arena::NodeRef;
+import ast::Arena;
+import ast::NodeRef;
 
 static int one(void)
 {
-    struct Arena *a = runtime::arena::arena_get();
+    struct Arena *a = ast::arena_get();
     int n;
     int m;
     int bad = 0;
 
-    runtime::arena::arena_reset(a);
-    n = runtime::arena::arena_alloc(a, 1, 7);
-    m = runtime::arena::arena_alloc(a, 2, 8);
+    ast::arena_reset(a);
+    n = ast::arena_alloc(a, 1, 7);
+    m = ast::arena_alloc(a, 2, 8);
     if (n < 0 || m < 0) return 1;
-    if (runtime::arena::arena_node(a, n) == 0) bad++;
-    if (runtime::arena::arena_node(a, n)->kind != 1) bad++;
-    if (runtime::arena::arena_node(a, m)->kind != 2) bad++;
-    if (runtime::arena::arena_node(a, n)->line != 7) bad++;
-    if (runtime::arena::arena_node(a, m)->line != 8) bad++;
-    if (runtime::arena::noderef_index(runtime::arena::noderef_new(a, m)) != m) bad++;
-    if (runtime::arena::noderef_kind(runtime::arena::noderef_new(a, m)) != 2) bad++;
-    if (runtime::arena::arena_node(a, -1) != 0) bad++;
-    if (runtime::arena::arena_node(a, 1 << 20) != 0) bad++;
-    if (runtime::arena::noderef_kind(runtime::arena::noderef_new(a, 1 << 20)) != -1) bad++;
-    runtime::arena::arena_reset(a);
+    if (ast::arena_node(a, n) == 0) bad++;
+    if (ast::arena_node(a, n)->kind != 1) bad++;
+    if (ast::arena_node(a, m)->kind != 2) bad++;
+    if (ast::arena_node(a, n)->line != 7) bad++;
+    if (ast::arena_node(a, m)->line != 8) bad++;
+    if (ast::noderef_index(ast::noderef_new(a, m)) != m) bad++;
+    if (ast::noderef_kind(ast::noderef_new(a, m)) != 2) bad++;
+    if (ast::arena_node(a, -1) != 0) bad++;
+    if (ast::arena_node(a, 1 << 20) != 0) bad++;
+    if (ast::noderef_kind(ast::noderef_new(a, 1 << 20)) != -1) bad++;
+    ast::arena_reset(a);
     return bad;
 }
 

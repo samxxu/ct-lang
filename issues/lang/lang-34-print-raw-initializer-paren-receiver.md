@@ -36,9 +36,9 @@ f10_paren.c:771:25: error: member reference base type 'char[6]' is not a structu
 
 ## 3 落点与影响面
 
-- [Parser.h.ct](../../selfhost/ct-ast/frontend/parse/Parser.h.ct):1595 的 `tmpl_raw_receiver`
+- [Parser.h.ct](../../selfhost/ct-ast/grammar/Parser.h.ct):1595 的 `tmpl_raw_receiver`
   只跳过空白/注释再找 `.`，没有像 F1 的驱动扫描那样剥离**分组**括号
-  （对照 [Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct):198-205 的分类规则：
+  （对照 [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct):198-205 的分类规则：
   分组 `(` 与调用 `(` / 逗号组不剥离）；
 - `tmpl_raw_scan`（同文件 `:1608`）因此漏掉 `"…")` 后接 `.print(` / `.println(` 的文本形状。
 - 影响面：D035-3b 的值位置判据在「raw 初值 + 冗余分组括号」这一变体上未覆盖；F10 的四个判据形态不受影响，
@@ -63,7 +63,7 @@ f10_paren.c:771:25: error: member reference base type 'char[6]' is not a structu
 `{ … }` 初值按源文本保存（`N_RAW`）。`tmpl_raw_receiver` 只接受「字面量紧接
 `.print(` / `.println(`」，字面量外套冗余**分组**括号后文本形状对不上，
 compile / check 均放行并写出非法 C。本轮按 §4 选项 1 修：raw 扫描复用 F1
-（[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct):198-205 的
+（[Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct):198-205 的
 `src_has_str_recv`）的分组剥离规则，不改 D-035 技术裁定，不排除该形态。
 front-matter 的 `status` 未动（保持 `open`，等 REV 复核；AGENTS §5.4）。
 

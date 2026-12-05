@@ -9,8 +9,8 @@
 
 | 文件 | 基线 | 现在 | Δ | 说明 |
 | --- | --- | --- | --- | --- |
-| `frontend/parse/Expr.h.ct` | 8710 | 8814 | +104 | `static_ctype` 拆 13 个 `ctype_*` 切片 + 判别式 |
-| `frontend/type/TypeCheck.h.ct` | 1082 | 1149 | +67 | `expr_type` 拆 15 个 `tc_expr_*` 切片 + 判别式 |
+| `grammar/Expr.h.ct` | 8710 | 8814 | +104 | `static_ctype` 拆 13 个 `ctype_*` 切片 + 判别式 |
+| `semantics/TypeCheck.h.ct` | 1082 | 1149 | +67 | `expr_type` 拆 15 个 `tc_expr_*` 切片 + 判别式 |
 | 合计 | 9792 | 9963 | +171 | 纯函数边界与注释，无语法/语义改动 |
 
 切片只把原有分支体搬到具名函数（函数体逐字保留），新增的是签名、调用与切片注释。

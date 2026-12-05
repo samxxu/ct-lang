@@ -35,7 +35,7 @@ done
 
 # 2) the evidence file holds the raw outputs, and the line counts in it agree
 #    with the patch (391 old / 425 new lines are the recorded measurement)
-if has "$evidence" "selfhost/ct-ast/frontend/lex/Lexer.h.ct"; then
+if has "$evidence" "selfhost/ct-ast/lex/Lexer.h.ct"; then
     ok
 else
     bad "the evidence file does not record the line count"

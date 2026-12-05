@@ -39,7 +39,7 @@ reject() { # reject <file> <regexp>
 }
 
 # ---- 1) the lexer source carries the view, not a token copy ----------------
-lex=selfhost/ct-ast/frontend/lex/Lexer.h.ct
+lex=selfhost/ct-ast/lex/Lexer.h.ct
 need "$lex" "pub struct TokView"
 need "$lex" "const char *ptr;"
 need "$lex" "TokView tokstr;"
@@ -60,9 +60,9 @@ if grep -qF 'lex_suffix(l' "$lex"; then ok; else bad "the integer suffix is not 
 # ---- 2) the emitted compiler really contains the view ---------------------
 if [ -n "$EMITTED" ]; then
     if [ -f "$EMITTED/Lexer.c" ] && [ -f "$EMITTED/Lexer.h" ]; then
-        need "$EMITTED/Lexer.h" "struct frontend_lex_TokView"
-        need "$EMITTED/Lexer.c" "struct frontend_lex_TokView tokstr;"
-        need "$EMITTED/Lexer.c" "struct frontend_lex_TokView toksuffix;"
+        need "$EMITTED/Lexer.h" "struct lex_TokView"
+        need "$EMITTED/Lexer.c" "struct lex_TokView tokstr;"
+        need "$EMITTED/Lexer.c" "struct lex_TokView toksuffix;"
         # The shipped emitter parenthesises the sum; the seed carries that
         # spelling. The assertion is about the view pointing into `l->src`,
         # not about the parentheses.

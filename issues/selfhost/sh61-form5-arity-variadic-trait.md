@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 调用点解析） |
 | 严重度 | Medium（2026-11-22 复核已可复现） |
 | 锚点 | `v0.20.1`（2026-11-07） |
-| 文件 | [frontend/parse/Expr.h.ct:1912-1956](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1912-L1956) |
+| 文件 | [frontend/parse/Expr.h.ct:1912-1956](../../selfhost/ct-ast/grammar/Expr.h.ct#L1912-L1956) |
 | 状态 | verified |
 | 处置证据 | **deferred**（2026-11-22，REV/REQ：前置「变参 trait」已落地（`Symbols.h.ct:248`、`MapBuild.h.ct:768`），form 5 仍用内联 `arity_check` 不读 `variadic`；HEAD `38cd4ae4` 复现 `f takes 2 argument(s), 4 given`。触发下一次 Expr/Parser 调用点批次；负责人 DEV；P2） |
 | blocked-by | 无（2026-11-22 复核：变参 trait 已落地，缺陷现已可复现；见处置段） |

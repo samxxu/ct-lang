@@ -35,9 +35,9 @@ Windows 不是“改几个路径分隔符”就能支持的项目。当前有三
 
 - [`selfhost/ct-ast/build/Module.h.ct`](../../selfhost/ct-ast/build/Module.h.ct#L22-L23)：`<sys/stat.h>`、`<unistd.h>`；
 - [`ModuleBoundary.h.ct`](../../selfhost/ct-ast/build/ModuleBoundary.h.ct#L12-L13)：同上；
-- [`tool/cache/Cache.h.ct`](../../selfhost/ct-ast/tool/cache/Cache.h.ct#L19)：`<sys/stat.h>`；
-- [`tool/pkg/Pkg.h.ct`](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L40-L40)：`<sys/stat.h>`、`<dirent.h>`、`<unistd.h>`；
-- [`tool/pkg/PkgIndex.h.ct`](../../selfhost/ct-ast/tool/pkg/PkgIndex.h.ct#L12-L13)：`<sys/stat.h>`、`<dirent.h>`。
+- [`tool/cache/Cache.h.ct`](../../selfhost/ct-ast/build/Cache.h.ct#L19)：`<sys/stat.h>`；
+- [`tool/pkg/Pkg.h.ct`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L40-L40)：`<sys/stat.h>`、`<dirent.h>`、`<unistd.h>`；
+- [`tool/pkg/PkgIndex.h.ct`](../../selfhost/ct-ast/pkg/PkgIndex.h.ct#L12-L13)：`<sys/stat.h>`、`<dirent.h>`。
 
 这些不是“只在测试里”的依赖；它们参与编译器的主路径：模块边界、include 根、缓存戳、包目录遍历。
 
@@ -82,13 +82,13 @@ Windows `cmd.exe` **不把单引号当引号**；`system()` 还会经过 `cmd /c
 
 ### 1.4 包管理器是 shell 语义
 
-[`PkgMeta.h.ct:808`](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L808)：
+[`PkgMeta.h.ct:808`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L808)：
 
 ```c
 return system("git --version >/dev/null 2>&1") == 0;
 ```
 
-[`PkgGit.h.ct:237`](../../selfhost/ct-ast/tool/pkg/PkgGit.h.ct#L237)：
+[`PkgGit.h.ct:237`](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L237)：
 
 ```c
 if (system("command -v timeout >/dev/null 2>&1") == 0) { ... }

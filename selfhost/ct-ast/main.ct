@@ -5,7 +5,7 @@
  * expression, statement and `map` sub-objects), the symbol tables, the type
  * layer, the memory pass, the module/build driver, the incremental cache, the
  * package manager and the emitter. This file binds those collaborators once and
- * hands control to `tool::driver`.
+ * hands control to `cli`.
  *
  * Node shape follows D32 (`typedef struct` pool + `kind`, one dispatch per
  * concern). Symbol tables follow D33: functions, variables and types are
@@ -14,21 +14,21 @@
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
-import backend::emit::Emitter;
+import emit::Emitter;
 import semantics::Memory;
-import frontend::lex::Lexer;
+import lex::Lexer;
 import program::MapTable;
 import build::Module;
 import program::Unit;
-import frontend::parse::Parser;
-import frontend::sym::Symbols;
-import frontend::type::TypeCheck;
-import runtime::arena::Arena;
-import tool::cache::Cache;
-import tool::diag::Diag;
-import tool::driver::Driver;
-import tool::pkg::Pkg;
-import tool::sh::Sh;
+import grammar::Parser;
+import symbols::Symbols;
+import semantics::TypeCheck;
+import ast::Arena;
+import build::Cache;
+import diag::Diag;
+import cli::Driver;
+import pkg::Pkg;
+import source::Sh;
 
 /* v1-PH-2 S9: the entry is a strict unit, so it carries no C header. The two
    C string helpers it used (`strrchr`, `strcmp`) become plain Ct loops; the
@@ -72,28 +72,28 @@ int main(int argc, char **argv)
     struct Module *m;
     struct Parser *p;
 
-    /* the node and literal pools live in runtime::arena; point the object at its
+    /* the node and literal pools live in ast; point the object at its
        singleton before anything can build a node. Every facade call here is
        qualified: the entry file is at the root, and a bare call would have to
        fall back to "the only row with that name". */
-    arena = runtime::arena::arena_get();
+    arena = ast::arena_get();
     /* likewise the source cursor and the current token */
-    lex = frontend::lex::lexer_get();
+    lex = lex::lexer_get();
     /* the cache keys carry the compiler version; seed it once here */
-    cache = tool::cache::cache_get();
+    cache = build::cache_get();
     cache->version = CTC_VERSION;
-    /* the symbol tables live in frontend::sym; point the object at its singleton */
-    sym = frontend::sym::symbols_get();
+    /* the symbol tables live in symbols; point the object at its singleton */
+    sym = symbols::symbols_get();
     /* the memory analysis (backend::mem) reads both through the driver */
     mem = semantics::memory_get();
     semantics::mem_set_arena(mem, arena);
     semantics::mem_set_sym(mem, sym);
-    /* static typing and boxing (frontend::type) read the same tables */
-    ty = frontend::type::type_get();
+    /* static typing and boxing (semantics) read the same tables */
+    ty = semantics::type_get();
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;
-    /* the module driver (frontend::module) owns the unit table and the run
+    /* the module driver (program) owns the unit table and the run
        options; seed the options the struct does not zero-init: `prog` (the entry
        name `-v` and the usage lines print) and the version (the banner and the
        cache key). */
@@ -102,10 +102,10 @@ int main(int argc, char **argv)
     m->opts.line_force = -1;
     m->opts.std_flag = "-std=c99";
     m->opts.version = CTC_VERSION;
-    /* the parser (frontend::parse) reads the same collaborators; bind it once
+    /* the parser (grammar) reads the same collaborators; bind it once
        they are all in place so its own support object is wired too */
-    p = frontend::parse::parse_get();
-    frontend::parse::ct_parse_bind(arena, lex, sym, ty, mem, &m->program.build_mode, &m->opts.check_mode);
+    p = grammar::parse_get();
+    grammar::ct_parse_bind(arena, lex, sym, ty, mem, &m->program.build_mode, &m->opts.check_mode);
     /* S1a-0 C1: the map table grows while parsing, so both the type pass and
        the emitter hold the parser's slot rather than a snapshot pointer. */
     ty->maps = &p->tables.maps;
@@ -118,18 +118,18 @@ int main(int argc, char **argv)
     base = base ? base + 1 : argv[0];
     if (main_eq(base, "ct")) m->opts.prog = "ct";
     else if (main_eq(base, "ctc")) m->opts.prog = "ctc";
-    /* the emitter (backend::emit) reads the same collaborators, the module
+    /* the emitter (emit) reads the same collaborators, the module
        tables, the options and the version; `out`/`path` follow through the
        setters as the driver re-points them. Bind after the entry-name branch
        because `prog` is part of the wired state. */
-    backend::emit::ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, &m->program.outdir, m->opts.prog);
-    backend::emit::ct_emit_bind_layout(&m->opts.emit_layout);
-    backend::emit::ct_emit_bind_tables(m->program.unit_table.units, &m->program.unit_table.nunits, &p->tables.maps, &p->tables.nmaps, &p->tables.calls, &p->tables.ncalls, &m->program.build_mode, &m->opts.line_mode, &m->opts.runtime_checks, &m->opts.abi_mode, &m->opts.lib_root, m->opts.abi_exports, &m->opts.abi_n);
-    backend::emit::ct_emit_bind_flags(&m->opts.freestanding, m->opts.alloc_map, &p->state.slice_used);
-    backend::emit::ct_emit_bind_parse(&p->nparams, p->pend_fields, &p->npend);
-    /* the compile-mode driver (tool::driver) holds the output sink and the
+    emit::ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, &m->program.outdir, m->opts.prog);
+    emit::ct_emit_bind_layout(&m->opts.emit_layout);
+    emit::ct_emit_bind_tables(m->program.unit_table.units, &m->program.unit_table.nunits, &p->tables.maps, &p->tables.nmaps, &p->tables.calls, &p->tables.ncalls, &m->program.build_mode, &m->opts.line_mode, &m->opts.runtime_checks, &m->opts.abi_mode, &m->opts.lib_root, m->opts.abi_exports, &m->opts.abi_n);
+    emit::ct_emit_bind_flags(&m->opts.freestanding, m->opts.alloc_map, &p->state.slice_used);
+    emit::ct_emit_bind_parse(&p->nparams, p->pend_fields, &p->npend);
+    /* the compile-mode driver (cli) holds the output sink and the
        collaborators of one run; bind it once they are all in place. */
-    tool::driver::ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
+    cli::ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
     /* Phase 8 (ported in 10.6): the package subcommands live in their own unit
        and never reach the compile core; only primitives cross the boundary */
     /* PH-83: `ct index verify` is read-only. PKG-18 adds `ct index refresh`,
@@ -137,9 +137,9 @@ int main(int argc, char **argv)
        other spelling is a usage error, never a compile run. */
     if (argc > 1 && main_eq(argv[1], "index")) {
         if (argc > 2 && main_eq(argv[2], "verify"))
-            return tool::pkg::ct_index_verify(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
+            return pkg::ct_index_verify(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
         if (argc > 2 && main_eq(argv[2], "refresh"))
-            return tool::pkg::ct_index_refresh(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
+            return pkg::ct_index_refresh(argc - 3, argv + 3, m->opts.prog, CTC_VERSION);
         if (argc == 2 || (argc == 3 && (main_eq(argv[2], "-h")
                                         || main_eq(argv[2], "--help")))) {
             printf("usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
@@ -154,25 +154,25 @@ int main(int argc, char **argv)
         return 2;
     }
     if (argc > 1 && main_eq(argv[1], "get"))
-        return tool::pkg::ct_pkg_get(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+        return pkg::ct_pkg_get(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "install"))
-        return tool::pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+        return pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "update"))
-        return tool::pkg::ct_pkg_update(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+        return pkg::ct_pkg_update(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "verify"))
-        return tool::pkg::ct_pkg_verify(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+        return pkg::ct_pkg_verify(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "migrate"))
-        return tool::pkg::ct_pkg_migrate(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+        return pkg::ct_pkg_migrate(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && main_eq(argv[1], "pkg"))
-        return tool::pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+        return pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     {
-        int rc = tool::driver::ct_driver_run(argc, argv);
+        int rc = cli::ct_driver_run(argc, argv);
         /* S1a-0 C2g: the run's --cflags/--ldflags accumulators.
            S1a-0 C2l: the run-scoped path blocks (unit paths, output/map/model
            paths, emitter paths) are released together after the command. */
         build::ct_module_free_flags();
-        tool::diag::ct_diag_reset();
-        tool::sh::ct_scratch_free_all();
+        diag::ct_diag_reset();
+        source::ct_scratch_free_all();
         return rc;
     }
 }

@@ -292,7 +292,7 @@ g8: OK (PN-2 version coherence; 9 legacy offsets)
 
 ### 9.7 F2 仍 open（排 tag 后技术债批）
 
-- §1.2 的路径拼写判定未动：[`Parser.h.ct:3183`](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L3183)
+- §1.2 的路径拼写判定未动：[`Parser.h.ct:3183`](../../selfhost/ct-ast/grammar/Parser.h.ct#L3183)
   仍用 `strstr(path, "lib/core/")` 判定容器名可否重声明，
   [`Module.h.ct:1513`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1513) 仍用
   `strstr(path, "lib/core/Box.h.ct")` 判定 builtin Box 的 cycle 边；

@@ -46,7 +46,7 @@ $ ctc h.ct -o h.c          # struct H { Str s; };
 **由此判定：不是「L0 与 L2 两套前端给出相反结论」。** 在本仓库里：
 
 - 随附的 `ctc` 是 `ct` 的符号链接（`~/.local/bin/ctc -> ct`），二者是**同一个 ct-ast 二进制**；
-- compile 模式（[Driver.h.ct:93](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L93) `load_builtin`）与
+- compile 模式（[Driver.h.ct:93](../../selfhost/ct-ast/cli/Driver.h.ct#L93) `load_builtin`）与
   build 模式（[Module.h.ct:426](../../selfhost/ct-ast/frontend/module/Module.h.ct#L426) `find_builtin`）
   **共用同一套解析器**（`frontend/parse/Parser.h.ct` + `Expr.h.ct`）；
 - 仓库里真正的「两套前端」是冻结种子 L0（[l0/ctc.c](../../selfhost/l0/ctc.c)）与 L1/L2/ct-ast 代际，
@@ -58,11 +58,11 @@ $ ctc h.ct -o h.c          # struct H { Str s; };
 ## 根因
 
 1. `parse_type` 只在 `ct_tmpl_find(name) >= 0` 时读取 `Name<...>`
-   （[Expr.h.ct:1867](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1867) → `parse_inst_type`）。
-2. 模板表只在 `Vec.h.ct` 等内置单元被解析时登记（[Parser.h.ct:2315](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2315)）。
-3. 内置层找不到时，`load_builtin` / `find_builtin` 把它当**合法缺省**（[Driver.h.ct:86-92](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L86-L92)、
+   （[Expr.h.ct:1867](../../selfhost/ct-ast/grammar/Expr.h.ct#L1867) → `parse_inst_type`）。
+2. 模板表只在 `Vec.h.ct` 等内置单元被解析时登记（[Parser.h.ct:2315](../../selfhost/ct-ast/grammar/Parser.h.ct#L2315)）。
+3. 内置层找不到时，`load_builtin` / `find_builtin` 把它当**合法缺省**（[Driver.h.ct:86-92](../../selfhost/ct-ast/cli/Driver.h.ct#L86-L92)、
    [Module.h.ct:421-425](../../selfhost/ct-ast/frontend/module/Module.h.ct#L421-L425)），继续解析。
-4. `Map` 于是被当成普通类型名，`<` 留给字段解析器，[Parser.h.ct:2071](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2071)
+4. `Map` 于是被当成普通类型名，`<` 留给字段解析器，[Parser.h.ct:2071](../../selfhost/ct-ast/grammar/Parser.h.ct#L2071)
    报 `expected a field name` —— 把「标准库没找到」误诊成「字段名写错」。
 
 第二facet：裸 `Map *m`（无实参）在内置层缺失时**静默放行**并发射 `Map *obj;`，到 `cc` 才报

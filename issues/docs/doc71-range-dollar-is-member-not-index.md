@@ -5,7 +5,7 @@
 | 模块 | docs / lang |
 | 严重度 | Low（纯文档措辞；实现正确） |
 | 锚点 | `v0.26.4`（Phase 24 实现，未 bump） |
-| 文件 | [language-spec.md:1847-1848](../../docs/language-spec.md#447-数组-range-初值-abphase-24仅-ct-ast)、[language-spec.md:1864-1868](../../docs/language-spec.md#447-数组-range-初值-abphase-24仅-ct-ast)、[language-spec.md:4248](../../docs/language-spec.md#9-诊断与退出码)、[phase24.md:145-160](../../docs/phases/v0-PH-24/card.md#L145-L160)、[Emitter.h.ct:2018-2038](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2018-L2038)、[range_init.ct:21](../../examples/15_range_init/range_init.ct#L21) |
+| 文件 | [language-spec.md:1847-1848](../../docs/language-spec.md#447-数组-range-初值-abphase-24仅-ct-ast)、[language-spec.md:1864-1868](../../docs/language-spec.md#447-数组-range-初值-abphase-24仅-ct-ast)、[language-spec.md:4248](../../docs/language-spec.md#9-诊断与退出码)、[phase24.md:145-160](../../docs/phases/v0-PH-24/card.md#L145-L160)、[Emitter.h.ct:2018-2038](../../selfhost/ct-ast/emit/Emitter.h.ct#L2018-L2038)、[range_init.ct:21](../../examples/15_range_init/range_init.ct#L21) |
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-20，REV；deferred 子项见复核段） |
 
@@ -19,8 +19,8 @@ range 初值里的 `$` 与将来语境块里的 `$` 是同一个语义，只是�
 
 | 证据 | 内容 |
 | --- | --- |
-| [Emitter.h.ct:2034](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2034) | `for (k = start; k < start + count; k++)`，循环变量从 `start` 起，`range_k = k` |
-| [Emitter.h.ct:2020](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2020) | 注释写「`range_k` set to the current index」，把 `k` 称作 index |
+| [Emitter.h.ct:2034](../../selfhost/ct-ast/emit/Emitter.h.ct#L2034) | `for (k = start; k < start + count; k++)`，循环变量从 `start` 起，`range_k = k` |
+| [Emitter.h.ct:2020](../../selfhost/ct-ast/emit/Emitter.h.ct#L2020) | 注释写「`range_k` set to the current index」，把 `k` 称作 index |
 | [range_init.ct:21](../../examples/15_range_init/range_init.ct#L21) | `int squares[] = 1..6($ * $);` |
 | [range_init.expected.out:16](../../examples/15_range_init/range_init.expected.out#L16) | 实际输出 `squares 1 4 9 16 25` |
 
@@ -36,7 +36,7 @@ range 初值里的 `$` 与将来语境块里的 `$` 是同一个语义，只是�
   [language-spec.md:4248](../../docs/language-spec.md#9-诊断与退出码) 的诊断文案
   `the range index '$' is not a variable` 把 `$` 命名为 index；
 - [phase24.md:160](../../docs/phases/v0-PH-24/card.md#L160) 写「每个 `$` 都是同一个当前下标」；
-- 发射器注释 [Emitter.h.ct:2020](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2020) 写 current index。
+- 发射器注释 [Emitter.h.ct:2020](../../selfhost/ct-ast/emit/Emitter.h.ct#L2020) 写 current index。
 
 正确表述应是：**`$` = 当前成员（当前语境的自身）**。在 `a..b(expr)` 中，成员是序列
 `a, a+1, …, b-1` 的每个整数；起点非 0 时成员值不等于 0 起偏移（`2..5($)` → `2 3 4`）。

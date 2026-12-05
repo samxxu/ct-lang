@@ -334,7 +334,7 @@ $ grep -c 'v0\.83\.2' test/modules/p39_lib/lib.expected.abi.h
 
 REV verdict `8014739e` 将 PKG-14 置 reopened：`ct index verify` 对目录、`/dev/null`、目录
 symlink、`CT_INDEX`/`$CT_HOME` 目录均 `OK (0 rows)` exit 0，`--json` 为 `ok:true`；FIFO 挂起。
-修复（[Pkg.h.ct](../../../selfhost/ct-ast/tool/pkg/Pkg.h.ct) `pkg_index_verify`）：
+修复（[Pkg.h.ct](../../../selfhost/ct-ast/pkg/Pkg.h.ct) `pkg_index_verify`）：
 
 - 打开前 `stat` + `S_ISREG`：非普通文件 exit 2，FIFO 不 `fopen`（不挂起）；指向普通文件的
   symlink 仍按普通文件读取；三种来源同规则；

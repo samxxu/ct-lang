@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_tmodule_split.py - R4-2 fixture: `TModule` is split into records.
 
-The W4 baseline `pub struct TModule` (backend/tir/TModuleTypes.h.ct) carries
+The W4 baseline `pub struct TModule` (tir/TModuleTypes.h.ct) carries
 53 fields: 13 table pools (pointer/count/capacity triples), a file table, ten
 coverage counters and the TGraph.  R4-2 (roadmap §2.3 / §3) turns the storage
 into records and leaves `TModule` a thin composition, so that:

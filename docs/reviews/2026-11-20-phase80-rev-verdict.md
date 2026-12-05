@@ -657,7 +657,7 @@ exit=3
 
 ### 11.3 B1（阻断）嵌套 `break` / `continue` 仍漏 release
 
-`continue` / `break` 直接写在循环体顶层时正常；但写在嵌套 `if` 里时，`sb_jump_release()` 只释放**最内层** block（[`Emitter.h.ct:717-723`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L717-L723)），外层循环体里的 owning 句柄没有被释放。最小反例：
+`continue` / `break` 直接写在循环体顶层时正常；但写在嵌套 `if` 里时，`sb_jump_release()` 只释放**最内层** block（[`Emitter.h.ct:717-723`](../../selfhost/ct-ast/emit/Emitter.h.ct#L717-L723)），外层循环体里的 owning 句柄没有被释放。最小反例：
 
 ```ct
 #include <stdio.h>
@@ -708,7 +708,7 @@ for (i = 0; i < 2; i++) {
 
 ### 11.4 B2 字段重赋旧值不 release（D-013 §3 “重新赋值”的泄漏）
 
-`sb_assign` 只对局部绑定计算 `release_old`（[`Emitter.h.ct:805`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L805)：`release_old = (idx >= 0 && g_sb.own[idx] && !borrowed)`）；字段 / 全局 / 解引用的 `idx < 0`，因此旧值永不 release。最小反例：
+`sb_assign` 只对局部绑定计算 `release_old`（[`Emitter.h.ct:805`](../../selfhost/ct-ast/emit/Emitter.h.ct#L805)：`release_old = (idx >= 0 && g_sb.own[idx] && !borrowed)`）；字段 / 全局 / 解引用的 `idx < 0`，因此旧值永不 release。最小反例：
 
 ```ct
 struct Holder { String tag; }
@@ -977,8 +977,8 @@ if (cond) {
 ```
 
 根因是字段记账是**词法/静态**的：`sb_field_mark()` 在 `if` 体内赋值后就把 `h.tag` 标成 known
-（[`Emitter.h.ct:962-975`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L962-L975)），后续
-`release_old` 由 `sb_field_known()` 决定（[`Emitter.h.ct:1104-1137`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1104-L1137)），
+（[`Emitter.h.ct:962-975`](../../selfhost/ct-ast/emit/Emitter.h.ct#L962-L975)），后续
+`release_old` 由 `sb_field_known()` 决定（[`Emitter.h.ct:1104-1137`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1104-L1137)），
 不区分该分支是否执行。这正是 SH-102 “未赋过值的字段不 release”声明的反例；也违反 D-013 §3
 “字段赋值 / 重新赋值”的安全性。`cond` 用编译期常量 `0` 同样复现（`field_branch` 为 ASan BUS）。
 
@@ -1260,14 +1260,14 @@ compile_exit=1
 ```
 
 根因在字段状态的块合并：`sb_field_mark()` 对已存在的字段把 `fdepth` 覆盖为当前（分支内）深度
-（[`Emitter.h.ct:1003-1019`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1003-L1019)），
+（[`Emitter.h.ct:1003-1019`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1003-L1019)），
 `sb_field_merge()` 在分支关闭时只要 `fdepth > keep_depth` 就置 `fmaybe=1`
-（[`Emitter.h.ct:1026-1042`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1026-L1042)），
+（[`Emitter.h.ct:1026-1042`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1026-L1042)），
 没有保留分支前的已知状态；后续 `sb_field_state()` 看到 `maybe` 即硬错
-（[`Emitter.h.ct:644-650`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L644-L650)、
-[`Emitter.h.ct:1191-1198`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1191-L1198)）。
+（[`Emitter.h.ct:644-650`](../../selfhost/ct-ast/emit/Emitter.h.ct#L644-L650)、
+[`Emitter.h.ct:1191-1198`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1191-L1198)）。
 这是硬错路线的**误报**，不是“无法证明”的合法保守：存储由 `{0}` / 直线赋值确定，并且编译器自己
-在 `sb_mark_aggregate` 中识别了聚合初始化（[`Emitter.h.ct:1045-1072`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1045-L1072)）。
+在 `sb_mark_aggregate` 中识别了聚合初始化（[`Emitter.h.ct:1045-1072`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1045-L1072)）。
 
 ### 13.7 未发现新 UAF/SEGV；观察项
 

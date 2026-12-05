@@ -1,41 +1,5 @@
 {
-  "backend/emit": {
-    "array_field": 32,
-    "errdefer": 5,
-    "fixed_buf": 31,
-    "global_state": 0,
-    "intern": 83,
-    "match": 9,
-    "snprintf": 25,
-    "switch": 31,
-    "vec": 23,
-    "vec_op": 6
-  },
-  "backend/lir": {
-    "array_field": 28,
-    "errdefer": 6,
-    "fixed_buf": 29,
-    "global_state": 0,
-    "intern": 46,
-    "match": 2,
-    "snprintf": 12,
-    "switch": 6,
-    "vec": 30,
-    "vec_op": 70
-  },
-  "backend/tir": {
-    "array_field": 3,
-    "errdefer": 3,
-    "fixed_buf": 2,
-    "global_state": 0,
-    "intern": 81,
-    "match": 0,
-    "snprintf": 0,
-    "switch": 9,
-    "vec": 1,
-    "vec_op": 0
-  },
-  "backend/verify": {
+  "ast": {
     "array_field": 0,
     "errdefer": 0,
     "fixed_buf": 0,
@@ -48,30 +12,54 @@
     "vec_op": 0
   },
   "build": {
-    "array_field": 13,
+    "array_field": 14,
     "errdefer": 0,
-    "fixed_buf": 10,
+    "fixed_buf": 12,
     "global_state": 0,
     "intern": 15,
     "match": 0,
-    "snprintf": 7,
+    "snprintf": 10,
     "switch": 0,
     "vec": 6,
     "vec_op": 0
   },
-  "frontend/lex": {
-    "array_field": 0,
+  "cli": {
+    "array_field": 5,
     "errdefer": 0,
-    "fixed_buf": 0,
+    "fixed_buf": 3,
     "global_state": 0,
-    "intern": 0,
-    "match": 0,
-    "snprintf": 0,
+    "intern": 2,
+    "match": 1,
+    "snprintf": 1,
     "switch": 0,
     "vec": 0,
     "vec_op": 0
   },
-  "frontend/parse": {
+  "diag": {
+    "array_field": 1,
+    "errdefer": 2,
+    "fixed_buf": 1,
+    "global_state": 0,
+    "intern": 4,
+    "match": 2,
+    "snprintf": 1,
+    "switch": 0,
+    "vec": 0,
+    "vec_op": 0
+  },
+  "emit": {
+    "array_field": 32,
+    "errdefer": 5,
+    "fixed_buf": 31,
+    "global_state": 0,
+    "intern": 83,
+    "match": 9,
+    "snprintf": 25,
+    "switch": 31,
+    "vec": 23,
+    "vec_op": 6
+  },
+  "grammar": {
     "array_field": 67,
     "errdefer": 27,
     "fixed_buf": 39,
@@ -83,26 +71,14 @@
     "vec": 35,
     "vec_op": 23
   },
-  "frontend/sym": {
-    "array_field": 10,
-    "errdefer": 0,
-    "fixed_buf": 10,
-    "global_state": 0,
-    "intern": 112,
-    "match": 0,
-    "snprintf": 25,
-    "switch": 0,
-    "vec": 26,
-    "vec_op": 28
-  },
-  "frontend/type": {
+  "lex": {
     "array_field": 0,
     "errdefer": 0,
-    "fixed_buf": 1,
+    "fixed_buf": 0,
     "global_state": 0,
-    "intern": 14,
-    "match": 5,
-    "snprintf": 30,
+    "intern": 0,
+    "match": 0,
+    "snprintf": 0,
     "switch": 0,
     "vec": 0,
     "vec_op": 0
@@ -119,6 +95,30 @@
     "vec": 11,
     "vec_op": 7
   },
+  "lir": {
+    "array_field": 28,
+    "errdefer": 6,
+    "fixed_buf": 29,
+    "global_state": 0,
+    "intern": 46,
+    "match": 2,
+    "snprintf": 12,
+    "switch": 6,
+    "vec": 30,
+    "vec_op": 70
+  },
+  "pkg": {
+    "array_field": 26,
+    "errdefer": 0,
+    "fixed_buf": 28,
+    "global_state": 1,
+    "intern": 0,
+    "match": 0,
+    "snprintf": 30,
+    "switch": 0,
+    "vec": 5,
+    "vec_op": 18
+  },
   "program": {
     "array_field": 1,
     "errdefer": 0,
@@ -127,18 +127,6 @@
     "intern": 0,
     "match": 0,
     "snprintf": 0,
-    "switch": 0,
-    "vec": 0,
-    "vec_op": 0
-  },
-  "runtime": {
-    "array_field": 0,
-    "errdefer": 2,
-    "fixed_buf": 0,
-    "global_state": 0,
-    "intern": 10,
-    "match": 0,
-    "snprintf": 1,
     "switch": 0,
     "vec": 0,
     "vec_op": 0
@@ -158,73 +146,49 @@
   "semantics": {
     "array_field": 5,
     "errdefer": 0,
-    "fixed_buf": 0,
+    "fixed_buf": 1,
     "global_state": 0,
-    "intern": 22,
-    "match": 3,
-    "snprintf": 0,
+    "intern": 36,
+    "match": 9,
+    "snprintf": 30,
     "switch": 1,
     "vec": 6,
     "vec_op": 17
   },
-  "tool/cache": {
-    "array_field": 1,
-    "errdefer": 0,
-    "fixed_buf": 2,
-    "global_state": 0,
-    "intern": 0,
-    "match": 0,
-    "snprintf": 3,
-    "switch": 0,
-    "vec": 0,
-    "vec_op": 0
-  },
-  "tool/diag": {
-    "array_field": 1,
-    "errdefer": 2,
-    "fixed_buf": 1,
-    "global_state": 0,
-    "intern": 4,
-    "match": 2,
-    "snprintf": 1,
-    "switch": 0,
-    "vec": 0,
-    "vec_op": 0
-  },
-  "tool/driver": {
-    "array_field": 5,
-    "errdefer": 0,
-    "fixed_buf": 3,
-    "global_state": 0,
-    "intern": 2,
-    "match": 1,
-    "snprintf": 1,
-    "switch": 0,
-    "vec": 0,
-    "vec_op": 0
-  },
-  "tool/pkg": {
-    "array_field": 26,
-    "errdefer": 0,
-    "fixed_buf": 28,
-    "global_state": 1,
-    "intern": 0,
-    "match": 0,
-    "snprintf": 30,
-    "switch": 0,
-    "vec": 5,
-    "vec_op": 18
-  },
-  "tool/sh": {
+  "source": {
     "array_field": 0,
-    "errdefer": 0,
+    "errdefer": 2,
     "fixed_buf": 0,
     "global_state": 0,
-    "intern": 0,
+    "intern": 9,
     "match": 0,
-    "snprintf": 0,
+    "snprintf": 1,
     "switch": 0,
     "vec": 2,
     "vec_op": 4
+  },
+  "symbols": {
+    "array_field": 10,
+    "errdefer": 0,
+    "fixed_buf": 10,
+    "global_state": 0,
+    "intern": 112,
+    "match": 0,
+    "snprintf": 25,
+    "switch": 0,
+    "vec": 26,
+    "vec_op": 28
+  },
+  "tir": {
+    "array_field": 3,
+    "errdefer": 3,
+    "fixed_buf": 2,
+    "global_state": 0,
+    "intern": 82,
+    "match": 0,
+    "snprintf": 0,
+    "switch": 9,
+    "vec": 1,
+    "vec_op": 0
   }
 }

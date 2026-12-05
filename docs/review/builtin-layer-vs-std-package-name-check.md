@@ -38,7 +38,7 @@ t3: import std::str::String; + Str s = str_from("abc"); + str_len(s)
 **只有** `CT_STD_DIR` 与 `-I` 指向两份不同副本时才会重复加载；属配置错误，不是默认路径。
 
 另一个潜在撞点：外部包若新增 `std/Vec.h.ct` / `std/Map.h.ct` / `std/MapEntry.h.ct`，
-会被内置名守卫拒绝（[Parser.h.ct:2161-2168](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2161-L2168)）；
+会被内置名守卫拒绝（[Parser.h.ct:2161-2168](../../selfhost/ct-ast/grammar/Parser.h.ct#L2161-L2168)）；
 `Str` / `Option` / `Result` 不在该守卫里，会落到重复声明诊断。
 
 ## 2 内置层改名 `core` 的牵连面
@@ -50,12 +50,12 @@ t3: import std::str::String; + Str s = str_from("abc"); + str_len(s)
 | [Module.h.ct:436](../../selfhost/ct-ast/build/Module.h.ct#L436) | `getenv("CT_STD_DIR")` | 可做别名兼容 |
 | [Module.h.ct:443](../../selfhost/ct-ast/build/Module.h.ct#L443) | 候选 `lib/std/%s` | 可做回退兼容 |
 | [Module.h.ct:449](../../selfhost/ct-ast/build/Module.h.ct#L449) | 候选 `%s/../lib/std/%s` | 可做回退兼容 |
-| [Driver.h.ct:103](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L103) | 同上 env | 同上 |
-| [Driver.h.ct:121](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L121) / [:127](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L127) | 同上两条候选 | 同上 |
-| [Module.h.ct:1525-1528](../../selfhost/ct-ast/build/Module.h.ct#L1525-L1528) / [Driver.h.ct:110-113](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L110-L113) | 四个单元基名 | **不变**（只是目录改） |
-| [Parser.h.ct:2163](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2163) | `strstr(path, "lib/std/")` 豁免 | **硬改**（路径判断） |
+| [Driver.h.ct:103](../../selfhost/ct-ast/cli/Driver.h.ct#L103) | 同上 env | 同上 |
+| [Driver.h.ct:121](../../selfhost/ct-ast/cli/Driver.h.ct#L121) / [:127](../../selfhost/ct-ast/cli/Driver.h.ct#L127) | 同上两条候选 | 同上 |
+| [Module.h.ct:1525-1528](../../selfhost/ct-ast/build/Module.h.ct#L1525-L1528) / [Driver.h.ct:110-113](../../selfhost/ct-ast/cli/Driver.h.ct#L110-L113) | 四个单元基名 | **不变**（只是目录改） |
+| [Parser.h.ct:2163](../../selfhost/ct-ast/grammar/Parser.h.ct#L2163) | `strstr(path, "lib/std/")` 豁免 | **硬改**（路径判断） |
 | [Module.h.ct:1189-1193](../../selfhost/ct-ast/build/Module.h.ct#L1189-L1193) | 导出面排除 `Vec_`/`Map_`/`Option_`/`Result_`/`Str` | **不变**（按名字） |
-| [Emitter.h.ct:2124](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2124) / [:2145](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2145) | 注释提到 `lib/std` | 只改注释 |
+| [Emitter.h.ct:2124](../../selfhost/ct-ast/emit/Emitter.h.ct#L2124) / [:2145](../../selfhost/ct-ast/emit/Emitter.h.ct#L2145) | 注释提到 `lib/std` | 只改注释 |
 
 ### 2.2 规范与文档（硬改，历史文档不改）
 

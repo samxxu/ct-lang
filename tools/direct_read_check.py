@@ -120,10 +120,10 @@ def emit_json(total, items, violations):
 
 
 def write_fixture(root, lines):
-    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+    path = os.path.join(root, CT_ROOT, "grammar", "Expr.h.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("namespace frontend::parse;\n")
+        fh.write("namespace grammar;\n")
         fh.write("\n".join(lines))
         fh.write("\n")
 

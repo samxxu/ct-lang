@@ -15,7 +15,7 @@
 > **Scope**: the body uses **L0** (`selfhost/l0/ctc.c`, `try_var_decl()` etc.) as its subject,
 > because this semantics was first fixed there. ct-ast implements the same construction-point
 > semantics, the code being in
-> [`backend/emit/Init.h.ct`](../selfhost/ct-ast/backend/emit/Init.h.ct), but **relaxes** several of
+> [`backend/emit/Init.h.ct`](../selfhost/ct-ast/emit/Init.h.ct), but **relaxes** several of
 > them — field arrays `Person xs[3];` and the like see
 > [language-spec §6](language-spec.en.md). Wherever this document disagrees with measured
 > ct-ast behaviour, the behaviour of language-spec and the installation entry point wins.

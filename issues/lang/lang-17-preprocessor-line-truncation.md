@@ -9,7 +9,7 @@
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-20，REV；原 DF-1 转入） |
 | 锚点 | 提案基线 `v0.44.1`（`13db6cad`）；代码注释在 HEAD 仍自认该限制 |
-| 文件 | [Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct)（`:806` 注释）、[Stmt.h.ct](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct)（`:402` 注释） |
+| 文件 | [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct)（`:806` 注释）、[Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct)（`:402` 注释） |
 
 ## 现象
 

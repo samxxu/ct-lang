@@ -30,7 +30,7 @@ REV 逐文件认定已由 REVIEW 复核轮按证据登记（§10）；VERIFY 的
 | # | 阻断项 | 处置 | 状态 | 证据 |
 | --- | --- | --- | --- | --- |
 | 1 | `Module` 方法 58 > W1 上限 50 | 8 个助手从 `ModuleOps` 移为同单元自由函数（`mod_*`），方法 50；行为与生成 C 不变（用户语料） | **闭环** | §4.7；`test/ref1/run.sh R1-1` 红 4/1 → 绿 5/0 |
-| 2 | `types.tsv` 缺失 | 新增 `selfhost/ct-ast/types.tsv`（218 行，`module/type/kind`），`--types` 改为以文件为事实并校验 module.toml 互含 | **闭环**（口径重钉，见 §5.7） | §4.6；`--types --expect 218` 绿；`--expect 108` 如实红 |
+| 2 | `types.tsv` 缺失 | 新增 `selfhost/types.tsv`（218 行，`module/type/kind`），`--types` 改为以文件为事实并校验 module.toml 互含 | **闭环**（口径重钉，见 §5.7） | §4.6；`--types --expect 218` 绿；`--expect 108` 如实红 |
 | 3 | 报告/证据不可信 | 全部 sha 改为本分支实际链；红证改按**真实父提交**归档复跑；p88 pin 改实际值（`127758` → R1-1 方法拆分后 `127742`）；门禁逐条实跑；R1-5 计数按重放 | **闭环** | §3、§7、§8；REVIEW 轮更正 §3/§8 的 rebase 前旧 sha（§10.3） |
 | 4 | `Boundary` 留 `build/` | 写 [D-041](../decisions/D-041.md)，同步方案/路线/模块图，明确 `program/` 不含 Boundary | **闭环**（EDITOR 范围/证据 2026-12-05；用户补签待） | §5.1；D-041 §6；`grep -rn 'Boundary' docs/...` 不再把 Boundary 写入 program 交付物 |
 | 5 | seed 重钉越 D-022 | 写 [D-042](../decisions/D-042.md)；登记 W1 每次重钉、理由、逐文件摘要；`check-seed` 保持绿 | **闭环**（REV 逐文件 2026-12-05；EDITOR 范围待签） | §5.5；D-042 §5；`ref1-w1-seed-pins.tsv`；`check-seed` 两轮绿 |
@@ -187,7 +187,7 @@ W3 债环边判红（见 §10.4），W1 不以裸命令判 E5-2。
 
 ### 4.6 `types.tsv`（W1 重钉：218）
 
-- 文件：`selfhost/ct-ast/types.tsv`，列 `module<TAB>type<TAB>kind`，`kind ∈ value|session|host|row`。
+- 文件：`selfhost/types.tsv`，列 `module<TAB>type<TAB>kind`，`kind ∈ value|session|host|row`。
 - **口径**：一行 = 14 个模块切片里一个 `struct/union/enum` 声明；(module,type) 集合与
   `module.toml` 的 `types` **严格互含**（`--types` 双侧比对）。`kind=row` = 该类无方法
   （无行为，纯数据）；有行为类型按字段/方法规模记 `value`（≤5/≤5）、`session`（≤10/≤12）、

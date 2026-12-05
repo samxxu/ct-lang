@@ -8,7 +8,7 @@
 > Status: v1 (first draft in Phase 18.1, 2026-11-02; re-checked against v0.88.1 on
 > 2026-11-21; `c-boundary` / `leaks` and the D-032 package-root semantics added against
 > v1.2.0 on 2026-11-28). The tool implementation is
-> [`selfhost/ct-ast/tool/pkg/`](../selfhost/ct-ast/tool/pkg/); binding spellings are in
+> [`selfhost/ct-ast/tool/pkg/`](../selfhost/ct-ast/pkg/); binding spellings are in
 > [test/bindings/README.md（中文）](../test/bindings/README.md); the first official packages
 > are 18.3–18.5 of [phase18.md（中文）](phases/v0-PH-18/card.md).
 

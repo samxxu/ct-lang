@@ -104,12 +104,12 @@ loop-stmt  :=  "loop" "(" expr ")" block
 识别沿用仓库既有的「无 peek 则保存并回退」写法：
 `loop_ahead()` 在当前 token 是 `loop` 时保存词法器状态、读下一个 token、判断是否为 `(`、
 再完整回退。参考 `label_ahead()` 的现成写法
-（[Stmt.h.ct](../../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L1507-L1536)）。
+（[Stmt.h.ct](../../../selfhost/ct-ast/grammar/Stmt.h.ct#L1507-L1536)）。
 
 **分派位置（必须照做）**：`parse_stmt` 里 `if (self->loop_ahead()) return self->parse_loop();`
 要放在 `label_ahead()` 与 `is_decl_start()` **之前**
-（[Stmt.h.ct](../../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L1130-L1138)）。
-原因：`loop` 不在 `kw[]` 表里（[Stmt.h.ct](../../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L601-L606)），
+（[Stmt.h.ct](../../../selfhost/ct-ast/grammar/Stmt.h.ct#L1130-L1138)）。
+原因：`loop` 不在 `kw[]` 表里（[Stmt.h.ct](../../../selfhost/ct-ast/grammar/Stmt.h.ct#L601-L606)），
 若落到 `is_decl_start()` 的未知类型兜底路径，会被当成声明报错，而不是进入表达式语句。
 **不要**把 `loop` 加进 `kw[]`：那会让 `is_decl_start()` 对它返回真，掩盖 `loop_ahead()` 的分派。
 
@@ -151,7 +151,7 @@ for (int i = 0, __ct_loop_n_K = (N); i < __ct_loop_n_K; i++) { BODY }
 ```
 
 - **展开点**：发射器的 `emit_node` 新增 `N_LOOP` 分支，紧挨 `N_FOR` 分支
-  （[Emitter.h.ct](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2521-L2539)）。
+  （[Emitter.h.ct](../../../selfhost/ct-ast/emit/Emitter.h.ct#L2521-L2539)）。
   解析期**不**降级成 `N_FOR`：`i` 需要在解析期进入符号表（闭包捕获、名字解析），
   而计数临时量与 `#line` 属于发射器。
 - 展开只有一条语句，不引入辅助函数、结构体或回调。
@@ -170,7 +170,7 @@ for (int i = 0, __ct_loop_n_K = (N); i < __ct_loop_n_K; i++) { BODY }
 | 项 | 定论 |
 | --- | --- |
 | 接受的类型 | 所有整型：`char` / `short` / `int` / `long` / `long long`、`signed` / `unsigned` 各型、`_Bool`、`enum`、以及解析后落到这些类型的别名（含 `size_t`） |
-| 判定方式 | `Expr.expr_type` 取类型串（[TypeInfer.h.ct](../../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L920)）；别名先 `expand_type_alias`；**未知（返回 -1）不报**（宁漏不误报） |
+| 判定方式 | `Expr.expr_type` 取类型串（[TypeInfer.h.ct](../../../selfhost/ct-ast/semantics/TypeInfer.h.ct#L920)）；别名先 `expand_type_alias`；**未知（返回 -1）不报**（宁漏不误报） |
 | 非整数 | 静态可判定为 `float` / `double` / 指针 / 结构体 → L22-5；仍照常编译，按 C 赋值规则转成 `int` |
 | 0 / 负数 | 条件 `0 < K` 为假，**零次迭代**，不报错、不告警 |
 | 无符号 / `long` 越界 | 存入 `int` 是 C 的赋值转换：整型越界为**实现定义**（C99 §6.3.1.3p3），浮点越界未定义。本相只承诺 `int` 范围内的计数；越界不承诺，文档写明 |
@@ -254,7 +254,7 @@ as-built：Phase 23 用逗号运算符定序（`i` 的单个初始化器），�
 - 临时量：`__ct_loop_n_<K>`，`K = self->ntmp++`。`ntmp` 是文件级单例 `g_emit` 上的
   **进程级单调计数器，从不重置**，与 `__ct_ret%d` / `__ct_tmp%d` 共用，故跨函数、跨单元不重号。
 - `__ct_` 前缀已由 `Symbols::reserved_name` 拒绝用户声明
-  （[Symbols.h.ct](../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L401-L402)），无需新增检查。
+  （[Symbols.h.ct](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L401-L402)），无需新增检查。
 - 不新增全局表 / 容量常量；隐式 `i` 只占 1 个 `Var` 槽（`MAX_VARS 4096`）。
 - 生成物不登记进 `Symbols.Structs`，不占 `MAX_STRUCTS`。
 
@@ -334,7 +334,7 @@ as-built：Phase 23 用逗号运算符定序（`i` 的单个初始化器），�
 
 - S1 不写发射、S2 不写诊断、S3 不改 AST 形状；任何跨片改动视为切片失败。
 - S1 必须验证「不改 `Expr` / `Memory`」：`closure_walk` / `closure_walk_mutate` 已按
-  `a/b/c/d` 泛化递归（[Expr.h.ct](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L555-L584)），
+  `a/b/c/d` 泛化递归（[Expr.h.ct](../../../selfhost/ct-ast/grammar/Expr.h.ct#L555-L584)），
   `N_LOOP` 的 body 天然在覆盖内；body 由 `parse_block` 解析，AutoDrop / `own` 作用域不变。
 - S2 的 `b != -1` 断言是给 Phase 23 留的边界，不是本相功能；它在 Phase 23 的 S2 已随双界分支删除。
 

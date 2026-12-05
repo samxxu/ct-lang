@@ -32,8 +32,8 @@ import shutil
 import sys
 import tempfile
 
-TIR = "backend/tir"
-LIR = "backend/lir"
+TIR = "tir"
+LIR = "lir"
 TIR_HOST = TIR + "/TModule.h.ct"
 TIR_TYPES = TIR + "/TModuleTypes.h.ct"
 LIR_HOST = LIR + "/LModule.h.ct"
@@ -59,7 +59,7 @@ SCOPES = [
 
 STRUCT = re.compile(r"^(?:pub\s+)?struct\s+([A-Za-z_]\w*)\s*\{")
 IMPORT = re.compile(
-    r"^import\s+(backend::(?:tir::TModule|lir::LModule))::([A-Za-z_]\w*)"
+    r"^import\s+((?:tir::TModule|lir::LModule))::([A-Za-z_]\w*)"
     r"(?:\s+as\s+\w+)?\s*;\s*$")
 
 
@@ -118,7 +118,7 @@ def judge(root):
                               "use %s" % (rel, unit, name, expected))
 
     # A consumer must not re-spell the import through the host unit either:
-    # `import backend::tir::TModule::ct_tunit as ct_tunit;` is the exact
+    # `import tir::TModule::ct_tunit as ct_tunit;` is the exact
     # pattern the split removed, and the loop above already catches it.
     return errors, report
 
@@ -128,10 +128,10 @@ def selftest():
 
     def make(root, kinds="green"):
         ct = os.path.join(root, "selfhost", "ct-ast")
-        for rel in (TIR, LIR, "backend/emit"):
+        for rel in (TIR, LIR, "emit"):
             os.makedirs(os.path.join(ct, rel), exist_ok=True)
         for scope, host, types_unit, names in SCOPES:
-            body = ["/* fixture */", "", "namespace backend::%s;" % scope, ""]
+            body = ["/* fixture */", "", "namespace %s;" % scope, ""]
             for name in names:
                 body.append("pub struct %s {" % name)
                 body.append("    int x;")
@@ -145,22 +145,22 @@ def selftest():
                 "\n".join(body) + "\n")
             imports = ["/* behaviour unit */", ""]
             for name in names:
-                imports.append("import backend::%s::%s as %s;"
+                imports.append("import %s::%s as %s;"
                                % (types_unit.split("/")[-1][:-5], name, name))
             open(os.path.join(ct, host), "w", encoding="utf-8").write(
                 "\n".join(imports) + "\n")
-        open(os.path.join(ct, "backend/emit/User.h.ct"), "w",
+        open(os.path.join(ct, "emit/User.h.ct"), "w",
              encoding="utf-8").write(
-            "import backend::tir::TModuleTypes::ct_tunit as ct_tunit;\n"
-            "import backend::lir::LModuleTypes::LModulePlan as LModulePlan;\n")
+            "import tir::TModuleTypes::ct_tunit as ct_tunit;\n"
+            "import lir::LModuleTypes::LModulePlan as LModulePlan;\n")
         if kinds == "host_def":
             p = os.path.join(ct, TIR_HOST)
             open(p, "a", encoding="utf-8").write(
                 "\npub struct ct_tunit {\n    int z;\n}\n")
         elif kinds == "host_import":
-            p = os.path.join(ct, "backend/emit/User.h.ct")
+            p = os.path.join(ct, "emit/User.h.ct")
             open(p, "a", encoding="utf-8").write(
-                "import backend::tir::TModule::ct_tdecl as ct_tdecl;\n")
+                "import tir::TModule::ct_tdecl as ct_tdecl;\n")
         elif kinds == "dup":
             p = os.path.join(ct, TIR + "/Other.h.ct")
             open(p, "w", encoding="utf-8").write(

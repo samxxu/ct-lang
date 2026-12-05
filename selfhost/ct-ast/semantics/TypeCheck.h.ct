@@ -1,0 +1,109 @@
+/*
+ * TypeCheck.h.ct - the type session object and the shared node/error helpers.
+ *
+ * SH-126 B2 responsibility split (OO §5.7). This unit owns the stable state
+ * the type pass reads: the arena, the symbol tables, the lexer (for a fresh
+ * node's line), the parser's map-table slot, and the first error text. Its
+ * three helpers (`tc_new_node` / `tc_fail` / `tc_last_error`) are used by both
+ * component units; nothing here infers a type or rewrites an initializer.
+ *
+ *   TypeCheck <- TypeInfer <- TypeInitRewrite
+ *
+ * Inference lives in `TypeInfer.h.ct`, the initializer/aggregate rewrite in
+ * `TypeInitRewrite.h.ct`. The cross-unit entry points are re-declared below as
+ * a narrow facade: a consumer that already imports `TypeCheck` (every backend
+ * unit does) keeps one import and the SH-128 backend->frontend budget does not
+ * grow. The definitions link from the two component units; this block
+ * declares, it does not implement.
+ *
+ * The `TypeOps` trait was demoted in the same batch: a single-implementation
+ * trait is a namespace, the emitter cannot spread one struct's impl over
+ * units, and the type pass has no interface-value call sites.
+ */
+import symbols::SymbolsTypeText;
+import source::Intern;
+
+import lex::Lexer;
+import program::MapTable;
+import symbols::Symbols;
+import ast::Arena;
+
+namespace semantics;
+pub struct TypeCheck {
+    struct Arena *arena;
+    struct Symbols *sym;
+    struct Lexer   *lex;   /* only for the line of a fresh node */
+    /* S1a-0 C1: the map table grows while parsing, so the type pass holds the
+       parser's slot and dereferences it at every read. */
+    struct MapTable  **maps; /* the map table slot */
+    int  *nmaps;                        /* points at the driver's count: the table grows while parsing */
+    const char *errmsg;         /* S1a-0 C2p: pool text, no 160-byte cut */
+};
+
+pub const char *type_key_text(const char *in);
+pub struct TypeCheck *type_get(void);
+
+/* SH-126 B2: the cross-unit entry points are re-declared here as a narrow
+   facade, so a consumer that already imports `TypeCheck` (every backend unit
+   does) keeps one import and the SH-128 backend->frontend budget does not
+   grow. The definitions link from `TypeInfer.h.ct` / `TypeInitRewrite.h.ct`;
+   this block declares, it does not implement. */
+pub int  tc_is_iface_type(const char *type, char *tout, int tcap);
+pub int  tc_iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr);
+pub int  tc_is_iface_type_text(const char *type, const char **tout);
+pub int  tc_iface_ref_type_text(const char *type, const char **tout, int *is_ptr);
+pub int  tc_concrete_struct_text(const char *type, const char **sout, int *is_ptr);
+pub int  tc_expr_type(int n, char *out, int cap);
+pub int  tc_expr_ctype(int n, char *out, int cap);
+pub int  tc_expr_type_text(int n, const char **out);
+pub int  tc_expr_ctype_text(int n, const char **out);
+pub int  tc_maybe_box(int n, const char *trait, int addr);
+pub const char *tc_inst_method_ret_text(const char *ibase, const char *fname);
+pub int  tc_type_has_array_init(const char *type);
+pub int  tc_needs_init(const char *type);
+pub int  tc_init_item_text(const char *stype, const char *item, char *out, int cap);
+pub int  tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap);
+pub int  tc_rewrite_init_names(const char *in, char *out, int cap);
+
+/* The session-level helpers: one node factory and one error text. */
+pub int tc_new_node(struct TypeCheck *self, int kind);
+pub int tc_fail(struct TypeCheck *self, const char *msg);
+pub const char *tc_last_error(struct TypeCheck *self);
+
+/* SH-126 B2: the demoted methods are plain functions; the prototypes above
+   let the component units and the one-session wiring see them. */
+const char *type_key_text(const char *in)
+{
+    return symbols::type_key_text_low(in);
+}
+
+pub int tc_new_node(struct TypeCheck *self, int kind)
+    {
+        int n = ast::arena_alloc(self->arena, kind, lex::lex_tokline(self->lex));
+        if (n < 0) return tc_fail(self, "too many AST nodes");
+        return n;
+    }
+
+
+pub int tc_fail(struct TypeCheck *self, const char *msg)
+    {
+        (void)self;
+        if (!self->errmsg || !self->errmsg[0])
+            self->errmsg = source::ct_internf("%s", msg);
+        return -1;
+    }
+
+
+pub const char *tc_last_error(struct TypeCheck *self)
+    {
+        (void)self;
+        return self->errmsg ? self->errmsg : "";
+    }
+
+/* The one session instance; `main` wires the fields it needs. */
+static struct TypeCheck g_type;
+
+struct TypeCheck *type_get(void)
+{
+    return &g_type;
+}

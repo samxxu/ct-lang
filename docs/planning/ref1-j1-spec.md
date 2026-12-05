@@ -78,7 +78,7 @@ python3 tools/module_check.py --selftest
 > 绿，`--expect 108` 在 W1 如实红（未达标即未达标）。`kind` 的 W1 口径：无方法的类型记 `row`
 > （无行为，纯数据），有行为的按字段/方法规模记 `value`/`session`/`host`；W2–W6 新建/改名后
 > 重新分类。`--expect 108` 保留为 W6/G1 的 E5-7 判据，届时按设计清单重钉；W1 不得为了变绿
-> 预先造 19 个空壳类型（D-040 D1 的反面约束）。清单文件为 `selfhost/ct-ast/types.tsv`。
+> 预先造 19 个空壳类型（D-040 D1 的反面约束）。清单文件为 `selfhost/types.tsv`。
 | `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具，构造两个实例并断言一条不变量；`row` 类型免。**W6/G1 目标；命令尚未实现**（W2 的双实例由 `test/ref1/w2_*.ct` 覆盖，见下方 W2 注） | 夹具齐全 |
 | `--limits` | 行为类型字段/方法数 ≤ 阈值；`kind=row` 免字段限制，方法仍受限；超限报 `path:line type: field 13 > 12` | 12/12 |
 | `--exports` | 每模块对外入口 ≤3（facade 方法或窄 `pub` 函数族）；主类型 facade 方法 ≤10 | 3 / 10 |

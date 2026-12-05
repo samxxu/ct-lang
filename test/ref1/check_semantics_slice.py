@@ -4,11 +4,11 @@
 W3 builds the `semantics` slice (roadmap §3 R3-4): `Memory` moves into
 `selfhost/ct-ast/semantics/`, its diagnostic-path surface becomes an entry
 (`mem_path` / `mem_set_path`) instead of a direct `->mem->path` field read, and
-the slice imports neither `backend::emit` nor `backend::lir`.
+the slice imports neither `emit::` nor `lir::`.
 
   * `semantics/module.toml` declares `module = "semantics"`;
   * `semantics/Memory.h.ct` declares `Memory` in `namespace semantics;`;
-  * no `import backend::emit` / `import backend::lir` under `semantics/`;
+  * no `import emit` / `import lir` under `semantics/`;
   * 0 `->mem->path` direct reads tree-wide; the entry pair is declared and
     actually used by the tree.
 
@@ -65,7 +65,7 @@ def main():
     # boundary: the semantics slice never reaches the back end.
     for f in sem_units:
         text = open(os.path.join(SEM, f), encoding="utf-8").read()
-        if re.search(r'^import\s+backend::(emit|lir)', text, re.M):
+        if re.search(r'^import\s+(emit|lir)::', text, re.M):
             fails.append("%s imports the back end" % f)
 
     # entry-ization: no direct diagnostic-path field read survives.
@@ -150,9 +150,9 @@ def main():
                  "own_move_index("):
         if name not in pl_text:
             fails.append("semantics/OwnershipPlanner.h.ct does not declare %s" % name)
-    if os.path.isfile(os.path.join(ROOT, "selfhost", "ct-ast", "backend", "emit",
+    if os.path.isfile(os.path.join(ROOT, "selfhost", "ct-ast", "emit",
                                    "OwnershipPlanner.h.ct")):
-        fails.append("backend/emit/OwnershipPlanner.h.ct still exists")
+        fails.append("emit/OwnershipPlanner.h.ct still exists")
     if re.search(r"\bstruct\s+Emitter\b", pl_text):
         fails.append("semantics/OwnershipPlanner.h.ct still names struct Emitter")
     emit_calls = 0

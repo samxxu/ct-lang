@@ -48,7 +48,7 @@
 
 | ID | 级别 | 位置 | 证据 | 建议 |
 | --- | --- | --- | --- | --- |
-| F1 | **P1** | [`tutorial.md §11`](../tutorial.md#11-命令行速查) | `ct pkg check` 只校验 `name` / `publisher` / `version` / `ns-root`（[`PkgMeta.h.ct:78-133`](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L78-L133)）；实测 `c-boundary = banana` 仍返回 `ok: 4 criteria`、rc=0 | 删去 `c-boundary`，改为“清单 / `ns-root` / 版本等四项”；[`ct-pkg.md`](../ct-pkg.md) 第 34 行同错需同步 |
+| F1 | **P1** | [`tutorial.md §11`](../tutorial.md#11-命令行速查) | `ct pkg check` 只校验 `name` / `publisher` / `version` / `ns-root`（[`PkgMeta.h.ct:78-133`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L78-L133)）；实测 `c-boundary = banana` 仍返回 `ok: 4 criteria`、rc=0 | 删去 `c-boundary`，改为“清单 / `ns-root` / 版本等四项”；[`ct-pkg.md`](../ct-pkg.md) 第 34 行同错需同步 |
 | F2 | P2 | [`tutorial.md §22.3`](../tutorial.md#223-utf-16-类型对u16string--u16strphase-80v0800-起可用) | §22 章头为“Phase 80，v0.80.0 起可用”；[`v0-PH-80/card.md`](../phases/v0-PH-80/card.md) 的目标/范围已含 `U16String` / `U16Str`，v1.2 只是规范名改为 `core::utf16::*` | 改为“Phase 80，v0.80.0 起可用；v1.2 起规范名 `core::utf16::*`” |
 | F3 | P2 | [`tutorial.md §10.20`](../tutorial.md#1020-函子签名糖-a-b--rv12-起可用) | “闭包字面量不能塞进来”过于绝对：实测 `(int,int)=>int g = (int a,int b)=>{…}` 编译并输出 `3`；[`language-spec.md §4.77`](../language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) 明确“非捕获闭包可在声明处绑定” | 限定为“捕获闭包不能作值传递/存储；非捕获闭包只能在声明处绑定，typedef 别名不行” |
 | F4 | P2 | [`tutorial.md §0 安装`](../tutorial.md#0-安装) | `install.sh` 取 `top=$(dirname "$prefix")`（[`install.sh:236-240`](../../install.sh#L236-L240)）；`--prefix /tmp/ct-try` 实际写入 `/tmp/share/ct` 与 `/tmp/libexec/ct`，删 `/tmp/ct-try` 不会清理；“不安装”与“装进前缀”也矛盾 | 改为 `--prefix /tmp/ct-try/bin`（top 即 `/tmp/ct-try`，可整目录删除），并把“不安装”改为“临时安装” |

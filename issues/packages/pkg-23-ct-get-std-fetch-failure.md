@@ -19,9 +19,9 @@ ctc: git fetch of 'https://github.com/ct-pkg/std' failed
 
 ## 已核事实
 
-- 官方 pin 表：`std` → `0.19.0`、`https://github.com/ct-pkg/std`、`v0.19.0`、`sha256:432086f0…`（[PkgInstall.h.ct:218](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L218)）；
+- 官方 pin 表：`std` → `0.19.0`、`https://github.com/ct-pkg/std`、`v0.19.0`、`sha256:432086f0…`（[PkgInstall.h.ct:218](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L218)）；
 - 远端 `v0.19.0` tag 存在（GitHub API 2026-11-21 返回，commit `ae8dd94f…`）；
-- 失败点在 `fetch_git` 的 `git -C <cache> fetch --quiet --tags --force`（[PkgGit.h.ct:195](../../selfhost/ct-ast/tool/pkg/PkgGit.h.ct#L195)）；
+- 失败点在 `fetch_git` 的 `git -C <cache> fetch --quiet --tags --force`（[PkgGit.h.ct:195](../../selfhost/ct-ast/pkg/PkgGit.h.ct#L195)）；
 - `git_run` 的 stderr/stdout 在 `--quiet` 下被丢弃，只留下通用错误；
 - 同一路径可能的原因：网络不可达、代理/凭据、远端拒绝、缓存 `.git` 损坏、tag/对象缺失；当前无法区分。
 

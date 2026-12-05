@@ -50,7 +50,7 @@ module_check: FAIL: frontend/sym/Symbols.h.ct:Symbols methods 89 > 10
 
 ## 2 R4-1b 交付
 
-**拆分**（[Symbols.h.ct](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct)）：
+**拆分**（[Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct)）：
 
 | trait | 宿主记录 | 方法数 | 内容 |
 | --- | --- | ---: | --- |

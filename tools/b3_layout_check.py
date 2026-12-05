@@ -36,9 +36,9 @@ import sys
 import tempfile
 
 CT = os.path.join("selfhost", "ct-ast")
-TIR_DIR = os.path.join(CT, "backend", "tir")
+TIR_DIR = os.path.join(CT, "tir")
 MODULE_DIR = os.path.join(CT, "build")
-SYM_DIR = os.path.join(CT, "frontend", "sym")
+SYM_DIR = os.path.join(CT, "symbols")
 
 # scope -> {dir, units, owner, s10}
 SCOPES = {
@@ -395,7 +395,7 @@ def selftest():
         if kind == "reverse_import":
             with open(os.path.join(root, MODULE_DIR, "UnitGraph.h.ct"), "a",
                       encoding="utf-8") as fh:
-                fh.write("\nimport frontend::module::Module;\n")
+                fh.write("\nimport program::Module;\n")
             return
         if kind == "module_walk":
             with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
@@ -439,7 +439,7 @@ def selftest():
             code = code.replace("struct BuildContext ctx;", "int ctx;")
         elif kind == "zero_arg":
             code += ("\nstatic struct Arena *tb_arena(void)\n{\n"
-                     "    return runtime::arena::arena_get();\n}\n")
+                     "    return ast::arena_get();\n}\n")
         elif kind == "no_init":
             code = code.replace("tb->ctx.arena =", "/* no init */ (void)")
         with open(path, "w", encoding="utf-8") as fh:

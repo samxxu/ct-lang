@@ -55,10 +55,8 @@ UP = [
 
 def domain_of(rel):
     parts = rel.replace("\\", "/").split("/")
-    # selfhost/ct-ast/<area>[/<sub>] or lib/core/...
+    # selfhost/ct-ast/<module>[/...] or lib/core/...
     if parts[0] == "selfhost" and len(parts) > 3:
-        if parts[2] in ("frontend", "backend", "tool") and len(parts) > 4:
-            return "%s/%s" % (parts[2], parts[3])
         return parts[2]
     return parts[0]
 
@@ -150,11 +148,11 @@ def print_table(data):
 
 def fixture_tree():
     return {
-        "selfhost/ct-ast/backend/lir/A.h.ct":
+        "selfhost/ct-ast/lir/A.h.ct":
             "pub struct A {\n    int unused;\n}\n\n"
             "pub int a_go(int k)\n{\n    match ((K){ .tag = k }) {\n"
             "        K.OK() => { return 1; }\n    }\n    return 0;\n}\n",
-        "selfhost/ct-ast/backend/lir/B.h.ct":
+        "selfhost/ct-ast/lir/B.h.ct":
             "pub struct B {\n    int rows[64];\n}\n\n"
             "pub int b_go(int k)\n{\n    switch (k) {\n"
             "        case 0: return 1;\n    }\n    return 0;\n}\n",
@@ -197,7 +195,7 @@ def selftest():
         return mutate
 
     def add_match(root):
-        path = os.path.join(root, "selfhost/ct-ast/backend/lir/B.h.ct")
+        path = os.path.join(root, "selfhost/ct-ast/lir/B.h.ct")
         text = open(path, encoding="utf-8").read()
         text += "\npub int b_more(int k)\n{\n    match ((K){ .tag = k }) {\n" \
                 "        K.OK() => { return 1; }\n    }\n    return 0;\n}\n"
@@ -205,7 +203,7 @@ def selftest():
             fh.write(text)
 
     def drop_match(root):
-        path = os.path.join(root, "selfhost/ct-ast/backend/lir/A.h.ct")
+        path = os.path.join(root, "selfhost/ct-ast/lir/A.h.ct")
         text = open(path, encoding="utf-8").read()
         text = text.replace("    match ((K){ .tag = k }) {\n"
                             "        K.OK() => { return 1; }\n    }\n", "")
@@ -214,21 +212,21 @@ def selftest():
 
     expect("a clean tree is green", None, False)
     expect("a new switch is red",
-           edit("selfhost/ct-ast/backend/lir/B.h.ct",
+           edit("selfhost/ct-ast/lir/B.h.ct",
                 "pub int b_go(int k)\n{",
                 "pub int b_go(int k)\n{\n    switch (k) { case 7: break; }"),
            True)
     expect("a new fixed buffer is red",
-           edit("selfhost/ct-ast/backend/lir/B.h.ct",
+           edit("selfhost/ct-ast/lir/B.h.ct",
                 "int rows[64];", "int rows[64];\n    char name[32];"), True)
     expect("a dropped match is red", drop_match, True)
     expect("another match is green", add_match, False)
     expect("a removed switch is green",
-           edit("selfhost/ct-ast/backend/lir/B.h.ct",
+           edit("selfhost/ct-ast/lir/B.h.ct",
                 "    switch (k) {\n        case 0: return 1;\n    }\n", ""),
            False)
     expect("a re-added global state is red",
-           edit("selfhost/ct-ast/backend/lir/B.h.ct",
+           edit("selfhost/ct-ast/lir/B.h.ct",
                 "pub struct B {", "pub struct B g_b;\n\npub struct B {"),
            True)
 

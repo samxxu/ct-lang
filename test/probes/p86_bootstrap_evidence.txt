@@ -38,8 +38,8 @@ cc exit=1
 
 ## 4. ct-ast source uses neither construct as syntax
 $ git grep -n "?;" 1e2c30f7 -- selfhost/ct-ast
-1e2c30f7:selfhost/ct-ast/backend/emit/Emitter.h.ct:7121:             - a discarded value (`f()?;`) releases its payload through
-# (that single hit is a comment in backend/emit/Emitter.h.ct; no parser or
+1e2c30f7:selfhost/ct-ast/emit/Emitter.h.ct:7121:             - a discarded value (`f()?;`) releases its payload through
+# (that single hit is a comment in emit/Emitter.h.ct; no parser or
 #  checker function has a postfix ? expression)
 $ grep -rn "errdefer" selfhost/ct-ast --include=*.ct | wc -l
 55

@@ -1,0 +1,518 @@
+/*
+ * ExprAdtCtor.h.ct - the `Type.Variant(args)` constructor grammar, moved out
+ * of Expr.h.ct (SH-94 S1, pure move).
+ *
+ * The two methods hold `self` and read the lexer, the symbol tables, the
+ * shared primitives, the arena and the trait dispatch surface; the host type
+ * lives in ExprCore.h.ct, so this unit imports Core rather than the host and
+ * the import graph stays acyclic. Bodies are byte-identical to the ones
+ * Expr.h.ct used to hold; Expr.h.ct imports this unit for the vtable.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <string.h>
+
+import lex::Lexer;
+import semantics::Memory;
+import grammar::ExprCore;
+import grammar::ExprPure;
+import grammar::ExprTypeText;
+import grammar::ParseSupport;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import ast::Arena;
+import ast::Arena::Node as Node;
+import diag::Diag;
+import source::Sh;
+import source::Pos;
+
+/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
+#define N_ADTCTOR 81
+#define T_ID 1
+#define T_PUNCT 4
+
+namespace grammar;
+/* A stateless unit: the type exists only because a unit file is
+   named after its main type. Nothing instantiates it. */
+pub struct ExprAdtCtor {
+    int unused;
+}
+
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprAdtCtor g_expr_adt_ctor;
+
+pub struct ct_ExprAdtCtor *expr_adt_ctor_host(void);
+struct ct_ExprAdtCtor *expr_adt_ctor_host(void)
+{
+    return &g_expr_adt_ctor;
+}
+
+/* R3-1: macros the moved family bodies use; a macro does not
+   cross a unit boundary, so the host unit carries them. */
+#define N_ARROW 25
+#define N_MEMBER 24
+#define N_NEWOBJ 77
+#define N_RAW 31
+
+impl ExprAdt for ct_ExprAdtCtor {
+    /* 1 when the cursor is `Type.Variant(` and `Type` names an ADT. A visible
+       variable of the same name keeps the ordinary member-access path: a
+       variable wins over a type, as it does everywhere else. The token stream
+       cannot be rewound, so the lookahead scans the raw source. */
+    int adt_ctor_ahead(void)
+    {
+        const char *p;
+        const char *rn;
+        int i, depth;
+        (void)self->e;
+
+        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
+        if (symbols::sym_scope_find_var(self->e->sym, lex::lex_tok_cstr(self->e->lex)) >= 0) return 0;
+        rn = symbols::sym_type_resolve_text(self->e->sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex), lex::lex_tokstr_len(self->e->lex)));
+        if (!rn) return 0;
+        if (symbols::ct_adt_from_type(rn) < 0) return 0;
+        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + lex::lex_tokstr_len(self->e->lex);
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        /* v1-PH-2 S6: `Opt<int>.Some(...)` / `Opt<T>.Some(...)` -- skip the
+           type-argument list before looking for the variant. The scan is raw
+           source, so it must balance nested `<...>` itself; `>>` is just two
+           closing brackets here. */
+        if (*p == '<') {
+            depth = 0;
+            for (;;) {
+                if (!*p) return 0;
+                if (*p == '<') depth++;
+                else if (*p == '>') {
+                    depth--;
+                    p++;
+                    if (depth == 0) break;
+                    continue;
+                }
+                p++;
+            }
+            while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        }
+        if (*p != '.') return 0;
+        p++;
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        i = 0;
+        /* S1a-0 C2p-4: no MAX_TEXT bound here -- the lookahead only asks
+           whether a name and `(` follow, and a 2000-byte variant name must
+           still reach the constructor reader. */
+        while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+               || (*p >= '0' && *p <= '9') || *p == '_') {
+            i++;
+            p++;
+        }
+        if (i == 0) return 0;
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        return *p == '(';
+    }
+
+    int parse_adt_ctor(void)
+    {
+        int tline, tcol, vline, vcol, args, nargs, adt, v, nfields, n, k, a;
+        const char *rn;
+        const char *tb;
+        const char *vname;
+        struct Adt *adts;
+        int nadts;
+
+        tline = lex::lex_tokline(self->e->lex);
+        tcol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        /* The type reader consumes `Opt<int>` (registering the instance) or
+           leaves a symbolic `Opt<T>` alone inside a generic impl body. */
+        if (self->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
+        rn = tb;
+        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".")))
+            return ps_fail(self->e->sup, "expected '.' after an ADT type name");
+        ps_lex_next(self->e->sup);
+        if (lex::lex_tok(self->e->lex) != T_ID) return ps_fail(self->e->sup, "expected a variant name after '.'");
+        vline = lex::lex_tokline(self->e->lex);
+        vcol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
+                                             lex::lex_tokstr_len(self->e->lex));
+        if (!vname) return ps_fail(self->e->sup, "out of memory");
+        ps_lex_next(self->e->sup);
+        adt = symbols::ct_adt_from_type(rn);
+        if (adt < 0) {
+            /* a symbolic template spelling (`Opt<T>`) has no instance row yet;
+               the emitter substitutes the block's arguments */
+            const char *lt = strchr(rn, '<');
+            if (lt) {
+                rn = source::ct_intern_len(rn, (int)(lt - rn));
+                if (!rn) return ps_fail(self->e->sup, "out of memory");
+                adt = symbols::ct_adt_find(rn);
+            }
+        }
+        if (adt < 0) {
+            return diag::ct_sem_error(source::pos_new(tline, tcol),
+                source::ct_scratch_fmt("'%s' is not an ADT", rn),
+                semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        v = symbols::ct_adt_variant(adt, vname);
+        if (v < 0) {
+            adts = symbols::ct_adts(&nadts);
+            return diag::ct_sem_error(source::pos_new(vline, vcol), source::ct_scratch_fmt(
+                "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
+                semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "("))) {
+            adts = symbols::ct_adts(&nadts);
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                source::ct_scratch_fmt("expected '(' after '%s.%s'",
+                                         adts[adt].name, vname),
+                semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        args = self->e->parse_args();
+        if (args < 0) return -1;
+        if (args == 0) args = -1;              /* an empty list is a real value */
+        adts = symbols::ct_adts(&nadts);
+        nfields = adts[adt].variants[v].nfields;
+        nargs = 0;
+        for (a = args; a > 0; a = (*ast::arena_node(self->e->arena, a)).next) nargs++;
+        if (nargs != nfields) {
+            return diag::ct_sem_error(source::pos_new(tline, tcol), source::ct_scratch_fmt(
+                "'%s.%s' takes %d argument%s, but %d given",
+                adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
+                semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        /* LANG-48 (D-020 §6.1 extension): an ADT payload is an owning binding
+           site, exactly like a declaration initialiser. A string literal
+           materialises as the compiler's immortal `String` handle and a
+           declared `as` conversion runs here as well. `CT_BINDING_CONVERSION=0`
+           keeps v1.0's bare expected/got behaviour, so the rollback switch
+           covers this site too. */
+        if (bind_conv_on()) {
+            int cprev = -1;
+            int cur = args;
+            k = 0;
+            while (cur > 0 && k < nfields) {
+                int nx = (*ast::arena_node(self->e->arena, cur)).next;
+                const char *ft = adts[adt].variants[v].fields[k].type;
+                int aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap)
+                            ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
+                int acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap)
+                           ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+                if (!self->e->slices.closure->arg_is_closure(cur)) {
+                    int na;
+                    if (self->e->slices.types->lit_coerce(ft, cur) != 0) return -1;
+                    na = self->e->slices.call_check->binding_convert(cur, ft, source::pos_new(aline, acol));
+                    if (na < 0) return -1;
+                    if (na != cur) {
+                        (*ast::arena_node(self->e->arena, na)).next = nx;
+                        if (cprev < 0) args = na;
+                        else (*ast::arena_node(self->e->arena, cprev)).next = na;
+                        cur = na;
+                    }
+                }
+                cprev = cur;
+                cur = nx;
+                k++;
+            }
+        }
+        k = 0;
+        for (a = args; a > 0; a = (*ast::arena_node(self->e->arena, a)).next, k++) {
+            const char *aty;
+            const char *fb;
+            const char *ab;
+            int az, rc, aline, acol;
+            if (k >= nfields) break;
+            /* LANG-22: an ADT payload copies the value into the variant, so a
+               non-immortal borrowed `Str` view would outlive its owner. */
+            aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
+            acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+            if (ps_str_store_warn(self->e->sup, a, adts[adt].variants[v].fields[k].type,
+                                          source::pos_new(aline, acol)) != 0)
+                return -1;
+            az = 0;
+            aty = semantics::chk_type_text(a, &az);
+            if (!aty) continue;
+            if (az && strchr(adts[adt].variants[v].fields[k].type, '*')) continue;
+            rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
+            if (rc == 2) {
+                int fs, as;
+                fs = symbols::sym_adt_find_struct(self->e->sym, fb + 6);
+                as = symbols::sym_adt_find_struct(self->e->sym, ab + 6);
+                if (fs < 0 || as < 0 || fs == as) rc = 0;
+            }
+            if (rc != 1) continue;
+            aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
+            acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
+            return diag::ct_sem_error(source::pos_new(aline, acol), source::ct_scratch_fmt(
+                "argument %d of '%s.%s': expected '%s', got '%s'",
+                k + 1, adts[adt].name, vname,
+                adts[adt].variants[v].fields[k].type, aty), semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        n = ps_new_node(self->e->sup, N_ADTCTOR);
+        if (n < 0) return -1;
+        (*ast::arena_node(self->e->arena, n)).text = source::ct_intern(
+            adts[adt].is_template ? tb : adts[adt].full);
+        if (!(*ast::arena_node(self->e->arena, n)).text) return ps_fail(self->e->sup, "out of memory");
+        (*ast::arena_node(self->e->arena, n)).text2 = source::ct_intern(adts[adt].variants[v].cname);
+        if (!(*ast::arena_node(self->e->arena, n)).text2) return ps_fail(self->e->sup, "out of memory");
+        (*ast::arena_node(self->e->arena, n)).text3 = source::ct_intern(adts[adt].variants[v].name);
+        if (!(*ast::arena_node(self->e->arena, n)).text3) return ps_fail(self->e->sup, "out of memory");
+        (*ast::arena_node(self->e->arena, n)).num = v;
+        (*ast::arena_node(self->e->arena, n)).line = tline;
+        (*ast::arena_node(self->e->arena, n)).a = args;
+        return n;
+    }
+}
+
+
+impl ExprNew for ct_ExprAdtCtor {
+    /* PH-81 S1a: `Box<T>` auto-dereferences for field access. `b.f` becomes
+       `b.ptr->f` (and `p->f` on a `Box<T> *` becomes `p->ptr->f`), so the
+       payload's fields are read and assigned without spelling `at()` or `->`.
+       The two handle fields are private: `.h` / `.ptr` are refused outside the
+       built-in layer, exactly like `String.ptr`. Returns 1 when the final node
+       was built, 0 when the receiver is not a Box, -1 on a diagnostic. */
+    int Box_member_deref(int recv, int arrow, const char *fname, struct Pos srcpos, int *out)
+    {
+        const char *ty = "";
+        const char *p;
+        const char *trimmed;
+        size_t bl;
+        int stars, pn, mn, in_layer;
+        (void)arrow;
+
+        if (ps_expr_type_text(self->e->sup, recv, &ty) != 0) return 0;
+        p = ty;
+        while (*p == ' ' || *p == '\t') p++;
+        bl = strlen(p);
+        while (bl > 0 && (p[bl - 1] == ' ' || p[bl - 1] == '\t')) bl--;
+        stars = 0;
+        while (bl > 0 && p[bl - 1] == '*') {
+            stars++;
+            bl--;
+            while (bl > 0 && (p[bl - 1] == ' ' || p[bl - 1] == '\t')) bl--;
+        }
+        trimmed = source::ct_intern_len(p, (int)bl);
+        if (!trimmed) return 0;
+        p = trimmed;
+        if (strncmp(p, "struct Box_", 11) != 0 || strchr(p, '<') != 0) return 0;
+        if (!expr_is_builtin_Box_type(p)) return 0;
+        /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
+           by provenance and leaf name rather than a `lib/core/` prefix. */
+        in_layer = ps_mem(self->e->sup)->in_layer_file("Vec.h.ct");
+        if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
+            if (in_layer) return 0;         /* the built-in layer's own bodies */
+            return diag::ct_sem_error(srcpos,
+                "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        pn = ps_new_node(self->e->sup, stars > 0 ? N_ARROW : N_MEMBER);
+        if (pn < 0) return -1;
+        (*ast::arena_node(self->e->arena, pn)).a = recv;
+        (*ast::arena_node(self->e->arena, pn)).text2 = source::ct_internf("ptr");
+        if (!(*ast::arena_node(self->e->arena, pn)).text2) return ps_fail(self->e->sup, "out of memory");
+        (*ast::arena_node(self->e->arena, pn)).text = trimmed;
+        if (!(*ast::arena_node(self->e->arena, pn)).text) return ps_fail(self->e->sup, "out of memory");
+        mn = ps_new_node(self->e->sup, N_ARROW);
+        if (mn < 0) return -1;
+        (*ast::arena_node(self->e->arena, mn)).a = pn;
+        (*ast::arena_node(self->e->arena, mn)).text2 = source::ct_intern(fname);
+        if (!(*ast::arena_node(self->e->arena, mn)).text2) return ps_fail(self->e->sup, "out of memory");
+        (*ast::arena_node(self->e->arena, mn)).line = srcpos.line;
+        (*ast::arena_node(self->e->arena, mn)).num = srcpos.col;
+        *out = mn;
+        return 1;
+    }
+
+    /* PH-81 S1b: is the current `new` an operator rather than an identifier?
+       `new` is a contextual keyword: it starts a construction only when the
+       next token begins a type name. `int new;`, `r.new`, `new = 5` and
+       `new + 1` therefore keep their old meaning; only `new T { ... }` (and
+       the malformed `new { ... }`) enters the construction path. */
+    int new_ahead(void)
+    {
+        int save_tok, save_line, save_bol, save_srcline, res, save_start, save_lstart;
+        long save_num;
+        size_t save_pos;
+        const char *save_text_ptr; int save_text_len;
+        (void)self->e;
+
+        if (!(lex::lex_tok(self->e->lex) == T_ID && lex::lex_tok_is(self->e->lex, "new")))
+            return 0;
+        save_tok = lex::lex_tok(self->e->lex);
+        save_num = lex::lex_toknum(self->e->lex);
+        save_line = lex::lex_tokline(self->e->lex);
+        save_pos = lex::lex_pos(self->e->lex);
+        save_srcline = lex::lex_line(self->e->lex);
+        save_bol = lex::lex_bol(self->e->lex);
+        save_start = lex::lex_tokstart(self->e->lex);
+        save_lstart = lex::lex_lstart(self->e->lex);
+        save_text_ptr = lex::lex_tokstr_ptr(self->e->lex); save_text_len = lex::lex_tokstr_len(self->e->lex);
+        ps_lex_next(self->e->sup);
+        res = 0;
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
+            res = 1;                        /* malformed, but still `new` */
+        } else if (lex::lex_tok(self->e->lex) != T_ID) {
+            res = 0;
+        } else if (lex::lex_tok_is(self->e->lex, "struct")
+                   || lex::lex_tok_is(self->e->lex, "union")
+                   || lex::lex_tok_is(self->e->lex, "enum")) {
+            res = 1;
+        } else if (self->e->slices.type_parse->is_type_word(lex::lex_tok_cstr(self->e->lex))) {
+            res = 1;
+        } else if (lex::lex_tok_is(self->e->lex, "Box") || lex::lex_tok_is(self->e->lex, "box")) {
+            res = 1;
+        } else if (symbols::ct_tmpl_find(lex::lex_tok_cstr(self->e->lex), self->e->cur_unit) >= 0) {
+            res = 1;
+        } else if (symbols::sym_alias_find(self->e->sym, lex::lex_tok_cstr(self->e->lex)) >= 0) {
+            res = 1;
+        } else {
+            const char *rn = symbols::sym_type_resolve_text(self->e->sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex), lex::lex_tokstr_len(self->e->lex)));
+            if (rn && symbols::sym_type_find(self->e->sym, rn) >= 0)
+                res = 1;
+        }
+        lex::lex_set_tok(self->e->lex, save_tok);
+        lex::lex_set_toknum(self->e->lex, save_num);
+        lex::lex_set_tokline(self->e->lex, save_line);
+        lex::lex_set_pos(self->e->lex, save_pos);
+        lex::lex_set_line(self->e->lex, save_srcline);
+        lex::lex_set_bol(self->e->lex, save_bol);
+        lex::lex_set_tokstart(self->e->lex, save_start);
+        lex::lex_set_lstart(self->e->lex, save_lstart);
+        lex::lex_set_tokstr_ptr(self->e->lex, save_text_ptr); lex::lex_set_tokstr_len(self->e->lex, save_text_len);
+        return res;
+    }
+
+    /* PH-81 S1b: `new T { ... }`. Only a named (non-template, non-instance)
+    struct is accepted; the brace list is the same captured initializer
+    `T x = { ... };` uses. The result is a `Box<T>` handle whose refs count
+    starts at one. `new` never lands in a static/global initializer: the
+    emitter refuses it there because the construction is a call. */
+    int parse_new_expr(void)
+    {
+        const char *tbuf;
+        const char *base;
+        char *raw;
+        char *fixed;
+        int fixedcap;
+        const char *enc;
+        int nline, ncol, off, k, si;
+
+        nline = lex::lex_tokline(self->e->lex);
+        ncol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        if (self->e->slices.types->static_init)
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        ps_lex_next(self->e->sup);              /* new */
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{"))
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        if (self->e->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
+        if (strncmp(tbuf, "struct ", 7) != 0)
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        base = tbuf + 7;
+        if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        si = symbols::sym_adt_find_struct(self->e->sym, base);
+        if (si < 0)
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' only accepts a named struct type declared in this program",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        if (symbols::sym_adt_struct_at(self->e->sym, si)->is_template || symbols::sym_adt_struct_at(self->e->sym, si)->is_inst)
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+            || strncmp(base, "MapEntry_", 9) == 0
+            || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
+            || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new' does not box built-in handles, containers or borrowed views",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
+            return diag::ct_sem_error(source::pos_new(nline, ncol),
+                "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
+                semantics::mem_path(ps_mem(self->e->sup)));
+        if (symbols::ct_tmpl_find("Box", self->e->cur_unit) < 0)
+            return ps_fail(self->e->sup,
+                "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
+        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{"))) {
+            const char *nmsg = source::ct_internf(
+                     "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
+            if (!nmsg) return ps_fail(self->e->sup, "out of memory");
+            return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, semantics::mem_path(ps_mem(self->e->sup)));
+        }
+        {
+            /* SH-115: the payload is the template's brace initializer, so the
+               same literal-item judgement applies (`new P { .x = "s" }`). */
+            int bl = lex::lex_tokline(self->e->lex);
+            int bc = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+            if (ps_init_raw(self->e->sup, &raw) != 0) return -1;
+            if (ps_raw_method_call(self->e->sup, raw))
+                return diag::ct_sem_error(source::pos_new(bl, bc),
+                    "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
+                    semantics::mem_path(ps_mem(self->e->sup)));
+            if (semantics::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
+        }
+        fixed = (char *)0;
+        fixedcap = 0;
+        if (ps_rewrite_init_text(self->e->sup, tbuf, raw, &fixed, &fixedcap) != 0) {
+            free(fixed);
+            return -1;
+        }
+        /* register the Box<T> instance (the type parser would do the same for
+           a `Box<T>` spelling); the template's fields substitute T -> base */
+        {
+            char *aa[1];
+            char *cc[1];
+            aa[0] = (char *)tbuf;
+            cc[0] = (char *)tbuf;
+            if (self->e->slices.instantiate->inst_make("Box", 1, aa, cc, &enc, 0,
+                                source::pos_new(nline, ncol)) != 0) {
+                free(fixed);
+                return -1;
+            }
+        }
+        /* the payload-release helper and the constructor need the payload
+           spelling, so the node keeps both the Box instance and the payload */
+        {
+            int n, r;
+            n = ps_new_node(self->e->sup, N_NEWOBJ);
+            if (n < 0) {
+                free(fixed);
+                return -1;
+            }
+            r = ps_new_node(self->e->sup, N_RAW);
+            if (r < 0) {
+                free(fixed);
+                return -1;
+            }
+            off = ast::arena_str_begin(self->e->arena);
+            for (k = 0; fixed[k]; k++)
+                if (ast::arena_str_put(self->e->arena, fixed[k]) != 0) {
+                    free(fixed);
+                    return ps_fail(self->e->sup, "initializer is too long");
+                }
+            ast::arena_str_end(self->e->arena);
+            free(fixed);
+            (*ast::arena_node(self->e->arena, r)).num = off;
+            (*ast::arena_node(self->e->arena, r)).aux = 1;
+            (*ast::arena_node(self->e->arena, n)).a = r;
+            (*ast::arena_node(self->e->arena, n)).text = tbuf;
+            (*ast::arena_node(self->e->arena, n)).text2 = enc;
+            (*ast::arena_node(self->e->arena, n)).text3 = source::ct_internf("struct %s", enc);
+            if (!(*ast::arena_node(self->e->arena, n)).text3) return ps_fail(self->e->sup, "out of memory");
+            (*ast::arena_node(self->e->arena, n)).line = nline;
+            (*ast::arena_node(self->e->arena, n)).num = ncol;
+            return n;
+        }
+    }
+
+}
+

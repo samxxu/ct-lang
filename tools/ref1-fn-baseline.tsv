@@ -2,8 +2,8 @@
 # The five functions over the J-1 W1 cap of 600 lines. They are pre-existing
 # debt owned by later waves (lw_expr_body/lw_pw_expr/em_expr_mcall: W5;
 # parse_type: W3; run: W6). Pinned at their baseline size: growth is still red.
-backend/emit/EmitExpr.h.ct	em_expr_mcall	660
-backend/lir/Lower.h.ct	lw_pw_expr	647
-backend/lir/LowerExpr.h.ct	lw_expr_body	909
-frontend/parse/ExprTypeParse.h.ct	parse_type	612
-tool/driver/Driver.h.ct	run	866
+emit/EmitExpr.h.ct	em_expr_mcall	660
+lir/Lower.h.ct	lw_pw_expr	647
+lir/LowerExpr.h.ct	lw_expr_body	909
+grammar/ExprTypeParse.h.ct	parse_type	612
+cli/Driver.h.ct	run	866

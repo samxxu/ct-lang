@@ -5,8 +5,8 @@
 
 ## 结论
 
-1. **常数**：`#define MAX_CALLS 1024` 在 [Expr.h.ct:55](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L55)；
-   真正的存储是 `static struct Call g_calls[1024];`，在 [Parser.h.ct:3759](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L3759)。
+1. **常数**：`#define MAX_CALLS 1024` 在 [Expr.h.ct:55](../../selfhost/ct-ast/grammar/Expr.h.ct#L55)；
+   真正的存储是 `static struct Call g_calls[1024];`，在 [Parser.h.ct:3759](../../selfhost/ct-ast/grammar/Parser.h.ct#L3759)。
    两处数字必须一致，**没有任何编译期断言把它们绑在一起**。
 2. **记的是什么**：**每条「指向已解析自由函数的调用表达式」一条**，在函数体内才记。
    - 同名函数调 100 次 = 100 条（**不是**按被调符号去重）；
@@ -15,10 +15,10 @@
      （分别走 `N_MCALL` / `aux` 分支或 `find_func < 0`）；
    - libc / 未声明函数不占槽（`printf(...)` 默认不在符号表里）。
 3. **为什么是固定表**：**找不到「解析阶段刻意不做动态分配」的代码或文档证据**。
-   相反，同一对象在 [Parser.h.ct:3792](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L3792) 用
+   相反，同一对象在 [Parser.h.ct:3792](../../selfhost/ct-ast/grammar/Parser.h.ct#L3792) 用
    `g_maps = calloc(64, sizeof(*g_maps))`（SH-42）**堆分配**。固定表的真实成因是**单元边界**：
    生成的头文件不带 `#include`，数组必须由属主单元（`Parser`）定义、其它单元持指针
-   （[Parser.h.ct:140-147](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L140-L147) 的注释），
+   （[Parser.h.ct:140-147](../../selfhost/ct-ast/grammar/Parser.h.ct#L140-L147) 的注释），
    容量只能是编译期常量，和 `MAX_FUNCS 512`（Phase 54 S0 前为 256）/ `MAX_VARS 4096` / `MAX_TYPES 256` 是同一族做法。
 4. **可修性**：**可以修，属于「小改动、低风险」**——约 40–80 行（4 个文件 + 1 处签名），
    不影响 L0/L1/L2 自举链，性能影响可忽略。不需要另立相，可作为 P1 单独立项。
@@ -34,7 +34,7 @@
 
 `ncalls` 只在两处归零：`Module` 的整次 `build` 入口
 （[Module.h.ct:1503](../../selfhost/ct-ast/build/Module.h.ct#L1503)）与单文件编译
-（[Driver.h.ct:438](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L438)）。各单元只记录
+（[Driver.h.ct:438](../../selfhost/ct-ast/cli/Driver.h.ct#L438)）。各单元只记录
 `call_start` / `call_end` 区间（`Module.h.ct:740`、`:759`），**不重置计数**。
 
 实测（`ct-ast build`，v0.53.1）：
@@ -55,9 +55,9 @@ $ echo rc=$?    # 1
 
 ### E2 只记「已解析的自由函数调用表达式」
 
-[Expr.h.ct:5732](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2536) 是唯一的记录点：
+[Expr.h.ct:5732](../../selfhost/ct-ast/grammar/Expr.h.ct#L2536) 是唯一的记录点：
 在 `N_CALL` 后缀解析里，只有 `find_func(...) >= 0` 且 `cur_func` 非空时才 `record_call`。
-上限检查在 [Expr.h.ct:6227](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3031)。
+上限检查在 [Expr.h.ct:6227](../../selfhost/ct-ast/grammar/Expr.h.ct#L3031)。
 
 证据（同一份 1100 次调用，改走函数指针即可通过）：
 
@@ -99,7 +99,7 @@ $ ct-ast build fp1100.ct -o ofp        # int (*fp)(int) = f; 之后 fp(0..1099)
 - **绑定顺序**：`ct_emit_bind_tables` 在解析全部完成之后调用（`main.ct:103`），因此解析期扩容后
   换指针对 emitter 不可见——这是把扩容做在解析期、不需要改 emitter 读侧的关键前提。
 - **诊断**：`--emit-map` 的 `calls` 数组是这张表的唯一消费者
-  （[Emitter.h.ct:5730-5742](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L5730-L5742)）；
+  （[Emitter.h.ct:5730-5742](../../selfhost/ct-ast/emit/Emitter.h.ct#L5730-L5742)）；
   扩容不改变 JSON 形状。
 
 量级判断：**小改动**。不需要新相，可作为 P1 缺陷/需求单直接排进当前或下一相的空档。

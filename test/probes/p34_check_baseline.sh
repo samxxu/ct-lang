@@ -130,7 +130,7 @@ EOF
     printf '#\n'
     printf '# code (the refusal):\n'
     (cd "$root" && grep -n 'generic functions cannot be pub' \
-        selfhost/ct-ast/frontend/parse/Parser.h.ct)
+        selfhost/ct-ast/grammar/Parser.h.ct)
     printf '#\n# executable assertions:\n'
     (cd "$root" && grep -n 'p26_diag generic_pub \|p26_chk generic_pub ' selfhost/check-ast.sh)
     (cd "$root" && grep -n 'E29-13 / B6\|p29b6.err' selfhost/check-ast.sh)

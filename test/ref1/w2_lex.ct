@@ -8,9 +8,9 @@
    - reset without a mark fails (0) and leaves the cursor alone;
    - only the most recent mark is live; reset does not consume it;
    - ts_span covers the full spelling of a toktrunc token. */
-import frontend::lex::Lexer;
-import frontend::lex::TokenStream;
-import runtime::text::Span;
+import lex::Lexer;
+import lex::TokenStream;
+import source::Span;
 
 /* A token longer than TEXT_LIMIT (65536). The lexer keeps only the limit in
    tokstr and sets toktrunc; ts_span must still report the real byte length. */
@@ -18,86 +18,86 @@ static char big[70010];
 
 static int one(void)
 {
-    struct Lexer *l = frontend::lex::lexer_get();
+    struct Lexer *l = lex::lexer_get();
     struct TokenStream ts;
     struct Span sp;
     int bad = 0;
 
-    frontend::lex::lex_init(l, "let x = 41;\n", 12);
-    ts = frontend::lex::token_stream(l);
-    if (frontend::lex::ts_peek(&ts) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
-    frontend::lex::ts_mark(&ts);
-    frontend::lex::ts_next(&ts);
-    if (frontend::lex::ts_peek(&ts) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts, "x")) bad++;
-    frontend::lex::ts_reset(&ts);
-    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
-    if (!frontend::lex::ts_expect(&ts, 1, "let")) bad++;
-    if (!frontend::lex::ts_expect(&ts, 1, "x")) bad++;
-    if (frontend::lex::ts_expect(&ts, 1, "nope")) bad++;   /* no advance */
-    if (!frontend::lex::ts_tok_is(&ts, "=")) bad++;
-    frontend::lex::ts_span(&ts, &sp);
+    lex::lex_init(l, "let x = 41;\n", 12);
+    ts = lex::token_stream(l);
+    if (lex::ts_peek(&ts) != 1) bad++;
+    if (!lex::ts_tok_is(&ts, "let")) bad++;
+    lex::ts_mark(&ts);
+    lex::ts_next(&ts);
+    if (lex::ts_peek(&ts) != 1) bad++;
+    if (!lex::ts_tok_is(&ts, "x")) bad++;
+    lex::ts_reset(&ts);
+    if (!lex::ts_tok_is(&ts, "let")) bad++;
+    if (!lex::ts_expect(&ts, 1, "let")) bad++;
+    if (!lex::ts_expect(&ts, 1, "x")) bad++;
+    if (lex::ts_expect(&ts, 1, "nope")) bad++;   /* no advance */
+    if (!lex::ts_tok_is(&ts, "=")) bad++;
+    lex::ts_span(&ts, &sp);
     if (sp.start.line != 1 || sp.start.col != 7) bad++;
     if (sp.end.col != 8) bad++;
-    if (frontend::lex::ts_line(&ts) != 1 || frontend::lex::ts_col(&ts) != 7) bad++;
-    frontend::lex::ts_next(&ts);
-    if (frontend::lex::ts_peek(&ts) != 2) bad++;           /* 41 */
-    frontend::lex::ts_next(&ts);                           /* ; */
-    frontend::lex::ts_next(&ts);                           /* EOF */
-    if (frontend::lex::ts_peek(&ts) != 0) bad++;
+    if (lex::ts_line(&ts) != 1 || lex::ts_col(&ts) != 7) bad++;
+    lex::ts_next(&ts);
+    if (lex::ts_peek(&ts) != 2) bad++;           /* 41 */
+    lex::ts_next(&ts);                           /* ; */
+    lex::ts_next(&ts);                           /* EOF */
+    if (lex::ts_peek(&ts) != 0) bad++;
     return bad;
 }
 
 /* R2-8: reset is only valid after a mark, and only the latest mark survives. */
 static int snapshots(void)
 {
-    struct Lexer *l = frontend::lex::lexer_get();
+    struct Lexer *l = lex::lexer_get();
     struct TokenStream ts;
     struct TokenStream ts2;
     int bad = 0;
 
-    frontend::lex::lex_init(l, "let x = 41;\n", 12);
-    ts = frontend::lex::token_stream(l);
+    lex::lex_init(l, "let x = 41;\n", 12);
+    ts = lex::token_stream(l);
 
     /* No mark yet: reset must report failure, not silently restore the
        construction default (which would turn the current token into EOF). */
-    if (frontend::lex::ts_reset(&ts) != 0) bad++;
-    if (frontend::lex::ts_peek(&ts) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
+    if (lex::ts_reset(&ts) != 0) bad++;
+    if (lex::ts_peek(&ts) != 1) bad++;
+    if (!lex::ts_tok_is(&ts, "let")) bad++;
 
     /* One mark, two resets: the snapshot is not consumed. */
-    frontend::lex::ts_mark(&ts);
-    frontend::lex::ts_next(&ts);
-    if (!frontend::lex::ts_tok_is(&ts, "x")) bad++;
-    if (frontend::lex::ts_reset(&ts) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
-    if (frontend::lex::ts_reset(&ts) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts, "let")) bad++;
+    lex::ts_mark(&ts);
+    lex::ts_next(&ts);
+    if (!lex::ts_tok_is(&ts, "x")) bad++;
+    if (lex::ts_reset(&ts) != 1) bad++;
+    if (!lex::ts_tok_is(&ts, "let")) bad++;
+    if (lex::ts_reset(&ts) != 1) bad++;
+    if (!lex::ts_tok_is(&ts, "let")) bad++;
 
     /* A second mark overwrites the first: reset returns to the latest one. */
-    frontend::lex::ts_next(&ts);                           /* x */
-    frontend::lex::ts_mark(&ts);
-    frontend::lex::ts_next(&ts);                           /* = */
-    if (!frontend::lex::ts_tok_is(&ts, "=")) bad++;
-    if (frontend::lex::ts_reset(&ts) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts, "x")) bad++;
+    lex::ts_next(&ts);                           /* x */
+    lex::ts_mark(&ts);
+    lex::ts_next(&ts);                           /* = */
+    if (!lex::ts_tok_is(&ts, "=")) bad++;
+    if (lex::ts_reset(&ts) != 1) bad++;
+    if (!lex::ts_tok_is(&ts, "x")) bad++;
 
     /* Two TokenStream values have independent mark state (they share the one
        lexer cursor, which is the session's data). */
-    ts2 = frontend::lex::token_stream(l);
-    frontend::lex::ts_mark(&ts2);
-    frontend::lex::ts_next(&ts2);
-    if (!frontend::lex::ts_tok_is(&ts2, "=")) bad++;
-    if (frontend::lex::ts_reset(&ts2) != 1) bad++;
-    if (!frontend::lex::ts_tok_is(&ts2, "x")) bad++;
+    ts2 = lex::token_stream(l);
+    lex::ts_mark(&ts2);
+    lex::ts_next(&ts2);
+    if (!lex::ts_tok_is(&ts2, "=")) bad++;
+    if (lex::ts_reset(&ts2) != 1) bad++;
+    if (!lex::ts_tok_is(&ts2, "x")) bad++;
     return bad;
 }
 
 /* R2-8: a truncated token's span covers the whole source spelling. */
 static int trunc_span(void)
 {
-    struct Lexer *l = frontend::lex::lexer_get();
+    struct Lexer *l = lex::lexer_get();
     struct TokenStream ts;
     struct Span sp;
     int i;
@@ -105,11 +105,11 @@ static int trunc_span(void)
 
     for (i = 0; i < 70000; i++) big[i] = 'a';
     big[70000] = 0;
-    frontend::lex::lex_init(l, big, 70000);
-    ts = frontend::lex::token_stream(l);
-    if (frontend::lex::ts_peek(&ts) != 1) bad++;
-    if (!frontend::lex::ts_trunc(&ts)) bad++;
-    frontend::lex::ts_span(&ts, &sp);
+    lex::lex_init(l, big, 70000);
+    ts = lex::token_stream(l);
+    if (lex::ts_peek(&ts) != 1) bad++;
+    if (!lex::ts_trunc(&ts)) bad++;
+    lex::ts_span(&ts, &sp);
     if (sp.start.line != 1 || sp.start.col != 1) bad++;
     if (sp.end.line != 1 || sp.end.col != 70001) bad++;
     return bad;

@@ -49,7 +49,7 @@ version-minor: 18
 | 面 | 现状 | 缺口 |
 | --- | --- | --- |
 | 包工具 | `ct get` / `ct install` / `ct update` / `ct verify`、比较器范围、显式索引、`cflags` / `ldflags` / `requires` 均已落地（Phase 17.5） | 无组织化的包、无包规范、无首批包 |
-| 组织 | GitHub org `ct-pkg` 已创建，且是 `ct get` 的默认 registry（[Pkg.h.ct](../../../selfhost/ct-ast/tool/pkg/Pkg.h.ct) 第 658 行） | 无仓库命名约定、无索引仓库 |
+| 组织 | GitHub org `ct-pkg` 已创建，且是 `ct get` 的默认 registry（[Pkg.h.ct](../../../selfhost/ct-ast/pkg/Pkg.h.ct) 第 658 行） | 无仓库命名约定、无索引仓库 |
 | binding | [`bindings/mock-hal/`](../../../test/bindings/mock-hal) 是示例；binding 规约见 [`bindings/README.md`](../../../test/bindings/README.md) | 无 `hal` 契约包、无平台实现包、无 C 库映射包 |
 | 索引 | 五字段纯文本格式（`name version git-url tag sha256:<hex>`）已定，`CT_INDEX` / `--index` 可用 | 无索引生成脚本、无托管、无 CI 产出与校验 |
 | CI | `.github/workflows/{ci,nightly}.yml` 三个 job；11 道本地硬门禁 | 无包门禁 job、无目标机 job |
@@ -71,7 +71,7 @@ version-minor: 18
 ### 18.0 容量解除
 
 - 只改 `core.ct`（L2 已退役）：`MAX_FUNCS` 128 → **256**（与 ct-ast 的
-  [`Symbols.h.ct`](../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct) 对齐），`MAX_MAP_IMPLS` 256 → **512**。
+  [`Symbols.h.ct`](../../../selfhost/ct-ast/symbols/Symbols.h.ct) 对齐），`MAX_MAP_IMPLS` 256 → **512**。
 - 四张定长表（函数签名、trait、struct、反向映射）改为 `calloc` 堆分配，避免上限翻倍带来 BSS 膨胀；
   分配失败按既有约定 `exit(1)`。
 - 不改 L0 / L1；不改任何解析或发射语义——**在既有语料上产物逐字节不变**，golden 只在收口时因版本 token 变化。

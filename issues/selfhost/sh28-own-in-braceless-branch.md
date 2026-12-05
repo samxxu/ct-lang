@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 语句解析 / 内存） |
 | 严重度 | Medium |
 | 锚点 | commit `524ba99`（2026-10-31） |
-| 文件 | [frontend/parse/Stmt.h.ct:661-678](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L661-L678)（`parse_branch`）、对照 [:214-264](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L214-L264)（`parse_block`） |
+| 文件 | [frontend/parse/Stmt.h.ct:661-678](../../selfhost/ct-ast/grammar/Stmt.h.ct#L661-L678)（`parse_branch`）、对照 [:214-264](../../selfhost/ct-ast/grammar/Stmt.h.ct#L214-L264)（`parse_block`） |
 | 状态 | verified |
 | 处置证据 | 已修（2026-10-31）：`parse_branch` 无花括号也建 `N_BLOCK` 并追加 AutoDrop；探针 [test/ast/60_branch_autodrop](../../test/ast/60_branch_autodrop/) |
 
@@ -16,7 +16,7 @@
 
 无花括号分支走 `parse_branch`：`push_scope()` → `parse_stmt()`（`own` 分支登记 `mem->own_decl`
 并置 `autodrop = 1`）→ `pop_scope()`。`pop_scope` 直接执行 `mem->nowner = own_base[nscope]`
-（[ParseSupport.h.ct:194-199](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L194-L199)），
+（[ParseSupport.h.ct:194-199](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L194-L199)），
 这些登记被丢弃：既不生成 `drop` / `free`，也不会触发泄漏告警（`leak_scope` 只报
 `owned && !autodrop` 的变量，而 `own` 变量 `autodrop = 1`）。
 

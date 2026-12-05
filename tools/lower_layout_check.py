@@ -28,10 +28,10 @@ import shutil
 import sys
 import tempfile
 
-LOWER = os.path.join("selfhost", "ct-ast", "backend", "lir", "Lower.h.ct")
-SESSION = os.path.join("selfhost", "ct-ast", "backend", "lir",
+LOWER = os.path.join("selfhost", "ct-ast", "lir", "Lower.h.ct")
+SESSION = os.path.join("selfhost", "ct-ast", "lir",
                        "LowerSession.h.ct")
-LMODULE_TYPES = os.path.join("selfhost", "ct-ast", "backend", "lir",
+LMODULE_TYPES = os.path.join("selfhost", "ct-ast", "lir",
                              "LModuleTypes.h.ct")
 
 # One record per former parallel array. `ct_`-prefixed auxiliary records are
@@ -79,7 +79,7 @@ CAP_RX = re.compile(r">=\s*(?:64|256)\b")
 # SH-126 B4 step 4: the unit split. `Lower` is host + four responsibility
 # units layered `Session <- Types <- CleanupPlanner <- Expr <- Stmt <- Lower`,
 # so every cross-unit call points one way and the import graph stays acyclic.
-LOWER_TYPES = os.path.join("selfhost", "ct-ast", "backend", "lir",
+LOWER_TYPES = os.path.join("selfhost", "ct-ast", "lir",
                            "LowerTypes.h.ct")
 
 # Functions whose owning unit is `LowerTypes`, split by the export the call
@@ -110,7 +110,7 @@ LOWER_TYPES_PRIVATE = [
 ]
 LOWER_TYPES_ALL = LOWER_TYPES_PUB + LOWER_TYPES_PRIVATE
 
-CLEANUP = os.path.join("selfhost", "ct-ast", "backend", "lir",
+CLEANUP = os.path.join("selfhost", "ct-ast", "lir",
                        "CleanupPlanner.h.ct")
 CLEANUP_PUB = [
     "lw_active_for_return", "lw_add_cleanups_to_stmt",
@@ -125,7 +125,7 @@ CLEANUP_PRIVATE = [
 ]
 CLEANUP_ALL = CLEANUP_PUB + CLEANUP_PRIVATE
 
-LOWER_EXPR = os.path.join("selfhost", "ct-ast", "backend", "lir",
+LOWER_EXPR = os.path.join("selfhost", "ct-ast", "lir",
                        "LowerExpr.h.ct")
 LOWER_EXPR_PUB = [
     "lw_expr", "lw_hoist_scan", "lw_conds_init", "lw_conds_append",
@@ -137,7 +137,7 @@ LOWER_EXPR_PRIVATE = [
 ]
 LOWER_EXPR_ALL = LOWER_EXPR_PUB + LOWER_EXPR_PRIVATE
 
-LOWER_STMT = os.path.join("selfhost", "ct-ast", "backend", "lir",
+LOWER_STMT = os.path.join("selfhost", "ct-ast", "lir",
                        "LowerStmt.h.ct")
 LOWER_STMT_PUB = [
     "lw_match_arm_block", "lw_block_new", "lw_block_finish", "lw_block_stmt",
@@ -179,10 +179,10 @@ OWNERSHIP_PRIVATE = [
 ]
 # units that call the planner's narrow entry or its spelling helpers
 OWNERSHIP_IMPORTERS = [
-    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitWriters.h.ct"),
-    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitShell.h.ct"),
-    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitDecl.h.ct"),
-    os.path.join("selfhost", "ct-ast", "backend", "emit", "Emitter.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "EmitWriters.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "EmitShell.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "EmitDecl.h.ct"),
+    os.path.join("selfhost", "ct-ast", "emit", "Emitter.h.ct"),
 ]
 
 # (unit file, main type, exported entries, unit-private helpers)
@@ -393,8 +393,8 @@ def session_errors(root):
                     " singleton; one `LowerSession` per run")
     if re.search(r"(?m)^(?:static\s+)?struct\s+Lower\s*\{", ltext):
         errs.append("session: `struct Lower` must move to LowerSession.h.ct")
-    if not re.search(r"import\s+backend::lir::LowerSession\s*;", ltext):
-        errs.append("session: Lower.h.ct must import `backend::lir::LowerSession`")
+    if not re.search(r"import\s+lir::LowerSession\s*;", ltext):
+        errs.append("session: Lower.h.ct must import `lir::LowerSession`")
 
     sess = struct_body(stext, "LowerSession")
     if sess is None:
@@ -482,8 +482,8 @@ def unit_errors(root):
                             " `static`" % fn)
             if find_function(host, fn) is not None:
                 errs.append("units: the host still defines `%s`" % fn)
-        if not re.search(r"import\s+backend::lir::%s\s*;" % main, host):
-            errs.append("units: Lower.h.ct must import `backend::lir::%s`"
+        if not re.search(r"import\s+lir::%s\s*;" % main, host):
+            errs.append("units: Lower.h.ct must import `lir::%s`"
                         % main)
     return errs
 
@@ -608,7 +608,7 @@ def own_errors(root):
     if not os.path.isfile(opath):
         return ["own: %s is missing" % OWNERSHIP]
     ot = read(opath)
-    host = read(os.path.join(root, "selfhost", "ct-ast", "backend", "emit",
+    host = read(os.path.join(root, "selfhost", "ct-ast", "emit",
                              "EmitWriters.h.ct"))
     errs = []
     if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{", ot):
@@ -893,11 +893,11 @@ pub void lw_session_free(struct LowerSession *w)
     free(w);
 }
 """)
-    lower = """import backend::lir::LowerSession;
-import backend::lir::LowerTypes;
-import backend::lir::CleanupPlanner;
-import backend::lir::LowerExpr;
-import backend::lir::LowerStmt;
+    lower = """import lir::LowerSession;
+import lir::LowerTypes;
+import lir::CleanupPlanner;
+import lir::LowerExpr;
+import lir::LowerStmt;
 
 struct LowerConfig {
     int mode;
@@ -1131,10 +1131,10 @@ def emit_fixture_files():
                  "    (void)self;\n    return sb_begin(self, \"\", \"\");\n}\n")
     importer = "import semantics::OwnershipPlanner;\n"
     return {"selfhost/ct-ast/semantics/OwnershipPlanner.h.ct": own,
-            "selfhost/ct-ast/backend/emit/EmitWriters.h.ct": emit_expr,
-            "selfhost/ct-ast/backend/emit/EmitShell.h.ct": importer,
-            "selfhost/ct-ast/backend/emit/EmitDecl.h.ct": importer,
-            "selfhost/ct-ast/backend/emit/Emitter.h.ct": importer}
+            "selfhost/ct-ast/emit/EmitWriters.h.ct": emit_expr,
+            "selfhost/ct-ast/emit/EmitShell.h.ct": importer,
+            "selfhost/ct-ast/emit/EmitDecl.h.ct": importer,
+            "selfhost/ct-ast/emit/Emitter.h.ct": importer}
 
 
 def selftest():
@@ -1239,7 +1239,7 @@ def selftest():
                                "    int hard;\n    Vec<int> rows;"), True)
     expect_session("a missing LowerSession import is red",
                    mutate_file(LOWER,
-                               "import backend::lir::LowerSession;\n", ""),
+                               "import lir::LowerSession;\n", ""),
                    True)
 
     expect_unit("a clean unit split is green", None, False)
@@ -1252,7 +1252,7 @@ def selftest():
                 mutate_file(LOWER_TYPES, "pub int lw_type(",
                             "static int lw_type("), True)
     expect_unit("a missing unit import is red",
-                mutate_file(LOWER, "import backend::lir::LowerTypes;\n", ""),
+                mutate_file(LOWER, "import lir::LowerTypes;\n", ""),
                 True)
 
     def expect_s10(name, make, want_errors):
@@ -1293,12 +1293,12 @@ def selftest():
                drop_file("selfhost/ct-ast/semantics/OwnershipPlanner.h.ct"),
                True)
     expect_own("a state left in EmitExpr is red",
-               mutate_file("selfhost/ct-ast/backend/emit/EmitWriters.h.ct",
+               mutate_file("selfhost/ct-ast/emit/EmitWriters.h.ct",
                            "pub struct EmitWriters {",
                            "pub struct StrRetain { int n; };\n"
                            "pub struct EmitExpr {"), True)
     expect_own("an uninstalled planner import is red",
-               mutate_file("selfhost/ct-ast/backend/emit/EmitShell.h.ct",
+               mutate_file("selfhost/ct-ast/emit/EmitShell.h.ct",
                            "import semantics::OwnershipPlanner;\n", ""),
                True)
 

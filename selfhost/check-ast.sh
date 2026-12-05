@@ -322,7 +322,7 @@ else
     bad "unit names" "$(cat "$work/unitnames.out" "$work/unitnames.err" | head -5)"
 fi
 
-# SH-94: `frontend/sym/Limits.h.ct` is the one place a MAX_* cap value is
+# SH-94: `symbols/Limits.h.ct` is the one place a MAX_* cap value is
 # chosen; every other unit's define is a mirror and must agree. The negative
 # (a drifted mirror, a rogue cap, and the repair) is the tool's own selftest.
 if python3 tools/limits_sync.py --check >"$work/limits.out" 2>"$work/limits.err" \
@@ -1111,7 +1111,7 @@ else
     bad "test25/unit" "$(cat "$work/test25unit.out" "$work/test25unit.err" | head -8)"
 fi
 
-# v1-PH-2 S1a-0 C2n-0: the string-interning pool (`runtime::text::Intern`) and
+# v1-PH-2 S1a-0 C2n-0: the string-interning pool (`source::Intern`) and
 # the `TypeAlias.name` / `.target` migration. The probe links the generated
 # `Intern.c` with a C harness (dedup, a real malloc copy, pointer stability
 # across growth, length/64K/65537 and reset), compiles 2000 aliases through the

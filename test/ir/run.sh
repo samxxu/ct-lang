@@ -5,7 +5,7 @@
 # What it proves, one section per claim:
 #
 #   A  the TIR vocabularies are one value set: every `#define` repeated in
-#      backend/tir/TModule.h.ct, TBuilder.h.ct and backend/verify/Verifier.h.ct
+#      tir/TModule.h.ct, TBuilder.h.ct and tir/Verifier.h.ct
 #      agrees (a macro does not cross a unit, so the mirrors must be checked);
 #   B  `CT_TIR=1` builds and verifies TIR over the pinned corpus and the
 #      generated C is byte-identical to the path without the switch (default
@@ -57,13 +57,13 @@ if python3 - "$root" <<'PY'
 import re, sys
 root = sys.argv[1]
 files = [
-    "selfhost/ct-ast/backend/tir/TModule.h.ct",
-    "selfhost/ct-ast/backend/tir/TBuilder.h.ct",
-    "selfhost/ct-ast/backend/tir/TGraph.h.ct",
-    "selfhost/ct-ast/backend/lir/LModule.h.ct",
-    "selfhost/ct-ast/backend/lir/Lower.h.ct",
-    "selfhost/ct-ast/backend/verify/Verifier.h.ct",
-    "selfhost/ct-ast/backend/lir/LirExpect.h.ct",
+    "selfhost/ct-ast/tir/TModule.h.ct",
+    "selfhost/ct-ast/tir/TBuilder.h.ct",
+    "selfhost/ct-ast/tir/TGraph.h.ct",
+    "selfhost/ct-ast/lir/LModule.h.ct",
+    "selfhost/ct-ast/lir/Lower.h.ct",
+    "selfhost/ct-ast/tir/Verifier.h.ct",
+    "selfhost/ct-ast/lir/LirExpect.h.ct",
 ]
 pat = re.compile(r"^#define\s+([A-Z][A-Z0-9_]*)\s+([0-9]+)\s*$")
 seen = {}

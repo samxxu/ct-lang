@@ -1,0 +1,452 @@
+/*
+ * StmtDefer.h.ct - the `defer` / `errdefer` machinery and the AutoDrop append
+ * helper, moved out of Stmt.h.ct (SH-94 S1, pure move).
+ *
+ * The thirteen methods hold `self`; the `Stmt` type and both traits live in
+ * StmtCore.h.ct, so this unit imports Core instead of the host and the import
+ * graph stays acyclic. `autodrop_append` moves with them because `try_attach`
+ * is the only method that calls it, and `parse_block` / `parse_branch` reach
+ * it across the unit boundary through the `pub` prototype below. Bodies are
+ * byte-identical to the ones Stmt.h.ct used to hold; Stmt.h.ct imports this
+ * unit for the vtable.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <string.h>
+
+import semantics::Memory;
+import lex::Lexer;
+import grammar::ParseSupport;
+import grammar::StmtCore;
+import symbols::Symbols;
+import ast::Arena;
+import ast::Arena::Node as Node;
+import diag::Diag;
+
+/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
+#define N_ASSIGN 13
+#define N_BLOCK 4
+#define N_DECL 12
+#define N_DECLS 40
+#define N_DEFER 69
+#define N_DEFER_RUN 70
+#define N_DELETE 41
+#define N_VAR 10
+#define T_ID 1
+
+namespace grammar;
+/* A stateless unit: the type exists only because a unit file is
+   named after its main type. Nothing instantiates it. */
+pub struct StmtDefer {
+    int unused;
+}
+
+/* AutoDrop: append `delete v;` for the `own` declarations recorded since `base`,
+   in reverse order. `blk` receives them, `*tail` is the last node already linked
+   (or -1) and ends up pointing at the newest release. Returns -1 on allocation
+   failure. The caller owns the scope: `parse_block` closes a source `}`, and
+   `parse_branch` closes the block it synthesises for a braceless branch, so a
+   braceless `own` reaches the same release the braced form gets. */
+pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
+{
+    int d;
+
+    for (d = semantics::mem_nowner(self->mem) - 1; d >= base; d--) {
+        int del, v, vi;
+        const char *name, *tp;
+        size_t bl;
+        /* a reassigned / returned / moved `own` variable is no longer ours to
+           release (L2 clears the same flag before its rewrite). The entry keeps
+           the symbol it was declared as: a nested `own` of the same name is the
+           innermost binding now, and asking by name would judge (and release)
+           that one instead. */
+        vi = semantics::mem_own_var(self->mem, d);
+        if (vi >= 0 && !symbols::sym_scope_var_at(self->sym, vi)->autodrop) continue;
+        del = ps_new_node(self->sup, N_DELETE);
+        v = ps_new_node(self->sup, N_VAR);
+        if (del < 0 || v < 0) return -1;
+        (*ast::arena_node(self->arena, del)).aux = semantics::mem_own_kind(self->mem, d);
+        (*ast::arena_node(self->arena, del)).line = (*ast::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).line;
+        name = (*ast::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).text2;
+        if (vi >= 0 && symbols::sym_scope_find_var(self->sym, name) != vi) {
+            /* the name is shadowed at this release site, so the deletion cannot
+               address the declared object through the source spelling. A private
+               alias declared beside it (`aux = 2` prints `, *_ct_own_N = name`)
+               keeps every release on the symbol this entry was declared as. */
+            (*ast::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).aux = 2;
+            (*ast::arena_node(self->arena, v)).text2 = source::ct_internf("_ct_own_%d", semantics::mem_own_decl(self->mem, d));
+            if (!(*ast::arena_node(self->arena, v)).text2) return ps_fail(self->sup, "out of memory");
+        } else {
+            (*ast::arena_node(self->arena, v)).text2 = source::ct_intern(name);
+            if (!(*ast::arena_node(self->arena, v)).text2) return ps_fail(self->sup, "out of memory");
+        }
+        (*ast::arena_node(self->arena, del)).a = v;
+        tp = (*ast::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).text;
+        if (strncmp(tp, "struct ", 7) == 0) tp += 7;
+        /* The pool text is immutable, so the trailing `*` / blank is trimmed
+           by taking a shorter slice, not by writing a NUL into the row. */
+        bl = strlen(tp);
+        while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl = bl - 1;
+        (*ast::arena_node(self->arena, del)).text = source::ct_intern_len(tp, (int)bl);
+        if (!(*ast::arena_node(self->arena, del)).text) return ps_fail(self->sup, "out of memory");
+        if (*tail < 0) (*ast::arena_node(self->arena, blk)).a = del;
+        else (*ast::arena_node(self->arena, *tail)).next = del;
+        *tail = del;
+    }
+    return 0;
+}
+
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtDefer g_stmt_defer;
+
+pub struct ct_StmtDefer *stmt_defer_host(void);
+struct ct_StmtDefer *stmt_defer_host(void)
+{
+    return &g_stmt_defer;
+}
+
+impl StmtDeferOps for ct_StmtDefer {
+    /* Phase 38: `defer` is only the keyword when the next non-space source
+       character is `{`; otherwise it stays an ordinary identifier (D38-7). */
+    int defer_ahead(void)
+    {
+        const char *p;
+        (void)self->e;
+        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
+        if (!lex::lex_tok_is(self->e->lex, "defer")) return 0;
+        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + 5;
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+        return *p == '{';
+    }
+
+    /* Phase 40 R1: `err:` is a marker only directly after return/break/
+       continue. Looking at the raw source avoids consuming `err`, which must
+       stay an ordinary identifier everywhere else. */
+    int err_ahead(void)
+    {
+        const char *p;
+        (void)self->e;
+        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
+        if (!lex::lex_tok_is(self->e->lex, "err")) return 0;
+        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + 3;
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+        return *p == ':' && p[1] != ':';
+    }
+
+    /* Phase 40 R2: `errdefer` is a keyword only when followed by `{`; the
+       same D38-7 boundary as defer keeps it an ordinary identifier otherwise. */
+    int errdefer_ahead(void)
+    {
+        const char *p;
+        (void)self->e;
+        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
+        if (!lex::lex_tok_is(self->e->lex, "errdefer")) return 0;
+        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + 8;
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+        return *p == '{';
+    }
+
+    /* Phase 40 R4: an `own` object must not be rolled back by errdefer; the
+       cleanup chain already owns its release. Names are matched against the
+       active own list; aliasing remains an accepted limitation. */
+    int errdefer_own_refs(int n)
+    {
+        int d;
+        for (; n >= 0; n = (*ast::arena_node(self->e->arena, n)).next) {
+            if ((*ast::arena_node(self->e->arena, n)).kind == N_VAR) {
+                int vi = symbols::sym_scope_find_var(self->e->sym, (*ast::arena_node(self->e->arena, n)).text2);
+                for (d = 0; vi >= 0 && d < semantics::mem_nowner(self->e->mem); d++)
+                    if (semantics::mem_own_var(self->e->mem, d) == vi)
+                        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->arena, n)).line, 1),
+                            "an own object cannot be rolled back by errdefer",
+                            semantics::mem_path(self->e->mem));
+            }
+            if (self->e->slices.defer->errdefer_own_refs((*ast::arena_node(self->e->arena, n)).a) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*ast::arena_node(self->e->arena, n)).b) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*ast::arena_node(self->e->arena, n)).c) != 0) return -1;
+            if (self->e->slices.defer->errdefer_own_refs((*ast::arena_node(self->e->arena, n)).d) != 0) return -1;
+        }
+        return 0;
+    }
+
+    /* Phase 40 R5: rewrite `$` to the declared name inside a trailing block;
+       an assignment to `$` is rejected before the rewrite. */
+    int trailing_alias(int n, const char *name)
+    {
+        for (; n >= 0; n = (*ast::arena_node(self->e->arena, n)).next) {
+            if ((*ast::arena_node(self->e->arena, n)).kind == N_VAR
+                && strcmp((*ast::arena_node(self->e->arena, n)).text2, "$") == 0
+                && strcmp((*ast::arena_node(self->e->arena, n)).text3, "range") != 0) {
+                (*ast::arena_node(self->e->arena, n)).text2 = source::ct_intern(name);
+                if (!(*ast::arena_node(self->e->arena, n)).text2) return ps_fail(self->e->sup, "out of memory");
+            }
+            if ((*ast::arena_node(self->e->arena, n)).kind == N_DECL
+                && strcmp((*ast::arena_node(self->e->arena, n)).text2, name) == 0)
+                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->arena, n)).line, 1),
+                    "a trailing block cannot shadow the '$' name", semantics::mem_path(self->e->mem));
+            if ((*ast::arena_node(self->e->arena, n)).kind == N_ASSIGN
+                && (*ast::arena_node(self->e->arena, n)).a >= 0
+                && (*ast::arena_node(self->e->arena, (*ast::arena_node(self->e->arena, n)).a)).kind == N_VAR
+                && strcmp((*ast::arena_node(self->e->arena, (*ast::arena_node(self->e->arena, n)).a)).text2, "$") == 0)
+                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->arena, n)).line, 1),
+                    "'$' is read-only and only valid in the trailing block",
+                    semantics::mem_path(self->e->mem));
+            if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->arena, n)).a, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->arena, n)).b, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->arena, n)).c, name) != 0) return -1;
+            if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->arena, n)).d, name) != 0) return -1;
+        }
+        return 0;
+    }
+
+    /* Phase 40 R5: `Type name = expr defer/errdefer { … };`. The block is
+       registered after the declaration initialiser, so it sees the variable. */
+    int parse_trailing_defer(int decl)
+    {
+        int d, body, is_err, save_defer, save_err;
+        is_err = self->e->slices.defer->errdefer_ahead();
+        if (!is_err && !self->e->slices.defer->defer_ahead()) return 0;
+        if (self->e->slices.defer->in_defer || self->e->slices.defer->in_errdefer)
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                is_err ? "an errdefer block cannot transfer control"
+                       : "a defer block cannot transfer control", semantics::mem_path(self->e->mem));
+        if (self->e->slices.switch_->switch_depth > 0)
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                is_err ? "errdefer is not allowed here"
+                       : "defer is not allowed inside a switch", semantics::mem_path(self->e->mem));
+        {
+            size_t pl = strlen(semantics::mem_path(self->e->mem));
+            if (pl >= 5 && strcmp(semantics::mem_path(self->e->mem) + pl - 5, ".h.ct") == 0)
+                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                    is_err ? "errdefer is not allowed here"
+                           : "defer is not allowed in a .h.ct unit", semantics::mem_path(self->e->mem));
+        }
+        if ((*ast::arena_node(self->e->arena, decl)).kind == N_DECLS)
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                "a trailing defer needs a single declaration", semantics::mem_path(self->e->mem));
+        d = ps_new_node(self->e->sup, N_DEFER);
+        if (d < 0) return -1;
+        (*ast::arena_node(self->e->arena, d)).line = lex::lex_tokline(self->e->lex);
+        (*ast::arena_node(self->e->arena, d)).aux = is_err ? 1 : 0;
+        ps_lex_next(self->e->sup);
+        {
+            int save_dollar = self->e->ex->slices.types->dollar_ok;
+            int dvi;
+            save_defer = self->e->slices.defer->in_defer;
+            save_err = self->e->slices.defer->in_errdefer;
+            self->e->slices.defer->in_defer = 1;
+            self->e->slices.defer->in_errdefer = is_err;
+            self->e->ex->slices.types->dollar_ok = 1;
+            /* LANG-39: `$` is the declared name's read-only alias, and a
+               method call resolves its trait while the block is parsed
+               (locals are out of scope by the emitter's time). The alias
+               therefore has to exist with the declared type *before* the
+               block is read: a rewrite afterwards only fixes N_VAR and
+               leaves N_MCALL's trait empty, which downstream reports as
+               `unknown receiver type` on a struct receiver. The row lives in
+               its own scope for the duration of this block and is popped
+               below, so nothing downstream ever sees the alias spelling. */
+            if (ps_push_scope(self->e->sup) != 0) return -1;
+            if (ps_declare_var(self->e->sup, "$", (*ast::arena_node(self->e->arena, decl)).text) != 0) {
+                ps_pop_scope(self->e->sup);
+                return -1;
+            }
+            dvi = symbols::sym_scope_find_var(self->e->sym, "$");
+            {
+                int svi = symbols::sym_scope_find_var(self->e->sym, (*ast::arena_node(self->e->arena, decl)).text2);
+                if (dvi >= 0 && svi >= 0) {
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->is_array = symbols::sym_scope_var_at(self->e->sym, svi)->is_array;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->dims = symbols::sym_scope_var_at(self->e->sym, svi)->dims;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->is_slice = symbols::sym_scope_var_at(self->e->sym, svi)->is_slice;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->slice_elem = symbols::sym_scope_var_at(self->e->sym, svi)->slice_elem;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->slice_const = symbols::sym_scope_var_at(self->e->sym, svi)->slice_const;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->slice_escape = symbols::sym_scope_var_at(self->e->sym, svi)->slice_escape;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->cview = symbols::sym_scope_var_at(self->e->sym, svi)->cview;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->initialized = symbols::sym_scope_var_at(self->e->sym, svi)->initialized;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->str_immortal = symbols::sym_scope_var_at(self->e->sym, svi)->str_immortal;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->str_escape = symbols::sym_scope_var_at(self->e->sym, svi)->str_escape;
+                    symbols::sym_scope_var_at(self->e->sym, dvi)->st = symbols::sym_scope_var_at(self->e->sym, svi)->st;
+                }
+            }
+            /* L44-4: a deferred body runs at an exit; an early return inside
+               it would recurse into the same cleanup. */
+            self->e->ex->slices.types->try_ban++;
+            body = self->e->parse_block();
+            self->e->ex->slices.types->try_ban--;
+            ps_pop_scope(self->e->sup);
+            self->e->ex->slices.types->dollar_ok = save_dollar;
+            self->e->slices.defer->in_defer = save_defer;
+            self->e->slices.defer->in_errdefer = save_err;
+        }
+        if (body < 0) return -1;
+        if (self->e->slices.defer->trailing_alias(body, (*ast::arena_node(self->e->arena, decl)).text2) != 0) return -1;
+        if (is_err && self->e->slices.defer->errdefer_own_refs(body) != 0) return -1;
+        (*ast::arena_node(self->e->arena, d)).a = body;
+        if (self->e->slices.defer->defer_add(d) != 0) return -1;
+        if (is_err) self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks - 1] = 1;
+        return 0;
+    }
+
+    int defer_active_depth(void)
+    {
+        int i, n;
+        (void)self->e;
+        n = 0;
+        for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++)
+            if (self->e->slices.defer->defer_head[i] >= 0) n++;
+        return n;
+    }
+
+    int defer_mark_block(void)
+    {
+        int b, i, j, id;
+        (void)self->e;
+        b = self->e->slices.defer->ndefer_blocks - 1;
+        if (b < 0 || self->e->slices.defer->defer_head[b] < 0) return 0;
+        id = self->e->slices.defer->defer_ids[b];
+        for (i = 0; i < self->e->slices.control->nlabels; i++)
+            for (j = 0; j < self->e->slices.control->labels[i].depth; j++)
+                if (self->e->slices.control->labels[i].path[j] == id) self->e->slices.control->labels[i].has[j] = 1;
+        for (i = 0; i < self->e->slices.control->ngotos; i++)
+            for (j = 0; j < self->e->slices.control->gotos[i].depth; j++)
+                if (self->e->slices.control->gotos[i].path[j] == id) self->e->slices.control->gotos[i].has[j] = 1;
+        return 0;
+    }
+
+    int defer_add(int node)
+    {
+        int b, t;
+        (void)self->e;
+        b = self->e->slices.defer->ndefer_blocks - 1;
+        if (b < 0) return -1;
+        t = self->e->slices.defer->defer_tail[b];
+        if (t < 0) self->e->slices.defer->defer_head[b] = node;
+        else (*ast::arena_node(self->e->arena, t)).next = node;
+        self->e->slices.defer->defer_tail[b] = node;
+        (*ast::arena_node(self->e->arena, node)).next = -1;
+        return 0;
+    }
+
+    int defer_run_node(int body, int line)
+    {
+        int r;
+        (void)self->e;
+        r = ps_new_node(self->e->sup, N_DEFER_RUN);
+        if (r < 0) return -1;
+        (*ast::arena_node(self->e->arena, r)).a = body;
+        (*ast::arena_node(self->e->arena, r)).line = line;
+        return r;
+    }
+
+    int defer_prepend(int node, int base, int on_error)
+    {
+        int i, k, n, head, tail, ids[256];
+        (void)self->e;
+        head = -1;
+        tail = -1;
+        for (i = self->e->slices.defer->ndefer_blocks - 1; i >= base; i--) {
+            n = 0;
+            for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*ast::arena_node(self->e->arena, k)).next) {
+                if (!on_error && (*ast::arena_node(self->e->arena, k)).aux == 1) continue;
+                if (n >= 256) return -1;
+                ids[n] = k;
+                n++;
+            }
+            for (k = n - 1; k >= 0; k--) {
+                int r = self->e->slices.defer->defer_run_node((*ast::arena_node(self->e->arena, ids[k])).a,
+                                             (*ast::arena_node(self->e->arena, ids[k])).line);
+                if (r < 0) return -1;
+                /* SH-111: keep the `errdefer` flag on the materialised run so
+                   the emitter's pre-check can prove an error body never sits
+                   on a normal exit. The emitter ignores this for output. */
+                (*ast::arena_node(self->e->arena, r)).aux = (*ast::arena_node(self->e->arena, ids[k])).aux;
+                if (head < 0) head = r;
+                else (*ast::arena_node(self->e->arena, tail)).next = r;
+                tail = r;
+            }
+        }
+        if (head >= 0) {
+            (*ast::arena_node(self->e->arena, tail)).next = (*ast::arena_node(self->e->arena, node)).b;
+            (*ast::arena_node(self->e->arena, node)).b = head;
+        }
+        return 0;
+    }
+
+    int try_attach(int n)
+    {
+        int blk, tail, head;
+        struct Expr *ex;
+
+        ex = self->e->ex;
+        if (ex->slices.types->ntry_cleanup >= 512)
+            return ps_fail(self->e->sup, "too many postfix '?' in one program (limit 512)");
+        /* The releases are built into a scratch block (only its head is kept,
+           so the fall-through path's own exit release is untouched). */
+        blk = ps_new_node(self->e->sup, N_BLOCK);
+        if (blk < 0) return -1;
+        tail = -1;
+        if (autodrop_append(self->e, blk, 0, &tail) != 0) return -1;
+        head = (tail >= 0) ? (*ast::arena_node(self->e->arena, blk)).a : -1;
+        /* Park the release chain on the node's `b` for one call: `defer_prepend`
+           prepends the defer bodies before it, and the chain is moved to the
+           side table right after, so no generic AST walk sees it. */
+        (*ast::arena_node(self->e->arena, n)).b = head;
+        if (self->e->slices.defer->defer_prepend(n, 0, 1) != 0) return -1;
+        head = (*ast::arena_node(self->e->arena, n)).b;
+        (*ast::arena_node(self->e->arena, n)).b = -1;
+        ex->slices.types->try_cleanup_node[ex->slices.types->ntry_cleanup] = n;
+        ex->slices.types->try_cleanup_head[ex->slices.types->ntry_cleanup] = head;
+        ex->slices.types->ntry_cleanup++;
+        return 0;
+    }
+
+    int defer_flush_block(int blk, int *tail)
+    {
+        int i, k, n, ids[256], terminating;
+        i = self->e->slices.defer->ndefer_blocks - 1;
+        if (i < 0) return 0;
+        /* CQ-3 (SH-132): a block whose last statement transfers control has
+           already run its `defer` bodies on that edge (the parser prepends
+           them to the return/break/continue node). Printing the normal-exit
+           copies again at the closing brace would be unreachable C, so the
+           block tail keeps only the metadata copies TIR reads. */
+        terminating = (*tail >= 0 && self->e->slices.control->stmt_terminates(*tail));
+        n = 0;
+        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*ast::arena_node(self->e->arena, k)).next) {
+            if ((*ast::arena_node(self->e->arena, k)).aux == 1) continue;
+            if (n >= 256) return -1;
+            ids[n] = k;
+            n++;
+        }
+        if (!terminating) {
+            for (k = n - 1; k >= 0; k--) {
+                int r = self->e->slices.defer->defer_run_node((*ast::arena_node(self->e->arena, ids[k])).a,
+                                             (*ast::arena_node(self->e->arena, ids[k])).line);
+                if (r < 0) return -1;
+                (*ast::arena_node(self->e->arena, r)).aux = (*ast::arena_node(self->e->arena, ids[k])).aux;
+                if (*tail < 0) (*ast::arena_node(self->e->arena, blk)).a = r;
+                else (*ast::arena_node(self->e->arena, *tail)).next = r;
+                *tail = r;
+            }
+        }
+        /* S1b-S2: one source-ordered metadata copy of every entry (normal and
+           error). The emitter skips aux >= 3; TIR registers the scope's
+           cleanup entries from these, which is the only place an `errdefer`
+           can be seen at all (it has no normal-exit run). */
+        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*ast::arena_node(self->e->arena, k)).next) {
+            int r = self->e->slices.defer->defer_run_node((*ast::arena_node(self->e->arena, k)).a,
+                                         (*ast::arena_node(self->e->arena, k)).line);
+            if (r < 0) return -1;
+            (*ast::arena_node(self->e->arena, r)).aux = (*ast::arena_node(self->e->arena, k)).aux == 1 ? 4 : 3;
+            if (*tail < 0) (*ast::arena_node(self->e->arena, blk)).a = r;
+            else (*ast::arena_node(self->e->arena, *tail)).next = r;
+            *tail = r;
+        }
+        return 0;
+    }
+}
+

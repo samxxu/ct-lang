@@ -82,9 +82,9 @@ ct_each_int(a, 4, __ct_cl_tramp_0, &(struct __ct_cl_env_0){ .base = base });
 
 | # | 位置 | 现状 |
 | --- | --- | --- |
-| 1 | `map_arity`（[Expr.h.ct](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct)） | `got = arg_count(args)`，闭包只算 1 个实参 → 与 `want = 3` 不符 |
+| 1 | `map_arity`（[Expr.h.ct](../../../selfhost/ct-ast/grammar/Expr.h.ct)） | `got = arg_count(args)`，闭包只算 1 个实参 → 与 `want = 3` 不符 |
 | 2 | `argtype_check` 的调用点 | 静态 trait 被 `!is_static` 跳过，闭包的 `(fn, env)` 配对检查不生效 |
-| 3 | `map_actual_at`（[Emitter.h.ct](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct)） | 一个索引对应一个实参；闭包要占两个 recipe 参数位 |
+| 3 | `map_actual_at`（[Emitter.h.ct](../../../selfhost/ct-ast/emit/Emitter.h.ct)） | 一个索引对应一个实参；闭包要占两个 recipe 参数位 |
 | 4 | `emit_closure_arg` | 一口气输出「trampoline, &env」两个 C 实参；recipe 需要分两次单独落位 |
 
 结果就是 arity 警告 + `a map call has fewer arguments than its binding` 硬错。
@@ -109,7 +109,7 @@ ct_each_int(a, 4, __ct_cl_tramp_0, &(struct __ct_cl_env_0){ .base = base });
 
 `a.each(4, closure)` → `arg_count = 2`、`closure_arg_count = 1`、`got = 3`；
 宿主方法的 `nparams` 是 `3`（`n` / `fn` / `env`，接收者不计入，见
-[MapBuild.h.ct](../../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct) 的
+[MapBuild.h.ct](../../../selfhost/ct-ast/grammar/MapBuild.h.ct) 的
 `want = nparams + (type_host ? 1 : 0)`）。两者相等，`map_arity` 不再报。
 
 ### 3.3 实参到 recipe 参数的映射（D25-4）

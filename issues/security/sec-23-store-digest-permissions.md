@@ -8,7 +8,7 @@
 | 优先级 | **P3（下一迭代）** |
 | 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
-| 文件 | [Pkg.h.ct](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct) |
+| 文件 | [Pkg.h.ct](../../selfhost/ct-ast/pkg/Pkg.h.ct) |
 | 任务卡 | [F19b](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19b） |
 | 报告项 | [§6.3](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
 | 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |

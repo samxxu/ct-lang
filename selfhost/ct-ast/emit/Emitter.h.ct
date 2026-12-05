@@ -1,0 +1,1654 @@
+/*
+ * Emitter.h.ct - the C emitter's entry and binding layer (v1-PH-2 S8 tail).
+ *
+ * After the D4-D6 and shell moves this unit only owns the program entry
+ * (`emit_program`), the single-unit entry (`emit_unit`), the error helpers and
+ * the `ct_emit_*` bindings the driver calls. The writers themselves live in
+ * `EmitHeader` (header / map / ABI), `EmitDecl` (declarations and concrete
+ * impls), `EmitExpr` (the body writer and kind slices) and `EmitShell` (the
+ * per-unit `.c` / `.h` shell and instance / ADT / Box glue).
+ *
+ * Macros do not cross a unit boundary, so every emit unit carries its own
+ * mirrors of the node kinds and caps; MAX_TEXT 160 and MAX_PARAMS 16 are the
+ * values `frontend/sym/Symbols.h.ct` lists. The instance is private to this
+ * unit (`g_emit`); a generated header carries no #include, so neither the
+ * FILE * nor the trait may appear in its surface. The driver reaches it
+ * through the `pub` primitives at the end of the file.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+import symbols::SymbolsTypeText;
+
+import emit::Init;
+import lex::Lexer;
+import program::MapTable::Call as Call;
+import program::MapTable::MapBind as MapBind;
+import program::MapTable;
+import program::Unit;
+import grammar::Expr;
+import grammar::ExprTypeText;
+import symbols::Symbols::Field as Field;
+import symbols::Symbols::MethodSig as MethodSig;
+import symbols::Symbols::Closure as Closure;
+import symbols::Symbols::StructTmpl as StructTmpl;
+import symbols::Symbols::StructInst as StructInst;
+import symbols::Symbols::StructImpl as StructImpl;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import semantics::TypeCheck;
+import ast::Arena;
+import source::Intern;
+import emit::EmitterText;
+import emit::EmitterQuery;
+import emit::EmitterMapText;
+import emit::EmitterCore;
+import semantics::OwnershipPlanner;
+import source::Sh;
+import emit::EmitterTry;
+import emit::EmitInvariant;
+import emit::EmitHeader;
+import emit::EmitDecl;
+import emit::EmitShell;
+import lir::LModule;
+import lir::LModuleTypes::LModulePlan as LModulePlan;
+
+/* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct; a macro does
+   not cross a unit, tools/limits_sync.py does not check these). */
+#define LPS_PP          1
+#define LPS_TYPE        3
+#define LPS_GLOBAL      4
+#define LPS_SASSERT     5
+#define LPS_FUNC        6
+#define LPS_DROP        7
+#define LPS_RAW         8
+#define LPS_INC         9
+#define LPS_PROTO       10
+#define LPS_INPROTO     11
+#define LPS_INST        12
+#define LPS_INSTPROTO   13
+#define LPS_INSTHELP    14
+#define LPS_IMPL        15
+#define LPS_BOXPROTO    16
+#define LPS_BOXHELP     17
+#define LPS_ADTLIFE     18
+#define LPS_STRPROTO    19
+/* S8 shell rows: the row table is internal to LModule, so the shell reads it
+   through getters. */
+
+/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
+/* Phase 30: the receiver block and its `$` / `.name` reference. */
+#define N_MATSEQ 73
+#define N_INTO 63
+#define N_INTO_SELF 64
+
+/* the node kinds this unit dispatches on (D32: one tag, one dispatch) */
+#define N_PP      2
+#define N_FUNC    3
+#define N_BLOCK   4
+#define N_RET     5
+#define N_EXPR    6
+#define N_CALL    7
+#define N_NUM     8
+#define N_STR     9
+#define N_VAR     10
+#define N_BIN     11
+#define N_DECL    12
+#define N_ASSIGN  13
+#define N_IF      14
+#define N_WHILE   15
+#define N_FOR     16
+#define N_UNARY   17
+#define N_POST    18
+#define N_STRUCT  20
+#define N_TYPEDEF 21
+#define N_GLOBAL  22
+#define N_FIELD   23
+#define N_MEMBER  24
+#define N_ARROW   25
+#define N_INDEX   26
+#define N_ADDR    27
+#define N_DEREF   28
+#define N_MCALL   30
+#define N_RAW     31
+#define N_IMPL    33
+#define N_BOX     34
+#define N_CAST    35
+#define N_SIZEOF  36
+#define N_TERN    37
+#define N_OPT     72
+#define N_NEWOBJ  77
+#define N_BREAK   38
+#define N_CONT    39
+#define N_DECLS   40
+#define N_DELETE  41
+#define N_SWITCH  42
+/* Phase 84: the ADT/match nodes (shared numbers with the parser). */
+#define N_ADTCTOR 81
+#define N_ARM     79
+#define N_BIND    80
+#define N_MATCH   78
+#define N_CASE    43
+#define N_DOWHILE 44
+#define N_ENUM    45
+#define N_ENUMVAL 46
+#define N_OFFSETOF 47
+#define N_UNION   48
+#define N_LABEL   49
+#define N_GOTO    50
+#define N_COMPOUND 51
+#define N_EMPTY   52
+#define N_VAARG   53
+#define N_FNUM    54
+#define N_SASSERT 55
+#define N_FIELDS  56
+#define N_PRE     57
+#define N_RAW_TEXT 58
+/* the parser's closure literal (Phase 21 S2); the emitter never prints a node
+   of this kind by itself -- S3 expands it at the declaration and at the call */
+#define N_CLOSURE 59
+/* `loop(<count>) { … }` (Phase 22) and `loop(<start>..<stop>) { … }` (Phase 23):
+   parsed as their own node, printed as a native `for` whose head declares the
+   implicit counter and the private bound temporary (one for the counted form,
+   two for the range form). */
+#define N_LOOP    60
+#define N_FOREACH 62
+#define N_INIT_RANGE 61
+/* Phase 31 S11a: a `Vec<T>` brace initializer. `text` is the element's C type,
+   `text2` the encoded instance name, `aux` the element count and `a` the first
+   element expression (the rest hang off `next`). */
+#define N_INIT_BRACE 65
+/* Phase 31 S14a: a `Map` brace initializer. `text` is the nested `MapEntry`
+   struct spelling, `text2` the encoded `Map` name, `aux` the item count, `a` the
+   first `N_INIT_ITEM` (`a` = key expression, `b` = value expression, items
+   chain through `next`). */
+#define N_INIT_MBRACE 67
+/* Phase 38: a materialised `defer` body at a block exit (`a` = N_BLOCK). */
+#define N_DEFER_RUN 70
+#define N_DEFER 69
+/* Phase 44: the postfix `?` error-propagation node (`a` = operand). */
+#define N_TRY 71
+/* P-7.2: slice nodes. `N_SLICE_INDEX` (`a` base, `b` index, `text` element
+   including `const` when read-only) prints as a checked place;
+   `N_SLICE_RANGE` (`a` base, `b` lo, `c` hi or -1, `aux` 1 array / 2 slice)
+   prints a `{ptr,len}` construction; `N_SLICE_GET` (`a` base, `b` index)
+   prints the soft access returning 0 when out of range. */
+#define N_SLICE_INDEX 74
+#define N_SLICE_RANGE 75
+#define N_SLICE_GET   76
+
+/* binary operators (stored in `aux`) */
+#define B_SUB 2
+#define B_MUL 3
+#define B_DIV 4
+#define B_LT  5
+#define B_GT  6
+#define B_LE  7
+#define B_GE  8
+#define B_EQ  9
+#define B_NE  10
+#define B_MOD 11
+#define B_AND 12
+#define B_OR  13
+#define B_XOR 14
+#define B_BAND 15
+#define B_BOR  16
+#define B_SHL  17
+#define B_SHR  18
+#define B_COMMA 19
+
+/* unary / postfix operators */
+#define U_NEG 1
+#define U_NOT 2
+#define U_BNOT 3
+#define P_INC 1
+
+import emit::EmitWriters;
+namespace emit;
+
+/* PH-80 SH-102 (D-013 §3): the automatic retain / release bookkeeping for the
+   two owning built-in string handles. It is a nested value rather than a dozen
+   more fields on `Emitter`, whose `pub struct` field budget is 64:
+     - `name` / `type` / `own`: the owning bindings in the body being written
+       (`own` 0 marks a borrowed view, which is never retained or released);
+     - `blk`: the binding depth at each statement block, so a `break` /
+       `continue` can release what the skipped closing brace would;
+     - `ln` / `lname` / `ltype`: every local and parameter in scope, so a field
+       target such as `h.tag = s` resolves the struct's field type after the
+       parser's symbol table has popped the block;
+     - `hitparam`: the assignment target is the enclosing template's type
+       parameter, whose lifecycle the container glue already manages;
+     - `method` / `recv`: the body being written, so the built-in borrow / move
+       protocols (`Vec.get`, `Vec.pop`, `Map.entry`) keep their semantics.
+   The array lengths are the documented caps. */
+
+
+
+
+
+
+/* defined further down; `sb_norm_text` needs it to substitute a template
+   spelling. NULL means "no substitution applies". */
+
+
+
+
+
+/* S1a-0 C2p-8: the C base tag of a type spelling as one interned text --
+   the `struct` / `union` / `enum` keyword, leading blanks and trailing blanks
+   are dropped. This is the pointer form of the old 160-byte `base` copy: a
+   2000-byte tag reaches the struct / ADT lookup whole. */
+
+/* S1a-0 C2p-8: the file-name part of a path as a view (the diagnostic
+   spelling `map_path_base` used to copy through a 160-byte row). */
+
+/* S1a-0 C2p-5: the pool-text form of the old `sb_norm`, so a 2000-byte
+   spelling is not cut by a caller row. Returns `in` itself when nothing
+   changes. */
+
+/* LANG-29 S2 / B3 (D-021 §3): the ADT value protocol.
+ *
+ * An ADT value shares its owning payload leaves -- `String` / `U16String`, a
+ * built-in container, a built-in `Box`, or a nested ADT -- so every copy needs
+ * its own reference and the last value releases it. The emitter writes one
+ * `struct T T_retain(struct T *)` / `void T_release(struct T *)` pair per ADT
+ * that owns anything (the same spelling an explicit `impl T { retain/release }`
+ * would use, and the protocol the container element glue already calls). This
+ * predicate and `sb_life_prefix` are the two readers; a non-owning ADT emits
+ * nothing, so a scalar-only ADT's generated C is unchanged.
+ *
+ * Deliberately not owning here: a plain struct payload (its copy / Drop glue is
+ * the author's explicit protocol) and `Option` / `Result` (their payload is a
+ * value and they expose no `retain`). Both are registered as out of B3 scope.
+ */
+
+/* The C base tag of a type spelling after template substitution:
+   `struct Vec_N` / `Vec<N>` -> `Vec_N`, as one interned text. */
+
+
+
+/* The `<prefix>_retain` / `<prefix>_release` names of an owning value type, or
+   0 when the type owns nothing (its copies are plain C assignments). The
+   result is a pool text (`String` / `U16String` use their static prefix, an
+   ADT its whole `full` tag), so no caller row decides the length. */
+
+/* 1 when a *local* value of this spelling is tracked automatically (the two
+   string handles and an owning ADT). Containers and Box keep their explicit
+   `release()` contract for ordinary locals, so a by-value container return or
+   parameter must not gain an automatic retain/release here. */
+
+/* S1a-0 C2p-5: normalise an owning value type to its C spelling for a
+   temporary declaration: an ADT reached through a bare field spelling (`Msg`)
+   needs `struct Msg`. The pool-text form replaced the 160-byte buffer. */
+
+/* 1 when a container / Box lvalue owns a heap handle its `release` must guard:
+   the built-in `Vec` / `Map` abort on a zero handle (D29-12), unlike `String`
+   and `Box`, whose release already tolerates it. */
+/* 1 when the declared (pre-substitution) spelling is one of the template
+   parameters in scope, i.e. the place is a container element the templates
+   already retain/release themselves. Compare a (pointer, length) view so a
+   2000-byte declaration is not cut at a fixed row. */
+
+/* The static C type of a place-shaped expression (a variable, a field, a
+   deref or a subscript), or -1 when it cannot be resolved. Only the destination
+   of a string assignment needs this; an rvalue is classified by its node kind. */
+
+/* 1 when the expression hands over a fresh owning reference (a call result, a
+   literal or a null handle); 0 when it is a place that still owns its own
+   reference and must be retained by the destination. */
+
+/* 1 when the expression is a C place, so `&(expr)` is legal. Anything else is
+   read into a temporary before it is retained. */
+
+/* defined below; the field bookkeeping helpers call each other */
+
+
+/* The `<base>.<field>` key of a member / arrow target whose base is a plain
+   variable. 0 when the target is indexed or otherwise dynamic. */
+
+/* The field's mark, or -1. `*maybe` reports a conditional definition (a branch
+   or a loop body), which must not drive a release. */
+
+
+/* 1 when the field assignment sits inside a loop body and the base local was
+   declared outside that loop: the first iteration would release an undefined
+   old value, so this is refused unless the field was defined before the loop. */
+
+
+
+/* Rewrite a captured struct initialiser so an owning string field's place
+   initialiser is retained, exactly like `h.tag = x`. Positional and
+   `.field = expr` items are matched against the struct's fields; a field whose
+   initialiser is a call result moves (no retain). Returns 1 when it printed
+   the rewritten `{ … }` text (without the closing brace, which the caller's
+   vptr suffix path appends), 0 when nothing needed rewriting. */
+/* Release the tracked bindings [base, sb_n) in reverse declaration order,
+   skipping `skip` (a handle that a `return` moves out). */
+
+/* 1 when the method being written is one of the built-in container protocols
+   whose by-value return is a borrow (`get`, `entry`) or a move (`pop`). The
+   element glue already carries the reference, so the automatic retain must not
+   add a second one. */
+
+
+
+
+/* Does the returned expression name `name`? A compound literal's fields are
+   captured as text (`emit_raw_init`), so the node walk alone cannot see them. */
+
+/* The releases before a `return`: everything in scope except the moved handle
+   and, for a view / aggregate return, the handles the returned expression still
+   names. */
+
+/* A `return` moving a tracked binding out: the handle leaves with the caller,
+   so the callee must not release it. */
+
+/* A `break` / `continue` leaves at least the innermost statement block, whose
+   closing brace the jump skips: release that block's bindings first. */
+/* The binding depth a `break` / `continue` must unwind to: the enclosing loop
+   body (a `continue`) or the enclosing loop / switch body (a `break`), so a
+   jump from a nested `if` releases every owning scope it leaves. */
+
+
+/* field-path bookkeeping: the key is (owner binding, `<base>.<field>`); a
+   global base is known zero-initialised, a local base is known only after a
+   definitely executed assignment. `fdepth` is the block depth of that
+   assignment and `fmaybe` marks one made inside a branch / loop body, so a
+   release never touches an undefined field. */
+/* S1a-0 C2n-3: compare a stored `base.field` path with its two halves without
+   building a 160-byte row. Both halves may be 159 bytes, so the old row cut
+   the key and a field's definition state was looked up under a wrong path. */
+
+
+
+/* A block is closing: drop the fields of locals declared inside it, and turn
+   the fields only defined inside it into "maybe defined" at the enclosing
+   depth. `keep_depth` is the surviving block depth, `keep_ln` the binding
+   depth of the surviving locals. */
+
+
+
+
+/* Merge the two arms back into the live table: a field is defined after the
+   `if` when it was defined before, or when both arms define it. */
+
+/* Mark the string fields of a struct local initialised by an aggregate
+   literal: C zero-fills the omitted members, so every string field holds a
+   valid (null or retained) handle after the initialiser. */
+
+/* Refuse a whole-struct assignment when the type owns a string field: a plain
+   `h = other` would shallow-copy the handle and the field release would then
+   free a buffer the source still owns. Assign the field explicitly instead. */
+
+/* The `String` / `U16String` declaration statement: retain the initialiser when
+   it is another owner's place, zero-initialise a bare declaration so the scope
+   release is always safe, and record the binding. 0 = not ours. */
+
+/* The `String` / `U16String` assignment statement. Reassignment keeps the
+   contract order: hold the old handle, retain (or move) the right-hand side,
+   then release the old value. A field / global / deref target is a storage
+   position: a borrowed source is retained there so the view cannot outlive its
+   container. A local bound to a borrowed view stays a view. */
+/* Register a body's by-value string parameters (the retain is written by
+   `sb_retain_params` once the opening brace exists). */
+
+
+
+/* Does the impl node `node` write `name`? */
+
+
+
+/* Does this file-scope global still need a constructor write? An initialised
+   array whose literal carries the element vptrs does not (`emit_elem_vptrs`);
+   neither does a scalar, a `{ 0 }` array, or anything without a reachable slot.
+   Both passes below must agree, or the constructor is emitted without a body. */
+
+/* Is there an impl of `tname` for struct `si` in any unit of this run? A struct
+   may be defined in one unit and implemented in another (`test/modules/split`),
+   so a per-unit view would wrongly synthesise defaults twice. The arena holds
+   every unit's nodes. */
+/* S1a-0 C2p-5: the pool-text form of `emit_gsub_type`, built with the growable
+   text builder so a 2000-byte type argument is not cut at 160. NULL means no
+   substitution applies (the caller keeps its own spelling). */
+
+/* A (struct, trait) pair that needs no `impl` at all: every method has a
+   default body (D-3: the `use` clause is the adoption). */
+
+/* The first `self->field` a default body names that `struct si` does not
+   define. The body is written once against an unknown struct, so this is the
+   per-struct check D-7 turns into an expansion diagnostic. */
+/* Expand trait method `mi` of `ti` for struct `si`: the default body is a
+   normal impl body once `self` is bound to `struct <S> *`, so dispatch inside
+   it keeps the existing emission rule and the vtable slot stays unchanged. */
+
+/* Is map `i` declared by a unit in the current unit's transitive import
+   closure? Compile mode (`cur_unit < 0`) has one unit, so every map belongs to
+   it. A `.m.ct` unit can only be used through `import`. */
+
+/* The file name of a unit path, for a diagnostic that must name both
+   candidates inside the 160-byte message cap. */
+/* LANG-29 S4 / B4: the comparison key of a `map binding` pair. Same
+   normalisation as the parser's `bind_conv_key`: `type_key` folds whitespace
+   and integer aliases, then the aggregate tag is dropped so `Node` and
+   `struct Node` are the same key. */
+/* The prologue of the map closure: every `#include` / `#define` line of an
+   imported `.m.ct` unit, deduplicated by whole line. Emitted only in build
+   mode, where the unit table exists. */
+
+/* The parameter's declared type, without array dims (a compound literal needs
+   the base type). */
+/* The C spelling of a trait (`a_ALen`) for diagnostics. The source spelling
+   (`a::ALen`) cannot be rebuilt from the recorded name: a namespace segment may
+   itself contain `_`, so turning every `_` back into `::` invents segments
+   (`my_lib` would print as `my::lib`, which no source line can resolve). The C
+   name is what the generated file actually uses, and it stays unambiguous. */
+/* Phase 25.2: the two halves of a closure actual and the scope table that says
+   whether a name is one are written further down, but the recipe expansion
+   needs them here. */
+
+/* How many recipe slots an actual fills: a closure literal, or a variable bound
+   to one, is a `(fn, env)` pair and takes two (D25-4); everything else one. */
+
+/* The actual for binding parameter `idx`: a type host's parameter 0 is the
+   receiver, the rest walk the call's argument chain counting a closure actual
+   as the two slots it fills. `*half` reports which slot of that actual `idx`
+   asks for: 0 a whole actual, 1 the `fn` half, 2 the `env` half. */
+
+/* Emit one recipe slot: a closure half prints a single symbol of the pair, so
+   the recipe can place `fn` and `env` independently (D25-4 / D25-7). A closure
+   variable prints the same pair from its own stack instance. */
+
+/* A repeated recipe occurrence may not evaluate a side effect twice. */
+/* The callee of a recipe (`atoi` in `atoi(s)`), for the map JSON.
+   S1a-0 C2p-8: the parameter spelling is already a pool text on both rows
+   (`MapTable.host_type`, `MethodSig`'s parameter rows), so return it whole; a caller
+   row was the last 160-byte cut on a 2000-byte host type. */
+
+
+/* Emit one recipe argument span, substituting the binding parameters (spec
+   §4.10): `p`, `&p`, `&p[…]`, `sizeof p`, `p.field` / `p->field` / `p[i]`. */
+
+/* Expand one static recipe at the call site (spec §4.10): no wrapper,
+   no vtable, the call is what a hand-written `.c` would say. `actual`/`half`
+   are the caller's per-parameter scratch (see `emit_recipe`). */
+
+/* S1a-0 C1: one recipe's per-parameter scratch, sized to the binding (the old
+   `int actual[16]` overflowed past 16 parameters). It is a per-invocation block
+   rather than shared state because a recipe may name another map call as its
+   receiver: the nested expansion must not overwrite the outer call's spans. */
+
+/* A raw block is written byte for byte, never indented or rewritten. Its
+   lines are not the source's lines, so `#line` is re-anchored on the line
+   after the closing marker: the block starts on the line after `#ct-raw`
+   (directive line + 1), spans `nl` newlines, and the next line follows the
+   `#ct-endraw` line. */
+
+/* Does this closure belong to the function the emitter is writing? `owner` is
+   the parser's `cur_func` (the short name of a function, or
+   `<Struct>_<Trait>_<method>` for an impl method); the node carries the C
+   spelling, which is the mangled one inside a namespace. */
+
+
+/* Phase 21 S3/S5: the per-function closure products. A bound literal becomes a
+   struct on the caller's stack plus a `static` trampoline; nothing is allocated
+   and nothing is freed. The struct and the trampoline are keyed by the closure
+   id, which is monotone across the unit, so the ABI carries no function or
+   namespace name. Three passes keep a nested literal's struct complete before
+   the enclosing trampoline that builds an instance of it, and give every
+   trampoline a prototype before any definition (D21-15: outer before inner,
+   struct before trampoline). `restore_line` re-anchors `#line` on the
+   definition that follows. */
+
+/* The initialiser list of a closure environment. A capture that the enclosing
+   trampoline already holds is read from its environment field (`_ct_cl_e->x`);
+   that is how a nested literal copies a value out of the outer environment
+   instead of carrying a pointer to it (D21-2). Everything else is a plain name
+   in the current frame. */
+
+/* A closure declaration is a binding, not a value: the declared name never
+   becomes a C variable. Its stack instance is the environment, and every call
+   through the name expands to the trampoline with that instance (D21-14). The
+   `unused` attribute keeps a never-called literal warning-free. */
+
+/* One half of the `(fn, env)` pair. A static recipe places the two halves in
+   their own slots, so each is written on its own; the plain call path below
+   writes them back to back, byte for byte as before (D25-7). */
+
+
+/* An inline literal as an actual: the `(fn, env)` pair is two C arguments, and
+   the environment is a compound literal whose address lives until the end of
+   the enclosing block -- long enough for the call and nothing is allocated
+   (D21-14). Nested literals read their captures from `_ct_cl_e`. */
+
+/* Phase 84: the ADT layout writer, the match-arm writer and the include test. */
+
+/* Phase 33 O3: 1 when an instance's element belongs to a unit other than the
+   container template's own, so its helpers and methods move to the consumer. */
+/* Phase 29: write the methods of the template impl blocks. `header` writes the
+   prototypes an exported template's consumer needs; otherwise the definitions. */
+
+/* Phase 26: write one definition per generic instance owned by unit `u`
+   (-1 = the single compile-mode unit). The template's own N_FUNC node is
+   reused with `gtparam`/`gtarg`/`gtname` set for the duration, so no AST copy
+   is made and the non-generic path is untouched (D26-7). */
+
+/* Phase 41 R2: the 12 seq_cst helpers. They strip `_Atomic(T)` before calling
+   the builtin because Clang 21 rejects `__atomic_load_n(_Atomic(int) *, ...)`.
+   The parser only sets `atomic_used` after it has accepted a ct_atomic_* call;
+   the block is therefore absent from every non-atomic product. */
+
+
+/* LANG-29 S1 / B1: the writer whose types are being emitted and whether it is
+   the header writer, so the ADT payload pre-emission knows if an instance
+   definition is already visible through an included header. S8 moved these
+   facts to `LModulePlan` (`lmod_plan_set_shell`): a child emit unit can read
+   them from the module metadata instead of a cross-unit global. */
+
+/* P-7.2: the parser's slice-use flag. It lives as a file-scope pointer rather
+   than in `struct Emitter` (that struct is at the build's 64-field cap), and
+   is declared up here because `emit_unit_body` runs before the bind at the end
+
+/* P-7.2: emitted only when the parser noted a slice use; defined below with
+   the other emission helpers, declared here because `emit_unit_body` runs
+   before it in the translation unit. */
+
+/* PH-80: one static block per `String` literal. The header sits immediately
+   before the payload, so `String.ptr - 8` always names `ct_str_hdr`; `refs` is
+   -1, which makes `release()` a no-op and never frees read-only literal data.
+   `__attribute__((unused))` keeps `-Wall -Wextra` quiet when the scan sees a
+   literal whose unit is not the one currently being written. */
+
+/* ---- PH-81 / S1: `Box<T>` per-instance helpers -------------------------
+   The template lives in `lib/core/Box.h.ct`; the compiler writes two static
+   functions per instance because both need the concrete payload spelling:
+     - `Box_X__new(T *v)` allocates the shared `ct_Box_hdr` plus payload and
+       copies the captured initializer into it (refs = 1);
+     - `Box_X__payload_release(T *p)` releases the payload's owning fields when
+       the last handle goes away. This is the "release by static type" half:
+       a `String` field calls `String_Drop_drop`, a container / Box field calls
+       its `release`, and a plain struct recurses into its own fields. */
+/* LANG-24: only the built-in `lib/core/Box.h.ct` template is the owning
+   handle. A project may still declare its own `struct Box<T>` (the historical
+   fixtures do); its instances share the `Box_` prefix but must not inherit the
+   built-in retain/release/auto-deref rules. */
+
+
+/* Copy one payload value into `*dst`, retaining the owning leaves. `dst` and
+   `src` are pointer expressions of type T *. Scalar / pointer payloads are a
+   plain assignment; a `String` / `U16String` bumps the shared header inline
+   (its `retain` method is written later than these helpers); a container or
+   Box takes its own reference through `retain`; a plain struct copies every
+   field and then fixes up the owning ones. */
+
+
+
+/* ---- LANG-29 S2 / B3: the per-ADT retain / release glue ----------------
+   One pair per owning ADT (the predicate is `adt_owns`), emitted with the same
+   `<T>_retain` / `<T>_release` spelling an explicit `impl T { … }` would use so
+   the container element glue needs no special case. `retain` walks only the
+   current variant and bumps every owning leaf; `release` drops the same leaves
+   and lets the last reference free the tree. A `Vec` / `Map` leaf is guarded on
+   its zero handle: the built-in `release` aborts on `h == 0` (D29-12), while a
+   zero-initialised ADT value legitimately holds one. */
+
+
+
+/* The per-unit emission proper: everything from the banner to the last
+   function, run with `self->env.out` already pointing at an open file. Every
+   failure is a bare `return -1`; the method that opened the file closes it and
+   drops the half-written artefact, so a failed build leaves nothing that looks
+   like a real unit. */
+
+
+/* Phase 29 §2.3: one definition per monomorphised struct. The symbol table is
+   build-wide, so the filter decides which unit owns which definition:
+     - a `pub` template's instances live in its owner's header, and only there;
+     - a private template's instances live in the `.c` of the unit that first
+       named them (the dependency-first emit order puts an inner instance's
+       unit ahead of the outer one's).
+   Field spellings were substituted when the instance was created, so this
+   writer only prints; it never re-derives a layout. */
+
+/* A plain struct whose field is an instance (`struct Bag { Vec<int> v; }`)
+   needs that definition before its own, while an instance whose field is a plain
+   struct by pointer only needs the forward declaration `emit_struct_fwd`
+   already wrote. Emitting on first mention keeps both cases legal without a
+   whole-type dependency sort. */
+
+
+/* Bind the block's type parameters to the instance's arguments. The type
+   printing paths read these two pairs, so a method's signature and body are
+   written with `T`/`U` replaced by the concrete C spellings. */
+
+/* P29-14 (V29-1): two inherent blocks can cover one instance -- `impl<V>
+   Map<char *, V>` and `impl<K, V> Map<K, V>` both match `Map<char *, int>`.
+   Resolution takes the first block in declaration order that declares the name
+   (`inst_inherent_method`), so the emitter must not emit the later duplicate:
+   1 when an earlier matching block already owns `fname` for this instance. */
+/* PH-80 (D-013): how many of a block's pattern positions are concrete rather than
+   type parameters. The generic `impl<K,V> Map<K,V>` scores 0; a key block
+   `impl<V> Map<String,V>` scores 1. A concrete block may be declared after the
+   generic one and still own the method. */
+
+/* D-028: the C-symbol suffix of an overloaded inherent method. The first
+   declaration of a name in the block keeps `<T>_<name>` (byte-identical to
+   v0-PH-52); each later one appends `$<enc(param-key)>...`, so two overloads
+   never share a C function. The generic substitution is applied first, so an
+   instance's method name is concrete. */
+
+/* One method of a template impl for one instance. An inherent method takes the
+   `<Inst>_<method>` symbol and is dispatched statically; a `use` block keeps the
+   `<Inst>_<Trait>_<method>` spelling plus its vtable, so the vptr path stays
+   exactly what a concrete impl already produces. */
+
+
+
+/* Phase 31 O3 (S5b): a user element type owns a resource when it declares both
+   `retain` (returning its own type) and `release`. The built-in containers
+   always qualify. The return-type test keeps an unrelated `retain` from being
+   mistaken for this protocol.
+
+   Phase 36 S1a: a plain (non-generic) struct is not in the instance table, so
+   when `ct_inst_find` misses we fall back to the struct row and match inherent
+   impls by their N_IMPL `aux` (the struct row index). Without this,
+   `Vec<Probe>` / `Vec<Str>` would never release their elements. */
+
+/* Phase 31 O3: the unit that writes an instance's methods owns its helpers, so
+   the filter follows the impl owner, not the instance owner (a Vec instance is
+   created in the user's unit while `impl<T> Vec<T>` lives in the built-in
+   unit). */
+
+/* Phase 33 O3: an instance whose element belongs to a unit other than the
+   container template's own. The template's unit cannot print the element's
+   definition, so the per-instance helpers and methods move to the unit that
+   named the instance (the only one that sees the element). */
+/* The unit that declares a plain `struct` element, or -1 when the spelling is
+   not one (a scalar, an interface value, an instance row, an unknown tag). */
+
+
+/* LANG-27: 1 when this unit can see the concrete C definition of instance
+   `ii`. A `pub` template's non-foreign instance lives in its owner's header;
+   the unit sees it when the header is built-in (every generated `.c` includes
+   every layer header, E29-5), when the unit owns it, or when it is in the
+   unit's transitive import closure (a generated `.c` / `.h` includes only
+   its own header and its direct deps). A foreign-element or private-template
+   instance lives only in its owner's `.c` (Phase 33 O3 / P34 S8). The Drop
+   glue asks this before it reads an instance's fields, so a duplicated
+   per-unit glue copy in a consumer that cannot see the element type stays
+   empty instead of failing `cc` on an incomplete type. Compile mode
+   (`cur_unit < 0`) owns every instance in the one file and needs no filter. */
+
+/* Phase 33 O3: which unit writes the element-lifecycle helper pair. A foreign
+   element moves the pair to the unit that named the instance; every other case
+   keeps the Phase 31 rule (the impl owner writes it). */
+
+/* Phase 36 S1a: forward-declare a plain-struct element's retain/release so the
+   elem helpers (emitted before the inherent method bodies) compile. The return
+   type is read straight off the method node, the same spelling the definition
+   uses. */
+
+/* Phase 31 O3: the definitions live after the instance methods, so a prototype
+   pair must precede every body that calls them (compile mode has no header). */
+
+/* Phase 31 O3: one pair of element lifecycle helpers per container instance.
+   `retain`/`release` on an element type that owns a resource copy the bumped
+   handle and guard a release whose handle is already empty when the element is
+   itself a Vec / Map; every other element is non-owning and gets empty bodies.
+   The calls in lib/core spell the reserved names and bind to these at emission
+   time (`ginst`). */
+
+
+
+/* P-7.2: the erased slice representation and its helpers. A slice is
+   `{ptr,len}`; the element type is erased here and restored by the cast at
+   each use, so one struct serves every `T[]` and no per-element name is
+   registered. `_ct_slice_at` is the checked place (`s[i]`), `_ct_slice_get`
+   the soft access (`s.get(i)`), `_ct_slice_range` the subslice constructor
+   (the bounds a literal array length already proved are checked again here
+   for the forms only a length at run time can judge). All three are `static`
+   and marked unused, so a program that never calls one stays warning-free. */
+
+
+
+/* LANG-29 S1 / B1: the ADT payload layout closure.
+ *
+ * A payload is stored by value, so a concrete generic instance it names
+ * (`Vec<N>` / `Map<String, N>`) must be a complete type when the union is
+ * written. The instance writer (`emit_struct_insts`) runs after every plain
+ * type, so without this walk the ADT would hold an incomplete `struct Vec_N`.
+ * The walk pre-emits exactly the instance *shell* -- the struct definition --
+ * before the ADT, in dependency order; the instance bodies (its methods and
+ * helpers) and `MapEntry_*` stay in their usual place, and the shared
+ * `emitted` flag keeps the later writer from repeating the definition.
+ *
+ * A by-value cycle (direct self reference, mutual reference, or a cycle that
+ * only closes through an instance field) is not lawfully laid out by C: it is
+ * refused here instead of leaving invalid C. A chain longer than the depth
+ * limit is refused for the same reason a recursive walk needs a bound. A
+ * pointer field (`N *next`) is not a layout dependency, so it is skipped.
+ *
+ * `LModulePlan.shell_u` / `shell_header` name the writer that is running. An instance
+ * the template owner's header already defines is not repeated here; when the
+ * owner's header is the one being written, it is not visible yet and the shell
+ * must be emitted. Caps are the starting capacities (`MAX_LAYOUT_ADTS` 64,
+ * `MAX_LAYOUT_INSTS` 128); the ADT/instance tables grow beyond them. */
+
+
+
+
+
+/* S1a-0 C1: one scratch byte per unit for the reachability walks. The block
+   follows `*self->view.nunits`, which grows past the old 64-unit cap. */
+
+/* 1 when `type` names `struct <name>` by value, so the named layout must be
+   complete before a field of `type` can be written. A pointer field, an array
+   of pointers and a function-pointer parameter need only a forward
+   declaration, so they are not dependencies. */
+/* The instance a by-value type spelling names, or -1. */
+
+
+
+/* An instance's fields are concrete C spellings, so a by-value edge to another
+   instance is walked the same way; a self edge is a layout cycle. */
+
+/* 1 when this writer must print the instance definition: its template owner's
+   header already carries it otherwise. */
+
+
+
+/* `with_semi` is accepted for signature parity with the type writer. */
+/* Write one ADT layout: the tag, the union with one member per payload-bearing
+   variant, the four ABI assertions and (for an owning ADT) the retain/release
+   protocol. `n` is the declaration node when a `typedef`/attribute applies;
+   an instance row passes -1 and has neither. */
+
+
+/* v1-PH-2 S6: write the layout of one concrete ADT instance. The instance row
+   is an ordinary ADT (substituted payloads), so the same closure checks and the
+   same writer serve it; `emitted` keeps the definition single when two units
+   name it or the payload walk reaches it first. */
+
+/* One arm of a `match`. The bindings belong to the arm's own block, so the
+   emitter prepends one N_DECL per binding (aux 3 marks "may be unused") whose
+   N_RAW initialiser carries the accessor, then lets the ordinary block writer
+   emit the block: scope release, `defer` and AutoDrop behave exactly as in a
+   hand-written block. The chain is restored after the write. */
+/* v1-PH-2 S4/S5: the arm's extra runtime tests. The parser serialises them
+   as `path=value;` rows (path empty = the subject itself, otherwise an
+   accessor beginning with `.` or `->`). S5 groups the rows of an or-pattern
+   alternative with `|`: the groups are ORed, the rows inside one group ANDed.
+   A single group therefore prints exactly the S4 shape (` && (row)` per row),
+   and `--ir=on` stays byte-identical. */
+
+
+
+
+
+
+
+
+
+/* The initialiser text of one binding: a plain accessor, or a conditional one
+   when the or-pattern alternatives read the same name from different payloads
+   (the parser only allows that for integer-family values). */
+
+
+
+
+/* S5: the guarded / mixed match shape. Every arm is an independent `if` on a
+   `_ct_matchedK` flag, so an arm whose guard is false can fall through to the
+   next one. The pattern bindings are declared before the guard (a guard may
+   name them) and released when the arm's wrapper block ends, whether the
+   guard passed or not. `ind` is the indentation of the statements inside the
+   wrapper; the caller has written `if (...) {`. */
+
+/* ======================================================================
+ * PH-88 (v0.88.0): the emitter's node-kind dispatch, one slice per kind.
+ *
+ * `emit_node` / `emit_expr` / `emit_type_decl` / `emit_inline` /
+ * `emit_field` used to be if-chains that re-read `nodes[n].kind` at every
+ * arm. Each arm is now a function of its own, and the dispatcher reads
+ * the kind once and passes it in. A new kind without a slice is a visible
+ * hole (`p88_emit` pins the inventory), and the rewrite is byte-identical
+ * for the test corpus (D-017 A1 layer 1). These are free functions, not
+ * trait methods: the compiler's MAX_FUNCS budget counts top-level
+ * signatures, and the trait surface must not grow.
+ * ====================================================================== */
+
+/* PH-88/v1-PH-0 S0.5: the shared body for a kind the statement emitter does
+   not accept. The exhaustive match keeps every kind an explicit arm; the
+   non-statement arms share this one body. */
+
+/* v1-PH-2 S6: the ADT row a tag names during emission. A concrete instance tag
+   resolves directly; a template tag written inside a generic impl body resolves
+   to the instance the block is currently being monomorphised for (`ginst`), so
+   `match (self)` and `Opt<T>.Some(...)` print the concrete layout. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* LANG-29 S4 / B5: `match` in expression position. The statement writer's
+   arm machinery is reused (bindings are injected into the arm's block, scope
+   release stays the block writer's), but the whole form is a GNU statement
+   expression with two temporaries: the subject (evaluated exactly once) and
+   the result. Each value arm assigns its `yield` expression to the result;
+   the final `_ct_mresN;` is the value the surrounding expression sees. The
+   name is patched here because the parser runs before the emitter's
+   temporary numbering. */
+/* S5: the flag shape is used only when a guard can make an arm fall through.
+   An or-pattern without guards keeps the if/else chain (the condition set is
+   a DNF and the binding accessor a ternary), byte for byte. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* SH-110: a materialised receiver is written as `TYPE _ct_tmpN = call;`, so
+   the static type must be a simple declarator. An array spelling (`...[]`) or
+   a function-pointer declarator (`... (*)(...)`) cannot be spliced that way;
+   those hop shapes stay refused instead of emitting bad C. */
+/* S1a-0 C1: the per-statement hoist and `into` lists are heap blocks that
+   double from MAX_HOISTS/MAX_INTOS; the new slots are zeroed. */
+impl EmitOps for Emitter {
+    /* Phase 38 battle p38-1: a receiver is unstable when evaluating it twice
+       can observe a different value. Calls are stable once the hoist pass has
+       materialised them (text3); post/pre/assignment and calls buried inside a
+       subscript/member base are not. */
+
+    /* Fresh state for one statement's hoist scan. The statement's `next` is the
+       following statement (not part of this expression), so it is cut off
+       while the children are walked.
+
+       Only the statement's own expression root may be hoisted: at the start of
+       a statement's expression, or at the start of an assignment / declaration
+       initialiser, evaluation is unconditional and ordered, so moving the
+       receiver to the line before cannot change what it reads. Anywhere else
+       the hoist would reorder it, so `hoist_scan` reports instead. */
+    /* A chain like `f().a.b` as a method receiver has to be materialised: C
+       will not take the address of the call result. Root calls are recorded
+       and named `_ct_tmpN`. `top` marks the statement's expression root; an
+       rvalue receiver found below it has no defined evaluation point to hoist
+       to, so it is an error rather than a silent reordering. */
+    /* PH-53: run the optional-temp scan for one condition / for-header
+       expression and write the declarations at `ind`. */
+    /* PP lines, then types/globals in source order, then prototypes, then the
+       definitions. Prototypes come after the type declarations they may use. */
+    int emit_program(int prog)
+    {
+        if (self->modes.no_write) return 0;
+        (void)self;
+        emit::emit_life_proto_reset();
+
+        self->fails.errmsg = "";
+        self->fails.failline = 0;
+        self->fails.failcol = 0;
+        self->view.cur_unit = -1;
+        lir::lmod_plan_set_shell(-1, 0);
+        /* SH-111: assert the lowering invariants before the first byte is
+           written. A legal program cannot fail this; a failure means the
+           parser/lowering built an AST the emitter's contract does not cover. */
+        if (self->invariant_check(prog) != 0) return -1;
+        /* compile mode is one file: the parser's prefix is this file's */
+        self->gen.gprefix = symbols::sym_scope_of(self->env.sym)->ns;
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++) {
+                const char *t;
+                if (lir::lmod_plan_row_kind(r) != LPS_PP
+                    || lir::lmod_plan_row_unit(r) != -1) continue;
+                t = lir::lmod_plan_row_text(r);
+                if ((self->modes.io_mask & 1)
+                    && strcmp(t, "#include <stdio.h>") == 0) continue;
+                if ((self->modes.io_mask & 2)
+                    && strcmp(t, "#include <wchar.h>") == 0) continue;
+                fprintf(self->env.out, "%s\n", t);
+            }
+        }
+        if (self->alloc.alloc_map && self->alloc.alloc_map[0]) {
+            fprintf(self->env.out, "extern void *%s(__SIZE_TYPE__);\n", self->alloc.alloc_m);
+            fprintf(self->env.out, "extern void %s(void *);\n", self->alloc.alloc_f);
+        }
+        if (symbols::sym_fns_of(self->env.sym)->atomic_used) {
+        fputs(
+"/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
+"#define _Atomic(T) T\n"
+"static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n"
+"    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n"
+"    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n"
+"    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n"
+"                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n"
+"    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n"
+"    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n"
+"    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n"
+"                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n"
+"    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n"
+"    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n"
+"    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n"
+"                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n"
+"    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n"
+"    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n"
+"    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n"
+"                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+        , self->env.out);
+    }
+
+    if (g_slice_used && *g_slice_used) emit_slice_helpers(self);
+
+        if (emit_struct_fwd(self) != 0) return -1;
+        if (emit_trait_decls(self) != 0) return -1;
+        if (emit_vtable_fwd(self, prog) != 0) return -1;
+
+        /* Types first, then every prototype, then the globals: a file-scope
+           initialiser may name a function of this unit (`int (*gp)(int) = plus;`)
+           and C needs that declaration in scope (D-6). */
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++) {
+                if (lir::lmod_plan_row_unit(r) != -1) continue;
+                if (lir::lmod_plan_row_kind(r) == LPS_RAW) {
+                    if (emit_raw_text(self, lir::lmod_plan_row_node(r)) != 0) return -1;
+                } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE) {
+                    if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0) return -1;
+                }
+            }
+        }
+
+        /* SH-120: generic instance glue (`Result<String, E>`,
+           `Option<String>`, ...) is written before the inherent-method
+           prototype pass and calls the owning handles' retain/release
+           protocol. Declare that protocol here; the four handles are already
+           defined by the type pass above. (The same prototypes reappear with
+           the unit bodies, exactly as the pre-SH-120 output did.) */
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++) {
+                const char *t;
+                if (lir::lmod_plan_row_kind(r) != LPS_STRPROTO
+                    || lir::lmod_plan_row_unit(r) != -1) continue;
+                t = lir::lmod_plan_row_text(r);
+                /* CQ-7: record the pair so the instance forward pass and the
+                   inherent-method pass print no second copy in this TU. */
+                if (strstr(t, "ct_String_retain")) {
+                    emit_life_proto_once("String_retain");
+                    emit_life_proto_once("String_release");
+                }
+                if (strstr(t, "ct_U16String_retain")) {
+                    emit_life_proto_once("U16String_retain");
+                    emit_life_proto_once("U16String_release");
+                }
+                /* LANG-53 S2: the handle entry points are layer text. An
+                   untagged prototype would root retain/release and defeat the
+                   compile-mode trim (`hello_str` paid 50 lines for them). */
+                if (self->view.self_trim)
+                    fputs("/*@ct-lib*/\n", self->env.out);
+                fputs(t, self->env.out);
+            }
+        }
+
+        /* Phase 29: compile mode is one unit, so every instance is its own. */
+        if (emit_struct_insts(self, -1, 0) != 0) return -1;
+        if (emit_Box_protos(self, -1) != 0) return -1;
+        if (emit_struct_impls(self, -1, 0) != 0) return -1;
+        if (emit_Box_helpers(self, -1) != 0) return -1;
+        /* LANG-29 S2 / B3: the per-ADT retain / release definitions. */
+        if (emit_adt_life_defs(self, -1) != 0) return -1;
+        /* PH-80: the literal blocks need `struct ct_str_hdr` / `struct String`
+           to be visible, which the two calls above guarantee. */
+        if (emit_string_literals(self, prog) != 0) return -1;
+
+        /* Prototypes come before the impl bodies: an impl method may call a
+           free function declared earlier in the unit, and C needs the prototype
+           in scope at the call site. The module layer selected the rows. */
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++) {
+                if (lir::lmod_plan_row_kind(r) != LPS_PROTO
+                    || lir::lmod_plan_row_unit(r) != -1
+                    || lir::lmod_plan_row_hdr(r) != 0) continue;
+                if (emit_proto(self, lir::lmod_plan_row_node(r)) != 0)
+                    return -1;
+            }
+        }
+        if (emit_inherent_protos(self, -1) != 0) return -1;
+
+        /* A file-scope `_Static_assert` lands here: after every type, so an
+           assertion about a struct or enum declared above it still resolves. */
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++)
+                if (lir::lmod_plan_row_kind(r) == LPS_SASSERT && lir::lmod_plan_row_unit(r) == -1)
+                    if (emit_node(self, lir::lmod_plan_row_node(r), 0) != 0) return -1;
+        }
+
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++)
+                if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL && lir::lmod_plan_row_unit(r) == -1
+                    && !(lir::lmod_plan_row_aux(r) & 2))
+                    if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
+                        return -1;
+        }
+
+        if (emit_impls(self, prog) != 0) return -1;
+
+        if (emit_maps(self, -1) != 0) return -1;
+
+        {
+            int nr = lir::lmod_plan_row_count(), r;
+            for (r = 0; r < nr; r++) {
+                int fn;
+                if (lir::lmod_plan_row_kind(r) != LPS_FUNC || lir::lmod_plan_row_unit(r) != -1) continue;
+                /* a generic template has no C body of its own (Phase 26) */
+                if (lir::lmod_plan_row_aux(r) & 1) continue;
+                fn = lir::lmod_plan_row_node(r);
+                if (emit_closures(self, (*ast::arena_node(self->env.arena, fn)).text2,
+                                  (*ast::arena_node(self->env.arena, fn)).line) != 0)
+                    return -1;
+                if (emit_node(self, fn, 0) != 0) return -1;
+            }
+        }
+        if (emit_generic_defs(self, -1) != 0) return -1;
+        if (emit_unit_init(self, prog) != 0) return -1;
+        return 0;
+    }
+
+    /* One prototype line for `symbols::sym_fn_at(self->env.sym, i)`. */
+
+    /* PH-48 D48-2: 1 when unit `u` declares a concrete `impl Drop for S` at its
+       top level. Concrete impls are AST nodes (they have no `ct_impls` row), so
+       the owning unit is found by walking that unit's program, not by a field
+       on the struct row. */
+
+    /* PH-48 D48-2: 1 when this unit may call `<S>_Drop_drop`. Compile mode is
+       one TU, so everything is visible. In build mode the body is emitted once,
+       by the struct's owner unit, and only there (or through the owner's
+       header); an impl that lives in some other unit has no prototype in the
+       type's header, which is the L48-2 case the module layer rejects before
+       emission. Generic instance rows keep the legacy path (their writer is
+       decided by the instance ownership rules, not by the struct owner). */
+
+    /* Tentative definitions so a global declared above an impl can already
+       point at its vtable; C99 6.9.2 lets the definition below complete them. */
+
+    /* One vtable type and one interface type per trait. */
+
+    /* A vtable field may name a struct by pointer (`void (*m)(void *, struct S *)`)
+       before that struct is defined, and a tag first seen inside a parameter
+       list would get prototype scope. Declare every tag up front. */
+
+    /* `mode`: 0 = every trait, 1 = exported only, 2 = private only. */
+
+    /* File-scope arrays cannot carry per-element writes in an initialiser, so
+       they go into the per-unit constructor (the same shape as D5=A in the old
+       pipeline). Emitted only when such an array exists. */
+
+    /* Write a captured `{ … }` initialiser for `type`, adding the vptr items a
+       trait-carrying struct needs. `assign` writes the declaration's leading
+       ` = `; a compound literal calls it with 0, since the braces follow the
+       `(type)` directly. */
+    /* Phase 24: `int a[] = 0..n($ * 2 + 1)` as ` = { <elem>, <elem>, … }`.
+       The node keeps one element subtree, and every element re-emits it with
+       `range_k` set to the current index, so `$` prints as `((int)<k>)` and the
+       node count stays independent of how many elements the range has. Streaming
+       the list also keeps it out of the rewritten-initialiser text pool.
+
+       Phase 29 P29-1: a `Vec<T>` target carries the element's C type and the
+       instance name, so the same list becomes a composite literal handed to the
+       built-in constructor: `Vec_int_from((int[4]){ … }, 4)`. The compiler knows
+       only the entry's name and the type argument, never `Vec`'s fields. */
+    /* Phase 31 S11a: a `Vec<T>` brace initializer. The node carries the element
+       type, the instance name and the element expressions chained through
+       `next` (`aux` is the count), so the list streams exactly like the range
+       form and the node count follows the source. An empty list hands the
+       constructor `(0, 0)`: `Vec_<enc>_from` answers an empty handle, a shape
+       the range form can never spell (`stop <= start` is refused). */
+    /* Phase 31 S14b: a `Map` brace initializer. The node names the `MapEntry`
+       struct and the `Map` instance; each item node carries its key in `a` and
+       its value in `b`, chained through `next`. The list is streamed as one
+       composite literal, and an empty list hands the constructor `(0, 0)` so the
+       empty map still owns a releasable header. */
+    /* Impl methods and their vtables, emitted before the ordinary functions so
+       `main` can already dispatch through them. */
+
+    /* The instance-level wrappers and vtable of every `map` (Phase 11.1). Emitted
+       after the prototypes so a bound call may name any top-level function.
+       `u` is the unit being emitted in build mode (only its own maps belong in
+       its `.c`); `-1` emits every map, which is what compile mode wants. */
+
+    /* One row of a record body. An anonymous member (`aux == 2`) prints its own
+       `struct {` / `union {`, the inner fields one level deeper and its closing
+       brace; the caller adds the `;\n`, so the row still reads as one member. */
+
+    /* Top-level declarations: struct / typedef / global (with a semicolon as
+       appropriate). */
+
+    /* The header's view of a global: a declaration, never the definition and
+       never the initialiser. A `pub` global is defined in its unit's `.c`; an
+       `extern` global is defined by the C library the source includes. */
+
+    /* `<type> <name>[dims]` for a file-scope variable. A namespaced global is
+       spelled with the unit's mangled prefix (the same rule `pub` functions
+       follow); `extern` keeps the C library's own name. The declarator may also
+       be a function pointer, so the name goes through `emit_type_name`. */
+
+    /* A declaration is exported when its node carries `pub`. The arena holds
+       every unit's nodes, so the declaring unit need not be the current one --
+       a header unit usually is not the implementing unit. */
+
+    /* Linkage rule (D-2): export only when both halves of the pair are public.
+       A private struct cannot even be named by a consumer, so its vtable stays
+       static and encapsulated. `Drop` never has a vtable. */
+
+
+    /* The header's half of the external-linkage contract: the consumer unit
+       boxes with `&S_T_vtable`, so the implementation unit declares it here.
+       `u < 0` is compile mode, which writes no header. */
+
+    /* P34 S5b: one prototype per inherent method of a `pub` struct. A consumer
+       unit may not carry the owner's impl node, so the header exports these
+       declarations and every importer links `<Struct>_<method>` by symbol. The
+       receiver is spelled `struct <Struct> *` -- the same pointer the definition
+       binds `self` to. Private structs keep their methods `static` and get no
+       prototype here. */
+
+    /* Does this subtree name `name` as a variable? An impl parameter is a
+       variable too, so the same walk decides the `(void)` casts. Field names
+       are stored in `text2` as well but keep their own node kind, so only N_VAR
+       matches; the child slots of a body node are all node indexes. */
+
+
+    /* `<type> <name>`, except that a function-pointer type keeps its
+       declarator around the name: `int (*)(void *)` + `cb` becomes
+       `int (*cb)(void *)` (D-7). The dimensions of a function-pointer array sit
+       inside the same declarator (`int (*tbl[2])(int)`), so they are part of
+       the name here rather than a suffix; without a `(*)` they trail the name
+       exactly as `fputs(text3)` did before (D-5). */
+
+
+
+
+    /* Phase 78 S2: emit one actual whose formal is `ref` / `out`. Taking the
+       address of a Vec subscript sugar would be the address of an rvalue; the
+       sugar's own `at()` call already answers the element pointer, so it is
+       emitted without a second `&`. (A Map element is already a `V *`; the
+       source spelling for a place is `*m[k]`, which goes through N_DEREF.) */
+
+    /* PH-79 fix SH-100: an array expression where a `T[]` is expected is a
+       view. The C storage is the erased `struct _ct_slice`, so the element
+       type is not in `want`; the array's own `sizeof` still gives the inferred
+       length. The lvalue is repeated for the two `sizeof`s exactly as the
+       local-declaration conversion does. A parameter written `T a[]` has
+       already decayed to a pointer and carries no length, so it is left to C;
+       a slice value (depth 0) passes through untouched. */
+
+
+
+    /* `foo` -> `FOO_H`; a leading digit gets an underscore so the guard is a
+       valid identifier. */
+    /* S1a-0 C2l: the guard is a run-scoped block sized from the name, not a
+       `char[MAX_PATH]` argument; a long header name is no longer a failure. */
+
+    /* Build mode: one `.c` per unit. It includes its own header (so the `pub`
+       declarations are visible exactly once) and the headers of its imports.
+       The body runs with the sink open; on failure the file is closed before it
+       is dropped, so the unlink does not strand the buffer in a dead inode. */
+    int emit_unit(int u)
+    {
+        if (self->modes.no_write) return 0;
+        emit::emit_life_proto_reset();
+        char *path;
+        FILE *f;
+        int rc;
+        (void)self;
+
+        self->fails.errmsg = "";
+        self->fails.failline = 0;
+        self->fails.failcol = 0;
+        self->gen.gprefix = self->view.units[u].nsprefix;
+        path = source::ct_scratch_fmt("%s/%s.c", *self->abi.outdir, self->view.units[u].base);
+        f = source::ct_product_open(path, "w");
+        if (!f) return self->fail("cannot write the output file (a symbolic link or non-regular file is in the way)");
+        self->env.out = f;
+        self->env.path = self->view.units[u].path;
+        self->view.cur_unit = u;
+        rc = emit_unit_body(self, u);
+        if (fclose(f) != 0 && rc == 0) rc = self->fail("cannot write the output file");
+        return rc;
+    }
+
+    /* Build mode: the unit's exported surface (D34 fixes the naming rules, not
+       the wording of the header). */
+
+    /* JSON string body (no surrounding quotes). */
+
+    /* `--emit-map`: the published JSON shape (compiler / file / traits /
+       structs / functions / impls / calls). `u < 0` means compile mode, where
+       the tables cover the single unit. */
+    /* PH-59 M1: the language-neutral declaration model. Deliberately narrower
+       than the map: struct/union fields, enum members and function signatures.
+       `visibility` stays `unknown` until LANG-9 lands; `loc` carries file+line
+       (LANG-10 7c's column is the documented degradation). */
+
+
+    /* Compile mode: a placeholder header (types only; the .c is self-contained). */
+    /* Phase 39 R3: the ABI header is a separate artefact. It contains only
+       the root unit's C-compatible pub functions, the ABI version/hash and the
+       opaque forwards they need; the module `.h` contract is untouched. */
+
+
+
+    /* SH-111 I1/I2/I3: walk one cleanup edge. The edge is a statement chain in
+       the jump node's `b` slot (or the `?` side table). Only releases and
+       materialised deferred bodies may appear; all deferred bodies precede all
+       releases; a normal exit carries no `errdefer`. `at` is the node blamed. */
+    /* SH-111: one pre-emission walk over the statement/expression tree. Every
+       invariant is a condition the emitter already relies on; the walk only
+       turns a silent bad product into a positioned diagnostic. */
+    /* SH-111: the test seam for the invariants themselves. A program the
+       parser accepts cannot break them, so the gate injects one concrete AST
+       fault here (only when the environment variable is set) and lets the
+       independent walk report it. Production runs leave the variable unset. */
+    /* SH-111 I4: every hoisted receiver (method-chain level, `into` receiver,
+       optional receiver) has one distinct temporary name by the time the
+       declarations are written. Runs inside `emit_hoists`, after the scan has
+       named the nodes and before any output. */
+    /* A failure is recorded without a position; the driver's facade wraps the
+       first message with the current line and token. */
+    int fail(const char *msg)
+    {
+        (void)self;
+        if (!self->fails.errmsg[0]) {
+            /* S1a-0 C2n-3: the message can name a 159-byte trait plus a
+               159-byte struct plus the method, so a 160-byte row cut it. The
+               pool holds one message per run (the emitter stops at the first
+               failure), so this does not grow with output. */
+            self->fails.errmsg = source::ct_intern(msg);
+            if (!self->fails.errmsg) self->fails.errmsg = "out of memory";
+        }
+        return -1;
+    }
+
+    /* The failure is about a source node, so its line is the position to report.
+       The lexer is useless here: parsing finished long before emission. */
+    int fail_from(int n, const char *msg)
+    {
+        (void)self;
+        if (n >= 0 && !self->fails.errmsg[0]) self->fails.failline = (*ast::arena_node(self->env.arena, n)).line;
+        return self->fail(msg);
+    }
+
+    /* LANG-32 S1/S2 (REV F7/F8): the caller knows the source column of the
+       node (a string literal keeps it in `attr`; a template carrier in `num`);
+       recording it lets the driver print the literal's `"` instead of column 1. */
+    int fail_from_col(int n, int col, const char *msg)
+    {
+        (void)self;
+        if (n >= 0 && !self->fails.errmsg[0]) {
+            self->fails.failline = (*ast::arena_node(self->env.arena, n)).line;
+            self->fails.failcol = col;
+        }
+        return self->fail(msg);
+    }
+}
+
+/* The instance lives after the impls: its vptr initialisers need the vtable
+   forward declarations the emitter places with each impl. */
+static struct Emitter g_emit;
+
+/* Only primitives cross the unit boundary. Every pointer to another unit's
+   type goes in as `void *` and is cast here, because a generated header carries
+   no #include and a prototype that named `struct Symbols *` would
+   scope a fresh, incompatible type. The bind calls are split so no signature
+   exceeds MAX_PARAMS. */
+pub void ct_emit_bind(void *arena, void *sym, void *ty, void *lex, const char *version, char **outdir, const char *prog);
+void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
+                  const char *version, char **outdir, const char *prog)
+{
+    g_emit.env.arena = (struct Arena *)arena;
+    g_emit.env.sym = (struct Symbols *)sym;
+    g_emit.env.ty = (struct TypeCheck *)ty;
+    g_emit.env.lex = (struct Lexer *)lex;
+    g_emit.env.version = version;
+    g_emit.abi.outdir = outdir;
+    g_emit.abi.prog = prog;
+    /* the vptr writer follows the emitter's output stream, which changes per
+       unit, so it holds the address of the field rather than a copy */
+    ct_init_bind(sym, (void **)&g_emit.env.out);
+    g_emit.gen.init = init_get();
+    /* S1a-0 C2n-3: an unset pool text reads as the empty string, so the
+       `text[0]` / `strcmp(text, "void")` readers keep their meaning. */
+    g_emit.fails.errmsg = "";
+    g_emit.fails.cur_ret = "";
+    g_emit.gen.gtname = "";
+    g_emit.gen.ginst = "";
+    g_emit.gen.cbody = 0;
+    g_emit.modes.emit_layout = 0;
+    g_emit.view.user_node_start = -1;
+    g_emit.view.self_trim = 0;
+    g_emit.view.user_trim = 0;
+    own_host_init(&g_emit);
+    semantics::sb_clear(own_host());
+}
+
+pub void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps, void *calls, int *ncalls, int *build_mode, int *line_mode, int *runtime_checks, int *abi_mode, int *abi_root, int *abi_exports, int *abi_n);
+void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps,
+                         void *calls, int *ncalls, int *build_mode, int *line_mode,
+                         int *runtime_checks, int *abi_mode, int *abi_root,
+                         int *abi_exports, int *abi_n)
+{
+    g_emit.view.units = (struct Unit *)units;
+    g_emit.view.nunits = nunits;
+    g_emit.maps.maps = (struct MapTable **)maps;
+    g_emit.maps.nmaps = nmaps;
+    g_emit.maps.calls = (struct Call **)calls;
+    g_emit.maps.ncalls = ncalls;
+    g_emit.modes.build_mode = build_mode;
+    g_emit.modes.line_mode = line_mode;
+    g_emit.modes.runtime_checks = runtime_checks;
+    g_emit.modes.io_mask = 0;
+    g_emit.abi.abi_mode = abi_mode;
+    g_emit.abi.abi_root = abi_root;
+    g_emit.abi.abi_exports = abi_exports;
+    g_emit.abi.abi_n = abi_n;
+}
+
+/* S1a-0 C1: the module layer's unit table grows; a realloc moves it, so the
+   emitter (which holds it as a pointer) is re-pointed after every move. */
+pub void ct_emit_bind_units(void *units);
+void ct_emit_bind_units(void *units)
+{
+    g_emit.view.units = (struct Unit *)units;
+}
+
+/* PH-64: the bare-metal flags live in their own bind, so the long table
+   signature above does not grow for two scalars. */
+pub void ct_emit_bind_layout(int *emit_layout);
+pub void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used);
+void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used)
+{
+    g_emit.modes.freestanding = freestanding;
+    g_emit.alloc.alloc_map = alloc_map;
+    g_slice_used = slice_used;
+}
+
+pub void ct_emit_bind_plan(struct LModulePlan *plan);
+void ct_emit_bind_layout(int *emit_layout)
+{
+    g_emit.modes.emit_layout = emit_layout;
+}
+pub void ct_emit_bind_io_mask(int mask);
+void ct_emit_bind_plan(struct LModulePlan *plan)
+{
+    g_plan = plan;
+}
+
+
+/* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the
+   bind runs before the driver has read the command line. Defaults keep libc, so
+   a build without --alloc is byte-identical to before. */
+
+pub void ct_emit_bind_parse(int *nparams, void *pend_fields, int *npend);
+void ct_emit_bind_parse(int *nparams, void *pend_fields, int *npend)
+{
+    g_emit.parse.nparams = nparams;
+    g_emit.parse.pend_fields = (struct Field *)pend_fields;
+    g_emit.parse.npend = npend;
+}
+
+pub int ct_emit_ntmp(void);
+int ct_emit_ntmp(void)
+{
+    return g_emit.into.ntmp;
+}
+
+pub void ct_emit_set_out(void *out);
+void ct_emit_set_out(void *out)
+{
+    g_emit.env.out = (FILE *)out;
+}
+
+/* S1b-S2b: the body seam. When set, a function whose body the LIR lowerer
+   covered end to end is printed from LIR; the signature, attributes and every
+   declaration stay with this writer, so the switch cannot change their text.
+   `fn` returns 1 when it printed the body, 0 to let this writer print it, -1
+   on an I/O error. `void *` keeps the pointer type out of the unit boundary. */
+pub void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn);
+void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn)
+{
+    g_body_hook = fn;
+}
+
+pub int ct_emit_body_hook(const char *name, void *out, int ind, int ntmp,
+                          int *new_ntmp, int stmts);
+int ct_emit_body_hook(const char *name, void *out, int ind, int ntmp,
+                      int *new_ntmp, int stmts)
+{
+    {
+        (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
+        if (!body_hook) return 0;
+        return body_hook(name, out, ind, ntmp, new_ntmp, stmts);
+    }
+}
+
+/* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
+   the set when a run starts and adds one index per layer file it loaded. */
+pub void ct_emit_clear_builtins(void);
+void ct_emit_clear_builtins(void)
+{
+    g_emit.view.nbuiltin = 0;
+}
+
+pub void ct_emit_add_builtin(int u);
+void ct_emit_add_builtin(int u)
+{
+    /* SH-116: the array holds every layer unit; the cap once said four, so Box
+       was loaded and then dropped here, and a user unit never included
+       `Box.h` (its instances stayed local, with only a forward declaration of
+       `struct ct_Box_hdr`). SH-120 raises the array/cap to eight; D-036 D1
+       raises it to nine for the layer's own mapping unit. */
+    if (g_emit.view.nbuiltin < 9) {
+        g_emit.view.builtins[g_emit.view.nbuiltin] = u;
+        g_emit.view.nbuiltin += 1;
+    }
+}
+
+pub void ct_emit_set_path(const char *path);
+void ct_emit_set_path(const char *path)
+{
+    g_emit.env.path = path;
+}
+
+/* LANG-53 S2: the compile-mode run records the arena node watermark between
+   the built-in layer and the input program, so a function definition can be
+   told apart without re-reading the source tree. */
+pub void ct_emit_set_user_node_start(int n);
+void ct_emit_set_user_node_start(int n)
+{
+    g_emit.view.user_node_start = n;
+}
+
+/* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
+   trim; every tag emitter reads this instead of re-deriving the condition. */
+pub void ct_emit_set_self_trim(int on);
+void ct_emit_set_self_trim(int on)
+{
+    g_emit.view.self_trim = on;
+}
+
+/* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
+   units will be pruned; raw text is bracketed so it is always a root. */
+pub void ct_emit_set_user_trim(int on);
+void ct_emit_set_user_trim(int on)
+{
+    g_emit.view.user_trim = on;
+}
+
+pub int ct_emit_program(int prog);
+int ct_emit_program(int prog)
+{
+    sync_alloc(&g_emit);
+    return g_emit.emit_program(prog);
+}
+
+pub int ct_emit_unit(int u);
+int ct_emit_unit(int u)
+{
+    sync_alloc(&g_emit);
+    return g_emit.emit_unit(u);
+}
+
+pub int ct_emit_unit_header(int u);
+int ct_emit_unit_header(int u)
+{
+    return g_emit.write_unit_header(u);
+}
+
+pub int ct_emit_header(const char *outc);
+int ct_emit_header(const char *outc)
+{
+    return write_header(&g_emit, outc);
+}
+
+pub int ct_emit_map(const char *dest, int prog, int u);
+int ct_emit_map(const char *dest, int prog, int u)
+{
+    return write_map(&g_emit, dest, prog, u);
+}
+
+pub int ct_emit_model(const char *dest, int prog);
+int ct_emit_model(const char *dest, int prog)
+{
+    return write_model(&g_emit, dest, prog);
+}
+
+pub const char *ct_emit_last_error(void);
+const char *ct_emit_last_error(void)
+{
+    return g_emit.fails.errmsg;
+}
+
+/* The source line the failure blames; 0 means it is not about the source. */
+pub int ct_emit_error_line(void);
+int ct_emit_error_line(void)
+{
+    return g_emit.fails.failline;
+}
+
+/* The source column beside `ct_emit_error_line`; 0 means "not known". */
+pub int ct_emit_error_col(void);
+int ct_emit_error_col(void)
+{
+    return g_emit.fails.failcol;
+}
+
+void ct_emit_bind_io_mask(int mask)
+{
+    g_emit.modes.io_mask = mask;
+}
+
+pub void ct_emit_set_no_write(int on);
+void ct_emit_set_no_write(int on)
+{
+    g_emit.modes.no_write = on;
+}
+
+pub int ct_emit_no_write(void);
+int ct_emit_no_write(void)
+{
+    return g_emit.modes.no_write;
+}

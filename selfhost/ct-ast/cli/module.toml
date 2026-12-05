@@ -1,0 +1,7 @@
+# REF-1 W6d: one module directory, one declaration (D-040 D2).
+module = "cli"
+owns = ["Driver.h.ct", "SourceScan.h.ct"]
+root = ["main.ct"]
+types = ["Command", "Driver", "SourceScan"]
+exports = ["SourceScan"]
+deps = ["ast", "build", "diag", "emit", "grammar", "lex", "lir", "pkg", "program", "semantics", "source", "symbols", "tir"]

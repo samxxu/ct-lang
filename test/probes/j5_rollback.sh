@@ -48,9 +48,9 @@ for sha in "$lex_sha" "$arena_sha"; do
     ( cd "$wt" && git revert --quit ) >/dev/null 2>&1 || true
 done
 
-grep -q '^pub struct Lexer {' "$wt/selfhost/ct-ast/frontend/lex/Lexer.h.ct" || {
+grep -q '^pub struct Lexer {' "$wt/selfhost/ct-ast/lex/Lexer.h.ct" || {
     echo "j5: Lexer field visibility did not come back"; exit 1; }
-grep -q '^pub struct Arena {' "$wt/selfhost/ct-ast/runtime/arena/Arena.h.ct" || {
+grep -q '^pub struct Arena {' "$wt/selfhost/ct-ast/ast/Arena.h.ct" || {
     echo "j5: Arena field visibility did not come back"; exit 1; }
 
 ct="$root/.temp/j5-seed"
@@ -66,9 +66,9 @@ mkdir -p "$tmp/out"
     >"$tmp/cc.log" 2>&1 || {
     echo "j5: reverted tree did not build: $(tail -2 "$tmp/cc.log")"; exit 1; }
 fail=0
-grep -q 'struct frontend_lex_Lexer {' "$tmp/out/Lexer.h" || {
+grep -q 'struct lex_Lexer {' "$tmp/out/Lexer.h" || {
     echo "j5: Lexer layout did not come back in the header"; fail=1; }
-grep -q 'struct runtime_arena_Arena {' "$tmp/out/Arena.h" || {
+grep -q 'struct ast_Arena {' "$tmp/out/Arena.h" || {
     echo "j5: Arena layout did not come back in the header"; fail=1; }
 if [ "$fail" -eq 0 ]; then
     echo "j5: git revert restores both layouts; the reverted tree compiles warning-free"

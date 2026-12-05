@@ -10,7 +10,7 @@ and a parse-context record, so that:
   * every split record is <= 15 fields;
   * all 60 baseline leaf fields survive exactly once across the split -- a
     field dropped or duplicated on the way is red;
-  * no unit outside `frontend/sym` reads a `Symbols` field through `sym->`
+  * no unit outside `symbols` reads a `Symbols` field through `sym->`
     (the fields are private now; consumers ask through the `sym_*_of` entries).
 
 Exit: 0 pass, 1 a failed assertion.
@@ -158,8 +158,8 @@ def main():
     field_set = set(ORIGINAL_FIELDS)
     direct = []
     for u in units:
-        if u.dir.endswith(os.path.join("sym")) or u.rel.endswith(
-                os.path.join("sym", "Symbols.h.ct")):
+        if u.dir == "symbols" or u.rel.endswith(
+                os.path.join("symbols", "Symbols.h.ct")):
             continue
         for m in sym_re.finditer(u.code):
             if m.group(1) in field_set:

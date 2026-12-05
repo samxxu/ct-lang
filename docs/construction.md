@@ -9,7 +9,7 @@
 >
 > **适用范围**：正文以 **L0**（`selfhost/l0/ctc.c`，`try_var_decl()` 等）为主语，因为这套语义先在
 > 那里定型。ct-ast 实现同一套构造点语义，代码在
-> [`backend/emit/Init.h.ct`](../selfhost/ct-ast/backend/emit/Init.h.ct)，但**放宽**了其中几项——
+> [`backend/emit/Init.h.ct`](../selfhost/ct-ast/emit/Init.h.ct)，但**放宽**了其中几项——
 > 字段数组 `Person xs[3];` 等参见 [language-spec §6](language-spec.md)。凡本文与 ct-ast 实测不符处，
 > 以 language-spec 与安装入口的行为为准。
 

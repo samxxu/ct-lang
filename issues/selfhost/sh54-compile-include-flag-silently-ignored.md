@@ -5,7 +5,7 @@
 | 模块 | selfhost |
 | 严重度 | Medium |
 | 锚点 | commit `c27da3d`（2026-11-06，`v0.19.1`+1） |
-| 站点 | [Driver.h.ct:114](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L114)（usage）、[Driver.h.ct:193-199](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L193-L199)（`-I` 分支） |
+| 站点 | [Driver.h.ct:114](../../selfhost/ct-ast/cli/Driver.h.ct#L114)（usage）、[Driver.h.ct:193-199](../../selfhost/ct-ast/cli/Driver.h.ct#L193-L199)（`-I` 分支） |
 | 状态 | verified |
 | 处置证据 | 已修（2026-11-06，commit `f612b11`） |
 
@@ -51,8 +51,8 @@ $ echo $?
 
 ## 根因
 
-- [Driver.h.ct:193-199](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L193-L199)：`-I` 分支只跳过参数，无赋值、无诊断；
-- [Driver.h.ct:114](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L114)：usage 未区分模式，把 build 专属开关列进了 compile 行；
+- [Driver.h.ct:193-199](../../selfhost/ct-ast/cli/Driver.h.ct#L193-L199)：`-I` 分支只跳过参数，无赋值、无诊断；
+- [Driver.h.ct:114](../../selfhost/ct-ast/cli/Driver.h.ct#L114)：usage 未区分模式，把 build 专属开关列进了 compile 行；
 - 与 [SH-24](cli-parser-duplication.md) 同源，但 SH-24 已决「不合并两套解析器」；
   [DOC-25](../docs/doc25-include-roots-asymmetry.md) 只在文档层记录过 compile 不解析 import，
   帮助文本与运行时行为这两处残留未处理。
@@ -67,7 +67,7 @@ $ echo $?
 
 不合并两套解析器（沿用 SH-24 的处置），只做最小修正：
 
-1. 从 compile/check 的 usage 行删掉 `[-I <dir>]`，build 行保留（[Driver.h.ct:114](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L114)）；
+1. 从 compile/check 的 usage 行删掉 `[-I <dir>]`，build 行保留（[Driver.h.ct:114](../../selfhost/ct-ast/cli/Driver.h.ct#L114)）；
 2. `-I` 分支改成向 stderr 打一行 warning 后继续，保持退出码不变（风险最低）：
 
    ```text

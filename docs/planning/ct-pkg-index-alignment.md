@@ -58,9 +58,9 @@
 ### A1 字段数
 
 - 现实现：`pkg_index_lookup` 把最多 8 个 token 收进 `tok`，`legacy = (ntok < 6)`，
-  之后只用前 6 个；`>6` 没有报错（[PkgInstall.h.ct:583-611](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L583-L611)）。
+  之后只用前 6 个；`>6` 没有报错（[PkgInstall.h.ct:583-611](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L583-L611)）。
 - 对齐基准：`pkg_index_verify` 对 `ntok == 5` 报 legacy、`ntok != 6` 报 field-count
-  （[PkgInstall.h.ct:795-808](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L795-L808)）。
+  （[PkgInstall.h.ct:795-808](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L795-L808)）。
 - 契约：索引行六字段（[契约 §3.2](ct-pkg-get-contract.md#32-索引行)）；五字段按行硬错（D-014 第 5 条）。
 - 实测（v0.84.1）：七字段行 `ct index verify` 报 `field-count`；`ct get --index` 仍进入
   `git clone`（没有先报字段数）——两者判定不一致。
@@ -68,10 +68,10 @@
 ### A2 选中行身份
 
 - 现实现：lookup 只做 `name`/`publisher` 匹配与 digest 拼写检查
-  （[PkgInstall.h.ct:612-642](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L612-L642)）；
+  （[PkgInstall.h.ct:612-642](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L612-L642)）；
   没有校验 `publisher` 字符集，也没有校验 `tag == 'v' + version`。
 - 对齐基准：verify 校验 `index_name_ok` / publisher / version / tag / digest
-  （[PkgInstall.h.ct:809-844](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L809-L844)）。
+  （[PkgInstall.h.ct:809-844](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L809-L844)）。
 - 契约：IV-1…IV-6（[契约 §4.4](ct-pkg-get-contract.md#44-ct-index-verify只读ct-lang-负责)）。
 - 实测（v0.84.1）：`tag = v9.9.9` 与 `publisher = local` 的行，`ct index verify` 分别报
   `tag-version` / `identity`；`ct get --index` 仍进入 `git clone`。两者判定不一致。
@@ -79,16 +79,16 @@
 
 ### B1 / B2 校验与摘要
 
-- `ct index verify` 全文件扫描、`--json`、退出码见 [PkgInstall.h.ct:697-879](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L697-L879)；
-- digest 拼写只接受 `sha256:<64 lowercase>`（[PkgStore.h.ct:102-107](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L102-L107)）；
+- `ct index verify` 全文件扫描、`--json`、退出码见 [PkgInstall.h.ct:697-879](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L697-L879)；
+- digest 拼写只接受 `sha256:<64 lowercase>`（[PkgStore.h.ct:102-107](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L102-L107)）；
 - 契约：I6 / §3.3 digest 伪代码与三向量、§4.4 verify。
 
 ### C1 / C2 身份与 lock
 
 - `ct.pkg` 的 `publisher` / `ns-root` 校验与 `local` 拒绝见
-  [PkgInstall.h.ct:104-126](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L104-L126)；
-- lock v1 拒绝与 v2 header 见 [PkgStore.h.ct:434-442](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L434-L442)、
-  [PkgMeta.h.ct:794](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L794)；
+  [PkgInstall.h.ct:104-126](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L104-L126)；
+- lock v1 拒绝与 v2 header 见 [PkgStore.h.ct:434-442](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L434-L442)、
+  [PkgMeta.h.ct:794](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L794)；
 - 契约：I5、§4.1 发布端硬接口 3/4（[契约 §4.1](ct-pkg-get-contract.md#41-ct-get消费端ct-lang-负责)）。
 
 ## 5. 合入门禁（每条 bugfix 一行一合入）

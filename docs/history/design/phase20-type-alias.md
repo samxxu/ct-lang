@@ -103,7 +103,7 @@ type_alias_decl := [ "pub" ] "type" IDENT "=" type_spelling ";"
 **别名不是类型宿主**，所以 `.h.ct` 允许别名并不等于放开宿主。
 
 `.m.ct` 现有的白名单在
-[Parser.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Parser.h.ct#L514-L521)
+[Parser.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Parser.h.ct#L514-L521)
 只允许 `pub trait` / `map` / `_Static_assert`，需要加入 `type`；非 `pub` 的
 `type` 报固定错误（见 §4）。
 
@@ -143,7 +143,7 @@ pub type B = A;                 // 声明 B 时发现 A -> B -> A，报环
 ### 3.2 类型拼写展开点
 
 在
-[Expr.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Expr.h.ct#L605-L645)
+[Expr.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Expr.h.ct#L605-L645)
 的裸标识符分支中，先查别名表：
 
 - 命中：把别名的最终目标拼写按 `type_append` 规则追加，再继续处理 `*` / 限定符；
@@ -177,12 +177,12 @@ struct ct_png_reader *open_file(char *path, char *err, int errcap);
 现状：
 
 - `MapBuild.parse` 的 `for type` 分支
-  [MapBuild.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L631-L660)
+  [MapBuild.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/MapBuild.h.ct#L631-L660)
   只是把 token 逐个拼成字符串，不走 `parse_type`；
 - 调用点用 `Emitter.map_type_key`
-  [Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct#L424-L470)
+  [Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct#L424-L470)
   做空格/`const`/`volatile`/整数类型同义词归一化，然后与 `host_type` 精确比较
-  （[Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct#L2757-L2762)）。
+  （[Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct#L2757-L2762)）。
 
 改法：
 
@@ -231,7 +231,7 @@ map trait Extra  for type struct ct_png_reader * { int stride(); }
 
 选择传递闭包而不是「只看直接 import」的理由：
 
-1. 与现有 `map_visible` 一致：[Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct#L331-L354)
+1. 与现有 `map_visible` 一致：[Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct#L331-L354)
    用传递可达性判断 map 是否可见；
 2. 与生成 C 的头文件包含语义一致：消费者 include 的 `.h` 会间接 include 依赖的 `.h`，
    C 侧本来就能看到传递包含的 typedef；
@@ -385,13 +385,13 @@ pub type PngReader = struct ct_png_reader;
 
 | 文件 | 改动 |
 | --- | --- |
-| [Symbols.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/sym/Symbols.h.ct) | 可见别名表（增/查/展开）、全局别名登记表、冲突与环诊断；`add_type` 增加「与别名冲突」检查 |
+| [Symbols.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/symbols/Symbols.h.ct) | 可见别名表（增/查/展开）、全局别名登记表、冲突与环诊断；`add_type` 增加「与别名冲突」检查 |
 | [Unit.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/program/Unit.h.ct) | 每个单元自己的别名记录（名字、目标、行号、是否 pub） |
 | [Module.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/build/Module.h.ct) | 单元重置时清空可见别名表；解析前把 import 闭包内的 `pub` 别名注册进当前单元；设置 `unit_is_hdr` |
-| [Parser.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Parser.h.ct) | `type_alias_ahead()` 前瞻、`parse_type_alias()`、`.m.ct` 白名单加入 `type`、单元限制诊断 |
-| [Expr.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/Expr.h.ct) | `parse_type` 裸标识符分支展开别名 |
-| [MapBuild.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/frontend/parse/MapBuild.h.ct) | `for type` 改用 `parse_type` |
-| [Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/backend/emit/Emitter.h.ct) | `map_type_key` 增加别名展开兜底；复用现有歧义诊断 |
+| [Parser.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Parser.h.ct) | `type_alias_ahead()` 前瞻、`parse_type_alias()`、`.m.ct` 白名单加入 `type`、单元限制诊断 |
+| [Expr.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/Expr.h.ct) | `parse_type` 裸标识符分支展开别名 |
+| [MapBuild.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/grammar/MapBuild.h.ct) | `for type` 改用 `parse_type` |
+| [Emitter.h.ct](file:///Users/samxx/vscspace/ct/selfhost/ct-ast/emit/Emitter.h.ct) | `map_type_key` 增加别名展开兜底；复用现有歧义诊断 |
 | `test/ast/**` | §6 的夹具与 golden |
 | [check-ast.sh](file:///Users/samxx/vscspace/ct/selfhost/check-ast.sh) | 基线数 478 → 新值 |
 | [language-spec.md](file:///Users/samxx/vscspace/ct/docs/language-spec.md) | 新增 §4.42；§4.10 增加别名与宿主键；订正 §4.22 变参漂移（中英文两半都改） |

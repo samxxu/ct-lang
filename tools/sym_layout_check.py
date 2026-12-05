@@ -47,10 +47,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import p85_inventory as inv  # noqa: E402
 
 CT = os.path.join("selfhost", "ct-ast")
-SYMBOLS = os.path.join(CT, "frontend", "sym", "Symbols.h.ct")
+SYMBOLS = os.path.join(CT, "symbols", "Symbols.h.ct")
 # R6-DOD: the parse-side facade entries live here; their bodies are the one
 # place a `self-><facade>(` call is the delegation under test.
-SUPPORT = os.path.join(CT, "frontend", "parse", "ParseSupport.h.ct")
+SUPPORT = os.path.join(CT, "grammar", "ParseSupport.h.ct")
 
 # (method, entry, return type, parameters, forwarded arguments)
 TYPE = [
@@ -696,7 +696,7 @@ def selftest():
                      "{\n    return self->find_type(name);\n}\n")
 
     def stray_direct(root):
-        path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
+        path = os.path.join(root, CT, "grammar", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
             fh.write("\nstatic int sym_layout_probe(struct Symbols *sym)\n"
                      "{\n    return sym->find_type(\"x\");\n}\n")
@@ -731,7 +731,7 @@ def selftest():
              "if (realloc(self->bares.bares, (size_t)need),")
 
     def external_entry(root):
-        path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
+        path = os.path.join(root, CT, "grammar", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
             fh.write("\nint sym_type_find(struct Symbols *self, const char *name)\n"
                      "{\n    return self->find_type(name);\n}\n")
@@ -757,7 +757,7 @@ def selftest():
              "{\n    return self->adt.find_struct(name);\n}\n", "")
 
     def adt_stray_direct(root):
-        path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
+        path = os.path.join(root, CT, "grammar", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
             fh.write("\nstatic int sym_layout_probe_adt(struct Symbols *sym)\n"
                      "{\n    return sym->find_struct(\"x\");\n}\n")
@@ -780,7 +780,7 @@ def selftest():
                      "    {\n        return 0;\n    }\n}\n")
 
     def scope_stray_direct(root):
-        path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
+        path = os.path.join(root, CT, "grammar", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
             fh.write("\nstatic int sym_layout_probe_scope(struct Symbols *sym)\n"
                      "{\n    return sym->var_at(0) ? 1 : 0;\n}\n")

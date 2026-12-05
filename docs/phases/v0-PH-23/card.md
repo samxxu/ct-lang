@@ -44,7 +44,7 @@ loop(0..n)  ≡  loop(n)          （仅当 a 是字面量 0，见 §3.2）
 
 ## 2. 词法（D23-1）
 
-`..` 是**新增的独立 token**，在 [Lexer.h.ct](../../../selfhost/ct-ast/frontend/lex/Lexer.h.ct) 中以
+`..` 是**新增的独立 token**，在 [Lexer.h.ct](../../../selfhost/ct-ast/lex/Lexer.h.ct) 中以
 `T_PUNCT` + 文本 `".."` 表示。分支必须放在 **`...` 之后、`.5` 之前**：
 
 ```c
@@ -192,7 +192,7 @@ if (self->arena->nodes[cnt].kind == N_NUM && self->arena->nodes[cnt].num == 0) {
 
 ## 6. 发射
 
-删除 Phase 22 留在 [Emitter.h.ct](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct) 的
+删除 Phase 22 留在 [Emitter.h.ct](../../../selfhost/ct-ast/emit/Emitter.h.ct) 的
 `b != -1` 守卫，改为两支：
 
 ```c

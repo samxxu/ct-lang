@@ -9,15 +9,15 @@ caps for every piece; SH-126 B4 does the same for `parse_primary` and
 instead of prose.
 
 Enforced (`--check`):
-  * `parse_postfix` in `frontend/parse/Expr.h.ct` <= 400 lines (SH-127
+  * `parse_postfix` in `grammar/Expr.h.ct` <= 400 lines (SH-127
     acceptance);
   * every `pf_*` extraction of that split <= 400 lines -- a "split" that
     leaves a 900-line helper is the same debt under a new name;
-  * `lw_one_stmt` in `backend/lir/LowerStmt.h.ct` <= 500 lines (the SH-127 cap
+  * `lw_one_stmt` in `lir/LowerStmt.h.ct` <= 500 lines (the SH-127 cap
     for the later functions; SH-126 B4 moved the statement walker into its own
     unit) and every `lw_stmt_*` slice <= 500.
 
-  * SH-126 B4: `parse_primary` in `frontend/parse/Expr.h.ct` <= 150 lines and
+  * SH-126 B4: `parse_primary` in `grammar/Expr.h.ct` <= 150 lines and
     every `pp_*` extraction of that split <= 400 lines.
   * SH-126 B4: `Module::build_main` in `build/Module.h.ct` <= 150
     lines and every `br_*` stage helper <= 400 lines.
@@ -42,14 +42,14 @@ import sys
 import tempfile
 
 TRACKED = {
-    ("frontend/parse/Expr.h.ct", "parse_postfix"): 400,
-    ("backend/lir/LowerStmt.h.ct", "lw_one_stmt"): 500,
+    ("grammar/Expr.h.ct", "parse_postfix"): 400,
+    ("lir/LowerStmt.h.ct", "lw_one_stmt"): 500,
     # SH-126 B3: the Stmt side of the same debt. SH-127 split the Lower
     # statement walker; `parse_stmt` is the parser-side counterpart.
-    ("frontend/parse/Stmt.h.ct", "parse_stmt"): 150,
+    ("grammar/Stmt.h.ct", "parse_stmt"): 150,
     # SH-126 B4: the primary side of the same debt. SH-127 split the postfix
     # forms; the leading-token dispatcher is its counterpart.
-    ("frontend/parse/Expr.h.ct", "parse_primary"): 150,
+    ("grammar/Expr.h.ct", "parse_primary"): 150,
     # SH-126 B4: the build driver. The split turns the monolithic command
     # body into a run context plus one stage per responsibility; the
     # dispatcher that remains is capped like the parser dispatchers.
@@ -210,7 +210,7 @@ def judge(root):
     return errors, report
 
 
-def write_fixture(root, name, body_lines, rel="frontend/parse/Expr.h.ct"):
+def write_fixture(root, name, body_lines, rel="grammar/Expr.h.ct"):
     path = os.path.join(root, CT_ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     body = "".join("    n = n + 1;\n" for _ in range(body_lines - 2))
@@ -232,7 +232,7 @@ def write_fixture(root, name, body_lines, rel="frontend/parse/Expr.h.ct"):
 
 
 def write_expr_stub(root):
-    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+    path = os.path.join(root, CT_ROOT, "grammar", "Expr.h.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int parse_postfix(void)\n{\n    return 0;\n}\n")
@@ -241,15 +241,15 @@ def write_expr_stub(root):
 
 def write_stmt_helper_fixture(root, name, body_lines):
     """A helper in Stmt.h.ct beside the tracked `parse_stmt` stub."""
-    write_fixture(root, name, body_lines, "frontend/parse/Stmt.h.ct")
-    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Stmt.h.ct")
+    write_fixture(root, name, body_lines, "grammar/Stmt.h.ct")
+    path = os.path.join(root, CT_ROOT, "grammar", "Stmt.h.ct")
     with open(path, "a", encoding="utf-8") as fh:
         fh.write("\nstatic int parse_stmt(void)\n{\n    return 0;\n}\n")
 
 
 def write_stmt_stub(root):
     """Every selftest tree carries the Stmt tracked function too."""
-    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Stmt.h.ct")
+    path = os.path.join(root, CT_ROOT, "grammar", "Stmt.h.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int parse_stmt(void)\n{\n    return 0;\n}\n")
@@ -276,7 +276,7 @@ def write_module_fixture(root, name, body_lines):
 def write_lw_stub(root):
     """Every selftest tree carries the second tracked function, so the check
     measures the fixture it was built for instead of reporting it missing."""
-    path = os.path.join(root, CT_ROOT, "backend", "lir", "LowerStmt.h.ct")
+    path = os.path.join(root, CT_ROOT, "lir", "LowerStmt.h.ct")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int lw_one_stmt(struct Lower *w, int tsid)\n"
@@ -315,16 +315,16 @@ def selftest():
            lambda r: write_fixture(r, "pp_ok", 399), False)
     expect("a 501-line lw_stmt helper is red",
            lambda r: write_fixture(r, "lw_stmt_giant", 501,
-                                   "backend/lir/LowerStmt.h.ct"), True)
+                                   "lir/LowerStmt.h.ct"), True)
     expect("a 450-line lw_stmt helper is green",
            lambda r: write_fixture(r, "lw_stmt_ok", 450,
-                                   "backend/lir/LowerStmt.h.ct"), False)
+                                   "lir/LowerStmt.h.ct"), False)
     expect("a 151-line parse_stmt is red",
            lambda r: write_fixture(r, "parse_stmt", 151,
-                                   "frontend/parse/Stmt.h.ct"), True)
+                                   "grammar/Stmt.h.ct"), True)
     expect("a 149-line parse_stmt is green",
            lambda r: write_fixture(r, "parse_stmt", 149,
-                                   "frontend/parse/Stmt.h.ct"), False)
+                                   "grammar/Stmt.h.ct"), False)
     expect("a 400-line ps helper is red",
            lambda r: write_stmt_helper_fixture(r, "ps_giant", 400), True)
     expect("a 399-line ps helper is green",
@@ -343,7 +343,7 @@ def selftest():
         write_stmt_stub(root)
         write_module_stub(root)
         write_fixture(root, "parse_postfix", 399)
-        path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+        path = os.path.join(root, CT_ROOT, "grammar", "Expr.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
             fh.write("\nstatic int pf_ok(void)\n{\n    return 1;\n}\n")
         errors, _ = judge(root)
@@ -353,7 +353,7 @@ def selftest():
 
     # REF-1 J-1 §4.5: --all boundary, comment braces, multi-line declarator
     # and the baseline ratchet.
-    rel = "frontend/parse/Big.h.ct"
+    rel = "grammar/Big.h.ct"
 
     def all_case(name, lines, want_red, cap=250, baseline=None,
                  want_measured=None, want_lines=None):

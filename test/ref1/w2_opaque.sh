@@ -37,7 +37,7 @@ check() { # unit tag
         echo "w2_opaque: $1.h still carries the full layout of $2"; fail=1
     fi
 }
-check Lexer frontend_lex_Lexer
-check Arena runtime_arena_Arena
+check Lexer lex_Lexer
+check Arena ast_Arena
 [ "$fail" -eq 0 ] && echo "w2_opaque: Lexer/Arena are tags in the public headers"
 exit "$fail"

@@ -23,121 +23,121 @@ struct String;
 struct U16Str;
 struct U16String;
 struct Vec_U16String;
-struct runtime_text_Intern;
+struct source_Intern;
 struct Result_int_int;
 struct Result_char_p_int;
-struct tool_sh_Sh;
+struct source_Sh;
 struct Vec_char_p;
-struct frontend_sym_SymbolsTypeText;
-struct runtime_text_Pos;
-struct frontend_sym_TypeAlias;
-struct frontend_sym_FnParam;
-struct frontend_sym_FnParamSet;
-struct Vec_frontend__sym__FnParam;
-struct frontend_sym_Fn;
-struct frontend_sym_FnTable;
-struct Vec_frontend__sym__Fn;
-struct frontend_sym_Var;
-struct frontend_sym_VarTable;
-struct Vec_frontend__sym__Var;
-struct frontend_sym_ScopeStack;
+struct symbols_SymbolsTypeText;
+struct source_Pos;
+struct symbols_TypeAlias;
+struct symbols_FnParam;
+struct symbols_FnParamSet;
+struct Vec_symbols__FnParam;
+struct symbols_Fn;
+struct symbols_FnTable;
+struct Vec_symbols__Fn;
+struct symbols_Var;
+struct symbols_VarTable;
+struct Vec_symbols__Var;
+struct symbols_ScopeStack;
 struct Vec_int;
-struct frontend_sym_Closure;
-struct frontend_sym_MethAnn;
-struct frontend_sym_MethParam;
-struct frontend_sym_MethParamSet;
-struct Vec_frontend__sym__MethParam;
-struct frontend_sym_MethodSig;
-struct frontend_sym_Trait;
-struct frontend_sym_Field;
-struct frontend_sym_FieldSet;
-struct Vec_frontend__sym__Field;
-struct frontend_sym_StructDef;
-struct frontend_sym_StructTable;
-struct Vec_frontend__sym__StructDef;
-struct frontend_sym_Symbols;
-struct frontend_sym_GenericInst;
-struct frontend_sym_StructTmpl;
-struct frontend_sym_StructInst;
-struct frontend_sym_StructImpl;
-struct frontend_sym_AdtField;
-struct frontend_sym_AdtVariant;
-struct frontend_sym_Adt;
-struct frontend_sym_TypeRow;
-struct frontend_sym_CNameRow;
-struct frontend_sym_AliasRow;
-struct frontend_sym_BareTypeRow;
-struct frontend_sym_Scope;
-struct frontend_sym_ParseCtx;
-struct frontend_sym_TypeTable;
-struct frontend_sym_BareTable;
-struct frontend_sym_AliasTable;
-struct frontend_sym_ImportAliasTable;
-struct frontend_sym_AdtTable;
-struct frontend_sym_FnRegistry;
-struct frontend_sym_CNameTable;
-struct backend_emit_Init;
-struct frontend_lex_TokView;
-struct frontend_lex_Lexer;
+struct symbols_Closure;
+struct symbols_MethAnn;
+struct symbols_MethParam;
+struct symbols_MethParamSet;
+struct Vec_symbols__MethParam;
+struct symbols_MethodSig;
+struct symbols_Trait;
+struct symbols_Field;
+struct symbols_FieldSet;
+struct Vec_symbols__Field;
+struct symbols_StructDef;
+struct symbols_StructTable;
+struct Vec_symbols__StructDef;
+struct symbols_Symbols;
+struct symbols_GenericInst;
+struct symbols_StructTmpl;
+struct symbols_StructInst;
+struct symbols_StructImpl;
+struct symbols_AdtField;
+struct symbols_AdtVariant;
+struct symbols_Adt;
+struct symbols_TypeRow;
+struct symbols_CNameRow;
+struct symbols_AliasRow;
+struct symbols_BareTypeRow;
+struct symbols_Scope;
+struct symbols_ParseCtx;
+struct symbols_TypeTable;
+struct symbols_BareTable;
+struct symbols_AliasTable;
+struct symbols_ImportAliasTable;
+struct symbols_AdtTable;
+struct symbols_FnRegistry;
+struct symbols_CNameTable;
+struct emit_Init;
+struct lex_TokView;
+struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
-struct runtime_arena_Node;
-struct runtime_arena_OutConv;
-struct runtime_arena_ArgTemp;
-struct runtime_arena_Arena;
-struct tool_diag_DiagRegistry;
-struct tool_diag_DiagCodeRow;
-struct tool_diag_DiagWarnCodeRow;
-struct tool_diag_Warn;
-struct tool_diag_Diag;
+struct ast_Node;
+struct ast_OutConv;
+struct ast_ArgTemp;
+struct ast_Arena;
+struct diag_DiagRegistry;
+struct diag_DiagCodeRow;
+struct diag_DiagWarnCodeRow;
+struct diag_Warn;
+struct diag_Diag;
 struct semantics_Memory;
-struct runtime_text_Span;
-struct frontend_lex_TokenStream;
-struct frontend_type_TypeCheck;
-struct frontend_type_TypeInfer;
-struct frontend_type_TypeInitRewrite;
-struct frontend_parse_ParseSupport;
-struct frontend_parse_StdTable;
-struct frontend_parse_StdRow;
-struct frontend_parse_ExprTypeText;
-struct frontend_parse_ExprPure;
+struct source_Span;
+struct lex_TokenStream;
+struct semantics_TypeCheck;
+struct semantics_TypeInfer;
+struct semantics_TypeInitRewrite;
+struct grammar_ParseSupport;
+struct grammar_StdTable;
+struct grammar_StdRow;
+struct grammar_ExprTypeText;
+struct grammar_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
-struct frontend_parse_TypeSpelling;
-struct frontend_parse_CallSite;
-struct frontend_parse_PrecedenceChain;
-struct frontend_parse_Expr;
-struct frontend_parse_ct_ExprStaticType;
-struct frontend_parse_ct_ExprTypeParse;
-struct frontend_parse_ct_ExprInstantiate;
-struct frontend_parse_ct_ExprCallCheck;
-struct frontend_parse_ct_ExprClosure;
-struct frontend_parse_ct_ExprSubscript;
-struct frontend_parse_ct_ExprOptional;
-struct frontend_parse_ct_ExprAdtCtor;
-struct frontend_parse_ct_ExprTypes;
-struct frontend_parse_ct_ExprSlices;
-struct frontend_parse_ExprAdtCtor;
-struct frontend_parse_ExprNewObject;
-struct backend_emit_EmitterText;
-struct backend_emit_EmitterQuery;
-struct backend_emit_EmitterMapText;
-struct backend_emit_EmitEnv;
-struct backend_emit_EmitUnitView;
-struct backend_emit_EmitModes;
-struct backend_emit_EmitAlloc;
-struct backend_emit_EmitAbi;
-struct backend_emit_EmitParseScratch;
-struct backend_emit_EmitHoistScratch;
-struct backend_emit_EmitIntoScratch;
-struct backend_emit_EmitFail;
-struct backend_emit_EmitGeneric;
-struct backend_emit_EmitClosure;
-struct backend_emit_EmitMapScratch;
-struct backend_emit_Emitter;
+struct grammar_TypeSpelling;
+struct grammar_CallSite;
+struct grammar_PrecedenceChain;
+struct grammar_Expr;
+struct grammar_ct_ExprStaticType;
+struct grammar_ct_ExprTypeParse;
+struct grammar_ct_ExprInstantiate;
+struct grammar_ct_ExprCallCheck;
+struct grammar_ct_ExprClosure;
+struct grammar_ct_ExprSubscript;
+struct grammar_ct_ExprOptional;
+struct grammar_ct_ExprAdtCtor;
+struct grammar_ct_ExprTypes;
+struct grammar_ct_ExprSlices;
+struct grammar_ExprAdtCtor;
+struct grammar_ExprNewObject;
+struct emit_EmitterText;
+struct emit_EmitterQuery;
+struct emit_EmitterMapText;
+struct emit_EmitEnv;
+struct emit_EmitUnitView;
+struct emit_EmitModes;
+struct emit_EmitAlloc;
+struct emit_EmitAbi;
+struct emit_EmitParseScratch;
+struct emit_EmitHoistScratch;
+struct emit_EmitIntoScratch;
+struct emit_EmitFail;
+struct emit_EmitGeneric;
+struct emit_EmitClosure;
+struct emit_EmitMapScratch;
+struct emit_Emitter;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -150,96 +150,96 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct backend_emit_EmitterTry;
-struct backend_lir_LModuleTypes;
-struct backend_lir_ct_lspan;
-struct backend_lir_ct_ltype;
-struct backend_lir_ct_lexpr;
-struct backend_lir_ct_lstmt;
-struct backend_lir_ct_lblock;
-struct backend_lir_ct_ltemp;
-struct backend_lir_ct_lrawc;
-struct backend_lir_ct_lparam;
-struct backend_lir_ct_lfunc;
-struct backend_lir_ct_lcleanup;
-struct backend_lir_ct_lscope;
-struct backend_lir_LModule;
-struct backend_lir_LMapRow;
-struct backend_lir_LSpellRow;
-struct backend_lir_LModulePlan;
-struct backend_lir_ct_lshellrow;
-struct backend_emit_EmitHeader;
-struct backend_emit_EmitWriters;
-struct backend_emit_EmitBuf;
-struct backend_emit_EmitDecl;
-struct backend_tir_ct_tnode;
-struct backend_tir_ct_lneed;
-struct backend_tir_ct_tedge;
-struct backend_tir_TGraph;
-struct backend_tir_ct_layers;
-struct backend_tir_TModuleTypes;
-struct backend_tir_ct_tspan;
-struct backend_tir_ct_tunit;
-struct backend_tir_ct_tdecl;
-struct backend_tir_ct_ttype;
-struct backend_tir_ct_texpr;
-struct backend_tir_ct_tstmt;
-struct backend_tir_ct_tscope;
-struct backend_tir_ct_tvar;
-struct backend_tir_ct_tcleanup;
-struct backend_tir_ct_tfieldinfo;
-struct backend_tir_ct_tstruct;
-struct backend_tir_ct_tadtfield;
-struct backend_tir_ct_tadvariant;
-struct backend_tir_ct_tadt;
-struct backend_tir_ct_tinst;
-struct backend_tir_ct_tmember;
-struct backend_tir_ct_troot;
-struct backend_tir_ct_tmark;
-struct backend_tir_TirStats;
-struct backend_tir_TirFiles;
-struct backend_tir_TirPools;
-struct backend_tir_TirBody;
-struct backend_tir_TirAdt;
-struct backend_tir_TModule;
-struct backend_verify_Verifier;
-struct backend_tir_BuildContext;
-struct backend_tir_TBuilder;
-struct backend_lir_ct_hoist_ref;
-struct backend_lir_ct_hoist_slot;
-struct backend_lir_ct_into_slot;
-struct backend_lir_ct_own_local;
-struct backend_lir_ct_param_own;
-struct backend_lir_ct_closure_binding;
-struct backend_lir_ct_hoist_ref_table;
-struct Vec_backend__lir__ct__hoist__ref;
-struct backend_lir_ct_hoist_slot_table;
-struct Vec_backend__lir__ct__hoist__slot;
-struct backend_lir_ct_into_table;
-struct Vec_backend__lir__ct__into__slot;
-struct backend_lir_ct_own_table;
-struct Vec_backend__lir__ct__own__local;
-struct backend_lir_ct_param_table;
-struct Vec_backend__lir__ct__param__own;
-struct backend_lir_ct_closure_table;
-struct Vec_backend__lir__ct__closure__binding;
-struct backend_lir_LowerCursor;
-struct backend_lir_LowerLoops;
-struct backend_lir_LowerFlags;
-struct backend_lir_LowerWalk;
-struct backend_lir_LowerTables;
-struct backend_lir_LowerSession;
-struct backend_lir_LowerHooks;
-struct backend_lir_LowerTypes;
-struct backend_lir_ct_lw_container_prefix;
-struct backend_lir_ct_lw_own_type;
-struct backend_lir_CleanupPlanner;
-struct backend_lir_LowerExpr;
-struct backend_lir_ct_cond_text;
-struct backend_lir_LowerStmt;
-struct backend_lir_LirExpect;
-struct backend_lir_LowerConfig;
-struct backend_emit_LirPrint;
+struct emit_EmitterTry;
+struct lir_LModuleTypes;
+struct lir_ct_lspan;
+struct lir_ct_ltype;
+struct lir_ct_lexpr;
+struct lir_ct_lstmt;
+struct lir_ct_lblock;
+struct lir_ct_ltemp;
+struct lir_ct_lrawc;
+struct lir_ct_lparam;
+struct lir_ct_lfunc;
+struct lir_ct_lcleanup;
+struct lir_ct_lscope;
+struct lir_LModule;
+struct lir_LMapRow;
+struct lir_LSpellRow;
+struct lir_LModulePlan;
+struct lir_ct_lshellrow;
+struct emit_EmitHeader;
+struct emit_EmitWriters;
+struct emit_EmitBuf;
+struct emit_EmitDecl;
+struct tir_ct_tnode;
+struct tir_ct_lneed;
+struct tir_ct_tedge;
+struct tir_TGraph;
+struct tir_ct_layers;
+struct tir_TModuleTypes;
+struct tir_ct_tspan;
+struct tir_ct_tunit;
+struct tir_ct_tdecl;
+struct tir_ct_ttype;
+struct tir_ct_texpr;
+struct tir_ct_tstmt;
+struct tir_ct_tscope;
+struct tir_ct_tvar;
+struct tir_ct_tcleanup;
+struct tir_ct_tfieldinfo;
+struct tir_ct_tstruct;
+struct tir_ct_tadtfield;
+struct tir_ct_tadvariant;
+struct tir_ct_tadt;
+struct tir_ct_tinst;
+struct tir_ct_tmember;
+struct tir_ct_troot;
+struct tir_ct_tmark;
+struct tir_TirStats;
+struct tir_TirFiles;
+struct tir_TirPools;
+struct tir_TirBody;
+struct tir_TirAdt;
+struct tir_TModule;
+struct tir_Verifier;
+struct tir_BuildContext;
+struct tir_TBuilder;
+struct lir_ct_hoist_ref;
+struct lir_ct_hoist_slot;
+struct lir_ct_into_slot;
+struct lir_ct_own_local;
+struct lir_ct_param_own;
+struct lir_ct_closure_binding;
+struct lir_ct_hoist_ref_table;
+struct Vec_lir__ct__hoist__ref;
+struct lir_ct_hoist_slot_table;
+struct Vec_lir__ct__hoist__slot;
+struct lir_ct_into_table;
+struct Vec_lir__ct__into__slot;
+struct lir_ct_own_table;
+struct Vec_lir__ct__own__local;
+struct lir_ct_param_table;
+struct Vec_lir__ct__param__own;
+struct lir_ct_closure_table;
+struct Vec_lir__ct__closure__binding;
+struct lir_LowerCursor;
+struct lir_LowerLoops;
+struct lir_LowerFlags;
+struct lir_LowerWalk;
+struct lir_LowerTables;
+struct lir_LowerSession;
+struct lir_LowerHooks;
+struct lir_LowerTypes;
+struct lir_ct_lw_container_prefix;
+struct lir_ct_lw_own_type;
+struct lir_CleanupPlanner;
+struct lir_LowerExpr;
+struct lir_ct_cond_text;
+struct lir_LowerStmt;
+struct lir_LirExpect;
+struct lir_LowerConfig;
+struct emit_LirPrint;
 struct build_UnitGraph;
 struct build_BuiltinLayer;
 struct build_RunOptions;
@@ -253,63 +253,63 @@ struct build_ct_amal_merge;
 struct build_RuntimeAmalgam;
 struct build_ct_tr_names;
 struct build_ct_tr_item;
-struct frontend_parse_MapBuild;
-struct frontend_parse_ct_mem2_arg;
-struct frontend_parse_ct_mem2_call;
-struct frontend_parse_Mem2Writes;
-struct frontend_parse_StmtRangeText;
-struct frontend_parse_StmtRangeScan;
-struct frontend_parse_StmtScope;
-struct frontend_parse_LabelRow;
-struct frontend_parse_Stmt;
-struct frontend_parse_ct_StmtUninit;
-struct frontend_parse_ct_StmtControl;
-struct frontend_parse_ct_StmtSwitch;
-struct frontend_parse_ct_StmtLoop;
-struct frontend_parse_ct_StmtMatch;
-struct frontend_parse_ct_StmtDefer;
-struct frontend_parse_ct_StmtSlices;
-struct frontend_parse_StmtDefer;
-struct frontend_parse_PatBind;
-struct frontend_parse_PatGroup;
-struct frontend_parse_PatCtx;
-struct frontend_parse_ct_ParseTables;
-struct frontend_parse_ct_ParseState;
-struct frontend_parse_ct_ParseDecl;
-struct frontend_parse_Parser;
-struct tool_cache_Cache;
+struct grammar_MapBuild;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_StmtRangeText;
+struct grammar_StmtRangeScan;
+struct grammar_StmtScope;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtSlices;
+struct grammar_StmtDefer;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_Parser;
+struct build_Cache;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
-struct tool_driver_SourceScan;
-struct tool_pkg_PkgText;
-struct tool_pkg_PkgRec;
-struct tool_pkg_Pkg;
-struct tool_pkg_PkgIndex;
-struct tool_pkg_PkgMeta;
-struct tool_pkg_DepList;
-struct tool_pkg_IndexRow;
-struct tool_pkg_PkgStore;
-struct tool_pkg_Sha256;
-struct tool_pkg_ShaPaths;
-struct tool_pkg_PkgLock;
-struct tool_pkg_LockRow;
-struct tool_pkg_LockParsedRow;
-struct tool_pkg_PkgGit;
-struct tool_pkg_PkgInstall;
-struct tool_driver_Command;
-struct tool_driver_Driver;
+struct cli_SourceScan;
+struct pkg_PkgText;
+struct pkg_PkgRec;
+struct pkg_Pkg;
+struct pkg_PkgIndex;
+struct pkg_PkgMeta;
+struct pkg_DepList;
+struct pkg_IndexRow;
+struct pkg_PkgStore;
+struct pkg_Sha256;
+struct pkg_ShaPaths;
+struct pkg_PkgLock;
+struct pkg_LockRow;
+struct pkg_LockParsedRow;
+struct pkg_PkgGit;
+struct pkg_PkgInstall;
+struct cli_Command;
+struct cli_Driver;
 const struct semantics_MemoryOps_vtbl ct_semantics_Memory_semantics_MemoryOps_vtable;
 
 struct semantics_Memory * ct_semantics_memory_get(void);
 const char * ct_semantics_mem_path(struct semantics_Memory *);
 void ct_semantics_mem_set_path(struct semantics_Memory *, const char *);
 void * ct_semantics_mem_arena(struct semantics_Memory *);
-void ct_semantics_mem_set_arena(struct semantics_Memory *, struct runtime_arena_Arena *);
+void ct_semantics_mem_set_arena(struct semantics_Memory *, struct ast_Arena *);
 void * ct_semantics_mem_sym(struct semantics_Memory *);
-void ct_semantics_mem_set_sym(struct semantics_Memory *, struct frontend_sym_Symbols *);
+void ct_semantics_mem_set_sym(struct semantics_Memory *, struct symbols_Symbols *);
 int ct_semantics_mem_in_builtin_layer(struct semantics_Memory *);
 void ct_semantics_mem_set_in_builtin_layer(struct semantics_Memory *, int);
 int ct_semantics_mem_own_decl(struct semantics_Memory *, int);
@@ -361,24 +361,24 @@ static int ct_semantics_Memory_semantics_MemoryOps_mark_owned(void *self, int n,
     int d;
     (void)(_self);
     d = n;
-    if ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_DECLS)     {
-        d = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
+    if ((*ct_ast_arena_node(_self->arena, n)).kind == N_DECLS)     {
+        d = (*ct_ast_arena_node(_self->arena, n)).a;
     }
     while (d >= 0)     {
         const char * base;
         const char * msg;
-        const char * tp = (*ct_runtime_arena_arena_node(_self->arena, d)).text;
-        const char * name = (*ct_runtime_arena_arena_node(_self->arena, d)).text2;
+        const char * tp = (*ct_ast_arena_node(_self->arena, d)).text;
+        const char * name = (*ct_ast_arena_node(_self->arena, d)).text2;
         size_t bl;
         int si;
         int vi;
         int i;
         int zero;
         if (strncmp(tp, "_Atomic(", 8) == 0)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
+            return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), "an owned value cannot be atomic: 'own' needs a struct that uses Drop", _self->path);
         }
-        if ((*ct_runtime_arena_arena_node(_self->arena, d)).text3[0] != 0)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), "'own' does not support arrays", _self->path);
+        if ((*ct_ast_arena_node(_self->arena, d)).text3[0] != 0)         {
+            return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), "'own' does not support arrays", _self->path);
         }
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
@@ -387,51 +387,51 @@ static int ct_semantics_Memory_semantics_MemoryOps_mark_owned(void *self, int n,
         while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))         {
             bl--;
         }
-        base = ct_runtime_text_ct_intern_len(tp, (int)(bl));
+        base = ct_source_ct_intern_len(tp, (int)(bl));
         if ((!base))         {
             return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
         }
-        si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
-        zero = ((((*ct_runtime_arena_arena_node(_self->arena, d)).a >= 0) && ((*ct_runtime_arena_arena_node(_self->arena, (*ct_runtime_arena_arena_node(_self->arena, d)).a)).kind == N_NUM)) && ((*ct_runtime_arena_arena_node(_self->arena, (*ct_runtime_arena_arena_node(_self->arena, d)).a)).num == 0));
-        if ((((!_self->__semantics_memoryops_vptr->expr_alloc(_self, (*ct_runtime_arena_arena_node(_self->arena, d)).a)) && (!((si >= 0) && _self->__semantics_memoryops_vptr->own_factory_ok(_self, (*ct_runtime_arena_arena_node(_self->arena, d)).a, si)))) && (!zero)))         {
+        si = ct_symbols_sym_adt_find_struct(_self->sym, base);
+        zero = ((((*ct_ast_arena_node(_self->arena, d)).a >= 0) && ((*ct_ast_arena_node(_self->arena, (*ct_ast_arena_node(_self->arena, d)).a)).kind == N_NUM)) && ((*ct_ast_arena_node(_self->arena, (*ct_ast_arena_node(_self->arena, d)).a)).num == 0));
+        if ((((!_self->__semantics_memoryops_vptr->expr_alloc(_self, (*ct_ast_arena_node(_self->arena, d)).a)) && (!((si >= 0) && _self->__semantics_memoryops_vptr->own_factory_ok(_self, (*ct_ast_arena_node(_self->arena, d)).a, si)))) && (!zero)))         {
             if (si >= 0)             {
-                msg = ct_runtime_text_ct_internf("'own' requires a malloc, calloc or factory call returning 'struct %s *'", base);
+                msg = ct_source_ct_internf("'own' requires a malloc, calloc or factory call returning 'struct %s *'", base);
             }
             else             {
-                msg = ct_runtime_text_ct_internf("'own' requires a malloc or calloc initialiser");
+                msg = ct_source_ct_internf("'own' requires a malloc or calloc initialiser");
             }
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->path);
+            return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, _self->path);
         }
-        if (((si < 0) || (!ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop)))         {
-            msg = ct_runtime_text_ct_internf("struct '%s' does not use trait 'Drop'", base);
+        if (((si < 0) || (!ct_symbols_sym_adt_struct_at(_self->sym, si)->uses_drop)))         {
+            msg = ct_source_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg))             {
                 return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
             }
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->path);
+            return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, _self->path);
         }
         if (zero)         {
-            d = (*ct_runtime_arena_arena_node(_self->arena, d)).next;
+            d = (*ct_ast_arena_node(_self->arena, d)).next;
             continue;
         }
-        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, name);
+        vi = ct_symbols_sym_scope_find_var(_self->sym, name);
         if (vi >= 0)         {
-            int sbase = ((ct_frontend_sym_sym_scope_of(_self->sym)->nscope > 0) ? ct_frontend_sym_sym_scope_at(_self->sym, (ct_frontend_sym_sym_scope_of(_self->sym)->nscope - 1)) : 0);
-            for (i = (ct_frontend_sym_sym_scope_of(_self->sym)->nvar - 1); i >= sbase; i--)             {
-                if (((i == vi) || (strcmp(ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name, name) != 0)))                 {
+            int sbase = ((ct_symbols_sym_scope_of(_self->sym)->nscope > 0) ? ct_symbols_sym_scope_at(_self->sym, (ct_symbols_sym_scope_of(_self->sym)->nscope - 1)) : 0);
+            for (i = (ct_symbols_sym_scope_of(_self->sym)->nvar - 1); i >= sbase; i--)             {
+                if (((i == vi) || (strcmp(ct_symbols_sym_scope_var_at(_self->sym, i)->name, name) != 0)))                 {
                     continue;
                 }
-                msg = ct_runtime_text_ct_internf("duplicate 'own' binding for '%s'", name);
+                msg = ct_source_ct_internf("duplicate 'own' binding for '%s'", name);
                 if ((!msg))                 {
                     return _self->__semantics_memoryops_vptr->fail(_self, "out of memory");
                 }
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->path);
+                return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, _self->path);
             }
         }
         if (vi >= 0)         {
-            ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->autodrop = 1;
+            ct_symbols_sym_scope_var_at(_self->sym, vi)->autodrop = 1;
         }
         if (_self->nowner >= MAX_VARS)         {
             return _self->__semantics_memoryops_vptr->fail(_self, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
@@ -440,7 +440,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_mark_owned(void *self, int n,
         _self->own_var[_self->nowner] = vi;
         _self->own_decl[_self->nowner] = d;
         _self->nowner++;
-        d = (*ct_runtime_arena_arena_node(_self->arena, d)).next;
+        d = (*ct_ast_arena_node(_self->arena, d)).next;
     }
     return 0;
 }
@@ -452,13 +452,13 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_alloc(void *self, int e)
     if (e < 0)     {
         return 0;
     }
-    if ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_CALL)     {
+    if ((*ct_ast_arena_node(_self->arena, e)).kind != N_CALL)     {
         return 0;
     }
-    if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, "malloc") == 0)     {
+    if (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, "malloc") == 0)     {
         return 1;
     }
-    if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, "calloc") == 0)     {
+    if (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, "calloc") == 0)     {
         return 1;
     }
     return 0;
@@ -472,16 +472,16 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     const char * ret;
     const char * rt;
     size_t bl;
-    if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))     {
+    if (((si < 0) || (si >= ct_symbols_sym_adt_of(_self->sym)->nstructs)))     {
         return 0;
     }
-    if (((e < 0) || ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_CALL)))     {
+    if (((e < 0) || ((*ct_ast_arena_node(_self->arena, e)).kind != N_CALL)))     {
         return 0;
     }
-    fi = ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
+    fi = ct_symbols_sym_fn_find(_self->sym, (*ct_ast_arena_node(_self->arena, e)).text2);
     if (fi < 0)     {
-        for (i = 0; i < ct_frontend_sym_sym_fns_of(_self->sym)->nfunc; i++)         {
-            if (strcmp(ct_frontend_sym_sym_fn_at(_self->sym, i)->name, (*ct_runtime_arena_arena_node(_self->arena, e)).text2) == 0)             {
+        for (i = 0; i < ct_symbols_sym_fns_of(_self->sym)->nfunc; i++)         {
+            if (strcmp(ct_symbols_sym_fn_at(_self->sym, i)->name, (*ct_ast_arena_node(_self->arena, e)).text2) == 0)             {
                 fi = i;
                 break;
             }
@@ -490,7 +490,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     if (fi < 0)     {
         return 0;
     }
-    ret = ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret;
+    ret = ct_symbols_sym_fn_at(_self->sym, fi)->ret;
     if (strncmp(ret, "struct ", 7) != 0)     {
         return 0;
     }
@@ -505,7 +505,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     while (((bl > 0) && (ret[(bl - 1)] == ' ')))     {
         bl--;
     }
-    rt = ct_runtime_text_ct_intern_len(ret, (int)(bl));
+    rt = ct_source_ct_intern_len(ret, (int)(bl));
     if ((!rt))     {
         return 0;
     }
@@ -515,7 +515,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     if (strncmp(rt, "struct ", 7) != 0)     {
         return 0;
     }
-    return (strcmp((rt + 7), ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
+    return (strcmp((rt + 7), ct_symbols_sym_adt_struct_at(_self->sym, si)->name) == 0);
 }
 
 /* selfhost/ct-ast/semantics/Memory.h.ct:256 */
@@ -527,22 +527,22 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
     if (e < 0)     {
         return 0;
     }
-    k = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
-    struct runtime_arena_NodeKind _ct_match22 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    k = (*ct_ast_arena_node(_self->arena, e)).kind;
+    struct ast_NodeKind _ct_match22 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
     if (_ct_match22.tag == 10)     {
-        return (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0);
+        return (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0);
     }
     else if (1 && (((_ct_match22.tag == 24)) || ((_ct_match22.tag == 25))))     {
-        if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0)         {
+        if (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0)         {
             return 1;
         }
-        return _self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name);
+        return _self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_arena_node(_self->arena, e)).a, name);
     }
     else if (_ct_match22.tag == 7)     {
-        if (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0)         {
+        if (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0)         {
             return 1;
         }
-        for (p = (*ct_runtime_arena_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_runtime_arena_arena_node(_self->arena, p)).next)         {
+        for (p = (*ct_ast_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_arena_node(_self->arena, p)).next)         {
             if (_self->__semantics_memoryops_vptr->expr_mentions(_self, p, name))             {
                 return 1;
             }
@@ -551,16 +551,16 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
     }
     else     {
     }
-    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_arena_node(_self->arena, e)).a, name))     {
         return 1;
     }
-    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).b, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_arena_node(_self->arena, e)).b, name))     {
         return 1;
     }
-    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).c, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_arena_node(_self->arena, e)).c, name))     {
         return 1;
     }
-    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).d, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_arena_node(_self->arena, e)).d, name))     {
         return 1;
     }
     return 0;
@@ -575,19 +575,19 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
     if (e < 0)     {
         return 0;
     }
-    k = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
-    struct runtime_arena_NodeKind _ct_match23 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    k = (*ct_ast_arena_node(_self->arena, e)).kind;
+    struct ast_NodeKind _ct_match23 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
     if (_ct_match23.tag == 10)     {
-        return (strcmp((*ct_runtime_arena_arena_node(_self->arena, e)).text2, name) == 0);
+        return (strcmp((*ct_ast_arena_node(_self->arena, e)).text2, name) == 0);
     }
     else if (1 && (((_ct_match23.tag == 24)) || ((_ct_match23.tag == 25))))     {
         return 0;
     }
     else if (_ct_match23.tag == 26)     {
-        return _self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name);
+        return _self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_arena_node(_self->arena, e)).a, name);
     }
     else if (_ct_match23.tag == 7)     {
-        for (p = (*ct_runtime_arena_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_runtime_arena_arena_node(_self->arena, p)).next)         {
+        for (p = (*ct_ast_arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_arena_node(_self->arena, p)).next)         {
             if (_self->__semantics_memoryops_vptr->expr_returns(_self, p, name))             {
                 return 1;
             }
@@ -596,16 +596,16 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
     }
     else     {
     }
-    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).a, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_arena_node(_self->arena, e)).a, name))     {
         return 1;
     }
-    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).b, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_arena_node(_self->arena, e)).b, name))     {
         return 1;
     }
-    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).c, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_arena_node(_self->arena, e)).c, name))     {
         return 1;
     }
-    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_runtime_arena_arena_node(_self->arena, e)).d, name))     {
+    if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_arena_node(_self->arena, e)).d, name))     {
         return 1;
     }
     return 0;
@@ -624,14 +624,14 @@ static int ct_semantics_Memory_semantics_MemoryOps_ret_same_struct(void *self, c
     while (((bl > 0) && ((ret[(bl - 1)] == '*') || (ret[(bl - 1)] == ' '))))     {
         bl--;
     }
-    rt = ct_runtime_text_ct_intern_len(ret, (int)(bl));
+    rt = ct_source_ct_intern_len(ret, (int)(bl));
     if ((!rt))     {
         return 0;
     }
     if (strncmp(rt, "struct ", 7) == 0)     {
-        return (strcmp((rt + 7), ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
+        return (strcmp((rt + 7), ct_symbols_sym_adt_struct_at(_self->sym, si)->name) == 0);
     }
-    return (strcmp(rt, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
+    return (strcmp(rt, ct_symbols_sym_adt_struct_at(_self->sym, si)->name) == 0);
 }
 
 /* selfhost/ct-ast/semantics/Memory.h.ct:342 */
@@ -644,7 +644,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
     int heap;
     int call_owned;
     (void)(_self);
-    e = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
+    e = (*ct_ast_arena_node(_self->arena, n)).a;
     if (e < 0)     {
         return 0;
     }
@@ -654,13 +654,13 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
     {
         const char * base;
         const char * sname;
-        const char * tp = (*ct_runtime_arena_arena_node(_self->arena, n)).text;
+        const char * tp = (*ct_ast_arena_node(_self->arena, n)).text;
         size_t bl = strlen(tp);
-        if ((((bl > 0) && (tp[(bl - 1)] == '*')) && ((*ct_runtime_arena_arena_node(_self->arena, n)).text3[0] == 0)))         {
+        if ((((bl > 0) && (tp[(bl - 1)] == '*')) && ((*ct_ast_arena_node(_self->arena, n)).text3[0] == 0)))         {
             while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))             {
                 bl--;
             }
-            base = ct_runtime_text_ct_intern_len(tp, (int)(bl));
+            base = ct_source_ct_intern_len(tp, (int)(bl));
             if ((!base))             {
                 return (-1);
             }
@@ -670,39 +670,39 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
             else             {
                 sname = base;
             }
-            si = ct_frontend_sym_sym_adt_find_struct(_self->sym, sname);
-            if ((((!heap) && (si >= 0)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind == N_CALL)))             {
-                int fi = ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
-                if (((fi >= 0) && ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned))                 {
-                    call_owned = _self->__semantics_memoryops_vptr->ret_same_struct(_self, ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret, si);
+            si = ct_symbols_sym_adt_find_struct(_self->sym, sname);
+            if ((((!heap) && (si >= 0)) && ((*ct_ast_arena_node(_self->arena, e)).kind == N_CALL)))             {
+                int fi = ct_symbols_sym_fn_find(_self->sym, (*ct_ast_arena_node(_self->arena, e)).text2);
+                if (((fi >= 0) && ct_symbols_sym_fn_at(_self->sym, fi)->ret_owned))                 {
+                    call_owned = _self->__semantics_memoryops_vptr->ret_same_struct(_self, ct_symbols_sym_fn_at(_self->sym, fi)->ret, si);
                 }
             }
         }
     }
-    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, n)).text2);
+    vi = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, n)).text2);
     if (((vi >= 0) && (si >= 0)))     {
-        ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->st = si;
+        ct_symbols_sym_scope_var_at(_self->sym, vi)->st = si;
         if ((heap || call_owned))         {
-            ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->owned = 1;
-            ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->own_line = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
+            ct_symbols_sym_scope_var_at(_self->sym, vi)->owned = 1;
+            ct_symbols_sym_scope_var_at(_self->sym, vi)->own_line = (*ct_ast_arena_node(_self->arena, n)).line;
         }
     }
-    for (i = 0; i < ct_frontend_sym_sym_scope_of(_self->sym)->nvar; i++)     {
+    for (i = 0; i < ct_symbols_sym_scope_of(_self->sym)->nvar; i++)     {
         if (i == vi)         {
             continue;
         }
-        if (ct_frontend_sym_sym_scope_var_at(_self->sym, i)->borrowed)         {
+        if (ct_symbols_sym_scope_var_at(_self->sym, i)->borrowed)         {
             continue;
         }
-        if (((!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop)))         {
+        if (((!ct_symbols_sym_scope_var_at(_self->sym, i)->owned) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)))         {
             continue;
         }
-        if ((!_self->__semantics_memoryops_vptr->expr_mentions(_self, e, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name)))         {
+        if ((!_self->__semantics_memoryops_vptr->expr_mentions(_self, e, ct_symbols_sym_scope_var_at(_self->sym, i)->name)))         {
             continue;
         }
-        ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned = 0;
-        if (_self->__semantics_memoryops_vptr->expr_returns(_self, e, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name))         {
-            ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+        ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
+        if (_self->__semantics_memoryops_vptr->expr_returns(_self, e, ct_symbols_sym_scope_var_at(_self->sym, i)->name))         {
+            ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
         }
     }
     return 0;
@@ -714,7 +714,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_scope(void *self, int fr
     int i;
     (void)(_self);
     for (i = from; i < to; i++)     {
-        if (((ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned && (!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop)) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->path_warned)))         {
+        if (((ct_symbols_sym_scope_var_at(_self->sym, i)->owned && (!ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->path_warned)))         {
             if (_self->__semantics_memoryops_vptr->warn_leak(_self, i, 0) != 0)             {
                 return (-1);
             }
@@ -732,43 +732,43 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
     int i;
     int k;
     (void)(_self);
-    lhs = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
-    rhs = (*ct_runtime_arena_arena_node(_self->arena, n)).b;
+    lhs = (*ct_ast_arena_node(_self->arena, n)).a;
+    rhs = (*ct_ast_arena_node(_self->arena, n)).b;
     bv = (-1);
     if (lhs >= 0)     {
-        k = (*ct_runtime_arena_arena_node(_self->arena, lhs)).kind;
-        struct runtime_arena_NodeKind _ct_match24 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+        k = (*ct_ast_arena_node(_self->arena, lhs)).kind;
+        struct ast_NodeKind _ct_match24 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
         if (_ct_match24.tag == 10)         {
-            bv = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, lhs)).text2);
+            bv = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, lhs)).text2);
         }
         else if (1 && (((_ct_match24.tag == 24)) || ((_ct_match24.tag == 25))))         {
-            int b = (*ct_runtime_arena_arena_node(_self->arena, lhs)).a;
-            if (((b >= 0) && ((*ct_runtime_arena_arena_node(_self->arena, b)).kind == N_VAR)))             {
-                bv = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, b)).text2);
+            int b = (*ct_ast_arena_node(_self->arena, lhs)).a;
+            if (((b >= 0) && ((*ct_ast_arena_node(_self->arena, b)).kind == N_VAR)))             {
+                bv = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, b)).text2);
             }
         }
         else         {
         }
     }
-    for (i = 0; i < ct_frontend_sym_sym_scope_of(_self->sym)->nvar; i++)     {
-        if (ct_frontend_sym_sym_scope_var_at(_self->sym, i)->borrowed)         {
+    for (i = 0; i < ct_symbols_sym_scope_of(_self->sym)->nvar; i++)     {
+        if (ct_symbols_sym_scope_var_at(_self->sym, i)->borrowed)         {
             continue;
         }
         if (i == bv)         {
-            if (((ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop && (lhs >= 0)) && ((*ct_runtime_arena_arena_node(_self->arena, lhs)).kind == N_VAR)))             {
-                ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+            if (((ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop && (lhs >= 0)) && ((*ct_ast_arena_node(_self->arena, lhs)).kind == N_VAR)))             {
+                ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
             }
             continue;
         }
-        if (((!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop)))         {
+        if (((!ct_symbols_sym_scope_var_at(_self->sym, i)->owned) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)))         {
             continue;
         }
-        if (((!_self->__semantics_memoryops_vptr->expr_mentions(_self, lhs, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name)) && (!_self->__semantics_memoryops_vptr->expr_mentions(_self, rhs, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name))))         {
+        if (((!_self->__semantics_memoryops_vptr->expr_mentions(_self, lhs, ct_symbols_sym_scope_var_at(_self->sym, i)->name)) && (!_self->__semantics_memoryops_vptr->expr_mentions(_self, rhs, ct_symbols_sym_scope_var_at(_self->sym, i)->name))))         {
             continue;
         }
-        ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned = 0;
-        if (_self->__semantics_memoryops_vptr->expr_returns(_self, rhs, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name))         {
-            ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+        ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
+        if (_self->__semantics_memoryops_vptr->expr_returns(_self, rhs, ct_symbols_sym_scope_var_at(_self->sym, i)->name))         {
+            ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
         }
     }
     return 0;
@@ -779,32 +779,32 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_return(void *self, int r
     struct semantics_Memory *_self = self;
     int i;
     (void)(_self);
-    for (i = 0; i < ct_frontend_sym_sym_scope_of(_self->sym)->nvar; i++)     {
+    for (i = 0; i < ct_symbols_sym_scope_of(_self->sym)->nvar; i++)     {
         int pos = 0;
-        if (ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop)         {
-            if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name)))             {
-                ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop = 0;
-                ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned = 0;
+        if (ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)         {
+            if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_symbols_sym_scope_var_at(_self->sym, i)->name)))             {
+                ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+                ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
             }
             continue;
         }
-        if ((!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned))         {
+        if ((!ct_symbols_sym_scope_var_at(_self->sym, i)->owned))         {
             continue;
         }
-        if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name)))         {
+        if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_symbols_sym_scope_var_at(_self->sym, i)->name)))         {
             pos = 1;
         }
         if ((!conditional))         {
             if (pos)             {
-                ct_frontend_sym_sym_scope_var_at(_self->sym, i)->owned = 0;
+                ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
                 if ((!_self->leak_impl))                 {
                     _self->ret_owned = 1;
                 }
             }
             continue;
         }
-        if (((!pos) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, i)->path_warned)))         {
-            ct_frontend_sym_sym_scope_var_at(_self->sym, i)->path_warned = 1;
+        if (((!pos) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->path_warned)))         {
+            ct_symbols_sym_scope_var_at(_self->sym, i)->path_warned = 1;
             if (_self->__semantics_memoryops_vptr->warn_leak(_self, i, line) != 0)             {
                 return (-1);
             }
@@ -818,15 +818,15 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_delete(void *self, int e
     struct semantics_Memory *_self = self;
     int vi;
     (void)(_self);
-    if (((e < 0) || ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_VAR)))     {
+    if (((e < 0) || ((*ct_ast_arena_node(_self->arena, e)).kind != N_VAR)))     {
         return 0;
     }
-    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
+    vi = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, e)).text2);
     if (vi < 0)     {
         return 0;
     }
-    ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->owned = 0;
-    ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->autodrop = 0;
+    ct_symbols_sym_scope_var_at(_self->sym, vi)->owned = 0;
+    ct_symbols_sym_scope_var_at(_self->sym, vi)->autodrop = 0;
     return 0;
 }
 
@@ -837,13 +837,13 @@ static int ct_semantics_Memory_semantics_MemoryOps_warn_leak(void *self, int vi,
     const char * tname;
     (void)(_self);
     kind = ((path_line > 0) ? 2 : 0);
-    if (ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->st >= 0)     {
-        tname = ct_frontend_sym_sym_adt_struct_at(_self->sym, ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->st)->name;
+    if (ct_symbols_sym_scope_var_at(_self->sym, vi)->st >= 0)     {
+        tname = ct_symbols_sym_adt_struct_at(_self->sym, ct_symbols_sym_scope_var_at(_self->sym, vi)->st)->name;
     }
     else     {
         tname = "";
     }
-    if (ct_tool_diag_ct_leak_warn(kind, ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->own_line, path_line, _self->path, ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name, tname) != 0)     {
+    if (ct_diag_ct_leak_warn(kind, ct_symbols_sym_scope_var_at(_self->sym, vi)->own_line, path_line, _self->path, ct_symbols_sym_scope_var_at(_self->sym, vi)->name, tname) != 0)     {
         return _self->__semantics_memoryops_vptr->fail(_self, "too many warnings");
     }
     return 0;
@@ -854,7 +854,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_fail(void *self, const char *
     struct semantics_Memory *_self = self;
     (void)(_self);
     if (((!_self->errmsg) || (!_self->errmsg[0])))     {
-        _self->errmsg = ct_runtime_text_ct_internf("%s", msg);
+        _self->errmsg = ct_source_ct_internf("%s", msg);
     }
     return (-1);
 }
@@ -914,7 +914,7 @@ void * ct_semantics_mem_arena(struct semantics_Memory * self) {
     return self->arena;
 }
 /* selfhost/ct-ast/semantics/Memory.h.ct:606 */
-void ct_semantics_mem_set_arena(struct semantics_Memory * self, struct runtime_arena_Arena * arena) {
+void ct_semantics_mem_set_arena(struct semantics_Memory * self, struct ast_Arena * arena) {
     self->arena = arena;
 }
 /* selfhost/ct-ast/semantics/Memory.h.ct:611 */
@@ -922,7 +922,7 @@ void * ct_semantics_mem_sym(struct semantics_Memory * self) {
     return self->sym;
 }
 /* selfhost/ct-ast/semantics/Memory.h.ct:616 */
-void ct_semantics_mem_set_sym(struct semantics_Memory * self, struct frontend_sym_Symbols * sym) {
+void ct_semantics_mem_set_sym(struct semantics_Memory * self, struct symbols_Symbols * sym) {
     self->sym = sym;
 }
 /* selfhost/ct-ast/semantics/Memory.h.ct:621 */

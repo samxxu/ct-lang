@@ -84,9 +84,9 @@ version-minor: 37
 
 | 主题 | 位置 |
 | --- | --- |
-| 签名比较（返回/个数/逐位参数） | [Parser.h.ct:2547-2590](../../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2547-L2590) |
-| warning 记录 | [Diag.h.ct:386](../../../selfhost/ct-ast/tool/diag/Diag.h.ct#L386)（`ct_sig_warn`） |
-| 缺方法硬错 | [Parser.h.ct:2657](../../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2657) |
+| 签名比较（返回/个数/逐位参数） | [Parser.h.ct:2547-2590](../../../selfhost/ct-ast/grammar/Parser.h.ct#L2547-L2590) |
+| warning 记录 | [Diag.h.ct:386](../../../selfhost/ct-ast/diag/Diag.h.ct#L386)（`ct_sig_warn`） |
+| 缺方法硬错 | [Parser.h.ct:2657](../../../selfhost/ct-ast/grammar/Parser.h.ct#L2657) |
 | `ct check` 通道 | `selfhost/ct-ast/main.ct` 的 check 子命令；与 build 共用诊断 |
 | 接口派发发射 | `Emitter.h.ct` 的 `_iface` 改写点 |
 

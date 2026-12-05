@@ -61,7 +61,7 @@ struct <T>_vtbl → struct <T>_iface → 每条绑定一个 static <宿主>_<Tra
 - `ct build` **不发射** `.c`、**不写** `.h`、**不进** 缓存 artifact、**不进** 末尾 `cc …` 命令的源文件列表。
 - `ct compile` 拒绝 `.m.ct` 输入：`a .m.ct unit produces no output; import it from a .ct unit`
   （在 `driver.run` 里按输入后缀判定，早于 `read_file`）。
-  **理由**：`ct compile` 是单文件模式，**不解析 import**（[Driver.h.ct:144](../../../../selfhost/ct-ast/tool/driver/Driver.h.ct)
+  **理由**：`ct compile` 是单文件模式，**不解析 import**（[Driver.h.ct:144](../../../../selfhost/ct-ast/cli/Driver.h.ct)
   的注释即 `compile mode resolves no imports`），没有单元表也就没有 map 闭包；因此 `.m.ct`
   **只能**经 `ct build` 使用。
 - 同一个单元树里同名 `.h.ct` 与 `.m.ct` 同时存在 → 歧义，见 §3.3。
@@ -123,7 +123,7 @@ struct <T>_vtbl → struct <T>_iface → 每条绑定一个 static <宿主>_<Tra
 ## 4. 静态 trait
 
 - 判定：**声明该 trait 的单元是 `.m.ct`** → 静态 trait。不引入新的 `static trait` 关键字。
-- `Trait` 增加 `int is_static;`（[Symbols.h.ct](../../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct)），
+- `Trait` 增加 `int is_static;`（[Symbols.h.ct](../../../../selfhost/ct-ast/symbols/Symbols.h.ct)），
   `parse_trait` 按 `self->unit_is_map` 置位。
 - 静态 trait：
 
@@ -477,7 +477,7 @@ include guard，重复包含无害）。`atoi/strlen/strcmp/sscanf/getenv` 的�
 
 ### 8.6 `frontend/parse/Expr.h.ct`
 
-- `parse_qual_path`（[Expr.h.ct:1702](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct) 一带）增加 `*form = 3`：
+- `parse_qual_path`（[Expr.h.ct:1702](../../../../selfhost/ct-ast/grammar/Expr.h.ct) 一带）增加 `*form = 3`：
   - `nseg >= 2`，最后一段 `seg[nseg-1]` 解析为 **静态 trait**，且其命名空间 == `seg[0..nseg-2]`
     → `*form = 3`，出参给 trait C 名与宿主路径；
   - 若 `nseg == 1` 且该 ID 是静态 trait（根命名空间）→ 同样 `*form = 3` 但宿主路径为空，
@@ -488,7 +488,7 @@ include guard，重复包含无害）。`atoi/strlen/strcmp/sscanf/getenv` 的�
   - 期望下一个 token 是 `.`；否则报 `a static trait has no interface value`；
   - 读方法名 + `(`，构造 `N_MCALL`：`a = -1`（无接收者）、`b` = 实参链、`aux = 5`、
     `text` = trait C 名、`text2` = 方法名、`text3` = 宿主路径（`::` 连接）。
-- `parse_postfix` 的 `.` / `->` 方法分支（[Expr.h.ct:1150](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct) 一带）：
+- `parse_postfix` 的 `.` / `->` 方法分支（[Expr.h.ct:1150](../../../../selfhost/ct-ast/grammar/Expr.h.ct) 一带）：
   - 既有 `expr_type` + `method_trait` 失败、且接收者静态类型已知时，置 `aux = 6`、
     `text2` = 方法名、`text` 留空（由发射期按类型宿主解析）；
   - 其余情况保持既有 aux 1/2/3/4 与既有诊断。
@@ -533,7 +533,7 @@ include guard，重复包含无害）。`atoi/strlen/strcmp/sscanf/getenv` 的�
   按整行文本去重后逐行输出（每条后接 `\n`）。
 - `emit_maps(u)`：`m->is_static` 的条目整体跳过（不发射 wrapper、不发射 vtable）。
 - `emit_link_externs` / `map_vtable_exported`：静态映射跳过。
-- `emit_expr` 的 `N_MCALL` 分支（[Emitter.h.ct:1945](../../../../selfhost/ct-ast/backend/emit/Emitter.h.ct)）在既有
+- `emit_expr` 的 `N_MCALL` 分支（[Emitter.h.ct:1945](../../../../selfhost/ct-ast/emit/Emitter.h.ct)）在既有
   `aux` 分派前加两支：
 
   ```ct

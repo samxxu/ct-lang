@@ -6,7 +6,7 @@
 | 定性 | bug（违反 [§5.1](../../docs/language-spec.md#51-源码命名约定语言--标准库--ct-pkg稳定契约) 命名契约） |
 | 严重度 | Medium（语言表面改名；涉及生成符号与文档） |
 | 锚点 | v0.88.0（2026-11-21） |
-| 依据 | [language-spec §5.1](../../docs/language-spec.md#51-源码命名约定语言--标准库--ct-pkg稳定契约)、[§4.71](../../docs/language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast)、[D-016](../../docs/decisions/D-016.md)、[Box.h.ct](../../lib/core/Box.h.ct#L34)、[Expr.h.ct:2304](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2304-L2311) |
+| 依据 | [language-spec §5.1](../../docs/language-spec.md#51-源码命名约定语言--标准库--ct-pkg稳定契约)、[§4.71](../../docs/language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast)、[D-016](../../docs/decisions/D-016.md)、[Box.h.ct](../../lib/core/Box.h.ct#L34)、[Expr.h.ct:2304](../../selfhost/ct-ast/grammar/Expr.h.ct#L2304-L2311) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者放开：v1.0 入口优先；容量约束已解除，Stage A 即刻推进，负责人 DEV）** |
 
@@ -21,7 +21,7 @@
 - 无任何决策记录把 `box` 登记为例外。D-016 只裁定布局、复制协议与边界，未提命名；
   单元文件名反而已经是 `Box.h.ct`；
 - 小写成因是解析器的上下文规则：`box` 只有后接 `<…>` 才当类型，否则当标识符，以保住
-  `Box box;` 一类变量名（[Expr.h.ct:2304](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2304-L2311)）。
+  `Box box;` 一类变量名（[Expr.h.ct:2304](../../selfhost/ct-ast/grammar/Expr.h.ct#L2304-L2311)）。
   这让它按关键字族书写，但它的实现身份是类型，命名规范没有跟上。
 
 ## 决定

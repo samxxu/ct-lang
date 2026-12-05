@@ -3,7 +3,7 @@
 
 The three paths that used to spell their C text from the symbol table (the ABI
 header, the ADT lifecycle definitions, the mapping prologues) must read the
-`LSpellRow` table the module layer fills (`backend/lir/LModule.h.ct`).  This
+`LSpellRow` table the module layer fills (`lir/LModule.h.ct`).  This
 probe extracts each named function body from the real source and asserts that
 none of its frozen forbidden tokens occurs.  A new helper on one of these paths
 has to be added to `FUNCS` below, so growing the scope is a visible change.
@@ -24,8 +24,8 @@ import shutil
 import sys
 import tempfile
 
-EMIT_HEADER = "selfhost/ct-ast/backend/emit/EmitHeader.h.ct"
-EMIT_SHELL = "selfhost/ct-ast/backend/emit/EmitShell.h.ct"
+EMIT_HEADER = "selfhost/ct-ast/emit/EmitHeader.h.ct"
+EMIT_SHELL = "selfhost/ct-ast/emit/EmitShell.h.ct"
 
 # function -> (file, forbidden tokens). The tokens are matched as whole words
 # (`_` counts as a word character), so `adt_owns` does not match
@@ -34,10 +34,10 @@ FUNCS = [
     ("write_abi_header", EMIT_HEADER,
      ["sym->", "self->sym", "fn_at", "fn_ptype", "fn_pann"]),
     ("emit_adt_life_defs", EMIT_SHELL,
-     ["sym->", "frontend::sym::", "ct_adts", "adt_owns", "adt_own_kind",
+     ["sym->", "symbols::", "ct_adts", "adt_owns", "adt_own_kind",
       "sb_life_prefix_text", "adt_base_type_text"]),
     ("emit_map_prologues", EMIT_SHELL,
-     ["sym->", "frontend::sym::", "self->units", "e->units", "->arena",
+     ["sym->", "symbols::", "self->units", "e->units", "->arena",
       "N_PP"]),
 ]
 

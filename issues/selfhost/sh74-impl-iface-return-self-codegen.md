@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast codegen / 装箱） |
 | 严重度 | **High**（静默 UB：exit 0，指针指向已返回栈帧；实测解引用读到错误值） |
 | 锚点 | `v0.44.1`（`13db6cad`，2026-11-15 复核） |
-| 文件 | [Parser.h.ct:2939-2944](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2939-L2944)、[TypeInfer.h.ct:1000-1010](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L1000-L1010)、[TypeInfer.h.ct:101-108](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L101-L108)、[Emitter.h.ct:4800-4808](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4800-L4808) |
+| 文件 | [Parser.h.ct:2939-2944](../../selfhost/ct-ast/grammar/Parser.h.ct#L2939-L2944)、[TypeInfer.h.ct:1000-1010](../../selfhost/ct-ast/semantics/TypeInfer.h.ct#L1000-L1010)、[TypeInfer.h.ct:101-108](../../selfhost/ct-ast/semantics/TypeInfer.h.ct#L101-L108)、[Emitter.h.ct:4800-4808](../../selfhost/ct-ast/emit/Emitter.h.ct#L4800-L4808) |
 | 状态 | verified |
 | 处置证据 | **fixed**（`d6e82e25`，2026-11-15；回归 `test/ast/237_iface_ret_self`）。同族残留「返回非 `self` 的局部」已由 [SH-75](sh75-local-iface-return-dangling.md) 修复（`b5797cbf`） |
 
@@ -95,12 +95,12 @@ deref as int     = 1861411328 (expected 42)
 
 ## 根因
 
-- [Parser.h.ct:2939-2944](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2939-L2944) 把 impl 内的 `self`
+- [Parser.h.ct:2939-2944](../../selfhost/ct-ast/grammar/Parser.h.ct#L2939-L2944) 把 impl 内的 `self`
   登记为 `struct Req`（**无 `*`**），而发射器把它物化为指针变量 `_self`。声明类型与 C 名称不一致。
 - 装箱器用 `concrete_struct(expr_type(self))` 判定源操作数是否指针
-  （[TypeInfer.h.ct:1000-1010](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L1000-L1010)），拿到非指针 →
+  （[TypeInfer.h.ct:1000-1010](../../selfhost/ct-ast/semantics/TypeInfer.h.ct#L1000-L1010)），拿到非指针 →
   `aux` bit0 = 0。
-- [Emitter.h.ct:4800-4808](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4800-L4808) 在 bit0 = 0 时
+- [Emitter.h.ct:4800-4808](../../selfhost/ct-ast/emit/Emitter.h.ct#L4800-L4808) 在 bit0 = 0 时
   发射 `&<operand>`，于是成为 `&_self`。同一路径对普通变量是正确的（`p` → `&p`、`q: T *` → `q`），
   只有 impl 的 `self` 落进错误分类。
 
@@ -116,7 +116,7 @@ deref as int     = 1861411328 (expected 42)
 
 1. **最小改动**：在 `maybe_box` 判定源操作数时，把 impl 内的 `self` 视为「已是指针」，令 `aux` bit0 = 1；
    生成 `(void *)_self`。不动 `self` 的声明类型，避免波及字段访问与其它返回路径。
-2. 或者把 [Parser.h.ct:2941-2943](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2941-L2943) 的 `stype`
+2. 或者把 [Parser.h.ct:2941-2943](../../selfhost/ct-ast/grammar/Parser.h.ct#L2941-L2943) 的 `stype`
    补成 `"struct %s *"`；需要回归 `self->f`、`&self`、`return self` 等既有用法。
 3. 顺带核对自由函数里 `return <局部 struct>;` 生成的 `&x`：那是「接口只借用对象」语义下的悬垂，
    不是本条的 `&_self` 错误，但同样应当有文档或诊断约束（另案处理，不在本条扩范围）。

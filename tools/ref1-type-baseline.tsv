@@ -8,12 +8,12 @@
 # are NOT excused: their acceptance check passes --type without --baseline.
 # Module was removed by the R1-1 method split (58 -> 50): it is inside both
 # W1 caps now, and the un-pinned --type Module check is the ratchet.
-backend/emit/EmitterCore.h.ct	Emitter	73	65
-backend/lir/LModuleTypes.h.ct	LModule	48	0
-backend/lir/LModuleTypes.h.ct	ct_lstmt	42	0
-backend/tir/TModuleTypes.h.ct	TModule	53	0
-frontend/parse/ExprCore.h.ct	Expr	70	103
-frontend/parse/ParseSupport.h.ct	ParseSupport	22	66
-frontend/parse/Parser.h.ct	Parser	43	33
-frontend/parse/StmtCore.h.ct	Stmt	48	74
-frontend/sym/Symbols.h.ct	Symbols	60	89
+emit/EmitterCore.h.ct	Emitter	73	65
+lir/LModuleTypes.h.ct	LModule	48	0
+lir/LModuleTypes.h.ct	ct_lstmt	42	0
+tir/TModuleTypes.h.ct	TModule	53	0
+grammar/ExprCore.h.ct	Expr	70	103
+grammar/ParseSupport.h.ct	ParseSupport	22	66
+grammar/Parser.h.ct	Parser	43	33
+grammar/StmtCore.h.ct	Stmt	48	74
+symbols/Symbols.h.ct	Symbols	60	89

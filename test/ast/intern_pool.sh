@@ -1,11 +1,11 @@
 #!/bin/sh
 # v1-PH-2 S1a-0 C2n-0 spike: the string-interning pool and the TypeAlias move.
 #
-# The spike adds `runtime::text::Intern` and migrates `TypeAlias.name` /
+# The spike adds `source::Intern` and migrates `TypeAlias.name` /
 # `.target` from `char[160]` to `const char *` owned by that pool. This probe is
 # the slice's own gate:
 #
-#   S1/S2  build a tiny Ct program that imports `runtime::text::Intern`, then
+#   S1/S2  build a tiny Ct program that imports `source::Intern`, then
 #          link the generated `Intern.c` with a C harness and assert: dedup by
 #          content, a real per-entry malloc copy, pointer stability across every
 #          table grow (4096 rows), length semantics (embedded NUL, prefix, zero),
@@ -48,12 +48,12 @@ bad() { fail=$((fail + 1)); echo "FAIL intern_pool: $1" >&2; }
 # --- S1/S2: the pool unit ---------------------------------------------------
 mkdir -p "$w/gen"
 cat >"$w/user.ct" <<'CT'
-import runtime::text::Intern;
+import source::Intern;
 
 int main(void)
 {
-    const char *p = runtime::text::ct_intern("probe");
-    return p && runtime::text::ct_intern_len("probe", 5) == p ? 0 : 1;
+    const char *p = source::ct_intern("probe");
+    return p && source::ct_intern_len("probe", 5) == p ? 0 : 1;
 }
 CT
 if ! "$ct" build --emit-c -I selfhost/ct-ast "$w/user.ct" -o "$w/gen" \
@@ -61,7 +61,7 @@ if ! "$ct" build --emit-c -I selfhost/ct-ast "$w/user.ct" -o "$w/gen" \
     bad "ct-ast could not build the Intern probe: $(head -3 "$w/gen.err" | tr '\n' ' ')"
 elif [ ! -f "$w/gen/Intern.c" ] || [ ! -f "$w/gen/Intern.h" ]; then
     bad "the build did not emit Intern.c + Intern.h"
-elif ! grep -q 'ct_runtime_text_ct_intern' "$w/gen/Intern.h"; then
+elif ! grep -q 'ct_source_ct_intern' "$w/gen/Intern.h"; then
     bad "the generated Intern.h carries no ct_intern prototype"
 else
     ok
@@ -96,31 +96,31 @@ int main(void)
     int i;
 
     /* S1: dedup, distinctness, and a real copy (not an alias of the caller). */
-    a = ct_runtime_text_ct_intern("alpha");
-    b = ct_runtime_text_ct_intern("alpha");
-    c = ct_runtime_text_ct_intern("beta");
+    a = ct_source_ct_intern("alpha");
+    b = ct_source_ct_intern("alpha");
+    c = ct_source_ct_intern("beta");
     CHECK(a != NULL && b != NULL && c != NULL);
     CHECK(a == b);
     CHECK(a != c);
     CHECK(strcmp(a, "alpha") == 0 && strcmp(c, "beta") == 0);
     strcpy(buf, "copied");
-    p = ct_runtime_text_ct_intern(buf);
+    p = ct_source_ct_intern(buf);
     buf[0] = 'X';
     CHECK(p != NULL && strcmp(p, "copied") == 0);
-    CHECK(ct_runtime_text_ct_intern(NULL) == NULL);
+    CHECK(ct_source_ct_intern(NULL) == NULL);
 
     /* S2: length semantics -- prefix of a C string, embedded NUL, zero, invalid. */
-    CHECK(ct_runtime_text_ct_intern_len("alpha", 5) == a);
-    CHECK(ct_runtime_text_ct_intern_len("alphabet", 5) == a);
-    p = ct_runtime_text_ct_intern_len("abc\0def", 7);
-    q = ct_runtime_text_ct_intern_len("abc\0def", 7);
+    CHECK(ct_source_ct_intern_len("alpha", 5) == a);
+    CHECK(ct_source_ct_intern_len("alphabet", 5) == a);
+    p = ct_source_ct_intern_len("abc\0def", 7);
+    q = ct_source_ct_intern_len("abc\0def", 7);
     CHECK(p != NULL && p == q);
     CHECK(strcmp(p, "abc") == 0);
-    CHECK(ct_runtime_text_ct_intern_len("abc\0eef", 7) != p);
-    CHECK(ct_runtime_text_ct_intern_len("abc", -1) == NULL);
-    CHECK(ct_runtime_text_ct_intern_len(NULL, 3) == NULL);
-    p = ct_runtime_text_ct_intern_len("ignored", 0);
-    q = ct_runtime_text_ct_intern("");
+    CHECK(ct_source_ct_intern_len("abc\0eef", 7) != p);
+    CHECK(ct_source_ct_intern_len("abc", -1) == NULL);
+    CHECK(ct_source_ct_intern_len(NULL, 3) == NULL);
+    p = ct_source_ct_intern_len("ignored", 0);
+    q = ct_source_ct_intern("");
     CHECK(p != NULL && p == q && p[0] == 0);
 
     /* S1: pointer stability across every grow the table needs (4096 rows force
@@ -130,14 +130,14 @@ int main(void)
     if (ptrs) {
         for (i = 0; i < MANY; i++) {
             snprintf(buf, sizeof buf, "name-%d", i);
-            ptrs[i] = (char *)ct_runtime_text_ct_intern(buf);
+            ptrs[i] = (char *)ct_source_ct_intern(buf);
             CHECK(ptrs[i] != NULL);
         }
         CHECK(ptrs[0] != NULL && strcmp(ptrs[0], "name-0") == 0);
         CHECK(ptrs[MANY - 1] != NULL && strcmp(ptrs[MANY - 1], "name-4095") == 0);
         for (i = MANY - 1; i >= 0; i--) {
             snprintf(buf, sizeof buf, "name-%d", i);
-            p = ct_runtime_text_ct_intern(buf);
+            p = ct_source_ct_intern(buf);
             CHECK(p == ptrs[i]);
             if (p != ptrs[i]) break;
         }
@@ -152,14 +152,14 @@ int main(void)
     if (big) {
         memset(big, 'a', (size_t)LIMIT + 1);
         big[LIMIT + 1] = 0;
-        CHECK(ct_runtime_text_ct_intern(big) == NULL);
-        CHECK(ct_runtime_text_ct_intern_len(big, LIMIT + 1) == NULL);
+        CHECK(ct_source_ct_intern(big) == NULL);
+        CHECK(ct_source_ct_intern_len(big, LIMIT + 1) == NULL);
         big[LIMIT] = 0;
-        p = ct_runtime_text_ct_intern(big);
+        p = ct_source_ct_intern(big);
         CHECK(p != NULL && strlen(p) == (size_t)LIMIT);
-        CHECK(ct_runtime_text_ct_intern_len(big, LIMIT) == p);
+        CHECK(ct_source_ct_intern_len(big, LIMIT) == p);
         big[LIMIT - 1] = 'b';
-        q = ct_runtime_text_ct_intern(big);
+        q = ct_source_ct_intern(big);
         CHECK(q != NULL && q != p);
         CHECK(q != NULL && q[LIMIT - 1] == 'b');
         free(big);
@@ -171,27 +171,27 @@ int main(void)
         char m[201];
         memset(m, 'm', 200);
         m[200] = 0;
-        p = ct_runtime_text_ct_internf("%s", m);
+        p = ct_source_ct_internf("%s", m);
         CHECK(p != NULL && strlen(p) == 200);
-        CHECK(p == ct_runtime_text_ct_intern(m));
-        p = ct_runtime_text_ct_internf("%s/%d", "alpha", 3);
+        CHECK(p == ct_source_ct_intern(m));
+        p = ct_source_ct_internf("%s/%d", "alpha", 3);
         CHECK(p != NULL && strcmp(p, "alpha/3") == 0);
-        CHECK(p == ct_runtime_text_ct_intern("alpha/3"));
+        CHECK(p == ct_source_ct_intern("alpha/3"));
     }
     /* S2: exactly TEXT_LIMIT is kept; one byte more is refused, not cut. The
        width form avoids a second 64 KiB source buffer. */
-    p = ct_runtime_text_ct_internf("%065536d", 1);
+    p = ct_source_ct_internf("%065536d", 1);
     CHECK(p != NULL && strlen(p) == (size_t)LIMIT);
-    CHECK(ct_runtime_text_ct_internf("%065537d", 1) == NULL);
-    CHECK(ct_runtime_text_ct_internf(0) == NULL);
+    CHECK(ct_source_ct_internf("%065537d", 1) == NULL);
+    CHECK(ct_source_ct_internf(0) == NULL);
 
     /* The pool can be reset and used again; a second reset is a no-op. */
-    ct_runtime_text_ct_intern_reset();
-    a = ct_runtime_text_ct_intern("alpha");
-    b = ct_runtime_text_ct_intern("alpha");
+    ct_source_ct_intern_reset();
+    a = ct_source_ct_intern("alpha");
+    b = ct_source_ct_intern("alpha");
     CHECK(a != NULL && a == b && strcmp(a, "alpha") == 0);
-    ct_runtime_text_ct_intern_reset();
-    ct_runtime_text_ct_intern_reset();
+    ct_source_ct_intern_reset();
+    ct_source_ct_intern_reset();
 
     printf("intern: %d failed\n", failed);
     return failed ? 1 : 0;

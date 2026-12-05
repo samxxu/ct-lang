@@ -283,7 +283,7 @@ def scan(root):
 
 
 def subsystem_of(path):
-    """`backend::emit`, `frontend::parse`, `tool::pkg`, ... -- the unit's own
+    """`emit`, `grammar`, `pkg`, ... -- the unit's own
     namespace directory, not the tree name."""
     rel = path.split("selfhost/ct-ast/")[-1]
     parts = rel.split("/")

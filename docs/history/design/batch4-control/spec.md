@@ -18,10 +18,10 @@ ct-ast 实编实测（`/tmp/b3/ct-ast`，逐构造微探针）：
 
 两条报错的**机制**都不是「不认识关键字」——`switch` / `do` 都是普通标识符，寄存器里没有保留字表：
 
-- `switch (x)` 被 [parse_stmt](../../../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L221-L425) 的兜底路径当成**函数调用**解析成功，随后 `{` 撞上 `expect(";")` → `unexpected token`；
-- `do` 走同一兜底路径进入表达式解析，[parse_primary](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1035-L1040) 按「未声明变量」报错，且诊断在 `lex_next()` 之后，列号指到下一个 token。
+- `switch (x)` 被 [parse_stmt](../../../../selfhost/ct-ast/grammar/Stmt.h.ct#L221-L425) 的兜底路径当成**函数调用**解析成功，随后 `{` 撞上 `expect(";")` → `unexpected token`；
+- `do` 走同一兜底路径进入表达式解析，[parse_primary](../../../../selfhost/ct-ast/grammar/Expr.h.ct#L1035-L1040) 按「未声明变量」报错，且诊断在 `lex_next()` 之后，列号指到下一个 token。
 
-发射侧按节点 `kind` 分支（语句从 [N_BLOCK](../../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L915-L921) 起，`N_BREAK` / `N_CONT` 在 959/964，`N_IF` / `N_WHILE` / `N_FOR` 在 1048–1068），所以新语句必须同时进解析与发射两侧。
+发射侧按节点 `kind` 分支（语句从 [N_BLOCK](../../../../selfhost/ct-ast/emit/Emitter.h.ct#L915-L921) 起，`N_BREAK` / `N_CONT` 在 959/964，`N_IF` / `N_WHILE` / `N_FOR` 在 1048–1068），所以新语句必须同时进解析与发射两侧。
 
 ## 2. 范围
 

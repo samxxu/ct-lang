@@ -29,7 +29,7 @@
 
 仓内代码没有任何 `std::arena` 引用：`selfhost` 的 `import std::` 为 0 条，
 `std::arena` 在 `.ct/.h.ct/.m.ct` 中为 0 处；selfhost 用的是仓内
-`runtime::arena::Arena`（[Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)）。
+`runtime::arena::Arena`（[Arena.h.ct](../../selfhost/ct-ast/ast/Arena.h.ct)）。
 因此矛盾只在文档层，不在实现层。
 
 ## 期望

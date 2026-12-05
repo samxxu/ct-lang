@@ -32,7 +32,7 @@ sh33-autodrop-return-no-inject.md                      已修（2026-11-01）：
 | SH-25 | `Parser.h.ct` 别名复制补 `fields[].dims`；`typedef struct Tag { struct Inner items[2]; } Alias;` 编译并运行通过 |
 | SH-26 | `Stmt.h.ct:1434` 补 `tt[0] = 0;`、`TypeCheck.h.ct:135` 补空类型早退；`*p = 1;` 正常 |
 | SH-27 | `struct_def_ahead` 恢复 `line`/`tokline`/`tokstart`/`lstart`；重复成员报在 `:4:1` |
-| SH-28 | `parse_branch` 合成块并 `autodrop_append`（[:946-975](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L946-L975)）；探针 `test/ast/60_branch_autodrop` |
+| SH-28 | `parse_branch` 合成块并 `autodrop_append`（[:946-975](../../selfhost/ct-ast/grammar/Stmt.h.ct#L946-L975)）；探针 `test/ast/60_branch_autodrop` |
 | SH-29 | `register_field` 两处越界改为 `too many fields in a record`；第 65 个字段实测报错 |
 | SH-30 | `emit_unit` / `write_unit_header` 抽出 `*_body`，失败也 `fclose`；`Module.h.ct` 失败时 `remove()` 半截 `.h` |
 | SH-31 | `emit_cond` 合并为单一 `N_BIN` 分支，`B_AND`/`B_OR`/`B_XOR` 可达 |

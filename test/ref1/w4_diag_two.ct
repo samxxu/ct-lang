@@ -6,8 +6,8 @@
    (`ct_*` wrappers) stays untouched by a session call.
 
    The session handle is opaque: only `diag_session_*` reads or writes it. */
-import tool::diag::Diag;
-import runtime::text::Pos;
+import diag::Diag;
+import source::Pos;
 
 static int one(void)
 {
@@ -16,8 +16,8 @@ static int one(void)
     struct Pos p;
     int bad = 0;
 
-    a = tool::diag::diag_session_new();
-    b = tool::diag::diag_session_new();
+    a = diag::diag_session_new();
+    b = diag::diag_session_new();
     if (!a || !b) {
         printf("w4_diag: session allocation failed\n");
         return 1;
@@ -26,25 +26,25 @@ static int one(void)
         printf("w4_diag: the two sessions alias\n");
         return 1;
     }
-    p = runtime::text::pos_new(1, 1);
+    p = source::pos_new(1, 1);
     /* two errors in A, one in B; the fixture's stderr is not compared */
-    tool::diag::diag_session_sem_error(a, p, "first", "a.ct");
-    tool::diag::diag_session_sem_error(a, p, "second", "a.ct");
-    tool::diag::diag_session_sem_error(b, p, "only", "b.ct");
-    if (tool::diag::diag_session_nsem(a) != 2) bad++;
-    if (tool::diag::diag_session_nsem(b) != 1) bad++;
+    diag::diag_session_sem_error(a, p, "first", "a.ct");
+    diag::diag_session_sem_error(a, p, "second", "a.ct");
+    diag::diag_session_sem_error(b, p, "only", "b.ct");
+    if (diag::diag_session_nsem(a) != 2) bad++;
+    if (diag::diag_session_nsem(b) != 1) bad++;
     /* the default (ct_*) session is not a third alias of a or b */
-    if (tool::diag::ct_diag_nsem() != 0) bad++;
+    if (diag::ct_diag_nsem() != 0) bad++;
     /* resetting A clears A only */
-    tool::diag::diag_session_reset(a);
-    if (tool::diag::diag_session_nsem(a) != 0) bad++;
-    if (tool::diag::diag_session_nsem(b) != 1) bad++;
+    diag::diag_session_reset(a);
+    if (diag::diag_session_nsem(a) != 0) bad++;
+    if (diag::diag_session_nsem(b) != 1) bad++;
     /* a warning recorded in B is B's, not A's */
-    tool::diag::diag_session_sem_error(b, p, "third", "b.ct");
-    if (tool::diag::diag_session_nsem(b) != 2) bad++;
-    if (tool::diag::diag_session_nsem(a) != 0) bad++;
-    tool::diag::diag_session_free(a);
-    tool::diag::diag_session_free(b);
+    diag::diag_session_sem_error(b, p, "third", "b.ct");
+    if (diag::diag_session_nsem(b) != 2) bad++;
+    if (diag::diag_session_nsem(a) != 0) bad++;
+    diag::diag_session_free(a);
+    diag::diag_session_free(b);
     return bad;
 }
 

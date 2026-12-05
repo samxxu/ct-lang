@@ -1,0 +1,2230 @@
+/*
+ * EmitShell.h.ct - the .c/.h shell writers (v1-PH-2 S8 shell LModule-ization).
+ *
+ * The per-unit body writer (`emit_unit_body`), the header writer
+ * (`write_unit_header` / `write_unit_header_body`) and the instance / ADT /
+ * Box glue they place moved out of `Emitter.h.ct` here. The host keeps only the
+ * program entry, the `EmitOps` methods and the `ct_emit_*` bindings; the shell
+ * reads the writer identity (`LModulePlan.shell_u` / `shell_header`) and the
+ * built-in include list from the plan instead of unit-scope host globals.
+ *
+ * Bodies are byte-identical to the ones `Emitter.h.ct` held; the `Emitter`
+ * type and the `EmitShell` declaration live in EmitterCore.h.ct, so this unit
+ * imports Core and the sibling emit units, and the import graph stays acyclic.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+import symbols::SymbolsTypeText;
+import emit::Init;
+import lex::Lexer;
+import program::MapTable::Call as Call;
+import program::MapTable::MapBind as MapBind;
+import program::MapTable;
+import program::Unit;
+import grammar::Expr;
+import grammar::ExprTypeText;
+import symbols::Symbols::Field as Field;
+import symbols::Symbols::MethodSig as MethodSig;
+import symbols::Symbols::Closure as Closure;
+import symbols::Symbols::StructTmpl as StructTmpl;
+import symbols::Symbols::StructInst as StructInst;
+import symbols::Symbols::StructImpl as StructImpl;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import semantics::TypeCheck;
+import ast::Arena;
+import source::Intern;
+import emit::EmitterText;
+import emit::EmitterQuery;
+import emit::EmitterMapText;
+import emit::EmitterCore;
+import semantics::OwnershipPlanner;
+import source::Sh;
+import emit::EmitterTry;
+import emit::EmitInvariant;
+import emit::EmitHeader;
+import emit::EmitDecl;
+import lir::LModule;
+import lir::LModuleTypes::LModulePlan as LModulePlan;
+import lir::LModuleTypes::LSpellRow as LSpellRow;
+
+/* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct). */
+#define LPS_PP          1
+#define LPS_TYPE        3
+#define LPS_GLOBAL      4
+#define LPS_SASSERT     5
+#define LPS_FUNC        6
+#define LPS_DROP        7
+#define LPS_RAW         8
+#define LPS_INC         9
+#define LPS_PROTO       10
+#define LPS_INPROTO     11
+#define LPS_INST        12
+#define LPS_INSTPROTO   13
+#define LPS_INSTHELP    14
+#define LPS_IMPL        15
+#define LPS_BOXPROTO    16
+#define LPS_BOXHELP     17
+#define LPS_ADTLIFE     18
+#define LPS_STRPROTO    19
+#define LPS_GINIT       28
+#define LPS_STRLIT      30
+#define LINC_C_IO       0
+#define LINC_C_PRE      1
+#define LINC_C_POST     2
+#define LINC_H_PRE      3
+#define LINC_H_POST     4
+/* D-033 / Q-7: spelling row kinds (mirror of backend/lir/LModule.h.ct). */
+#define LSP_ADTDEF   3
+#define LSP_ADTVAR   4
+#define LSP_ADTFIELD 5
+#define LSP_MAPPL    6
+/* S8 shell rows: the row table is internal to LModule, so the shell reads it
+   through getters. */
+
+/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
+#define N_ENUM 45
+#define N_FUNC 3
+#define N_GLOBAL 22
+#define N_IMPL 33
+#define N_PP 2
+#define N_RAW_TEXT 58
+#define N_SASSERT 55
+#define N_STR 9
+#define N_STRUCT 20
+#define N_TYPEDEF 21
+#define N_UNION 48
+#define TEXT_LIMIT 65536
+
+import emit::EmitWriters;
+namespace emit;
+/* A stateless unit: the type exists only because a unit file is
+   named after its main type. Nothing instantiates it. */
+pub struct EmitShell {
+    int unused;
+}
+
+/* S8 emitter contract: built-in liveness is an input, not a decision. The
+   plan is filled by the module layer from the semantic dependency graph and
+   bound once per run; the emitter only reads `plan->live`. */
+pub struct LModulePlan *g_plan;
+/* PH-64 / P-7.2: the `slice` runtime helpers are emitted once, when the
+   parser reports the slice runtime was used. Bound by the module layer; the
+   shell only reads it. */
+pub int *g_slice_used;
+
+/* exported prototypes: a pub callee may be defined after its caller */
+pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *dst, const char *src, int depth);
+pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char *expr, int depth);
+pub int Box_type_owns(struct Emitter *self, const char *ctype, int depth);
+pub int elem_field_owns(struct Emitter *self, const char *elem);
+pub int elem_has_life(struct Emitter *self, const char *elem);
+pub int elem_has_protocol(struct Emitter *self, const char *elem);
+pub int elem_type_owns(struct Emitter *self, const char *ctype, int depth);
+pub int emit_Box_helpers(struct Emitter *self, int u);
+pub int emit_Box_protos(struct Emitter *self, int u);
+pub int emit_adt_life_defs(struct Emitter *self, int u);
+pub int emit_generic_defs(struct Emitter *self, int u);
+pub int emit_map_prologues(struct Emitter *e, int u);
+pub int emit_raw_text(struct Emitter *self, int n);
+pub void emit_slice_helpers(struct Emitter *self);
+pub int emit_string_literals(struct Emitter *self, int prog);
+pub int emit_struct_impls(struct Emitter *self, int u, int header);
+pub int emit_struct_insts(struct Emitter *self, int u, int header);
+pub int emit_unit_body(struct Emitter *self, int u);
+pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header);
+pub int impl_emit_one(struct Emitter *self, int ki, int ii);
+pub void impl_inst_bind(struct Emitter *self, int ki, int ii);
+pub int impl_method_shadowed(struct Emitter *self, int ki, int ii, const char *fname);
+pub int inst_emit_elem_helpers(struct Emitter *self, int ii);
+pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem);
+pub int inst_emit_elem_protos(struct Emitter *self, int ii);
+pub int inst_touched_by_unit(struct Emitter *self, int u, int ii);
+pub int inst_writes_helpers(struct Emitter *self, int u, int ii);
+pub void sync_alloc(struct Emitter *e);
+pub int write_unit_header_body(struct Emitter *self, int u, const char *guard);
+
+/* S8 shell finishing: the module layer owns the include block. One row per
+   printed line, `pos` picks the point in the product; "" is a blank line. */
+static int shell_inc_rows(struct Emitter *self, int u, int pos)
+{
+    int nr = lir::lmod_plan_row_count(), r;
+
+    for (r = 0; r < nr; r++) {
+        if (lir::lmod_plan_row_kind(r) != LPS_INC) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        if (lir::lmod_plan_row_aux(r) != pos) continue;
+        fprintf(self->env.out, "%s\n", lir::lmod_plan_row_text(r));
+    }
+    return 0;
+}
+
+impl EmitShell for Emitter {
+    int write_unit_header(int u)
+    {
+        if (self->modes.no_write) return 0;
+        emit::emit_life_proto_reset();
+        char *path;
+        char *guard;
+        FILE *f;
+        int rc;
+        (void)self;
+
+        self->gen.gprefix = self->view.units[u].nsprefix;
+        /* SH-120: the `String` unit's header would be `String.h`, which a
+           case-insensitive filesystem resolves for every `#include
+           <string.h>` once the output directory is on the include path. The
+           C unit stays `String.c` (the acceptance name); only its header is
+           `String_.h`, so libc's `string.h` is always the real one. */
+        {
+            const char *hb = strcmp(self->view.units[u].base, "String") == 0
+                             ? "String_" : self->view.units[u].base;
+            path = source::ct_scratch_fmt("%s/%s.h", *self->abi.outdir, hb);
+            if (header_guard(self, hb, &guard) != 0) return -1;
+        }
+        f = source::ct_product_open(path, "w");
+        if (!f) return self->fail("cannot write the header (a symbolic link or non-regular file is in the way)");
+        self->env.out = f;
+        self->env.path = self->view.units[u].path;
+        /* LANG-51: the writer classifies opaque / complete types against the
+           unit being written (the .c path sets this in `emit_unit`). */
+        self->view.cur_unit = u;
+        rc = write_unit_header_body(self, u, guard);
+        if (fclose(f) != 0 && rc == 0) rc = self->fail("cannot write the header");
+        return rc;
+    }
+}
+
+
+pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *dst, const char *src, int depth)
+{
+    const char *base;
+    const char *b;
+    char *nd = 0;
+    char *ns = 0;
+    int ndcap = 0, nscap = 0;
+    int si, fi;
+
+    if (!ctype || !ctype[0] || depth > 16) return 0;
+    if (strchr(ctype, '*')) {
+        fprintf(self->env.out, "    *(%s) = *(%s);\n", dst, src);
+        return 0;
+    }
+    b = ctype;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0) {
+        fprintf(self->env.out, "    *(%s) = *(%s);\n", dst, src);
+        return 0;
+    }
+    base = semantics::base_type_text(b);
+    if (!base) return 0;
+    if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
+        fprintf(self->env.out, "    *(%s) = *(%s);\n", dst, src);
+        fprintf(self->env.out,
+                "    if ((*(%s)).ptr != 0) {\n"
+                "        struct ct_str_hdr *_ct_h = (struct ct_str_hdr *)"
+                "((char *)(*(%s)).ptr - sizeof(struct ct_str_hdr));\n"
+                "        if (_ct_h->refs >= 0) _ct_h->refs = _ct_h->refs + 1;\n"
+                "    }\n", src, src);
+        return 0;
+    }
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0
+        || inst_is_builtin_Box(base)) {
+        fprintf(self->env.out, "    *(%s) = %s_retain(%s);\n", dst, ct_export_name(base), src);
+        return 0;
+    }
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) {
+        fprintf(self->env.out, "    *(%s) = *(%s);\n", dst, src);
+        return 0;
+    }
+    fprintf(self->env.out, "    *(%s) = *(%s);\n", dst, src);
+    /* S1a-0 C2p-8: both nested field expressions are generated text whose
+       length follows the payload depth, so they grow instead of being cut. */
+    if (source::ct_text_init(&nd, &ndcap, 64) != 0) return -1;
+    if (source::ct_text_init(&ns, &nscap, 64) != 0) {
+        source::ct_text_free(&nd, &ndcap);
+        return -1;
+    }
+    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
+        const char *dims = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims;
+        const char *fn = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->name;
+        int rc;
+        if (dims[0]) continue;          /* arrays are the explicit Drop body's */
+        if (!Box_type_owns(self, ft, depth + 1)) continue;
+        if (source::ct_text_reset(&nd, &ndcap, 64) != 0
+            || source::ct_text_printf(&nd, &ndcap, "&((%s)->%s)", dst, fn) != 0
+            || source::ct_text_reset(&ns, &nscap, 64) != 0
+            || source::ct_text_printf(&ns, &nscap, "&((%s)->%s)", src, fn) != 0) {
+            source::ct_text_free(&nd, &ndcap);
+            source::ct_text_free(&ns, &nscap);
+            return -1;
+        }
+        rc = Box_emit_copy_at(self, ft, nd, ns, depth + 1);
+        if (rc != 0) {
+            source::ct_text_free(&nd, &ndcap);
+            source::ct_text_free(&ns, &nscap);
+            return -1;
+        }
+    }
+    source::ct_text_free(&nd, &ndcap);
+    source::ct_text_free(&ns, &nscap);
+    return 0;
+}
+
+/* Release the payload field at `expr` (a pointer expression of type T *). */
+pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char *expr, int depth)
+{
+    const char *base;
+    const char *b;
+    char *at = 0;
+    int acap = 0;
+    int si, fi;
+
+    if (!Box_type_owns(self, ctype, depth) || depth > 16) return 0;
+    b = ctype;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    base = semantics::base_type_text(b);
+    if (!base) return 0;
+    if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
+        fprintf(self->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
+        return 0;
+    }
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0
+        || inst_is_builtin_Box(base)) {
+        fprintf(self->env.out, "    %s_release(%s);\n", ct_export_name(base), expr);
+        return 0;
+    }
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) return 0;
+    if (!symbols::sym_adt_struct_at(self->env.sym, si)->is_inst && symbols::sym_adt_struct_at(self->env.sym, si)->has_drop_impl) {
+        fprintf(self->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
+        return 0;
+    }
+    /* S1a-0 C2p-8: the nested field expression is generated text whose depth
+       is the payload's, so it is built in a growable block, not a row. */
+    if (source::ct_text_init(&at, &acap, 64) != 0) return -1;
+    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
+        const char *dims = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims;
+        const char *fn = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->name;
+        if (dims[0]) {
+            /* one dimension of owning elements; a multi-dimensional array is
+               left to the explicit Drop body (the same rule the Drop glue
+               follows for pointer arrays). */
+            if (strchr(dims + 1, '[')) continue;
+            if (!Box_type_owns(self, ft, depth + 1)) continue;
+            fprintf(self->env.out,
+                    "    { int _ct_i; for (_ct_i = 0; _ct_i < "
+                    "(int)(sizeof((%s)->%s) / sizeof((%s)->%s[0])); _ct_i++)\n",
+                    expr, fn, expr, fn);
+            if (source::ct_text_reset(&at, &acap, 64) != 0
+                || source::ct_text_printf(&at, &acap, "&((%s)->%s[_ct_i])",
+                                            expr, fn) != 0) {
+                source::ct_text_free(&at, &acap);
+                return -1;
+            }
+            if (Box_emit_release_at(self, ft, at, depth + 1) != 0) {
+                source::ct_text_free(&at, &acap);
+                return -1;
+            }
+            fputs("    }\n", self->env.out);
+        } else if (Box_type_owns(self, ft, depth + 1)) {
+            if (source::ct_text_reset(&at, &acap, 64) != 0
+                || source::ct_text_printf(&at, &acap, "&((%s)->%s)",
+                                            expr, fn) != 0) {
+                source::ct_text_free(&at, &acap);
+                return -1;
+            }
+            if (Box_emit_release_at(self, ft, at, depth + 1) != 0) {
+                source::ct_text_free(&at, &acap);
+                return -1;
+            }
+        }
+    }
+    source::ct_text_free(&at, &acap);
+    return 0;
+}
+
+pub int Box_type_owns(struct Emitter *self, const char *ctype, int depth)
+{
+    const char *base;
+    const char *b;
+    int si, fi;
+
+    if (!ctype || !ctype[0] || depth > 16) return 0;
+    if (strchr(ctype, '*')) return 0;
+    b = ctype;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) return 0;
+    else if (strncmp(b, "enum ", 5) == 0) return 0;
+    base = semantics::base_type_text(b);
+    if (!base) return 0;
+    if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) return 1;
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0)
+        return 1;
+    if (inst_is_builtin_Box(base)) return 1;
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) return 0;
+    if (symbols::sym_adt_struct_at(self->env.sym, si)->is_inst) {
+        /* a user generic instance: judge its concrete fields */
+    } else if (symbols::sym_adt_struct_at(self->env.sym, si)->has_drop_impl) {
+        return 1;
+    }
+    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
+        const char *dims = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims;
+        if (dims[0]) {
+            if (Box_type_owns(self, ft, depth + 1)) return 1;
+        } else if (Box_type_owns(self, ft, depth + 1)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* LANG-36 S1: 1 when the by-value spelling stores at least one ownable leaf
+   directly -- an owning string handle, a by-value container, a `Box`, an
+   owning ADT, or a struct / generic instance whose own fields carry one.
+   Pointer fields never own, and an array field is left to the explicit Drop
+   body (the same rule the Drop glue follows). */
+pub int elem_type_owns(struct Emitter *self, const char *ctype, int depth)
+{
+    const char *base;
+    int si, fi, ai;
+
+    if (!ctype || !ctype[0] || depth > 16) return 0;
+    if (strchr(ctype, '*') || strchr(ctype, '[')) return 0;
+    if (symbols::ct_is_string_value_type(ctype)) return 1;
+    if (symbols::ct_is_container_type(ctype)) return 1;
+    ai = symbols::ct_adt_from_type(ctype);
+    if (ai >= 0) return semantics::adt_owns(own_host(), ai, depth);
+    base = ctype;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    if (inst_is_builtin_Box(base)) return 1;
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) return 0;
+    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
+        if (symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims[0]) continue;
+        if (elem_type_owns(self, ft, depth + 1)) return 1;
+    }
+    return 0;
+}
+
+/* LANG-36 S1: 1 when a by-value aggregate element states no retain / release
+   pair of its own but still carries owning fields, so the element glue has to
+   copy and release those fields field by field. */
+pub int elem_field_owns(struct Emitter *self, const char *elem)
+{
+    const char *base;
+
+    if (!elem || !elem[0]) return 0;
+    if (strchr(elem, '*') || strchr(elem, '[')) return 0;
+    if (symbols::ct_is_string_value_type(elem)) return 0;
+    if (symbols::ct_is_container_type(elem)) return 0;
+    if (symbols::ct_adt_from_type(elem) >= 0) return 0;
+    base = elem;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    if (inst_is_builtin_Box(base)) return 0;
+    return elem_type_owns(self, elem, 0);
+}
+
+/* 1 when the element type states its own `retain` / `release` pair (a
+   container instance, an owning ADT, `String` / `U16String`, or a struct /
+   instance with both methods). */
+pub int elem_has_protocol(struct Emitter *self, const char *elem)
+{
+    const char *base;
+    const char *want;
+    int inst, si, k, n, m, got_r, got_rel;
+    struct StructImpl *im;
+
+    if (symbols::ct_is_container_type(elem)) return 1;
+    /* LANG-29 S2 / B3: an ADT element carries the compiler-written
+       `T_retain` / `T_release` pair, so the container glue binds to it. */
+    {
+        int adi = symbols::ct_adt_from_type(elem);
+        if (adi >= 0) return semantics::adt_owns(own_host(), adi, 0);
+    }
+    if (strncmp(elem, "struct ", 7) != 0) return 0;
+    /* S1a-0 C2p-8: a view of the element spelling plus one interned prefix,
+       so a 2000-byte element type is not cut at a 160 row. */
+    base = elem + 7;
+    want = source::ct_internf("struct %s", base);
+    if (!want) return 0;
+    im = symbols::ct_impls(&n);
+    inst = symbols::ct_inst_find(base);
+    if (inst >= 0) {
+        got_r = 0;
+        got_rel = 0;
+        for (k = 0; im && k < n; k++) {
+            if (im[k].use[0]) continue;
+            if (!symbols::ct_impl_matches(k, inst)) continue;
+            for (m = (*ast::arena_node(self->env.arena, im[k].node)).a; m >= 0;
+                 m = (*ast::arena_node(self->env.arena, m)).next) {
+                if (strcmp((*ast::arena_node(self->env.arena, m)).text2, "release") == 0) got_rel = 1;
+                if (strcmp((*ast::arena_node(self->env.arena, m)).text2, "retain") == 0
+                    && (*ast::arena_node(self->env.arena, m)).text[0]) {
+                    const char *ret = elem_ret_ctype(inst, (*ast::arena_node(self->env.arena, m)).text);
+                    if (ret && strcmp(ret, want) == 0) got_r = 1;
+                }
+            }
+            if (got_r && got_rel) return 1;
+        }
+        return 0;
+    }
+    /* Plain struct: inherent impls are N_IMPL nodes in the arena (they are not
+       registered in the global ct_impls table, which only holds generic
+       impls). Walk the arena for N_IMPL nodes whose aux is this struct row. */
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) return 0;
+    got_r = 0;
+    got_rel = 0;
+    for (k = 0; k < ast::arena_nnode(self->env.arena); k++) {
+        if ((*ast::arena_node(self->env.arena, k)).kind != N_IMPL) continue;
+        if ((*ast::arena_node(self->env.arena, k)).aux != si) continue;
+        if ((*ast::arena_node(self->env.arena, k)).text2[0]) continue;  /* trait impl */
+        for (m = (*ast::arena_node(self->env.arena, k)).a; m >= 0;
+             m = (*ast::arena_node(self->env.arena, m)).next) {
+            if (strcmp((*ast::arena_node(self->env.arena, m)).text2, "release") == 0) got_rel = 1;
+            if (strcmp((*ast::arena_node(self->env.arena, m)).text2, "retain") == 0
+                && (*ast::arena_node(self->env.arena, m)).text[0]
+                && (strcmp((*ast::arena_node(self->env.arena, m)).text, base) == 0
+                    || strcmp((*ast::arena_node(self->env.arena, m)).text, want) == 0))
+                got_r = 1;
+        }
+        if (got_r && got_rel) return 1;
+    }
+    return 0;
+}
+
+/* LANG-36 S1: the element needs glue when it states its own pair or when its
+   owning fields must be copied / released field by field. */
+pub int elem_has_life(struct Emitter *self, const char *elem)
+{
+    if (elem_has_protocol(self, elem)) return 1;
+    return elem_field_owns(self, elem);
+}
+
+/* LANG-36 S1: emit one retain / release statement for the value behind the
+   pointer expression `expr` of type `ctype`. A type with its own pair goes
+   through that pair; a plain aggregate recurses into its owning fields. */
+static int elem_emit_life_at(struct Emitter *self, const char *ctype, const char *expr,
+                             int retain, int depth)
+{
+    const char *pfx;
+    const char *base;
+    char *at = 0;
+    int acap = 0;
+    int si, fi;
+
+    if (!ctype || !ctype[0] || depth > 16) return 0;
+    if (strchr(ctype, '*')) return 0;
+    pfx = semantics::sb_life_prefix_text(own_host(), ctype);
+    if (pfx) {
+        if (!retain && (strncmp(pfx, "Vec_", 4) == 0 || strncmp(pfx, "Map_", 4) == 0))
+            fprintf(self->env.out, "    if ((%s)->h != 0) (void)%s_release(%s);\n",
+                    expr, ct_export_name(pfx), expr);
+        else
+            fprintf(self->env.out, "    (void)%s_%s(%s);\n", ct_export_name(pfx),
+                    retain ? "retain" : "release", expr);
+        return 0;
+    }
+    base = ctype;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    if (elem_has_protocol(self, ctype)) {
+        fprintf(self->env.out, "    (void)%s_%s(%s);\n", ct_export_name(base),
+                retain ? "retain" : "release", expr);
+        return 0;
+    }
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) return 0;
+    if (source::ct_text_init(&at, &acap, 64) != 0) return -1;
+    for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+        const char *ft = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
+        const char *fn = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->name;
+        if (symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->dims[0]) continue;
+        if (!elem_type_owns(self, ft, depth + 1)) continue;
+        if (source::ct_text_reset(&at, &acap, 64) != 0
+            || source::ct_text_printf(&at, &acap, "&((%s)->%s)", expr, fn) != 0) {
+            source::ct_text_free(&at, &acap);
+            return -1;
+        }
+        if (elem_emit_life_at(self, ft, at, retain, depth + 1) != 0) {
+            source::ct_text_free(&at, &acap);
+            return -1;
+        }
+    }
+    source::ct_text_free(&at, &acap);
+    return 0;
+}
+
+pub int emit_Box_helpers(struct Emitter *self, int u)
+{
+    int nr, r;
+    struct StructInst *ins;
+    int n;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins) return 0;
+    nr = lir::lmod_plan_row_count();
+    for (r = 0; r < nr; r++) {
+        int i;
+        const char *ctype;
+        if (lir::lmod_plan_row_kind(r) != LPS_BOXHELP) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        i = lir::lmod_plan_row_node(r);
+        if (i < 0 || i >= n) continue;
+        ctype = ins[i].ctype[0];
+        fprintf(self->env.out,
+                "static void __attribute__((unused)) %s__payload_release(%s *p) {\n",
+                ins[i].name, ctype);
+        if (!Box_type_owns(self, ctype, 0)) {
+            fputs("    (void)p;\n", self->env.out);
+        } else if (Box_emit_release_at(self, ctype, "p", 0) != 0) {
+            return -1;
+        }
+        fputs("}\n\n", self->env.out);
+        fprintf(self->env.out,
+                "static __attribute__((unused)) struct %s %s__new(%s *v) {\n",
+                ins[i].name, ins[i].name, ctype);
+        fputs("    struct ct_Box_hdr *h;\n", self->env.out);
+        fprintf(self->env.out, "    struct %s b;\n", ins[i].name);
+        fputs("    size_t off;\n", self->env.out);
+        fprintf(self->env.out,
+                "    off = ((sizeof(struct ct_Box_hdr) + _Alignof(%s) - 1)"
+                " / _Alignof(%s)) * _Alignof(%s);\n", ctype, ctype, ctype);
+        fputs("    h = (struct ct_Box_hdr *)malloc(off + sizeof(*v));\n"
+              "    if (h == 0) abort();\n"
+              "    h->refs = 1;\n"
+              "    h->aux = 0;\n"
+              "    b.h = h;\n", self->env.out);
+        fprintf(self->env.out, "    b.ptr = (%s *)((char *)h + off);\n", ctype);
+        fputs("    *b.ptr = *v;\n"
+              "    return b;\n"
+              "}\n\n", self->env.out);
+        fprintf(self->env.out,
+                "static __attribute__((unused)) struct %s %s__copy(%s *v) {\n",
+                ins[i].name, ins[i].name, ctype);
+        fputs("    struct ct_Box_hdr *h;\n", self->env.out);
+        fprintf(self->env.out, "    struct %s b;\n", ins[i].name);
+        fputs("    size_t off;\n", self->env.out);
+        fprintf(self->env.out,
+                "    off = ((sizeof(struct ct_Box_hdr) + _Alignof(%s) - 1)"
+                " / _Alignof(%s)) * _Alignof(%s);\n", ctype, ctype, ctype);
+        fputs("    h = (struct ct_Box_hdr *)malloc(off + sizeof(*v));\n"
+              "    if (h == 0) abort();\n"
+              "    h->refs = 1;\n"
+              "    h->aux = 0;\n"
+              "    b.h = h;\n", self->env.out);
+        fprintf(self->env.out, "    b.ptr = (%s *)((char *)h + off);\n", ctype);
+        if (Box_emit_copy_at(self, ctype, "b.ptr", "v", 0) != 0) return -1;
+        fputs("    return b;\n"
+              "}\n\n", self->env.out);
+    }
+    return 0;
+}
+
+pub int emit_Box_protos(struct Emitter *self, int u)
+{
+    int nr, r, n;
+    struct StructInst *ins;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins) return 0;
+    nr = lir::lmod_plan_row_count();
+    for (r = 0; r < nr; r++) {
+        int i;
+        if (lir::lmod_plan_row_kind(r) != LPS_BOXPROTO) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        i = lir::lmod_plan_row_node(r);
+        if (i < 0 || i >= n) continue;
+        fprintf(self->env.out,
+                "static __attribute__((unused)) struct %s %s__new(%s *);\n",
+                ins[i].name, ins[i].name, ins[i].ctype[0]);
+        fprintf(self->env.out,
+                "static __attribute__((unused)) struct %s %s__copy(%s *);\n",
+                ins[i].name, ins[i].name, ins[i].ctype[0]);
+        fprintf(self->env.out,
+                "static void __attribute__((unused)) %s__payload_release(%s *);\n",
+                ins[i].name, ins[i].ctype[0]);
+    }
+    return 0;
+}
+
+pub int emit_adt_life_defs(struct Emitter *self, int u)
+{
+    int nrow = lir::lmod_plan_row_count();
+    int nr = lir::lmod_spell_count(), sr, r, j, f;
+
+    /* D-033 / Q-7: the module layer spelled every retain / release body as
+       LSP_ADTDEF -> LSP_ADTVAR -> LSP_ADTFIELD rows; this writer only prints
+       them, in row order. The selection row names the ADT; a missing spelling
+       row is a hard error, never a symbol-table fallback. */
+    for (sr = 0; sr < nrow; sr++) {
+        struct LSpellRow *d;
+        int adi, def = -1;
+        if (lir::lmod_plan_row_kind(sr) != LPS_ADTLIFE) continue;
+        if (lir::lmod_plan_row_unit(sr) != u) continue;
+        adi = lir::lmod_plan_row_node(sr);
+        for (r = 0; r < nr; r++) {
+            struct LSpellRow *c = lir::lmod_spell_row(r);
+            if (!c || c->kind != LSP_ADTDEF || c->unit != u) continue;
+            if (c->node != adi) continue;
+            def = r;
+            break;
+        }
+        if (def < 0) return self->fail("cannot spell the ADT lifecycle");
+        d = lir::lmod_spell_row(def);
+        r = def;
+        if (d->a)
+            fprintf(self->env.out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n",
+                    d->t1, ct_export_name(d->t1), d->t1);
+        else
+            fprintf(self->env.out, "struct %s %s_retain(struct %s *self) {\n",
+                    d->t1, ct_export_name(d->t1), d->t1);
+        for (j = 0; j < nr; j++) {
+            struct LSpellRow *vr = lir::lmod_spell_row(j);
+            if (!vr || vr->kind != LSP_ADTVAR || vr->parent != r) continue;
+            fprintf(self->env.out, "    if (self->tag == %d) {\n", vr->a);
+            for (f = 0; f < nr; f++) {
+                struct LSpellRow *fr = lir::lmod_spell_row(f);
+                if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
+                fprintf(self->env.out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n",
+                        vr->t1, fr->t1, ct_export_name(fr->t2), vr->t1, fr->t1);
+            }
+            fputs("    }\n", self->env.out);
+        }
+        fputs("    return *self;\n}\n\n", self->env.out);
+        if (d->a)
+            fprintf(self->env.out, "static __attribute__((unused)) void %s_release(struct %s *self) {\n",
+                    ct_export_name(d->t1), d->t1);
+        else
+            fprintf(self->env.out, "void %s_release(struct %s *self) {\n",
+                    ct_export_name(d->t1), d->t1);
+        fputs("    if (self == 0) return;\n", self->env.out);
+        for (j = 0; j < nr; j++) {
+            struct LSpellRow *vr = lir::lmod_spell_row(j);
+            if (!vr || vr->kind != LSP_ADTVAR || vr->parent != r) continue;
+            fprintf(self->env.out, "    if (self->tag == %d) {\n", vr->a);
+            for (f = 0; f < nr; f++) {
+                struct LSpellRow *fr = lir::lmod_spell_row(f);
+                if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
+                if (fr->b)
+                    fprintf(self->env.out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n",
+                            vr->t1, fr->t1, ct_export_name(fr->t2), vr->t1, fr->t1);
+                else
+                    fprintf(self->env.out, "        %s_release(&self->u.%s.%s);\n",
+                            ct_export_name(fr->t2), vr->t1, fr->t1);
+            }
+            fputs("    }\n", self->env.out);
+        }
+        fputs("}\n\n", self->env.out);
+    }
+    return 0;
+}
+
+pub int emit_generic_defs(struct Emitter *self, int u)
+{
+    int i, t;
+    int nr = lir::lmod_plan_row_count(), r;
+    /* S8 closeout: which generic instances a product defines is a row. */
+    for (r = 0; r < nr; r++) {
+        if (lir::lmod_plan_row_kind(r) != LPS_GINIT) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        i = lir::lmod_plan_row_node(r);
+        t = symbols::sym_fn_at(self->env.sym, symbols::sym_fns_of(self->env.sym)->ginsts[i].func)->body;
+        if (t < 0) continue;
+        self->gen.gtparam = symbols::ct_text_rows_reserve(self->gen.gtparam, self->gen.gtcap,
+                                                            1, &self->gen.gtcap);
+        self->gen.gtarg = symbols::ct_text_rows_reserve(self->gen.gtarg, self->gen.gtacap,
+                                                          1, &self->gen.gtacap);
+        if (!self->gen.gtparam || self->gen.gtcap < 1 || !self->gen.gtarg || self->gen.gtacap < 1)
+            return self->fail("out of memory");
+        /* S1a-0 C2p-6: `Func.tparam` / `GenericInst.targ` are pool texts, so
+           the row is a reference and the whole 2000-byte argument survives. */
+        self->gen.gtparam[0] = symbols::sym_fn_at(self->env.sym, symbols::sym_fns_of(self->env.sym)->ginsts[i].func)->tparam;
+        self->gen.gtarg[0] = symbols::sym_fns_of(self->env.sym)->ginsts[i].targ;
+        self->gen.gtntparam = 1;
+        self->gen.gtname = source::ct_intern(symbols::sym_fns_of(self->env.sym)->ginsts[i].cname);
+        if (!self->gen.gtname) return self->fail("out of memory");
+        if (emit_node(self, t, 0) != 0) {
+            self->gen.gtntparam = 0;
+            self->gen.gtname = "";
+            return -1;
+        }
+        self->gen.gtntparam = 0;
+        self->gen.gtname = "";
+    }
+    return 0;
+}
+
+/* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
+pub int emit_map_prologues(struct Emitter *e, int u)
+{
+    int nr = lir::lmod_spell_count(), r, any = 0;
+
+    /* D-033 / Q-7: the module layer selected the mapping units, applied the
+       shadow / I/O filters and deduped the lines; print the final rows. The
+       trailing blank line stays a property of "did this unit print any row". */
+    for (r = 0; r < nr; r++) {
+        struct LSpellRow *row = lir::lmod_spell_row(r);
+        if (!row || row->kind != LSP_MAPPL || row->unit != u) continue;
+        fprintf(e->env.out, "%s\n", row->t1);
+        any = 1;
+    }
+    if (any) fputs("\n", e->env.out);
+    return 0;
+}
+
+pub int emit_raw_text(struct Emitter *self, int n)
+{
+    const char *text;
+    int i;
+    int nl = 0;
+
+    text = ast::arena_str_at(self->env.arena, (int)(*ast::arena_node(self->env.arena, n)).num);
+    for (i = 0; text[i]; i++)
+        if (text[i] == '\n') nl++;
+    /* LANG-53 S3: copied C is opaque to the trim; bracket it as a root so a
+       private-looking helper inside a raw block is never pruned. */
+    if (self->view.user_trim) fputs("/*@ct-keep*/\n", self->env.out);
+    fputs(text, self->env.out);
+    if (i > 0 && text[i - 1] != '\n') fputc('\n', self->env.out);
+    if (self->view.user_trim) fputs("/*@ct-endkeep*/\n", self->env.out);
+    if ((*self->modes.line_mode))
+        fprintf(self->env.out, "#line %d \"%s\"\n", (*ast::arena_node(self->env.arena, n)).line + nl + 2, self->env.path);
+    return 0;
+}
+
+/* CQ-8 (SH-132): has this preprocessor line already been printed for the
+   current product? The slice helpers need <stdio.h> / <stdlib.h>, but the
+   driver's io mask or a unit prologue may have emitted them already. */
+static int emit_line_seen(struct Emitter *self, const char *line)
+{
+    int nr = lir::lmod_plan_row_count(), r;
+
+    for (r = 0; r < nr; r++)
+        if (lir::lmod_plan_row_kind(r) == LPS_PP
+            && lir::lmod_plan_row_unit(r) == self->view.cur_unit
+            && strcmp(lir::lmod_plan_row_text(r), line) == 0)
+            return 1;
+    return 0;
+}
+
+pub void emit_slice_helpers(struct Emitter *self)
+{
+    if (!(self->modes.io_mask & 1) && !emit_line_seen(self, "#include <stdio.h>"))
+        fputs("#include <stdio.h>\n", self->env.out);
+    if (!emit_line_seen(self, "#include <stdlib.h>"))
+        fputs("#include <stdlib.h>\n", self->env.out);
+    fputs("struct _ct_slice { void *ptr; int len; };\n", self->env.out);
+    fputs("static void __attribute__((unused)) _ct_slice_check(struct _ct_slice *s, int i) {\n"
+          "    if (i < 0 || i >= s->len) {\n"
+          "        fprintf(stderr, \"ct: slice index %d out of bounds (length %d)\\n\", i, s->len);\n"
+          "        exit(1);\n"
+          "    }\n"
+          "}\n"
+          "__attribute__((unused)) static void *_ct_slice_at(struct _ct_slice *s, int i, unsigned long esz) {\n"
+          "    _ct_slice_check(s, i);\n"
+          "    return (char *)s->ptr + (unsigned long)i * esz;\n"
+          "}\n"
+          "__attribute__((unused)) static void *_ct_slice_get(struct _ct_slice s, int i, unsigned long esz) {\n"
+          "    if (i < 0 || i >= s.len) return 0;\n"
+          "    return (char *)s.ptr + (unsigned long)i * esz;\n"
+          "}\n"
+          "__attribute__((unused)) static struct _ct_slice _ct_slice_range(void *p, int len, int lo, int hi, unsigned long esz, const char *where) {\n"
+          "    struct _ct_slice s;\n"
+          "    if (lo < 0 || hi < lo || hi > len) {\n"
+          "        fprintf(stderr, \"%s: slice construction out of bounds: [%d,%d) for length %d\\n\", where, lo, hi, len);\n"
+          "        exit(1);\n"
+          "    }\n"
+          "    s.ptr = (char *)p + (unsigned long)lo * esz;\n"
+          "    s.len = hi - lo;\n"
+          "    return s;\n"
+          "}\n\n", self->env.out);
+}
+
+pub int emit_string_literals(struct Emitter *self, int prog)
+{
+    int nr = lir::lmod_plan_row_count(), r, any = 0;
+    int u = lir::lmod_plan_shell_u();
+    (void)prog;
+
+    /* S8 closeout: the literal table is a module-selected row set. */
+    for (r = 0; r < nr; r++) {
+        int n;
+        const char *lit;
+        if (lir::lmod_plan_row_kind(r) != LPS_STRLIT) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        n = lir::lmod_plan_row_node(r);
+        lit = ast::arena_str_at(self->env.arena, (int)(*ast::arena_node(self->env.arena, n)).num);
+        if (!any) fputs("\n/* PH-80: immortal String literal headers */\n", self->env.out);
+        fprintf(self->env.out,
+                "static struct { struct ct_str_hdr h; char d[sizeof(%s)]; }"
+                " ct_str_lit_%d __attribute__((unused)) = { { -1, 0 }, %s };\n",
+                lit, n, lit);
+        any = 1;
+    }
+    if (any) fputs("\n", self->env.out);
+    return 0;
+}
+
+pub int emit_struct_impls(struct Emitter *self, int u, int header)
+{
+    int nr = lir::lmod_plan_row_count(), r;
+
+    if (!header) {
+        /* the compile-mode String entry declarations (module-selected) */
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_kind(r) != LPS_STRPROTO) continue;
+            if (lir::lmod_plan_row_unit(r) != u) continue;
+            if (lir::lmod_plan_row_aux(r) != 1) continue;
+            fputs(lir::lmod_plan_row_text(r), self->env.out);
+        }
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_kind(r) != LPS_INSTPROTO) continue;
+            if (lir::lmod_plan_row_unit(r) != u) continue;
+            if (inst_emit_elem_protos(self,
+                                      lir::lmod_plan_row_node(r)) != 0)
+                return -1;
+        }
+    }
+    for (r = 0; r < nr; r++) {
+        int ki, ii;
+        if (lir::lmod_plan_row_kind(r) != LPS_IMPL) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        if (lir::lmod_plan_row_hdr(r) != header) continue;
+        ki = lir::lmod_plan_row_node(r);
+        ii = lir::lmod_plan_row_aux(r);
+        if (header) {
+            /* the pub template's exported method prototypes */
+            {
+                int m, nimpls;
+                struct StructImpl *im = symbols::ct_impls(&nimpls);
+                if (!im || ki < 0 || ki >= nimpls) continue;
+                for (m = (*ast::arena_node(self->env.arena, im[ki].node)).a; m >= 0;
+                     m = (*ast::arena_node(self->env.arena, m)).next)
+                    if (impl_emit_method(self, ki, ii, m, 1) != 0) return -1;
+            }
+        } else if (impl_emit_one(self, ki, ii) != 0) {
+            return -1;
+        }
+    }
+    if (!header) {
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_kind(r) != LPS_INSTHELP) continue;
+            if (lir::lmod_plan_row_unit(r) != u) continue;
+            if (inst_emit_elem_helpers(self,
+                                       lir::lmod_plan_row_node(r)) != 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+pub int emit_struct_insts(struct Emitter *self, int u, int header)
+{
+    int nr = lir::lmod_plan_row_count(), r;
+
+    for (r = 0; r < nr; r++) {
+        if (lir::lmod_plan_row_kind(r) != LPS_INST) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        if (lir::lmod_plan_row_hdr(r) != header) continue;
+        if (inst_emit_one(self, lir::lmod_plan_row_node(r)) != 0)
+            return -1;
+    }
+    return 0;
+}
+
+pub int emit_unit_body(struct Emitter *self, int u)
+{
+    char banner_path[4096];
+    /* LANG-36 F3: no generic-instance binding crosses a unit boundary. The
+       method wrapper restores it after every body; this reset also covers an
+       emitter reused across units after an aborted run. */
+    self->gen.ginst = "";
+    self->gen.gtntparam = 0;
+    self->gen.cbody = 0;
+    /* LANG-29 S1 / B1: the type writer runs per unit; record which unit and
+       which product so the ADT payload pre-emission places each shell once. */
+    lir::lmod_plan_set_shell(u, 0);
+
+    /* SH-111: the same pre-emission assertion as compile mode, per unit. It
+       runs before the banner, so a refusal leaves no half-written product. */
+    if (self->invariant_check(self->view.units[u].prog) != 0) return -1;
+    source::ct_comment_text(source::ct_stable_path(self->env.path),
+                              banner_path, sizeof banner_path);
+    fprintf(self->env.out, "/* Generated by ct v%s from %s -- do not edit; change the .ct and re-run ct. */\n",
+            self->env.version, banner_path);
+    fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n",
+          self->env.out);
+    /* PH-66 R2: the headers the unit's own direct calls need, before anything
+       that may repeat them (the layer prologues below). S8 shell finishing:
+       the module layer selected both the I/O headers and the ADT `<stddef.h>`
+       row, so the writer only renders them. */
+    if (shell_inc_rows(self, u, LINC_C_IO) != 0) return -1;
+    if (shell_inc_rows(self, u, LINC_C_PRE) != 0) return -1;
+    /* PH-64: with --alloc the target's allocator is declared here, so the
+       mapped calls below have a prototype without pulling <stdlib.h>. */
+    if (self->alloc.alloc_map && self->alloc.alloc_map[0]) {
+        fprintf(self->env.out, "extern void *%s(__SIZE_TYPE__);\n", self->alloc.alloc_m);
+        fprintf(self->env.out, "extern void %s(void *);\n", self->alloc.alloc_f);
+    }
+    if (self->modes.runtime_checks && *self->modes.runtime_checks) {
+        fputs("#include <stdio.h>\n#include <stdlib.h>\n", self->env.out);
+        fputs("static void *__attribute__((unused)) _ct_vt_guard(void *vt, const char *file, int line, const char *method) {\n"
+              "    if (!vt) {\n"
+              "        fprintf(stderr, \"%s:%d: runtime check: null vtable in call to '%s'\\n\", file, line, method);\n"
+              "        abort();\n"
+              "    }\n"
+              "    return vt;\n"
+              "}\n\n",
+              self->env.out);
+    }
+    /* The imported `.m.ct` prologue leads the unit: the recipes call C
+       functions whose declarations (and macros) come from those lines. */
+    if (emit_map_prologues(self, u) != 0) return -1;
+    /* Only a `.h.ct` unit publishes a header, so only it includes one of
+       its own; an implementation unit's `.c` carries every declaration it
+       needs (the types are emitted below, no longer skipped as `pub`).
+       S8 shell finishing: the whole block (private guard, own header, deps,
+       layer headers, blank line) is one module-selected row sequence. */
+    if (shell_inc_rows(self, u, LINC_C_POST) != 0) return -1;
+    if ((*self->modes.line_mode)) fprintf(self->env.out, "#line 1 \"%s\"\n",
+                                        source::ct_stable_path(self->env.path));
+
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            const char *t;
+            if (lir::lmod_plan_row_kind(r) != LPS_PP
+                || lir::lmod_plan_row_unit(r) != u) continue;
+            t = lir::lmod_plan_row_text(r);
+            if ((self->modes.io_mask & 1)
+                && strcmp(t, "#include <stdio.h>") == 0) continue;
+            if ((self->modes.io_mask & 2)
+                && strcmp(t, "#include <wchar.h>") == 0) continue;
+            fprintf(self->env.out, "%s\n", t);
+        }
+    }
+    if (symbols::sym_fns_of(self->env.sym)->atomic_used) {
+        fputs(
+"/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
+"#define _Atomic(T) T\n"
+"static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n"
+"    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n"
+"    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n"
+"    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n"
+"                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n"
+"    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n"
+"    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n"
+"    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n"
+"                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n"
+"    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n"
+"    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n"
+"    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n"
+"                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n"
+"    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n"
+"    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n"
+"}\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n"
+"    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n"
+"                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
+"}\n"
+        , self->env.out);
+    }
+
+    if (g_slice_used && *g_slice_used) emit_slice_helpers(self);
+
+    if (emit_struct_fwd(self) != 0) return -1;
+    if (emit_trait_decls(self) != 0) return -1;
+    if (emit_vtable_fwd(self, self->view.units[u].prog) != 0) return -1;
+
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_unit(r) != u) continue;
+            if (lir::lmod_plan_row_kind(r) == LPS_RAW) {
+                if (emit_raw_text(self, lir::lmod_plan_row_node(r)) != 0) return -1;
+            } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE) {
+                /* a `pub` type of a `.h.ct` unit is published by its header;
+                   every other type is defined here. LANG-51: an opaque
+                   (mixed-visibility) exported type is only a tag in the
+                   header, so its full layout is defined here, in the one
+                   `.c` that owns it. */
+                if ((lir::lmod_plan_row_aux(r) & 1) && self->view.units[u].is_hdr) {
+                    int si_b = symbols::sym_adt_find_struct(
+                                   self->env.sym, (*ast::arena_node(self->env.arena, lir::lmod_plan_row_node(r))).text2);
+                    if (!(si_b >= 0
+                          && symbols::ct_struct_mixed_vis(self->env.sym, si_b)))
+                        continue;
+                }
+                if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
+                    return -1;
+            }
+        }
+    }
+
+    /* Phase 29: the monomorphised structs this unit must define, after every
+       plain type and before the prototypes that name them. */
+    if (emit_struct_insts(self, u, 0) != 0) return -1;
+    /* PH-81: the Box helpers are defined after the instance methods (which
+       call the payload-release helper), so their prototypes lead them. */
+    if (emit_Box_protos(self, u) != 0) return -1;
+    if (emit_struct_impls(self, u, 0) != 0) return -1;
+    if (emit_Box_helpers(self, u) != 0) return -1;
+    /* LANG-29 S2 / B3: after the container instance methods the glue calls. */
+    if (emit_adt_life_defs(self, u) != 0) return -1;
+    /* PH-80: literal blocks (the built-in layer header is already included). */
+    if (emit_string_literals(self, self->view.units[u].prog) != 0) return -1;
+
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_kind(r) != LPS_PROTO
+                || lir::lmod_plan_row_unit(r) != u
+                || lir::lmod_plan_row_hdr(r) != 0) continue;
+            if (emit_proto(self, lir::lmod_plan_row_node(r)) != 0)
+                return -1;
+        }
+    }
+    if (emit_inherent_protos(self, u) != 0) return -1;
+
+    /* file-scope static assertions, after every type of this unit */
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++)
+            if (lir::lmod_plan_row_kind(r) == LPS_SASSERT && lir::lmod_plan_row_unit(r) == u)
+                if (emit_node(self, lir::lmod_plan_row_node(r), 0) != 0) return -1;
+    }
+
+    /* A `pub` global still needs its definition here (the header only
+       declares it), and an `extern` global needs nothing at all. The
+       initialiser may name a prototype emitted just above (D-6). */
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++)
+            if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL && lir::lmod_plan_row_unit(r) == u
+                && !(lir::lmod_plan_row_aux(r) & 2))
+                if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
+                    return -1;
+    }
+
+    if (emit_impls(self, self->view.units[u].prog) != 0) return -1;
+
+    if (emit_maps(self, u) != 0) return -1;
+
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            int fn;
+            if (lir::lmod_plan_row_kind(r) != LPS_FUNC || lir::lmod_plan_row_unit(r) != u) continue;
+            if (lir::lmod_plan_row_aux(r) & 1) continue;   /* a generic template */
+            fn = lir::lmod_plan_row_node(r);
+            /* the closure products of this function land above its definition */
+            if (emit_closures(self, (*ast::arena_node(self->env.arena, fn)).text2,
+                              (*ast::arena_node(self->env.arena, fn)).line) != 0)
+                return -1;
+            if (emit_node(self, fn, 0) != 0) return -1;
+        }
+    }
+    if (emit_generic_defs(self, u) != 0) return -1;
+
+    return 0;
+}
+
+static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, int header)
+{
+    int k, nimpls, ninsts, ntmpls, body, tmpl, last;
+    const char *iname;
+    const char *cname;
+    const char *cuse;
+    const char *mret;
+    const char *one;
+    const char *tname;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    struct StructImpl *im;
+    int exported;
+    int statik;
+
+    ins = symbols::ct_insts(&ninsts);
+    tps = symbols::ct_tmpls(&ntmpls);
+    im = symbols::ct_impls(&nimpls);
+    (void)nimpls;
+    (void)ntmpls;
+    iname = ins[ii].name;
+    tmpl = ins[ii].tmpl_row;
+    exported = tmpl >= 0 && tps[tmpl].is_pub && tps[tmpl].owner >= 0
+               && self->view.units[tps[tmpl].owner].is_hdr;
+    /* Phase 33 O3: a consumer copy is private to the unit that writes it, so it
+       stays `static` even when the template's header normally exports the name;
+       one copy per consumer unit links fine, two globals would not.
+       LANG-51: once a single layout owner exists, that owner also writes the
+       only copy, publishes the prototypes in its header and keeps external
+       linkage, so consumers link instead of carrying a static duplicate. */
+    if (ins[ii].layout_owner >= 0) {
+        if (ins[ii].layout_owner != self->view.cur_unit) exported = 0;
+    } else if (inst_elem_foreign(self, ii)) {
+        exported = 0;
+    }
+    tname = symbols::ct_impls(&nimpls)[ki].use;
+    /* Phase 35 S5a: a template impl's `use Iter<T>` is spelled per instance.
+       S1a-0 C2p-8: a formal-limit scratch block, so a 2000-byte trait
+       argument is not cut at the old 160-byte caller row. */
+    cuse = source::ct_scratch_alloc(TEXT_LIMIT);
+    if (symbols::sym_adt_impl_use_concrete(self->env.sym, tname, ins[ii].nargs,
+                             ins[ii].carg, ins[ii].ctype, -1,
+                             (char *)cuse, TEXT_LIMIT) != 0)
+        return -1;
+    tname = cuse;
+    /* Phase 42: an inherent method is exported only when the source wrote
+       `pub` on it; trait methods keep their trait/vtable rules. */
+    if (!tname[0] && (*ast::arena_node(self->env.arena, m)).d != 1) exported = 0;
+    /* An inherent name a more specific block already owns for this instance is
+       not emitted twice (V29-1); a trait method keeps its own symbol. */
+    if (!tname[0] && impl_method_shadowed(self, ki, ii, (*ast::arena_node(self->env.arena, m)).text2))
+        return 0;
+    mret = (*ast::arena_node(self->env.arena, m)).text[0] ? (*ast::arena_node(self->env.arena, m)).text : "void";
+    /* D-028: the suffix needs the instance substitution, so bind before the
+       name is built. A unique method name answers "" and keeps the symbol. */
+    impl_inst_bind(self, ki, ii);
+    if (tname[0]) {
+        /* D-034 (I2): a trait that declares the name twice spells the slot
+           with its key suffix; a unique name is the bare method and keeps the
+           symbol byte-identical. */
+        const char *tslot = (*ast::arena_node(self->env.arena, m)).text2;
+        int ti_e = symbols::sym_adt_find_trait(self->env.sym, tname);
+        if (ti_e >= 0) {
+            const char *sl = grammar::ct_trait_impl_slot_text(
+                                 ti_e, self->env.arena, m);
+            if (!sl) return self->fail("out of memory");
+            tslot = sl;
+        }
+        cname = ct_export_name(source::ct_internf("%s_%s_%s",
+                                                         iname, tname, tslot));
+    } else {
+        const char *suf = emit_overload_suffix(self, im[ki].node, m);
+        if (!suf) return self->fail("out of memory");
+        cname = ct_export_join(iname, (*ast::arena_node(self->env.arena, m)).text2, suf);
+    }
+    if (!cname) return self->fail("out of memory");
+    if (!semantics::sb_begin(own_host(), (*ast::arena_node(self->env.arena, m)).text2, iname))
+        return self->fail("out of memory");
+    /* Phase 44: a postfix `?` in the body propagates the (instance-bound)
+       return type of the method. */
+    {
+        const char *sub = semantics::emit_gsub_type_text(own_host(), mret);
+        self->fails.cur_ret = sub ? sub : source::ct_intern(mret);
+        if (!self->fails.cur_ret) return self->fail("out of memory");
+    }
+    /* P29-2: `c` marks a static (receiverless) method -- `Vec_int_from` takes
+       only its own parameters and gets no `_self` local. */
+    statik = (*ast::arena_node(self->env.arena, m)).c;
+    if (header) {
+        if (!tname[0] && (*ast::arena_node(self->env.arena, m)).d != 1) return 0;
+        if (emit_type_name(self, mret, cname) != 0) return -1;
+        if (statik) fputs("(", self->env.out);
+        else fputs("(void *self", self->env.out);
+        for (k = (*ast::arena_node(self->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->env.arena, k)).next) {
+            fputs(statik ? (k == (*ast::arena_node(self->env.arena, m)).a ? "" : ", ") : ", ", self->env.out);
+            if (emit_type_name_dims(self, (*ast::arena_node(self->env.arena, k)).text,
+                                          (*ast::arena_node(self->env.arena, k)).text2,
+                                          (*ast::arena_node(self->env.arena, k)).text3) != 0) return -1;
+        }
+        /* D-035 D3.4: an instantiated impl's exported prototype carries the
+           same `, ...` tail as the concrete header path (REV F2). */
+        if (((*ast::arena_node(self->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->env.out);
+        fputs(");\n", self->env.out);
+        return 0;
+    }
+    /* SH-130: a user method carries the same trace marker as a free function. */
+    emit_user_marker(self, m);
+    /* LANG-53 S2: a method whose `impl` block was parsed before the input
+       watermark belongs to the built-in layer, so the compile-mode trim may
+       drop it when nothing reaches it (the shim's helpers are methods of
+       `Str`/`String` in the layer's own units). */
+    if (self->view.cur_unit < 0 && self->view.self_trim
+        && im[ki].node < self->view.user_node_start)
+        fputs("/*@ct-lib*/\n", self->env.out);
+    if (!exported) fputs("static ", self->env.out);
+    /* A private method nothing calls is dead code; the attribute keeps the
+       output clean under -Wall, exactly like the Drop / Handback bodies. */
+    if (!exported) fputs("__attribute__((unused)) ", self->env.out);
+    if (emit_type_name(self, mret, cname) != 0) return -1;
+    if (statik) fputs("(", self->env.out);
+    else fputs("(void *self", self->env.out);
+    for (k = (*ast::arena_node(self->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->env.arena, k)).next) {
+        fputs(statik ? (k == (*ast::arena_node(self->env.arena, m)).a ? "" : ", ") : ", ", self->env.out);
+        if ((*ast::arena_node(self->env.arena, k)).aux == 2 || (*ast::arena_node(self->env.arena, k)).aux == 3) {
+            const char *pbuf;
+            pbuf = source::ct_scratch_fmt("%s *", (*ast::arena_node(self->env.arena, k)).text);
+            if (emit_type_name_dims(self, pbuf, (*ast::arena_node(self->env.arena, k)).text2,
+                                          (*ast::arena_node(self->env.arena, k)).text3) != 0) return -1;
+        } else if (emit_type_name_dims(self, (*ast::arena_node(self->env.arena, k)).text,
+                                             (*ast::arena_node(self->env.arena, k)).text2,
+                                             (*ast::arena_node(self->env.arena, k)).text3) != 0) return -1;
+    }
+    /* D-035 D3.4: an instantiated impl's definition carries the tail too;
+       without it `va_start` and the trait's vtable slot both fail in cc
+       (REV F2). */
+    if (((*ast::arena_node(self->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->env.out);
+    fputs(") {\n", self->env.out);
+    if (!statik) {
+        one = source::ct_scratch_fmt("struct %s", iname);
+        fprintf(self->env.out, "    %s *_self = self;\n", one);
+    }
+    /* SH-102: a by-value `String` / `U16String` parameter owns its reference
+       for the body; the same list is released before the closing brace. */
+    semantics::sb_push_params(own_host(), (*ast::arena_node(self->env.arena, m)).a, 0);
+    semantics::sb_retain_params(own_host(), 1);
+    symbols::sym_ctx_of(self->env.sym)->self_mode = statik ? 0 : 1;
+    body = (*ast::arena_node(self->env.arena, m)).b;
+    for (k = (*ast::arena_node(self->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->env.arena, k)).next)
+        if (!node_mentions(self, body, (*ast::arena_node(self->env.arena, k)).text2))
+            fprintf(self->env.out, "    (void)%s;\n", (*ast::arena_node(self->env.arena, k)).text2);
+    /* D-035 D3.3: a zero-named variadic method anchors `va_start(ap, self)`,
+       so a body that mentions `self` only there still leaves the derived
+       `_self` local unused; cast it or -Wunused-variable fires (REV F2). */
+    if (!statik
+        && (!node_mentions(self, body, "self")
+            || ((((*ast::arena_node(self->env.arena, m)).sflags & 1) != 0)
+                && (*ast::arena_node(self->env.arena, m)).a <= 0)))
+        fputs("    (void)_self;\n", self->env.out);
+    /* LANG-36 F3: the element-move exemption is scoped to this method body.
+       `impl_inst_bind` leaves `ginst` set while the body is written, and the
+       wrapper below restores it (together with this flag) when the method
+       ends, so a later function or unit keeps the user alias guard. */
+    self->gen.cbody = strncmp(iname, "Vec_", 4) == 0
+                  || strncmp(iname, "Map_", 4) == 0;
+    last = 0;
+    for (k = (*ast::arena_node(self->env.arena, body)).a; k >= 0; k = (*ast::arena_node(self->env.arena, k)).next) {
+        last = k;
+        if (emit_node(self, k, 1) != 0) {
+            symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+            return -1;
+        }
+    }
+    sb_end_body(self, 1, last);
+    symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+    fputs("}\n\n", self->env.out);
+    return 0;
+}
+
+/* LANG-36 F3: an instance binding is per method, never per unit. Save the
+   generic-instance state (name, parameters, container-body flag) before the
+   method and restore it afterwards, including on the error paths, so neither
+   the guards nor the `_ct_elem_*` / Box helper rewrites see a stale
+   instance. */
+pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header)
+{
+    const char *sginst = self->gen.ginst;
+    const char *sgtname = self->gen.gtname;
+    int sgtnt = self->gen.gtntparam;
+    int scbody = self->gen.cbody;
+    int rc = impl_emit_method_inner(self, ki, ii, m, header);
+    /* `gtparam` / `gtarg` are owned row blocks that `impl_inst_bind` may
+       reallocate; only the count and the name are state to restore. */
+    self->gen.ginst = sginst;
+    self->gen.gtname = sgtname;
+    self->gen.gtntparam = sgtnt;
+    self->gen.cbody = scbody;
+    return rc;
+}
+
+pub int impl_emit_one(struct Emitter *self, int ki, int ii)
+{
+    int m, nimpls, ninsts;
+    const char *cuse;
+    struct StructImpl *im;
+    struct StructInst *ins;
+
+    im = symbols::ct_impls(&nimpls);
+    ins = symbols::ct_insts(&ninsts);
+    if (!im || !ins || ki < 0 || ki >= nimpls || ii < 0 || ii >= ninsts) return 0;
+    for (m = (*ast::arena_node(self->env.arena, im[ki].node)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next)
+        if (impl_emit_method(self, ki, ii, m, 0) != 0) return -1;
+    if (im[ki].use[0]) {
+        int first = 1;
+        int builtin = (strcmp(im[ki].use, "Drop") == 0 || strcmp(im[ki].use, "Handback") == 0)
+                      && symbols::sym_adt_find_trait(self->env.sym, im[ki].use) < 0;
+        /* P36 S1a: the built-in `Drop`/`Handback` have no vptr, no vtable and
+           no vtable type, so a generic impl of them emits only the methods. */
+        if (!builtin) {
+            cuse = source::ct_scratch_alloc(TEXT_LIMIT);
+            if (symbols::sym_adt_impl_use_concrete(self->env.sym, im[ki].use, ins[ii].nargs,
+                                     ins[ii].carg, ins[ii].ctype, -1,
+                                     (char *)cuse, TEXT_LIMIT) != 0)
+                return -1;
+            fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
+                    cuse, ct_export_join(ins[ii].name, cuse, "_vtable"));
+            for (m = (*ast::arena_node(self->env.arena, im[ki].node)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next) {
+                int ti_e = symbols::sym_adt_find_trait(self->env.sym, cuse);
+                const char *vsl = (*ast::arena_node(self->env.arena, m)).text2;
+                if (ti_e >= 0) {
+                    const char *sl = grammar::ct_trait_impl_slot_text(
+                                         ti_e, self->env.arena, m);
+                    if (!sl) return self->fail("out of memory");
+                    vsl = sl;
+                }
+                if (!first) fputs(",\n", self->env.out);
+                fprintf(self->env.out, "    .%s = %s", vsl,
+                        ct_export_name(source::ct_scratch_fmt("%s_%s_%s",
+                                      ins[ii].name, cuse, vsl)));
+                first = 0;
+            }
+            fputs("\n};\n\n", self->env.out);
+        }
+    }
+    return 0;
+}
+
+pub void impl_inst_bind(struct Emitter *self, int ki, int ii)
+{
+    int k, n, nins, pi, at, nt;
+    struct StructImpl *im;
+    struct StructInst *ins;
+
+    im = symbols::ct_impls(&n);
+    ins = symbols::ct_insts(&nins);
+    self->gen.gtntparam = 0;
+    self->gen.ginst = "";
+    if (!im || !ins || ki < 0 || ki >= n || ii < 0 || ii >= nins) return;
+    nt = im[ki].ntparams;
+    self->gen.gtparam = symbols::ct_text_rows_reserve(self->gen.gtparam, self->gen.gtcap,
+                                                        nt, &self->gen.gtcap);
+    self->gen.gtarg = symbols::ct_text_rows_reserve(self->gen.gtarg, self->gen.gtacap,
+                                                      nt, &self->gen.gtacap);
+    if (nt > 0 && (!self->gen.gtparam || self->gen.gtcap < nt
+                   || !self->gen.gtarg || self->gen.gtacap < nt)) return;
+    {
+        /* keep the previous spelling on OOM: every reader indexes `ginst[0]` */
+        const char *g = source::ct_intern(ins[ii].name);
+        if (!g) return;
+        self->gen.ginst = g;
+    }
+    self->gen.gtntparam = nt;
+    for (pi = 0; pi < nt; pi++) {
+        at = -1;
+        for (k = 0; k < ins[ii].nargs; k++)
+            if (im[ki].tparam[pi] && im[ki].pat[k]
+                && strcmp(im[ki].pat[k], im[ki].tparam[pi]) == 0) {
+                at = k;
+                break;
+            }
+        if (at >= 0 && ins[ii].ctype[at]) {
+            self->gen.gtparam[pi] = im[ki].tparam[pi];
+            self->gen.gtarg[pi] = ins[ii].ctype[at];
+        } else {
+            self->gen.gtparam[pi] = (const char *)0;
+            self->gen.gtarg[pi] = (const char *)0;
+        }
+    }
+}
+
+pub int impl_method_shadowed(struct Emitter *self, int ki, int ii, const char *fname)
+{
+    int k, m, nimpls;
+    struct StructImpl *im;
+
+    im = symbols::ct_impls(&nimpls);
+    if (!im) return 0;
+    for (k = 0; k < nimpls; k++) {
+        if (k == ki) continue;
+        if (im[k].use[0]) continue;
+        if (!symbols::ct_impl_matches(k, ii)) continue;
+        /* Earlier blocks shadow only when they are at least as specific; a
+           later block shadows only when it is strictly more specific. This
+           lets the concrete `Map<String,V>` key block own the name no matter
+           which side of the generic block it is declared on. */
+        if (k < ki) {
+            if (emit_impl_score(im, k) < emit_impl_score(im, ki)) continue;
+        } else {
+            if (emit_impl_score(im, k) <= emit_impl_score(im, ki)) continue;
+        }
+        for (m = (*ast::arena_node(self->env.arena, im[k].node)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next)
+            if (strcmp((*ast::arena_node(self->env.arena, m)).text2, fname) == 0) return 1;
+    }
+    return 0;
+}
+
+/* One `<inst><suffix>_retain` / `_release` pair for an element type. `suffix`
+   is `__elem` for the first payload slot and `__elem2` for the second
+   (`Result<T, E>`'s error side); `Vec` / `Map` / `Option` use the first one. */
+static int emit_elem_pair(struct Emitter *self, const char *iname,
+                          const char *suffix, const char *elem)
+{
+    int handle, protocol, fieldwise;
+    const char *ename;
+
+    handle = symbols::ct_is_container_type(elem);
+    protocol = elem_has_protocol(self, elem);
+    fieldwise = !protocol && elem_field_owns(self, elem);
+    ename = elem;
+    if (strncmp(ename, "struct ", 7) == 0) ename += 7;
+    fprintf(self->env.out,
+            "static void __attribute__((unused)) %s%s_retain(%s *e) {\n",
+            iname, suffix, elem);
+    if (protocol) fprintf(self->env.out, "    *e = %s_retain(e);\n}\n\n", ct_export_name(ename));
+    else if (fieldwise) {
+        if (elem_emit_life_at(self, elem, "e", 1, 0) != 0) return -1;
+        fputs("}\n\n", self->env.out);
+    } else fputs("    (void)e;\n}\n\n", self->env.out);
+    fprintf(self->env.out,
+            "static void __attribute__((unused)) %s%s_release(%s *e) {\n",
+            iname, suffix, elem);
+    if (protocol && handle)
+        fprintf(self->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n",
+                ct_export_name(ename));
+    else if (protocol)
+        fprintf(self->env.out, "    (void)%s_release(e);\n}\n\n", ct_export_name(ename));
+    else if (fieldwise) {
+        if (elem_emit_life_at(self, elem, "e", 0, 0) != 0) return -1;
+        fputs("}\n\n", self->env.out);
+    } else fputs("    (void)e;\n}\n\n", self->env.out);
+    return 0;
+}
+
+pub int inst_emit_elem_helpers(struct Emitter *self, int ii)
+{
+    int n;
+    struct StructInst *ins;
+    const char *elem;
+    const char *elem2;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    elem = (const char *)0;
+    elem2 = (const char *)0;
+    if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype[1];
+    else if (strcmp(ins[ii].tmpl, "Option") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Result") == 0) {
+        elem = ins[ii].ctype[0];
+        elem2 = ins[ii].ctype[1];
+    } else return 0;
+    if (emit_elem_pair(self, ins[ii].name, "__elem", elem) != 0) return -1;
+    if (elem2 && elem2[0]
+        && emit_elem_pair(self, ins[ii].name, "__elem2", elem2) != 0) return -1;
+    return 0;
+}
+
+pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem)
+{
+    const char *base;
+    const char *want;
+    int si, k, m;
+
+    if (symbols::ct_is_container_type(elem)) return 0;
+    if (strncmp(elem, "struct ", 7) != 0) return 0;
+    base = elem + 7;
+    si = symbols::sym_adt_find_struct(self->env.sym, base);
+    if (si < 0) return 0;
+    want = source::ct_internf("struct %s", base);
+    if (!want) return -1;
+    for (k = 0; k < ast::arena_nnode(self->env.arena); k++) {
+        if ((*ast::arena_node(self->env.arena, k)).kind != N_IMPL) continue;
+        if ((*ast::arena_node(self->env.arena, k)).aux != si) continue;
+        if ((*ast::arena_node(self->env.arena, k)).text2[0]) continue;
+        for (m = (*ast::arena_node(self->env.arena, k)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next) {
+            const char *mname = (*ast::arena_node(self->env.arena, m)).text2;
+            const char *rtype;
+            if (strcmp(mname, "retain") != 0 && strcmp(mname, "release") != 0)
+                continue;
+            /* CQ-7 (SH-132): the inherent-method prototype pass declares the
+               same pair after the instance glue; print each once per TU. */
+            if (!emit_life_proto_once(source::ct_scratch_fmt("%s_%s", base, mname)))
+                continue;
+            rtype = (*ast::arena_node(self->env.arena, m)).text[0]
+                    ? (*ast::arena_node(self->env.arena, m)).text : "void";
+            /* Match the definition's linkage: private structs emit static
+               methods, pub structs emit external-linkage ones. */
+            if (!decl_is_pub(self, N_STRUCT, base)
+                || (*ast::arena_node(self->env.arena, m)).d != 1)
+                fputs("static ", self->env.out);
+            fprintf(self->env.out, "%s %s(%s *);\n", rtype,
+                    ct_export_join(base, mname, ""), want);
+        }
+    }
+    return 0;
+}
+
+static int emit_elem_protos(struct Emitter *self, const char *iname,
+                            const char *suffix, const char *elem)
+{
+    /* Phase 36 S1a: a plain-struct element's retain/release are inherent
+       methods emitted after the elem helpers, so forward-declare them.
+       Container elements get their methods from the instance impls above. */
+    if (elem_has_life(self, elem) && inst_emit_elem_method_protos(self, elem) != 0)
+        return -1;
+    fprintf(self->env.out, "static void %s%s_retain(%s *e);\n", iname, suffix, elem);
+    fprintf(self->env.out, "static void %s%s_release(%s *e);\n", iname, suffix, elem);
+    return 0;
+}
+
+pub int inst_emit_elem_protos(struct Emitter *self, int ii)
+{
+    int n;
+    struct StructInst *ins;
+    const char *elem;
+    const char *elem2;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    elem = (const char *)0;
+    elem2 = (const char *)0;
+    if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype[1];
+    else if (strcmp(ins[ii].tmpl, "Option") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Result") == 0) {
+        elem = ins[ii].ctype[0];
+        elem2 = ins[ii].ctype[1];
+    } else return 0;
+    /* PH-47: a `Map` also stores its key by value. An owning key (`Str`) is
+       deep-copied and released by the key block in `lib/core/Vec.h.ct`, whose
+       bodies sit with the instance methods and call the key's `retain` /
+       `release` before those inherent definitions are written; compile mode has
+       no header to supply the prototypes, so forward-declare them here too.
+       The key is only a plain struct for the `Str` block (the other keys are
+       `int`, `long` or `char *`), so the other key blocks are unchanged. */
+    if (strcmp(ins[ii].tmpl, "Map") == 0
+        && elem_has_life(self, ins[ii].ctype[0])
+        && inst_emit_elem_method_protos(self, ins[ii].ctype[0]) != 0)
+        return -1;
+    if (emit_elem_protos(self, ins[ii].name, "__elem", elem) != 0) return -1;
+    if (elem2 && elem2[0]
+        && emit_elem_protos(self, ins[ii].name, "__elem2", elem2) != 0) return -1;
+    return 0;
+}
+
+pub int inst_touched_by_unit(struct Emitter *self, int u, int ii)
+{
+    int k, n;
+    struct StructImpl *im;
+
+    (void)self;
+    if (u < 0) return 1;
+    im = symbols::ct_impls(&n);
+    for (k = 0; im && k < n; k++) {
+        if (im[k].owner != u) continue;
+        if (symbols::ct_impl_matches(k, ii)) return 1;
+    }
+    return 0;
+}
+
+pub int inst_writes_helpers(struct Emitter *self, int u, int ii)
+{
+    int n;
+    struct StructInst *ins;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    if (!inst_elem_foreign(self, ii)) return inst_touched_by_unit(self, u, ii);
+    if (u < 0) return 1;
+    return ins[ii].owner == u;
+}
+
+pub void sync_alloc(struct Emitter *e)
+{
+    const char *p;
+    int which;
+
+    e->alloc.alloc_m = "malloc";
+    e->alloc.alloc_f = "free";
+    e->alloc.alloc_r = "realloc";
+    e->alloc.alloc_c = "calloc";
+    if (!e->alloc.alloc_map || !e->alloc.alloc_map[0]) return;
+    p = e->alloc.alloc_map;
+    which = 0;
+    while (which < 4) {
+        const char *comma = strchr(p, ',');
+        size_t n = comma ? (size_t)(comma - p) : strlen(p);
+        if (n > 0) {
+            const char *tok = source::ct_intern_len(p, (int)n);
+            if (!tok) return;          /* OOM: keep the libc defaults */
+            if (which == 0) e->alloc.alloc_m = tok;
+            else if (which == 1) e->alloc.alloc_f = tok;
+            else if (which == 2) e->alloc.alloc_r = tok;
+            else e->alloc.alloc_c = tok;
+        }
+        if (!comma) break;
+        p = comma + 1;
+        which++;
+    }
+}
+
+/* LANG-50: a by-value generic instance in an exported struct needs its
+   complete layout in this header. The module plan writes a `pub` template's
+   instance into the template owner's header only when the element is not
+   foreign (see `ct_shell_plan_add_glue`); a foreign element (`Vec<String>`,
+   `Vec<User>`, ...) is written into the unit that named the instance, so the
+   exported header would keep just a forward declaration. D-037's C rule makes
+   that use a hard error; a pointer field is the only legal spelling until
+   LANG-51 gives the instance a complete header layout. */
+static int header_inst_available(struct Emitter *self, int u, int ii)
+{
+    char *reach;
+    int n, tn, tmpl, owner, bi, d, k, changed;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+
+    if (u < 0) return 0;
+    ins = symbols::ct_insts(&n);
+    tps = symbols::ct_tmpls(&tn);
+    if (!ins || !tps || ii < 0 || ii >= n) return 0;
+    tmpl = ins[ii].tmpl_row;
+    if (tmpl < 0 || tmpl >= tn) return 0;
+    if (!tps[tmpl].is_pub || tps[tmpl].owner < 0) return 0;
+    if (!self->view.units[tps[tmpl].owner].is_hdr) return 0;
+    if (inst_elem_foreign(self, ii)) return 0;
+    owner = tps[tmpl].owner;
+    if (owner == u) return 1;
+    for (bi = 0; bi < self->view.nbuiltin; bi++)
+        if (self->view.builtins[bi] == owner) return 1;
+    if (ensure_reach(self, *self->view.nunits) != 0) return -1;
+    reach = self->hoist.reach;
+    for (d = 0; d < *self->view.nunits; d++) reach[d] = 0;
+    reach[u] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < (*self->view.nunits); d++) {
+            if (!reach[d]) continue;
+            for (k = 0; k < self->view.units[d].ndep; k++) {
+                int dep = self->view.units[d].depu[k];
+                if (dep >= 0 && dep < *self->view.nunits && !reach[dep]) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    return reach[owner];
+}
+
+/* 1 when `o` is this unit or reachable through its header include closure. */
+static int header_unit_reachable(struct Emitter *self, int u, int o)
+{
+    char *reach;
+    int d, k, changed, bi;
+
+    if (u < 0 || o < 0) return 0;
+    if (o == u) return 1;
+    for (bi = 0; bi < self->view.nbuiltin; bi++)
+        if (self->view.builtins[bi] == o) return 1;
+    if (ensure_reach(self, *self->view.nunits) != 0) return 0;
+    reach = self->hoist.reach;
+    for (d = 0; d < *self->view.nunits; d++) reach[d] = 0;
+    reach[u] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < (*self->view.nunits); d++) {
+            if (!reach[d]) continue;
+            for (k = 0; k < self->view.units[d].ndep; k++) {
+                int dep = self->view.units[d].depu[k];
+                if (dep >= 0 && dep < *self->view.nunits && !reach[dep]) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    return reach[o];
+}
+
+/* LANG-51 / D-037: 1 when `type` names an opaque exported type by value.
+   Pointer / array / function-pointer spellings are tag-only. A by-value
+   generic instance recurses into its arguments (`Option<Conn>` is a by-value
+   `Conn` too). `*name` receives the offending C tag. */
+static int header_type_opaque(struct Emitter *self, const char *type,
+                              const char **name, int depth)
+{
+    const char *b;
+    int si, jj, k, nins, tn, tmpl;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    struct StructDef *sd;
+
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+    b = type;
+    while (*b == ' ' || *b == '\t') b++;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    jj = symbols::ct_inst_find(b);
+    if (jj >= 0) {
+        ins = symbols::ct_insts(&nins);
+        if (!ins) return 0;
+        for (k = 0; k < ins[jj].nargs; k++)
+            if (header_type_opaque(self, ins[jj].ctype[k], name, depth + 1)) return 1;
+        tmpl = ins[jj].tmpl_row;
+        tps = symbols::ct_tmpls(&tn);
+        if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
+        if (tps[tmpl].owner < 0 || tps[tmpl].owner >= *self->view.nunits
+            || !self->view.units[tps[tmpl].owner].is_hdr) return 0;
+        si = symbols::sym_adt_find_struct(self->env.sym, ins[jj].name);
+        if (si < 0) return 0;
+        if (!symbols::ct_struct_mixed_vis(self->env.sym, si)) return 0;
+        *name = ins[jj].name;
+        return 1;
+    }
+    si = symbols::sym_adt_find_struct(self->env.sym, b);
+    if (si < 0) return 0;
+    if (!symbols::ct_struct_mixed_vis(self->env.sym, si)) return 0;
+    sd = symbols::sym_adt_struct_at(self->env.sym, si);
+    if (!sd || !sd->is_pub) return 0;
+    if (sd->owner < 0 || sd->owner >= *self->view.nunits
+        || !self->view.units[sd->owner].is_hdr) return 0;
+    *name = sd->name;
+    return 1;
+}
+
+/* LANG-51 F2: resolve a by-value element name to its struct row. A generic
+   argument written before its struct is declared keeps the bare source
+   spelling (`Vec<B>` in `A` above `struct B`): the instance row is then
+   `Vec_B`, not `Vec_lib__B`, because the parser had no qualified name to
+   canonicalize at that point. The header check runs after every unit is
+   parsed, so the name resolves against the declaring unit's namespace
+   prefix (`lib_`), exactly the spelling a later use would get. A name that
+   is still unknown (a C typedef from an include) stays unresolved. */
+static int header_elem_struct(struct Emitter *self, int owner, const char *name)
+{
+    int si;
+    const char *qn;
+
+    if (!name || !name[0]) return -1;
+    si = symbols::sym_adt_find_struct(self->env.sym, name);
+    if (si >= 0) return si;
+    if (owner < 0 || owner >= *self->view.nunits) return -1;
+    if (!self->view.units[owner].nsprefix || !self->view.units[owner].nsprefix[0]) return -1;
+    qn = source::ct_intern_join(self->view.units[owner].nsprefix, name);
+    if (!qn) return -1;
+    return symbols::sym_adt_find_struct(self->env.sym, qn);
+}
+
+/* LANG-51 F2: the diagnostic spelling of an instance whose arguments include
+   a forward reference. Re-encode the template with the resolved element
+   spelling (`Vec` + `B` -> `Vec_lib__B`), so the message names the instance a
+   normal declaration order would have created. An argument that is itself an
+   instance (`Vec<Vec<B>>`) is rewritten through its own display spelling, so
+   the nested case also names the normalized outer instance
+   (`Vec_Vec__lib____B`). Returns the row's own name when nothing resolves. */
+static const char *header_inst_display_at(struct Emitter *self, int ii, int depth)
+{
+    struct StructInst *ins;
+    char **args;
+    int n, k, nargs, changed, tagged;
+    const char *enc;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return (const char *)0;
+    if (depth > 16) return ins[ii].name;
+    nargs = ins[ii].nargs;
+    if (nargs <= 0) return ins[ii].name;
+    args = (char **)malloc(sizeof(char *) * (size_t)nargs);
+    if (!args) return ins[ii].name;
+    changed = 0;
+    for (k = 0; k < nargs; k++) {
+        const char *ct = ins[ii].ctype[k];
+        const char *b;
+        int si, jj;
+        args[k] = (char *)ct;
+        if (!ct || !ct[0]) continue;
+        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')
+            || strchr(ct, '<')) continue;
+        b = ct;
+        while (*b == ' ' || *b == '\t') b++;
+        tagged = 0;
+        if (strncmp(b, "struct ", 7) == 0) { b += 7; tagged = 1; }
+        else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
+        else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
+        while (*b == ' ' || *b == '\t') b++;
+        /* a by-value instance argument contributes its own display spelling */
+        jj = symbols::ct_inst_find(b);
+        if (jj >= 0 && jj != ii) {
+            const char *iname = header_inst_display_at(self, jj, depth + 1);
+            const char *sp;
+            if (!iname || !iname[0] || strcmp(iname, ins[jj].name) == 0)
+                continue;
+            sp = source::ct_internf("struct %s", iname);
+            if (!sp) continue;
+            args[k] = (char *)sp;
+            changed = 1;
+            continue;
+        }
+        if (tagged) continue;
+        si = header_elem_struct(self, ins[ii].owner, b);
+        if (si < 0) continue;
+        {
+            struct StructDef *sd = symbols::sym_adt_struct_at(self->env.sym, si);
+            const char *sp;
+            if (!sd || !sd->name || !sd->name[0]) continue;
+            sp = source::ct_internf("struct %s", sd->name);
+            if (!sp) continue;
+            args[k] = (char *)sp;
+            changed = 1;
+        }
+    }
+    if (!changed) {
+        free(args);
+        return ins[ii].name;
+    }
+    enc = symbols::ct_inst_encode_text(ins[ii].tmpl, nargs, args);
+    free(args);
+    return enc ? enc : ins[ii].name;
+}
+
+static const char *header_inst_display(struct Emitter *self, int ii)
+{
+    return header_inst_display_at(self, ii, 0);
+}
+
+/* LANG-51 P2: 1 when a by-value argument of `ii` (or of a nested instance
+   argument) was written before its struct and kept the bare source spelling
+   (`Vec<B>` above `struct B`). The instance row then stores `B` instead of
+   `struct B`, so the template owner's header emits invalid C. The display
+   comparison above cannot see it: without a namespace both spellings encode
+   to the same instance name (`Vec_B`), and `Vec<Vec<B>>` hides the bare name
+   one level down. A bare name that resolves to a struct row is exactly that
+   forward reference; a tagged spelling or a name with no struct row (scalar /
+   C typedef from an include) is left alone. */
+static int header_inst_forward(struct Emitter *self, int ii, int depth)
+{
+    int n, k;
+    struct StructInst *ins;
+
+    ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n || depth > 16) return 0;
+    for (k = 0; k < ins[ii].nargs; k++) {
+        const char *ct = ins[ii].ctype[k];
+        const char *b;
+        int jj, si, tagged;
+
+        if (!ct || !ct[0]) continue;
+        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')
+            || strchr(ct, '<')) continue;
+        b = ct;
+        while (*b == ' ' || *b == '\t') b++;
+        tagged = 0;
+        if (strncmp(b, "struct ", 7) == 0) { b += 7; tagged = 1; }
+        else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
+        else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
+        while (*b == ' ' || *b == '\t') b++;
+        jj = symbols::ct_inst_find(b);
+        if (jj >= 0) {
+            if (jj != ii && header_inst_forward(self, jj, depth + 1)) return 1;
+            continue;
+        }
+        if (tagged) continue;
+        si = header_elem_struct(self, ins[ii].owner, b);
+        if (si >= 0) return 1;
+    }
+    return 0;
+}
+
+/* LANG-51: 1 when the by-value element walk from `ii` reaches the exported
+   struct `root_si` again (`Foo { Vec<Foo> }`, and the mutual shapes). The
+   layout of `Vec<T>` itself is element independent, so only this explicit
+   walk makes the recursion a Ct diagnostic instead of a valid C definition. */
+static int header_elem_cycle(struct Emitter *self, int root_si, int ii, int depth)
+{
+    int k, fi, n, ninst;
+    struct StructInst *ins;
+
+    if (depth > 16) return 0;
+    ins = symbols::ct_insts(&ninst);
+    if (!ins || ii < 0 || ii >= ninst) return 0;
+    for (k = 0; k < ins[ii].nargs; k++) {
+        const char *ct = ins[ii].ctype[k];
+        const char *b;
+        int jj, si;
+        if (!ct || !ct[0]) continue;
+        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
+        b = ct;
+        while (*b == ' ' || *b == '\t') b++;
+        if (strncmp(b, "struct ", 7) == 0) b += 7;
+        jj = symbols::ct_inst_find(b);
+        if (jj >= 0) {
+            if (header_elem_cycle(self, root_si, jj, depth + 1)) return 1;
+            continue;
+        }
+        si = header_elem_struct(self, ins[ii].owner, b);
+        if (si < 0) continue;
+        if (si == root_si) return 1;
+        for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+            int dep = type_inst_index(
+                symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type);
+            if (dep >= 0 && header_elem_cycle(self, root_si, dep, depth + 1))
+                return 1;
+        }
+        n = 0;
+        (void)n;
+    }
+    return 0;
+}
+
+/* LANG-51 / D-037: refuse an exported by-value field whose type cannot be
+   complete in this header. Complete-layout instances are accepted when this
+   unit is their owner (the interleaved closure rows publish them) or when the
+   owner header is reachable; an opaque type is never a by-value field. */
+static int header_layout_check(struct Emitter *self, int u)
+{
+    int nr = lir::lmod_plan_row_count(), r;
+    int ninst = 0;
+    struct StructInst *ins = symbols::ct_insts(&ninst);
+
+    for (r = 0; r < nr; r++) {
+        int si, fi;
+        int nnode;
+        if (lir::lmod_plan_row_kind(r) != LPS_TYPE) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        if (!(lir::lmod_plan_row_aux(r) & 1)) continue;
+        nnode = lir::lmod_plan_row_node(r);
+        if (nnode < 0 || nnode >= ast::arena_nnode(self->env.arena)) continue;
+        if ((*ast::arena_node(self->env.arena, nnode)).kind != N_STRUCT) continue;
+        si = symbols::sym_adt_find_struct(self->env.sym, (*ast::arena_node(self->env.arena, nnode)).text2);
+        if (si < 0) continue;
+        if (symbols::sym_adt_struct_at(self->env.sym, si)->is_template) continue;
+        /* an opaque type has no exported field list at all */
+        if (symbols::ct_struct_mixed_vis(self->env.sym, si)) continue;
+        for (fi = 0; fi < symbols::sym_adt_struct_at(self->env.sym, si)->nfields; fi++) {
+            struct Field *f;
+            const char *msg;
+            const char *leaf;
+            int ii, lo;
+            f = symbols::sym_adt_struct_field_at(self->env.sym, si, fi);
+            if (!f || !f->type || !f->type[0]) continue;
+            leaf = "";
+            if (header_type_opaque(self, f->type, &leaf, 0)) {
+                msg = source::ct_scratch_fmt(
+                    "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                    leaf && leaf[0] ? leaf : "?");
+                if (!self->fails.errmsg[0]) {
+                    self->fails.failline = f->line;
+                    self->fails.failcol = f->col;
+                }
+                return self->fail(msg);
+            }
+            ii = type_inst_index(f->type);
+            if (ii < 0 || !ins || ii >= ninst) continue;
+            if (header_elem_cycle(self, si, ii, 0)) {
+                const char *iname = header_inst_display(self, ii);
+                msg = source::ct_scratch_fmt(
+                    "exported field '%s' uses generic instance '%s' that is recursive by value; store a pointer instead (D-037)",
+                    f->name, iname && iname[0] ? iname : ins[ii].name);
+                if (!self->fails.errmsg[0]) {
+                    self->fails.failline = f->line;
+                    self->fails.failcol = f->col;
+                }
+                return self->fail(msg);
+            }
+            /* LANG-51 F2b / P2: a non-recursive forward reference keeps the
+               bare element spelling in the instance row (`Vec_B` instead of
+               `Vec_lib__B`, or the same encoding without a namespace). Its
+               owner falls back to the template unit, which cannot publish the
+               element, so the failure would only surface in cc. The display
+               spelling catches the renamed case; `header_inst_forward` also
+               catches the same-encoding and nested cases, where the bare name
+               is invisible to the name comparison. */
+            {
+                const char *iname = header_inst_display(self, ii);
+                if (header_inst_forward(self, ii, 0)
+                    || (iname && iname[0] && strcmp(iname, ins[ii].name) != 0)) {
+                    msg = source::ct_scratch_fmt(
+                        "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
+                        f->name, iname && iname[0] ? iname : ins[ii].name);
+                    if (!self->fails.errmsg[0]) {
+                        self->fails.failline = f->line;
+                        self->fails.failcol = f->col;
+                    }
+                    return self->fail(msg);
+                }
+            }
+            lo = ins[ii].layout_owner;
+            if (lo == u) continue;
+            if (lo >= 0 && header_unit_reachable(self, u, lo)) continue;
+            if (lo < 0 && header_inst_available(self, u, ii) > 0) continue;
+            msg = source::ct_scratch_fmt(
+                "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
+                f->name, ins[ii].name);
+            if (!self->fails.errmsg[0]) {
+                self->fails.failline = f->line;
+                self->fails.failcol = f->col;
+            }
+            return self->fail(msg);
+        }
+    }
+    /* LANG-51: an exported prototype cannot spell an opaque type by value
+       (C forbids an incomplete parameter/return type). The parser already
+       refuses it in source; this keeps the header writer self-contained. */
+    for (r = 0; r < nr; r++) {
+        int fn, k;
+        struct Fn *f;
+        const char *leaf;
+        if (lir::lmod_plan_row_kind(r) != LPS_PROTO) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        if (lir::lmod_plan_row_hdr(r) != 1) continue;
+        fn = lir::lmod_plan_row_node(r);
+        f = symbols::sym_fn_at(self->env.sym, fn);
+        if (!f) continue;
+        leaf = "";
+        if (header_type_opaque(self, f->ret, &leaf, 0)) {
+            self->fails.failline = f->line;
+            self->fails.failcol = 1;
+            return self->fail(source::ct_scratch_fmt(
+                "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                leaf && leaf[0] ? leaf : "?"));
+        }
+        for (k = 0; k < f->nparams; k++) {
+            const char *pt = symbols::sym_fn_ptype(self->env.sym, fn, k);
+            leaf = "";
+            if (header_type_opaque(self, pt, &leaf, 0)) {
+                self->fails.failline = f->line;
+                self->fails.failcol = 1;
+                return self->fail(source::ct_scratch_fmt(
+                    "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                    leaf && leaf[0] ? leaf : "?"));
+            }
+        }
+    }
+    return 0;
+}
+
+/* The header writer's body, likewise with the sink already open. */
+pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
+{
+    char banner_path[4096];
+    /* LANG-29 S1 / B1: this is the header writer; the instance shells a pub
+       ADT needs may have to land in this header rather than the matching .c. */
+    lir::lmod_plan_set_shell(u, 1);
+    /* LANG-50: refuse an exported by-value instance whose layout this header
+       cannot carry, before any product line is written. */
+    if (header_layout_check(self, u) != 0) return -1;
+
+    fprintf(self->env.out, "#ifndef %s\n", guard);
+    fprintf(self->env.out, "#define %s\n", guard);
+    /* Phase 84: a `pub` ADT publishes its layout and `offsetof` assertions.
+       S8 shell finishing: the pre-banner include line is a module row. */
+    if (shell_inc_rows(self, u, LINC_H_PRE) != 0) return -1;
+    fputs("\n", self->env.out);
+    source::ct_comment_text(source::ct_stable_path(self->env.path),
+                              banner_path, sizeof banner_path);
+    fprintf(self->env.out, "/* Generated by ct v%s from %s (multi-file mode: exported types; the matching .c\n"
+                   "   includes this header).\n"
+                   "   Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n\n",
+            self->env.version, banner_path);
+    /* The exported types may name types from the source's own C includes,
+       so those lines lead the header (only `#include` is copied: other `#`
+       lines belong to the implementation). PH-65 R5: a `.h.ct` that owns a
+       shim publishes it unless the author already included it. S8 shell
+       finishing: the module layer selected the whole block, blank-line
+       grouping included. */
+    if (shell_inc_rows(self, u, LINC_H_POST) != 0) return -1;
+
+    if (emit_struct_fwd(self) != 0) return -1;
+    if (emit_trait_decls(self) != 0) return -1;
+    if (emit_link_externs(self, self->view.units[u].prog, u) != 0) return -1;
+
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_unit(r) != u) continue;
+            /* LANG-51: the complete-layout instance rows are interleaved with
+               the exported type rows, so a by-value field sees its instance
+               definition before the struct that embeds it. */
+            if (lir::lmod_plan_row_kind(r) == LPS_INST
+                && lir::lmod_plan_row_hdr(r) == 1) {
+                if (inst_emit_one(self, lir::lmod_plan_row_node(r)) != 0)
+                    return -1;
+            } else if (lir::lmod_plan_row_kind(r) == LPS_TYPE
+                       && (lir::lmod_plan_row_aux(r) & 1)) {
+                /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
+                   its header form is the tag `emit_struct_fwd` already wrote. */
+                {
+                    int si_h = symbols::sym_adt_find_struct(
+                                   self->env.sym, (*ast::arena_node(self->env.arena, lir::lmod_plan_row_node(r))).text2);
+                    if (si_h >= 0
+                        && symbols::ct_struct_mixed_vis(self->env.sym, si_h))
+                        continue;
+                }
+                if (emit_type_decl(self, lir::lmod_plan_row_node(r), 0, 1) != 0)
+                    return -1;
+            } else if (lir::lmod_plan_row_kind(r) == LPS_GLOBAL
+                       && (lir::lmod_plan_row_aux(r) & 3)) {
+                if (emit_global_extern(self, lir::lmod_plan_row_node(r)) != 0)
+                    return -1;
+            }
+        }
+    }
+
+    /* PH-48 D48-2: the exported Drop surface. A `pub` struct that `use Drop`
+       and is declared here publishes the real non-static prototype iff this
+       unit emits its body (an explicit impl here, or the recursive glue when
+       there is no impl anywhere). The prototype is the visibility bit a
+       consumer's `delete` relies on; an impl written in another unit leaves
+       the header silent, which is L48-2. */
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_kind(r) != LPS_DROP || lir::lmod_plan_row_unit(r) != u) continue;
+            fprintf(self->env.out, "void ct_%s_Drop_drop(void *);\n",
+                    symbols::sym_adt_struct_at(self->env.sym, lir::lmod_plan_row_node(r))->name);
+        }
+    }
+
+    /* Phase 29: a `pub` template publishes every instance of it here, so a
+       consumer only includes this header instead of repeating the layout. */
+    if (emit_struct_insts(self, u, 1) != 0) return -1;
+    if (emit_struct_impls(self, u, 1) != 0) return -1;
+
+    {
+        int nr = lir::lmod_plan_row_count(), r;
+        for (r = 0; r < nr; r++) {
+            if (lir::lmod_plan_row_kind(r) != LPS_PROTO
+                || lir::lmod_plan_row_unit(r) != u
+                || lir::lmod_plan_row_hdr(r) != 1) continue;
+            if (emit_proto(self, lir::lmod_plan_row_node(r)) != 0)
+                return -1;
+        }
+    }
+    if (emit_inherent_protos(self, u) != 0) return -1;
+
+    fputs("\n#endif\n", self->env.out);
+    return 0;
+}

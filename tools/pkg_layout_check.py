@@ -10,17 +10,17 @@ off in dependency order (`PkgMeta <- PkgStore <- PkgLock/PkgGit <- PkgInstall
 
 Checks (`--check`):
 
-  * `trait PkgOps` / `impl PkgOps` / `use PkgOps` are gone from `tool/pkg`;
+  * `trait PkgOps` / `impl PkgOps` / `use PkgOps` are gone from `pkg`;
   * every former method that still has a function body exists as a
     `pkgo_<name>` free function (one definition), and no body still calls
     `self-><method>(`; `seen_ensure` left this set in S10-1 (Vec::push);
   * each `EXPECT` unit exists, declares `pub struct <unit>`, owns exactly its
     listed functions and record types (`pub struct`), and imports only units
     its layer may depend on;
-  * `PkgText` imports no `tool::pkg` unit (zero-dependency base);
+  * `PkgText` imports no `pkg` unit (zero-dependency base);
   * the single `pub struct Pkg g_pkg;` lives in `PkgText`; no other unit
     defines it;
-  * the `tool/pkg` import graph has no cycle.
+  * the `pkg` import graph has no cycle.
 
 `--selftest` builds a throwaway tree and requires seven negatives to turn
 `--check` red while the clean split stays green.
@@ -37,7 +37,7 @@ import shutil
 import sys
 import tempfile
 
-PKG_DIR = os.path.join("selfhost", "ct-ast", "tool", "pkg")
+PKG_DIR = os.path.join("selfhost", "ct-ast", "pkg")
 HOST_UNIT = "Pkg.h.ct"
 
 METHODS = [
@@ -98,7 +98,7 @@ FACADE_FUNCS = [
     "ct_pkg_migrate", "ct_index_verify", "ct_index_refresh",
 ]
 
-# unit -> (own functions, own record types, allowed tool::pkg imports)
+# unit -> (own functions, own record types, allowed pkg imports)
 EXPECT = {
     "PkgText.h.ct": (TEXT_FUNCS, ["PkgText", "Pkg", "PkgRec"], []),
     "PkgMeta.h.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
@@ -117,7 +117,7 @@ EXPECT = {
 TRAIT_DECL = re.compile(r"(?m)^\s*trait\s+PkgOps\b")
 IMPL_DECL = re.compile(r"(?m)^\s*impl\s+PkgOps\b")
 USE_DECL = re.compile(r"\buse\s+PkgOps\s*;")
-IMPORT_RX = re.compile(r"^\s*import\s+tool::pkg::([A-Za-z0-9_]+)\s*;", re.M)
+IMPORT_RX = re.compile(r"^\s*import\s+pkg::([A-Za-z0-9_]+)\s*;", re.M)
 
 
 def unit_texts(root):
@@ -229,7 +229,7 @@ def check(root):
                             % (f, unit, got or "none"))
         for dep in edges.get(unit, []):
             if dep not in allowed:
-                errs.append("%s imports tool::pkg::%s; allowed: %s"
+                errs.append("%s imports pkg::%s; allowed: %s"
                             % (unit, dep, ", ".join(allowed) or "none"))
 
     # g_pkg: one shared instance, in the base unit
@@ -245,7 +245,7 @@ def check(root):
     else:
         for unit in EXPECT:
             if unit in texts and unit[:-5] not in edges.get(HOST_UNIT, []):
-                errs.append("%s does not import tool::pkg::%s" % (HOST_UNIT, unit[:-5]))
+                errs.append("%s does not import pkg::%s" % (HOST_UNIT, unit[:-5]))
 
     # --- S10 (first slice): `seen` is a Vec, not a pointer/capacity triple ---
     ptext = texts.get("PkgText.h.ct", "")
@@ -267,7 +267,7 @@ def check(root):
 
     cyc = find_cycle(edges)
     if cyc:
-        errs.append("tool/pkg import cycle: %s" % " -> ".join(cyc))
+        errs.append("pkg import cycle: %s" % " -> ".join(cyc))
     return errs
 
 
@@ -278,17 +278,17 @@ def make_tree(root):
     for unit, (funcs, _types, _allowed) in EXPECT.items():
         owned.update(funcs)
     rest = ["pkgo_" + m for m in METHODS if "pkgo_" + m not in owned]
-    host = ["namespace tool::pkg;"]
+    host = ["namespace pkg;"]
     for unit in EXPECT:
-        host.append("import tool::pkg::%s;" % unit[:-5])
-    host.append("import tool::pkg::PkgIndex;")
+        host.append("import pkg::%s;" % unit[:-5])
+    host.append("import pkg::PkgIndex;")
     host += ["static int %s(struct Pkg *self);" % f for f in rest]
     host += ["static int %s(struct Pkg *self) { return 0; }" % f for f in rest]
     open(os.path.join(base, HOST_UNIT), "w", encoding="utf-8").write("\n".join(host) + "\n")
 
     for unit, (funcs, types, allowed) in EXPECT.items():
-        out = ["namespace tool::pkg;"]
-        out += ["import tool::pkg::%s;" % d for d in allowed]
+        out = ["namespace pkg;"]
+        out += ["import pkg::%s;" % d for d in allowed]
         out.append("pub struct %s { int unused; }" % unit[:-5])
         for t in types:
             if t != unit[:-5]:
@@ -337,8 +337,8 @@ def selftest():
             ("a duplicated text body",
              lambda: write(HOST_UNIT, files[HOST_UNIT] +
                            "int pkg_pathf(struct Pkg *self) { return 0; }\n")),
-            ("a tool/pkg import cycle",
-             lambda: write("PkgText.h.ct", "import tool::pkg::PkgMeta;\n" +
+            ("a pkg import cycle",
+             lambda: write("PkgText.h.ct", "import pkg::PkgMeta;\n" +
                            files["PkgText.h.ct"])),
             ("a hand-written seen triple",
              lambda: write("PkgText.h.ct",

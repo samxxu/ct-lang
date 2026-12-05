@@ -9,7 +9,7 @@
 | 状态 | **verified** |
 | 窗口 | **v1.2.6 内实现**（2026-12-04；基线/复测见 §7，REV 复核见 §8；不单占补丁号） |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-17；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 文件 | [Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)、[Limits.h.ct](../../selfhost/ct-ast/frontend/sym/Limits.h.ct) |
+| 文件 | [Arena.h.ct](../../selfhost/ct-ast/ast/Arena.h.ct)、[Limits.h.ct](../../selfhost/ct-ast/symbols/Limits.h.ct) |
 | 依据 | `grow_nodes` 首次用 `MAX_NODES`（262144）个 `Node`；旧推算 148 B ≈ 37 MiB，2026-12-04 实测 `sizeof(struct Node)` = 96 B ≈ 24 MiB（§7.1），单行输入也分配满 |
 
 ## 1 现状

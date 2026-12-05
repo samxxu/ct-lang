@@ -8,7 +8,7 @@
 | 优先级 | **P2** |
 | 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
-| 文件 | [Symbols.h.ct:2021](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L2021) |
+| 文件 | [Symbols.h.ct:2021](../../selfhost/ct-ast/symbols/Symbols.h.ct#L2021) |
 | 任务卡 | [F11](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F11） |
 | 报告项 | [SEC-08](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
 | 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
@@ -54,8 +54,8 @@ struct 名查找改哈希索引；`add_struct` 维护索引；保持后声明遮
 - `sindex_build` 仅 1 sample，哈希索引本身不是瓶颈。
 
 **采用：修两个 O(n²)，不改 sindex/tindex。**
-1. `[Parser.h.ct:3405](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L3405)`：`record_line_allows_cycle` 只扫当前物理行。调用点在 `parse_record_def` 入口、`lex` 正停在 `struct/union` token，`lex->lstart` 即行首；从 `lstart` 到 `'\n'` 找 15 字节标记，O(行宽)。若担心 `lstart` 被 ahead 逻辑改过，退化为从 `tokstart` 向前找行首，仍不扫全文。
-2. `[Parser.h.ct:844](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L844)`：`append_node` 用 `nodes[prog].b` 当 tail（全仓确认 N_PROG 只读 `.a/.next`，`b` 未用）；首节点同时写 `a=b=n`，之后挂 `b->next=n` 并更新 `b`。`parse_program` 每次新建 prog，tail 自动重置；不新增 Parser 字段。
+1. `[Parser.h.ct:3405](../../selfhost/ct-ast/grammar/Parser.h.ct#L3405)`：`record_line_allows_cycle` 只扫当前物理行。调用点在 `parse_record_def` 入口、`lex` 正停在 `struct/union` token，`lex->lstart` 即行首；从 `lstart` 到 `'\n'` 找 15 字节标记，O(行宽)。若担心 `lstart` 被 ahead 逻辑改过，退化为从 `tokstart` 向前找行首，仍不扫全文。
+2. `[Parser.h.ct:844](../../selfhost/ct-ast/grammar/Parser.h.ct#L844)`：`append_node` 用 `nodes[prog].b` 当 tail（全仓确认 N_PROG 只读 `.a/.next`，`b` 未用）；首节点同时写 `a=b=n`，之后挂 `b->next=n` 并更新 `b`。`parse_program` 每次新建 prog，tail 自动重置；不新增 Parser 字段。
 3. 不建议改 `sindex_build` 的 `cap < n*2`：profile 无收益，且会引入额外重建。
 
 **实测（/tmp 补丁构建）**：12.5k/25k/50k = 0.02s / 0.03s / 0.06s；12.5k 发射 C 与基线 `cmp` **逐字节一致**（540,524 B）；50k 追加语法错误仍在 50002 行报错，证明没有提前退出。
@@ -92,8 +92,8 @@ struct 名查找改哈希索引；`add_struct` 维护索引；保持后声明遮
 
 ### 可执行步骤
 
-1. `[Parser.h.ct:3415](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L3415)`：`record_line_allows_cycle` 只扫声明所在物理行。优先用 `lex->lstart`（需满足 `0 <= lstart <= tokstart`）；否则从 `tokstart` 向前走到 `'\n'`。从行首到 `'\n'` 找 15 字节 `ct: allow-cycle`，不再从文件头重扫。
-2. `[Parser.h.ct:845](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L845)`：`append_node` 用 `nodes[prog].b` 作为链表尾。首节点同时写 `.a = .b = n`；后续断言 `b >= 0`，执行 `nodes[b].next = n` 后更新 `.b = n`。`Arena::alloc` 把 `.b` 初始化为 `-1`，`parse_program` 每个单元新建 prog，tail 自动重置；不要在已拼接的链上复用旧 `b`。
+1. `[Parser.h.ct:3415](../../selfhost/ct-ast/grammar/Parser.h.ct#L3415)`：`record_line_allows_cycle` 只扫声明所在物理行。优先用 `lex->lstart`（需满足 `0 <= lstart <= tokstart`）；否则从 `tokstart` 向前走到 `'\n'`。从行首到 `'\n'` 找 15 字节 `ct: allow-cycle`，不再从文件头重扫。
+2. `[Parser.h.ct:845](../../selfhost/ct-ast/grammar/Parser.h.ct#L845)`：`append_node` 用 `nodes[prog].b` 作为链表尾。首节点同时写 `.a = .b = n`；后续断言 `b >= 0`，执行 `nodes[b].next = n` 后更新 `.b = n`。`Arena::alloc` 把 `.b` 初始化为 `-1`，`parse_program` 每个单元新建 prog，tail 自动重置；不要在已拼接的链上复用旧 `b`。
 3. 不改 `sindex_build`/`tindex_build` 的扩容阈值：profile 无可测收益，避免额外重建。
 4. 必须 `bash selfhost/gen-seed.sh` 重生 `bootstrap/` 与 `MANIFEST.sha256`，再 `bash selfhost/check-seed.sh`；只改 `selfhost/` 不重生 seed，安装出的编译器仍是 10s+。
 

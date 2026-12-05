@@ -32,9 +32,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import p85_inventory as inv
 
 CT = os.path.join("selfhost", "ct-ast")
-TYPES = os.path.join(CT, "backend", "tir", "TModuleTypes.h.ct")
-STMT = os.path.join(CT, "backend", "lir", "LowerStmt.h.ct")
-EXPR = os.path.join(CT, "backend", "lir", "LowerExpr.h.ct")
+TYPES = os.path.join(CT, "tir", "TModuleTypes.h.ct")
+STMT = os.path.join(CT, "lir", "LowerStmt.h.ct")
+EXPR = os.path.join(CT, "lir", "LowerExpr.h.ct")
 
 STMT_ENUM = "TStmtKind"
 EXPR_ENUM = "TExprKind"
@@ -136,7 +136,7 @@ def check(root):
 
 def fixture_files():
     types = (
-        "namespace backend::tir;\n\n"
+        "namespace tir;\n\n"
         "pub struct TModuleTypes {\n    int unused;\n}\n\n"
         "pub enum TStmtKind {\n"
         "    TS_UNUSED0(),\n    TS_BLOCK(),\n    TS_EMPTY(),\n}\n\n"
@@ -146,7 +146,7 @@ def fixture_files():
         "#define TS_BLOCK 1\n#define TS_EMPTY 2\n"
         "#define TK_LITERAL 1\n#define TK_OTHER 2\n")
     stmt = (
-        "import backend::tir::TModuleTypes::TStmtKind as TStmtKind;\n\n"
+        "import tir::TModuleTypes::TStmtKind as TStmtKind;\n\n"
         "pub struct LowerStmt {\n    int unused;\n}\n\n"
         "static int lw_one_stmt(struct LowerSession *w, int tsid, int block,"
         " int *out)\n{\n"
@@ -159,7 +159,7 @@ def fixture_files():
         "    }\n"
         "    return 0;\n}\n")
     expr = (
-        "import backend::tir::TModuleTypes::TExprKind as TExprKind;\n\n"
+        "import tir::TModuleTypes::TExprKind as TExprKind;\n\n"
         "pub struct LowerExpr {\n    int unused;\n}\n\n"
         "static int lw_expr_body(struct LowerSession *w, int teid)\n{\n"
         "    struct ct_texpr *t = &w->m->exprs[teid - 1];\n"

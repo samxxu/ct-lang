@@ -7,8 +7,8 @@ sink. The printer owns the bytes; the lowering module owns only the walk.
 
 Assertions:
   * `g_lir_out` appears nowhere under selfhost/ct-ast;
-  * every `lw_pw_*` function is defined under `backend/emit/`;
-  * `ct_lir_try_body` is defined under `backend/emit/`;
+  * every `lw_pw_*` function is defined under `emit/`;
+  * `ct_lir_try_body` is defined under `emit/`;
   * no `lw_pw_*` function (and no `lw_pws_*` split helper) is over 250 lines
     (the W5 function ceiling);
   * `lir` does not import `emit` (the move must not close an import cycle).
@@ -50,11 +50,11 @@ def main():
             rel = os.path.relpath(path, CT)
             defs = scan_defs(path)
             for fn in defs:
-                if fn.startswith("lw_pw_") and not rel.startswith("backend/emit/"):
-                    fails.append("%s is defined in %s (expected backend/emit/)"
+                if fn.startswith("lw_pw_") and not rel.startswith("emit/"):
+                    fails.append("%s is defined in %s (expected emit/)"
                                  % (fn, rel))
-                if fn == "ct_lir_try_body" and not rel.startswith("backend/emit/"):
-                    fails.append("ct_lir_try_body is defined in %s (expected backend/emit/)"
+                if fn == "ct_lir_try_body" and not rel.startswith("emit/"):
+                    fails.append("ct_lir_try_body is defined in %s (expected emit/)"
                                  % rel)
     # 3. the split pieces and the two remaining giants are <=250.
     fn = subprocess.run(["python3", "tools/fn_size.py", "--all", "--max",
@@ -71,13 +71,13 @@ def main():
                 fails.append("%s is %d lines (cap 250)"
                              % (it["name"], it["lines"]))
     # 4. lir must not import emit.
-    for dirpath, _dirs, names in os.walk(os.path.join(CT, "backend", "lir")):
+    for dirpath, _dirs, names in os.walk(os.path.join(CT, "lir")):
         for name in names:
             if name.endswith(".ct"):
                 txt = open(os.path.join(dirpath, name), encoding="utf-8",
                            errors="replace").read()
-                if "backend::emit::" in txt:
-                    fails.append("%s imports backend::emit (cycle)" % name)
+                if "emit::" in txt:
+                    fails.append("%s imports emit (cycle)" % name)
     if fails:
         for f in fails:
             print("check_w5_printer: FAIL: %s" % f, file=sys.stderr)

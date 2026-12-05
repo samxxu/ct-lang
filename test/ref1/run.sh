@@ -141,18 +141,18 @@ section_r12() {
         fi
     done
     # No unit still imports the old program data path.
-    if grep -rEq '^import frontend::module::(Unit|MapTable|MapBind|Call|ModuleBoundary)' \
+    if grep -rEq '^import program::(Unit|MapTable|MapBind|Call|ModuleBoundary)' \
             selfhost/ct-ast --include='*.ct'; then
-        bad "no old program imports" "$(grep -rEl '^import frontend::module::(Unit|MapTable)' \
+        bad "no old program imports" "$(grep -rEl '^import program::(Unit|MapTable)' \
             selfhost/ct-ast --include='*.ct' | head -3 | tr '\n' ' ')"
     else
         ok "no old program imports"
     fi
     # No unit still declares the old namespace.
-    if grep -rq '^namespace frontend::module;' selfhost/ct-ast --include='*.ct'; then
-        bad "no frontend::module namespace" "the old namespace is still declared"
+    if grep -rq '^namespace program;' selfhost/ct-ast --include='*.ct'; then
+        bad "no program namespace" "the old namespace is still declared"
     else
-        ok "no frontend::module namespace"
+        ok "no program namespace"
     fi
     # The map family travels with MapTable: MapBind and Call stay exported.
     if grep -q 'pub struct MapBind' selfhost/ct-ast/program/MapTable.h.ct \
@@ -165,17 +165,17 @@ section_r12() {
 
 section_r24() {
     echo "== R2-4 ast: NodeRef + nodes[] entry =="
-    if [ -f selfhost/ct-ast/runtime/arena/NodeRef.h.ct ]; then
+    if [ -f selfhost/ct-ast/ast/NodeRef.h.ct ]; then
         ok "ast/NodeRef.h.ct exists"
     else
         bad "ast/NodeRef.h.ct exists" "missing"
     fi
-    if grep -q 'pub struct NodeRef {' selfhost/ct-ast/runtime/arena/NodeRef.h.ct 2>/dev/null; then
+    if grep -q 'pub struct NodeRef {' selfhost/ct-ast/ast/NodeRef.h.ct 2>/dev/null; then
         ok "NodeRef is a value type"
     else
         bad "NodeRef is a value type" "declaration missing"
     fi
-    if grep -q 'pub struct Node \*arena_node' selfhost/ct-ast/runtime/arena/Arena.h.ct; then
+    if grep -q 'pub struct Node \*arena_node' selfhost/ct-ast/ast/Arena.h.ct; then
         ok "arena_node entry declared"
     else
         bad "arena_node entry declared" "missing"
@@ -216,12 +216,12 @@ section_r25() {
 
 section_r23() {
     echo "== R2-3 lex: TokenStream + lex-> entry =="
-    if [ -f selfhost/ct-ast/frontend/lex/TokenStream.h.ct ]; then
+    if [ -f selfhost/ct-ast/lex/TokenStream.h.ct ]; then
         ok "lex/TokenStream.h.ct exists"
     else
         bad "lex/TokenStream.h.ct exists" "missing"
     fi
-    if grep -q 'pub struct TokenStream {' selfhost/ct-ast/frontend/lex/TokenStream.h.ct 2>/dev/null; then
+    if grep -q 'pub struct TokenStream {' selfhost/ct-ast/lex/TokenStream.h.ct 2>/dev/null; then
         ok "TokenStream is a session type"
     else
         bad "TokenStream is a session type" "declaration missing"
@@ -244,7 +244,7 @@ section_r22() {
     echo "== R2-2 source: Pos/Span/LineIndex/SourceFile + 198 positional pairs =="
     # One unit per type (the unit-name lint keeps one main type per unit).
     for f in Pos Span LineIndex SourceFile; do
-        if [ -f "selfhost/ct-ast/runtime/text/$f.h.ct" ]; then
+        if [ -f "selfhost/ct-ast/source/$f.h.ct" ]; then
             ok "source/$f.h.ct exists"
         else
             bad "source/$f.h.ct exists" "missing"
@@ -272,13 +272,13 @@ section_r22() {
 }
 
 section_r13() {
-    echo "== R1-3 emit no longer imports frontend::module =="
-    n=$(grep -rcE '^import frontend::module' selfhost/ct-ast/backend/emit \
+    echo "== R1-3 emit no longer imports program =="
+    n=$(grep -rcE '^import program' selfhost/ct-ast/emit \
         --include='*.ct' 2>/dev/null | awk -F: '{s += $2} END {print s + 0}')
     if [ "$n" -eq 0 ]; then
-        ok "emit -> frontend::module import count = 0"
+        ok "emit -> program import count = 0"
     else
-        bad "emit -> frontend::module import count = 0" "found $n"
+        bad "emit -> program import count = 0" "found $n"
     fi
     run "layering_check green" python3 tools/layering_check.py --check
     # The mechanical gate: no lower layer may import the build orchestration.

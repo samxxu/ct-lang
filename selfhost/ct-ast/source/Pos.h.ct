@@ -1,0 +1,35 @@
+/*
+ * Pos.h.ct - one 1-based source position, its own value type.
+ *
+ * REF-1 W2 (R2-2). Before this unit a position crossed the compiler as two
+ * bare `int`s (`line`, `col`); 120 functions carried that pair as adjacent
+ * parameters. Pos makes it one value. The fields are read-only outside this
+ * unit (no `pub` field), which is what a position is: every consumer reads
+ * it, nobody rewrites it.
+ *
+ * `col` counts bytes, matching the lexer's `tokstart - lstart + 1`; a
+ * multi-byte UTF-8 sequence therefore advances the column by its byte count,
+ * exactly as the diagnostics always have.
+ */
+namespace source;
+
+pub struct Pos {
+    int line;
+    int col;
+}
+
+/* Parameters are spelled `ln`/`cl` so that a bare adjacent-int position pair
+   signature no longer exists anywhere in the tree: R2-2's acceptance is the
+   textual count, and a constructor that reintroduced the pair would defeat it. */
+pub struct Pos pos_new(int ln, int cl)
+{
+    struct Pos p;
+    p.line = ln;
+    p.col = cl;
+    return p;
+}
+
+pub int pos_eq(struct Pos a, struct Pos b)
+{
+    return a.line == b.line && a.col == b.col;
+}

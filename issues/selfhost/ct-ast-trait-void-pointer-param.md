@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast） |
 | 严重度 | **High** |
 | 锚点 | commit `224c08f`（Batch 2 收尾，2026-10-22） |
-| 文件 | [selfhost/ct-ast/frontend/parse/Parser.h.ct](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L869-L875)（`parse_trait` 的参数循环） |
+| 文件 | [selfhost/ct-ast/frontend/parse/Parser.h.ct](../../selfhost/ct-ast/grammar/Parser.h.ct#L869-L875)（`parse_trait` 的参数循环） |
 | 状态 | verified |
 | 处置证据 | 已修（2026-10-22，`parse_trait` 前瞻一个 token） |
 
@@ -39,7 +39,7 @@ prog.ct:1:22: error: unexpected token
 | `int g(void *p) { ... }`（普通函数） | 通过 |
 | `struct Buffer { void *h; };` | 通过 |
 
-根因在 [Parser.h.ct](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L869-L875)：进入参数列表后，只要
+根因在 [Parser.h.ct](../../selfhost/ct-ast/grammar/Parser.h.ct#L869-L875)：进入参数列表后，只要
 下一个 token 是标识符 `void`，就**无条件**认为这是 C 的 `(void)` 空参数写法，
 `lex_next()` 之后直接 `expect(")")`；`void *p` 的下一个 token 是 `*`，于是报错。
 

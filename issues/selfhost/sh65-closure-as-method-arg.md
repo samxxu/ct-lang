@@ -5,7 +5,7 @@
 | 模块 | selfhost（`Expr` 的常规方法调用路径 / `Emitter` 的 `N_MCALL` / `l0`） |
 | 严重度 | **Medium**（不误编译；但让 OO 化的回调接口写不出来，且 `ct compile` 落到内部诊断） |
 | 锚点 | commit `e99a5fd`（2026-11-10，`v0.26.4`） |
-| 文件 | [Expr.h.ct:2587-2607](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2587-L2607)（常规 `.method(...)` 的 19.1/19.2，未计闭包）；[Expr.h.ct:3235-3249](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3235-L3249)（自由调用的同一对钩子）；[Emitter.h.ct:3365](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3365)（自由调用的闭包打包）与 [:3378](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3378)（`unknown expression node` 兜底）；[l0/ctc.c:561](../../selfhost/l0/ctc.c#L561)（L0 声明解析尾巴） |
+| 文件 | [Expr.h.ct:2587-2607](../../selfhost/ct-ast/grammar/Expr.h.ct#L2587-L2607)（常规 `.method(...)` 的 19.1/19.2，未计闭包）；[Expr.h.ct:3235-3249](../../selfhost/ct-ast/grammar/Expr.h.ct#L3235-L3249)（自由调用的同一对钩子）；[Emitter.h.ct:3365](../../selfhost/ct-ast/emit/Emitter.h.ct#L3365)（自由调用的闭包打包）与 [:3378](../../selfhost/ct-ast/emit/Emitter.h.ct#L3378)（`unknown expression node` 兜底）；[l0/ctc.c:561](../../selfhost/l0/ctc.c#L561)（L0 声明解析尾巴） |
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-20，REV） |
 
@@ -100,13 +100,13 @@ return ring_each(&r, (int x) => x + base);  /* 自由函数闭包：compile rc=0
 
 ## 根因
 
-- 常规方法调用在 [Expr.h.ct:2587-2607](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2587-L2607)
+- 常规方法调用在 [Expr.h.ct:2587-2607](../../selfhost/ct-ast/grammar/Expr.h.ct#L2587-L2607)
   只用 `arg_count` 调 `map_arity`，没有像自由调用那样先走
-  `closure_arg_count` / `closure_arg_check`（[3235-3249](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3235-L3249)）。
-  四个静态映射形态已在 Phase 25.1 补上（[3139](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3139)、
-  [3164](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3164)），只有 `.method(...)` 漏了。
+  `closure_arg_count` / `closure_arg_check`（[3235-3249](../../selfhost/ct-ast/grammar/Expr.h.ct#L3235-L3249)）。
+  四个静态映射形态已在 Phase 25.1 补上（[3139](../../selfhost/ct-ast/grammar/Expr.h.ct#L3139)、
+  [3164](../../selfhost/ct-ast/grammar/Expr.h.ct#L3164)），只有 `.method(...)` 漏了。
 - Emitter 的 `N_MCALL` 实参逐个 `expr()`，闭包节点落到兜底；自由调用在
-  [3365](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3365) 有专门的 `(fn, env)` 打包。
+  [3365](../../selfhost/ct-ast/emit/Emitter.h.ct#L3365) 有专门的 `(fn, env)` 打包。
 - L0 的声明解析（[ctc.c:561](../../selfhost/l0/ctc.c#L561)）把函数指针参数的剩余 token 当成非法尾巴。
 
 ## 建议方向

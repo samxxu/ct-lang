@@ -4,9 +4,9 @@
 # rewrite is the only difference). The spike tree lives in .temp/p85spike/tree;
 # its one-file difference is test/probes/p85_spike_lexer.patch.
 
-$ wc -l selfhost/ct-ast/frontend/lex/Lexer.h.ct .temp/p85spike/tree/frontend/lex/Lexer.h.ct
-     391 selfhost/ct-ast/frontend/lex/Lexer.h.ct
-     425 .temp/p85spike/tree/frontend/lex/Lexer.h.ct
+$ wc -l selfhost/ct-ast/lex/Lexer.h.ct .temp/p85spike/tree/lex/Lexer.h.ct
+     391 selfhost/ct-ast/lex/Lexer.h.ct
+     425 .temp/p85spike/tree/lex/Lexer.h.ct
      816 total
 
 $ python3 tools/p85_inventory.py corpus-manifest --ct .temp/p85spike/ct-ast | diff test/probes/p85_corpus_sha.tsv -
@@ -27,11 +27,11 @@ $ .temp/p85spike/ct-ast -v
 ct-ast v0.84.1
 
 # function body sizes (brace text, from tools/p85_inventory.py)
-== selfhost/ct-ast/frontend/lex/Lexer.h.ct 391 lines, 3 functions
+== selfhost/ct-ast/lex/Lexer.h.ct 391 lines, 3 functions
    num_accumulate     free   body=  4
    next               method body=309
    lexer_get          free   body=  3
-== .temp/p85spike/tree/frontend/lex/Lexer.h.ct 425 lines, 9 functions
+== .temp/p85spike/tree/lex/Lexer.h.ct 425 lines, 9 functions
    num_accumulate     free   body=  4
    lex_ident_start    free   body=  3
    next               method body= 39

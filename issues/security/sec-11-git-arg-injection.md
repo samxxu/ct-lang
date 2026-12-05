@@ -8,7 +8,7 @@
 | 优先级 | **P1** |
 | 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
-| 文件 | [PkgStore.h.ct:463](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L463)、[PkgInstall.h.ct:159](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L159) |
+| 文件 | [PkgStore.h.ct:463](../../selfhost/ct-ast/pkg/PkgStore.h.ct#L463)、[PkgInstall.h.ct:159](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L159) |
 | 任务卡 | [F07](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F07） |
 | 报告项 | [SEC-11](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
 | 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |

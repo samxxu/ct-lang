@@ -1,0 +1,1452 @@
+/*
+ * Driver.h.ct - the compile-mode driver, one unit of its own.
+ *
+ * `ct <file> -o <file>` (compile mode): the CLI loop, the one-shot run setup
+ * (reset the pools and the tables, point the source path, lex and parse) and
+ * the output side (open the sink, write the banner, drive the emitter, write
+ * the header and the map). It holds the output sink and the collaborators of
+ * one run, so those are real methods on an object rather than free functions
+ * over file-scope globals. The build-mode entry (`build_main`) lives with the
+ * module object; `main` dispatches to this unit for compile mode.
+ *
+ * The instance is private to this unit: a generated header carries no
+ * #include, so neither the FILE * nor the trait may appear in its surface.
+ * `main` reaches it through the `pub` primitives at the end of the file.
+ *
+ * Macros do not cross a unit boundary, so the caps used here are declared here.
+ * S1a-0 C2l: the compile-mode default output path and the `-I` root handed to
+ * `ct check` are run-scoped blocks (tool/sh), not `char[MAX_PATH]` arrays.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+import build::ModuleBoundary;
+
+import emit::Emitter;
+import emit::LirPrint;
+import tir::TBuilder;
+import lir::Lower;
+import semantics::Memory;
+import lex::Lexer;
+import build::Module;
+import build::RuntimeAmalgam;
+import grammar::Parser;
+import grammar::Mem2Writes;
+import symbols::Symbols;
+import ast::Arena;
+import ast::Arena::Node as Node;
+import diag::Diag;
+import cli::SourceScan;
+import pkg::Pkg;
+import source::Sh;
+import build::ModuleBoundary;
+
+/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
+#define MAX_FLAGS 1024                  /* mirrors Module.h.ct's --cflags cap */
+
+namespace cli;
+/* The compile-mode entry and the plumbing `main` cannot see through the trait. */
+trait DriverOps {
+    int  fail(const char *msg);
+    int  default_output(const char *in, char **out);
+    /* Phase 29: parse the built-in `Vec` / `Map` unit before the input and
+       return its program node, or -1 when the layer is not installed. */
+    int  load_builtin(const char *in);
+    int  run(int argc, char **argv);
+}
+
+/* Output state for one run (the C sink) plus the collaborators the compile path
+   threads through. The build-mode tables and the run options stay on the module
+   object; this unit only points at it. The version is bound by the driver so the
+   banner and `-v` do not restate the macro. */
+/* R6-1 (REF-1 W6): the parsed command. `run` fills it, each subcommand reads
+   it; `prog` / `io_from` are the parse results the emission half needs. */
+struct Command {
+    const char *in;
+    char *out;
+    int prog;
+    int io_from;
+};
+
+/* The subcommand entry points. Forward declarations keep `run` (the only
+   dispatcher) above its pieces, exactly like the parser's `pp_*` split. */
+static int cmd_precheck(struct Driver *self, int argc, char **argv);
+static int cmd_build(struct Driver *self, int argc, char **argv);
+static int cmd_check(struct Driver *self, int argc, char **argv);
+static int cmd_parse_head(struct Driver *self, int argc, char **argv, struct Command *cmd);
+static int cmd_parse_tail_arg(struct Driver *self, int argc, char **argv, struct Command *cmd, int *pi, int *handled);
+static int cmd_resolve_input(struct Driver *self, struct Command *cmd);
+static int cmd_compile_unit(struct Driver *self, struct Command *cmd);
+static int cmd_emit(struct Driver *self, struct Command *cmd);
+
+struct Driver {
+    FILE *out;
+    struct Arena *arena;
+    struct Lexer *lex;
+    struct Symbols *sym;
+    struct Module *m;
+    struct Memory *mem;
+    struct Parser *p;
+    const char *version;
+} use DriverOps;
+
+/* S10 (SH-126 B2): the built-in layer's file names are data. The loop below
+   indexes this table by `bi`; the old nested conditional spelled the same
+   eight names inline and re-tested `bi` at every arm. */
+static const char *g_layer_files[] = {
+    "Vec.h.ct",
+    "Option.h.ct",
+    "Result.h.ct",
+    "Str.h.ct",
+    "String.h.ct",
+    "utf16/U16Str.h.ct",
+    "utf16/U16String.h.ct",
+    "Box.h.ct"
+};
+
+/* PH-66 R3: whole-identifier search over the input source. The layer is
+   spliced per unit, so an unused unit must stay out of the product entirely
+   (its prologue includes were what put <stdio.h> into an empty program). */
+/* PH-69-R1: `ct check` routes import-bearing units through the build graph. */
+/* S1b-S2b: the LIR body seam. The emitter owns a plain function-pointer field
+   so it never depends on the lowerer; the driver binds it for the duration of
+   one program. */
+static int drv_lir_body(const char *name, void *out, int ind, int ntmp,
+                        int *new_ntmp, int stmts)
+{
+    return emit::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+}
+
+
+
+/* Does the source use any identifier with this prefix (`str_`)? */
+
+/* LANG-32 R2 / D-035 D1: a string literal in *receiver* position
+   (`"…".method(`). Compile mode splices a layer unit only when the input names
+   it, and the R2 fallback needs the `Str` unit; the name `Str` never appears in
+   the source, so the shape itself has to be the trigger. A literal alone does
+   not pull the layer in (that would change the emitted C of every program with
+   a format string), only a literal followed by `.name(`. Comments and character
+   literals are skipped the same way `src_has_new_expr` skips them. */
+
+
+/* Skip whitespace and comments between two tokens of the receiver shape. */
+
+/* The receiver suffix as the *parser* sees it: after the (possibly
+   parenthesised) literal, optional comments, `.`, optional comments, a method
+   name, then `(`. This is the only shape `r2_plain_literal` / the template
+   branch accept, so the pre-load scan must accept exactly the same one. */
+/* LANG-32 R2 / LANG-37: any literal-receiver method needs the `Str` view
+   (bit 1); `.format()` additionally needs the owning `String` half (bit 2),
+   because it allocates through the String unit. 0 = no receiver method. */
+
+/* LANG-32 R2 / D-035 D1 (REV F1): a string literal in *receiver* position.
+   Compile mode splices a layer unit only when the input needs it, but the R2
+   fallback needs the `Str` unit and the name `Str` never appears in the source.
+   The receiver position is an expression fact, not a same-file shape: the
+   parser treats `("b")` and `(( "b" ))` exactly like `"b"` (parentheses carry
+   no node) and skips comments between `.` and the name. So this scan strips
+   redundant *grouping* parentheses around a literal and skips comments on both
+   sides of the dot; a call's parentheses (`f("x").m(`) are not a grouping and
+   stay a call result, which is what the parser sees too.
+
+   `last` classifies the token before `(`: 1 = an ordinary identifier (a call),
+   2 = a closing `)` / `]` (a call), 3 = a keyword such as `return` (a grouping),
+   0 = anything else (a grouping). A group remembers whether its whole content
+   is one literal, so `(("b")).println()` and `("b").println()` both qualify
+   while `(a, "b").println()` and `f(("b")).println()` do not. */
+
+/* PH-81: the built-in layer must load for `Box<T>` (or its deprecated `box<T>` alias) / `new T { ... }`, but a
+   comment or a string that merely contains the word must not pull it in (that
+   changed the `--emit-c` bytes of module fixtures whose prose says "a new X").
+   This scan skips comments and literals and requires `new` to be followed by a
+   type name or a brace. */
+
+/* PH-66 R3: decide BEFORE parsing. Parsing an unused unit would leave its
+   symbols in the tables, and the emitter would then declare (never define)
+   things like `Str_Drop_drop` -- a `-Wunused-function` warning on GCC. */
+/* PH-81 / LANG-24: `Box<T>` (or the deprecated `box<T>` alias) in code -- not
+   a comment/string, and not a variable merely named Box/box. */
+
+/* LANG-24: a source that declares its own `struct Box` keeps that type; the
+   built-in layer is not spliced, so the historical phase 29/33/36 fixtures
+   (and any project that already owns the name) keep compiling. `Box` is still
+   auto-loaded for every program that does not declare it. */
+
+
+/* DOC-87 Stage 1: compile mode asks `Module::find_builtin` for the layer file,
+   so both modes share one five-step lookup, one hard-error rule and one set of
+   compatibility warnings. Keeping the probe in one unit also keeps the
+   self-hosted compiler's 512-function budget intact. */
+
+impl DriverOps for Driver {
+    /* The token cursor and the error store live in grammar; the driver
+       forwards so the store stays single. */
+    int fail(const char *msg)
+    {
+        (void)self;
+        return grammar::ct_parse_fail(msg);
+    }
+
+    int default_output(const char *in, char **out)
+    {
+        size_t n;
+        (void)self;
+
+        n = strlen(in);
+        if (n >= 3 && strcmp(in + n - 3, ".ct") == 0)
+            *out = source::ct_scratch_fmt("%.*s.c", (int)(n - 3), in);
+        else
+            *out = source::ct_scratch_fmt("%s.c", in);
+        return 0;
+    }
+
+    /* Phase 29: `Vec`, `Map` and `MapEntry` are always in scope -- no import
+       and no `-I`. The layer is one ordinary `.h.ct` unit; it is parsed before
+       the input so its templates are in the table when the input names them,
+       and its top-level nodes are spliced in front of the input's, so compile
+       mode still emits one C translation unit. An installation without the
+       layer is not an error: programs that never touch a container compile
+       exactly as before. */
+    int load_builtin(const char *in)
+    {
+        char *cand;
+        const char *savepath;
+        int bi, prog, head, rr;
+        char *insrc = 0;
+
+        /* SH-90: `--freestanding` means no implicit layer. Splicing it anyway
+           put `<stdio.h>` and the `Str` unit's `malloc` calls into a product
+           that must link under `-nostdlib`; build mode already prunes, so the
+           two modes disagreed. */
+        if (self->m->opts.freestanding) return -1;
+        head = -1;
+        {
+            FILE *fi = fopen(in, "r");
+            if (fi) {
+                long sz;
+                if (fseek(fi, 0, SEEK_END) == 0) {
+                    sz = ftell(fi);
+                    if (sz > 0 && sz < (long)(4 << 20)) {
+                        insrc = (char *)malloc((size_t)sz + 1);
+                        if (insrc) {
+                            size_t rd;
+                            rewind(fi);
+                            rd = fread(insrc, 1, (size_t)sz, fi);
+                            insrc[rd] = 0;
+                        }
+                    }
+                }
+                fclose(fi);
+            }
+        }
+        /* P34 S9a: the layer spans `Vec.h.ct`, `Option.h.ct` and
+           `Result.h.ct`; P36 S4a1 adds `Str.h.ct`; SH-120 adds the split
+           `String.h.ct`, `utf16/U16Str.h.ct` and `utf16/U16String.h.ct`
+           (eight slots). Compile mode is one C translation unit, so the
+           parsed declaration chains are spliced into one program. DOC-87
+           Stage 1: the file is located by the module layer, which owns
+           `lib/core` / `CT_CORE_DIR` and the fallbacks. */
+        for (bi = 0; bi < 8; bi++) {
+            const char *base;
+            base = g_layer_files[bi];
+            if (insrc && !layer_wanted(insrc, bi)) continue;
+            prog = -1;
+            rr = self->m->find_builtin(in, base, &cand);
+            if (rr == -2) return -2;
+            if (rr == 0) {
+                savepath = self->m->path;
+                self->m->path = cand;
+                semantics::mem_set_path(self->mem, cand);
+                symbols::sym_scope_of(self->sym)->path = cand;
+                if (self->m->read_file(cand) != 0) {
+                    self->m->path = savepath;
+                    semantics::mem_set_path(self->mem, savepath);
+                    symbols::sym_scope_of(self->sym)->path = savepath;
+                    return -1;
+                }
+                /* v1-PH-2 S9: the built-in layer's units keep their system
+                   includes in a sibling `<base>.shim.h`. Compile mode is one
+                   translation unit and copies a unit's `#include` lines
+                   verbatim into the product, so expand the shim here: the
+                   emitted C keeps the raw system includes it always had, and
+                   a single-file product needs no shim file beside it. The
+                   shim sits next to its unit, so no include root is involved. */
+                {
+                    const char *shimname;
+                    char *shimpath;
+                    FILE *sf;
+                    long ssz;
+                    char *shimbuf;
+                    size_t shimlen, need, used;
+                    const char *src;
+                    const char *lastslash;
+                    const char *bnf;
+                    size_t srclen, bnl;
+                    int hits;
+
+                    shimbuf = (char *)0;
+                    shimlen = 0;
+                    bnl = strlen(base) > 5 ? strlen(base) - 5 : 0;
+                    lastslash = strrchr(cand, '/');
+                    /* `base` may carry a subdirectory ("utf16/U16Str.h.ct");
+                       the shim is named after the file, so keep only the leaf. */
+                    bnf = base;
+                    {
+                        const char *bs = strrchr(base, '/');
+                        if (bs) bnf = bs + 1;
+                        bnl = strlen(bnf) > 5 ? strlen(bnf) - 5 : 0;
+                    }
+                    /* S10 (SH-126 B2): a name, not a truncated copy -- the
+                       shim leaf is interned at its exact length; the old
+                       `char[64]` row was the last fixed name buffer here. */
+                    shimname = (const char *)0;
+                    if (bnl > 0 && bnl < 64)
+                        shimname = source::ct_internf("%.*s", (int)bnl, bnf);
+                    if (shimname) {
+                        shimpath = source::ct_scratch_fmt(
+                            "%.*s/%s.shim.h",
+                            lastslash ? (int)(lastslash - cand) : 0, cand,
+                            shimname);
+                        sf = fopen(shimpath, "rb");
+                        if (sf) {
+                            if (fseek(sf, 0, SEEK_END) == 0
+                                && (ssz = ftell(sf)) > 0
+                                && ssz < (long)(4 << 20)) {
+                                shimbuf = (char *)malloc((size_t)ssz + 1);
+                                if (shimbuf) {
+                                    rewind(sf);
+                                    if (fread(shimbuf, 1, (size_t)ssz, sf) != (size_t)ssz) {
+                                        free(shimbuf);
+                                        shimbuf = (char *)0;
+                                    } else {
+                                        shimbuf[ssz] = 0;
+                                        shimlen = (size_t)ssz;
+                                    }
+                                }
+                            }
+                            fclose(sf);
+                        }
+                    }
+                    if (shimbuf) {
+                        /* Count the own-shim include lines and size the
+                           expanded source exactly: source minus the include
+                           lines plus the shim text. */
+                        src = lex::lex_src(self->lex);
+                        srclen = (size_t)lex::lex_srclen(self->lex);
+                        need = srclen;
+                        hits = 0;
+                        used = 0;
+                        while (used < srclen) {
+                            size_t ls, le, tl;
+                            ls = used;
+                            le = ls;
+                            while (le < srclen && src[le] != '\n') le++;
+                            tl = le;
+                            while (tl > ls && (src[tl - 1] == ' ' || src[tl - 1] == '\t'
+                                               || src[tl - 1] == '\r')) tl--;
+                            if (tl > ls && src[ls] == '#'
+                                && (size_t)(tl - ls) == 10 + strlen(shimname) + 8
+                                && strncmp(src + ls, "#include \"", 10) == 0
+                                && strncmp(src + ls + 10, shimname, strlen(shimname)) == 0
+                                && strncmp(src + ls + 10 + strlen(shimname),
+                                           ".shim.h\"", 8) == 0) {
+                                /* `#include "<base>.shim.h"` */
+                                hits++;
+                                need += shimlen;
+                                need -= (tl - ls);
+                            }
+                            used = (le < srclen) ? le + 1 : srclen;
+                        }
+                        if (hits > 0) {
+                            char *exp = (char *)malloc(need + 1);
+                            if (!exp) {
+                                free(shimbuf);
+                                return -1;
+                            }
+                            used = 0;
+                            need = 0;
+                            while (used < srclen) {
+                                size_t ls, le, tl;
+                                ls = used;
+                                le = ls;
+                                while (le < srclen && src[le] != '\n') le++;
+                                tl = le;
+                                while (tl > ls && (src[tl - 1] == ' ' || src[tl - 1] == '\t'
+                                                   || src[tl - 1] == '\r')) tl--;
+                                if (tl > ls && src[ls] == '#'
+                                    && (size_t)(tl - ls) == 10 + strlen(shimname) + 7 + 1
+                                    && strncmp(src + ls, "#include \"", 10) == 0
+                                    && strncmp(src + ls + 10, shimname, strlen(shimname)) == 0
+                                    && strncmp(src + ls + 10 + strlen(shimname),
+                                               ".shim.h\"", 8) == 0) {
+                                    memcpy(exp + need, shimbuf, shimlen);
+                                    need += shimlen;
+                                } else {
+                                    memcpy(exp + need, src + ls, le - ls);
+                                    need += le - ls;
+                                    if (le < srclen) exp[need++] = '\n';
+                                }
+                                used = (le < srclen) ? le + 1 : srclen;
+                            }
+                            exp[need] = 0;
+                            lex::lex_set_src(self->lex, exp);
+                            lex::lex_set_srclen(self->lex, (int)need);
+                        }
+                        free(shimbuf);
+                    }
+                }
+                lex::lex_set_pos(self->lex, 0);
+                lex::lex_set_bol(self->lex, 1);
+                lex::lex_set_line(self->lex, 1);
+                lex::lex_set_tokline(self->lex, 1);
+                lex::lex_set_lstart(self->lex, 0);
+                lex::lex_set_tokstart(self->lex, 0);
+                self->p->state.unit_is_hdr = 1;
+                self->p->unit_is_map = 0;
+                symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = 1;
+                /* SH-125 F2: `find_builtin` resolved this file, so it is the
+                   built-in layer no matter what its directory is called; the
+                   parser's layer allowances key off this provenance. */
+                semantics::mem_set_in_builtin_layer(self->mem, 1);
+                prog = grammar::ct_parse_program();
+                semantics::mem_set_in_builtin_layer(self->mem, 0);
+                self->m->path = savepath;
+                semantics::mem_set_path(self->mem, savepath);
+                symbols::sym_scope_of(self->sym)->path = savepath;
+                if (prog < 0) {
+                    fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
+                    grammar::ct_parse_report();
+                    return -1;
+                }
+            }
+            if (prog < 0) continue;
+            if (head < 0) {
+                head = prog;
+            } else {
+                int last = (*ast::arena_node(self->arena, head)).a;
+                if (last < 0) {
+                    (*ast::arena_node(self->arena, head)).a = (*ast::arena_node(self->arena, prog)).a;
+                } else {
+                    while ((*ast::arena_node(self->arena, last)).next > 0)
+                        last = (*ast::arena_node(self->arena, last)).next;
+                    (*ast::arena_node(self->arena, last)).next = (*ast::arena_node(self->arena, prog)).a;
+                }
+            }
+        }
+        if (insrc) free(insrc);
+        return head;
+    }
+
+    int run(int argc, char **argv)
+    {
+        struct Command cmd;
+        int rc;
+
+        cmd.in = NULL;
+        cmd.out = NULL;
+        cmd.prog = -1;
+        cmd.io_from = 0;
+        self->m->opts.check_mode = 0;
+        self->p->state.types_mode = 0;
+        /* SH-115 + v1-PH-1 S3: `ct build` defaults to `--check-level=error`;
+           `ct check` keeps its own opt-in (`--types`). The build branch below
+           sets the default before it parses the flag, so `--check-level=off`
+           remains the silent escape hatch and restores the pre-SH-115 build. */
+        self->m->opts.types_level = 0;
+        /* S7 REQ-TYPE-1: the default-path class gate is per run. `build` and
+           `check --types` leave it at 0 and keep their own severity; the
+           compile branch below raises it. */
+        diag::ct_diag_set_types_class(0, 0);
+        rc = cmd_precheck(self, argc, argv);
+        if (rc != 0) return rc;
+        if (argc > 1 && strcmp(argv[1], "build") == 0)
+            return cmd_build(self, argc, argv);
+        if (argc > 1 && strcmp(argv[1], "check") == 0) {
+            rc = cmd_check(self, argc, argv);
+            if (rc >= 0) return rc;
+            argv++;
+            argc--;
+        } else if (argc > 1 && strcmp(argv[1], "compile") == 0) {
+            argv++;
+            argc--;
+        }
+        /* S7 REQ-TYPE-1: the compile default path now runs the §4.53
+           judgement classes. The mask below names the classes this slice
+           enables (1 ordinary assignment / initializer; 2 return; 4 container
+           argument); the level is `error` and the CLI `--check-level` below
+           may downgrade it to `warn` or turn it `off`. `ct check` never
+           reaches here with `check_mode == 0`, so its `--types` opt-in is
+           untouched. */
+        if (self->m->opts.check_mode == 0)
+            diag::ct_diag_set_types_class(7, 2);
+        self->m->program.build_mode = 0;
+        self->m->opts.line_mode = 0;
+        self->m->opts.line_force = -1;
+        self->m->program.have_map = 0;
+        rc = cmd_parse_head(self, argc, argv, &cmd);
+        if (rc == 1) return 1;
+        if (rc == 2) return 0;
+        rc = cmd_compile_unit(self, &cmd);
+        if (rc == 1) return 1;
+        if (rc == 2) return 0;
+        return cmd_emit(self, &cmd);
+    }
+}
+
+/* The mode-gate pre-scan: `--types` / `--check-level` / `--lib` are checked
+   before the `build` dispatch so an invalid combination is named as such
+   rather than failing as an unknown option deeper in. */
+static int cmd_precheck(struct Driver *self, int argc, char **argv)
+{
+    int i;
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "--types") == 0) {
+                if (!(argc > 1 && strcmp(argv[1], "check") == 0)) {
+                    fprintf(stderr, "ctc: --types is only valid with 'ct check'\n");
+                    return 1;
+                }
+                self->p->state.types_mode = 1;
+                break;
+            }
+        }
+        /* PH-85 S85d: `--check-level=off|warn|error` selects the severity of
+           the type-checker findings. v1-PH-2 S7 adds `ct compile` (and the
+           bare `ctc <file>` form) as a second host, whose default path now
+           runs the three §4.53 classes; `ct check` keeps its own opt-in
+           (`--types` already makes every finding an error there). */
+        for (i = 1; i < argc; i++) {
+            if (strncmp(argv[i], "--check-level", 13) == 0) {
+                if (argc > 1 && strcmp(argv[1], "check") == 0) {
+                    fprintf(stderr, "ctc: --check-level is only valid with 'ct build' or 'ct compile'\n");
+                    return 1;
+                }
+            }
+        }
+        /* Phase 39: `--lib` is a build-only mode; reject it before the
+           compile/check argument loop turns it into an unknown option. */
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "--lib") == 0) {
+                if (!(argc > 1 && strcmp(argv[1], "build") == 0)) {
+                    fprintf(stderr, "ctc: --lib is only valid with 'ct build'\n");
+                    return 1;
+                }
+                break;
+            }
+        }
+    return 0;
+}
+
+/* `ct build`: the lock roots and the `-I` tail, then `build_main`. */
+static int cmd_build(struct Driver *self, int argc, char **argv)
+{
+            /* SH-115 + v1-PH-1 S3: the CLI default for the build path is
+               `error`. The flag loop below overrides it for `off` / `warn` /
+               `error`; `ct check` never enters this branch with its own
+               inputs, so its opt-in `--types` behaviour is unchanged. */
+            self->m->opts.types_level = 2;
+            /* S2: `build` reads ./ct.lock and the roots become explicit `-I`
+               entries after the user's own flags. `--locked` is consumed here
+               because `build_main` has no concept of strictness. */
+            /* S1a-0 C1/C2k: the lock reader grows these by doubling (the old
+               `char roots[16][512]` silently overflowed past 16 rows), and
+               each root is its own exact-size string (no 512-byte stride). */
+            char **roots;
+            char **notes;
+            char *bargv[256];
+            int nroots, nnotes, rootcap, notecap, locked, bi, ai, want_help;
+            roots = NULL;
+            notes = NULL;
+            nroots = 0;
+            nnotes = 0;
+            rootcap = 0;
+            notecap = 0;
+            locked = 0;
+            want_help = 0;
+            for (ai = 2; ai < argc; ai++) {
+                if (strcmp(argv[ai], "--locked") == 0) locked = 1;
+                if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0
+                    || strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0)
+                    want_help = 1;
+            }
+            /* help/version must not depend on the project's lock being valid */
+            if (want_help) return self->m->build_main(argc - 1, argv + 1);
+            if (pkg::ct_pkg_lock_roots(self->version, locked,
+                                              &roots, &nroots, &rootcap,
+                                              &notes, &nnotes, &notecap) != 0)
+                return 1;
+            for (ai = 0; ai < nnotes; ai++)
+                fprintf(stderr, "ctc: note: %s\n", notes[ai]);
+            bi = 0;
+            bargv[bi++] = "build";
+            for (ai = 2; ai < argc; ai++) {
+                if (strcmp(argv[ai], "--locked") == 0) continue;
+                if (strncmp(argv[ai], "--check-level=", 14) == 0
+                    || strcmp(argv[ai], "--check-level") == 0) {
+                    const char *v;
+                    int lv;
+                    if (strcmp(argv[ai], "--check-level") == 0) {
+                        if (ai + 1 >= argc) {
+                            fprintf(stderr, "ctc: --check-level needs an argument\n");
+                            return 1;
+                        }
+                        ai++;
+                        v = argv[ai];
+                    } else {
+                        v = argv[ai] + 14;
+                    }
+                    if (strcmp(v, "off") == 0) lv = 0;
+                    else if (strcmp(v, "warn") == 0) lv = 1;
+                    else if (strcmp(v, "error") == 0) lv = 2;
+                    else {
+                        fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
+                        return 1;
+                    }
+                    self->m->opts.types_level = lv;
+                    continue;
+                }
+                if (bi >= 250) {
+                    fprintf(stderr, "ctc: too many build arguments\n");
+                    return 1;
+                }
+                bargv[bi++] = argv[ai];
+            }
+            for (ai = 0; ai < nroots; ai++) {
+                if (bi >= 250) {
+                    fprintf(stderr, "ctc: too many build arguments\n");
+                    return 1;
+                }
+                bargv[bi++] = "-I";
+                bargv[bi++] = roots[ai];
+            }
+            return self->m->build_main(bi, bargv);
+}
+
+/* `ct check`: a unit with imports is checked through the build graph; the
+   keyword is consumed by `run`, which then falls through to the compile path
+   for a standalone unit. -1 means "not handled here". */
+static int cmd_check(struct Driver *self, int argc, char **argv)
+{
+                int ai = 2;
+                const char *inp = NULL;
+                for (ai = 2; ai < argc; ai++)
+                    if (strcmp(argv[ai], "--diag-codes") == 0) self->m->opts.diag_codes = 1;
+                ai = 2;
+                self->m->opts.check_mode = 1;
+                diag::ct_diag_set_strict(1);
+                while (ai < argc && argv[ai][0] == '-') ai++;
+                if (ai < argc) inp = argv[ai];
+                if (inp && file_has_import(inp)) {
+                    char *dir = (char *)0;
+                    char *barg[10];
+                    int bi = 0;
+                    if (build::module_path_dir(self->m, inp, &dir) != 0) dir = (char *)0;
+                    barg[bi++] = (char *)"build";
+                    barg[bi++] = (char *)inp;
+                    barg[bi++] = (char *)"--emit-c";
+                    barg[bi++] = (char *)"-o";
+                    barg[bi++] = (char *)"/tmp";
+                    if (dir && dir[0]) {
+                        barg[bi++] = (char *)"-I";
+                        barg[bi++] = dir;
+                    }
+                    if (self->m->opts.diag_codes) barg[bi++] = (char *)"--diag-codes";
+                    barg[bi] = 0;
+                    emit::ct_emit_set_no_write(1);
+                    {
+                        int rc = self->m->build_main(bi, barg);
+                        /* `ct check`: every finding is a failure, even when the
+                           build path only counted it as a warning. */
+                        if (rc == 0 && (diag::ct_diag_nsem() > 0
+                                        || diag::ct_diag_nwarn() > 0))
+                            return 1;
+                        return rc;
+                    }
+                }
+    return -1;
+}
+
+/* The compile-mode flag loop, first half. Every argument the head does not
+   own is offered to the tail; the split is by responsibility, not by order,
+   so flag order on the command line is unchanged. */
+static int cmd_parse_head(struct Driver *self, int argc, char **argv, struct Command *cmd)
+{
+    int i, rc, handled;
+
+    for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+                printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n"
+                       "              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
+                       "              [--check-level=off|warn|error]\n"
+                       "       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
+                       "       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n"
+                       "                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n"
+                       "                 [--cflags <s>] [--ldflags <s>]\n"
+                       "                 [--line|--no-line] [--emit-map <file|->]\n"
+                       "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
+                       "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
+                       "                 [--show-io-headers]\n"
+                       "       %s get <spec>[@<range>]\n"
+                       "       %s install\n"
+                       "       %s verify [--strict]\n"
+                       "       %s migrate\n"
+                       "       %s update\n"
+                       "       %s pkg check <dir>\n",
+                       self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog,
+                       self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog,
+                       self->m->opts.prog);
+                return 2;
+            }
+            if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) {
+                printf("%s v%s\n", self->m->opts.prog, self->version);
+                return 2;
+            }
+            if (strcmp(argv[i], "--diag-codes") == 0) {
+                self->m->opts.diag_codes = 1;
+                continue;
+            }
+            if (strncmp(argv[i], "--diagnostics=", 14) == 0) {
+                const char *v = argv[i] + 14;
+                if (strcmp(v, "json") == 0) {
+                    self->m->opts.diag_json = 1;
+                    continue;
+                }
+                if (strcmp(v, "text") == 0) {
+                    self->m->opts.diag_json = 0;
+                    continue;
+                }
+                fprintf(stderr, "ctc: unknown diagnostics format '%s'\n", v);
+                return 1;
+            }
+            if (strncmp(argv[i], "--std=", 6) == 0) {
+                const char *v = argv[i] + 6;
+                if (strcmp(v, "c99") == 0) {
+                    self->m->opts.std_flag = "-std=c99";
+                    continue;
+                }
+                if (strcmp(v, "gnu99") == 0) {
+                    self->m->opts.std_flag = "-std=gnu99";
+                    continue;
+                }
+                if (strcmp(v, "c11") == 0) {
+                    self->m->opts.std_flag = "-std=c11";
+                    continue;
+                }
+                fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
+                return 1;
+            }
+            if (strcmp(argv[i], "--emit-c") == 0) {
+                self->m->opts.emit_c = 1;   /* compile mode already emits only C */
+                self->m->opts.emit_layout = 2;
+                continue;
+            }
+            if (strncmp(argv[i], "--emit-c=", 9) == 0) {
+                const char *v = argv[i] + 9;
+                if (strcmp(v, "single") == 0) {
+                    self->m->opts.emit_c = 1;
+                    self->m->opts.emit_layout = 2;
+                    continue;
+                }
+                if (strcmp(v, "multi") == 0) {
+                    fprintf(stderr, "ctc: compile mode writes one .c; "
+                                    "use 'ct build --emit-c' for multi-file output\n");
+                    return 1;
+                }
+                fprintf(stderr, "ctc: --emit-c takes single in compile mode, not '%s'\n", v);
+                fprintf(stderr, "ctc:   ct <input.ct> --emit-c[=single] -o <output.c>\n");
+                fprintf(stderr, "ctc:   ct build --emit-c[=multi|single] ... -o <dir>\n");
+                return 1;
+            }
+            /* S1b-S2: the LIR switch. `on` prints from LIR when the whole unit
+               lowered; `shadow` only builds + verifies; `off` is the default. */
+            if (strncmp(argv[i], "--ir=", 5) == 0) {
+                const char *v = argv[i] + 5;
+                if (strcmp(v, "on") == 0) {
+                    lir::ct_lir_set_switch(1);
+                    continue;
+                }
+                if (strcmp(v, "off") == 0) {
+                    lir::ct_lir_set_switch(0);
+                    continue;
+                }
+                if (strcmp(v, "shadow") == 0) {
+                    lir::ct_lir_set_switch(2);
+                    continue;
+                }
+                fprintf(stderr, "ctc: unknown --ir value '%s' (on/off/shadow)\n", v);
+                return 1;
+            }
+            /* PH-64: the bare-metal contract. --freestanding turns off the
+               constructor and the implicit heap; --alloc names the target's
+               allocator so heap-owning values stop pulling libc. */
+            if (strcmp(argv[i], "--freestanding") == 0) {
+                self->m->opts.freestanding = 1;
+                continue;
+            }
+            if (strcmp(argv[i], "--allow-c-boundary") == 0) {
+                self->m->opts.c_boundary = 0;
+                continue;
+            }
+            if (strcmp(argv[i], "--show-c-boundary") == 0) {
+                self->m->opts.show_c_boundary = 1;
+                continue;
+            }
+            if (strcmp(argv[i], "--show-io-headers") == 0) {
+                self->m->opts.show_io_headers = 1;
+                continue;
+            }
+            if (strncmp(argv[i], "--c-boundary=", 13) == 0) {
+                const char *v = argv[i] + 13;
+                if (strcmp(v, "strict") == 0) {
+                    self->m->opts.c_boundary = 1;
+                    continue;
+                }
+                if (strcmp(v, "allow") == 0) {
+                    self->m->opts.c_boundary = 0;
+                    continue;
+                }
+                fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
+                return 1;
+            }
+            if (strcmp(argv[i], "--alloc") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --alloc needs an argument\n");
+                    return 1;
+                }
+                i++;
+                if (snprintf(self->m->opts.alloc_map, sizeof self->m->opts.alloc_map, "%s", argv[i])
+                        >= (int)sizeof self->m->opts.alloc_map) {
+                    fprintf(stderr, "ctc: --alloc value is too long\n");
+                    return 1;
+                }
+                continue;
+            }
+            /* Phase 32: consumed here so the pre-scan's gate is not an
+               unknown option in the loop; the flag itself is already set. */
+            if (strcmp(argv[i], "--types") == 0) {
+                self->p->state.types_mode = 1;
+                continue;
+            }
+            /* S7 REQ-TYPE-1: the compile path's severity knob, same spellings
+               as `ct build`. `off` clears the class gate, so the run is the
+               silent pre-S7 compile again; `warn` reports and still writes
+               the `.c`; `error` is the default. */
+            if (strncmp(argv[i], "--check-level", 13) == 0) {
+                const char *v;
+                int lv;
+                if (strcmp(argv[i], "--check-level") == 0) {
+                    if (i + 1 >= argc) {
+                        fprintf(stderr, "ctc: --check-level needs an argument\n");
+                        return 1;
+                    }
+                    i++;
+                    v = argv[i];
+                } else {
+                    v = argv[i] + 14;
+                }
+                if (strcmp(v, "off") == 0) lv = 0;
+                else if (strcmp(v, "warn") == 0) lv = 1;
+                else if (strcmp(v, "error") == 0) lv = 2;
+                else {
+                    fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
+                    return 1;
+                }
+                diag::ct_diag_set_types_class(7, lv);
+                continue;
+            }
+        handled = 0;
+        rc = cmd_parse_tail_arg(self, argc, argv, cmd, &i, &handled);
+        if (rc != 0) return rc;
+        if (!handled) return 1;
+    }
+    return 0;
+}
+
+/* The compile-mode flag loop, second half: output, compiler and input flags.
+   Consumes one argument (or its value) and reports it through `*handled`. */
+static int cmd_parse_tail_arg(struct Driver *self, int argc, char **argv, struct Command *cmd, int *pi, int *handled)
+{
+    int i;
+
+    i = *pi;
+    *handled = 0;
+            /* PH-70: flow/semantic findings share `ct check`; the flag is
+               accepted here so `ct check --semantics` is a valid spelling. */
+            if (strcmp(argv[i], "--semantics") == 0) {
+                /* PH-70: 2 = check + flow/semantic findings; 1 = plain check. */
+                self->m->opts.check_mode = 2;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--outdir") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --outdir needs an argument\n");
+                    return 1;
+                }
+                i++;
+                self->m->opts.outdir_opt = argv[i];
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--cc") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --cc needs an argument\n");
+                    return 1;
+                }
+                i++;
+                self->m->opts.cc = argv[i];
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--cflags") == 0 || strcmp(argv[i], "--ldflags") == 0) {
+                int is_cf = argv[i][2] == 'c';
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: %s needs an argument\n", argv[i]);
+                    return 1;
+                }
+                i++;
+                char **fp;
+                int *fcap;
+                if (is_cf) {
+                    fp = &self->m->opts.cflags;
+                    fcap = &self->m->opts.cflagscap;
+                } else {
+                    fp = &self->m->opts.ldflags;
+                    fcap = &self->m->opts.ldflagscap;
+                }
+                if (build::ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
+                    fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
+                    return 1;
+                }
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "-I") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: -I needs an argument\n");
+                    return 1;
+                }
+                /* Single-unit modes resolve no imports, so the flag cannot have
+                   an effect; say so rather than dropping it silently (SH-54).
+                   The exit code is unchanged: `-I` stays accepted for CLI
+                   parity with `build`. */
+                fprintf(stderr, "ctc: warning: -I is ignored by %s mode; "
+                                "imports require 'ct build'\n",
+                        self->m->opts.check_mode ? "check" : "compile");
+                i++;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--line") == 0) {
+                self->m->opts.line_mode = 1;
+                self->m->opts.line_force = 1;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--no-line") == 0) {
+                self->m->opts.line_mode = 0;
+                self->m->opts.line_force = 0;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--emit-map") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --emit-map needs an argument\n");
+                    return 1;
+                }
+                i++;
+                self->m->program.map_path = source::ct_scratch_dup(argv[i]);
+                self->m->program.have_map = 1;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "--emit-model") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --emit-model needs an argument\n");
+                    return 1;
+                }
+                i++;
+                self->m->program.model_path = source::ct_scratch_dup(argv[i]);
+                self->m->program.have_model = 1;
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (strcmp(argv[i], "-o") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: -o needs an argument\n");
+                    return 1;
+                }
+                i++;
+                cmd->out = argv[i];
+                *pi = i;
+                *handled = 1;
+                return 0;
+            }
+            if (argv[i][0] == '-' && argv[i][1]) {
+                fprintf(stderr, "ctc: unknown option '%s'\n", argv[i]);
+                return 1;
+            }
+            if (cmd->in) {
+                fprintf(stderr, "ctc: compile mode takes one input; '%s' is extra\n", argv[i]);
+                return 1;
+            }
+            cmd->in = argv[i];
+            *pi = i;
+            *handled = 1;
+            return 0;
+    return 0;
+}
+
+/* Resolve the input and the output path (SH-49 / E-DRIVER-003 / -o). 2 = a
+   mode that answers and exits (`--show-c-boundary`), 1 = usage error. */
+static int cmd_resolve_input(struct Driver *self, struct Command *cmd)
+{
+    const char *in;
+    char *out;
+
+    in = cmd->in;
+    out = cmd->out;
+    if (!in) {
+        fprintf(stderr, "usage: %s <input.ct> [-o <output.c>]\n", self->m->opts.prog);
+        return 1;
+    }
+    /* compile mode resolves no imports, so a mapping unit has no consumer
+       and no output; it is a `build`-only input. `ct check` (19.4) writes
+       nothing by design, so a `.m.ct` unit is a perfectly good input there
+       -- its declarations and default bodies are what gets checked. */
+    if (!self->m->opts.check_mode) {
+        size_t pl = strlen(in);
+        if (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) {
+            fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit%s\n",
+                    self->m->opts.diag_codes ? " [E-DRIVER-003]" : "");
+            return 1;
+        }
+    }
+    /* `ct check` resolves no output path at all: it never opens a file, so
+       asking for one could only fail on a path it does not need (SH-49). */
+    if (!out && !self->m->opts.check_mode) {
+        if (self->default_output(in, &out) != 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return 1;
+        }
+    }
+    cmd->out = out;
+    if (self->m->opts.show_c_boundary) {
+        printf("%s\n", build::module_c_boundary_for(self->m, in) ? "strict" : "allow");
+        return 2;
+    }
+    return 0;
+}
+
+/* The compile half: validate the input, reset the run state, parse the input
+   (plus the built-in layer) and stop at `ct check`'s output. 2 = success and
+   done, 0 = hand the parsed program to the emission half. */
+static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
+{
+    const char *in;
+    int prog, stdprog, io_from, fn_start, rc;
+
+    rc = cmd_resolve_input(self, cmd);
+    if (rc != 0) return rc;
+    rc = cmd_resolve_input(self, cmd);
+    if (rc != 0) return rc;
+    in = cmd->in;
+        self->m->path = in;
+        /* LANG-10 7b: a parse failure follows the chosen diagnostics channel
+           (compile/check -> stdout). Set before any lexer/parser call. */
+        grammar::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
+        diag::ct_diag_set_codes(self->m->opts.diag_codes);
+        semantics::mem_set_path(self->mem, self->m->path);
+        symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
+        emit::ct_emit_set_path(self->m->path);
+        lex::lex_set_pos(self->lex, 0);
+        lex::lex_set_bol(self->lex, 1);
+        lex::lex_set_line(self->lex, 1);
+        lex::lex_set_tokline(self->lex, 1);
+        lex::lex_set_lstart(self->lex, 0);
+        lex::lex_set_tokstart(self->lex, 0);
+        diag::ct_diag_reset();
+        /* PH-82: `ct compile`/`ct check` ignore `-I`, so the policy resolves
+           from the input's own package directory here. */
+        diag::ct_diag_set_leaks_error(build::module_leaks_for(self->m, in));
+        ast::arena_reset(self->arena);
+        /* SEC-22: one registration pass per compile run. */
+        symbols::sym_scope_cname_reset(self->sym);
+        symbols::sym_scope_of(self->sym)->cur_unit = 0;
+        symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = 0;
+        symbols::sym_scope_of(self->sym)->ns_src = "";
+        symbols::sym_fns_of(self->sym)->nfunc = 0;
+        symbols::sym_scope_of(self->sym)->nvar = 0;
+        symbols::sym_scope_of(self->sym)->nscope = 0;
+        semantics::mem_set_nowner(self->mem, 0);
+        semantics::mem_set_leak_active(self->mem, 0);
+        semantics::mem_set_leak_frame(self->mem, -1);
+        semantics::mem_set_leak_impl(self->mem, 0);
+        semantics::mem_set_ret_owned(self->mem, 0);
+        symbols::sym_types_of(self->sym)->ntype = 0;
+        symbols::sym_type_index_drop(self->sym);
+        symbols::sym_adt_index_drop(self->sym);
+        symbols::sym_adt_of(self->sym)->ntraits = 0;
+        symbols::sym_adt_of(self->sym)->nstructs = 0;
+        symbols::sym_adt_of(self->sym)->nstruct_inst = 0;
+        symbols::sym_bares_of(self->sym)->ntb = 0;
+        symbols::sym_imports_of(self->sym)->nalias = 0;
+        symbols::sym_aliases_of(self->sym)->ntalias = 0;
+        symbols::sym_aliases_of(self->sym)->ntachain = 0;
+        symbols::sym_aliases_of(self->sym)->alias_decl = 0;
+        symbols::sym_ctx_of(self->sym)->self_mode = 0;
+        self->p->nparams = 0;
+        self->p->tables.ncalls = 0;
+        self->p->cur_func = "";
+        /* v1-PH-2 S6b: the layer's own cross-file references (`String` names
+           `Map`, which lives in `Vec.h.ct`) must see the built-in rows while
+           the layer is parsed; the ceiling is replaced with the real count
+           right after the loop. */
+        symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = 65536;
+        /* Phase 29: the built-in container layer is parsed first so `Vec` /
+           `Map` need neither an import nor an `-I`; its nodes are spliced in
+           front of the input's below. A missing layer is not an error. */
+        stdprog = self->load_builtin(in);
+        /* DOC-87 Stage 1: a CT_CORE_DIR that names a missing directory is a
+           hard error, never a silent fallback to the working tree. */
+        if (stdprog == -2) {
+            grammar::ct_parse_report();
+            return 1;
+        }
+        /* v1-PH-2 S6b: compile mode has one unit, so the built-in layer's rows
+           are marked by index. A user `enum Option<T>` in this file can then
+           shadow the built-in `Option` without touching the other units of a
+           multi-file build (which never enter this path). */
+        {
+            int btn;
+            symbols::ct_tmpls(&btn);
+            symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
+        }
+        /* P36 S4a2: the built-in layer's functions do not count against the
+           user program's `MAX_FUNCS` budget. */
+        symbols::sym_fns_of(self->sym)->nfunc_base = symbols::sym_fns_of(self->sym)->nfunc;
+        /* PH-66 R3: calls recorded from here on belong to the product (the
+           layer may be parsed but not spliced). */
+        io_from = build::module_io_call_count(self->m);
+        /* L29-W1: a project-local `vendor/std` is never read; the built-in
+           layer wins, but the shadowing is not silent. */
+        if (stdprog >= 0) {
+            FILE *vs = fopen("vendor/std", "r");
+            if (vs) {
+                fclose(vs);
+                if (diag::ct_std_shadow_warn(source::pos_new(1, 1),
+                        "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
+                        "vendor/std") != 0)
+                    return self->fail("too many warnings");
+            }
+        }
+        /* The layer opens a namespace; the input starts at the root again. */
+        symbols::sym_scope_of(self->sym)->ns = "";
+        symbols::sym_scope_of(self->sym)->ns_src = "";
+        self->p->tables.ns_decl = "";
+        /* A `.m.ct` input is a mapping unit even when it is fed to `ct check`,
+           which skips the build path that normally marks it. */
+        {
+            size_t pl = strlen(in);
+            self->p->unit_is_map = (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) ? 1 : 0;
+            self->p->state.unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
+            symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
+            self->p->state.c_strict = (!self->p->unit_is_map
+                                 && build::module_c_boundary_for(self->m, in)) ? 1 : 0;
+            {
+                /* S1a-0 C2p-6: the base name is a pool text; the old 160-byte
+                   row cut nothing observable for a normal path but was the
+                   last fixed row on this route. */
+                const char *b = in;
+                const char *r;
+                int L;
+                for (r = in; *r != 0; r++) if (*r == '/') b = r + 1;
+                L = (int)strlen(b);
+                if (L > 5 && strcmp(b + L - 5, ".h.ct") == 0) L -= 5;
+                else if (L > 3 && strcmp(b + L - 3, ".ct") == 0) L -= 3;
+                self->p->state.c_base = source::ct_intern_len(b, L);
+                if (!self->p->state.c_base) return self->fail("out of memory");
+            }
+        }
+        grammar::ct_parse_clear_error();
+        /* The built-in layer left the cursor at its own EOF; the input starts
+           from byte zero again. */
+        lex::lex_set_pos(self->lex, 0);
+        lex::lex_set_bol(self->lex, 1);
+        lex::lex_set_line(self->lex, 1);
+        lex::lex_set_tokline(self->lex, 1);
+        lex::lex_set_lstart(self->lex, 0);
+        lex::lex_set_tokstart(self->lex, 0);
+        if (self->m->read_file(in) != 0) {
+            return grammar::ct_parse_report();
+        }
+        /* The build path pre-scans top-level aliases before parsing; compile
+           mode has one unit and needs the same table so a use before the
+           declaration is reported instead of becoming an opaque C type. */
+        if (build::module_scan_forward_type_aliases(self->m, in, self->p->cur_unit) != 0)
+            return grammar::ct_parse_report();
+        {
+            /* LANG-53 S2: everything the arena holds so far is the built-in
+               layer (its own shim included); the input program starts here.
+               The emitter reads this watermark to tag a layer function body
+               for the compile-mode self-consumption trim. */
+            emit::ct_emit_set_user_node_start(ast::arena_nnode(self->arena));
+            fn_start = symbols::sym_fns_of(self->sym)->nfunc;
+            prog = grammar::ct_parse_program();
+            if (prog >= 0 && self->m->opts.freestanding) {
+                const char *iofn = build::module_io_first_name(self->m, io_from);
+                /* Let the heap diagnostic win when the program also uses the
+                   allocator: "pass --alloc" is the first thing to fix there. */
+                const char *src = lex::lex_src(self->lex);
+                if (src && (src_has_word(src, "malloc") || src_has_word(src, "calloc")
+                            || src_has_word(src, "realloc")))
+                    iofn = "";
+                if (iofn[0]) {
+                    fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"
+                            " build; provide it through a shim\n",
+                            in, build::module_io_first_line(self->m, io_from), iofn);
+                    return 1;
+                }
+            }
+            if (prog >= 0 && self->m->opts.show_io_headers) {
+                int mask = build::module_io_header_mask_tail(self->m, io_from);
+                if (mask & 1) printf("stdio.h\n");
+                if (mask & 2) printf("wchar.h\n");
+                return 2;
+            }
+        }
+        if (prog < 0) {
+            if (diag::ct_diag_nsem()) {
+                fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_diag_nsem());
+                return 1;
+            }
+            return grammar::ct_parse_report();
+        }
+        /* Splice the layer's declaration nodes in front of the input's: one
+           program, one C translation unit, one set of emitted container
+           instances (D29-3). */
+        if (stdprog >= 0) {
+            int last;
+            last = (*ast::arena_node(self->arena, stdprog)).a;
+            if (last > 0) {
+                while ((*ast::arena_node(self->arena, last)).next > 0)
+                    last = (*ast::arena_node(self->arena, last)).next;
+                (*ast::arena_node(self->arena, last)).next = (*ast::arena_node(self->arena, prog)).a;
+                prog = stdprog;
+            } else {
+                prog = stdprog;
+            }
+        }
+        /* PH-82: the direct-cycle warning runs over the unit's whole struct
+           table before any artifact is opened; `leaks = error` then fails the
+           run here, while the warn form leaves the records to the closing
+           flush. */
+        if (build::module_cycle_check(self->m) != 0)
+            return grammar::ct_parse_report();
+        if (!self->m->opts.check_mode && diag::ct_diag_leaks_failed()) {
+            diag::ct_diag_emit(self->m->opts.diag_json, 0);
+            return 1;
+        }
+        /* REQ-MEM-2 S7-c: the single-unit paths (`ct check`, and a build that
+           reaches here with a check level) run the same write summary the
+           multi-unit build runs in `program`. The input unit's Fn
+           slice is `fn_start..nfunc`; the built-in layer parsed earlier is
+           outside it, so cross-layer calls stay conservative. */
+        {
+            /* `compile` / `check` are always strict here; the `warn`/`off`
+               levels belong to the multi-unit build path in `Module`. */
+            if (grammar::mem2_finish_unit(self->arena, self->sym,
+                    fn_start, symbols::sym_fns_of(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0) {
+                if (diag::ct_diag_nsem())
+                    fprintf(stderr, "ctc: %d error(s) generated\n",
+                            diag::ct_diag_nsem());
+                else grammar::ct_parse_report();
+                return 1;
+            }
+        }
+        /* `ct check` (19.4): the semantic findings are this entry's output and
+           its exit code -- 1 when any was reported, 0 when clean. Nothing is
+           emitted, so compile and build artifacts cannot change. */
+        if (self->m->opts.check_mode) {
+            if (diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
+            if (diag::ct_diag_nwarn() > 0) return 1;
+            return 2;
+        }
+        cmd->prog = prog;
+        cmd->io_from = io_from;
+        return 0;
+}
+
+/* The emission half: LIR/TIR shadow, the C sink, the emitter call, then the
+   trim/header/map/model tail. */
+static int cmd_emit(struct Driver *self, struct Command *cmd)
+{
+    const char *in;
+    char *out;
+    int prog, io_from;
+    FILE *f;
+
+    in = cmd->in;
+    out = cmd->out;
+    prog = cmd->prog;
+    io_from = cmd->io_from;
+        /* v1-PH-2 S8: the single-file compile path prints bodies from LIR by
+           default as well. The default is only entered when the run has no
+           map/model/abi/line/freestanding special mode -- those shells are
+           still emitter-owned -- and `--ir=off` / `CT_LIR=0` stay the oracle.
+           An explicit `--ir=` / CT_LIR always wins in `ct_lir_default_compile`. */
+        if (!self->m->opts.line_mode && !self->m->program.have_map && !self->m->program.have_model
+            && !self->m->opts.abi_mode && !self->p->state.unit_is_hdr
+            && !self->p->unit_is_map && !self->m->opts.freestanding
+            && !self->m->opts.alloc_map[0] && !self->m->opts.runtime_checks)
+            lir::ct_lir_default_compile();
+        /* S1b-S1: the TIR shadow (CT_TIR=1) is built and V1-V4 verified here,
+           before the output file is opened; a failure leaves no `.c`.
+           S1b-S2 builds TIR once through the LIR entry when the LIR switch is
+           on (that path runs V1-V4 and then V5-V8 too). */
+        if (lir::ct_lir_on()) {
+            int lrc = lir::ct_lir_build_program(prog, in,
+                                                         self->p->state.c_base, "",
+                                                         self->p->state.unit_is_hdr,
+                                                         self->p->unit_is_map);
+            if (lrc == 2 && lir::ct_lir_quiet_fallback()) {
+                /* The defaulted LIR path could not prove this program (a
+                   verifier finding on a shape the AST writer accepts). Stay on
+                   the AST oracle for the whole run; no diagnostic is printed,
+                   so the product and stderr match `--ir=off` byte for byte. */
+                lir::ct_lir_set_switch(0);
+            } else if (lrc != 0) {
+                return 1;
+            }
+        } else if (tir::ct_tir_shadow_on()
+                   && tir::ct_tir_shadow_program(prog, in, self->p->state.c_base,
+                                                          "", self->p->state.unit_is_hdr,
+                                                          self->p->unit_is_map) != 0) {
+            return 1;
+        }
+        /* LANG-53 S2 / E3-10: the compile-mode single C product is the one
+           shape S2 trims. Every trim tag the emitter writes is gated on this
+           bit, so a mode that keeps its product untrimmed (`--emit-map`,
+           `--emit-model`, `--line`, abi, `.h.ct` / `.m.ct` inputs) gets the
+           byte-identical output it had before. */
+        {
+            int do_trim = self->m->opts.emit_c && self->m->opts.emit_layout == 2
+                          && !self->m->program.have_map && !self->m->program.have_model
+                          && !self->m->opts.abi_mode && !self->m->opts.line_mode
+                          && !self->p->state.unit_is_hdr && !self->p->unit_is_map;
+            emit::ct_emit_set_self_trim(do_trim);
+        }
+        f = fopen(out, "w");
+        if (!f) {
+            fprintf(stderr, "ctc: cannot write '%s'%s\n", out,
+                    self->m->opts.diag_codes ? " [E-DRIVER-004]" : "");
+            return 1;
+        }
+        self->out = f;
+        emit::ct_emit_set_out(self->out);
+        {
+            char banner_path[4096];
+            source::ct_comment_text(self->m->path, banner_path, sizeof banner_path);
+            fprintf(self->out, "/* Generated by ct v%s from %s -- do not edit; change the .ct and re-run ct. */\n",
+                    self->version, banner_path);
+        }
+        fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n",
+              self->out);
+        {
+            int mask = build::module_io_header_mask_tail(self->m, io_from);
+            int adn = 0;
+            if (self->m->opts.freestanding) mask = 0;
+            emit::ct_emit_bind_io_mask(mask);
+            if (mask & 1) fputs("#include <stdio.h>\n", self->out);
+            if (mask & 2) fputs("#include <wchar.h>\n", self->out);
+            /* Phase 84: an ADT layout carries offsetof-based assertions. */
+            symbols::ct_adts(&adn);
+            if (adn > 0) fputs("#include <stddef.h>\n", self->out);
+        }
+        if (self->m->opts.line_mode) fprintf(self->out, "#line 1 \"%s\"\n",
+                                        source::ct_stable_path(self->m->path));
+        /* S1b-S2b: the body seam. The program shell (banner, declarations,
+           prototypes, generated glue) stays with the emitter; a function body
+           the lowerer covered end to end is printed from LIR inside it. The
+           switch can therefore only change the bytes of a body LIR owns, and
+           `test/ir/run.sh` compares those bytes with the unswitched path. */
+        if (lir::ct_lir_on() && lir::ct_lir_emit_on()
+            && !self->m->opts.line_mode && !self->m->program.have_map
+            && !self->m->program.have_model && !self->m->opts.abi_mode
+            && !self->p->state.unit_is_hdr && !self->p->unit_is_map) {
+            emit::ct_emit_set_body_hook(drv_lir_body);
+        }
+        if (self->m->emit_program(prog) != 0) {
+            fclose(f);
+            /* the file was opened before emission, so a failure in the middle of
+               it would leave a truncated `.c` that looks like a real artefact */
+            remove(out);
+            return grammar::ct_parse_report();
+        }
+        if (fclose(f) != 0) {
+            fprintf(stderr, "ctc: cannot write '%s'%s\n", out,
+                    self->m->opts.diag_codes ? " [E-DRIVER-004]" : "");
+            return 1;
+        }
+        lir::ct_lir_report_printed();
+        /* LANG-53 S2 / E3-10: the compile-mode single product is a
+           self-consumption product too. Trim the layer bodies and the shim
+           helpers no kept item reaches, with the same SH-133 closure the
+           `ct build --emit-c` shapes use. Only the plain one-file C product is
+           touched: map / model / abi / header / mapping modes keep their
+           output byte-for-byte. */
+        if (self->m->opts.emit_c && self->m->opts.emit_layout == 2
+            && !self->m->program.have_map && !self->m->program.have_model
+            && !self->m->opts.abi_mode && !self->m->opts.line_mode
+            && !self->p->state.unit_is_hdr && !self->p->unit_is_map
+            && build::ct_amalgam_trim_compile(out) != 0) {
+            remove(out);
+            return 1;
+        }
+        if (self->m->write_header(out) != 0) {
+            return grammar::ct_parse_report();
+        }
+        if (self->m->program.have_map && self->m->write_map(self->m->program.map_path, prog, -1) != 0) {
+            return grammar::ct_parse_report();
+        }
+        if (self->m->program.have_model && self->m->write_model(self->m->program.model_path, prog) != 0) {
+            return grammar::ct_parse_report();
+        }
+        if (diag::ct_diag_emit(self->m->opts.diag_json, 0) != 0) return 1;
+        return 0;
+}
+
+static struct Driver g_driver;
+
+/* Only primitives cross the unit boundary. Every pointer to another unit's type
+   goes in as `void *` and is cast here, because a generated header carries no
+   #include and a prototype that named `struct Symbols *` would
+   scope a fresh, incompatible type. */
+pub void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void *p, const char *version);
+void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void *p, const char *version)
+{
+    g_driver.arena = (struct Arena *)arena;
+    g_driver.lex = (struct Lexer *)lex;
+    g_driver.sym = (struct Symbols *)sym;
+    g_driver.mem = (struct Memory *)mem;
+    g_driver.m = (struct Module *)m;
+    g_driver.p = (struct Parser *)p;
+    g_driver.version = version;
+}
+
+pub int ct_driver_run(int argc, char **argv);
+int ct_driver_run(int argc, char **argv)
+{
+    return g_driver.run(argc, argv);
+}
+

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 import module_check as mc  # noqa: E402
 
 CAP = 15
-DIAG_PATHS = ["tool/diag/Diag.h.ct"]
+DIAG_PATHS = ["diag/Diag.h.ct"]
 ENTRIES = [
     ("diag_session_new", "struct Diag *diag_session_new(void)"),
     ("diag_session_free", "void diag_session_free(struct Diag *"),

@@ -1,119 +1,119 @@
 # S8B-REM-1 R1 审计（baseline 68235dc6）：Pkg.h.ct 53 处
 file:line	function	bucket	action
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:284	fetch_git	vsnprintf/keep	动态增长，保留
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:309	fetch_git	vsnprintf/keep	动态增长，保留
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:319	fetch_git	vsnprintf/keep	动态增长，保留
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:328	fetch_git	vsnprintf/keep	动态增长，保留
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:337	fetch_git	vsnprintf/keep	动态增长，保留
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:1477	dir_digest	c	sha256 写调用方 out；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:1622	git_run	a	改 ct_scratch_fmt
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2132	fetch_git	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2156	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2162	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2163	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2164	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2390	get_one	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2413	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2419	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2420	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2421	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2567	dep_name	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3082	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3083	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3084	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3085	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3248	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3249	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3250	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3270	install_main	a	改 ct_scratch_fmt
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3613	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3618	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3623	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3629	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3636	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3641	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3646	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3756	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3781	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3782	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3791	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3792	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:3821	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4248	pkg_index_refresh	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4380	pkg_index_refresh	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4615	pkg_index_refresh	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4622	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4900	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5145	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5146	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5147	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5149	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5150	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5191	pkg_index_refresh	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5410	ct_pkg_lock_roots	d	ct.lock/记录字段；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5416	ct_pkg_lock_roots	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5419	ct_pkg_lock_roots	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:284	fetch_git	vsnprintf/keep	动态增长，保留
+selfhost/ct-ast/pkg/Pkg.h.ct:309	fetch_git	vsnprintf/keep	动态增长，保留
+selfhost/ct-ast/pkg/Pkg.h.ct:319	fetch_git	vsnprintf/keep	动态增长，保留
+selfhost/ct-ast/pkg/Pkg.h.ct:328	fetch_git	vsnprintf/keep	动态增长，保留
+selfhost/ct-ast/pkg/Pkg.h.ct:337	fetch_git	vsnprintf/keep	动态增长，保留
+selfhost/ct-ast/pkg/Pkg.h.ct:1477	dir_digest	c	sha256 写调用方 out；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:1622	git_run	a	改 ct_scratch_fmt
+selfhost/ct-ast/pkg/Pkg.h.ct:2132	fetch_git	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2156	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2162	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2163	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2164	fetch_git	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2390	get_one	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2413	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2419	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2420	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2421	get_one	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:2567	dep_name	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3082	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3083	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3084	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3085	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3248	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3249	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3250	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3270	install_main	a	改 ct_scratch_fmt
+selfhost/ct-ast/pkg/Pkg.h.ct:3613	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3618	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3623	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3629	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3636	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3641	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3646	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3756	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3781	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3782	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3791	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3792	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:3821	install_main	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:4248	pkg_index_refresh	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:4380	pkg_index_refresh	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:4615	pkg_index_refresh	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:4622	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:4900	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5145	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5146	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5147	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5149	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5150	pkg_index_refresh	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5191	pkg_index_refresh	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5410	ct_pkg_lock_roots	d	ct.lock/记录字段；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5416	ct_pkg_lock_roots	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
+selfhost/ct-ast/pkg/Pkg.h.ct:5419	ct_pkg_lock_roots	bounded	snprintf(dst,cap,"%s",src) 带界拷贝；登记不改
 
 # S8B-REM-1 R2 审计（baseline 68235dc6）：Symbols.h.ct 17 处 b 类
 file:line	function	bucket	action
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1575	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1895	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1899	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1903	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1922	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2354	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2364	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2372	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2410	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2415	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2500	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2506	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2511	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2563	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2575	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2577	(method)	b	改 ct_internf；逐字链改 scratch+intern
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2578	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:1575	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:1895	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:1899	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:1903	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:1922	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2354	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2364	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2372	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2410	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2415	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2500	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2506	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2511	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2563	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2575	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2577	(method)	b	改 ct_internf；逐字链改 scratch+intern
+selfhost/ct-ast/symbols/Symbols.h.ct:2578	(method)	b	改 ct_internf；逐字链改 scratch+intern
 
 # S8B-REM-1 R3 审计（baseline 653dec09）：Symbols.h.ct c 类取值 API 15 处 / 10 个 API
 file:line	api	sites	callers	text-form	edit-points	action
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1601	var_cname	1	0	var_cname_text	2	不改：无调用方；text 形态已接管，删 buffer 形态属死代码清理
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1652	var_type	1	1	var_type_text	5	不改：唯一调用方是 expr_type(out,cap) 有界管线，text+拷贝只把 snprintf 挪位
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:1827	type_target_of	1	0	type_target_text	2	不改：无调用方；text 形态已接管
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2264	impl_use_concrete	1	3	（无）	5	不改：先编码/实例化 trait 行再拷名；text 变体需改查表内部，2 站点换 3 调用点不抵
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2282	impl_use_concrete	1	3	（无）	5	不改：同上（同一函数的第二处输出）
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2314	method_trait	1	0	method_trait_text	4	不改：无调用方；text 形态已接管
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2392	method_trait_amb	1	0	method_trait_amb_text	4	不改：无调用方；text 形态已接管
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2403	ns_decl_name	1	0	ns_decl_text	4	不改：无调用方；text 形态已接管
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2512	resolve_type	1	1	resolve_type_text	5	不改：C2p-3 明确保留有界路径以维持 "name is too long"/歧义诊断；纯 text 会动诊断
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2527	resolve_type	1	1	resolve_type_text	5	不改：同上
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2537	resolve_type	1	1	resolve_type_text	5	不改：同上
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2541	resolve_type	1	1	resolve_type_text	5	不改：同上
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:2765	find_global_type_alias	1	1	（无）	3	不改：返 (path, line)，text 变体要加 line 出参/新行返回，1 站点不抵
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:3478	ct_inst_resolve	1	8	（无）	10	不改：8 个调用点传 TEXT_LIMIT/CAP_LIMIT 并就地拼接，text 化需 8 点重排换 2 站点
-selfhost/ct-ast/frontend/sym/Symbols.h.ct:3484	ct_inst_resolve	1	8	（无）	10	不改：同上
+selfhost/ct-ast/symbols/Symbols.h.ct:1601	var_cname	1	0	var_cname_text	2	不改：无调用方；text 形态已接管，删 buffer 形态属死代码清理
+selfhost/ct-ast/symbols/Symbols.h.ct:1652	var_type	1	1	var_type_text	5	不改：唯一调用方是 expr_type(out,cap) 有界管线，text+拷贝只把 snprintf 挪位
+selfhost/ct-ast/symbols/Symbols.h.ct:1827	type_target_of	1	0	type_target_text	2	不改：无调用方；text 形态已接管
+selfhost/ct-ast/symbols/Symbols.h.ct:2264	impl_use_concrete	1	3	（无）	5	不改：先编码/实例化 trait 行再拷名；text 变体需改查表内部，2 站点换 3 调用点不抵
+selfhost/ct-ast/symbols/Symbols.h.ct:2282	impl_use_concrete	1	3	（无）	5	不改：同上（同一函数的第二处输出）
+selfhost/ct-ast/symbols/Symbols.h.ct:2314	method_trait	1	0	method_trait_text	4	不改：无调用方；text 形态已接管
+selfhost/ct-ast/symbols/Symbols.h.ct:2392	method_trait_amb	1	0	method_trait_amb_text	4	不改：无调用方；text 形态已接管
+selfhost/ct-ast/symbols/Symbols.h.ct:2403	ns_decl_name	1	0	ns_decl_text	4	不改：无调用方；text 形态已接管
+selfhost/ct-ast/symbols/Symbols.h.ct:2512	resolve_type	1	1	resolve_type_text	5	不改：C2p-3 明确保留有界路径以维持 "name is too long"/歧义诊断；纯 text 会动诊断
+selfhost/ct-ast/symbols/Symbols.h.ct:2527	resolve_type	1	1	resolve_type_text	5	不改：同上
+selfhost/ct-ast/symbols/Symbols.h.ct:2537	resolve_type	1	1	resolve_type_text	5	不改：同上
+selfhost/ct-ast/symbols/Symbols.h.ct:2541	resolve_type	1	1	resolve_type_text	5	不改：同上
+selfhost/ct-ast/symbols/Symbols.h.ct:2765	find_global_type_alias	1	1	（无）	3	不改：返 (path, line)，text 变体要加 line 出参/新行返回，1 站点不抵
+selfhost/ct-ast/symbols/Symbols.h.ct:3478	ct_inst_resolve	1	8	（无）	10	不改：8 个调用点传 TEXT_LIMIT/CAP_LIMIT 并就地拼接，text 化需 8 点重排换 2 站点
+selfhost/ct-ast/symbols/Symbols.h.ct:3484	ct_inst_resolve	1	8	（无）	10	不改：同上
 # R3 判定：15/15 不改。合计 44 个机械改点（2 个 trait 的声明+实现 + 9 个源文件的 14 个 live 调用）；
 # 收益为 Symbols snprintf 24→9（−15），但 5 个 API（5 站点）已无调用方、5 个站点受诊断/管线约束，
 # 判"收益不抵迁移面"，只登记；5 个死 buffer API 可在独立清理片删除。
 
 # S8B-REM-1 R4 审计（baseline 653dec09）：Pkg.h.ct d 类定长字段 17 处
 file:line	field	group	action
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2171	PkgRec.kind	PkgRec	改借用文本："git"
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2177	PkgRec.commit	PkgRec	改借用文本：text_dup(commit)
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2179	PkgRec.digest	PkgRec	改借用文本：text_dup(dig)
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2181	PkgRec.action	PkgRec	改借用文本：existed ? "reused" : "installed"
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2430	PkgRec.kind	PkgRec	改借用文本："dir"
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2436	PkgRec.commit	PkgRec	改借用文本："-"
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2437	PkgRec.digest	PkgRec	改借用文本：text_dup(dig)
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2439	PkgRec.action	PkgRec	改借用文本：existed ? "reused" : "installed"
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2147	self->lock 追加	get_git	不改：ct.lock 冻结字节；已是动态增长循环
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:2407	self->lock 追加	get_dir	不改：同上
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5210	ct.lock 迁移输出	ct_pkg_update	不改：ct.lock 冻结字节；整行拼装 + 动态扩容
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4634	LockRow.ver	lock 读侧	不改：从 lock 行截断拷贝（32 字节）；改指针会去掉上限、改变超长列行为
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4641	LockRow.dig	lock 读侧	不改：同上（80 字节）
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5429	LockParsedRow.ver	lock 读侧	不改：同上（32 字节）
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5435	LockParsedRow.typ	lock 读侧	不改：同上（16 字节）
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:5438	LockParsedRow.dig	lock 读侧	不改：同上（80 字节）
-selfhost/ct-ast/tool/pkg/Pkg.h.ct:4267	IndexRow.tag	index 刷新	不改：索引格式冻结；保留 "tag is too long" 诊断（64 字节）
+selfhost/ct-ast/pkg/Pkg.h.ct:2171	PkgRec.kind	PkgRec	改借用文本："git"
+selfhost/ct-ast/pkg/Pkg.h.ct:2177	PkgRec.commit	PkgRec	改借用文本：text_dup(commit)
+selfhost/ct-ast/pkg/Pkg.h.ct:2179	PkgRec.digest	PkgRec	改借用文本：text_dup(dig)
+selfhost/ct-ast/pkg/Pkg.h.ct:2181	PkgRec.action	PkgRec	改借用文本：existed ? "reused" : "installed"
+selfhost/ct-ast/pkg/Pkg.h.ct:2430	PkgRec.kind	PkgRec	改借用文本："dir"
+selfhost/ct-ast/pkg/Pkg.h.ct:2436	PkgRec.commit	PkgRec	改借用文本："-"
+selfhost/ct-ast/pkg/Pkg.h.ct:2437	PkgRec.digest	PkgRec	改借用文本：text_dup(dig)
+selfhost/ct-ast/pkg/Pkg.h.ct:2439	PkgRec.action	PkgRec	改借用文本：existed ? "reused" : "installed"
+selfhost/ct-ast/pkg/Pkg.h.ct:2147	self->lock 追加	get_git	不改：ct.lock 冻结字节；已是动态增长循环
+selfhost/ct-ast/pkg/Pkg.h.ct:2407	self->lock 追加	get_dir	不改：同上
+selfhost/ct-ast/pkg/Pkg.h.ct:5210	ct.lock 迁移输出	ct_pkg_update	不改：ct.lock 冻结字节；整行拼装 + 动态扩容
+selfhost/ct-ast/pkg/Pkg.h.ct:4634	LockRow.ver	lock 读侧	不改：从 lock 行截断拷贝（32 字节）；改指针会去掉上限、改变超长列行为
+selfhost/ct-ast/pkg/Pkg.h.ct:4641	LockRow.dig	lock 读侧	不改：同上（80 字节）
+selfhost/ct-ast/pkg/Pkg.h.ct:5429	LockParsedRow.ver	lock 读侧	不改：同上（32 字节）
+selfhost/ct-ast/pkg/Pkg.h.ct:5435	LockParsedRow.typ	lock 读侧	不改：同上（16 字节）
+selfhost/ct-ast/pkg/Pkg.h.ct:5438	LockParsedRow.dig	lock 读侧	不改：同上（80 字节）
+selfhost/ct-ast/pkg/Pkg.h.ct:4267	IndexRow.tag	index 刷新	不改：索引格式冻结；保留 "tag is too long" 诊断（64 字节）
 # R4 判定：PkgRec 4 个字段 × 2 条路径 = 8 站点改借用文本（`const char *` + 字面量/命令域
 # owned 文本）；9 站点登记不改（3 处 ct.lock 文本、2 处 LockRow、3 处 LockParsedRow、1 处
 # IndexRow.tag）。Pkg snprintf 51→43；`ct.lock` 与 `ct get` 文本/JSON 输出逐字节不变
@@ -121,18 +121,18 @@ selfhost/ct-ast/tool/pkg/Pkg.h.ct:4267	IndexRow.tag	index 刷新	不改：索引
 
 # S8B-REM-1 R8 审计（baseline 653dec09）：`else if (…kind == …)` 链，条件=同一主语且 ≥3 臂
 file:line	chain	arms	subject	action
-selfhost/ct-ast/tool/diag/Diag.h.ct:658-769	JSON 警告输出	13	w->kind（int 1..13）	转 match（字面量模式；旧 else → `_`）
-selfhost/ct-ast/tool/diag/Diag.h.ct:803-842	文本警告输出	13	w->kind（int 1..13）	转 match（字面量模式；旧 else → `_`）
-selfhost/ct-ast/frontend/parse/Expr.h.ct:794-806	out-conv 三类接收者	3	kind（int 0/1/2）	转 match（守卫带 a/b 条件；旧 else → `_`）
-selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:687-693	限定类型关键字	4	self->sym->types[qti].kind（1/5/6/7）	转 match（字面量模式；无 else → `_`）
-selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:853-871	裸 tag 关键字/iface	5	self->sym->types[ti].kind（1/5/6/7/3）	转 match（1/5/6/7 落公共尾，3 臂 continue）
-selfhost/ct-ast/frontend/parse/Stmt.h.ct:1611-1632	返回切片逃逸 lint	3	self->arena->nodes[e].kind（N_VAR/N_VAR/N_SLICE_RANGE）	转 NodeKind match（两条守卫 NK_VAR）
-selfhost/ct-ast/frontend/parse/Stmt.h.ct:2577-2629	切片初始化来源	3	self->arena->nodes[e].kind（N_VAR/N_CALL/N_SLICE_RANGE）	转 NodeKind match（旧 else 报错 → `_`）
-selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2816-2835	声明初始化器分派	4/7	self->arena->nodes[n].a >= 0 && nodes[a].kind（INIT_*）	转 NodeKind match；a<0 的 3 个非 kind 臂留在外层 else if
-selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2869-2875	多声明符初始化器分派	4	self->arena->nodes[nodes[c].a].kind（INIT_*）	转 NodeKind match；旧 else（` = expr`）→ `_`
-selfhost/ct-ast/backend/lir/Lower.h.ct:1432-1438	一元/转换节点构造	4	t->kind（TK_INDEX 5 / TK_DEREF 6 / TK_ADDR 7 / TK_UNARY 9）	不改：模式文法只收整数字面量/绑定，TK_* 宏名会被当绑定（实测 K_A 被当通配臂）；用裸数字丢符号名
-selfhost/ct-ast/backend/verify/Verifier.h.ct:222-245	call target 检查	4	e->target_kind（RT_VIRTUAL 3 / RT_DIRECT 1 / RT_RECIPE 5 / RT_INDIRECT 2）	不改：同上（RT_* 宏常量，且值非连续）
-selfhost/ct-ast/backend/emit/EmitHeader.h.ct:151-171	模块计划行输出	3	kind（LPS_VTBLFWD 22 / LPS_DROPPROTO 23 / LPS_HANDBAK 24）	不改：同上（LPS_* 宏常量，转写只能写裸 22/23/24）
+selfhost/ct-ast/diag/Diag.h.ct:658-769	JSON 警告输出	13	w->kind（int 1..13）	转 match（字面量模式；旧 else → `_`）
+selfhost/ct-ast/diag/Diag.h.ct:803-842	文本警告输出	13	w->kind（int 1..13）	转 match（字面量模式；旧 else → `_`）
+selfhost/ct-ast/grammar/Expr.h.ct:794-806	out-conv 三类接收者	3	kind（int 0/1/2）	转 match（守卫带 a/b 条件；旧 else → `_`）
+selfhost/ct-ast/grammar/ExprTypeParse.h.ct:687-693	限定类型关键字	4	self->sym->types[qti].kind（1/5/6/7）	转 match（字面量模式；无 else → `_`）
+selfhost/ct-ast/grammar/ExprTypeParse.h.ct:853-871	裸 tag 关键字/iface	5	self->sym->types[ti].kind（1/5/6/7/3）	转 match（1/5/6/7 落公共尾，3 臂 continue）
+selfhost/ct-ast/grammar/Stmt.h.ct:1611-1632	返回切片逃逸 lint	3	self->arena->nodes[e].kind（N_VAR/N_VAR/N_SLICE_RANGE）	转 NodeKind match（两条守卫 NK_VAR）
+selfhost/ct-ast/grammar/Stmt.h.ct:2577-2629	切片初始化来源	3	self->arena->nodes[e].kind（N_VAR/N_CALL/N_SLICE_RANGE）	转 NodeKind match（旧 else 报错 → `_`）
+selfhost/ct-ast/emit/EmitExpr.h.ct:2816-2835	声明初始化器分派	4/7	self->arena->nodes[n].a >= 0 && nodes[a].kind（INIT_*）	转 NodeKind match；a<0 的 3 个非 kind 臂留在外层 else if
+selfhost/ct-ast/emit/EmitExpr.h.ct:2869-2875	多声明符初始化器分派	4	self->arena->nodes[nodes[c].a].kind（INIT_*）	转 NodeKind match；旧 else（` = expr`）→ `_`
+selfhost/ct-ast/lir/Lower.h.ct:1432-1438	一元/转换节点构造	4	t->kind（TK_INDEX 5 / TK_DEREF 6 / TK_ADDR 7 / TK_UNARY 9）	不改：模式文法只收整数字面量/绑定，TK_* 宏名会被当绑定（实测 K_A 被当通配臂）；用裸数字丢符号名
+selfhost/ct-ast/tir/Verifier.h.ct:222-245	call target 检查	4	e->target_kind（RT_VIRTUAL 3 / RT_DIRECT 1 / RT_RECIPE 5 / RT_INDIRECT 2）	不改：同上（RT_* 宏常量，且值非连续）
+selfhost/ct-ast/emit/EmitHeader.h.ct:151-171	模块计划行输出	3	kind（LPS_VTBLFWD 22 / LPS_DROPPROTO 23 / LPS_HANDBAK 24）	不改：同上（LPS_* 宏常量，转写只能写裸 22/23/24）
 # R8 判定：≥3 臂同主语链 12 条 / 63 臂；转 9 条 / 52 臂（Diag 2、ExprTypeParse 2、Stmt 2、
 # EmitExpr 2、Expr 1），不改 3 条 / 11 臂（Lower / Verifier / EmitHeader，宏常量不能做模式）。
 # 其余 2 臂链与单点 guard 按施工卡规则不转；节点池 `kind` 仍是 int，match 只借 `NodeKind` 视图。

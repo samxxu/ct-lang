@@ -17,12 +17,12 @@
 
 | 文件 | 基线 | 当前 | Δ |
 | --- | --- | --- | --- |
-| `frontend/lex/Lexer.h.ct` | 391 | 584 | +193 |
-| `frontend/parse/Expr.h.ct` | 8703 | 8710 | +7 |
-| `frontend/parse/Parser.h.ct` | 4785 | 4795 | +10 |
-| `frontend/parse/Stmt.h.ct` | 5055 | 5056 | +1 |
-| `frontend/parse/MapBuild.h.ct` | 897 | 897 | 0 |
-| `frontend/parse/ParseSupport.h.ct` | 759 | 759 | 0 |
+| `lex/Lexer.h.ct` | 391 | 584 | +193 |
+| `grammar/Expr.h.ct` | 8703 | 8710 | +7 |
+| `grammar/Parser.h.ct` | 4785 | 4795 | +10 |
+| `grammar/Stmt.h.ct` | 5055 | 5056 | +1 |
+| `grammar/MapBuild.h.ct` | 897 | 897 | 0 |
+| `grammar/ParseSupport.h.ct` | 759 | 759 | 0 |
 | `build/Module.h.ct` | 2934 | 2939 | +5 |
 | **合计（token 路径）** | **23524** | **23614** | **+90** |
 | 发射 C 行数（自举树） | 45717 | 45817 | +100 |

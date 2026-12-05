@@ -63,7 +63,7 @@ ct-json 的 `docs/snippets/fail/three_level_chain.ct`，J11；绕法是逐级落
 
 ## 定位
 
-- 物化深度守卫：[Emitter.h.ct](../../selfhost/ct-ast/backend/emit/Emitter.h.ct) 的
+- 物化深度守卫：[Emitter.h.ct](../../selfhost/ct-ast/emit/Emitter.h.ct) 的
   `hoist_scan`（`N_MCALL` 分支，`!top` 报错）；物化链 `emit_hoists`。
 - 回归：`test/ast/263_index_chain3`（正例）、
   `test/ast/errors/index_chain3_bin.ct`（非物化位置仍须报错）。

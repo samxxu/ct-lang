@@ -4,7 +4,7 @@
 | --- | --- |
 | 严重度 | **P1（High）** |
 | 锚点 | `v0.26.0` / `ac1c7cd`（HEAD = `main`） |
-| 文件 | [Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1684-L1694)、[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2082-L2083)、[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2095)、[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2109-L2110)、[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2767)、[Emitter.h.ct](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2995-L3037) |
+| 文件 | [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L1684-L1694)、[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L2082-L2083)、[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L2095)、[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L2109-L2110)、[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L2767)、[Emitter.h.ct](../../selfhost/ct-ast/emit/Emitter.h.ct#L2995-L3037) |
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-09 评审复核，`v0.26.2` / `5b43fac`：无括号 `sizeof T` / `_Alignof T` / `alignof T` / `sizeof T * 2` / `sizeof(T) + sizeof T` 全部真替换；值位置的同族漏洞另立 [SH-64](sh64-generic-tparam-value-position.md)） |
 
@@ -70,7 +70,7 @@ ct=1
 ## 根因
 
 `next_is_type_name()` 的兜底分支把“全大写标识符”当成宏常量、拒绝识别为类型
-（[Expr.h.ct:1684-1694](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1684-L1694)）：
+（[Expr.h.ct:1684-1694](../../selfhost/ct-ast/grammar/Expr.h.ct#L1684-L1694)）：
 
 ```c
 caps = (self->lex->toktext[0] != 0);
@@ -80,7 +80,7 @@ if (!caps && self->sym->find_var(...) < 0 && self->sym->find_func(...) < 0) { ..
 
 类型参数名 `T` 恰好是全大写，于是 `sizeof(T)` 走“操作数”分支、`(T)` 不被当作转型，
 `Emitter.h.ct:3016/2995` 处为 `T` 准备的替换点永远拿不到 `text == "T"` 的类型节点（死代码）。
-`offsetof(T, …)` 是另一条路径：[Expr.h.ct:2767](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2767)
+`offsetof(T, …)` 是另一条路径：[Expr.h.ct:2767](../../selfhost/ct-ast/grammar/Expr.h.ct#L2767)
 用 `find_struct(targ)` 直接解析字段，模板参数在实例化前无法解析。
 
 **反证**：把类型参数改成小写 `t`，同一实现立刻正确：

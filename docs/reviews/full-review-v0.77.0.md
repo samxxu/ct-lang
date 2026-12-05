@@ -71,7 +71,7 @@
 
 **关键异常（P1）**：首次 `check-all` 在 `v0-PH-77-S4 install` 之后的下一个探针 `p77_external` 卡死。
 该探针的 `curl` 有 `--max-time 10`，但随后的 `ct get` 走 `Pkg.h.ct` 的
-`system("git clone --quiet …")`（[Pkg.h.ct:944](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L944)），没有超时；
+`system("git clone --quiet …")`（[Pkg.h.ct:944](../../selfhost/ct-ast/pkg/Pkg.h.ct#L944)），没有超时；
 网络黑洞/凭据提示都会让硬门禁无限等待。离线重跑时 `p77_external` 以 77 skip，11/11 才绿。
 建议：给 `ct get` 的子进程加超时/`GIT_TERMINAL_PROMPT=0`，或在探针外层加 `timeout`，并补一条
 “网络挂起 N 秒内返回 77”的负例。

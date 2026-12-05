@@ -214,7 +214,7 @@ g8: OK (PN-2 version coherence; 9 legacy offsets)
   这是既有行为、非本次回归；「实例化后按类型表重判 cast 目标」属后续独立条目
   （REQ 裁定是否立案，本轮未立），本 issue 不承载。
 - **B2（已登记设计边界）**：`(NoSuchType *)` 的指针目标不查 pointee。修复原则是「任意指针
-  合法」（[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct) 读到 `*` 即允许）；
+  合法」（[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) 读到 `*` 即允许）；
   `ct compile` / `ct check` / `--types` 均 rc=0，发射 `((NoSuchType *)(n) != 0)`，`cc` 才报
   undeclared。该形态在 7 个直接 cast 负例与 phase 卡验收之外，是显式设计选择的既有行为，
   本 issue 不阻断。若 REQ 要求字面覆盖「未知类型 cast 硬错」，另立条目把「指针目标 pointee

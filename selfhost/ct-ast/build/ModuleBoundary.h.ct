@@ -13,18 +13,18 @@
 #include <unistd.h>
 
 #include "ModuleBoundary.shim.h"
-import backend::emit::Emitter;
+import emit::Emitter;
 import semantics::Memory;
-import frontend::lex::Lexer;
+import lex::Lexer;
 import program::Unit;
-import frontend::parse::Parser;
-import frontend::sym::Symbols;
-import frontend::sym::Symbols::Adt as Adt;
-import frontend::type::TypeCheck;
-import runtime::arena::Arena;
-import tool::cache::Cache;
-import tool::diag::Diag;
-import tool::sh::Sh;
+import grammar::Parser;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import semantics::TypeCheck;
+import ast::Arena;
+import build::Cache;
+import diag::Diag;
+import source::Sh;
 
 
 namespace build;
@@ -61,7 +61,7 @@ int c_manifest_boundary(const char *dir)
     int r = -1;
 
     if (dir == 0 || dir[0] == 0) return -1;
-    p = tool::sh::ct_scratch_fmt("%s/ct.pkg", dir);
+    p = source::ct_scratch_fmt("%s/ct.pkg", dir);
     f = fopen(p, "r");
     if (!f) return -1;
     while (fgets(line, sizeof line, f)) {
@@ -96,9 +96,9 @@ int c_manifest_boundary(const char *dir)
 int ct_append_flags(char **buf, int *cap, int init, const char *val)
 {
     if (!val || !val[0]) return 0;
-    if (*buf == 0 && tool::sh::ct_text_init(buf, cap, init) != 0) return -1;
-    if ((*buf)[0] != 0 && tool::sh::ct_text_cat(buf, cap, " ") != 0) return -1;
-    return tool::sh::ct_text_cat(buf, cap, val);
+    if (*buf == 0 && source::ct_text_init(buf, cap, init) != 0) return -1;
+    if ((*buf)[0] != 0 && source::ct_text_cat(buf, cap, " ") != 0) return -1;
+    return source::ct_text_cat(buf, cap, val);
 }
 
 /* A verbatim fragment: user flags are pass-through, never re-quoted. S1a-0
@@ -108,9 +108,9 @@ int ct_cmd_raw(char **cmd, int *cap, const char *frag)
 {
     if (!frag || !frag[0]) return 0;
     if (*cmd != 0 && (*cmd)[0] != 0
-        && tool::sh::ct_text_cat(cmd, cap, " ") != 0)
+        && source::ct_text_cat(cmd, cap, " ") != 0)
         return -1;
-    return tool::sh::ct_text_cat(cmd, cap, frag);
+    return source::ct_text_cat(cmd, cap, frag);
 }
 
 /* One shell-quoted token on the growing cc line. The quoted form is appended
@@ -118,9 +118,9 @@ int ct_cmd_raw(char **cmd, int *cap, const char *frag)
 int ct_cmd_token(char **cmd, int *cap, const char *tok)
 {
     if (*cmd != 0 && (*cmd)[0] != 0
-        && tool::sh::ct_text_cat(cmd, cap, " ") != 0)
+        && source::ct_text_cat(cmd, cap, " ") != 0)
         return -1;
-    return tool::sh::ct_text_quote(cmd, cap, tok);
+    return source::ct_text_quote(cmd, cap, tok);
 }
 
 /* F03 / SEC-02: a `--cflags` / `--ldflags` value is untrusted text (it may come
@@ -176,8 +176,8 @@ int ct_norm_path(const char *in, char **out)
 {
     char buf[4096];
 
-    if (realpath(in, buf)) *out = tool::sh::ct_scratch_dup(buf);
-    else *out = tool::sh::ct_scratch_dup(in);
+    if (realpath(in, buf)) *out = source::ct_scratch_dup(buf);
+    else *out = source::ct_scratch_dup(in);
     return 0;
 }
 
@@ -196,7 +196,7 @@ int ct_pkg_key(const char *root, const char *key, const char **out)
     int found;
 
     *out = "";
-    path = tool::sh::ct_scratch_fmt("%s/ct.pkg", root);
+    path = source::ct_scratch_fmt("%s/ct.pkg", root);
     f = fopen(path, "rb");
     if (!f) return 0;
     /* S1a-0 C2p-11: read the manifest at its own size. A namespace / name is
@@ -207,7 +207,7 @@ int ct_pkg_key(const char *root, const char *key, const char **out)
         return 0;
     }
     rewind(f);
-    buf = tool::sh::ct_scratch_alloc(((int)sz) + 1);
+    buf = source::ct_scratch_alloc(((int)sz) + 1);
     got = fread(buf, 1, (size_t)sz, f);
     buf[got] = 0;
     fclose(f);
@@ -232,7 +232,7 @@ int ct_pkg_key(const char *root, const char *key, const char **out)
                     while (*p && *p != '\r' && *p != ' ' && *p != '\t' && *p != '#') p++;
                     *p = 0;
                     if (v[0]) {
-                        *out = runtime::text::ct_intern(v);
+                        *out = source::ct_intern(v);
                         found = 1;
                     }
                     break;
@@ -254,14 +254,14 @@ int ct_rel_cands(const char *root, const char *rel, char **first, char **fallbac
     const char *ns;
     size_t nl;
 
-    *first = tool::sh::ct_scratch_dup(rel);
+    *first = source::ct_scratch_dup(rel);
     *fallback = (char *)0;
     if (!ct_pkg_key(root, "namespace", &ns)) return 1;
     nl = strlen(ns);
     if (nl == 0 || strncmp(rel, ns, nl) != 0 || rel[nl] != '/' || rel[nl + 1] == 0)
         return 1;
-    *first = tool::sh::ct_scratch_dup(rel + nl + 1);
-    *fallback = tool::sh::ct_scratch_dup(rel);
+    *first = source::ct_scratch_dup(rel + nl + 1);
+    *fallback = source::ct_scratch_dup(rel);
     return 2;
 }
 
@@ -294,8 +294,8 @@ int ct_root_find(const char *root, const char *rel, char **out,
         const char *c;
         if (ci == 0) c = flat;
         else c = doubled;
-        hdr = tool::sh::ct_scratch_fmt("%s/%s.h.ct", root, c);
-        map = tool::sh::ct_scratch_fmt("%s/%s.m.ct", root, c);
+        hdr = source::ct_scratch_fmt("%s/%s.h.ct", root, c);
+        map = source::ct_scratch_fmt("%s/%s.m.ct", root, c);
         f = fopen(hdr, "rb");
         has_h = (f != NULL);
         if (f) fclose(f);
@@ -303,18 +303,18 @@ int ct_root_find(const char *root, const char *rel, char **out,
         has_m = (f != NULL);
         if (f) fclose(f);
         if (has_h && has_m) {
-            *err = tool::sh::ct_scratch_fmt(
+            *err = source::ct_scratch_fmt(
                 "import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
             return -1;
         }
         if (!has_h && !has_m) continue;
         if (nhit > 0) {
-            *err = tool::sh::ct_scratch_fmt(
+            *err = source::ct_scratch_fmt(
                 "import '%s' is ambiguous: both %s and %s exist",
                 rel, first_hit, has_h ? hdr : map);
             return -1;
         }
-        first_hit = tool::sh::ct_scratch_dup(has_h ? hdr : map);
+        first_hit = source::ct_scratch_dup(has_h ? hdr : map);
         first_hdr = has_h;
         first_map = has_m;
         nhit = 1;

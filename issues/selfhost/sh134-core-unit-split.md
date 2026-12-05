@@ -25,7 +25,7 @@
 
 ## 2 现状与约束
 
-- 内置层是**固定槽表**：[BuiltinLayer.h.ct](../../selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct#L25-L44) 固定 9 个 slot（Vec/Option/Result/Str/String/U16Str/U16String/Box/map）；compile 模式加载循环固定 8 个（[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L229-L234)）；`br_emit` 的 header 列表上限也是 9（[Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct#L5324-L5337)）。
+- 内置层是**固定槽表**：[BuiltinLayer.h.ct](../../selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct#L25-L44) 固定 9 个 slot（Vec/Option/Result/Str/String/U16Str/U16String/Box/map）；compile 模式加载循环固定 8 个（[Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct#L229-L234)）；`br_emit` 的 header 列表上限也是 9（[Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct#L5324-L5337)）。
 - 因此「加一个单元」不是只加文件：要同步扩槽表、加载循环、`ct_unit_needs_layer` 配对、liveness 行与 header 列表；任何一处漏改都会让新单元永不加载或永远加载。
 - `String.h.ct` 目前至少包含：`impl Str`（扩展）、`impl String`（布局/生命周期 + 打印/切片/转换/查找）、`impl Drop for String`、`impl<V> Map<String, V>`。`Vec.h.ct` 同理含容器主体与大量扩展。
 

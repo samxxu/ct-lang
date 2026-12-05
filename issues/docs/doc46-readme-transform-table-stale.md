@@ -15,7 +15,7 @@ README 的「源码形态 → 展开」是读者查语法的第一站，三行�
 | 行 | 现文 | 实际 |
 | --- | --- | --- |
 | :132 / :603 | `delete q;` → `if (q) free(q);` | `if (q) { free(q); q = 0; }`（`Emitter.h.ct:1972-1980`） |
-| :133 / :604 | `own …` 在「闭合 `}` / **行首 `return`**」前插入 | 每个 `return` 前都插入（`retire_before_return`，[Stmt.h.ct:172-195](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L172-L195)），位置不限 |
+| :133 / :604 | `own …` 在「闭合 `}` / **行首 `return`**」前插入 | 每个 `return` 前都插入（`retire_before_return`，[Stmt.h.ct:172-195](../../selfhost/ct-ast/grammar/Stmt.h.ct#L172-L195)），位置不限 |
 | :134 | `borrow …` 同样写「行首 `return`」 | 同上；且当前**文件作用域不报错**（见 [SH-34](../selfhost/sh34-file-scope-borrow.md)） |
 | :161 / :655 | 散文句里又重复一次 `delete q;` 展开为 `if (q) free(q);` | 同上 |
 

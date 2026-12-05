@@ -1,0 +1,245 @@
+/*
+ * Intern.h.ct - the string-interning pool for ct-ast's text fields, one class
+ * of its own.
+ *
+ * S1a-0 C2n-0 spike: `TypeAlias.name` / `.target` are the first two fields to
+ * move off a fixed `char[160]` and onto a `const char *` owned by this pool.
+ * The pool is process-wide: a text is allocated once, deduplicated by content
+ * and never moved, so a pointer handed out stays valid until the caller
+ * explicitly resets the pool. A pointer field is then a plain copy -- no
+ * `strncpy`, no `sizeof`, no per-row ownership -- and a per-unit symbol-table
+ * reset can drop a row without freeing a text another row still points at.
+ *
+ * The table is open addressing with linear probing over FNV-1a (32-bit). It
+ * doubles when the next insert would pass a 0.7 load factor; the strings
+ * themselves are separate `malloc` blocks, so growth never moves a pointer
+ * that was already returned. `TEXT_LIMIT` is the formal text bound: a longer
+ * text is refused (NULL), never truncated, and a refused text is not inserted
+ * (so a later lookup cannot see a cut copy of it).
+ *
+ * `ct_intern_len` takes an explicit byte count, so a caller that already knows
+ * the length needs no scan. The pool stores the length it was given and
+ * compares by (length, bytes), so an embedded NUL is content, not a
+ * terminator; every stored text is NUL-terminated after those bytes so a C
+ * consumer can still read it as a string.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Mirror of the formal text bound in frontend/sym/Limits.h.ct. */
+#define TEXT_LIMIT 65536
+
+namespace source;
+/* A stateless unit: the type exists only because a unit file is named after its
+   main type. Nothing instantiates it; the pool state is file-scope below. */
+pub struct Intern {
+    int unused;
+}
+
+/* Intern the NUL-terminated `s`; NULL in, NULL out. The result is valid until
+   `ct_intern_reset`, and equal texts return the same pointer. */
+pub const char *ct_intern(const char *s);
+/* Intern exactly `len` bytes of `s`; those bytes may contain NUL. A NULL `s`,
+   a negative length or a length above `TEXT_LIMIT` returns NULL. */
+pub const char *ct_intern_len(const char *s, int len);
+/* Intern the concatenation of `a` and `b` (either may be NULL, treated as
+   empty). Used where a declaration's C name is its namespace prefix plus its
+   source name: the result is one pool text, so the caller needs no fixed
+   scratch buffer and a name longer than the old 160-byte row is kept whole.
+   Returns NULL on OOM or when the joined text passes `TEXT_LIMIT`. */
+pub const char *ct_intern_join(const char *a, const char *b);
+/* Format into a temporary block and intern the result. The size pass
+   (`vsnprintf(NULL, 0, ...)`) makes the block exactly as large as the text, so
+   nothing is truncated at the old 160-byte row; a format longer than
+   `TEXT_LIMIT` returns NULL and is not inserted. This is the one write helper
+   for a `Node.text*` field: `snprintf(row, MAX_TEXT, ...)` became
+   `row = ct_internf(...)`, and a NULL is the caller's explicit OOM. */
+pub const char *ct_internf(const char *fmt, ...);
+/* Release every interned text and the table. Pointers handed out before the
+   call are dangling afterwards; no caller may hold one across a reset. */
+pub void ct_intern_reset(void);
+
+/* One power-of-two slot table. An empty slot is a NULL `slot`; `len[i]` is the
+   stored byte count (meaningless while `slot[i]` is NULL). `count` is the
+   number of live rows, kept so the load factor needs no scan. */
+static char **g_iset;
+static int *g_ilen;
+static int g_icap;
+static int g_icount;
+
+/* FNV-1a over exactly `len` bytes, truncated to 32 bits. The same hash selects
+   the home slot and detects drift on a grow, so insertion and lookup agree. */
+static unsigned long ct_intern_hash(const char *s, int len)
+{
+    unsigned long h = 2166136261UL;
+    int i;
+
+    for (i = 0; i < len; i++) {
+        h = (h ^ (unsigned long)(unsigned char)s[i]) & 0xffffffffUL;
+        h = (h * 16777619UL) & 0xffffffffUL;
+    }
+    return h;
+}
+
+/* Double the slot table and re-insert every live text. The text blocks are
+   moved between slots, never copied, so a returned pointer stays put. A failed
+   allocation leaves the old table intact and reports OOM. S8b D5: the partial
+   `nset` / `nlen` blocks are released by one `errdefer`, and the ok payload is
+   the new mask size so the caller can use `?` without a discarded-value cast. */
+static Result<int, int> ct_intern_grow(void)
+{
+    int ncap, i;
+    char **nset = 0;
+    int *nlen = 0;
+
+    ncap = g_icap > 0 ? g_icap * 2 : 64;
+    /* S8b D5: one cleanup path instead of the two manual frees; only an
+       error exit runs it (the blocks are handed to the pool on success). */
+    errdefer {
+        free(nset);
+        free(nlen);
+    }
+    nset = (char **)calloc((size_t)ncap, sizeof(*nset));
+    nlen = (int *)calloc((size_t)ncap, sizeof(*nlen));
+    if (!nset || !nlen) return err: (Result<int, int>){ 0, 0, -1 };
+    for (i = 0; i < g_icap; i++) {
+        unsigned long h;
+        int idx;
+        if (!g_iset[i]) continue;
+        h = ct_intern_hash(g_iset[i], g_ilen[i]);
+        idx = (int)(h & (unsigned long)(ncap - 1));
+        while (nset[idx]) idx = (idx + 1) & (ncap - 1);
+        nset[idx] = g_iset[i];
+        nlen[idx] = g_ilen[i];
+    }
+    free(g_iset);
+    free(g_ilen);
+    g_iset = nset;
+    g_ilen = nlen;
+    g_icap = ncap;
+    return (Result<int, int>){ 1, ncap, 0 };
+}
+
+/* The one insert path. Lookup first (dedup), grow before the insert would pass
+   the 0.7 load, then copy into a fresh block. Every early failure returns an
+   error `Result` without inserting, so a refused text is never visible to a
+   later lookup. S8b D5: `grow()?` propagates the grow failure; the public
+   entries keep the NULL contract below. */
+static Result<char *, int> ct_intern_put(const char *s, int len)
+{
+    unsigned long h;
+    int idx, cap;
+    char *buf;
+
+    if (!s || len < 0 || len > TEXT_LIMIT) return err: (Result<char *, int>){ 0, 0, -1 };
+    h = ct_intern_hash(s, len);
+    if (g_icap > 0) {
+        idx = (int)(h & (unsigned long)(g_icap - 1));
+        while (g_iset[idx]) {
+            if (g_ilen[idx] == len && memcmp(g_iset[idx], s, (size_t)len) == 0) {
+                /* S8b D5 sharp edge: a file-scope name inside a compound
+                   literal in a `return` is not unit-prefixed by the 1.1
+                   emitter; bind it to a local first (behaviour identical). */
+                buf = g_iset[idx];
+                return (Result<char *, int>){ 1, buf, 0 };
+            }
+            idx = (idx + 1) & (g_icap - 1);
+        }
+    }
+    if (g_icap == 0 || (g_icount + 1) * 10 > g_icap * 7) {
+        /* S8b D5: `?` carries the grow failure out; the ok payload is the new
+           mask size, so no `(void)` cast is needed. */
+        cap = ct_intern_grow()?;
+    } else {
+        cap = g_icap;
+    }
+    idx = (int)(h & (unsigned long)(cap - 1));
+    while (g_iset[idx]) idx = (idx + 1) & (cap - 1);
+    buf = (char *)malloc((size_t)len + 1);
+    if (!buf) return err: (Result<char *, int>){ 0, 0, -1 };
+    if (len > 0) memcpy(buf, s, (size_t)len);
+    buf[len] = 0;
+    g_iset[idx] = buf;
+    g_ilen[idx] = len;
+    g_icount++;
+    return (Result<char *, int>){ 1, buf, 0 };
+}
+
+const char *ct_intern(const char *s)
+{
+    Result<char *, int> r;
+    if (!s) return (const char *)0;
+    r = ct_intern_put(s, (int)strlen(s));
+    if (!r.ok) return (const char *)0;
+    return r.value;
+}
+
+const char *ct_intern_len(const char *s, int len)
+{
+    Result<char *, int> r;
+    r = ct_intern_put(s, len);
+    if (!r.ok) return (const char *)0;
+    return r.value;
+}
+
+const char *ct_intern_join(const char *a, const char *b)
+{
+    size_t la, lb;
+    char *buf;
+    const char *v;
+
+    if (!a) a = "";
+    if (!b) b = "";
+    la = strlen(a);
+    lb = strlen(b);
+    if (la + lb > (size_t)TEXT_LIMIT) return (const char *)0;
+    buf = (char *)malloc(la + lb + 1);
+    if (!buf) return (const char *)0;
+    if (la > 0) memcpy(buf, a, la);
+    if (lb > 0) memcpy(buf + la, b, lb);
+    buf[la + lb] = 0;
+    v = ct_intern_len(buf, (int)(la + lb));
+    free(buf);
+    return v;
+}
+
+const char *ct_internf(const char *fmt, ...)
+{
+    va_list ap;
+    int n;
+    char *buf;
+    const char *v;
+
+    if (!fmt) return (const char *)0;
+    va_start(ap, fmt);
+    n = vsnprintf(0, 0, fmt, ap);
+    va_end(ap);
+    if (n < 0 || n > TEXT_LIMIT) return (const char *)0;
+    buf = (char *)malloc((size_t)n + 1);
+    if (!buf) return (const char *)0;
+    va_start(ap, fmt);
+    vsnprintf(buf, (size_t)n + 1, fmt, ap);
+    va_end(ap);
+    v = ct_intern_len(buf, n);
+    free(buf);
+    return v;
+}
+
+void ct_intern_reset(void)
+{
+    int i;
+
+    if (g_iset) {
+        for (i = 0; i < g_icap; i++) free(g_iset[i]);
+    }
+    free(g_iset);
+    free(g_ilen);
+    g_iset = (char **)0;
+    g_ilen = (int *)0;
+    g_icap = 0;
+    g_icount = 0;
+}

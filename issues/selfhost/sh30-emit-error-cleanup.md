@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 发射器 / 构建驱动） |
 | 严重度 | Low |
 | 锚点 | commit `524ba99`（2026-10-31） |
-| 文件 | [backend/emit/Emitter.h.ct:2595-2661](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2595-L2661)（`emit_unit`）、[:2678-2727](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2678-L2727)（`write_unit_header`）、[frontend/module/Module.h.ct:936-946](../../selfhost/ct-ast/frontend/module/Module.h.ct#L936-L946) |
+| 文件 | [backend/emit/Emitter.h.ct:2595-2661](../../selfhost/ct-ast/emit/Emitter.h.ct#L2595-L2661)（`emit_unit`）、[:2678-2727](../../selfhost/ct-ast/emit/Emitter.h.ct#L2678-L2727)（`write_unit_header`）、[frontend/module/Module.h.ct:936-946](../../selfhost/ct-ast/frontend/module/Module.h.ct#L936-L946) |
 | 状态 | verified |
 | 处置证据 | 已修（2026-10-31）：两个发射函数的正文拆到文件作用域静态 helper，失败路径对称 `fclose`；`.h` 失败时删除半截产物 |
 
@@ -22,7 +22,7 @@
 
 后果：`.c` 被 `unlink` 但缓冲区在进程退出时才 flush（写进已删除的 inode），
 而 `.h` 会以**部分内容**留在输出目录里，看起来像真实产物。这与
-[Driver.h.ct:259-263](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L259-L263) 明确写的
+[Driver.h.ct:259-263](../../selfhost/ct-ast/cli/Driver.h.ct#L259-L263) 明确写的
 「the file was opened before emission, so a failure in the middle of it would leave a truncated `.c`
 that looks like a real artefact」的契约不一致。
 

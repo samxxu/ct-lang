@@ -19,9 +19,9 @@ ct-ast 实编实测（`/tmp/b4/ct-ast`，逐构造微探针）：
 
 三条报错的机制都不是「不认识关键字」：
 
-- `enum` 已经在 [is_type_word](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L128-L139) 的类型词表里，但 [parse_type](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L158-L215) 只对 `struct` 做了「吃掉标签」的分支，`enum` 走的是普通类型词路径，于是标签 `Color` 被当作下一个声明符，`{` 撞上 `expected a name` 之后的兜底路径；
-- `offsetof` 不在符号表里，也不是全大写，[parse_primary](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L857-L1052) 走到「未声明变量」；
-- `case` 的标签由 [parse_case_value](../../../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L595-L626) 逐个 token 取值，只认 `数字` / 引号字面量 / 单个标识符，括号一来就报错。
+- `enum` 已经在 [is_type_word](../../../../selfhost/ct-ast/grammar/Expr.h.ct#L128-L139) 的类型词表里，但 [parse_type](../../../../selfhost/ct-ast/grammar/Expr.h.ct#L158-L215) 只对 `struct` 做了「吃掉标签」的分支，`enum` 走的是普通类型词路径，于是标签 `Color` 被当作下一个声明符，`{` 撞上 `expected a name` 之后的兜底路径；
+- `offsetof` 不在符号表里，也不是全大写，[parse_primary](../../../../selfhost/ct-ast/grammar/Expr.h.ct#L857-L1052) 走到「未声明变量」；
+- `case` 的标签由 [parse_case_value](../../../../selfhost/ct-ast/grammar/Stmt.h.ct#L595-L626) 逐个 token 取值，只认 `数字` / 引号字面量 / 单个标识符，括号一来就报错。
 
 ## 2. 范围
 
@@ -65,7 +65,7 @@ typedef enum [Tag] { A, B } Alias;          // 有标签时 Tab 与 Alias 两个
 
 类型表新增 kind `5` = 枚举标签，与 struct 的 kind `1` 对等：
 
-- [parse_type](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L158-L215) 遇到 `enum` 时**在类型词分支内**吃掉标签（与 `struct` 现有写法完全对称：`resolve_type` → `type_append` → `add_type(sname, 5)`）；
+- [parse_type](../../../../selfhost/ct-ast/grammar/Expr.h.ct#L158-L215) 遇到 `enum` 时**在类型词分支内**吃掉标签（与 `struct` 现有写法完全对称：`resolve_type` → `type_append` → `add_type(sname, 5)`）；
 - 裸标签（`Color c;`）经 kind 5 补回 `enum ` 前缀，与 kind 1 补 `struct ` 同构；
 - `typedef` 形式里 Alias 记 kind 2（同现有 typedef），因此 `Alias c;` 不加前缀。
 
@@ -73,7 +73,7 @@ typedef enum [Tag] { A, B } Alias;          // 有标签时 Tab 与 Alias 两个
 
 ### D-3 枚举成员是常量，复用变量表
 
-成员要在表达式里当值用（`case RED:`、`x = RED + 1;`），而 [parse_primary](../../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L989-L1042) 的已声明名字路径已经会按 `var_cname` 取 C 拼写、按 `var_ambiguous` 做二义检查、并支持限定名 `a::b::RED`（`find_qualified_global`）。因此成员登记为「全局常量」：
+成员要在表达式里当值用（`case RED:`、`x = RED + 1;`），而 [parse_primary](../../../../selfhost/ct-ast/grammar/Expr.h.ct#L989-L1042) 的已声明名字路径已经会按 `var_cname` 取 C 拼写、按 `var_ambiguous` 做二义检查、并支持限定名 `a::b::RED`（`find_qualified_global`）。因此成员登记为「全局常量」：
 
 - `struct Var` 新增 `int is_const;`（`declare_var` / `declare_global` 初始化为 0）；
 - `SymbolOps` 新增 `declare_const(name, cname, ns, imported)`：内部等价于 `declare_global(name, "int", cname, ns, imported)` 再置 `is_const = 1`；
@@ -95,7 +95,7 @@ N_ENUMVAL:text  = 成员的 C 名，text2 = 成员的源名，a = 初值表达�
           line = 成员所在行
 ```
 
-`text2` 就是「这个类型对外叫什么」，所以 `decl_is_pub(N_ENUM, name)`（[Emitter.h.ct](../../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L805-L815) 按 `text2` 匹配）与 Module 的裸名导出（按 `text2` 去前缀）都无需特殊判断。
+`text2` 就是「这个类型对外叫什么」，所以 `decl_is_pub(N_ENUM, name)`（[Emitter.h.ct](../../../../selfhost/ct-ast/emit/Emitter.h.ct#L805-L815) 按 `text2` 匹配）与 Module 的裸名导出（按 `text2` 去前缀）都无需特殊判断。
 
 ### D-6 常量表达式的判据：`const_ok`
 
@@ -153,8 +153,8 @@ offsetof ( <type> , <field> )
 
 ### D-10 发射与导出
 
-- `emit_type_decl`（[Emitter.h.ct](../../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L690-L765)）新增 `N_ENUM` 分支：`enum <text2> {` / `typedef enum <text3> {`，成员每行 `ind+1` 缩进，收尾 `};` 或 `} <text2>;`；
-- `.c` 的私有类型循环（[1550-1557](../../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1550-L1557)）与头文件的 `pub` 循环（[1624-1632](../../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1624-L1632)）都要把 `N_ENUM` 加进 `N_STRUCT || N_TYPEDEF` 的条件；
+- `emit_type_decl`（[Emitter.h.ct](../../../../selfhost/ct-ast/emit/Emitter.h.ct#L690-L765)）新增 `N_ENUM` 分支：`enum <text2> {` / `typedef enum <text3> {`，成员每行 `ind+1` 缩进，收尾 `};` 或 `} <text2>;`；
+- `.c` 的私有类型循环（[1550-1557](../../../../selfhost/ct-ast/emit/Emitter.h.ct#L1550-L1557)）与头文件的 `pub` 循环（[1624-1632](../../../../selfhost/ct-ast/emit/Emitter.h.ct#L1624-L1632)）都要把 `N_ENUM` 加进 `N_STRUCT || N_TYPEDEF` 的条件；
 - `Module.h.ct` 的「依赖单元的裸名类型导出」循环（[386-399](../../../../selfhost/ct-ast/build/Module.h.ct#L386-L399)）加上 `N_ENUM`；并新增一段：遍历依赖单元的 `N_ENUM` 成员，按 `d == 1` 逐个 `declare_const(name, cname, ns, 1)`，使导入单元的 `Red` 一类不加引号的名字也能解析（全大写宏名本来就走 `N_RAW`）。
 
 ### D-11 诊断原文

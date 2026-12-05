@@ -1,6 +1,0 @@
-# REF-1 W1 R1-4 module declaration: one design decision + its data.
-module = "ast"
-owns = ["Arena.h.ct", "NodeRef.h.ct"]
-types = ["Arena", "ArgTemp", "Node", "NodeKind", "NodeRef", "OutConv"]
-exports = ["Arena", "ArenaOps", "ArgTemp", "Node", "NodeKind", "NodeRef", "OutConv"]
-deps = ["source"]

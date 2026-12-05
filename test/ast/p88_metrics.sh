@@ -25,7 +25,8 @@ ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p88metrics: $1" >&2; }
 
 doc=docs/history/p88_metrics.md
-src=selfhost/ct-ast/backend/emit/Emitter.h.ct
+src=selfhost/ct-ast/emit/Emitter.h.ct
+base_src=selfhost/ct-ast/backend/emit/Emitter.h.ct
 base=47a8f786
 if [ ! -f "$doc" ]; then
     echo "FAIL p88metrics: $doc is missing" >&2
@@ -47,7 +48,7 @@ emitted_after=$(read_field emitted_after)
 io_cap=$(read_field io_cap)
 
 # ---- 1) line counts and slice inventory ---------------------------------
-actual_before=$(git show "$base:$src" | wc -l | tr -d ' ')
+actual_before=$(git show "$base:$base_src" | wc -l | tr -d ' ')
 actual_after=$(wc -l <"$src" | tr -d ' ')
 if [ "$emitter_before" = "$actual_before" ] && [ "$emitter_after" = "$actual_after" ]; then
     ok; echo "  p88metrics: Emitter.h.ct $emitter_before -> $emitter_after"
@@ -58,7 +59,7 @@ fi
 # v1-PH-2 S8 tail: the D5/D6 split moved the slices out of Emitter.h.ct into
 # EmitExpr.h.ct (expr/node/inline/field) and EmitDecl.h.ct (decl), so the
 # inventory counts the emit units, not just the host.
-slice_srcs="selfhost/ct-ast/backend/emit/*.h.ct"
+slice_srcs="selfhost/ct-ast/emit/*.h.ct"
 count_slices() {
     cat $slice_srcs | grep -E "^(static|pub) int $1" | grep -vc ';$'
 }
@@ -98,8 +99,8 @@ fi
 
 # ---- 3) the capacity the rewrite forced ---------------------------------
 if [ "$io_cap" = "4096" ] \
-   && grep -rq 'char io_names\[4096\]\[64\];' selfhost/ct-ast/frontend/parse/ \
-   && grep -rq -- 'nio >= 4096' selfhost/ct-ast/frontend/parse/; then
+   && grep -rq 'char io_names\[4096\]\[64\];' selfhost/ct-ast/grammar/ \
+   && grep -rq -- 'nio >= 4096' selfhost/ct-ast/grammar/; then
     ok; echo "  p88metrics: distinct-callee capacity is 4096"
 else
     bad "the distinct-callee capacity is not the documented 4096"

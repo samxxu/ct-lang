@@ -67,7 +67,7 @@ rc=0
 ## 定性
 
 **bug（A）**：同一份 usage 在 build 行列出 `[--emit-map <file|->]`
-（[Driver.h.ct:242](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L242)），但 build 路径要么不写、
+（[Driver.h.ct:242](../../selfhost/ct-ast/cli/Driver.h.ct#L242)），但 build 路径要么不写、
 要么写错对象，且都不报错。
 
 ## 修复落点

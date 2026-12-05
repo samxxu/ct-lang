@@ -29,7 +29,7 @@ TARGETS = {
     "load_unit": ("build/Module.h.ct", "mod_lu_"),
     "module_br_options": ("build/Module.h.ct", "br_opt_"),
     # W6 DoD function cap: the emitter's impl-row writer (532 lines at W6).
-    "emit_impls": ("backend/emit/EmitDecl.h.ct", "emit_impls_"),
+    "emit_impls": ("emit/EmitDecl.h.ct", "emit_impls_"),
 }
 ORCHESTRATOR = "build_main"
 ORCH_PATH = "build/Module.h.ct"

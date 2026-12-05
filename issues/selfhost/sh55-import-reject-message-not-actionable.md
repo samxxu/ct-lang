@@ -5,7 +5,7 @@
 | 模块 | selfhost |
 | 严重度 | Low |
 | 锚点 | commit `c27da3d`（2026-11-06，`v0.19.1`+1） |
-| 站点 | [Parser.h.ct:811-815](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L811-L815)（守卫）、[Driver.h.ct:92](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L92)（`check_mode`） |
+| 站点 | [Parser.h.ct:811-815](../../selfhost/ct-ast/grammar/Parser.h.ct#L811-L815)（守卫）、[Driver.h.ct:92](../../selfhost/ct-ast/cli/Driver.h.ct#L92)（`check_mode`） |
 | 状态 | verified |
 | 处置证据 | 已修（2026-11-06，commit `83f3776`） |
 
@@ -43,7 +43,7 @@ $ ct compile /tmp/m.h.ct -I test/modules/inc/extra -o /tmp/m.c; echo $?
 
 ## 根因
 
-- [Parser.h.ct:811-815](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L811-L815) 只读 `*self->build_mode`：
+- [Parser.h.ct:811-815](../../selfhost/ct-ast/grammar/Parser.h.ct#L811-L815) 只读 `*self->build_mode`：
 
   ```c
   if (!*self->build_mode)
@@ -51,8 +51,8 @@ $ ct compile /tmp/m.h.ct -I test/modules/inc/extra -o /tmp/m.c; echo $?
   ```
 
 - `check` 与 `compile` 共用 `Driver.run()`，`build_mode` 在这两条路径上都是 0；
-  区分二者的 `check_mode` 已在 [Driver.h.ct:92](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L92)
-  和 [Driver.h.ct:101-104](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L101-L104) 置位，
+  区分二者的 `check_mode` 已在 [Driver.h.ct:92](../../selfhost/ct-ast/cli/Driver.h.ct#L92)
+  和 [Driver.h.ct:101-104](../../selfhost/ct-ast/cli/Driver.h.ct#L101-L104) 置位，
   但没有传给 Parser，也没有参与文案选择。
 - 文案硬编码 `compile mode`，且不包含补救动作。
 

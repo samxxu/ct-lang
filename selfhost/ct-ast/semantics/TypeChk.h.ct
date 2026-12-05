@@ -12,14 +12,14 @@
  * vtable), so a caller in another unit does not have to import the unit that
  * defines the implementation and the import graph stays acyclic.
  *
- * Nothing here imports the back end (no `backend::emit|lir`): the slice stays
+ * Nothing here imports the back end (no `emit|lir`): the slice stays
  * a pure semantics boundary.
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 #include <stdio.h>
 
-import runtime::text::Pos;
+import source::Pos;
 
 namespace semantics;
 /* A stateless unit: a unit file is named after its main type, and the entries

@@ -1,0 +1,1256 @@
+/*
+ * LowerTypes.h.ct - the type, spelling and structure queries of lowering
+ * (SH-126 B4, D0 §1 step 4).
+ *
+ * `Lower` used to carry these helpers inline. They are the pure reads a
+ * lowering decision needs: the TIR type -> LIR type mapping, the owning
+ * spelling category (String / U16String / a container / an owning ADT), the
+ * struct/ADT row lookups and the emitter-mirroring predicates. None of them
+ * lowers a statement or an expression, so they form the base of the unit
+ * layering `Session <- Types <- CleanupPlanner <- Expr <- Stmt <- Lower`:
+ * every other lowering unit may import this one, and it imports none of them.
+ *
+ * Bodies are the ones `Lower.h.ct` held (byte-identical); only the owning
+ * unit and the cross-unit call spelling changed.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+import source::Intern;
+import grammar::ExprTypeText;
+import symbols::Symbols;
+import tir::TModule;
+import tir::TModuleTypes::ct_tstruct as ct_tstruct;
+import tir::TModuleTypes::ct_tadt as ct_tadt;
+import tir::TModuleTypes::ct_tdecl as ct_tdecl;
+import tir::TModuleTypes::ct_texpr as ct_texpr;
+import tir::TModuleTypes::ct_tscope as ct_tscope;
+import tir::TModuleTypes::ct_tvar as ct_tvar;
+import lir::LModule;
+import lir::LowerSession;
+import lir::LModuleTypes::ct_lexpr as ct_lexpr;
+import lir::LModuleTypes::ct_lfunc as ct_lfunc;
+import semantics::OwnershipPlanner;
+
+namespace lir;
+
+/* The unit marker `unit-name-lint`/`lower_layout_check` expects; the helpers below are the real surface. */
+pub struct LowerTypes {
+    int unused;
+}
+
+/* kind mirrors (a #define does not cross a unit). */
+#define LB_COMMA           19
+#define LE_MCALL           33
+#define LE_NAME             4
+#define LE_REF             23
+#define LW_NAME_MAX 256
+#define RT_VIRTUAL           3
+#define TK_ADT_CTOR         19
+#define TK_BINARY           10
+#define TK_CALL             11
+#define TK_CAST              8
+#define TK_DEREF             6
+#define TK_FIELD             4
+#define TK_INDEX             5
+#define TK_INTRINSIC        12
+#define TK_LITERAL           1
+#define TK_MATCH_ARM        18
+#define TK_NAME_GLOBAL       3
+#define TK_NAME_LOCAL        2
+#define TK_STRING_LIT       13
+#define TK_TERNARY          25
+#define TK_TRY_EXPR         17
+
+/* S10 (SH-126 B4 dogfood): the owning-spelling vocabulary is one C data
+   block. The container / Box prefixes used to be spelt out in two separate
+   predicates, and the String / U16String pair in two more places; the rows
+   below are the single implementation of each rule. `strstr` keeps the
+   historical "appears anywhere in the spelling" match. */
+struct ct_lw_container_prefix {
+    const char *prefix;
+};
+
+static const struct ct_lw_container_prefix g_lw_container_prefixes[] = {
+    { "Vec_" },
+    { "Map_" },
+    { "Box_" },
+    { "Option_" },
+    { "Result_" },
+    { 0 }
+};
+
+struct ct_lw_own_type {
+    const char *type;    /* the C spelling of an owning value */
+    const char *prefix;  /* the handle-table prefix the emitter keys on */
+};
+
+static const struct ct_lw_own_type g_lw_own_types[] = {
+    { "String", "String" },
+    { "U16String", "U16String" },
+    { 0, 0 }
+};
+
+static int lw_container_prefix(const char *sp)
+{
+    int i;
+
+    if (!sp) return 0;
+    for (i = 0; g_lw_container_prefixes[i].prefix; i++)
+        if (strstr(sp, g_lw_container_prefixes[i].prefix)) return 1;
+    return 0;
+}
+
+static int lw_own_type_index(const char *b, int n)
+{
+    int i;
+
+    for (i = 0; g_lw_own_types[i].type; i++) {
+        int len = (int)strlen(g_lw_own_types[i].type);
+        if (n == len && strncmp(b, g_lw_own_types[i].type, (size_t)n) == 0)
+            return i + 1;
+    }
+    return 0;
+}
+
+/* exported / forward prototypes: a callee may be defined after its caller */
+pub void lw_abort(struct LowerSession *w, const char *why);
+pub int lw_scope_kind(struct LowerSession *w, int scope);
+pub int lw_scope_parent(struct LowerSession *w, int scope);
+pub int lw_type(struct LowerSession *w, int tir_type);
+pub void lw_low_text(const char *src, char *dst, int cap);
+pub struct ct_tstruct *lw_struct_row(struct LowerSession *w, const char *tag);
+pub int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefix,
+                         char *buf, int cap, int *used, int depth);
+pub int lw_vptr_stmts(struct LowerSession *w, const char *tag, const char *recv,
+                         char *buf, int cap, int *used, int depth);
+static int lw_struct_needs_init(struct LowerSession *w, const char *tag, int depth);
+pub const char *lw_result_tag(struct LowerSession *w, const char *sp);
+pub const char *lw_struct_field_type(struct LowerSession *w, const char *tag,
+                                        const char *field);
+pub struct ct_tadt *lw_adt_row(struct LowerSession *w, const char *name);
+pub int lw_type_needs_init(struct LowerSession *w, int tir_type);
+pub int lw_type_text(struct LowerSession *w, const char *spelling);
+pub int lw_decl_is_template(struct LowerSession *w, struct ct_tdecl *d);
+pub int lw_decl_param_ref(struct LowerSession *w, int decl, int idx);
+pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx);
+pub int lw_actual_ref(struct LowerSession *w, struct ct_texpr *t, int kid, int idx);
+pub int lw_name_is_ref(struct LowerSession *w, const char *name);
+pub int lw_is_name_kind(int k);
+pub int lw_is_string_value(const char *sp);
+pub int lw_adt_owns(struct LowerSession *w, const char *tag, int depth);
+pub int lw_own_kind(struct LowerSession *w, const char *sp);
+pub int lw_assign_brace(struct LowerSession *w, int lhs_te);
+pub const char *lw_own_prefix(struct LowerSession *w, const char *sp, int kind);
+pub int lw_spelling_tag(const char *sp, char *out, int cap);
+pub int lw_spelling_by_value(const char *sp);
+pub int lw_text_long(const char *t);
+static int lw_spelling_struct_row(struct LowerSession *w, const char *sp,
+                                  struct ct_tstruct **out);
+static int lw_text_place(const char *e);
+pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
+                                          const char *t, int len);
+pub int lw_spelling_glue(struct LowerSession *w, const char *sp, int depth);
+pub int lw_spelling_container(const char *sp);
+pub int lw_value_autodrop_local(const char *sp);
+pub int lw_struct_has_vptr_array_field(struct LowerSession *w, const char *sp);
+pub int lw_struct_has_owning_field(struct LowerSession *w, const char *sp);
+pub int lw_raw_has_place_item(const char *t);
+pub int lw_raw_adt_place_p(const char *t);
+pub int lw_spelling_is_trait(struct LowerSession *w, const char *sp);
+pub int lw_struct_has_any_owning_field(struct LowerSession *w, const char *sp);
+pub int lw_spelling_view(const char *sp);
+pub int lw_ret_is_fresh(struct LowerSession *w, int teid);
+pub int lw_tir_is_place(struct ct_texpr *t);
+static int lw_tir_rhs_place(struct LowerSession *w, struct ct_texpr *t);
+pub int lw_owning_struct_place(struct LowerSession *w, const char *sp, int te);
+pub int lw_internal_name(const char *n);
+static int lw_container_body(struct LowerSession *w);
+pub int lw_ret_unsafe_place(struct LowerSession *w, int te);
+
+pub int lw_scope_kind(struct LowerSession *w, int scope)
+{
+    if (scope <= 0 || scope > tir::tmod_body(w->cursor.m)->nscopes) return 0;
+    return tir::tmod_body(w->cursor.m)->scopes[scope - 1].kind;
+}
+pub int lw_scope_parent(struct LowerSession *w, int scope)
+{
+    if (scope <= 0 || scope > tir::tmod_body(w->cursor.m)->nscopes) return 0;
+    return tir::tmod_body(w->cursor.m)->scopes[scope - 1].parent;
+}
+pub void lw_abort(struct LowerSession *w, const char *why)
+{
+    w->flags.aborted = 1;
+    if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: abort at %s\n", why);
+}
+pub int lw_type(struct LowerSession *w, int tir_type)
+{
+    return lmod_type(w->cursor.l, tir::tmod_cspell(w->cursor.m, tir_type));
+}
+pub void lw_low_text(const char *src, char *dst, int cap)
+{
+    int i, n = 0;
+
+    if (!src) { dst[0] = 0; return; }
+    for (i = 0; src[i] && n < cap - 1; i++) {
+        char c = src[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        dst[n] = c;
+        n++;
+    }
+    dst[n] = 0;
+}
+pub struct ct_tstruct *lw_struct_row(struct LowerSession *w, const char *tag)
+{
+    int id;
+
+    if (!tag || !tag[0]) return 0;
+    id = tir::tmod_find_struct(w->cursor.m, tag);
+    if (id <= 0) return 0;
+    return &tir::tmod_adt(w->cursor.m)->structs[id - 1];
+}
+pub int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefix,
+                         char *buf, int cap, int *used, int depth)
+{
+    struct ct_tstruct *d;
+    int i, u = *used;
+
+    if (depth > 6) return -1;
+    d = lw_struct_row(w, tag);
+    if (!d) return 0;
+    for (i = 0; i < d->nuses; i++) {
+        char low[256];
+        int n;
+        lw_low_text(d->uses[i], low, (int)sizeof(low));
+        {
+            char lead[512];
+            snprintf(lead, sizeof(lead), ".%s", prefix);
+            n = snprintf(buf + u, (size_t)(cap - u),
+                         "%s%s__%s_vptr = &ct_%s_%s_vtable",
+                         u > 0 ? ",\n        " : "", lead, low, tag, d->uses[i]);
+        }
+        if (n < 0 || u + n >= cap) return -1;
+        u += n;
+    }
+    for (i = 0; i < d->nfields; i++) {
+        const char *fs = d->fields[i].type;
+        const char *ftag;
+        char fbuf[512];
+        int fl;
+        if (!fs || strchr(fs, '*')) continue;
+        if (d->fields[i].dims && d->fields[i].dims[0]) continue;
+        if (strncmp(fs, "struct ", 7) == 0) ftag = fs + 7;
+        else if (strncmp(fs, "union ", 6) == 0) ftag = fs + 6;
+        else continue;
+        fl = (int)strlen(ftag);
+        while (fl > 0 && (ftag[fl - 1] == '*' || ftag[fl - 1] == ' ')) fl--;
+        if (fl <= 0 || fl >= (int)sizeof(fbuf) - 1) continue;
+        memcpy(fbuf, ftag, (size_t)fl);
+        fbuf[fl] = 0;
+        if (!lw_struct_row(w, fbuf)) continue;
+        {
+            char p2[512];
+            snprintf(p2, sizeof(p2), "%s%s.", prefix,
+                     d->fields[i].name ? d->fields[i].name : "");
+            if (lw_vptr_items(w, fbuf, p2, buf, cap, &u, depth + 1) != 0)
+                return -1;
+        }
+    }
+    *used = u;
+    return 0;
+}
+pub int lw_vptr_stmts(struct LowerSession *w, const char *tag, const char *recv,
+                         char *buf, int cap, int *used, int depth)
+{
+    struct ct_tstruct *d;
+    int i, u = *used;
+
+    if (depth > 6) return -1;
+    d = lw_struct_row(w, tag);
+    if (!d) return 0;
+    for (i = 0; i < d->nuses; i++) {
+        char low[256];
+        int n;
+        lw_low_text(d->uses[i], low, (int)sizeof(low));
+        n = snprintf(buf + u, (size_t)(cap - u),
+                     "%s%s.__%s_vptr = &ct_%s_%s_vtable;\n", u > 0 ? "" : "",
+                     recv, low, tag, d->uses[i]);
+        if (n < 0 || u + n >= cap) return -1;
+        u += n;
+    }
+    for (i = 0; i < d->nfields; i++) {
+        const char *fs = d->fields[i].type;
+        const char *ftag;
+        char fbuf[512], r2[1024];
+        int fl;
+        if (!fs || strchr(fs, '*')) continue;
+        if (d->fields[i].dims && d->fields[i].dims[0]) continue;
+        if (strncmp(fs, "struct ", 7) == 0) ftag = fs + 7;
+        else if (strncmp(fs, "union ", 6) == 0) ftag = fs + 6;
+        else continue;
+        fl = (int)strlen(ftag);
+        while (fl > 0 && (ftag[fl - 1] == '*' || ftag[fl - 1] == ' ')) fl--;
+        if (fl <= 0 || fl >= (int)sizeof(fbuf) - 1) continue;
+        memcpy(fbuf, ftag, (size_t)fl);
+        fbuf[fl] = 0;
+        if (!lw_struct_row(w, fbuf)) continue;
+        snprintf(r2, sizeof(r2), "%s.%s", recv,
+                 d->fields[i].name ? d->fields[i].name : "");
+        if (lw_vptr_stmts(w, fbuf, r2, buf, cap, &u, depth + 1) != 0)
+            return -1;
+    }
+    *used = u;
+    return 0;
+}
+static int lw_struct_needs_init(struct LowerSession *w, const char *tag, int depth)
+{
+    struct ct_tstruct *d;
+    int i;
+
+    if (!tag || !tag[0] || depth > 8) return 0;
+    d = lw_struct_row(w, tag);
+    if (!d) return 0;
+    if (d->nuses > 0) return 1;
+    for (i = 0; i < d->nfields; i++) {
+        const char *fs = d->fields[i].type;
+        const char *ftag;
+        int fl;
+        char buf[256];
+        if (!fs || strchr(fs, '*')) continue;
+        if (strncmp(fs, "struct ", 7) == 0) ftag = fs + 7;
+        else if (strncmp(fs, "union ", 6) == 0) ftag = fs + 6;
+        else continue;
+        fl = (int)strlen(ftag);
+        while (fl > 0 && (ftag[fl - 1] == '*' || ftag[fl - 1] == ' ')) fl--;
+        if (fl <= 0 || fl >= (int)sizeof(buf)) continue;
+        memcpy(buf, ftag, (size_t)fl);
+        buf[fl] = 0;
+        if (lw_struct_needs_init(w, buf, depth + 1)) return 1;
+    }
+    return 0;
+}
+/* The bare instance name behind a `Result<…>` spelling, or "" when the type
+   is not a by-value Result (a pointer / another template). */
+pub const char *lw_result_tag(struct LowerSession *w, const char *sp)
+{
+    char buf[512];
+    int n;
+    struct ct_tstruct *row;
+
+    if (!sp || !sp[0]) return "";
+    snprintf(buf, sizeof(buf), "%s", sp);
+    n = (int)strlen(buf);
+    while (n > 0 && buf[n - 1] == ' ') n--;
+    if (n > 0 && buf[n - 1] == '*') return "";
+    buf[n] = 0;
+    if (strncmp(buf, "struct ", 7) == 0) {
+        memmove(buf, buf + 7, strlen(buf + 7) + 1);
+    } else if (strncmp(buf, "union ", 6) == 0
+               || strncmp(buf, "enum ", 5) == 0) {
+        return "";
+    }
+    if (strncmp(buf, "Result_", 7) != 0) return "";
+    row = lw_struct_row(w, buf);
+    if (!row) return "";
+    return source::ct_intern(buf);
+}
+/* The C spelling of a struct row's field, or "" when absent. */
+pub const char *lw_struct_field_type(struct LowerSession *w, const char *tag,
+                                        const char *field)
+{
+    struct ct_tstruct *row = lw_struct_row(w, tag);
+    int i;
+
+    if (!row || !field) return "";
+    for (i = 0; i < row->nfields; i++)
+        if (row->fields[i].name && strcmp(row->fields[i].name, field) == 0)
+            return row->fields[i].type ? row->fields[i].type : "";
+    return "";
+}
+pub struct ct_tadt *lw_adt_row(struct LowerSession *w, const char *name)
+{
+    int id;
+
+    if (!name || !name[0]) return 0;
+    id = tir::tmod_find_adt(w->cursor.m, name);
+    if (id <= 0) return 0;
+    return &tir::tmod_adt(w->cursor.m)->adts[id - 1];
+}
+pub int lw_type_needs_init(struct LowerSession *w, int tir_type)
+{
+    const char *sp;
+    const char *tag;
+    int n;
+    char buf[256];
+
+    sp = tir::tmod_cspell(w->cursor.m, tir_type);
+    if (!sp) return 0;
+    if (strncmp(sp, "struct ", 7) == 0) tag = sp + 7;
+    else if (strncmp(sp, "union ", 6) == 0) tag = sp + 6;
+    else return 0;
+    n = (int)strlen(tag);
+    while (n > 0 && tag[n - 1] == ' ') n--;
+    if (n > 0 && tag[n - 1] == '*') return 0;   /* pointers are handled apart */
+    if (n <= 0 || n >= (int)sizeof(buf)) return 0;
+    memcpy(buf, tag, (size_t)n);
+    buf[n] = 0;
+    return lw_struct_needs_init(w, buf, 0);
+}
+pub int lw_type_text(struct LowerSession *w, const char *spelling)
+{
+    return lmod_type(w->cursor.l, spelling ? spelling : "void");
+}
+pub int lw_decl_is_template(struct LowerSession *w, struct ct_tdecl *d)
+{
+    int i;
+
+    if (d->is_template) return 1;
+    /* The built-in layer's methods are emitted only through monomorphised
+       instances (`Vec_int_push`, ...); their template N_FUNC has no C body of
+       its own even when the symbol row's type-parameter count did not reach
+       TIR. Their TIR name is `<Container>.<method>`. */
+    if (d->name) {
+        static const char *const builtin[] = {
+            "Vec.", "Map.", "Box.", "Option.", "Result.", "String.",
+            "Str.", "U16Str.", "U16String."
+        };
+        int bi;
+        for (bi = 0; bi < (int)(sizeof(builtin) / sizeof(builtin[0])); bi++)
+            if (strncmp(d->name, builtin[bi], strlen(builtin[bi])) == 0)
+                return 1;
+    }
+    if (tir::tmod_has_free_param(w->cursor.m, d->type)) return 1;
+    for (i = 0; i < d->nparams; i++)
+        if (tir::tmod_has_free_param(w->cursor.m, d->params[i])) return 1;
+    return 0;
+}
+/* The callee's parameters, in source order: is parameter `idx` spelled
+   `ref` / `out`? The call site then takes its address (SH-78 S2b). */
+pub int lw_decl_param_ref(struct LowerSession *w, int decl, int idx)
+{
+    struct ct_tdecl *d;
+    struct ct_tscope *sc;
+    int i, n = 0;
+
+    if (decl <= 0 || decl > tir::tmod_pools(w->cursor.m)->ndecls) return 0;
+    d = &tir::tmod_pools(w->cursor.m)->decls[decl - 1];
+    if (d->scope <= 0 || d->scope > tir::tmod_body(w->cursor.m)->nscopes) return 0;
+    sc = &tir::tmod_body(w->cursor.m)->scopes[d->scope - 1];
+    for (i = 0; i < sc->nvars; i++) {
+        struct ct_tvar *v;
+        int vi = sc->vars[i];
+        if (vi <= 0 || vi > tir::tmod_body(w->cursor.m)->nvars) continue;
+        v = &tir::tmod_body(w->cursor.m)->vars[vi - 1];
+        if (!v->is_param) continue;
+        if (n == idx) return v->is_ref;
+        n++;
+    }
+    return 0;
+}
+pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
+{
+    struct Symbols *sym = symbols::symbols_get();
+    (void)w;
+    if (t->target_kind == RT_VIRTUAL && t->target_key && t->text) {
+        char tn[256];
+        int tl = 0, ti, mi;
+        while (t->target_key[tl] && t->target_key[tl] != '.') {
+            if (tl < (int)sizeof(tn) - 1) tn[tl] = t->target_key[tl];
+            tl++;
+        }
+        tn[tl < (int)sizeof(tn) ? tl : (int)sizeof(tn) - 1] = 0;
+        ti = symbols::sym_adt_find_trait(sym, tn);
+        if (ti >= 0) {
+            for (mi = 0; mi < symbols::sym_adt_of(sym)->traits[ti].nm; mi++) {
+                struct MethodSig *ms = &symbols::sym_adt_of(sym)->traits[ti].m[mi];
+                /* D-034 (I2): a duplicate trait name spells its slot with a
+                   key suffix; a unique name is the bare method. */
+                const char *sl = grammar::ct_trait_slot_text(ti, mi);
+                if (!sl || !t->text || strcmp(sl, t->text) != 0) continue;
+                if (idx >= ms->nparams) return 0;
+                return ms->ann_at(idx) == 2 || ms->ann_at(idx) == 3;
+            }
+        }
+        return 0;
+    }
+    if (t->op == 2 && t->target_key && t->target_key[0]) {
+        /* Inherent-method annotations are keyed by (host, method), not by the
+           synthesized C name (`Counter_add` never appears in the symbol
+           table). `find_meth_ann` is the same table the emitter reads. */
+        char host[512];
+        const char *dot;
+        int hl, pann[16];
+        dot = t->target_key;
+        {
+            const char *p = t->target_key;
+            while (*p) {
+                if (*p == '.') dot = p;
+                p++;
+            }
+        }
+        hl = (int)(dot - t->target_key);
+        if (hl > (int)sizeof(host) - 1) hl = (int)sizeof(host) - 1;
+        memcpy(host, t->target_key, (size_t)hl);
+        host[hl] = 0;
+        if (symbols::sym_adt_find_meth_ann(sym, host, dot + 1, pann, 16) == 0 && idx < 16)
+            return pann[idx] == 2 || pann[idx] == 3;
+    }
+    return 0;
+}
+/* Apply the ref/out address rule to one already-lowered actual. `Vec.get`
+   becomes `Vec.at` (already a pointer, SH-96); everything else takes `&`. */
+pub int lw_actual_ref(struct LowerSession *w, struct ct_texpr *t, int kid, int idx)
+{
+    struct ct_lexpr *kk;
+    size_t nl;
+    int aref;
+
+    if (kid <= 0) return kid;
+    if (!lw_method_param_ref(w, t, idx)) return kid;
+    kk = &w->cursor.l->exprs[kid - 1];
+    /* SH-96: `self` is already the receiver pointer in the emitted C, so
+       `self.bump(self)` passes `_self`, not `&_self`. */
+    if (kk->kind == LE_NAME && kk->text && strcmp(kk->text, "_self") == 0)
+        return kid;
+    nl = kk->text ? strlen(kk->text) : 0;
+    if (kk->kind == LE_MCALL && nl > 4 && strncmp(kk->text, "Vec_", 4) == 0
+        && strcmp(kk->text + nl - 4, "_get") == 0) {
+        const char *nn = source::ct_internf("%.*s_at", (int)(nl - 4), kk->text);
+        if (!nn) { w->flags.hard = 1; return 0; }
+        kk->text = nn;
+        return kid;
+    }
+    aref = lmod_new_expr(w->cursor.l, LE_REF, t->span.file, source::pos_new(t->span.line, t->span.col));
+    if (aref <= 0) { w->flags.hard = 1; return 0; }
+    w->cursor.l->exprs[aref - 1].type = w->cursor.l->exprs[kid - 1].type;
+    if (lmod_expr_add_kid(w->cursor.l, aref, kid) != 0) { w->flags.hard = 1; return 0; }
+    return aref;
+}
+pub int lw_name_is_ref(struct LowerSession *w, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return 0;
+    for (i = tir::tmod_body(w->cursor.m)->nvars - 1; i >= 0; i--) {
+        struct ct_tvar *v = &tir::tmod_body(w->cursor.m)->vars[i];
+        int scope;
+        if (!v->name || strcmp(v->name, name) != 0) continue;
+        if (w->flags.func_scope > 0) {
+            scope = v->scope;
+            while (scope > 0 && scope != w->flags.func_scope)
+                scope = lw_scope_parent(w, scope);
+            if (scope != w->flags.func_scope) continue;
+        }
+        return v->is_ref;
+    }
+    return 0;
+}
+pub int lw_is_name_kind(int k)
+{
+    return k == TK_NAME_LOCAL || k == TK_NAME_GLOBAL;
+}
+pub int lw_is_string_value(const char *sp)
+{
+    const char *b;
+    size_t n;
+
+    if (!sp || !sp[0]) return 0;
+    b = sp;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    while (*b == ' ' || *b == '\t') b++;
+    n = strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
+    if (n == 0 || b[n - 1] == '*') return 0;
+    return lw_own_type_index(b, (int)n);
+}
+/* Does an ADT own a handle through any payload field? Mirrors the emitter's
+   `adt_owns`: a String/U16String field or an owning container/ADT field. */
+pub int lw_adt_owns(struct LowerSession *w, const char *tag, int depth)
+{
+    struct ct_tadt *a = lw_adt_row(w, tag);
+    int i, j;
+
+    if (!a || depth > 4) return 0;
+    for (i = 0; i < a->nvariants; i++)
+        for (j = 0; j < a->variants[i].nfields; j++) {
+            const char *ft = a->variants[i].fields[j].type;
+            if (lw_is_string_value(ft)) return 1;
+            if (lw_container_prefix(ft)) return 1;
+            if (ft && lw_adt_owns(w, ft, depth + 1)) return 1;
+        }
+    return 0;
+}
+/* The owning-value kind of a local: 0 none, 1 String, 2 U16String, 3 an
+   owning user ADT (`Msg`). */
+pub int lw_own_kind(struct LowerSession *w, const char *sp)
+{
+    int k = lw_is_string_value(sp);
+    char buf[512];
+    const char *b;
+    int n;
+
+    if (k) return k;
+    if (!sp || !sp[0]) return 0;
+    /* A container / Box value is owned by its container glue, never by the
+       emitter's string-handle table (`sb_decl` does not push one); its
+       `release()` is an explicit call in the source. */
+    if (lw_spelling_container(sp)) return 0;
+    b = sp;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    n = (int)strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
+        if (b[n - 1] == '*') return 0;
+        n--;
+    }
+    if (n <= 0 || n >= (int)sizeof(buf)) return 0;
+    memcpy(buf, b, (size_t)n);
+    buf[n] = 0;
+    if (!lw_adt_row(w, buf)) return 0;
+    return lw_adt_owns(w, buf, 0) ? 3 : 0;
+}
+pub int lw_assign_brace(struct LowerSession *w, int lhs_te)
+{
+    struct ct_texpr *lt;
+    const char *ltsp;
+    const char *bt;
+    char base[512];
+    int n;
+
+    if (lhs_te <= 0 || lhs_te > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
+    lt = &tir::tmod_pools(w->cursor.m)->exprs[lhs_te - 1];
+    if (lt->type <= 0) return 0;
+    ltsp = tir::tmod_cspell(w->cursor.m, lt->type);
+    if (lw_own_kind(w, ltsp) == 0) return 0;
+    if (lt->kind == TK_NAME_LOCAL) return 1;
+    if (lt->kind != TK_FIELD || lt->op != 2 || lt->nkids < 1) return 0;
+    if (lt->kids[0] <= 0 || lt->kids[0] > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
+    if (tir::tmod_pools(w->cursor.m)->exprs[lt->kids[0] - 1].type <= 0) return 0;
+    bt = tir::tmod_cspell(w->cursor.m, tir::tmod_pools(w->cursor.m)->exprs[lt->kids[0] - 1].type);
+    if (!bt) return 0;
+    if (strncmp(bt, "struct ", 7) == 0) bt += 7;
+    else if (strncmp(bt, "union ", 6) == 0) bt += 6;
+    else if (strncmp(bt, "enum ", 5) == 0) bt += 5;
+    n = (int)strlen(bt);
+    while (n > 0 && (bt[n - 1] == ' ' || bt[n - 1] == '*')) n--;
+    if (n <= 0 || n >= (int)sizeof(base)) return 0;
+    memcpy(base, bt, (size_t)n);
+    base[n] = 0;
+    if (symbols::ct_inst_find(base) >= 0) return 0;
+    return 1;
+}
+/* The release spelling of an owning kind: `String` / `U16String` / ADT tag. */
+pub const char *lw_own_prefix(struct LowerSession *w, const char *sp, int kind)
+{
+    if (kind > 0 && g_lw_own_types[kind - 1].prefix)
+        return g_lw_own_types[kind - 1].prefix;
+    {
+        static char buf[256];
+        const char *b = sp;
+        struct ct_tadt *a;
+        int n;
+        if (strncmp(b, "struct ", 7) == 0) b += 7;
+        n = (int)strlen(b);
+        while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) n--;
+        if (n <= 0 || n >= (int)sizeof(buf)) return "String";
+        memcpy(buf, b, (size_t)n);
+        buf[n] = 0;
+        a = lw_adt_row(w, buf);
+        return a ? a->full : buf;
+    }
+}
+pub int lw_spelling_tag(const char *sp, char *out, int cap)
+{
+    const char *b;
+    int n;
+
+    if (!sp || !sp[0] || cap <= 1) return -1;
+    b = sp;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    while (*b == ' ' || *b == '\t') b++;
+    n = (int)strlen(b);
+    {
+        int i;
+        for (i = 0; i < n; i++)
+            if (b[i] == '[') { n = i; break; }
+    }
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*'))
+        n--;
+    if (n <= 0 || n >= cap) return -1;
+    memcpy(out, b, (size_t)n);
+    out[n] = 0;
+    return 0;
+}
+pub int lw_spelling_by_value(const char *sp)
+{
+    return sp && sp[0] && strchr(sp, '*') == 0;
+}
+pub int lw_text_long(const char *t)
+{
+    return t && strlen(t) > (size_t)LW_NAME_MAX;
+}
+static int lw_spelling_struct_row(struct LowerSession *w, const char *sp,
+                                  struct ct_tstruct **out)
+{
+    char tag[512];
+    int id;
+
+    *out = 0;
+    if (lw_spelling_tag(sp, tag, (int)sizeof(tag)) != 0) return 0;
+    id = tir::tmod_find_struct(w->cursor.m, tag);
+    if (id <= 0) return 0;
+    *out = &tir::tmod_adt(w->cursor.m)->structs[id - 1];
+    return 1;
+}
+/* A captured raw initialiser's expression is a place (variable / field /
+   arrow / index chain) -- mirrors the emitter's `sb_text_place_p`. */
+static int lw_text_place(const char *e)
+{
+    const char *p = e;
+    int n;
+
+    if (!p) return 0;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p == '*') {
+        p++;
+        while (*p == ' ' || *p == '\t') p++;
+    }
+    if (!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') || *p == '_'))
+        return 0;
+    while ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')
+           || (*p >= '0' && *p <= '9') || *p == '_') p++;
+    for (;;) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p == '.') {
+            p++;
+            if (!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') || *p == '_'))
+                return 0;
+            while ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')
+                   || (*p >= '0' && *p <= '9') || *p == '_') p++;
+            continue;
+        }
+        if (*p == '-' && p[1] == '>') {
+            p += 2;
+            if (!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') || *p == '_'))
+                return 0;
+            while ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')
+                   || (*p >= '0' && *p <= '9') || *p == '_') p++;
+            continue;
+        }
+        if (*p == '[') {
+            n = 1;
+            p++;
+            while (*p && n > 0) {
+                if (*p == '[') n++;
+                else if (*p == ']') n--;
+                p++;
+            }
+            if (n != 0) return 0;
+            continue;
+        }
+        break;
+    }
+    while (*p == ' ' || *p == '\t') p++;
+    return *p == 0;
+}
+pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
+                                          const char *t, int len)
+{
+    struct ct_tstruct *s;
+    int starts[64], ends[64], epos[64], fields[64], litmode[64], retmode[64];
+    int nitem;
+    int i, depth, p, q, count, changed;
+    char *buf;
+    size_t cap, used;
+
+    if (!t || len < 2 || t[0] != '{' || t[len - 1] != '}') return t;
+    if (!lw_spelling_struct_row(w, type, &s)) return t;
+    if (s->nfields <= 0 || s->nfields > 64) return t;
+    nitem = 0;
+    depth = 0;
+    p = 1;
+    q = 1;
+    count = 0;
+    while (p < len - 1) {
+        char c = t[p];
+        if (c == '"' || c == '\'') {
+            char quote = c;
+            p++;
+            while (p < len - 1 && t[p] != quote) {
+                if (t[p] == '\\' && p + 1 < len - 1) p++;
+                p++;
+            }
+            p++;
+            continue;
+        }
+        if (c == '/' && p + 1 < len - 1 && t[p + 1] == '/') {
+            while (p < len - 1 && t[p] != '\n') p++;
+            continue;
+        }
+        if (c == '/' && p + 1 < len - 1 && t[p + 1] == '*') {
+            p += 2;
+            while (p + 1 < len - 1 && !(t[p] == '*' && t[p + 1] == '/')) p++;
+            p += 2;
+            continue;
+        }
+        if (c == '{' || c == '(' || c == '[') depth++;
+        else if (c == '}' || c == ')' || c == ']') depth--;
+        else if (c == ',' && depth == 0) {
+            if (nitem >= 64) return 0;
+            starts[nitem] = q;
+            ends[nitem] = p;
+            nitem++;
+            q = p + 1;
+        }
+        p++;
+    }
+    if (nitem >= 64) return 0;
+    starts[nitem] = q;
+    ends[nitem] = len - 1;
+    nitem++;
+    if (s->nfields < nitem) return t;
+
+    changed = 0;
+    for (i = 0; i < nitem; i++) {
+        int s0 = starts[i], e0 = ends[i], fs, fi, kind;
+        litmode[i] = 0;
+        retmode[i] = 0;
+        while (s0 < e0 && (t[s0] == ' ' || t[s0] == '\t' || t[s0] == '\n'
+                           || t[s0] == '\r')) s0++;
+        while (e0 > s0 && (t[e0 - 1] == ' ' || t[e0 - 1] == '\t'
+                           || t[e0 - 1] == '\n' || t[e0 - 1] == '\r')) e0--;
+        fs = s0;
+        fi = -1;
+        if (s0 < e0 && t[s0] == '.') {
+            int ne = s0 + 1, nl;
+            const char *fname;
+            while (ne < e0 && ((t[ne] >= 'A' && t[ne] <= 'Z')
+                               || (t[ne] >= 'a' && t[ne] <= 'z')
+                               || (t[ne] >= '0' && t[ne] <= '9')
+                               || t[ne] == '_')) ne++;
+            nl = ne - (s0 + 1);
+            fname = source::ct_intern_len(t + s0 + 1, nl);
+            if (!fname) return 0;
+            while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
+            if (ne >= e0 || t[ne] != '=') return t;
+            for (fi = 0; fi < s->nfields; fi++)
+                if (strcmp(s->fields[fi].name, fname) == 0) break;
+            if (fi >= s->nfields) return t;
+            ne++;
+            while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
+            fs = ne;
+            count = fi + 1;
+        } else if (s0 < e0 && t[s0] == '[') {
+            return t;
+        } else {
+            fi = count;
+            count++;
+            if (fi >= s->nfields) return t;
+        }
+        fields[i] = fi;
+        epos[i] = fs;
+        /* SH-132 CQ-10: every item is emitted trimmed; the unchanged items
+           used to keep their source separators and printed `,  .f` / `v  ,`. */
+        starts[i] = s0;
+        ends[i] = e0;
+        if (s->fields[fi].dims && s->fields[fi].dims[0]) continue;
+        kind = lw_is_string_value(s->fields[fi].type);
+        if (!kind) continue;
+        {
+            int el = e0 - fs;
+            /* a bare string literal becomes an owning heap copy */
+            if (el >= 2 && t[fs] == '"' && t[e0 - 1] == '"') {
+                litmode[i] = 1;
+                starts[i] = s0;
+                ends[i] = e0;
+                changed = 1;
+                continue;
+            }
+            /* a stored place keeps its own reference */
+            {
+                char tmp[512];
+                int tn = el < (int)sizeof(tmp) - 1 ? el : (int)sizeof(tmp) - 1;
+                memcpy(tmp, t + fs, (size_t)tn);
+                tmp[tn] = 0;
+                if (lw_text_place(tmp)) {
+                    retmode[i] = 1;
+                    starts[i] = s0;
+                    ends[i] = e0;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    if (!changed) return t;
+    /* SH-132 CQ-10: canonical designators and one newline per vptr item grow
+       the buffer beyond the old 2x+512 estimate. */
+    cap = (size_t)len * 3 + 4096;
+    buf = (char *)malloc(cap);
+    if (!buf) return 0;
+    used = 0;
+    buf[used++] = '{';
+    buf[used++] = ' ';
+    for (i = 0; i < nitem; i++) {
+        int s0 = starts[i], e0 = ends[i], fs = epos[i];
+        int fi = fields[i];
+        int kind;
+        if (i > 0) { buf[used++] = ','; buf[used++] = ' '; }
+        if (fs > s0) {
+            /* SH-132 CQ-10: canonical `.f = v` designator. */
+            int eq = s0, de = s0;
+            while (eq < fs && t[eq] != '=') eq++;
+            if (eq < fs) {
+                de = eq;
+                while (de > s0 && (t[de - 1] == ' ' || t[de - 1] == '\t')) de--;
+                if (used + (size_t)(de - s0) + 3 >= cap) { free(buf); return 0; }
+                memcpy(buf + used, t + s0, (size_t)(de - s0));
+                used += (size_t)(de - s0);
+                buf[used++] = ' ';
+                buf[used++] = '=';
+                buf[used++] = ' ';
+            } else {
+                if (used + (size_t)(fs - s0) >= cap) { free(buf); return 0; }
+                memcpy(buf + used, t + s0, (size_t)(fs - s0));
+                used += (size_t)(fs - s0);
+            }
+        }
+        kind = (s->fields[fi].dims && s->fields[fi].dims[0])
+                   ? 0 : lw_is_string_value(s->fields[fi].type);
+        if (litmode[i]) {
+            const char *lit = "ct_str_alloc(";
+            size_t ll = strlen(lit);
+            if (used + ll + (size_t)(e0 - fs) + 64 >= cap) { free(buf); return 0; }
+            memcpy(buf + used, lit, ll);
+            used += ll;
+            memcpy(buf + used, t + fs, (size_t)(e0 - fs));
+            used += (size_t)(e0 - fs);
+            used += (size_t)snprintf(buf + used, cap - used,
+                                     ", (int)(sizeof(%.*s) - 1))",
+                                     e0 - fs, t + fs);
+        } else if (retmode[i] && kind) {
+            size_t pl = strlen(lw_own_prefix(w, s->fields[fi].type, kind)) + 10;
+            if (used + pl + (size_t)(e0 - fs) + 3 >= cap) { free(buf); return 0; }
+            used += (size_t)snprintf(buf + used, cap - used, "ct_%s_retain(&",
+                                     lw_own_prefix(w, s->fields[fi].type, kind));
+            memcpy(buf + used, t + fs, (size_t)(e0 - fs));
+            used += (size_t)(e0 - fs);
+            buf[used++] = ')';
+        } else {
+            if (used + (size_t)(e0 - fs) >= cap) { free(buf); return 0; }
+            memcpy(buf + used, t + fs, (size_t)(e0 - fs));
+            used += (size_t)(e0 - fs);
+        }
+    }
+    buf[used++] = ' ';
+    buf[used++] = '}';
+    buf[used] = 0;
+    {
+        const char *pooled = source::ct_intern_len(buf, (int)used);
+        free(buf);
+        if (!pooled) return 0;
+        return pooled;
+    }
+}
+/* A struct value whose C shape needs emitter glue: vptr items (a trait use),
+   `Handback` cleanup order, or a nested field with either. */
+pub int lw_spelling_glue(struct LowerSession *w, const char *sp, int depth)
+{
+    struct ct_tstruct *s;
+    int i;
+
+    if (!sp || !sp[0] || depth > 4) return 0;
+    if (!lw_spelling_struct_row(w, sp, &s)) return 0;
+    if (s->nuses > 0 || s->uses_handback) return 1;
+    for (i = 0; i < s->nfields; i++)
+        if (lw_spelling_glue(w, s->fields[i].type, depth + 1)) return 1;
+    return 0;
+}
+pub int lw_spelling_container(const char *sp)
+{
+    return lw_container_prefix(sp);
+}
+pub int lw_value_autodrop_local(const char *sp)
+{
+    if (!sp || strchr(sp, '*')) return 0;
+    return lw_spelling_container(sp) != 0;
+}
+/* A struct local whose vptr initialisation is not a flat item list: an array
+   field of trait-carrying elements needs the emitter's element loop. */
+pub int lw_struct_has_vptr_array_field(struct LowerSession *w, const char *sp)
+{
+    struct ct_tstruct *s;
+    int i;
+
+    if (!lw_spelling_struct_row(w, sp, &s)) return 0;
+    for (i = 0; i < s->nfields; i++)
+        if (s->fields[i].dims && s->fields[i].dims[0]
+            && lw_spelling_glue(w, s->fields[i].type, 0))
+            return 1;
+    return 0;
+}
+/* A by-value struct with a directly owning field (String / U16String). */
+pub int lw_struct_has_owning_field(struct LowerSession *w, const char *sp)
+{
+    struct ct_tstruct *s;
+    int i;
+
+    if (!lw_spelling_struct_row(w, sp, &s)) return 0;
+    for (i = 0; i < s->nfields; i++)
+        if (lw_is_string_value(s->fields[i].type)) return 1;
+    return 0;
+}
+/* A raw brace initialiser hands an owning value from a bare place (one
+   top-level item that is a variable / field chain, not a call or literal). */
+pub int lw_raw_has_place_item(const char *t)
+{
+    int p = 1, len, depth = 0, start = 1;
+
+    if (!t || t[0] != '{') return 0;
+    len = (int)strlen(t);
+    for (p = 1; p < len; p++) {
+        char c = t[p];
+        if (c == '"' || c == '\'') {
+            char quote = c;
+            p++;
+            while (p < len - 1 && t[p] != quote) {
+                if (t[p] == '\\') p++;
+                p++;
+            }
+            continue;
+        }
+        if (c == '{' || c == '(' || c == '[') depth++;
+        else if (c == '}' || c == ')' || c == ']') { if (depth == 0) break; depth--; }
+        else if (c == ',' && depth == 0) {
+            char item[512];
+            int n = p - start;
+            if (n > 0 && n < (int)sizeof(item)) {
+                memcpy(item, t + start, (size_t)n);
+                item[n] = 0;
+                if (lw_text_place(item)) return 1;
+            }
+            start = p + 1;
+        }
+    }
+    if (len - start > 0 && len - start < 512) {
+        char item[512];
+        int n = len - start - 1;
+        if (n > 0) {
+            memcpy(item, t + start, (size_t)n);
+            item[n] = 0;
+            if (lw_text_place(item)) return 1;
+        }
+    }
+    return 0;
+}
+pub int lw_raw_adt_place_p(const char *t)
+{
+    const char *p = t ? t : "";
+    while ((p = strstr(p, "= (")) != 0) {
+        const char *q = p + 3;
+        while (*q == ' ' || *q == '\t') q++;
+        if ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || *q == '_') {
+            while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z')
+                   || (*q >= '0' && *q <= '9') || *q == '_') q++;
+            while (*q == ' ' || *q == '\t') q++;
+            if (*q == ')') return 1;
+        }
+        p += 3;
+    }
+    return 0;
+}
+/* `sp` names a trait, i.e. the value is a trait interface. */
+pub int lw_spelling_is_trait(struct LowerSession *w, const char *sp)
+{
+    char tag[512];
+    const char *b = sp;
+
+    if (!sp || !sp[0]) return 0;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    snprintf(tag, sizeof(tag), "%s", b);
+    {
+        int n = (int)strlen(tag);
+        while (n > 0 && (tag[n - 1] == ' ' || tag[n - 1] == '*')) n--;
+        tag[n] = 0;
+    }
+    {
+        int i;
+        for (i = 0; i < tir::tmod_pools(w->cursor.m)->ndecls; i++)
+            if (tir::tmod_pools(w->cursor.m)->decls[i].kind == 7 /* TD_TRAIT */
+                && tir::tmod_pools(w->cursor.m)->decls[i].name
+                && strcmp(tir::tmod_pools(w->cursor.m)->decls[i].name, tag) == 0)
+                return 1;
+    }
+    return 0;
+}
+/* A by-value struct with any owning field (handle / ADT / container). */
+pub int lw_struct_has_any_owning_field(struct LowerSession *w, const char *sp)
+{
+    struct ct_tstruct *s;
+    int i;
+
+    if (!lw_spelling_struct_row(w, sp, &s)) return 0;
+    for (i = 0; i < s->nfields; i++) {
+        const char *ft = s->fields[i].type;
+        if (lw_is_string_value(ft) || lw_own_kind(w, ft) != 0
+            || lw_spelling_container(ft))
+            return 1;
+    }
+    return 0;
+}
+/* A borrowed string view (`Str` / `U16Str`), never an owning handle. */
+pub int lw_spelling_view(const char *sp)
+{
+    const char *b = sp;
+    if (!sp) return 0;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    return strcmp(b, "Str") == 0 || strcmp(b, "U16Str") == 0;
+}
+pub int lw_ret_is_fresh(struct LowerSession *w, int teid)
+{
+    struct ct_texpr *t;
+
+    if (teid <= 0 || teid > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
+    t = &tir::tmod_pools(w->cursor.m)->exprs[teid - 1];
+    switch (t->kind) {
+        case TK_CALL:
+        case TK_INTRINSIC:
+        case TK_STRING_LIT:
+        case TK_LITERAL:
+        case TK_ADT_CTOR:
+        case TK_MATCH_ARM:
+            return 1;
+        case TK_TRY_EXPR:
+            return 1;
+        case TK_CAST:
+            return t->nkids > 0 ? lw_ret_is_fresh(w, t->kids[0]) : 0;
+        case TK_DEREF:
+            if (t->nkids > 0) {
+                struct ct_texpr *k = &tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1];
+                if (k->kind == TK_CALL && k->text
+                    && (strcmp(k->text, "get") == 0
+                        || strcmp(k->text, "entry") == 0
+                        || strcmp(k->text, "pop") == 0))
+                    return 1;
+            }
+            return 0;
+        default:
+            return 0;
+    }
+}
+/* TIR place test mirroring the emitter's `sb_is_place`: a variable, field /
+   arrow access, index, dereference. Anything else is a fresh value. */
+pub int lw_tir_is_place(struct ct_texpr *t)
+{
+    if (!t) return 0;
+    switch (t->kind) {
+        case TK_NAME_LOCAL:
+        case TK_NAME_GLOBAL:
+        case TK_FIELD:
+        case TK_INDEX:
+        case TK_DEREF:
+            return 1;
+        default:
+            return 0;
+    }
+}
+static int lw_tir_rhs_place(struct LowerSession *w, struct ct_texpr *t)
+{
+    if (!t) return 0;
+    switch (t->kind) {
+        case TK_CAST:
+            if (t->nkids < 1) return 0;
+            return lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[0] - 1]);
+        case TK_TERNARY:
+            if (t->nkids < 3) return 0;
+            return lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[1] - 1])
+                || lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[2] - 1]);
+        case TK_BINARY:
+            if (t->op == LB_COMMA && t->nkids >= 2)
+                return lw_tir_rhs_place(w,
+                        &tir::tmod_pools(w->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]);
+            return lw_tir_is_place(t);
+        default:
+            return lw_tir_is_place(t);
+    }
+}
+pub int lw_owning_struct_place(struct LowerSession *w, const char *sp, int te)
+{
+    if (lw_container_body(w)) return 0;
+    if (!lw_spelling_by_value(sp) || !lw_struct_has_owning_field(w, sp))
+        return 0;
+    if (te <= 0 || te > tir::tmod_pools(w->cursor.m)->nexprs) return 0;
+    return lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[te - 1]);
+}
+pub int lw_internal_name(const char *n)
+{
+    return n && (strncmp(n, "_ct_", 4) == 0 || strncmp(n, "__ct_", 5) == 0);
+}
+static int lw_container_body(struct LowerSession *w)
+{
+    struct ct_lfunc *f;
+    struct ct_tdecl *d;
+    const char *n;
+
+    if (!w->cursor.l || w->cursor.func <= 0 || w->cursor.func > w->cursor.l->nfuncs) return 0;
+    f = &w->cursor.l->funcs[w->cursor.func - 1];
+    if (f->decl <= 0 || f->decl > tir::tmod_pools(w->cursor.m)->ndecls) return 0;
+    d = &tir::tmod_pools(w->cursor.m)->decls[f->decl - 1];
+    if (!d->is_method) return 0;
+    n = (f->cname && f->cname[0]) ? f->cname : f->name;
+    if (!n) return 0;
+    return strncmp(n, "Vec_", 4) == 0 || strncmp(n, "Map_", 4) == 0;
+}
+/* R6-4a / D-047 §3.1: the LIR adapter. Every arm only classifies `ct_texpr`
+   into an `OwnPlaceKind` and hands the decision to `own_ret_place_decide`;
+   the arms below carry no policy of their own. */
+pub int lw_ret_unsafe_place(struct LowerSession *w, int te)
+{
+    struct ct_texpr *t;
+
+    if (lw_container_body(w))
+        return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+    if (te <= 0 || te > tir::tmod_pools(w->cursor.m)->nexprs)
+        return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+    t = &tir::tmod_pools(w->cursor.m)->exprs[te - 1];
+    if (t->kind == TK_CAST && t->nkids >= 1)
+        return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_CAST(),
+                                    lw_ret_unsafe_place(w, t->kids[0]), 0);
+    /* LANG-36 F4: a conditional / comma return supplies one of its operands.
+       The shared table ORs the two arm facts; every place arm is unsafe. */
+    if (t->kind == TK_TERNARY) {
+        if (t->nkids < 3)
+            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+        return semantics::own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_TERN(),
+            lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[1] - 1]),
+            lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[2] - 1]));
+    }
+    if (t->kind == TK_BINARY && t->op == LB_COMMA && t->nkids >= 2)
+        return semantics::own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_COMMA(),
+            lw_tir_rhs_place(w, &tir::tmod_pools(w->cursor.m)->exprs[t->kids[t->nkids - 1] - 1]),
+            0);
+    switch (t->kind) {
+        case TK_NAME_LOCAL:
+            if (lw_internal_name(t->text))
+                return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
+            if (t->target_a > 0 && t->target_a <= tir::tmod_body(w->cursor.m)->nvars) {
+                struct ct_tvar *v = &tir::tmod_body(w->cursor.m)->vars[t->target_a - 1];
+                if (v->is_param || v->is_static || v->decl != 0)
+                    return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
+            }
+            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
+        case TK_NAME_GLOBAL:
+        case TK_FIELD:
+        case TK_INDEX:
+        case TK_DEREF:
+            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
+        default:
+            return semantics::own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
+    }
+}

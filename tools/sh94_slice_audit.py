@@ -30,8 +30,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import p85_inventory as inv  # noqa: E402
 
-PARSE = "selfhost/ct-ast/frontend/parse/"
-EMIT = "selfhost/ct-ast/backend/emit/"
+PARSE = "selfhost/ct-ast/grammar/"
+EMIT = "selfhost/ct-ast/emit/"
 
 # slice id -> (expected unit, method group from design §4.2-§4.5.1)
 SLICES = {}

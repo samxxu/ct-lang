@@ -31,8 +31,8 @@
 
 **为什么删得掉：守卫被这条改动弄成死代码**
 
-- 守卫在 [Stmt.h.ct](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/parse/Stmt.h.ct#L2337-L2355)：用 `ct_inst_split(ins[inst].carg[kk], …)` 取模板名，只有取到 `"MapEntry"` 才报错。
-- [Symbols.h.ct:1815-1828](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1815-L1828) 要求 `carg` 里含 `<`；S20b 后 `carg` 是 `struct MapEntry_char_p_int`（无 `<`），`ct_inst_split` 直接返回 -1。
+- 守卫在 [Stmt.h.ct](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/grammar/Stmt.h.ct#L2337-L2355)：用 `ct_inst_split(ins[inst].carg[kk], …)` 取模板名，只有取到 `"MapEntry"` 才报错。
+- [Symbols.h.ct:1815-1828](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L1815-L1828) 要求 `carg` 里含 `<`；S20b 后 `carg` 是 `struct MapEntry_char_p_int`（无 `<`），`ct_inst_split` 直接返回 -1。
 - 实测（同一夹具，`/tmp/p31del.ct`）：
   - `bd1980c` 编译器：`/tmp/p31del.ct:6:5: error: foreach cannot iterate a container of 'struct MapEntry_char_p_int' (interface, vptr-bearing or container element)`，rc=1。
   - 当前编译器：rc=0。
@@ -65,15 +65,15 @@
 
 ## 4. Medium：`Vec_Vec__int` 与用户 `struct Vec_int` 的实例键完全相同
 
-- 编码链成立：`inst_enc_one` 剥 `struct `（[Symbols.h.ct:1739-1753](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1739-L1753)）→ `struct Vec_int` 编成 `Vec__int` → 外层 `Vec_Vec__int`（[Expr.h.ct:1782-1794](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/parse/Expr.h.ct#L1782-L1794)、`:1862-1873`）。
-- 碰撞：`Vec<Vec_int>`（用户 struct）与 `Vec<Vec<int>>` 的 `(nargs, carg[0])` 都是 `1, "struct Vec_int"`，[ct_inst_add:1564-1571](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1564-L1571) 判为同一实例。旧方案是 `Vec_Vec__int` 对 `Vec_Vec_lint_r`，永不合并。
+- 编码链成立：`inst_enc_one` 剥 `struct `（[Symbols.h.ct:1739-1753](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L1739-L1753)）→ `struct Vec_int` 编成 `Vec__int` → 外层 `Vec_Vec__int`（[Expr.h.ct:1782-1794](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/grammar/Expr.h.ct#L1782-L1794)、`:1862-1873`）。
+- 碰撞：`Vec<Vec_int>`（用户 struct）与 `Vec<Vec<int>>` 的 `(nargs, carg[0])` 都是 `1, "struct Vec_int"`，[ct_inst_add:1564-1571](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L1564-L1571) 判为同一实例。旧方案是 `Vec_Vec__int` 对 `Vec_Vec_lint_r`，永不合并。
 - 实测（`/tmp/p31coll.ct`：`struct Vec_int { int x; };` + `Vec<Vec_int>` + `Vec<Vec<int>>`）：
   - 产物只有一份 `struct Vec_Vec__int`（第 23 行），函数签名 `Vec_Vec__int_from(struct Vec_int *items, int n)`；
   - 但有两处 `struct Vec_int {`（16、19 行），`cc` 报 `redefinition of 'Vec_int'`。
   - 即：今天靠 C 层重定义暴露；合并后元素到底是 `{int x;}` 还是句柄结构取决于 cc 选中哪个定义，跨单元没有任何一致性保证。内层 tag 碰撞是既有的，**外层静默合并是 S20b 新引入的**。
 - 修法：实例注册时若生成的 tag 与本单元已声明的 struct 同名则报诊断（或在 `ct_inst_add` 发现 `enc` 相同但 `ctype` 不同时报内部错），并加 `struct Vec_int` + `Vec<int>` 的负例。不要把 `carg` 当纯字符串键。
-- Low A（哈希）：条件与算法未变（[Symbols.h.ct:1798-1803](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1798-L1803)，仍 `n >= 64` + `%.40s_h%08x`）。新输入只会变短（`struct ` 被剥、`<`/`>`/`,` 的两个字符展开消失），故不会让原本字面量化的名字改走哈希；实测 4 层 `Box` 链 30 字符。仅需注意 `phase33-draft` / `phase35-draft` 里钉的旧拼写，落地时同步（不在本次范围）。
-- Low B（陈旧注释与诊断拼写）：[Expr.h.ct:279-283](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/frontend/parse/Expr.h.ct#L279-L283) 仍写「in source form (`Vec<int>`) … `Vec_Vec_l_int_r`」，与 S20b 后行为不符；`Map` 键诊断（`Expr.h.ct:1853-1860`）对嵌套键会输出 `'struct Vec_int'` 而非 `'Vec<int>'`，现无门禁钉该文案（`check-ast.sh:6227` 只钉 `char`）。
+- Low A（哈希）：条件与算法未变（[Symbols.h.ct:1798-1803](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/symbols/Symbols.h.ct#L1798-L1803)，仍 `n >= 64` + `%.40s_h%08x`）。新输入只会变短（`struct ` 被剥、`<`/`>`/`,` 的两个字符展开消失），故不会让原本字面量化的名字改走哈希；实测 4 层 `Box` 链 30 字符。仅需注意 `phase33-draft` / `phase35-draft` 里钉的旧拼写，落地时同步（不在本次范围）。
+- Low B（陈旧注释与诊断拼写）：[Expr.h.ct:279-283](file:///Users/samxx/trae-ws/ct-lang/selfhost/ct-ast/grammar/Expr.h.ct#L279-L283) 仍写「in source form (`Vec<int>`) … `Vec_Vec_l_int_r`」，与 S20b 后行为不符；`Map` 键诊断（`Expr.h.ct:1853-1860`）对嵌套键会输出 `'struct Vec_int'` 而非 `'Vec<int>'`，现无门禁钉该文案（`check-ast.sh:6227` 只钉 `char`）。
 
 ---
 

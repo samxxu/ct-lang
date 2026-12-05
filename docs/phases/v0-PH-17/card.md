@@ -51,13 +51,13 @@ version-minor: 17
 | --- | --- | --- |
 | CI | 仓库**无 `.github/`**；`Makefile` 仅 `check: bash selfhost/check-all.sh`；`check-all.sh` 九道硬门禁，支持 GCC wrapper（`-Wno-format-truncation` / `-Wno-implicit-fallthrough`） | 无平台矩阵、无 clang、无消毒器、无 fuzz；BSD-only 探针在 Linux 上 skip 后无人复核 |
 | std | **不存在 `std/`**；每个示例自带 `#include` 与手写工具函数 | 无可复用标准库；无命名空间 / 生命周期约定 |
-| raw 透传 | 词法器在 token 化前**丢弃** `//` 与 `/* */`（[Lexer.h.ct](../../../selfhost/ct-ast/frontend/lex/Lexer.h.ct) 第 72–84 行）；`#` 行首已捕获为 `T_PP`（第 90–100 行） | 无法把未识别的 C 片段原样带进产物；`N_RAW = 31` 已被「原始初始化式」占用 |
+| raw 透传 | 词法器在 token 化前**丢弃** `//` 与 `/* */`（[Lexer.h.ct](../../../selfhost/ct-ast/lex/Lexer.h.ct) 第 72–84 行）；`#` 行首已捕获为 `T_PP`（第 90–100 行） | 无法把未识别的 C 片段原样带进产物；`N_RAW = 31` 已被「原始初始化式」占用 |
 | 文档 | `README.md` 约 89K 字节（`wc -c`）；`docs/` 与 `reports/` 边界模糊；无导航页、无链接门禁 | 无 `docs/README.md`；无死链 / 版本 token / 门禁计数检查 |
 | 包管理 | `Pkg.h.ct` 已有 manifest、MVS、git tag 选择、本地目录源、SHA-256、`sha256:` lock、vendor、`ct get` / `ct install` | **无 `ct update` / `ct verify` / index**；`range_match` 仅 `^` / `~` / 精确 / `*`，无比较器范围；**`ct.pkg` 无 `cflags` / `ldflags` / `requires`**，平台包与需要 `-l` 的库包无法一步交付 |
 | `ct build` CLI | 必须 `-o <dir>`，只写 `.c` / `.h` 并打印一条 `cc` 行（[Module.h.ct](../../../selfhost/ct-ast/build/Module.h.ct) 第 683–825 行）；无 `--cc` / `-D` / `-l` 入口；仓库内 **9 个脚本共 94 处** `build … -o <dir>` | 用户必须手工再跑一次 `cc`（每个示例与测试都自写 `build.sh`）；嵌入式所需的 `--cc` / `-mcpu` / `-l` 无处传递（SH-43 待决项） |
-| std 生命周期 | 内建 `Drop` / `Handback` 的发射函数是 `static`（[Emitter.h.ct](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct) 第 1445 行） | 跨单元无法 `delete` / `own`；std 必须暴露显式 `*_free` / `*_reset` |
+| std 生命周期 | 内建 `Drop` / `Handback` 的发射函数是 `static`（[Emitter.h.ct](../../../selfhost/ct-ast/emit/Emitter.h.ct) 第 1445 行） | 跨单元无法 `delete` / `own`；std 必须暴露显式 `*_free` / `*_reset` |
 | 模块解析 | `resolve_import` 先找 importer 目录，再按 `-I` 顺序；**无默认 include 根**（[Module.h.ct](../../../selfhost/ct-ast/build/Module.h.ct) 第 248–304 行） | std 需要显式 `-I`，否则用户无从发现 |
-| 字符串池 | `calloc(262144, 1)`，`str_put` 到 262144 上限（[Arena.h.ct](../../../selfhost/ct-ast/runtime/arena/Arena.h.ct) 第 76、117 行） | raw 块需块级上限与诊断，避免静默耗尽 |
+| 字符串池 | `calloc(262144, 1)`，`str_put` 到 262144 上限（[Arena.h.ct](../../../selfhost/ct-ast/ast/Arena.h.ct) 第 76、117 行） | raw 块需块级上限与诊断，避免静默耗尽 |
 
 ## 4. 切片
 

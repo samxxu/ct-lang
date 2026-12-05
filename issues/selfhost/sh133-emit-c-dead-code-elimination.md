@@ -36,9 +36,9 @@
 
 根因（代码锚点）：
 
-- 活性图只回答单元级：[TGraph.h.ct](../../selfhost/ct-ast/backend/tir/TGraph.h.ct#L451-L512) 的 `tgraph_builtin_live` 输出每个 layer slot 的 `0/1`；[BuiltinLayer.h.ct](../../selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct#L121-L125) 同样是 slot 级。
-- 发射器整单元全量输出：[EmitDecl.h.ct](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L628-L752) 对每个 `impl` 方法无条件打印；私有方法只加 `__attribute__((unused))`（[EmitShell.h.ct](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct#L1276-L1278)），不是不生成。
-- vtable 整表生成：[EmitDecl.h.ct](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L774-L798)；无派发时也只是 `static const ... __attribute__((unused))`。
+- 活性图只回答单元级：[TGraph.h.ct](../../selfhost/ct-ast/tir/TGraph.h.ct#L451-L512) 的 `tgraph_builtin_live` 输出每个 layer slot 的 `0/1`；[BuiltinLayer.h.ct](../../selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct#L121-L125) 同样是 slot 级。
+- 发射器整单元全量输出：[EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L628-L752) 对每个 `impl` 方法无条件打印；私有方法只加 `__attribute__((unused))`（[EmitShell.h.ct](../../selfhost/ct-ast/emit/EmitShell.h.ct#L1276-L1278)），不是不生成。
+- vtable 整表生成：[EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L774-L798)；无派发时也只是 `static const ... __attribute__((unused))`。
 - `single` 是纯文本合并：[RuntimeAmalgam.h.ct](../../selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct#L1-L31)，不做可达性裁剪。
 - 已有的单元级裁剪入口：[Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct#L5314-L5338)（`setup_builtin_live` + `lmod_plan_set_live`）；本卡在其上增加 decl 粒度。
 
@@ -46,7 +46,7 @@
 
 ### 3.1 图：从「unit → layer」扩到「decl → decl」
 
-`TGraph` 已预留 `GN_DECL` / `TE_DISPATCH` / `approximate` 等 kind（[TGraph.h.ct](../../selfhost/ct-ast/backend/tir/TGraph.h.ct#L44-L62)），但 `tg_scan_node` 目前只连 `unit → layer`（[TGraph.h.ct](../../selfhost/ct-ast/backend/tir/TGraph.h.ct#L325-L370)）。本卡补齐：
+`TGraph` 已预留 `GN_DECL` / `TE_DISPATCH` / `approximate` 等 kind（[TGraph.h.ct](../../selfhost/ct-ast/tir/TGraph.h.ct#L44-L62)），但 `tg_scan_node` 目前只连 `unit → layer`（[TGraph.h.ct](../../selfhost/ct-ast/tir/TGraph.h.ct#L325-L370)）。本卡补齐：
 
 - **根**：
   1. `main`；

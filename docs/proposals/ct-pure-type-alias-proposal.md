@@ -50,7 +50,7 @@ pub type Count = int;
 ```
 
 - 文法：`[pub] type Name = <类型>;`，`type` 是上下文关键字，只有 `type IDENT =` 这一形状进入
-  别名分支（[language-spec.md:1744](../language-spec.md#442-类型别名-typephase-20仅-ct-ast)、[Parser.h.ct:452](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L452)）。
+  别名分支（[language-spec.md:1744](../language-spec.md#442-类型别名-typephase-20仅-ct-ast)、[Parser.h.ct:452](../../selfhost/ct-ast/grammar/Parser.h.ct#L452)）。
 - 仅文件作用域；目标复用普通类型读取器，`struct` / `enum` / `union`、指针与整型同义词规范化都会发生
   （[language-spec.md:1745](../language-spec.md#442-类型别名-typephase-20仅-ct-ast)）。
 - 不发射任何 typedef，不进 `--emit-map`，生成的 `.h` / `.c` 只有底层拼写
@@ -68,9 +68,9 @@ pub type Count = int;
 别名在**类型拼写解析阶段**展开，早于任何名字解析：
 
 - `expand_type_alias` 递归展开目标，链式别名立即折叠
-  （[Symbols.h.ct:1466](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1466)）；
+  （[Symbols.h.ct:1466](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1466)）；
 - `parse_type` 先查别名表，命中就直接把展开后的文本写进类型拼写，再去解析已知类型
-  （[Expr.h.ct:1926-1936](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1926-L1936)）。
+  （[Expr.h.ct:1926-1936](../../selfhost/ct-ast/grammar/Expr.h.ct#L1926-L1936)）。
 
 因此 `Socket` 与 `Fd` 在编译器里落到**同一个归一化拼写**：声明、赋值、传参、字段、强转都走同一个
 类型读取器，不存在「别名类型」与「底层类型」两套规则。仓库里没有「别名与底层类型不兼容」的反例夹具；
@@ -83,7 +83,7 @@ CT 的方法不是类型携带的，而是 `map trait … for type <宿主>` 绑
 
 - 规范明文：`map … for type SqliteStmt` 与 `map … for type sqlite3_stmt` 是同一个宿主
   （[language-spec.md:1749-1753](../language-spec.md#442-类型别名-typephase-20仅-ct-ast)）；
-- 实现注释同口径（[MapBuild.h.ct:647](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L647)）。
+- 实现注释同口径（[MapBuild.h.ct:647](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L647)）。
 
 两个方向都成立：挂在 `Fd` 上的方法，用 `Socket` 接收者调用会命中同一宿主；反过来，挂在
 `Socket` 上的映射也会落在 `Fd` 上。夹具证据：
@@ -124,7 +124,7 @@ CT 的方法不是类型携带的，而是 `map trait … for type <宿主>` 绑
 
 | # | 缺口 | 现状证据 | 影响 |
 | --- | --- | --- | --- |
-| G1 | 普通 `.ct` 不能声明别名 | 硬错文案 [language-spec.md:1741](../language-spec.md#442-类型别名-typephase-20仅-ct-ast)、[Parser.h.ct:503](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L503) | 实现单元与局部代码无法起同义名；std 若想写在 `.ct` 里就不成立 |
+| G1 | 普通 `.ct` 不能声明别名 | 硬错文案 [language-spec.md:1741](../language-spec.md#442-类型别名-typephase-20仅-ct-ast)、[Parser.h.ct:503](../../selfhost/ct-ast/grammar/Parser.h.ct#L503) | 实现单元与局部代码无法起同义名；std 若想写在 `.ct` 里就不成立 |
 | G2 | 只在文件作用域，不能写在函数内 | 文法标注「仅文件作用域」[language-spec.md:1744](../language-spec.md#442-类型别名-typephase-20仅-ct-ast) | 单个函数内的临时同义名无法表达 |
 | G3 | `.m.ct` 里的别名必须是 `pub` | 硬错 [language-spec.md:1742](../language-spec.md#442-类型别名-typephase-20仅-ct-ast) | 映射单元不能有私有别名 |
 | G4 | 不发射 C typedef，C 读者看不到别名 | [language-spec.md:1773](../language-spec.md#442-类型别名-typephase-20仅-ct-ast) | C 侧头文件、调试器、日志里只有底层拼写；对 CT 语义无影响 |
@@ -227,7 +227,7 @@ CT 的方法不是类型携带的，而是 `map trait … for type <宿主>` 绑
 
 **落点与版本**
 
-- 实现落点在 ct-ast 的单元检查与类型读取器：把 [Parser.h.ct:503](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L503)
+- 实现落点在 ct-ast 的单元检查与类型读取器：把 [Parser.h.ct:503](../../selfhost/ct-ast/grammar/Parser.h.ct#L503)
   的单元限制放开到普通 `.ct`，其余展开逻辑不动；
 - 可用版本写相对位次：若受理，落在**下一个 MINOR**（与同批语言变更一起）；绝对版本号只作内部排期
   参考，不作对外承诺；

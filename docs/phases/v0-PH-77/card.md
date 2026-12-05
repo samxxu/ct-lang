@@ -31,9 +31,9 @@ version-minor: 77
 
 ### 1.1 现状
 
-- `install.sh` 安装后推荐 `ct get ct/std`，但无索引时限定名直接硬错（[Pkg.h.ct:1130-1153](../../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1130-L1153)），
+- `install.sh` 安装后推荐 `ct get ct/std`，但无索引时限定名直接硬错（[Pkg.h.ct:1130-1153](../../../selfhost/ct-ast/pkg/Pkg.h.ct#L1130-L1153)），
   安装后的第一条包命令就走不通。
-- 裸名 `std` 在无索引时回落 `CT_REGISTRY` 并取**最高 tag**（[Pkg.h.ct:698-712](../../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L698-L712)），结果随上游漂移。
+- 裸名 `std` 在无索引时回落 `CT_REGISTRY` 并取**最高 tag**（[Pkg.h.ct:698-712](../../../selfhost/ct-ast/pkg/Pkg.h.ct#L698-L712)），结果随上游漂移。
 - `ct-pkg/std` 清单写 `publisher = std`，与 AGENTS 包表假定的 `$CT_HOME/pkg/ct/std/<version>/` 不一致（[AGENTS.md:579](../../../AGENTS.md#L579)）。
 - 官方索引为五字段、无 `publisher`；`std 0.2.0` 清单缺 `publisher`/`ns-root`，裸名命中也会在 store 提交处失败。
 

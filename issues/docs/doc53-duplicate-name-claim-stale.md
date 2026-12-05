@@ -33,7 +33,7 @@ ctc: 1 error(s) generated
 1
 ```
 
-实现位置：[Parser.h.ct:1680](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L1680)（`duplicate trait '%s'`）。
+实现位置：[Parser.h.ct:1680](../../selfhost/ct-ast/grammar/Parser.h.ct#L1680)（`duplicate trait '%s'`）。
 
 ## 影响
 

@@ -217,7 +217,7 @@ $ grep -n '__ct[0-9]' /tmp/p26rev/out/dedup.c
 | `offsetof(T, y)` | `return offsetof(T, y);` | ❌ `error: offsetof needs a struct type` |
 
 根因是 `next_is_type_name()` 的 ALL_CAPS 启发式把单字母 `T` 当成宏常量，
-[Expr.h.ct:1684-1694](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1684-L1694)。**反证**：把类型参数改成小写 `t`，
+[Expr.h.ct:1684-1694](../../../selfhost/ct-ast/grammar/Expr.h.ct#L1684-L1694)。**反证**：把类型参数改成小写 `t`，
 同一实现立刻正确：
 
 ```console
@@ -241,7 +241,7 @@ $ grep -n 'struct int' /tmp/p26rev/out/user-structT.c
 - `MAX_GENERIC_INSTS = 64` 越界不是静默截断：构造 65 个不同 struct 实参，编译退出 1 并给出错误（符合要求）。
 - 泛型前置声明后先调用、后定义：`error: a generic function needs a definition in this unit`，没有静默坏产物。
 - 泛型调用 arity 不符：与非泛型函数行为一致（`warning: arity mismatch` + 退出 0）。
-  唯一瑕疵是告警里显示实例名 `id__ct1` 而非源名 `id`（[Diag.h.ct:368](../../../selfhost/ct-ast/tool/diag/Diag.h.ct#L368)，P2 观察）。
+  唯一瑕疵是告警里显示实例名 `id__ct1` 而非源名 `id`（[Diag.h.ct:368](../../../selfhost/ct-ast/diag/Diag.h.ct#L368)，P2 观察）。
 
 ---
 
@@ -310,7 +310,7 @@ $ grep -n 'struct int' /tmp/p26rev/out/user-structT.c
 ### 不占 ID 的观察（P2/Info）
 
 - `p26_generic_identity` 用 `grep -c '__ct[0-9]' -ge 2` 只能证明“至少两行实例”，不能证明“每个类型实参恰好一份”（TEST-17 已记）。
-- 泛型调用 arity 告警显示 `id__ct1` 而非 `id`；对用户是噪音（[Diag.h.ct:368](../../../selfhost/ct-ast/tool/diag/Diag.h.ct#L368)）。
+- 泛型调用 arity 告警显示 `id__ct1` 而非 `id`；对用户是噪音（[Diag.h.ct:368](../../../selfhost/ct-ast/diag/Diag.h.ct#L368)）。
 - roadmap 的 `v0.24.0`/`v0.25.0`/`v0.26.0` 三行都写“待发布”，与已打 tag 的事实不符；属沿袭写法，非本相引入。
 - `ct_generic_subst` 的 `MAX_TEXT` 溢出分支会静默保留未替换文本；当前 `ptype` 长度下不可达，仅记录。
 
@@ -543,7 +543,7 @@ cc=1
 `g<elem>(elem x){ return elem; }` 与非泛型 `return Zzz;` 均硬错；非泛型 `return T;` 退出 0
 属 ALL_CAPS 宏常量设计，但泛型体内 `T` 已声明为类型参数，不应再走该兜底。
 
-根因在 [Expr.h.ct](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3258-L3275)：ALL_CAPS 兜底
+根因在 [Expr.h.ct](../../../selfhost/ct-ast/grammar/Expr.h.ct#L3258-L3275)：ALL_CAPS 兜底
 在发射 `N_RAW` 前没有检查 `self->in_generic && strcmp(nm, self->in_generic_tparam) == 0`。
 `tparam_residue()` 可检出该残留（`leak1/2/4` → `T(1)`），但只有夹具覆盖到该形态时才触发，
 不能替代编译期硬错。关闭条件与建议见 [SH-64](../../../issues/selfhost/sh64-generic-tparam-value-position.md)。
@@ -586,8 +586,8 @@ ls: cannot access 'out/leak1.c': No such file or directory
 
 ### 13.3 守卫落点（根因修法抽查）
 
-[Expr.h.ct:2927](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2927) 进入 `T_ID` 分支，`lex_next()`
-之后立即是 [L2934-L2953](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2934-L2953) 的守卫；
+[Expr.h.ct:2927](../../../selfhost/ct-ast/grammar/Expr.h.ct#L2927) 进入 `T_ID` 分支，`lex_next()`
+之后立即是 [L2934-L2953](../../../selfhost/ct-ast/grammar/Expr.h.ct#L2934-L2953) 的守卫；
 泛型实例、限定名、调用、`ALL_CAPS` 兜底、裸函数值、`fnval_ok` 六条出口全部在其后。
 符合实现方“共同入口”的声明，不是逐出口补丁。
 

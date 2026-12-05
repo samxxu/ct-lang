@@ -9,7 +9,7 @@
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-20，REV） |
 | 锚点 | 复现于 `v0.63.2`（`0e541f32`）；修复在 `v0.63.3` |
-| 文件 | [Pkg.h.ct](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct)：`git_pick_tag`、`pkg_index_lookup` |
+| 文件 | [Pkg.h.ct](../../selfhost/ct-ast/pkg/Pkg.h.ct)：`git_pick_tag`、`pkg_index_lookup` |
 
 ## 现象
 

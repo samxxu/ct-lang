@@ -69,9 +69,9 @@ fi
 # The retired shims' system headers are now in the units themselves (sample the
 # distinctive ones: lexer assert, TIR time, Pkg dirent).
 for pair in \
-    "selfhost/ct-ast/frontend/lex/Lexer.h.ct:#include <assert.h>" \
-    "selfhost/ct-ast/backend/tir/TGraph.h.ct:#include <time.h>" \
-    "selfhost/ct-ast/tool/pkg/Pkg.h.ct:#include <dirent.h>"; do
+    "selfhost/ct-ast/lex/Lexer.h.ct:#include <assert.h>" \
+    "selfhost/ct-ast/tir/TGraph.h.ct:#include <time.h>" \
+    "selfhost/ct-ast/pkg/Pkg.h.ct:#include <dirent.h>"; do
     f=${pair%%:*}; h=${pair#*:}
     if ! grep -qF -- "$h" "$root/$f"; then
         echo "FAIL p65/regression: $f lost '$h' (M2 moves it back into the unit)" >&2

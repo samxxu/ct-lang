@@ -5,7 +5,7 @@
 | 模块 | selfhost |
 | 严重度 | Medium |
 | 锚点 | commit `4b9946b`（2026-11-03，`v0.19.0` + 1 commit） |
-| 文件 | [Diag.h.ct:304](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L304)（`sem_error` 家族，`307/310/313/316/319/322` 同形）；parser 对照 [L77](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L77) |
+| 文件 | [Diag.h.ct:304](../../selfhost/ct-ast/diag/Diag.h.ct#L304)（`sem_error` 家族，`307/310/313/316/319/322` 同形）；parser 对照 [L77](../../selfhost/ct-ast/diag/Diag.h.ct#L77) |
 | 状态 | verified |
 | 处置证据 | 已修复（本轮，2026-11-03） |
 
@@ -59,7 +59,7 @@ Medium：编辑器 / IDE 只能跳到行首，无法把光标定位到具体 tok
 
 **认可，已修。四条建议全部落地。**
 
-- `Warn` 增 `int col`（[Diag.h.ct](../../selfhost/ct-ast/tool/diag/Diag.h.ct)），四个 `record_*`
+- `Warn` 增 `int col`（[Diag.h.ct](../../selfhost/ct-ast/diag/Diag.h.ct)），四个 `record_*`
   与四个 `ct_*_warn` 原语增加 `col` 参数；leak / borrow 类记录 `col=0`。
 - text 输出在 `emit` 里统一构造位置前缀：`strict && col > 0` → `file:line:col:`，否则 `file:line:`；
   JSON 同样只在 strict 下追加 `"col":N`。因此 **compile / build 的文本与 JSON 字节不变**（D19-4 的

@@ -1,0 +1,839 @@
+/*
+ * StmtLoop.h.ct - the loop / foreach / range grammar (SH-94 S1a-1, pure move out of Stmt.h.ct).
+ *
+ * The method bodies are byte-identical to the ones Stmt.h.ct held; the
+ * `Stmt` type and every trait declaration live in StmtCore.h.ct, so this unit
+ * imports Core instead of the host and the import graph stays acyclic.
+ * Stmt.h.ct imports this unit for the vtable.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+
+import symbols::SymbolsTypeText;
+import ast::Arena;
+import ast::Arena::Node as Node;
+import lex::Lexer;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import symbols::Symbols::StructInst as StructInst;
+import semantics::Memory;
+import grammar::ParseSupport;
+import grammar::Expr;
+import diag::Diag;
+import source::Sh;
+import grammar::StmtRangeText;
+import grammar::StmtRangeScan;
+import grammar::StmtScope;
+import grammar::StmtCore;
+import grammar::StmtDefer;
+import semantics::TypeCheck;
+import grammar::StmtMatch;
+
+/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
+#define B_COMMA 19
+#define B_ADD 1
+#define B_SUB 2
+#define B_MUL 3
+#define B_DIV 4
+#define B_MOD 11
+#define B_SHL 17
+#define B_SHR 18
+#define B_BAND 15
+#define B_BOR 16
+#define B_XOR 14
+#define N_INDEX 26
+#define N_CALL 7
+#define N_MCALL 30
+#define N_ARROW 25
+#define N_ASSIGN 13
+#define N_BIN 11
+#define N_BLOCK 4
+#define N_CLOSURE 59
+#define N_BREAK 38
+#define N_CASE 43
+#define N_CONT 39
+#define N_DECL 12
+#define N_DECLS 40
+#define N_DELETE 41
+#define N_DEREF 28
+#define N_DOWHILE 44
+#define N_EMPTY 52
+#define N_SASSERT 55
+#define N_EXPR 6
+#define N_FOR 16
+#define N_GOTO 50
+#define N_IF 14
+#define N_INIT_RANGE 61
+#define N_MATSEQ 73
+#define N_INIT_BRACE 65
+#define N_INIT_ITEM 66
+#define N_DEFER 69
+#define N_DEFER_RUN 70
+#define N_INIT_MBRACE 67
+#define N_LABEL 49
+#define N_LOOP 60
+#define N_FOREACH 62
+#define N_MEMBER 24
+#define N_NUM 8
+#define N_STR 9
+#define N_UNARY 17
+#define N_POST 18
+#define N_PRE 57
+#define N_ADDR 27
+#define N_RAW 31
+#define N_RET 5
+#define N_SLICE_INDEX 74
+#define N_SLICE_RANGE 75
+#define N_SLICE_GET   76
+#define N_SWITCH 42
+#define N_MATCH 78
+#define N_ARM 79
+#define N_BIND 80
+#define N_VAR 10
+#define N_WHILE 15
+#define N_INTO 63
+#define N_INTO_SELF 64
+#define T_EOF 0
+#define T_ID 1
+#define T_NUM 2
+#define T_PUNCT 4
+#define T_STR 3
+#define CT_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
+
+namespace grammar;
+/* A stateless unit: the type exists only because a unit file is
+   named after its main type. Nothing instantiates it. */
+pub struct StmtLoop {
+    int unused;
+}
+
+pub int jump_push(struct Stmt *self, int brk, int cont)
+{
+    if (self->nbreak >= 256 || (cont >= 0 && self->ncont >= 256))
+        return ps_fail(self->sup, "loops are nested too deeply");
+    self->break_base[self->nbreak] = brk;
+    self->break_is_switch[self->nbreak] = (cont < 0);
+    self->slices.defer->defer_break_base[self->nbreak] = self->slices.defer->ndefer_blocks;
+    self->nbreak = self->nbreak + 1;
+    if (cont < 0) return 0;
+    self->cont_base[self->ncont] = cont;
+    self->slices.defer->defer_cont_base[self->ncont] = self->slices.defer->ndefer_blocks;
+    self->ncont = self->ncont + 1;
+    return 0;
+}
+
+pub void jump_pop(struct Stmt *self, int with_cont)
+{
+    if (self->nbreak > 0) self->nbreak = self->nbreak - 1;
+    if (with_cont && self->ncont > 0) self->ncont = self->ncont - 1;
+}
+
+pub int range_bound(struct Stmt *self, long *out)
+{
+    const char *spell;
+    int neg = 0, rc, line, col;
+    long v = 0;
+
+    line = lex::lex_tokline(self->lex);
+    col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "-")) {
+        neg = 1;
+        ps_lex_next(self->sup);
+        line = lex::lex_tokline(self->lex);
+        col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+    }
+    /* `..` followed straight by `(` is a missing bound, not a bad one */
+    if (!neg && lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "("))
+        return diag::ct_sem_error(source::pos_new(line, col), "a range initializer needs both bounds", semantics::mem_path(self->mem));
+    rc = range_bound_value_text(self->lex, &v, &spell);
+    if (rc == 2)
+        return diag::ct_sem_error(source::pos_new(line, col), "a range bound is out of range", semantics::mem_path(self->mem));
+    if (rc == 1) {
+        return diag::ct_sem_error(source::pos_new(line, col),
+            source::ct_scratch_fmt(
+                "a range bound must be an integer literal (got '%s')", spell),
+            semantics::mem_path(self->mem));
+    }
+    ps_lex_next(self->sup);
+    *out = neg ? -v : v;
+    return 0;
+}
+
+/* S1a-0 C2p-9: the element reason as a pool text. The old form formatted the
+   element spelling into the caller's 160-byte row, so the L24-6 diagnostic
+   named a cut type for a 2000-byte element. */
+pub int range_element_bad_text(struct Stmt *self, const char *type, const char *dims, const char **why)
+{
+    const char *tr;
+    const char *first;
+    int ip = 0;
+    size_t n;
+
+    if (why) *why = "";
+    first = strchr(dims, '[');
+    if (first && strchr(first + 1, '[')) {
+        if (why) *why = source::ct_scratch_fmt("%s%s",
+                           range_element_spelling_text(type), first + 1);
+        return 1;
+    }
+    if (ps_iface_ref_type_text(self->sup, type, &tr, &ip) && !ip) {
+        if (why) *why = range_element_spelling_text(type);
+        return 1;
+    }
+    n = strlen(type);
+    while (n > 0 && (type[n - 1] == ' ' || type[n - 1] == '\t')) n--;
+    if (n > 0 && type[n - 1] == '*') return 0;
+    if (strstr(type, "struct ") || strstr(type, "union ")) {
+        if (why) *why = range_element_spelling_text(type);
+        return 1;
+    }
+    return 0;
+}
+
+pub int range_element_bad(struct Stmt *self, const char *type, const char *dims, char *why, int cap)
+{
+    const char *w = "";
+    int r = range_element_bad_text(self, type, dims, &w);
+    snprintf(why, (size_t)cap, "%s", w);
+    return r;
+}
+
+pub int kw_paren_ahead(struct Stmt *self, const char *kw)
+{
+    int sp, sbol, stok, sline, stokline, sstart, slstart, r;
+    long snum;
+    const char *stext_ptr; int stext_len;
+
+    if (lex::lex_tok(self->lex) != T_ID) return 0;
+    if (!lex::lex_tok_is(self->lex, kw)) return 0;
+    sp = lex::lex_pos(self->lex);
+    sbol = lex::lex_bol(self->lex);
+    stok = lex::lex_tok(self->lex);
+    snum = lex::lex_toknum(self->lex);
+    sline = lex::lex_line(self->lex);
+    stokline = lex::lex_tokline(self->lex);
+    sstart = lex::lex_tokstart(self->lex);
+    slstart = lex::lex_lstart(self->lex);
+    stext_ptr = lex::lex_tokstr_ptr(self->lex); stext_len = lex::lex_tokstr_len(self->lex);
+    ps_lex_next(self->sup);
+    r = 0;
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "(")) r = 1;
+    lex::lex_set_pos(self->lex, sp);
+    lex::lex_set_bol(self->lex, sbol);
+    lex::lex_set_tok(self->lex, stok);
+    lex::lex_set_toknum(self->lex, snum);
+    lex::lex_set_line(self->lex, sline);
+    lex::lex_set_tokline(self->lex, stokline);
+    lex::lex_set_tokstart(self->lex, sstart);
+    lex::lex_set_lstart(self->lex, slstart);
+    lex::lex_set_tokstr_ptr(self->lex, stext_ptr); lex::lex_set_tokstr_len(self->lex, stext_len);
+    return r;
+}
+
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtLoop g_stmt_loop;
+
+pub struct ct_StmtLoop *stmt_loop_host(void);
+struct ct_StmtLoop *stmt_loop_host(void)
+{
+    return &g_stmt_loop;
+}
+
+impl StmtLoop for ct_StmtLoop {
+    /* Is the current token `loop` immediately followed by `(`? */
+    int loop_ahead(void)
+    {
+        return kw_paren_ahead(self->e, "loop");
+    }
+
+    /* Phase 27: is the current token `foreach` immediately followed by `(`? */
+    int foreach_ahead(void)
+    {
+        return kw_paren_ahead(self->e, "foreach");
+    }
+
+    int parse_loop(void)
+    {
+        int s, cnt, hi, body, line, col, cls, bi, nb, vi;
+        int bounds[2];
+        const char *t = "";
+        const char *ct = "";
+        const char *p;
+        int bare;
+
+        line = lex::lex_tokline(self->e->lex);
+        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        s = ps_new_node(self->e->sup, N_LOOP);
+        if (s < 0) return -1;
+        ps_lex_next(self->e->sup);
+        if (ps_expect(self->e->sup, "(") != 0) return -1;
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".."))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "a loop range needs both bounds", semantics::mem_path(self->e->mem));
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ")"))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "loop needs a count expression", semantics::mem_path(self->e->mem));
+        self->e->ex->slices.types->assign_ok = 1;
+        cnt = self->e->ex->parse_expr();
+        self->e->ex->slices.types->assign_ok = 0;
+        if (cnt < 0) return -1;
+        hi = -1;
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "..")) {
+            ps_lex_next(self->e->sup);
+            if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ")"))
+                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                                "a loop range needs both bounds", semantics::mem_path(self->e->mem));
+            self->e->ex->slices.types->assign_ok = 1;
+            hi = self->e->ex->parse_expr();
+            self->e->ex->slices.types->assign_ok = 0;
+            if (hi < 0) return -1;
+            /* `loop(0..b)` is `loop(b)` (D23-2). Only a literal zero is folded,
+               and the rule is purely syntactic: `-0` and `0+0` stay ranges, so
+               nothing here depends on constant folding. */
+            if ((*ast::arena_node(self->e->arena, cnt)).kind == N_NUM && (*ast::arena_node(self->e->arena, cnt)).num == 0) {
+                cnt = hi;
+                hi = -1;
+            }
+        }
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ","))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "loop takes exactly one count; use a native for to name the counter",
+                                            semantics::mem_path(self->e->mem));
+        if (ps_expect(self->e->sup, ")") != 0) return -1;
+        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "loop body must be a block", semantics::mem_path(self->e->mem));
+        /* Both bounds go through the same two checks. D23-8: a pointer, an
+           array, a struct/union value or a function pointer is a hard error --
+           comparing an address with the implicit `int i` is never intended, and
+           a bare `loop(arr)` slipped through silently in Phase 22. L22-5 keeps
+           the softer rule: a scalar that is statically known not to be an
+           integer (float/double/void) still compiles, converted to `int`, and
+           only warns. A spelling this layer cannot classify stays silent: a
+           false positive is worse than a miss. */
+        bounds[0] = cnt;
+        bounds[1] = hi;
+        nb = (hi == -1) ? 1 : 2;
+        for (bi = 0; bi < nb; bi++) {
+            int e = bounds[bi];
+            /* `int a[4]` and `int *p` spell the same type string, so only the
+               symbol table can tell an array bound apart. */
+            vi = -1;
+            if ((*ast::arena_node(self->e->arena, e)).kind == N_VAR)
+                vi = symbols::sym_scope_find_var(self->e->sym, (*ast::arena_node(self->e->arena, e)).text2);
+            if (vi >= 0 && symbols::sym_scope_var_at(self->e->sym, vi)->is_array) {
+                return diag::ct_sem_error(source::pos_new(line, col),
+                    source::ct_scratch_fmt(
+                         "a loop bound must be an integer (got the array '%s')",
+                         symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+            }
+            /* An array that is not a plain variable -- `m.cells`, a field
+               declared with dimensions -- only shows its `[]` in the
+               dimension-preserving type, and it must be checked before the
+               `expr_type` gate below: a one-dimensional field decays to a
+               pointer (`expr_type` answers), but a two-dimensional one has no
+               single element type and `expr_type` gives up, which used to leave
+               `loop(m.cells)` completely silent. */
+            if (ps_expr_ctype_text(self->e->sup, e, &ct) == 0 && strchr(ct, '[')) {
+                return diag::ct_sem_error(source::pos_new(line, col),
+                    source::ct_scratch_fmt(
+                         "a loop bound must be an integer (got '%s')", ct),
+                    semantics::mem_path(self->e->mem));
+            }
+            if (ps_expr_type_text(self->e->sup, e, &t) != 0) continue;
+            bare = 1;
+            for (p = t; *p; p++)
+                if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+                      || (*p >= '0' && *p <= '9') || *p == '_'))
+                    bare = 0;
+            if (bare) {
+                /* S1a-0 C2p-4: the expansion is a pool text; keep it in `t`
+                   only when it fits the diagnostic row, otherwise leave the
+                   bare name for the checks below. */
+                const char *ex;
+                if (symbols::sym_alias_expand_text(self->e->sym, t, &ex) == 0)
+                    t = ex;
+            }
+            /* `[` is a backstop here: the two checks above already reject
+               arrays, but an alias could still expand to a dimensioned type. */
+            if (strchr(t, '*') || strchr(t, '[') || strchr(t, '(')
+                || strncmp(t, "struct ", 7) == 0 || strncmp(t, "union ", 6) == 0) {
+                return diag::ct_sem_error(source::pos_new(line, col),
+                    source::ct_scratch_fmt(
+                         "a loop bound must be an integer (got '%s')", t),
+                    semantics::mem_path(self->e->mem));
+            }
+            cls = loop_count_class(t);
+            if (cls == 0) {
+                if (diag::ct_type_warn(source::pos_new(line, col), "loop",
+                        source::ct_scratch_fmt(
+                         "count must be an integer (got '%s'); the value is converted to int", t),
+                        semantics::mem_path(self->e->mem)) != 0)
+                    return -1;
+            }
+        }
+        if (ps_push_scope(self->e->sup) != 0) return -1;
+        if (ps_declare_var(self->e->sup, "i", "int") != 0) {
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        /* Only `loop` inside `loop` is reported (D22-5): the inner one shadows
+           the outer implicit `i`. A hand-written `int i` or a native `for` is
+           ordinary C shadowing and stays silent. */
+        if (self->e->slices.loop->loop_depth > 0) {
+            if (diag::ct_loop_warn(source::pos_new(line, col),
+                    "loop shadows the outer 'i'; use a native for to name the inner counter",
+                    semantics::mem_path(self->e->mem)) != 0) {
+                ps_pop_scope(self->e->sup);
+                return -1;
+            }
+        }
+        self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
+        if (jump_push(self->e, semantics::mem_nowner(self->e->mem), semantics::mem_nowner(self->e->mem)) != 0) {
+            self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        body = self->e->parse_block();
+        jump_pop(self->e, 1);
+        self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
+        if (body < 0) {
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        ps_pop_scope(self->e->sup);
+        (*ast::arena_node(self->e->arena, s)).a = cnt;
+        (*ast::arena_node(self->e->arena, s)).b = hi;
+        (*ast::arena_node(self->e->arena, s)).d = body;
+        return s;
+    }
+
+    int parse_foreach(void)
+    {
+        int s, c, body, line, col, vi, nd, ip, bare;
+        int aux, inst, nargs;
+        const char *msg;
+        const char *elem;
+        const char *ex;
+        const char *tr;
+        const char *iname;
+        const char *enc;
+        const char *p;
+        const char *q;
+
+        line = lex::lex_tokline(self->e->lex);
+        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        s = ps_new_node(self->e->sup, N_FOREACH);
+        if (s < 0) return -1;
+        ps_lex_next(self->e->sup);
+        if (ps_expect(self->e->sup, "(") != 0) return -1;
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ")"))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "foreach needs a collection expression",
+                                            semantics::mem_path(self->e->mem));
+        self->e->ex->slices.types->assign_ok = 1;
+        c = self->e->ex->parse_expr();
+        self->e->ex->slices.types->assign_ok = 0;
+        if (c < 0) return -1;
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ","))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "foreach takes exactly one collection",
+                                            semantics::mem_path(self->e->mem));
+        if (ps_expect(self->e->sup, ")") != 0) return -1;
+        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")))
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+                                            "foreach body must be a block",
+                                            semantics::mem_path(self->e->mem));
+        if ((*ast::arena_node(self->e->arena, c)).kind != N_VAR)
+            return diag::ct_sem_error(source::pos_new(line, col),
+                                            "foreach needs a plain array variable",
+                                            semantics::mem_path(self->e->mem));
+        vi = symbols::sym_scope_find_var(self->e->sym, (*ast::arena_node(self->e->arena, c)).text2);
+        if (vi < 0)
+            return diag::ct_sem_error(source::pos_new(line, col),
+                                            "foreach needs a declared array",
+                                            semantics::mem_path(self->e->mem));
+        /* Phase 29 (D29-13): the built-in containers iterate through their own
+           protocol -- `Vec` by `len`/`get`, `Map` by `len`/`entry`. `item` is a
+           by-value copy either way; `i` is a read-only binding for `Vec` only,
+           and naming it in a `Map` body is the L29-18 hard error (a map has no
+           natural position, and offering one would read as an order promise). */
+        aux = 0;
+        /* S1a-0 C2p-6: `Var.type` / `.slice_elem` are pool texts, so a 2000-byte
+           element type is not cut by the old `elem`/`iname`/`tr` rows. */
+        iname = symbols::sym_scope_var_at(self->e->sym, vi)->type;
+        if (strncmp(iname, "struct ", 7) == 0) iname += 7;
+        /* P-7.2: a slice iterates through its `{ptr,len}` view. `item` is a
+           by-value copy of the element, like the array path. */
+        if (symbols::sym_scope_var_at(self->e->sym, vi)->is_slice) {
+            aux = 3;
+            elem = symbols::sym_scope_var_at(self->e->sym, vi)->slice_elem;
+        }
+        inst = symbols::ct_inst_find(iname);
+        if (inst >= 0) {
+            struct StructInst *ins = symbols::ct_insts(&nargs);
+            if (strcmp(ins[inst].tmpl, "Vec") == 0) {
+                aux = 1;
+                elem = ins[inst].ctype[0];
+            } else if (strcmp(ins[inst].tmpl, "Map") == 0) {
+                aux = 2;
+            }
+        }
+        if (aux == 1 || aux == 2) {
+            /* L29-15: a container element would be a second owner of the same
+               buffer, and an interface value would lose its vptr on the copy.
+               Both are the same "the element cannot be copied by value" rule. */
+            int kk;
+            {
+                struct StructInst *ins = symbols::ct_insts(&nargs);
+                for (kk = 0; kk < (aux == 1 ? 1 : 2); kk++) {
+                    /* Judged by the instance tag the argument resolved to, not
+                       by the source spelling: since S20b a nested argument is
+                       carried as its C tag (`struct MapEntry_char_p_int`), so a
+                       `ct_inst_split` on `carg` would never match. D31-4
+                       unfroze interface and container elements, not the entry
+                       type, so this branch stays. */
+                    const char *tag = ins[inst].ctype[kk];
+                    int mt = -1;
+                    if (strncmp(tag, "struct ", 7) == 0 && strchr(tag, '*') == 0) {
+                        tag += 7;
+                        mt = symbols::ct_inst_find(tag);
+                    }
+                    if (mt >= 0
+                        && strcmp(symbols::ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
+                        return diag::ct_sem_error(source::pos_new(line, col),
+                            source::ct_scratch_fmt(
+                                 "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
+                                 ins[inst].ctype[kk]), semantics::mem_path(self->e->mem));
+                    }
+                }
+                if (aux == 2) {
+                    /* The item type is the matching `MapEntry` instance; its
+                       layout is registered here so the C spelling exists even
+                       when the user never wrote `MapEntry<...>` themselves. */
+                    if (self->e->ex->slices.instantiate->inst_make("MapEntry", 2,
+                                            ins[inst].carg, ins[inst].ctype,
+                                            &enc, 0, source::pos_new(0, 0)) != 0)
+                        return -1;
+                    elem = source::ct_internf("struct %s", enc);
+                    if (!elem) return ps_fail(self->e->sup, "out of memory");
+                }
+            }
+        }
+        if (aux == 0) {
+        /* `int a[]` as a parameter is `int *a` in C; `sizeof` would answer the
+           pointer's size and silently iterate the wrong count. */
+        if (symbols::sym_scope_var_at(self->e->sym, vi)->is_param || symbols::sym_scope_var_at(self->e->sym, vi)->is_fnparam) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach cannot iterate the array parameter '%s' (its length is lost)",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        if (!symbols::sym_scope_var_at(self->e->sym, vi)->dims[0]) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach needs an array or a Vec/Map; '%s' is not iterable",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        elem = symbols::sym_scope_var_at(self->e->sym, vi)->type;
+        /* A function-pointer array stores its declarator in `text3` instead of
+           plain `[N]`; `int item = handlers[i];` would be illegal C. */
+        if (symbols::sym_scope_var_at(self->e->sym, vi)->dims[0] != '[' || strchr(elem, '(')) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach cannot iterate '%s'; its declarator is not a plain array",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        nd = 0;
+        for (p = symbols::sym_scope_var_at(self->e->sym, vi)->dims; *p; p++)
+            if (*p == '[') nd++;
+        if (nd > 1) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach does not support multidimensional arrays ('%s')",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        /* A file-scope `int a[];` stays incomplete; the local `int a[] = {…}`
+           is completed by its initialiser, which only C sees. */
+        if (symbols::sym_scope_var_at(self->e->sym, vi)->is_global && strstr(symbols::sym_scope_var_at(self->e->sym, vi)->dims, "[]")) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach needs an array with a known length ('%s')",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        /* A typedef can hide an array element (`typedef int Row[4]; Row a[2];`);
+           `Row item = a[i];` is not C, so refuse it like a second dimension. */
+        bare = 1;
+        for (q = elem; *q; q++)
+            if (!((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+                  || (*q >= '0' && *q <= '9') || *q == '_')) bare = 0;
+        if (bare && symbols::sym_alias_expand_text(self->e->sym, elem, &ex) == 0
+            && strchr(ex, '[')) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach does not support multidimensional arrays ('%s')",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        /* An interface value is a (vptr, data) pair; a by-value copy would
+           bypass the vptr discipline, and the element type gives no owner. */
+        if (ps_iface_ref_type_text(self->e->sup, elem, &tr, &ip) && !ip) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach cannot copy interface values ('%s')",
+                     symbols::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
+        }
+        }   /* aux == 0: the Phase 27 array path ends here */
+        if (ps_push_scope(self->e->sup) != 0) return -1;
+        if (ps_declare_var(self->e->sup, "item", elem) != 0) {
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        /* Phase 31 S23a (L31-13): inside a container loop `item` is a borrowed
+           view of the stored element, never an owner. */
+        if (aux != 0) {
+            int ivi = symbols::sym_scope_find_var(self->e->sym, "item");
+            if (ivi >= 0) symbols::sym_scope_var_at(self->e->sym, ivi)->cview = 1;
+        }
+        /* D29-14: an array or `Vec` also binds the read-only index `i`. A `Map`
+           binds it too, so that naming it reports L29-18 instead of an
+           undeclared name; the emitter prints no `i` line for a `Map` body. */
+        if (ps_declare_var(self->e->sup, "i", "int") != 0) {
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        if (self->e->slices.loop->foreach_depth > 0) {
+            if (diag::ct_loop_warn(source::pos_new(line, col),
+                    "foreach shadows the outer 'item'; use a native for to name the binding",
+                    semantics::mem_path(self->e->mem)) != 0) {
+                ps_pop_scope(self->e->sup);
+                return -1;
+            }
+        }
+        self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
+        if (jump_push(self->e, semantics::mem_nowner(self->e->mem), semantics::mem_nowner(self->e->mem)) != 0) {
+            self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        /* Phase 31 S23b (L31-22): the body may not mutate the container it is
+           iterating; the expression layer compares the receiver with this name. */
+        grammar::expr_iter_push(self->e->ex, (*ast::arena_node(self->e->arena, c)).text2);
+        body = self->e->parse_block();
+        grammar::expr_iter_pop(self->e->ex);
+        jump_pop(self->e, 1);
+        self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
+        if (body < 0) {
+            ps_pop_scope(self->e->sup);
+            return -1;
+        }
+        /* D29-14: the bindings are fixed for the whole body. Redeclaring `item`
+           or `i` is L29-17; assigning / incrementing / taking the address of
+           the index is L29-16 (it stands for the position, not a variable); and
+           a `Map` body has no `i` at all (L29-18), because insertion order is
+           not an ordinal the loop promises. The scan only sees nodes the body
+           itself created: the arena grows monotonically while it is parsed. */
+        for (nd = body; nd < ast::arena_nnode(self->e->arena); nd++) {
+            int k0 = (*ast::arena_node(self->e->arena, nd)).kind;
+            if (k0 == N_DECL
+                && (strcmp((*ast::arena_node(self->e->arena, nd)).text2, "item") == 0
+                    || strcmp((*ast::arena_node(self->e->arena, nd)).text2, "i") == 0)) {
+                msg = source::ct_scratch_fmt(
+                    "cannot redeclare the foreach binding '%s'",
+                    (*ast::arena_node(self->e->arena, nd)).text2);
+            } else if (aux == 2 && k0 == N_VAR
+                       && strcmp((*ast::arena_node(self->e->arena, nd)).text2, "i") == 0) {
+                msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
+            } else if (aux != 2
+                       && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
+                           || k0 == N_ADDR)
+                       && (*ast::arena_node(self->e->arena, nd)).a >= 0
+                       && (*ast::arena_node(self->e->arena, (*ast::arena_node(self->e->arena, nd)).a)).kind == N_VAR
+                       && strcmp((*ast::arena_node(self->e->arena, (*ast::arena_node(self->e->arena, nd)).a)).text2,
+                                 "i") == 0) {
+                msg = "the foreach index 'i' is read-only";
+            } else {
+                continue;
+            }
+            ps_pop_scope(self->e->sup);
+            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->arena, nd)).line, 1), msg,
+                                            semantics::mem_path(self->e->mem));
+        }
+        ps_pop_scope(self->e->sup);
+        (*ast::arena_node(self->e->arena, s)).text = elem;
+        if (!(*ast::arena_node(self->e->arena, s)).text) return ps_fail(self->e->sup, "out of memory");
+        /* aux: 0 = array, 1 = Vec, 2 = Map; text2 names the container instance
+           the emitter calls `len` / `get` / `entry` on. */
+        (*ast::arena_node(self->e->arena, s)).aux = aux;
+        if (aux == 3) {
+                (*ast::arena_node(self->e->arena, s)).text2 = source::ct_intern(symbols::sym_scope_var_at(self->e->sym, vi)->cname);
+                if (!(*ast::arena_node(self->e->arena, s)).text2) return ps_fail(self->e->sup, "out of memory");
+        }
+        else {
+            (*ast::arena_node(self->e->arena, s)).text2 = source::ct_intern(aux ? iname : "");
+            if (!(*ast::arena_node(self->e->arena, s)).text2) return ps_fail(self->e->sup, "out of memory");
+        }
+        (*ast::arena_node(self->e->arena, s)).a = c;
+        (*ast::arena_node(self->e->arena, s)).d = body;
+        return s;
+    }
+
+    int range_init_ahead(void)
+    {
+        int sp, sbol, stok, sline, stokline, sstart, slstart, sfloat, strunc, r;
+        int depth = 0;
+        long snum;
+        const char *stext_ptr; int stext_len;
+        const char *ssuf_ptr; int ssuf_len;
+
+        sp = lex::lex_pos(self->e->lex);
+        sbol = lex::lex_bol(self->e->lex);
+        stok = lex::lex_tok(self->e->lex);
+        snum = lex::lex_toknum(self->e->lex);
+        sline = lex::lex_line(self->e->lex);
+        stokline = lex::lex_tokline(self->e->lex);
+        sstart = lex::lex_tokstart(self->e->lex);
+        slstart = lex::lex_lstart(self->e->lex);
+        sfloat = lex::lex_tokfloat(self->e->lex);
+        strunc = lex::lex_toktrunc(self->e->lex);
+        stext_ptr = lex::lex_tokstr_ptr(self->e->lex); stext_len = lex::lex_tokstr_len(self->e->lex);
+        ssuf_ptr = lex::lex_toksuffix_ptr(self->e->lex); ssuf_len = lex::lex_toksuffix_len(self->e->lex);
+        r = 0;
+        while (lex::lex_tok(self->e->lex) != T_EOF) {
+            if (lex::lex_tok(self->e->lex) == T_PUNCT) {
+                if (lex::lex_tok_is(self->e->lex, "(") || lex::lex_tok_is(self->e->lex, "[") || lex::lex_tok_is(self->e->lex, "{")) {
+                    depth++;
+                } else if (lex::lex_tok_is(self->e->lex, ")") || lex::lex_tok_is(self->e->lex, "]")
+                           || lex::lex_tok_is(self->e->lex, "}")) {
+                    if (depth > 0) depth--;
+                } else if (lex::lex_tok_is(self->e->lex, "..")) {
+                    if (depth == 0) {
+                        r = 1;
+                        break;
+                    }
+                } else if ((lex::lex_tok_is(self->e->lex, ",") || lex::lex_tok_is(self->e->lex, ";")) && depth == 0) {
+                    break;
+                }
+            }
+            ps_lex_next(self->e->sup);
+        }
+        lex::lex_set_pos(self->e->lex, sp);
+        lex::lex_set_bol(self->e->lex, sbol);
+        lex::lex_set_tok(self->e->lex, stok);
+        lex::lex_set_toknum(self->e->lex, snum);
+        lex::lex_set_line(self->e->lex, sline);
+        lex::lex_set_tokline(self->e->lex, stokline);
+        lex::lex_set_tokstart(self->e->lex, sstart);
+        lex::lex_set_lstart(self->e->lex, slstart);
+        lex::lex_set_tokfloat(self->e->lex, sfloat);
+        lex::lex_set_toktrunc(self->e->lex, strunc);
+        lex::lex_set_tokstr_ptr(self->e->lex, stext_ptr); lex::lex_set_tokstr_len(self->e->lex, stext_len);
+        lex::lex_set_toksuffix_ptr(self->e->lex, ssuf_ptr); lex::lex_set_toksuffix_len(self->e->lex, ssuf_len);
+        return r;
+    }
+
+    int parse_range_init(int n, const char *type)
+    {
+        long start, stop, dim;
+        unsigned long cnt;
+        int e, elem, line, col, save_dollar;
+        int is_vec;
+        const char *elemtype = "";
+        const char *iname = "";
+        const char *why = "";
+        const char *close;
+
+        line = lex::lex_tokline(self->e->lex);
+        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        is_vec = 0;
+        /* L24-5: an array declarator, or (P29-1) a by-value `Vec<T>` */
+        if (!(*ast::arena_node(self->e->arena, n)).text3[0]) {
+            is_vec = range_vec_target_text(type, &elemtype, &iname);
+            if (!is_vec)
+                return diag::ct_sem_error(source::pos_new(line, col),
+                                                "a range initializer declares an array", semantics::mem_path(self->e->mem));
+        }
+        if (range_bound(self->e, &start) != 0) return -1;
+        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "..")))
+            return ps_fail(self->e->sup, "unexpected token");
+        ps_lex_next(self->e->sup);
+        if (range_bound(self->e, &stop) != 0) return -1;
+        /* L24-3: an empty initialiser list has no target meaning. The bounds
+           fit `long`, so the difference is compared in unsigned arithmetic and
+           a huge span can never wrap into a plausible count. */
+        if (stop <= start)
+            return diag::ct_sem_error(source::pos_new(line, col), "an empty range has no elements", semantics::mem_path(self->e->mem));
+        cnt = (unsigned long)stop - (unsigned long)start;
+        if (cnt > 1024)
+            return diag::ct_sem_error(source::pos_new(line, col), "too many range elements (limit 1024)", semantics::mem_path(self->e->mem));
+        /* L24-7: a numeric dimension has to agree with the range. `[]` and any
+           spelling this layer cannot evaluate are left to C. A `Vec` declares
+           no dimension, so the count is the only size. */
+        if (!is_vec
+            && range_dim_value((*ast::arena_node(self->e->arena, n)).text3, &dim) && dim != (long)cnt) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "the array size '%ld' does not match the range (%ld elements)",
+                     dim, (long)cnt), semantics::mem_path(self->e->mem));
+        }
+        /* L24-6: scalar elements only -- for a `Vec` the element type is the
+           instance's type argument, not the container struct */
+        if (range_element_bad_text(self->e, is_vec ? elemtype : type,
+                              is_vec ? "" : (*ast::arena_node(self->e->arena, n)).text3,
+                              &why)) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                    "a range initializer cannot initialize '%s' elements", why),
+                semantics::mem_path(self->e->mem));
+        }
+        /* P29-1: the element list accepts the parenthesised form Phase 24
+           froze (`0..3($)`) and the brace form the request writes
+           (`4..8 { $ * $ }`); the two mean the same thing, and neither can be
+           confused with a declaration's brace list because `..` was already
+           consumed. */
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "(")) {
+            close = ")";
+        } else if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
+            close = "}";
+        } else {
+            return ps_fail(self->e->sup, "expected '(' or '{' after the range bound");
+        }
+        ps_lex_next(self->e->sup);
+        save_dollar = self->e->ex->slices.types->dollar_ok;
+        {
+            int save_range = self->e->ex->slices.types->range_ctx;
+            self->e->ex->slices.types->dollar_ok = 1;
+            self->e->ex->slices.types->range_ctx = 1;
+            elem = self->e->ex->parse_expr();
+            self->e->ex->slices.types->range_ctx = save_range;
+        }
+        self->e->ex->slices.types->dollar_ok = save_dollar;
+        if (elem < 0) return -1;
+        if (ps_expect(self->e->sup, close) != 0) return -1;
+        e = ps_new_node(self->e->sup, N_INIT_RANGE);
+        if (e < 0) return -1;
+        /* One element subtree, however many elements: the node count does not
+           grow with `count`, which is what makes the 1024 cap safe (D24-10). */
+        (*ast::arena_node(self->e->arena, e)).a = elem;
+        (*ast::arena_node(self->e->arena, e)).num = start;
+        (*ast::arena_node(self->e->arena, e)).aux = (int)cnt;
+        (*ast::arena_node(self->e->arena, e)).line = line;
+        if (is_vec) {
+            /* non-empty `text2` is the emitter's marker for the literal +
+               constructor form */
+            (*ast::arena_node(self->e->arena, e)).text = source::ct_intern(elemtype);
+            if (!(*ast::arena_node(self->e->arena, e)).text) return ps_fail(self->e->sup, "out of memory");
+            (*ast::arena_node(self->e->arena, e)).text2 = source::ct_intern(iname);
+            if (!(*ast::arena_node(self->e->arena, e)).text2) return ps_fail(self->e->sup, "out of memory");
+        }
+        return e;
+    }
+}
+

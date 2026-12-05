@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 发射器） |
 | 严重度 | **Medium** |
 | 锚点 | commit `6d764bc`（2026-10-21） |
-| 文件 | [selfhost/ct-ast/backend/emit/Emitter.h.ct:451-457](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L451-L457)、[selfhost/ct-ast/backend/emit/Init.h.ct:165-183](../../selfhost/ct-ast/backend/emit/Init.h.ct#L165-L183) |
+| 文件 | [selfhost/ct-ast/backend/emit/Emitter.h.ct:451-457](../../selfhost/ct-ast/emit/Emitter.h.ct#L451-L457)、[selfhost/ct-ast/backend/emit/Init.h.ct:165-183](../../selfhost/ct-ast/emit/Init.h.ct#L165-L183) |
 | 状态 | verified |
 | 处置证据 | ✅ 已修复（2026-10-21，`Init.h.ct` 的 `emit_field_vptrs` 跳过已被初始化式赋值的字段） |
 

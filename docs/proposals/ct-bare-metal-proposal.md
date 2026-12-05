@@ -98,8 +98,8 @@ struct Person ps[2] = { { .name = "a", .age = 1 }, { .name = "b", .age = 2 }
 ```
 
 根因：`emit_raw_init` 只判断“初值以 `}` 结尾”，不看声明是否还有数组维度
-（[Emitter.h.ct:3613](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3613) →
-[Init.h.ct:91](../../selfhost/ct-ast/backend/emit/Init.h.ct#L91)）。**局部数组与文件作用域数组都中招**；
+（[Emitter.h.ct:3613](../../selfhost/ct-ast/emit/Emitter.h.ct#L3613) →
+[Init.h.ct:91](../../selfhost/ct-ast/emit/Init.h.ct#L91)）。**局部数组与文件作用域数组都中招**；
 无初值的数组反而正常（逐元素写 / 走 constructor）。
 
 同一族的 [SH-25](../../issues/selfhost/sh25-typedef-alias-drops-dims.md) 是 `typedef` 别名漏拷 `dims`，
@@ -140,15 +140,15 @@ static void __ct_init(void) {
 struct Person single = { .__greeter_vptr = &Person_Greeter_vtable };
 ```
 
-（[Emitter.h.ct:3620](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3620)）。所以问题范围是
+（[Emitter.h.ct:3620](../../selfhost/ct-ast/emit/Emitter.h.ct#L3620)）。所以问题范围是
 “文件作用域**数组**”，不是“所有全局对象”。
 
 ### 2.4 堆与内置层
 
-- `own`/`delete`、`Drop` 的释放路径直接发射 `free(`（[Emitter.h.ct:4035](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4035)、
-  [:4049](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4049)）；
+- `own`/`delete`、`Drop` 的释放路径直接发射 `free(`（[Emitter.h.ct:4035](../../selfhost/ct-ast/emit/Emitter.h.ct#L4035)、
+  [:4049](../../selfhost/ct-ast/emit/Emitter.h.ct#L4049)）；
 - 块作用域 struct 装箱为接口时发射 `extern void *malloc(__SIZE_TYPE__);` 与 `malloc(...)`
-  （[Emitter.h.ct:3939](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3939)）；
+  （[Emitter.h.ct:3939](../../selfhost/ct-ast/emit/Emitter.h.ct#L3939)）；
 - `Vec`/`Str` 的分配在 `lib/std`（CT 源码，[Vec.h.ct:72](../../lib/core/Vec.h.ct#L72)），不在发射器里；
 - `ct build` 默认把 `Vec/Option/Result/Str` 四个单元一并发射、一并交给 `cc`（实测 `--emit-c` 产物目录
   固定含这四个 `.c`）。
@@ -169,7 +169,7 @@ vtable 不是 `const`，`__vptr` / `vt` 也不是 `const` 指针。对象即使 
   （[language-spec.md:2404](../language-spec.md#451-泛型-struct固有方法与内置容器phase-29)）；
 - `.m.ct` 静态映射：`cstr.length()` 直接发 `strlen((cstr))`，无 vtable/vptr
   （[language-spec.md:628](../language-spec.md#410-mapphase-11-新增--sh-20-扩展仅-ct-ast)），**但静态 trait 不能被 struct adopt**
-  （[Parser.h.ct:2604](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2604)）；
+  （[Parser.h.ct:2604](../../selfhost/ct-ast/grammar/Parser.h.ct#L2604)）；
 - `borrow` + `Handback`：块尾按逆序发 `Conn_Handback_handback(...)` 并置空，实测不依赖堆；
 - `#include` 直通（ct 不解析厂商头）、函数指针 typedef/字段、`volatile`、`__attribute__` 直通、
   顶层 `#ct-raw` 包 `__asm__ volatile`：均实测可过。
@@ -311,7 +311,7 @@ P0 独立成立，不依赖 v0-PH-64；每项独立提交、独立回滚。S3 �
 ## 7. 远期：vptr 字段本身值得单独研判
 
 `_iface` 已经是胖指针（`{void *self; vtbl *vt;}`），而具体类型变量上的 `p.m()` 静态可定；
-`Drop`/`Handback` 更是刻意不占字段（[Parser.h.ct:2614](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2614)）。
+`Drop`/`Handback` 更是刻意不占字段（[Parser.h.ct:2614](../../selfhost/ct-ast/grammar/Parser.h.ct#L2614)）。
 对象内的 `__x_vptr` 与 `_iface.vt` 承担同一件事。若把它删掉、在装箱点填 `_iface`，可一次性消掉
 `sizeof` 污染、数组初始化 bug、const/Flash 限制，以及“C 代码创建的结构体 vptr 为 0”的 FFI 隐患。
 

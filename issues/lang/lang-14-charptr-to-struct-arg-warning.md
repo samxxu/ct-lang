@@ -59,8 +59,8 @@ warning（既有 `atype_fn` / `atype_m` 用例即此形态）；算术类宽松�
 
 ## 定位
 
-- 判定：[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct) `argtype_mismatch`；
-- 分级：[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct) `argtype_check`；
+- 判定：[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) `argtype_mismatch`；
+- 分级：[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) `argtype_check`；
 - 回归：`test/ast/errors/struct_arg_from_charptr.ct`（必须 error）；反向覆盖由既有
   `test/ast/errors/` 的指针/算术不一致用例承担（仍为 warning 的路径不新增 fixture，
   避免零 warning 门禁被一条预期警告打红）。

@@ -1,0 +1,1627 @@
+/*
+ * PkgInstall.h.ct - SH-126 B1 Pkg component (mechanical move).
+ *
+ * Bodies are byte-identical to the ones Pkg.h.ct held; the header line
+ * only loses `static` and gains an exported `pub` prototype, plus a
+ * `pub` on a moved record type. Imports point only at the layers this
+ * component is allowed to depend on.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <dirent.h>
+#include <unistd.h>
+#include <stdarg.h>
+import pkg::PkgText;
+import pkg::PkgMeta;
+import pkg::PkgStore;
+import pkg::PkgLock;
+import pkg::PkgGit;
+
+#define CAP_LIMIT      65536
+#define MAX_LOCK       4096
+#define MAX_PKG_DEPTH  8
+#define TEXT_LIMIT     65536
+
+namespace pkg;
+/* A unit file is named after its main type; nothing instantiates it. */
+pub struct PkgInstall {
+    int unused;
+}
+
+pub int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub, const char *range, const char *pin_tag, const char *expect_sha, int depth);
+pub int pkgo_get_git(struct Pkg *self, const char *spec, const char *range, int depth);
+pub int pkgo_get_spec(struct Pkg *self, const char *spec, const char *base, int depth);
+pub int pkgo_get_one(struct Pkg *self, const char *dir, const char *range, int depth);
+pub int pkgo_remember_dep(struct Pkg *self, const char *spec);
+pub int pkgo_get(struct Pkg *self, const char *spec, const char *root);
+pub int pkgo_install(struct Pkg *self, const char *prog);
+pub int pkgo_get_main(struct Pkg *self, int argc, char **argv);
+pub int pkgo_install_main(struct Pkg *self, int argc, char **argv);
+pub int pkg_migrate(const char *prog);
+
+    int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub,
+                  const char *range, const char *pin_tag, const char *expect_sha,
+                  int depth)
+    {
+        char *hdir, *root, *cache, *gitdir, *out;
+        char *q1, *q2, *cmd, *diag_spec, *sdiag, *surl, *commit, *lock_url;
+        int hdircap, rootcap, cachecap, gitdircap, outcap;
+        int q1cap, q2cap, cmdcap, diag_speccap, sdiagcap, surlcap, commitcap, lock_urlcap;
+        const char *mname, *mver;
+        struct DepList deps;
+        const char *tag;
+        char dig[80];
+        const char *publisher;
+        char *nsroot, *store;
+        const char *home;
+        struct stat st;
+        int i, w, rc, fresh, existed, orc;
+        struct PkgRec *rec;
+
+        hdir = 0;
+        hdircap = 0;
+        root = 0;
+        rootcap = 0;
+        cache = 0;
+        cachecap = 0;
+        gitdir = 0;
+        gitdircap = 0;
+        out = 0;
+        outcap = 0;
+        q1 = 0;
+        q1cap = 0;
+        q2 = 0;
+        q2cap = 0;
+        cmd = 0;
+        cmdcap = 0;
+        diag_spec = 0;
+        diag_speccap = 0;
+        sdiag = 0;
+        sdiagcap = 0;
+        surl = 0;
+        surlcap = 0;
+        commit = 0;
+        commitcap = 0;
+        lock_url = 0;
+        lock_urlcap = 0;
+        if (self->giterr != 0) self->giterr[0] = 0;
+        /* F07 / SEC-11: validate before the URL is quoted into a git argv; an
+           option-shaped or scp-like URL never reaches the command line. */
+        if (pkg_url_validate(url) != 0) return -1;
+        if (pkgo_scrub(self, url, &surl, &surlcap) != 0) return -1;
+
+        deps.spec = 0;
+        deps.n = 0;
+        deps.cap = 0;
+        if (depth > MAX_PKG_DEPTH) {
+            fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", name);
+            return -1;
+        }
+        if (!pkgo_git_avail(self)) {
+            fprintf(stderr, "ctc: git is required for '%s' but was not found; "
+                            "install git or use a local directory source\n", name);
+            return -1;
+        }
+        home = getenv("HOME");
+        if (!home || !home[0]) {
+            fprintf(stderr, "ctc: cannot locate the package cache (HOME is unset)\n");
+            return -1;
+        }
+        if (pkg_text_printf(self, &hdir, &hdircap, "%s/.cache", home) != 0) return -1;
+        if (pkg_text_printf(self, &root, &rootcap, "%s/.cache/ct-pkg", home) != 0) return -1;
+        /* The cache key carries the publisher: two publishers may ship a
+           package with the same name, and a bare-name cache silently reuses
+           whichever one happened to be fetched first (PKG-5). */
+        if (cache_pub && cache_pub[0]) {
+            char *pdir;
+            int pdircap;
+            pdir = 0;
+            pdircap = 0;
+            if (pkgo_ensure_dir(self, hdir) != 0 || pkgo_ensure_dir(self, root) != 0) {
+                fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
+                return -1;
+            }
+            if (pkg_text_printf(self, &pdir, &pdircap, "%s/%s", root, cache_pub) != 0)
+                return -1;
+            if (pkgo_ensure_dir(self, pdir) != 0) {
+                fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
+                return -1;
+            }
+            if (pkg_text_printf(self, &cache, &cachecap, "%s/%s", pdir, name) != 0)
+                return -1;
+        } else if (pkg_text_printf(self, &cache, &cachecap, "%s/%s", root, name) != 0) {
+            return -1;
+        }
+        if (pkg_text_printf(self, &gitdir, &gitdircap, "%s/.git", cache) != 0) return -1;
+        if (pkg_text_printf(self, &out, &outcap, "%s/.ct-pkg.out", root) != 0) return -1;
+        if (pkgo_ensure_dir(self, hdir) != 0 || pkgo_ensure_dir(self, root) != 0) {
+            fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
+            return -1;
+        }
+        /* PKG-23: capture stderr under the shared cache root. The capture is
+           discarded on success and read+removed on failure, so a credential
+           that git echoed never survives in the cache directory. */
+        if (pkg_text_printf(self, &self->giterr, &self->giterrcap,
+                            "%s/.ct-pkg.err", root) != 0)
+            return -1;
+        /* The explicit spelling the failure advice points at: a
+           publisher-qualified name is most useful as `ct/std@0.20.0`; a URL or
+           an index-resolved name stays in the shape the user typed. */
+        if (cache_pub && cache_pub[0]) {
+            const char *vt;
+            vt = (pin_tag && pin_tag[0]) ? pin_tag : "";
+            if (vt[0] == 'v') vt = vt + 1;
+            if (vt[0] != 0) {
+                if (pkg_text_printf(self, &diag_spec, &diag_speccap,
+                                    "%s/%s@%s", cache_pub, name, vt) != 0)
+                    return -1;
+            } else if (pkg_text_printf(self, &diag_spec, &diag_speccap,
+                                       "%s/%s", cache_pub, name) != 0) {
+                return -1;
+            }
+        } else if (pkg_text_printf(self, &diag_spec, &diag_speccap,
+                                   "%s", url) != 0) {
+            return -1;
+        }
+        if (pkgo_scrub(self, diag_spec, &sdiag, &sdiagcap) != 0) return -1;
+
+        fresh = 0;
+        if (stat(gitdir, &st) != 0) fresh = 1;
+        else if (!S_ISDIR(st.st_mode)) fresh = 1;
+        if (self->refresh) {
+            /* Remove the whole checkout, not just a valid `.git`: a partial
+               clone leaves a non-empty directory that a fresh clone refuses. */
+            if (stat(cache, &st) == 0) {
+                if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
+                if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+                    || pkg_text_printf(self, &cmd, &cmdcap, "rm -rf %s", q2) != 0)
+                    return -1;
+                if (system(cmd) != 0) {
+                    fprintf(stderr, "ctc: cannot refresh the package cache '%s'\n", cache);
+                    return -1;
+                }
+            }
+            fresh = 1;
+        }
+        if (!fresh) {
+            char *origin;
+            int origincap;
+            origin = 0;
+            origincap = 0;
+            if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
+            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self, &cmd, &cmdcap,
+                                   "git -C %s config --get remote.origin.url", q2) != 0)
+                return -1;
+            orc = pkgo_git_run(self, cmd, out);
+            if (orc != 0) {
+                fprintf(stderr, "ctc: cannot inspect the package cache '%s' "
+                                "(its .git is unreadable)\n", cache);
+                pkgo_git_diag(self, self->giterr, cache, sdiag);
+                return -1;
+            }
+            remove(self->giterr);
+            if (pkgo_read_line_of(self, out, &origin, &origincap) != 0) {
+                fprintf(stderr, "ctc: the package cache '%s' has no origin\n", cache);
+                fprintf(stderr, "  cause: the package cache is incomplete\n");
+                fprintf(stderr, "  cache: %s\n", cache);
+                fprintf(stderr, "  next: rm -rf '%s' and retry, "
+                                "or run 'ct get --refresh %s'\n", cache, sdiag);
+                return -1;
+            }
+            if (strcmp(origin, url) != 0) {
+                char *os;
+                int oscap;
+                os = 0;
+                oscap = 0;
+                if (pkgo_scrub(self, origin, &os, &oscap) != 0) return -1;
+                fprintf(stderr, "ctc: cache for '%s/%s' has a different origin\n",
+                        cache_pub && cache_pub[0] ? cache_pub : "?", name);
+                fprintf(stderr, "  expected: %s\n", surl);
+                fprintf(stderr, "  recorded: %s\n", os);
+                fprintf(stderr, "  cache: %s\n", cache);
+                fprintf(stderr, "  next: rm -rf '%s' and retry, "
+                                "or run 'ct get --refresh %s'\n", cache, sdiag);
+                return -1;
+            }
+        }
+        if (pkgo_sh_quote(self, url, &q1, &q1cap) != 0) return -1;
+        if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
+        if (fresh) {
+            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self, &cmd, &cmdcap,
+                                   "git clone --quiet -- %s %s", q1, q2) != 0)
+                return -1;
+            if (pkgo_git_run(self, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git clone of '%s' failed\n", surl);
+                pkgo_git_diag(self, self->giterr, cache, sdiag);
+                return -1;
+            }
+        } else {
+            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self, &cmd, &cmdcap,
+                                   "git -C %s fetch --quiet --tags --force", q2) != 0)
+                return -1;
+            if (pkgo_git_run(self, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git fetch of '%s' failed\n", surl);
+                pkgo_git_diag(self, self->giterr, cache, sdiag);
+                return -1;
+            }
+        }
+        remove(self->giterr);
+
+        tag = "";
+        if (pin_tag && pin_tag[0]) {
+            tag = pin_tag;
+            rc = 0;
+        } else {
+            char *picked = pkgo_row(self);
+            if (!picked) return -1;
+            rc = pkgo_git_pick_tag(self, cache, range, picked, TEXT_LIMIT);
+            tag = picked;
+        }
+        if (rc == 0) {
+            if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
+            if (pkgo_sh_quote(self, tag, &q1, &q1cap) != 0) return -1;
+            if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+                || pkg_text_printf(self, &cmd, &cmdcap,
+                                   "git -C %s checkout --quiet --detach %s", q2, q1) != 0)
+                return -1;
+            if (pkgo_git_run(self, cmd, NULL) != 0) {
+                fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
+                pkgo_git_diag(self, self->giterr, cache, sdiag);
+                return -1;
+            }
+            remove(self->giterr);
+        } else if (rc == -2) {
+            if (!fresh) {
+                if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
+                if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+                    || pkg_text_printf(self, &cmd, &cmdcap,
+                                       "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)
+                    return -1;
+                pkgo_git_run(self, cmd, NULL);
+                remove(self->giterr);
+            }
+        } else {
+            remove(self->giterr);
+            fprintf(stderr, "ctc: no tag of '%s' satisfies '%s'\n", name, range);
+            return -1;
+        }
+
+        if (pkgo_sh_quote(self, cache, &q2, &q2cap) != 0) return -1;
+        if (pkgo_text_begin(self, &cmd, &cmdcap) != 0
+            || pkg_text_printf(self, &cmd, &cmdcap,
+                               "git -C %s rev-parse --verify HEAD", q2) != 0)
+            return -1;
+        if (pkgo_git_run(self, cmd, out) != 0) {
+            fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
+            pkgo_git_diag(self, self->giterr, cache, sdiag);
+            return -1;
+        }
+        remove(self->giterr);
+        if (pkgo_read_line_of(self, out, &commit, &commitcap) != 0
+            || commit == 0 || commit[0] == 0) {
+            fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
+            return -1;
+        }
+
+        if (pkgo_read_manifest(self, cache, &mname, &mver, &deps) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
+            return -1;
+        }
+        if (strcmp(mname, name) != 0) {
+            fprintf(stderr, "ctc: '%s/ct.pkg' names '%s', but the source is '%s'\n",
+                    cache, mname, name);
+            return -1;
+        }
+        if (!pkgo_range_match(self, range, mver)) {
+            fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", mname, mver, range);
+            return -1;
+        }
+        if (pkg_read_identity(cache, &publisher, &nsroot) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
+            return -1;
+        }
+        /* PKG-9: same early check as `get_one`; a git source with a missing
+           identity may not fetch/commit its dependencies either. */
+        if (pkg_identity_check(cache, publisher, mname, nsroot) != 0) return -1;
+        /* PH-77: the official identity is `ct`, so a `ct/<name>` source that
+           declares a different publisher is a mis-tagged release, not a
+           package we may store under a second identity. */
+        if (cache_pub && strcmp(cache_pub, "ct") == 0 && strcmp(publisher, "ct") != 0) {
+            fprintf(stderr, "ctc: '%s/ct.pkg' declares publisher '%s', but the "
+                            "official identity is 'ct'\n", cache, publisher);
+            return -1;
+        }
+        /* PKG-25: the identity is `<publisher>/<name>`, not the leaf name, so
+           `pkg_lock_keep` can tell demo/hello from acme/hello. */
+        {
+            char *ident = pkg_pathf(self, "%s/%s", publisher, mname);
+            if (!ident) return -1;
+            for (i = 0; i < self->seen.len(); i++)
+                if (strcmp(self->seen.get(i), ident) == 0) return 0;
+            if (!self->seen.push(ident)) {
+                fprintf(stderr, "ctc: out of memory\n");
+                return -1;
+            }
+        }
+
+        /* M2: the same pre-copy check as `get_one`, so a git source whose
+           `requires` is unsatisfied never reaches the shared store. */
+        if (self->check_requires) {
+            const char *mreq, *mcf, *mlf;
+            if (pkg_read_meta(cache, &mcf, &mlf, &mreq) != 0) {
+                fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", mname);
+                return -1;
+            }
+            if (pkg_check_requires(mname, mreq) != 0) {
+                if (!self->force) {
+                    fprintf(stderr, "ctc: use --force to get anyway\n");
+                    return -1;
+                }
+                fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
+            }
+        }
+
+        for (i = 0; i < deps.n; i++)
+            if (pkgo_get_spec(self, deps.spec[i], cache, depth + 1) != 0)
+                return -1;
+        /* The list is walked once; free it before the store/lock bookkeeping so
+           the (possibly large) specs do not outlive their use. An error before
+           the walk aborts the run, which ends the process. */
+        pkg_deps_free(&deps);
+
+        if (pkgo_dir_digest(self, cache, dig, sizeof dig) != 0) {
+            fprintf(stderr, "ctc: cannot hash '%s'\n", cache);
+            return -1;
+        }
+        if (expect_sha && expect_sha[0] && strcmp(dig, expect_sha) != 0) {
+            fprintf(stderr, "ctc: '%s' does not match the pinned digest "
+                            "(source %s, expected %s)\n",
+                    mname, dig, expect_sha);
+            return -1;
+        }
+        existed = 0;
+        store = pkg_store_dir(publisher, mname, mver);
+        if (!store) return -1;
+        if (stat(store, &st) == 0) existed = 1;
+        store = pkg_store_commit(cache, publisher, mname, mver, nsroot, dig);
+        if (!store) return -1;
+        if (pkgo_lock_reserve(self, self->locklen + 1) != 0) {
+            fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+            return -1;
+        }
+        /* SEC-19b: a `https://user:token@host/…` locator must not be written to
+           ct.lock in the clear. The same `scrub` the git diagnostics use removes
+           the userinfo; the rewrite is never longer than the input. */
+        if (pkgo_scrub(self, url, &lock_url, &lock_urlcap) != 0) {
+            fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
+            return -1;
+        }
+        for (;;) {
+            w = snprintf(self->lock + self->locklen,
+                         (size_t)(self->lockcap - self->locklen),
+                         "%s/%s %s git %s %s %s %s\n",
+                         publisher, mname, mver, lock_url, commit, nsroot, dig);
+            if (w < 0) return -1;
+            if (w < self->lockcap - self->locklen) break;
+            if (pkgo_lock_reserve(self, self->locklen + w + 1) != 0) {
+                fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+                return -1;
+            }
+        }
+        self->locklen += w;
+        self->nlocks++;
+        if (pkgo_recs_ensure(self, self->nrecs + 1) != 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return -1;
+        }
+        {
+            rec = &self->recs[self->nrecs++];
+            rec->name = pkg_pathf(self, "%s/%s",
+                                  publisher[0] ? publisher : "?", mname);
+            if (!rec->name) return -1;
+            rec->version = mver;
+            rec->publisher = publisher;
+            rec->kind = "git";
+            rec->url = pkgo_text_dup(self, url);
+            if (rec->url == 0) return -1;
+            rec->store = pkgo_text_dup(self, store);
+            if (rec->store == 0) return -1;
+            rec->tag = tag[0] ? tag : "-";
+            rec->commit = pkgo_text_dup(self, commit);
+            if (rec->commit == 0) return -1;
+            rec->digest = pkgo_text_dup(self, dig);
+            if (rec->digest == 0) return -1;
+            rec->action = existed ? "reused" : "installed";
+        }
+        return 0;
+    }
+    int pkgo_get_git(struct Pkg *self, const char *spec, const char *range, int depth)
+    {
+        char *url;
+        int urlcap;
+        char *name = pkgo_row(self);
+        char *publisher = pkgo_row(self);
+        const char *slash;
+
+        if (!name || !publisher) return -1;
+        slash = strchr(spec, '/');
+        if (slash && !strstr(spec, "://") && !strstr(spec, "@")) {
+            size_t pl = (size_t)(slash - spec);
+            if (pl == 0) return -1;
+            memcpy(publisher, spec, pl);
+            publisher[pl] = 0;
+        }
+        url = 0;
+        urlcap = 0;
+        if (pkgo_git_url(self, spec, &url, &urlcap) != 0) {
+            fprintf(stderr, "ctc: cannot resolve a git url for '%s'\n", spec);
+            return -1;
+        }
+        if (pkgo_git_name(self, spec, name, TEXT_LIMIT) != 0) {
+            fprintf(stderr, "ctc: cannot derive a package name from '%s'\n", spec);
+            return -1;
+        }
+        return pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
+    }
+    int pkgo_get_spec(struct Pkg *self, const char *spec, const char *base, int depth)
+    {
+        char *path, *range, *full;
+        char *url;
+        int urlcap;
+        char *tag = pkgo_row(self);
+        char sha[80];
+        char *pub = pkgo_row(self);
+        const char *ix;
+        int rc;
+        (void)self;
+
+        url = 0;
+        urlcap = 0;
+        if (!tag || !pub) return -1;
+
+        if (pkgo_split_spec(self, spec, &path, &range) != 0) return -1;
+        ix = self->have_index ? self->index : getenv("CT_INDEX");
+        if (pkgo_is_git_ref(self, path)) {
+            if (strchr(path, '/') == NULL && strstr(path, "://") == NULL) {
+                /* No built-in official pins: a bare name has no resolver. */
+                fprintf(stderr,
+                    "ctc: cannot resolve package '%s'\n"
+                    "  this build does not resolve external packages by name;\n"
+                    "  name a git URL, a local directory, or a publisher-qualified\n"
+                    "  package with an explicit index:\n"
+                    "       ct get https://<host>/<publisher>/%s\n"
+                    "       ct get ./path-to-%s\n"
+                    "       ct get --index <file> <publisher>/%s\n",
+                    path, path, path, path);
+                return -1;
+            }
+            if (strchr(path, '/') != NULL && strstr(path, "://") == NULL) {
+                const char *leaf = strrchr(path, '/') + 1;
+                if (ix && ix[0]) {
+                    rc = pkg_index_lookup(path, range, &url, &urlcap,
+                                          tag, TEXT_LIMIT, sha, sizeof sha,
+                                          pub, TEXT_LIMIT);
+                    if (rc == 0)
+                        return pkgo_fetch_git(self, url, leaf, pub, range, tag, sha, depth);
+                    if (rc == -1) return -1;
+                    fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
+                    return -1;
+                }
+                fprintf(stderr,
+                    "ctc: cannot resolve package '%s'\n"
+                    "  this build has no built-in official pins; a publisher-qualified\n"
+                    "  package needs an explicit index:\n"
+                    "       ct get --index <file> %s\n"
+                    "       CT_INDEX=<file> ct get %s\n"
+                    "  or name a git URL / a local directory.\n",
+                    path, path, path);
+                return -1;
+            }
+            return pkgo_get_git(self, path, range, depth);
+        }
+        if (strncmp(path, "file://", 7) == 0) {
+            full = pkgo_text_dup(self, path + 7);
+        } else if (path[0] == '/') {
+            full = pkgo_text_dup(self, path);
+        } else {
+            full = pkg_pathf(self, "%s/%s", base, path);
+        }
+        if (!full) return -1;
+        return pkgo_get_one(self, full, range, depth);
+    }
+    int pkgo_get_one(struct Pkg *self, const char *dir, const char *range, int depth)
+    {
+        const char *name, *ver;
+        struct DepList deps;
+        char dig[80];
+        const char *publisher;
+        char *nsroot, *store;
+        int i, w, existed;
+        struct stat st;
+        struct PkgRec *rec;
+
+        deps.spec = 0;
+        deps.n = 0;
+        deps.cap = 0;
+        if (depth > MAX_PKG_DEPTH) {
+            fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
+            return -1;
+        }
+        if (pkgo_read_manifest(self, dir, &name, &ver, &deps) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
+            return -1;
+        }
+        if (pkg_read_identity(dir, &publisher, &nsroot) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
+            return -1;
+        }
+        /* PKG-9: the identity is required before anything is fetched or
+           committed. This used to be checked only inside `pkg_store_commit`,
+           i.e. after `get_spec` had already written every dependency into the
+           shared store, so a refused get left a partial install behind. */
+        if (pkg_identity_check(dir, publisher, name, nsroot) != 0) return -1;
+        if (!pkgo_range_match(self, range, ver)) {
+            fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", name, ver, range);
+            return -1;
+        }
+        /* PKG-25: record the full identity; a leaf name would make two
+           publishers share one `seen` entry. */
+        {
+            char *ident = pkg_pathf(self, "%s/%s", publisher, name);
+            if (!ident) return -1;
+            for (i = 0; i < self->seen.len(); i++)
+                if (strcmp(self->seen.get(i), ident) == 0) return 0;
+            if (!self->seen.push(ident)) {
+                fprintf(stderr, "ctc: out of memory\n");
+                return -1;
+            }
+        }
+
+        /* M2: `requires` is checked before the tree reaches the store, so a
+           refused package leaves the previous store version byte-identical.
+           `get()` used to make this check after the copy, which is why a
+           rejected upgrade still replaced `vendor/<name>` while leaving
+           `ct.lock` alone. */
+        if (self->check_requires) {
+            const char *mreq, *mcf, *mlf;
+            if (pkg_read_meta(dir, &mcf, &mlf, &mreq) != 0) {
+                fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", name);
+                return -1;
+            }
+            if (pkg_check_requires(name, mreq) != 0) {
+                if (!self->force) {
+                    fprintf(stderr, "ctc: use --force to get anyway\n");
+                    return -1;
+                }
+                fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
+            }
+        }
+
+        for (i = 0; i < deps.n; i++)
+            if (pkgo_get_spec(self, deps.spec[i], dir, depth + 1) != 0)
+                return -1;
+        pkg_deps_free(&deps);
+
+        if (pkgo_dir_digest(self, dir, dig, sizeof dig) != 0) {
+            fprintf(stderr, "ctc: cannot hash '%s'\n", dir);
+            return -1;
+        }
+        existed = 0;
+        store = pkg_store_dir(publisher, name, ver);
+        if (!store) return -1;
+        if (stat(store, &st) == 0) existed = 1;
+        store = pkg_store_commit(dir, publisher, name, ver, nsroot, dig);
+        if (!store) return -1;
+        if (pkgo_lock_reserve(self, self->locklen + 1) != 0) {
+            fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+            return -1;
+        }
+        for (;;) {
+            w = snprintf(self->lock + self->locklen,
+                         (size_t)(self->lockcap - self->locklen),
+                         "%s/%s %s dir %s - %s %s\n", publisher, name, ver, dir, nsroot, dig);
+            if (w < 0) return -1;
+            if (w < self->lockcap - self->locklen) break;
+            if (pkgo_lock_reserve(self, self->locklen + w + 1) != 0) {
+                fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+                return -1;
+            }
+        }
+        self->locklen += w;
+        self->nlocks++;
+        if (pkgo_recs_ensure(self, self->nrecs + 1) != 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return -1;
+        }
+        {
+            rec = &self->recs[self->nrecs++];
+            rec->name = pkg_pathf(self, "%s/%s",
+                                  publisher[0] ? publisher : "?", name);
+            if (!rec->name) return -1;
+            rec->version = ver;
+            rec->publisher = publisher;
+            rec->kind = "dir";
+            rec->url = pkgo_text_dup(self, dir);
+            if (rec->url == 0) return -1;
+            rec->store = pkgo_text_dup(self, store);
+            if (rec->store == 0) return -1;
+            rec->tag = "-";
+            rec->commit = "-";
+            rec->digest = pkgo_text_dup(self, dig);
+            if (rec->digest == 0) return -1;
+            rec->action = existed ? "reused" : "installed";
+        }
+        return 0;
+    }
+    int pkgo_remember_dep(struct Pkg *self, const char *spec)
+    {
+        /* S1a-0 C2d: the manifest is read at its own size (the old MAX_LOCK
+           scratch truncated / rejected one over 4096); the formal bound is
+           still enforced so a runaway file is a named error. */
+        char *buf;
+        char *newname = pkgo_row(self);
+        char *cn = pkgo_row(self);
+        char *cur;
+        char *p, *end;
+        long sz;
+        size_t n, sl;
+        int found, have_name;
+        FILE *f;
+        (void)self;
+
+        if (!newname || !cn) return -1;
+        f = fopen("./ct.pkg", "r");
+        if (!f) return 0;
+        if (fseek(f, 0, SEEK_END) != 0 || (sz = ftell(f)) < 0
+            || fseek(f, 0, SEEK_SET) != 0) {
+            fclose(f);
+            fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
+            return -1;
+        }
+        if ((size_t)sz >= CAP_LIMIT) {
+            fclose(f);
+            fprintf(stderr, "ctc: './ct.pkg' is too large\n");
+            return -1;
+        }
+        buf = (char *)malloc((size_t)sz + 1);
+        if (!buf) {
+            fclose(f);
+            fprintf(stderr, "ctc: out of memory\n");
+            return -1;
+        }
+        n = 0;
+        if (sz > 0) n = fread(buf, 1, (size_t)sz, f);
+        fclose(f);
+        if (n != (size_t)sz) {
+            free(buf);
+            fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
+            return -1;
+        }
+        buf[n] = 0;
+        sl = strlen(spec);
+        have_name = (pkgo_dep_name(self, spec, newname, TEXT_LIMIT) == 0);
+        found = 0;
+        p = buf;
+        end = buf + n;
+        while (p < end) {
+            char *ls, *le, *v, *ve;
+            size_t vl;
+            ls = p;
+            le = p;
+            while (le < end && *le != '\n') le = le + 1;
+            p = (le < end) ? le + 1 : end;
+            while (ls < le && (*ls == ' ' || *ls == '\t')) ls = ls + 1;
+            if ((size_t)(le - ls) < 4 || strncmp(ls, "dep", 3) != 0) continue;
+            v = ls + 3;
+            while (v < le && (*v == ' ' || *v == '\t')) v = v + 1;
+            if (v >= le || *v != '=') continue;
+            v = v + 1;
+            while (v < le && (*v == ' ' || *v == '\t')) v = v + 1;
+            ve = le;
+            while (ve > v && (ve[-1] == ' ' || ve[-1] == '\t' || ve[-1] == '\r')) ve = ve - 1;
+            vl = (size_t)(ve - v);
+            if (sl == vl && strncmp(v, spec, vl) == 0) {
+                found = 1;
+                break;
+            }
+            if (have_name) {
+                /* S1a-0 C2j: compare the same package spelled differently at
+                   the spec's length, not a 512-byte truncation. */
+                cur = pkgo_text_dupn(self, v, vl);
+                if (!cur) {
+                    free(buf);
+                    fprintf(stderr, "ctc: out of memory\n");
+                    return -1;
+                }
+                if (pkgo_dep_name(self, cur, cn, TEXT_LIMIT) == 0 && strcmp(cn, newname) == 0) {
+                    found = 1;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            f = fopen("./ct.pkg", "a");
+            if (!f) {
+                free(buf);
+                fprintf(stderr, "ctc: cannot write './ct.pkg'\n");
+                return -1;
+            }
+            if (n > 0 && buf[n - 1] != '\n') fputc('\n', f);
+            fprintf(f, "dep = %s\n", spec);
+            if (fclose(f) != 0) {
+                free(buf);
+                fprintf(stderr, "ctc: cannot write './ct.pkg'\n");
+                return -1;
+            }
+        }
+        free(buf);
+        return 0;
+    }
+    int pkgo_get(struct Pkg *self, const char *spec, const char *root)
+    {
+        FILE *f;
+        char *kept;
+        size_t keptcap;
+        char head[64];
+        size_t klen;
+        int i, ninst, nreuse;
+        (void)self;
+
+        self->locklen = 0;
+        self->seen.clear();
+        self->nrecs = 0;
+        self->nlocks = 0;
+        self->check_requires = 1;
+        if (pkgo_lock_reserve(self, 1) != 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return 1;
+        }
+        self->lock[0] = 0;
+        kept = (char *)0;
+        keptcap = 0;
+        /* S7: a pre-existing v1 lock cannot be merged into a store-backed run.
+           The rows would keep their five fields under a v2 header; point the
+           project at the one-time bridge instead. An empty file is no lock. */
+        f = fopen("./ct.lock", "r");
+        if (f != NULL) {
+            if (fgets(head, sizeof head, f) != NULL
+                && !(strncmp(head, "# ct-lock 2", 11) == 0
+                     && (head[11] == '\n' || head[11] == '\r' || head[11] == 0))) {
+                fclose(f);
+                fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
+                return 1;
+            }
+            fclose(f);
+        }
+        /* P20-04: a package whose `requires` this compiler does not satisfy is
+           refused inside `get_spec` -- before `ct.lock` is merged or opened --
+           so a failed `get` leaves the previous lock byte-identical instead of
+           writing half of a new one. `--force` downgrades the mismatch to a
+           warning, exactly as `ct install` does. */
+        if (pkgo_get_spec(self, spec, root, 0) != 0) return 1;
+        /* A lock still spelling the legacy `std/std` identity must not gain a
+           fresh `ct/std` row beside it: one package under two identities is
+           rejected by the build reader, and this build has no automatic
+           migration. Refuse and ask for the stale row to be removed. */
+        {
+            int legacy = 0, official = 0;
+            for (i = 0; i < self->nrecs; i++)
+                if (strcmp(self->recs[i].name, "ct/std") == 0) official = 1;
+            f = fopen("./ct.lock", "r");
+            if (f != NULL) {
+                char *line;
+                int linecap, fr;
+                line = 0;
+                linecap = 0;
+                while ((fr = pkgo_text_fgets(self, &line, &linecap, f)) == 1)
+                    if (strncmp(line, "std/std ", 8) == 0) legacy = 1;
+                fclose(f);
+            }
+            if (legacy && official) {
+                fprintf(stderr, "ctc: ct.lock still pins the legacy 'std/std' identity; "
+                                "remove that row before adding 'ct/std'\n");
+                return 1;
+            }
+        }
+        /* `ct get` names one spec; the rows it did not touch stay in the lock,
+           so a second get cannot unpin the first package (PKG-2). */
+        /* S1a-0 C2d: the kept rows are read from the existing lock, so the
+           scratch is sized from the file itself (a lock over the old 4096
+           still round-trips). */
+        {
+            FILE *lf;
+            long lsz;
+            lf = fopen("./ct.lock", "r");
+            lsz = 0;
+            if (lf != NULL) {
+                if (fseek(lf, 0, SEEK_END) == 0) lsz = ftell(lf);
+                fclose(lf);
+            }
+            if (lsz < 0) lsz = 0;
+            keptcap = (size_t)lsz + 2;
+            kept = (char *)malloc(keptcap);
+            if (!kept) {
+                fprintf(stderr, "ctc: out of memory\n");
+                return 1;
+            }
+        }
+        if (pkg_lock_keep(kept, keptcap) != 0) {
+            free(kept);
+            return 1;
+        }
+        klen = strlen(kept);
+        if (pkgo_lock_reserve(self, self->locklen + (int)klen + 1) != 0) {
+            fprintf(stderr, "ctc: ct.lock is too large to merge\n");
+            free(kept);
+            return 1;
+        }
+        memcpy(self->lock + self->locklen, kept, klen + 1);
+        self->locklen += (int)klen;
+        free(kept);
+
+        f = fopen("./ct.lock", "w");
+        if (!f) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
+        fputs("# ct-lock 2\n", f);
+        fputs(self->lock, f);
+        if (fclose(f) != 0) { fprintf(stderr, "ctc: cannot write 'ct.lock'\n"); return 1; }
+        if (pkgo_remember_dep(self, spec) != 0) return 1;
+        ninst = 0;
+        nreuse = 0;
+        for (i = 0; i < self->nrecs; i++) {
+            if (strcmp(self->recs[i].action, "reused") == 0) nreuse++;
+            else ninst++;
+        }
+        if (self->json) {
+            printf("{\"requested\":\"%s\",\"packages\":[", spec);
+            for (i = 0; i < self->nrecs; i++) {
+                struct PkgRec *r = &self->recs[i];
+                printf("%s{\"name\":\"%s\",\"version\":\"%s\",\"publisher\":\"%s\","
+                       "\"source\":\"%s\",\"url\":\"%s\",\"spec\":\"%s@%s\","
+                       "\"tag\":\"%s\","
+                       "\"commit\":\"%s\",\"store\":\"%s\",\"digest\":\"%s\","
+                       "\"action\":\"%s\"}",
+                       i ? "," : "", r->name, r->version, r->publisher,
+                       r->kind, r->url, r->url, r->version, r->tag,
+                       r->commit, r->store, r->digest, r->action);
+            }
+            printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n",
+                   self->nrecs, ninst, nreuse);
+        } else if (self->quiet) {
+            for (i = 0; i < self->nrecs; i++)
+                printf("%s %s %s@%s\n", self->recs[i].name, self->recs[i].version,
+                       self->recs[i].url, self->recs[i].version);
+        } else {
+            printf("requested  %s\n", spec);
+            for (i = 0; i < self->nrecs; i++) {
+                struct PkgRec *r = &self->recs[i];
+                printf("resolved   %s %s\n", r->name, r->version);
+                printf("  source   %s@%s\n", r->url, r->version);
+                if (strcmp(r->tag, "-") != 0) printf("  tag      %s\n", r->tag);
+                if (strcmp(r->commit, "-") != 0) printf("  commit   %s\n", r->commit);
+                printf("  store    %s\n", r->store);
+                printf("  digest   %s\n", r->digest);
+                printf("  action   %s\n", r->action);
+            }
+            printf("%d package(s): %d installed, %d reused\n",
+                   self->nrecs, ninst, nreuse);
+        }
+        return 0;
+    }
+    int pkgo_install(struct Pkg *self, const char *prog)
+    {
+        FILE *f;
+        DIR *d;
+        struct dirent *e;
+        struct stat st;
+        const char *pname, *pver;
+        struct DepList pdeps;
+        struct LockRow *lrows;
+        const char *cf, *lf, *rq;
+        char *vdir;
+        char *allcf, *alldf, *qcf, *qlf;
+        int allcfcap, alldfcap, qcfcap, qlfcap;
+        char *dpath, *drange;
+        char *dname = pkgo_row(self);
+        char *iline;
+        int ilinecap;
+        char *imp = pkgo_row(self);
+        char *rel, *cand;
+        int nlock, lockcap, i, j, rc, units, seen;
+        size_t nl;
+        (void)self;
+
+        iline = 0;
+        ilinecap = 0;
+        if (!dname || !imp) return 1;
+        pdeps.spec = 0;
+        pdeps.n = 0;
+        pdeps.cap = 0;
+        nlock = 0;
+        lockcap = 0;
+        lrows = NULL;
+        rc = 0;
+        units = 0;
+        allcf = 0;
+        allcfcap = 0;
+        alldf = 0;
+        alldfcap = 0;
+        qcf = 0;
+        qcfcap = 0;
+        qlf = 0;
+        qlfcap = 0;
+        /* a missing manifest reads differently from an incomplete one, and both
+           are pinned diagnostics (L2 opens first, then parses) */
+        f = fopen("./ct.pkg", "r");
+        if (!f) {
+            fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
+            return 1;
+        }
+        fclose(f);
+        if (pkgo_read_manifest(self, ".", &pname, &pver, &pdeps) != 0) {
+            fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
+            return 1;
+        }
+        if (pkg_verify_lock(prog, &lrows, &nlock, &lockcap) != 0) return 1;
+
+        for (i = 0; i < pdeps.n; i++) {
+            char *spec;
+            spec = pdeps.spec[i];
+            if (pkgo_split_spec(self, spec, &dpath, &drange) != 0
+                || pkgo_dep_name(self, spec, dname, TEXT_LIMIT) != 0) {
+                fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
+                rc = 1;
+                continue;
+            }
+            seen = 0;
+            for (j = 0; j < nlock; j++) {
+                const char *ls = strrchr(lrows[j].name, '/');
+                if ((strcmp(lrows[j].name, dname) == 0
+                     || (ls != NULL && strcmp(ls + 1, dname) == 0))
+                    && pkgo_range_match(self, drange, lrows[j].ver))
+                    seen = 1;
+            }
+            if (!seen) {
+                fprintf(stderr, "ctc: dependency '%s' is not satisfied by ct.lock\n", spec);
+                rc = 1;
+            }
+        }
+        pkg_deps_free(&pdeps);
+        if (rc != 0) return 1;
+
+        for (i = 0; i < nlock; i++) {
+            /* S7: every lock row is store-backed; the version directory plus
+               the declared ns-root is the include root. */
+            vdir = pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
+            if (!vdir) return 1;
+            if (strcmp(lrows[i].ns, ".") == 0)
+                lrows[i].ipath = pkgo_text_dup(self, vdir);
+            else
+                lrows[i].ipath = pkg_pathf(self, "%s/%s", vdir, lrows[i].ns);
+            if (!lrows[i].ipath) return 1;
+            if (pkg_read_meta(vdir, &cf, &lf, &rq) != 0) {
+                fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n",
+                        lrows[i].name);
+                return 1;
+            }
+            if (pkg_check_requires(lrows[i].name, rq) != 0) {
+                if (!self->force) {
+                    fprintf(stderr, "ctc: use --force to install anyway\n");
+                    return 1;
+                }
+                fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
+            }
+            if (pkgo_append_words(self, &allcf, &allcfcap, cf) != 0
+                || pkgo_append_words(self, &alldf, &alldfcap, lf) != 0) {
+                fprintf(stderr, "ctc: package flags are too long\n");
+                return 1;
+            }
+        }
+
+        /* PKG-6: `install` promises a command that can build. Resolve every
+           `import a::b` in the project units against the same roots the
+           printed `-I` list will hand to `ct build`; a miss is a failed
+           install, not a successful hint. */
+        d = opendir(".");
+        if (d) {
+            for (;;) {
+                e = readdir(d);
+                if (e == NULL) break;
+                nl = strlen(e->d_name);
+                if (nl <= 3 || strcmp(e->d_name + nl - 3, ".ct") != 0) continue;
+                f = fopen(e->d_name, "r");
+                if (f == NULL) continue;
+                while (pkgo_text_fgets(self, &iline, &ilinecap, f) == 1) {
+                    char *p = iline, *q = imp;
+                    while (*p == ' ' || *p == '\t') p++;
+                    if (strncmp(p, "import", 6) != 0) continue;
+                    p += 6;
+                    if (*p != ' ' && *p != '\t') continue;
+                    while (*p == ' ' || *p == '\t') p++;
+                    while (*p && *p != ';' && *p != ' ' && *p != '\t'
+                           && *p != '\n' && *p != '\r') {
+                        if (q - imp + 1 >= TEXT_LIMIT) break;
+                        *q++ = *p++;
+                    }
+                    *q = 0;
+                    if (!imp[0]) continue;
+                    /* S1a-0 C2k: `rel` is an exact-size copy of the import,
+                       and every candidate is a `pkg_pathf` string, so the
+                       store prefix may be longer than 512 bytes. */
+                    rel = pkgo_text_dup(self, imp);
+                    if (!rel) { rc = 1; continue; }
+                    {
+                        char *r = rel;
+                        for (p = rel; *p; p++) {
+                            if (*p == ':' && p[1] == ':') {
+                                *r++ = '/';
+                                p++;
+                            } else {
+                                *r++ = *p;
+                            }
+                        }
+                        *r = 0;
+                    }
+                    seen = 0;
+                    cand = pkg_pathf(self, "%s.h.ct", rel);
+                    if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
+                    if (!seen) {
+                        cand = pkg_pathf(self, "%s.ct", rel);
+                        if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
+                    }
+                    for (j = 0; !seen && j < nlock; j++) {
+                        cand = pkg_pathf(self, "%s/%s.h.ct", lrows[j].ipath, rel);
+                        if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
+                        if (!seen) {
+                            cand = pkg_pathf(self, "%s/%s.ct", lrows[j].ipath, rel);
+                            if (cand && stat(cand, &st) == 0 && S_ISREG(st.st_mode)) seen = 1;
+                        }
+                    }
+                    if (!seen) {
+                        fprintf(stderr, "ctc: '%s' cannot resolve import '%s'\n",
+                                e->d_name, rel);
+                        rc = 1;
+                    }
+                }
+                fclose(f);
+            }
+            closedir(d);
+        }
+        if (rc != 0) return 1;
+
+        /* F03 / SEC-02: quote the package flags before anything is printed, so
+           a refusal never leaves half a command on stdout. */
+        if (allcf != 0 && allcf[0]) {
+            rc = pkgo_sh_quote_flags(self, allcf, &qcf, &qcfcap);
+            if (rc == -2) {
+                fprintf(stderr, "ctc: package cflags contain a shell metacharacter; refusing to print a build command\n");
+                return 1;
+            }
+            if (rc != 0) return 1;
+        }
+        if (alldf != 0 && alldf[0]) {
+            rc = pkgo_sh_quote_flags(self, alldf, &qlf, &qlfcap);
+            if (rc == -2) {
+                fprintf(stderr, "ctc: package ldflags contain a shell metacharacter; refusing to print a build command\n");
+                return 1;
+            }
+            if (rc != 0) return 1;
+        }
+        printf("%s build", prog);
+        /* v2 lock: `ct build` adds the lock roots itself, and printing them
+           again collides with the dev-override root (SH-83). */
+        if (qcf != 0 && qcf[0]) printf(" --cflags %s", qcf);
+        if (qlf != 0 && qlf[0]) printf(" --ldflags %s", qlf);
+        d = opendir(".");
+        if (d) {
+            for (;;) {
+                e = readdir(d);
+                if (e == NULL) break;
+                nl = strlen(e->d_name);
+                if (nl <= 3 || strcmp(e->d_name + nl - 3, ".ct") != 0) continue;
+                if (stat(e->d_name, &st) != 0 || !S_ISREG(st.st_mode)) continue;
+                printf(" %s", e->d_name);
+                units++;
+            }
+            closedir(d);
+        }
+        if (units == 0) printf(" <unit>.ct");
+        printf(" -o build\n");
+        /* S7: only a v2 lock reaches this point; `pkg_verify_lock` rejects v1
+           and points at `ct migrate`. */
+        printf("# lock-format: v2\n");
+        return 0;
+    }
+    int pkgo_get_main(struct Pkg *self, int argc, char **argv)
+    {
+        const char *spec;
+        int i;
+        (void)self;
+
+        spec = NULL;
+        for (i = 0; i < argc; i++) {
+            if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+                printf("usage: %s get [--index <path>] [--force] [--refresh] [-q|--quiet] [--json] <spec>[@<range>]\n", self->prog);
+                printf("  spec: a local directory (. or / or file://) or a git package\n"
+                       "        (a <publisher>/<name> via CT_INDEX, or an https URL;\n"
+                       "        a bare name has no resolver in this build)\n");
+                printf("  --force  get even when a package 'requires' this compiler version\n");
+                printf("  --refresh  discard the cached git checkout and fetch it again\n");
+                printf("  -q, --quiet  one line per package: name version url\n");
+                printf("  --json       machine-readable result on stdout\n");
+                return 0;
+            }
+            if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) {
+                printf("%s v%s\n", self->prog, self->version);
+                return 0;
+            }
+            if (strcmp(argv[i], "--index") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "ctc: --index needs an argument\n");
+                    return 1;
+                }
+                i++;
+                self->index = pkgo_text_dup(self, argv[i]);
+                if (!self->index) return 1;
+                self->have_index = 1;
+                continue;
+            }
+            if (strcmp(argv[i], "--force") == 0) {
+                self->force = 1;
+                continue;
+            }
+            if (strcmp(argv[i], "--refresh") == 0) {
+                self->refresh = 1;
+                continue;
+            }
+            if (strcmp(argv[i], "-q") == 0 || strcmp(argv[i], "--quiet") == 0) {
+                self->quiet = 1;
+                continue;
+            }
+            if (strcmp(argv[i], "--json") == 0) {
+                self->json = 1;
+                continue;
+            }
+            if (argv[i][0] == '-' && argv[i][1]) {
+                fprintf(stderr, "ctc: unknown option '%s'\n", argv[i]);
+                return 1;
+            }
+            spec = argv[i];
+        }
+        if (!spec) {
+            fprintf(stderr, "usage: %s get [--index <path>] [--force] <spec>[@<range>]\n", self->prog);
+            return 1;
+        }
+        return pkgo_get(self, spec, ".");
+    }
+    int pkgo_install_main(struct Pkg *self, int argc, char **argv)
+    {
+        int ai;
+        char *cdir, *cpath;
+        char *cline;
+        int clinecap;
+        char *cname = pkgo_row(self);
+        char *cpub = pkgo_row(self);
+        char *cver = pkgo_row(self);
+        char *cns = pkgo_row(self);
+        char *ckey = pkgo_row(self);
+        char *cval = pkgo_row(self);
+        char *cp, *ck, *cv, *cq;
+        /* S1a-0 C2k: the walk queue holds one exact-size owned path per entry;
+           it still grows from 32 slots, there is no 512-byte field any more. */
+        char **cqueue;
+        int cqcap;
+        int cqh, cqt, cbads, cfound;
+        DIR *cd;
+        struct dirent *ce;
+        struct stat cst;
+        FILE *cf;
+        (void)self;
+
+        cline = 0;
+        clinecap = 0;
+        cqueue = 0;
+        cqcap = 0;
+        if (!cname || !cpub || !cver || !cns || !ckey || !cval) return 1;
+
+        /* S0: `ct pkg check <dir>` shares this entry point. The AST compiler's
+           256-function budget is fully spent, so the read-only audit lives here
+           instead of in a unit of its own (see phase54.md §7). */
+        if (argc > 1 && strcmp(argv[0], "check") == 0) {
+            for (ai = 2; ai < argc; ai++) {
+                if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0) {
+                    printf("usage: %s pkg check <dir>\n", self->prog);
+                    printf("  read-only: PK-1 ct.pkg, PK-2 name/publisher/version/ns-root,\n");
+                    printf("  PK-5 ns-root shape, PK-8 no absolute -I in the package tree\n");
+                    return 0;
+                }
+                if (strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0) {
+                    printf("%s v%s\n", self->prog, self->version);
+                    return 0;
+                }
+                if (argv[ai][0] == '-') {
+                    fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
+                    return 1;
+                }
+            }
+            if (argc != 2) {
+                fprintf(stderr, "usage: %s pkg check <dir>\n", self->prog);
+                return 1;
+            }
+            cpath = pkg_pathf(self, "%s/ct.pkg", argv[1]);
+            if (!cpath) return 1;
+            cf = fopen(cpath, "r");
+            if (cf == NULL) {
+                fprintf(stderr, "ctc: cannot read '%s'\n", cpath);
+                return 1;
+            }
+            cname[0] = 0; cpub[0] = 0; cver[0] = 0; cns[0] = 0;
+            while (pkgo_text_fgets(self, &cline, &clinecap, cf) == 1) {
+                cp = cline;
+                while (*cp == ' ' || *cp == '\t') cp++;
+                if (*cp == '#' || *cp == '\n' || *cp == '\r' || *cp == 0) continue;
+                ck = ckey;
+                while (*cp != 0 && *cp != '=' && *cp != ' ' && *cp != '\t' && *cp != '\n') *ck++ = *cp++;
+                *ck = 0;
+                while (*cp == ' ' || *cp == '\t') cp++;
+                if (*cp != '=') continue;
+                cp++;
+                while (*cp == ' ' || *cp == '\t') cp++;
+                cv = cval;
+                while (*cp != 0 && *cp != '\n' && *cp != '\r'
+                       && *cp != ' ' && *cp != '\t' && *cp != '#') *cv++ = *cp++;
+                *cv = 0;
+                if (cval[0] == 0) continue;
+                if (strcmp(ckey, "name") == 0) snprintf(cname, TEXT_LIMIT, "%s", cval);
+                else if (strcmp(ckey, "publisher") == 0) snprintf(cpub, TEXT_LIMIT, "%s", cval);
+                else if (strcmp(ckey, "version") == 0) snprintf(cver, TEXT_LIMIT, "%s", cval);
+                else if (strcmp(ckey, "ns-root") == 0) snprintf(cns, TEXT_LIMIT, "%s", cval);
+            }
+            fclose(cf);
+            cbads = 0;
+            if (cname[0] == 0) {
+                fprintf(stderr, "ctc: '%s' is missing 'name'\n", cpath); cbads = 1;
+            }
+            if (cpub[0] == 0 || strcmp(cpub, "local") == 0) {
+                fprintf(stderr, "ctc: '%s' is missing 'publisher'%s\n", cpath,
+                        cpub[0] ? " (local is a placeholder)" : "");
+                cbads = 1;
+            }
+            if (cver[0] == 0) {
+                fprintf(stderr, "ctc: '%s' is missing 'version'\n", cpath); cbads = 1;
+            }
+            if (cns[0] == 0) {
+                fprintf(stderr, "ctc: '%s' is missing 'ns-root'\n", cpath); cbads = 1;
+            }
+            if (cbads) return 1;
+            if (cns[0] == '/' || strstr(cns, "..") != NULL) {
+                fprintf(stderr, "ctc: ns-root '%s' must be a relative path without '..'\n", cns);
+                return 1;
+            }
+            cdir = pkg_pathf(self, "%s/%s", argv[1], cns);
+            if (!cdir) return 1;
+            if (stat(cdir, &cst) != 0 || !S_ISDIR(cst.st_mode)) {
+                fprintf(stderr, "ctc: ns-root '%s' of '%s/%s' is not a directory\n", cdir, cpub, cname);
+                return 1;
+            }
+            cfound = 0;
+            cqh = 0; cqt = 0;
+            if (pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
+                fprintf(stderr, "ctc: out of memory\n");
+                return 1;
+            }
+            cqueue[cqt] = pkgo_text_dup(self, argv[1]);
+            if (!cqueue[cqt]) return 1;
+            cqt++;
+            while (cqh < cqt && !cfound) {
+                cd = opendir(cqueue[cqh]);
+                if (cd != NULL) {
+                    while ((ce = readdir(cd)) != NULL) {
+                        if (strcmp(ce->d_name, ".") == 0 || strcmp(ce->d_name, "..") == 0) continue;
+                        if (strcmp(ce->d_name, ".git") == 0
+                            || strcmp(ce->d_name, "docs") == 0
+                            || strcmp(ce->d_name, "issues") == 0
+                            || strcmp(ce->d_name, "battle") == 0
+                            || strcmp(ce->d_name, "test") == 0) continue;
+                        cpath = pkg_pathf(self, "%s/%s", cqueue[cqh], ce->d_name);
+                        if (!cpath) continue;
+                        if (stat(cpath, &cst) != 0) continue;
+                        if (S_ISDIR(cst.st_mode)) {
+                            if (pkg_ptrrows_ensure(&cqueue, &cqcap, cqt + 1) != 0) {
+                                fprintf(stderr, "ctc: out of memory\n");
+                                return 1;
+                            }
+                            cqueue[cqt] = pkgo_text_dup(self, cpath);
+                            if (!cqueue[cqt]) return 1;
+                            cqt++;
+                            continue;
+                        }
+                        if (!S_ISREG(cst.st_mode) || cst.st_size > 262144) continue;
+                        /* Documentation examples are not build inputs. */
+                        if (strlen(cpath) > 3 && strcmp(cpath + strlen(cpath) - 3, ".md") == 0)
+                            continue;
+                        cf = fopen(cpath, "r");
+                        if (cf == NULL) continue;
+                        while (pkgo_text_fgets(self, &cline, &clinecap, cf) == 1) {
+                            for (cp = cline; (cp = strstr(cp, "-I")) != NULL; cp += 2) {
+                                if (cp != cline && cp[-1] != ' ' && cp[-1] != '\t'
+                                    && cp[-1] != '"' && cp[-1] != '\'') continue;
+                                cq = cp + 2;
+                                while (*cq == ' ' || *cq == '\t') cq++;
+                                if (*cq == '/') { cfound = 1; break; }
+                            }
+                            if (cfound) break;
+                        }
+                        fclose(cf);
+                        if (cfound) break;
+                    }
+                    closedir(cd);
+                }
+                cqh++;
+            }
+            if (cfound) {
+                fprintf(stderr, "ctc: '%s' contains an absolute -I\n", cpath);
+                return 1;
+            }
+            printf("ok: 4 criteria\n");
+            return 0;
+        }
+
+        for (ai = 0; ai < argc; ai++) {
+            if (strcmp(argv[ai], "-h") == 0 || strcmp(argv[ai], "--help") == 0) {
+                printf("usage: %s install [--force]\n", self->prog);
+                printf("  verify the store against ct.lock and print the suggested build command\n");
+                printf("  --force  install even when a package 'requires' this compiler version\n");
+                return 0;
+            }
+            if (strcmp(argv[ai], "--force") == 0) {
+                self->force = 1;
+                continue;
+            }
+            if (strcmp(argv[ai], "-v") == 0 || strcmp(argv[ai], "--version") == 0) {
+                printf("%s v%s\n", self->prog, self->version);
+                return 0;
+            }
+            if (argv[ai][0] == '-') {
+                fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
+                return 1;
+            }
+            fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
+            return 1;
+        }
+        return pkgo_install(self, self->prog);
+    }
+int pkg_migrate(const char *prog)
+{
+    FILE *f;
+    char *line;
+    int linecap, fr;
+    char head[64];
+    /* S1a-0 C2d: one v1 row becomes one v2 row; the rewritten lock grows from
+       MAX_LOCK instead of refusing the old 4096. */
+    char *out;
+    int outcap, outlen, nrow, fmt, i, rc;
+    const char *mname, *mver;
+    struct DepList deps;
+    const char *publisher;
+    char *nsroot, *src, *store;
+    char dig[80], cdig[80];
+    char *name = pkgo_row(&g_pkg);
+    char ver[32], typ[16], commit[64];
+    struct stat st;
+
+    line = 0;
+    linecap = 0;
+    fr = 0;
+    if (!name) return 1;
+    deps.spec = 0;
+    deps.n = 0;
+    deps.cap = 0;
+    outlen = 0;
+    outcap = MAX_LOCK;
+    out = (char *)malloc((size_t)outcap);
+    if (!out) {
+        fprintf(stderr, "ctc: out of memory\n");
+        return 1;
+    }
+    out[0] = 0;
+    f = fopen("./ct.lock", "r");
+    if (f == NULL) {
+        free(out);
+        fprintf(stderr, "ctc: no './ct.lock'; nothing to migrate\n");
+        return 1;
+    }
+    fmt = 1;
+    if (fgets(head, sizeof head, f) != NULL
+        && strncmp(head, "# ct-lock 2", 11) == 0
+        && (head[11] == '\n' || head[11] == '\r' || head[11] == 0))
+        fmt = 2;
+    else
+        rewind(f);
+    if (fmt == 2) {
+        free(out);
+        fprintf(stderr, "ctc: ct.lock is already v2; nothing to migrate\n");
+        fclose(f);
+        return 1;
+    }
+    nrow = 0;
+    rc = 0;
+    while ((fr = pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
+        char *tok[12];
+        char *p;
+        int ntok, w;
+        size_t ll;
+        ntok = 0;
+        p = line;
+        ll = strlen(line);
+        while (ll > 0 && (line[ll - 1] == '\n' || line[ll - 1] == '\r')) {
+            ll = ll - 1;
+            line[ll] = 0;
+        }
+        while (*p) {
+            while (*p == ' ' || *p == '\t') p++;
+            if (!*p) break;
+            if (ntok < 12) { tok[ntok] = p; ntok++; }
+            while (*p && *p != ' ' && *p != '\t') p++;
+            if (*p) { *p = 0; p++; }
+        }
+        if (ntok == 0 || tok[0][0] == '#' || ntok < 5) continue;
+        snprintf(name, TEXT_LIMIT, "%s", tok[0]);
+        snprintf(ver, sizeof ver, "%s", tok[1]);
+        snprintf(typ, sizeof typ, "%s", tok[2]);
+        commit[0] = 0;
+        if (strcmp(typ, "git") == 0) snprintf(commit, sizeof commit, "%s", tok[3]);
+        snprintf(dig, sizeof dig, "%s", tok[ntok - 1]);
+        src = pkg_pathf(&g_pkg, "./vendor/%s", name);
+        if (!src) {
+            rc = 1;
+            continue;
+        }
+        if (stat(src, &st) != 0 || !S_ISDIR(st.st_mode)) {
+            fprintf(stderr, "ctc: '%s' is locked but not vendored at '%s'\n", name, src);
+            rc = 1;
+            continue;
+        }
+        if (pkgo_read_manifest(&g_pkg, src, &mname, &mver, &deps) != 0) {
+            pkg_deps_free(&deps);
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
+            rc = 1;
+            continue;
+        }
+        pkg_deps_free(&deps);
+        if (strcmp(mname, name) != 0 || strcmp(mver, ver) != 0) {
+            fprintf(stderr, "ctc: '%s/ct.pkg' names '%s %s', lock says '%s %s'\n",
+                    src, mname, mver, name, ver);
+            rc = 1;
+            continue;
+        }
+        if (pkg_read_identity(src, &publisher, &nsroot) != 0) {
+            fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
+            rc = 1;
+            continue;
+        }
+        if (pkgo_dir_digest(&g_pkg, src, cdig, sizeof cdig) != 0
+            || strcmp(cdig, dig) != 0) {
+            fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
+            rc = 1;
+            continue;
+        }
+        store = pkg_store_commit(src, publisher, name, ver, nsroot, dig);
+        if (!store) {
+            rc = 1;
+            continue;
+        }
+        for (;;) {
+            w = snprintf(out + outlen, (size_t)(outcap - outlen),
+                         "%s/%s %s git - %s %s %s\n", publisher, name, ver,
+                         commit[0] ? commit : "-", nsroot, dig);
+            if (w < 0) {
+                free(out);
+                fclose(f);
+                return 1;
+            }
+            if (w < outcap - outlen) break;
+            if (outcap >= CAP_LIMIT
+                || outlen + w + 1 > CAP_LIMIT) {
+                fprintf(stderr, "ctc: ct.lock is too large to migrate\n");
+                free(out);
+                fclose(f);
+                return 1;
+            }
+            outcap *= 2;
+            if (outcap > CAP_LIMIT) outcap = CAP_LIMIT;
+            {
+                char *grown = (char *)realloc(out, (size_t)outcap);
+                if (!grown) {
+                    free(out);
+                    fclose(f);
+                    fprintf(stderr, "ctc: out of memory\n");
+                    return 1;
+                }
+                out = grown;
+            }
+        }
+        outlen += w;
+        nrow++;
+    }
+    if (fr < 0) {
+        fclose(f);
+        free(out);
+        fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
+        return 1;
+    }
+    fclose(f);
+    if (rc != 0) {
+        free(out);
+        return 1;
+    }
+    if (nrow == 0) {
+        free(out);
+        fprintf(stderr, "ctc: ct.lock is empty\n");
+        return 1;
+    }
+    f = fopen("./ct.lock", "w");
+    if (!f) {
+        free(out);
+        fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
+        return 1;
+    }
+    fputs("# ct-lock 2\n", f);
+    fputs(out, f);
+    if (fclose(f) != 0) {
+        free(out);
+        fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
+        return 1;
+    }
+    free(out);
+    /* v1-PH-2 S9 (REQ-STRICT-1): the global C boundary default flipped to
+       strict, and a project migrated from a v1 lock may still carry raw C
+       includes in its own units. The one-time bridge gives that old project
+       what it had before the flip: write `c-boundary = allow` into its own
+       `ct.pkg` when the key is absent. An explicit key (either value) is
+       never touched, so a project that already chose strict stays strict. */
+    {
+        FILE *mf;
+        char mline[512];
+        int has_pkg = 0, have_key = 0, need_nl = 0, mc;
+        mf = fopen("./ct.pkg", "r");
+        if (mf) {
+            has_pkg = 1;
+            while (fgets(mline, sizeof mline, mf)) {
+                char *q = mline;
+                while (*q == ' ' || *q == '\t') q++;
+                if (strncmp(q, "c-boundary", 10) == 0
+                    && (q[10] == ' ' || q[10] == '\t' || q[10] == '\n'
+                        || q[10] == '\r' || q[10] == 0)) {
+                    have_key = 1;
+                    break;
+                }
+            }
+            fclose(mf);
+        }
+        if (has_pkg && !have_key) {
+            mf = fopen("./ct.pkg", "rb");
+            if (mf) {
+                int last = 0;
+                while ((mc = fgetc(mf)) != EOF) last = mc;
+                need_nl = (last != 0 && last != '\n');
+                fclose(mf);
+            }
+            mf = fopen("./ct.pkg", "a");
+            if (mf) {
+                if (need_nl) fputc('\n', mf);
+                fputs("c-boundary = allow\n", mf);
+                fclose(mf);
+                printf("wrote c-boundary = allow to ct.pkg (pre-S9 project)\n");
+            }
+        }
+    }
+    printf("migrated %d package(s)\n", nrow);
+    (void)i;
+    (void)prog;
+    return 0;
+}

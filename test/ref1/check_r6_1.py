@@ -4,7 +4,7 @@
 R6-1 (roadmap §3 W6) splits the 866-line `Driver::run` into a `Command` record
 plus one subcommand per mode. The fixture pins what "split" means:
 
-  * `run` in tool/driver/Driver.h.ct is at most 250 lines;
+  * `run` in cli/Driver.h.ct is at most 250 lines;
   * a `struct Command` record is declared in the same unit;
   * at least four `cmd_*` subcommand functions exist, each at most 250 lines;
   * `run` dispatches to them (its body names at least three `cmd_*` helpers).
@@ -23,7 +23,7 @@ import sys
 
 CAP = 250
 CT = os.path.join("selfhost", "ct-ast")
-DRIVER = "tool/driver/Driver.h.ct"
+DRIVER = "cli/Driver.h.ct"
 
 
 def body_of(path, name):

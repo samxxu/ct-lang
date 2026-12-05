@@ -1,0 +1,1205 @@
+/*
+ * TypeInfer.h.ct - static type inference and the boxing decision.
+ *
+ * SH-126 B2 responsibility split. `TypeCheck` is the session object (arena,
+ * symbol tables, map slot, error text) and the node/error helpers; this unit
+ * answers "what is the C type of this expression?" and "does this operand have
+ * to be boxed?". It changes when the type rules change, not when an
+ * initializer is rewritten.
+ *
+ * Stage 1 is a pure move: the bodies are byte-identical to the ones
+ * `TypeCheck.h.ct` held (`tc_*` free functions since the trait demotion); the
+ * private per-node helpers stay `static`, so only the entry points are
+ * exported. TypeCheck <- TypeInfer; this unit does not import the rewrite
+ * unit.
+ */
+#include <stdio.h>
+#include <string.h>
+
+import symbols::SymbolsTypeText;
+import source::Intern;
+import diag::Diag;
+import lex::Lexer;
+import program::MapTable;
+import symbols::Symbols;
+import symbols::Symbols::StructTmpl as StructTmpl;
+import symbols::Symbols::StructInst as StructInst;
+import symbols::Symbols::StructImpl as StructImpl;
+import ast::Arena;
+import ast::Arena::NodeKind as NodeKind;
+import semantics::TypeCheck;
+
+#define N_BLOCK  4
+#define N_CALL   7
+#define N_VAR    10
+#define N_MATCH  78
+#define N_ADTCTOR 81
+#define N_NUM    8
+#define N_STR    9
+#define N_FNUM   54
+#define N_MCALL  30
+#define N_MEMBER 24
+#define N_ARROW  25
+#define N_INDEX  26
+#define N_ADDR   27
+#define N_DEREF  28
+#define N_BOX    34
+#define N_NEWOBJ 77
+#define N_CAST   35
+#define N_SIZEOF 36
+#define N_OFFSETOF 47
+#define N_COMPOUND 51
+#define N_VAARG  53
+#define N_INTO 63
+#define N_INTO_SELF 64
+#define N_IMPL 33
+
+/* cap mirror: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py
+   checks it. Macros do not cross a unit, so this unit declares the one cap its
+   text buffers read. */
+#define TEXT_LIMIT 65536
+
+namespace semantics;
+/* A unit file is named after its main type. */
+pub struct TypeInfer {
+    int unused;
+}
+
+/* Inference entry points and the per-node-kind helpers they dispatch to. */
+
+pub int tc_is_iface_type(struct TypeCheck *self, const char *type, char *tout, int tcap);
+pub int tc_iface_ref_type(struct TypeCheck *self, const char *type, char *tout, int tcap, int *is_ptr);
+pub int tc_is_iface_type_text(struct TypeCheck *self, const char *type, const char **tout);
+pub int tc_iface_ref_type_text(struct TypeCheck *self, const char *type, const char **tout, int *is_ptr);
+pub int tc_concrete_struct_text(struct TypeCheck *self, const char *type, const char **sout, int *is_ptr);
+pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap);
+pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap);
+pub int tc_expr_type_text(struct TypeCheck *self, int n, const char **out);
+pub int tc_expr_ctype_text(struct TypeCheck *self, int n, const char **out);
+pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr);
+pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibase, const char *fname);
+static int tc_expr_adtctor(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_addr(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_call(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_box(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_newobj(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_num(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_fnum(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_str(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_cast(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_sizeof(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_template_carrier(struct TypeCheck *self, int n);
+static int tc_format_value(struct TypeCheck *self, int n);
+static int tc_expr_into(struct TypeCheck *self, int n, char *out, int cap);
+static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int is_ptr);
+static int tc_expr_match(struct TypeCheck *self, int n, char *out, int cap);
+
+pub int tc_is_iface_type(struct TypeCheck *self, const char *type, char *tout, int tcap)
+    {
+        const char *t;
+        if (!tc_is_iface_type_text(self, type, &t)) return 0;
+        if (snprintf(tout, (size_t)tcap, "%s", t) >= tcap) return 0;
+        return 1;
+    }
+
+
+pub int tc_iface_ref_type(struct TypeCheck *self, const char *type, char *tout, int tcap, int *is_ptr)
+    {
+        const char *t;
+        if (!tc_iface_ref_type_text(self, type, &t, is_ptr)) return 0;
+        if (snprintf(tout, (size_t)tcap, "%s", t) >= tcap) return 0;
+        return 1;
+    }
+
+
+    /* `struct T_iface` -> T. */
+pub int tc_is_iface_type_text(struct TypeCheck *self, const char *type, const char **tout)
+    {
+        const char *base;
+        size_t n;
+        (void)self;
+
+        *tout = "";
+        if (!type) return 0;
+        base = type;
+        if (strncmp(base, "struct ", 7) != 0) return 0;
+        base += 7;
+        n = strlen(base);
+        if (n <= 6 || strcmp(base + n - 6, "_iface") != 0) return 0;
+        *tout = source::ct_intern_len(base, (int)(n - 6));
+        return *tout ? 1 : 0;
+    }
+
+
+    /* `struct X_iface` -> (X, 0); `struct X_iface *` -> (X, 1). */
+pub int tc_iface_ref_type_text(struct TypeCheck *self, const char *type, const char **tout, int *is_ptr)
+    {
+        const char *b;
+        size_t n;
+        (void)self;
+
+        *tout = "";
+        *is_ptr = 0;
+        if (!type || !type[0]) return 0;         /* no type derived: not an interface */
+        b = type;
+        n = strlen(b);
+        while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
+            if (b[n - 1] == '*') *is_ptr = 1;
+            n--;
+        }
+        while (n > 0 && b[n - 1] == ' ') n--;
+        b = source::ct_intern_len(b, (int)n);
+        if (!b) return 0;
+        return tc_is_iface_type_text(self, b, tout);
+    }
+
+
+    /* `struct S` / `S` / `struct S *` -> S (and whether it was a pointer). */
+pub int tc_concrete_struct_text(struct TypeCheck *self, const char *type, const char **sout, int *is_ptr)
+    {
+        const char *base;
+        const char *b;
+        size_t n;
+        (void)self;
+
+        *sout = "";
+        *is_ptr = 0;
+        if (!type) return 0;
+        b = type;
+        if (strncmp(b, "struct ", 7) == 0) b += 7;
+        while (*b == ' ') b++;
+        n = strlen(b);
+        while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
+            if (b[n - 1] == '*') *is_ptr = 1;
+            n--;
+        }
+        while (n > 0 && b[n - 1] == ' ') n--;
+        base = source::ct_intern_len(b, (int)n);
+        if (!base) return 0;
+        if (symbols::sym_adt_find_struct(self->sym, base) < 0) return 0;
+        *sout = base;
+        return 1;
+    }
+
+
+pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
+    {
+        int k;
+
+        k = (*ast::arena_node(self->arena, n)).kind;
+        /* LANG-32 S2 (D-035 D2.7 / D035-3b): a template literal is a
+           statement, so a marked carrier has no type. The predicate is a
+           helper, not a dispatch slice: `expr_type` still reads the kind once
+           and covers exactly the node kinds PH-87 sliced. */
+        if (tc_format_value(self, n)) {
+            if (snprintf(out, (size_t)cap, "%s", "struct String") >= cap) return -1;
+            return 0;
+        }
+        if (tc_template_carrier(self, n)) {
+            /* The carrier keeps the literal's line/column, so the statement-
+               only rule is reported at the template, not at the declaration.
+               REV F7: the same carrier can be asked for its type more than
+               once (a call argument is checked twice), and the parser's
+               end-of-unit walk asks again; `sflags` bit 16 records that the
+               value position was already refused, so exactly one D035-3b is
+               produced per carrier. */
+            if (((*ast::arena_node(self->arena, n)).sflags & 16) == 0) {
+                (*ast::arena_node(self->arena, n)).sflags |= 16;
+                diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, n)).line, (*ast::arena_node(self->arena, n)).num),
+                                         "a template print is a statement and does not produce a value",
+                                         symbols::sym_scope_of(self->sym)->path);
+            }
+            return tc_fail(self, "a template print is a statement and does not produce a value");
+        }
+        /* S10 (SH-126 B2): one subject (`k`), one dispatch. The old chain
+           re-spelled `k ==` sixteen times; the enum arms name the same kinds
+           the per-node helpers are named after. */
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_ADTCTOR() => { return tc_expr_adtctor(self, n, out, cap); }
+            NodeKind.NK_VAR() => { return tc_expr_var(self, n, out, cap); }
+            NodeKind.NK_INDEX() => { return tc_expr_index(self, n, out, cap); }
+            NodeKind.NK_ADDR() => { return tc_expr_addr(self, n, out, cap); }
+            NodeKind.NK_MCALL() => { return tc_expr_mcall(self, n, out, cap); }
+            NodeKind.NK_CALL() => { return tc_expr_call(self, n, out, cap); }
+            NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => { return tc_expr_member_or_arrow(self, n, out, cap); }
+            NodeKind.NK_BOX() => { return tc_expr_box(self, n, out, cap); }
+            NodeKind.NK_NEWOBJ() => { return tc_expr_newobj(self, n, out, cap); }
+            NodeKind.NK_NUM() => { return tc_expr_num(self, n, out, cap); }
+            NodeKind.NK_FNUM() => { return tc_expr_fnum(self, n, out, cap); }
+            NodeKind.NK_STR() => { return tc_expr_str(self, n, out, cap); }
+            NodeKind.NK_CAST() | NodeKind.NK_COMPOUND() | NodeKind.NK_VAARG() => { return tc_expr_cast(self, n, out, cap); }
+            NodeKind.NK_SIZEOF() | NodeKind.NK_OFFSETOF() => { return tc_expr_sizeof(self, n, out, cap); }
+            NodeKind.NK_INTO() | NodeKind.NK_INTO_SELF() => { return tc_expr_into(self, n, out, cap); }
+            NodeKind.NK_MATCH() => { return tc_expr_match(self, n, out, cap); }
+            _ => { return -1; }
+        }
+    }
+
+
+pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
+    {
+        int k;
+
+        k = (*ast::arena_node(self->arena, n)).kind;
+
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_UNUSED0() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_PROG() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_PP() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_FUNC() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_BLOCK() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_RET() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_EXPR() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_CALL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_NUM() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_STR() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_VAR() => {
+                int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, n)).text2);
+                int w;
+                if (vi < 0) return -1;
+                w = snprintf(out, (size_t)cap, "%s%s%s", symbols::sym_scope_var_at(self->sym, vi)->type,
+                             (strcmp((*ast::arena_node(self->arena, n)).text2, "self") == 0
+                              && strncmp(symbols::sym_scope_var_at(self->sym, vi)->type, "struct ", 7) == 0
+                              && !strchr(symbols::sym_scope_var_at(self->sym, vi)->type, '*')) ? " *" : "",
+                             symbols::sym_scope_var_at(self->sym, vi)->is_array ? "[]" : "");
+                if (w < 0 || w >= cap) return -1;
+                return 0;
+            
+            }
+            NodeKind.NK_BIN() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_DECL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ASSIGN() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_IF() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_WHILE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_FOR() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_UNARY() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_POST() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_PARAM() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_STRUCT() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_TYPEDEF() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_GLOBAL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_FIELD() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_MEMBER() => { return ctype_member(self, n, out, cap, 0); }
+            NodeKind.NK_ARROW() => { return ctype_member(self, n, out, cap, 1); }
+            NodeKind.NK_INDEX() => {
+                char *br, *close;
+                if (tc_expr_ctype(self, (*ast::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
+                br = strchr(out, '[');
+                if (br) {
+                    if (br[1] == ']') return 0;   /* a var's bare `[]` marker: the
+                        remaining dims are unknown, so the element stays an array */
+                    close = strchr(br, ']');
+                    if (close) memmove(br, close + 1, strlen(close + 1) + 1);
+                    return 0;
+                }
+                br = strrchr(out, '*');
+                if (!br) return -1;
+                memmove(br, br + 1, strlen(br + 1) + 1);
+                return 0;
+            
+            }
+            NodeKind.NK_ADDR() => {
+                int n2;
+                if (tc_expr_ctype(self, (*ast::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
+                n2 = (int)strlen(out);
+                if (n2 + 3 >= cap) return -1;
+                out[n2] = ' ';
+                out[n2 + 1] = '*';
+                out[n2 + 2] = 0;
+                return 0;
+            
+            }
+            NodeKind.NK_DEREF() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_METHOD() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_MCALL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_RAW() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_UNUSED32() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_IMPL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_BOX() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_CAST() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_SIZEOF() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_TERN() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_BREAK() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_CONT() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_DECLS() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_DELETE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_SWITCH() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_CASE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_DOWHILE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ENUM() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ENUMVAL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_OFFSETOF() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_UNION() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_LABEL() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_GOTO() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_COMPOUND() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_EMPTY() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_VAARG() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_FNUM() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_SASSERT() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_FIELDS() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_PRE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_RAW_TEXT() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_CLOSURE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_LOOP() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_INIT_RANGE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_FOREACH() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_INTO() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_INTO_SELF() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_INIT_BRACE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_INIT_ITEM() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_INIT_MBRACE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_UNUSED68() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_DEFER() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_DEFER_RUN() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_TRY() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_OPT() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_MATSEQ() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_SLICE_INDEX() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_SLICE_RANGE() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_SLICE_GET() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_NEWOBJ() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_MATCH() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ARM() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_BIND() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ADTCTOR() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ADTFIELD() => { return tc_expr_type(self, n, out, cap); }
+            NodeKind.NK_ADTMEM() => { return tc_expr_type(self, n, out, cap); }
+        }
+    }
+
+
+    /* S1a-0 C2p-3: the pool-text form of `expr_type`. */
+pub int tc_expr_type_text(struct TypeCheck *self, int n, const char **out)
+    {
+        char *buf;
+        const char *pooled;
+        int rc;
+        if (!out) return tc_fail(self, "internal: expr_type_text without an output");
+        *out = "";
+        buf = (char *)malloc(TEXT_LIMIT);
+        if (!buf) return tc_fail(self, "out of memory");
+        rc = tc_expr_type(self, n, buf, TEXT_LIMIT);
+        if (rc != 0) {
+            free(buf);
+            return rc;
+        }
+        pooled = source::ct_intern(buf);
+        free(buf);
+        if (!pooled) return tc_fail(self, "out of memory");
+        *out = pooled;
+        return 0;
+    }
+
+
+    /* S1a-0 C2p-3: the pool-text form of `expr_ctype`. */
+pub int tc_expr_ctype_text(struct TypeCheck *self, int n, const char **out)
+    {
+        char *buf;
+        const char *pooled;
+        int rc;
+        if (!out) return tc_fail(self, "internal: expr_ctype_text without an output");
+        *out = "";
+        buf = (char *)malloc(TEXT_LIMIT);
+        if (!buf) return tc_fail(self, "out of memory");
+        rc = tc_expr_ctype(self, n, buf, TEXT_LIMIT);
+        if (rc != 0) {
+            free(buf);
+            return rc;
+        }
+        pooled = source::ct_intern(buf);
+        free(buf);
+        if (!pooled) return tc_fail(self, "out of memory");
+        *out = pooled;
+        return 0;
+    }
+
+
+pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
+    {
+        const char *t;
+        const char *tname;
+        const char *sname;
+        const char *iname;
+        int is_ptr, si, u, bnode, found, i, mptr, ip, nk;
+        (void)self;
+
+        {
+            int st = symbols::sym_adt_find_trait(self->sym, trait);
+            if (st >= 0 && symbols::sym_adt_of(self->sym)->traits[st].is_static)
+                return tc_fail(self, "a static trait has no interface value");
+        }
+        nk = (*ast::arena_node(self->arena, n)).kind;
+        mptr = 0;
+        iname = "";
+        match ((NodeKind){ .tag = nk }) {
+            NodeKind.NK_BOX() => {
+                /* already an interface value; the trait must be the expected one.
+                   Bit 3 of aux marks the node as accepted by an interface context,
+                   which is what the emitter requires of a namespace-host value
+                   (SH-20). `b` stays a child slot: the emitter's hoist walk reads
+                   it as a node index. */
+                if (strcmp((*ast::arena_node(self->arena, n)).text, trait) != 0)
+                    return tc_fail(self, "interface type mismatch");
+                (*ast::arena_node(self->arena, n)).aux |= 8;
+                /* a pointer target takes its address */
+                if (!addr) return n;
+                bnode = tc_new_node(self, N_ADDR);
+                if (bnode < 0) return -1;
+                (*ast::arena_node(self->arena, bnode)).a = n;
+                return bnode;
+            
+            }
+            NodeKind.NK_VAR() => {
+                iname = (*ast::arena_node(self->arena, n)).text2;
+            }
+            NodeKind.NK_ADDR() => {
+                if ((*ast::arena_node(self->arena, (*ast::arena_node(self->arena, n)).a)).kind == N_VAR) {
+                    iname = (*ast::arena_node(self->arena, (*ast::arena_node(self->arena, n)).a)).text2;
+                    mptr = 1;
+                }
+            }
+            NodeKind.NK_UNUSED0() => { }
+            NodeKind.NK_PROG() => { }
+            NodeKind.NK_PP() => { }
+            NodeKind.NK_FUNC() => { }
+            NodeKind.NK_BLOCK() => { }
+            NodeKind.NK_RET() => { }
+            NodeKind.NK_EXPR() => { }
+            NodeKind.NK_CALL() => { }
+            NodeKind.NK_NUM() => { }
+            NodeKind.NK_STR() => { }
+            NodeKind.NK_BIN() => { }
+            NodeKind.NK_DECL() => { }
+            NodeKind.NK_ASSIGN() => { }
+            NodeKind.NK_IF() => { }
+            NodeKind.NK_WHILE() => { }
+            NodeKind.NK_FOR() => { }
+            NodeKind.NK_UNARY() => { }
+            NodeKind.NK_POST() => { }
+            NodeKind.NK_PARAM() => { }
+            NodeKind.NK_STRUCT() => { }
+            NodeKind.NK_TYPEDEF() => { }
+            NodeKind.NK_GLOBAL() => { }
+            NodeKind.NK_FIELD() => { }
+            NodeKind.NK_MEMBER() => { }
+            NodeKind.NK_ARROW() => { }
+            NodeKind.NK_INDEX() => { }
+            NodeKind.NK_DEREF() => { }
+            NodeKind.NK_METHOD() => { }
+            NodeKind.NK_MCALL() => { }
+            NodeKind.NK_RAW() => { }
+            NodeKind.NK_UNUSED32() => { }
+            NodeKind.NK_IMPL() => { }
+            NodeKind.NK_CAST() => { }
+            NodeKind.NK_SIZEOF() => { }
+            NodeKind.NK_TERN() => { }
+            NodeKind.NK_BREAK() => { }
+            NodeKind.NK_CONT() => { }
+            NodeKind.NK_DECLS() => { }
+            NodeKind.NK_DELETE() => { }
+            NodeKind.NK_SWITCH() => { }
+            NodeKind.NK_CASE() => { }
+            NodeKind.NK_DOWHILE() => { }
+            NodeKind.NK_ENUM() => { }
+            NodeKind.NK_ENUMVAL() => { }
+            NodeKind.NK_OFFSETOF() => { }
+            NodeKind.NK_UNION() => { }
+            NodeKind.NK_LABEL() => { }
+            NodeKind.NK_GOTO() => { }
+            NodeKind.NK_COMPOUND() => { }
+            NodeKind.NK_EMPTY() => { }
+            NodeKind.NK_VAARG() => { }
+            NodeKind.NK_FNUM() => { }
+            NodeKind.NK_SASSERT() => { }
+            NodeKind.NK_FIELDS() => { }
+            NodeKind.NK_PRE() => { }
+            NodeKind.NK_RAW_TEXT() => { }
+            NodeKind.NK_CLOSURE() => { }
+            NodeKind.NK_LOOP() => { }
+            NodeKind.NK_INIT_RANGE() => { }
+            NodeKind.NK_FOREACH() => { }
+            NodeKind.NK_INTO() => { }
+            NodeKind.NK_INTO_SELF() => { }
+            NodeKind.NK_INIT_BRACE() => { }
+            NodeKind.NK_INIT_ITEM() => { }
+            NodeKind.NK_INIT_MBRACE() => { }
+            NodeKind.NK_UNUSED68() => { }
+            NodeKind.NK_DEFER() => { }
+            NodeKind.NK_DEFER_RUN() => { }
+            NodeKind.NK_TRY() => { }
+            NodeKind.NK_OPT() => { }
+            NodeKind.NK_MATSEQ() => { }
+            NodeKind.NK_SLICE_INDEX() => { }
+            NodeKind.NK_SLICE_RANGE() => { }
+            NodeKind.NK_SLICE_GET() => { }
+            NodeKind.NK_NEWOBJ() => { }
+            NodeKind.NK_MATCH() => { }
+            NodeKind.NK_ARM() => { }
+            NodeKind.NK_BIND() => { }
+            NodeKind.NK_ADTCTOR() => { }
+            NodeKind.NK_ADTFIELD() => { }
+            NodeKind.NK_ADTMEM() => { }
+        }
+        if (iname[0]) {
+            for (i = 0; i < (*self->nmaps); i++)
+                if (!(*self->maps)[i].is_binding
+                    && strcmp((*self->maps)[i].inst, iname) == 0
+                    && strcmp((*self->maps)[i].trait, trait) == 0) {
+                    bnode = tc_new_node(self, N_BOX);
+                    if (bnode < 0) return -1;
+                    (*ast::arena_node(self->arena, bnode)).a = n;
+                    (*ast::arena_node(self->arena, bnode)).aux = mptr + (addr ? 2 : 0);
+                    (*ast::arena_node(self->arena, bnode)).text = source::ct_intern(trait);
+                    if (!(*ast::arena_node(self->arena, bnode)).text) return tc_fail(self, "out of memory");
+                    /* the map's instance-level vtable is named from the
+                       instance's C spelling, which carries its namespace */
+                    (*ast::arena_node(self->arena, bnode)).text2 = source::ct_intern((*self->maps)[i].cname);
+                    if (!(*ast::arena_node(self->arena, bnode)).text2) return tc_fail(self, "out of memory");
+                    return bnode;
+                }
+        }
+        if (tc_expr_type_text(self, n, &t) != 0)
+            return tc_fail(self, "cannot infer the type to box");
+        ip = 0;
+        if (tc_iface_ref_type_text(self, t, &tname, &ip)) {
+            if (strcmp(tname, trait) == 0) {
+                if (ip == addr) return n;
+                /* an array of interface values decays to a pointer */
+                if (!ip && addr) {
+                    match ((NodeKind){ .tag = nk }) {
+                        NodeKind.NK_VAR() => {
+                            int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, n)).text2);
+                            if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->is_array) return n;
+                        }
+                        NodeKind.NK_UNUSED0() => { }
+                        NodeKind.NK_PROG() => { }
+                        NodeKind.NK_PP() => { }
+                        NodeKind.NK_FUNC() => { }
+                        NodeKind.NK_BLOCK() => { }
+                        NodeKind.NK_RET() => { }
+                        NodeKind.NK_EXPR() => { }
+                        NodeKind.NK_CALL() => { }
+                        NodeKind.NK_NUM() => { }
+                        NodeKind.NK_STR() => { }
+                        NodeKind.NK_BIN() => { }
+                        NodeKind.NK_DECL() => { }
+                        NodeKind.NK_ASSIGN() => { }
+                        NodeKind.NK_IF() => { }
+                        NodeKind.NK_WHILE() => { }
+                        NodeKind.NK_FOR() => { }
+                        NodeKind.NK_UNARY() => { }
+                        NodeKind.NK_POST() => { }
+                        NodeKind.NK_PARAM() => { }
+                        NodeKind.NK_STRUCT() => { }
+                        NodeKind.NK_TYPEDEF() => { }
+                        NodeKind.NK_GLOBAL() => { }
+                        NodeKind.NK_FIELD() => { }
+                        NodeKind.NK_MEMBER() => { }
+                        NodeKind.NK_ARROW() => { }
+                        NodeKind.NK_INDEX() => { }
+                        NodeKind.NK_ADDR() => { }
+                        NodeKind.NK_DEREF() => { }
+                        NodeKind.NK_METHOD() => { }
+                        NodeKind.NK_MCALL() => { }
+                        NodeKind.NK_RAW() => { }
+                        NodeKind.NK_UNUSED32() => { }
+                        NodeKind.NK_IMPL() => { }
+                        NodeKind.NK_BOX() => { }
+                        NodeKind.NK_CAST() => { }
+                        NodeKind.NK_SIZEOF() => { }
+                        NodeKind.NK_TERN() => { }
+                        NodeKind.NK_BREAK() => { }
+                        NodeKind.NK_CONT() => { }
+                        NodeKind.NK_DECLS() => { }
+                        NodeKind.NK_DELETE() => { }
+                        NodeKind.NK_SWITCH() => { }
+                        NodeKind.NK_CASE() => { }
+                        NodeKind.NK_DOWHILE() => { }
+                        NodeKind.NK_ENUM() => { }
+                        NodeKind.NK_ENUMVAL() => { }
+                        NodeKind.NK_OFFSETOF() => { }
+                        NodeKind.NK_UNION() => { }
+                        NodeKind.NK_LABEL() => { }
+                        NodeKind.NK_GOTO() => { }
+                        NodeKind.NK_COMPOUND() => { }
+                        NodeKind.NK_EMPTY() => { }
+                        NodeKind.NK_VAARG() => { }
+                        NodeKind.NK_FNUM() => { }
+                        NodeKind.NK_SASSERT() => { }
+                        NodeKind.NK_FIELDS() => { }
+                        NodeKind.NK_PRE() => { }
+                        NodeKind.NK_RAW_TEXT() => { }
+                        NodeKind.NK_CLOSURE() => { }
+                        NodeKind.NK_LOOP() => { }
+                        NodeKind.NK_INIT_RANGE() => { }
+                        NodeKind.NK_FOREACH() => { }
+                        NodeKind.NK_INTO() => { }
+                        NodeKind.NK_INTO_SELF() => { }
+                        NodeKind.NK_INIT_BRACE() => { }
+                        NodeKind.NK_INIT_ITEM() => { }
+                        NodeKind.NK_INIT_MBRACE() => { }
+                        NodeKind.NK_UNUSED68() => { }
+                        NodeKind.NK_DEFER() => { }
+                        NodeKind.NK_DEFER_RUN() => { }
+                        NodeKind.NK_TRY() => { }
+                        NodeKind.NK_OPT() => { }
+                        NodeKind.NK_MATSEQ() => { }
+                        NodeKind.NK_SLICE_INDEX() => { }
+                        NodeKind.NK_SLICE_RANGE() => { }
+                        NodeKind.NK_SLICE_GET() => { }
+                        NodeKind.NK_NEWOBJ() => { }
+                        NodeKind.NK_MATCH() => { }
+                        NodeKind.NK_ARM() => { }
+                        NodeKind.NK_BIND() => { }
+                        NodeKind.NK_ADTCTOR() => { }
+                        NodeKind.NK_ADTFIELD() => { }
+                        NodeKind.NK_ADTMEM() => { }
+                    }
+                }
+            }
+            return tc_fail(self, "interface type mismatch");
+        }
+        /* S1a-0 C2p-3: derive the concrete struct name as a pool text, not a
+           160-byte row, so a 2000-byte struct name can be boxed. */
+        {
+            const char *base = t;
+            size_t bn;
+            if (strncmp(base, "struct ", 7) == 0) base += 7;
+            while (*base == ' ') base++;
+            bn = strlen(base);
+            is_ptr = 0;
+            while (bn > 0 && (base[bn - 1] == ' ' || base[bn - 1] == '*')) {
+                if (base[bn - 1] == '*') is_ptr = 1;
+                bn--;
+            }
+            sname = source::ct_intern_len(base, (int)bn);
+            if (!sname) return tc_fail(self, "out of memory");
+        }
+        if (symbols::sym_adt_find_struct(self->sym, sname) < 0)
+            return tc_fail(self, "cannot box this expression");
+        si = symbols::sym_adt_find_struct(self->sym, sname);
+        if (si < 0) return tc_fail(self, "cannot box an unknown struct");
+        found = 0;
+        for (u = 0; u < symbols::sym_adt_struct_at(self->sym, si)->nuse; u++)
+            if (strcmp(symbols::sym_adt_struct_at(self->sym, si)->use[u], trait) == 0) found = 1;
+        if (!found) return tc_fail(self, "the struct does not use this trait");
+        /* A non-pointer interface box takes the operand's address. Only an addressable
+           operand may be boxed; a struct-valued call is an rvalue, and
+           `(void *)&mk()` is invalid C. Reject it here instead of emitting C
+           the backend cannot compile. */
+        if (!is_ptr) {
+            match ((NodeKind){ .tag = nk }) {
+                NodeKind.NK_VAR() => { }
+                NodeKind.NK_MEMBER() => { }
+                NodeKind.NK_ARROW() => { }
+                NodeKind.NK_INDEX() => { }
+                NodeKind.NK_DEREF() => { }
+                NodeKind.NK_UNUSED0() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_PROG() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_PP() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_FUNC() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_BLOCK() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_RET() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_EXPR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_CALL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_NUM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_STR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_BIN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_DECL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ASSIGN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_IF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_WHILE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_FOR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_UNARY() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_POST() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_PARAM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_STRUCT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_TYPEDEF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_GLOBAL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_FIELD() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ADDR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_METHOD() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_MCALL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_RAW() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_UNUSED32() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_IMPL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_BOX() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_CAST() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_SIZEOF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_TERN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_BREAK() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_CONT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_DECLS() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_DELETE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_SWITCH() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_CASE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_DOWHILE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ENUM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ENUMVAL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_OFFSETOF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_UNION() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_LABEL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_GOTO() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_COMPOUND() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_EMPTY() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_VAARG() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_FNUM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_SASSERT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_FIELDS() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_PRE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_RAW_TEXT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_CLOSURE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_LOOP() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_INIT_RANGE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_FOREACH() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_INTO() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_INTO_SELF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_INIT_BRACE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_INIT_ITEM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_INIT_MBRACE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_UNUSED68() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_DEFER() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_DEFER_RUN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_TRY() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_OPT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_MATSEQ() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_SLICE_INDEX() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_SLICE_RANGE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_SLICE_GET() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_NEWOBJ() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_MATCH() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ARM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_BIND() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ADTCTOR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ADTFIELD() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+                NodeKind.NK_ADTMEM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
+            }
+        }
+        bnode = tc_new_node(self, N_BOX);
+        if (bnode < 0) return -1;
+        (*ast::arena_node(self->arena, bnode)).a = n;
+        (*ast::arena_node(self->arena, bnode)).aux = is_ptr + (addr ? 2 : 0);
+        (*ast::arena_node(self->arena, bnode)).text = source::ct_intern(trait);
+        if (!(*ast::arena_node(self->arena, bnode)).text) return tc_fail(self, "out of memory");
+        (*ast::arena_node(self->arena, bnode)).text2 = source::ct_intern(sname);
+        if (!(*ast::arena_node(self->arena, bnode)).text2) return tc_fail(self, "out of memory");
+        return bnode;
+    }
+
+
+pub const char *tc_inst_method_ret_text(struct TypeCheck *self, const char *ibase, const char *fname)
+    {
+        const char *base;
+        const char *ret;
+        int m, inst, ti, tn, ii, nimpls, k, ni, j;
+        struct StructImpl *im;
+        struct StructInst *ins;
+        struct StructTmpl *tp;
+
+        if (strncmp(ibase, "struct ", 7) != 0) return (const char *)0;
+        base = ibase + 7;
+        inst = symbols::ct_inst_find(base);
+        if (inst < 0) {
+            int ni2, mi2;
+            for (ni2 = 0; ni2 < ast::arena_nnode(self->arena); ni2++) {
+                if ((*ast::arena_node(self->arena, ni2)).kind != N_IMPL) continue;
+                if ((*ast::arena_node(self->arena, ni2)).text2[0]) continue;
+                if ((*ast::arena_node(self->arena, ni2)).aux == -1) continue;
+                if (strcmp((*ast::arena_node(self->arena, ni2)).text, ibase) != 0) continue;
+                for (mi2 = (*ast::arena_node(self->arena, ni2)).a; mi2 >= 0;
+                     mi2 = (*ast::arena_node(self->arena, mi2)).next)
+                    if (strcmp((*ast::arena_node(self->arena, mi2)).text2, fname) == 0) break;
+                if (mi2 < 0) continue;
+                if (!(*ast::arena_node(self->arena, mi2)).text[0]) return (const char *)0;
+                ret = (*ast::arena_node(self->arena, mi2)).text;
+                if (strcmp(ret, "void") == 0) return (const char *)0;
+                if (!strchr(ret, ' ') && !strchr(ret, '*')
+                    && symbols::sym_adt_find_struct(self->sym, ret) >= 0)
+                    return source::ct_internf("struct %s", ret);
+                return ret;
+            }
+            return (const char *)0;
+        }
+        m = -1;
+        im = symbols::ct_impls(&nimpls);
+        for (ii = 0; im && ii < nimpls && m < 0; ii++) {
+            if (im[ii].use[0]) continue;
+            if (!symbols::ct_impl_matches(ii, inst)) continue;
+            for (ni = (*ast::arena_node(self->arena, im[ii].node)).a; ni >= 0;
+                 ni = (*ast::arena_node(self->arena, ni)).next)
+                if (strcmp((*ast::arena_node(self->arena, ni)).text2, fname) == 0) {
+                    m = ni;
+                    break;
+                }
+        }
+        if (m < 0 || !(*ast::arena_node(self->arena, m)).text[0]) return (const char *)0;
+        ret = (*ast::arena_node(self->arena, m)).text;
+        ins = symbols::ct_insts(&k);
+        ti = ins[inst].tmpl_row;
+        tp = symbols::ct_tmpls(&tn);
+        if (ti >= 0 && tp) {
+            for (j = 0; j < tp[ti].ntparams; j++) {
+                if (j >= ins[inst].nargs) break;
+                if (!tp[ti].tparam[j] || !ins[inst].ctype[j]) continue;
+                ret = symbols::ct_generic_subst_text(ret, tp[ti].tparam[j],
+                                                           ins[inst].ctype[j]);
+                if (!ret) return (const char *)0;
+            }
+        }
+        if (strcmp(ret, "void") == 0) return (const char *)0;
+        return ret;
+    }
+
+
+/* Phase 84: an ADT constructor answers the ADT's C struct spelling. */
+/* PH-87 S87b slice: `AdtCtor` (one node kind). */
+static int tc_expr_adtctor(struct TypeCheck *self, int n, char *out, int cap)
+{
+            if (snprintf(out, (size_t)cap, "struct %s", (*ast::arena_node(self->arena, n)).text) >= cap)
+                return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Var` (one node kind). */
+static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap)
+{
+    int i;
+            const char *why;
+            symbols::sym_scope_of(self->sym)->errmsg = "";
+            i = symbols::sym_scope_var_type(self->sym, (*ast::arena_node(self->arena, n)).text2, out, cap);
+            if (i < 0) {
+                why = symbols::sym_scope_last_error(self->sym);
+                if (why[0]) return tc_fail(self, why);
+                return -1;
+            }
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Index` (one node kind). */
+static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap)
+{
+            /* a[i] is the pointee: a pointer's star drops, while an array's
+               declared type has none to drop -- unless it is an array *of*
+               pointers, which `is_array` keeps intact */
+            size_t ln;
+            if (tc_expr_type(self, (*ast::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
+            if ((*ast::arena_node(self->arena, n)).a >= 0 && (*ast::arena_node(self->arena, (*ast::arena_node(self->arena, n)).a)).kind == N_VAR) {
+                int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, (*ast::arena_node(self->arena, n)).a)).text2);
+                if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->is_array) return 0;
+            }
+            ln = strlen(out);
+            while (ln > 0 && out[ln - 1] == ' ') ln--;
+            if (ln > 0 && out[ln - 1] == '*') {
+                ln--;
+                while (ln > 0 && out[ln - 1] == ' ') ln--;
+                out[ln] = 0;
+            }
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Addr` (one node kind). */
+static int tc_expr_addr(struct TypeCheck *self, int n, char *out, int cap)
+{
+            if (tc_expr_type(self, (*ast::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
+            if (strlen(out) + 2 >= (size_t)cap) return -1;
+            strcat(out, " *");
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Mcall` (one node kind). */
+static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
+{
+            /* A static mapping call: the return type comes from the trait's
+               method signature. `aux == 5` names the trait directly; `aux == 6`
+               is a type host and the receiver's static type finds it. */
+            if ((*ast::arena_node(self->arena, n)).aux == 5) {
+                int ti = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text);
+                int mi;
+                if (ti < 0) return -1;
+                for (mi = 0; mi < symbols::sym_adt_of(self->sym)->traits[ti].nm; mi++)
+                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name,
+                               (*ast::arena_node(self->arena, n)).text2) == 0) {
+                        if (snprintf(out, (size_t)cap, "%s",
+                                     symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
+                        return 0;
+                    }
+                return -1;
+            }
+            if ((*ast::arena_node(self->arena, n)).aux == 12) {
+                /* LANG-29 S4 / B4: a `map binding` conversion answers its
+                   declared target. */
+                if (!(*ast::arena_node(self->arena, n)).text4[0]) return -1;
+                if (snprintf(out, (size_t)cap, "%s",
+                             (*ast::arena_node(self->arena, n)).text4) >= cap) return -1;
+                return 0;
+            }
+            if ((*ast::arena_node(self->arena, n)).aux == 6) {
+                const char *rt;
+                const char *rk;
+                const char *tk;
+                int i, j;
+                rt = (*ast::arena_node(self->arena, n)).text;
+                if (!rt || !rt[0]) return -1;
+                rk = type_key_text(rt);
+                if (!rk) return -1;
+                for (i = 0; i < (*self->nmaps); i++) {
+                    if ((*self->maps)[i].is_binding) continue;
+                    if (!(*self->maps)[i].is_static || !(*self->maps)[i].type_host) continue;
+                    if ((*ast::arena_node(self->arena, n)).text3[0]
+                        && strcmp((*self->maps)[i].trait, (*ast::arena_node(self->arena, n)).text3) != 0)
+                        continue;
+                    tk = type_key_text((*self->maps)[i].host_type);
+                    if (!tk) return -1;
+                    if (strcmp(tk, rk) != 0) continue;
+                    for (j = 0; j < (*self->maps)[i].nb; j++)
+                        if (strcmp((*self->maps)[i].b[j].method, (*ast::arena_node(self->arena, n)).text2) == 0) {
+                            /* D-036 D4.6: an unqualified call takes its return
+                               type from the authoritative binding, never from
+                               one the built-in layer shadows; a qualified call
+                               names its trait in `text3` and still reads it
+                               (D4.4). */
+                            if (!(*ast::arena_node(self->arena, n)).text3[0]
+                                && (*self->maps)[i].b[j].shadowed) break;
+                            if (snprintf(out, (size_t)cap, "%s",
+                                         symbols::sym_adt_of(self->sym)->traits[(*self->maps)[i].b[j].ti]
+                                             .m[(*self->maps)[i].b[j].mi].ret) >= cap) return -1;
+                            return 0;
+                        }
+                }
+                return -1;
+            }
+            /* SH-72: a call through an interface value's vtable (aux 3/4)
+               returns what the receiver trait's signature says, the same way
+               the static mapping branch above reads it. Without this branch a
+               call such as `HttpResponse res = req.send();` had no static type
+               and the boxing decision reported `cannot infer the type to box`
+               even though both sides name the same interface. */
+            if ((*ast::arena_node(self->arena, n)).aux == 3 || (*ast::arena_node(self->arena, n)).aux == 4) {
+                int ti = symbols::sym_adt_find_trait(self->sym, (*ast::arena_node(self->arena, n)).text);
+                int mi;
+                if (ti < 0) return -1;
+                for (mi = 0; mi < symbols::sym_adt_of(self->sym)->traits[ti].nm; mi++)
+                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name,
+                               (*ast::arena_node(self->arena, n)).text2) == 0) {
+                        if (snprintf(out, (size_t)cap, "%s",
+                                     symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
+                        return 0;
+                    }
+                return -1;
+            }
+            /* Phase 31: an inherent method of an instantiated struct (aux 9/10).
+               The template's type parameters are bound to the instance's C
+               arguments so an interface element read types correctly. */
+            if ((*ast::arena_node(self->arena, n)).aux == 9 || (*ast::arena_node(self->arena, n)).aux == 10) {
+                {
+                    const char *mret = tc_inst_method_ret_text(self, 
+                        (*ast::arena_node(self->arena, n)).text, (*ast::arena_node(self->arena, n)).text2);
+                    if (!mret) return -1;
+                    if (snprintf(out, (size_t)cap, "%s", mret) >= cap) return -1;
+                    return 0;
+                }
+            }
+            return -1;
+}
+
+
+/* PH-87 S87b slice: `Call` (one node kind). */
+static int tc_expr_call(struct TypeCheck *self, int n, char *out, int cap)
+{
+    int i;
+            i = symbols::sym_fn_find(self->sym, (*ast::arena_node(self->arena, n)).text2);
+            if (i < 0) return -1;
+            if (snprintf(out, (size_t)cap, "%s", symbols::sym_fn_at(self->sym, i)->ret) >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Member), (N_ARROW` (one node kind). */
+static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int cap)
+{
+            const char *rt = "";
+            const char *sname;
+            int is_ptr, si, fi;
+            if (tc_expr_type_text(self, (*ast::arena_node(self->arena, n)).a, &rt) != 0) return -1;
+            is_ptr = ((*ast::arena_node(self->arena, n)).kind == N_ARROW);
+            if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
+            si = symbols::sym_adt_find_struct(self->sym, sname);
+            if (si < 0) return -1;
+            for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+                if (strcmp(symbols::sym_adt_struct_field_at(self->sym, si, fi)->name, (*ast::arena_node(self->arena, n)).text2) == 0) {
+                    /* an array field decays to a pointer to its element, the
+                       same way an array variable does at the call site -- but
+                       only a one-dimensional array has a single element type
+                       to name. `char names[2][8]` decays to `char (*)[8]`,
+                       which no host spells, so it stays unknown instead of
+                       silently becoming `char *`. */
+                    const char *dims = symbols::sym_adt_struct_field_at(self->sym, si, fi)->dims;
+                    int nb = 0;
+                    const char *dp;
+                    for (dp = dims; *dp; dp++)
+                        if (*dp == '[') nb++;
+                    if (nb > 1) return -1;
+                    if (snprintf(out, (size_t)cap, "%s%s",
+                                 symbols::sym_adt_struct_field_at(self->sym, si, fi)->type,
+                                 nb == 1 ? " *" : "") >= cap)
+                        return -1;
+                    return 0;
+                }
+            return -1;
+}
+
+
+/* PH-87 S87b slice: `Box` (one node kind). */
+static int tc_expr_box(struct TypeCheck *self, int n, char *out, int cap)
+{
+            if (snprintf(out, (size_t)cap, "struct %s_iface%s", (*ast::arena_node(self->arena, n)).text,
+                         ((*ast::arena_node(self->arena, n)).aux & 2) ? " *" : "") >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `NewObj` (one node kind). */
+static int tc_expr_newobj(struct TypeCheck *self, int n, char *out, int cap)
+{
+            if (snprintf(out, (size_t)cap, "%s", (*ast::arena_node(self->arena, n)).text3) >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Num` (one node kind). */
+static int tc_expr_num(struct TypeCheck *self, int n, char *out, int cap)
+{
+            /* `text` holds the normalised suffix; the type host that claims a
+               literal has to be the one matching that suffix, not always `int` */
+            const char *sfx = (*ast::arena_node(self->arena, n)).text;
+            const char *t = "int";
+            if (strcmp(sfx, "U") == 0) t = "unsigned";
+            else if (strcmp(sfx, "L") == 0) t = "long";
+            else if (strcmp(sfx, "UL") == 0 || strcmp(sfx, "LU") == 0) t = "unsigned long";
+            else if (strcmp(sfx, "LL") == 0) t = "long long";
+            else if (strcmp(sfx, "ULL") == 0 || strcmp(sfx, "LLU") == 0) t = "unsigned long long";
+            if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `FNum` (one node kind). */
+static int tc_expr_fnum(struct TypeCheck *self, int n, char *out, int cap)
+{
+            size_t ln = strlen((*ast::arena_node(self->arena, n)).text);
+            const char *t = "double";
+            if (ln > 0 && ((*ast::arena_node(self->arena, n)).text[ln - 1] == 'f'
+                           || (*ast::arena_node(self->arena, n)).text[ln - 1] == 'F')) t = "float";
+            else if (ln > 0 && ((*ast::arena_node(self->arena, n)).text[ln - 1] == 'l'
+                                || (*ast::arena_node(self->arena, n)).text[ln - 1] == 'L')) t = "long double";
+            if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Str` (one node kind). */
+static int tc_expr_str(struct TypeCheck *self, int n, char *out, int cap)
+{
+            /* a C string literal is `char[N]` in an object context and `char *`
+               in a value context; a character literal is an `int`. PH-80: a
+               literal already bound to String/Str keeps that type. */
+            const char *t;
+            if ((*ast::arena_node(self->arena, n)).aux == 1) t = "String";
+            else if ((*ast::arena_node(self->arena, n)).aux == 2) t = "Str";
+            else t = ast::arena_str_at(self->arena, (int)(*ast::arena_node(self->arena, n)).num)[0] == '\''
+                     ? "int" : "char *";
+            if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Cast` (one node kind). */
+static int tc_expr_cast(struct TypeCheck *self, int n, char *out, int cap)
+{
+            /* a compound literal has the type it names, and `va_arg` yields the
+               type it asks for, so the rest of the inference is unchanged */
+            if (snprintf(out, (size_t)cap, "%s", (*ast::arena_node(self->arena, n)).text) >= cap) return -1;
+            return 0;
+}
+
+
+/* PH-87 S87b slice: `Sizeof` (one node kind). */
+static int tc_expr_sizeof(struct TypeCheck *self, int n, char *out, int cap)
+{
+    (void)self;
+    (void)n;
+            /* the corpus treats `sizeof` as `int`; `offsetof` is the same kind
+               of integral value, so it shares the answer */
+            if (snprintf(out, (size_t)cap, "%s", "int") >= cap) return -1;
+            return 0;
+}
+
+
+static int tc_template_carrier(struct TypeCheck *self, int n)
+{
+    if (n < 0 || (*ast::arena_node(self->arena, n)).kind != N_BLOCK) return 0;
+    if (!(*ast::arena_node(self->arena, n)).text4) return 0;
+    return strcmp((*ast::arena_node(self->arena, n)).text4, "_ct_template_print") == 0;
+}
+
+
+static int tc_format_value(struct TypeCheck *self, int n)
+{
+    if (n < 0 || (*ast::arena_node(self->arena, n)).kind != N_BLOCK) return 0;
+    if (!(*ast::arena_node(self->arena, n)).text4) return 0;
+    return strcmp((*ast::arena_node(self->arena, n)).text4, "_ct_template_format") == 0;
+}
+
+
+/* PH-87 S87b slice: `Into` (one node kind). */
+static int tc_expr_into(struct TypeCheck *self, int n, char *out, int cap)
+{
+            if ((*ast::arena_node(self->arena, n)).text[0] == 0) return -1;
+            if (snprintf(out, (size_t)cap, "%s", (*ast::arena_node(self->arena, n)).text) >= cap)
+                return -1;
+            return 0;
+}
+
+
+
+static int ctype_member(struct TypeCheck *self, int n, char *out, int cap, int is_ptr)
+{
+    const char *rt = "";
+    const char *sname;
+    int si, fi, w;
+
+    if (tc_expr_type_text(self, (*ast::arena_node(self->arena, n)).a, &rt) != 0) return -1;
+    if (!tc_concrete_struct_text(self, rt, &sname, &is_ptr)) return -1;
+    si = symbols::sym_adt_find_struct(self->sym, sname);
+    if (si < 0) return -1;
+    for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+        if (strcmp(symbols::sym_adt_struct_field_at(self->sym, si, fi)->name,
+                   (*ast::arena_node(self->arena, n)).text2) == 0) {
+            w = snprintf(out, (size_t)cap, "%s%s",
+                         symbols::sym_adt_struct_field_at(self->sym, si, fi)->type,
+                         symbols::sym_adt_struct_field_at(self->sym, si, fi)->dims);
+            if (w < 0 || w >= cap) return -1;
+            return 0;
+        }
+    return -1;
+}
+
+
+static int tc_expr_match(struct TypeCheck *self, int n, char *out, int cap)
+{
+    if (((*ast::arena_node(self->arena, n)).sflags & 8) == 0) return -1;
+    if (!(*ast::arena_node(self->arena, n)).text2[0]) return -1;
+    if (snprintf(out, (size_t)cap, "%s", (*ast::arena_node(self->arena, n)).text2) >= cap) return -1;
+    return 0;
+}
+
+

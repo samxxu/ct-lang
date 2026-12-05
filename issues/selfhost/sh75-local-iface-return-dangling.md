@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast codegen / 装箱） |
 | 严重度 | **High / P0**（静默 UB：`ct`、`cc`、运行全部 rc=0，读到的值是错的） |
 | 锚点 | `v0.44.1`（`fb55985c` 之后复核，2026-11-15） |
-| 文件 | [Stmt.h.ct:2070-2092](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L2070-L2092)、[Emitter.h.ct:3707-3740](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3707-L3740)、[Emitter.h.ct:4818-4827](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4818-L4827) |
+| 文件 | [Stmt.h.ct:2070-2092](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2070-L2092)、[Emitter.h.ct:3707-3740](../../selfhost/ct-ast/emit/Emitter.h.ct#L3707-L3740)、[Emitter.h.ct:4818-4827](../../selfhost/ct-ast/emit/Emitter.h.ct#L4818-L4827) |
 | 状态 | verified |
 | 处置证据 | **fixed**（`b5797cbf`，2026-11-15；回归 `test/ast/239_local_iface_return` + ASAN UAR 用例） |
 
@@ -66,16 +66,16 @@ exit 134
 ## 根因
 
 `maybe_box` 对局部 struct 值给出 `aux` bit0 = 0，N_BOX 发射 `&<operand>`
-（[Emitter.h.ct:4818-4827](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4818-L4827)）。
+（[Emitter.h.ct:4818-4827](../../selfhost/ct-ast/emit/Emitter.h.ct#L4818-L4827)）。
 SH-74 只把 impl 的 `self` 归到指针一侧；其他局部值仍取地址。
 
 ## 修复
 
-1. 解析 `return` 时（[Stmt.h.ct:2070-2092](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L2070-L2092)），
+1. 解析 `return` 时（[Stmt.h.ct:2070-2092](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2070-L2092)），
    在局部变量的符号行还在作用域里时，把「返回块作用域 struct 的对象装箱」
    标到 N_BOX 的 `aux` bit3（值 8）。`self` 排除（它已是指针，走 SH-74 的
    `(void *)_self`）；`static` 局部、参数、文件作用域全局都不标。
-2. 发射 `return` 时（[Emitter.h.ct:3707-3740](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3707-L3740)）
+2. 发射 `return` 时（[Emitter.h.ct:3707-3740](../../selfhost/ct-ast/emit/Emitter.h.ct#L3707-L3740)）
    对这个标记发：
 
 ```c

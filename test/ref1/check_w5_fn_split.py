@@ -3,8 +3,8 @@
 
 R5-1 (roadmap §3 W5) splits the two giants that used to be single bodies:
 
-  * `lw_expr_body`  (backend/lir/LowerExpr.h.ct)
-  * `em_expr_mcall` (now in backend/emit/EmitWriters.h.ct after R5-2)
+  * `lw_expr_body`  (lir/LowerExpr.h.ct)
+  * `em_expr_mcall` (now in emit/EmitWriters.h.ct after R5-2)
 
 The W5 ceiling is 250 lines (roadmap §2.2). The split's extracted pieces keep
 a task prefix so a "split" that leaves a 500-line helper is still red:
@@ -20,8 +20,8 @@ import sys
 
 CAP = 250
 TARGETS = {
-    "lw_expr_body": ("backend/lir/LowerExpr.h.ct", "lw_eb_"),
-    "em_expr_mcall": ("backend/emit/EmitWriters.h.ct", "em_mc_"),
+    "lw_expr_body": ("lir/LowerExpr.h.ct", "lw_eb_"),
+    "em_expr_mcall": ("emit/EmitWriters.h.ct", "em_mc_"),
 }
 
 

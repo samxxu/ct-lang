@@ -4,7 +4,7 @@
 | --- | --- |
 | 严重度 | **P1（High）** |
 | 锚点 | `v0.26.2` / `5b43fac` |
-| 文件 | [Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3258-L3275) |
+| 文件 | [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L3258-L3275) |
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-09 评审复核，`v0.26.3` / `02999c4`：四类值位置全部硬错且有红/绿对照，守卫落在 `T_ID` 共同入口且未误伤同名全局/宏/标签；见「评审复核」） |
 
@@ -55,7 +55,7 @@ cc=1
 
 ## 根因
 
-[Expr.h.ct L3258-L3275](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3258-L3275)：
+[Expr.h.ct L3258-L3275](../../selfhost/ct-ast/grammar/Expr.h.ct#L3258-L3275)：
 
 ```c
 /* CT has no preprocessor: an ALL_CAPS name is a macro constant ... */
@@ -137,8 +137,8 @@ leak4 exit=0  ->  13:    return h(T);
 
 **2. 守卫落点：`T_ID` 共同入口，位于六条出口之前**
 
-[Expr.h.ct:2927](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2927) 进入 `T_ID` 分支 → `lex_next()` →
-[L2934-L2953](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2934-L2953) 守卫 → 之后才是泛型实例、
+[Expr.h.ct:2927](../../selfhost/ct-ast/grammar/Expr.h.ct#L2927) 进入 `T_ID` 分支 → `lex_next()` →
+[L2934-L2953](../../selfhost/ct-ast/grammar/Expr.h.ct#L2934-L2953) 守卫 → 之后才是泛型实例、
 限定名、调用、`ALL_CAPS` 兜底、裸函数值、`fnval_ok`。不是单出口补丁。
 
 **3. 反例：合法的同名标识符未被误伤**

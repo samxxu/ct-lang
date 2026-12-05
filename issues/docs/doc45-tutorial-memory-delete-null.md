@@ -27,7 +27,7 @@
 实测 `delete p; printf("%d", p == 0);` 输出 `1`。
 
 同一段还写「`}` 与 `return` 必须位于**行首**」——ct-ast 只检查 `}` 的行首
-（[Stmt.h.ct:489-500](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L489-L500)），
+（[Stmt.h.ct:489-500](../../selfhost/ct-ast/grammar/Stmt.h.ct#L489-L500)），
 `return` 的位置从未检查，行内 `if (c) return 1;` 实测 exit 0 并在分支内正确注入释放
 （`test/ast/61_autodrop_return` 的 `pick` 就是这种形态）。该要求只在 L2 的行重写管线里成立。
 

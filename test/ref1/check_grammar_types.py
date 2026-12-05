@@ -14,9 +14,9 @@ grammar knowledge were still host fields:
 
 R4-4 (roadmap §3 W4) gives each a real grammar type -- `TypeSpelling`,
 `CallSite`, `PrecedenceChain` -- in the existing `grammar` module
-(`frontend/parse`), so the state is a record with an entry instead of a host
+(`grammar`), so the state is a record with an entry instead of a host
 field.  Module ownership must not change: the module stays `grammar` and the
-three units live in `frontend/parse`.
+three units live in `grammar`.
 
 Exit: 0 pass, 1 a failed assertion.
 """
@@ -130,8 +130,8 @@ def main():
         if unit is None:
             fails.append("%s is not declared in the tree" % name)
             continue
-        if unit.dir.replace(os.sep, "/") != "frontend/parse":
-            fails.append("%s is owned by %s, not the grammar dir (frontend/parse)"
+        if unit.dir.replace(os.sep, "/") != "grammar":
+            fails.append("%s is owned by %s, not the grammar dir (grammar)"
                          % (name, unit.dir))
         if sorted(fields) != sorted(want):
             fails.append("%s fields %s != baseline %s"
@@ -141,15 +141,15 @@ def main():
 
     # 2. Module ownership did not move: the same module.toml still says
     #    `module = "grammar"` and owns / types the three units.
-    toml = os.path.join(root, "selfhost", "ct-ast", "frontend", "parse",
+    toml = os.path.join(root, "selfhost", "ct-ast", "grammar",
                         "module.toml")
     if not os.path.isfile(toml):
-        fails.append("frontend/parse/module.toml is missing")
+        fails.append("grammar/module.toml is missing")
     else:
         with open(toml, encoding="utf-8") as fh:
             text = fh.read()
         if not re.search(r'^module\s*=\s*"grammar"', text, re.M):
-            fails.append("frontend/parse/module.toml is no longer module grammar")
+            fails.append("grammar/module.toml is no longer module grammar")
         owns = re.search(r"^owns\s*=\s*\[(.*?)\]", text, re.M | re.S)
         types = re.search(r"^types\s*=\s*\[(.*?)\]", text, re.M | re.S)
         own_set = re.findall(r'"([^"]+)"', owns.group(1)) if owns else []

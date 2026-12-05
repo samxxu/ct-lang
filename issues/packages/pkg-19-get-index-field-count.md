@@ -33,9 +33,9 @@ foo 0.1.0 pub file:///tmp/nope v0.1.0 sha256:<64 个 0> EXTRA
 ## 根因
 
 `pkg_index_lookup` 收集最多 8 个 token，只按 `legacy = (ntok < 6)` 分类，`>6` 静默忽略
-（[PkgInstall.h.ct:583-611](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L583-L611)）；
+（[PkgInstall.h.ct:583-611](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L583-L611)）；
 `pkg_index_verify` 要求 `ntok == 6`
-（[PkgInstall.h.ct:795-808](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L795-L808)）。
+（[PkgInstall.h.ct:795-808](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L795-L808)）。
 
 ## 期望
 

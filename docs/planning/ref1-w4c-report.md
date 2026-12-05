@@ -46,7 +46,7 @@
 
 ## 2 R4-2 交付（`TModule` 53 → 6 字段）
 
-**R4-2a**（[TModuleTypes.h.ct](../../selfhost/ct-ast/backend/tir/TModuleTypes.h.ct)）：
+**R4-2a**（[TModuleTypes.h.ct](../../selfhost/ct-ast/tir/TModuleTypes.h.ct)）：
 `TirStats`（10：四个覆盖计数、五个累计量、`stat_ms`）与 `TirFiles`
 （3：`files`/`nfiles`/`fcap`）按值组合；`TModule` 53 → 42 字段。
 
@@ -79,14 +79,14 @@ graph）**；R4-2a 后 `0 + 612`，R4-2b 后 `0`。
 
 | 记录 | 字段数 | 宿主 | 内容 |
 | --- | ---: | --- | --- |
-| `TypeSpelling`（[TypeSpelling.h.ct](../../selfhost/ct-ast/frontend/parse/TypeSpelling.h.ct)） | 14 | `ct_ExprTypeParse` | 函数指针名/维度、functor 深度、`atomic`/trait 标志、声明前缀、实例拼写、限定路径 scratch、泛型界、裸 tag、`sizeof` 标志 |
-| `CallSite`（[CallSite.h.ct](../../selfhost/ct-ast/frontend/parse/CallSite.h.ct)） | 13 | `ct_ExprCallCheck` | 直接调用 io 表、调用位置、实参位置帧、fn-value 标志 |
-| `PrecedenceChain`（[PrecedenceChain.h.ct](../../selfhost/ct-ast/frontend/parse/PrecedenceChain.h.ct)） | 2 | `Expr` | 递归深度与 1024 上限 |
+| `TypeSpelling`（[TypeSpelling.h.ct](../../selfhost/ct-ast/grammar/TypeSpelling.h.ct)） | 14 | `ct_ExprTypeParse` | 函数指针名/维度、functor 深度、`atomic`/trait 标志、声明前缀、实例拼写、限定路径 scratch、泛型界、裸 tag、`sizeof` 标志 |
+| `CallSite`（[CallSite.h.ct](../../selfhost/ct-ast/grammar/CallSite.h.ct)） | 13 | `ct_ExprCallCheck` | 直接调用 io 表、调用位置、实参位置帧、fn-value 标志 |
+| `PrecedenceChain`（[PrecedenceChain.h.ct](../../selfhost/ct-ast/grammar/PrecedenceChain.h.ct)） | 2 | `Expr` | 递归深度与 1024 上限 |
 
 `ct_ExprTypeParse` 只留 `e` + `spelling`，`ct_ExprCallCheck` 只留 `e` + `site`，
 `Expr` 的 `int depth` 换为 `struct PrecedenceChain prec`；入口为
-`expr_type_spelling` / `expr_call_site` / `expr_prec`（[ExprCore.h.ct](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct)）。
-三记录加入既有 [grammar module.toml](../../selfhost/ct-ast/frontend/parse/module.toml)
+`expr_type_spelling` / `expr_call_site` / `expr_prec`（[ExprCore.h.ct](../../selfhost/ct-ast/grammar/ExprCore.h.ct)）。
+三记录加入既有 [grammar module.toml](../../selfhost/ct-ast/grammar/module.toml)
 的 `owns` / `types`，未新建模块、未改模块归属。260 处直读入口化
 （类型拼写 153、调用形 104、优先级链 3）。
 

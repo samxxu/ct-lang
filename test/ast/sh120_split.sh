@@ -88,14 +88,14 @@ fi
 # its own nine-slot array.
 if grep -q 'int unit\[9\]' "$root/selfhost/ct-ast/build/BuiltinLayer.h.ct" \
    && grep -q 'int live\[9\]' "$root/selfhost/ct-ast/build/BuiltinLayer.h.ct" \
-   && grep -rq 'builtins\[9\]' "$root/selfhost/ct-ast/backend/emit"; then
+   && grep -rq 'builtins\[9\]' "$root/selfhost/ct-ast/emit"; then
     ok "builtin layer: BuiltinLayer/Emitter use nine slots"
 else
     bad "a build-mode built-in slot table is not nine entries"
 fi
 if grep -A2 'builtin_layer_slot_count(void)' \
         "$root/selfhost/ct-ast/build/BuiltinLayer.h.ct" | grep -q 'return 9;' \
-   && grep -q 'bi < 8' "$root/selfhost/ct-ast/tool/driver/Driver.h.ct"; then
+   && grep -q 'bi < 8' "$root/selfhost/ct-ast/cli/Driver.h.ct"; then
     ok "builtin layer: build loads nine units, compile keeps eight"
 else
     bad "the driver slot counts do not match D-036 D1"
@@ -107,7 +107,7 @@ layer_guard=1
 for unit in Str String U16Str U16String; do
     for src in Stmt Expr; do
         grep -q "in_layer_file(\"$unit.h.ct\")" \
-            "$root/selfhost/ct-ast/frontend/parse/$src.h.ct" || layer_guard=0
+            "$root/selfhost/ct-ast/grammar/$src.h.ct" || layer_guard=0
     done
 done
 if [ "$layer_guard" -eq 1 ]; then

@@ -30,7 +30,7 @@ cat >"$tmp/check.py" <<'PY'
 import os, re, sys
 
 root = sys.argv[1]
-arena = open(os.path.join(root, "selfhost/ct-ast/runtime/arena/Arena.h.ct"), encoding="utf-8").read()
+arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.h.ct"), encoding="utf-8").read()
 
 def read(path):
     return open(os.path.join(root, path), encoding="utf-8").read()
@@ -39,9 +39,9 @@ def read(path):
 # SH-126 B2 moved the inference matches into TypeInfer.h.ct and renamed the
 # functions `tc_*`; the shapes are unchanged.
 TARGETS = [
-    ("selfhost/ct-ast/frontend/type/TypeInfer.h.ct", "tc_expr_ctype", 1),
-    ("selfhost/ct-ast/frontend/type/TypeInfer.h.ct", "tc_maybe_box", 3),
-    ("selfhost/ct-ast/frontend/parse/ExprTypes.h.ct", "ck_type_text", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_expr_ctype", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_maybe_box", 3),
+    ("selfhost/ct-ast/grammar/ExprTypes.h.ct", "ck_type_text", 1),
 ]
 
 def skip(s, i):
@@ -86,7 +86,7 @@ def body_of(src, fn):
         return None
     j = src.index("{", m.end() - 1)
     body = src[j:match_brace(src, j) + 1]
-    return re.sub(r'\(\*runtime::arena::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
+    return re.sub(r'\(\*ast::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
 
 def match_blocks(body):
     out = []
@@ -156,7 +156,7 @@ fi
 if python3 - "$root" "$tmp/mut/tree" <<'PY'
 import os, re, shutil, sys
 root, dest = sys.argv[1], sys.argv[2]
-src = os.path.join(root, "selfhost/ct-ast/frontend/parse/ExprTypes.h.ct")
+src = os.path.join(root, "selfhost/ct-ast/grammar/ExprTypes.h.ct")
 text = open(src, encoding="utf-8").read()
 pat = re.compile(r"(?m)^[ \t]*NodeKind\.NK_STR\(\) => \{\n.*?\n[ \t]*\}\n", re.S)
 if not pat.search(text):
@@ -164,7 +164,7 @@ if not pat.search(text):
 if os.path.isdir(dest):
     shutil.rmtree(dest)
 shutil.copytree(os.path.join(root, "selfhost/ct-ast"), dest)
-open(os.path.join(dest, "frontend/parse/ExprTypes.h.ct"), "w", encoding="utf-8").write(
+open(os.path.join(dest, "grammar/ExprTypes.h.ct"), "w", encoding="utf-8").write(
     pat.sub("", text, count=1))
 PY
 then

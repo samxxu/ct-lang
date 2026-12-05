@@ -5,7 +5,7 @@
 | 模块 | selfhost |
 | 严重度 | Low |
 | 锚点 | commit `db4cae4`（2026-11-03，`v0.19.0`） |
-| 文件 | [Driver.h.ct:240-262](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L240-L262)；check 早退块在 [L304-L311](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L304-L311) |
+| 文件 | [Driver.h.ct:240-262](../../selfhost/ct-ast/cli/Driver.h.ct#L240-L262)；check 早退块在 [L304-L311](../../selfhost/ct-ast/cli/Driver.h.ct#L304-L311) |
 | 状态 | verified |
 | 处置证据 | 已修复（本轮，2026-11-03） |
 
@@ -61,11 +61,11 @@ rc=1
 改为给两道守卫加条件，效果与被前移完全相同，改动面更小：
 
 - `.m.ct` 守卫包进 `if (!self->m->check_mode)`，见
-  [Driver.h.ct:247-257](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L247-L257)。于是 `.m.ct`
+  [Driver.h.ct:247-257](../../selfhost/ct-ast/cli/Driver.h.ct#L247-L257)。于是 `.m.ct`
   在 check 下是**合法输入**（声明与默认体正是要检查的东西），而不是像建议 2 那样换成一句
   「check 只接受 `.ct`」——它本可以检查。
 - 输出路径解析改为 `if (!out && !self->m->check_mode)`，并注明 SH-49，见
-  [Driver.h.ct:258-266](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L258-L266)。
+  [Driver.h.ct:258-266](../../selfhost/ct-ast/cli/Driver.h.ct#L258-L266)。
 - 编译路径行为不变：`compile` 仍以 `a .m.ct unit produces no output` 拒绝 `.m.ct`，仍解析默认输出。
 
 验证（`check-semantics.sh` 新增两条断言，两向都钉住）：

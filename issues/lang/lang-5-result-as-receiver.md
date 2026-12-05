@@ -88,12 +88,12 @@ int n = b.as_int();
 
 ## 定位
 
-- 方法形态的拒绝：类型推断 [TypeCheck.h.ct](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct)
+- 方法形态的拒绝：类型推断 [TypeCheck.h.ct](../../selfhost/ct-ast/semantics/TypeCheck.h.ct)
   `inst_method_ret`（非泛型固有方法无返回类型）+ 发射器接收者种类白名单
-  [Emitter.h.ct](../../selfhost/ct-ast/backend/emit/Emitter.h.ct)
+  [Emitter.h.ct](../../selfhost/ct-ast/emit/Emitter.h.ct)
   `method receiver must be a variable, an element, a call or a field chain`；
   trait 动态派发的同一句文案与 SH-73 同族（`a.m().n()`），保持；
-- 字段形态无守卫：`[` 后缀在 [Expr.h.ct:4230-4286](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L4230-L4286)
+- 字段形态无守卫：`[` 后缀在 [Expr.h.ct:4230-4286](../../selfhost/ct-ast/grammar/Expr.h.ct#L4230-L4286)
   产出 `N_MCALL`，随后 `.v` 直接按成员处理，未做「接收者是否临时值」的检查。
 
 ## 处置（2026-11-20，DEV #2）

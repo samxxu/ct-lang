@@ -54,9 +54,9 @@ static void eq_int(const char *what, long got, long want)
 
 int main(void)
 {
-    struct runtime_arena_Arena arena;
-    struct runtime_arena_Node nodes[8];
-    struct frontend_type_TypeCheck tc;
+    struct ast_Arena arena;
+    struct ast_Node nodes[8];
+    struct semantics_TypeCheck tc;
     char out[256];
 
     memset(&arena, 0, sizeof arena);
@@ -114,11 +114,11 @@ int main(void)
     eq_str("tc_expr_fnum L", out, "long double");
 
     /* ---- type_key_text: one canonical spelling for the type-host lookup ---- */
-    eq_str("type_key const char *", ct_frontend_type_type_key_text("const char *"), "char*");
-    eq_str("type_key unsigned int", ct_frontend_type_type_key_text("unsigned int"), "unsigned");
-    eq_str("type_key long int", ct_frontend_type_type_key_text("long int"), "long");
-    eq_str("type_key const volatile", ct_frontend_type_type_key_text("const volatile int"), "int");
-    eq_str("type_key collapses whitespace", ct_frontend_type_type_key_text("struct  Foo *"), "structFoo*");
+    eq_str("type_key const char *", ct_semantics_type_key_text("const char *"), "char*");
+    eq_str("type_key unsigned int", ct_semantics_type_key_text("unsigned int"), "unsigned");
+    eq_str("type_key long int", ct_semantics_type_key_text("long int"), "long");
+    eq_str("type_key const volatile", ct_semantics_type_key_text("const volatile int"), "int");
+    eq_str("type_key collapses whitespace", ct_semantics_type_key_text("struct  Foo *"), "structFoo*");
 
     printf("unit-typecheck: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;

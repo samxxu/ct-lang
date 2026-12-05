@@ -176,7 +176,7 @@ len=1 v1=2 v2=2        /* 第二次 put 覆盖了第一次 */
 `str_from_len("a\0b",3)` 保住了内嵌 NUL）；问题只在**键**。
 
 **这属于什么**：**规范空白**。限制由编译器发出
-（[selfhost/ct-ast/frontend/parse/Expr.h.ct:2174](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2174)），
+（[selfhost/ct-ast/frontend/parse/Expr.h.ct:2174](../../selfhost/ct-ast/grammar/Expr.h.ct#L2174)），
 负例固定在 [selfhost/check-ast.sh:6964](../../selfhost/check-ast.sh#L6964) / [:7128](../../selfhost/check-ast.sh#L7128)，
 但 `language-spec.md` 里搜不到这条限制。**规约从没定义「容器的键要满足什么」**，所以是空白，不是偏离。
 

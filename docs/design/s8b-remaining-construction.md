@@ -22,7 +22,7 @@
 
 | 归桶 | 判据 | 处理 |
 | --- | --- | --- |
-| a 临时缓冲 | 拼接结果只在本函数内用完（路径、临时名、`pre` 缓冲） | 改 `ct_scratch_fmt`（run-scoped，[Sh.h.ct](../../selfhost/ct-ast/tool/sh/Sh.h.ct#L184-L202)） |
+| a 临时缓冲 | 拼接结果只在本函数内用完（路径、临时名、`pre` 缓冲） | 改 `ct_scratch_fmt`（run-scoped，[Sh.h.ct](../../selfhost/ct-ast/source/Sh.h.ct#L184-L202)） |
 | b 错误消息 | 结果交给 `fail` / `errmsg` / 诊断输出 | 改 `ct_internf`（存入行或跨函数存活必须 intern，不能 scratch） |
 | c 调用方 buffer | 签名是 `(char *out, int cap)` 的取值 API | 先评估：改返回 interned `const char *` 并迁调用点；收益不抵迁移面时登记"不改 + 理由" |
 | d 固定字段 | 写进 `struct` 的定长 `char[N]`（如 lock 记录） | 只有在**输出字节不变**（`ct.lock` 是冻结格式）时才改；否则登记不改 |

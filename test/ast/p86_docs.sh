@@ -68,8 +68,8 @@ need "$evidence" "median 1080.2"
 need "$evidence" "diff -rq .temp/self86b .temp/self86b2"
 
 # ---- 5) the report's lexer line count still matches the tree -------------
-lex_lines=$(wc -l < selfhost/ct-ast/frontend/lex/Lexer.h.ct | tr -d ' ')
-if grep -qF "| \`frontend/lex/Lexer.h.ct\` | 391 | $lex_lines |" "$metrics"; then
+lex_lines=$(wc -l < selfhost/ct-ast/lex/Lexer.h.ct | tr -d ' ')
+if grep -qF "| \`lex/Lexer.h.ct\` | 391 | $lex_lines |" "$metrics"; then
     ok
 else
     bad "metrics no longer records the current Lexer.h.ct line count ($lex_lines)"

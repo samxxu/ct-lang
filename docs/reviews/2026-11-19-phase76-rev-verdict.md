@@ -171,10 +171,10 @@ rc=1
 语言规范 §4.11 所禁止的「明知编不过的 C」，不是 `ct` 的硬错。
 
 根因：`$` 分支的类型检查以 `static_ctype(n, …) != 0` 为前提
-（[Expr.h.ct:4369](../../selfhost/ct-ast/frontend/parse/Expr.h.ct)），而 `static_ctype` 对
+（[Expr.h.ct:4369](../../selfhost/ct-ast/grammar/Expr.h.ct)），而 `static_ctype` 对
 `void` 返回 0（函数返回 void 见
-[Expr.h.ct:4022](../../selfhost/ct-ast/frontend/parse/Expr.h.ct)，trait 方法见
-[Expr.h.ct:4071-4072](../../selfhost/ct-ast/frontend/parse/Expr.h.ct)），于是 guard 直接跳过，
+[Expr.h.ct:4022](../../selfhost/ct-ast/grammar/Expr.h.ct)，trait 方法见
+[Expr.h.ct:4071-4072](../../selfhost/ct-ast/grammar/Expr.h.ct)），于是 guard 直接跳过，
 `chk_assignable` 从未运行，也没有任何显式的 void 拒绝分支。卡 §7 的 S2 证据只写了
 `'$' target: expected 'int', got 'struct B'`，没有覆盖 void；`p76_chain.sh` 也没有 void 负例，
 因此门禁全绿掩盖了这条冻结判据的缺口。
@@ -274,7 +274,7 @@ G8=0
 2. **赋值右值不是「语句表达式」的接受面。** `int y; y = s.m()$x;` 报
    `'$name' is only allowed in a statement expression (v0-PH-76)`（rc=1）：
    `parse_expr_stmt_node` 在解析语句顶层后先把 `mat_state` 清零
-   （[Stmt.h.ct:4180-4183](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct)），再解析 `=` 右侧，
+   （[Stmt.h.ct:4180-4183](../../selfhost/ct-ast/grammar/Stmt.h.ct)），再解析 `=` 右侧，
    所以 `$` 只接受「整条语句就是该链」的形态。实现比规范 §4.11.3 的字面「语句表达式」
    更窄；现行文档没有承诺 `y = …$x;`，故非阻断，建议在 §4.11.3 写清「链必须占满整条
    语句表达式」。
@@ -354,7 +354,7 @@ rc=1
 ```
 
 `check`、`check --types`、`build` 三条路径都在 `$` 处硬错，不再产出把 void 赋给 int 的 C。
-修复点在 [`Expr.h.ct:4366-4377`](../../selfhost/ct-ast/frontend/parse/Expr.h.ct)：`static_ctype`
+修复点在 [`Expr.h.ct:4366-4377`](../../selfhost/ct-ast/grammar/Expr.h.ct)：`static_ctype`
 返回 0 或空类型时显式拒绝（void 与不可解析调用），不再以「类型未知」跳过。
 
 ### 10.4 回归与其它判据

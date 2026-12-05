@@ -70,8 +70,8 @@ rc=1
 
 两处显式路径检查（不是遗漏的兜底，而是刻意加的后缀判断）：
 
-- `errdefer`：[Stmt.h.ct:1878-1883](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L1878-L1883)
-- `defer`：[Stmt.h.ct:1924-1929](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L1924-L1929)
+- `errdefer`：[Stmt.h.ct:1878-1883](../../selfhost/ct-ast/grammar/Stmt.h.ct#L1878-L1883)
+- `defer`：[Stmt.h.ct:1924-1929](../../selfhost/ct-ast/grammar/Stmt.h.ct#L1924-L1929)
 
 ## 回归用例（门禁自动执行）
 

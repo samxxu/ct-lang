@@ -50,7 +50,7 @@ ARCH 让出「G1 可宣告完成」「P2 完全串行」「宿主不透明进本
 
 ### 2.2 类型
 
-- 108 个类型节点 = 14 个主类型 + 94 个附属类型；清单落 `selfhost/ct-ast/types.tsv`，每行标 `kind=value|session|host|row`。
+- 108 个类型节点 = 14 个主类型 + 94 个附属类型；清单落 `selfhost/types.tsv`，每行标 `kind=value|session|host|row`。
 - 每个 value/session/host 类型必须能在无单例、无 CLI 下构造两个实例，并附一条不变量断言。
 - 命令：`python3 tools/module_check.py --types --expect 108`；`python3 tools/module_check.py --two-instance`
   （**W6/G1 目标；命令尚未实现**；W2 的双实例由 `test/ref1/w2_*.ct` 覆盖，见 [J-1 spec §2.3](ref1-j1-spec.md) 的 W2 注）。

@@ -12,7 +12,7 @@
 #   - every other frontend->backend import is either a named build-driver
 #     seam or carries an explicit SH-128 exception marker;
 #   - backend->frontend may not exceed 178 import lines, and its
-#     `frontend::parse` targets stay the parsed-AST seam (Expr /
+#     `grammar` targets stay the parsed-AST seam (Expr /
 #     ExprTypeText).
 #
 # The checker's own selftest pins that a forbidden import is rejected, that a

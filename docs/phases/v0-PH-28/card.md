@@ -273,11 +273,11 @@ Point m = max2<Point>(p, q);
 
 | 环节 | 现状 | 锚点 |
 | --- | --- | --- |
-| 类型参数解析 | 只吃 `T`，遇 `:` 即要求 `>` | [Parser.h.ct:1002-1022](../../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L1002-L1022) |
-| `Fn` 元数据 | 只有 `ntparams/tparam/body`，无约束字段 | [Symbols.h.ct:91-99](../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L91-L99) |
-| 方法解析 | 按接收者**静态类型拼写**查 `StructDef.use`；`T` 查不到 → 落 `aux==6` 静态映射兜底 | [Expr.h.ct:2415-2520](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2415-L2520)、[Symbols.h.ct:729-767](../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L729-L767) |
-| 方法落码 | 只认已解析 trait（`__<trait>_vptr->m`）、接口（`.vt->m`）与静态映射三种 | [Emitter.h.ct:3336-3356](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L3336-L3356) |
-| 约束满足性 | `impl`/`use` 是解析期符号，发射期只扫 `N_IMPL` 做 vtable 去重 | [Emitter.h.ct:247-258](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L247-L258)、[Symbols.h.ct:212-216](../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L212-L216) |
+| 类型参数解析 | 只吃 `T`，遇 `:` 即要求 `>` | [Parser.h.ct:1002-1022](../../../selfhost/ct-ast/grammar/Parser.h.ct#L1002-L1022) |
+| `Fn` 元数据 | 只有 `ntparams/tparam/body`，无约束字段 | [Symbols.h.ct:91-99](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L91-L99) |
+| 方法解析 | 按接收者**静态类型拼写**查 `StructDef.use`；`T` 查不到 → 落 `aux==6` 静态映射兜底 | [Expr.h.ct:2415-2520](../../../selfhost/ct-ast/grammar/Expr.h.ct#L2415-L2520)、[Symbols.h.ct:729-767](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L729-L767) |
+| 方法落码 | 只认已解析 trait（`__<trait>_vptr->m`）、接口（`.vt->m`）与静态映射三种 | [Emitter.h.ct:3336-3356](../../../selfhost/ct-ast/emit/Emitter.h.ct#L3336-L3356) |
+| 约束满足性 | `impl`/`use` 是解析期符号，发射期只扫 `N_IMPL` 做 vtable 去重 | [Emitter.h.ct:247-258](../../../selfhost/ct-ast/emit/Emitter.h.ct#L247-L258)、[Symbols.h.ct:212-216](../../../selfhost/ct-ast/symbols/Symbols.h.ct#L212-L216) |
 
 ### 3.2 分层依赖链
 
@@ -456,7 +456,7 @@ trait 声明先于 struct，方法签名只能写具体类型；`Self` 若进签
 | --- | --- |
 | 主张 | **解析期按约束解析方法**（`aux==7`），把 trait 名与方法签名固定进节点 |
 | 反对 | 发射期按 `gtarg` 反查 struct 的 `use`，再推断方法 |
-| 证据 | E1：发射期反查需要把每个方法调用的接收者表达式类型重新推导一遍，而局部变量在发射期已出作用域（[Expr.h.ct:2421-2424](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2421-L2424) 的注释即此约束）；E2：解析期已有 `MethodSig` 与 `method_trait`，arity/实参检查也只在此处有一份实现；E3：若发射期推断，`tparam_residue` 与 `ct check` 的文案将分叉，违反 E28-7；E4：解析期方案新增面仅一个 `aux` 分支与一次签名查找。 |
+| 证据 | E1：发射期反查需要把每个方法调用的接收者表达式类型重新推导一遍，而局部变量在发射期已出作用域（[Expr.h.ct:2421-2424](../../../selfhost/ct-ast/grammar/Expr.h.ct#L2421-L2424) 的注释即此约束）；E2：解析期已有 `MethodSig` 与 `method_trait`，arity/实参检查也只在此处有一份实现；E3：若发射期推断，`tparam_residue` 与 `ct check` 的文案将分叉，违反 E28-7；E4：解析期方案新增面仅一个 `aux` 分支与一次签名查找。 |
 | 裁判 | **upheld（解析期）**。生效范围：所有带约束的模板体；若出现「同一调用点在不同实例下解析到不同 trait」，退回并重开（单约束下不可能）。 |
 
 ### B28-2 · 派发形态：vtable 槽 / 直呼 static 方法 / 装箱
@@ -465,7 +465,7 @@ trait 声明先于 struct，方法签名只能写具体类型；`Self` 若进签
 | --- | --- |
 | 主张 | **vtable 槽调用** `S_T_vtable.m(&x, …)` |
 | 反对 | 同单元直呼 `S_T_m(&x, …)`（更短、可内联），跨单元再退化 |
-| 证据 | E1：impl 方法一律 `static`（[Emitter.h.ct:1754-1762](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1754-L1762)），跨单元不可见；若做「同单元直呼 + 跨单元 vtable」就有两条路径与两套测试；E2：vtable 已有前向声明（[Emitter.h.ct:1497-1531](../../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1497-L1531)），且实例函数在其后发射；E3：装箱需要构造 `Trait_iface` 并保证 vptr 已初始化，额外引入布局要求。 |
+| 证据 | E1：impl 方法一律 `static`（[Emitter.h.ct:1754-1762](../../../selfhost/ct-ast/emit/Emitter.h.ct#L1754-L1762)），跨单元不可见；若做「同单元直呼 + 跨单元 vtable」就有两条路径与两套测试；E2：vtable 已有前向声明（[Emitter.h.ct:1497-1531](../../../selfhost/ct-ast/emit/Emitter.h.ct#L1497-L1531)），且实例函数在其后发射；E3：装箱需要构造 `Trait_iface` 并保证 vptr 已初始化，额外引入布局要求。 |
 | 裁判 | **upheld（vtable 槽）**。代价是一次间接调用，换来单一落码路径与零布局要求；若后续有性能判据（内联收益可测），再开 battle 增加同单元直呼快路径。 |
 
 ---

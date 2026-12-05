@@ -30,7 +30,7 @@
 | selfhost 的 Arena 来源 | `selfhost/ct-ast/main.ct:26` | `import runtime::arena::Arena;`（**仓内自实现**） |
 
 `selfhost/ct-ast/frontend/parse/Expr.h.ct` 里出现的 `std::io::puts(...)` 是**注释中的语法示例**，
-不是 import。selfhost 自带 [Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)（`pub struct Arena`），
+不是 import。selfhost 自带 [Arena.h.ct](../../selfhost/ct-ast/ast/Arena.h.ct)（`pub struct Arena`），
 所以 `grep "Arena"` 命中的 100+ 处是内部运行时，不是外部 std。
 
 结论：**所有者的自举纯度原则当前已满足**；提议预判的路径 B（selfhost 用了 std::arena）不成立，

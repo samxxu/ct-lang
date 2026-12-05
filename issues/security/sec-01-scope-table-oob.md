@@ -8,7 +8,7 @@
 | 优先级 | **P0** |
 | 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
-| 文件 | [Memory.h.ct:75](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L75)、[ParseSupport.h.ct:596](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L596) |
+| 文件 | [Memory.h.ct:75](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L75)、[ParseSupport.h.ct:596](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L596) |
 | 任务卡 | [F01](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F01） |
 | 报告项 | [SEC-01](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
 | 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |

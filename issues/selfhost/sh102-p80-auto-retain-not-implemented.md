@@ -266,7 +266,7 @@ exit=0
 ```
 
 生成的 C 在嵌套分支里直接 `continue;` / `break;`，没有 `String_release(&s)`；`sb_jump_release()`
-只释放最内层 block（[`Emitter.h.ct:717-723`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L717-L723)），
+只释放最内层 block（[`Emitter.h.ct:717-723`](../../selfhost/ct-ast/emit/Emitter.h.ct#L717-L723)），
 与 SH-102 处置段和卡 §7.9.1 的“所有出口（return / break / continue / 末尾 `}`）release”不符。
 直接写在循环体顶层的 `continue` 会正确释放，故这是嵌套 block 的路径覆盖缺口。
 
@@ -285,7 +285,7 @@ after_x_release tag=1 live=2
 final live=1
 ```
 
-`sb_assign` 只对局部绑定计算 `release_old`（[`Emitter.h.ct:805`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L805)），
+`sb_assign` 只对局部绑定计算 `release_old`（[`Emitter.h.ct:805`](../../selfhost/ct-ast/emit/Emitter.h.ct#L805)），
 字段 / 全局 / 解引用目标不释放旧值。D-013 §3 “重新赋值：先 retain 右值，再 release 旧值”未限定
 “仅局部变量”；若按 DEV 的窄解释，应在 D-013/卡上补明，否则未满足。
 
@@ -412,8 +412,8 @@ if (cond) {
 { struct String __ct_sold51 = h.tag; h.tag = Str_to_string(&lit); String_release(&__ct_sold51); }
 ```
 
-根因：`sb_field_mark()` 是静态标记（[`Emitter.h.ct:962-975`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L962-L975)），
-`release_old` 由 `sb_field_known()` 决定（[`Emitter.h.ct:1104-1137`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1104-L1137)），
+根因：`sb_field_mark()` 是静态标记（[`Emitter.h.ct:962-975`](../../selfhost/ct-ast/emit/Emitter.h.ct#L962-L975)），
+`release_old` 由 `sb_field_known()` 决定（[`Emitter.h.ct:1104-1137`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1104-L1137)），
 不区分分支是否执行。这是 SH-102 “未赋过值的字段不 release”的反例。
 
 ### R6b 循环内字段重赋不 release 旧值（泄漏）
@@ -564,11 +564,11 @@ compile_exit=1
 ```
 
 根因：`sb_field_mark()` 对已存在字段把 `fdepth` 覆盖为分支内深度
-（[`Emitter.h.ct:1003-1019`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1003-L1019)），
-`sb_field_merge()` 在分支关闭时置 `fmaybe=1`（[`Emitter.h.ct:1026-1042`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1026-L1042)），
+（[`Emitter.h.ct:1003-1019`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1003-L1019)），
+`sb_field_merge()` 在分支关闭时置 `fmaybe=1`（[`Emitter.h.ct:1026-1042`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1026-L1042)），
 没有保留分支前的 known 状态；后续 `sb_field_state()` 看到 `maybe` 即硬错
-（[`Emitter.h.ct:644-650`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L644-L650)、
-[`Emitter.h.ct:1191-1198`](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L1191-L1198)）。
+（[`Emitter.h.ct:644-650`](../../selfhost/ct-ast/emit/Emitter.h.ct#L644-L650)、
+[`Emitter.h.ct:1191-1198`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1191-L1198)）。
 
 ### 复核结论
 

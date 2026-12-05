@@ -60,16 +60,16 @@ ctc: 1 error(s) generated
 ## 位置怎么算
 
 列号公式是 `col = tokstart - lstart + 1`
-（[Lexer.h.ct](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L49)）。
+（[Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.h.ct#L49)）。
 `lstart` 只在主循环消费 `\n` 时更新
-（[Lexer.h.ct](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L70)）：
+（[Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.h.ct#L70)）：
 
 ```c
 if (c == '\n') { self->bol = 1; self->line++; self->pos++; self->lstart = self->pos; continue; }
 ```
 
 块注释分支只加 `line`，不更新 `lstart`
-（[Lexer.h.ct](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L76-L83)）：
+（[Lexer.h.ct](../../selfhost/ct-ast/lex/Lexer.h.ct#L76-L83)）：
 
 ```c
 if (c == '/' && self->src[self->pos + 1] == '*') {
@@ -100,17 +100,17 @@ if (c == '/' && self->src[self->pos + 1] == '*') {
 两条代码路径能产出 ≤0 的列（`-3788` 尚未逐条构造出来）：
 
 1. `N_MCALL` 语法糖节点的 `num` 默认 0
-   （[Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct#L102)）。
+   （[Arena.h.ct](../../selfhost/ct-ast/ast/Arena.h.ct#L102)）。
    `container_subscript_kind` 对自定义下标（`k==3`）校验 `num > 0`，对 `Vec`/`Map`（`k==1/2`）
-   **不校验**（[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L4018-L4043)）；
+   **不校验**（[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L4018-L4043)）；
    任何未写入位置的糖节点都会把 0 或负值直接交给 `ct_sem_error`。
 2. `container_write_check` 沿 `N_MEMBER`/`N_ARROW` 下钻取位置
-   （[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L4045-L4066)）；若链条 `.a == -1`，
+   （[Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct#L4045-L4066)）；若链条 `.a == -1`，
    `at` 变 -1 后仍执行 `self->arena->nodes[at]`，即读 `nodes[-1]` 越界，打印相邻内存的垃圾值——
    可以解释「行号 1、列任意负数」这种组合。
 
 `ct_sem_error` 直接 `fprintf(stderr, "%s:%d:%d: error: %s\n", ...)`
-（[Diag.h.ct](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L85)），不校验、不夹取。
+（[Diag.h.ct](../../selfhost/ct-ast/diag/Diag.h.ct#L85)），不校验、不夹取。
 
 ## 定性
 

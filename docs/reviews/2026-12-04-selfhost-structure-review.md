@@ -17,12 +17,12 @@
 | 编号 | 级别 | 发现 | 证据 |
 | --- | --- | --- | --- |
 | F-01 | P1 | 尺寸门禁是“点名式”棘轮，只锁 5 个函数与 5 组前缀；101 个 >120 行函数不在门禁内，树内最大函数 909 行反而无约束 | [fn_size.py](../../tools/fn_size.py#L43-L61)、§2.2 |
-| F-02 | P1 | `Driver::run` 835 行，把子命令分派、运行期初始化、单文件编译、输出收尾串成一个函数；`Module::build_main` 的 32 行阶段法是现成正例 | [Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L420-L1254)、[Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L4373-L4404) |
-| F-03 | P1 | `lw_expr_body` 909 行、305 个决策点，是 `TExprKind` 的巨型 `match`；可按 kind 切片，模式与发射器的 `em_*` 完全一致 | [LowerExpr.h.ct](../../selfhost/ct-ast/backend/lir/LowerExpr.h.ct#L528-L1436) |
-| F-04 | P1 | `Lower.h.ct` 仍留 `lw_pw_expr`（647）/`lw_pw_stmt`（541），与已拆出的 `LowerExpr`/`LowerStmt` 单元职责重叠 | [Lower.h.ct](../../selfhost/ct-ast/backend/lir/Lower.h.ct) |
+| F-02 | P1 | `Driver::run` 835 行，把子命令分派、运行期初始化、单文件编译、输出收尾串成一个函数；`Module::build_main` 的 32 行阶段法是现成正例 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct#L420-L1254)、[Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L4373-L4404) |
+| F-03 | P1 | `lw_expr_body` 909 行、305 个决策点，是 `TExprKind` 的巨型 `match`；可按 kind 切片，模式与发射器的 `em_*` 完全一致 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.h.ct#L528-L1436) |
+| F-04 | P1 | `Lower.h.ct` 仍留 `lw_pw_expr`（647）/`lw_pw_stmt`（541），与已拆出的 `LowerExpr`/`LowerStmt` 单元职责重叠 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) |
 | F-05 | P1 | `SymbolOps` 70、`SupportOps` 66、`ModuleOps` 57 个方法，均混合 4–6 类职责；`MAX_METHODS=64` 现在只是初始容量，不再构成硬顶 | §4.1、§4.3 |
-| F-06 | P1 | `parse_decl_node` 563 + `parse_expr_stmt_node` 405 行，声明文法仍压在语句单元；拆分时必须保留 LANG-45 的结构化聚合通道 | [Stmt.h.ct](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L2729-L3291) |
-| F-07 | P2 | `em_expr_mcall` 用 `aux == 4..12` 的魔术数分派 6 种方法调用形态；可抽 `em_mcall_*` 切片并给码位命名 | [EmitExpr.h.ct](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct) |
+| F-06 | P1 | `parse_decl_node` 563 + `parse_expr_stmt_node` 405 行，声明文法仍压在语句单元；拆分时必须保留 LANG-45 的结构化聚合通道 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2729-L3291) |
+| F-07 | P2 | `em_expr_mcall` 用 `aux == 4..12` 的魔术数分派 6 种方法调用形态；可抽 `em_mcall_*` 切片并给码位命名 | [EmitExpr.h.ct](../../selfhost/ct-ast/emit/EmitWriters.h.ct) |
 | F-08 | P2 | 类型拼写前缀剥离散落 220 处（`"struct "` 161 处、`"union "` 59 处），没有单一入口 | §5.3 |
 | F-09 | P2 | `"release"` / `"drop"` / `"set_ok"` 等所有权方法名以字符串协议散落在 parser/lower/emit 至少 6 个单元 | §5.3 |
 | F-10 | P2 | `Parser.h.ct` 6,231 行里 `parse_func` 494、`parse_trait` 434、`parse_enum_def` 436、`parse_impl` 429、`parse_impl_inst` 500 行，可按声明种类分单元 | §3.2 |
@@ -86,26 +86,26 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | # | 文件 | 行数 | 职责 | 判断 | 建议边界 |
 | ---: | --- | ---: | --- | --- | --- |
-| 1 | [Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct) | 7,106 | 表达式优先级链、调用/后缀、模板展开、绑定重写、类型文法宿主 | **拆（P2）** | `ExprPrec`（二元/一元链）、`ExprCall`（`pp_call`/`pf_call_*`）、`ExprPostfix`（`parse_postfix`/下标/optional）、`ExprTemplate`、`ExprBind`；先拆 `ExprOps`（19 方法） |
+| 1 | [Expr.h.ct](../../selfhost/ct-ast/grammar/Expr.h.ct) | 7,106 | 表达式优先级链、调用/后缀、模板展开、绑定重写、类型文法宿主 | **拆（P2）** | `ExprPrec`（二元/一元链）、`ExprCall`（`pp_call`/`pf_call_*`）、`ExprPostfix`（`parse_postfix`/下标/optional）、`ExprTemplate`、`ExprBind`；先拆 `ExprOps`（19 方法） |
 | 2 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct) | 6,416 | 单元加载、import、builtin 层、LANG-51 布局 owner、`br_*` 构建阶段、cc 命令行与输出 | **拆（P1）** | `ModuleLoad`、`ModuleBuiltin`、`ModuleLayout`（LANG-51）、`ModuleBuild`（`br_*`）、`ModuleOutput`、`ModuleDiag` |
-| 3 | [Parser.h.ct](../../selfhost/ct-ast/frontend/parse/Parser.h.ct) | 6,231 | 顶层声明、函数/记录/枚举/typedef/字段/trait/impl、import/namespace | **拆（P1）** | `ParseFunc`、`ParseRecord`（record/enum/field）、`ParseImpl`（trait/impl/impl_inst）、`ParseTU`（top_decl/import/namespace） |
-| 4 | [EmitExpr.h.ct](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct) | 6,000 | 表达式/语句 kind 判别与切片、retain/release、slice、match、格式与临时 | **拆（P1）** | `EmitBodyDispatch`、`EmitCall`（含 `em_expr_mcall`）、`EmitAggregate`（init/aggregate）、`EmitControl`（match/try/opt）、`EmitSlice`、`EmitFormat` |
-| 5 | [Symbols.h.ct](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct) | 4,841 | 变量/作用域、函数、类型、struct/trait、ADT、布局 owner、入口门面 | **拆（P1）** | `SymbolVars`（var/scope/closure）、`SymbolFuncs`、`SymbolTypes`、`SymbolStructs`（struct/trait/ADT）、`SymbolLayout`（LANG-51） |
-| 6 | [Stmt.h.ct](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct) | 3,788 | 块/控制流、声明、表达式语句、聚合初始化、delete/own 扫描 | **拆（P1）** | `StmtDecl`（`parse_decl_node`/聚合）、`StmtFlow`（`ps_return`/`parse_block`/`parse_expr_stmt_node`）、`StmtCore` 保留宿主与 `parse_stmt` |
-| 7 | [Lower.h.ct](../../selfhost/ct-ast/backend/lir/Lower.h.ct) | 3,096 | 降低会话、函数入口、`lw_pw_expr`/`lw_pw_stmt`、cleanup | **拆（P1）** | 把 `lw_pw_expr` 迁入 `LowerExpr`、`lw_pw_stmt` 迁入 `LowerStmt`；`Lower` 只留 session/函数/cleanup |
-| 8 | [TBuilder.h.ct](../../selfhost/ct-ast/backend/tir/TBuilder.h.ct) | 2,827 | AST→TIR、表达式/语句/类型/子节点 | **拆（P2）** | `TBuildExpr`、`TBuildStmt`、`TBuildType`、`TBuildChildren` |
-| 9 | [StmtMatch.h.ct](../../selfhost/ct-ast/frontend/parse/StmtMatch.h.ct) | 2,269 | match 语句/表达式、模式原子、绑定提交 | **拆（P2）** | `MatchPattern`（`pat_parse_*`）、`MatchParse`（`parse_match*`）、`MatchBind` |
+| 3 | [Parser.h.ct](../../selfhost/ct-ast/grammar/Parser.h.ct) | 6,231 | 顶层声明、函数/记录/枚举/typedef/字段/trait/impl、import/namespace | **拆（P1）** | `ParseFunc`、`ParseRecord`（record/enum/field）、`ParseImpl`（trait/impl/impl_inst）、`ParseTU`（top_decl/import/namespace） |
+| 4 | [EmitExpr.h.ct](../../selfhost/ct-ast/emit/EmitWriters.h.ct) | 6,000 | 表达式/语句 kind 判别与切片、retain/release、slice、match、格式与临时 | **拆（P1）** | `EmitBodyDispatch`、`EmitCall`（含 `em_expr_mcall`）、`EmitAggregate`（init/aggregate）、`EmitControl`（match/try/opt）、`EmitSlice`、`EmitFormat` |
+| 5 | [Symbols.h.ct](../../selfhost/ct-ast/symbols/Symbols.h.ct) | 4,841 | 变量/作用域、函数、类型、struct/trait、ADT、布局 owner、入口门面 | **拆（P1）** | `SymbolVars`（var/scope/closure）、`SymbolFuncs`、`SymbolTypes`、`SymbolStructs`（struct/trait/ADT）、`SymbolLayout`（LANG-51） |
+| 6 | [Stmt.h.ct](../../selfhost/ct-ast/grammar/Stmt.h.ct) | 3,788 | 块/控制流、声明、表达式语句、聚合初始化、delete/own 扫描 | **拆（P1）** | `StmtDecl`（`parse_decl_node`/聚合）、`StmtFlow`（`ps_return`/`parse_block`/`parse_expr_stmt_node`）、`StmtCore` 保留宿主与 `parse_stmt` |
+| 7 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) | 3,096 | 降低会话、函数入口、`lw_pw_expr`/`lw_pw_stmt`、cleanup | **拆（P1）** | 把 `lw_pw_expr` 迁入 `LowerExpr`、`lw_pw_stmt` 迁入 `LowerStmt`；`Lower` 只留 session/函数/cleanup |
+| 8 | [TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct) | 2,827 | AST→TIR、表达式/语句/类型/子节点 | **拆（P2）** | `TBuildExpr`、`TBuildStmt`、`TBuildType`、`TBuildChildren` |
+| 9 | [StmtMatch.h.ct](../../selfhost/ct-ast/grammar/StmtMatch.h.ct) | 2,269 | match 语句/表达式、模式原子、绑定提交 | **拆（P2）** | `MatchPattern`（`pat_parse_*`）、`MatchParse`（`parse_match*`）、`MatchBind` |
 | 10 | [RuntimeAmalgam.h.ct](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct) | 2,268 | 把逐单元 C 拼成 `--emit-c` 产物 | **不拆（P3）** | 单一职责；只可抽“文件清单/片段拼接”纯函数 |
-| 11 | [EmitShell.h.ct](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct) | 2,221 | unit 体/头、实例与 ADT glue、布局校验 | **拆（P2）** | `ShellUnitBody`、`ShellHeader`、`ShellGlue`、`ShellLayoutCheck`；LANG-51 区段单独成单元 |
-| 12 | [EmitDecl.h.ct](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
+| 11 | [EmitShell.h.ct](../../selfhost/ct-ast/emit/EmitShell.h.ct) | 2,221 | unit 体/头、实例与 ADT glue、布局校验 | **拆（P2）** | `ShellUnitBody`、`ShellHeader`、`ShellGlue`、`ShellLayoutCheck`；LANG-51 区段单独成单元 |
+| 12 | [EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct) | 2,162 | 全局/trait/vtable/impl/Drop/实例壳/声明切片 | **拆（P2）** | `DeclTraits`（vtable）、`DeclImpls`（`emit_impls`）、`DeclGlobals`、`DeclMaps`、`DeclInstanceShell` |
 | 13 | [OwnershipPlanner.h.ct](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct) | 1,900 | 所有权状态、赋值/声明/返回判定 | **拆（P2）** | `OwnState`、`OwnAssign`、`OwnDecl`、`OwnRelease` |
-| 14 | [LowerStmt.h.ct](../../selfhost/ct-ast/backend/lir/LowerStmt.h.ct) | 1,668 | 语句派发、块、per-kind 切片、hoist | **缓拆（P3）** | 已按 SH-126 拆过；只把 `lw_stmt_decl`/`lw_stmt_ret` 再切片 |
-| 15 | [PkgInstall.h.ct](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct) | 1,627 | 安装主流程、拉取、记录、迁移 | **拆（P2）** | `PkgInstallMain`、`PkgFetch`、`PkgRecord`、`PkgMigrate` |
-| 16 | [Emitter.h.ct](../../selfhost/ct-ast/backend/emit/Emitter.h.ct) | 1,622 | 发射器入口与绑定、共享状态 | **不拆（P3）** | 共享基座；拆散会增加跨单元状态传递 |
-| 17 | [ParseSupport.h.ct](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct) | 1,584 | 游标原语、符号/类型/内存门面、错误恢复 | **拆（P1/P2）** | `CursorOps`、`SymbolFacade`、`TypeFacade`、`MemFacade`；优先做“自由函数入口”而非继续加 vptr |
-| 18 | [LowerExpr.h.ct](../../selfhost/ct-ast/backend/lir/LowerExpr.h.ct) | 1,482 | 表达式降低、实参/闭包、hoist 扫描 | **拆（P1）** | 把 909 行 `lw_expr_body` 按 `TK_*` 切片，文件本身可保留为派发 + 切片集合 |
-| 19 | [ExprTypeParse.h.ct](../../selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct) | 1,294 | 类型拼写读取、泛型、函数指针 | **拆（P2）** | `TypeAtom`、`TypeGeneric`、`TypeFunctor`；`parse_type` 612 行先按阶段早退 |
-| 20 | [Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct) | 1,279 | 编译模式 CLI 与单文件流水线 | **拆（P1）** | `DriverCompile`、`DriverCheck`、`DriverOutput`；`run` 按阶段拆，参照 `build_main` |
+| 14 | [LowerStmt.h.ct](../../selfhost/ct-ast/lir/LowerStmt.h.ct) | 1,668 | 语句派发、块、per-kind 切片、hoist | **缓拆（P3）** | 已按 SH-126 拆过；只把 `lw_stmt_decl`/`lw_stmt_ret` 再切片 |
+| 15 | [PkgInstall.h.ct](../../selfhost/ct-ast/pkg/PkgInstall.h.ct) | 1,627 | 安装主流程、拉取、记录、迁移 | **拆（P2）** | `PkgInstallMain`、`PkgFetch`、`PkgRecord`、`PkgMigrate` |
+| 16 | [Emitter.h.ct](../../selfhost/ct-ast/emit/Emitter.h.ct) | 1,622 | 发射器入口与绑定、共享状态 | **不拆（P3）** | 共享基座；拆散会增加跨单元状态传递 |
+| 17 | [ParseSupport.h.ct](../../selfhost/ct-ast/grammar/ParseSupport.h.ct) | 1,584 | 游标原语、符号/类型/内存门面、错误恢复 | **拆（P1/P2）** | `CursorOps`、`SymbolFacade`、`TypeFacade`、`MemFacade`；优先做“自由函数入口”而非继续加 vptr |
+| 18 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.h.ct) | 1,482 | 表达式降低、实参/闭包、hoist 扫描 | **拆（P1）** | 把 909 行 `lw_expr_body` 按 `TK_*` 切片，文件本身可保留为派发 + 切片集合 |
+| 19 | [ExprTypeParse.h.ct](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct) | 1,294 | 类型拼写读取、泛型、函数指针 | **拆（P2）** | `TypeAtom`、`TypeGeneric`、`TypeFunctor`；`parse_type` 612 行先按阶段早退 |
+| 20 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct) | 1,279 | 编译模式 CLI 与单文件流水线 | **拆（P1）** | `DriverCompile`、`DriverCheck`、`DriverOutput`；`run` 按阶段拆，参照 `build_main` |
 
 ### 2.2 为什么最大的文件不是最该先拆的
 
@@ -154,36 +154,36 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | 行数 | 决策 | 文件:行 | 函数 | 可提取的子步骤 |
 | ---: | ---: | --- | --- | --- |
-| 909 | 305 | [LowerExpr.h.ct:528-1436](../../selfhost/ct-ast/backend/lir/LowerExpr.h.ct#L528-L1436) | `lw_expr_body` | 入口的 into/hoist 早退已分离；主体是 `match (TExprKind)`，按 `TK_*` 抽 `lw_expr_*` 切片，派发只保留 kind 读取 |
-| 835 | 200 | [Driver.h.ct:420-1254](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L420-L1254) | `run` | ① 选项预扫描 3 轮；② `build` 分派；③ `compile`/`check` 分派；④ 运行期初始化（层加载、输入读取、别名扫描）；⑤ 发射与收尾。按 ①–⑤ 抽 `drv_*`，与 `build_main` 同构 |
-| 660 | 238 | [EmitExpr.h.ct:1946-2605](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct) | `em_expr_mcall` | `aux == 5` 静态 map、`aux == 12` 绑定点转换、`aux == 6` 内置层、`aux == 7/8` 类型参数、`aux == 9/10` 实例固有方法、`aux == 11` 静态固有方法、其余 trait 派发；每类抽 `em_mcall_*` |
-| 647 | 240 | [Lower.h.ct:1488-2134](../../selfhost/ct-ast/backend/lir/Lower.h.ct) | `lw_pw_expr` | 已是 `switch (e->kind)` 的 30+ 个 `LE_*` 分支；按 kind 抽切片并整体迁入 `LowerExpr` |
-| 612 | 218 | [ExprTypeParse.h.ct:439-1050](../../selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct#L439-L1050) | `parse_type` | ① 前置 `decl_prefix` 早退；② functor `=>` 特判；③ 主 `for (;;)` 读类型原子/限定名/泛型；④ 函数指针声明符；⑤ 收尾校验。按 ①–⑤ 抽 `pt_*` |
-| 563 | 165 | [Stmt.h.ct:2729-3291](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L2729-L3291) | `parse_decl_node` | ① 属性/类型/切片括号；② `for (;;)` 多声明符；③ 初始化器（含 LANG-45 结构化聚合）；④ 尾随属性与登记。**LANG-45 的 `parse_struct_agg_init` 通道必须保持单入口** |
-| 541 | 172 | [Lower.h.ct:2349-2889](../../selfhost/ct-ast/backend/lir/Lower.h.ct) | `lw_pw_stmt` | 按 `LS_*` 语句 kind 切片，迁入 `LowerStmt` |
-| 520 | 156 | [EmitDecl.h.ct:600-1119](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L600-L1119) | `emit_impls` | ① trait impl 槽体；② 固有/ADT 方法；③ 默认槽填充；④ Drop/实例壳 glue。LANG-51 区段单独成 `emit_instance_shell` |
-| 500 | 170 | [Parser.h.ct:5482-5981](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L5482-L5981) | `parse_impl_inst` | ① 模板名/`<参数>`；② `use` 列表；③ 节点登记；④ `while` 方法体；⑤ `}` 与 Drop 检查 |
-| 494 | 133 | [Parser.h.ct:2247-2740](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2247-L2740) | `parse_func` | ① 返回类型/切片返回；② 函数名与 SEC-22 检查；③ 泛型参数；④ 形参；⑤ 属性/原型/函数体 |
-| 481 | 159 | [StmtMatch.h.ct:924-1404](../../selfhost/ct-ast/frontend/parse/StmtMatch.h.ct#L924-L1404) | `pat_parse_atom` | 按模式形态：`_`、字面量、`Opt<T>.Some`、路径/`.成员`、`{…}`、binder；每种一个 `pat_atom_*` |
-| 450 | 98 | [Pkg.h.ct:425-874](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L425-L874) | `pkg_index_refresh` | ① 扫描已有索引；② 计算新增/删除；③ 写回；④ 摘要校验；按阶段抽 `idx_*` |
+| 909 | 305 | [LowerExpr.h.ct:528-1436](../../selfhost/ct-ast/lir/LowerExpr.h.ct#L528-L1436) | `lw_expr_body` | 入口的 into/hoist 早退已分离；主体是 `match (TExprKind)`，按 `TK_*` 抽 `lw_expr_*` 切片，派发只保留 kind 读取 |
+| 835 | 200 | [Driver.h.ct:420-1254](../../selfhost/ct-ast/cli/Driver.h.ct#L420-L1254) | `run` | ① 选项预扫描 3 轮；② `build` 分派；③ `compile`/`check` 分派；④ 运行期初始化（层加载、输入读取、别名扫描）；⑤ 发射与收尾。按 ①–⑤ 抽 `drv_*`，与 `build_main` 同构 |
+| 660 | 238 | [EmitExpr.h.ct:1946-2605](../../selfhost/ct-ast/emit/EmitWriters.h.ct) | `em_expr_mcall` | `aux == 5` 静态 map、`aux == 12` 绑定点转换、`aux == 6` 内置层、`aux == 7/8` 类型参数、`aux == 9/10` 实例固有方法、`aux == 11` 静态固有方法、其余 trait 派发；每类抽 `em_mcall_*` |
+| 647 | 240 | [Lower.h.ct:1488-2134](../../selfhost/ct-ast/lir/Lower.h.ct) | `lw_pw_expr` | 已是 `switch (e->kind)` 的 30+ 个 `LE_*` 分支；按 kind 抽切片并整体迁入 `LowerExpr` |
+| 612 | 218 | [ExprTypeParse.h.ct:439-1050](../../selfhost/ct-ast/grammar/ExprTypeParse.h.ct#L439-L1050) | `parse_type` | ① 前置 `decl_prefix` 早退；② functor `=>` 特判；③ 主 `for (;;)` 读类型原子/限定名/泛型；④ 函数指针声明符；⑤ 收尾校验。按 ①–⑤ 抽 `pt_*` |
+| 563 | 165 | [Stmt.h.ct:2729-3291](../../selfhost/ct-ast/grammar/Stmt.h.ct#L2729-L3291) | `parse_decl_node` | ① 属性/类型/切片括号；② `for (;;)` 多声明符；③ 初始化器（含 LANG-45 结构化聚合）；④ 尾随属性与登记。**LANG-45 的 `parse_struct_agg_init` 通道必须保持单入口** |
+| 541 | 172 | [Lower.h.ct:2349-2889](../../selfhost/ct-ast/lir/Lower.h.ct) | `lw_pw_stmt` | 按 `LS_*` 语句 kind 切片，迁入 `LowerStmt` |
+| 520 | 156 | [EmitDecl.h.ct:600-1119](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L600-L1119) | `emit_impls` | ① trait impl 槽体；② 固有/ADT 方法；③ 默认槽填充；④ Drop/实例壳 glue。LANG-51 区段单独成 `emit_instance_shell` |
+| 500 | 170 | [Parser.h.ct:5482-5981](../../selfhost/ct-ast/grammar/Parser.h.ct#L5482-L5981) | `parse_impl_inst` | ① 模板名/`<参数>`；② `use` 列表；③ 节点登记；④ `while` 方法体；⑤ `}` 与 Drop 检查 |
+| 494 | 133 | [Parser.h.ct:2247-2740](../../selfhost/ct-ast/grammar/Parser.h.ct#L2247-L2740) | `parse_func` | ① 返回类型/切片返回；② 函数名与 SEC-22 检查；③ 泛型参数；④ 形参；⑤ 属性/原型/函数体 |
+| 481 | 159 | [StmtMatch.h.ct:924-1404](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L924-L1404) | `pat_parse_atom` | 按模式形态：`_`、字面量、`Opt<T>.Some`、路径/`.成员`、`{…}`、binder；每种一个 `pat_atom_*` |
+| 450 | 98 | [Pkg.h.ct:425-874](../../selfhost/ct-ast/pkg/Pkg.h.ct#L425-L874) | `pkg_index_refresh` | ① 扫描已有索引；② 计算新增/删除；③ 写回；④ 摘要校验；按阶段抽 `idx_*` |
 | 448 | 117 | [Module.h.ct:3239-3686](../../selfhost/ct-ast/build/Module.h.ct#L3239-L3686) | `load_unit` | ① 路径/头类型；② 读文件；③ import 扫描；④ 单元闭包登记；⑤ 失败回滚 |
-| 436 | 141 | [Parser.h.ct:3729-4164](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L3729-L4164) | `parse_enum_def` | ① 标签/可见性；② 成员循环；③ payload 形态；④ 登记与尾部检查 |
-| 434 | 136 | [Parser.h.ct:4427-4860](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L4427-L4860) | `parse_trait` | ① trait 头/泛型；② 方法签名循环；③ 默认体（若有）；④ 槽登记 |
-| 429 | 124 | [Parser.h.ct:4863-5291](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L4863-L5291) | `parse_impl` | ① 目标类型；② `use` 列表；③ 方法循环；④ Drop 检查 |
-| 405 | 164 | [Stmt.h.ct:3348-3752](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L3348-L3752) | `parse_expr_stmt_node` | 表达式语句、赋值、调用、后缀链、raw 初始化各自早退；先抽“语句形态分类” |
-| 375 | 112 | [StmtMatch.h.ct:1894-2266](../../selfhost/ct-ast/frontend/parse/StmtMatch.h.ct#L1894-L2266) | `parse_match_expr` | ① 表达式 match 头；② 臂/守卫；③ `yield` 帧；④ 结果临时 |
-| 371 | 38 | [TypeInfer.h.ct:423-793](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L423-L793) | `tc_maybe_box` | 决策密度低、长度高：主要是多段“接口类型/结构体查找/装箱节点”流水线；按 ① 接口名解析、② 结构体与 `use` 校验、③ 装箱节点构造 抽函数 |
+| 436 | 141 | [Parser.h.ct:3729-4164](../../selfhost/ct-ast/grammar/Parser.h.ct#L3729-L4164) | `parse_enum_def` | ① 标签/可见性；② 成员循环；③ payload 形态；④ 登记与尾部检查 |
+| 434 | 136 | [Parser.h.ct:4427-4860](../../selfhost/ct-ast/grammar/Parser.h.ct#L4427-L4860) | `parse_trait` | ① trait 头/泛型；② 方法签名循环；③ 默认体（若有）；④ 槽登记 |
+| 429 | 124 | [Parser.h.ct:4863-5291](../../selfhost/ct-ast/grammar/Parser.h.ct#L4863-L5291) | `parse_impl` | ① 目标类型；② `use` 列表；③ 方法循环；④ Drop 检查 |
+| 405 | 164 | [Stmt.h.ct:3348-3752](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3348-L3752) | `parse_expr_stmt_node` | 表达式语句、赋值、调用、后缀链、raw 初始化各自早退；先抽“语句形态分类” |
+| 375 | 112 | [StmtMatch.h.ct:1894-2266](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L1894-L2266) | `parse_match_expr` | ① 表达式 match 头；② 臂/守卫；③ `yield` 帧；④ 结果临时 |
+| 371 | 38 | [TypeInfer.h.ct:423-793](../../selfhost/ct-ast/semantics/TypeInfer.h.ct#L423-L793) | `tc_maybe_box` | 决策密度低、长度高：主要是多段“接口类型/结构体查找/装箱节点”流水线；按 ① 接口名解析、② 结构体与 `use` 校验、③ 装箱节点构造 抽函数 |
 | 367 | 82 | [Module.h.ct:4406-4772](../../selfhost/ct-ast/build/Module.h.ct#L4406-L4772) | `br_options` | 参数解析可抽 `br_opt_*`（输出、cc、缓存、库模式、include） |
-| 361 | 134 | [MapBuild.h.ct:765-1125](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L765-L1125) | `parse` | ① `binding`/`trait` 头；② host 形态（instance/namespace/type）；③ 配方循环；④ 槽完整性校验 |
-| 310 | 53 | [Diag.h.ct:656-965](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L656-L965) | `emit` | 文本通道、JSON 通道、leak/cycle 升级三分；抽 `diag_emit_text` / `diag_emit_json` |
-| 302 | 89 | [StmtMatch.h.ct:1541-1842](../../selfhost/ct-ast/frontend/parse/StmtMatch.h.ct#L1541-L1842) | `parse_match` | 语句 match 头、臂循环、绑定提交；与 `parse_match_expr` 共享臂解析后可合并 |
-| 296 | 113 | [LowerStmt.h.ct:491-786](../../selfhost/ct-ast/backend/lir/LowerStmt.h.ct#L491-L786) | `lw_stmt_decl` | 声明 kind、初始化器、cleanup 登记三分 |
-| 295 | 121 | [Parser.h.ct:1041-1335](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L1041-L1335) | `top_decl` | 按顶层声明种类分派，已有 `struct_def_ahead`/`type_alias_ahead` 可复用 |
-| 293 | 101 | [TBuilder.h.ct:1825-2117](../../selfhost/ct-ast/backend/tir/TBuilder.h.ct#L1825-L2117) | `tb_stmt` | 按语句 kind 切片，与 `tb_expr` 同构 |
-| 286 | 86 | [Expr.h.ct:4408-4693](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L4408-L4693) | `pp_qual` | `A::B::method` 的限定名分段；抽 `pp_qual_seg` |
-| 271 | 79 | [StmtLoop.h.ct:412-682](../../selfhost/ct-ast/frontend/parse/StmtLoop.h.ct#L412-L682) | `parse_foreach` | 头/源/绑定/体四段 |
-| 263 | 89 | [Expr.h.ct:2069-2331](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2069-L2331) | `template_expand` | 模板段扫描、替换、拼接三段 |
-| 257 | 140 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L216-L472) | `next` | 扫描器主循环；可抽“数字/字符/字符串/标识符/运算符”五个 `scan_*`，**不建议**引入显式状态机对象 |
+| 361 | 134 | [MapBuild.h.ct:765-1125](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L765-L1125) | `parse` | ① `binding`/`trait` 头；② host 形态（instance/namespace/type）；③ 配方循环；④ 槽完整性校验 |
+| 310 | 53 | [Diag.h.ct:656-965](../../selfhost/ct-ast/diag/Diag.h.ct#L656-L965) | `emit` | 文本通道、JSON 通道、leak/cycle 升级三分；抽 `diag_emit_text` / `diag_emit_json` |
+| 302 | 89 | [StmtMatch.h.ct:1541-1842](../../selfhost/ct-ast/grammar/StmtMatch.h.ct#L1541-L1842) | `parse_match` | 语句 match 头、臂循环、绑定提交；与 `parse_match_expr` 共享臂解析后可合并 |
+| 296 | 113 | [LowerStmt.h.ct:491-786](../../selfhost/ct-ast/lir/LowerStmt.h.ct#L491-L786) | `lw_stmt_decl` | 声明 kind、初始化器、cleanup 登记三分 |
+| 295 | 121 | [Parser.h.ct:1041-1335](../../selfhost/ct-ast/grammar/Parser.h.ct#L1041-L1335) | `top_decl` | 按顶层声明种类分派，已有 `struct_def_ahead`/`type_alias_ahead` 可复用 |
+| 293 | 101 | [TBuilder.h.ct:1825-2117](../../selfhost/ct-ast/tir/TBuilder.h.ct#L1825-L2117) | `tb_stmt` | 按语句 kind 切片，与 `tb_expr` 同构 |
+| 286 | 86 | [Expr.h.ct:4408-4693](../../selfhost/ct-ast/grammar/Expr.h.ct#L4408-L4693) | `pp_qual` | `A::B::method` 的限定名分段；抽 `pp_qual_seg` |
+| 271 | 79 | [StmtLoop.h.ct:412-682](../../selfhost/ct-ast/grammar/StmtLoop.h.ct#L412-L682) | `parse_foreach` | 头/源/绑定/体四段 |
+| 263 | 89 | [Expr.h.ct:2069-2331](../../selfhost/ct-ast/grammar/Expr.h.ct#L2069-L2331) | `template_expand` | 模板段扫描、替换、拼接三段 |
+| 257 | 140 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.h.ct#L216-L472) | `next` | 扫描器主循环；可抽“数字/字符/字符串/标识符/运算符”五个 `scan_*`，**不建议**引入显式状态机对象 |
 
 完整 106 行清单见附录 A；上表覆盖前 30 名。其余函数的归并建议：
 
@@ -199,13 +199,13 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | 行数 | 决策 | 密度 | 文件:行 | 函数 | 判断 |
 | ---: | ---: | ---: | --- | --- | --- |
-| 161 | 131 | 0.81 | [MapBuild.h.ct:402-562](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L402-L562) | `check_call` | **最高优先级**：短函数里塞了配方匹配/参数替换/诊断三类逻辑 |
-| 223 | 139 | 0.62 | [Expr.h.ct:5111-5333](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L5111-L5333) | `pp_name_value` | 嵌套 10 层，先抽早退 |
-| 182 | 112 | 0.62 | [MapBuild.h.ct:185-366](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L185-L366) | `check_static_call` | 与 `check_call` 同族，可合并 |
-| 155 | 90 | 0.58 | [ExprTypes.h.ct:320-474](../../selfhost/ct-ast/frontend/parse/ExprTypes.h.ct#L320-L474) | `chk_brace_init` | 聚合初始化类型检查，按字段形态拆 |
-| 257 | 140 | 0.54 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/frontend/lex/Lexer.h.ct#L216-L472) | `next` | 字符分支密，但内聚；只抽字面量扫描 |
-| 195 | 101 | 0.52 | [Parser.h.ct:1625-1819](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L1625-L1819) | `tmpl_raw_scan` | 模板原文扫描，抽“跳过嵌套” |
-| 197 | 99 | 0.50 | [PkgInstall.h.ct:1201-1397](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L1201-L1397) | `pkgo_install_main` | 安装主流程，阶段化 |
+| 161 | 131 | 0.81 | [MapBuild.h.ct:402-562](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L402-L562) | `check_call` | **最高优先级**：短函数里塞了配方匹配/参数替换/诊断三类逻辑 |
+| 223 | 139 | 0.62 | [Expr.h.ct:5111-5333](../../selfhost/ct-ast/grammar/Expr.h.ct#L5111-L5333) | `pp_name_value` | 嵌套 10 层，先抽早退 |
+| 182 | 112 | 0.62 | [MapBuild.h.ct:185-366](../../selfhost/ct-ast/grammar/MapBuild.h.ct#L185-L366) | `check_static_call` | 与 `check_call` 同族，可合并 |
+| 155 | 90 | 0.58 | [ExprTypes.h.ct:320-474](../../selfhost/ct-ast/grammar/ExprTypes.h.ct#L320-L474) | `chk_brace_init` | 聚合初始化类型检查，按字段形态拆 |
+| 257 | 140 | 0.54 | [Lexer.h.ct:216-472](../../selfhost/ct-ast/lex/Lexer.h.ct#L216-L472) | `next` | 字符分支密，但内聚；只抽字面量扫描 |
+| 195 | 101 | 0.52 | [Parser.h.ct:1625-1819](../../selfhost/ct-ast/grammar/Parser.h.ct#L1625-L1819) | `tmpl_raw_scan` | 模板原文扫描，抽“跳过嵌套” |
+| 197 | 99 | 0.50 | [PkgInstall.h.ct:1201-1397](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L1201-L1397) | `pkgo_install_main` | 安装主流程，阶段化 |
 
 **判断**：`MapBuild::check_call` / `check_static_call` 是最值得先处理的高复杂度函数——它们短到不会触发任何尺寸门禁，但每行分支密度最高。
 
@@ -217,18 +217,18 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | 方法数 | trait | 声明位置 | 唯一 impl |
 | ---: | --- | --- | --- |
-| 70 | `SymbolOps` | [Symbols.h.ct:541](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L541) | [Symbols.h.ct:1366](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1366) |
-| 66 | `SupportOps` | [ParseSupport.h.ct:52](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L52) | [ParseSupport.h.ct:320](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L320) |
+| 70 | `SymbolOps` | [Symbols.h.ct:541](../../selfhost/ct-ast/symbols/Symbols.h.ct#L541) | [Symbols.h.ct:1366](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1366) |
+| 66 | `SupportOps` | [ParseSupport.h.ct:52](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L52) | [ParseSupport.h.ct:320](../../selfhost/ct-ast/grammar/ParseSupport.h.ct#L320) |
 | 57 | `ModuleOps` | [Module.h.ct:193](../../selfhost/ct-ast/build/Module.h.ct#L193) | [Module.h.ct:2738](../../selfhost/ct-ast/build/Module.h.ct#L2738) |
-| 28 | `DiagStore` | [Diag.h.ct:64](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L64) | [Diag.h.ct:209](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L209) |
-| 26 | `ParseOps` | [Parser.h.ct:123](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L123) | [Parser.h.ct:1980](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L1980) |
-| 25 | `StmtOps` | [StmtCore.h.ct:21](../../selfhost/ct-ast/frontend/parse/StmtCore.h.ct#L21) | [Stmt.h.ct:1270](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L1270) |
-| 19 | `ExprOps` | [ExprCore.h.ct:23](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct#L23) | [Expr.h.ct:2063](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2063) |
-| 18 | `EmitExpr` | [EmitterCore.h.ct:173](../../selfhost/ct-ast/backend/emit/EmitterCore.h.ct) | [EmitExpr.h.ct:336](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct) |
-| 17 | `ExprStaticType` | [ExprCore.h.ct:76](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct#L76) | [ExprStaticType.h.ct:465](../../selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct#L465) |
+| 28 | `DiagStore` | [Diag.h.ct:64](../../selfhost/ct-ast/diag/Diag.h.ct#L64) | [Diag.h.ct:209](../../selfhost/ct-ast/diag/Diag.h.ct#L209) |
+| 26 | `ParseOps` | [Parser.h.ct:123](../../selfhost/ct-ast/grammar/Parser.h.ct#L123) | [Parser.h.ct:1980](../../selfhost/ct-ast/grammar/Parser.h.ct#L1980) |
+| 25 | `StmtOps` | [StmtCore.h.ct:21](../../selfhost/ct-ast/grammar/StmtCore.h.ct#L21) | [Stmt.h.ct:1270](../../selfhost/ct-ast/grammar/Stmt.h.ct#L1270) |
+| 19 | `ExprOps` | [ExprCore.h.ct:23](../../selfhost/ct-ast/grammar/ExprCore.h.ct#L23) | [Expr.h.ct:2063](../../selfhost/ct-ast/grammar/Expr.h.ct#L2063) |
+| 18 | `EmitExpr` | [EmitterCore.h.ct:173](../../selfhost/ct-ast/emit/EmitterCore.h.ct) | [EmitExpr.h.ct:336](../../selfhost/ct-ast/emit/EmitWriters.h.ct) |
+| 17 | `ExprStaticType` | [ExprCore.h.ct:76](../../selfhost/ct-ast/grammar/ExprCore.h.ct#L76) | [ExprStaticType.h.ct:465](../../selfhost/ct-ast/grammar/ExprStaticType.h.ct#L465) |
 | 15 | `MemoryOps` | [Memory.h.ct:33](../../selfhost/ct-ast/semantics/Memory.h.ct#L33) | [Memory.h.ct:96](../../selfhost/ct-ast/semantics/Memory.h.ct#L96) |
-| 15 | `EmitDecl` | [EmitterCore.h.ct:133](../../selfhost/ct-ast/backend/emit/EmitterCore.h.ct) | [EmitDecl.h.ct:177](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L177) |
-| 13 | `StmtDeferOps` | [StmtCore.h.ct:161](../../selfhost/ct-ast/frontend/parse/StmtCore.h.ct#L161) | [StmtDefer.h.ct:100](../../selfhost/ct-ast/frontend/parse/StmtDefer.h.ct#L100) |
+| 15 | `EmitDecl` | [EmitterCore.h.ct:133](../../selfhost/ct-ast/emit/EmitterCore.h.ct) | [EmitDecl.h.ct:177](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L177) |
+| 13 | `StmtDeferOps` | [StmtCore.h.ct:161](../../selfhost/ct-ast/grammar/StmtCore.h.ct#L161) | [StmtDefer.h.ct:100](../../selfhost/ct-ast/grammar/StmtDefer.h.ct#L100) |
 
 前 7 个 trait 合计 291 个方法，占全部 trait 方法的 **52.8%**。
 
@@ -252,15 +252,15 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 因此本次评审**没有发现“默认实现调用同一 trait 未实现方法”的耦合**：
 
-- language-spec §4.39 的默认方法机制存在，但只服务用户代码；编译器内 `trait_default` 状态仅用于展开用户 trait 默认体（[Symbols.h.ct:1183](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L1183)）；
-- 默认体互相派发成环由 `trait_default_edges` 检测（[Parser.h.ct:597](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L597-L613)），不是本仓的 trait 结构问题；
+- language-spec §4.39 的默认方法机制存在，但只服务用户代码；编译器内 `trait_default` 状态仅用于展开用户 trait 默认体（[Symbols.h.ct:1183](../../selfhost/ct-ast/symbols/Symbols.h.ct#L1183)）；
+- 默认体互相派发成环由 `trait_default_edges` 检测（[Parser.h.ct:597](../../selfhost/ct-ast/grammar/Parser.h.ct#L597-L613)），不是本仓的 trait 结构问题；
 - 最接近“默认实现”的是 `map trait` 配方（[CharStr.m.ct](../../lib/core/CharStr.m.ct)），但每条配方都是 1:1 直映射到 C 函数，配方之间互不调用，不存在默认体依赖。
 
 **唯一需要留意的耦合 [推断]**：`Module.h.ct:1587` 的“全默认 trait 由 `use` 自动填充槽位”路径，与 `emit_impls` 的默认槽填充共享 `ct_trait_slot_text`/`ct_trait_impl_slot_text`。如果拆 `ModuleOps`/`EmitDecl`，这两处必须保持同一槽位顺序源。
 
 ### 4.4 拆分边界与 vtable / 实例壳影响
 
-`MAX_METHODS` 现在是**初始容量**，不是硬上限：[Limits.h.ct:70](../../selfhost/ct-ast/frontend/sym/Limits.h.ct#L70) 定义 64，[Symbols.h.ct:2573-2590](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L2573-L2590) 的 `ensure_trait_capacity` 按倍增扩到 `CAP_LIMIT`。所以拆 trait 的动机是 **SRP 与 vtable 体积**，不是“64 方法撞顶”。
+`MAX_METHODS` 现在是**初始容量**，不是硬上限：[Limits.h.ct:70](../../selfhost/ct-ast/symbols/Limits.h.ct#L70) 定义 64，[Symbols.h.ct:2573-2590](../../selfhost/ct-ast/symbols/Symbols.h.ct#L2573-L2590) 的 `ensure_trait_capacity` 按倍增扩到 `CAP_LIMIT`。所以拆 trait 的动机是 **SRP 与 vtable 体积**，不是“64 方法撞顶”。
 
 拆分边界建议：
 
@@ -281,9 +281,9 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 **与 LANG-45/48/51 的交叉点 [事实]**：
 
-- **LANG-45**（聚合初始化内方法调用）：[Stmt.h.ct:147](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L147) 的结构化通道 lookahead、[Stmt.h.ct:3056](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L3056) 的扁平位置列表、`parse_struct_agg_init`（[Stmt.h.ct:257](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L257-L398)）都在 `parse_decl_node` 的拆分范围内。拆 `parse_decl_node` 时，LANG-45 的“结构化聚合”必须保留单一入口，不能把 `{…}` 初始化器拆到两个单元后各判一次。
-- **LANG-48**（ADT 构造实参字面量绑定）：落点在 `ExprAdtCtor`（[ExprAdtCtor.h.ct:96-245](../../selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct#L96-L245)）与绑定点转换；如果拆 `Expr`/`TypeInfer`，payload 的 `lit_coerce` + `binding_convert` 顺序不能变。
-- **LANG-51**（导出头泛型布局）：`Symbols` 的布局 owner（[Symbols.h.ct:829](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L829)、[Symbols.h.ct:3681](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L3681)）、`Module` 的实例布局 owner（[Module.h.ct:697](../../selfhost/ct-ast/build/Module.h.ct#L697-L851)）、`EmitDecl` 的实例壳预发射、`EmitShell` 的头文件写入是同一机制的四个落点；拆其中任一单元都要跑 LANG-51 的导出头夹具与 `check-seed` 两轮。
+- **LANG-45**（聚合初始化内方法调用）：[Stmt.h.ct:147](../../selfhost/ct-ast/grammar/Stmt.h.ct#L147) 的结构化通道 lookahead、[Stmt.h.ct:3056](../../selfhost/ct-ast/grammar/Stmt.h.ct#L3056) 的扁平位置列表、`parse_struct_agg_init`（[Stmt.h.ct:257](../../selfhost/ct-ast/grammar/Stmt.h.ct#L257-L398)）都在 `parse_decl_node` 的拆分范围内。拆 `parse_decl_node` 时，LANG-45 的“结构化聚合”必须保留单一入口，不能把 `{…}` 初始化器拆到两个单元后各判一次。
+- **LANG-48**（ADT 构造实参字面量绑定）：落点在 `ExprAdtCtor`（[ExprAdtCtor.h.ct:96-245](../../selfhost/ct-ast/grammar/ExprAdtCtor.h.ct#L96-L245)）与绑定点转换；如果拆 `Expr`/`TypeInfer`，payload 的 `lit_coerce` + `binding_convert` 顺序不能变。
+- **LANG-51**（导出头泛型布局）：`Symbols` 的布局 owner（[Symbols.h.ct:829](../../selfhost/ct-ast/symbols/Symbols.h.ct#L829)、[Symbols.h.ct:3681](../../selfhost/ct-ast/symbols/Symbols.h.ct#L3681)）、`Module` 的实例布局 owner（[Module.h.ct:697](../../selfhost/ct-ast/build/Module.h.ct#L697-L851)）、`EmitDecl` 的实例壳预发射、`EmitShell` 的头文件写入是同一机制的四个落点；拆其中任一单元都要跑 LANG-51 的导出头夹具与 `check-seed` 两轮。
 
 **拆分代价 [推断]**：新增 trait 会改变生成 C 的符号与布局，即使语义不变，也需要重生成 seed、更新 goldens，并跑 `check-ast` 的自举不动点。纯重构提交不应同时改行为。
 
@@ -293,10 +293,10 @@ fn_size: 14 br_* helpers, all within 400 lines
 
 | 模式 | 位置 | 评价 |
 | --- | --- | --- |
-| 穷尽标签分派（静态 visitor 的替代） | `emit_node`/`emit_expr`/`emit_field`/`emit_inline` 对 `NodeKind` 的 `match`（[EmitExpr.h.ct:450-809](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct)） | **保留**。判别式只读一次，未知 kind 显式失败，新增 kind 是可见空洞；§4.74/§4.75 已把它写成内部约束 |
+| 穷尽标签分派（静态 visitor 的替代） | `emit_node`/`emit_expr`/`emit_field`/`emit_inline` 对 `NodeKind` 的 `match`（[EmitExpr.h.ct:450-809](../../selfhost/ct-ast/emit/EmitWriters.h.ct)） | **保留**。判别式只读一次，未知 kind 显式失败，新增 kind 是可见空洞；§4.74/§4.75 已把它写成内部约束 |
 | 判别 + 切片 | `em_expr_*`/`em_node_*`/`em_decl_*` 自由函数（233 处调用） | **保留并推广**。用自由函数而非 trait 方法，避开了 vtable 与 MAX_METHODS 噪声 |
 | 模板方法 | `Module::build_main` 的 `br_options → prepare → load_builtin → load_inputs → lib → cache → emit → finish`（[Module.h.ct:4373-4404](../../selfhost/ct-ast/build/Module.h.ct#L4373-L4404)） | **保留**。32 行的阶段序列是 `Driver::run` 的现成正例 |
-| 策略 / 回调缝 | `st_hook`（[ExprCore.h.ct:612](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct#L612)）、`LowerSession` 的 `cb_expr`/`cb_block_stmt`/`cb_match_arm`（[LowerSession.h.ct:148](../../selfhost/ct-ast/backend/lir/LowerSession.h.ct#L148)）、`g_body_hook`（[EmitExpr.h.ct:164](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct)） | **保留**。它们是为了打断 import 环，用函数指针是正确取舍；但 op 码目前是裸整数 |
+| 策略 / 回调缝 | `st_hook`（[ExprCore.h.ct:612](../../selfhost/ct-ast/grammar/ExprCore.h.ct#L612)）、`LowerSession` 的 `cb_expr`/`cb_block_stmt`/`cb_match_arm`（[LowerSession.h.ct:148](../../selfhost/ct-ast/lir/LowerSession.h.ct#L148)）、`g_body_hook`（[EmitExpr.h.ct:164](../../selfhost/ct-ast/emit/EmitWriters.h.ct)） | **保留**。它们是为了打断 import 环，用函数指针是正确取舍；但 op 码目前是裸整数 |
 | 构建器 / 运行上下文 | `TBuilder`、`BuildRun`、`LModulePlan`、`CcOptions` | **保留**。状态与阶段已经分开 |
 | 门面 + 自由函数入口族 | `sym_type_*`/`sym_fn_*`/`sym_scope_*`/`sym_adt_*`，1,616 处调用，`sym_layout` 报 4 组已收窄、0 处直调 | **保留并推广**。这是拆 `SymbolOps`/`SupportOps` 的最低风险路径 |
 | 表驱动 | 诊断码 registry、关键字表（`static const char *kw[]`）、标量类型表（[OwnershipPlanner.h.ct:395](../../selfhost/ct-ast/semantics/OwnershipPlanner.h.ct#L395-L417)） | **保留**。注意标量类型表只覆盖发射侧，解析/类型侧仍有重复 |

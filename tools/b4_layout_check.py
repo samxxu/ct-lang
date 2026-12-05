@@ -42,13 +42,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import p85_inventory as inv
 
 CT = os.path.join("selfhost", "ct-ast")
-EXPR = os.path.join(CT, "frontend", "parse", "Expr.h.ct")
+EXPR = os.path.join(CT, "grammar", "Expr.h.ct")
 MODULE = os.path.join(CT, "build", "Module.h.ct")
-EMIT_EXPR = os.path.join(CT, "backend", "emit", "EmitWriters.h.ct")
-EMIT_SHELL = os.path.join(CT, "backend", "emit", "EmitShell.h.ct")
-EMIT_DECL = os.path.join(CT, "backend", "emit", "EmitDecl.h.ct")
-EMIT_HOST = os.path.join(CT, "backend", "emit", "Emitter.h.ct")
-EMIT_HEADER = os.path.join(CT, "backend", "emit", "EmitHeader.h.ct")
+EMIT_EXPR = os.path.join(CT, "emit", "EmitWriters.h.ct")
+EMIT_SHELL = os.path.join(CT, "emit", "EmitShell.h.ct")
+EMIT_DECL = os.path.join(CT, "emit", "EmitDecl.h.ct")
+EMIT_HOST = os.path.join(CT, "emit", "Emitter.h.ct")
+EMIT_HEADER = os.path.join(CT, "emit", "EmitHeader.h.ct")
 # SH-126 B4: the ownership state and its narrow entry now live in the
 # OwnershipPlanner unit; `EmitExpr` (the emission half) is the one consumer
 # that still reads `g_sb`, the shell / decl / host go through the entry.
@@ -331,7 +331,7 @@ def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
         if name == "pp_call":
             body = "    return pp_atomic(self);\n"
         if i < 6:
-            body = ('    return self->sup->fail(runtime::text::ct_internf('
+            body = ('    return self->sup->fail(source::ct_internf('
                     '"message %d", 1));\n' % i)
         out.append("static int %s(struct Expr *self)\n{\n%s}\n" % (name, body))
         if name == duplicate:

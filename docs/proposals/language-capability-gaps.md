@@ -818,7 +818,7 @@ len=1 v1=2 v2=2      # 两个键撞成一个，后者覆盖前者
 最小形态可以只是「`Map` 接受实现了某协议的键类型」。
 
 **这是规范缺口还是实现缺陷**：**规范缺口**。限制由编译器发出
-（[selfhost/ct-ast/frontend/parse/Expr.h.ct:2174](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2174)），
+（[selfhost/ct-ast/frontend/parse/Expr.h.ct:2174](../../selfhost/ct-ast/grammar/Expr.h.ct#L2174)），
 负例固定在 [selfhost/check-ast.sh:6964](../../selfhost/check-ast.sh#L6964) / [:7128](../../selfhost/check-ast.sh#L7128)，
 但 `language-spec.md` 里搜不到这条限制——它是「实现 + 夹具固定、规范未载」的边界。
 

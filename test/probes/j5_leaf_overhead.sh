@@ -61,7 +61,7 @@ static double ns(struct timespec a, struct timespec b)
 }
 int main(void)
 {
-    struct frontend_lex_Lexer *l = ct_frontend_lex_lexer_get();
+    struct lex_Lexer *l = ct_lex_lexer_get();
     struct timespec t0, t1;
     int i;
     volatile int sink = 0;
@@ -71,13 +71,13 @@ int main(void)
     l->tokstart = 0; l->lstart = 0; l->tokline = 1; l->tok = 1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
     for (i = 0; i < N; i++) {
-        l->__frontend_lex_lexops_vptr->next(l);
+        l->__lex_lexops_vptr->next(l);
         sink++;
     }
     clock_gettime(CLOCK_MONOTONIC, &t1);
     printf("lex_next %.4f\n", ns(t0, t1) / (double)N);
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    for (i = 0; i < N; i++) sink += ct_runtime_arena_arena_get() != 0;
+    for (i = 0; i < N; i++) sink += ct_ast_arena_get() != 0;
     clock_gettime(CLOCK_MONOTONIC, &t1);
     printf("arena_get %.4f\n", ns(t0, t1) / (double)N);
     return sink == 123456 ? 1 : 0;
@@ -98,22 +98,22 @@ static double ns(struct timespec a, struct timespec b)
 }
 int main(void)
 {
-    struct frontend_lex_Lexer *l = ct_frontend_lex_lexer_get();
+    struct lex_Lexer *l = ct_lex_lexer_get();
     struct timespec t0, t1;
     int i;
     volatile int sink = 0;
     for (i = 0; i < N; i++) { buf[4*i] = 'w'; buf[4*i+1] = 'o'; buf[4*i+2] = 'r'; buf[4*i+3] = ' '; }
     buf[4*N] = 0;
-    ct_frontend_lex_lex_init(l, buf, 4 * N);
+    ct_lex_lex_init(l, buf, 4 * N);
     clock_gettime(CLOCK_MONOTONIC, &t0);
     for (i = 0; i < N; i++) {
-        ct_frontend_lex_lex_next(l);
+        ct_lex_lex_next(l);
         sink++;
     }
     clock_gettime(CLOCK_MONOTONIC, &t1);
     printf("lex_next %.4f\n", ns(t0, t1) / (double)N);
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    for (i = 0; i < N; i++) sink += ct_runtime_arena_arena_get() != 0;
+    for (i = 0; i < N; i++) sink += ct_ast_arena_get() != 0;
     clock_gettime(CLOCK_MONOTONIC, &t1);
     printf("arena_get %.4f\n", ns(t0, t1) / (double)N);
     return sink == 123456 ? 1 : 0;

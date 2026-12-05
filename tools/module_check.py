@@ -445,12 +445,14 @@ def check_modules(root, recursive, baseline_path):
             if expected != u.dir:
                 errors.append("%s: namespace %r does not match directory %r"
                               % (u.rel, u.ns, u.dir))
-        # every declared type in `types` exists in this slice.
-        declared = {name for u in per_dir[d] for name, _ in declared_types(u)}
-        for name in cfg.get("types", []):
-            if name not in declared:
-                errors.append("%s/module.toml: types lists undeclared %s"
-                              % (d, name))
+        # every declared type in `types` exists in this slice. The root entry
+        # has no types of its own; the `cli` directory owns them.
+        if d != ".":
+            declared = {name for u in per_dir[d] for name, _ in declared_types(u)}
+            for name in cfg.get("types", []):
+                if name not in declared:
+                    errors.append("%s/module.toml: types lists undeclared %s"
+                                  % (d, name))
 
     # 4. imports resolve and are declared in deps.
     ns_to_dir, by_dir_unit, resolve = make_resolver(units)
@@ -475,7 +477,10 @@ def check_modules(root, recursive, baseline_path):
                               % (u.rel, imp, tdir))
                 continue
             if src and tmod != src:
-                deps = configs[u.dir].get("deps", [])
+                if u.dir == "." and root_decl is not None:
+                    deps = root_decl[1].get("deps", [])
+                else:
+                    deps = configs[u.dir].get("deps", [])
                 if tmod not in deps:
                     errors.append("%s: import %s -> module %s not in deps"
                                   % (u.rel, imp, tmod))

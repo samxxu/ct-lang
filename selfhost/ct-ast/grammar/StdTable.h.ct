@@ -1,0 +1,139 @@
+/*
+ * StdTable.h.ct - the standard C / POSIX typedef evidence, one unit of its own.
+ *
+ * SH-126 B2 responsibility split. `ParseSupport` is the parser's mutable
+ * state (error text, scopes, map-signature flags); this unit is the written
+ * evidence a `.m.ct` trait signature may name a C typedef: a name is accepted
+ * only when one of its home headers is in the unit's `#include` set. The
+ * compiler never parses a C header, so the table is the evidence.
+ *
+ * Stage 1 moved the two parallel arrays and the `map_std_typedef` body here;
+ * stage 2 (S10) pairs them into one row table and reads the unit's header
+ * evidence through its `Vec<const char *>`. `ParseSupport` does not import
+ * this unit, so the edge points one way and no cycle can form.
+ */
+#include <string.h>
+
+import grammar::ParseSupport;
+
+namespace grammar;
+/* A unit file is named after its main type; the table is data + a query. */
+pub struct StdTable {
+    int unused;
+}
+
+/* SH-60 / D-60-2: the standard C / POSIX typedefs a `.m.ct` signature may
+   name when the unit includes the header that declares them. The compiler
+   never parses a C header, so this table is the written evidence -- a name is
+   accepted only when one of its home headers is in the unit's `#include` set.
+   The type reader already knows `size_t`, `FILE`, `intN_t` and friends, so
+   those never reach this table; a project typedef uses `pub type` instead.
+   One name may appear once per header that is required to declare it. */
+/* One standard typedef -> the header that must be included as evidence.
+   The old two parallel arrays (name[i] / header[i]) agreed by index; one
+   row per pair makes that invariant structural instead of a comment. */
+struct StdRow {
+    const char *name;
+    const char *header;
+};
+
+static const struct StdRow g_std_rows[] = {
+    { "size_t", "stddef.h" },
+    { "size_t", "stdio.h" },
+    { "size_t", "stdlib.h" },
+    { "size_t", "string.h" },
+    { "size_t", "time.h" },
+    { "size_t", "wchar.h" },
+    { "size_t", "uchar.h" },
+    { "ptrdiff_t", "stddef.h" },
+    { "wchar_t", "stddef.h" },
+    { "wchar_t", "stdlib.h" },
+    { "wchar_t", "wchar.h" },
+    { "max_align_t", "stddef.h" },
+    { "FILE", "stdio.h" },
+    { "fpos_t", "stdio.h" },
+    { "time_t", "time.h" },
+    { "clock_t", "time.h" },
+    { "div_t", "stdlib.h" },
+    { "ldiv_t", "stdlib.h" },
+    { "lldiv_t", "stdlib.h" },
+    { "int8_t", "stdint.h" },
+    { "int16_t", "stdint.h" },
+    { "int32_t", "stdint.h" },
+    { "int64_t", "stdint.h" },
+    { "uint8_t", "stdint.h" },
+    { "uint16_t", "stdint.h" },
+    { "uint32_t", "stdint.h" },
+    { "uint64_t", "stdint.h" },
+    { "int_least8_t", "stdint.h" },
+    { "int_least16_t", "stdint.h" },
+    { "int_least32_t", "stdint.h" },
+    { "int_least64_t", "stdint.h" },
+    { "uint_least8_t", "stdint.h" },
+    { "uint_least16_t", "stdint.h" },
+    { "uint_least32_t", "stdint.h" },
+    { "uint_least64_t", "stdint.h" },
+    { "int_fast8_t", "stdint.h" },
+    { "int_fast16_t", "stdint.h" },
+    { "int_fast32_t", "stdint.h" },
+    { "int_fast64_t", "stdint.h" },
+    { "uint_fast8_t", "stdint.h" },
+    { "uint_fast16_t", "stdint.h" },
+    { "uint_fast32_t", "stdint.h" },
+    { "uint_fast64_t", "stdint.h" },
+    { "intptr_t", "stdint.h" },
+    { "uintptr_t", "stdint.h" },
+    { "intmax_t", "stdint.h" },
+    { "uintmax_t", "stdint.h" },
+    { "imaxdiv_t", "inttypes.h" },
+    { "bool", "stdbool.h" },
+    { "va_list", "stdarg.h" },
+    { "char16_t", "uchar.h" },
+    { "char32_t", "uchar.h" },
+    { "wint_t", "wchar.h" },
+    { "mbstate_t", "wchar.h" },
+    { "sig_atomic_t", "signal.h" },
+    { "fenv_t", "fenv.h" },
+    { "fexcept_t", "fenv.h" },
+    { "off_t", "sys/types.h" },
+    { "pid_t", "sys/types.h" },
+    { "ssize_t", "sys/types.h" },
+    { "uid_t", "sys/types.h" },
+    { "gid_t", "sys/types.h" },
+    { "mode_t", "sys/types.h" },
+    { "dev_t", "sys/types.h" },
+    { "ino_t", "sys/types.h" },
+    { "nlink_t", "sys/types.h" },
+    { "blksize_t", "sys/types.h" },
+    { "blkcnt_t", "sys/types.h" },
+    { "clockid_t", "sys/types.h" },
+    { "timer_t", "sys/types.h" },
+    { "key_t", "sys/types.h" },
+    { "socklen_t", "sys/socket.h" },
+    { "pthread_t", "pthread.h" },
+    { "pthread_mutex_t", "pthread.h" },
+    { "pthread_cond_t", "pthread.h" },
+    { "pthread_attr_t", "pthread.h" },
+    { "pthread_key_t", "pthread.h" },
+    { "pthread_rwlock_t", "pthread.h" },
+    { "pthread_barrier_t", "pthread.h" },
+    { "pthread_spinlock_t", "pthread.h" },
+    { "DIR", "dirent.h" },
+    { "locale_t", "locale.h" },
+    { 0, 0 }
+};
+
+/* SH-60 / D-60-2: one unit's signature evidence. `name` is accepted when it
+   has a row in `g_std_rows` and at least one header paired with it is in the
+   unit's `#include` set. */
+pub int map_std_typedef(struct ParseSupport *self, const char *name)
+{
+    int i, h;
+
+    for (i = 0; g_std_rows[i].name; i++) {
+        if (strcmp(g_std_rows[i].name, name) != 0) continue;
+        for (h = 0; h < self->map_headers.len(); h++)
+            if (strcmp(self->map_headers.get(h), g_std_rows[i].header) == 0) return 1;
+    }
+    return 0;
+}

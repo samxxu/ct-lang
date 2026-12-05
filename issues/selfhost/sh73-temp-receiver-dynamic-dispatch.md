@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 发射 / 动态派发） |
 | 严重度 | **High（所有者 2026-11-21 裁定为 bug）** |
 | 锚点 | `v0.44.1`（`13db6cad`，2026-11-15 复核） |
-| 文件 | [Emitter.h.ct:5021](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L5021)、[:2326](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2326) |
+| 文件 | [Emitter.h.ct:5021](../../selfhost/ct-ast/emit/Emitter.h.ct#L5021)、[:2326](../../selfhost/ct-ast/emit/Emitter.h.ct#L2326) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者放开：v1.0 入口优先；修复跟踪 SH-110，SH-110 合入后本卡复核转 verified）** |
 
@@ -83,8 +83,8 @@ $ echo $?
 
 ## 修复代价
 
-- 要改 [Emitter.h.ct:5021](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L5021) 的接收者形态判定，把
-  `N_MCALL` 接收者纳入临时值物化；同时改 [:2326](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2326)
+- 要改 [Emitter.h.ct:5021](../../selfhost/ct-ast/emit/Emitter.h.ct#L5021) 的接收者形态判定，把
+  `N_MCALL` 接收者纳入临时值物化；同时改 [:2326](../../selfhost/ct-ast/emit/Emitter.h.ct#L2326)
   的提升位置规则，保证只求值一次且不改变求值顺序。
 - 还要处理临时变量的生命周期、接口装箱目标推断，并同步改 spec §4.5 / §4.21 的冻结判据。
 - 100–300 行，且会改动「已被接受形态」的生成物，golden 与 `--emit-c` 跨编译器一致性门禁都需要重跑。

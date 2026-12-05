@@ -22,18 +22,18 @@ static int fail(const char *what)
 int main(void)
 {
     static char outc[1401 + 6];
-    struct tool_cache_Cache *c;
+    struct build_Cache *c;
     char *dir = 0;
     char *kf = 0;
     size_t dl;
     int rc;
 
-    c = ct_tool_cache_cache_get();
+    c = ct_build_cache_get();
     if (!c) return fail("cache_get returned null");
     /* 1400 'd' + "/out.c": the slash makes the cache directory the 1400 bytes. */
     memset(outc, 'd', 1400);
     memcpy(outc + 1400, "/out.c", 7);
-    rc = c->__tool_cache_cacheops_vptr->paths(c, outc, &dir, &kf);
+    rc = c->__build_cacheops_vptr->paths(c, outc, &dir, &kf);
     if (rc != 0) return fail("paths rejected a 1406-byte output path");
     if (!dir || !kf) return fail("paths returned a null block");
     dl = strlen(dir);
@@ -47,7 +47,7 @@ int main(void)
     free(kf);
 
     /* A short path still composes exactly as before (no growth on every call). */
-    rc = c->__tool_cache_cacheops_vptr->paths(c, "a/b.c", &dir, &kf);
+    rc = c->__build_cacheops_vptr->paths(c, "a/b.c", &dir, &kf);
     if (rc != 0) return fail("paths rejected a short output path");
     if (!dir || strcmp(dir, "a/.ctcache") != 0) return fail("the short directory is wrong");
     if (!kf || strcmp(kf, "a/.ctcache/b.c.key") != 0) return fail("the short key path is wrong");

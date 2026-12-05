@@ -1,0 +1,43 @@
+/*
+ * NodeRef.h.ct - a node reference: "which node" without exposing the pool.
+ *
+ * REF-1 W2 (R2-4). A node is an index into the Arena's pool plus the pool it
+ * belongs to; this value type pairs the two so a consumer can hold and pass a
+ * reference without naming `nodes[]`. `noderef_kind` is the kind view: the one
+ * piece of a node almost every consumer reads. A null Arena or an out-of-range
+ * index answers -1, never a guess.
+ */
+import ast::Arena;
+
+namespace ast;
+
+pub struct NodeRef {
+    struct Arena *arena;
+    int index;
+}
+
+pub struct NodeRef noderef_new(struct Arena *a, int index);
+pub int noderef_index(struct NodeRef r);
+pub int noderef_kind(struct NodeRef r);
+
+pub struct NodeRef noderef_new(struct Arena *a, int index)
+{
+    struct NodeRef r;
+    r.arena = a;
+    r.index = index;
+    return r;
+}
+
+pub int noderef_index(struct NodeRef r)
+{
+    return r.index;
+}
+
+pub int noderef_kind(struct NodeRef r)
+{
+    struct Node *n;
+
+    n = ast::arena_node(r.arena, r.index);
+    if (!n) return -1;
+    return n->kind;
+}

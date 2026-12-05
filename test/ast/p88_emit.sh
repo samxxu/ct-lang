@@ -28,8 +28,8 @@ fail=0
 ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p88emit: $1" >&2; }
 
-src=selfhost/ct-ast/backend/emit/Emitter.h.ct
-arena=selfhost/ct-ast/runtime/arena/Arena.h.ct
+src=selfhost/ct-ast/emit/Emitter.h.ct
+arena=selfhost/ct-ast/ast/Arena.h.ct
 if [ ! -f "$src" ]; then
     echo "FAIL p88emit: $src is missing" >&2
     exit 1
@@ -47,9 +47,9 @@ root = sys.argv[1]
 # field) and EmitDecl (type decl) after the D5/D6 pure move; the host keeps
 # the entry points. The inventory reads all three units as one program.
 UNITS = ["Emitter.h.ct", "EmitWriters.h.ct", "EmitDecl.h.ct"]
-src = "\n".join(open(os.path.join(root, "selfhost/ct-ast/backend/emit", u),
+src = "\n".join(open(os.path.join(root, "selfhost/ct-ast/emit", u),
                      encoding="utf-8").read() for u in UNITS)
-arena = open(os.path.join(root, "selfhost/ct-ast/runtime/arena/Arena.h.ct"), encoding="utf-8").read()
+arena = open(os.path.join(root, "selfhost/ct-ast/ast/Arena.h.ct"), encoding="utf-8").read()
 
 # kind -> the helper its arm must call. The 76 entries are the 76 em_*
 # slices v0-PH-88 introduced; each kind has exactly one arm.
@@ -151,7 +151,7 @@ def body_of(fn):
         return None
     j = src.index("{", m.end())
     body = src[j:match_brace(src, j) + 1]
-    return re.sub(r'\(\*runtime::arena::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
+    return re.sub(r'\(\*ast::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', body)
 
 def arms_of(body):
     starts = [m.start() for m in re.finditer(r"NodeKind\.NK_([A-Z0-9_]+)\(\) => \{", body)]
@@ -242,7 +242,7 @@ for name in sorted(seen_helpers):
         continue
     j2 = src.index("{", m2.end())
     sbody = src[j2:match_brace(src, j2) + 1]
-    sbody = re.sub(r'\(\*runtime::arena::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', sbody)
+    sbody = re.sub(r'\(\*ast::arena_node\([^,]*?, n\)\)\.kind', 'self->arena->nodes[n].kind', sbody)
     if "self->arena->nodes[n].kind" in sbody:
         problems.append("slice %s still reads nodes[n].kind" % name)
     if "int nk" not in src[m2.start():j2]:
@@ -270,7 +270,7 @@ fi
 
 # 2) the inventory must be able to fail: delete the N_NUM arm in a source copy
 #    and require the compiler to reject it at the match (not a silent fallback).
-if python3 - "selfhost/ct-ast/backend/emit/EmitWriters.h.ct" "$tmp/mut/EmitWriters.h.ct" <<'PY'
+if python3 - "selfhost/ct-ast/emit/EmitWriters.h.ct" "$tmp/mut/EmitWriters.h.ct" <<'PY'
 import re, sys, os
 src = open(sys.argv[1], encoding="utf-8").read()
 pat = re.compile(r"            NodeKind\.NK_NUM\(\) => \{\n"
@@ -284,7 +284,7 @@ PY
 then
     rm -rf "$tmp/mut/tree" "$tmp/mut/out"
     cp -R selfhost/ct-ast "$tmp/mut/tree"
-    cp "$tmp/mut/EmitWriters.h.ct" "$tmp/mut/tree/backend/emit/EmitWriters.h.ct"
+    cp "$tmp/mut/EmitWriters.h.ct" "$tmp/mut/tree/emit/EmitWriters.h.ct"
     mkdir -p "$tmp/mut/out"
     if CT_C_BOUNDARY=allow "$CT" build --emit-c -I "$tmp/mut/tree" \
             "$tmp/mut/tree/main.ct" -o "$tmp/mut/out" \

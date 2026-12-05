@@ -8,7 +8,7 @@
 | 优先级 | **P2** |
 | 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
-| 文件 | [Expr.h.ct:2909](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2909)、[Expr.h.ct:3184](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3184) |
+| 文件 | [Expr.h.ct:2909](../../selfhost/ct-ast/grammar/Expr.h.ct#L2909)、[Expr.h.ct:3184](../../selfhost/ct-ast/grammar/Expr.h.ct#L3184) |
 | 任务卡 | [F10](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F10） |
 | 报告项 | [SEC-07](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
 | 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |

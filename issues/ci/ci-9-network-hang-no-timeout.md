@@ -16,8 +16,8 @@ confirmed-by: REQ-review-v077-1
 
 ## 现象
 
-- `Pkg.h.ct` 的 `git_run()` 唯一实现是 `system(full)`（[:770](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L770)）；
-- clone/fetch 走它（[:944](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L944)、[:951](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L951)）；
+- `Pkg.h.ct` 的 `git_run()` 唯一实现是 `system(full)`（[:770](../../selfhost/ct-ast/pkg/Pkg.h.ct#L770)）；
+- clone/fetch 走它（[:944](../../selfhost/ct-ast/pkg/Pkg.h.ct#L944)、[:951](../../selfhost/ct-ast/pkg/Pkg.h.ct#L951)）；
 - `p77_external.sh` 与 `check-ast.sh:994` 无外层 `timeout`；
 - 反向验证：`10.255.255.1` 黑洞 75s 会 TCP 失败；但“接受连接、不响应”的 stalled server 可无限等待（20s/90s 两次均被外部 timeout 杀掉）。
 

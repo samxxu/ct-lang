@@ -3,11 +3,11 @@
 # other backend/emit path remain forbidden by D-040 D4.2/D4.4.
 # Run the check with `git diff -M` so the OwnershipPlanner move is one rename
 # (R079) rather than a backend/emit deletion; the old path is not an emit change.
-selfhost/ct-ast/backend/emit/EmitDecl.h.ct
-selfhost/ct-ast/backend/emit/EmitExpr.h.ct
-selfhost/ct-ast/backend/emit/EmitShell.h.ct
-selfhost/ct-ast/backend/emit/Emitter.h.ct
-selfhost/ct-ast/backend/emit/EmitterText.h.ct
-selfhost/ct-ast/backend/emit/EmitterTry.h.ct
-selfhost/ct-ast/backend/emit/OwnBind.h.ct
-selfhost/ct-ast/backend/emit/module.toml
+selfhost/ct-ast/emit/EmitDecl.h.ct
+selfhost/ct-ast/emit/EmitExpr.h.ct
+selfhost/ct-ast/emit/EmitShell.h.ct
+selfhost/ct-ast/emit/Emitter.h.ct
+selfhost/ct-ast/emit/EmitterText.h.ct
+selfhost/ct-ast/emit/EmitterTry.h.ct
+selfhost/ct-ast/emit/OwnBind.h.ct
+selfhost/ct-ast/emit/module.toml

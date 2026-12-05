@@ -5,7 +5,7 @@
 | 模块 | selfhost（`Expr` / `TypeCheck`）；std 为触发场景 |
 | 严重度 | **High** |
 | 锚点 | commit `a1c523a`（2026-11-07，`v0.20.0`）；裁决 2026-11-09 |
-| 文件 | [TypeInfer.h.ct:70-79](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L70-L79)（`type_key` 丢弃 `const` / `volatile`）；[Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424)（同一张表的副本 `map_type_key`）；[Expr.h.ct:205-231](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L205-L231)（实参比较前的 `tnorm`）；[Expr.h.ct:1109-1122](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1109-L1122)（`argtype_check_static`，静态调用点的硬错）；[Expr.h.ct:2560-2569](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2560-L2569)（`aux == 6` 的多候选判定） |
+| 文件 | [TypeInfer.h.ct:70-79](../../selfhost/ct-ast/semantics/TypeInfer.h.ct#L70-L79)（`type_key` 丢弃 `const` / `volatile`）；[Emitter.h.ct:424](../../selfhost/ct-ast/emit/Emitter.h.ct#L424)（同一张表的副本 `map_type_key`）；[Expr.h.ct:205-231](../../selfhost/ct-ast/grammar/Expr.h.ct#L205-L231)（实参比较前的 `tnorm`）；[Expr.h.ct:1109-1122](../../selfhost/ct-ast/grammar/Expr.h.ct#L1109-L1122)（`argtype_check_static`，静态调用点的硬错）；[Expr.h.ct:2560-2569](../../selfhost/ct-ast/grammar/Expr.h.ct#L2560-L2569)（`aux == 6` 的多候选判定） |
 | 状态 | verified |
 | 处置证据 | **deferred（2a 已 verified；1a/1b 待 D-60-1，2b 待 D-60-2）**（2026-11-22，REV/REQ：四个静态形态在 HEAD 全部硬错；`"abc".toUpper()` / `const char *s; s.toUpper()` 仍 rc=0，未知类型 `TotallyBogus *` 仍编译；两个决策点无 decision 记录。负责人 REQ/EDITOR 裁定后交 DEV；P2） |
 
@@ -67,7 +67,7 @@ int main() {
 - 原命题「`.m.ct` 签名类型**仅作装饰**」**被推翻**：声明类型决定 `sizeof`，返回类型参与
   `expr_type` 推导，签名并非不参与编译。
 - 但「签名已经约束调用者」**同样不成立**：四种静态调用形态均静默通过，且删掉
-  [Expr.h.ct:1696](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1696) 的 `!is_static` 豁免是**空操作**
+  [Expr.h.ct:1696](../../selfhost/ct-ast/grammar/Expr.h.ct#L1696) 的 `!is_static` 豁免是**空操作**
   （说明该豁免并不承担实际的类型检查）。
 - 结论：缺陷边界收窄为「**静态映射调用点缺少实参类型检查**」，与「签名装饰性」无关；
   接收者可变性与声明点类型解析拆为独立子项。
@@ -115,8 +115,8 @@ CT 的 trait 方法**没有显式 `self`**（声明形如 `int len();`，`self` 
 
 | 维度 | 代价 |
 | --- | --- |
-| 归一化 | 三处必须同步改：[TypeCheck.h.ct:75-77](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L75-L77) 的 `type_key`、[Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424) 的 `map_type_key`、[Expr.h.ct:208](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L208) 的 `tnorm` |
-| 匹配面 | 宿主匹配（[Expr.h.ct:1629-1634](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1629-L1634)、[Emitter.h.ct:2767-2776](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2767-L2776)）与 `impl` 的 trait 匹配一起受影响 |
+| 归一化 | 三处必须同步改：[TypeCheck.h.ct:75-77](../../selfhost/ct-ast/semantics/TypeCheck.h.ct#L75-L77) 的 `type_key`、[Emitter.h.ct:424](../../selfhost/ct-ast/emit/Emitter.h.ct#L424) 的 `map_type_key`、[Expr.h.ct:208](../../selfhost/ct-ast/grammar/Expr.h.ct#L208) 的 `tnorm` |
+| 匹配面 | 宿主匹配（[Expr.h.ct:1629-1634](../../selfhost/ct-ast/grammar/Expr.h.ct#L1629-L1634)、[Emitter.h.ct:2767-2776](../../selfhost/ct-ast/emit/Emitter.h.ct#L2767-L2776)）与 `impl` 的 trait 匹配一起受影响 |
 | 直接后果 | **今天所有字面量 / `const` 接收者的读方法都会失配**（`"abc".len()` 找不到 `char *` 宿主），std 大面积回退 |
 | 补救的循环 | 要避免回退，只能让 `char *` 宿主「有条件」接受 `const` 接收者；而「有条件」就是「这个方法会不会写」，编译器仍然不知道，于是又绕回 A |
 | 其他 | `impl` 在 `const T *` 接收者上的解析、71 个 golden 的重生成风险；ct-pkg 若不改，每个写方法要复制一份 `for type const char *` 绑定 |
@@ -139,7 +139,7 @@ CT 的 trait 方法**没有显式 `self`**（声明形如 `int len();`，`self` 
 
 ### 修复建议（分三步，前两步互不依赖）（原）
 
-1. **补丁级（无新语法）**：去掉 [Expr.h.ct:1696](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1696) 的
+1. **补丁级（无新语法）**：去掉 [Expr.h.ct:1696](../../selfhost/ct-ast/grammar/Expr.h.ct#L1696) 的
    `!is_static` 豁免，让 `.m.ct` 静态 trait 的实参走 19.2；补 `"abc".find(42)` 负例。
 2. **声明级**：在 trait 声明解析处校验参数类型可解析——CT 内建、本单元或导入单元的 struct / union /
    enum / trait / 类型别名；C 头引入的类型（`size_t` / `FILE *` 等）如何豁免见决策点 D-60-2。
@@ -184,13 +184,13 @@ CT 的 trait 方法**没有显式 `self`**（声明形如 `int len();`，`self` 
 
 **改动。**
 
-- [Expr.h.ct:1109-1122](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1109-L1122)：新增
+- [Expr.h.ct:1109-1122](../../selfhost/ct-ast/grammar/Expr.h.ct#L1109-L1122)：新增
   `argtype_check_static`，复用 `argtype_mismatch`（同一套 `tnorm` 逐位比较），确信不匹配时
   `ct_sem_error` 并返回 `-1`。
-- [Expr.h.ct:3058](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3058)、
-  [:3100](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3100)、
-  [:3167](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3167)：`qf == 3/4/5` 三个形态改用强校验。
-- [Expr.h.ct:2560-2569](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2560-L2569)：`aux == 6`
+- [Expr.h.ct:3058](../../selfhost/ct-ast/grammar/Expr.h.ct#L3058)、
+  [:3100](../../selfhost/ct-ast/grammar/Expr.h.ct#L3100)、
+  [:3167](../../selfhost/ct-ast/grammar/Expr.h.ct#L3167)：`qf == 3/4/5` 三个形态改用强校验。
+- [Expr.h.ct:2560-2569](../../selfhost/ct-ast/grammar/Expr.h.ct#L2560-L2569)：`aux == 6`
   在「所有 arity 合适的候选都对不上实参」时由 `type_warn` 改为硬错。
 - [check-ast.sh:1031-1096](../../selfhost/check-ast.sh#L1031-L1096)：四个负例从「退出 0 + warning」
   改为「非零退出 + `error: type mismatch: …`」；正例 `ok.ct` 仍零诊断。删掉强校验会让这四条立刻变红。
@@ -210,16 +210,16 @@ rc=1
 
 ## 证据
 
-- **类型键按设计丢限定词**：[TypeCheck.h.ct:75-77](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L75-L77)
+- **类型键按设计丢限定词**：[TypeCheck.h.ct:75-77](../../selfhost/ct-ast/semantics/TypeCheck.h.ct#L75-L77)
   的注释写明「`const` / `volatile` 被丢弃……`const char *` 和 `char *` 是同一个宿主」，
-  并注明 [Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424) 的 `map_type_key`
+  并注明 [Emitter.h.ct:424](../../selfhost/ct-ast/emit/Emitter.h.ct#L424) 的 `map_type_key`
   是同一张表的副本，两处必须同步改。
-- **实参比较也丢限定词**：[Expr.h.ct:205-231](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L205-L231)
+- **实参比较也丢限定词**：[Expr.h.ct:205-231](../../selfhost/ct-ast/grammar/Expr.h.ct#L205-L231)
   的 `tnorm` 注释同样写明 `const char *` 与 `char *` 比较相等。
-- **静态 trait 跳过实参类型检查**：[Expr.h.ct:1694-1699](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1694-L1699)
+- **静态 trait 跳过实参类型检查**：[Expr.h.ct:1694-1699](../../selfhost/ct-ast/grammar/Expr.h.ct#L1694-L1699)
   的 `if (!self->sym->traits[t].is_static && …)` —— arity（P20-03）已覆盖，类型比对没有。
 - **`impl` 方法有参数类型比对，但 `.m.ct` 的 `map` recipe 走不到**：
-  [Parser.h.ct:2202-2226](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2202-L2226) 只处理带类型参数的
+  [Parser.h.ct:2202-2226](../../selfhost/ct-ast/grammar/Parser.h.ct#L2202-L2226) 只处理带类型参数的
   `impl` 方法；recipe 参数是裸名字，只在 MapBuild 里与调用实参做位置对应。
 - **全仓没有类型名解析检查**：`unknown type` 零命中。`.h.ct` 的未知类型最终由 C 编译器在头文件里发现，
   `.m.ct` 没有头文件，于是无人发现。

@@ -458,7 +458,7 @@ Phase 25 要补的缺口。依据如下（全部来自 Phase 25 之前的实现�
    也算成数组，静默给出错误长度，因此长度必须显式传（Phase 25 D25-8）。
 3. **闭包只在「已解析签名的普通函数调用」处展开**：`closure_arg_check` 唯一的调用点在
    `Expr.h.ct` 的普通调用解析里，且要求 `fi >= 0`
-   （[Expr.h.ct](../../../selfhost/ct-ast/frontend/parse/Expr.h.ct)）。方法调用（含静态映射的
+   （[Expr.h.ct](../../../selfhost/ct-ast/grammar/Expr.h.ct)）。方法调用（含静态映射的
    `a.each(…)`）不经过这条路——这是 Phase 25 补上的四个缺口（[phase25.md](../v0-PH-25/card.md) §2）。
 4. **shim 收不了闭包的环境**：环境是栈上的 `__ct_cl_env_v_N`，源码里没有名字可以传给 shim；
    `.shim.h` 只能接普通函数指针 + `void *`（档①）。Phase 25 让 recipe 把闭包拆成
