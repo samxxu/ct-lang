@@ -3291,7 +3291,7 @@ impl ExprOps for Expr {
         if (n < 0) {
             /* Phase 84: `Type.Variant(args)` is a constructor, not a member
                access on a value. The lookahead never consumes. */
-            if (self->adt_ctor_ahead()) return self->parse_adt_ctor();
+            if (self->slices.adt_ctor->adt_ctor_ahead()) return self->slices.adt_ctor->parse_adt_ctor();
             n = self->parse_primary();
             if (n < 0) return -1;
         }
@@ -3430,7 +3430,7 @@ impl ExprOps for Expr {
         (void)self;
         /* PH-81 S1b: `new T { ... }` builds a `Box<T>`; `new` stays an
            ordinary identifier everywhere else (contextual keyword). */
-        if (self->new_ahead()) return self->parse_new_expr();
+        if (self->slices.adt_ctor->new_ahead()) return self->slices.adt_ctor->parse_new_expr();
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "_Generic"))
             return pp_generic(self);
         if (frontend::lex::lex_tok(self->lex) == T_NUM) return pp_number(self);
@@ -7001,7 +7001,7 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
         }
     }
     {
-        int bm = self->Box_member_deref(n, arrow, fname, runtime::text::pos_new(mline, mcol), &m);
+        int bm = self->slices.adt_ctor->Box_member_deref(n, arrow, fname, runtime::text::pos_new(mline, mcol), &m);
         if (bm < 0) return -1;
         if (!bm) {
             m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);

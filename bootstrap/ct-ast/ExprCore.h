@@ -540,6 +540,8 @@ struct frontend_parse_ct_ExprOptional {
 };
 struct frontend_parse_ct_ExprAdtCtor {
     struct frontend_parse_Expr * e;
+    const struct frontend_parse_ExprAdt_vtbl *__frontend_parse_expradt_vptr;
+    const struct frontend_parse_ExprNew_vtbl *__frontend_parse_exprnew_vptr;
 };
 struct frontend_parse_ct_ExprTypes {
     struct frontend_parse_Expr * e;
@@ -583,8 +585,6 @@ struct frontend_parse_Expr {
     const struct frontend_parse_ExprOps_vtbl *__frontend_parse_exprops_vptr;
     const struct frontend_parse_ExprTypes_vtbl *__frontend_parse_exprtypes_vptr;
     const struct frontend_parse_ExprTry_vtbl *__frontend_parse_exprtry_vptr;
-    const struct frontend_parse_ExprNew_vtbl *__frontend_parse_exprnew_vptr;
-    const struct frontend_parse_ExprAdt_vtbl *__frontend_parse_expradt_vptr;
 };
 
 #endif

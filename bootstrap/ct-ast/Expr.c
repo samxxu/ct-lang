@@ -446,9 +446,7 @@ static const char * frontend_parse_g_vararg_warned[64];
 static int frontend_parse_g_nvararg_warned;
 static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_exprops_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprOps_vtable,
         .__frontend_parse_exprtypes_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTypes_vtable,
-        .__frontend_parse_exprtry_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable,
-        .__frontend_parse_exprnew_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprNew_vtable,
-        .__frontend_parse_expradt_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable };
+        .__frontend_parse_exprtry_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable };
 /* selfhost/ct-ast/frontend/parse/Expr.h.ct:2064 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self, int tn) {
     struct frontend_parse_Expr *_self = self;
@@ -1703,8 +1701,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
     n = _self->slices.closure->postfix_seed;
     _self->slices.closure->postfix_seed = (-1);
     if (n < 0)     {
-        if (_self->__frontend_parse_expradt_vptr->adt_ctor_ahead(_self))         {
-            return _self->__frontend_parse_expradt_vptr->parse_adt_ctor(_self);
+        if (_self->slices.adt_ctor->__frontend_parse_expradt_vptr->adt_ctor_ahead(_self->slices.adt_ctor))         {
+            return _self->slices.adt_ctor->__frontend_parse_expradt_vptr->parse_adt_ctor(_self->slices.adt_ctor);
         }
         n = _self->__frontend_parse_exprops_vptr->parse_primary(_self);
         if (n < 0)         {
@@ -1853,8 +1851,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
 static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) {
     struct frontend_parse_Expr *_self = self;
     (void)(_self);
-    if (_self->__frontend_parse_exprnew_vptr->new_ahead(_self))     {
-        return _self->__frontend_parse_exprnew_vptr->parse_new_expr(_self);
+    if (_self->slices.adt_ctor->__frontend_parse_exprnew_vptr->new_ahead(_self->slices.adt_ctor))     {
+        return _self->slices.adt_ctor->__frontend_parse_exprnew_vptr->parse_new_expr(_self->slices.adt_ctor);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "_Generic")))     {
         return ct_pp_generic(_self);
@@ -7156,7 +7154,7 @@ static __attribute__((unused)) int ct_pf_member_field(struct frontend_parse_Expr
         }
     }
     {
-        int bm = self->__frontend_parse_exprnew_vptr->Box_member_deref(self, n, arrow, fname, ct_runtime_text_pos_new(mline, mcol), (&m));
+        int bm = self->slices.adt_ctor->__frontend_parse_exprnew_vptr->Box_member_deref(self->slices.adt_ctor, n, arrow, fname, ct_runtime_text_pos_new(mline, mcol), (&m));
         if (bm < 0)         {
             return (-1);
         }

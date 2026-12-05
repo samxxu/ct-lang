@@ -18,6 +18,7 @@
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"
+#include "Pos.h"
 
 #include "ct_runtime.h"
 
@@ -252,7 +253,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable;
+extern const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_vtable;
+extern const struct frontend_parse_ExprNew_vtbl ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprNew_vtable;
 
 struct frontend_parse_ExprAdtCtor {
     int unused;
