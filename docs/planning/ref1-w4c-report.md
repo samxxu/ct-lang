@@ -6,6 +6,11 @@
 > 本波**不 bump、不 tag、不 push**。
 > 基线：`e65f70f27`；卡：[工作流](ref1-workstream.md)；路线：[§3 W4](selfhost-refactor-roadmap.md)；
 > 上一波：[W4 报告](ref1-w4-report.md) · [W4b 报告](ref1-w4b-report.md)。
+>
+> **REVIEW 复核（2026-12-05）**：E5-5 机械判据通过；「P3 交付」未签
+> （VERIFY/EDITOR/REQ 与回滚演练待补）。本报告 §1/§5 的红/绿 sha 是 rebase 前
+> 旧链，实际链与 `baseline` 映射见 [W4 REV](../reviews/2026-12-05-ref1-w4-rev.md) §4；
+> §2 的 1,342/1,405/694 口径按 REV §3 更正（红证 694、最终夹具 635）。
 
 ## 0 结论（状态：R4-2a / R4-2b / R4-4 交付，不签收）
 
@@ -117,16 +122,17 @@ $ git log --oneline e65f70f27..HEAD
 60778b35c test(ref1): R4-2a 红
 ```
 
-红/绿父子关系：`60778b35c` → `5735a33c1`、`6d5cd1f31` → `51492bda5`、
-`5fb8f64b4` → `9cb0f8acc`；三个 `test(...) 红` 的 `baseline` 均为对应实现提交的
-父提交。`bootstrap/` 由 `selfhost/gen-seed.sh` 重新生成，未手改。
+红/绿父子关系（旧链）：`60778b35c` → `5735a33c1`、`6d5cd1f31` → `51492bda5`、
+`5fb8f64b4` → `9cb0f8acc`；三个 `test(...) 红` 的 `baseline` 在旧链均为对应实现提交的
+父提交。本分支 rebase 后的实际红/绿与 `baseline` 父提交见 REV §4。
+`bootstrap/` 由 `selfhost/gen-seed.sh` 重新生成，未手改。
 
 ## 6 未完成与不声称
 
 | # | 项 | 现状 | 下一片 |
 | --- | --- | --- | --- |
-| 1 | R4-5 签收 | 本报告草稿；VERIFY/EDITOR 未签 | 签收 |
-| 2 | W4 函数 ≤300 | 本波触及函数均 ≤300；树内存量 21 个 >300（最大 `lw_expr_body` 891）属 W5，不在本片范围 | W5 |
-| 3 | `TModule` 直读「1,342」 | 按接收者判定为 694；其余同名字段属 LModule / ct_amal_merge / 行记录，不改 | 口径已记录 |
+| 1 | R4-5 签收 | REVIEW 已复核（E5-5 机械判据通过）；「P3 交付」未签，VERIFY/EDITOR/REQ 与回滚演练待补 | 签收 |
+| 2 | W4 函数 ≤300 | 新增 31 个函数最大 200；14 个存量 >300 函数被机械改写（行数未增），口径待 EDITOR/REQ；树内 21 个 >300 属 W5 | W5 / 口径裁定 |
+| 3 | `TModule` 直读「1,342」 | 红证口径 694（25+669）；最终夹具 635（23+612）；其余同名字段属 LModule / ct_amal_merge / 行记录，不改 | 口径已记录（REV §3） |
 
 本片不声称「P3 交付」、不声称「W4 收口」；版本 1.3.1，未 bump/tag/push。

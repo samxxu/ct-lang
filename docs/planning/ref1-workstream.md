@@ -1,6 +1,6 @@
 # REF-1 — selfhost 重构 W0–W6（维护工作流，不占 phase、不 bump）
 
-> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」（记录式，2026-12-05）已达成；D-046 的 ARCH/EDITOR 记录签收与用户补签待。**
+> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」（记录式，2026-12-05）已达成；W4 REVIEW 复核通过（E5-5，2026-12-05），「P3 交付」未签（VERIFY/EDITOR/REQ、回滚演练与口径更正待补）；D-046 的 ARCH/EDITOR 记录签收与用户补签待。**
 > **REF-1 是维护工作流，不占 phase、不 bump 版本；当前版本保持 `1.3.1`。**
 > **性质**：REF-1 是 selfhost 重构（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（工作流口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
@@ -43,7 +43,7 @@
 | S1 | W1 P0 | `program` 抽出；`emit` 去 `frontend::module`；`module.toml` + 递归 `module_check`；`fn_size` 前缀/直读脚本 | 方案 §4 P0 的 6 条命令；E5-2 | M | 已交付（2026-12-05；D-041/D-042/D-043） |
 | S2 | W2 P1 | `SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 对外面 | J-5 三件；直读 ≤8,400；E5-3 | M | 已交付（2026-12-05；D-044/D-045） |
 | S3 | W3 P2 | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；`chk_*`/`Memory` 拔出 | J-7 三件；直读 ≤7,000；E5-4 | M | 已交付（2026-12-05，记录式；D-046；J-12 W3 行） |
-| S4 | W4 P3 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 直读 ≤5,500；`check-seed` 两轮；E5-5 | M | 红证按 R4-* |
+| S4 | W4 P3 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 直读 ≤5,500；`check-seed` 两轮；E5-5 | M | 红证按 R4-*；REVIEW 通过（E5-5），P3 交付未签 |
 | S5 | W5 P4 | `lw_expr_body`/`em_expr_mcall` 拆分；`Emitter`/`Lower` 拆分；`g_lir_out` 归零 | 直读 ≤3,000；goldens；E5-6 | M | 红证按 R5-* |
 | S6 | W6 P5 | `Driver::run` 拆分；`build` 只做编排；全量 DoD；G1 判定 | 直读 = 0；类型 ≤12/12；函数 ≤250；E5-7 | M | 红证按 R6-* |
 
@@ -126,6 +126,7 @@
 - 2026-12-04：`v1.3.1` 发布后按所有者“按你的意见来”开卡；REF-1 由工作代号收进 phase，
   编号：REF-1 归 `v1-PH-3` 第三阶段；`v1-PH-5` 已撤销；不新增 phase。
 - 2026-12-05：W3「P2 交付」（记录式）；B1 由 D-046 的 8 文件机械 call-site 例外闭合，B2/B3 见 [W3 整改轮报告](ref1-w3-remedy.md)；D-046 的 ARCH/EDITOR 记录签收与用户补签待。
+- 2026-12-05：W4 REVIEW 复核：E5-5 机械判据通过；「P3 交付」未签（VERIFY/EDITOR/REQ、回滚演练与证据口径更正待补），见 [W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)。
 - 2026-12-04：W0 五项治理物落盘；本工作流只记录 W0 已收口（2026-12-04），W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
