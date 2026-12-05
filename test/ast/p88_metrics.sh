@@ -99,7 +99,7 @@ fi
 # ---- 3) the capacity the rewrite forced ---------------------------------
 if [ "$io_cap" = "2048" ] \
    && grep -rq 'char io_names\[2048\]\[64\];' selfhost/ct-ast/frontend/parse/ \
-   && grep -rq 'e->nio >= 2048' selfhost/ct-ast/frontend/parse/; then
+   && grep -rq -- 'nio >= 2048' selfhost/ct-ast/frontend/parse/; then
     ok; echo "  p88metrics: distinct-callee capacity is 2048"
 else
     bad "the distinct-callee capacity is not the documented 2048"

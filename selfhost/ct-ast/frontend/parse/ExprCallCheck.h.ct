@@ -303,3 +303,14 @@ impl ExprCallCheck for Expr {
         return 0;
     }
 }
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprCallCheck g_expr_call_check;
+
+pub struct ct_ExprCallCheck *expr_call_check_host(void);
+struct ct_ExprCallCheck *expr_call_check_host(void)
+{
+    return &g_expr_call_check;
+}

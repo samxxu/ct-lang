@@ -172,6 +172,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -361,17 +371,17 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
         if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a generic trait has too many type arguments");
         }
-        _self->inst_canon = "";
-        _self->type_depth++;
-        if (_self->type_depth > 4)         {
-            _self->type_depth--;
+        _self->slices.type_parse->inst_canon = "";
+        _self->slices.type_parse->type_depth++;
+        if (_self->slices.type_parse->type_depth > 4)         {
+            _self->slices.type_parse->type_depth--;
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "generic type arguments nest deeper than 4");
         }
         if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&abuf)) != 0)         {
-            _self->type_depth--;
+            _self->slices.type_parse->type_depth--;
             return (-1);
         }
-        _self->type_depth--;
+        _self->slices.type_parse->type_depth--;
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "[")))         {
             int gl = ct_frontend_lex_lex_tokline(_self->lex);
             int gc = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
@@ -384,12 +394,12 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
         if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_runtime_text_ct_internf("type argument '%s' cannot instantiate a generic trait", abuf));
         }
-        for (gpi = 0; gpi < _self->in_generic_ntparam; gpi++)         {
+        for (gpi = 0; gpi < _self->slices.instantiate->in_generic_ntparam; gpi++)         {
             const char * sym;
-            if ((!_self->in_generic_tparam[gpi]))             {
+            if ((!_self->slices.instantiate->in_generic_tparam[gpi]))             {
                 continue;
             }
-            sym = ct_frontend_sym_ct_generic_subst_text(abuf, _self->in_generic_tparam[gpi], "");
+            sym = ct_frontend_sym_ct_generic_subst_text(abuf, _self->slices.instantiate->in_generic_tparam[gpi], "");
             if ((!sym))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
@@ -400,17 +410,17 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
         if (ct_frontend_sym_ct_row_set(ctype, nargs, abuf) != 0)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        if ((_self->inst_canon && _self->inst_canon[0]))         {
+        if ((_self->slices.type_parse->inst_canon && _self->slices.type_parse->inst_canon[0]))         {
             const char * tailt = "";
-            base_len = strlen((_self->last_bare_tag ? _self->last_bare_tag : ""));
-            if (((base_len > 0) && (strncmp(abuf, _self->last_bare_tag, base_len) == 0)))             {
+            base_len = strlen((_self->slices.type_parse->last_bare_tag ? _self->slices.type_parse->last_bare_tag : ""));
+            if (((base_len > 0) && (strncmp(abuf, _self->slices.type_parse->last_bare_tag, base_len) == 0)))             {
                 tailt = ct_frontend_sym_ct_type_canon_text((abuf + base_len));
                 if ((!tailt))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
             {
-                const char * ct = ct_runtime_text_ct_internf("%s%s", _self->inst_canon, tailt);
+                const char * ct = ct_runtime_text_ct_internf("%s%s", _self->slices.type_parse->inst_canon, tailt);
                 if ((!ct))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
@@ -457,12 +467,12 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
     if ((!iface))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->inst_canon = canon;
-    _self->last_bare_tag = ct_runtime_text_ct_internf("struct %s", iface);
-    if ((!_self->last_bare_tag))     {
+    _self->slices.type_parse->inst_canon = canon;
+    _self->slices.type_parse->last_bare_tag = ct_runtime_text_ct_internf("struct %s", iface);
+    if ((!_self->slices.type_parse->last_bare_tag))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->saw_trait = 1;
+    _self->slices.type_parse->saw_trait = 1;
     if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)     {
         return (-1);
     }

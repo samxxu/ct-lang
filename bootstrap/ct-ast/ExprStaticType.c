@@ -182,6 +182,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -342,6 +352,8 @@ const char * ct_frontend_parse_ctype_slice_get(struct frontend_parse_Expr *, int
 const char * ct_frontend_parse_ctype_slice_range(struct frontend_parse_Expr *, int, int *, int);
 static __attribute__((unused)) int ct_fnptr_sig_parts(const char *, const char * *, const char * *);
 static __attribute__((unused)) int ct_fnptr_param_count(const char *);
+struct frontend_parse_ct_ExprStaticType * ct_frontend_parse_expr_static_type_host(void);
+static struct frontend_parse_ct_ExprStaticType frontend_parse_g_expr_static_type;
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:467 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_parse_array_dims(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
@@ -365,7 +377,7 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprSta
         dline = ct_frontend_lex_lex_tokline(_self->lex);
         dcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
         dim = "";
-        if (_self->in_generic_ntparam > 0)         {
+        if (_self->slices.instantiate->in_generic_ntparam > 0)         {
             int p = (open + 1);
             int depth = 0;
             while (ct_frontend_lex_lex_src(_self->lex)[p])             {
@@ -383,8 +395,8 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprSta
                         }
                         q++;
                     }
-                    for (gpi = 0; gpi < _self->in_generic_ntparam; gpi++)                     {
-                        const char * gpn = _self->in_generic_tparam[gpi];
+                    for (gpi = 0; gpi < _self->slices.instantiate->in_generic_ntparam; gpi++)                     {
+                        const char * gpn = _self->slices.instantiate->in_generic_tparam[gpi];
                         int tlen;
                         if (((!gpn) || (!gpn[0])))                         {
                             continue;
@@ -603,7 +615,7 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprSta
             }
         }
         else         {
-            if ((_self->in_generic && ct_frontend_parse_expr_generic_token(_self)))             {
+            if ((_self->slices.instantiate->in_generic && ct_frontend_parse_expr_generic_token(_self)))             {
                 res = 1;
             }
             else             {
@@ -1283,11 +1295,11 @@ const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_Expr_frontend_
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:130 */
 int ct_frontend_parse_expr_generic_token(struct frontend_parse_Expr * self) {
     int i;
-    if ((!self->in_generic_tparam))     {
+    if ((!self->slices.instantiate->in_generic_tparam))     {
         return 0;
     }
-    for (i = 0; i < self->in_generic_ntparam; i++)     {
-        if (((self->in_generic_tparam[i] && self->in_generic_tparam[i][0]) && ct_frontend_lex_lex_tok_is(self->lex, self->in_generic_tparam[i])))         {
+    for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)     {
+        if (((self->slices.instantiate->in_generic_tparam[i] && self->slices.instantiate->in_generic_tparam[i][0]) && ct_frontend_lex_lex_tok_is(self->lex, self->slices.instantiate->in_generic_tparam[i])))         {
             return 1;
         }
     }
@@ -1657,4 +1669,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_fnptr_param_count(
         }
     }
     return (seen ? n : 0);
+}
+/* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1242 */
+struct frontend_parse_ct_ExprStaticType * ct_frontend_parse_expr_static_type_host(void) {
+    return (&frontend_parse_g_expr_static_type);
 }

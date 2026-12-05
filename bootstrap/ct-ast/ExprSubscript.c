@@ -180,6 +180,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -337,6 +347,8 @@ static __attribute__((unused)) int ct_ckf_builtin_base(const char *);
 static __attribute__((unused)) int ct_ckf_is_adt(struct frontend_parse_Expr *, const char *);
 static __attribute__((unused)) int ct_ckf_receiver_ok(struct frontend_parse_Expr *, int);
 static __attribute__((unused)) const char * ct_ckf_candidates_text(struct frontend_parse_Expr *, int);
+struct frontend_parse_ct_ExprSubscript * ct_frontend_parse_expr_subscript_host(void);
+static struct frontend_parse_ct_ExprSubscript frontend_parse_g_expr_subscript;
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:575 */
 static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
     struct frontend_parse_Expr *_self = self;
@@ -1283,4 +1295,8 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ckf_candi
         ;
         ct_tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
+}
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:936 */
+struct frontend_parse_ct_ExprSubscript * ct_frontend_parse_expr_subscript_host(void) {
+    return (&frontend_parse_g_expr_subscript);
 }

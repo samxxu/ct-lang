@@ -269,9 +269,9 @@ impl StmtLoop for Stmt {
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "loop needs a count expression", self->mem->path);
-        self->ex->assign_ok = 1;
+        self->ex->slices.types->assign_ok = 1;
         cnt = self->ex->parse_expr();
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->assign_ok = 0;
         if (cnt < 0) return -1;
         hi = -1;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..")) {
@@ -279,9 +279,9 @@ impl StmtLoop for Stmt {
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                                 "a loop range needs both bounds", self->mem->path);
-            self->ex->assign_ok = 1;
+            self->ex->slices.types->assign_ok = 1;
             hi = self->ex->parse_expr();
-            self->ex->assign_ok = 0;
+            self->ex->slices.types->assign_ok = 0;
             if (hi < 0) return -1;
             /* `loop(0..b)` is `loop(b)` (D23-2). Only a literal zero is folded,
                and the rule is purely syntactic: `-0` and `0+0` stay ranges, so
@@ -427,9 +427,9 @@ impl StmtLoop for Stmt {
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                             "foreach needs a collection expression",
                                             self->mem->path);
-        self->ex->assign_ok = 1;
+        self->ex->slices.types->assign_ok = 1;
         c = self->ex->parse_expr();
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ","))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
@@ -794,15 +794,15 @@ impl StmtLoop for Stmt {
             return self->sup->fail("expected '(' or '{' after the range bound");
         }
         self->sup->lex_next();
-        save_dollar = self->ex->dollar_ok;
+        save_dollar = self->ex->slices.types->dollar_ok;
         {
-            int save_range = self->ex->range_ctx;
-            self->ex->dollar_ok = 1;
-            self->ex->range_ctx = 1;
+            int save_range = self->ex->slices.types->range_ctx;
+            self->ex->slices.types->dollar_ok = 1;
+            self->ex->slices.types->range_ctx = 1;
             elem = self->ex->parse_expr();
-            self->ex->range_ctx = save_range;
+            self->ex->slices.types->range_ctx = save_range;
         }
-        self->ex->dollar_ok = save_dollar;
+        self->ex->slices.types->dollar_ok = save_dollar;
         if (elem < 0) return -1;
         if (self->sup->expect(close) != 0) return -1;
         e = self->sup->new_node(N_INIT_RANGE);

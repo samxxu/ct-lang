@@ -183,6 +183,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -328,6 +338,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable;
 
 int ct_frontend_parse_expr_generic_param(struct frontend_parse_Expr *, const char *);
+struct frontend_parse_ct_ExprInstantiate * ct_frontend_parse_expr_instantiate_host(void);
+static struct frontend_parse_ct_ExprInstantiate frontend_parse_g_expr_instantiate;
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:143 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, struct runtime_text_Pos srcpos) {
     struct frontend_parse_Expr *_self = self;
@@ -1202,13 +1214,17 @@ const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_Expr_frontend
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:131 */
 int ct_frontend_parse_expr_generic_param(struct frontend_parse_Expr * self, const char * name) {
     int i;
-    if ((((!self->in_generic_tparam) || (!name)) || (!name[0])))     {
+    if ((((!self->slices.instantiate->in_generic_tparam) || (!name)) || (!name[0])))     {
         return 0;
     }
-    for (i = 0; i < self->in_generic_ntparam; i++)     {
-        if (((self->in_generic_tparam[i] && self->in_generic_tparam[i][0]) && (strcmp(name, self->in_generic_tparam[i]) == 0)))         {
+    for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)     {
+        if (((self->slices.instantiate->in_generic_tparam[i] && self->slices.instantiate->in_generic_tparam[i][0]) && (strcmp(name, self->slices.instantiate->in_generic_tparam[i]) == 0)))         {
             return 1;
         }
     }
     return 0;
+}
+/* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:866 */
+struct frontend_parse_ct_ExprInstantiate * ct_frontend_parse_expr_instantiate_host(void) {
+    return (&frontend_parse_g_expr_instantiate);
 }

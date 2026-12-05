@@ -92,6 +92,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -313,9 +323,9 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *
     int i;
     (void)(_self);
     ex = ct_frontend_parse_expr_get();
-    for (i = 0; i < ex->ntry_cleanup; i++)     {
-        if (ex->try_cleanup_node[i] == n)         {
-            return ex->try_cleanup_head[i];
+    for (i = 0; i < ex->slices.types->ntry_cleanup; i++)     {
+        if (ex->slices.types->try_cleanup_node[i] == n)         {
+            return ex->slices.types->try_cleanup_head[i];
         }
     }
     return (-1);

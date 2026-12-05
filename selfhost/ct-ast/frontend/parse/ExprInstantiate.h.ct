@@ -131,10 +131,10 @@ pub struct ExprInstantiate {
 pub int expr_generic_param(struct Expr *self, const char *name)
 {
     int i;
-    if (!self->in_generic_tparam || !name || !name[0]) return 0;
-    for (i = 0; i < self->in_generic_ntparam; i++)
-        if (self->in_generic_tparam[i] && self->in_generic_tparam[i][0]
-            && strcmp(name, self->in_generic_tparam[i]) == 0)
+    if (!self->slices.instantiate->in_generic_tparam || !name || !name[0]) return 0;
+    for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)
+        if (self->slices.instantiate->in_generic_tparam[i] && self->slices.instantiate->in_generic_tparam[i][0]
+            && strcmp(name, self->slices.instantiate->in_generic_tparam[i]) == 0)
             return 1;
     return 0;
 }
@@ -855,4 +855,15 @@ impl ExprInstantiate for Expr {
         frontend::lex::lex_set_toksuffix_ptr(self->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, ssuf_len);
         return r;
     }
+}
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprInstantiate g_expr_instantiate;
+
+pub struct ct_ExprInstantiate *expr_instantiate_host(void);
+struct ct_ExprInstantiate *expr_instantiate_host(void)
+{
+    return &g_expr_instantiate;
 }

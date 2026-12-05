@@ -118,6 +118,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -279,5 +289,6 @@ const char * ct_frontend_parse_ctype_mcall(struct frontend_parse_Expr *, int, in
 const char * ct_frontend_parse_ctype_slice_index(struct frontend_parse_Expr *, int, int *, int);
 const char * ct_frontend_parse_ctype_slice_get(struct frontend_parse_Expr *, int, int *, int);
 const char * ct_frontend_parse_ctype_slice_range(struct frontend_parse_Expr *, int, int *, int);
+struct frontend_parse_ct_ExprStaticType * ct_frontend_parse_expr_static_type_host(void);
 
 #endif

@@ -174,10 +174,10 @@ impl ExprAdt for Expr {
             while (cur > 0 && k < nfields) {
                 int nx = (*runtime::arena::arena_node(self->arena, cur)).next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
-                int aline = (self->arg_base + k < self->argcap)
-                            ? self->arg_line[self->arg_base + k] : tline;
-                int acol = (self->arg_base + k < self->argcap)
-                           ? self->arg_col[self->arg_base + k] : tcol;
+                int aline = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap)
+                            ? self->slices.call_check->arg_line[self->slices.call_check->arg_base + k] : tline;
+                int acol = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap)
+                           ? self->slices.call_check->arg_col[self->slices.call_check->arg_base + k] : tcol;
                 if (!self->arg_is_closure(cur)) {
                     int na;
                     if (self->lit_coerce(ft, cur) != 0) return -1;
@@ -204,8 +204,8 @@ impl ExprAdt for Expr {
             if (k >= nfields) break;
             /* LANG-22: an ADT payload copies the value into the variant, so a
                non-immortal borrowed `Str` view would outlive its owner. */
-            aline = (self->arg_base + k < self->argcap) ? self->arg_line[self->arg_base + k] : tline;
-            acol = (self->arg_base + k < self->argcap) ? self->arg_col[self->arg_base + k] : tcol;
+            aline = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap) ? self->slices.call_check->arg_line[self->slices.call_check->arg_base + k] : tline;
+            acol = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap) ? self->slices.call_check->arg_col[self->slices.call_check->arg_base + k] : tcol;
             if (self->sup->str_store_warn(a, adts[adt].variants[v].fields[k].type,
                                           runtime::text::pos_new(aline, acol)) != 0)
                 return -1;
@@ -221,8 +221,8 @@ impl ExprAdt for Expr {
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;
-            aline = (self->arg_base + k < self->argcap) ? self->arg_line[self->arg_base + k] : tline;
-            acol = (self->arg_base + k < self->argcap) ? self->arg_col[self->arg_base + k] : tcol;
+            aline = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap) ? self->slices.call_check->arg_line[self->slices.call_check->arg_base + k] : tline;
+            acol = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap) ? self->slices.call_check->arg_col[self->slices.call_check->arg_base + k] : tcol;
             return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol), tool::sh::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
@@ -242,4 +242,15 @@ impl ExprAdt for Expr {
         (*runtime::arena::arena_node(self->arena, n)).a = args;
         return n;
     }
+}
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprAdtCtor g_expr_adt_ctor;
+
+pub struct ct_ExprAdtCtor *expr_adt_ctor_host(void);
+struct ct_ExprAdtCtor *expr_adt_ctor_host(void)
+{
+    return &g_expr_adt_ctor;
 }

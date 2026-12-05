@@ -335,9 +335,9 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         }
         actual = self->ex->chk_type_text(e, &is_zero);
         if (actual) {
-            self->ex->chk_line = eline;
-            self->ex->chk_col = ecol;
-            self->ex->chk_arg = 0;
+            self->ex->slices.static_type->chk_line = eline;
+            self->ex->slices.static_type->chk_col = ecol;
+            self->ex->slices.static_type->chk_arg = 0;
             if (self->ex->chk_assignable(ft, actual, is_zero, 1) != 0)
                 return -1;
         }
@@ -1821,11 +1821,11 @@ impl StmtOps for Stmt {
                         "an expression-match arm yields exactly once", self->mem->path);
                 }
                 self->sup->lex_next();
-                self->ex->assign_ok = 1;
-                self->ex->try_ban++;
+                self->ex->slices.types->assign_ok = 1;
+                self->ex->slices.types->try_ban++;
                 ye = self->ex->parse_expr();
-                self->ex->try_ban--;
-                self->ex->assign_ok = 0;
+                self->ex->slices.types->try_ban--;
+                self->ex->slices.types->assign_ok = 0;
                 if (ye < 0) {
                     self->sup->pop_scope();
                     self->in_match_arm = save_in_match_arm;
@@ -1988,7 +1988,7 @@ impl StmtOps for Stmt {
         /* `;` is a statement of its own (C's empty statement): it keeps
            `for (...) ;` and `case 1: ;` on the ordinary path and emits nothing */
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "$")
-            && !self->ex->dollar_ok && self->ex->into_node < 0)
+            && !self->ex->slices.types->dollar_ok && self->ex->slices.closure->into_node < 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "'$' is read-only and only valid in the trailing block",
                 self->mem->path);
@@ -2125,9 +2125,9 @@ impl StmtOps for Stmt {
         self->sup->lex_next();
         self->in_defer = 1;
         self->in_errdefer = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->try_ban++;
         body = self->parse_block();
-        self->ex->try_ban--;
+        self->ex->slices.types->try_ban--;
         self->in_defer = 0;
         self->in_errdefer = 0;
         if (body < 0) return -1;
@@ -2163,9 +2163,9 @@ impl StmtOps for Stmt {
         (*runtime::arena::arena_node(self->arena, s)).line = dline;
         self->sup->lex_next();
         self->in_defer = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->try_ban++;
         body = self->parse_block();
-        self->ex->try_ban--;
+        self->ex->slices.types->try_ban--;
         self->in_defer = 0;
         if (body < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = body;
@@ -2213,7 +2213,7 @@ impl StmtOps for Stmt {
                compile default path through the return class gate. */
             if (((self->ex->types_mode && *self->ex->types_mode)
                  || tool::diag::ct_type_class_return())
-                && self->ex->ncl_stack == 0
+                && self->ex->slices.closure->ncl_stack == 0
                 && self->sym->ret_type[0]
                 && strcmp(self->sym->ret_type, "void") != 0) {
                 if (tool::diag::ct_type_class_warn(runtime::text::pos_new(rline, rcol), "",
@@ -2242,11 +2242,11 @@ impl StmtOps for Stmt {
             && strcmp(self->sym->ret_type, "void") == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                 "a void function cannot return a value", self->mem->path);
-        self->ex->into_ok = 1;
+        self->ex->slices.closure->into_ok = 1;
         eline = frontend::lex::lex_tokline(self->lex);
         ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         e = self->ex->parse_expr();
-        self->ex->into_ok = 0;
+        self->ex->slices.closure->into_ok = 0;
         if (e < 0) return -1;
         /* PH-80: `return "x"` in a String/Str function binds the literal. */
         if (self->ex->lit_coerce(self->sym->ret_type, e) != 0) return -1;
@@ -2332,7 +2332,7 @@ impl StmtOps for Stmt {
            under `--types`. The `is_err` branch uses the hard-error diag
            channel (7), so `ct compile` also refuses to write bad C; the
            ordinary return keeps the opt-in warning path. */
-        if (self->ex->ncl_stack == 0 && self->sym->ret_type[0]
+        if (self->ex->slices.closure->ncl_stack == 0 && self->sym->ret_type[0]
             && (is_err || (self->ex->types_mode && *self->ex->types_mode)
                 || tool::diag::ct_type_class_return())) {
             if (strcmp(self->sym->ret_type, "void") == 0) {
@@ -2344,9 +2344,9 @@ impl StmtOps for Stmt {
                 int is_zero = 0;
                 const char *out = self->ex->chk_type_text(e, &is_zero);
                 if (out) {
-                    self->ex->chk_line = eline;
-                    self->ex->chk_col = ecol;
-                    self->ex->chk_arg = 0;
+                    self->ex->slices.static_type->chk_line = eline;
+                    self->ex->slices.static_type->chk_col = ecol;
+                    self->ex->slices.static_type->chk_arg = 0;
                     if (is_err) {
                         if (self->ex->chk_assignable(self->sym->ret_type, out,
                                                      is_zero, 7) != 0)
@@ -2555,13 +2555,13 @@ impl StmtOps for Stmt {
         if (s < 0) return -1;
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        self->ex->assign_ok = 1;
+        self->ex->slices.types->assign_ok = 1;
         /* L44-4: the condition chooses which branch runs, so an early
            return there would change control flow. */
-        self->ex->try_ban++;
+        self->ex->slices.types->try_ban++;
         c = self->ex->parse_expr();
-        self->ex->try_ban--;
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = c;
@@ -2584,11 +2584,11 @@ impl StmtOps for Stmt {
         if (s < 0) return -1;
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        self->ex->assign_ok = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->assign_ok = 1;
+        self->ex->slices.types->try_ban++;
         c = self->ex->parse_expr();
-        self->ex->try_ban--;
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = c;
@@ -2662,12 +2662,12 @@ impl StmtOps for Stmt {
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             (*runtime::arena::arena_node(self->arena, s)).b = -1;
         } else {
-            self->ex->assign_ok = 1;
+            self->ex->slices.types->assign_ok = 1;
             /* L44-4: a `for` condition is judged before each iteration. */
-            self->ex->try_ban++;
+            self->ex->slices.types->try_ban++;
             c = self->ex->parse_expr();
-            self->ex->try_ban--;
-            self->ex->assign_ok = 0;
+            self->ex->slices.types->try_ban--;
+            self->ex->slices.types->assign_ok = 0;
             if (c < 0) {
                 self->sup->pop_scope();
                 return -1;
@@ -2714,11 +2714,11 @@ impl StmtOps for Stmt {
         if (s < 0) return -1;
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        self->ex->assign_ok = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->assign_ok = 1;
+        self->ex->slices.types->try_ban++;
         e = self->ex->parse_expr();
-        self->ex->try_ban--;
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = e;
         if (self->sup->expect(")") != 0) return -1;
@@ -2745,11 +2745,11 @@ impl StmtOps for Stmt {
             return self->sup->fail("a do statement must be followed by while (...)");
         self->sup->lex_next();
         if (self->sup->expect("(") != 0) return -1;
-        self->ex->assign_ok = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->assign_ok = 1;
+        self->ex->slices.types->try_ban++;
         e = self->ex->parse_expr();
-        self->ex->try_ban--;
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = e;
         if (self->sup->expect(")") != 0) return -1;
@@ -2810,7 +2810,7 @@ impl StmtOps for Stmt {
         int r, np, depth;
         char nbuf[64];
         char *dpx;
-        if (self->ex->decl_prefix[0])
+        if (self->ex->slices.type_parse->decl_prefix[0])
             return self->sup->fail("duplicate _Alignas on one declaration");
         /* S1a-0 C2p-6: the prefix grows with the specifier, so a 2000-byte
            type name between the parentheses is not cut at 160. */
@@ -2857,16 +2857,16 @@ impl StmtOps for Stmt {
             }
             self->sup->lex_next();
         }
-        self->ex->decl_prefix = runtime::text::ct_intern(dpx);
+        self->ex->slices.type_parse->decl_prefix = runtime::text::ct_intern(dpx);
         free(dpx);
-        if (!self->ex->decl_prefix) return self->sup->fail("out of memory");
+        if (!self->ex->slices.type_parse->decl_prefix) return self->sup->fail("out of memory");
         r = self->parse_stmt();
         if (r < 0) {
-            self->ex->decl_prefix = "";
+            self->ex->slices.type_parse->decl_prefix = "";
             return r;
         }
-        if (self->ex->decl_prefix[0]) {
-            self->ex->decl_prefix = "";
+        if (self->ex->slices.type_parse->decl_prefix[0]) {
+            self->ex->slices.type_parse->decl_prefix = "";
             return self->sup->fail("an _Alignas specifier must prefix a variable declaration");
         }
         return r;
@@ -3089,13 +3089,13 @@ impl StmtOps for Stmt {
             int stars = 0, si;
             size_t tl;
 
-            is_fnptr = self->ex->fnptr_state;
+            is_fnptr = self->ex->slices.type_parse->fnptr_state;
             if (is_fnptr) {
                 /* the declarator name came with the type (`int (*cb)(void *)`)
                    and a function pointer declares exactly one name */
                 if (!first_decl)
                     return self->sup->fail("a function pointer declares one name");
-                name = runtime::text::ct_intern(self->ex->fnptr_name);
+                name = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_name);
                 if (!name) return self->sup->fail("out of memory");
                 first_decl = 0;
             } else {
@@ -3168,8 +3168,8 @@ impl StmtOps for Stmt {
             }
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
-            if (self->ex->fnptr_state && self->ex->fnptr_dims[0]) {
-                    (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
+            if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0]) {
+                    (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
                     if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
             }
             {
@@ -3230,20 +3230,20 @@ impl StmtOps for Stmt {
                 } else {
                     int eline, ecol;
                     /* `int (*p)(int) = strcmp;` may name a C library function */
-                    if (strstr(typebuf, "(*")) self->ex->fnval_ok = 1;
-                    self->ex->into_ok = 1;
+                    if (strstr(typebuf, "(*")) self->ex->slices.call_check->fnval_ok = 1;
+                    self->ex->slices.closure->into_ok = 1;
                     eline = frontend::lex::lex_tokline(self->lex);
                     ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     iline = eline;
                     icol = ecol;
                     {
-                        int save_sinit = self->ex->static_init;
-                        self->ex->static_init = self->static_decl;
+                        int save_sinit = self->ex->slices.types->static_init;
+                        self->ex->slices.types->static_init = self->static_decl;
                         e = self->ex->parse_expr();
-                        self->ex->static_init = save_sinit;
+                        self->ex->slices.types->static_init = save_sinit;
                     }
-                    self->ex->into_ok = 0;
-                    self->ex->fnval_ok = 0;
+                    self->ex->slices.closure->into_ok = 0;
+                    self->ex->slices.call_check->fnval_ok = 0;
                     if (e < 0) return -1;
                     /* D-029: a function-pointer (or functor) declaration with a
                        deducible function actual must agree on arity / return
@@ -3272,9 +3272,9 @@ impl StmtOps for Stmt {
                         const char *out = self->ex->chk_type_text(e, &is_zero);
                         if (out) {
                             int array_lit_ok;
-                            self->ex->chk_line = eline;
-                            self->ex->chk_col = ecol;
-                            self->ex->chk_arg = 0;
+                            self->ex->slices.static_type->chk_line = eline;
+                            self->ex->slices.static_type->chk_col = ecol;
+                            self->ex->slices.static_type->chk_arg = 0;
                             /* PH-68-R1: an array declarator keeps its dimension
                                in text3, not in typebuf, so `char s[] = "x"` used
                                to compare `char` against `char *`. Accept a
@@ -3371,19 +3371,19 @@ impl StmtOps for Stmt {
         (void)self;
 
         scol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        self->ex->into_ok = 1;
+        self->ex->slices.closure->into_ok = 1;
         /* A statement's own assignment is the statement layer's job (it owns
            the AutoDrop/leak bookkeeping); a value-position assignment is only
            for parentheses and conditions. Leaving this bit set made a write to
            a custom subscript (`s.data[0] = x`) take the expression path and
            report the wrong diagnostic. */
-        self->ex->assign_ok = 0;
-        self->ex->mat_state = (1L << 62);
+        self->ex->slices.types->assign_ok = 0;
+        self->ex->slices.closure->mat_state = (1L << 62);
         e = self->ex->parse_expr();
-        self->ex->into_ok = 0;
+        self->ex->slices.closure->into_ok = 0;
         {
-            long ms = self->ex->mat_state;
-            self->ex->mat_state = 0;
+            long ms = self->ex->slices.closure->mat_state;
+            self->ex->slices.closure->mat_state = 0;
             if (e < 0) return -1;
             if ((ms & 0x1FFFFFL) != 0) {
                 /* PH-76: `a.m()$x.n()` becomes `{ x = a.m(); x.n(); }`. A block
@@ -3460,9 +3460,9 @@ impl StmtOps for Stmt {
             else if (oc == '<') op = 9;
             else op = 10;
             self->sup->lex_next();
-            self->ex->into_ok = 1;
+            self->ex->slices.closure->into_ok = 1;
             rhs = self->ex->parse_expr();
-            self->ex->into_ok = 0;
+            self->ex->slices.closure->into_ok = 0;
             if (rhs < 0) return -1;
             n = self->sup->new_node(N_ASSIGN);
             if (n < 0) return -1;
@@ -3554,9 +3554,9 @@ impl StmtOps for Stmt {
                 int ck = csk;
                 int idx;
                 self->sup->lex_next();
-                self->ex->into_ok = 1;
+                self->ex->slices.closure->into_ok = 1;
                 rhs = self->ex->parse_expr();
-                self->ex->into_ok = 0;
+                self->ex->slices.closure->into_ok = 0;
                 if (rhs < 0) return -1;
                 idx = (*runtime::arena::arena_node(self->arena, e)).b;
                 if (idx < 0) return self->sup->fail("a container subscript has no index");
@@ -3573,9 +3573,9 @@ impl StmtOps for Stmt {
                 /* cform == 1 here: the set exists, matches the key and its
                    D-028 suffix is already on the node. */
                 self->sup->lex_next();
-                self->ex->into_ok = 1;
+                self->ex->slices.closure->into_ok = 1;
                 rhs = self->ex->parse_expr();
-                self->ex->into_ok = 0;
+                self->ex->slices.closure->into_ok = 0;
                 if (rhs < 0) return -1;
                 if ((*runtime::arena::arena_node(self->arena, rhs)).kind == N_VAR) {
                     vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, rhs)).text2);
@@ -3615,7 +3615,7 @@ impl StmtOps for Stmt {
             } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
                 if (self->sup->expr_type_text(e, &tt) != 0) tt = "";
             }
-            if (strstr(tt, "(*")) self->ex->fnval_ok = 1;
+            if (strstr(tt, "(*")) self->ex->slices.call_check->fnval_ok = 1;
             /* Phase 31 S11b: a brace list is not an expression, so an
                assignment to a `Vec` gets the dedicated text (L31-11) instead of
                the generic "expected an expression" the primary parser gives.
@@ -3628,12 +3628,12 @@ impl StmtOps for Stmt {
                 && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
                 return self->sup->fail(
                     "a brace list is not an expression; use Map<K, V>::from or put");
-            self->ex->into_ok = 1;
+            self->ex->slices.closure->into_ok = 1;
             rline = frontend::lex::lex_tokline(self->lex);
             rcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             rhs = self->ex->parse_expr();
-            self->ex->into_ok = 0;
-            self->ex->fnval_ok = 0;
+            self->ex->slices.closure->into_ok = 0;
+            self->ex->slices.call_check->fnval_ok = 0;
             if (rhs < 0) return -1;
             /* LANG-46: an interface target boxes the source object by address.
                When the source is an automatic-storage local and the slot
@@ -3674,9 +3674,9 @@ impl StmtOps for Stmt {
                 int is_zero = 0;
                 const char *out = self->ex->chk_type_text(rhs, &is_zero);
                 if (out) {
-                    self->ex->chk_line = rline;
-                    self->ex->chk_col = rcol;
-                    self->ex->chk_arg = 0;
+                    self->ex->slices.static_type->chk_line = rline;
+                    self->ex->slices.static_type->chk_col = rcol;
+                    self->ex->slices.static_type->chk_arg = 0;
                     if (self->ex->chk_assignable(tt, out, is_zero, 2) != 0) return -1;
                 }
             }

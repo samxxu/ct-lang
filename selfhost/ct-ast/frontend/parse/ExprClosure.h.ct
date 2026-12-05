@@ -193,12 +193,12 @@ pub int closure_capture_add(struct Expr *self, int ci, int vi, int line)
        otherwise the inner initialiser would name a variable the trampoline does
        not have. A name local to the enclosing body (at or after its `pstart`)
        stays a plain local and is not copied up. */
-    for (k = self->ncl_stack - 2; k >= 0; k--) {
-        int oi = self->cl_stack[k];
+    for (k = self->slices.closure->ncl_stack - 2; k >= 0; k--) {
+        int oi = self->slices.closure->cl_stack[k];
         struct Closure *oc = &self->sym->closures[oi];
         int j, dup = 0;
 
-        if (vi >= self->cl_pstart[k]) continue;
+        if (vi >= self->slices.closure->cl_pstart[k]) continue;
         for (j = 0; j < oc->ncap; j++)
             if (strcmp(oc->cap_name[j], name) == 0) dup = 1;
         if (dup) continue;
@@ -532,10 +532,10 @@ impl ExprClosure for Expr {
             for (;;) {
                 const char *pname_t;
                 if (self->parse_type_text(&typebuf) != 0) return -1;
-                if (self->fnptr_state) {
-                    if (!self->fnptr_name[0])
+                if (self->slices.type_parse->fnptr_state) {
+                    if (!self->slices.type_parse->fnptr_name[0])
                         return self->sup->fail("expected a parameter name");
-                    pname_t = runtime::text::ct_intern(self->fnptr_name);
+                    pname_t = runtime::text::ct_intern(self->slices.type_parse->fnptr_name);
                 } else {
                     if (frontend::lex::lex_tok(self->lex) != T_ID)
                         return self->sup->fail("expected a parameter name");
@@ -565,34 +565,34 @@ impl ExprClosure for Expr {
         /* R09: the nesting stack is not optional. Dropping the push would leave
            an inner literal without its parent's environment, so the emitter
            would build it against the wrong frame; the cap is a hard error. */
-        if (self->ncl_stack >= 16)
+        if (self->slices.closure->ncl_stack >= 16)
             return self->sup->fail("a closure is nested too deeply (limit 16)");
-        self->cl_stack[self->ncl_stack] = ci;
-        self->cl_pstart[self->ncl_stack] = pstart;
-        self->ncl_stack++;
+        self->slices.closure->cl_stack[self->slices.closure->ncl_stack] = ci;
+        self->slices.closure->cl_pstart[self->slices.closure->ncl_stack] = pstart;
+        self->slices.closure->ncl_stack++;
         /* S5: `=> { … }` is a block body; the statement layer owns blocks and
            this object cannot import it, so the parser installed a hook. */
         /* L44-4: a closure has no outer Result return target (D44-10). */
-        self->try_ban++;
+        self->slices.types->try_ban++;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
-            if (!self->st_hook)
+            if (!self->slices.closure->st_hook)
                 return self->sup->fail("a block-bodied closure needs the statement parser");
-            body = self->st_hook(0, 0);
+            body = self->slices.closure->st_hook(0, 0);
             self->sym->closures[ci].is_block = 1;
         } else {
-            save_assign = self->assign_ok;
-            self->assign_ok = 1;
+            save_assign = self->slices.types->assign_ok;
+            self->slices.types->assign_ok = 1;
             body = self->parse_expr();
-            self->assign_ok = save_assign;
+            self->slices.types->assign_ok = save_assign;
         }
-        self->try_ban--;
+        self->slices.types->try_ban--;
         if (body < 0) return -1;
         self->sym->closures[ci].body = body;
         if (closure_walk(self, ci, body, pstart) != 0) return -1;
         if (closure_walk_shadow(self, ci, body) != 0) return -1;
         if (closure_walk_mutate(self, ci, body) != 0) return -1;
-        if (self->ncl_stack > 0 && self->cl_stack[self->ncl_stack - 1] == ci)
-            self->ncl_stack--;
+        if (self->slices.closure->ncl_stack > 0 && self->slices.closure->cl_stack[self->slices.closure->ncl_stack - 1] == ci)
+            self->slices.closure->ncl_stack--;
         if (frontend::sym::sym_scope_pop(self->sym) != 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         n = self->sup->new_node(N_CLOSURE);
         if (n < 0) return -1;
@@ -600,4 +600,15 @@ impl ExprClosure for Expr {
         (*runtime::arena::arena_node(self->arena, n)).a = body;
         return n;
     }
+}
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprClosure g_expr_closure;
+
+pub struct ct_ExprClosure *expr_closure_host(void);
+struct ct_ExprClosure *expr_closure_host(void)
+{
+    return &g_expr_closure;
 }

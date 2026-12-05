@@ -94,8 +94,8 @@ impl EmitterTryOps for Emitter {
 
         (void)self;
         ex = frontend::parse::expr_get();
-        for (i = 0; i < ex->ntry_cleanup; i++)
-            if (ex->try_cleanup_node[i] == n) return ex->try_cleanup_head[i];
+        for (i = 0; i < ex->slices.types->ntry_cleanup; i++)
+            if (ex->slices.types->try_cleanup_node[i] == n) return ex->slices.types->try_cleanup_head[i];
         return -1;
     }
 

@@ -1559,11 +1559,11 @@ impl StmtMatch for Stmt {
         col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();                       /* consume `match` */
         if (self->sup->expect("(") != 0) return -1;
-        self->ex->assign_ok = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->assign_ok = 1;
+        self->ex->slices.types->try_ban++;
         e = self->ex->parse_expr();
-        self->ex->try_ban--;
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
         /* the subject type is read now, while its local is still in scope */
@@ -1729,11 +1729,11 @@ impl StmtMatch for Stmt {
             }
             if (guarded) {
                 self->sup->lex_next();
-                self->ex->assign_ok = 1;
-                self->ex->try_ban++;
+                self->ex->slices.types->assign_ok = 1;
+                self->ex->slices.types->try_ban++;
                 guard = self->ex->parse_expr();
-                self->ex->try_ban--;
-                self->ex->assign_ok = 0;
+                self->ex->slices.types->try_ban--;
+                self->ex->slices.types->assign_ok = 0;
                 if (guard < 0) {
                     self->sup->pop_scope();
                     free(covered);
@@ -1913,11 +1913,11 @@ impl StmtMatch for Stmt {
         col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->sup->lex_next();                       /* consume `match` */
         if (self->sup->expect("(") != 0) return -1;
-        self->ex->assign_ok = 1;
-        self->ex->try_ban++;
+        self->ex->slices.types->assign_ok = 1;
+        self->ex->slices.types->try_ban++;
         e = self->ex->parse_expr();
-        self->ex->try_ban--;
-        self->ex->assign_ok = 0;
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
         if (self->sup->expr_type_text(e, &tybuf) != 0)
@@ -2047,11 +2047,11 @@ impl StmtMatch for Stmt {
             }
             if (guarded) {
                 self->sup->lex_next();
-                self->ex->assign_ok = 1;
-                self->ex->try_ban++;
+                self->ex->slices.types->assign_ok = 1;
+                self->ex->slices.types->try_ban++;
                 guard = self->ex->parse_expr();
-                self->ex->try_ban--;
-                self->ex->assign_ok = 0;
+                self->ex->slices.types->try_ban--;
+                self->ex->slices.types->assign_ok = 0;
                 if (guard < 0) {
                     self->sup->pop_scope();
                     return -1;
@@ -2110,11 +2110,11 @@ impl StmtMatch for Stmt {
             } else {
                 yline = frontend::lex::lex_tokline(self->lex);
                 ycol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                self->ex->assign_ok = 1;
-                self->ex->try_ban++;
+                self->ex->slices.types->assign_ok = 1;
+                self->ex->slices.types->try_ban++;
                 yexpr = self->ex->parse_expr();
-                self->ex->try_ban--;
-                self->ex->assign_ok = 0;
+                self->ex->slices.types->try_ban--;
+                self->ex->slices.types->assign_ok = 0;
                 if (yexpr < 0) {
                     if (pushed) self->sup->pop_scope();
                     return -1;

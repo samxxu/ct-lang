@@ -101,6 +101,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -396,13 +406,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_def
     (*ct_runtime_arena_arena_node(_self->arena, d)).aux = (is_err ? 1 : 0);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     {
-        int save_dollar = _self->ex->dollar_ok;
+        int save_dollar = _self->ex->slices.types->dollar_ok;
         int dvi;
         save_defer = _self->in_defer;
         save_err = _self->in_errdefer;
         _self->in_defer = 1;
         _self->in_errdefer = is_err;
-        _self->ex->dollar_ok = 1;
+        _self->ex->slices.types->dollar_ok = 1;
         if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)         {
             return (-1);
         }
@@ -427,11 +437,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_def
                 ct_frontend_sym_sym_scope_var_at(_self->sym, dvi)->st = ct_frontend_sym_sym_scope_var_at(_self->sym, svi)->st;
             }
         }
-        _self->ex->try_ban++;
+        _self->ex->slices.types->try_ban++;
         body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
-        _self->ex->try_ban--;
+        _self->ex->slices.types->try_ban--;
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-        _self->ex->dollar_ok = save_dollar;
+        _self->ex->slices.types->dollar_ok = save_dollar;
         _self->in_defer = save_defer;
         _self->in_errdefer = save_err;
     }
@@ -589,7 +599,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_try_attach(void *s
     int head;
     struct frontend_parse_Expr * ex;
     ex = _self->ex;
-    if (ex->ntry_cleanup >= 512)     {
+    if (ex->slices.types->ntry_cleanup >= 512)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many postfix '?' in one program (limit 512)");
     }
     blk = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BLOCK);
@@ -607,9 +617,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_try_attach(void *s
     }
     head = (*ct_runtime_arena_arena_node(_self->arena, n)).b;
     (*ct_runtime_arena_arena_node(_self->arena, n)).b = (-1);
-    ex->try_cleanup_node[ex->ntry_cleanup] = n;
-    ex->try_cleanup_head[ex->ntry_cleanup] = head;
-    ex->ntry_cleanup++;
+    ex->slices.types->try_cleanup_node[ex->slices.types->ntry_cleanup] = n;
+    ex->slices.types->try_cleanup_head[ex->slices.types->ntry_cleanup] = head;
+    ex->slices.types->ntry_cleanup++;
     return 0;
 }
 

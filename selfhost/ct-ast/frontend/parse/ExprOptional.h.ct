@@ -326,3 +326,14 @@ impl ExprOptional for Expr {
             self->sup->mem->path);
     }
 }
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprOptional g_expr_optional;
+
+pub struct ct_ExprOptional *expr_optional_host(void);
+struct ct_ExprOptional *expr_optional_host(void)
+{
+    return &g_expr_optional;
+}

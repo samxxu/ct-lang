@@ -186,6 +186,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -1402,11 +1412,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
     }
-    _self->ex->assign_ok = 1;
-    _self->ex->try_ban++;
+    _self->ex->slices.types->assign_ok = 1;
+    _self->ex->slices.types->try_ban++;
     e = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-    _self->ex->try_ban--;
-    _self->ex->assign_ok = 0;
+    _self->ex->slices.types->try_ban--;
+    _self->ex->slices.types->assign_ok = 0;
     if (e < 0)     {
         return (-1);
     }
@@ -1601,11 +1611,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
         }
         if (guarded)         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            _self->ex->assign_ok = 1;
-            _self->ex->try_ban++;
+            _self->ex->slices.types->assign_ok = 1;
+            _self->ex->slices.types->try_ban++;
             guard = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-            _self->ex->try_ban--;
-            _self->ex->assign_ok = 0;
+            _self->ex->slices.types->try_ban--;
+            _self->ex->slices.types->assign_ok = 0;
             if (guard < 0)             {
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 free(covered);
@@ -1847,11 +1857,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
     }
-    _self->ex->assign_ok = 1;
-    _self->ex->try_ban++;
+    _self->ex->slices.types->assign_ok = 1;
+    _self->ex->slices.types->try_ban++;
     e = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-    _self->ex->try_ban--;
-    _self->ex->assign_ok = 0;
+    _self->ex->slices.types->try_ban--;
+    _self->ex->slices.types->assign_ok = 0;
     if (e < 0)     {
         return (-1);
     }
@@ -2011,11 +2021,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
         }
         if (guarded)         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            _self->ex->assign_ok = 1;
-            _self->ex->try_ban++;
+            _self->ex->slices.types->assign_ok = 1;
+            _self->ex->slices.types->try_ban++;
             guard = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-            _self->ex->try_ban--;
-            _self->ex->assign_ok = 0;
+            _self->ex->slices.types->try_ban--;
+            _self->ex->slices.types->assign_ok = 0;
             if (guard < 0)             {
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 return (-1);
@@ -2080,11 +2090,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
         else         {
             yline = ct_frontend_lex_lex_tokline(_self->lex);
             ycol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-            _self->ex->assign_ok = 1;
-            _self->ex->try_ban++;
+            _self->ex->slices.types->assign_ok = 1;
+            _self->ex->slices.types->try_ban++;
             yexpr = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-            _self->ex->try_ban--;
-            _self->ex->assign_ok = 0;
+            _self->ex->slices.types->try_ban--;
+            _self->ex->slices.types->assign_ok = 0;
             if (yexpr < 0)             {
                 if (pushed)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);

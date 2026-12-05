@@ -180,6 +180,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -325,6 +335,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable;
 
 int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr *, int, int, int, int, const char * *);
+struct frontend_parse_ct_ExprCallCheck * ct_frontend_parse_expr_call_check_host(void);
+static struct frontend_parse_ct_ExprCallCheck frontend_parse_g_expr_call_check;
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:210 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void *self, struct runtime_text_Pos srcpos, const char * callee, int got, int want) {
     struct frontend_parse_Expr *_self = self;
@@ -548,4 +560,8 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
         cur = (*ct_runtime_arena_arena_node(self->arena, cur)).next;
     }
     return 0;
+}
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:313 */
+struct frontend_parse_ct_ExprCallCheck * ct_frontend_parse_expr_call_check_host(void) {
+    return (&frontend_parse_g_expr_call_check);
 }

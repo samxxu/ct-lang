@@ -178,6 +178,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -328,6 +338,8 @@ int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int
 int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
 int ct_frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
 int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
+struct frontend_parse_ct_ExprClosure * ct_frontend_parse_expr_closure_host(void);
+static struct frontend_parse_ct_ExprClosure frontend_parse_g_expr_closure;
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:304 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr(void *self, const char * t) {
     struct frontend_parse_Expr *_self = self;
@@ -606,11 +618,11 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void 
             if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&typebuf)) != 0)             {
                 return (-1);
             }
-            if (_self->fnptr_state)             {
-                if ((!_self->fnptr_name[0]))                 {
+            if (_self->slices.type_parse->fnptr_state)             {
+                if ((!_self->slices.type_parse->fnptr_name[0]))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a parameter name");
                 }
-                pname_t = ct_runtime_text_ct_intern(_self->fnptr_name);
+                pname_t = ct_runtime_text_ct_intern(_self->slices.type_parse->fnptr_name);
             }
             else             {
                 if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)                 {
@@ -645,27 +657,27 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void 
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '=>' after a closure's parameter list");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->ncl_stack >= 16)     {
+    if (_self->slices.closure->ncl_stack >= 16)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a closure is nested too deeply (limit 16)");
     }
-    _self->cl_stack[_self->ncl_stack] = ci;
-    _self->cl_pstart[_self->ncl_stack] = pstart;
-    _self->ncl_stack++;
-    _self->try_ban++;
+    _self->slices.closure->cl_stack[_self->slices.closure->ncl_stack] = ci;
+    _self->slices.closure->cl_pstart[_self->slices.closure->ncl_stack] = pstart;
+    _self->slices.closure->ncl_stack++;
+    _self->slices.types->try_ban++;
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")))     {
-        if ((!_self->st_hook))         {
+        if ((!_self->slices.closure->st_hook))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a block-bodied closure needs the statement parser");
         }
-        body = _self->st_hook(0, 0);
+        body = _self->slices.closure->st_hook(0, 0);
         _self->sym->closures[ci].is_block = 1;
     }
     else     {
-        save_assign = _self->assign_ok;
-        _self->assign_ok = 1;
+        save_assign = _self->slices.types->assign_ok;
+        _self->slices.types->assign_ok = 1;
         body = _self->__frontend_parse_exprops_vptr->parse_expr(_self);
-        _self->assign_ok = save_assign;
+        _self->slices.types->assign_ok = save_assign;
     }
-    _self->try_ban--;
+    _self->slices.types->try_ban--;
     if (body < 0)     {
         return (-1);
     }
@@ -679,8 +691,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void 
     if (ct_frontend_parse_closure_walk_mutate(_self, ci, body) != 0)     {
         return (-1);
     }
-    if (((_self->ncl_stack > 0) && (_self->cl_stack[(_self->ncl_stack - 1)] == ci)))     {
-        _self->ncl_stack--;
+    if (((_self->slices.closure->ncl_stack > 0) && (_self->slices.closure->cl_stack[(_self->slices.closure->ncl_stack - 1)] == ci)))     {
+        _self->slices.closure->ncl_stack--;
     }
     if (ct_frontend_sym_sym_scope_pop(_self->sym) != 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
@@ -758,12 +770,12 @@ int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr * self, int
         return (-1);
     }
     c->ncap++;
-    for (k = (self->ncl_stack - 2); k >= 0; k--)     {
-        int oi = self->cl_stack[k];
+    for (k = (self->slices.closure->ncl_stack - 2); k >= 0; k--)     {
+        int oi = self->slices.closure->cl_stack[k];
         struct frontend_sym_Closure * oc = (&self->sym->closures[oi]);
         int j;
         int dup = 0;
-        if (vi >= self->cl_pstart[k])         {
+        if (vi >= self->slices.closure->cl_pstart[k])         {
             continue;
         }
         for (j = 0; j < oc->ncap; j++)         {
@@ -896,4 +908,8 @@ int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr * self, int
         return (-1);
     }
     return ct_frontend_parse_closure_walk_mutate(self, ci, nd->next);
+}
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:611 */
+struct frontend_parse_ct_ExprClosure * ct_frontend_parse_expr_closure_host(void) {
+    return (&frontend_parse_g_expr_closure);
 }

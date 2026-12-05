@@ -61,6 +61,16 @@ grammar	StmtRangeText	row
 grammar	StmtScope	row
 grammar	StmtSwitch	row
 grammar	StmtUninit	row
+grammar	ct_ExprStaticType	row
+grammar	ct_ExprTypeParse	row
+grammar	ct_ExprInstantiate	row
+grammar	ct_ExprCallCheck	row
+grammar	ct_ExprClosure	row
+grammar	ct_ExprSubscript	row
+grammar	ct_ExprOptional	row
+grammar	ct_ExprAdtCtor	row
+grammar	ct_ExprTypes	row
+grammar	ct_ExprSlices	row
 symbols	Adt	row
 symbols	AdtField	row
 symbols	AdtVariant	row

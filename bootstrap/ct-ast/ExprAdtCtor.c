@@ -98,6 +98,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -242,6 +252,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable;
 
+struct frontend_parse_ct_ExprAdtCtor * ct_frontend_parse_expr_adt_ctor_host(void);
+static struct frontend_parse_ct_ExprAdtCtor frontend_parse_g_expr_adt_ctor;
 /* selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct:46 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_adt_ctor_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
@@ -399,8 +411,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *se
         while (((cur > 0) && (k < nfields)))         {
             int nx = (*ct_runtime_arena_arena_node(_self->arena, cur)).next;
             const char * ft = adts[adt].variants[v].fields[k].type;
-            int aline = (((_self->arg_base + k) < _self->argcap) ? _self->arg_line[(_self->arg_base + k)] : tline);
-            int acol = (((_self->arg_base + k) < _self->argcap) ? _self->arg_col[(_self->arg_base + k)] : tcol);
+            int aline = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_line[(_self->slices.call_check->arg_base + k)] : tline);
+            int acol = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_col[(_self->slices.call_check->arg_base + k)] : tcol);
             if ((!_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur)))             {
                 int na;
                 if (_self->__frontend_parse_exprtypes_vptr->lit_coerce(_self, ft, cur) != 0)                 {
@@ -438,8 +450,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *se
         if (k >= nfields)         {
             break;
         }
-        aline = (((_self->arg_base + k) < _self->argcap) ? _self->arg_line[(_self->arg_base + k)] : tline);
-        acol = (((_self->arg_base + k) < _self->argcap) ? _self->arg_col[(_self->arg_base + k)] : tcol);
+        aline = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_line[(_self->slices.call_check->arg_base + k)] : tline);
+        acol = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_col[(_self->slices.call_check->arg_base + k)] : tcol);
         if (_self->sup->__frontend_parse_supportops_vptr->str_store_warn(_self->sup, a, adts[adt].variants[v].fields[k].type, ct_runtime_text_pos_new(aline, acol)) != 0)         {
             return (-1);
         }
@@ -464,8 +476,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *se
         if (rc != 1)         {
             continue;
         }
-        aline = (((_self->arg_base + k) < _self->argcap) ? _self->arg_line[(_self->arg_base + k)] : tline);
-        acol = (((_self->arg_base + k) < _self->argcap) ? _self->arg_col[(_self->arg_base + k)] : tcol);
+        aline = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_line[(_self->slices.call_check->arg_base + k)] : tline);
+        acol = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_col[(_self->slices.call_check->arg_base + k)] : tcol);
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(aline, acol), ct_tool_sh_ct_scratch_fmt("argument %d of '%s.%s': expected '%s', got '%s'", (k + 1), adts[adt].name, vname, adts[adt].variants[v].fields[k].type, aty), _self->sup->mem->path);
     }
     n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_ADTCTOR);
@@ -495,3 +507,7 @@ const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_E
     .parse_adt_ctor = ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor
 };
 
+/* selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct:253 */
+struct frontend_parse_ct_ExprAdtCtor * ct_frontend_parse_expr_adt_ctor_host(void) {
+    return (&frontend_parse_g_expr_adt_ctor);
+}

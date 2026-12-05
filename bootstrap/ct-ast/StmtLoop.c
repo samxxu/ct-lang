@@ -172,6 +172,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -368,9 +378,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self)
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")")))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "loop needs a count expression", _self->mem->path);
     }
-    _self->ex->assign_ok = 1;
+    _self->ex->slices.types->assign_ok = 1;
     cnt = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-    _self->ex->assign_ok = 0;
+    _self->ex->slices.types->assign_ok = 0;
     if (cnt < 0)     {
         return (-1);
     }
@@ -380,9 +390,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self)
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")")))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a loop range needs both bounds", _self->mem->path);
         }
-        _self->ex->assign_ok = 1;
+        _self->ex->slices.types->assign_ok = 1;
         hi = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-        _self->ex->assign_ok = 0;
+        _self->ex->slices.types->assign_ok = 0;
         if (hi < 0)         {
             return (-1);
         }
@@ -509,9 +519,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *se
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")")))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "foreach needs a collection expression", _self->mem->path);
     }
-    _self->ex->assign_ok = 1;
+    _self->ex->slices.types->assign_ok = 1;
     c = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-    _self->ex->assign_ok = 0;
+    _self->ex->slices.types->assign_ok = 0;
     if (c < 0)     {
         return (-1);
     }
@@ -837,15 +847,15 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init(void 
         }
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    save_dollar = _self->ex->dollar_ok;
+    save_dollar = _self->ex->slices.types->dollar_ok;
     {
-        int save_range = _self->ex->range_ctx;
-        _self->ex->dollar_ok = 1;
-        _self->ex->range_ctx = 1;
+        int save_range = _self->ex->slices.types->range_ctx;
+        _self->ex->slices.types->dollar_ok = 1;
+        _self->ex->slices.types->range_ctx = 1;
         elem = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
-        _self->ex->range_ctx = save_range;
+        _self->ex->slices.types->range_ctx = save_range;
     }
-    _self->ex->dollar_ok = save_dollar;
+    _self->ex->slices.types->dollar_ok = save_dollar;
     if (elem < 0)     {
         return (-1);
     }

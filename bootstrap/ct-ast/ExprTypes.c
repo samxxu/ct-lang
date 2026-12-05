@@ -175,6 +175,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -323,6 +333,8 @@ int ct_frontend_parse_closure_match(struct frontend_parse_Expr *, int, const cha
 const char * ct_frontend_parse_str_handle_value_text(struct frontend_parse_Expr *, int);
 int ct_frontend_parse_str_handle_value(struct frontend_parse_Expr *, int, char *, int);
 const char * ct_frontend_parse_chk_type_static_text(struct frontend_parse_Expr *, int);
+struct frontend_parse_ct_ExprTypes * ct_frontend_parse_expr_types_host(void);
+static struct frontend_parse_ct_ExprTypes frontend_parse_g_expr_types;
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:249 */
 static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_callptr_args(void *self, const char * ftype, const char * callee, int args, struct runtime_text_Pos srcpos) {
     struct frontend_parse_Expr *_self = self;
@@ -397,15 +409,15 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
             int z = 0;
             const char * out = _self->__frontend_parse_exprtypes_vptr->chk_type_text(_self, ai, (&z));
             if (out)             {
-                if ((_self->arg_base + k) < _self->argcap)                 {
-                    _self->chk_line = _self->arg_line[(_self->arg_base + k)];
-                    _self->chk_col = _self->arg_col[(_self->arg_base + k)];
+                if ((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap)                 {
+                    _self->slices.static_type->chk_line = _self->slices.call_check->arg_line[(_self->slices.call_check->arg_base + k)];
+                    _self->slices.static_type->chk_col = _self->slices.call_check->arg_col[(_self->slices.call_check->arg_base + k)];
                 }
                 else                 {
-                    _self->chk_line = srcpos.line;
-                    _self->chk_col = srcpos.col;
+                    _self->slices.static_type->chk_line = srcpos.line;
+                    _self->slices.static_type->chk_col = srcpos.col;
                 }
-                _self->chk_arg = (k + 1);
+                _self->slices.static_type->chk_arg = (k + 1);
                 if (_self->__frontend_parse_exprtypes_vptr->chk_assignable(_self, pt, out, z, 6) != 0)                 {
                     return (-1);
                 }
@@ -613,9 +625,9 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
                 acol++;
             }
         }
-        _self->chk_line = aline;
-        _self->chk_col = acol;
-        _self->chk_arg = 0;
+        _self->slices.static_type->chk_line = aline;
+        _self->slices.static_type->chk_col = acol;
+        _self->slices.static_type->chk_arg = 0;
         {
             const char * fp = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
             size_t fl;
@@ -1061,7 +1073,7 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
         }
     }
     if (diag == 6)     {
-        msg = ct_tool_sh_ct_scratch_fmt("argument %d: expected '%s', got '%s'", _self->chk_arg, formal, actual);
+        msg = ct_tool_sh_ct_scratch_fmt("argument %d: expected '%s', got '%s'", _self->slices.static_type->chk_arg, formal, actual);
     }
     else     {
         if (diag == 8)         {
@@ -1073,9 +1085,9 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
         }
     }
     if (((diag == 7) || (diag == 8)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->chk_line, _self->chk_col), msg, _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->slices.static_type->chk_line, _self->slices.static_type->chk_col), msg, _self->sup->mem->path);
     }
-    return ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(_self->chk_line, _self->chk_col), "", msg, _self->sup->mem->path);
+    return ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(_self->slices.static_type->chk_line, _self->slices.static_type->chk_col), "", msg, _self->sup->mem->path);
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:792 */
@@ -1214,7 +1226,7 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
                     continue;
                 }
                 if ((!ct_frontend_sym_ct_is_container_type(ibase)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->chk_line, _self->chk_col), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", _self->sup->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->slices.static_type->chk_line, _self->slices.static_type->chk_col), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", _self->sup->mem->path);
                 }
             }
         }
@@ -1239,11 +1251,11 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
             const char * fty = ct_frontend_parse_subst_tparam_text((*ct_runtime_arena_arena_node(_self->arena, pi)).text, bn, bv, bnt);
             const char * out = (fty ? _self->__frontend_parse_exprtypes_vptr->chk_type_text(_self, ai, (&is_zero)) : (const char *)(0));
             if (out)             {
-                if ((_self->arg_base + k) < _self->argcap)                 {
-                    _self->chk_line = _self->arg_line[(_self->arg_base + k)];
-                    _self->chk_col = _self->arg_col[(_self->arg_base + k)];
+                if ((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap)                 {
+                    _self->slices.static_type->chk_line = _self->slices.call_check->arg_line[(_self->slices.call_check->arg_base + k)];
+                    _self->slices.static_type->chk_col = _self->slices.call_check->arg_col[(_self->slices.call_check->arg_base + k)];
                 }
-                _self->chk_arg = (k + 1);
+                _self->slices.static_type->chk_arg = (k + 1);
                 if (_self->__frontend_parse_exprtypes_vptr->chk_assignable(_self, fty, out, is_zero, 6) != 0)                 {
                     return (-1);
                 }
@@ -1474,4 +1486,8 @@ const char * ct_frontend_parse_chk_type_static_text(struct frontend_parse_Expr *
         return (const char *)(0);
     }
     return t;
+}
+/* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:1000 */
+struct frontend_parse_ct_ExprTypes * ct_frontend_parse_expr_types_host(void) {
+    return (&frontend_parse_g_expr_types);
 }

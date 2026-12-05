@@ -171,6 +171,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -315,6 +325,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ExprOptional_vtbl ct_frontend_parse_Expr_frontend_parse_ExprOptional_vtable;
 
+struct frontend_parse_ct_ExprOptional * ct_frontend_parse_expr_optional_host(void);
+static struct frontend_parse_ct_ExprOptional frontend_parse_g_expr_optional;
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:123 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void *self) {
     struct frontend_parse_Expr *_self = self;
@@ -578,3 +590,7 @@ const struct frontend_parse_ExprOptional_vtbl ct_frontend_parse_Expr_frontend_pa
     .opt_lvalue_check = ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check
 };
 
+/* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:336 */
+struct frontend_parse_ct_ExprOptional * ct_frontend_parse_expr_optional_host(void) {
+    return (&frontend_parse_g_expr_optional);
+}

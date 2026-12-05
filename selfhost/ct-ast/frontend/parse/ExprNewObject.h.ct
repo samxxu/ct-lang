@@ -175,7 +175,7 @@ impl ExprNew for Expr {
 
         nline = frontend::lex::lex_tokline(self->lex);
         ncol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        if (self->static_init)
+        if (self->slices.types->static_init)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
                 self->sup->mem->path);

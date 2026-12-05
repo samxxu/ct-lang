@@ -509,9 +509,9 @@ static int view_source(struct Expr *self, int init, int *cvi)
     }
     if ((*runtime::arena::arena_node(self->arena, n)).kind == N_VAR) {
         int src = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
-        for (j = 0; src >= 0 && j < self->nview; j++)
-            if (self->view_vi[j] == src) {
-                *cvi = self->view_cvi[j];
+        for (j = 0; src >= 0 && j < self->slices.subscript->nview; j++)
+            if (self->slices.subscript->view_vi[j] == src) {
+                *cvi = self->slices.subscript->view_cvi[j];
                 return 1;
             }
     }
@@ -524,34 +524,34 @@ void expr_view_bind(struct Expr *self, const char *name, int init)
     int idx = -1, i, cvi = -1, ok;
 
     if (vi < 0) return;
-    for (i = 0; i < self->nview; i++)
-        if (self->view_vi[i] == vi) { idx = i; break; }
+    for (i = 0; i < self->slices.subscript->nview; i++)
+        if (self->slices.subscript->view_vi[i] == vi) { idx = i; break; }
     ok = view_source(self, init, &cvi);
     if (!ok) {
-        if (idx >= 0) self->view_vi[idx] = -1;
+        if (idx >= 0) self->slices.subscript->view_vi[idx] = -1;
         return;
     }
     if (idx < 0) {
-        if (self->nview >= 64) return;
-        idx = self->nview;
-        self->nview = self->nview + 1;
+        if (self->slices.subscript->nview >= 64) return;
+        idx = self->slices.subscript->nview;
+        self->slices.subscript->nview = self->slices.subscript->nview + 1;
     }
-    self->view_vi[idx] = vi;
-    self->view_cvi[idx] = cvi;
-    self->view_bad[idx] = 0;
+    self->slices.subscript->view_vi[idx] = vi;
+    self->slices.subscript->view_cvi[idx] = cvi;
+    self->slices.subscript->view_bad[idx] = 0;
 }
 
 void expr_iter_push(struct Expr *self, const char *name)
 {
-    if (self->niter >= 8) return;
-    self->iter[self->niter] = runtime::text::ct_intern(name);
-    if (!self->iter[self->niter]) return;
-    self->niter = self->niter + 1;
+    if (self->slices.subscript->niter >= 8) return;
+    self->slices.subscript->iter[self->slices.subscript->niter] = runtime::text::ct_intern(name);
+    if (!self->slices.subscript->iter[self->slices.subscript->niter]) return;
+    self->slices.subscript->niter = self->slices.subscript->niter + 1;
 }
 
 void expr_iter_pop(struct Expr *self)
 {
-    if (self->niter > 0) self->niter = self->niter - 1;
+    if (self->slices.subscript->niter > 0) self->slices.subscript->niter = self->slices.subscript->niter - 1;
 }
 
 /* L31-23: a mutation of `cont` invalidates every live view of it, and the next
@@ -561,9 +561,9 @@ static void view_mark(struct Expr *self, const char *cont)
     int cvi = frontend::sym::sym_scope_find_var(self->sym, cont), j;
 
     if (cvi < 0) return;
-    for (j = 0; j < self->nview; j++)
-        if (self->view_vi[j] >= 0 && self->view_cvi[j] == cvi)
-            self->view_bad[j] = 1;
+    for (j = 0; j < self->slices.subscript->nview; j++)
+        if (self->slices.subscript->view_vi[j] >= 0 && self->slices.subscript->view_cvi[j] == cvi)
+            self->slices.subscript->view_bad[j] = 1;
 }
 
 static int view_use(struct Expr *self, const char *name, struct Pos srcpos)
@@ -571,8 +571,8 @@ static int view_use(struct Expr *self, const char *name, struct Pos srcpos)
     int vi = frontend::sym::sym_scope_find_var(self->sym, name), j;
 
     if (vi < 0) return 0;
-    for (j = 0; j < self->nview; j++)
-        if (self->view_vi[j] == vi && self->view_bad[j])
+    for (j = 0; j < self->slices.subscript->nview; j++)
+        if (self->slices.subscript->view_vi[j] == vi && self->slices.subscript->view_bad[j])
             return tool::diag::ct_sem_error(srcpos,
                 "a borrowed view is invalidated by a later mutation of its container; copy it with retain() first",
                 self->sup->mem->path);
@@ -583,8 +583,8 @@ static int iter_hit(struct Expr *self, const char *name)
 {
     int i;
 
-    for (i = 0; i < self->niter; i++)
-        if (strcmp(self->iter[i], name) == 0) return 1;
+    for (i = 0; i < self->slices.subscript->niter; i++)
+        if (strcmp(self->slices.subscript->iter[i], name) == 0) return 1;
     return 0;
 }
 
@@ -597,20 +597,20 @@ static int record_io_call(struct Expr *e, const char *callee, int known, int lin
     int i;
 
     if (callee == 0 || callee[0] == 0) return 0;
-    for (i = 0; i < e->nio; i++)
-        if (strcmp(e->io_names[i], callee) == 0) return 0;
-    if (e->nio >= 2048) {
+    for (i = 0; i < e->slices.call_check->nio; i++)
+        if (strcmp(e->slices.call_check->io_names[i], callee) == 0) return 0;
+    if (e->slices.call_check->nio >= 2048) {
         char msg[256];
         snprintf(msg, sizeof msg,
                  "too many distinct calls in unit '%s' (limit %d)",
                  frontend::sym::sym_scope_unit_name(e->sym), 2048);
         return e->sup->fail(msg);
     }
-    snprintf(e->io_names[e->nio], 64, "%s", callee);
-    e->io_owner[e->nio] = e->cur_unit;
-    e->io_known[e->nio] = known;
-    e->io_line[e->nio] = line;
-    e->nio++;
+    snprintf(e->slices.call_check->io_names[e->slices.call_check->nio], 64, "%s", callee);
+    e->slices.call_check->io_owner[e->slices.call_check->nio] = e->cur_unit;
+    e->slices.call_check->io_known[e->slices.call_check->nio] = known;
+    e->slices.call_check->io_line[e->slices.call_check->nio] = line;
+    e->slices.call_check->nio++;
     return 0;
 }
 
@@ -1793,20 +1793,20 @@ static int ensure_arg_capacity(struct Expr *self, int need)
     int cap;
     int *lines, *cols;
 
-    if (need <= self->argcap) return 0;
-    cap = self->argcap > 0 ? self->argcap : MAX_ARG_POS;
+    if (need <= self->slices.call_check->argcap) return 0;
+    cap = self->slices.call_check->argcap > 0 ? self->slices.call_check->argcap : MAX_ARG_POS;
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
     if (need > cap) return self->sup->fail("out of memory");
-    lines = (int *)realloc(self->arg_line, (size_t)cap * sizeof(*lines));
+    lines = (int *)realloc(self->slices.call_check->arg_line, (size_t)cap * sizeof(*lines));
     if (!lines) return self->sup->fail("out of memory");
-    memset(lines + self->argcap, 0, (size_t)(cap - self->argcap) * sizeof(*lines));
-    self->arg_line = lines;
-    cols = (int *)realloc(self->arg_col, (size_t)cap * sizeof(*cols));
+    memset(lines + self->slices.call_check->argcap, 0, (size_t)(cap - self->slices.call_check->argcap) * sizeof(*lines));
+    self->slices.call_check->arg_line = lines;
+    cols = (int *)realloc(self->slices.call_check->arg_col, (size_t)cap * sizeof(*cols));
     if (!cols) return self->sup->fail("out of memory");
-    memset(cols + self->argcap, 0, (size_t)(cap - self->argcap) * sizeof(*cols));
-    self->arg_col = cols;
-    self->argcap = cap;
+    memset(cols + self->slices.call_check->argcap, 0, (size_t)(cap - self->slices.call_check->argcap) * sizeof(*cols));
+    self->slices.call_check->arg_col = cols;
+    self->slices.call_check->argcap = cap;
     return 0;
 }
 
@@ -1983,9 +1983,9 @@ static int cast_target_verdict(struct Expr *self, const char *t)
         /* A type parameter is a type name; its instantiation decides the
            emitted spelling (and the scalar-only contract is the template
            author's job). */
-        for (i = 0; i < self->in_generic_ntparam; i++)
-            if (self->in_generic_tparam[i]
-                && strcmp(self->in_generic_tparam[i], core) == 0)
+        for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)
+            if (self->slices.instantiate->in_generic_tparam[i]
+                && strcmp(self->slices.instantiate->in_generic_tparam[i], core) == 0)
                 return 0;
         ti = frontend::sym::sym_type_find(self->sym, core);
         if (ti >= 0) {
@@ -2477,8 +2477,8 @@ impl ExprOps for Expr {
 
         /* Phase 30: only the outermost expression of an allowed position may
            carry `into`; every recursive call starts with the flag cleared. */
-        into_allow = self->into_ok;
-        self->into_ok = 0;
+        into_allow = self->slices.closure->into_ok;
+        self->slices.closure->into_ok = 0;
 
         /* C precedence, loosest first: `||`, `&&`, then the bitwise levels
            (`|` `^` `&`) owned by parse_bitor. The loops live here so the
@@ -2489,9 +2489,9 @@ impl ExprOps for Expr {
             self->sup->lex_next();
             /* L44-4: the right operand is short-circuited, so an early return
                there would be skipped on some paths. */
-            self->try_ban++;
+            self->slices.types->try_ban++;
             right = self->parse_bitor();
-            self->try_ban--;
+            self->slices.types->try_ban--;
             if (right < 0) return -1;
             n = self->sup->new_node(N_BIN);
             if (n < 0) return -1;
@@ -2502,15 +2502,15 @@ impl ExprOps for Expr {
         }
         while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "||")) {
             self->sup->lex_next();
-            self->try_ban++;
+            self->slices.types->try_ban++;
             right = self->parse_bitor();
-            self->try_ban--;
+            self->slices.types->try_ban--;
             if (right < 0) return -1;
             while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "&&")) {
                 self->sup->lex_next();
-                self->try_ban++;
+                self->slices.types->try_ban++;
                 inner = self->parse_bitor();
-                self->try_ban--;
+                self->slices.types->try_ban--;
                 if (inner < 0) return -1;
                 n = self->sup->new_node(N_BIN);
                 if (n < 0) return -1;
@@ -2535,14 +2535,14 @@ impl ExprOps for Expr {
                     "'?' is not allowed here", self->sup->mem->path);
             self->sup->lex_next();
             /* L44-4: both arms are conditionally evaluated. */
-            self->try_ban++;
+            self->slices.types->try_ban++;
             a = self->parse_expr();
-            self->try_ban--;
+            self->slices.types->try_ban--;
             if (a < 0) return -1;
             if (self->sup->expect(":") != 0) return -1;
-            self->try_ban++;
+            self->slices.types->try_ban++;
             b = self->parse_expr();
-            self->try_ban--;
+            self->slices.types->try_ban--;
             if (b < 0) return -1;
             c = self->sup->new_node(N_TERN);
             if (c < 0) return -1;
@@ -2556,7 +2556,7 @@ impl ExprOps for Expr {
            statement's own assignment (`x = 1;`) still goes through the statement
            layer, which is where AutoDrop keeps its bookkeeping. Parsing the right
            side here again makes the operator right-associative. */
-        if (self->assign_ok && frontend::lex::lex_tok(self->lex) == T_PUNCT
+        if (self->slices.types->assign_ok && frontend::lex::lex_tok(self->lex) == T_PUNCT
             && (frontend::lex::lex_tok_is(self->lex, "=")
                 || frontend::lex::lex_tok_is(self->lex, "+=") || frontend::lex::lex_tok_is(self->lex, "-=")
                 || frontend::lex::lex_tok_is(self->lex, "*=") || frontend::lex::lex_tok_is(self->lex, "/=")
@@ -2623,9 +2623,9 @@ impl ExprOps for Expr {
             self->sup->lex_next();
             /* the right side of an assignment is one of the value positions,
                so it may carry an `into` block (Phase 30 S3) */
-            self->into_ok = into_allow;
+            self->slices.closure->into_ok = into_allow;
             right = self->parse_expr();
-            self->into_ok = 0;
+            self->slices.closure->into_ok = 0;
             if (right < 0) return -1;
             /* D-029: the value-position assignment follows the same
                function-pointer signature rule as the statement form. */
@@ -2679,7 +2679,7 @@ impl ExprOps for Expr {
                     "'into' block is not allowed here", self->sup->mem->path);
                 return -1;
             }
-            if (self->into_node >= 0) {
+            if (self->slices.closure->into_node >= 0) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "nested 'into' blocks are not supported", self->sup->mem->path);
                 return -1;
@@ -2742,7 +2742,7 @@ impl ExprOps for Expr {
                     || frontend::lex::lex_tok_is(self->lex, "(")
                     || frontend::lex::lex_tok_is(self->lex, "++")
                     || frontend::lex::lex_tok_is(self->lex, "--"))) {
-                self->postfix_seed = n;
+                self->slices.closure->postfix_seed = n;
                 n = self->parse_postfix();
                 if (n < 0) return -1;
             }
@@ -2784,10 +2784,10 @@ impl ExprOps for Expr {
         (*runtime::arena::arena_node(self->arena, selfn)).num = n;
         (*runtime::arena::arena_node(self->arena, selfn)).text = runtime::text::ct_intern(type);
         if (!(*runtime::arena::arena_node(self->arena, selfn)).text) return self->sup->fail("out of memory");
-        save = self->into_node;
-        self->into_node = n;
-        blk = self->st_hook(0, 0);
-        self->into_node = save;
+        save = self->slices.closure->into_node;
+        self->slices.closure->into_node = n;
+        blk = self->slices.closure->st_hook(0, 0);
+        self->slices.closure->into_node = save;
         if (blk < 0) return -1;
         (*runtime::arena::arena_node(self->arena, n)).b = (*runtime::arena::arena_node(self->arena, blk)).a;
         return n;
@@ -3007,8 +3007,8 @@ impl ExprOps for Expr {
            for the `match (...) {` lookahead, once for the reader. A bare
            `match(x)` call or a variable named `match` keeps the old path. */
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "match")
-            && self->st_hook != 0 && self->st_hook(3, 0) != 0)
-            return self->st_hook(2, 0);
+            && self->slices.closure->st_hook != 0 && self->slices.closure->st_hook(3, 0) != 0)
+            return self->slices.closure->st_hook(2, 0);
 
         if (frontend::lex::lex_tok(self->lex) == T_ID && (frontend::lex::lex_tok_is(self->lex, "sizeof")
                                        || frontend::lex::lex_tok_is(self->lex, "_Alignof")
@@ -3042,9 +3042,9 @@ impl ExprOps for Expr {
                `type_no_ptr` stops the type at the name: a following `*` belongs
                to the surrounding multiplication. */
             if (self->tok_is_type_name()) {
-                self->type_no_ptr = 1;
+                self->slices.type_parse->type_no_ptr = 1;
                 rc = self->parse_type_text(&tbuf);
-                self->type_no_ptr = 0;
+                self->slices.type_parse->type_no_ptr = 0;
                 if (rc != 0) return -1;
                 if (self->sup->opaque_value_check(tbuf, runtime::text::pos_new(sline, scol)) != 0) return -1;
                 n = self->sup->new_node(N_SIZEOF);
@@ -3122,7 +3122,7 @@ impl ExprOps for Expr {
                 if (cn < 0) return -1;
                 (*runtime::arena::arena_node(self->arena, cn)).text = tbuf;
                 (*runtime::arena::arena_node(self->arena, cn)).a = rn;
-                self->postfix_seed = cn;
+                self->slices.closure->postfix_seed = cn;
                 return self->parse_postfix();
             }
             /* SH-124: only the value-cast path reaches here; a compound
@@ -3191,10 +3191,10 @@ impl ExprOps for Expr {
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "&")) {
             int save;
             self->sup->lex_next();
-            save = self->fnval_ok;
-            self->fnval_ok = 1;      /* `&handler` may name a C library function */
+            save = self->slices.call_check->fnval_ok;
+            self->slices.call_check->fnval_ok = 1;      /* `&handler` may name a C library function */
             e = self->parse_unary();
-            self->fnval_ok = save;
+            self->slices.call_check->fnval_ok = save;
             if (e < 0) return -1;
             if (is_range_index(self->arena, e))
                 return self->sup->fail("the range index '$' is not a variable");
@@ -3286,8 +3286,8 @@ impl ExprOps for Expr {
         const char *fname;
         (void)self;
 
-        n = self->postfix_seed;
-        self->postfix_seed = -1;
+        n = self->slices.closure->postfix_seed;
+        self->slices.closure->postfix_seed = -1;
         if (n < 0) {
             /* Phase 84: `Type.Variant(args)` is a constructor, not a member
                access on a value. The lookahead never consumes. */
@@ -3365,8 +3365,8 @@ impl ExprOps for Expr {
            body would change control flow; a file-scope `?` has no
            function to return from. `ret_type` (not `cur_func`) is the
            test: a trait default body is a function too (PH-44 §3.3). */
-        if (self->try_ban > 0 || !self->sym->ret_type[0]
-            || self->into_node >= 0)
+        if (self->slices.types->try_ban > 0 || !self->sym->ret_type[0]
+            || self->slices.closure->into_node >= 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(qline, qcol),
                 "'?' is not allowed here", self->sup->mem->path);
         self->sup->lex_next();
@@ -3386,9 +3386,9 @@ impl ExprOps for Expr {
         /* Capture the failure cleanup now, while the defer stack and
            the `own` list still describe this point (the emitter runs
            after the scopes are gone). */
-        if (!self->st_hook)
+        if (!self->slices.closure->st_hook)
             return self->sup->fail("the statement parser is not bound");
-        if (self->st_hook(1, m) != 0) return -1;
+        if (self->slices.closure->st_hook(1, m) != 0) return -1;
         n = m;
         continue;
     }
@@ -3448,7 +3448,7 @@ impl ExprOps for Expr {
             return pp_paren(self);
         /* Phase 30 S4: a leading `.name` inside an `into` block is the
            receiver's field or method. */
-        if (self->into_node >= 0 && frontend::lex::lex_tok(self->lex) == T_PUNCT
+        if (self->slices.closure->into_node >= 0 && frontend::lex::lex_tok(self->lex) == T_PUNCT
             && frontend::lex::lex_tok_is(self->lex, "."))
             return pp_into_self(self);
         return self->sup->fail("expected an expression");
@@ -3499,13 +3499,13 @@ impl ExprOps for Expr {
         /* S1a-0 C2o: the segments live in a growing row block. The old
            `seg[8][160]` cut a qualified path at eight segments; only the
            formal text bound applies now. */
-        seg = self->qseg;
-        if (self->qsegcap < 8) {
+        seg = self->slices.type_parse->qseg;
+        if (self->slices.type_parse->qsegcap < 8) {
             const char **grown = (const char **)realloc(seg, 8 * sizeof(*grown));
             if (!grown) { rc = self->sup->fail("out of memory"); goto done; }
             seg = grown;
-            self->qseg = seg;
-            self->qsegcap = 8;
+            self->slices.type_parse->qseg = seg;
+            self->slices.type_parse->qsegcap = 8;
         }
         seg[0] = runtime::text::ct_intern(first);
         if (!seg[0]) { rc = self->sup->fail("out of memory"); goto done; }
@@ -3520,18 +3520,18 @@ impl ExprOps for Expr {
                 rc = self->sup->fail("expected a name after '::'");
                 goto done;
             }
-            if (nseg >= self->qsegcap) {
-                int ncap = self->qsegcap * 2;
+            if (nseg >= self->slices.type_parse->qsegcap) {
+                int ncap = self->slices.type_parse->qsegcap * 2;
                 const char **grown;
                 if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
                 if (nseg >= ncap) {
                     rc = self->sup->fail("qualified name is too long");
                     goto done;
                 }
-                grown = (const char **)realloc(self->qseg, (size_t)ncap * sizeof(*grown));
+                grown = (const char **)realloc(self->slices.type_parse->qseg, (size_t)ncap * sizeof(*grown));
                 if (!grown) { rc = self->sup->fail("out of memory"); goto done; }
-                self->qseg = grown;
-                self->qsegcap = ncap;
+                self->slices.type_parse->qseg = grown;
+                self->slices.type_parse->qsegcap = ncap;
                 seg = grown;
             }
             seg[nseg] = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
@@ -3803,10 +3803,10 @@ impl ExprOps for Expr {
         (void)self;
 
         if (self->sup->expect("(") != 0) return -1;
-        base = self->narg_pos;
+        base = self->slices.call_check->narg_pos;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
             self->sup->lex_next();
-            self->arg_base = base;
+            self->slices.call_check->arg_base = base;
             return 0;
         }
         first = -1;
@@ -3818,12 +3818,12 @@ impl ExprOps for Expr {
             /* the frame grows before the argument is parsed, so a nested
                call appends after this slot instead of over the earlier ones */
             if (ensure_arg_capacity(self, base + k + 1) != 0) return -1;
-            self->narg_pos = base + k;
+            self->slices.call_check->narg_pos = base + k;
             e = self->parse_expr();
             if (e < 0) return -1;
-            if (base + k < self->argcap) {
-                self->arg_line[base + k] = aline;
-                self->arg_col[base + k] = acol;
+            if (base + k < self->slices.call_check->argcap) {
+                self->slices.call_check->arg_line[base + k] = aline;
+                self->slices.call_check->arg_col[base + k] = acol;
             }
             k++;
             if (tail < 0) first = e;
@@ -3836,8 +3836,8 @@ impl ExprOps for Expr {
             break;
         }
         if (self->sup->expect(")") != 0) return -1;
-        self->arg_base = base;
-        self->narg_pos = base;   /* pop: siblings reuse the same slots */
+        self->slices.call_check->arg_base = base;
+        self->slices.call_check->narg_pos = base;   /* pop: siblings reuse the same slots */
         return first;
     }
 
@@ -3886,13 +3886,35 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.callcap = (int *)callcap;
     g_expr.maps = (struct MapTable **)maps;
     g_expr.nmaps = (int *)nmaps;
-    g_expr.postfix_seed = -1;
-    g_expr.into_node = -1;
+    /* R3-1: the nine field hosts are file-scope statics of their own units.
+       Bind each one's back-pointer to this object once, before any family
+       field is touched; the accessors are ordinary pub functions, so the
+       link graph stays the one `Expr` already had. */
+    g_expr.slices.static_type = expr_static_type_host();
+    g_expr.slices.static_type->e = &g_expr;
+    g_expr.slices.type_parse = expr_type_parse_host();
+    g_expr.slices.type_parse->e = &g_expr;
+    g_expr.slices.instantiate = expr_instantiate_host();
+    g_expr.slices.instantiate->e = &g_expr;
+    g_expr.slices.call_check = expr_call_check_host();
+    g_expr.slices.call_check->e = &g_expr;
+    g_expr.slices.closure = expr_closure_host();
+    g_expr.slices.closure->e = &g_expr;
+    g_expr.slices.subscript = expr_subscript_host();
+    g_expr.slices.subscript->e = &g_expr;
+    g_expr.slices.optional = expr_optional_host();
+    g_expr.slices.optional->e = &g_expr;
+    g_expr.slices.adt_ctor = expr_adt_ctor_host();
+    g_expr.slices.adt_ctor->e = &g_expr;
+    g_expr.slices.types = expr_types_host();
+    g_expr.slices.types->e = &g_expr;
+    g_expr.slices.closure->postfix_seed = -1;
+    g_expr.slices.closure->into_node = -1;
     /* S1a-0 C2p-5: the pool-text slots are non-NULL before the first use. */
-    g_expr.fnptr_name = "";
-    g_expr.fnptr_dims = "";
-    g_expr.decl_prefix = "";
-    g_expr.in_generic_bound = "";
+    g_expr.slices.type_parse->fnptr_name = "";
+    g_expr.slices.type_parse->fnptr_dims = "";
+    g_expr.slices.type_parse->decl_prefix = "";
+    g_expr.slices.type_parse->in_generic_bound = "";
 }
 
 /* ---- SH-126 B4: the parse_primary forms --------------------------
@@ -3933,7 +3955,7 @@ static int pp_generic(struct Expr *self)
            would reach the output as an undeclared name; refuse it
            instead of emitting bad C (SH-62). `struct T` / `union T` /
            `enum T` is a tag, not the parameter, so it stays legal. */
-        if (self->in_generic && expr_generic_param(self, tbuf) && !prev_tag)
+        if (self->slices.instantiate->in_generic && expr_generic_param(self, tbuf) && !prev_tag)
             return self->sup->fail("type parameter cannot be used inside _Generic");
         prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
                    || strcmp(tbuf, "enum") == 0;
@@ -4046,7 +4068,7 @@ static int pp_offsetof(struct Expr *self)
     if (!fname) return self->sup->fail("out of memory");
     /* Phase 26 fix (SH-62): a type parameter has no field list here;
        the instance emission substitutes `T` and C checks the field. */
-    if (self->in_generic && expr_generic_param(self, tbuf)) {
+    if (self->slices.instantiate->in_generic && expr_generic_param(self, tbuf)) {
         self->sup->lex_next();
         if (self->sup->expect(")") != 0) return -1;
         n = self->sup->new_node(N_OFFSETOF);
@@ -4113,21 +4135,21 @@ static int pp_dollar(struct Expr *self)
 {
     int n;
     /* Phase 30: inside an `into` block `$` is the receiver itself. */
-    if (self->into_node >= 0) {
+    if (self->slices.closure->into_node >= 0) {
         n = self->sup->new_node(N_INTO_SELF);
         if (n < 0) return -1;
-        (*runtime::arena::arena_node(self->arena, n)).num = self->into_node;
-        (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, self->into_node)).text);
+        (*runtime::arena::arena_node(self->arena, n)).num = self->slices.closure->into_node;
+        (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, self->slices.closure->into_node)).text);
         if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
         self->sup->lex_next();
         return n;
     }
-    if (!self->dollar_ok) return self->sup->fail("unexpected token");
+    if (!self->slices.types->dollar_ok) return self->sup->fail("unexpected token");
     n = self->sup->new_node(N_VAR);
     if (n < 0) return -1;
     (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern("$");
     if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
-    if (self->range_ctx) (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern("range");
+    if (self->slices.types->range_ctx) (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern("range");
     if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
     self->sup->lex_next();
     return n;
@@ -4867,8 +4889,8 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         int cl_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         args = self->parse_args();
         if (args < 0) return -1;
-        self->call_line = cl_line;
-        self->call_col = cl_col;
+        self->slices.call_check->call_line = cl_line;
+        self->slices.call_check->call_col = cl_col;
     }
     /* PH-69-R2 (LANG-19): a call through a function-pointer
        variable has no symbol row, so its prototype is parsed from
@@ -4882,7 +4904,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
         if (ft
             && self->chk_callptr_args(ft, an0, args,
-                                      runtime::text::pos_new(self->call_line, self->call_col)) != 0)
+                                      runtime::text::pos_new(self->slices.call_check->call_line, self->slices.call_check->call_col)) != 0)
             return -1;
     }
     {
@@ -4983,9 +5005,9 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         && bind_conv_on()) {
         int pc2 = args, pk3 = 0;
         while (pc2 > 0 && pk3 < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
-            int apos = self->arg_base + pk3;
-            int aline2 = apos < self->argcap ? self->arg_line[apos] : id_line;
-            int acol2 = apos < self->argcap ? self->arg_col[apos] : id_col;
+            int apos = self->slices.call_check->arg_base + pk3;
+            int aline2 = apos < self->slices.call_check->argcap ? self->slices.call_check->arg_line[apos] : id_line;
+            int acol2 = apos < self->slices.call_check->argcap ? self->slices.call_check->arg_col[apos] : id_col;
             if (frontend::sym::sym_fn_pann(self->sym, fi, pk3) != 3) {
                 const char *at = "";
                 const char *fk;
@@ -5314,7 +5336,7 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
            value is expected it may come from a C header (`p = strcmp;`),
            so it is emitted verbatim and the C compiler is the judge.
            Anywhere else it is a typo, which is reported here. */
-        if (self->fnval_ok) {
+        if (self->slices.call_check->fnval_ok) {
             (*runtime::arena::arena_node(self->arena, n)).kind = N_RAW;
             (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(nm);
             if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
@@ -5330,8 +5352,8 @@ static int pp_paren(struct Expr *self)
     int n;
     int save_assign;
     self->sup->lex_next();
-    save_assign = self->assign_ok;
-    self->assign_ok = 1;
+    save_assign = self->slices.types->assign_ok;
+    self->slices.types->assign_ok = 1;
     n = self->parse_expr();
     if (n < 0) return -1;
     /* A parenthesised comma list is a value (`x = (a, b);`,
@@ -5350,7 +5372,7 @@ static int pp_paren(struct Expr *self)
         (*runtime::arena::arena_node(self->arena, w)).aux = B_COMMA;
         n = w;
     }
-    self->assign_ok = save_assign;
+    self->slices.types->assign_ok = save_assign;
     if (self->sup->expect(")") != 0) return -1;
     return n;
 }
@@ -5358,7 +5380,7 @@ static int pp_paren(struct Expr *self)
 static int pp_into_self(struct Expr *self)
 {
     int owner, base;
-    owner = self->into_node;
+    owner = self->slices.closure->into_node;
     base = self->sup->new_node(N_INTO_SELF);
     if (base < 0) return -1;
     (*runtime::arena::arena_node(self->arena, base)).num = owner;
@@ -5414,7 +5436,7 @@ static int pp_ident(struct Expr *self)
        a bare function value, `fnval_ok` -- must reject it. One guard at
        the shared entry covers them all instead of patching each exit;
        without it `return T;` emitted the raw `T`. */
-    if (self->in_generic && expr_generic_param(self, (*runtime::arena::arena_node(self->arena, n)).text2)) {
+    if (self->slices.instantiate->in_generic && expr_generic_param(self, (*runtime::arena::arena_node(self->arena, n)).text2)) {
         return self->sup->fail(runtime::text::ct_internf(
             "type parameter '%s' cannot be used as a value",
             (*runtime::arena::arena_node(self->arena, n)).text2));
@@ -5427,11 +5449,11 @@ static int pp_ident(struct Expr *self)
         if (gfi >= 0 && frontend::sym::sym_fn_at(self->sym, gfi)->ntparams == 1) {
             const char *targ;
             int gi;
-            if (self->in_generic)
+            if (self->slices.instantiate->in_generic)
                 return self->sup->fail("recursive generic calls are not supported");
             self->sup->lex_next();
             if (self->parse_type_text(&targ) != 0) return -1;
-            if (self->fnptr_state || strcmp(targ, "void") == 0
+            if (self->slices.type_parse->fnptr_state || strcmp(targ, "void") == 0
                 || strcmp(targ, frontend::sym::sym_fn_at(self->sym, gfi)->tparam) == 0) {
                 return self->sup->fail(runtime::text::ct_internf(
                          "'%s' cannot be a generic type argument", targ));
@@ -5467,7 +5489,7 @@ static int pf_dollar(struct Expr *self, int n)
     int dc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     const char *mname;
     int mvi, mv, mas;
-    if (!(self->mat_state & (1L << 62)))
+    if (!(self->slices.closure->mat_state & (1L << 62)))
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' is only allowed in a statement expression (PH-76)",
             self->sup->mem->path);
@@ -5514,9 +5536,9 @@ static int pf_dollar(struct Expr *self, int n)
            class gate; `--types` / `build` are unchanged. */
         if ((self->types_mode && *self->types_mode)
             || tool::diag::ct_type_class_assign()) {
-            self->chk_line = dl;
-            self->chk_col = dc;
-            self->chk_arg = 0;
+            self->slices.static_type->chk_line = dl;
+            self->slices.static_type->chk_col = dc;
+            self->slices.static_type->chk_arg = 0;
             if (self->chk_assignable(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, rty, 0, 8) != 0)
                 return -1;
         }
@@ -5537,15 +5559,15 @@ static int pf_dollar(struct Expr *self, int n)
     (*runtime::arena::arena_node(self->arena, mas)).line = dl;
     (*runtime::arena::arena_node(self->arena, mas)).num = dc;
     {
-        long mh = self->mat_state & 0x1FFFFFL;
-        long mt = (self->mat_state >> 21) & 0x1FFFFFL;
+        long mh = self->slices.closure->mat_state & 0x1FFFFFL;
+        long mt = (self->slices.closure->mat_state >> 21) & 0x1FFFFFL;
         if (mh == 0) {
-            self->mat_state = (self->mat_state & (1L << 62))
+            self->slices.closure->mat_state = (self->slices.closure->mat_state & (1L << 62))
                               | ((long)(mas + 1))
                               | ((long)(mas + 1) << 21);
         } else {
             (*runtime::arena::arena_node(self->arena, (int)(mt - 1))).next = mas;
-            self->mat_state = (self->mat_state & (1L << 62))
+            self->slices.closure->mat_state = (self->slices.closure->mat_state & (1L << 62))
                               | mh | ((long)(mas + 1) << 21);
         }
     }
@@ -6165,9 +6187,9 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             ibase = runtime::text::ct_intern("struct Str");
             if (!ibase) return self->sup->fail("out of memory");
         }
-    if (self->in_generic_ntparam > 0 && self->in_generic_tparam[0]
-        && self->in_generic_bound[0]
-        && strcmp(ibase, self->in_generic_tparam[0]) == 0) {
+    if (self->slices.instantiate->in_generic_ntparam > 0 && self->slices.instantiate->in_generic_tparam[0]
+        && self->slices.type_parse->in_generic_bound[0]
+        && strcmp(ibase, self->slices.instantiate->in_generic_tparam[0]) == 0) {
         if (pf_call_generic(self, m, fname, &args, mline, mcol,
                             arrow) != 0)
             return -1;
@@ -6321,7 +6343,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
 {
     int args = *args_in;
     int bt, bmi = -1, bi2, bgot;
-    bt = frontend::sym::sym_adt_find_trait(self->sym, self->in_generic_bound);
+    bt = frontend::sym::sym_adt_find_trait(self->sym, self->slices.type_parse->in_generic_bound);
     for (bi2 = 0; bt >= 0 && bi2 < self->sym->traits[bt].nm; bi2++)
         if (strcmp(self->sym->traits[bt].m[bi2].name, fname) == 0) {
             bmi = bi2;
@@ -6331,7 +6353,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
             tool::sh::ct_scratch_fmt(
                 "trait '%s' has no method '%s'",
-                self->in_generic_bound, fname),
+                self->slices.type_parse->in_generic_bound, fname),
             self->sup->mem->path);
     bgot = arg_count(self->arena, args) + self->closure_arg_count(args);
     /* LANG-32 S3 / D-035 D3.5: a bounded trait method
@@ -6386,7 +6408,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
         }
     }
     (*runtime::arena::arena_node(self->arena, m)).aux = arrow ? 8 : 7;
-    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(self->in_generic_bound);
+    (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(self->slices.type_parse->in_generic_bound);
     if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
     *args_in = args;
     return 0;
@@ -6581,9 +6603,9 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                                      || strcmp(fname, "set") == 0
                                      || strcmp(fname, "put") == 0)
                                     && self->sup->str_store_warn(ai, fty,
-                                           runtime::text::pos_new((self->arg_base + aidx < self->argcap)
-                                               ? self->arg_line[self->arg_base + aidx] : mline, (self->arg_base + aidx < self->argcap)
-                                               ? self->arg_col[self->arg_base + aidx] : mcol)) != 0)
+                                           runtime::text::pos_new((self->slices.call_check->arg_base + aidx < self->slices.call_check->argcap)
+                                               ? self->slices.call_check->arg_line[self->slices.call_check->arg_base + aidx] : mline, (self->slices.call_check->arg_base + aidx < self->slices.call_check->argcap)
+                                               ? self->slices.call_check->arg_col[self->slices.call_check->arg_base + aidx] : mcol)) != 0)
                                     return -1;
                                 if (self->sup->iface_ref_type_text(fty, &ftr, &fip)) {
                                     int boxed = self->sup->maybe_box(ai, ftr, fip);

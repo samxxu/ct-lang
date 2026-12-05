@@ -26,9 +26,9 @@ import module_check as mc  # noqa: E402
 
 CAP = 20
 SLICES = "ct_ExprSlices"
-HOSTS = ["ExprStaticType", "ExprTypeParse", "ExprInstantiate", "ExprCallCheck",
-         "ExprClosure", "ExprSubscript", "ExprOptional", "ExprAdtCtor",
-         "ExprTypes"]
+HOSTS = ["ct_ExprStaticType", "ct_ExprTypeParse", "ct_ExprInstantiate",
+         "ct_ExprCallCheck", "ct_ExprClosure", "ct_ExprSubscript",
+         "ct_ExprOptional", "ct_ExprAdtCtor", "ct_ExprTypes"]
 ORIGINAL_FIELDS = [
     "arena", "lex", "sym", "sup", "cur_func", "calls", "ncalls", "callcap",
     "io_names", "io_owner", "io_known", "io_line", "nio", "fnptr_name",

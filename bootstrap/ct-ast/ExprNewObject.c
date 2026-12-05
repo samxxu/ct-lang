@@ -101,6 +101,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -420,7 +430,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *se
     int si;
     nline = ct_frontend_lex_lex_tokline(_self->lex);
     ncol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-    if (_self->static_init)     {
+    if (_self->slices.types->static_init)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(nline, ncol), "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body", _self->sup->mem->path);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);

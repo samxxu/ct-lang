@@ -130,10 +130,10 @@ pub struct ExprStaticType {
 pub int expr_generic_token(struct Expr *self)
 {
     int i;
-    if (!self->in_generic_tparam) return 0;
-    for (i = 0; i < self->in_generic_ntparam; i++)
-        if (self->in_generic_tparam[i] && self->in_generic_tparam[i][0]
-            && frontend::lex::lex_tok_is(self->lex, self->in_generic_tparam[i]))
+    if (!self->slices.instantiate->in_generic_tparam) return 0;
+    for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)
+        if (self->slices.instantiate->in_generic_tparam[i] && self->slices.instantiate->in_generic_tparam[i][0]
+            && frontend::lex::lex_tok_is(self->lex, self->slices.instantiate->in_generic_tparam[i]))
             return 1;
     return 0;
 }
@@ -490,7 +490,7 @@ impl ExprStaticType for Expr {
                §4.48 promises a hard error here instead of a silent product;
                the scan runs at the `[` so the diagnostic points at the
                dimension rather than the token after it. */
-            if (self->in_generic_ntparam > 0) {
+            if (self->slices.instantiate->in_generic_ntparam > 0) {
                 int p = open + 1;
                 int depth = 0;
                 while (frontend::lex::lex_src(self->lex)[p]) {
@@ -508,8 +508,8 @@ impl ExprStaticType for Expr {
                                 break;
                             q++;
                         }
-                        for (gpi = 0; gpi < self->in_generic_ntparam; gpi++) {
-                            const char *gpn = self->in_generic_tparam[gpi];
+                        for (gpi = 0; gpi < self->slices.instantiate->in_generic_ntparam; gpi++) {
+                            const char *gpn = self->slices.instantiate->in_generic_tparam[gpi];
                             int tlen;
                             if (!gpn || !gpn[0]) continue;
                             tlen = (int)strlen(gpn);
@@ -689,7 +689,7 @@ impl ExprStaticType for Expr {
             } else
             /* `T` inside its own template body is a type, even though the
                ALL_CAPS rule below would read it as a macro constant. */
-            if (self->in_generic && expr_generic_token(self)) {
+            if (self->slices.instantiate->in_generic && expr_generic_token(self)) {
                 res = 1;
             } else
             /* `_Atomic(type)` is a type on its own: the word is a keyword, so
@@ -1231,4 +1231,15 @@ impl ExprStaticType for Expr {
                     formal, actual), self->sup->mem->path);
         return 0;
     }
+}
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprStaticType g_expr_static_type;
+
+pub struct ct_ExprStaticType *expr_static_type_host(void);
+struct ct_ExprStaticType *expr_static_type_host(void)
+{
+    return &g_expr_static_type;
 }

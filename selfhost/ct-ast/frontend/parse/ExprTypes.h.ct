@@ -290,14 +290,14 @@ impl ExprTypes for Expr {
                 int z = 0;
                 const char *out = self->chk_type_text(ai, &z);
                 if (out) {
-                    if (self->arg_base + k < self->argcap) {
-                        self->chk_line = self->arg_line[self->arg_base + k];
-                        self->chk_col = self->arg_col[self->arg_base + k];
+                    if (self->slices.call_check->arg_base + k < self->slices.call_check->argcap) {
+                        self->slices.static_type->chk_line = self->slices.call_check->arg_line[self->slices.call_check->arg_base + k];
+                        self->slices.static_type->chk_col = self->slices.call_check->arg_col[self->slices.call_check->arg_base + k];
                     } else {
-                        self->chk_line = srcpos.line;
-                        self->chk_col = srcpos.col;
+                        self->slices.static_type->chk_line = srcpos.line;
+                        self->slices.static_type->chk_col = srcpos.col;
                     }
-                    self->chk_arg = k + 1;
+                    self->slices.static_type->chk_arg = k + 1;
                     if (self->chk_assignable(pt, out, z, 6) != 0) return -1;
                 }
             }
@@ -444,9 +444,9 @@ impl ExprTypes for Expr {
                 if (raw[k] == '\n') { aline++; acol = 1; }
                 else acol++;
             }
-            self->chk_line = aline;
-            self->chk_col = acol;
-            self->chk_arg = 0;
+            self->slices.static_type->chk_line = aline;
+            self->slices.static_type->chk_col = acol;
+            self->slices.static_type->chk_arg = 0;
             /* SH-118: two legal brace-item shapes are not `chk_assignable`
                mismatches. (1) `{ 0 }` is C aggregate zero-fill: every field
                is defined, including an owning `String` field (SH-102 / D-015
@@ -759,7 +759,7 @@ impl ExprTypes for Expr {
         }
         if (diag == 6) {
             msg = tool::sh::ct_scratch_fmt("argument %d: expected '%s', got '%s'",
-                                           self->chk_arg, formal, actual);
+                                           self->slices.static_type->chk_arg, formal, actual);
         } else if (diag == 8) {
             msg = tool::sh::ct_scratch_fmt("'$' target: expected '%s', got '%s'",
                                            formal, actual);
@@ -772,13 +772,13 @@ impl ExprTypes for Expr {
         /* SH-115: a `$` target / hard-return mismatch is a C-invalid
            assignment, so it does not downgrade under `--check-level=warn`. */
         if (diag == 7 || diag == 8)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(self->chk_line, self->chk_col), msg,
+            return tool::diag::ct_sem_error(runtime::text::pos_new(self->slices.static_type->chk_line, self->slices.static_type->chk_col), msg,
                                             self->sup->mem->path);
         /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
            a hard error (level 2) or the explicit `warn` downgrade; with no
            class level it is the same `record_type_warn` call as before, so
            `ct build` and `ct check --types` are unchanged. */
-        return tool::diag::ct_type_class_warn(runtime::text::pos_new(self->chk_line, self->chk_col), "", msg,
+        return tool::diag::ct_type_class_warn(runtime::text::pos_new(self->slices.static_type->chk_line, self->slices.static_type->chk_col), "", msg,
                                               self->sup->mem->path);
     }
 
@@ -893,7 +893,7 @@ impl ExprTypes for Expr {
                     continue;
                 }
                 if (!frontend::sym::ct_is_container_type(ibase))
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->chk_line, self->chk_col),
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(self->slices.static_type->chk_line, self->slices.static_type->chk_col),
                         "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
                         self->sup->mem->path);
             }
@@ -918,11 +918,11 @@ impl ExprTypes for Expr {
                 const char *out = fty ? self->chk_type_text(ai, &is_zero)
                                       : (const char *)0;
                 if (out) {
-                    if (self->arg_base + k < self->argcap) {
-                        self->chk_line = self->arg_line[self->arg_base + k];
-                        self->chk_col = self->arg_col[self->arg_base + k];
+                    if (self->slices.call_check->arg_base + k < self->slices.call_check->argcap) {
+                        self->slices.static_type->chk_line = self->slices.call_check->arg_line[self->slices.call_check->arg_base + k];
+                        self->slices.static_type->chk_col = self->slices.call_check->arg_col[self->slices.call_check->arg_base + k];
                     }
-                    self->chk_arg = k + 1;
+                    self->slices.static_type->chk_arg = k + 1;
                     if (self->chk_assignable(fty, out, is_zero, 6) != 0) return -1;
                 }
                 ai = (*runtime::arena::arena_node(self->arena, ai)).next;
@@ -989,4 +989,15 @@ impl ExprTypes for Expr {
         }
         return 0;
     }
+}
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprTypes g_expr_types;
+
+pub struct ct_ExprTypes *expr_types_host(void);
+struct ct_ExprTypes *expr_types_host(void)
+{
+    return &g_expr_types;
 }

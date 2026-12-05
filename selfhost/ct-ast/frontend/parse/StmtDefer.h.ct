@@ -222,13 +222,13 @@ impl StmtDeferOps for Stmt {
         (*runtime::arena::arena_node(self->arena, d)).aux = is_err ? 1 : 0;
         self->sup->lex_next();
         {
-            int save_dollar = self->ex->dollar_ok;
+            int save_dollar = self->ex->slices.types->dollar_ok;
             int dvi;
             save_defer = self->in_defer;
             save_err = self->in_errdefer;
             self->in_defer = 1;
             self->in_errdefer = is_err;
-            self->ex->dollar_ok = 1;
+            self->ex->slices.types->dollar_ok = 1;
             /* LANG-39: `$` is the declared name's read-only alias, and a
                method call resolves its trait while the block is parsed
                (locals are out of scope by the emitter's time). The alias
@@ -262,11 +262,11 @@ impl StmtDeferOps for Stmt {
             }
             /* L44-4: a deferred body runs at an exit; an early return inside
                it would recurse into the same cleanup. */
-            self->ex->try_ban++;
+            self->ex->slices.types->try_ban++;
             body = self->parse_block();
-            self->ex->try_ban--;
+            self->ex->slices.types->try_ban--;
             self->sup->pop_scope();
-            self->ex->dollar_ok = save_dollar;
+            self->ex->slices.types->dollar_ok = save_dollar;
             self->in_defer = save_defer;
             self->in_errdefer = save_err;
         }
@@ -370,7 +370,7 @@ impl StmtDeferOps for Stmt {
         struct Expr *ex;
 
         ex = self->ex;
-        if (ex->ntry_cleanup >= 512)
+        if (ex->slices.types->ntry_cleanup >= 512)
             return self->sup->fail("too many postfix '?' in one program (limit 512)");
         /* The releases are built into a scratch block (only its head is kept,
            so the fall-through path's own exit release is untouched). */
@@ -386,9 +386,9 @@ impl StmtDeferOps for Stmt {
         if (self->defer_prepend(n, 0, 1) != 0) return -1;
         head = (*runtime::arena::arena_node(self->arena, n)).b;
         (*runtime::arena::arena_node(self->arena, n)).b = -1;
-        ex->try_cleanup_node[ex->ntry_cleanup] = n;
-        ex->try_cleanup_head[ex->ntry_cleanup] = head;
-        ex->ntry_cleanup++;
+        ex->slices.types->try_cleanup_node[ex->slices.types->ntry_cleanup] = n;
+        ex->slices.types->try_cleanup_head[ex->slices.types->ntry_cleanup] = head;
+        ex->slices.types->ntry_cleanup++;
         return 0;
     }
 

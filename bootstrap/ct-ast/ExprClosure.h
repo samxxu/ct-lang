@@ -115,6 +115,16 @@ struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
+struct frontend_parse_ct_ExprStaticType;
+struct frontend_parse_ct_ExprTypeParse;
+struct frontend_parse_ct_ExprInstantiate;
+struct frontend_parse_ct_ExprCallCheck;
+struct frontend_parse_ct_ExprClosure;
+struct frontend_parse_ct_ExprSubscript;
+struct frontend_parse_ct_ExprOptional;
+struct frontend_parse_ct_ExprAdtCtor;
+struct frontend_parse_ct_ExprTypes;
+struct frontend_parse_ct_ExprSlices;
 struct frontend_parse_ExprAdtCtor;
 struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
@@ -268,5 +278,6 @@ int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int
 int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
 int ct_frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
 int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
+struct frontend_parse_ct_ExprClosure * ct_frontend_parse_expr_closure_host(void);
 
 #endif

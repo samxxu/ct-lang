@@ -1,6 +1,6 @@
 /*
- * ExprCore.h.ct - the Expr host type and the traits it implements
- * (SH-94 S1, pure move out of Expr.h.ct).
+ * ExprCore.h.ct - the Expr host type, its nine R3-1 family hosts and the
+ * traits they implement (SH-94 S1; R3-1 field split).
  *
  * The method bodies stay in Expr.h.ct; this unit holds only the `pub struct
  * Expr` layout and the ten trait declarations it `use`s, so a method group can
@@ -433,42 +433,30 @@ pub trait ExprBinding {
     int  binding_convert(int expr, const char *target, struct Pos srcpos);
 }
 
-pub struct Expr {
-    struct Arena *arena;
-    struct Lexer *lex;
-    struct Symbols *sym;
-    struct ParseSupport *sup;
-    /* S1a-0 C2o: a pointer to the parser's current-function slot (a pool text),
-       so a long function name is not cut at 160 bytes. */
-    const char **cur_func;
-    /* S1a-0 C1: the call table is a growable block owned by parse.h.ct;
-       `calls` points at that unit's slot so a realloc there is visible here
-       without a second copy, and `callcap` is its capacity. */
-    struct Call **calls;
-    int *ncalls;
-    int *callcap;
-    /* PH-66 R1: every direct call's source name, resolved or not. The call
-       graph above only keeps calls to known functions; libc I/O is unknown by
-       design, so it needs this second list. */
-    /* PH-88: the emitter's one-function-per-kind dispatch slices add ~80 distinct
-       callees to ct-ast's own tree. v1-PH-2 S5's pattern scratch (DNF groups,
-       or-pattern bindings, guards) adds another ~28, so the budget doubles
-       again. A macro cannot cross a unit boundary (the struct is emitted into
-       Expr.h), so the capacity is a literal; the check below spells the same
-       number. Capacity, not semantics: the diagnostic text is unchanged, only
-       the point it fires moves. */
-    char io_names[2048][64];
-    int  io_owner[2048];   /* cur_unit of the caller, so build mode can scope */
-    int  io_known[2048];   /* 1 when the callee resolves to a user/layer function */
-    int  io_line[2048];
-    int  nio;
+/* R3-1: the nine expression-family host records. They are declared here
+   so every family unit sees the complete layout through the one import
+   it already has (ExprCore); the `ct_` prefix keeps them auxiliary
+   records of this unit, like the other `ct_*` layout rows. Each one
+   carries a back-pointer to the one `Expr` object. */
+pub struct Expr;
+
+pub struct ct_ExprStaticType {
+    struct Expr *e;
+    /* Phase 32: the source position of the expression under judgement and the
+       argument index L32-6 names. The caller sets them just before calling
+       `chk_assignable`; an AST node carries only its line. */
+    int  chk_line;
+    int  chk_col;
+    int  chk_arg;
+}
+
+pub struct ct_ExprTypeParse {
+    struct Expr *e;
     /* A function-pointer declarator carries its name inside the type
        (`int (*cb)(void *)`), so `parse_type` reads it and the caller takes it
        from here instead of expecting an identifier of its own. S1a-0 C2p-5:
        a pool text, so a 2000-byte name is not cut here. (D-7) */
     const char *fnptr_name;
-    int  call_line;
-    int  call_col;
     /* The array dimensions of a function pointer live inside its declarator
        (`int (*tbl[2])(int)`), so `parse_type` collects them here and the four
        declaration entries copy them into the node's `text3` (D-5). */
@@ -478,12 +466,6 @@ pub struct Expr {
        spelling. The sugar is a complete type and cannot nest, so a nonzero
        depth makes the second `(` the existing nested-function-pointer error. */
     int  functor_depth;
-    /* F10 / SEC-07: current expression nesting depth. `parse_expr` increments
-       before the precedence chain and decrements after it, so a pathological
-       input (`((((...1...))))`) ends in a diagnostic instead of a stack
-       overflow. 1024 is the measured stack bound: 1000 levels build, 2000
-       overflow, so the guard has to fire before the default stack does. */
-    int  depth;
     /* Phase 41: the type just read used the contextual `atomic` modifier.
        Contexts that cannot hold an atomic value (return type, typedef) reset
        this before parse_type and reject it afterwards. */
@@ -497,21 +479,6 @@ pub struct Expr {
        g;`) arrives here; `parse_type` prepends it and clears the slot, so the
        declaration keeps its canonical spelling (`static _Alignas(16) int g`). */
     const char *decl_prefix;  /* S1a-0 C2p-5: pool text */
-    /* Set while the expression being parsed may name a C library function
-       (`p = strcmp;`, `p = &strcmp;`): an unknown bare identifier is then
-       emitted verbatim instead of being rejected. */
-    int  fnval_ok;
-    /* Phase 26: set by the parser while a generic template's body is being
-       parsed. A generic call there would need an instance of a function whose
-       own instance set is not fixed yet, so it is refused (L26-5). */
-    int  in_generic;
-    /* Phase 26 fix (SH-62) / S1a-0 C3: the current template's type parameter
-       spellings while its body is parsed, a caller-owned row block of
-       `in_generic_ntparam` entries. `next_is_type_name` otherwise treats an
-       ALL_CAPS name as a C macro constant, which turned `sizeof(T)` into a raw
-       expression and let `ct compile` emit `sizeof(T)`. */
-    char **in_generic_tparam;
-    int  in_generic_ntparam;
     /* Phase 29: set while `parse_type` reads a type argument that is itself an
        instance. Since S20b the surrounding instance takes that argument by its
        C spelling (`struct Vec_int`), so the encoder produces one name in every
@@ -527,39 +494,6 @@ pub struct Expr {
     /* Phase 29: nesting depth of `parse_type` while it reads type arguments;
        deeper than four is refused (L29-4). */
     int  type_depth;
-    /* Phase 29: the unit being parsed, copied from the parser when a unit
-       starts, so an instance records who created it. */
-    int  cur_unit;
-    /* Phase 31 L31-2: points at the driver's `ct build` flag, copied from the
-       parser when a unit starts. A single-file compile sees every definition,
-       so the cross-unit element guard only applies when this is 1. */
-    int *build_mode;
-    /* Phase 32: points at the parser's `types_mode`, set only by `ct check
-       --types`. Every phase-32 judgement reads this flag and stays silent
-       when it is 0. */
-    int *types_mode;
-    /* PH-70-R1: points at the parser's `check_mode` so statement-level flow
-       checks (break/continue context) can be gated on `ct check`. */
-    int *check_mode;
-    /* PH-81: set while a `static` local's initializer is parsed, so `new`
-       (a run-time allocation) is refused before it reaches C. */
-    int  static_init;
-    /* Phase 32: the source position of the expression under judgement and the
-       argument index L32-6 names. The caller sets them just before calling
-       `chk_assignable`; an AST node carries only its line. */
-    int  chk_line;
-    int  chk_col;
-    int  chk_arg;
-    /* Phase 32 S7: each argument's own start position, captured while the
-       argument list is parsed. A nested call grows the frame past the
-       parent's slots; the frame is popped when the list closes. */
-    /* S1a-0 C1: the two parallel position blocks grow on demand; `argcap`
-       is their common capacity (MAX_ARG_POS is only the starting size). */
-    int *arg_line;
-    int *arg_col;
-    int  argcap;
-    int  narg_pos;
-    int  arg_base;
     /* Phase 28: the trait bound of the template whose body is being parsed.
        A method call on the type parameter resolves against this trait instead
        of failing to find a struct; empty for a plain template and outside one. */
@@ -574,6 +508,118 @@ pub struct Expr {
        operand written without parentheses (`sizeof T`) takes one type name and
        stops before `*`, which belongs to the surrounding multiplication. */
     int  type_no_ptr;
+}
+
+pub struct ct_ExprInstantiate {
+    struct Expr *e;
+    /* Phase 26: set by the parser while a generic template's body is being
+       parsed. A generic call there would need an instance of a function whose
+       own instance set is not fixed yet, so it is refused (L26-5). */
+    int  in_generic;
+    /* Phase 26 fix (SH-62) / S1a-0 C3: the current template's type parameter
+       spellings while its body is parsed, a caller-owned row block of
+       `in_generic_ntparam` entries. `next_is_type_name` otherwise treats an
+       ALL_CAPS name as a C macro constant, which turned `sizeof(T)` into a raw
+       expression and let `ct compile` emit `sizeof(T)`. */
+    char **in_generic_tparam;
+    int  in_generic_ntparam;
+}
+
+pub struct ct_ExprCallCheck {
+    struct Expr *e;
+    /* PH-66 R1: every direct call's source name, resolved or not. The call
+       graph above only keeps calls to known functions; libc I/O is unknown by
+       design, so it needs this second list. */
+    /* PH-88: the emitter's one-function-per-kind dispatch slices add ~80 distinct
+       callees to ct-ast's own tree. v1-PH-2 S5's pattern scratch (DNF groups,
+       or-pattern bindings, guards) adds another ~28, so the budget doubles
+       again. A macro cannot cross a unit boundary (the struct is emitted into
+       Expr.h), so the capacity is a literal; the check below spells the same
+       number. Capacity, not semantics: the diagnostic text is unchanged, only
+       the point it fires moves. */
+    char io_names[2048][64];
+    int  io_owner[2048];   /* cur_unit of the caller, so build mode can scope */
+    int  io_known[2048];   /* 1 when the callee resolves to a user/layer function */
+    int  io_line[2048];
+    int  nio;
+    int  call_line;
+    int  call_col;
+    /* Phase 32 S7: each argument's own start position, captured while the
+       argument list is parsed. A nested call grows the frame past the
+       parent's slots; the frame is popped when the list closes. */
+    /* S1a-0 C1: the two parallel position blocks grow on demand; `argcap`
+       is their common capacity (MAX_ARG_POS is only the starting size). */
+    int *arg_line;
+    int *arg_col;
+    int  argcap;
+    int  narg_pos;
+    int  arg_base;
+    /* Set while the expression being parsed may name a C library function
+       (`p = strcmp;`, `p = &strcmp;`): an unknown bare identifier is then
+       emitted verbatim instead of being rejected. */
+    int  fnval_ok;
+}
+
+pub struct ct_ExprClosure {
+    struct Expr *e;
+    /* Enclosing closures while a literal's body is being parsed. An inner
+       literal's captures are copied up into every enclosing environment whose
+       frame is outside this literal, so the inner environment can be built
+       from fields instead of names that do not exist there. */
+    int  cl_stack[16];
+    int  cl_pstart[16];
+    int  ncl_stack;
+    /* Phase 30: `> 0` only while the expression at one of the allowed value
+       positions (a declaration initialiser, an assignment's right side, a
+       `return`, an expression statement) is parsed. A nested expression clears
+       it, so `f(x into { … })` is L30-1 instead of being accepted. */
+    int  into_ok;
+    /* The `N_INTO` whose block is being parsed, or -1. `$` and a leading
+       `.name` bind to it, and a second `into` inside the same block is L30-7. */
+    int  into_node;
+    /* PH-76: `expr$name` materialisation. Allowed only in a statement
+       expression; the parser records the pending `name = call` nodes here and
+       the statement layer wraps them in one N_MATSEQ. */
+    long mat_state;   /* PH-76: bit62 allow, bits0..20 head+1, bits21..41 tail+1 */
+    /* Phase 21 S5: a block body (`=> { … }`) is the statement layer's, and the
+       expression object may not import it (that would close a cycle), so the
+       parser installs a hook after both sub-objects are bound. Phase 44 reuses
+       the same hook for the postfix `?`: op 0 parses a block body, op 1
+       snapshots the defer / `own` failure cleanup of the `?` node in `arg`. */
+    (int, int) => int st_hook;
+    /* A compound literal is parsed where a cast would be (`(type){ … }`), but a
+       postfix suffix still belongs to it (`(struct P){1,2}.y`). The cast branch
+       leaves the finished node here and calls `parse_postfix`, which consumes
+       the seed instead of parsing another primary. -1 = none; `ct_expr_bind`
+       sets that up, since the instance is static. */
+    int  postfix_seed;
+}
+
+pub struct ct_ExprSubscript {
+    struct Expr *e;
+    /* Phase 31 S23b (L31-23): the live borrowed views of this function, keyed
+       by the view variable and the container, so a shadowed name cannot alias
+       either. `view_bad` refuses the next use after a mutation. */
+    int  nview;
+    int  view_vi[64];
+    int  view_cvi[64];
+    int  view_bad[64];
+    /* Phase 31 S23b (L31-22): the iterated variable of each enclosing
+       `foreach`, so a mutation call on it inside the body is refused. */
+    int  niter;
+    const char *iter[8];   /* S1a-0 C2p-5: pool texts */
+}
+
+pub struct ct_ExprOptional {
+    struct Expr *e;
+}
+
+pub struct ct_ExprAdtCtor {
+    struct Expr *e;
+}
+
+pub struct ct_ExprTypes {
+    struct Expr *e;
     /* Set while a full expression may carry an assignment (`(c = f())` and a
        condition): the statement layer owns top-level assignments, so this stays
        0 there and `x = 1;` is unchanged. */
@@ -587,55 +633,9 @@ pub struct Expr {
     /* Phase 40 R5: set while a range initialiser's element is parsed, so a
        `$` node can be told apart from the trailing-declaration alias. */
     int  range_ctx;
-    /* Phase 30: `> 0` only while the expression at one of the allowed value
-       positions (a declaration initialiser, an assignment's right side, a
-       `return`, an expression statement) is parsed. A nested expression clears
-       it, so `f(x into { … })` is L30-1 instead of being accepted. */
-    int  into_ok;
-    /* PH-76: `expr$name` materialisation. Allowed only in a statement
-       expression; the parser records the pending `name = call` nodes here and
-       the statement layer wraps them in one N_MATSEQ. */
-    long mat_state;   /* PH-76: bit62 allow, bits0..20 head+1, bits21..41 tail+1 */
-    /* The `N_INTO` whose block is being parsed, or -1. `$` and a leading
-       `.name` bind to it, and a second `into` inside the same block is L30-7. */
-    int  into_node;
-    /* A compound literal is parsed where a cast would be (`(type){ … }`), but a
-       postfix suffix still belongs to it (`(struct P){1,2}.y`). The cast branch
-       leaves the finished node here and calls `parse_postfix`, which consumes
-       the seed instead of parsing another primary. -1 = none; `ct_expr_bind`
-       sets that up, since the instance is static. */
-    int  postfix_seed;
-    /* Phase 21 S5: a block body (`=> { … }`) is the statement layer's, and the
-       expression object may not import it (that would close a cycle), so the
-       parser installs a hook after both sub-objects are bound. Phase 44 reuses
-       the same hook for the postfix `?`: op 0 parses a block body, op 1
-       snapshots the defer / `own` failure cleanup of the `?` node in `arg`. */
-    (int, int) => int st_hook;
-    /* Enclosing closures while a literal's body is being parsed. An inner
-       literal's captures are copied up into every enclosing environment whose
-       frame is outside this literal, so the inner environment can be built
-       from fields instead of names that do not exist there. */
-    int  cl_stack[16];
-    int  cl_pstart[16];
-    int  ncl_stack;
-    /* The map table the parser owns. A qualified call may name a namespace
-       host's method without the trait segment (`std::io::puts(...)`), and the
-       namespace/recipe pair is only known from this table. */
-    /* S1a-0 C1: the map table is a heap block that grows while parsing, so the
-       object holds the parser's slot and dereferences it at every read. */
-    struct MapTable **maps;
-    int *nmaps;
-    /* Phase 31 S23b (L31-23): the live borrowed views of this function, keyed
-       by the view variable and the container, so a shadowed name cannot alias
-       either. `view_bad` refuses the next use after a mutation. */
-    int  nview;
-    int  view_vi[64];
-    int  view_cvi[64];
-    int  view_bad[64];
-    /* Phase 31 S23b (L31-22): the iterated variable of each enclosing
-       `foreach`, so a mutation call on it inside the body is refused. */
-    int  niter;
-    const char *iter[8];   /* S1a-0 C2p-5: pool texts */
+    /* PH-81: set while a `static` local's initializer is parsed, so `new`
+       (a run-time allocation) is refused before it reaches C. */
+    int  static_init;
     /* Phase 44: inside a condition, a short-circuit right operand, a ternary
        arm, a closure body or a defer body a postfix `?` is refused (L44-4). */
     int  try_ban;
@@ -645,4 +645,65 @@ pub struct Expr {
     int  ntry_cleanup;
     int  try_cleanup_node[512];
     int  try_cleanup_head[512];
+}
+
+/* R3-1: the field composition. `Expr` keeps the cursor / table / mode
+   fields every family reads; each family's own state lives on its host
+   and this record points at the nine singleton hosts. */
+pub struct ct_ExprSlices {
+    struct ct_ExprStaticType *static_type;
+    struct ct_ExprTypeParse *type_parse;
+    struct ct_ExprInstantiate *instantiate;
+    struct ct_ExprCallCheck *call_check;
+    struct ct_ExprClosure *closure;
+    struct ct_ExprSubscript *subscript;
+    struct ct_ExprOptional *optional;
+    struct ct_ExprAdtCtor *adt_ctor;
+    struct ct_ExprTypes *types;
+};
+
+pub struct Expr {
+    struct Arena *arena;
+    struct Lexer *lex;
+    struct Symbols *sym;
+    struct ParseSupport *sup;
+    /* S1a-0 C2o: a pointer to the parser's current-function slot (a pool text),
+       so a long function name is not cut at 160 bytes. */
+    const char **cur_func;
+    /* S1a-0 C1: the call table is a growable block owned by parse.h.ct;
+       `calls` points at that unit's slot so a realloc there is visible here
+       without a second copy, and `callcap` is its capacity. */
+    struct Call **calls;
+    int *ncalls;
+    int *callcap;
+    /* The map table the parser owns. A qualified call may name a namespace
+       host's method without the trait segment (`std::io::puts(...)`), and the
+       namespace/recipe pair is only known from this table. */
+    /* S1a-0 C1: the map table is a heap block that grows while parsing, so the
+       object holds the parser's slot and dereferences it at every read. */
+    struct MapTable **maps;
+    int *nmaps;
+    /* Phase 31 L31-2: points at the driver's `ct build` flag, copied from the
+       parser when a unit starts. A single-file compile sees every definition,
+       so the cross-unit element guard only applies when this is 1. */
+    int *build_mode;
+    /* Phase 32: points at the parser's `types_mode`, set only by `ct check
+       --types`. Every phase-32 judgement reads this flag and stays silent
+       when it is 0. */
+    int *types_mode;
+    /* PH-70-R1: points at the parser's `check_mode` so statement-level flow
+       checks (break/continue context) can be gated on `ct check`. */
+    int *check_mode;
+    /* Phase 29: the unit being parsed, copied from the parser when a unit
+       starts, so an instance records who created it. */
+    int  cur_unit;
+    /* F10 / SEC-07: current expression nesting depth. `parse_expr` increments
+       before the precedence chain and decrements after it, so a pathological
+       input (`((((...1...))))`) ends in a diagnostic instead of a stack
+       overflow. 1024 is the measured stack bound: 1000 levels build, 2000
+       overflow, so the guard has to fire before the default stack does. */
+    int  depth;
+    /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
+       so the field count stays at the W3 cap (20 fields). */
+    struct ct_ExprSlices slices;
 } use ExprOps, ExprBinding, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprRecvMut, ExprCallCheck, ExprClosure, ExprInstantiate, ExprTypeParse, ExprStaticType;
