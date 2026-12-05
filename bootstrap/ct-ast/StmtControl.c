@@ -442,7 +442,7 @@ static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_func_end(
         return _self->e->sup->__frontend_parse_supportops_vptr->fail_at(_self->e->sup, _self->e->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
     }
     for (i = 0; i < _self->e->slices.control->ngotos; i++)     {
-        int li = _self->e->__frontend_parse_stmtswitch_vptr->label_find(_self->e, _self->e->slices.control->gotos[i].name);
+        int li = _self->e->slices.switch_->__frontend_parse_stmtswitch_vptr->label_find(_self->e->slices.switch_, _self->e->slices.control->gotos[i].name);
         if (li < 0)         {
             return _self->e->sup->__frontend_parse_supportops_vptr->fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, ct_tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->e->slices.control->gotos[i].name));
         }

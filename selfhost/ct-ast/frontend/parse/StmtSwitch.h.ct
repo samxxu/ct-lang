@@ -202,311 +202,6 @@ pub int ensure_goto_capacity(struct Stmt *self, int need)
     return 0;
 }
 
-impl StmtSwitch for Stmt {
-    int parse_switch_body(void)
-    {
-        int blk, s, tail;
-        (void)self;
-
-        if (self->sup->expect("{") != 0) return -1;
-        if (self->sup->push_scope() != 0) return -1;
-        blk = self->sup->new_node(N_BLOCK);
-        if (blk < 0) {
-            self->sup->pop_scope();
-            return -1;
-        }
-        /* `own` is refused inside a switch, so the only `own` a `break` can meet
-           are none: the baseline is the body's own scope, and this entry is what
-           stops a `case … break` from releasing an enclosing loop's object. */
-        if (jump_push(self, self->mem->own_base[self->sym->nscope - 1], -1) != 0) {
-            self->sup->pop_scope();
-            return -1;
-        }
-        /* Push the switch body's defer entry *after* the jump baseline: a
-           `break` must run this body's defers, just like a loop body's. */
-        if (self->slices.defer->ndefer_blocks >= 256) {
-            self->sup->pop_scope();
-            return self->sup->fail("blocks are nested too deeply");
-        }
-        self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
-        self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
-        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
-        self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
-        self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
-        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
-        self->slices.switch_->switch_depth = self->slices.switch_->switch_depth + 1;
-        tail = -1;
-        {
-        long case_lo[64];
-        long case_hi[64];
-        int ncase = 0;
-        while (frontend::lex::lex_tok(self->lex) != T_EOF
-               && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
-            if (frontend::lex::lex_tok(self->lex) == T_ID
-                && (frontend::lex::lex_tok_is(self->lex, "case") || frontend::lex::lex_tok_is(self->lex, "default"))) {
-                {
-                int lab_line = frontend::lex::lex_tokline(self->lex);
-                int lab_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                s = self->parse_label();
-                /* PH-70-R3: duplicate `case` values/overlapping ranges are an
-                   error under `ct check` (only foldable constants are judged). */
-                if (s >= 0 && self->ex->check_mode && *self->ex->check_mode == 2
-                    && (*runtime::arena::arena_node(self->arena, s)).aux == 0) {
-                    long lo = 0;
-                    long hi = 0;
-                    if (map_fold_num(self, (*runtime::arena::arena_node(self->arena, s)).b, &lo)) {
-                        hi = lo;
-                        if ((*runtime::arena::arena_node(self->arena, s)).c >= 0
-                            && !map_fold_num(self, (*runtime::arena::arena_node(self->arena, s)).c, &hi))
-                            lo = hi + 1;
-                        if (lo <= hi) {
-                            int ci;
-                            for (ci = 0; ci < ncase; ci++)
-                                if (lo <= case_hi[ci] && hi >= case_lo[ci])
-                                    return tool::diag::ct_sem_error(
-                                        runtime::text::pos_new(lab_line, lab_col),
-                                        "duplicate case value", self->mem->path);
-                            if (ncase < 64) {
-                                case_lo[ncase] = lo;
-                                case_hi[ncase] = hi;
-                                ncase++;
-                            }
-                        }
-                    }
-                }
-                }
-            }
-            else
-                s = self->parse_stmt();
-            if (s < 0) {
-                self->slices.switch_->switch_depth = self->slices.switch_->switch_depth - 1;
-                jump_pop(self, 0);
-                self->sup->pop_scope();
-                return -1;
-            }
-            if (tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = s;
-            else (*runtime::arena::arena_node(self->arena, tail)).next = s;
-            tail = s;
-        }
-        }
-        if (self->defer_flush_block(blk, &tail) != 0) {
-            self->slices.switch_->switch_depth = self->slices.switch_->switch_depth - 1;
-            jump_pop(self, 0);
-            self->sup->pop_scope();
-            return -1;
-        }
-        self->slices.switch_->switch_depth = self->slices.switch_->switch_depth - 1;
-        jump_pop(self, 0);
-        if (self->sup->expect("}") != 0) {
-            self->sup->pop_scope();
-            return -1;
-        }
-        self->sup->pop_scope();
-        (void)self->defer_mark_block();
-        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
-        return blk;
-    }
-
-    int parse_label(void)
-    {
-        int s, c, head, tail, is_def, val;
-        (void)self;
-
-        if (self->slices.defer->in_defer)
-            return self->sup->fail("a defer block cannot declare a label");
-        s = self->sup->new_node(N_CASE);
-        if (s < 0) return -1;
-        is_def = frontend::lex::lex_tok_is(self->lex, "default");
-        (*runtime::arena::arena_node(self->arena, s)).aux = is_def;
-        self->sup->lex_next();
-        if (!is_def) {
-            val = self->parse_case_value();
-            if (val < 0) return -1;
-            (*runtime::arena::arena_node(self->arena, s)).b = val;
-            (*runtime::arena::arena_node(self->arena, s)).c = self->slices.switch_->case_hi;
-        }
-        if (self->sup->expect(":") != 0) return -1;
-        head = -1;
-        tail = -1;
-        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))
-               && !(frontend::lex::lex_tok(self->lex) == T_ID
-                    && (frontend::lex::lex_tok_is(self->lex, "case")
-                        || frontend::lex::lex_tok_is(self->lex, "default")))
-               && !self->label_ahead()) {
-            if (self->is_decl_start()
-                || (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")))
-                return self->sup->fail("a declaration cannot follow a case label; wrap it in a block");
-            c = self->parse_stmt();
-            if (c < 0) return -1;
-            if (tail < 0) head = c;
-            else (*runtime::arena::arena_node(self->arena, tail)).next = c;
-            tail = c;
-        }
-        if (head < 0
-            && (frontend::lex::lex_tok(self->lex) == T_EOF
-                || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))))
-            return self->sup->fail("a case label needs a statement");
-        (*runtime::arena::arena_node(self->arena, s)).a = head;
-        return s;
-    }
-
-    int parse_case_value(void)
-    {
-        int e, hi;
-        (void)self;
-
-        self->slices.switch_->case_hi = -1;
-        e = self->ex->parse_expr();
-        if (e < 0) return -1;
-        if (!self->ex->slices.static_type->const_ok(e) && (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR
-            && (*runtime::arena::arena_node(self->arena, e)).kind != N_RAW)
-            return self->sup->fail("a case label must be an integer constant");
-        /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
-           same constant rule, and the high end waits in `case_hi`. */
-        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "..."))) return e;
-        self->sup->lex_next();
-        hi = self->ex->parse_expr();
-        if (hi < 0) return -1;
-        if (!self->ex->slices.static_type->const_ok(hi) && (*runtime::arena::arena_node(self->arena, hi)).kind != N_VAR
-            && (*runtime::arena::arena_node(self->arena, hi)).kind != N_RAW)
-            return self->sup->fail("a case label must be an integer constant");
-        self->slices.switch_->case_hi = hi;
-        return e;
-    }
-
-    int label_ahead(void)
-    {
-        int sp, sbol, stok, sline, stokline, sstart, slstart, r;
-        long snum;
-        const char *stext_ptr; int stext_len;
-        (void)self;
-
-        if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
-        sp = frontend::lex::lex_pos(self->lex);
-        sbol = frontend::lex::lex_bol(self->lex);
-        stok = frontend::lex::lex_tok(self->lex);
-        snum = frontend::lex::lex_toknum(self->lex);
-        sline = frontend::lex::lex_line(self->lex);
-        stokline = frontend::lex::lex_tokline(self->lex);
-        sstart = frontend::lex::lex_tokstart(self->lex);
-        slstart = frontend::lex::lex_lstart(self->lex);
-        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
-        self->sup->lex_next();
-        r = 0;
-        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) r = 1;
-        frontend::lex::lex_set_pos(self->lex, sp);
-        frontend::lex::lex_set_bol(self->lex, sbol);
-        frontend::lex::lex_set_tok(self->lex, stok);
-        frontend::lex::lex_set_toknum(self->lex, snum);
-        frontend::lex::lex_set_line(self->lex, sline);
-        frontend::lex::lex_set_tokline(self->lex, stokline);
-        frontend::lex::lex_set_tokstart(self->lex, sstart);
-        frontend::lex::lex_set_lstart(self->lex, slstart);
-        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
-        return r;
-    }
-
-    int label_find(const char *name)
-    {
-        int i;
-        (void)self;
-
-        for (i = 0; i < self->slices.control->nlabels; i++)
-            if (strcmp(self->slices.control->labels[i].name, name) == 0) return i;
-        return -1;
-    }
-
-    int parse_named_label(void)
-    {
-        int s, c, head, tail, line, i;
-        const char *name;
-        (void)self;
-
-        if (self->slices.defer->in_defer)
-            return self->sup->fail("a defer block cannot declare a label");
-        line = frontend::lex::lex_tokline(self->lex);
-        /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
-           target and its definition are spelled whole (the old 160-byte row
-           cut both consistently, which compiled but named another label). */
-        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
-                                            frontend::lex::lex_tokstr_len(self->lex));
-        if (!name) return self->sup->fail("out of memory");
-        if (ensure_label_capacity(self, self->slices.control->nlabels + 1) != 0) return -1;
-        if (self->label_find(name) >= 0) {
-            return self->sup->fail(tool::sh::ct_scratch_fmt(
-                "duplicate label '%s'", name));
-        }
-        s = self->sup->new_node(N_LABEL);
-        if (s < 0) return -1;
-        self->slices.control->labels[self->slices.control->nlabels].name = name;
-        self->slices.control->labels[self->slices.control->nlabels].line = line;
-        self->slices.control->labels[self->slices.control->nlabels].depth = self->slices.defer->ndefer_blocks;
-        for (i = 0; i < self->slices.defer->ndefer_blocks; i++) {
-            self->slices.control->labels[self->slices.control->nlabels].path[i] = self->slices.defer->defer_ids[i];
-            self->slices.control->labels[self->slices.control->nlabels].has[i] = 0;
-        }
-        self->slices.control->nlabels = self->slices.control->nlabels + 1;
-        (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern(name);
-        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
-        self->sup->lex_next();
-        if (self->sup->expect(":") != 0) return -1;
-        head = -1;
-        tail = -1;
-        while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))
-               && !(frontend::lex::lex_tok(self->lex) == T_ID
-                    && (frontend::lex::lex_tok_is(self->lex, "case")
-                        || frontend::lex::lex_tok_is(self->lex, "default")))
-               && !(head >= 0 && self->label_ahead())) {
-            if (self->is_decl_start()
-                || (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")))
-                return self->sup->fail("a declaration cannot follow a label; wrap it in a block");
-            c = self->parse_stmt();
-            if (c < 0) return -1;
-            if (tail < 0) head = c;
-            else (*runtime::arena::arena_node(self->arena, tail)).next = c;
-            tail = c;
-        }
-        if (head < 0) return self->sup->fail("a label needs a statement");
-        (*runtime::arena::arena_node(self->arena, s)).a = head;
-        return s;
-    }
-
-    int parse_goto(void)
-    {
-        int s, i;
-        const char *name;
-        (void)self;
-
-        if (self->slices.defer->in_errdefer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                "an errdefer block cannot transfer control", self->mem->path);
-        if (self->slices.defer->in_defer)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                "a defer block cannot transfer control", self->mem->path);
-        s = self->sup->new_node(N_GOTO);
-        if (s < 0) return -1;
-        self->sup->lex_next();
-        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a label name");
-        if (ensure_goto_capacity(self, self->slices.control->ngotos + 1) != 0) return -1;
-        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
-                                            frontend::lex::lex_tokstr_len(self->lex));
-        if (!name) return self->sup->fail("out of memory");
-        (*runtime::arena::arena_node(self->arena, s)).text2 = name;
-        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
-        self->slices.control->gotos[self->slices.control->ngotos].name = name;
-        if (!self->slices.control->gotos[self->slices.control->ngotos].name) return self->sup->fail("out of memory");
-        self->slices.control->gotos[self->slices.control->ngotos].line = (*runtime::arena::arena_node(self->arena, s)).line;
-        self->slices.control->gotos[self->slices.control->ngotos].depth = self->slices.defer->ndefer_blocks;
-        for (i = 0; i < self->slices.defer->ndefer_blocks; i++) {
-            self->slices.control->gotos[self->slices.control->ngotos].path[i] = self->slices.defer->defer_ids[i];
-            self->slices.control->gotos[self->slices.control->ngotos].has[i] = 0;
-        }
-        self->slices.control->ngotos = self->slices.control->ngotos + 1;
-        self->sup->lex_next();
-        if (self->sup->expect(";") != 0) return -1;
-        return s;
-    }
-}
 
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
@@ -518,3 +213,310 @@ struct ct_StmtSwitch *stmt_switch_host(void)
 {
     return &g_stmt_switch;
 }
+
+impl StmtSwitch for ct_StmtSwitch {
+    int parse_switch_body(void)
+    {
+        int blk, s, tail;
+        (void)self->e;
+
+        if (self->e->sup->expect("{") != 0) return -1;
+        if (self->e->sup->push_scope() != 0) return -1;
+        blk = self->e->sup->new_node(N_BLOCK);
+        if (blk < 0) {
+            self->e->sup->pop_scope();
+            return -1;
+        }
+        /* `own` is refused inside a switch, so the only `own` a `break` can meet
+           are none: the baseline is the body's own scope, and this entry is what
+           stops a `case … break` from releasing an enclosing loop's object. */
+        if (jump_push(self->e, self->e->mem->own_base[self->e->sym->nscope - 1], -1) != 0) {
+            self->e->sup->pop_scope();
+            return -1;
+        }
+        /* Push the switch body's defer entry *after* the jump baseline: a
+           `break` must run this body's defers, just like a loop body's. */
+        if (self->e->slices.defer->ndefer_blocks >= 256) {
+            self->e->sup->pop_scope();
+            return self->e->sup->fail("blocks are nested too deeply");
+        }
+        self->e->slices.defer->defer_head[self->e->slices.defer->ndefer_blocks] = -1;
+        self->e->slices.defer->defer_tail[self->e->slices.defer->ndefer_blocks] = -1;
+        self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks] = 0;
+        self->e->slices.defer->ndefer_next_id = self->e->slices.defer->ndefer_next_id + 1;
+        self->e->slices.defer->defer_ids[self->e->slices.defer->ndefer_blocks] = self->e->slices.defer->ndefer_next_id;
+        self->e->slices.defer->ndefer_blocks = self->e->slices.defer->ndefer_blocks + 1;
+        self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth + 1;
+        tail = -1;
+        {
+        long case_lo[64];
+        long case_hi[64];
+        int ncase = 0;
+        while (frontend::lex::lex_tok(self->e->lex) != T_EOF
+               && !(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "}"))) {
+            if (frontend::lex::lex_tok(self->e->lex) == T_ID
+                && (frontend::lex::lex_tok_is(self->e->lex, "case") || frontend::lex::lex_tok_is(self->e->lex, "default"))) {
+                {
+                int lab_line = frontend::lex::lex_tokline(self->e->lex);
+                int lab_col = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
+                s = self->e->slices.switch_->parse_label();
+                /* PH-70-R3: duplicate `case` values/overlapping ranges are an
+                   error under `ct check` (only foldable constants are judged). */
+                if (s >= 0 && self->e->ex->check_mode && *self->e->ex->check_mode == 2
+                    && (*runtime::arena::arena_node(self->e->arena, s)).aux == 0) {
+                    long lo = 0;
+                    long hi = 0;
+                    if (map_fold_num(self->e, (*runtime::arena::arena_node(self->e->arena, s)).b, &lo)) {
+                        hi = lo;
+                        if ((*runtime::arena::arena_node(self->e->arena, s)).c >= 0
+                            && !map_fold_num(self->e, (*runtime::arena::arena_node(self->e->arena, s)).c, &hi))
+                            lo = hi + 1;
+                        if (lo <= hi) {
+                            int ci;
+                            for (ci = 0; ci < ncase; ci++)
+                                if (lo <= case_hi[ci] && hi >= case_lo[ci])
+                                    return tool::diag::ct_sem_error(
+                                        runtime::text::pos_new(lab_line, lab_col),
+                                        "duplicate case value", self->e->mem->path);
+                            if (ncase < 64) {
+                                case_lo[ncase] = lo;
+                                case_hi[ncase] = hi;
+                                ncase++;
+                            }
+                        }
+                    }
+                }
+                }
+            }
+            else
+                s = self->e->parse_stmt();
+            if (s < 0) {
+                self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
+                jump_pop(self->e, 0);
+                self->e->sup->pop_scope();
+                return -1;
+            }
+            if (tail < 0) (*runtime::arena::arena_node(self->e->arena, blk)).a = s;
+            else (*runtime::arena::arena_node(self->e->arena, tail)).next = s;
+            tail = s;
+        }
+        }
+        if (self->e->defer_flush_block(blk, &tail) != 0) {
+            self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
+            jump_pop(self->e, 0);
+            self->e->sup->pop_scope();
+            return -1;
+        }
+        self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
+        jump_pop(self->e, 0);
+        if (self->e->sup->expect("}") != 0) {
+            self->e->sup->pop_scope();
+            return -1;
+        }
+        self->e->sup->pop_scope();
+        (void)self->e->defer_mark_block();
+        self->e->slices.defer->ndefer_blocks = self->e->slices.defer->ndefer_blocks - 1;
+        return blk;
+    }
+
+    int parse_label(void)
+    {
+        int s, c, head, tail, is_def, val;
+        (void)self->e;
+
+        if (self->e->slices.defer->in_defer)
+            return self->e->sup->fail("a defer block cannot declare a label");
+        s = self->e->sup->new_node(N_CASE);
+        if (s < 0) return -1;
+        is_def = frontend::lex::lex_tok_is(self->e->lex, "default");
+        (*runtime::arena::arena_node(self->e->arena, s)).aux = is_def;
+        self->e->sup->lex_next();
+        if (!is_def) {
+            val = self->e->slices.switch_->parse_case_value();
+            if (val < 0) return -1;
+            (*runtime::arena::arena_node(self->e->arena, s)).b = val;
+            (*runtime::arena::arena_node(self->e->arena, s)).c = self->e->slices.switch_->case_hi;
+        }
+        if (self->e->sup->expect(":") != 0) return -1;
+        head = -1;
+        tail = -1;
+        while (frontend::lex::lex_tok(self->e->lex) != T_EOF && !(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "}"))
+               && !(frontend::lex::lex_tok(self->e->lex) == T_ID
+                    && (frontend::lex::lex_tok_is(self->e->lex, "case")
+                        || frontend::lex::lex_tok_is(self->e->lex, "default")))
+               && !self->e->slices.switch_->label_ahead()) {
+            if (self->e->is_decl_start()
+                || (frontend::lex::lex_tok(self->e->lex) == T_ID && frontend::lex::lex_tok_is(self->e->lex, "static")))
+                return self->e->sup->fail("a declaration cannot follow a case label; wrap it in a block");
+            c = self->e->parse_stmt();
+            if (c < 0) return -1;
+            if (tail < 0) head = c;
+            else (*runtime::arena::arena_node(self->e->arena, tail)).next = c;
+            tail = c;
+        }
+        if (head < 0
+            && (frontend::lex::lex_tok(self->e->lex) == T_EOF
+                || (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "}"))))
+            return self->e->sup->fail("a case label needs a statement");
+        (*runtime::arena::arena_node(self->e->arena, s)).a = head;
+        return s;
+    }
+
+    int parse_case_value(void)
+    {
+        int e, hi;
+        (void)self->e;
+
+        self->e->slices.switch_->case_hi = -1;
+        e = self->e->ex->parse_expr();
+        if (e < 0) return -1;
+        if (!self->e->ex->slices.static_type->const_ok(e) && (*runtime::arena::arena_node(self->e->arena, e)).kind != N_VAR
+            && (*runtime::arena::arena_node(self->e->arena, e)).kind != N_RAW)
+            return self->e->sup->fail("a case label must be an integer constant");
+        /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
+           same constant rule, and the high end waits in `case_hi`. */
+        if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "..."))) return e;
+        self->e->sup->lex_next();
+        hi = self->e->ex->parse_expr();
+        if (hi < 0) return -1;
+        if (!self->e->ex->slices.static_type->const_ok(hi) && (*runtime::arena::arena_node(self->e->arena, hi)).kind != N_VAR
+            && (*runtime::arena::arena_node(self->e->arena, hi)).kind != N_RAW)
+            return self->e->sup->fail("a case label must be an integer constant");
+        self->e->slices.switch_->case_hi = hi;
+        return e;
+    }
+
+    int label_ahead(void)
+    {
+        int sp, sbol, stok, sline, stokline, sstart, slstart, r;
+        long snum;
+        const char *stext_ptr; int stext_len;
+        (void)self->e;
+
+        if (frontend::lex::lex_tok(self->e->lex) != T_ID) return 0;
+        sp = frontend::lex::lex_pos(self->e->lex);
+        sbol = frontend::lex::lex_bol(self->e->lex);
+        stok = frontend::lex::lex_tok(self->e->lex);
+        snum = frontend::lex::lex_toknum(self->e->lex);
+        sline = frontend::lex::lex_line(self->e->lex);
+        stokline = frontend::lex::lex_tokline(self->e->lex);
+        sstart = frontend::lex::lex_tokstart(self->e->lex);
+        slstart = frontend::lex::lex_lstart(self->e->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); stext_len = frontend::lex::lex_tokstr_len(self->e->lex);
+        self->e->sup->lex_next();
+        r = 0;
+        if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ":")) r = 1;
+        frontend::lex::lex_set_pos(self->e->lex, sp);
+        frontend::lex::lex_set_bol(self->e->lex, sbol);
+        frontend::lex::lex_set_tok(self->e->lex, stok);
+        frontend::lex::lex_set_toknum(self->e->lex, snum);
+        frontend::lex::lex_set_line(self->e->lex, sline);
+        frontend::lex::lex_set_tokline(self->e->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->e->lex, sstart);
+        frontend::lex::lex_set_lstart(self->e->lex, slstart);
+        frontend::lex::lex_set_tokstr_ptr(self->e->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->e->lex, stext_len);
+        return r;
+    }
+
+    int label_find(const char *name)
+    {
+        int i;
+        (void)self->e;
+
+        for (i = 0; i < self->e->slices.control->nlabels; i++)
+            if (strcmp(self->e->slices.control->labels[i].name, name) == 0) return i;
+        return -1;
+    }
+
+    int parse_named_label(void)
+    {
+        int s, c, head, tail, line, i;
+        const char *name;
+        (void)self->e;
+
+        if (self->e->slices.defer->in_defer)
+            return self->e->sup->fail("a defer block cannot declare a label");
+        line = frontend::lex::lex_tokline(self->e->lex);
+        /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
+           target and its definition are spelled whole (the old 160-byte row
+           cut both consistently, which compiled but named another label). */
+        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
+                                            frontend::lex::lex_tokstr_len(self->e->lex));
+        if (!name) return self->e->sup->fail("out of memory");
+        if (ensure_label_capacity(self->e, self->e->slices.control->nlabels + 1) != 0) return -1;
+        if (self->e->slices.switch_->label_find(name) >= 0) {
+            return self->e->sup->fail(tool::sh::ct_scratch_fmt(
+                "duplicate label '%s'", name));
+        }
+        s = self->e->sup->new_node(N_LABEL);
+        if (s < 0) return -1;
+        self->e->slices.control->labels[self->e->slices.control->nlabels].name = name;
+        self->e->slices.control->labels[self->e->slices.control->nlabels].line = line;
+        self->e->slices.control->labels[self->e->slices.control->nlabels].depth = self->e->slices.defer->ndefer_blocks;
+        for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
+            self->e->slices.control->labels[self->e->slices.control->nlabels].path[i] = self->e->slices.defer->defer_ids[i];
+            self->e->slices.control->labels[self->e->slices.control->nlabels].has[i] = 0;
+        }
+        self->e->slices.control->nlabels = self->e->slices.control->nlabels + 1;
+        (*runtime::arena::arena_node(self->e->arena, s)).text2 = runtime::text::ct_intern(name);
+        if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return self->e->sup->fail("out of memory");
+        self->e->sup->lex_next();
+        if (self->e->sup->expect(":") != 0) return -1;
+        head = -1;
+        tail = -1;
+        while (frontend::lex::lex_tok(self->e->lex) != T_EOF && !(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "}"))
+               && !(frontend::lex::lex_tok(self->e->lex) == T_ID
+                    && (frontend::lex::lex_tok_is(self->e->lex, "case")
+                        || frontend::lex::lex_tok_is(self->e->lex, "default")))
+               && !(head >= 0 && self->e->slices.switch_->label_ahead())) {
+            if (self->e->is_decl_start()
+                || (frontend::lex::lex_tok(self->e->lex) == T_ID && frontend::lex::lex_tok_is(self->e->lex, "static")))
+                return self->e->sup->fail("a declaration cannot follow a label; wrap it in a block");
+            c = self->e->parse_stmt();
+            if (c < 0) return -1;
+            if (tail < 0) head = c;
+            else (*runtime::arena::arena_node(self->e->arena, tail)).next = c;
+            tail = c;
+        }
+        if (head < 0) return self->e->sup->fail("a label needs a statement");
+        (*runtime::arena::arena_node(self->e->arena, s)).a = head;
+        return s;
+    }
+
+    int parse_goto(void)
+    {
+        int s, i;
+        const char *name;
+        (void)self->e;
+
+        if (self->e->slices.defer->in_errdefer)
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
+                "an errdefer block cannot transfer control", self->e->mem->path);
+        if (self->e->slices.defer->in_defer)
+            return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
+                "a defer block cannot transfer control", self->e->mem->path);
+        s = self->e->sup->new_node(N_GOTO);
+        if (s < 0) return -1;
+        self->e->sup->lex_next();
+        if (frontend::lex::lex_tok(self->e->lex) != T_ID) return self->e->sup->fail("expected a label name");
+        if (ensure_goto_capacity(self->e, self->e->slices.control->ngotos + 1) != 0) return -1;
+        name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
+                                            frontend::lex::lex_tokstr_len(self->e->lex));
+        if (!name) return self->e->sup->fail("out of memory");
+        (*runtime::arena::arena_node(self->e->arena, s)).text2 = name;
+        if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return self->e->sup->fail("out of memory");
+        self->e->slices.control->gotos[self->e->slices.control->ngotos].name = name;
+        if (!self->e->slices.control->gotos[self->e->slices.control->ngotos].name) return self->e->sup->fail("out of memory");
+        self->e->slices.control->gotos[self->e->slices.control->ngotos].line = (*runtime::arena::arena_node(self->e->arena, s)).line;
+        self->e->slices.control->gotos[self->e->slices.control->ngotos].depth = self->e->slices.defer->ndefer_blocks;
+        for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
+            self->e->slices.control->gotos[self->e->slices.control->ngotos].path[i] = self->e->slices.defer->defer_ids[i];
+            self->e->slices.control->gotos[self->e->slices.control->ngotos].has[i] = 0;
+        }
+        self->e->slices.control->ngotos = self->e->slices.control->ngotos + 1;
+        self->e->sup->lex_next();
+        if (self->e->sup->expect(";") != 0) return -1;
+        return s;
+    }
+}
+

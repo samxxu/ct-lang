@@ -374,8 +374,7 @@ struct frontend_parse_Stmt * ct_frontend_parse_stmt_get(void);
 static struct frontend_parse_Stmt frontend_parse_g_stmt = { .__frontend_parse_stmtops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtOps_vtable,
         .__frontend_parse_stmtdeferops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable,
         .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable,
-        .__frontend_parse_stmtloop_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable,
-        .__frontend_parse_stmtswitch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable };
+        .__frontend_parse_stmtloop_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable };
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1590 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -666,7 +665,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                 }
                 continue;
             }
-            if (((((prev_jump && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ";")))) && (!_self->__frontend_parse_stmtswitch_vptr->label_ahead(_self))))             {
+            if (((((prev_jump && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ";")))) && (!_self->slices.switch_->__frontend_parse_stmtswitch_vptr->label_ahead(_self->slices.switch_))))             {
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "unreachable code after a jump", _self->mem->path);
             }
             s = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
@@ -774,7 +773,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
         return _self->__frontend_parse_stmtops_vptr->ps_continue(_self);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "goto")))     {
-        return _self->__frontend_parse_stmtswitch_vptr->parse_goto(_self);
+        return _self->slices.switch_->__frontend_parse_stmtswitch_vptr->parse_goto(_self->slices.switch_);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "if")))     {
         return _self->__frontend_parse_stmtops_vptr->ps_if(_self);
@@ -818,8 +817,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
     if (_self->__frontend_parse_stmtloop_vptr->foreach_ahead(_self))     {
         return _self->__frontend_parse_stmtloop_vptr->parse_foreach(_self);
     }
-    if (_self->__frontend_parse_stmtswitch_vptr->label_ahead(_self))     {
-        return _self->__frontend_parse_stmtswitch_vptr->parse_named_label(_self);
+    if (_self->slices.switch_->__frontend_parse_stmtswitch_vptr->label_ahead(_self->slices.switch_))     {
+        return _self->slices.switch_->__frontend_parse_stmtswitch_vptr->parse_named_label(_self->slices.switch_);
     }
     if (_self->__frontend_parse_stmtops_vptr->is_decl_start(_self))     {
         s = _self->__frontend_parse_stmtops_vptr->parse_decl_node(_self);
@@ -1614,7 +1613,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_switch(void *self) {
     if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a block after switch (...)");
     }
-    e = _self->__frontend_parse_stmtswitch_vptr->parse_switch_body(_self);
+    e = _self->slices.switch_->__frontend_parse_stmtswitch_vptr->parse_switch_body(_self->slices.switch_);
     if (e < 0)     {
         return (-1);
     }

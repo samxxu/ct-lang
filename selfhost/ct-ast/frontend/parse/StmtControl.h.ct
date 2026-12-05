@@ -203,7 +203,7 @@ impl StmtControl for ct_StmtControl {
             return self->e->sup->fail_at(self->e->slices.control->gotos[0].line,
                 "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
         for (i = 0; i < self->e->slices.control->ngotos; i++) {
-            int li = self->e->label_find(self->e->slices.control->gotos[i].name);
+            int li = self->e->slices.switch_->label_find(self->e->slices.control->gotos[i].name);
             if (li < 0)
                 return self->e->sup->fail_at(self->e->slices.control->gotos[i].line,
                     tool::sh::ct_scratch_fmt("label '%s' is not defined",

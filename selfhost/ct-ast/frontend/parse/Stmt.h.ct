@@ -1886,7 +1886,7 @@ impl StmtOps for Stmt {
                labels and empty statements are exempt (`goto` targets are legal). */
             if (prev_jump && self->ex->check_mode && *self->ex->check_mode == 2
                 && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";"))
-                && !self->label_ahead())
+                && !self->slices.switch_->label_ahead())
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "unreachable code after a jump", self->mem->path);
             s = self->parse_stmt();
@@ -2007,7 +2007,7 @@ impl StmtOps for Stmt {
             return self->ps_break();
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "continue"))
             return self->ps_continue();
-        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "goto")) return self->parse_goto();
+        if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "goto")) return self->slices.switch_->parse_goto();
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "if"))
             return self->ps_if();
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "while"))
@@ -2060,7 +2060,7 @@ impl StmtOps for Stmt {
         /* `name:` -- a label opens no scope and declares nothing, so this sits
            after every keyword branch and before the declaration test; the
            lookahead keeps a qualified `A::f()` on the expression path (D-2). */
-        if (self->label_ahead()) return self->parse_named_label();
+        if (self->slices.switch_->label_ahead()) return self->slices.switch_->parse_named_label();
         if (self->is_decl_start()) {
             s = self->parse_decl_node();
             if (s < 0) return -1;
@@ -2724,7 +2724,7 @@ impl StmtOps for Stmt {
         if (self->sup->expect(")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a block after switch (...)");
-        e = self->parse_switch_body();
+        e = self->slices.switch_->parse_switch_body();
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).b = e;
         return s;
