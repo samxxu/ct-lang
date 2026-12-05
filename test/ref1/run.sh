@@ -550,6 +550,8 @@ section_r6fn() {
     # split that leaves a 300-line body or renames it into a helper is red.
     run "pkg_index_refresh <=250 (pir_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 pkg_index_refresh pir_
+    run "pp_qual <=250 (pp_qual_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 pp_qual pp_qual_
 }
 
 section_r6cycle() {
