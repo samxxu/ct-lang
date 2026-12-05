@@ -232,6 +232,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -266,5 +273,6 @@ struct frontend_parse_StmtMatch {
     int unused;
 };
 const char * ct_frontend_parse_match_expr_type_key_text(const char *);
+struct frontend_parse_ct_StmtMatch * ct_frontend_parse_stmt_match_host(void);
 
 #endif

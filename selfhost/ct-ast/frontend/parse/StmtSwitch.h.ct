@@ -171,16 +171,16 @@ pub int ensure_label_capacity(struct Stmt *self, int need)
     int cap;
     struct LabelRow *grown;
 
-    if (need <= self->labelcap) return 0;
-    cap = self->labelcap > 0 ? self->labelcap : MAX_LABELS;
+    if (need <= self->slices.control->labelcap) return 0;
+    cap = self->slices.control->labelcap > 0 ? self->slices.control->labelcap : MAX_LABELS;
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
     if (need > cap) return self->sup->fail("out of memory");
-    grown = (struct LabelRow *)realloc(self->labels, (size_t)cap * sizeof(*grown));
+    grown = (struct LabelRow *)realloc(self->slices.control->labels, (size_t)cap * sizeof(*grown));
     if (!grown) return self->sup->fail("out of memory");
-    memset(grown + self->labelcap, 0, (size_t)(cap - self->labelcap) * sizeof(*grown));
-    self->labels = grown;
-    self->labelcap = cap;
+    memset(grown + self->slices.control->labelcap, 0, (size_t)(cap - self->slices.control->labelcap) * sizeof(*grown));
+    self->slices.control->labels = grown;
+    self->slices.control->labelcap = cap;
     return 0;
 }
 
@@ -189,16 +189,16 @@ pub int ensure_goto_capacity(struct Stmt *self, int need)
     int cap;
     struct LabelRow *grown;
 
-    if (need <= self->gotocap) return 0;
-    cap = self->gotocap > 0 ? self->gotocap : MAX_LABELS;
+    if (need <= self->slices.control->gotocap) return 0;
+    cap = self->slices.control->gotocap > 0 ? self->slices.control->gotocap : MAX_LABELS;
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
     if (need > cap) return self->sup->fail("out of memory");
-    grown = (struct LabelRow *)realloc(self->gotos, (size_t)cap * sizeof(*grown));
+    grown = (struct LabelRow *)realloc(self->slices.control->gotos, (size_t)cap * sizeof(*grown));
     if (!grown) return self->sup->fail("out of memory");
-    memset(grown + self->gotocap, 0, (size_t)(cap - self->gotocap) * sizeof(*grown));
-    self->gotos = grown;
-    self->gotocap = cap;
+    memset(grown + self->slices.control->gotocap, 0, (size_t)(cap - self->slices.control->gotocap) * sizeof(*grown));
+    self->slices.control->gotos = grown;
+    self->slices.control->gotocap = cap;
     return 0;
 }
 
@@ -224,17 +224,17 @@ impl StmtSwitch for Stmt {
         }
         /* Push the switch body's defer entry *after* the jump baseline: a
            `break` must run this body's defers, just like a loop body's. */
-        if (self->ndefer_blocks >= 256) {
+        if (self->slices.defer->ndefer_blocks >= 256) {
             self->sup->pop_scope();
             return self->sup->fail("blocks are nested too deeply");
         }
-        self->defer_head[self->ndefer_blocks] = -1;
-        self->defer_tail[self->ndefer_blocks] = -1;
-        self->defer_block_err[self->ndefer_blocks] = 0;
-        self->ndefer_next_id = self->ndefer_next_id + 1;
-        self->defer_ids[self->ndefer_blocks] = self->ndefer_next_id;
-        self->ndefer_blocks = self->ndefer_blocks + 1;
-        self->switch_depth = self->switch_depth + 1;
+        self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
+        self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
+        self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
+        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
+        self->slices.switch_->switch_depth = self->slices.switch_->switch_depth + 1;
         tail = -1;
         {
         long case_lo[64];
@@ -279,7 +279,7 @@ impl StmtSwitch for Stmt {
             else
                 s = self->parse_stmt();
             if (s < 0) {
-                self->switch_depth = self->switch_depth - 1;
+                self->slices.switch_->switch_depth = self->slices.switch_->switch_depth - 1;
                 jump_pop(self, 0);
                 self->sup->pop_scope();
                 return -1;
@@ -290,12 +290,12 @@ impl StmtSwitch for Stmt {
         }
         }
         if (self->defer_flush_block(blk, &tail) != 0) {
-            self->switch_depth = self->switch_depth - 1;
+            self->slices.switch_->switch_depth = self->slices.switch_->switch_depth - 1;
             jump_pop(self, 0);
             self->sup->pop_scope();
             return -1;
         }
-        self->switch_depth = self->switch_depth - 1;
+        self->slices.switch_->switch_depth = self->slices.switch_->switch_depth - 1;
         jump_pop(self, 0);
         if (self->sup->expect("}") != 0) {
             self->sup->pop_scope();
@@ -303,7 +303,7 @@ impl StmtSwitch for Stmt {
         }
         self->sup->pop_scope();
         (void)self->defer_mark_block();
-        self->ndefer_blocks = self->ndefer_blocks - 1;
+        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         return blk;
     }
 
@@ -312,7 +312,7 @@ impl StmtSwitch for Stmt {
         int s, c, head, tail, is_def, val;
         (void)self;
 
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return self->sup->fail("a defer block cannot declare a label");
         s = self->sup->new_node(N_CASE);
         if (s < 0) return -1;
@@ -323,7 +323,7 @@ impl StmtSwitch for Stmt {
             val = self->parse_case_value();
             if (val < 0) return -1;
             (*runtime::arena::arena_node(self->arena, s)).b = val;
-            (*runtime::arena::arena_node(self->arena, s)).c = self->case_hi;
+            (*runtime::arena::arena_node(self->arena, s)).c = self->slices.switch_->case_hi;
         }
         if (self->sup->expect(":") != 0) return -1;
         head = -1;
@@ -355,7 +355,7 @@ impl StmtSwitch for Stmt {
         int e, hi;
         (void)self;
 
-        self->case_hi = -1;
+        self->slices.switch_->case_hi = -1;
         e = self->ex->parse_expr();
         if (e < 0) return -1;
         if (!self->ex->slices.static_type->const_ok(e) && (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR
@@ -370,7 +370,7 @@ impl StmtSwitch for Stmt {
         if (!self->ex->slices.static_type->const_ok(hi) && (*runtime::arena::arena_node(self->arena, hi)).kind != N_VAR
             && (*runtime::arena::arena_node(self->arena, hi)).kind != N_RAW)
             return self->sup->fail("a case label must be an integer constant");
-        self->case_hi = hi;
+        self->slices.switch_->case_hi = hi;
         return e;
     }
 
@@ -411,8 +411,8 @@ impl StmtSwitch for Stmt {
         int i;
         (void)self;
 
-        for (i = 0; i < self->nlabels; i++)
-            if (strcmp(self->labels[i].name, name) == 0) return i;
+        for (i = 0; i < self->slices.control->nlabels; i++)
+            if (strcmp(self->slices.control->labels[i].name, name) == 0) return i;
         return -1;
     }
 
@@ -422,7 +422,7 @@ impl StmtSwitch for Stmt {
         const char *name;
         (void)self;
 
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return self->sup->fail("a defer block cannot declare a label");
         line = frontend::lex::lex_tokline(self->lex);
         /* S1a-0 C2p-7: the label name is a pool text, so a 2000-byte `goto`
@@ -431,21 +431,21 @@ impl StmtSwitch for Stmt {
         name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!name) return self->sup->fail("out of memory");
-        if (ensure_label_capacity(self, self->nlabels + 1) != 0) return -1;
+        if (ensure_label_capacity(self, self->slices.control->nlabels + 1) != 0) return -1;
         if (self->label_find(name) >= 0) {
             return self->sup->fail(tool::sh::ct_scratch_fmt(
                 "duplicate label '%s'", name));
         }
         s = self->sup->new_node(N_LABEL);
         if (s < 0) return -1;
-        self->labels[self->nlabels].name = name;
-        self->labels[self->nlabels].line = line;
-        self->labels[self->nlabels].depth = self->ndefer_blocks;
-        for (i = 0; i < self->ndefer_blocks; i++) {
-            self->labels[self->nlabels].path[i] = self->defer_ids[i];
-            self->labels[self->nlabels].has[i] = 0;
+        self->slices.control->labels[self->slices.control->nlabels].name = name;
+        self->slices.control->labels[self->slices.control->nlabels].line = line;
+        self->slices.control->labels[self->slices.control->nlabels].depth = self->slices.defer->ndefer_blocks;
+        for (i = 0; i < self->slices.defer->ndefer_blocks; i++) {
+            self->slices.control->labels[self->slices.control->nlabels].path[i] = self->slices.defer->defer_ids[i];
+            self->slices.control->labels[self->slices.control->nlabels].has[i] = 0;
         }
-        self->nlabels = self->nlabels + 1;
+        self->slices.control->nlabels = self->slices.control->nlabels + 1;
         (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern(name);
         if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
         self->sup->lex_next();
@@ -477,33 +477,44 @@ impl StmtSwitch for Stmt {
         const char *name;
         (void)self;
 
-        if (self->in_errdefer)
+        if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "an errdefer block cannot transfer control", self->mem->path);
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_GOTO);
         if (s < 0) return -1;
         self->sup->lex_next();
         if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a label name");
-        if (ensure_goto_capacity(self, self->ngotos + 1) != 0) return -1;
+        if (ensure_goto_capacity(self, self->slices.control->ngotos + 1) != 0) return -1;
         name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                             frontend::lex::lex_tokstr_len(self->lex));
         if (!name) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, s)).text2 = name;
         if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
-        self->gotos[self->ngotos].name = name;
-        if (!self->gotos[self->ngotos].name) return self->sup->fail("out of memory");
-        self->gotos[self->ngotos].line = (*runtime::arena::arena_node(self->arena, s)).line;
-        self->gotos[self->ngotos].depth = self->ndefer_blocks;
-        for (i = 0; i < self->ndefer_blocks; i++) {
-            self->gotos[self->ngotos].path[i] = self->defer_ids[i];
-            self->gotos[self->ngotos].has[i] = 0;
+        self->slices.control->gotos[self->slices.control->ngotos].name = name;
+        if (!self->slices.control->gotos[self->slices.control->ngotos].name) return self->sup->fail("out of memory");
+        self->slices.control->gotos[self->slices.control->ngotos].line = (*runtime::arena::arena_node(self->arena, s)).line;
+        self->slices.control->gotos[self->slices.control->ngotos].depth = self->slices.defer->ndefer_blocks;
+        for (i = 0; i < self->slices.defer->ndefer_blocks; i++) {
+            self->slices.control->gotos[self->slices.control->ngotos].path[i] = self->slices.defer->defer_ids[i];
+            self->slices.control->gotos[self->slices.control->ngotos].has[i] = 0;
         }
-        self->ngotos = self->ngotos + 1;
+        self->slices.control->ngotos = self->slices.control->ngotos + 1;
         self->sup->lex_next();
         if (self->sup->expect(";") != 0) return -1;
         return s;
     }
+}
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtSwitch g_stmt_switch;
+
+pub struct ct_StmtSwitch *stmt_switch_host(void);
+struct ct_StmtSwitch *stmt_switch_host(void)
+{
+    return &g_stmt_switch;
 }

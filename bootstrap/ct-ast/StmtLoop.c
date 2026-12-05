@@ -296,6 +296,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -332,6 +339,8 @@ int ct_frontend_parse_range_bound(struct frontend_parse_Stmt *, long *);
 int ct_frontend_parse_range_element_bad_text(struct frontend_parse_Stmt *, const char *, const char *, const char * *);
 int ct_frontend_parse_range_element_bad(struct frontend_parse_Stmt *, const char *, const char *, char *, int);
 int ct_frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt *, const char *);
+struct frontend_parse_ct_StmtLoop * ct_frontend_parse_stmt_loop_host(void);
+static struct frontend_parse_ct_StmtLoop frontend_parse_g_stmt_loop;
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:240 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_loop_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -457,21 +466,21 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self)
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->loop_depth > 0)     {
+    if (_self->slices.loop->loop_depth > 0)     {
         if (ct_tool_diag_ct_loop_warn(ct_runtime_text_pos_new(line, col), "loop shadows the outer 'i'; use a native for to name the inner counter", _self->mem->path) != 0)         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
     }
-    _self->loop_depth = (_self->loop_depth + 1);
+    _self->slices.loop->loop_depth = (_self->slices.loop->loop_depth + 1);
     if (ct_frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0)     {
-        _self->loop_depth = (_self->loop_depth - 1);
+        _self->slices.loop->loop_depth = (_self->slices.loop->loop_depth - 1);
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
     body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
     ct_frontend_parse_jump_pop(_self, 1);
-    _self->loop_depth = (_self->loop_depth - 1);
+    _self->slices.loop->loop_depth = (_self->slices.loop->loop_depth - 1);
     if (body < 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
@@ -642,15 +651,15 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *se
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->foreach_depth > 0)     {
+    if (_self->slices.loop->foreach_depth > 0)     {
         if (ct_tool_diag_ct_loop_warn(ct_runtime_text_pos_new(line, col), "foreach shadows the outer 'item'; use a native for to name the binding", _self->mem->path) != 0)         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
     }
-    _self->foreach_depth = (_self->foreach_depth + 1);
+    _self->slices.loop->foreach_depth = (_self->slices.loop->foreach_depth + 1);
     if (ct_frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0)     {
-        _self->foreach_depth = (_self->foreach_depth - 1);
+        _self->slices.loop->foreach_depth = (_self->slices.loop->foreach_depth - 1);
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -658,7 +667,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *se
     body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
     ct_frontend_parse_expr_iter_pop(_self->ex);
     ct_frontend_parse_jump_pop(_self, 1);
-    _self->foreach_depth = (_self->foreach_depth - 1);
+    _self->slices.loop->foreach_depth = (_self->slices.loop->foreach_depth - 1);
     if (body < 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
@@ -899,13 +908,13 @@ int ct_frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int 
     }
     self->break_base[self->nbreak] = brk;
     self->break_is_switch[self->nbreak] = (cont < 0);
-    self->defer_break_base[self->nbreak] = self->ndefer_blocks;
+    self->slices.defer->defer_break_base[self->nbreak] = self->slices.defer->ndefer_blocks;
     self->nbreak = (self->nbreak + 1);
     if (cont < 0)     {
         return 0;
     }
     self->cont_base[self->ncont] = cont;
-    self->defer_cont_base[self->ncont] = self->ndefer_blocks;
+    self->slices.defer->defer_cont_base[self->ncont] = self->slices.defer->ndefer_blocks;
     self->ncont = (self->ncont + 1);
     return 0;
 }
@@ -1037,4 +1046,8 @@ int ct_frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt * self, const ch
     ct_frontend_lex_lex_set_tokstr_ptr(self->lex, stext_ptr);
     ct_frontend_lex_lex_set_tokstr_len(self->lex, stext_len);
     return r;
+}
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:834 */
+struct frontend_parse_ct_StmtLoop * ct_frontend_parse_stmt_loop_host(void) {
+    return (&frontend_parse_g_stmt_loop);
 }

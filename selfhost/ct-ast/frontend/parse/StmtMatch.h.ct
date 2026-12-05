@@ -2066,7 +2066,7 @@ impl StmtMatch for Stmt {
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                 block_form = 1;
                 int q, last, deferring;
-                self->match_arm_pending = 1;
+                self->slices.match->match_arm_pending = 1;
                 body = self->parse_block();
                 if (body < 0) {
                     if (pushed) self->sup->pop_scope();
@@ -2080,17 +2080,17 @@ impl StmtMatch for Stmt {
                     if ((*runtime::arena::arena_node(self->arena, q)).kind == N_DEFER_RUN
                         || (*runtime::arena::arena_node(self->arena, q)).kind == N_DELETE)
                         deferring = 1;
-                if (deferring && self->last_yield_count > 0) {
+                if (deferring && self->slices.match->last_yield_count > 0) {
                     if (pushed) self->sup->pop_scope();
                     return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                         "defer / own is not supported inside an expression-match arm",
                         self->mem->path);
                 }
-                if (self->last_yield_count > 0) {
-                    yexpr = self->last_yield_expr;
-                    yline = self->last_yield_line;
-                    ycol = self->last_yield_col;
-                    ytype = self->last_yield_type;
+                if (self->slices.match->last_yield_count > 0) {
+                    yexpr = self->slices.match->last_yield_expr;
+                    yline = self->slices.match->last_yield_line;
+                    ycol = self->slices.match->last_yield_col;
+                    ytype = self->slices.match->last_yield_type;
                     ytyped = 1;
                 } else {
                     last = -1;
@@ -2263,4 +2263,15 @@ impl StmtMatch for Stmt {
         }
         return s;
     }
+}
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtMatch g_stmt_match;
+
+pub struct ct_StmtMatch *stmt_match_host(void);
+struct ct_StmtMatch *stmt_match_host(void)
+{
+    return &g_stmt_match;
 }

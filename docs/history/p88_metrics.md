@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1655 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=130428 io_cap=2048
+     emitted_before=49115 emitted_after=131190 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -1160,3 +1160,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   559 → 275 行，按分支职责抽出 `pdn_slice_init`（102）/`pdn_brace_init`（90）/
   `pdn_bind_local`（114）；行为不变（345 负例逐字、`--types`、goldens 4/4、
   seed 两轮逐字节）。只改编译器自身源码，发射 C 129308 → **129338**（+30）。
+
+- **REF-1 W3（R3-1 Expr / R3-3 Stmt 状态拆分）后的 live 校准**：`Expr`
+  70 字段/103 方法 → 16 字段/18 方法（9 个 `ct_Expr*` 族宿主）；`Stmt`
+  48 行/59 声明符 → 15 字段（6 个 `ct_Stmt*` 族宿主），方法分族另计。
+  只改编译器自身源码，发射 C 129338 → **131190**；行为不变（342 负例逐字、
+  `--types`、goldens 4/4、seed 两轮逐字节）。

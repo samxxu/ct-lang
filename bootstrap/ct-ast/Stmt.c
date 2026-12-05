@@ -306,6 +306,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -549,21 +556,21 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
     int save_in_match_arm;
     int save_yield_depth;
     (void)(_self);
-    arm_here = _self->match_arm_pending;
-    save_in_match_arm = _self->in_match_arm;
-    save_yield_depth = _self->yield_depth;
-    _self->match_arm_pending = 0;
-    _self->in_match_arm = arm_here;
+    arm_here = _self->slices.match->match_arm_pending;
+    save_in_match_arm = _self->slices.match->in_match_arm;
+    save_yield_depth = _self->slices.match->yield_depth;
+    _self->slices.match->match_arm_pending = 0;
+    _self->slices.match->in_match_arm = arm_here;
     if (arm_here)     {
-        if (_self->yield_depth >= 16)         {
-            _self->in_match_arm = save_in_match_arm;
+        if (_self->slices.match->yield_depth >= 16)         {
+            _self->slices.match->in_match_arm = save_in_match_arm;
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "match expressions are nested too deeply");
         }
-        _self->yield_depth = (_self->yield_depth + 1);
-        _self->yield_expr[(_self->yield_depth - 1)] = (-1);
-        _self->yield_count[(_self->yield_depth - 1)] = 0;
-        _self->yield_line[(_self->yield_depth - 1)] = 0;
-        _self->yield_col[(_self->yield_depth - 1)] = 0;
+        _self->slices.match->yield_depth = (_self->slices.match->yield_depth + 1);
+        _self->slices.match->yield_expr[(_self->slices.match->yield_depth - 1)] = (-1);
+        _self->slices.match->yield_count[(_self->slices.match->yield_depth - 1)] = 0;
+        _self->slices.match->yield_line[(_self->slices.match->yield_depth - 1)] = 0;
+        _self->slices.match->yield_col[(_self->slices.match->yield_depth - 1)] = 0;
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0)     {
         return (-1);
@@ -571,16 +578,16 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
     if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)     {
         return (-1);
     }
-    if (_self->ndefer_blocks >= 256)     {
+    if (_self->slices.defer->ndefer_blocks >= 256)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "blocks are nested too deeply");
     }
-    _self->defer_head[_self->ndefer_blocks] = (-1);
-    _self->defer_tail[_self->ndefer_blocks] = (-1);
-    _self->defer_block_err[_self->ndefer_blocks] = 0;
-    _self->ndefer_next_id = (_self->ndefer_next_id + 1);
-    _self->defer_ids[_self->ndefer_blocks] = _self->ndefer_next_id;
-    _self->ndefer_blocks = (_self->ndefer_blocks + 1);
+    _self->slices.defer->defer_head[_self->slices.defer->ndefer_blocks] = (-1);
+    _self->slices.defer->defer_tail[_self->slices.defer->ndefer_blocks] = (-1);
+    _self->slices.defer->defer_block_err[_self->slices.defer->ndefer_blocks] = 0;
+    _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
+    _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
+    _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
     base = _self->mem->own_base[(_self->sym->nscope - 1)];
     blk = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BLOCK);
     if (blk < 0)     {
@@ -591,18 +598,18 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
     {
         int prev_jump = 0;
         while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))         {
-            if ((((_self->in_match_arm && (_self->yield_depth > 0)) && (ct_frontend_lex_lex_tok(_self->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->lex, "yield")))             {
+            if ((((_self->slices.match->in_match_arm && (_self->slices.match->yield_depth > 0)) && (ct_frontend_lex_lex_tok(_self->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->lex, "yield")))             {
                 int dep;
                 int yl;
                 int yc;
                 int ye;
-                dep = (_self->yield_depth - 1);
+                dep = (_self->slices.match->yield_depth - 1);
                 yl = ct_frontend_lex_lex_tokline(_self->lex);
                 yc = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-                if (_self->yield_count[dep] > 0)                 {
+                if (_self->slices.match->yield_count[dep] > 0)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                    _self->in_match_arm = save_in_match_arm;
-                    _self->yield_depth = save_yield_depth;
+                    _self->slices.match->in_match_arm = save_in_match_arm;
+                    _self->slices.match->yield_depth = save_yield_depth;
                     return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yl, yc), "an expression-match arm yields exactly once", _self->mem->path);
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -613,20 +620,20 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                 _self->ex->slices.types->assign_ok = 0;
                 if (ye < 0)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                    _self->in_match_arm = save_in_match_arm;
-                    _self->yield_depth = save_yield_depth;
+                    _self->slices.match->in_match_arm = save_in_match_arm;
+                    _self->slices.match->yield_depth = save_yield_depth;
                     return (-1);
                 }
                 if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                    _self->in_match_arm = save_in_match_arm;
-                    _self->yield_depth = save_yield_depth;
+                    _self->slices.match->in_match_arm = save_in_match_arm;
+                    _self->slices.match->yield_depth = save_yield_depth;
                     return (-1);
                 }
-                _self->yield_expr[dep] = ye;
-                _self->yield_count[dep] = 1;
-                _self->yield_line[dep] = yl;
-                _self->yield_col[dep] = yc;
+                _self->slices.match->yield_expr[dep] = ye;
+                _self->slices.match->yield_count[dep] = 1;
+                _self->slices.match->yield_line[dep] = yl;
+                _self->slices.match->yield_col[dep] = yc;
                 {
                     int yz = 0;
                     const char * ytp;
@@ -634,16 +641,16 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                         ytp = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, ye, (&yz));
                         if ((!ytp))                         {
                             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                            _self->in_match_arm = save_in_match_arm;
-                            _self->yield_depth = save_yield_depth;
+                            _self->slices.match->in_match_arm = save_in_match_arm;
+                            _self->slices.match->yield_depth = save_yield_depth;
                             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yl, yc), "cannot determine the type yielded by this match arm", _self->mem->path);
                         }
                     }
-                    _self->yield_type[dep] = ct_runtime_text_ct_intern(ytp);
-                    if ((!_self->yield_type[dep]))                     {
+                    _self->slices.match->yield_type[dep] = ct_runtime_text_ct_intern(ytp);
+                    if ((!_self->slices.match->yield_type[dep]))                     {
                         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                        _self->in_match_arm = save_in_match_arm;
-                        _self->yield_depth = save_yield_depth;
+                        _self->slices.match->in_match_arm = save_in_match_arm;
+                        _self->slices.match->yield_depth = save_yield_depth;
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
                 }
@@ -652,8 +659,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                     int ec = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
                     int again = ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "yield"));
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                    _self->in_match_arm = save_in_match_arm;
-                    _self->yield_depth = save_yield_depth;
+                    _self->slices.match->in_match_arm = save_in_match_arm;
+                    _self->slices.match->yield_depth = save_yield_depth;
                     if (again)                     {
                         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(el, ec), "an expression-match arm yields exactly once", _self->mem->path);
                     }
@@ -711,17 +718,17 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
     }
     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
     (void)(_self->__frontend_parse_stmtdeferops_vptr->defer_mark_block(_self));
-    _self->ndefer_blocks = (_self->ndefer_blocks - 1);
+    _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks - 1);
     if (arm_here)     {
-        int dep = (_self->yield_depth - 1);
-        _self->last_yield_expr = _self->yield_expr[dep];
-        _self->last_yield_line = _self->yield_line[dep];
-        _self->last_yield_col = _self->yield_col[dep];
-        _self->last_yield_count = _self->yield_count[dep];
-        _self->last_yield_type = _self->yield_type[dep];
-        _self->yield_depth = (_self->yield_depth - 1);
+        int dep = (_self->slices.match->yield_depth - 1);
+        _self->slices.match->last_yield_expr = _self->slices.match->yield_expr[dep];
+        _self->slices.match->last_yield_line = _self->slices.match->yield_line[dep];
+        _self->slices.match->last_yield_col = _self->slices.match->yield_col[dep];
+        _self->slices.match->last_yield_count = _self->slices.match->yield_count[dep];
+        _self->slices.match->last_yield_type = _self->slices.match->yield_type[dep];
+        _self->slices.match->yield_depth = (_self->slices.match->yield_depth - 1);
     }
-    _self->in_match_arm = save_in_match_arm;
+    _self->slices.match->in_match_arm = save_in_match_arm;
     return blk;
 }
 
@@ -730,7 +737,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
     struct frontend_parse_Stmt *_self = self;
     int s;
     (void)(_self);
-    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "yield")) && (!(_self->in_match_arm && (_self->yield_depth > 0)))))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "yield")) && (!(_self->slices.match->in_match_arm && (_self->slices.match->yield_depth > 0)))))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "'yield' is only allowed as the last statement of an expression-match arm", _self->mem->path);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->lex, "_Static_assert") || ct_frontend_lex_lex_tok_is(_self->lex, "static_assert"))))     {
@@ -889,13 +896,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_errdefer(void *self)
     int eline = ct_frontend_lex_lex_tokline(_self->lex);
     int ecol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int body;
-    if ((_self->in_defer || _self->in_errdefer))     {
+    if ((_self->slices.defer->in_defer || _self->slices.defer->in_errdefer))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an errdefer block cannot transfer control", _self->mem->path);
     }
-    if (_self->switch_depth > 0)     {
+    if (_self->slices.switch_->switch_depth > 0)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "errdefer is not allowed here", _self->mem->path);
     }
-    if (_self->ndefer_blocks == 0)     {
+    if (_self->slices.defer->ndefer_blocks == 0)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "errdefer is not allowed here", _self->mem->path);
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_DEFER);
@@ -905,13 +912,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_errdefer(void *self)
     (*ct_runtime_arena_arena_node(_self->arena, s)).line = eline;
     (*ct_runtime_arena_arena_node(_self->arena, s)).aux = 1;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    _self->in_defer = 1;
-    _self->in_errdefer = 1;
+    _self->slices.defer->in_defer = 1;
+    _self->slices.defer->in_errdefer = 1;
     _self->ex->slices.types->try_ban++;
     body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
     _self->ex->slices.types->try_ban--;
-    _self->in_defer = 0;
-    _self->in_errdefer = 0;
+    _self->slices.defer->in_defer = 0;
+    _self->slices.defer->in_errdefer = 0;
     if (body < 0)     {
         return (-1);
     }
@@ -922,7 +929,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_errdefer(void *self)
     if (_self->__frontend_parse_stmtdeferops_vptr->defer_add(_self, s) != 0)     {
         return (-1);
     }
-    _self->defer_block_err[(_self->ndefer_blocks - 1)] = 1;
+    _self->slices.defer->defer_block_err[(_self->slices.defer->ndefer_blocks - 1)] = 1;
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_EMPTY);
     if (s < 0)     {
         return (-1);
@@ -937,16 +944,16 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_defer(void *self) {
     int dline = ct_frontend_lex_lex_tokline(_self->lex);
     int dcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int body;
-    if (_self->in_errdefer)     {
+    if (_self->slices.defer->in_errdefer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "an errdefer block cannot transfer control", _self->mem->path);
     }
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a defer block cannot transfer control", _self->mem->path);
     }
-    if (_self->switch_depth > 0)     {
+    if (_self->slices.switch_->switch_depth > 0)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "defer is not allowed inside a switch", _self->mem->path);
     }
-    if (_self->ndefer_blocks == 0)     {
+    if (_self->slices.defer->ndefer_blocks == 0)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "defer is only allowed inside a function", _self->mem->path);
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_DEFER);
@@ -955,11 +962,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_defer(void *self) {
     }
     (*ct_runtime_arena_arena_node(_self->arena, s)).line = dline;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    _self->in_defer = 1;
+    _self->slices.defer->in_defer = 1;
     _self->ex->slices.types->try_ban++;
     body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
     _self->ex->slices.types->try_ban--;
-    _self->in_defer = 0;
+    _self->slices.defer->in_defer = 0;
     if (body < 0)     {
         return (-1);
     }
@@ -987,10 +994,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     int eline = 0;
     int ecol = 0;
     int is_err = 0;
-    if (_self->in_errdefer)     {
+    if (_self->slices.defer->in_errdefer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "an errdefer block cannot transfer control", _self->mem->path);
     }
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "a defer block cannot transfer control", _self->mem->path);
     }
     for (rp = ct_frontend_lex_lex_lstart(_self->lex); rp < ct_frontend_lex_lex_tokstart(_self->lex); rp++)     {
@@ -1294,10 +1301,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_break(void *self) {
     int s;
     int bcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int is_err = 0;
-    if (_self->in_errdefer)     {
+    if (_self->slices.defer->in_errdefer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "an errdefer block cannot transfer control", _self->mem->path);
     }
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "a defer block cannot transfer control", _self->mem->path);
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BREAK);
@@ -1331,7 +1338,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_break(void *self) {
     if (((_self->nbreak > 0) && (ct_retire_before_jump(_self, s, _self->break_base[(_self->nbreak - 1)]) < 0)))     {
         return (-1);
     }
-    if (((_self->nbreak > 0) && (_self->__frontend_parse_stmtdeferops_vptr->defer_prepend(_self, s, _self->defer_break_base[(_self->nbreak - 1)], is_err) != 0)))     {
+    if (((_self->nbreak > 0) && (_self->__frontend_parse_stmtdeferops_vptr->defer_prepend(_self, s, _self->slices.defer->defer_break_base[(_self->nbreak - 1)], is_err) != 0)))     {
         return (-1);
     }
     return s;
@@ -1343,10 +1350,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_continue(void *self)
     int s;
     int ccol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int is_err = 0;
-    if (_self->in_errdefer)     {
+    if (_self->slices.defer->in_errdefer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "an errdefer block cannot transfer control", _self->mem->path);
     }
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "a defer block cannot transfer control", _self->mem->path);
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_CONT);
@@ -1377,7 +1384,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_continue(void *self)
     if (((_self->ncont > 0) && (ct_retire_before_jump(_self, s, _self->cont_base[(_self->ncont - 1)]) < 0)))     {
         return (-1);
     }
-    if (((_self->ncont > 0) && (_self->__frontend_parse_stmtdeferops_vptr->defer_prepend(_self, s, _self->defer_cont_base[(_self->ncont - 1)], is_err) != 0)))     {
+    if (((_self->ncont > 0) && (_self->__frontend_parse_stmtdeferops_vptr->defer_prepend(_self, s, _self->slices.defer->defer_cont_base[(_self->ncont - 1)], is_err) != 0)))     {
         return (-1);
     }
     return s;
@@ -1667,7 +1674,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_borrow(void *self) {
     int s;
     int bline = ct_frontend_lex_lex_tokline(_self->lex);
     int bcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-    if (_self->switch_depth > 0)     {
+    if (_self->slices.switch_->switch_depth > 0)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), "'borrow' is not supported inside a switch", _self->mem->path);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -1689,10 +1696,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_own(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;
     int own_line = ct_frontend_lex_lex_tokline(_self->lex);
-    if (_self->in_errdefer)     {
+    if (_self->slices.defer->in_errdefer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(own_line, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an own object cannot be rolled back by errdefer", _self->mem->path);
     }
-    if (_self->switch_depth > 0)     {
+    if (_self->slices.switch_->switch_depth > 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "own is not supported inside a switch");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -1846,16 +1853,16 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self
     if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)     {
         return (-1);
     }
-    if (_self->ndefer_blocks >= 256)     {
+    if (_self->slices.defer->ndefer_blocks >= 256)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "blocks are nested too deeply");
     }
-    _self->defer_head[_self->ndefer_blocks] = (-1);
-    _self->defer_tail[_self->ndefer_blocks] = (-1);
-    _self->defer_block_err[_self->ndefer_blocks] = 0;
-    _self->ndefer_next_id = (_self->ndefer_next_id + 1);
-    _self->defer_ids[_self->ndefer_blocks] = _self->ndefer_next_id;
-    _self->ndefer_blocks = (_self->ndefer_blocks + 1);
+    _self->slices.defer->defer_head[_self->slices.defer->ndefer_blocks] = (-1);
+    _self->slices.defer->defer_tail[_self->slices.defer->ndefer_blocks] = (-1);
+    _self->slices.defer->defer_block_err[_self->slices.defer->ndefer_blocks] = 0;
+    _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
+    _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
+    _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
     base = _self->mem->own_base[(_self->sym->nscope - 1)];
     s = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
     if (s < 0)     {
@@ -1883,7 +1890,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self
     }
     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
     (void)(_self->__frontend_parse_stmtdeferops_vptr->defer_mark_block(_self));
-    _self->ndefer_blocks = (_self->ndefer_blocks - 1);
+    _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks - 1);
     return b;
 }
 
@@ -3890,7 +3897,7 @@ static __attribute__((unused)) int ct_pdn_bind_local(struct frontend_parse_Stmt 
         }
     }
     if ((((!self->static_decl) && ((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] == 0)) && (ct_frontend_sym_ct_is_string_value_type(typebuf) || ct_stmt_owning_struct(self, typebuf))))     {
-        self->f_string_local = 1;
+        self->slices.control->f_string_local = 1;
     }
     if (((((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] == 0) && (ct_frontend_sym_ct_is_string_value_type(typebuf) || (ct_frontend_sym_ct_adt_from_type(typebuf) >= 0))) && ct_frontend_parse_expr_borrow_root(self->ex, (*ct_runtime_arena_arena_node(self->arena, n)).a)))     {
         (*ct_runtime_arena_arena_node(self->arena, n)).sflags |= 2;
@@ -4124,8 +4131,20 @@ void ct_frontend_parse_ct_stmt_bind(void * arena, void * lex, void * sym, void *
     frontend_parse_g_stmt.mem = (struct backend_mem_Memory *)(mem);
     frontend_parse_g_stmt.sup = (struct frontend_parse_ParseSupport *)(sup);
     frontend_parse_g_stmt.ex = (struct frontend_parse_Expr *)(ex);
+    frontend_parse_g_stmt.slices.uninit = ct_frontend_parse_stmt_uninit_host();
+    frontend_parse_g_stmt.slices.uninit->e = (&frontend_parse_g_stmt);
+    frontend_parse_g_stmt.slices.control = ct_frontend_parse_stmt_control_host();
+    frontend_parse_g_stmt.slices.control->e = (&frontend_parse_g_stmt);
+    frontend_parse_g_stmt.slices.switch_ = ct_frontend_parse_stmt_switch_host();
+    frontend_parse_g_stmt.slices.switch_->e = (&frontend_parse_g_stmt);
+    frontend_parse_g_stmt.slices.loop = ct_frontend_parse_stmt_loop_host();
+    frontend_parse_g_stmt.slices.loop->e = (&frontend_parse_g_stmt);
+    frontend_parse_g_stmt.slices.match = ct_frontend_parse_stmt_match_host();
+    frontend_parse_g_stmt.slices.match->e = (&frontend_parse_g_stmt);
+    frontend_parse_g_stmt.slices.defer = ct_frontend_parse_stmt_defer_host();
+    frontend_parse_g_stmt.slices.defer->e = (&frontend_parse_g_stmt);
 }
-/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3795 */
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3809 */
 struct frontend_parse_Stmt * ct_frontend_parse_stmt_get(void) {
     return (&frontend_parse_g_stmt);
 }

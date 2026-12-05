@@ -165,17 +165,17 @@ impl StmtControl for Stmt {
     int func_begin(void)
     {
         (void)self;
-        self->nlabels = 0;
-        self->ngotos = 0;
-        self->f_string_local = 0;
+        self->slices.control->nlabels = 0;
+        self->slices.control->ngotos = 0;
+        self->slices.control->f_string_local = 0;
         self->nbreak = 0;
         self->ncont = 0;
         self->u_reset();
-        self->ndel = 0;
-        self->ndefer_blocks = 0;
-        self->ndefer_next_id = 0;
-        self->in_defer = 0;
-        self->in_errdefer = 0;
+        self->slices.uninit->ndel = 0;
+        self->slices.defer->ndefer_blocks = 0;
+        self->slices.defer->ndefer_next_id = 0;
+        self->slices.defer->in_defer = 0;
+        self->slices.defer->in_errdefer = 0;
         return 0;
     }
 
@@ -187,44 +187,55 @@ impl StmtControl for Stmt {
         /* SH-102: a `goto` cannot be released correctly across a scope that
            owns a `String` / `U16String` local, so it is a hard error rather
            than a silent leak or a release of an uninitialised handle. */
-        if (self->f_string_local && self->ngotos > 0)
-            return self->sup->fail_at(self->gotos[0].line,
+        if (self->slices.control->f_string_local && self->slices.control->ngotos > 0)
+            return self->sup->fail_at(self->slices.control->gotos[0].line,
                 "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
-        for (i = 0; i < self->ngotos; i++) {
-            int li = self->label_find(self->gotos[i].name);
+        for (i = 0; i < self->slices.control->ngotos; i++) {
+            int li = self->label_find(self->slices.control->gotos[i].name);
             if (li < 0)
-                return self->sup->fail_at(self->gotos[i].line,
+                return self->sup->fail_at(self->slices.control->gotos[i].line,
                     tool::sh::ct_scratch_fmt("label '%s' is not defined",
-                                             self->gotos[i].name));
+                                             self->slices.control->gotos[i].name));
             /* Only a path element below the label/goto LCA is a block boundary
                the jump actually crosses. A defer on an ancestor common to both
                sides is not crossed. */
-            gd = self->gotos[i].depth;
-            ld = self->labels[li].depth;
+            gd = self->slices.control->gotos[i].depth;
+            ld = self->slices.control->labels[li].depth;
             k = 0;
             while (k < gd && k < ld
-                   && self->gotos[i].path[k] == self->labels[li].path[k]) k++;
+                   && self->slices.control->gotos[i].path[k] == self->slices.control->labels[li].path[k]) k++;
             for (j = k; j < gd; j++)
-                if (self->gotos[i].has[j]) {
+                if (self->slices.control->gotos[i].has[j]) {
                     int b, has_err = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->defer_ids[b] == self->gotos[i].path[j])
-                            has_err = self->defer_block_err[b];
-                    return self->sup->fail_at(self->gotos[i].line,
+                        if (self->slices.defer->defer_ids[b] == self->slices.control->gotos[i].path[j])
+                            has_err = self->slices.defer->defer_block_err[b];
+                    return self->sup->fail_at(self->slices.control->gotos[i].line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }
             for (j = k; j < ld; j++)
-                if (self->labels[li].has[j]) {
+                if (self->slices.control->labels[li].has[j]) {
                     int b, has_err = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->defer_ids[b] == self->labels[li].path[j])
-                            has_err = self->defer_block_err[b];
-                    return self->sup->fail_at(self->gotos[i].line,
+                        if (self->slices.defer->defer_ids[b] == self->slices.control->labels[li].path[j])
+                            has_err = self->slices.defer->defer_block_err[b];
+                    return self->sup->fail_at(self->slices.control->gotos[i].line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }
         }
         return 0;
     }
+}
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtControl g_stmt_control;
+
+pub struct ct_StmtControl *stmt_control_host(void);
+struct ct_StmtControl *stmt_control_host(void)
+{
+    return &g_stmt_control;
 }

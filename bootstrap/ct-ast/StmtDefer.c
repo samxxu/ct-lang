@@ -225,6 +225,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -256,6 +263,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_StmtDeferOps_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable;
 
 int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt *, int, int, int *);
+struct frontend_parse_ct_StmtDefer * ct_frontend_parse_stmt_defer_host(void);
+static struct frontend_parse_ct_StmtDefer frontend_parse_g_stmt_defer;
 /* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:103 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -383,10 +392,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_def
     if (((!is_err) && (!_self->__frontend_parse_stmtdeferops_vptr->defer_ahead(_self))))     {
         return 0;
     }
-    if ((_self->in_defer || _self->in_errdefer))     {
+    if ((_self->slices.defer->in_defer || _self->slices.defer->in_errdefer))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), _self->mem->path);
     }
-    if (_self->switch_depth > 0)     {
+    if (_self->slices.switch_->switch_depth > 0)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), _self->mem->path);
     }
     {
@@ -408,10 +417,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_def
     {
         int save_dollar = _self->ex->slices.types->dollar_ok;
         int dvi;
-        save_defer = _self->in_defer;
-        save_err = _self->in_errdefer;
-        _self->in_defer = 1;
-        _self->in_errdefer = is_err;
+        save_defer = _self->slices.defer->in_defer;
+        save_err = _self->slices.defer->in_errdefer;
+        _self->slices.defer->in_defer = 1;
+        _self->slices.defer->in_errdefer = is_err;
         _self->ex->slices.types->dollar_ok = 1;
         if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)         {
             return (-1);
@@ -442,8 +451,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_def
         _self->ex->slices.types->try_ban--;
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         _self->ex->slices.types->dollar_ok = save_dollar;
-        _self->in_defer = save_defer;
-        _self->in_errdefer = save_err;
+        _self->slices.defer->in_defer = save_defer;
+        _self->slices.defer->in_errdefer = save_err;
     }
     if (body < 0)     {
         return (-1);
@@ -459,7 +468,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_def
         return (-1);
     }
     if (is_err)     {
-        _self->defer_block_err[(_self->ndefer_blocks - 1)] = 1;
+        _self->slices.defer->defer_block_err[(_self->slices.defer->ndefer_blocks - 1)] = 1;
     }
     return 0;
 }
@@ -471,8 +480,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_active_depth
     int n;
     (void)(_self);
     n = 0;
-    for (i = 0; i < _self->ndefer_blocks; i++)     {
-        if (_self->defer_head[i] >= 0)         {
+    for (i = 0; i < _self->slices.defer->ndefer_blocks; i++)     {
+        if (_self->slices.defer->defer_head[i] >= 0)         {
             n++;
         }
     }
@@ -487,22 +496,22 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_mark_block(v
     int j;
     int id;
     (void)(_self);
-    b = (_self->ndefer_blocks - 1);
-    if (((b < 0) || (_self->defer_head[b] < 0)))     {
+    b = (_self->slices.defer->ndefer_blocks - 1);
+    if (((b < 0) || (_self->slices.defer->defer_head[b] < 0)))     {
         return 0;
     }
-    id = _self->defer_ids[b];
-    for (i = 0; i < _self->nlabels; i++)     {
-        for (j = 0; j < _self->labels[i].depth; j++)         {
-            if (_self->labels[i].path[j] == id)             {
-                _self->labels[i].has[j] = 1;
+    id = _self->slices.defer->defer_ids[b];
+    for (i = 0; i < _self->slices.control->nlabels; i++)     {
+        for (j = 0; j < _self->slices.control->labels[i].depth; j++)         {
+            if (_self->slices.control->labels[i].path[j] == id)             {
+                _self->slices.control->labels[i].has[j] = 1;
             }
         }
     }
-    for (i = 0; i < _self->ngotos; i++)     {
-        for (j = 0; j < _self->gotos[i].depth; j++)         {
-            if (_self->gotos[i].path[j] == id)             {
-                _self->gotos[i].has[j] = 1;
+    for (i = 0; i < _self->slices.control->ngotos; i++)     {
+        for (j = 0; j < _self->slices.control->gotos[i].depth; j++)         {
+            if (_self->slices.control->gotos[i].path[j] == id)             {
+                _self->slices.control->gotos[i].has[j] = 1;
             }
         }
     }
@@ -515,18 +524,18 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_add(void *se
     int b;
     int t;
     (void)(_self);
-    b = (_self->ndefer_blocks - 1);
+    b = (_self->slices.defer->ndefer_blocks - 1);
     if (b < 0)     {
         return (-1);
     }
-    t = _self->defer_tail[b];
+    t = _self->slices.defer->defer_tail[b];
     if (t < 0)     {
-        _self->defer_head[b] = node;
+        _self->slices.defer->defer_head[b] = node;
     }
     else     {
         (*ct_runtime_arena_arena_node(_self->arena, t)).next = node;
     }
-    _self->defer_tail[b] = node;
+    _self->slices.defer->defer_tail[b] = node;
     (*ct_runtime_arena_arena_node(_self->arena, node)).next = (-1);
     return 0;
 }
@@ -557,9 +566,9 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_prepend(void
     (void)(_self);
     head = (-1);
     tail = (-1);
-    for (i = (_self->ndefer_blocks - 1); i >= base; i--)     {
+    for (i = (_self->slices.defer->ndefer_blocks - 1); i >= base; i--)     {
         n = 0;
-        for (k = _self->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)         {
+        for (k = _self->slices.defer->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)         {
             if (((!on_error) && ((*ct_runtime_arena_arena_node(_self->arena, k)).aux == 1)))             {
                 continue;
             }
@@ -631,13 +640,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_flush_block(
     int n;
     int ids[256];
     int terminating;
-    i = (_self->ndefer_blocks - 1);
+    i = (_self->slices.defer->ndefer_blocks - 1);
     if (i < 0)     {
         return 0;
     }
     terminating = (((*tail) >= 0) && _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, (*tail)));
     n = 0;
-    for (k = _self->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)     {
+    for (k = _self->slices.defer->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)     {
         if ((*ct_runtime_arena_arena_node(_self->arena, k)).aux == 1)         {
             continue;
         }
@@ -663,7 +672,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_flush_block(
             (*tail) = r;
         }
     }
-    for (k = _self->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)     {
+    for (k = _self->slices.defer->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)     {
         int r = _self->__frontend_parse_stmtdeferops_vptr->defer_run_node(_self, (*ct_runtime_arena_arena_node(_self->arena, k)).a, (*ct_runtime_arena_arena_node(_self->arena, k)).line);
         if (r < 0)         {
             return (-1);
@@ -753,4 +762,8 @@ int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk
         (*tail) = del;
     }
     return 0;
+}
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:447 */
+struct frontend_parse_ct_StmtDefer * ct_frontend_parse_stmt_defer_host(void) {
+    return (&frontend_parse_g_stmt_defer);
 }

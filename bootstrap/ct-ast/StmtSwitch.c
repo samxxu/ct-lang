@@ -299,6 +299,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -332,6 +339,8 @@ const struct frontend_parse_StmtSwitch_vtbl ct_frontend_parse_Stmt_frontend_pars
 int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
 int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
 int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt *, int);
+struct frontend_parse_ct_StmtSwitch * ct_frontend_parse_stmt_switch_host(void);
+static struct frontend_parse_ct_StmtSwitch frontend_parse_g_stmt_switch;
 /* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:206 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -354,17 +363,17 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->ndefer_blocks >= 256)     {
+    if (_self->slices.defer->ndefer_blocks >= 256)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "blocks are nested too deeply");
     }
-    _self->defer_head[_self->ndefer_blocks] = (-1);
-    _self->defer_tail[_self->ndefer_blocks] = (-1);
-    _self->defer_block_err[_self->ndefer_blocks] = 0;
-    _self->ndefer_next_id = (_self->ndefer_next_id + 1);
-    _self->defer_ids[_self->ndefer_blocks] = _self->ndefer_next_id;
-    _self->ndefer_blocks = (_self->ndefer_blocks + 1);
-    _self->switch_depth = (_self->switch_depth + 1);
+    _self->slices.defer->defer_head[_self->slices.defer->ndefer_blocks] = (-1);
+    _self->slices.defer->defer_tail[_self->slices.defer->ndefer_blocks] = (-1);
+    _self->slices.defer->defer_block_err[_self->slices.defer->ndefer_blocks] = 0;
+    _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
+    _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
+    _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
+    _self->slices.switch_->switch_depth = (_self->slices.switch_->switch_depth + 1);
     tail = (-1);
     {
         long case_lo[64];
@@ -405,7 +414,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
                 s = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
             }
             if (s < 0)             {
-                _self->switch_depth = (_self->switch_depth - 1);
+                _self->slices.switch_->switch_depth = (_self->slices.switch_->switch_depth - 1);
                 ct_frontend_parse_jump_pop(_self, 0);
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 return (-1);
@@ -420,12 +429,12 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
         }
     }
     if (_self->__frontend_parse_stmtdeferops_vptr->defer_flush_block(_self, blk, (&tail)) != 0)     {
-        _self->switch_depth = (_self->switch_depth - 1);
+        _self->slices.switch_->switch_depth = (_self->slices.switch_->switch_depth - 1);
         ct_frontend_parse_jump_pop(_self, 0);
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    _self->switch_depth = (_self->switch_depth - 1);
+    _self->slices.switch_->switch_depth = (_self->slices.switch_->switch_depth - 1);
     ct_frontend_parse_jump_pop(_self, 0);
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "}") != 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
@@ -433,7 +442,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
     }
     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
     (void)(_self->__frontend_parse_stmtdeferops_vptr->defer_mark_block(_self));
-    _self->ndefer_blocks = (_self->ndefer_blocks - 1);
+    _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks - 1);
     return blk;
 }
 
@@ -447,7 +456,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *se
     int is_def;
     int val;
     (void)(_self);
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a defer block cannot declare a label");
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_CASE);
@@ -463,7 +472,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *se
             return (-1);
         }
         (*ct_runtime_arena_arena_node(_self->arena, s)).b = val;
-        (*ct_runtime_arena_arena_node(_self->arena, s)).c = _self->case_hi;
+        (*ct_runtime_arena_arena_node(_self->arena, s)).c = _self->slices.switch_->case_hi;
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ":") != 0)     {
         return (-1);
@@ -499,7 +508,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     int e;
     int hi;
     (void)(_self);
-    _self->case_hi = (-1);
+    _self->slices.switch_->case_hi = (-1);
     e = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
     if (e < 0)     {
         return (-1);
@@ -518,7 +527,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     if ((((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, hi)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_RAW)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a case label must be an integer constant");
     }
-    _self->case_hi = hi;
+    _self->slices.switch_->case_hi = hi;
     return e;
 }
 
@@ -573,8 +582,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_label_find(void *sel
     struct frontend_parse_Stmt *_self = self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->nlabels; i++)     {
-        if (strcmp(_self->labels[i].name, name) == 0)         {
+    for (i = 0; i < _self->slices.control->nlabels; i++)     {
+        if (strcmp(_self->slices.control->labels[i].name, name) == 0)         {
             return i;
         }
     }
@@ -592,7 +601,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
     int i;
     const char * name;
     (void)(_self);
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a defer block cannot declare a label");
     }
     line = ct_frontend_lex_lex_tokline(_self->lex);
@@ -600,7 +609,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
     if ((!name))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    if (ct_frontend_parse_ensure_label_capacity(_self, (_self->nlabels + 1)) != 0)     {
+    if (ct_frontend_parse_ensure_label_capacity(_self, (_self->slices.control->nlabels + 1)) != 0)     {
         return (-1);
     }
     if (_self->__frontend_parse_stmtswitch_vptr->label_find(_self, name) >= 0)     {
@@ -610,14 +619,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
     if (s < 0)     {
         return (-1);
     }
-    _self->labels[_self->nlabels].name = name;
-    _self->labels[_self->nlabels].line = line;
-    _self->labels[_self->nlabels].depth = _self->ndefer_blocks;
-    for (i = 0; i < _self->ndefer_blocks; i++)     {
-        _self->labels[_self->nlabels].path[i] = _self->defer_ids[i];
-        _self->labels[_self->nlabels].has[i] = 0;
+    _self->slices.control->labels[_self->slices.control->nlabels].name = name;
+    _self->slices.control->labels[_self->slices.control->nlabels].line = line;
+    _self->slices.control->labels[_self->slices.control->nlabels].depth = _self->slices.defer->ndefer_blocks;
+    for (i = 0; i < _self->slices.defer->ndefer_blocks; i++)     {
+        _self->slices.control->labels[_self->slices.control->nlabels].path[i] = _self->slices.defer->defer_ids[i];
+        _self->slices.control->labels[_self->slices.control->nlabels].has[i] = 0;
     }
-    _self->nlabels = (_self->nlabels + 1);
+    _self->slices.control->nlabels = (_self->slices.control->nlabels + 1);
     (*ct_runtime_arena_arena_node(_self->arena, s)).text2 = ct_runtime_text_ct_intern(name);
     if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -658,10 +667,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto(void *sel
     int i;
     const char * name;
     (void)(_self);
-    if (_self->in_errdefer)     {
+    if (_self->slices.defer->in_errdefer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an errdefer block cannot transfer control", _self->mem->path);
     }
-    if (_self->in_defer)     {
+    if (_self->slices.defer->in_defer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a defer block cannot transfer control", _self->mem->path);
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_GOTO);
@@ -672,7 +681,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto(void *sel
     if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a label name");
     }
-    if (ct_frontend_parse_ensure_goto_capacity(_self, (_self->ngotos + 1)) != 0)     {
+    if (ct_frontend_parse_ensure_goto_capacity(_self, (_self->slices.control->ngotos + 1)) != 0)     {
         return (-1);
     }
     name = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex));
@@ -683,17 +692,17 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto(void *sel
     if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->gotos[_self->ngotos].name = name;
-    if ((!_self->gotos[_self->ngotos].name))     {
+    _self->slices.control->gotos[_self->slices.control->ngotos].name = name;
+    if ((!_self->slices.control->gotos[_self->slices.control->ngotos].name))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->gotos[_self->ngotos].line = (*ct_runtime_arena_arena_node(_self->arena, s)).line;
-    _self->gotos[_self->ngotos].depth = _self->ndefer_blocks;
-    for (i = 0; i < _self->ndefer_blocks; i++)     {
-        _self->gotos[_self->ngotos].path[i] = _self->defer_ids[i];
-        _self->gotos[_self->ngotos].has[i] = 0;
+    _self->slices.control->gotos[_self->slices.control->ngotos].line = (*ct_runtime_arena_arena_node(_self->arena, s)).line;
+    _self->slices.control->gotos[_self->slices.control->ngotos].depth = _self->slices.defer->ndefer_blocks;
+    for (i = 0; i < _self->slices.defer->ndefer_blocks; i++)     {
+        _self->slices.control->gotos[_self->slices.control->ngotos].path[i] = _self->slices.defer->defer_ids[i];
+        _self->slices.control->gotos[_self->slices.control->ngotos].has[i] = 0;
     }
-    _self->ngotos = (_self->ngotos + 1);
+    _self->slices.control->ngotos = (_self->slices.control->ngotos + 1);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
@@ -826,10 +835,10 @@ int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt * self, int n, lon
 int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt * self, int need) {
     int cap;
     struct frontend_parse_LabelRow * grown;
-    if (need <= self->labelcap)     {
+    if (need <= self->slices.control->labelcap)     {
         return 0;
     }
-    cap = ((self->labelcap > 0) ? self->labelcap : MAX_LABELS);
+    cap = ((self->slices.control->labelcap > 0) ? self->slices.control->labelcap : MAX_LABELS);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -839,23 +848,23 @@ int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt * self, i
     if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    grown = (struct frontend_parse_LabelRow *)(realloc(self->labels, ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct frontend_parse_LabelRow *)(realloc(self->slices.control->labels, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    memset((grown + self->labelcap), 0, ((size_t)((cap - self->labelcap)) * sizeof((*grown))));
-    self->labels = grown;
-    self->labelcap = cap;
+    memset((grown + self->slices.control->labelcap), 0, ((size_t)((cap - self->slices.control->labelcap)) * sizeof((*grown))));
+    self->slices.control->labels = grown;
+    self->slices.control->labelcap = cap;
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:187 */
 int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt * self, int need) {
     int cap;
     struct frontend_parse_LabelRow * grown;
-    if (need <= self->gotocap)     {
+    if (need <= self->slices.control->gotocap)     {
         return 0;
     }
-    cap = ((self->gotocap > 0) ? self->gotocap : MAX_LABELS);
+    cap = ((self->slices.control->gotocap > 0) ? self->slices.control->gotocap : MAX_LABELS);
     while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
@@ -865,12 +874,16 @@ int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt * self, in
     if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    grown = (struct frontend_parse_LabelRow *)(realloc(self->gotos, ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct frontend_parse_LabelRow *)(realloc(self->slices.control->gotos, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    memset((grown + self->gotocap), 0, ((size_t)((cap - self->gotocap)) * sizeof((*grown))));
-    self->gotos = grown;
-    self->gotocap = cap;
+    memset((grown + self->slices.control->gotocap), 0, ((size_t)((cap - self->slices.control->gotocap)) * sizeof((*grown))));
+    self->slices.control->gotos = grown;
+    self->slices.control->gotocap = cap;
     return 0;
+}
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:517 */
+struct frontend_parse_ct_StmtSwitch * ct_frontend_parse_stmt_switch_host(void) {
+    return (&frontend_parse_g_stmt_switch);
 }

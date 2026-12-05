@@ -1,5 +1,6 @@
 /*
- * StmtCore.h.ct - the Stmt host type and the traits it implements
+ * StmtCore.h.ct - the Stmt host type, its six R3-3 family hosts and the
+ * traits they implement
  * (SH-94 S1, pure move out of Stmt.h.ct).
  *
  * The method bodies stay in Stmt.h.ct; this unit holds only the `pub struct
@@ -193,34 +194,27 @@ pub struct LabelRow {
     char has[256];
 }
 
-pub struct Stmt {
-    struct Arena *arena;
-    struct Lexer *lex;
-    struct Symbols *sym;
-    struct Memory *mem;
-    struct ParseSupport *sup;
-    struct Expr *ex;
-    /* A switch may skip a case or fall through, so the ordered-block ownership
-       rules do not hold inside one: `own` is refused while this is non-zero
-       (D-7). The body has its own label grammar, so `parse_block` is not used.
-       g_stmt is static, so this starts at zero. */
-    int switch_depth;
-    /* The high end of `case 1 ... 5:` (`-1` when the label is a single value).
-       `parse_case_value` fills it and `parse_label` moves it onto the node. */
-    int case_hi;
-    /* Non-zero while `parse_decl_node` reads a `static` local: each N_DECL it
-       builds is marked (`aux = 1`) and kept out of the leak analysis, since a
-       static object outlives every scope that names it. */
-    int static_decl;
-    /* Non-zero while the declaration is a `for` head. LANG-45's structured
-       aggregate needs statement position: its field writes are emitted after
-       the declaration, which a `for` head cannot express, so that form keeps
-       the legacy diagnostic. */
-    int for_init;
-    /* A GNU `__attribute__((…))` written before a block-scope declaration
-       (`0` = none, else the pool offset plus one). `parse_decl_node` moves it
-       onto every `N_DECL` it builds, so a multi-declarator line shares it. */
-    int decl_attr;
+/* R3-3: the six statement-family host records. Declared here so every
+   statement unit sees the complete layout through the StmtCore import it
+   already has; `ct_` keeps them auxiliary records of this unit. */
+pub struct Stmt;
+
+pub struct ct_StmtUninit {
+    struct Stmt *e;
+    /* PH-70-R2: per-function flow facts for the uninitialized-read check.
+       S1a-0 C2n-2: each row is one interned text, so the fixed 160-byte cell
+       is gone; the count still bounds the table and `u_reset` only clears it
+       (the pool owns the texts, so a reset never frees). */
+    const char *u_decl[48]; int u_dline[48]; int nu;
+    const char *u_asg[48]; int na;
+    const char *u_rd[48]; int nr;
+    const char *u_addr[48]; int nx;
+    /* PH-71-R1: variables explicitly released by `delete` in this function. */
+    const char *del_names[64]; int ndel;
+}
+
+pub struct ct_StmtControl {
+    struct Stmt *e;
     /* C labels are function-scoped, so both tables are reset at every function
        (or method) body: a duplicate is caught at the second spelling, and a
        `goto` whose label never shows up is reported when the body ends. The
@@ -239,49 +233,34 @@ pub struct Stmt {
     int  ngotos;
     struct LabelRow *gotos;
     int  gotocap;
+}
+
+pub struct ct_StmtSwitch {
+    struct Stmt *e;
+    /* A switch may skip a case or fall through, so the ordered-block ownership
+       rules do not hold inside one: `own` is refused while this is non-zero
+       (D-7). The body has its own label grammar, so `parse_block` is not used.
+       g_stmt is static, so this starts at zero. */
+    int switch_depth;
+    /* The high end of `case 1 ... 5:` (`-1` when the label is a single value).
+       `parse_case_value` fills it and `parse_label` moves it onto the node. */
+    int case_hi;
+}
+
+pub struct ct_StmtLoop {
+    struct Stmt *e;
     /* How many `loop` bodies enclose the statement being parsed. Only an inner
        `loop` inside an outer `loop` is diagnosed (D22-5): a hand-written `int i`
        or a native `for (int i = …)` is ordinary C shadowing and stays silent. */
     int  loop_depth;
-    /* PH-70-R2: per-function flow facts for the uninitialized-read check.
-       S1a-0 C2n-2: each row is one interned text, so the fixed 160-byte cell
-       is gone; the count still bounds the table and `u_reset` only clears it
-       (the pool owns the texts, so a reset never frees). */
-    const char *u_decl[48]; int u_dline[48]; int nu;
-    const char *u_asg[48]; int na;
-    const char *u_rd[48]; int nr;
-    const char *u_addr[48]; int nx;
-    /* PH-71-R1: variables explicitly released by `delete` in this function. */
-    const char *del_names[64]; int ndel;
     /* How many `foreach` bodies enclose the statement being parsed. Only an
        inner `foreach` inside an outer one is diagnosed (D27-10, mirroring
        D22-5): a hand-written `item` stays ordinary C shadowing and is silent. */
     int  foreach_depth;
-    /* AutoDrop across a jump. A `break` / `continue` leaves its construct, so
-       the `own` objects declared inside it have to be released first, exactly
-       like `return` (SH-33). Each enclosing construct pushes the boundary its
-       jump may release down to: a `switch` only offers a `break` (a `continue`
-       in it belongs to the enclosing loop), and a `for` keeps the initialiser's
-       object alive across `continue` but not across `break`. The length is a
-       literal because a `pub struct` lands in the generated header. */
-    int  break_base[256];
-    int  break_is_switch[256];
-    int  nbreak;
-    int  cont_base[256];
-    int  ncont;
-    /* Phase 38: one defer stack per open block. `parse_block` pushes an entry;
-       `defer_add` appends at parse time, and the exits materialise wrappers.
-       `in_defer` rejects control transfer inside a defer body. */
-    int  in_defer;
-    int  in_errdefer;
-    int  ndefer_blocks;
-    int  defer_head[256];
-    int  defer_tail[256];
-    int  defer_ids[257];
-    int  defer_block_err[256];
-    int  ndefer_next_id;
-    int  defer_break_base[256];
-    int  defer_cont_base[256];
+}
+
+pub struct ct_StmtMatch {
+    struct Stmt *e;
 
     /* LANG-29 S4 / B5: an expression-match arm block. `match_arm_pending`
        marks the next `parse_block` as an arm's direct block; the `yield_*`
@@ -302,4 +281,69 @@ pub struct Stmt {
     int  last_yield_line;
     int  last_yield_col;
     int  last_yield_count;
+}
+
+pub struct ct_StmtDefer {
+    struct Stmt *e;
+    /* Phase 38: one defer stack per open block. `parse_block` pushes an entry;
+       `defer_add` appends at parse time, and the exits materialise wrappers.
+       `in_defer` rejects control transfer inside a defer body. */
+    int  in_defer;
+    int  in_errdefer;
+    int  ndefer_blocks;
+    int  defer_head[256];
+    int  defer_tail[256];
+    int  defer_ids[257];
+    int  defer_block_err[256];
+    int  ndefer_next_id;
+    int  defer_break_base[256];
+    int  defer_cont_base[256];
+}
+
+/* R3-3: the field composition. `Stmt` keeps the cursor and the jump
+   boundaries the statement dispatcher itself owns; each family's state
+   lives on its host and this record points at the six singletons. */
+pub struct ct_StmtSlices {
+    struct ct_StmtUninit *uninit;
+    struct ct_StmtControl *control;
+    struct ct_StmtSwitch *switch_;
+    struct ct_StmtLoop *loop;
+    struct ct_StmtMatch *match;
+    struct ct_StmtDefer *defer;
+};
+
+pub struct Stmt {
+    struct Arena *arena;
+    struct Lexer *lex;
+    struct Symbols *sym;
+    struct Memory *mem;
+    struct ParseSupport *sup;
+    struct Expr *ex;
+    /* Non-zero while `parse_decl_node` reads a `static` local: each N_DECL it
+       builds is marked (`aux = 1`) and kept out of the leak analysis, since a
+       static object outlives every scope that names it. */
+    int static_decl;
+    /* Non-zero while the declaration is a `for` head. LANG-45's structured
+       aggregate needs statement position: its field writes are emitted after
+       the declaration, which a `for` head cannot express, so that form keeps
+       the legacy diagnostic. */
+    int for_init;
+    /* A GNU `__attribute__((…))` written before a block-scope declaration
+       (`0` = none, else the pool offset plus one). `parse_decl_node` moves it
+       onto every `N_DECL` it builds, so a multi-declarator line shares it. */
+    int decl_attr;
+    /* AutoDrop across a jump. A `break` / `continue` leaves its construct, so
+       the `own` objects declared inside it have to be released first, exactly
+       like `return` (SH-33). Each enclosing construct pushes the boundary its
+       jump may release down to: a `switch` only offers a `break` (a `continue`
+       in it belongs to the enclosing loop), and a `for` keeps the initialiser's
+       object alive across `continue` but not across `break`. The length is a
+       literal because a `pub struct` lands in the generated header. */
+    int  break_base[256];
+    int  break_is_switch[256];
+    int  nbreak;
+    int  cont_base[256];
+    int  ncont;
+    /* R3-3: the six family hosts; the field count stays at the cap. */
+    struct ct_StmtSlices slices;
 } use StmtOps, StmtDeferOps, StmtMatch, StmtLoop, StmtSwitch, StmtControl, StmtUninit;

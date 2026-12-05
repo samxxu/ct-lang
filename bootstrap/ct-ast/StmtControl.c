@@ -298,6 +298,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -328,6 +335,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable;
 
+struct frontend_parse_ct_StmtControl * ct_frontend_parse_stmt_control_host(void);
+static struct frontend_parse_ct_StmtControl frontend_parse_g_stmt_control;
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:119 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
     struct frontend_parse_Stmt *_self = self;
@@ -406,17 +415,17 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_chec
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
     struct frontend_parse_Stmt *_self = self;
     (void)(_self);
-    _self->nlabels = 0;
-    _self->ngotos = 0;
-    _self->f_string_local = 0;
+    _self->slices.control->nlabels = 0;
+    _self->slices.control->ngotos = 0;
+    _self->slices.control->f_string_local = 0;
     _self->nbreak = 0;
     _self->ncont = 0;
     _self->__frontend_parse_stmtuninit_vptr->u_reset(_self);
-    _self->ndel = 0;
-    _self->ndefer_blocks = 0;
-    _self->ndefer_next_id = 0;
-    _self->in_defer = 0;
-    _self->in_errdefer = 0;
+    _self->slices.uninit->ndel = 0;
+    _self->slices.defer->ndefer_blocks = 0;
+    _self->slices.defer->ndefer_next_id = 0;
+    _self->slices.defer->in_defer = 0;
+    _self->slices.defer->in_errdefer = 0;
     return 0;
 }
 
@@ -429,42 +438,42 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self
     int gd;
     int ld;
     (void)(_self);
-    if ((_self->f_string_local && (_self->ngotos > 0)))     {
-        return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
+    if ((_self->slices.control->f_string_local && (_self->slices.control->ngotos > 0)))     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
     }
-    for (i = 0; i < _self->ngotos; i++)     {
-        int li = _self->__frontend_parse_stmtswitch_vptr->label_find(_self, _self->gotos[i].name);
+    for (i = 0; i < _self->slices.control->ngotos; i++)     {
+        int li = _self->__frontend_parse_stmtswitch_vptr->label_find(_self, _self->slices.control->gotos[i].name);
         if (li < 0)         {
-            return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[i].line, ct_tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->gotos[i].name));
+            return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[i].line, ct_tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->slices.control->gotos[i].name));
         }
-        gd = _self->gotos[i].depth;
-        ld = _self->labels[li].depth;
+        gd = _self->slices.control->gotos[i].depth;
+        ld = _self->slices.control->labels[li].depth;
         k = 0;
-        while ((((k < gd) && (k < ld)) && (_self->gotos[i].path[k] == _self->labels[li].path[k])))         {
+        while ((((k < gd) && (k < ld)) && (_self->slices.control->gotos[i].path[k] == _self->slices.control->labels[li].path[k])))         {
             k++;
         }
         for (j = k; j < gd; j++)         {
-            if (_self->gotos[i].has[j])             {
+            if (_self->slices.control->gotos[i].has[j])             {
                 int b;
                 int has_err = 0;
                 for (b = 0; b < 256; b++)                 {
-                    if (_self->defer_ids[b] == _self->gotos[i].path[j])                     {
-                        has_err = _self->defer_block_err[b];
+                    if (_self->slices.defer->defer_ids[b] == _self->slices.control->gotos[i].path[j])                     {
+                        has_err = _self->slices.defer->defer_block_err[b];
                     }
                 }
-                return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
         for (j = k; j < ld; j++)         {
-            if (_self->labels[li].has[j])             {
+            if (_self->slices.control->labels[li].has[j])             {
                 int b;
                 int has_err = 0;
                 for (b = 0; b < 256; b++)                 {
-                    if (_self->defer_ids[b] == _self->labels[li].path[j])                     {
-                        has_err = _self->defer_block_err[b];
+                    if (_self->slices.defer->defer_ids[b] == _self->slices.control->labels[li].path[j])                     {
+                        has_err = _self->slices.defer->defer_block_err[b];
                     }
                 }
-                return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
     }
@@ -479,3 +488,7 @@ const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_par
     .func_end = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end
 };
 
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:238 */
+struct frontend_parse_ct_StmtControl * ct_frontend_parse_stmt_control_host(void) {
+    return (&frontend_parse_g_stmt_control);
+}

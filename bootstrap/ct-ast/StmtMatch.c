@@ -310,6 +310,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -397,7 +404,9 @@ static __attribute__((unused)) int ct_pat_group_mention(int);
 static __attribute__((unused)) int ct_pat_group_catch(int);
 static __attribute__((unused)) int ct_pat_arm_finish(int *);
 static __attribute__((unused)) int ct_pat_char_value(const char *, int);
+struct frontend_parse_ct_StmtMatch * ct_frontend_parse_stmt_match_host(void);
 static struct frontend_parse_PatCtx frontend_parse_g_pat;
+static struct frontend_parse_ct_StmtMatch frontend_parse_g_stmt_match;
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:735 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct frontend_parse_Stmt *_self = self;
@@ -2044,7 +2053,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
             int q;
             int last;
             int deferring;
-            _self->match_arm_pending = 1;
+            _self->slices.match->match_arm_pending = 1;
             body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
             if (body < 0)             {
                 if (pushed)                 {
@@ -2058,17 +2067,17 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                     deferring = 1;
                 }
             }
-            if ((deferring && (_self->last_yield_count > 0)))             {
+            if ((deferring && (_self->slices.match->last_yield_count > 0)))             {
                 if (pushed)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 }
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(arm_line, arm_col), "defer / own is not supported inside an expression-match arm", _self->mem->path);
             }
-            if (_self->last_yield_count > 0)             {
-                yexpr = _self->last_yield_expr;
-                yline = _self->last_yield_line;
-                ycol = _self->last_yield_col;
-                ytype = _self->last_yield_type;
+            if (_self->slices.match->last_yield_count > 0)             {
+                yexpr = _self->slices.match->last_yield_expr;
+                yline = _self->slices.match->last_yield_line;
+                ycol = _self->slices.match->last_yield_col;
+                ytype = _self->slices.match->last_yield_type;
                 ytyped = 1;
             }
             else             {
@@ -2896,4 +2905,8 @@ static __attribute__((unused)) int ct_pat_int_base(const char * b) {
         return 1;
     }
     return 0;
+}
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:2268 */
+struct frontend_parse_ct_StmtMatch * ct_frontend_parse_stmt_match_host(void) {
+    return (&frontend_parse_g_stmt_match);
 }

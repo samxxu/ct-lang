@@ -118,11 +118,11 @@ pub int jump_push(struct Stmt *self, int brk, int cont)
         return self->sup->fail("loops are nested too deeply");
     self->break_base[self->nbreak] = brk;
     self->break_is_switch[self->nbreak] = (cont < 0);
-    self->defer_break_base[self->nbreak] = self->ndefer_blocks;
+    self->slices.defer->defer_break_base[self->nbreak] = self->slices.defer->ndefer_blocks;
     self->nbreak = self->nbreak + 1;
     if (cont < 0) return 0;
     self->cont_base[self->ncont] = cont;
-    self->defer_cont_base[self->ncont] = self->ndefer_blocks;
+    self->slices.defer->defer_cont_base[self->ncont] = self->slices.defer->ndefer_blocks;
     self->ncont = self->ncont + 1;
     return 0;
 }
@@ -376,7 +376,7 @@ impl StmtLoop for Stmt {
         /* Only `loop` inside `loop` is reported (D22-5): the inner one shadows
            the outer implicit `i`. A hand-written `int i` or a native `for` is
            ordinary C shadowing and stays silent. */
-        if (self->loop_depth > 0) {
+        if (self->slices.loop->loop_depth > 0) {
             if (tool::diag::ct_loop_warn(runtime::text::pos_new(line, col),
                     "loop shadows the outer 'i'; use a native for to name the inner counter",
                     self->mem->path) != 0) {
@@ -384,15 +384,15 @@ impl StmtLoop for Stmt {
                 return -1;
             }
         }
-        self->loop_depth = self->loop_depth + 1;
+        self->slices.loop->loop_depth = self->slices.loop->loop_depth + 1;
         if (jump_push(self, self->mem->nowner, self->mem->nowner) != 0) {
-            self->loop_depth = self->loop_depth - 1;
+            self->slices.loop->loop_depth = self->slices.loop->loop_depth - 1;
             self->sup->pop_scope();
             return -1;
         }
         body = self->parse_block();
         jump_pop(self, 1);
-        self->loop_depth = self->loop_depth - 1;
+        self->slices.loop->loop_depth = self->slices.loop->loop_depth - 1;
         if (body < 0) {
             self->sup->pop_scope();
             return -1;
@@ -597,7 +597,7 @@ impl StmtLoop for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        if (self->foreach_depth > 0) {
+        if (self->slices.loop->foreach_depth > 0) {
             if (tool::diag::ct_loop_warn(runtime::text::pos_new(line, col),
                     "foreach shadows the outer 'item'; use a native for to name the binding",
                     self->mem->path) != 0) {
@@ -605,9 +605,9 @@ impl StmtLoop for Stmt {
                 return -1;
             }
         }
-        self->foreach_depth = self->foreach_depth + 1;
+        self->slices.loop->foreach_depth = self->slices.loop->foreach_depth + 1;
         if (jump_push(self, self->mem->nowner, self->mem->nowner) != 0) {
-            self->foreach_depth = self->foreach_depth - 1;
+            self->slices.loop->foreach_depth = self->slices.loop->foreach_depth - 1;
             self->sup->pop_scope();
             return -1;
         }
@@ -617,7 +617,7 @@ impl StmtLoop for Stmt {
         body = self->parse_block();
         frontend::parse::expr_iter_pop(self->ex);
         jump_pop(self, 1);
-        self->foreach_depth = self->foreach_depth - 1;
+        self->slices.loop->foreach_depth = self->slices.loop->foreach_depth - 1;
         if (body < 0) {
             self->sup->pop_scope();
             return -1;
@@ -823,4 +823,15 @@ impl StmtLoop for Stmt {
         }
         return e;
     }
+}
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtLoop g_stmt_loop;
+
+pub struct ct_StmtLoop *stmt_loop_host(void);
+struct ct_StmtLoop *stmt_loop_host(void)
+{
+    return &g_stmt_loop;
 }

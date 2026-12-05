@@ -198,11 +198,11 @@ impl StmtDeferOps for Stmt {
         int d, body, is_err, save_defer, save_err;
         is_err = self->errdefer_ahead();
         if (!is_err && !self->defer_ahead()) return 0;
-        if (self->in_defer || self->in_errdefer)
+        if (self->slices.defer->in_defer || self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 is_err ? "an errdefer block cannot transfer control"
                        : "a defer block cannot transfer control", self->mem->path);
-        if (self->switch_depth > 0)
+        if (self->slices.switch_->switch_depth > 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 is_err ? "errdefer is not allowed here"
                        : "defer is not allowed inside a switch", self->mem->path);
@@ -224,10 +224,10 @@ impl StmtDeferOps for Stmt {
         {
             int save_dollar = self->ex->slices.types->dollar_ok;
             int dvi;
-            save_defer = self->in_defer;
-            save_err = self->in_errdefer;
-            self->in_defer = 1;
-            self->in_errdefer = is_err;
+            save_defer = self->slices.defer->in_defer;
+            save_err = self->slices.defer->in_errdefer;
+            self->slices.defer->in_defer = 1;
+            self->slices.defer->in_errdefer = is_err;
             self->ex->slices.types->dollar_ok = 1;
             /* LANG-39: `$` is the declared name's read-only alias, and a
                method call resolves its trait while the block is parsed
@@ -267,15 +267,15 @@ impl StmtDeferOps for Stmt {
             self->ex->slices.types->try_ban--;
             self->sup->pop_scope();
             self->ex->slices.types->dollar_ok = save_dollar;
-            self->in_defer = save_defer;
-            self->in_errdefer = save_err;
+            self->slices.defer->in_defer = save_defer;
+            self->slices.defer->in_errdefer = save_err;
         }
         if (body < 0) return -1;
         if (self->trailing_alias(body, (*runtime::arena::arena_node(self->arena, decl)).text2) != 0) return -1;
         if (is_err && self->errdefer_own_refs(body) != 0) return -1;
         (*runtime::arena::arena_node(self->arena, d)).a = body;
         if (self->defer_add(d) != 0) return -1;
-        if (is_err) self->defer_block_err[self->ndefer_blocks - 1] = 1;
+        if (is_err) self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks - 1] = 1;
         return 0;
     }
 
@@ -284,8 +284,8 @@ impl StmtDeferOps for Stmt {
         int i, n;
         (void)self;
         n = 0;
-        for (i = 0; i < self->ndefer_blocks; i++)
-            if (self->defer_head[i] >= 0) n++;
+        for (i = 0; i < self->slices.defer->ndefer_blocks; i++)
+            if (self->slices.defer->defer_head[i] >= 0) n++;
         return n;
     }
 
@@ -293,15 +293,15 @@ impl StmtDeferOps for Stmt {
     {
         int b, i, j, id;
         (void)self;
-        b = self->ndefer_blocks - 1;
-        if (b < 0 || self->defer_head[b] < 0) return 0;
-        id = self->defer_ids[b];
-        for (i = 0; i < self->nlabels; i++)
-            for (j = 0; j < self->labels[i].depth; j++)
-                if (self->labels[i].path[j] == id) self->labels[i].has[j] = 1;
-        for (i = 0; i < self->ngotos; i++)
-            for (j = 0; j < self->gotos[i].depth; j++)
-                if (self->gotos[i].path[j] == id) self->gotos[i].has[j] = 1;
+        b = self->slices.defer->ndefer_blocks - 1;
+        if (b < 0 || self->slices.defer->defer_head[b] < 0) return 0;
+        id = self->slices.defer->defer_ids[b];
+        for (i = 0; i < self->slices.control->nlabels; i++)
+            for (j = 0; j < self->slices.control->labels[i].depth; j++)
+                if (self->slices.control->labels[i].path[j] == id) self->slices.control->labels[i].has[j] = 1;
+        for (i = 0; i < self->slices.control->ngotos; i++)
+            for (j = 0; j < self->slices.control->gotos[i].depth; j++)
+                if (self->slices.control->gotos[i].path[j] == id) self->slices.control->gotos[i].has[j] = 1;
         return 0;
     }
 
@@ -309,12 +309,12 @@ impl StmtDeferOps for Stmt {
     {
         int b, t;
         (void)self;
-        b = self->ndefer_blocks - 1;
+        b = self->slices.defer->ndefer_blocks - 1;
         if (b < 0) return -1;
-        t = self->defer_tail[b];
-        if (t < 0) self->defer_head[b] = node;
+        t = self->slices.defer->defer_tail[b];
+        if (t < 0) self->slices.defer->defer_head[b] = node;
         else (*runtime::arena::arena_node(self->arena, t)).next = node;
-        self->defer_tail[b] = node;
+        self->slices.defer->defer_tail[b] = node;
         (*runtime::arena::arena_node(self->arena, node)).next = -1;
         return 0;
     }
@@ -336,9 +336,9 @@ impl StmtDeferOps for Stmt {
         (void)self;
         head = -1;
         tail = -1;
-        for (i = self->ndefer_blocks - 1; i >= base; i--) {
+        for (i = self->slices.defer->ndefer_blocks - 1; i >= base; i--) {
             n = 0;
-            for (k = self->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
+            for (k = self->slices.defer->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
                 if (!on_error && (*runtime::arena::arena_node(self->arena, k)).aux == 1) continue;
                 if (n >= 256) return -1;
                 ids[n] = k;
@@ -395,7 +395,7 @@ impl StmtDeferOps for Stmt {
     int defer_flush_block(int blk, int *tail)
     {
         int i, k, n, ids[256], terminating;
-        i = self->ndefer_blocks - 1;
+        i = self->slices.defer->ndefer_blocks - 1;
         if (i < 0) return 0;
         /* CQ-3 (SH-132): a block whose last statement transfers control has
            already run its `defer` bodies on that edge (the parser prepends
@@ -404,7 +404,7 @@ impl StmtDeferOps for Stmt {
            block tail keeps only the metadata copies TIR reads. */
         terminating = (*tail >= 0 && self->stmt_terminates(*tail));
         n = 0;
-        for (k = self->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
+        for (k = self->slices.defer->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
             if ((*runtime::arena::arena_node(self->arena, k)).aux == 1) continue;
             if (n >= 256) return -1;
             ids[n] = k;
@@ -425,7 +425,7 @@ impl StmtDeferOps for Stmt {
            error). The emitter skips aux >= 3; TIR registers the scope's
            cleanup entries from these, which is the only place an `errdefer`
            can be seen at all (it has no normal-exit run). */
-        for (k = self->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
+        for (k = self->slices.defer->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
             int r = self->defer_run_node((*runtime::arena::arena_node(self->arena, k)).a,
                                          (*runtime::arena::arena_node(self->arena, k)).line);
             if (r < 0) return -1;
@@ -436,4 +436,15 @@ impl StmtDeferOps for Stmt {
         }
         return 0;
     }
+}
+
+/* R3-3: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_StmtDefer g_stmt_defer;
+
+pub struct ct_StmtDefer *stmt_defer_host(void);
+struct ct_StmtDefer *stmt_defer_host(void)
+{
+    return &g_stmt_defer;
 }

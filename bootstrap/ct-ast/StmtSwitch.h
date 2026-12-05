@@ -233,6 +233,13 @@ struct frontend_parse_StmtRangeScan;
 struct frontend_parse_StmtScope;
 struct frontend_parse_LabelRow;
 struct frontend_parse_Stmt;
+struct frontend_parse_ct_StmtUninit;
+struct frontend_parse_ct_StmtControl;
+struct frontend_parse_ct_StmtSwitch;
+struct frontend_parse_ct_StmtLoop;
+struct frontend_parse_ct_StmtMatch;
+struct frontend_parse_ct_StmtDefer;
+struct frontend_parse_ct_StmtSlices;
 struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
@@ -269,5 +276,6 @@ struct frontend_parse_StmtSwitch {
 int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
 int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
 int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt *, int);
+struct frontend_parse_ct_StmtSwitch * ct_frontend_parse_stmt_switch_host(void);
 
 #endif

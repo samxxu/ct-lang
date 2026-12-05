@@ -71,6 +71,13 @@ grammar	ct_ExprOptional	row
 grammar	ct_ExprAdtCtor	row
 grammar	ct_ExprTypes	row
 grammar	ct_ExprSlices	row
+grammar	ct_StmtUninit	row
+grammar	ct_StmtControl	row
+grammar	ct_StmtSwitch	row
+grammar	ct_StmtLoop	row
+grammar	ct_StmtMatch	row
+grammar	ct_StmtDefer	row
+grammar	ct_StmtSlices	row
 symbols	Adt	row
 symbols	AdtField	row
 symbols	AdtVariant	row

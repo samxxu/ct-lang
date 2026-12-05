@@ -1312,7 +1312,7 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                 && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
                 && (frontend::sym::ct_is_string_value_type(typebuf)
                     || stmt_owning_struct(self, typebuf)))
-                self->f_string_local = 1;
+                self->slices.control->f_string_local = 1;
             /* PH-80 SH-102 (D-013 §3): a `String` / `U16String` local bound to a
                borrowed view stays a view (no retain, no scope release); the
                emitter reads this bit instead of re-deriving the provenance from
@@ -1762,35 +1762,35 @@ impl StmtOps for Stmt {
 
         /* LANG-29 S4 / B5: only the direct block of an expression-match arm
            reads `yield`; a block nested inside it keeps the old grammar. */
-        arm_here = self->match_arm_pending;
-        save_in_match_arm = self->in_match_arm;
-        save_yield_depth = self->yield_depth;
-        self->match_arm_pending = 0;
-        self->in_match_arm = arm_here;
+        arm_here = self->slices.match->match_arm_pending;
+        save_in_match_arm = self->slices.match->in_match_arm;
+        save_yield_depth = self->slices.match->yield_depth;
+        self->slices.match->match_arm_pending = 0;
+        self->slices.match->in_match_arm = arm_here;
         if (arm_here) {
-            if (self->yield_depth >= 16) {
-                self->in_match_arm = save_in_match_arm;
+            if (self->slices.match->yield_depth >= 16) {
+                self->slices.match->in_match_arm = save_in_match_arm;
                 return self->sup->fail("match expressions are nested too deeply");
             }
-            self->yield_depth = self->yield_depth + 1;
-            self->yield_expr[self->yield_depth - 1] = -1;
-            self->yield_count[self->yield_depth - 1] = 0;
-            self->yield_line[self->yield_depth - 1] = 0;
-            self->yield_col[self->yield_depth - 1] = 0;
+            self->slices.match->yield_depth = self->slices.match->yield_depth + 1;
+            self->slices.match->yield_expr[self->slices.match->yield_depth - 1] = -1;
+            self->slices.match->yield_count[self->slices.match->yield_depth - 1] = 0;
+            self->slices.match->yield_line[self->slices.match->yield_depth - 1] = 0;
+            self->slices.match->yield_col[self->slices.match->yield_depth - 1] = 0;
         }
 
         if (self->sup->expect("{") != 0) return -1;
         if (self->sup->push_scope() != 0) return -1;
-        if (self->ndefer_blocks >= 256) {
+        if (self->slices.defer->ndefer_blocks >= 256) {
             self->sup->pop_scope();
             return self->sup->fail("blocks are nested too deeply");
         }
-        self->defer_head[self->ndefer_blocks] = -1;
-        self->defer_tail[self->ndefer_blocks] = -1;
-        self->defer_block_err[self->ndefer_blocks] = 0;
-        self->ndefer_next_id = self->ndefer_next_id + 1;
-        self->defer_ids[self->ndefer_blocks] = self->ndefer_next_id;
-        self->ndefer_blocks = self->ndefer_blocks + 1;
+        self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
+        self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
+        self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
+        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
         base = self->mem->own_base[self->sym->nscope - 1];
         blk = self->sup->new_node(N_BLOCK);
         if (blk < 0) {
@@ -1807,16 +1807,16 @@ impl StmtOps for Stmt {
                name everywhere else. The arm may not run a second yield, and
                nothing may follow the yield inside the same block (the value
                would be dead code the type rule could not account for). */
-            if (self->in_match_arm && self->yield_depth > 0
+            if (self->slices.match->in_match_arm && self->slices.match->yield_depth > 0
                 && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield")) {
                 int dep, yl, yc, ye;
-                dep = self->yield_depth - 1;
+                dep = self->slices.match->yield_depth - 1;
                 yl = frontend::lex::lex_tokline(self->lex);
                 yc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                if (self->yield_count[dep] > 0) {
+                if (self->slices.match->yield_count[dep] > 0) {
                     self->sup->pop_scope();
-                    self->in_match_arm = save_in_match_arm;
-                    self->yield_depth = save_yield_depth;
+                    self->slices.match->in_match_arm = save_in_match_arm;
+                    self->slices.match->yield_depth = save_yield_depth;
                     return tool::diag::ct_sem_error(runtime::text::pos_new(yl, yc),
                         "an expression-match arm yields exactly once", self->mem->path);
                 }
@@ -1828,20 +1828,20 @@ impl StmtOps for Stmt {
                 self->ex->slices.types->assign_ok = 0;
                 if (ye < 0) {
                     self->sup->pop_scope();
-                    self->in_match_arm = save_in_match_arm;
-                    self->yield_depth = save_yield_depth;
+                    self->slices.match->in_match_arm = save_in_match_arm;
+                    self->slices.match->yield_depth = save_yield_depth;
                     return -1;
                 }
                 if (self->sup->expect(";") != 0) {
                     self->sup->pop_scope();
-                    self->in_match_arm = save_in_match_arm;
-                    self->yield_depth = save_yield_depth;
+                    self->slices.match->in_match_arm = save_in_match_arm;
+                    self->slices.match->yield_depth = save_yield_depth;
                     return -1;
                 }
-                self->yield_expr[dep] = ye;
-                self->yield_count[dep] = 1;
-                self->yield_line[dep] = yl;
-                self->yield_col[dep] = yc;
+                self->slices.match->yield_expr[dep] = ye;
+                self->slices.match->yield_count[dep] = 1;
+                self->slices.match->yield_line[dep] = yl;
+                self->slices.match->yield_col[dep] = yc;
                 /* the arm's locals are in scope right here; the type pass
                    cannot see them after the block closes */
                 {
@@ -1851,18 +1851,18 @@ impl StmtOps for Stmt {
                         ytp = self->ex->slices.types->chk_type_text(ye, &yz);
                         if (!ytp) {
                             self->sup->pop_scope();
-                            self->in_match_arm = save_in_match_arm;
-                            self->yield_depth = save_yield_depth;
+                            self->slices.match->in_match_arm = save_in_match_arm;
+                            self->slices.match->yield_depth = save_yield_depth;
                             return tool::diag::ct_sem_error(runtime::text::pos_new(yl, yc),
                                 "cannot determine the type yielded by this match arm",
                                 self->mem->path);
                         }
                     }
-                    self->yield_type[dep] = runtime::text::ct_intern(ytp);
-                    if (!self->yield_type[dep]) {
+                    self->slices.match->yield_type[dep] = runtime::text::ct_intern(ytp);
+                    if (!self->slices.match->yield_type[dep]) {
                         self->sup->pop_scope();
-                        self->in_match_arm = save_in_match_arm;
-                        self->yield_depth = save_yield_depth;
+                        self->slices.match->in_match_arm = save_in_match_arm;
+                        self->slices.match->yield_depth = save_yield_depth;
                         return self->sup->fail("out of memory");
                     }
                 }
@@ -1871,8 +1871,8 @@ impl StmtOps for Stmt {
                     int ec = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     int again = frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield");
                     self->sup->pop_scope();
-                    self->in_match_arm = save_in_match_arm;
-                    self->yield_depth = save_yield_depth;
+                    self->slices.match->in_match_arm = save_in_match_arm;
+                    self->slices.match->yield_depth = save_yield_depth;
                     if (again)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(el, ec),
                             "an expression-match arm yields exactly once", self->mem->path);
@@ -1937,17 +1937,17 @@ impl StmtOps for Stmt {
         }
         self->sup->pop_scope();
         (void)self->defer_mark_block();
-        self->ndefer_blocks = self->ndefer_blocks - 1;
+        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         if (arm_here) {
-            int dep = self->yield_depth - 1;
-            self->last_yield_expr = self->yield_expr[dep];
-            self->last_yield_line = self->yield_line[dep];
-            self->last_yield_col = self->yield_col[dep];
-            self->last_yield_count = self->yield_count[dep];
-            self->last_yield_type = self->yield_type[dep];
-            self->yield_depth = self->yield_depth - 1;
+            int dep = self->slices.match->yield_depth - 1;
+            self->slices.match->last_yield_expr = self->slices.match->yield_expr[dep];
+            self->slices.match->last_yield_line = self->slices.match->yield_line[dep];
+            self->slices.match->last_yield_col = self->slices.match->yield_col[dep];
+            self->slices.match->last_yield_count = self->slices.match->yield_count[dep];
+            self->slices.match->last_yield_type = self->slices.match->yield_type[dep];
+            self->slices.match->yield_depth = self->slices.match->yield_depth - 1;
         }
-        self->in_match_arm = save_in_match_arm;
+        self->slices.match->in_match_arm = save_in_match_arm;
         return blk;
     }
 
@@ -1960,7 +1960,7 @@ impl StmtOps for Stmt {
            before this point. Anywhere else it is named here instead of
            becoming an "undeclared variable" from the expression layer. */
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield")
-            && !(self->in_match_arm && self->yield_depth > 0))
+            && !(self->slices.match->in_match_arm && self->slices.match->yield_depth > 0))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "'yield' is only allowed as the last statement of an expression-match arm",
                 self->mem->path);
@@ -2109,13 +2109,13 @@ impl StmtOps for Stmt {
         int eline = frontend::lex::lex_tokline(self->lex);
         int ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         int body;
-        if (self->in_defer || self->in_errdefer)
+        if (self->slices.defer->in_defer || self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "an errdefer block cannot transfer control", self->mem->path);
-        if (self->switch_depth > 0)
+        if (self->slices.switch_->switch_depth > 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "errdefer is not allowed here", self->mem->path);
-        if (self->ndefer_blocks == 0)
+        if (self->slices.defer->ndefer_blocks == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "errdefer is not allowed here", self->mem->path);
         s = self->sup->new_node(N_DEFER);
@@ -2123,18 +2123,18 @@ impl StmtOps for Stmt {
         (*runtime::arena::arena_node(self->arena, s)).line = eline;
         (*runtime::arena::arena_node(self->arena, s)).aux = 1;   /* on_error */
         self->sup->lex_next();
-        self->in_defer = 1;
-        self->in_errdefer = 1;
+        self->slices.defer->in_defer = 1;
+        self->slices.defer->in_errdefer = 1;
         self->ex->slices.types->try_ban++;
         body = self->parse_block();
         self->ex->slices.types->try_ban--;
-        self->in_defer = 0;
-        self->in_errdefer = 0;
+        self->slices.defer->in_defer = 0;
+        self->slices.defer->in_errdefer = 0;
         if (body < 0) return -1;
         if (self->errdefer_own_refs(body) != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = body;
         if (self->defer_add(s) != 0) return -1;
-        self->defer_block_err[self->ndefer_blocks - 1] = 1;
+        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks - 1] = 1;
         s = self->sup->new_node(N_EMPTY);
         if (s < 0) return -1;
         return s;
@@ -2146,27 +2146,27 @@ impl StmtOps for Stmt {
         int dline = frontend::lex::lex_tokline(self->lex);
         int dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         int body;
-        if (self->in_errdefer)
+        if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                 "an errdefer block cannot transfer control", self->mem->path);
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                 "a defer block cannot transfer control", self->mem->path);
-        if (self->switch_depth > 0)
+        if (self->slices.switch_->switch_depth > 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                 "defer is not allowed inside a switch", self->mem->path);
-        if (self->ndefer_blocks == 0)
+        if (self->slices.defer->ndefer_blocks == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                 "defer is only allowed inside a function", self->mem->path);
         s = self->sup->new_node(N_DEFER);
         if (s < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).line = dline;
         self->sup->lex_next();
-        self->in_defer = 1;
+        self->slices.defer->in_defer = 1;
         self->ex->slices.types->try_ban++;
         body = self->parse_block();
         self->ex->slices.types->try_ban--;
-        self->in_defer = 0;
+        self->slices.defer->in_defer = 0;
         if (body < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = body;
         if (self->defer_add(s) != 0) return -1;
@@ -2181,10 +2181,10 @@ impl StmtOps for Stmt {
             int s, e;
         int rline = frontend::lex::lex_tokline(self->lex), rcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1, at_start = 1, rp, cond;
         int eline = 0, ecol = 0, is_err = 0;
-        if (self->in_errdefer)
+        if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                 "an errdefer block cannot transfer control", self->mem->path);
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                 "a defer block cannot transfer control", self->mem->path);
         for (rp = frontend::lex::lex_lstart(self->lex); rp < frontend::lex::lex_tokstart(self->lex); rp++)
@@ -2479,10 +2479,10 @@ impl StmtOps for Stmt {
     {
             int s;
         int bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1, is_err = 0;
-        if (self->in_errdefer)
+        if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "an errdefer block cannot transfer control", self->mem->path);
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_BREAK);
@@ -2509,7 +2509,7 @@ impl StmtOps for Stmt {
         if (self->nbreak > 0
             && retire_before_jump(self, s, self->break_base[self->nbreak - 1]) < 0) return -1;
         if (self->nbreak > 0
-            && self->defer_prepend(s, self->defer_break_base[self->nbreak - 1], is_err) != 0) return -1;
+            && self->defer_prepend(s, self->slices.defer->defer_break_base[self->nbreak - 1], is_err) != 0) return -1;
         return s;
     }
 
@@ -2517,10 +2517,10 @@ impl StmtOps for Stmt {
     {
             int s;
         int ccol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1, is_err = 0;
-        if (self->in_errdefer)
+        if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "an errdefer block cannot transfer control", self->mem->path);
-        if (self->in_defer)
+        if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "a defer block cannot transfer control", self->mem->path);
         s = self->sup->new_node(N_CONT);
@@ -2544,7 +2544,7 @@ impl StmtOps for Stmt {
         if (self->ncont > 0
             && retire_before_jump(self, s, self->cont_base[self->ncont - 1]) < 0) return -1;
         if (self->ncont > 0
-            && self->defer_prepend(s, self->defer_cont_base[self->ncont - 1], is_err) != 0) return -1;
+            && self->defer_prepend(s, self->slices.defer->defer_cont_base[self->ncont - 1], is_err) != 0) return -1;
         return s;
     }
 
@@ -2762,7 +2762,7 @@ impl StmtOps for Stmt {
             int s;
         int bline = frontend::lex::lex_tokline(self->lex);
         int bcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        if (self->switch_depth > 0)
+        if (self->slices.switch_->switch_depth > 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                                    "'borrow' is not supported inside a switch", self->mem->path);
         self->sup->lex_next();
@@ -2777,10 +2777,10 @@ impl StmtOps for Stmt {
     {
             int s;
         int own_line = frontend::lex::lex_tokline(self->lex);
-        if (self->in_errdefer)
+        if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(own_line, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "an own object cannot be rolled back by errdefer", self->mem->path);
-        if (self->switch_depth > 0) return self->sup->fail("own is not supported inside a switch");
+        if (self->slices.switch_->switch_depth > 0) return self->sup->fail("own is not supported inside a switch");
         self->sup->lex_next();
         s = self->parse_decl_node();
         if (s < 0) return -1;
@@ -2896,16 +2896,16 @@ impl StmtOps for Stmt {
 
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) return self->parse_block();
         if (self->sup->push_scope() != 0) return -1;
-        if (self->ndefer_blocks >= 256) {
+        if (self->slices.defer->ndefer_blocks >= 256) {
             self->sup->pop_scope();
             return self->sup->fail("blocks are nested too deeply");
         }
-        self->defer_head[self->ndefer_blocks] = -1;
-        self->defer_tail[self->ndefer_blocks] = -1;
-        self->defer_block_err[self->ndefer_blocks] = 0;
-        self->ndefer_next_id = self->ndefer_next_id + 1;
-        self->defer_ids[self->ndefer_blocks] = self->ndefer_next_id;
-        self->ndefer_blocks = self->ndefer_blocks + 1;
+        self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
+        self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
+        self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
+        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
         base = self->mem->own_base[self->sym->nscope - 1];
         s = self->parse_stmt();
         if (s < 0) {
@@ -2935,7 +2935,7 @@ impl StmtOps for Stmt {
         }
         self->sup->pop_scope();
         (void)self->defer_mark_block();
-        self->ndefer_blocks = self->ndefer_blocks - 1;
+        self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         return b;
     }
 
@@ -3794,6 +3794,20 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *mem, void *sup, void 
     g_stmt.mem = (struct Memory *)mem;
     g_stmt.sup = (struct ParseSupport *)sup;
     g_stmt.ex = (struct Expr *)ex;
+    /* R3-3: the six field hosts are file-scope statics of their own units.
+       Bind each one's back-pointer once, before any family field is touched. */
+    g_stmt.slices.uninit = stmt_uninit_host();
+    g_stmt.slices.uninit->e = &g_stmt;
+    g_stmt.slices.control = stmt_control_host();
+    g_stmt.slices.control->e = &g_stmt;
+    g_stmt.slices.switch_ = stmt_switch_host();
+    g_stmt.slices.switch_->e = &g_stmt;
+    g_stmt.slices.loop = stmt_loop_host();
+    g_stmt.slices.loop->e = &g_stmt;
+    g_stmt.slices.match = stmt_match_host();
+    g_stmt.slices.match->e = &g_stmt;
+    g_stmt.slices.defer = stmt_defer_host();
+    g_stmt.slices.defer->e = &g_stmt;
 }
 
 pub struct Stmt *stmt_get(void);
