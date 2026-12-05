@@ -419,6 +419,7 @@ struct frontend_parse_ct_StmtLoop {
     struct frontend_parse_Stmt * e;
     int loop_depth;
     int foreach_depth;
+    const struct frontend_parse_StmtLoop_vtbl *__frontend_parse_stmtloop_vptr;
 };
 struct frontend_parse_ct_StmtMatch {
     struct frontend_parse_Stmt * e;
@@ -476,7 +477,6 @@ struct frontend_parse_Stmt {
     const struct frontend_parse_StmtOps_vtbl *__frontend_parse_stmtops_vptr;
     const struct frontend_parse_StmtDeferOps_vtbl *__frontend_parse_stmtdeferops_vptr;
     const struct frontend_parse_StmtMatch_vtbl *__frontend_parse_stmtmatch_vptr;
-    const struct frontend_parse_StmtLoop_vtbl *__frontend_parse_stmtloop_vptr;
 };
 
 #endif

@@ -373,8 +373,7 @@ void ct_frontend_parse_ct_stmt_bind(void *, void *, void *, void *, void *, void
 struct frontend_parse_Stmt * ct_frontend_parse_stmt_get(void);
 static struct frontend_parse_Stmt frontend_parse_g_stmt = { .__frontend_parse_stmtops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtOps_vtable,
         .__frontend_parse_stmtdeferops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable,
-        .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable,
-        .__frontend_parse_stmtloop_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable };
+        .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable };
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1590 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -811,11 +810,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "static")))     {
         return _self->__frontend_parse_stmtops_vptr->ps_static(_self);
     }
-    if (_self->__frontend_parse_stmtloop_vptr->loop_ahead(_self))     {
-        return _self->__frontend_parse_stmtloop_vptr->parse_loop(_self);
+    if (_self->slices.loop->__frontend_parse_stmtloop_vptr->loop_ahead(_self->slices.loop))     {
+        return _self->slices.loop->__frontend_parse_stmtloop_vptr->parse_loop(_self->slices.loop);
     }
-    if (_self->__frontend_parse_stmtloop_vptr->foreach_ahead(_self))     {
-        return _self->__frontend_parse_stmtloop_vptr->parse_foreach(_self);
+    if (_self->slices.loop->__frontend_parse_stmtloop_vptr->foreach_ahead(_self->slices.loop))     {
+        return _self->slices.loop->__frontend_parse_stmtloop_vptr->parse_foreach(_self->slices.loop);
     }
     if (_self->slices.switch_->__frontend_parse_stmtswitch_vptr->label_ahead(_self->slices.switch_))     {
         return _self->slices.switch_->__frontend_parse_stmtswitch_vptr->parse_named_label(_self->slices.switch_);
@@ -2108,8 +2107,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                     }
                 }
                 else                 {
-                    if (_self->__frontend_parse_stmtloop_vptr->range_init_ahead(_self))                     {
-                        e = _self->__frontend_parse_stmtloop_vptr->parse_range_init(_self, n, typebuf);
+                    if (_self->slices.loop->__frontend_parse_stmtloop_vptr->range_init_ahead(_self->slices.loop))                     {
+                        e = _self->slices.loop->__frontend_parse_stmtloop_vptr->parse_range_init(_self->slices.loop, n, typebuf);
                         if (e < 0)                         {
                             return (-1);
                         }

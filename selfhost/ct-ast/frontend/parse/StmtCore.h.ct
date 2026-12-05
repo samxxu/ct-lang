@@ -260,7 +260,8 @@ pub struct ct_StmtLoop {
        inner `foreach` inside an outer one is diagnosed (D27-10, mirroring
        D22-5): a hand-written `item` stays ordinary C shadowing and is silent. */
     int  foreach_depth;
-}
+} use StmtLoop;
+
 
 pub struct ct_StmtMatch {
     struct Stmt *e;
@@ -349,4 +350,4 @@ pub struct Stmt {
     int  ncont;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
-} use StmtOps, StmtDeferOps, StmtMatch, StmtLoop;
+} use StmtOps, StmtDeferOps, StmtMatch;
