@@ -33,6 +33,7 @@ FAMILIES = [
     ("ct_StmtControl", ["StmtControl"]),
     ("ct_StmtSwitch", ["StmtSwitch"]),
     ("ct_StmtLoop", ["StmtLoop"]),
+    ("ct_StmtMatch", ["StmtMatch"]),
 ]
 CHECK_STMT_CAP = False
 
