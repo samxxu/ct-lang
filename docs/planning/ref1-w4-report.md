@@ -22,7 +22,7 @@ W4（P3）共五片；本轮完成 R4-1 的**字段/可见性/入口**部分与 
 | R4-2 | `TBuilder`/`TModule` ≤15 字段 | **未开工**（`TBuilder` 基线已 14；`TModule` 仍 53） | — |
 | R4-3 | `Diag` 会话化、错误态可双实例 | **完成** | 红 `75ef035a3` / 绿 `9c4934253` |
 | R4-4 | 调用形/类型拼写落 `grammar` 3 类型 | **未开工** | — |
-| R4-5 | P3 证据与签收 | **本文件即报告草稿；签收未做** | 本提交 |
+| R4-5 | P3 证据与签收 | **本文件即报告草稿；签收未做** | 本文件 + `186a6d4e8` |
 
 ## 1 红证（T-7，先红后绿）
 
@@ -114,7 +114,7 @@ W4（P3）共五片；本轮完成 R4-1 的**字段/可见性/入口**部分与 
 | p88 度量 | `bash test/ast/p88_metrics.sh <新编译器>` | 9/9（发射 C 133,016 → 134,004） |
 | 分层 | `python3 tools/layering_check.py --check` | 绿 |
 | unit-name | `sh selfhost/unit-name-lint.sh --recursive --baseline tools/ref1-unit-name-baseline.tsv selfhost/ct-ast` | 绿（`Symbols.h.ct` 30 → 39，9 个记录同单元） |
-| 全量 | `bash selfhost/check-all.sh` | 见 §6（本轮以 `/tmp` 独立 TMPDIR 复跑） |
+| 全量 | `bash selfhost/check-all.sh`（`TMPDIR=/tmp/ref1w4tmp`） | **OK（10 硬门禁全绿）**，见 §8 |
 
 ## 6 注意事项（复跑口径）
 
@@ -134,3 +134,39 @@ W4（P3）共五片；本轮完成 R4-1 的**字段/可见性/入口**部分与 
 | 2 | `TModule` ≤15 字段 | 53 字段未拆 | R4-2a/R4-2b |
 | 3 | 调用形/类型拼写落 `grammar` | 未开工 | R4-4 |
 | 4 | R4-5 签收 | 本报告草稿；VERIFY/EDITOR 未签 | — |
+
+## 8 验证终态（2026-12-05，`TMPDIR=/tmp/ref1w4tmp`）
+
+R4-1 的 selftest 锚点随拆分更新（`186a6d4e8`）后，全量复跑通过：
+
+| 项 | 原始输出 |
+| --- | --- |
+| `check-all` | `check-all: OK (10 hard gates green)` |
+| 门禁 1 L0 | `summary: 165 passed, 0 failed` |
+| 门禁 7 pkg | `summary: 165 passed, 0 failed` |
+| 门禁 8 AST | `summary: 1845 passed, 0 failed, 6 skipped` |
+| 门禁 9 warnings | 绿（生成 C `-Wall -Wextra` 零警告） |
+| 门禁 10 semantics | 绿 |
+| 门禁 11 docs | `check-docs: OK (5377 relative links in 588 files, v1.3.1, 10 hard gates, …)` |
+| 门禁 12 goldens | 绿（4/4） |
+| 门禁 13 seed | `check-seed: OK (104 .c + 106 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| 门禁 14 security | `security probes: 10 PASS, 0 EXPECTED-FAIL` |
+| 门禁 15 `--lib` | 绿 |
+| sanitizer | `check-sanitizers: OK (711 checks, no sanitizer report)` |
+| REF-1 全套 | `test/ref1: 87 passed, 0 failed` |
+
+**提交链（`4e3232019` 之后，均不 push、不改版本、不打 tag）**：
+
+```console
+$ git log --oneline 4e3232019..HEAD
+186a6d4e8 fix(ref1): R4-1 sym_layout selftest 锚点随 Symbols 拆分更新
+ed51c8c3b docs(ref1): W4（P3）状态报告草稿（不签收）
+9c4934253 feat(diag): R4-3 `Diag` 会话化，错误态可双实例
+75ef035a3 test(ref1): R4-3 红
+cd89b906a feat(symbols): R4-1 `Symbols` 拆为 Scope + 9 表，记录不透明
+0e5272046 test(ref1): R4-1 红
+```
+
+红/绿父子关系：`0e5272046` → `cd89b906a`、`75ef035a3` → `9c4934253`；
+两条 `test(...) 红` 的 `baseline`（`4e3232019` / `cd89b906a`）均为对应实现提交的
+父提交。
