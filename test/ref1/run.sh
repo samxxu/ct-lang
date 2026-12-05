@@ -556,6 +556,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 pp_call pp_call_
     run "template_expand <=250 (tmpl_expand_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 template_expand tmpl_expand_
+    run "parse_foreach <=250 (pf_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_foreach pf_foreach_
 }
 
 section_r6cycle() {
