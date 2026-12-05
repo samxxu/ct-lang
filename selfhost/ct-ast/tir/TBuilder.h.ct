@@ -1822,6 +1822,82 @@ static int tb_stmt_match_arm(struct TBuilder *tb, int n)
     return sid;
 }
 
+static int tb_stmt_if(struct TBuilder *tb, int n)
+{
+    struct Arena *ar = tb->ctx.arena;
+    struct TModule *m = tb->m;
+    int sid;
+
+    sid = tmod_new_stmt(m, TS_IF, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
+    if (sid < 0) return -1;
+    tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
+    if ((*ast::arena_node(ar, n)).b >= 0) {
+        tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* then arm */
+        tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).b));
+    }
+    if ((*ast::arena_node(ar, n)).c >= 0) {
+        tir::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* else arm */
+        tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).c));
+    }
+    return sid;
+}
+
+static int tb_stmt_for(struct TBuilder *tb, int n)
+{
+    struct Arena *ar = tb->ctx.arena;
+    struct TModule *m = tb->m;
+    int sid, saved;
+    sid = tmod_new_stmt(m, TS_FOR, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
+    if (sid < 0) return -1;
+    saved = tb->scope;
+    if (tb_push_scope(tb, SC_FOR) < 0) return -1;
+    if ((*ast::arena_node(ar, n)).a >= 0) {
+        tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* init: always a stmt row */
+        if ((*ast::arena_node(ar, (*ast::arena_node(ar, n)).a)).kind == N_DECL
+            || (*ast::arena_node(ar, (*ast::arena_node(ar, n)).a)).kind == N_DECLS)
+            tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).a));
+        else {
+            int isid;
+            isid = tmod_new_stmt(m, TS_EXPR, tb->file, source::pos_new(tb_line(tb, (*ast::arena_node(ar, n)).a), tb_col(tb, (*ast::arena_node(ar, n)).a)), tb->scope);
+            if (isid < 0) return -1;
+            tmod_stmt_add_kid(m, isid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
+            tmod_stmt_add_kid(m, sid, isid);
+        }
+    }
+    if ((*ast::arena_node(ar, n)).b >= 0) {
+        tir::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* condition */
+        tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).b, 0));
+    }
+    if ((*ast::arena_node(ar, n)).c >= 0) {
+        tir::tmod_pools(m)->stmts[sid - 1].flags |= 4;   /* step */
+        tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).c, 0));
+    }
+    if ((*ast::arena_node(ar, n)).d >= 0) {
+        tir::tmod_pools(m)->stmts[sid - 1].flags |= 8;   /* body */
+        tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).d));
+    }
+    tb_pop_scope(tb);
+    tb->scope = saved;
+    return sid;
+    return sid;
+}
+
+static int tb_stmt_loop(struct TBuilder *tb, int n)
+{
+    struct Arena *ar = tb->ctx.arena;
+    struct TModule *m = tb->m;
+    int sid;
+
+    sid = tmod_new_stmt(m, TS_LOOP, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
+    if (sid < 0) return -1;
+    tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
+    if ((*ast::arena_node(ar, n)).b >= 0)
+        tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).b, 0));
+    if ((*ast::arena_node(ar, n)).d >= 0)
+        tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).d));
+    return sid;
+}
+
 static int tb_stmt(struct TBuilder *tb, int n)
 {
     struct Arena *ar;
@@ -1877,19 +1953,8 @@ static int tb_stmt(struct TBuilder *tb, int n)
             if ((*ast::arena_node(ar, n)).a >= 0)
                 tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).a, tb->ret_type));
             return sid;
-        case N_IF:
-            sid = tmod_new_stmt(m, TS_IF, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
-            if (sid < 0) return -1;
-            tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
-            if ((*ast::arena_node(ar, n)).b >= 0) {
-                tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* then arm */
-                tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).b));
-            }
-            if ((*ast::arena_node(ar, n)).c >= 0) {
-                tir::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* else arm */
-                tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).c));
-            }
-            return sid;
+                case N_IF:
+            return tb_stmt_if(tb, n);
         case N_WHILE:
             sid = tmod_new_stmt(m, TS_WHILE, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
             if (sid < 0) return -1;
@@ -1906,49 +1971,8 @@ static int tb_stmt(struct TBuilder *tb, int n)
                 tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).b));
             tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
             return sid;
-        case N_FOR: {
-            sid = tmod_new_stmt(m, TS_FOR, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
-            if (sid < 0) return -1;
-            saved = tb->scope;
-            if (tb_push_scope(tb, SC_FOR) < 0) return -1;
-            if ((*ast::arena_node(ar, n)).a >= 0) {
-                tir::tmod_pools(m)->stmts[sid - 1].flags |= 1;   /* init: always a stmt row */
-                if ((*ast::arena_node(ar, (*ast::arena_node(ar, n)).a)).kind == N_DECL
-                    || (*ast::arena_node(ar, (*ast::arena_node(ar, n)).a)).kind == N_DECLS)
-                    tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).a));
-                else {
-                    int isid;
-                    isid = tmod_new_stmt(m, TS_EXPR, tb->file, source::pos_new(tb_line(tb, (*ast::arena_node(ar, n)).a), tb_col(tb, (*ast::arena_node(ar, n)).a)), tb->scope);
-                    if (isid < 0) return -1;
-                    tmod_stmt_add_kid(m, isid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
-                    tmod_stmt_add_kid(m, sid, isid);
-                }
-            }
-            if ((*ast::arena_node(ar, n)).b >= 0) {
-                tir::tmod_pools(m)->stmts[sid - 1].flags |= 2;   /* condition */
-                tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).b, 0));
-            }
-            if ((*ast::arena_node(ar, n)).c >= 0) {
-                tir::tmod_pools(m)->stmts[sid - 1].flags |= 4;   /* step */
-                tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).c, 0));
-            }
-            if ((*ast::arena_node(ar, n)).d >= 0) {
-                tir::tmod_pools(m)->stmts[sid - 1].flags |= 8;   /* body */
-                tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).d));
-            }
-            tb_pop_scope(tb);
-            tb->scope = saved;
-            return sid;
-        }
-        case N_LOOP:
-            sid = tmod_new_stmt(m, TS_LOOP, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
-            if (sid < 0) return -1;
-            tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).a, 0));
-            if ((*ast::arena_node(ar, n)).b >= 0)
-                tmod_stmt_add_kid(m, sid, tb_expr(tb, (*ast::arena_node(ar, n)).b, 0));
-            if ((*ast::arena_node(ar, n)).d >= 0)
-                tmod_stmt_add_kid(m, sid, tb_stmt(tb, (*ast::arena_node(ar, n)).d));
-            return sid;
+                case N_FOR:
+            return tb_stmt_for(tb, n);
         case N_FOREACH: {
             int item_type;
             sid = tmod_new_stmt(m, TS_FOREACH, tb->file, source::pos_new(tb_line(tb, n), tb_col(tb, n)), tb->scope);
