@@ -421,8 +421,9 @@ pub int tc_expr_ctype_text(struct TypeCheck *self, int n, const char **out)
 
 /* Only an addressable operand may be boxed into a non-pointer interface: a
    struct-valued call is an rvalue, and `(void *)&mk()` is invalid C. */
-static int tc_mb_addr_ok(int nk)
+static int tc_mb_addr_ok(struct TypeCheck *self, int n)
 {
+    int nk = (*ast::arena_node(self->arena, n)).kind;
     match ((NodeKind){ .tag = nk }) {
         NodeKind.NK_VAR() => { return 1; }
         NodeKind.NK_MEMBER() => { return 1; }
@@ -787,7 +788,7 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
            operand may be boxed; a struct-valued call is an rvalue, and
            `(void *)&mk()` is invalid C. Reject it here instead of emitting C
            the backend cannot compile. */
-        if (!is_ptr && !tc_mb_addr_ok(nk))
+        if (!is_ptr && !tc_mb_addr_ok(self, n))
             return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         bnode = tc_new_node(self, N_BOX);
         if (bnode < 0) return -1;

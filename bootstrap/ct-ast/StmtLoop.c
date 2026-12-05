@@ -560,7 +560,6 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     const char * ex;
     const char * tr;
     const char * iname;
-    const char * enc;
     const char * p;
     const char * q;
     line = ct_lex_lex_tokline(_self->e->lex);
@@ -743,7 +742,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:693 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:692 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int sp;
@@ -822,7 +821,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:747 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:746 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct grammar_ct_StmtLoop *_self = self;
     long start;

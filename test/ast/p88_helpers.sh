@@ -40,7 +40,11 @@ def read(path):
 # functions `tc_*`; the shapes are unchanged.
 TARGETS = [
     ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_expr_ctype", 1),
-    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_maybe_box", 3),
+    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_maybe_box", 1),
+    # R6-fn: the two addressability/decay matches moved to `tc_mb_*` helpers
+    # (same three-match inventory, one match each).
+    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_mb_addr_ok", 1),
+    ("selfhost/ct-ast/semantics/TypeInfer.h.ct", "tc_mb_iface_array_ok", 1),
     ("selfhost/ct-ast/grammar/ExprTypes.h.ct", "ck_type_text", 1),
 ]
 

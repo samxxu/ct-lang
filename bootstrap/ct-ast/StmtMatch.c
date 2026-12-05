@@ -1289,7 +1289,6 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     int b;
     const char * tybuf = "";
     const char * subject = "";
-    char * subjbuf;
     char msg[3 * MAX_TEXT];
     struct symbols_Adt * adts;
     int nadts;
@@ -1540,7 +1539,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:2078 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:2077 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_expr_match_ahead(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     const char * p;
@@ -1619,7 +1618,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_expr_match_ahead(void *self
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:2128 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:2127 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int s;
@@ -1658,7 +1657,6 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self
     const char * rtype = "";
     const char * rkey = "";
     const char * ytype = "";
-    const char * ykey = "";
     struct symbols_Adt * adts;
     int nadts;
     line = ct_lex_lex_tokline(_self->e->lex);
@@ -1820,7 +1818,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self
             return (-1);
         }
         asg = (-1);
-        if (ct_pme_arm_asg(_self->e, pushed, body, yexpr, yline, ycol, ytype, ytyped, arm_line, arm_col, (&have_type), (&rtype), (&rkey), (&asg)) != 0)         {
+        if (ct_pme_arm_asg(_self->e, pushed, body, yexpr, yline, ycol, ytype, arm_line, arm_col, ytyped, (&have_type), (&rtype), (&rkey), (&asg)) != 0)         {
             return (-1);
         }
         arm = ct_grammar_ps_new_node(_self->e->sup, N_ARM);
@@ -2800,7 +2798,7 @@ static __attribute__((unused)) int ct_pm_arm_cover(struct grammar_Stmt * self, i
                     return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), msg, ct_semantics_mem_path(self->mem));
                 }
                 covered[v] = 1;
-                ncov++;
+                (*ncov)++;
             }
         }
         if (arm_catch)         {

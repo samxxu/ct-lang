@@ -988,7 +988,7 @@ static int pm_arm_cover(struct Stmt *self, int adt, int guarded, int arm_catch, 
                                                         msg, semantics::mem_path(self->mem));
                     }
                     covered[v] = 1;
-                    ncov++;
+                    (*ncov)++;
                 }
             }
             if (arm_catch) *seen_catch = 1;
@@ -1852,7 +1852,6 @@ impl StmtMatch for ct_StmtMatch {
         int a, b;
         const char *tybuf = "";
         const char *subject = "";
-        char *subjbuf;
         char msg[3 * MAX_TEXT];
         struct Adt *adts;
         int nadts;
@@ -2148,7 +2147,6 @@ impl StmtMatch for ct_StmtMatch {
         const char *rtype = "";
         const char *rkey = "";
         const char *ytype = "";
-        const char *ykey = "";
         struct Adt *adts;
         int nadts;
 
@@ -2283,8 +2281,8 @@ impl StmtMatch for ct_StmtMatch {
                               &ytyped, &block_form, &yline, &ycol, &ytype) != 0)
                 return -1;
             asg = -1;
-            if (pme_arm_asg(self->e, pushed, body, yexpr, yline, ycol, ytype, ytyped,
-                            arm_line, arm_col, &have_type, &rtype, &rkey, &asg) != 0)
+            if (pme_arm_asg(self->e, pushed, body, yexpr, yline, ycol, ytype,
+                            arm_line, arm_col, ytyped, &have_type, &rtype, &rkey, &asg) != 0)
                 return -1;
             arm = ps_new_node(self->e->sup, N_ARM);
             if (arm < 0) {

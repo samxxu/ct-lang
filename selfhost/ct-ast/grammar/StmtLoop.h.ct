@@ -468,7 +468,6 @@ impl StmtLoop for ct_StmtLoop {
         const char *ex;
         const char *tr;
         const char *iname;
-        const char *enc;
         const char *p;
         const char *q;
 
