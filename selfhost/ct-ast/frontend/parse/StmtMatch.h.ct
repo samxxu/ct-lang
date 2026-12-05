@@ -749,6 +749,169 @@ struct ct_StmtMatch *stmt_match_host(void)
     return &g_stmt_match;
 }
 
+/* R3-2: the `{ field: pat, .. }` struct pattern branch of pat_parse_atom.
+   The caller has already resolved the subject type and read the struct name. */
+static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const char *path,
+                              int kind, int si, const char *bname, int line, int col)
+{
+    char msgbuf[3 * MAX_TEXT];
+    int id, first, last;
+
+            struct StructDef *sd;
+            int seen_n, rest, any_refutable;
+            int *seen;
+
+            if (kind != PAT_K_STRUCT) {
+                int other;
+                other = frontend::sym::sym_adt_find_struct(self->e->sym, bname);
+                if (other < 0)
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "struct pattern names '%s', which is not a declared struct",
+                             bname);
+                else
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "struct pattern names '%s', but the subject is '%s'",
+                             bname, type);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+            }
+            sd = frontend::sym::sym_adt_struct_at(self->e->sym, si);
+            if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
+                /* an alias spelling (`typedef struct Point P`) is legal too */
+                const char *rr;
+                rr = frontend::sym::sym_type_resolve_text(self->e->sym, bname);
+                if (!rr) rr = bname;
+                if (strncmp(rr, "struct ", 7) == 0) rr += 7;
+                /* S8b D3: `rr` is already NUL-terminated (a pool text or the
+                   token), so the 512-byte copy bought nothing. */
+                if (strcmp(rr, sd->name) != 0) {
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "struct pattern names '%s', but the subject is '%s'",
+                             bname, type);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
+                                                    semantics::mem_path(self->e->mem));
+                }
+            }
+            self->e->sup->lex_next();
+            id = self->e->slices.match->pat_desc(PAT_STRUCT, sd->name, type, 0);
+            if (id < 0) return -1;
+            snprintf(msgbuf, sizeof msgbuf, "S%d{", si);
+            if (pat_sig_add(msgbuf)) return -1;
+            seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
+                                 sizeof(*seen));
+            if (!seen) return self->e->sup->fail("out of memory");
+            first = -1;
+            last = -1;
+            seen_n = 0;
+            rest = 0;
+            any_refutable = 0;
+            for (;;) {
+                int fi, child, wrap;
+                const char *fname;
+
+                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "..")) {
+                    self->e->sup->lex_next();
+                    rest = 1;
+                    break;
+                }
+                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "}")) break;
+                if (frontend::lex::lex_tok(self->e->lex) != T_ID) {
+                    free(seen);
+                    return self->e->sup->fail("expected a struct pattern field");
+                }
+                fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
+                                                     frontend::lex::lex_tokstr_len(self->e->lex));
+                if (!fname) { free(seen); return self->e->sup->fail("out of memory"); }
+                fi = -1;
+                {
+                    int q;
+                    for (q = 0; q < sd->nfields; q++)
+                        if (strcmp(sd->field_at(q)->name, fname) == 0) { fi = q; break; }
+                }
+                if (fi < 0) {
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "unknown field '%s' in a struct pattern for '%s'",
+                             fname, sd->name);
+                    free(seen);
+                    return tool::diag::ct_sem_error(
+                        runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
+                        semantics::mem_path(self->e->mem));
+                }
+                if (seen[fi]) {
+                    snprintf(msgbuf, sizeof msgbuf,
+                             "duplicate field '%s' in a struct pattern", fname);
+                    free(seen);
+                    return tool::diag::ct_sem_error(
+                        runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
+                        semantics::mem_path(self->e->mem));
+                }
+                seen[fi] = 1;
+                seen_n++;
+                self->e->sup->lex_next();
+                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ":")) {
+                    const char *fp;
+                    const char *sep;
+                    self->e->sup->lex_next();
+                    sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
+                    fp = tool::sh::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
+                    child = self->e->slices.match->pat_parse_one(sd->field_at(fi)->type, fp);
+                } else {
+                    const char *fp;
+                    const char *sep;
+                    sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
+                    fp = tool::sh::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
+                    child = self->e->slices.match->pat_desc(PAT_BINDER, fname, sd->field_at(fi)->type, 0);
+                    if (child >= 0 && pat_group_bind_add(fname, sd->field_at(fi)->type,
+                                                   runtime::text::ct_intern(fp)) == -2) {
+                        free(seen);
+                        snprintf(msgbuf, sizeof msgbuf,
+                                 "duplicate binding '%s' in a match arm", fname);
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
+                                                        semantics::mem_path(self->e->mem));
+                    }
+                    if (child >= 0) (*runtime::arena::arena_node(self->e->arena, child)).b = 1;
+                    if (pat_sig_add("*")) {
+                        free(seen);
+                        return -1;
+                    }
+                }
+                if (child < 0) { free(seen); return -1; }
+                wrap = self->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
+                if (wrap < 0) { free(seen); return -1; }
+                (*runtime::arena::arena_node(self->e->arena, wrap)).a = child;
+                (*runtime::arena::arena_node(self->e->arena, wrap)).b = (*runtime::arena::arena_node(self->e->arena, child)).b;
+                if (!(*runtime::arena::arena_node(self->e->arena, child)).b) any_refutable = 1;
+                snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
+                if (pat_sig_add(msgbuf)) {
+                    free(seen);
+                    return -1;
+                }
+                if (first < 0) first = wrap;
+                else (*runtime::arena::arena_node(self->e->arena, last)).next = wrap;
+                last = wrap;
+                if (self->e->sup->accept(",")) continue;
+                break;
+            }
+            if (self->e->sup->expect("}") != 0) { free(seen); return -1; }
+            if (!rest && seen_n != sd->nfields) {
+                int q;
+                for (q = 0; q < sd->nfields; q++)
+                    if (!seen[q]) break;
+                snprintf(msgbuf, sizeof msgbuf,
+                         "struct pattern for '%s' is missing field '%s' (name it or write '..')",
+                         sd->name, sd->field_at(q)->name);
+                free(seen);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+            }
+            free(seen);            /* A struct pattern is irrefutable when every field is constrained
+               by an irrefutable subpattern; `..` leaves the rest unconstrained
+               and is therefore still irrefutable. */
+            (*runtime::arena::arena_node(self->e->arena, id)).b = any_refutable ? 0 : 1;
+            (*runtime::arena::arena_node(self->e->arena, id)).a = first;
+            if (pat_sig_add("}")) return -1;
+            if (path[0] == 0) pat_root_set(PAT_STRUCT, -1);
+            return id;
+}
+
 impl StmtMatch for ct_StmtMatch {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
@@ -1234,160 +1397,7 @@ impl StmtMatch for ct_StmtMatch {
             return id;
         }
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")) {
-            /* a struct pattern */
-            struct StructDef *sd;
-            int seen_n, rest, any_refutable;
-            int *seen;
-
-            if (kind != PAT_K_STRUCT) {
-                int other;
-                other = frontend::sym::sym_adt_find_struct(self->e->sym, bname);
-                if (other < 0)
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "struct pattern names '%s', which is not a declared struct",
-                             bname);
-                else
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "struct pattern names '%s', but the subject is '%s'",
-                             bname, type);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
-            }
-            sd = frontend::sym::sym_adt_struct_at(self->e->sym, si);
-            if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
-                /* an alias spelling (`typedef struct Point P`) is legal too */
-                const char *rr;
-                rr = frontend::sym::sym_type_resolve_text(self->e->sym, bname);
-                if (!rr) rr = bname;
-                if (strncmp(rr, "struct ", 7) == 0) rr += 7;
-                /* S8b D3: `rr` is already NUL-terminated (a pool text or the
-                   token), so the 512-byte copy bought nothing. */
-                if (strcmp(rr, sd->name) != 0) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "struct pattern names '%s', but the subject is '%s'",
-                             bname, type);
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                    semantics::mem_path(self->e->mem));
-                }
-            }
-            self->e->sup->lex_next();
-            id = self->e->slices.match->pat_desc(PAT_STRUCT, sd->name, type, 0);
-            if (id < 0) return -1;
-            snprintf(msgbuf, sizeof msgbuf, "S%d{", si);
-            if (pat_sig_add(msgbuf)) return -1;
-            seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
-                                 sizeof(*seen));
-            if (!seen) return self->e->sup->fail("out of memory");
-            first = -1;
-            last = -1;
-            seen_n = 0;
-            rest = 0;
-            any_refutable = 0;
-            for (;;) {
-                int fi, child, wrap;
-                const char *fname;
-
-                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "..")) {
-                    self->e->sup->lex_next();
-                    rest = 1;
-                    break;
-                }
-                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "}")) break;
-                if (frontend::lex::lex_tok(self->e->lex) != T_ID) {
-                    free(seen);
-                    return self->e->sup->fail("expected a struct pattern field");
-                }
-                fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
-                                                     frontend::lex::lex_tokstr_len(self->e->lex));
-                if (!fname) { free(seen); return self->e->sup->fail("out of memory"); }
-                fi = -1;
-                {
-                    int q;
-                    for (q = 0; q < sd->nfields; q++)
-                        if (strcmp(sd->field_at(q)->name, fname) == 0) { fi = q; break; }
-                }
-                if (fi < 0) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "unknown field '%s' in a struct pattern for '%s'",
-                             fname, sd->name);
-                    free(seen);
-                    return tool::diag::ct_sem_error(
-                        runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                        semantics::mem_path(self->e->mem));
-                }
-                if (seen[fi]) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "duplicate field '%s' in a struct pattern", fname);
-                    free(seen);
-                    return tool::diag::ct_sem_error(
-                        runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                        semantics::mem_path(self->e->mem));
-                }
-                seen[fi] = 1;
-                seen_n++;
-                self->e->sup->lex_next();
-                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ":")) {
-                    const char *fp;
-                    const char *sep;
-                    self->e->sup->lex_next();
-                    sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
-                    fp = tool::sh::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
-                    child = self->e->slices.match->pat_parse_one(sd->field_at(fi)->type, fp);
-                } else {
-                    const char *fp;
-                    const char *sep;
-                    sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
-                    fp = tool::sh::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
-                    child = self->e->slices.match->pat_desc(PAT_BINDER, fname, sd->field_at(fi)->type, 0);
-                    if (child >= 0 && pat_group_bind_add(fname, sd->field_at(fi)->type,
-                                                   runtime::text::ct_intern(fp)) == -2) {
-                        free(seen);
-                        snprintf(msgbuf, sizeof msgbuf,
-                                 "duplicate binding '%s' in a match arm", fname);
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                        semantics::mem_path(self->e->mem));
-                    }
-                    if (child >= 0) (*runtime::arena::arena_node(self->e->arena, child)).b = 1;
-                    if (pat_sig_add("*")) {
-                        free(seen);
-                        return -1;
-                    }
-                }
-                if (child < 0) { free(seen); return -1; }
-                wrap = self->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
-                if (wrap < 0) { free(seen); return -1; }
-                (*runtime::arena::arena_node(self->e->arena, wrap)).a = child;
-                (*runtime::arena::arena_node(self->e->arena, wrap)).b = (*runtime::arena::arena_node(self->e->arena, child)).b;
-                if (!(*runtime::arena::arena_node(self->e->arena, child)).b) any_refutable = 1;
-                snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
-                if (pat_sig_add(msgbuf)) {
-                    free(seen);
-                    return -1;
-                }
-                if (first < 0) first = wrap;
-                else (*runtime::arena::arena_node(self->e->arena, last)).next = wrap;
-                last = wrap;
-                if (self->e->sup->accept(",")) continue;
-                break;
-            }
-            if (self->e->sup->expect("}") != 0) { free(seen); return -1; }
-            if (!rest && seen_n != sd->nfields) {
-                int q;
-                for (q = 0; q < sd->nfields; q++)
-                    if (!seen[q]) break;
-                snprintf(msgbuf, sizeof msgbuf,
-                         "struct pattern for '%s' is missing field '%s' (name it or write '..')",
-                         sd->name, sd->field_at(q)->name);
-                free(seen);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
-            }
-            free(seen);            /* A struct pattern is irrefutable when every field is constrained
-               by an irrefutable subpattern; `..` leaves the rest unconstrained
-               and is therefore still irrefutable. */
-            (*runtime::arena::arena_node(self->e->arena, id)).b = any_refutable ? 0 : 1;
-            (*runtime::arena::arena_node(self->e->arena, id)).a = first;
-            if (pat_sig_add("}")) return -1;
-            if (path[0] == 0) pat_root_set(PAT_STRUCT, -1);
-            return id;
+            return ppa_struct_pattern(self, type, path, kind, si, bname, line, col);
         }
         /* a binder */
         if (kind == PAT_K_ADT || kind == PAT_K_STRUCT) {

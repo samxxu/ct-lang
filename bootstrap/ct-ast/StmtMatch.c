@@ -408,9 +408,10 @@ static __attribute__((unused)) int ct_pat_group_catch(int);
 static __attribute__((unused)) int ct_pat_arm_finish(int *);
 static __attribute__((unused)) int ct_pat_char_value(const char *, int);
 struct frontend_parse_ct_StmtMatch * ct_frontend_parse_stmt_match_host(void);
+static __attribute__((unused)) int ct_ppa_struct_pattern(struct frontend_parse_ct_StmtMatch *, const char *, const char *, int, int, const char *, int, int);
 static struct frontend_parse_PatCtx frontend_parse_g_pat;
 static struct frontend_parse_ct_StmtMatch frontend_parse_g_stmt_match = { .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_vtable };
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:747 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:910 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     (void)_self;
@@ -442,7 +443,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_begin(voi
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:779 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:942 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     char * buf;
@@ -579,7 +580,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_classify(
     return result;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:858 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1021 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     int id;
@@ -599,7 +600,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_desc(void
     return id;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:880 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1043 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     struct frontend_parse_PatGroup * base;
@@ -655,7 +656,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_one
     return rc;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:931 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1094 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     int line;
@@ -985,183 +986,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_ato
         return id;
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "{")))     {
-        struct frontend_sym_StructDef * sd;
-        int seen_n;
-        int rest;
-        int any_refutable;
-        int * seen;
-        if (kind != PAT_K_STRUCT)         {
-            int other;
-            other = ct_frontend_sym_sym_adt_find_struct(_self->e->sym, bname);
-            if (other < 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', which is not a declared struct", bname);
-            }
-            else             {
-                snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
-            }
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(_self->e->mem));
-        }
-        sd = ct_frontend_sym_sym_adt_struct_at(_self->e->sym, si);
-        if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, frontend_parse_g_pat.cbase) != 0)))         {
-            const char * rr;
-            rr = ct_frontend_sym_sym_type_resolve_text(_self->e->sym, bname);
-            if ((!rr))             {
-                rr = bname;
-            }
-            if (strncmp(rr, "struct ", 7) == 0)             {
-                rr += 7;
-            }
-            if (strcmp(rr, sd->name) != 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(_self->e->mem));
-            }
-        }
-        _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-        id = _self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_desc(_self->e->slices.match, PAT_STRUCT, sd->name, type, 0);
-        if (id < 0)         {
-            return (-1);
-        }
-        snprintf(msgbuf, sizeof(msgbuf), "S%d{", si);
-        if (ct_pat_sig_add(msgbuf))         {
-            return (-1);
-        }
-        seen = (int *)(calloc((size_t)(((sd->nfields > 0) ? sd->nfields : 1)), sizeof((*seen))));
-        if ((!seen))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-        }
-        first = (-1);
-        last = (-1);
-        seen_n = 0;
-        rest = 0;
-        any_refutable = 0;
-        for (; ; )         {
-            int fi;
-            int child;
-            int wrap;
-            const char * fname;
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "..")))             {
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                rest = 1;
-                break;
-            }
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "}")))             {
-                break;
-            }
-            if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)             {
-                free(seen);
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected a struct pattern field");
-            }
-            fname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->e->lex), ct_frontend_lex_lex_tokstr_len(_self->e->lex));
-            if ((!fname))             {
-                free(seen);
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-            }
-            fi = (-1);
-            {
-                int q;
-                for (q = 0; q < sd->nfields; q++)                 {
-                    if (strcmp(ct_frontend_sym_StructDef_field_at(sd, q)->name, fname) == 0)                     {
-                        fi = q;
-                        break;
-                    }
-                }
-            }
-            if (fi < 0)             {
-                snprintf(msgbuf, sizeof(msgbuf), "unknown field '%s' in a struct pattern for '%s'", fname, sd->name);
-                free(seen);
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), msgbuf, ct_semantics_mem_path(_self->e->mem));
-            }
-            if (seen[fi])             {
-                snprintf(msgbuf, sizeof(msgbuf), "duplicate field '%s' in a struct pattern", fname);
-                free(seen);
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), msgbuf, ct_semantics_mem_path(_self->e->mem));
-            }
-            seen[fi] = 1;
-            seen_n++;
-            _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ":")))             {
-                const char * fp;
-                const char * sep;
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                sep = ((path[0] == 0) ? (frontend_parse_g_pat.is_ptr ? "->" : ".") : ".");
-                fp = ct_tool_sh_ct_scratch_fmt("%s%s%s", path, sep, ct_frontend_sym_StructDef_field_at(sd, fi)->name);
-                child = _self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_parse_one(_self->e->slices.match, ct_frontend_sym_StructDef_field_at(sd, fi)->type, fp);
-            }
-            else             {
-                const char * fp;
-                const char * sep;
-                sep = ((path[0] == 0) ? (frontend_parse_g_pat.is_ptr ? "->" : ".") : ".");
-                fp = ct_tool_sh_ct_scratch_fmt("%s%s%s", path, sep, ct_frontend_sym_StructDef_field_at(sd, fi)->name);
-                child = _self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_desc(_self->e->slices.match, PAT_BINDER, fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, 0);
-                if (((child >= 0) && (ct_pat_group_bind_add(fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, ct_runtime_text_ct_intern(fp)) == (-2))))                 {
-                    free(seen);
-                    snprintf(msgbuf, sizeof(msgbuf), "duplicate binding '%s' in a match arm", fname);
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(_self->e->mem));
-                }
-                if (child >= 0)                 {
-                    (*ct_runtime_arena_arena_node(_self->e->arena, child)).b = 1;
-                }
-                if (ct_pat_sig_add("*"))                 {
-                    free(seen);
-                    return (-1);
-                }
-            }
-            if (child < 0)             {
-                free(seen);
-                return (-1);
-            }
-            wrap = _self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_desc(_self->e->slices.match, PAT_FIELD, fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, fi);
-            if (wrap < 0)             {
-                free(seen);
-                return (-1);
-            }
-            (*ct_runtime_arena_arena_node(_self->e->arena, wrap)).a = child;
-            (*ct_runtime_arena_arena_node(_self->e->arena, wrap)).b = (*ct_runtime_arena_arena_node(_self->e->arena, child)).b;
-            if ((!(*ct_runtime_arena_arena_node(_self->e->arena, child)).b))             {
-                any_refutable = 1;
-            }
-            snprintf(msgbuf, sizeof(msgbuf), "%d:", fi);
-            if (ct_pat_sig_add(msgbuf))             {
-                free(seen);
-                return (-1);
-            }
-            if (first < 0)             {
-                first = wrap;
-            }
-            else             {
-                (*ct_runtime_arena_arena_node(_self->e->arena, last)).next = wrap;
-            }
-            last = wrap;
-            if (_self->e->sup->__frontend_parse_supportops_vptr->accept(_self->e->sup, ","))             {
-                continue;
-            }
-            break;
-        }
-        if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, "}") != 0)         {
-            free(seen);
-            return (-1);
-        }
-        if (((!rest) && (seen_n != sd->nfields)))         {
-            int q;
-            for (q = 0; q < sd->nfields; q++)             {
-                if ((!seen[q]))                 {
-                    break;
-                }
-            }
-            snprintf(msgbuf, sizeof(msgbuf), "struct pattern for '%s' is missing field '%s' (name it or write '..')", sd->name, ct_frontend_sym_StructDef_field_at(sd, q)->name);
-            free(seen);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(_self->e->mem));
-        }
-        free(seen);
-        (*ct_runtime_arena_arena_node(_self->e->arena, id)).b = (any_refutable ? 0 : 1);
-        (*ct_runtime_arena_arena_node(_self->e->arena, id)).a = first;
-        if (ct_pat_sig_add("}"))         {
-            return (-1);
-        }
-        if (path[0] == 0)         {
-            ct_pat_root_set(PAT_STRUCT, (-1));
-        }
-        return id;
+        return ct_ppa_struct_pattern(_self, type, path, kind, si, bname, line, col);
     }
     if (((kind == PAT_K_ADT) || (kind == PAT_K_STRUCT)))     {
     }
@@ -1196,7 +1021,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_ato
     return id;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1410 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1420 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_top(void *self) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     int rc;
@@ -1234,7 +1059,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_parse_top
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1445 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1455 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_commit(void *self) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     int i;
@@ -1296,7 +1121,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_pat_commit(vo
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1495 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1505 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_match_ahead(void *self) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     const char * p;
@@ -1375,7 +1200,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_match_ahead(v
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1545 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1555 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_parse_match(void *self) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     int s;
@@ -1742,7 +1567,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_parse_match(v
     return s;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1847 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1857 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_expr_match_ahead(void *self) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     const char * p;
@@ -1821,7 +1646,7 @@ static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_expr_match_ah
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1897 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1907 */
 static int ct_frontend_parse_ct_StmtMatch_frontend_parse_StmtMatch_parse_match_expr(void *self) {
     struct frontend_parse_ct_StmtMatch *_self = self;
     int s;
@@ -2912,4 +2737,188 @@ static __attribute__((unused)) int ct_pat_int_base(const char * b) {
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:741 */
 struct frontend_parse_ct_StmtMatch * ct_frontend_parse_stmt_match_host(void) {
     return (&frontend_parse_g_stmt_match);
+}
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:748 */
+static __attribute__((unused)) int ct_ppa_struct_pattern(struct frontend_parse_ct_StmtMatch * self, const char * type, const char * path, int kind, int si, const char * bname, int line, int col) {
+    char msgbuf[3 * MAX_TEXT];
+    int id;
+    int first;
+    int last;
+    struct frontend_sym_StructDef * sd;
+    int seen_n;
+    int rest;
+    int any_refutable;
+    int * seen;
+    if (kind != PAT_K_STRUCT)     {
+        int other;
+        other = ct_frontend_sym_sym_adt_find_struct(self->e->sym, bname);
+        if (other < 0)         {
+            snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', which is not a declared struct", bname);
+        }
+        else         {
+            snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
+        }
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(self->e->mem));
+    }
+    sd = ct_frontend_sym_sym_adt_struct_at(self->e->sym, si);
+    if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, frontend_parse_g_pat.cbase) != 0)))     {
+        const char * rr;
+        rr = ct_frontend_sym_sym_type_resolve_text(self->e->sym, bname);
+        if ((!rr))         {
+            rr = bname;
+        }
+        if (strncmp(rr, "struct ", 7) == 0)         {
+            rr += 7;
+        }
+        if (strcmp(rr, sd->name) != 0)         {
+            snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', but the subject is '%s'", bname, type);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(self->e->mem));
+        }
+    }
+    self->e->sup->__frontend_parse_supportops_vptr->lex_next(self->e->sup);
+    id = self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_desc(self->e->slices.match, PAT_STRUCT, sd->name, type, 0);
+    if (id < 0)     {
+        return (-1);
+    }
+    snprintf(msgbuf, sizeof(msgbuf), "S%d{", si);
+    if (ct_pat_sig_add(msgbuf))     {
+        return (-1);
+    }
+    seen = (int *)(calloc((size_t)(((sd->nfields > 0) ? sd->nfields : 1)), sizeof((*seen))));
+    if ((!seen))     {
+        return self->e->sup->__frontend_parse_supportops_vptr->fail(self->e->sup, "out of memory");
+    }
+    first = (-1);
+    last = (-1);
+    seen_n = 0;
+    rest = 0;
+    any_refutable = 0;
+    for (; ; )     {
+        int fi;
+        int child;
+        int wrap;
+        const char * fname;
+        if (((ct_frontend_lex_lex_tok(self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->e->lex, "..")))         {
+            self->e->sup->__frontend_parse_supportops_vptr->lex_next(self->e->sup);
+            rest = 1;
+            break;
+        }
+        if (((ct_frontend_lex_lex_tok(self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->e->lex, "}")))         {
+            break;
+        }
+        if (ct_frontend_lex_lex_tok(self->e->lex) != T_ID)         {
+            free(seen);
+            return self->e->sup->__frontend_parse_supportops_vptr->fail(self->e->sup, "expected a struct pattern field");
+        }
+        fname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(self->e->lex), ct_frontend_lex_lex_tokstr_len(self->e->lex));
+        if ((!fname))         {
+            free(seen);
+            return self->e->sup->__frontend_parse_supportops_vptr->fail(self->e->sup, "out of memory");
+        }
+        fi = (-1);
+        {
+            int q;
+            for (q = 0; q < sd->nfields; q++)             {
+                if (strcmp(ct_frontend_sym_StructDef_field_at(sd, q)->name, fname) == 0)                 {
+                    fi = q;
+                    break;
+                }
+            }
+        }
+        if (fi < 0)         {
+            snprintf(msgbuf, sizeof(msgbuf), "unknown field '%s' in a struct pattern for '%s'", fname, sd->name);
+            free(seen);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->e->lex), ((ct_frontend_lex_lex_tokstart(self->e->lex) - ct_frontend_lex_lex_lstart(self->e->lex)) + 1)), msgbuf, ct_semantics_mem_path(self->e->mem));
+        }
+        if (seen[fi])         {
+            snprintf(msgbuf, sizeof(msgbuf), "duplicate field '%s' in a struct pattern", fname);
+            free(seen);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->e->lex), ((ct_frontend_lex_lex_tokstart(self->e->lex) - ct_frontend_lex_lex_lstart(self->e->lex)) + 1)), msgbuf, ct_semantics_mem_path(self->e->mem));
+        }
+        seen[fi] = 1;
+        seen_n++;
+        self->e->sup->__frontend_parse_supportops_vptr->lex_next(self->e->sup);
+        if (((ct_frontend_lex_lex_tok(self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->e->lex, ":")))         {
+            const char * fp;
+            const char * sep;
+            self->e->sup->__frontend_parse_supportops_vptr->lex_next(self->e->sup);
+            sep = ((path[0] == 0) ? (frontend_parse_g_pat.is_ptr ? "->" : ".") : ".");
+            fp = ct_tool_sh_ct_scratch_fmt("%s%s%s", path, sep, ct_frontend_sym_StructDef_field_at(sd, fi)->name);
+            child = self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_parse_one(self->e->slices.match, ct_frontend_sym_StructDef_field_at(sd, fi)->type, fp);
+        }
+        else         {
+            const char * fp;
+            const char * sep;
+            sep = ((path[0] == 0) ? (frontend_parse_g_pat.is_ptr ? "->" : ".") : ".");
+            fp = ct_tool_sh_ct_scratch_fmt("%s%s%s", path, sep, ct_frontend_sym_StructDef_field_at(sd, fi)->name);
+            child = self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_desc(self->e->slices.match, PAT_BINDER, fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, 0);
+            if (((child >= 0) && (ct_pat_group_bind_add(fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, ct_runtime_text_ct_intern(fp)) == (-2))))             {
+                free(seen);
+                snprintf(msgbuf, sizeof(msgbuf), "duplicate binding '%s' in a match arm", fname);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(self->e->mem));
+            }
+            if (child >= 0)             {
+                (*ct_runtime_arena_arena_node(self->e->arena, child)).b = 1;
+            }
+            if (ct_pat_sig_add("*"))             {
+                free(seen);
+                return (-1);
+            }
+        }
+        if (child < 0)         {
+            free(seen);
+            return (-1);
+        }
+        wrap = self->e->slices.match->__frontend_parse_stmtmatch_vptr->pat_desc(self->e->slices.match, PAT_FIELD, fname, ct_frontend_sym_StructDef_field_at(sd, fi)->type, fi);
+        if (wrap < 0)         {
+            free(seen);
+            return (-1);
+        }
+        (*ct_runtime_arena_arena_node(self->e->arena, wrap)).a = child;
+        (*ct_runtime_arena_arena_node(self->e->arena, wrap)).b = (*ct_runtime_arena_arena_node(self->e->arena, child)).b;
+        if ((!(*ct_runtime_arena_arena_node(self->e->arena, child)).b))         {
+            any_refutable = 1;
+        }
+        snprintf(msgbuf, sizeof(msgbuf), "%d:", fi);
+        if (ct_pat_sig_add(msgbuf))         {
+            free(seen);
+            return (-1);
+        }
+        if (first < 0)         {
+            first = wrap;
+        }
+        else         {
+            (*ct_runtime_arena_arena_node(self->e->arena, last)).next = wrap;
+        }
+        last = wrap;
+        if (self->e->sup->__frontend_parse_supportops_vptr->accept(self->e->sup, ","))         {
+            continue;
+        }
+        break;
+    }
+    if (self->e->sup->__frontend_parse_supportops_vptr->expect(self->e->sup, "}") != 0)     {
+        free(seen);
+        return (-1);
+    }
+    if (((!rest) && (seen_n != sd->nfields)))     {
+        int q;
+        for (q = 0; q < sd->nfields; q++)         {
+            if ((!seen[q]))             {
+                break;
+            }
+        }
+        snprintf(msgbuf, sizeof(msgbuf), "struct pattern for '%s' is missing field '%s' (name it or write '..')", sd->name, ct_frontend_sym_StructDef_field_at(sd, q)->name);
+        free(seen);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), msgbuf, ct_semantics_mem_path(self->e->mem));
+    }
+    free(seen);
+    (*ct_runtime_arena_arena_node(self->e->arena, id)).b = (any_refutable ? 0 : 1);
+    (*ct_runtime_arena_arena_node(self->e->arena, id)).a = first;
+    if (ct_pat_sig_add("}"))     {
+        return (-1);
+    }
+    if (path[0] == 0)     {
+        ct_pat_root_set(PAT_STRUCT, (-1));
+    }
+    return id;
 }
