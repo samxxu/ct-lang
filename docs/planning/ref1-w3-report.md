@@ -159,17 +159,20 @@ W3 **部分交付**，按片停：
 
 | 门禁 | 结果 |
 | --- | --- |
-| check-all（10 道） | {{CHECK_ALL}} |
-| check-ast | {{CHECK_AST}} |
+| check-all（10 道） | **OK（10 hard gates green，`72a4b60ed` 复跑）** |
+| check-ast | `1845 passed, 0 failed, 6 skipped` |
 | seed | `OK (102 .c + 104 .h, 两轮逐字节, 手改负例红)` |
 | goldens | `4/4` |
 | pkg | `165 passed, 0 failed`（check-all 内） |
 | security | `10 PASS`（check-all 内） |
-| sanitizer | {{SANITIZER}} |
+| sanitizer | `OK (711 checks, no sanitizer report)` |
 | REF-1 | `69 passed, 0 failed` |
 | J-7 | `3 passed, 0 failed` |
 | 文档 / 治理 | docs OK；`g0` / `g8` 绿（check-all 前置） |
 | 附加 | `layering_check` 绿（26 单元 / 预算 26）；`dogfood_metrics` OK；`p88_metrics` 9/9 |
+
+所有门禁在 `72a4b60ed`（报告稿提交）上复跑；本报告补数是 docs-only
+提交，只改本文，`test/docs/check-docs.py` 复跑仍绿。
 
 > **TMPDIR 注意**：`sh130` 与 `p88_metrics` 的路径/行数钉子要求 TMPDIR 在仓库外
 > （本报告用 `/tmp/dev-ref1w3b`）。把 TMPDIR 设到仓库内会让发射 C 带相对路径、
@@ -217,4 +220,5 @@ W3 **部分交付**，按片停：
 | R3-3 字段红 / 绿 | `02575451d` / `21d736254` |
 | R3-3 末族红 / 绿 | `497132658` / `7e2b903cf` |
 | R3-4 红 / 绿 | `c2653b8e2` / `9265e8745` |
-| HEAD（本报告前） | `9265e8745` |
+| 代码 HEAD（报告前） | `9265e8745` |
+| 门禁复跑提交（报告稿） | `72a4b60ed`（check-all 10 绿） |
