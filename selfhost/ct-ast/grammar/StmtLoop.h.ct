@@ -247,6 +247,49 @@ struct ct_StmtLoop *stmt_loop_host(void)
     return &g_stmt_loop;
 }
 
+/* Phase 29/31: a container loop's element rule. `aux` 1 = Vec, 2 = Map; a
+   container element would be a second owner of the same buffer, and an
+   interface value would lose its vptr on the copy. A Map's item type is its
+   matching `MapEntry` instance, registered here so the C spelling exists even
+   when the user never wrote `MapEntry<...>` themselves. */
+static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
+                                     int line, int col, const char **elem_out)
+{
+    int nargs, nd, kk;
+    const char *enc;
+    struct StructInst *ins = symbols::ct_insts(&nargs);
+
+    for (kk = 0; kk < (aux == 1 ? 1 : 2); kk++) {
+        /* Judged by the instance tag the argument resolved to, not by the
+           source spelling: since S20b a nested argument is carried as its C
+           tag (`struct MapEntry_char_p_int`), so a `ct_inst_split` on `carg`
+           would never match. D31-4 unfroze interface and container elements,
+           not the entry type, so this branch stays. */
+        const char *tag = ins[inst].ctype[kk];
+        int mt = -1;
+        if (strncmp(tag, "struct ", 7) == 0 && strchr(tag, '*') == 0) {
+            tag += 7;
+            mt = symbols::ct_inst_find(tag);
+        }
+        if (mt >= 0
+            && strcmp(symbols::ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
+            return diag::ct_sem_error(source::pos_new(line, col),
+                source::ct_scratch_fmt(
+                     "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
+                     ins[inst].ctype[kk]), semantics::mem_path(self->mem));
+        }
+    }
+    if (aux == 2) {
+        if (self->ex->slices.instantiate->inst_make("MapEntry", 2,
+                                ins[inst].carg, ins[inst].ctype,
+                                &enc, 0, source::pos_new(0, 0)) != 0)
+            return -1;
+        *elem_out = source::ct_internf("struct %s", enc);
+        if (!*elem_out) return ps_fail(self->sup, "out of memory");
+    }
+    return 0;
+}
+
 impl StmtLoop for ct_StmtLoop {
     /* Is the current token `loop` immediately followed by `(`? */
     int loop_ahead(void)
@@ -488,45 +531,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         if (aux == 1 || aux == 2) {
-            /* L29-15: a container element would be a second owner of the same
-               buffer, and an interface value would lose its vptr on the copy.
-               Both are the same "the element cannot be copied by value" rule. */
-            int kk;
-            {
-                struct StructInst *ins = symbols::ct_insts(&nargs);
-                for (kk = 0; kk < (aux == 1 ? 1 : 2); kk++) {
-                    /* Judged by the instance tag the argument resolved to, not
-                       by the source spelling: since S20b a nested argument is
-                       carried as its C tag (`struct MapEntry_char_p_int`), so a
-                       `ct_inst_split` on `carg` would never match. D31-4
-                       unfroze interface and container elements, not the entry
-                       type, so this branch stays. */
-                    const char *tag = ins[inst].ctype[kk];
-                    int mt = -1;
-                    if (strncmp(tag, "struct ", 7) == 0 && strchr(tag, '*') == 0) {
-                        tag += 7;
-                        mt = symbols::ct_inst_find(tag);
-                    }
-                    if (mt >= 0
-                        && strcmp(symbols::ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
-                        return diag::ct_sem_error(source::pos_new(line, col),
-                            source::ct_scratch_fmt(
-                                 "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
-                                 ins[inst].ctype[kk]), semantics::mem_path(self->e->mem));
-                    }
-                }
-                if (aux == 2) {
-                    /* The item type is the matching `MapEntry` instance; its
-                       layout is registered here so the C spelling exists even
-                       when the user never wrote `MapEntry<...>` themselves. */
-                    if (self->e->ex->slices.instantiate->inst_make("MapEntry", 2,
-                                            ins[inst].carg, ins[inst].ctype,
-                                            &enc, 0, source::pos_new(0, 0)) != 0)
-                        return -1;
-                    elem = source::ct_internf("struct %s", enc);
-                    if (!elem) return ps_fail(self->e->sup, "out of memory");
-                }
-            }
+            if (pf_foreach_container_elem(self->e, aux, inst, line, col, &elem) != 0) return -1;
         }
         if (aux == 0) {
         /* `int a[]` as a parameter is `int *a` in C; `sizeof` would answer the
