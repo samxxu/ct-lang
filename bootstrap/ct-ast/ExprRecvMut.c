@@ -44,7 +44,6 @@
 #define B_SHR 18
 #define B_SUB 2
 #define B_XOR 14
-#define MAX_TEXT 160
 #define N_ADDR 27
 #define N_ARROW 25
 #define N_ASSIGN 13

@@ -83,7 +83,9 @@ fi
 python3 - "$expr" "$tmp/mutated.h.ct" <<'PY'
 import sys
 src = open(sys.argv[1], encoding="utf-8").read()
-needle = "        if (k == N_VAR) return ctype_var(self, n, array_depth, depth);\n"
+# R3-1 moved the dispatch onto `ct_ExprStaticType`: the host receiver is
+# `self` and the shared `Expr` object is one hop away through `self->e`.
+needle = "        if (k == N_VAR) return ctype_var(self->e, n, array_depth, depth);\n"
 if needle not in src:
     print("the mutation target is missing", file=sys.stderr)
     sys.exit(2)
