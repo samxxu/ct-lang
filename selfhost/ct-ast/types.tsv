@@ -138,6 +138,9 @@ tir	TExprKind	row
 tir	TGraph	row
 tir	TModule	row
 tir	TModuleTypes	row
+tir	TirAdt	row
+tir	TirBody	row
+tir	TirPools	row
 tir	TirFiles	row
 tir	TirStats	row
 tir	TStmtKind	row

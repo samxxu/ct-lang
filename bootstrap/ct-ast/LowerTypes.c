@@ -201,6 +201,9 @@ struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
 struct backend_tir_TirStats;
 struct backend_tir_TirFiles;
+struct backend_tir_TirPools;
+struct backend_tir_TirBody;
+struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -391,17 +394,17 @@ static __attribute__((unused)) int ct_lw_own_type_index(const char * b, int n) {
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:163 */
 int ct_backend_lir_lw_scope_kind(struct backend_lir_LowerSession * w, int scope) {
-    if (((scope <= 0) || (scope > w->m->nscopes)))     {
+    if (((scope <= 0) || (scope > ct_backend_tir_tmod_body(w->m)->nscopes)))     {
         return 0;
     }
-    return w->m->scopes[(scope - 1)].kind;
+    return ct_backend_tir_tmod_body(w->m)->scopes[(scope - 1)].kind;
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:168 */
 int ct_backend_lir_lw_scope_parent(struct backend_lir_LowerSession * w, int scope) {
-    if (((scope <= 0) || (scope > w->m->nscopes)))     {
+    if (((scope <= 0) || (scope > ct_backend_tir_tmod_body(w->m)->nscopes)))     {
         return 0;
     }
-    return w->m->scopes[(scope - 1)].parent;
+    return ct_backend_tir_tmod_body(w->m)->scopes[(scope - 1)].parent;
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:173 */
 void ct_backend_lir_lw_abort(struct backend_lir_LowerSession * w, const char * why) {
@@ -442,7 +445,7 @@ struct backend_tir_ct_tstruct * ct_backend_lir_lw_struct_row(struct backend_lir_
     if (id <= 0)     {
         return 0;
     }
-    return (&w->m->structs[(id - 1)]);
+    return (&ct_backend_tir_tmod_adt(w->m)->structs[(id - 1)]);
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:204 */
 int ct_backend_lir_lw_vptr_items(struct backend_lir_LowerSession * w, const char * tag, const char * prefix, char * buf, int cap, int * used, int depth) {
@@ -686,7 +689,7 @@ struct backend_tir_ct_tadt * ct_backend_lir_lw_adt_row(struct backend_lir_LowerS
     if (id <= 0)     {
         return 0;
     }
-    return (&w->m->adts[(id - 1)]);
+    return (&ct_backend_tir_tmod_adt(w->m)->adts[(id - 1)]);
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:371 */
 int ct_backend_lir_lw_type_needs_init(struct backend_lir_LowerSession * w, int tir_type) {
@@ -761,21 +764,21 @@ int ct_backend_lir_lw_decl_param_ref(struct backend_lir_LowerSession * w, int de
     struct backend_tir_ct_tscope * sc;
     int i;
     int n = 0;
-    if (((decl <= 0) || (decl > w->m->ndecls)))     {
+    if (((decl <= 0) || (decl > ct_backend_tir_tmod_pools(w->m)->ndecls)))     {
         return 0;
     }
-    d = (&w->m->decls[(decl - 1)]);
-    if (((d->scope <= 0) || (d->scope > w->m->nscopes)))     {
+    d = (&ct_backend_tir_tmod_pools(w->m)->decls[(decl - 1)]);
+    if (((d->scope <= 0) || (d->scope > ct_backend_tir_tmod_body(w->m)->nscopes)))     {
         return 0;
     }
-    sc = (&w->m->scopes[(d->scope - 1)]);
+    sc = (&ct_backend_tir_tmod_body(w->m)->scopes[(d->scope - 1)]);
     for (i = 0; i < sc->nvars; i++)     {
         struct backend_tir_ct_tvar * v;
         int vi = sc->vars[i];
-        if (((vi <= 0) || (vi > w->m->nvars)))         {
+        if (((vi <= 0) || (vi > ct_backend_tir_tmod_body(w->m)->nvars)))         {
             continue;
         }
-        v = (&w->m->vars[(vi - 1)]);
+        v = (&ct_backend_tir_tmod_body(w->m)->vars[(vi - 1)]);
         if ((!v->is_param))         {
             continue;
         }
@@ -888,8 +891,8 @@ int ct_backend_lir_lw_name_is_ref(struct backend_lir_LowerSession * w, const cha
     if (((!name) || (!name[0])))     {
         return 0;
     }
-    for (i = (w->m->nvars - 1); i >= 0; i--)     {
-        struct backend_tir_ct_tvar * v = (&w->m->vars[i]);
+    for (i = (ct_backend_tir_tmod_body(w->m)->nvars - 1); i >= 0; i--)     {
+        struct backend_tir_ct_tvar * v = (&ct_backend_tir_tmod_body(w->m)->vars[i]);
         int scope;
         if (((!v->name) || (strcmp(v->name, name) != 0)))         {
             continue;
@@ -1001,10 +1004,10 @@ int ct_backend_lir_lw_assign_brace(struct backend_lir_LowerSession * w, int lhs_
     const char * bt;
     char base[512];
     int n;
-    if (((lhs_te <= 0) || (lhs_te > w->m->nexprs)))     {
+    if (((lhs_te <= 0) || (lhs_te > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
         return 0;
     }
-    lt = (&w->m->exprs[(lhs_te - 1)]);
+    lt = (&ct_backend_tir_tmod_pools(w->m)->exprs[(lhs_te - 1)]);
     if (lt->type <= 0)     {
         return 0;
     }
@@ -1018,13 +1021,13 @@ int ct_backend_lir_lw_assign_brace(struct backend_lir_LowerSession * w, int lhs_
     if ((((lt->kind != TK_FIELD) || (lt->op != 2)) || (lt->nkids < 1)))     {
         return 0;
     }
-    if (((lt->kids[0] <= 0) || (lt->kids[0] > w->m->nexprs)))     {
+    if (((lt->kids[0] <= 0) || (lt->kids[0] > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
         return 0;
     }
-    if (w->m->exprs[(lt->kids[0] - 1)].type <= 0)     {
+    if (ct_backend_tir_tmod_pools(w->m)->exprs[(lt->kids[0] - 1)].type <= 0)     {
         return 0;
     }
-    bt = ct_backend_tir_tmod_cspell(w->m, w->m->exprs[(lt->kids[0] - 1)].type);
+    bt = ct_backend_tir_tmod_cspell(w->m, ct_backend_tir_tmod_pools(w->m)->exprs[(lt->kids[0] - 1)].type);
     if ((!bt))     {
         return 0;
     }
@@ -1140,7 +1143,7 @@ static __attribute__((unused)) int ct_lw_spelling_struct_row(struct backend_lir_
     if (id <= 0)     {
         return 0;
     }
-    (*out) = (&w->m->structs[(id - 1)]);
+    (*out) = (&ct_backend_tir_tmod_adt(w->m)->structs[(id - 1)]);
     return 1;
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:696 */
@@ -1670,8 +1673,8 @@ int ct_backend_lir_lw_spelling_is_trait(struct backend_lir_LowerSession * w, con
     }
     {
         int i;
-        for (i = 0; i < w->m->ndecls; i++)         {
-            if ((((w->m->decls[i].kind == 7) && w->m->decls[i].name) && (strcmp(w->m->decls[i].name, tag) == 0)))             {
+        for (i = 0; i < ct_backend_tir_tmod_pools(w->m)->ndecls; i++)         {
+            if ((((ct_backend_tir_tmod_pools(w->m)->decls[i].kind == 7) && ct_backend_tir_tmod_pools(w->m)->decls[i].name) && (strcmp(ct_backend_tir_tmod_pools(w->m)->decls[i].name, tag) == 0)))             {
                 return 1;
             }
         }
@@ -1707,10 +1710,10 @@ int ct_backend_lir_lw_spelling_view(const char * sp) {
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1098 */
 int ct_backend_lir_lw_ret_is_fresh(struct backend_lir_LowerSession * w, int teid) {
     struct backend_tir_ct_texpr * t;
-    if (((teid <= 0) || (teid > w->m->nexprs)))     {
+    if (((teid <= 0) || (teid > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
         return 0;
     }
-    t = (&w->m->exprs[(teid - 1)]);
+    t = (&ct_backend_tir_tmod_pools(w->m)->exprs[(teid - 1)]);
     switch (t->kind)     {
         case TK_CALL:
             ;
@@ -1734,7 +1737,7 @@ int ct_backend_lir_lw_ret_is_fresh(struct backend_lir_LowerSession * w, int teid
         case TK_DEREF:
             ;
             if (t->nkids > 0)             {
-                struct backend_tir_ct_texpr * k = (&w->m->exprs[(t->kids[0] - 1)]);
+                struct backend_tir_ct_texpr * k = (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[0] - 1)]);
                 if ((((k->kind == TK_CALL) && k->text) && (((strcmp(k->text, "get") == 0) || (strcmp(k->text, "entry") == 0)) || (strcmp(k->text, "pop") == 0))))                 {
                     return 1;
                 }
@@ -1778,17 +1781,17 @@ static __attribute__((unused)) int ct_lw_tir_rhs_place(struct backend_lir_LowerS
             if (t->nkids < 1)             {
                 return 0;
             }
-            return ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[0] - 1)]));
+            return ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[0] - 1)]));
         case TK_TERNARY:
             ;
             if (t->nkids < 3)             {
                 return 0;
             }
-            return (ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[1] - 1)])) || ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[2] - 1)])));
+            return (ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[1] - 1)])) || ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[2] - 1)])));
         case TK_BINARY:
             ;
             if (((t->op == LB_COMMA) && (t->nkids >= 2)))             {
-                return ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[(t->nkids - 1)] - 1)]));
+                return ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[(t->nkids - 1)] - 1)]));
             }
             return ct_backend_lir_lw_tir_is_place(t);
         default:
@@ -1804,10 +1807,10 @@ int ct_backend_lir_lw_owning_struct_place(struct backend_lir_LowerSession * w, c
     if (((!ct_backend_lir_lw_spelling_by_value(sp)) || (!ct_backend_lir_lw_struct_has_owning_field(w, sp))))     {
         return 0;
     }
-    if (((te <= 0) || (te > w->m->nexprs)))     {
+    if (((te <= 0) || (te > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
         return 0;
     }
-    return ct_lw_tir_rhs_place(w, (&w->m->exprs[(te - 1)]));
+    return ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(te - 1)]));
 }
 /* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1174 */
 int ct_backend_lir_lw_internal_name(const char * n) {
@@ -1822,10 +1825,10 @@ static __attribute__((unused)) int ct_lw_container_body(struct backend_lir_Lower
         return 0;
     }
     f = (&w->l->funcs[(w->func - 1)]);
-    if (((f->decl <= 0) || (f->decl > w->m->ndecls)))     {
+    if (((f->decl <= 0) || (f->decl > ct_backend_tir_tmod_pools(w->m)->ndecls)))     {
         return 0;
     }
-    d = (&w->m->decls[(f->decl - 1)]);
+    d = (&ct_backend_tir_tmod_pools(w->m)->decls[(f->decl - 1)]);
     if ((!d->is_method))     {
         return 0;
     }
@@ -1841,10 +1844,10 @@ int ct_backend_lir_lw_ret_unsafe_place(struct backend_lir_LowerSession * w, int 
     if (ct_lw_container_body(w))     {
         return 0;
     }
-    if (((te <= 0) || (te > w->m->nexprs)))     {
+    if (((te <= 0) || (te > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
         return 0;
     }
-    t = (&w->m->exprs[(te - 1)]);
+    t = (&ct_backend_tir_tmod_pools(w->m)->exprs[(te - 1)]);
     if (((t->kind == TK_CAST) && (t->nkids >= 1)))     {
         return ct_backend_lir_lw_ret_unsafe_place(w, t->kids[0]);
     }
@@ -1852,10 +1855,10 @@ int ct_backend_lir_lw_ret_unsafe_place(struct backend_lir_LowerSession * w, int 
         if (t->nkids < 3)         {
             return 0;
         }
-        return (ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[1] - 1)])) || ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[2] - 1)])));
+        return (ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[1] - 1)])) || ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[2] - 1)])));
     }
     if ((((t->kind == TK_BINARY) && (t->op == LB_COMMA)) && (t->nkids >= 2)))     {
-        return ct_lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[(t->nkids - 1)] - 1)]));
+        return ct_lw_tir_rhs_place(w, (&ct_backend_tir_tmod_pools(w->m)->exprs[(t->kids[(t->nkids - 1)] - 1)]));
     }
     switch (t->kind)     {
         case TK_NAME_LOCAL:
@@ -1863,8 +1866,8 @@ int ct_backend_lir_lw_ret_unsafe_place(struct backend_lir_LowerSession * w, int 
             if (ct_backend_lir_lw_internal_name(t->text))             {
                 return 0;
             }
-            if (((t->target_a > 0) && (t->target_a <= w->m->nvars)))             {
-                struct backend_tir_ct_tvar * v = (&w->m->vars[(t->target_a - 1)]);
+            if (((t->target_a > 0) && (t->target_a <= ct_backend_tir_tmod_body(w->m)->nvars)))             {
+                struct backend_tir_ct_tvar * v = (&ct_backend_tir_tmod_body(w->m)->vars[(t->target_a - 1)]);
                 if (((v->is_param || v->is_static) || (v->decl != 0)))                 {
                     return 1;
                 }

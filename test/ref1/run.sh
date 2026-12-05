@@ -57,7 +57,7 @@ section_r15() {
     # --expect 108 is an E5-7 criterion, not a W2 one.
     run "types.tsv present" test -s selfhost/ct-ast/types.tsv
     run "types.tsv 224 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 260
+        python3 tools/module_check.py --types --expect 263
 
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
     run "direct_read baseline (max 8746)" \
@@ -186,7 +186,7 @@ section_r24() {
     else
         bad "0 direct nodes[] reads" "$n remain"
     fi
-    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 260
+    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 263
     # Behavioural fixture: two nodes through arena_node + NodeRef.
     run "ast fixture (arena_node + NodeRef)" sh test/ref1/w2_ast_run.sh
 }
@@ -210,7 +210,7 @@ section_r25() {
         python3 tools/module_check.py --limits --fields 30 --methods 40 \
         --type Pos --type Span --type LineIndex --type SourceFile \
         --type NodeRef --type TokenStream
-    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 260
+    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 263
 }
 
 section_r23() {
@@ -233,7 +233,7 @@ section_r23() {
     else
         bad "0 direct self->lex-> field reads" "$n remain"
     fi
-    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 260
+    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 263
     # Behavioural fixture: initialise the cursor, then peek/next/expect/mark/
     # reset/span on a hand-computed token stream.
     run "lex fixture (TokenStream session)" sh test/ref1/w2_lex_run.sh
@@ -261,7 +261,7 @@ section_r22() {
     fi
     # The four types are in the pinned inventory and the module declaration.
     run "types.tsv 224 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 260
+        python3 tools/module_check.py --types --expect 263
     run "recursive module declarations still green" \
         python3 tools/module_check.py --check --recursive \
         --baseline tools/ref1-module-baseline.tsv

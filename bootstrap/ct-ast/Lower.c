@@ -390,6 +390,9 @@ struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
 struct backend_tir_TirStats;
 struct backend_tir_TirFiles;
+struct backend_tir_TirPools;
+struct backend_tir_TirBody;
+struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -638,8 +641,8 @@ int ct_backend_lir_ct_lir_ready(void) {
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:585 */
 static __attribute__((unused)) int ct_lw_tables_have_into(struct backend_lir_LowerSession * w, struct backend_tir_ct_tmark * mark) {
     int i;
-    for (i = mark->nexprs; i < w->m->nexprs; i++)     {
-        if (((w->m->exprs[i].kind == TK_INTO_TARGET) || (w->m->exprs[i].kind == TK_INTO_SELF)))         {
+    for (i = mark->nexprs; i < ct_backend_tir_tmod_pools(w->m)->nexprs; i++)     {
+        if (((ct_backend_tir_tmod_pools(w->m)->exprs[i].kind == TK_INTO_TARGET) || (ct_backend_tir_tmod_pools(w->m)->exprs[i].kind == TK_INTO_SELF)))         {
             return 1;
         }
     }
@@ -651,36 +654,36 @@ static __attribute__((unused)) int ct_lw_tables_have_long_text(struct backend_li
     int i;
     int j;
     int k;
-    for (i = mark->ndecls; i < m->ndecls; i++)     {
-        if ((ct_backend_lir_lw_text_long(m->decls[i].name) || ct_backend_lir_lw_text_long(m->decls[i].cname)))         {
+    for (i = mark->ndecls; i < ct_backend_tir_tmod_pools(m)->ndecls; i++)     {
+        if ((ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->decls[i].name) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->decls[i].cname)))         {
             return 1;
         }
     }
-    for (i = mark->nexprs; i < m->nexprs; i++)     {
-        if (((m->exprs[i].kind == TK_STRING_LIT) || (m->exprs[i].kind == TK_RAW)))         {
+    for (i = mark->nexprs; i < ct_backend_tir_tmod_pools(m)->nexprs; i++)     {
+        if (((ct_backend_tir_tmod_pools(m)->exprs[i].kind == TK_STRING_LIT) || (ct_backend_tir_tmod_pools(m)->exprs[i].kind == TK_RAW)))         {
             continue;
         }
-        if (((ct_backend_lir_lw_text_long(m->exprs[i].text) || ct_backend_lir_lw_text_long(m->exprs[i].member)) || ct_backend_lir_lw_text_long(m->exprs[i].target_key)))         {
+        if (((ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->exprs[i].text) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->exprs[i].member)) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->exprs[i].target_key)))         {
             return 1;
         }
     }
-    for (i = mark->nstmts; i < m->nstmts; i++)     {
-        if ((ct_backend_lir_lw_text_long(m->stmts[i].text) || ct_backend_lir_lw_text_long(m->stmts[i].text2)))         {
+    for (i = mark->nstmts; i < ct_backend_tir_tmod_pools(m)->nstmts; i++)     {
+        if ((ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->stmts[i].text) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->stmts[i].text2)))         {
             return 1;
         }
     }
-    for (i = mark->nvars; i < m->nvars; i++)     {
-        if (((ct_backend_lir_lw_text_long(m->vars[i].name) || ct_backend_lir_lw_text_long(m->vars[i].spelling)) || ct_backend_lir_lw_text_long(m->vars[i].dims)))         {
+    for (i = mark->nvars; i < ct_backend_tir_tmod_body(m)->nvars; i++)     {
+        if (((ct_backend_lir_lw_text_long(ct_backend_tir_tmod_body(m)->vars[i].name) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_body(m)->vars[i].spelling)) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_body(m)->vars[i].dims)))         {
             return 1;
         }
     }
-    for (i = mark->ntypes; i < m->ntypes; i++)     {
-        if ((ct_backend_lir_lw_text_long(m->types[i].key) || ct_backend_lir_lw_text_long(m->types[i].cspell)))         {
+    for (i = mark->ntypes; i < ct_backend_tir_tmod_pools(m)->ntypes; i++)     {
+        if ((ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->types[i].key) || ct_backend_lir_lw_text_long(ct_backend_tir_tmod_pools(m)->types[i].cspell)))         {
             return 1;
         }
     }
-    for (i = 0; i < m->nstructs; i++)     {
-        struct backend_tir_ct_tstruct * s = (&m->structs[i]);
+    for (i = 0; i < ct_backend_tir_tmod_adt(m)->nstructs; i++)     {
+        struct backend_tir_ct_tstruct * s = (&ct_backend_tir_tmod_adt(m)->structs[i]);
         if (ct_backend_lir_lw_text_long(s->name))         {
             return 1;
         }
@@ -695,8 +698,8 @@ static __attribute__((unused)) int ct_lw_tables_have_long_text(struct backend_li
             }
         }
     }
-    for (i = 0; i < m->nadts; i++)     {
-        struct backend_tir_ct_tadt * a = (&m->adts[i]);
+    for (i = 0; i < ct_backend_tir_tmod_adt(m)->nadts; i++)     {
+        struct backend_tir_ct_tadt * a = (&ct_backend_tir_tmod_adt(m)->adts[i]);
         if ((ct_backend_lir_lw_text_long(a->name) || ct_backend_lir_lw_text_long(a->full)))         {
             return 1;
         }
@@ -715,7 +718,7 @@ static __attribute__((unused)) int ct_lw_tables_have_long_text(struct backend_li
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:789 */
 static __attribute__((unused)) int ct_lw_lower_func(struct backend_lir_LowerSession * w, int decl) {
-    struct backend_tir_ct_tdecl * d = (&w->m->decls[(decl - 1)]);
+    struct backend_tir_ct_tdecl * d = (&ct_backend_tir_tmod_pools(w->m)->decls[(decl - 1)]);
     int f;
     int start_blocks;
     int i;
@@ -769,15 +772,15 @@ static __attribute__((unused)) int ct_lw_lower_func(struct backend_lir_LowerSess
     w->hoist_depth = 0;
     w->nloops = 0;
     start_blocks = w->l->nblocks;
-    if (((d->scope > 0) && (d->scope <= w->m->nscopes)))     {
-        struct backend_tir_ct_tscope * sc = (&w->m->scopes[(d->scope - 1)]);
+    if (((d->scope > 0) && (d->scope <= ct_backend_tir_tmod_body(w->m)->nscopes)))     {
+        struct backend_tir_ct_tscope * sc = (&ct_backend_tir_tmod_body(w->m)->scopes[(d->scope - 1)]);
         for (i = 0; i < sc->nvars; i++)         {
             struct backend_tir_ct_tvar * v;
             int vi = sc->vars[i];
-            if (((vi <= 0) || (vi > w->m->nvars)))             {
+            if (((vi <= 0) || (vi > ct_backend_tir_tmod_body(w->m)->nvars)))             {
                 continue;
             }
-            v = (&w->m->vars[(vi - 1)]);
+            v = (&ct_backend_tir_tmod_body(w->m)->vars[(vi - 1)]);
             if ((!v->is_param))             {
                 continue;
             }
@@ -878,8 +881,8 @@ static __attribute__((unused)) int ct_lw_lower_func(struct backend_lir_LowerSess
 static __attribute__((unused)) int ct_lw_copy_scopes(struct backend_lir_LowerSession * w) {
     int i;
     int k;
-    for (i = 0; i < w->m->nscopes; i++)     {
-        struct backend_tir_ct_tscope * s = (&w->m->scopes[i]);
+    for (i = 0; i < ct_backend_tir_tmod_body(w->m)->nscopes; i++)     {
+        struct backend_tir_ct_tscope * s = (&ct_backend_tir_tmod_body(w->m)->scopes[i]);
         int ls = ct_backend_lir_lmod_new_scope(w->l, s->parent, s->kind);
         if (ls <= 0)         {
             return (-1);
@@ -890,10 +893,10 @@ static __attribute__((unused)) int ct_lw_copy_scopes(struct backend_lir_LowerSes
         for (k = 0; k < s->ncleanups; k++)         {
             int cid = s->cleanups[k];
             struct backend_tir_ct_tcleanup * c;
-            if (((cid <= 0) || (cid > w->m->ncleanups)))             {
+            if (((cid <= 0) || (cid > ct_backend_tir_tmod_body(w->m)->ncleanups)))             {
                 return (-1);
             }
-            c = (&w->m->cleanups[(cid - 1)]);
+            c = (&ct_backend_tir_tmod_body(w->m)->cleanups[(cid - 1)]);
             if (ct_backend_lir_lmod_scope_add_cleanup(w->l, ls, c->kind, c->body, c->on_error, c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col)) <= 0)             {
                 return (-1);
             }
@@ -905,8 +908,8 @@ static __attribute__((unused)) int ct_lw_copy_scopes(struct backend_lir_LowerSes
 static __attribute__((unused)) int ct_lw_lower_slice(struct backend_lir_LowerSession * w, int unit, int start) {
     struct backend_tir_TModule * m = w->m;
     int i;
-    for (i = start; i < m->ndecls; i++)     {
-        struct backend_tir_ct_tdecl * d = (&m->decls[i]);
+    for (i = start; i < ct_backend_tir_tmod_pools(m)->ndecls; i++)     {
+        struct backend_tir_ct_tdecl * d = (&ct_backend_tir_tmod_pools(m)->decls[i]);
         if (d->unit != unit)         {
             continue;
         }
@@ -1001,7 +1004,7 @@ int ct_backend_lir_ct_lir_build_program(int prog, const char * path, const char 
             return (quiet ? 2 : 1);
         }
     }
-    unit = m->nunits;
+    unit = ct_backend_tir_tmod_pools(m)->nunits;
     w->unit = unit;
     l->path = path;
     if (ct_lw_tables_have_into(w, (&mark)))     {
@@ -1024,8 +1027,8 @@ int ct_backend_lir_ct_lir_build_program(int prog, const char * path, const char 
     }
     if (getenv("CT_LIR_DEBUG"))     {
         int di;
-        for (di = 0; di < m->nstmts; di++)         {
-            fprintf(stderr, "lir: tir stmt %d kind=%d kids=%d scope=%d\n", (di + 1), m->stmts[di].kind, m->stmts[di].nkids, m->stmts[di].scope);
+        for (di = 0; di < ct_backend_tir_tmod_pools(m)->nstmts; di++)         {
+            fprintf(stderr, "lir: tir stmt %d kind=%d kids=%d scope=%d\n", (di + 1), ct_backend_tir_tmod_pools(m)->stmts[di].kind, ct_backend_tir_tmod_pools(m)->stmts[di].nkids, ct_backend_tir_tmod_pools(m)->stmts[di].scope);
         }
     }
     if (ct_lw_lower_slice(w, unit, start) != 0)     {
@@ -1086,7 +1089,7 @@ int ct_backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     if (ct_backend_tir_ct_tir_build_unit(up, mod_unit) != 0)     {
         return 1;
     }
-    unit = m->nunits;
+    unit = ct_backend_tir_tmod_pools(m)->nunits;
     w->unit = unit;
     {
         struct program_Unit * uu = (struct program_Unit *)(up);

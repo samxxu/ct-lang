@@ -145,14 +145,20 @@ def direct_reads(units, fields):
     selfread = re.compile(r"\bself\s*->\s*(%s)\b(?![.\w])" % names)
     hits = []
     for u in units:
+        # `build/RuntimeAmalgam.h.ct` names its merge context `m`; that `m` is
+        # a `ct_amal_merge` with a `decls` list of its own, not a TModule.
+        if u.rel.endswith(os.path.join("build", "RuntimeAmalgam.h.ct")):
+            continue
         for m in plain.finditer(u.code):
             hits.append("%s: m->%s" % (u.rel, m.group(1)))
         for m in chain.finditer(u.code):
             hits.append("%s: ...->m->%s" % (u.rel, m.group(1)))
         if u.rel.endswith(os.path.join("tir", "TModule.h.ct")):
             for m in selfread.finditer(u.code):
-                # The accessors themselves own the link: `return &self->files;`
-                # is the entry body, not a consumer read.
+                # The accessors themselves own the link: `&self->files` /
+                # `&self->graph` is an address, not a field read.
+                if m.start() > 0 and u.code[m.start() - 1] == "&":
+                    continue
                 line = u.code.splitlines()[u.code.count("\n", 0, m.start())]
                 if re.match(r"\s*return\s+&self->\w+;\s*$", line):
                     continue
@@ -232,7 +238,8 @@ def judge_slice_b(units, fails):
     for name in ("TirPools", "TirBody", "TirAdt", "TirFiles", "TirStats"):
         _, fields, _ = find_struct(units, name)
         have.extend(fields or [])
-    missing = [f for f in ORIGINAL if f not in have]
+    # `graph` is a single value, not a pool triple: it stays a `TModule` link.
+    missing = [f for f in ORIGINAL if f not in have and f != "graph"]
     extra = [f for f in have if f not in ORIGINAL]
     dup = sorted({f for f in have if have.count(f) > 1})
     if missing:

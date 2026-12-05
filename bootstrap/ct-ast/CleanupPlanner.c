@@ -200,6 +200,9 @@ struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
 struct backend_tir_TirStats;
 struct backend_tir_TirFiles;
+struct backend_tir_TirPools;
+struct backend_tir_TirBody;
+struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -322,8 +325,8 @@ int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession * w, int 
     if (func_scope <= 0)     {
         return 0;
     }
-    for (i = 0; i < w->m->nscopes; i++)     {
-        struct backend_tir_ct_tscope * sc = (&w->m->scopes[i]);
+    for (i = 0; i < ct_backend_tir_tmod_body(w->m)->nscopes; i++)     {
+        struct backend_tir_ct_tscope * sc = (&ct_backend_tir_tmod_body(w->m)->scopes[i]);
         int s = sc->id;
         while (((s > 0) && (s != func_scope)))         {
             s = ct_backend_lir_lw_scope_parent(w, s);
@@ -333,7 +336,7 @@ int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession * w, int 
         }
         for (k = 0; k < sc->ncleanups; k++)         {
             int cid = sc->cleanups[k];
-            if (((cid <= 0) || (cid > w->m->ncleanups)))             {
+            if (((cid <= 0) || (cid > ct_backend_tir_tmod_body(w->m)->ncleanups)))             {
                 continue;
             }
             return 1;
@@ -429,11 +432,11 @@ static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession *
 static __attribute__((unused)) int ct_lw_drop_base(struct backend_lir_LowerSession * w, struct backend_lir_ct_lcleanup * c, const char * * base) {
     int teid = c->body_stmt;
     (*base) = "";
-    if (((teid <= 0) || (teid > w->m->nexprs)))     {
+    if (((teid <= 0) || (teid > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
         return (-1);
     }
     {
-        int tid = w->m->exprs[(teid - 1)].type;
+        int tid = ct_backend_tir_tmod_pools(w->m)->exprs[(teid - 1)].type;
         const char * sp = ct_backend_tir_tmod_cspell(w->m, tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0)         {
@@ -508,7 +511,7 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
                 w->aborted = 1;
                 return (-1);
             }
-            ty = ct_backend_lir_lw_type(w, w->m->exprs[(c->body_stmt - 1)].type);
+            ty = ct_backend_lir_lw_type(w, ct_backend_tir_tmod_pools(w->m)->exprs[(c->body_stmt - 1)].type);
             sid = ct_backend_lir_lmod_new_stmt(w->l, LS_DROP, c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
                 w->hard = 1;
@@ -753,13 +756,13 @@ int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int
             if ((((c->kind != CL_DROP) && (c->kind != CL_RELEASE)) && (c->kind != CL_HANDBACK)))             {
                 continue;
             }
-            if ((((ret_expr <= 0) || (c->body_stmt <= 0)) || (c->body_stmt > w->m->nexprs)))             {
+            if ((((ret_expr <= 0) || (c->body_stmt <= 0)) || (c->body_stmt > ct_backend_tir_tmod_pools(w->m)->nexprs)))             {
                 continue;
             }
-            if (w->m->exprs[(c->body_stmt - 1)].kind != TK_NAME_LOCAL)             {
+            if (ct_backend_tir_tmod_pools(w->m)->exprs[(c->body_stmt - 1)].kind != TK_NAME_LOCAL)             {
                 continue;
             }
-            nm = w->m->exprs[(c->body_stmt - 1)].text;
+            nm = ct_backend_tir_tmod_pools(w->m)->exprs[(c->body_stmt - 1)].text;
             if ((ct_backend_lir_lw_lir_mentions(w, ret_expr, nm) && (!ct_lw_lir_returns(w, ret_expr, nm))))             {
                 hit = 1;
                 break;

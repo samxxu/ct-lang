@@ -235,6 +235,9 @@ struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
 struct backend_tir_TirStats;
 struct backend_tir_TirFiles;
+struct backend_tir_TirPools;
+struct backend_tir_TirBody;
+struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -386,31 +389,31 @@ static __attribute__((unused)) void ct_vfail(struct backend_tir_TModule * m, int
 }
 /* selfhost/ct-ast/backend/verify/Verifier.h.ct:147 */
 static __attribute__((unused)) int ct_v_decl_kind(struct backend_tir_TModule * m, int decl) {
-    if (((decl <= 0) || (decl > m->ndecls)))     {
+    if (((decl <= 0) || (decl > ct_backend_tir_tmod_pools(m)->ndecls)))     {
         return 0;
     }
-    return m->decls[(decl - 1)].kind;
+    return ct_backend_tir_tmod_pools(m)->decls[(decl - 1)].kind;
 }
 /* selfhost/ct-ast/backend/verify/Verifier.h.ct:155 */
 static __attribute__((unused)) int ct_v_check_types(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
-    for (i = mark->nexprs; i < m->nexprs; i++)     {
-        if (m->exprs[i].type <= 0)         {
-            ct_vfail(m, m->exprs[i].span.file, ct_runtime_text_pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101", "TIR expression has no type id");
+    for (i = mark->nexprs; i < ct_backend_tir_tmod_pools(m)->nexprs; i++)     {
+        if (ct_backend_tir_tmod_pools(m)->exprs[i].type <= 0)         {
+            ct_vfail(m, ct_backend_tir_tmod_pools(m)->exprs[i].span.file, ct_runtime_text_pos_new(ct_backend_tir_tmod_pools(m)->exprs[i].span.line, ct_backend_tir_tmod_pools(m)->exprs[i].span.col), "E-IR-101", "TIR expression has no type id");
             continue;
         }
-        if (m->exprs[i].type > m->ntypes)         {
-            ct_vfail(m, m->exprs[i].span.file, ct_runtime_text_pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101", "TIR expression names an unknown type id");
+        if (ct_backend_tir_tmod_pools(m)->exprs[i].type > ct_backend_tir_tmod_pools(m)->ntypes)         {
+            ct_vfail(m, ct_backend_tir_tmod_pools(m)->exprs[i].span.file, ct_runtime_text_pos_new(ct_backend_tir_tmod_pools(m)->exprs[i].span.line, ct_backend_tir_tmod_pools(m)->exprs[i].span.col), "E-IR-101", "TIR expression names an unknown type id");
         }
     }
-    for (i = mark->ndecls; i < m->ndecls; i++)     {
-        if (((m->decls[i].type <= 0) && (m->decls[i].kind != TD_TRAIT)))         {
-            ct_vfail(m, m->decls[i].span.file, ct_runtime_text_pos_new(m->decls[i].span.line, m->decls[i].span.col), "E-IR-101", "TIR declaration has no type id");
+    for (i = mark->ndecls; i < ct_backend_tir_tmod_pools(m)->ndecls; i++)     {
+        if (((ct_backend_tir_tmod_pools(m)->decls[i].type <= 0) && (ct_backend_tir_tmod_pools(m)->decls[i].kind != TD_TRAIT)))         {
+            ct_vfail(m, ct_backend_tir_tmod_pools(m)->decls[i].span.file, ct_runtime_text_pos_new(ct_backend_tir_tmod_pools(m)->decls[i].span.line, ct_backend_tir_tmod_pools(m)->decls[i].span.col), "E-IR-101", "TIR declaration has no type id");
         }
     }
-    for (i = mark->ntypes; i < m->ntypes; i++)     {
-        if (((m->types[i].free_param && m->types[i].used_concrete) && (m->types[i].inst == 0)))         {
-            ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-101", ct_runtime_text_ct_internf("type '%s' keeps a free type parameter outside a template", m->types[i].cspell));
+    for (i = mark->ntypes; i < ct_backend_tir_tmod_pools(m)->ntypes; i++)     {
+        if (((ct_backend_tir_tmod_pools(m)->types[i].free_param && ct_backend_tir_tmod_pools(m)->types[i].used_concrete) && (ct_backend_tir_tmod_pools(m)->types[i].inst == 0)))         {
+            ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-101", ct_runtime_text_ct_internf("type '%s' keeps a free type parameter outside a template", ct_backend_tir_tmod_pools(m)->types[i].cspell));
         }
     }
     return 0;
@@ -419,9 +422,9 @@ static __attribute__((unused)) int ct_v_check_types(struct backend_tir_TModule *
 static __attribute__((unused)) int ct_v_check_value_class(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     int kid;
-    for (i = mark->nexprs; i < m->nexprs; i++)     {
+    for (i = mark->nexprs; i < ct_backend_tir_tmod_pools(m)->nexprs; i++)     {
         struct backend_tir_ct_texpr * e;
-        e = (&m->exprs[i]);
+        e = (&ct_backend_tir_tmod_pools(m)->exprs[i]);
         if (((((e->kind != TK_ASSIGN) && (e->kind != TK_PREFIX)) && (e->kind != TK_POSTFIX)) && (e->kind != TK_ADDR)))         {
             continue;
         }
@@ -429,10 +432,10 @@ static __attribute__((unused)) int ct_v_check_value_class(struct backend_tir_TMo
             continue;
         }
         kid = e->kids[0];
-        if (((kid <= 0) || (kid > m->nexprs)))         {
+        if (((kid <= 0) || (kid > ct_backend_tir_tmod_pools(m)->nexprs)))         {
             continue;
         }
-        if (m->exprs[(kid - 1)].vclass == VC_PLACE)         {
+        if (ct_backend_tir_tmod_pools(m)->exprs[(kid - 1)].vclass == VC_PLACE)         {
             continue;
         }
         ct_vfail(m, e->span.file, ct_runtime_text_pos_new(e->span.line, e->span.col), "E-IR-102", ((e->kind == TK_ASSIGN) ? "assignment target is not a place" : "value-class requirement violated (place expected)"));
@@ -442,9 +445,9 @@ static __attribute__((unused)) int ct_v_check_value_class(struct backend_tir_TMo
 /* selfhost/ct-ast/backend/verify/Verifier.h.ct:213 */
 static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
-    for (i = mark->nexprs; i < m->nexprs; i++)     {
+    for (i = mark->nexprs; i < ct_backend_tir_tmod_pools(m)->nexprs; i++)     {
         struct backend_tir_ct_texpr * e;
-        e = (&m->exprs[i]);
+        e = (&ct_backend_tir_tmod_pools(m)->exprs[i]);
         if (((e->kind != TK_CALL) && (e->kind != TK_INTRINSIC)))         {
             continue;
         }
@@ -494,19 +497,19 @@ static __attribute__((unused)) int ct_v_check_targets(struct backend_tir_TModule
 static __attribute__((unused)) int ct_v_check_instances(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     int rc;
-    for (i = mark->ninsts; i < m->ninsts; i++)     {
+    for (i = mark->ninsts; i < ct_backend_tir_tmod_body(m)->ninsts; i++)     {
         int kind;
-        kind = ct_v_decl_kind(m, m->insts[i].tmpl);
+        kind = ct_v_decl_kind(m, ct_backend_tir_tmod_body(m)->insts[i].tmpl);
         if (((kind != TD_FUNC) && (kind != TD_STRUCT)))         {
-            ct_vfail(m, (((m->insts[i].unit > 0) && (m->insts[i].unit <= m->nunits)) ? 0 : 0), ct_runtime_text_pos_new(0, 0), "E-IR-104", "instance has no open template");
+            ct_vfail(m, (((ct_backend_tir_tmod_body(m)->insts[i].unit > 0) && (ct_backend_tir_tmod_body(m)->insts[i].unit <= ct_backend_tir_tmod_pools(m)->nunits)) ? 0 : 0), ct_runtime_text_pos_new(0, 0), "E-IR-104", "instance has no open template");
             continue;
         }
-        if (((kind == TD_FUNC) && (m->insts[i].nargs <= 0)))         {
+        if (((kind == TD_FUNC) && (ct_backend_tir_tmod_body(m)->insts[i].nargs <= 0)))         {
             ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-104", "instance has no concrete argument");
         }
     }
-    if (m->graph.nnodes > 0)     {
-        rc = ct_backend_tir_tgraph_has_cycle((&m->graph), TE_INSTANTIATE);
+    if (ct_backend_tir_tmod_graph(m)->nnodes > 0)     {
+        rc = ct_backend_tir_tgraph_has_cycle(ct_backend_tir_tmod_graph(m), TE_INSTANTIATE);
         if (rc < 0)         {
             ct_vfail(m, 0, ct_runtime_text_pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
@@ -528,7 +531,7 @@ int ct_backend_verify_ct_verifier_run(struct backend_tir_TModule * m, int unit, 
     if (((!m) || (!mark)))     {
         return (-1);
     }
-    if (((m->nexprs == 0) && (m->ndecls == 0)))     {
+    if (((ct_backend_tir_tmod_pools(m)->nexprs == 0) && (ct_backend_tir_tmod_pools(m)->ndecls == 0)))     {
         fprintf(stderr, "tir: verifier ran on an empty module\n");
         return (-1);
     }

@@ -173,13 +173,13 @@ pub int lw_ret_unsafe_place(struct LowerSession *w, int te);
 
 pub int lw_scope_kind(struct LowerSession *w, int scope)
 {
-    if (scope <= 0 || scope > w->m->nscopes) return 0;
-    return w->m->scopes[scope - 1].kind;
+    if (scope <= 0 || scope > backend::tir::tmod_body(w->m)->nscopes) return 0;
+    return backend::tir::tmod_body(w->m)->scopes[scope - 1].kind;
 }
 pub int lw_scope_parent(struct LowerSession *w, int scope)
 {
-    if (scope <= 0 || scope > w->m->nscopes) return 0;
-    return w->m->scopes[scope - 1].parent;
+    if (scope <= 0 || scope > backend::tir::tmod_body(w->m)->nscopes) return 0;
+    return backend::tir::tmod_body(w->m)->scopes[scope - 1].parent;
 }
 pub void lw_abort(struct LowerSession *w, const char *why)
 {
@@ -210,7 +210,7 @@ pub struct ct_tstruct *lw_struct_row(struct LowerSession *w, const char *tag)
     if (!tag || !tag[0]) return 0;
     id = backend::tir::tmod_find_struct(w->m, tag);
     if (id <= 0) return 0;
-    return &w->m->structs[id - 1];
+    return &backend::tir::tmod_adt(w->m)->structs[id - 1];
 }
 pub int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefix,
                          char *buf, int cap, int *used, int depth)
@@ -377,7 +377,7 @@ pub struct ct_tadt *lw_adt_row(struct LowerSession *w, const char *name)
     if (!name || !name[0]) return 0;
     id = backend::tir::tmod_find_adt(w->m, name);
     if (id <= 0) return 0;
-    return &w->m->adts[id - 1];
+    return &backend::tir::tmod_adt(w->m)->adts[id - 1];
 }
 pub int lw_type_needs_init(struct LowerSession *w, int tir_type)
 {
@@ -435,15 +435,15 @@ pub int lw_decl_param_ref(struct LowerSession *w, int decl, int idx)
     struct ct_tscope *sc;
     int i, n = 0;
 
-    if (decl <= 0 || decl > w->m->ndecls) return 0;
-    d = &w->m->decls[decl - 1];
-    if (d->scope <= 0 || d->scope > w->m->nscopes) return 0;
-    sc = &w->m->scopes[d->scope - 1];
+    if (decl <= 0 || decl > backend::tir::tmod_pools(w->m)->ndecls) return 0;
+    d = &backend::tir::tmod_pools(w->m)->decls[decl - 1];
+    if (d->scope <= 0 || d->scope > backend::tir::tmod_body(w->m)->nscopes) return 0;
+    sc = &backend::tir::tmod_body(w->m)->scopes[d->scope - 1];
     for (i = 0; i < sc->nvars; i++) {
         struct ct_tvar *v;
         int vi = sc->vars[i];
-        if (vi <= 0 || vi > w->m->nvars) continue;
-        v = &w->m->vars[vi - 1];
+        if (vi <= 0 || vi > backend::tir::tmod_body(w->m)->nvars) continue;
+        v = &backend::tir::tmod_body(w->m)->vars[vi - 1];
         if (!v->is_param) continue;
         if (n == idx) return v->is_ref;
         n++;
@@ -534,8 +534,8 @@ pub int lw_name_is_ref(struct LowerSession *w, const char *name)
     int i;
 
     if (!name || !name[0]) return 0;
-    for (i = w->m->nvars - 1; i >= 0; i--) {
-        struct ct_tvar *v = &w->m->vars[i];
+    for (i = backend::tir::tmod_body(w->m)->nvars - 1; i >= 0; i--) {
+        struct ct_tvar *v = &backend::tir::tmod_body(w->m)->vars[i];
         int scope;
         if (!v->name || strcmp(v->name, name) != 0) continue;
         if (w->func_scope > 0) {
@@ -619,16 +619,16 @@ pub int lw_assign_brace(struct LowerSession *w, int lhs_te)
     char base[512];
     int n;
 
-    if (lhs_te <= 0 || lhs_te > w->m->nexprs) return 0;
-    lt = &w->m->exprs[lhs_te - 1];
+    if (lhs_te <= 0 || lhs_te > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    lt = &backend::tir::tmod_pools(w->m)->exprs[lhs_te - 1];
     if (lt->type <= 0) return 0;
     ltsp = backend::tir::tmod_cspell(w->m, lt->type);
     if (lw_own_kind(w, ltsp) == 0) return 0;
     if (lt->kind == TK_NAME_LOCAL) return 1;
     if (lt->kind != TK_FIELD || lt->op != 2 || lt->nkids < 1) return 0;
-    if (lt->kids[0] <= 0 || lt->kids[0] > w->m->nexprs) return 0;
-    if (w->m->exprs[lt->kids[0] - 1].type <= 0) return 0;
-    bt = backend::tir::tmod_cspell(w->m, w->m->exprs[lt->kids[0] - 1].type);
+    if (lt->kids[0] <= 0 || lt->kids[0] > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    if (backend::tir::tmod_pools(w->m)->exprs[lt->kids[0] - 1].type <= 0) return 0;
+    bt = backend::tir::tmod_cspell(w->m, backend::tir::tmod_pools(w->m)->exprs[lt->kids[0] - 1].type);
     if (!bt) return 0;
     if (strncmp(bt, "struct ", 7) == 0) bt += 7;
     else if (strncmp(bt, "union ", 6) == 0) bt += 6;
@@ -702,7 +702,7 @@ static int lw_spelling_struct_row(struct LowerSession *w, const char *sp,
     if (lw_spelling_tag(sp, tag, (int)sizeof(tag)) != 0) return 0;
     id = backend::tir::tmod_find_struct(w->m, tag);
     if (id <= 0) return 0;
-    *out = &w->m->structs[id - 1];
+    *out = &backend::tir::tmod_adt(w->m)->structs[id - 1];
     return 1;
 }
 /* A captured raw initialiser's expression is a place (variable / field /
@@ -1078,10 +1078,10 @@ pub int lw_spelling_is_trait(struct LowerSession *w, const char *sp)
     }
     {
         int i;
-        for (i = 0; i < w->m->ndecls; i++)
-            if (w->m->decls[i].kind == 7 /* TD_TRAIT */
-                && w->m->decls[i].name
-                && strcmp(w->m->decls[i].name, tag) == 0)
+        for (i = 0; i < backend::tir::tmod_pools(w->m)->ndecls; i++)
+            if (backend::tir::tmod_pools(w->m)->decls[i].kind == 7 /* TD_TRAIT */
+                && backend::tir::tmod_pools(w->m)->decls[i].name
+                && strcmp(backend::tir::tmod_pools(w->m)->decls[i].name, tag) == 0)
                 return 1;
     }
     return 0;
@@ -1113,8 +1113,8 @@ pub int lw_ret_is_fresh(struct LowerSession *w, int teid)
 {
     struct ct_texpr *t;
 
-    if (teid <= 0 || teid > w->m->nexprs) return 0;
-    t = &w->m->exprs[teid - 1];
+    if (teid <= 0 || teid > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    t = &backend::tir::tmod_pools(w->m)->exprs[teid - 1];
     switch (t->kind) {
         case TK_CALL:
         case TK_INTRINSIC:
@@ -1129,7 +1129,7 @@ pub int lw_ret_is_fresh(struct LowerSession *w, int teid)
             return t->nkids > 0 ? lw_ret_is_fresh(w, t->kids[0]) : 0;
         case TK_DEREF:
             if (t->nkids > 0) {
-                struct ct_texpr *k = &w->m->exprs[t->kids[0] - 1];
+                struct ct_texpr *k = &backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1];
                 if (k->kind == TK_CALL && k->text
                     && (strcmp(k->text, "get") == 0
                         || strcmp(k->text, "entry") == 0
@@ -1163,15 +1163,15 @@ static int lw_tir_rhs_place(struct LowerSession *w, struct ct_texpr *t)
     switch (t->kind) {
         case TK_CAST:
             if (t->nkids < 1) return 0;
-            return lw_tir_rhs_place(w, &w->m->exprs[t->kids[0] - 1]);
+            return lw_tir_rhs_place(w, &backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1]);
         case TK_TERNARY:
             if (t->nkids < 3) return 0;
-            return lw_tir_rhs_place(w, &w->m->exprs[t->kids[1] - 1])
-                || lw_tir_rhs_place(w, &w->m->exprs[t->kids[2] - 1]);
+            return lw_tir_rhs_place(w, &backend::tir::tmod_pools(w->m)->exprs[t->kids[1] - 1])
+                || lw_tir_rhs_place(w, &backend::tir::tmod_pools(w->m)->exprs[t->kids[2] - 1]);
         case TK_BINARY:
             if (t->op == LB_COMMA && t->nkids >= 2)
                 return lw_tir_rhs_place(w,
-                        &w->m->exprs[t->kids[t->nkids - 1] - 1]);
+                        &backend::tir::tmod_pools(w->m)->exprs[t->kids[t->nkids - 1] - 1]);
             return lw_tir_is_place(t);
         default:
             return lw_tir_is_place(t);
@@ -1182,8 +1182,8 @@ pub int lw_owning_struct_place(struct LowerSession *w, const char *sp, int te)
     if (lw_container_body(w)) return 0;
     if (!lw_spelling_by_value(sp) || !lw_struct_has_owning_field(w, sp))
         return 0;
-    if (te <= 0 || te > w->m->nexprs) return 0;
-    return lw_tir_rhs_place(w, &w->m->exprs[te - 1]);
+    if (te <= 0 || te > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    return lw_tir_rhs_place(w, &backend::tir::tmod_pools(w->m)->exprs[te - 1]);
 }
 pub int lw_internal_name(const char *n)
 {
@@ -1197,8 +1197,8 @@ static int lw_container_body(struct LowerSession *w)
 
     if (!w->l || w->func <= 0 || w->func > w->l->nfuncs) return 0;
     f = &w->l->funcs[w->func - 1];
-    if (f->decl <= 0 || f->decl > w->m->ndecls) return 0;
-    d = &w->m->decls[f->decl - 1];
+    if (f->decl <= 0 || f->decl > backend::tir::tmod_pools(w->m)->ndecls) return 0;
+    d = &backend::tir::tmod_pools(w->m)->decls[f->decl - 1];
     if (!d->is_method) return 0;
     n = (f->cname && f->cname[0]) ? f->cname : f->name;
     if (!n) return 0;
@@ -1209,8 +1209,8 @@ pub int lw_ret_unsafe_place(struct LowerSession *w, int te)
     struct ct_texpr *t;
 
     if (lw_container_body(w)) return 0;
-    if (te <= 0 || te > w->m->nexprs) return 0;
-    t = &w->m->exprs[te - 1];
+    if (te <= 0 || te > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    t = &backend::tir::tmod_pools(w->m)->exprs[te - 1];
     if (t->kind == TK_CAST && t->nkids >= 1)
         return lw_ret_unsafe_place(w, t->kids[0]);
     /* LANG-36 F4: a conditional / comma return supplies one of its operands.
@@ -1218,17 +1218,17 @@ pub int lw_ret_unsafe_place(struct LowerSession *w, int te)
        so every place arm is unsafe, exactly as in `sb_ret_place_unsafe`. */
     if (t->kind == TK_TERNARY) {
         if (t->nkids < 3) return 0;
-        return lw_tir_rhs_place(w, &w->m->exprs[t->kids[1] - 1])
-            || lw_tir_rhs_place(w, &w->m->exprs[t->kids[2] - 1]);
+        return lw_tir_rhs_place(w, &backend::tir::tmod_pools(w->m)->exprs[t->kids[1] - 1])
+            || lw_tir_rhs_place(w, &backend::tir::tmod_pools(w->m)->exprs[t->kids[2] - 1]);
     }
     if (t->kind == TK_BINARY && t->op == LB_COMMA && t->nkids >= 2)
         return lw_tir_rhs_place(w,
-                &w->m->exprs[t->kids[t->nkids - 1] - 1]);
+                &backend::tir::tmod_pools(w->m)->exprs[t->kids[t->nkids - 1] - 1]);
     switch (t->kind) {
         case TK_NAME_LOCAL:
             if (lw_internal_name(t->text)) return 0;
-            if (t->target_a > 0 && t->target_a <= w->m->nvars) {
-                struct ct_tvar *v = &w->m->vars[t->target_a - 1];
+            if (t->target_a > 0 && t->target_a <= backend::tir::tmod_body(w->m)->nvars) {
+                struct ct_tvar *v = &backend::tir::tmod_body(w->m)->vars[t->target_a - 1];
                 if (v->is_param || v->is_static || v->decl != 0) return 1;
             }
             return 0;

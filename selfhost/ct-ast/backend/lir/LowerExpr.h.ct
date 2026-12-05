@@ -162,8 +162,8 @@ pub void lw_conds_free(struct ct_cond_text *c);
    which the TIR builder resolved. */
 static int lw_hoist_type(struct LowerSession *w, int teid)
 {
-    if (teid <= 0 || teid > w->m->nexprs) return 0;
-    return backend::lir::lw_type(w, w->m->exprs[teid - 1].type);
+    if (teid <= 0 || teid > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    return backend::lir::lw_type(w, backend::tir::tmod_pools(w->m)->exprs[teid - 1].type);
 }
 pub int lw_hoist_scan(struct LowerSession *w, int teid, int top)
 {
@@ -182,8 +182,8 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
     struct ct_texpr *t;
     int i;
 
-    if (teid <= 0 || teid > w->m->nexprs) return 0;
-    t = &w->m->exprs[teid - 1];
+    if (teid <= 0 || teid > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    t = &backend::tir::tmod_pools(w->m)->exprs[teid - 1];
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: hscan teid=%d kind=%d nkids=%d kids=%p top=%d\n",
                 teid, t->kind, t->nkids, (void *)t->kids, top);
@@ -191,7 +191,7 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
        lowerer may walk: refuse the function instead of dereferencing null. */
     if (t->nkids > 0 && !t->kids) { backend::lir::lw_abort(w, "Lkids"); return -1; }
     if (t->kind == TK_OPTIONAL_CHAIN) {
-        if (t->nkids >= 1 && !backend::lir::lw_is_name_kind(w->m->exprs[t->kids[0] - 1].kind)) {
+        if (t->nkids >= 1 && !backend::lir::lw_is_name_kind(backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].kind)) {
             int temp = lmod_new_temp(w->l, LTK_OPT,
                                      lw_hoist_type(w, t->kids[0]),
                                      w->hoist_block);
@@ -237,40 +237,40 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
         for (;;) {
             int root;
             int ok = 0;
-            if (lvl <= 0 || lvl > w->m->nexprs) break;
-            if (w->m->exprs[lvl - 1].nkids < 1
-                || !w->m->exprs[lvl - 1].kids) break;
-            root = w->m->exprs[lvl - 1].kids[0];
-            while (root > 0 && root <= w->m->nexprs
-                   && w->m->exprs[root - 1].kind == TK_FIELD) {
-                if (w->m->exprs[root - 1].nkids < 1
-                    || !w->m->exprs[root - 1].kids) { root = 0; break; }
-                root = w->m->exprs[root - 1].kids[0];
+            if (lvl <= 0 || lvl > backend::tir::tmod_pools(w->m)->nexprs) break;
+            if (backend::tir::tmod_pools(w->m)->exprs[lvl - 1].nkids < 1
+                || !backend::tir::tmod_pools(w->m)->exprs[lvl - 1].kids) break;
+            root = backend::tir::tmod_pools(w->m)->exprs[lvl - 1].kids[0];
+            while (root > 0 && root <= backend::tir::tmod_pools(w->m)->nexprs
+                   && backend::tir::tmod_pools(w->m)->exprs[root - 1].kind == TK_FIELD) {
+                if (backend::tir::tmod_pools(w->m)->exprs[root - 1].nkids < 1
+                    || !backend::tir::tmod_pools(w->m)->exprs[root - 1].kids) { root = 0; break; }
+                root = backend::tir::tmod_pools(w->m)->exprs[root - 1].kids[0];
             }
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: chain lvl=%d root=%d\n", lvl, root);
-            if (root <= 0 || root > w->m->nexprs) break;
+            if (root <= 0 || root > backend::tir::tmod_pools(w->m)->nexprs) break;
             if (backend::lir::lw_hoist_lookup(w, root) > 0) break;
-            if (w->m->exprs[root - 1].kind == TK_CALL
-                || w->m->exprs[root - 1].kind == TK_INTRINSIC) {
-                ok = w->m->exprs[root - 1].target_kind == RT_DIRECT;
-                if (!ok && w->m->exprs[root - 1].text
-                    && (w->m->exprs[lvl - 1].aux == 9
-                        || w->m->exprs[lvl - 1].aux == 10))
+            if (backend::tir::tmod_pools(w->m)->exprs[root - 1].kind == TK_CALL
+                || backend::tir::tmod_pools(w->m)->exprs[root - 1].kind == TK_INTRINSIC) {
+                ok = backend::tir::tmod_pools(w->m)->exprs[root - 1].target_kind == RT_DIRECT;
+                if (!ok && backend::tir::tmod_pools(w->m)->exprs[root - 1].text
+                    && (backend::tir::tmod_pools(w->m)->exprs[lvl - 1].aux == 9
+                        || backend::tir::tmod_pools(w->m)->exprs[lvl - 1].aux == 10))
                     ok = 1;
             }
-            if (!ok && w->m->exprs[root - 1].kind == TK_CALL
-                && w->m->exprs[root - 1].op == 2
-                && w->m->exprs[root - 1].aux != 5
-                && w->m->exprs[root - 1].aux != 6) {
+            if (!ok && backend::tir::tmod_pools(w->m)->exprs[root - 1].kind == TK_CALL
+                && backend::tir::tmod_pools(w->m)->exprs[root - 1].op == 2
+                && backend::tir::tmod_pools(w->m)->exprs[root - 1].aux != 5
+                && backend::tir::tmod_pools(w->m)->exprs[root - 1].aux != 6) {
                 if (lw_hoist_type(w, root) > 0) ok = 1;
             }
             if (!ok) break;
             if (nc >= 8) { w->aborted = 1; return -1; }
             chain[nc] = root;
             nc++;
-            if (w->m->exprs[root - 1].kind != TK_CALL
-                || w->m->exprs[root - 1].op != 2)
+            if (backend::tir::tmod_pools(w->m)->exprs[root - 1].kind != TK_CALL
+                || backend::tir::tmod_pools(w->m)->exprs[root - 1].op != 2)
                 break;
             lvl = root;
         }
@@ -279,7 +279,7 @@ static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
                 /* the emitter rejects a nested receiver that needs a temp */
                 if (getenv("CT_LIR_DEBUG"))
                     fprintf(stderr, "lir: hoist nested at line %d\n",
-                            w->m->exprs[lvl - 1].span.line);
+                            backend::tir::tmod_pools(w->m)->exprs[lvl - 1].span.line);
                 backend::lir::lw_abort(w, "L4540");
                 return -1;
             }
@@ -334,8 +334,8 @@ static int lw_expr_actual(struct LowerSession *w, int teid)
 {
     struct ct_texpr *t;
 
-    if (teid <= 0 || teid > w->m->nexprs) return 0;
-    t = &w->m->exprs[teid - 1];
+    if (teid <= 0 || teid > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    t = &backend::tir::tmod_pools(w->m)->exprs[teid - 1];
     if (t->kind == TK_CLOSURE) return lw_closure_arg(w, t, 0);
     if (t->kind == TK_NAME_LOCAL && backend::lir::lw_closure_var(w, t->text) >= 0)
         return lw_closure_arg(w, t, 1);
@@ -444,12 +444,12 @@ pub const char *lw_rewrite_raw(struct LowerSession *w, const char *t)
             if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
                 member = 1;
             if (!member) {
-                for (di = 0; di < w->m->ndecls; di++)
-                    if (w->m->decls[di].body > 0
-                        && w->m->decls[di].name
-                        && (int)strlen(w->m->decls[di].name) == j - i
-                        && strncmp(w->m->decls[di].name, t + i, (size_t)(j - i)) == 0) {
-                        const char *nm = w->m->decls[di].name;
+                for (di = 0; di < backend::tir::tmod_pools(w->m)->ndecls; di++)
+                    if (backend::tir::tmod_pools(w->m)->decls[di].body > 0
+                        && backend::tir::tmod_pools(w->m)->decls[di].name
+                        && (int)strlen(backend::tir::tmod_pools(w->m)->decls[di].name) == j - i
+                        && strncmp(backend::tir::tmod_pools(w->m)->decls[di].name, t + i, (size_t)(j - i)) == 0) {
+                        const char *nm = backend::tir::tmod_pools(w->m)->decls[di].name;
                         if (strcmp(nm, "main") != 0 && strncmp(nm, "ct_", 3) != 0
                             && strncmp(nm, "_ct_", 4) != 0
                             && strncmp(nm, "__ct_", 5) != 0) {
@@ -479,7 +479,7 @@ pub const char *lw_rewrite_raw(struct LowerSession *w, const char *t)
 static int lw_call_name(struct LowerSession *w, struct ct_texpr *t)
 {
     if (t->target_kind == RT_DIRECT && t->target_a > 0
-        && t->target_a <= w->m->ndecls)
+        && t->target_a <= backend::tir::tmod_pools(w->m)->ndecls)
         return t->target_a;
     return 0;
 }
@@ -503,9 +503,9 @@ static int lw_explicit_release(struct LowerSession *w, struct ct_texpr *t)
         if (strcmp(member, "release") != 0 && strcmp(member, "drop") != 0) return 0;
     }
     ri = t->kids[0];
-    if (ri <= 0 || ri > w->m->nexprs) return 0;
-    if (w->m->exprs[ri - 1].kind != TK_NAME_LOCAL) return 0;
-    oi = backend::lir::lw_sb_find(w, w->m->exprs[ri - 1].text);
+    if (ri <= 0 || ri > backend::tir::tmod_pools(w->m)->nexprs) return 0;
+    if (backend::tir::tmod_pools(w->m)->exprs[ri - 1].kind != TK_NAME_LOCAL) return 0;
+    oi = backend::lir::lw_sb_find(w, backend::tir::tmod_pools(w->m)->exprs[ri - 1].text);
     if (oi >= 0 && backend::lir::lw_own_at(w, oi)->own)
         backend::lir::lw_own_set_borrow(w, oi);
     return 0;
@@ -528,8 +528,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
     struct ct_texpr *t;
     int e, i;
 
-    if (teid <= 0 || teid > w->m->nexprs) { backend::lir::lw_abort(w, "L366"); return 0; }
-    t = &w->m->exprs[teid - 1];
+    if (teid <= 0 || teid > backend::tir::tmod_pools(w->m)->nexprs) { backend::lir::lw_abort(w, "L366"); return 0; }
+    t = &backend::tir::tmod_pools(w->m)->exprs[teid - 1];
     if (t->nkids > 0 && !t->kids) { backend::lir::lw_abort(w, "Lkids"); return 0; }
     if (t->kind == TK_INTO_TARGET || t->kind == TK_INTO_SELF) {
         /* A multi-segment `into` chain materialises one receiver per segment
@@ -586,10 +586,10 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                prefixed C symbol. A local variable keeps its own name. */
             if (t->kind == TK_NAME_GLOBAL && ntext && ntext[0]) {
                 int di;
-                for (di = 0; di < w->m->ndecls; di++)
-                    if (w->m->decls[di].body > 0
-                        && w->m->decls[di].name
-                        && strcmp(w->m->decls[di].name, ntext) == 0) {
+                for (di = 0; di < backend::tir::tmod_pools(w->m)->ndecls; di++)
+                    if (backend::tir::tmod_pools(w->m)->decls[di].body > 0
+                        && backend::tir::tmod_pools(w->m)->decls[di].name
+                        && strcmp(backend::tir::tmod_pools(w->m)->decls[di].name, ntext) == 0) {
                         ntext = lw_export_c_name(ntext);
                         break;
                     }
@@ -608,8 +608,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             }
             if (t->kind == TK_NAME_LOCAL
                 && ((t->target_kind == RT_VAR && t->target_a > 0
-                     && t->target_a <= w->m->nvars
-                     && w->m->vars[t->target_a - 1].is_ref)
+                     && t->target_a <= backend::tir::tmod_body(w->m)->nvars
+                     && backend::tir::tmod_body(w->m)->vars[t->target_a - 1].is_ref)
                     || backend::lir::lw_name_is_ref(w, t->text))) {
                 int d = lmod_new_expr(w->l, LE_DEREF, t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
                 if (d <= 0) { w->hard = 1; return 0; }
@@ -628,10 +628,10 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             {
                 int arrow = t->op == 2;
                 if (!arrow && w->func_has_self && t->kids[0] > 0
-                    && t->kids[0] <= w->m->nexprs
-                    && w->m->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL
-                    && w->m->exprs[t->kids[0] - 1].text
-                    && strcmp(w->m->exprs[t->kids[0] - 1].text, "self") == 0)
+                    && t->kids[0] <= backend::tir::tmod_pools(w->m)->nexprs
+                    && backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL
+                    && backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].text
+                    && strcmp(backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].text, "self") == 0)
                     arrow = 1;
                 e = lmod_new_expr(w->l, arrow ? LE_ARROW : LE_FIELD,
                                   t->span.file, runtime::text::pos_new(t->span.line, t->span.col));
@@ -650,7 +650,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                adds no `&`. The lowerer has to make the same call, or the C
                would be `&Vec_int_get(...)` -- the address of an int rvalue. */
             if (t->kind == TK_ADDR && t->nkids >= 1) {
-                struct ct_texpr *kc = &w->m->exprs[t->kids[0] - 1];
+                struct ct_texpr *kc = &backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1];
                 if (kc->kind == TK_CALL && kc->text
                     && strcmp(kc->text, "get") == 0
                     && kc->target_key && strncmp(kc->target_key, "Vec", 3) == 0) {
@@ -706,7 +706,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                assignment) is the same shallow copy as a statement; abort so
                the AST writer's guard can diagnose it. */
             if (t->kind == TK_ASSIGN && t->op == 0) {
-                struct ct_texpr *lt = &w->m->exprs[t->kids[0] - 1];
+                struct ct_texpr *lt = &backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1];
                 if (backend::lir::lw_tir_is_place(lt) && lt->type > 0
                     && !backend::lir::lw_internal_name(lt->text)
                     && backend::lir::lw_owning_struct_place(w,
@@ -748,9 +748,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 && (strcmp(t->text, "set") == 0
                     || strcmp(t->text, "set_ok") == 0
                     || strcmp(t->text, "set_err") == 0)
-                && t->kids[0] > 0 && t->kids[0] <= w->m->nexprs) {
+                && t->kids[0] > 0 && t->kids[0] <= backend::tir::tmod_pools(w->m)->nexprs) {
                 const char *rt = backend::tir::tmod_cspell(
-                    w->m, w->m->exprs[t->kids[0] - 1].type);
+                    w->m, backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].type);
                 if (rt && !strchr(rt, '*')
                     && (strstr(rt, "Option_") || strstr(rt, "Result_"))) {
                     backend::lir::lw_abort(w, "Lsetmove");
@@ -779,7 +779,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 /* dynamic dispatch: the receiver must be a stable place, or
                    the emitter would have hoisted it into a temp first, which
                    this stage does not model. */
-                int rk = w->m->exprs[t->kids[0] - 1].kind;
+                int rk = backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].kind;
                 int trait_len = 0;
                 if (backend::lir::lw_hoist_lookup(w, t->kids[0]) <= 0
                     && rk != TK_NAME_LOCAL && rk != TK_NAME_GLOBAL
@@ -911,7 +911,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 int d = lw_call_name(w, t);
                 if (d <= 0) { backend::lir::lw_abort(w, "L459"); return 0; }
                 {
-                    struct ct_tdecl *cd = &w->m->decls[d - 1];
+                    struct ct_tdecl *cd = &backend::tir::tmod_pools(w->m)->decls[d - 1];
                     const char *cn = (cd->cname && cd->cname[0]) ? cd->cname : cd->name;
                     w->l->exprs[e - 1].text = lw_export_c_name(cn);
                 }
@@ -1052,7 +1052,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 || (t->nkids >= 1
                     && backend::lir::lw_struct_has_owning_field(w,
                            backend::tir::tmod_cspell(w->m,
-                               w->m->exprs[t->kids[0] - 1].type)))) {
+                               backend::tir::tmod_pools(w->m)->exprs[t->kids[0] - 1].type)))) {
                 backend::lir::lw_abort(w, "Lnewinit");
                 return 0;
             }
@@ -1168,7 +1168,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                         || backend::lir::lw_own_kind(w, ft) != 0
                         || backend::lir::lw_spelling_container(ft);
                 if (owns) {
-                    int ak = w->m->exprs[t->kids[i] - 1].kind;
+                    int ak = backend::tir::tmod_pools(w->m)->exprs[t->kids[i] - 1].kind;
                     if (ak == TK_NAME_LOCAL || ak == TK_NAME_GLOBAL
                         || ak == TK_FIELD || ak == TK_INDEX) {
                         /* an owning payload stored from a place needs the
@@ -1200,7 +1200,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                with a grouped condition. */
             ext = 0;
             for (j = 1; j < t->nkids; j++)
-                if (w->m->stmts[t->kids[j] - 1].guard >= 0) ext = 1;
+                if (backend::tir::tmod_pools(w->m)->stmts[t->kids[j] - 1].guard >= 0) ext = 1;
             temp = lmod_new_temp(w->l, LTK_MATCH, backend::lir::lw_type(w, t->type),
                                  w->hoist_block);
             if (temp <= 0) { w->hard = 1; return 0; }
@@ -1220,7 +1220,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 struct ct_cond_text cacc;
                 lw_conds_init(&cacc);
                 for (j = 1; j < t->nkids; j++) {
-                    struct ct_tstmt *arm = &w->m->stmts[t->kids[j] - 1];
+                    struct ct_tstmt *arm = &backend::tir::tmod_pools(w->m)->stmts[t->kids[j] - 1];
                     int blk;
                     if (lw_conds_append(&cacc, arm->text2) != 0) {
                         lw_conds_free(&cacc);
@@ -1330,7 +1330,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 int rw_kid = -1;
                 if (adt_owns || backend::lir::lw_spelling_container(csp)) {
                     for (i = 0; i < t->nkids; i++) {
-                        struct ct_texpr *ck = &w->m->exprs[t->kids[i] - 1];
+                        struct ct_texpr *ck = &backend::tir::tmod_pools(w->m)->exprs[t->kids[i] - 1];
                         if (ck->kind != TK_RAW || !ck->text) continue;
                         if (backend::lir::lw_spelling_container(csp)) {
                             const char *rw = backend::lir::lw_rewrite_struct_init(
@@ -1368,7 +1368,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                         if (ke <= 0) { w->hard = 1; return 0; }
                         w->l->exprs[ke - 1].text = rewritten;
                         w->l->exprs[ke - 1].type =
-                            backend::lir::lw_type(w, w->m->exprs[t->kids[i] - 1].type);
+                            backend::lir::lw_type(w, backend::tir::tmod_pools(w->m)->exprs[t->kids[i] - 1].type);
                         if (lmod_expr_add_kid(w->l, e, ke) != 0) {
                             w->hard = 1; return 0;
                         }

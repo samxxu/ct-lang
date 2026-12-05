@@ -146,8 +146,8 @@ static void vfail(struct TModule *m, int file, struct Pos srcpos,
 
 static int v_decl_kind(struct TModule *m, int decl)
 {
-    if (decl <= 0 || decl > m->ndecls) return 0;
-    return m->decls[decl - 1].kind;
+    if (decl <= 0 || decl > backend::tir::tmod_pools(m)->ndecls) return 0;
+    return backend::tir::tmod_pools(m)->decls[decl - 1].kind;
 }
 
 /* V1: every expression has a TypeId, every declaration has one, and a type
@@ -156,30 +156,30 @@ static int v_check_types(struct TModule *m, struct ct_tmark *mark)
 {
     int i;
 
-    for (i = mark->nexprs; i < m->nexprs; i++) {
-        if (m->exprs[i].type <= 0) {
-            vfail(m, m->exprs[i].span.file, runtime::text::pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101",
+    for (i = mark->nexprs; i < backend::tir::tmod_pools(m)->nexprs; i++) {
+        if (backend::tir::tmod_pools(m)->exprs[i].type <= 0) {
+            vfail(m, backend::tir::tmod_pools(m)->exprs[i].span.file, runtime::text::pos_new(backend::tir::tmod_pools(m)->exprs[i].span.line, backend::tir::tmod_pools(m)->exprs[i].span.col), "E-IR-101",
                   "TIR expression has no type id");
             continue;
         }
-        if (m->exprs[i].type > m->ntypes) {
-            vfail(m, m->exprs[i].span.file, runtime::text::pos_new(m->exprs[i].span.line, m->exprs[i].span.col), "E-IR-101",
+        if (backend::tir::tmod_pools(m)->exprs[i].type > backend::tir::tmod_pools(m)->ntypes) {
+            vfail(m, backend::tir::tmod_pools(m)->exprs[i].span.file, runtime::text::pos_new(backend::tir::tmod_pools(m)->exprs[i].span.line, backend::tir::tmod_pools(m)->exprs[i].span.col), "E-IR-101",
                   "TIR expression names an unknown type id");
         }
     }
-    for (i = mark->ndecls; i < m->ndecls; i++) {
-        if (m->decls[i].type <= 0 && m->decls[i].kind != TD_TRAIT) {
-            vfail(m, m->decls[i].span.file, runtime::text::pos_new(m->decls[i].span.line, m->decls[i].span.col), "E-IR-101",
+    for (i = mark->ndecls; i < backend::tir::tmod_pools(m)->ndecls; i++) {
+        if (backend::tir::tmod_pools(m)->decls[i].type <= 0 && backend::tir::tmod_pools(m)->decls[i].kind != TD_TRAIT) {
+            vfail(m, backend::tir::tmod_pools(m)->decls[i].span.file, runtime::text::pos_new(backend::tir::tmod_pools(m)->decls[i].span.line, backend::tir::tmod_pools(m)->decls[i].span.col), "E-IR-101",
                   "TIR declaration has no type id");
         }
     }
-    for (i = mark->ntypes; i < m->ntypes; i++) {
-        if (m->types[i].free_param && m->types[i].used_concrete
-            && m->types[i].inst == 0) {
+    for (i = mark->ntypes; i < backend::tir::tmod_pools(m)->ntypes; i++) {
+        if (backend::tir::tmod_pools(m)->types[i].free_param && backend::tir::tmod_pools(m)->types[i].used_concrete
+            && backend::tir::tmod_pools(m)->types[i].inst == 0) {
             vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-101",
                   runtime::text::ct_internf(
                       "type '%s' keeps a free type parameter outside a template",
-                      m->types[i].cspell));
+                      backend::tir::tmod_pools(m)->types[i].cspell));
         }
     }
     return 0;
@@ -191,15 +191,15 @@ static int v_check_value_class(struct TModule *m, struct ct_tmark *mark)
 {
     int i, kid;
 
-    for (i = mark->nexprs; i < m->nexprs; i++) {
+    for (i = mark->nexprs; i < backend::tir::tmod_pools(m)->nexprs; i++) {
         struct ct_texpr *e;
-        e = &m->exprs[i];
+        e = &backend::tir::tmod_pools(m)->exprs[i];
         if (e->kind != TK_ASSIGN && e->kind != TK_PREFIX
             && e->kind != TK_POSTFIX && e->kind != TK_ADDR) continue;
         if (e->nkids <= 0) continue;
         kid = e->kids[0];
-        if (kid <= 0 || kid > m->nexprs) continue;
-        if (m->exprs[kid - 1].vclass == VC_PLACE) continue;
+        if (kid <= 0 || kid > backend::tir::tmod_pools(m)->nexprs) continue;
+        if (backend::tir::tmod_pools(m)->exprs[kid - 1].vclass == VC_PLACE) continue;
         vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-102",
               e->kind == TK_ASSIGN
                   ? "assignment target is not a place"
@@ -214,9 +214,9 @@ static int v_check_targets(struct TModule *m, struct ct_tmark *mark)
 {
     int i;
 
-    for (i = mark->nexprs; i < m->nexprs; i++) {
+    for (i = mark->nexprs; i < backend::tir::tmod_pools(m)->nexprs; i++) {
         struct ct_texpr *e;
-        e = &m->exprs[i];
+        e = &backend::tir::tmod_pools(m)->exprs[i];
         if (e->kind != TK_CALL && e->kind != TK_INTRINSIC) continue;
         if (e->target_kind == RT_NONE) {
             vfail(m, e->span.file, runtime::text::pos_new(e->span.line, e->span.col), "E-IR-103",
@@ -262,22 +262,22 @@ static int v_check_instances(struct TModule *m, struct ct_tmark *mark)
 {
     int i, rc;
 
-    for (i = mark->ninsts; i < m->ninsts; i++) {
+    for (i = mark->ninsts; i < backend::tir::tmod_body(m)->ninsts; i++) {
         int kind;
-        kind = v_decl_kind(m, m->insts[i].tmpl);
+        kind = v_decl_kind(m, backend::tir::tmod_body(m)->insts[i].tmpl);
         if (kind != TD_FUNC && kind != TD_STRUCT) {
-            vfail(m, m->insts[i].unit > 0 && m->insts[i].unit <= m->nunits
+            vfail(m, backend::tir::tmod_body(m)->insts[i].unit > 0 && backend::tir::tmod_body(m)->insts[i].unit <= backend::tir::tmod_pools(m)->nunits
                       ? 0 : 0, runtime::text::pos_new(0, 0), "E-IR-104",
                   "instance has no open template");
             continue;
         }
-        if (kind == TD_FUNC && m->insts[i].nargs <= 0) {
+        if (kind == TD_FUNC && backend::tir::tmod_body(m)->insts[i].nargs <= 0) {
             vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-104",
                   "instance has no concrete argument");
         }
     }
-    if (m->graph.nnodes > 0) {
-        rc = backend::tir::tgraph_has_cycle(&m->graph, TE_INSTANTIATE);
+    if (backend::tir::tmod_graph(m)->nnodes > 0) {
+        rc = backend::tir::tgraph_has_cycle(backend::tir::tmod_graph(m), TE_INSTANTIATE);
         if (rc < 0) {
             vfail(m, 0, runtime::text::pos_new(0, 0), "E-IR-104", "cannot allocate the instance-cycle mark");
             return 0;
@@ -300,7 +300,7 @@ pub int ct_verifier_run(struct TModule *m, int unit, struct ct_tmark *mark)
     g_verifier.errors = 0;
     (void)unit;
     if (!m || !mark) return -1;
-    if (m->nexprs == 0 && m->ndecls == 0) {
+    if (backend::tir::tmod_pools(m)->nexprs == 0 && backend::tir::tmod_pools(m)->ndecls == 0) {
         fprintf(stderr, "tir: verifier ran on an empty module\n");
         return -1;
     }

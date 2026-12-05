@@ -367,7 +367,10 @@ pub struct TirFiles {
     int fcap;
 }
 
-pub struct TModule {
+/* R4-2b: the declaration-side pools. A row table is a pointer/count/capacity
+   triple; grouping five of them here keeps `TModule` a composition and gives
+   the verifier one record per storage family. */
+pub struct TirPools {
     struct ct_tunit *units;
     int nunits;
     int ucap;
@@ -383,6 +386,10 @@ pub struct TModule {
     struct ct_tstmt *stmts;
     int nstmts;
     int scap;
+}
+
+/* R4-2b: the body-side pools (scope / local / cleanup / instance / member). */
+pub struct TirBody {
     struct ct_tscope *scopes;
     int nscopes;
     int sccap;
@@ -398,6 +405,10 @@ pub struct TModule {
     struct ct_tmember *members;
     int nmembers;
     int mcap;
+}
+
+/* R4-2b: the ADT-side pools (struct / ADT / root). */
+pub struct TirAdt {
     struct ct_tstruct *structs;
     int nstructs;
     int stcap;
@@ -407,6 +418,12 @@ pub struct TModule {
     struct ct_troot *roots;
     int nroots;
     int rcap;
+}
+
+pub struct TModule {
+    struct TirPools pools;
+    struct TirBody body;
+    struct TirAdt adt;
     struct TirFiles files;
     struct TGraph graph;
     struct TirStats stats;

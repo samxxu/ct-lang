@@ -175,6 +175,9 @@ struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
 struct backend_tir_TirStats;
 struct backend_tir_TirFiles;
+struct backend_tir_TirPools;
+struct backend_tir_TirBody;
+struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -499,7 +502,7 @@ struct backend_tir_TirFiles {
     int nfiles;
     int fcap;
 };
-struct backend_tir_TModule {
+struct backend_tir_TirPools {
     struct backend_tir_ct_tunit * units;
     int nunits;
     int ucap;
@@ -515,6 +518,8 @@ struct backend_tir_TModule {
     struct backend_tir_ct_tstmt * stmts;
     int nstmts;
     int scap;
+};
+struct backend_tir_TirBody {
     struct backend_tir_ct_tscope * scopes;
     int nscopes;
     int sccap;
@@ -530,6 +535,8 @@ struct backend_tir_TModule {
     struct backend_tir_ct_tmember * members;
     int nmembers;
     int mcap;
+};
+struct backend_tir_TirAdt {
     struct backend_tir_ct_tstruct * structs;
     int nstructs;
     int stcap;
@@ -539,6 +546,11 @@ struct backend_tir_TModule {
     struct backend_tir_ct_troot * roots;
     int nroots;
     int rcap;
+};
+struct backend_tir_TModule {
+    struct backend_tir_TirPools pools;
+    struct backend_tir_TirBody body;
+    struct backend_tir_TirAdt adt;
     struct backend_tir_TirFiles files;
     struct backend_tir_TGraph graph;
     struct backend_tir_TirStats stats;

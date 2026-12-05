@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1657 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=134328 io_cap=2048
+     emitted_before=49115 emitted_after=134660 io_cap=2048
      (R4-3 `Diag` 会话化后复测：`DiagStore` trait/隐式接收者退场，10 个
       相等入口改为 `struct Diag *` 会话参数，发射 C 134055 -> 133998
       （-57，去掉 vtable/转发）；用户语料、25 goldens、自举两轮与 seed
