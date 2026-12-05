@@ -356,9 +356,13 @@ static __attribute__((unused)) int ct_functor_arrow_on_line(struct frontend_pars
 static __attribute__((unused)) int ct_functor_params(struct frontend_parse_Expr *, const char * *);
 static __attribute__((unused)) int ct_functor_parse(struct frontend_parse_Expr *, char *, int, int *);
 struct frontend_parse_ct_ExprTypeParse * ct_frontend_parse_expr_type_parse_host(void);
+static __attribute__((unused)) int ct_tp_atomic(struct frontend_parse_Expr *, char *, int, int *);
+static __attribute__((unused)) int ct_tp_type_word(struct frontend_parse_Expr *, char *, int, int *);
+static __attribute__((unused)) int ct_tp_fnptr(struct frontend_parse_Expr *, char *, int, int *);
+static __attribute__((unused)) int ct_tp_align(struct frontend_parse_Expr *, char *, int, int *);
 static const char * frontend_parse_g_expr_inst_override = 0;
 static struct frontend_parse_ct_ExprTypeParse frontend_parse_g_expr_type_parse = { .__frontend_parse_exprtypeparse_vptr = &ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_vtable };
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:403 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:671 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_functor_type_ahead(void *self) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     if (((ct_frontend_lex_lex_tok(_self->e->lex) != T_PUNCT) || (!ct_frontend_lex_lex_tok_is(_self->e->lex, "("))))     {
@@ -370,14 +374,14 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_funct
     return ct_functor_arrow_on_line(_self->e);
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:414 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:682 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_is_type_word(void *self, const char * w) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     (void)(_self->e);
     return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:436 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:704 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     int w;
@@ -397,7 +401,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_type_
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:451 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:719 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse_type(void *self, char * out, int cap) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     int n;
@@ -432,167 +436,21 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
     }
     for (; ; )     {
         if ((((n == 0) && (ct_frontend_lex_lex_tok(_self->e->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->e->lex, "atomic")))         {
-            _self->e->slices.type_parse->saw_atomic = 1;
-            _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "_Atomic")))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "use one atomic spelling, not both");
-            }
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "own")))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "'own' must precede the type; an owned pointer cannot be atomic");
-            }
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "int")))             {
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "_Atomic(int)") != 0)                 {
-                    return (-1);
-                }
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                continue;
-            }
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "long")))             {
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "_Atomic(long)") != 0)                 {
-                    return (-1);
-                }
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                continue;
-            }
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "bool")))             {
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "_Atomic(_Bool)") != 0)                 {
-                    return (-1);
-                }
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                continue;
-            }
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "void")))             {
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "*")))                 {
-                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "_Atomic(void *)") != 0)                     {
-                        return (-1);
-                    }
-                    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                    continue;
-                }
-            }
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "atomic supports only int, long, void * and bool");
-        }
-        if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->e->lex, "_Alignas") || ct_frontend_lex_lex_tok_is(_self->e->lex, "_Atomic"))))         {
-            int need_paren;
-            int depth;
-            const char * word;
-            need_paren = ct_frontend_lex_lex_tok_is(_self->e->lex, "_Alignas");
-            word = (need_paren ? "_Alignas" : "_Atomic");
-            if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), word) != 0)             {
+            if (ct_tp_atomic(_self->e, out, cap, (&n)) != 0)             {
                 return (-1);
             }
-            _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) != T_PUNCT) || (!ct_frontend_lex_lex_tok_is(_self->e->lex, "("))))             {
-                if (need_paren)                 {
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected '(' after _Alignas");
-                }
-                continue;
-            }
-            depth = 0;
-            for (; ; )             {
-                char nbuf[64];
-                if (ct_frontend_lex_lex_tok(_self->e->lex) == T_EOF)                 {
-                    if (need_paren)                     {
-                        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "unterminated _Alignas");
-                    }
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "unterminated _Atomic");
-                }
-                if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_NUM) && (!ct_frontend_lex_lex_tokfloat(_self->e->lex))))                 {
-                    snprintf(nbuf, sizeof(nbuf), "%ld", ct_frontend_lex_lex_toknum(_self->e->lex));
-                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), nbuf) != 0)                     {
-                        return (-1);
-                    }
-                }
-                else                 {
-                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), ct_frontend_lex_lex_tok_cstr(_self->e->lex)) != 0)                     {
-                        return (-1);
-                    }
-                }
-                if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "(")))                 {
-                    depth++;
-                }
-                if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ")")))                 {
-                    depth--;
-                    if (depth == 0)                     {
-                        _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                        break;
-                    }
-                }
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
+            continue;
+        }
+        if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->e->lex, "_Alignas") || ct_frontend_lex_lex_tok_is(_self->e->lex, "_Atomic"))))         {
+            if (ct_tp_align(_self->e, out, cap, (&n)) != 0)             {
+                return (-1);
             }
             continue;
         }
         if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && _self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->e->slices.type_parse, ct_frontend_lex_lex_tok_cstr(_self->e->lex))))         {
-            if (ct_frontend_lex_lex_tok_is(_self->e->lex, "struct"))             {
-                const char * sname;
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && (ct_frontend_sym_ct_tmpl_find(ct_frontend_lex_lex_tok_cstr(_self->e->lex), _self->e->cur_unit) >= 0)))                 {
-                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_inst_type(_self->e->slices.type_parse, out, cap) != 0)                     {
-                        return (-1);
-                    }
-                    n = (int)(strlen(out));
-                    continue;
-                }
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
-                    return (-1);
-                }
-                if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)                 {
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected a struct name");
-                }
-                sname = ct_type_resolve_token(_self->e);
-                if ((!sname))                 {
-                    return (-1);
-                }
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), sname) != 0)                 {
-                    return (-1);
-                }
-                if (_self->e->sup->__frontend_parse_supportops_vptr->add_type(_self->e->sup, sname, 1) != 0)                 {
-                    return (-1);
-                }
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                continue;
-            }
-            if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), ct_frontend_lex_lex_tok_cstr(_self->e->lex)) != 0)             {
+            if (ct_tp_type_word(_self->e, out, cap, (&n)) != 0)             {
                 return (-1);
             }
-            if (ct_frontend_lex_lex_tok_is(_self->e->lex, "enum"))             {
-                const char * sname;
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)                 {
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected an enum name");
-                }
-                sname = ct_type_resolve_token(_self->e);
-                if ((!sname))                 {
-                    return (-1);
-                }
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), sname) != 0)                 {
-                    return (-1);
-                }
-                if (_self->e->sup->__frontend_parse_supportops_vptr->add_type(_self->e->sup, sname, 5) != 0)                 {
-                    return (-1);
-                }
-            }
-            else             {
-                if (ct_frontend_lex_lex_tok_is(_self->e->lex, "union"))                 {
-                    const char * sname;
-                    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                    if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)                     {
-                        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected a union name");
-                    }
-                    sname = ct_type_resolve_token(_self->e);
-                    if ((!sname))                     {
-                        return (-1);
-                    }
-                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), sname) != 0)                     {
-                        return (-1);
-                    }
-                    if (_self->e->sup->__frontend_parse_supportops_vptr->add_type(_self->e->sup, sname, 6) != 0)                     {
-                        return (-1);
-                    }
-                }
-            }
-            _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
             continue;
         }
         if (ct_frontend_lex_lex_tok(_self->e->lex) == T_ID)         {
@@ -899,153 +757,8 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
         }
         break;
     }
-    if ((((!_self->e->slices.type_parse->type_no_ptr) && (ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(_self->e->lex, "(")))     {
-        int save_tok;
-        int save_line;
-        int save_srcline;
-        int save_bol;
-        long save_num;
-        size_t save_pos;
-        const char * save_text_ptr;
-        int save_text_len;
-        save_tok = ct_frontend_lex_lex_tok(_self->e->lex);
-        save_num = ct_frontend_lex_lex_toknum(_self->e->lex);
-        save_line = ct_frontend_lex_lex_tokline(_self->e->lex);
-        save_pos = ct_frontend_lex_lex_pos(_self->e->lex);
-        save_srcline = ct_frontend_lex_lex_line(_self->e->lex);
-        save_bol = ct_frontend_lex_lex_bol(_self->e->lex);
-        save_text_ptr = ct_frontend_lex_lex_tokstr_ptr(_self->e->lex);
-        save_text_len = ct_frontend_lex_lex_tokstr_len(_self->e->lex);
-        _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-        if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "*")))         {
-            const char * plist = "";
-            const char * dname;
-            const char * fdims = "";
-            int pn;
-            _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-            if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && (ct_frontend_lex_lex_tok_is(_self->e->lex, "*") || ct_frontend_lex_lex_tok_is(_self->e->lex, "("))))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "nested function pointers are not supported");
-            }
-            if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected a name in the function-pointer declarator");
-            }
-            dname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->e->lex), ct_frontend_lex_lex_tokstr_len(_self->e->lex));
-            if ((!dname))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-            }
-            _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-            while (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "[")))             {
-                const char * dim;
-                int unsized;
-                unsized = 0;
-                _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                if (ct_frontend_lex_lex_tok(_self->e->lex) == T_NUM)                 {
-                    dim = ct_runtime_text_ct_internf("[%ld]", ct_frontend_lex_lex_toknum(_self->e->lex));
-                }
-                else                 {
-                    if (ct_frontend_lex_lex_tok(_self->e->lex) == T_ID)                     {
-                        dim = ct_runtime_text_ct_internf("[%.*s]", ct_frontend_lex_lex_tokstr_len(_self->e->lex), ct_frontend_lex_lex_tokstr_ptr(_self->e->lex));
-                    }
-                    else                     {
-                        if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "]")))                         {
-                            dim = "[]";
-                            unsized = 1;
-                        }
-                        else                         {
-                            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected an array length");
-                        }
-                    }
-                }
-                if ((!dim))                 {
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-                }
-                if ((!unsized))                 {
-                    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                }
-                if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, "]") != 0)                 {
-                    return (-1);
-                }
-                fdims = ct_runtime_text_ct_intern_join(fdims, dim);
-                if ((!fdims))                 {
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-                }
-            }
-            if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ")") != 0)             {
-                return (-1);
-            }
-            if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, "(") != 0)             {
-                return (-1);
-            }
-            pn = 0;
-            if ((!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ")"))))             {
-                for (; ; )                 {
-                    const char * pt;
-                    const char * joiner;
-                    if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "...")))                     {
-                        if (((pn == 0) || (strcmp(plist, "void") == 0)))                         {
-                            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a variadic function pointer needs a named parameter before '...'");
-                        }
-                        plist = ct_runtime_text_ct_intern_join(plist, ", ...");
-                        if ((!plist))                         {
-                            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-                        }
-                        _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                        break;
-                    }
-                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&pt)) != 0)                     {
-                        return (-1);
-                    }
-                    if (_self->e->slices.type_parse->fnptr_state)                     {
-                        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "nested function pointers are not supported");
-                    }
-                    if (ct_frontend_lex_lex_tok(_self->e->lex) == T_ID)                     {
-                        _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                    }
-                    joiner = ((pn > 0) ? ", " : "");
-                    plist = ct_runtime_text_ct_intern_join(plist, joiner);
-                    if (plist)                     {
-                        plist = ct_runtime_text_ct_intern_join(plist, pt);
-                    }
-                    if ((!plist))                     {
-                        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-                    }
-                    pn++;
-                    if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ",")))                     {
-                        _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-                        continue;
-                    }
-                    break;
-                }
-            }
-            if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ")") != 0)             {
-                return (-1);
-            }
-            if (pn == 0)             {
-                plist = "void";
-            }
-            {
-                const char * sig = ct_runtime_text_ct_internf("(*)(%s)", plist);
-                if ((!sig))                 {
-                    return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
-                }
-                if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), sig) != 0)                 {
-                    return (-1);
-                }
-            }
-            _self->e->slices.type_parse->fnptr_name = dname;
-            _self->e->slices.type_parse->fnptr_dims = fdims;
-            _self->e->slices.type_parse->fnptr_state = 1;
-        }
-        else         {
-            ct_frontend_lex_lex_set_tok(_self->e->lex, save_tok);
-            ct_frontend_lex_lex_set_toknum(_self->e->lex, save_num);
-            ct_frontend_lex_lex_set_tokline(_self->e->lex, save_line);
-            ct_frontend_lex_lex_set_pos(_self->e->lex, save_pos);
-            ct_frontend_lex_lex_set_line(_self->e->lex, save_srcline);
-            ct_frontend_lex_lex_set_bol(_self->e->lex, save_bol);
-            ct_frontend_lex_lex_set_tokstr_ptr(_self->e->lex, save_text_ptr);
-            ct_frontend_lex_lex_set_tokstr_len(_self->e->lex, save_text_len);
-        }
+    if (ct_tp_fnptr(_self->e, out, cap, (&n)) != 0)     {
+        return (-1);
     }
     if (n == 0)     {
         if (((((!_self->e->slices.type_parse->type_no_ptr) && (ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(_self->e->lex, "(")) && ct_functor_arrow_on_line(_self->e)))         {
@@ -1056,7 +769,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1067 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1106 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse_type_text(void *self, const char * * out) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     char * buf;
@@ -1084,7 +797,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1088 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1127 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     const char * tname;
@@ -1256,7 +969,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1284 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1323 */
 static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
     struct frontend_parse_ct_ExprTypeParse *_self = self;
     char * buf;
@@ -1589,4 +1302,326 @@ static __attribute__((unused)) int ct_functor_parse(struct frontend_parse_Expr *
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:397 */
 struct frontend_parse_ct_ExprTypeParse * ct_frontend_parse_expr_type_parse_host(void) {
     return (&frontend_parse_g_expr_type_parse);
+}
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:404 */
+static __attribute__((unused)) int ct_tp_atomic(struct frontend_parse_Expr * self, char * out, int cap, int * n) {
+    self->slices.type_parse->saw_atomic = 1;
+    self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+    if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "_Atomic")))     {
+        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "use one atomic spelling, not both");
+    }
+    if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "own")))     {
+        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "'own' must precede the type; an owned pointer cannot be atomic");
+    }
+    if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "int")))     {
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(int)") != 0)         {
+            return (-1);
+        }
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        return 0;
+    }
+    if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "long")))     {
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(long)") != 0)         {
+            return (-1);
+        }
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        return 0;
+    }
+    if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "bool")))     {
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(_Bool)") != 0)         {
+            return (-1);
+        }
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        return 0;
+    }
+    if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "void")))     {
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "*")))         {
+            if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(void *)") != 0)             {
+                return (-1);
+            }
+            self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+            return 0;
+        }
+    }
+    return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "atomic supports only int, long, void * and bool");
+    return 0;
+}
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:449 */
+static __attribute__((unused)) int ct_tp_type_word(struct frontend_parse_Expr * self, char * out, int cap, int * n) {
+    if (ct_frontend_lex_lex_tok_is(self->lex, "struct"))     {
+        const char * sname;
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && (ct_frontend_sym_ct_tmpl_find(ct_frontend_lex_lex_tok_cstr(self->lex), self->cur_unit) >= 0)))         {
+            if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_inst_type(self->slices.type_parse, out, cap) != 0)             {
+                return (-1);
+            }
+            (*n) = (int)(strlen(out));
+            return 0;
+        }
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "struct") != 0)         {
+            return (-1);
+        }
+        if (ct_frontend_lex_lex_tok(self->lex) != T_ID)         {
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected a struct name");
+        }
+        sname = ct_type_resolve_token(self);
+        if ((!sname))         {
+            return (-1);
+        }
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, sname) != 0)         {
+            return (-1);
+        }
+        if (self->sup->__frontend_parse_supportops_vptr->add_type(self->sup, sname, 1) != 0)         {
+            return (-1);
+        }
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        return 0;
+    }
+    if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, ct_frontend_lex_lex_tok_cstr(self->lex)) != 0)     {
+        return (-1);
+    }
+    if (ct_frontend_lex_lex_tok_is(self->lex, "enum"))     {
+        const char * sname;
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        if (ct_frontend_lex_lex_tok(self->lex) != T_ID)         {
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected an enum name");
+        }
+        sname = ct_type_resolve_token(self);
+        if ((!sname))         {
+            return (-1);
+        }
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, sname) != 0)         {
+            return (-1);
+        }
+        if (self->sup->__frontend_parse_supportops_vptr->add_type(self->sup, sname, 5) != 0)         {
+            return (-1);
+        }
+    }
+    else     {
+        if (ct_frontend_lex_lex_tok_is(self->lex, "union"))         {
+            const char * sname;
+            self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+            if (ct_frontend_lex_lex_tok(self->lex) != T_ID)             {
+                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected a union name");
+            }
+            sname = ct_type_resolve_token(self);
+            if ((!sname))             {
+                return (-1);
+            }
+            if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, sname) != 0)             {
+                return (-1);
+            }
+            if (self->sup->__frontend_parse_supportops_vptr->add_type(self->sup, sname, 6) != 0)             {
+                return (-1);
+            }
+        }
+    }
+    self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+    return 0;
+    return 0;
+}
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:500 */
+static __attribute__((unused)) int ct_tp_fnptr(struct frontend_parse_Expr * self, char * out, int cap, int * n) {
+    if ((((!self->slices.type_parse->type_no_ptr) && (ct_frontend_lex_lex_tok(self->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(self->lex, "(")))     {
+        int save_tok;
+        int save_line;
+        int save_srcline;
+        int save_bol;
+        long save_num;
+        size_t save_pos;
+        const char * save_text_ptr;
+        int save_text_len;
+        save_tok = ct_frontend_lex_lex_tok(self->lex);
+        save_num = ct_frontend_lex_lex_toknum(self->lex);
+        save_line = ct_frontend_lex_lex_tokline(self->lex);
+        save_pos = ct_frontend_lex_lex_pos(self->lex);
+        save_srcline = ct_frontend_lex_lex_line(self->lex);
+        save_bol = ct_frontend_lex_lex_bol(self->lex);
+        save_text_ptr = ct_frontend_lex_lex_tokstr_ptr(self->lex);
+        save_text_len = ct_frontend_lex_lex_tokstr_len(self->lex);
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+        if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "*")))         {
+            const char * plist = "";
+            const char * dname;
+            const char * fdims = "";
+            int pn;
+            self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+            if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && (ct_frontend_lex_lex_tok_is(self->lex, "*") || ct_frontend_lex_lex_tok_is(self->lex, "("))))             {
+                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "nested function pointers are not supported");
+            }
+            if (ct_frontend_lex_lex_tok(self->lex) != T_ID)             {
+                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected a name in the function-pointer declarator");
+            }
+            dname = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(self->lex), ct_frontend_lex_lex_tokstr_len(self->lex));
+            if ((!dname))             {
+                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+            }
+            self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+            while (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "[")))             {
+                const char * dim;
+                int unsized;
+                unsized = 0;
+                self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+                if (ct_frontend_lex_lex_tok(self->lex) == T_NUM)                 {
+                    dim = ct_runtime_text_ct_internf("[%ld]", ct_frontend_lex_lex_toknum(self->lex));
+                }
+                else                 {
+                    if (ct_frontend_lex_lex_tok(self->lex) == T_ID)                     {
+                        dim = ct_runtime_text_ct_internf("[%.*s]", ct_frontend_lex_lex_tokstr_len(self->lex), ct_frontend_lex_lex_tokstr_ptr(self->lex));
+                    }
+                    else                     {
+                        if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "]")))                         {
+                            dim = "[]";
+                            unsized = 1;
+                        }
+                        else                         {
+                            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected an array length");
+                        }
+                    }
+                }
+                if ((!dim))                 {
+                    return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                }
+                if ((!unsized))                 {
+                    self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+                }
+                if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, "]") != 0)                 {
+                    return (-1);
+                }
+                fdims = ct_runtime_text_ct_intern_join(fdims, dim);
+                if ((!fdims))                 {
+                    return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                }
+            }
+            if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ")") != 0)             {
+                return (-1);
+            }
+            if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, "(") != 0)             {
+                return (-1);
+            }
+            pn = 0;
+            if ((!((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, ")"))))             {
+                for (; ; )                 {
+                    const char * pt;
+                    const char * joiner;
+                    if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "...")))                     {
+                        if (((pn == 0) || (strcmp(plist, "void") == 0)))                         {
+                            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a variadic function pointer needs a named parameter before '...'");
+                        }
+                        plist = ct_runtime_text_ct_intern_join(plist, ", ...");
+                        if ((!plist))                         {
+                            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                        }
+                        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+                        break;
+                    }
+                    if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->slices.type_parse, (&pt)) != 0)                     {
+                        return (-1);
+                    }
+                    if (self->slices.type_parse->fnptr_state)                     {
+                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "nested function pointers are not supported");
+                    }
+                    if (ct_frontend_lex_lex_tok(self->lex) == T_ID)                     {
+                        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+                    }
+                    joiner = ((pn > 0) ? ", " : "");
+                    plist = ct_runtime_text_ct_intern_join(plist, joiner);
+                    if (plist)                     {
+                        plist = ct_runtime_text_ct_intern_join(plist, pt);
+                    }
+                    if ((!plist))                     {
+                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                    }
+                    pn++;
+                    if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, ",")))                     {
+                        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+                        continue;
+                    }
+                    break;
+                }
+            }
+            if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ")") != 0)             {
+                return (-1);
+            }
+            if (pn == 0)             {
+                plist = "void";
+            }
+            {
+                const char * sig = ct_runtime_text_ct_internf("(*)(%s)", plist);
+                if ((!sig))                 {
+                    return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                }
+                if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, sig) != 0)                 {
+                    return (-1);
+                }
+            }
+            self->slices.type_parse->fnptr_name = dname;
+            self->slices.type_parse->fnptr_dims = fdims;
+            self->slices.type_parse->fnptr_state = 1;
+        }
+        else         {
+            ct_frontend_lex_lex_set_tok(self->lex, save_tok);
+            ct_frontend_lex_lex_set_toknum(self->lex, save_num);
+            ct_frontend_lex_lex_set_tokline(self->lex, save_line);
+            ct_frontend_lex_lex_set_pos(self->lex, save_pos);
+            ct_frontend_lex_lex_set_line(self->lex, save_srcline);
+            ct_frontend_lex_lex_set_bol(self->lex, save_bol);
+            ct_frontend_lex_lex_set_tokstr_ptr(self->lex, save_text_ptr);
+            ct_frontend_lex_lex_set_tokstr_len(self->lex, save_text_len);
+        }
+    }
+    return 0;
+}
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:625 */
+static __attribute__((unused)) int ct_tp_align(struct frontend_parse_Expr * self, char * out, int cap, int * n) {
+    int need_paren;
+    int depth;
+    const char * word;
+    need_paren = ct_frontend_lex_lex_tok_is(self->lex, "_Alignas");
+    word = (need_paren ? "_Alignas" : "_Atomic");
+    if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, word) != 0)     {
+        return (-1);
+    }
+    self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+    if (((ct_frontend_lex_lex_tok(self->lex) != T_PUNCT) || (!ct_frontend_lex_lex_tok_is(self->lex, "("))))     {
+        if (need_paren)         {
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected '(' after _Alignas");
+        }
+        return 0;
+    }
+    depth = 0;
+    for (; ; )     {
+        char nbuf[64];
+        if (ct_frontend_lex_lex_tok(self->lex) == T_EOF)         {
+            if (need_paren)             {
+                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "unterminated _Alignas");
+            }
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "unterminated _Atomic");
+        }
+        if (((ct_frontend_lex_lex_tok(self->lex) == T_NUM) && (!ct_frontend_lex_lex_tokfloat(self->lex))))         {
+            snprintf(nbuf, sizeof(nbuf), "%ld", ct_frontend_lex_lex_toknum(self->lex));
+            if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, nbuf) != 0)             {
+                return (-1);
+            }
+        }
+        else         {
+            if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, ct_frontend_lex_lex_tok_cstr(self->lex)) != 0)             {
+                return (-1);
+            }
+        }
+        if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "(")))         {
+            depth++;
+        }
+        if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, ")")))         {
+            depth--;
+            if (depth == 0)             {
+                self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+                break;
+            }
+        }
+        self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+    }
+    return 0;
+    return 0;
 }
