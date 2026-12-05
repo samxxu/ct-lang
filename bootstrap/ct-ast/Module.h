@@ -29,6 +29,7 @@
 #include "CcCommand.h"
 #include "MapTable.h"
 #include "Parser.h"
+#include "ParseSupport.h"
 #include "Expr.h"
 #include "Mem2Writes.h"
 #include "EmitterQuery.h"

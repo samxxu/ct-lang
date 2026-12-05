@@ -8,7 +8,7 @@
 #   * the slice inventory per dispatcher (76 total);
 #   * the emitted-C line count for the baseline tree and the HEAD tree, both
 #     emitted by the same compiler (so the delta is the source change);
-#   * the distinct-callee capacity the rewrite forced (2048 after v1-PH-2 S5);
+#   * the distinct-callee capacity the rewrite forced (4096 after R6-DOD);
 # and it requires the sharp-edge section to keep the entries a reviewer needs
 # (the fall-through arm, the String verdict, the MAX_FUNCS headroom).
 #
@@ -97,12 +97,12 @@ else
 fi
 
 # ---- 3) the capacity the rewrite forced ---------------------------------
-if [ "$io_cap" = "2048" ] \
-   && grep -rq 'char io_names\[2048\]\[64\];' selfhost/ct-ast/frontend/parse/ \
-   && grep -rq -- 'nio >= 2048' selfhost/ct-ast/frontend/parse/; then
-    ok; echo "  p88metrics: distinct-callee capacity is 2048"
+if [ "$io_cap" = "4096" ] \
+   && grep -rq 'char io_names\[4096\]\[64\];' selfhost/ct-ast/frontend/parse/ \
+   && grep -rq -- 'nio >= 4096' selfhost/ct-ast/frontend/parse/; then
+    ok; echo "  p88metrics: distinct-callee capacity is 4096"
 else
-    bad "the distinct-callee capacity is not the documented 2048"
+    bad "the distinct-callee capacity is not the documented 4096"
 fi
 
 # ---- 4) the sharp-edge entries a reviewer needs -------------------------

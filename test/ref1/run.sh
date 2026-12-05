@@ -48,6 +48,7 @@ section_r15() {
     echo "== R1-5 gate scripts (direct_read / fn_size / unit-name-lint) =="
     # The three scripts exist and their selftests cover the J-1 negative cases.
     run "direct_read_check selftest" python3 tools/direct_read_check.py --selftest
+    run "unit-name-lint selftest" sh selfhost/unit-name-lint.sh --selftest
     run "fn_size selftest" python3 tools/fn_size.py --selftest
     run "module_check selftest" python3 tools/module_check.py --selftest
 

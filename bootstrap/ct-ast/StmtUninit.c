@@ -415,7 +415,7 @@ static int ct_frontend_parse_ct_StmtUninit_frontend_parse_StmtUninit_del_take(vo
     if (_self->e->slices.uninit->ndel < 64)     {
         _self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel] = ct_runtime_text_ct_intern(name);
         if ((!_self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel]))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         _self->e->slices.uninit->ndel = (_self->e->slices.uninit->ndel + 1);
     }
@@ -469,7 +469,7 @@ static int ct_frontend_parse_ct_StmtUninit_frontend_parse_StmtUninit_u_add(void 
     if ((*count) < 48)     {
         names[(*count)] = ct_runtime_text_ct_intern(s);
         if ((!names[(*count)]))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         (*count) = ((*count) + 1);
     }

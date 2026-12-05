@@ -483,7 +483,7 @@ int ct_frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr * self,
     if (np != 0)     {
         return (-3);
     }
-    pooled = ct_frontend_type_tc_inst_method_ret_text(self->sup->ty, ibase, method);
+    pooled = ct_frontend_type_tc_inst_method_ret_text(ct_frontend_parse_ps_ty(self->sup), ibase, method);
     if ((!pooled))     {
         pooled = (*ct_runtime_arena_arena_node(self->arena, m)).text;
     }
@@ -613,18 +613,18 @@ int ct_frontend_parse_bind_conv_binding(struct frontend_parse_Expr * self, const
 }
 /* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:278 */
 int ct_frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr * self, int recv, const char * stype, const char * target, struct runtime_text_Pos srcpos) {
-    int n = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
+    int n = ct_frontend_parse_ps_new_node(self->sup, N_MCALL);
     if (n < 0)     {
         return (-1);
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).aux = 12;
     (*ct_runtime_arena_arena_node(self->arena, n)).text = ct_runtime_text_ct_intern(stype);
     if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).text4 = ct_runtime_text_ct_intern(target);
     if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text4))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).sflags = ((*ct_runtime_arena_arena_node(self->arena, n)).sflags | 4);
     (*ct_runtime_arena_arena_node(self->arena, n)).a = recv;
@@ -653,7 +653,7 @@ int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr * self, int recv
     const char * ret = "";
     if ((ibase = ct_frontend_parse_bind_conv_ibase_text(self, stype, (&ptr))) != (const char *)(0))     {
         if (ct_frontend_parse_bind_conv_inherent_text(self, stype, method, (&ret), (&ptr)) >= 0)         {
-            n = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
+            n = ct_frontend_parse_ps_new_node(self->sup, N_MCALL);
             if (n < 0)             {
                 return (-1);
             }
@@ -669,15 +669,15 @@ int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr * self, int recv
                 (*ct_runtime_arena_arena_node(self->arena, n)).text = ct_runtime_text_ct_intern(stype);
             }
             if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text))             {
-                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(self->sup, "out of memory");
             }
             (*ct_runtime_arena_arena_node(self->arena, n)).text2 = ct_runtime_text_ct_intern(method);
             if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2))             {
-                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(self->sup, "out of memory");
             }
             (*ct_runtime_arena_arena_node(self->arena, n)).text4 = ct_runtime_text_ct_intern(target);
             if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text4))             {
-                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(self->sup, "out of memory");
             }
             (*ct_runtime_arena_arena_node(self->arena, n)).sflags |= 4;
             (*ct_runtime_arena_arena_node(self->arena, n)).a = recv;
@@ -687,22 +687,22 @@ int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr * self, int recv
             return n;
         }
     }
-    n = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
+    n = ct_frontend_parse_ps_new_node(self->sup, N_MCALL);
     if (n < 0)     {
         return (-1);
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).aux = 6;
     (*ct_runtime_arena_arena_node(self->arena, n)).text = ct_runtime_text_ct_intern(stype);
     if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).text2 = ct_runtime_text_ct_intern(method);
     if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).text4 = ct_runtime_text_ct_intern(target);
     if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text4))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(self->arena, n)).sflags |= 4;
     (*ct_runtime_arena_arena_node(self->arena, n)).a = recv;
@@ -734,7 +734,7 @@ int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr
     if (strchr(target, '*'))     {
         return expr;
     }
-    if (((self->sup->__frontend_parse_supportops_vptr->expr_type_text(self->sup, expr, (&st)) != 0) || (!st[0])))     {
+    if (((ct_frontend_parse_ps_expr_type_text(self->sup, expr, (&st)) != 0) || (!st[0])))     {
         return expr;
     }
     if (strchr(st, '*'))     {
@@ -748,7 +748,7 @@ int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr
     if (strcmp(sk, tk) == 0)     {
         return expr;
     }
-    if ((self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, target, (&tr), (&ip)) && (ct_frontend_sym_sym_adt_find_trait(self->sym, tr) >= 0)))     {
+    if ((ct_frontend_parse_ps_iface_ref_type_text(self->sup, target, (&tr), (&ip)) && (ct_frontend_sym_sym_adt_find_trait(self->sym, tr) >= 0)))     {
         return expr;
     }
     mm = ct_frontend_parse_bind_conv_inherent_text(self, st, "as", (&ret), (&ptr));
@@ -760,13 +760,13 @@ int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr
         if (strcmp(rk, tk) == 0)         {
             return ct_frontend_parse_bind_conv_call(self, expr, st, "as", target, srcpos);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_semantics_mem_path(self->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_semantics_mem_path(ct_frontend_parse_ps_mem(self->sup)));
     }
     if (mm == (-2))     {
-        return ct_tool_diag_ct_sem_error(srcpos, "method is private to its unit", ct_semantics_mem_path(self->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, "method is private to its unit", ct_semantics_mem_path(ct_frontend_parse_ps_mem(self->sup)));
     }
     if (mm == (-3))     {
-        return ct_tool_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_semantics_mem_path(self->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_semantics_mem_path(ct_frontend_parse_ps_mem(self->sup)));
     }
     if (ct_frontend_parse_bind_conv_binding(self, st, target) > 0)     {
         return ct_frontend_parse_bind_conv_call_binding(self, expr, st, target, srcpos);
@@ -782,7 +782,7 @@ int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr
         return expr;
     }
     if ((ct_frontend_parse_bind_conv_struct_like(self, st) && ct_frontend_parse_bind_conv_struct_like(self, target)))     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_semantics_mem_path(self->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_semantics_mem_path(ct_frontend_parse_ps_mem(self->sup)));
     }
     return expr;
 }

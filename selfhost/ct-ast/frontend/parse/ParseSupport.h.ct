@@ -1556,6 +1556,320 @@ impl SupportOps for ParseSupport {
     }
 }
 
+/* R6-DOD: the `->sup->` consumers call these entries instead of
+   reaching the ParseSupport storage. They are one-line delegates;
+   the storage stays private to this unit. */
+pub int ps_accept(struct ParseSupport *self, const char *p)
+{
+    return self->accept(p);
+}
+
+pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret, int is_static, int is_pub, int first_param, int line, int is_extern)
+{
+    return self->add_func(name, ret, is_static, is_pub, first_param, line, is_extern);
+}
+
+pub int ps_add_struct(struct ParseSupport *self, const char *name)
+{
+    return self->add_struct(name);
+}
+
+pub int ps_add_trait(struct ParseSupport *self, const char *name)
+{
+    return self->add_trait(name);
+}
+
+pub int ps_add_type(struct ParseSupport *self, const char *name, int kind)
+{
+    return self->add_type(name, kind);
+}
+
+pub int ps_adopt_use(struct ParseSupport *self, const char *name, const char *trait)
+{
+    return self->adopt_use(name, trait);
+}
+
+pub int ps_amb_warn(struct ParseSupport *self, struct Pos srcpos, const char *method, const char *msg)
+{
+    return self->amb_warn(srcpos, method, msg);
+}
+
+pub int ps_arity_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
+{
+    return self->arity_warn(srcpos, callee, msg);
+}
+
+pub int ps_attr_pool(struct ParseSupport *self, int *out)
+{
+    return self->attr_pool(out);
+}
+
+pub int ps_claim_type_name(struct ParseSupport *self, const char *name, const char *qname, int space)
+{
+    return self->claim_type_name(name, qname, space);
+}
+
+pub int ps_claim_value_name(struct ParseSupport *self, const char *name, const char *cname, int is_static)
+{
+    return self->claim_value_name(name, cname, is_static);
+}
+
+pub int ps_decl_name_check(struct ParseSupport *self, const char *name)
+{
+    return self->decl_name_check(name);
+}
+
+pub int ps_declare_var(struct ParseSupport *self, const char *name, const char *type)
+{
+    return self->declare_var(name, type);
+}
+
+pub int ps_expect(struct ParseSupport *self, const char *p)
+{
+    return self->expect(p);
+}
+
+pub int ps_expr_ctype_text(struct ParseSupport *self, int n, const char **out)
+{
+    return self->expr_ctype_text(n, out);
+}
+
+pub int ps_expr_is_slice(struct ParseSupport *self, int n)
+{
+    return self->expr_is_slice(n);
+}
+
+pub int ps_expr_type_text(struct ParseSupport *self, int n, const char **out)
+{
+    return self->expr_type_text(n, out);
+}
+
+pub int ps_fail(struct ParseSupport *self, const char *msg)
+{
+    return self->fail(msg);
+}
+
+pub int ps_fail_at(struct ParseSupport *self, int line, const char *msg)
+{
+    return self->fail_at(line, msg);
+}
+
+pub int ps_iface_escape_warn(struct ParseSupport *self, int lhs, int lhs_kind, int rhs, struct Pos srcpos)
+{
+    return self->iface_escape_warn(lhs, lhs_kind, rhs, srcpos);
+}
+
+pub int ps_iface_ref_type_text(struct ParseSupport *self, const char *type, const char **tout, int *is_ptr)
+{
+    return self->iface_ref_type_text(type, tout, is_ptr);
+}
+
+pub int ps_init_raw(struct ParseSupport *self, char **out)
+{
+    return self->init_raw(out);
+}
+
+pub int ps_is_iface_type_text(struct ParseSupport *self, const char *type, const char **tout)
+{
+    return self->is_iface_type_text(type, tout);
+}
+
+pub int ps_leak_assign(struct ParseSupport *self, int n)
+{
+    return self->leak_assign(n);
+}
+
+pub int ps_leak_decl(struct ParseSupport *self, int n)
+{
+    return self->leak_decl(n);
+}
+
+pub int ps_leak_delete(struct ParseSupport *self, int e)
+{
+    return self->leak_delete(e);
+}
+
+pub int ps_leak_return(struct ParseSupport *self, int ret, int conditional, int line)
+{
+    return self->leak_return(ret, conditional, line);
+}
+
+pub int ps_leak_scope(struct ParseSupport *self, int from, int to)
+{
+    return self->leak_scope(from, to);
+}
+
+pub void ps_lex_next(struct ParseSupport *self)
+{
+    self->lex_next();
+}
+
+pub void ps_map_include(struct ParseSupport *self, const char *line)
+{
+    self->map_include(line);
+}
+
+pub void ps_map_sig_begin(struct ParseSupport *self, int is_map)
+{
+    self->map_sig_begin(is_map);
+}
+
+pub int ps_mark_owned(struct ParseSupport *self, int n, int line)
+{
+    return self->mark_owned(n, line);
+}
+
+pub int ps_maybe_box(struct ParseSupport *self, int n, const char *trait, int addr)
+{
+    return self->maybe_box(n, trait, addr);
+}
+
+pub const char * ps_method_trait_amb_text(struct ParseSupport *self, const char *stype, const char *method, const char *first)
+{
+    return self->method_trait_amb_text(stype, method, first);
+}
+
+pub int ps_new_node(struct ParseSupport *self, int kind)
+{
+    return self->new_node(kind);
+}
+
+pub void ps_note_slice(struct ParseSupport *self)
+{
+    self->note_slice();
+}
+
+pub const char * ps_ns_decl_text(struct ParseSupport *self, const char *name)
+{
+    return self->ns_decl_text(name);
+}
+
+pub int ps_opaque_value_check(struct ParseSupport *self, const char *type, struct Pos srcpos)
+{
+    return self->opaque_value_check(type, srcpos);
+}
+
+pub int ps_pop_scope(struct ParseSupport *self)
+{
+    return self->pop_scope();
+}
+
+pub int ps_push_scope(struct ParseSupport *self)
+{
+    return self->push_scope();
+}
+
+pub int ps_raw_method_call(struct ParseSupport *self, const char *s)
+{
+    return self->raw_method_call(s);
+}
+
+pub int ps_raw_method_call_n(struct ParseSupport *self, const char *s, int n)
+{
+    return self->raw_method_call_n(s, n);
+}
+
+pub int ps_resolve_type(struct ParseSupport *self, const char *name, char *out, int cap)
+{
+    return self->resolve_type(name, out, cap);
+}
+
+pub int ps_rewrite_init_text(struct ParseSupport *self, const char *stype, const char *raw, char **out, int *ocap)
+{
+    return self->rewrite_init_text(stype, raw, out, ocap);
+}
+
+pub int ps_skip_after_error(struct ParseSupport *self)
+{
+    return self->skip_after_error();
+}
+
+pub int ps_skip_body(struct ParseSupport *self)
+{
+    return self->skip_body();
+}
+
+pub int ps_slice_brackets_ahead(struct ParseSupport *self, int *line, int *col)
+{
+    return self->slice_brackets_ahead(line, col);
+}
+
+pub int ps_str_escape_class_at(struct ParseSupport *self, int e, int depth)
+{
+    return self->str_escape_class_at(e, depth);
+}
+
+pub int ps_str_handle_kind(struct ParseSupport *self, const char *t)
+{
+    return self->str_handle_kind(t);
+}
+
+pub int ps_str_store_warn(struct ParseSupport *self, int e, const char *type, struct Pos srcpos)
+{
+    return self->str_store_warn(e, type, srcpos);
+}
+
+pub int ps_type_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
+{
+    return self->type_warn(srcpos, callee, msg);
+}
+
+pub struct Memory * ps_mem(struct ParseSupport *self)
+{
+    return self->mem;
+}
+
+pub struct TypeCheck * ps_ty(struct ParseSupport *self)
+{
+    return self->ty;
+}
+
+pub struct Lexer * ps_lex(struct ParseSupport *self)
+{
+    return self->lex;
+}
+
+pub int ps_builtin_map_used(struct ParseSupport *self)
+{
+    return self->builtin_map_used;
+}
+
+pub void ps_set_builtin_map_used(struct ParseSupport *self, int v)
+{
+    self->builtin_map_used = v;
+}
+
+pub int ps_map_sig(struct ParseSupport *self)
+{
+    return self->map_sig;
+}
+
+pub void ps_set_map_sig(struct ParseSupport *self, int v)
+{
+    self->map_sig = v;
+}
+
+pub int ps_has_stmt_expr(struct ParseSupport *self)
+{
+    return self->has_stmt_expr;
+}
+
+pub void ps_set_has_stmt_expr(struct ParseSupport *self, int v)
+{
+    self->has_stmt_expr = v;
+}
+
+pub int ps_has_agginit(struct ParseSupport *self)
+{
+    return self->has_agginit;
+}
+
+pub void ps_set_has_agginit(struct ParseSupport *self, int v)
+{
+    self->has_agginit = v;
+}
+
+
 /* LANG-10 7b: the JSON escaping the diagnostic store already uses, kept local
    because `Diag::put_json` is a method of another unit. */
 static void put_json_parse(FILE *f, const char *s)

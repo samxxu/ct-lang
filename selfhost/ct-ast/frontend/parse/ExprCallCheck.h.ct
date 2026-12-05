@@ -153,7 +153,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         if (!skip) {
             const char *itr = "";
             int iip = 0;
-            if (self->sup->iface_ref_type_text(ft, &itr, &iip)) skip = 1;
+            if (ps_iface_ref_type_text(self->sup, ft, &itr, &iip)) skip = 1;
         }
         if (!skip && (*runtime::arena::arena_node(self->arena, cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
@@ -164,7 +164,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         if (!skip && (*runtime::arena::arena_node(self->arena, cur)).kind == N_NUM
             && (*runtime::arena::arena_node(self->arena, cur)).num == 0
             && strchr(ft, '*')) skip = 1;
-        if (!skip && self->sup->expr_ctype_text(cur, &at) != 0) skip = 1;
+        if (!skip && ps_expr_ctype_text(self->sup, cur, &at) != 0) skip = 1;
         if (!skip && strchr(at, '[')) skip = 1;   /* a decayed array */
         if (!skip) {
             int fdp = 0, adp = 0;
@@ -226,9 +226,9 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int arity_check(struct Pos srcpos, const char *callee, int got, int want)
     {
         if (got == want) return 0;
-        if (self->e->sup->arity_warn(srcpos, callee,
+        if (ps_arity_warn(self->e->sup, srcpos, callee,
                 tool::sh::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
-            return self->e->sup->fail("too many warnings");
+            return ps_fail(self->e->sup, "too many warnings");
         return 0;
     }
 
@@ -267,11 +267,11 @@ impl ExprCallCheck for ct_ExprCallCheck {
                compiler (which is not run with -Werror) build a bad call. */
             return tool::diag::ct_sem_error(srcpos,
                 tool::sh::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         }
         if (r == 1) {
-            if (self->e->sup->type_warn(srcpos, callee, msg) != 0)
-                return self->e->sup->fail("too many warnings");
+            if (ps_type_warn(self->e->sup, srcpos, callee, msg) != 0)
+                return ps_fail(self->e->sup, "too many warnings");
         }
         return 0;
     }
@@ -286,7 +286,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
            the generated call and cc will not necessarily reject it. */
         return tool::diag::ct_sem_error(srcpos,
             tool::sh::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
-            semantics::mem_path(self->e->sup->mem));
+            semantics::mem_path(ps_mem(self->e->sup)));
     }
 
     int record_call(const char *callee, int line)
@@ -296,12 +296,12 @@ impl ExprCallCheck for ct_ExprCallCheck {
         if (*self->e->ncalls >= *self->e->callcap) {
             int cap;
             struct Call *grown;
-            if (*self->e->ncalls >= CAP_LIMIT) return self->e->sup->fail("out of memory");
+            if (*self->e->ncalls >= CAP_LIMIT) return ps_fail(self->e->sup, "out of memory");
             cap = *self->e->callcap > 0 ? *self->e->callcap : MAX_CALLS;
             while (cap <= *self->e->ncalls && cap < CAP_LIMIT) cap *= 2;
             if (cap > CAP_LIMIT) cap = CAP_LIMIT;
             grown = (struct Call *)realloc(*self->e->calls, (size_t)cap * sizeof(*grown));
-            if (!grown) return self->e->sup->fail("out of memory");
+            if (!grown) return ps_fail(self->e->sup, "out of memory");
             memset(grown + *self->e->callcap, 0,
                    (size_t)(cap - *self->e->callcap) * sizeof(*grown));
             *self->e->calls = grown;
@@ -310,10 +310,10 @@ impl ExprCallCheck for ct_ExprCallCheck {
         (*self->e->calls)[*self->e->ncalls].caller =
             runtime::text::ct_intern(*self->e->cur_func);
         if (!(*self->e->calls)[*self->e->ncalls].caller)
-            return self->e->sup->fail("out of memory");
+            return ps_fail(self->e->sup, "out of memory");
         (*self->e->calls)[*self->e->ncalls].callee = runtime::text::ct_intern(callee);
         if (!(*self->e->calls)[*self->e->ncalls].callee)
-            return self->e->sup->fail("out of memory");
+            return ps_fail(self->e->sup, "out of memory");
         (*self->e->calls)[*self->e->ncalls].line = line;
         (*self->e->ncalls)++;
         return 0;
@@ -343,8 +343,8 @@ impl ExprRecvMut for ct_ExprCallCheck {
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
-        if (tool::diag::ct_recv_warn(srcpos, method, msg, semantics::mem_path(self->e->sup->mem)) != 0)
-            return self->e->sup->fail("too many warnings");
+        if (tool::diag::ct_recv_warn(srcpos, method, msg, semantics::mem_path(ps_mem(self->e->sup))) != 0)
+            return ps_fail(self->e->sup, "too many warnings");
         return 0;
     }
 }

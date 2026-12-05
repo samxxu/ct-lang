@@ -198,7 +198,7 @@ static int agg_lookahead_has_method(struct Stmt *self)
     if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))) return 0;
     p = frontend::lex::lex_tokstr_ptr(self->lex);
     end = agg_span_end(p);
-    return self->sup->raw_method_call_n(p, (int)(end - p));
+    return ps_raw_method_call_n(self->sup, p, (int)(end - p));
 }
 
 /* `typebuf` names a struct whose positional brace list this card can support.
@@ -243,7 +243,7 @@ static int agg_struct_index(struct Stmt *self, const char *typebuf)
         /* an interface slot needs the vptr helper, and a struct-typed field is
            a value copy with its own ownership rules; both stay on the legacy
            path (E-TYPE-002) until this channel grows the matching support. */
-        if (self->sup->is_iface_type_text(ft, &iface)) return -1;
+        if (ps_is_iface_type_text(self->sup, ft, &iface)) return -1;
         if (frontend::sym::sym_adt_find_struct(self->sym, ft) >= 0) return -1;
     }
     return si;
@@ -271,7 +271,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
     tail = -1;
     bl = frontend::lex::lex_tokline(self->lex);
     bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-    self->sup->lex_next();              /* `{` */
+    ps_lex_next(self->sup);              /* `{` */
     for (;;) {
         int eline;
         int ecol;
@@ -283,7 +283,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         int a;
 
         if (frontend::lex::lex_tok(self->lex) == T_EOF)
-            return self->sup->fail("unterminated aggregate initializer");
+            return ps_fail(self->sup, "unterminated aggregate initializer");
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}")) break;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT
             && (frontend::lex::lex_tok_is(self->lex, "{") || frontend::lex::lex_tok_is(self->lex, ".")
@@ -339,21 +339,21 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
             if (semantics::chk_assignable(ft, actual, is_zero, 1) != 0)
                 return -1;
         }
-        v = self->sup->new_node(N_VAR);
+        v = ps_new_node(self->sup, N_VAR);
         if (v < 0) return -1;
         (*runtime::arena::arena_node(self->arena, v)).text2 = (*runtime::arena::arena_node(self->arena, n)).text2;
         (*runtime::arena::arena_node(self->arena, v)).line = eline;
         (*runtime::arena::arena_node(self->arena, v)).num = ecol;
-        m = self->sup->new_node(N_MEMBER);
+        m = ps_new_node(self->sup, N_MEMBER);
         if (m < 0) return -1;
         (*runtime::arena::arena_node(self->arena, m)).a = v;
         (*runtime::arena::arena_node(self->arena, m)).text2 =
             runtime::text::ct_intern(frontend::sym::sym_adt_struct_field_at(self->sym, si, count)->name);
         if (!(*runtime::arena::arena_node(self->arena, m)).text2)
-            return self->sup->fail("out of memory");
+            return ps_fail(self->sup, "out of memory");
         (*runtime::arena::arena_node(self->arena, m)).line = eline;
         (*runtime::arena::arena_node(self->arena, m)).num = ecol;
-        a = self->sup->new_node(N_ASSIGN);
+        a = ps_new_node(self->sup, N_ASSIGN);
         if (a < 0) return -1;
         (*runtime::arena::arena_node(self->arena, a)).a = m;
         (*runtime::arena::arena_node(self->arena, a)).b = e;
@@ -365,12 +365,12 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         tail = a;
         count++;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             continue;
         }
         break;
     }
-    if (self->sup->expect("}") != 0) return -1;
+    if (ps_expect(self->sup, "}") != 0) return -1;
     if (count == 0)
         return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
             "an empty aggregate initializer is not supported; use `{0}`",
@@ -379,14 +379,14 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
        initializer keeps the existing zero/autodrop bookkeeping. The raw node
        goes back to `parse_decl_node` as the declaration's initialiser, so the
        usual `nodes[n].a = e` assignment and the binding checks still run. */
-    self->sup->has_agginit = 1;
+    ps_set_has_agginit(self->sup, 1);
     (*runtime::arena::arena_node(self->arena, n)).b = first;
-    e = self->sup->new_node(N_RAW);
+    e = ps_new_node(self->sup, N_RAW);
     if (e < 0) return -1;
     off = runtime::arena::arena_str_begin(self->arena);
     for (k = 0; "{ 0 }"[k]; k++)
         if (runtime::arena::arena_str_put(self->arena, "{ 0 }"[k]) != 0)
-            return self->sup->fail("initializer is too long");
+            return ps_fail(self->sup, "initializer is too long");
     runtime::arena::arena_str_end(self->arena);
     (*runtime::arena::arena_node(self->arena, e)).num = off;
     (*runtime::arena::arena_node(self->arena, e)).aux = 1;
@@ -412,7 +412,7 @@ static int retire_before_return(struct Stmt *self, int ret, int permanent)
     if (semantics::mem_nowner(self->mem) <= 0) return ret;
     /* `autodrop_append` links into a container; the block is scratch and only
        its head is kept, which is then moved onto the return */
-    blk = self->sup->new_node(N_BLOCK);
+    blk = ps_new_node(self->sup, N_BLOCK);
     if (blk < 0) return -1;
     tail = -1;
     if (autodrop_append(self, blk, 0, &tail) != 0) return -1;
@@ -439,7 +439,7 @@ static int retire_before_jump(struct Stmt *self, int jump, int base)
 
     if (semantics::mem_nowner(self->mem) <= base) return jump;
     /* the block is scratch; only its head is moved onto the jump */
-    blk = self->sup->new_node(N_BLOCK);
+    blk = ps_new_node(self->sup, N_BLOCK);
     if (blk < 0) return -1;
     tail = -1;
     if (autodrop_append(self, blk, base, &tail) != 0) return -1;
@@ -653,7 +653,7 @@ static int borrow_decl_ahead(struct Stmt *self)
     save_bol = frontend::lex::lex_bol(self->lex);
     save_pos = frontend::lex::lex_pos(self->lex);
     save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
-    self->sup->lex_next();
+    ps_lex_next(self->sup);
     look = self->is_decl_start();
     frontend::lex::lex_set_tok(self->lex, save_tok);
     frontend::lex::lex_set_toknum(self->lex, save_num);
@@ -700,7 +700,7 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
         } else {
             base = runtime::text::ct_intern_len(tp, (int)bl);
         }
-        if (!base) return self->sup->fail("out of memory");
+        if (!base) return ps_fail(self->sup, "out of memory");
         si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0 || (*runtime::arena::arena_node(self->arena, d)).a < 0)
             return tool::diag::ct_sem_error(srcpos,
@@ -709,7 +709,7 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
         /* the initialiser must name a pointer to the same struct whenever its
            type is resolvable here; an untyped expression is left to the C
            compiler, as the rest of the compiler does */
-        if (self->sup->expr_type_text((*runtime::arena::arena_node(self->arena, d)).a, &et) == 0) {
+        if (ps_expr_type_text(self->sup, (*runtime::arena::arena_node(self->arena, d)).a, &et) == 0) {
             el = strlen(et);
             if (el > 0 && et[el - 1] == '*') {
                 while (el > 0 && (et[el - 1] == '*' || et[el - 1] == ' ')) el--;
@@ -717,7 +717,7 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
                     eb = runtime::text::ct_intern_len(et + 7, (int)(el - 7));
                 else
                     eb = runtime::text::ct_intern_len(et, (int)el);
-                if (!eb) return self->sup->fail("out of memory");
+                if (!eb) return ps_fail(self->sup, "out of memory");
                 if (strcmp(eb, base) != 0)
                     return tool::diag::ct_sem_error(srcpos,
                                            "'borrow' requires an initialiser of struct pointer type",
@@ -850,7 +850,7 @@ static int str_escape_op(struct Stmt *self, int op, int e, const char *name, int
         return tool::diag::ct_str_warn(srcpos, tool::sh::ct_scratch_fmt(
             "borrowed '%s' view escapes this statement: the temporary '%s' owner's lifetime ends at the end of the expression; bind the owner to a local first",
             vk == 4 ? "U16Str" : "Str",
-            vk == 4 ? "U16String" : "String"), semantics::mem_path(self->sup->mem));
+            vk == 4 ? "U16String" : "String"), semantics::mem_path(ps_mem(self->sup)));
     }
     if (op == 1) {
         k = str_escape_op(self, 0, e, name, vk, srcpos, stmt_line, 0);
@@ -862,18 +862,18 @@ static int str_escape_op(struct Stmt *self, int op, int e, const char *name, int
             return tool::diag::ct_str_warn(srcpos, tool::sh::ct_scratch_fmt(
                 "borrowed '%s' view escapes 'return': the temporary '%s' owner's lifetime ends at the end of this expression; bind the owner to a local first",
                 vk == 4 ? "U16Str" : "Str",
-                vk == 4 ? "U16String" : "String"), semantics::mem_path(self->sup->mem));
+                vk == 4 ? "U16String" : "String"), semantics::mem_path(ps_mem(self->sup)));
         return tool::diag::ct_str_warn(srcpos, tool::sh::ct_scratch_fmt(
             "borrowed '%s' view escapes 'return': the local '%s' owner's lifetime ends with this frame; return an owning '%s' or a caller-owned view",
             vk == 4 ? "U16Str" : "Str",
             vk == 4 ? "U16String" : "String",
-            vk == 4 ? "U16String" : "String"), semantics::mem_path(self->sup->mem));
+            vk == 4 ? "U16String" : "String"), semantics::mem_path(ps_mem(self->sup)));
 
     }
     /* op 0: the escape class of a borrowed view expression. The classifier is
        shared with LANG-22's store lint; see `ParseSupport::str_escape_class_at`
        for the SH-106 rules (immortal literal, local owner, temporary owner). */
-    return self->sup->str_escape_class_at(e, depth);
+    return ps_str_escape_class_at(self->sup, e, depth);
 }
 
 
@@ -924,7 +924,7 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
     head = -1;
     tail = -1;
     count = 0;
-    self->sup->lex_next();              /* `{` */
+    ps_lex_next(self->sup);              /* `{` */
     while (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
         int el, eline, ecol;
         const char *ety = "";
@@ -941,11 +941,11 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
         ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         el = self->ex->parse_expr();
         if (el < 0) return -1;
-        if (self->sup->iface_ref_type_text(elem, &tr, &ip)) {
-            el = self->sup->maybe_box(el, tr, ip);
+        if (ps_iface_ref_type_text(self->sup, elem, &tr, &ip)) {
+            el = ps_maybe_box(self->sup, el, tr, ip);
             if (el < 0) return -1;
         }
-        if (self->sup->expr_ctype_text(el, &ety) != 0) {
+        if (ps_expr_ctype_text(self->sup, el, &ety) != 0) {
             char msg[256];
             snprintf(msg, sizeof msg,
                      "cannot determine the type of initializer element %d", count + 1);
@@ -961,25 +961,25 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
         /* LANG-22: a container element of borrowed `Str` may only take an
            immortal literal / caller-owned view; a local or temporary owner
            makes the stored view dangle after the frame. */
-        if (self->sup->str_store_warn(el, elem, runtime::text::pos_new(eline, ecol)) != 0) return -1;
+        if (ps_str_store_warn(self->sup, el, elem, runtime::text::pos_new(eline, ecol)) != 0) return -1;
         if (head < 0) head = el;
         else (*runtime::arena::arena_node(self->arena, tail)).next = el;
         tail = el;
         count++;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")))
             break;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
     }
-    if (self->sup->expect("}") != 0) return -1;
-    e = self->sup->new_node(N_INIT_BRACE);
+    if (ps_expect(self->sup, "}") != 0) return -1;
+    e = ps_new_node(self->sup, N_INIT_BRACE);
     if (e < 0) return -1;
     (*runtime::arena::arena_node(self->arena, e)).a = head;
     (*runtime::arena::arena_node(self->arena, e)).aux = count;
     (*runtime::arena::arena_node(self->arena, e)).line = line;
     (*runtime::arena::arena_node(self->arena, e)).text = runtime::text::ct_intern(elem);
-    if (!(*runtime::arena::arena_node(self->arena, e)).text) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, e)).text) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(iname);
-    if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, e)).text2) return ps_fail(self->sup, "out of memory");
     return e;
 }
 
@@ -1140,7 +1140,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
     head = -1;
     tail = -1;
     count = 0;
-    self->sup->lex_next();              /* `{` */
+    ps_lex_next(self->sup);              /* `{` */
     while (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
         int it, k, v, kline, kcol, vline, vcol;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))
@@ -1156,7 +1156,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         if (k < 0) return -1;
         {
             const char *kty = "";
-            if (self->sup->expr_ctype_text(k, &kty) == 0
+            if (ps_expr_ctype_text(self->sup, k, &kty) == 0
                 && self->ex->slices.static_type->brace_arg_ok(ktype, kty) == 1) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
@@ -1177,7 +1177,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
                         dupdisp, firstline), semantics::mem_path(self->mem));
         }
         if (count < 1024) keys[count] = k;
-        if (self->sup->expect(":") != 0) return -1;
+        if (ps_expect(self->sup, ":") != 0) return -1;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
@@ -1190,11 +1190,11 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
             const char *tr;
             const char *vty = "";
             int ip = 0;
-            if (self->sup->iface_ref_type_text(vtype, &tr, &ip)) {
-                v = self->sup->maybe_box(v, tr, ip);
+            if (ps_iface_ref_type_text(self->sup, vtype, &tr, &ip)) {
+                v = ps_maybe_box(self->sup, v, tr, ip);
                 if (v < 0) return -1;
             }
-            if (self->sup->expr_ctype_text(v, &vty) == 0
+            if (ps_expr_ctype_text(self->sup, v, &vty) == 0
                 && self->ex->slices.static_type->brace_arg_ok(vtype, vty) == 1) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
@@ -1203,7 +1203,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
                 return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol), msg, semantics::mem_path(self->mem));
             }
         }
-        it = self->sup->new_node(N_INIT_ITEM);
+        it = ps_new_node(self->sup, N_INIT_ITEM);
         if (it < 0) return -1;
         (*runtime::arena::arena_node(self->arena, it)).a = k;
         (*runtime::arena::arena_node(self->arena, it)).b = v;
@@ -1213,18 +1213,18 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         count++;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")))
             break;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
     }
-    if (self->sup->expect("}") != 0) return -1;
-    e = self->sup->new_node(N_INIT_MBRACE);
+    if (ps_expect(self->sup, "}") != 0) return -1;
+    e = ps_new_node(self->sup, N_INIT_MBRACE);
     if (e < 0) return -1;
     (*runtime::arena::arena_node(self->arena, e)).a = head;
     (*runtime::arena::arena_node(self->arena, e)).aux = count;
     (*runtime::arena::arena_node(self->arena, e)).line = line;
     (*runtime::arena::arena_node(self->arena, e)).text = runtime::text::ct_intern(entry);
-    if (!(*runtime::arena::arena_node(self->arena, e)).text) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, e)).text) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(iname);
-    if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, e)).text2) return ps_fail(self->sup, "out of memory");
     return e;
 }
 
@@ -1274,13 +1274,13 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                 && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0
                 && frontend::sym::ct_is_container_type(typebuf)
                 && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR) {
-                int vi = frontend::sym::sym_scope_find_var(self->sym, 
+                int vi = frontend::sym::sym_scope_find_var(self->sym,
                     (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
                 if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->cview
                     && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, typebuf) == 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                         "a container is moved, not copied; use retain() or a function result",
-                        semantics::mem_path(self->sup->mem));
+                        semantics::mem_path(ps_mem(self->sup)));
             }
             /* Phase 31 S23a (L31-14): a local bound from a borrowed view keeps
                that provenance, so its later `release` is refused. An owning
@@ -1328,7 +1328,7 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                literal is marked, because its release is a no-op and a view of
                it stays valid. */
             if ((*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
-                int hk = self->sup->str_handle_kind(typebuf);
+                int hk = ps_str_handle_kind(self->sup, typebuf);
                 if (hk == 3 || hk == 4) {
                     if (str_escape_op(self, 2, (*runtime::arena::arena_node(self->arena, n)).a, name,
                                       hk, runtime::text::pos_new(iline, icol), dline, 0) != 0)
@@ -1364,14 +1364,14 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                    value is spelled `struct Vec_Show__iface`: the `_iface` tail
                    alone must not turn the declaration into an interface slot,
                    so the name has to be a declared trait. */
-                if (self->sup->iface_ref_type_text(typebuf, &tr, &ip)
+                if (ps_iface_ref_type_text(self->sup, typebuf, &tr, &ip)
                     && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
-                    if (self->sup->expr_is_slice((*runtime::arena::arena_node(self->arena, n)).a))
+                    if (ps_expr_is_slice(self->sup, (*runtime::arena::arena_node(self->arena, n)).a))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
                             tool::sh::ct_scratch_fmt(
                                 "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                                 tr), semantics::mem_path(self->mem));
-                    e = self->sup->maybe_box((*runtime::arena::arena_node(self->arena, n)).a, tr, ip);
+                    e = ps_maybe_box(self->sup, (*runtime::arena::arena_node(self->arena, n)).a, tr, ip);
                     if (e < 0) return -1;
                     (*runtime::arena::arena_node(self->arena, n)).a = e;
                 }
@@ -1435,7 +1435,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                     /* V29-4: a Map has no C aggregate initializer; the cursor
                        still sits on `{`, so the refusal is positioned. */
                     if (self->ex->slices.static_type->container_init_check(typebuf) != 0) return -1;
-                    e = self->sup->new_node(N_RAW);
+                    e = ps_new_node(self->sup, N_RAW);
                     if (e < 0) return -1;
                     {
                         /* SH-115: the raw list is still source text, but a
@@ -1443,8 +1443,8 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                            the interface-field rewrite moves the bytes. */
                         int bl = frontend::lex::lex_tokline(self->lex);
                         int bc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                        if (self->sup->init_raw(&raw) != 0) return -1;
-                        if (self->sup->raw_method_call(raw))
+                        if (ps_init_raw(self->sup, &raw) != 0) return -1;
+                        if (ps_raw_method_call(self->sup, raw))
                             return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                                 "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
                                 semantics::mem_path(self->mem));
@@ -1455,7 +1455,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                     }
                     fixed = (char *)0;
                     fixedcap = 0;
-                    if (self->sup->rewrite_init_text(typebuf, raw, &fixed, &fixedcap) != 0) {
+                    if (ps_rewrite_init_text(self->sup, typebuf, raw, &fixed, &fixedcap) != 0) {
                         free(fixed);
                         return -1;
                     }
@@ -1463,7 +1463,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                     for (k = 0; fixed[k]; k++)
                         if (runtime::arena::arena_str_put(self->arena, fixed[k]) != 0) {
                             free(fixed);
-                            return self->sup->fail("initializer is too long");
+                            return ps_fail(self->sup, "initializer is too long");
                         }
                     runtime::arena::arena_str_end(self->arena);
                     free(fixed);
@@ -1501,7 +1501,7 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
                         NodeKind.NK_VAR() => {
                             svi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                             if (svi < 0)
-                                return self->sup->fail("slice initializer is not a declared value");
+                                return ps_fail(self->sup, "slice initializer is not a declared value");
                             if (frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice) {
                                 if (strcmp(frontend::sym::sym_scope_var_at(self->sym, svi)->slice_elem, slice_elem) != 0)
                                     return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
@@ -1522,13 +1522,13 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
                                 raw2 = runtime::text::ct_internf(
                                          "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
                                          cname2, cname2, cname2);
-                                if (!raw2) return self->sup->fail("out of memory");
-                                e = self->sup->new_node(N_RAW);
+                                if (!raw2) return ps_fail(self->sup, "out of memory");
+                                e = ps_new_node(self->sup, N_RAW);
                                 if (e < 0) return -1;
                                 off2 = runtime::arena::arena_str_begin(self->arena);
                                 for (k2 = 0; raw2[k2]; k2++)
                                     if (runtime::arena::arena_str_put(self->arena, raw2[k2]) != 0)
-                                        return self->sup->fail("initializer is too long");
+                                        return ps_fail(self->sup, "initializer is too long");
                                 runtime::arena::arena_str_end(self->arena);
                                 (*runtime::arena::arena_node(self->arena, e)).num = off2;
                                 (*runtime::arena::arena_node(self->arena, e)).aux = 1;
@@ -1545,7 +1545,7 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
                                contract for; the direct local-array lint does not
                                follow through a call (P-4.5 pass-through). */
                             const char *rt = "";
-                            if (self->sup->expr_type_text(e, &rt) != 0
+                            if (ps_expr_type_text(self->sup, e, &rt) != 0
                                 || strcmp(rt, "struct _ct_slice") != 0)
                                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                                     "a slice can only be initialized from an array, a slice or a slice-returning call",
@@ -1559,7 +1559,7 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
                                     semantics::mem_path(self->mem));
                             svi = -1;
                             if ((*runtime::arena::arena_node(self->arena, e)).a >= 0)
-                                svi = frontend::sym::sym_scope_find_var(self->sym, 
+                                svi = frontend::sym::sym_scope_find_var(self->sym,
                                     (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).text2);
                             if ((*runtime::arena::arena_node(self->arena, e)).aux == 1 && svi >= 0)
                                 sroot = !frontend::sym::sym_scope_var_at(self->sym, svi)->is_global
@@ -1588,7 +1588,7 @@ static int pes_matseq(struct Stmt *self, long ms, int e)
     int mw;
 
     if ((ms & 0x1FFFFFL) == 0) return e;
-    mw = self->sup->new_node(N_MATSEQ);
+    mw = ps_new_node(self->sup, N_MATSEQ);
     if (mw < 0) return -1;
     (*runtime::arena::arena_node(self->arena, mw)).a = (int)((ms & 0x1FFFFFL) - 1);
     (*runtime::arena::arena_node(self->arena, mw)).b = e;
@@ -1650,7 +1650,7 @@ impl StmtOps for Stmt {
             save_bol = frontend::lex::lex_bol(self->lex);
             save_pos = frontend::lex::lex_pos(self->lex);
             save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             look = frontend::lex::lex_tok(self->lex) == T_ID
                    && (self->ex->slices.type_parse->is_type_word(frontend::lex::lex_tok_cstr(self->lex))
                        || frontend::lex::lex_tok_is(self->lex, "_Atomic")
@@ -1742,9 +1742,9 @@ impl StmtOps for Stmt {
         save_bol = frontend::lex::lex_bol(self->lex);
         save_pos = frontend::lex::lex_pos(self->lex);
         save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*"))
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
         look = (frontend::lex::lex_tok(self->lex) == T_ID);
         frontend::lex::lex_set_tok(self->lex, save_tok);
         frontend::lex::lex_set_toknum(self->lex, save_num);
@@ -1785,7 +1785,7 @@ impl StmtOps for Stmt {
         if (arm_here) {
             if (self->slices.match->yield_depth >= 16) {
                 self->slices.match->in_match_arm = save_in_match_arm;
-                return self->sup->fail("match expressions are nested too deeply");
+                return ps_fail(self->sup, "match expressions are nested too deeply");
             }
             self->slices.match->yield_depth = self->slices.match->yield_depth + 1;
             self->slices.match->yield_expr[self->slices.match->yield_depth - 1] = -1;
@@ -1794,11 +1794,11 @@ impl StmtOps for Stmt {
             self->slices.match->yield_col[self->slices.match->yield_depth - 1] = 0;
         }
 
-        if (self->sup->expect("{") != 0) return -1;
-        if (self->sup->push_scope() != 0) return -1;
+        if (ps_expect(self->sup, "{") != 0) return -1;
+        if (ps_push_scope(self->sup) != 0) return -1;
         if (self->slices.defer->ndefer_blocks >= 256) {
-            self->sup->pop_scope();
-            return self->sup->fail("blocks are nested too deeply");
+            ps_pop_scope(self->sup);
+            return ps_fail(self->sup, "blocks are nested too deeply");
         }
         self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
         self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
@@ -1807,9 +1807,9 @@ impl StmtOps for Stmt {
         self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
         base = semantics::mem_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope - 1);
-        blk = self->sup->new_node(N_BLOCK);
+        blk = ps_new_node(self->sup, N_BLOCK);
         if (blk < 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
         tail = -1;
@@ -1829,26 +1829,26 @@ impl StmtOps for Stmt {
                 yl = frontend::lex::lex_tokline(self->lex);
                 yc = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 if (self->slices.match->yield_count[dep] > 0) {
-                    self->sup->pop_scope();
+                    ps_pop_scope(self->sup);
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     return tool::diag::ct_sem_error(runtime::text::pos_new(yl, yc),
                         "an expression-match arm yields exactly once", semantics::mem_path(self->mem));
                 }
-                self->sup->lex_next();
+                ps_lex_next(self->sup);
                 self->ex->slices.types->assign_ok = 1;
                 self->ex->slices.types->try_ban++;
                 ye = self->ex->parse_expr();
                 self->ex->slices.types->try_ban--;
                 self->ex->slices.types->assign_ok = 0;
                 if (ye < 0) {
-                    self->sup->pop_scope();
+                    ps_pop_scope(self->sup);
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     return -1;
                 }
-                if (self->sup->expect(";") != 0) {
-                    self->sup->pop_scope();
+                if (ps_expect(self->sup, ";") != 0) {
+                    ps_pop_scope(self->sup);
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     return -1;
@@ -1862,10 +1862,10 @@ impl StmtOps for Stmt {
                 {
                     int yz = 0;
                     const char *ytp;
-                    if (self->sup->expr_type_text(ye, &ytp) != 0) {
+                    if (ps_expr_type_text(self->sup, ye, &ytp) != 0) {
                         ytp = semantics::chk_type_text(ye, &yz);
                         if (!ytp) {
-                            self->sup->pop_scope();
+                            ps_pop_scope(self->sup);
                             self->slices.match->in_match_arm = save_in_match_arm;
                             self->slices.match->yield_depth = save_yield_depth;
                             return tool::diag::ct_sem_error(runtime::text::pos_new(yl, yc),
@@ -1875,17 +1875,17 @@ impl StmtOps for Stmt {
                     }
                     self->slices.match->yield_type[dep] = runtime::text::ct_intern(ytp);
                     if (!self->slices.match->yield_type[dep]) {
-                        self->sup->pop_scope();
+                        ps_pop_scope(self->sup);
                         self->slices.match->in_match_arm = save_in_match_arm;
                         self->slices.match->yield_depth = save_yield_depth;
-                        return self->sup->fail("out of memory");
+                        return ps_fail(self->sup, "out of memory");
                     }
                 }
                 if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
                     int el = frontend::lex::lex_tokline(self->lex);
                     int ec = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                     int again = frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "yield");
-                    self->sup->pop_scope();
+                    ps_pop_scope(self->sup);
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
                     if (again)
@@ -1906,7 +1906,7 @@ impl StmtOps for Stmt {
                     "unreachable code after a jump", semantics::mem_path(self->mem));
             s = self->parse_stmt();
             if (s < 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
             if (tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = s;
@@ -1918,7 +1918,7 @@ impl StmtOps for Stmt {
         /* Phase 38: a block's defers run (reverse source order) before its
            implicit `own` releases; both groups keep their own LIFO order. */
         if (self->slices.defer->defer_flush_block(blk, &tail) != 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
         /* AutoDrop: append `delete v;` for this scope's `own` declarations, in
@@ -1931,26 +1931,26 @@ impl StmtOps for Stmt {
             for (p = frontend::lex::lex_lstart(self->lex); p < frontend::lex::lex_tokstart(self->lex); p++)
                 if (frontend::lex::lex_src(self->lex)[p] != ' ' && frontend::lex::lex_src(self->lex)[p] != '\t' && frontend::lex::lex_src(self->lex)[p] != '\r') at_start = 0;
             if (!at_start) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                     "auto-drop requires the closing '}' at the start of a line", semantics::mem_path(self->mem));
             }
             if (autodrop_append(self, blk, base, &tail) != 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
         }
-        if (self->sup->expect("}") != 0) {
-            self->sup->pop_scope();
+        if (ps_expect(self->sup, "}") != 0) {
+            ps_pop_scope(self->sup);
             return -1;
         }
         /* a scope that closes with a still-owned heap object leaks it (L2
            reports it at the same point, keeping the warning order) */
-        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1), frontend::sym::sym_scope_of(self->sym)->nvar) != 0) {
-            self->sup->pop_scope();
+        if (semantics::mem_leak_active(self->mem) && ps_leak_scope(self->sup, frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1), frontend::sym::sym_scope_of(self->sym)->nvar) != 0) {
+            ps_pop_scope(self->sup);
             return -1;
         }
-        self->sup->pop_scope();
+        ps_pop_scope(self->sup);
         (void)self->slices.defer->defer_mark_block();
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         if (arm_here) {
@@ -2008,8 +2008,8 @@ impl StmtOps for Stmt {
                 "'$' is read-only and only valid in the trailing block",
                 semantics::mem_path(self->mem));
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
-            self->sup->lex_next();
-            s = self->sup->new_node(N_EMPTY);
+            ps_lex_next(self->sup);
+            s = ps_new_node(self->sup, N_EMPTY);
             if (s < 0) return -1;
             return s;
         }
@@ -2043,7 +2043,7 @@ impl StmtOps for Stmt {
            report the expression path would produce (D-8). */
         if (frontend::lex::lex_tok(self->lex) == T_ID
             && (frontend::lex::lex_tok_is(self->lex, "case") || frontend::lex::lex_tok_is(self->lex, "default")))
-            return self->sup->fail("a case label is only allowed inside a switch");
+            return ps_fail(self->sup, "a case label is only allowed inside a switch");
         /* `borrow Conn *c = …` declares a borrowed pointer whose handback runs
            at scope exit; `borrow(x);` is a call to a function of that name, so
            the next token decides (see `borrow_decl_ahead`) */
@@ -2080,7 +2080,7 @@ impl StmtOps for Stmt {
             s = self->parse_decl_node();
             if (s < 0) return -1;
             if (self->slices.defer->parse_trailing_defer(s) != 0) return -1;
-            if (self->sup->expect(";") != 0) return -1;
+            if (ps_expect(self->sup, ";") != 0) return -1;
             return s;
         }
         s = self->parse_expr_stmt_node();
@@ -2088,7 +2088,7 @@ impl StmtOps for Stmt {
         if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead())
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "a trailing defer needs a single declaration", semantics::mem_path(self->mem));
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         return s;
     }
 
@@ -2097,24 +2097,24 @@ impl StmtOps for Stmt {
     {
             int s;
         int cnd;
-        s = self->sup->new_node(N_SASSERT);
+        s = ps_new_node(self->sup, N_SASSERT);
         if (s < 0) return -1;
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
         cnd = self->ex->parse_expr();
         if (cnd < 0) return -1;
         if (!self->ex->slices.static_type->const_ok(cnd))
-            return self->sup->fail("a static assertion needs a constant condition");
+            return ps_fail(self->sup, "a static assertion needs a constant condition");
         (*runtime::arena::arena_node(self->arena, s)).a = cnd;
-        if (self->sup->accept(",")) {
+        if (ps_accept(self->sup, ",")) {
             if (frontend::lex::lex_tok(self->lex) != T_STR)
-                return self->sup->fail("a static assertion message must be a string literal");
+                return ps_fail(self->sup, "a static assertion message must be a string literal");
             (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
-            if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
-            self->sup->lex_next();
+            if (!(*runtime::arena::arena_node(self->arena, s)).text) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
         }
-        if (self->sup->expect(")") != 0) return -1;
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ")") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         return s;
     }
 
@@ -2133,11 +2133,11 @@ impl StmtOps for Stmt {
         if (self->slices.defer->ndefer_blocks == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
                 "errdefer is not allowed here", semantics::mem_path(self->mem));
-        s = self->sup->new_node(N_DEFER);
+        s = ps_new_node(self->sup, N_DEFER);
         if (s < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).line = eline;
         (*runtime::arena::arena_node(self->arena, s)).aux = 1;   /* on_error */
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         self->slices.defer->in_defer = 1;
         self->slices.defer->in_errdefer = 1;
         self->ex->slices.types->try_ban++;
@@ -2150,7 +2150,7 @@ impl StmtOps for Stmt {
         (*runtime::arena::arena_node(self->arena, s)).a = body;
         if (self->slices.defer->defer_add(s) != 0) return -1;
         self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks - 1] = 1;
-        s = self->sup->new_node(N_EMPTY);
+        s = ps_new_node(self->sup, N_EMPTY);
         if (s < 0) return -1;
         return s;
     }
@@ -2173,10 +2173,10 @@ impl StmtOps for Stmt {
         if (self->slices.defer->ndefer_blocks == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
                 "defer is only allowed inside a function", semantics::mem_path(self->mem));
-        s = self->sup->new_node(N_DEFER);
+        s = ps_new_node(self->sup, N_DEFER);
         if (s < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).line = dline;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         self->slices.defer->in_defer = 1;
         self->ex->slices.types->try_ban++;
         body = self->parse_block();
@@ -2186,7 +2186,7 @@ impl StmtOps for Stmt {
         (*runtime::arena::arena_node(self->arena, s)).a = body;
         if (self->slices.defer->defer_add(s) != 0) return -1;
         /* the deferred body runs at an exit, never in sequence */
-        s = self->sup->new_node(N_EMPTY);
+        s = ps_new_node(self->sup, N_EMPTY);
         if (s < 0) return -1;
         return s;
     }
@@ -2207,18 +2207,18 @@ impl StmtOps for Stmt {
         /* a return nested in a block (or written mid-line) may be skipped
            at run time, so it only warns about what it leaves behind */
         cond = !at_start || frontend::sym::sym_scope_of(self->sym)->nscope > semantics::mem_leak_frame(self->mem);
-        s = self->sup->new_node(N_RET);
+        s = ps_new_node(self->sup, N_RET);
         if (s < 0) return -1;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (self->slices.defer->err_ahead()) {
             is_err = 1;
             (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
-            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
-            self->sup->lex_next();
-            if (self->sup->expect(":")) return -1;
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
+            if (ps_expect(self->sup, ":")) return -1;
         }
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             if (is_err && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
                 && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") != 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
@@ -2235,13 +2235,13 @@ impl StmtOps for Stmt {
                         tool::sh::ct_scratch_fmt(
                             "return: missing a value (function returns '%s')",
                             frontend::sym::sym_ctx_of(self->sym)->ret_type),
-                        semantics::mem_path(self->sup->mem)) != 0)
+                        semantics::mem_path(ps_mem(self->sup))) != 0)
                     return -1;
             }
             /* a bare `return;` leaves every owned object behind */
             if (semantics::mem_leak_active(self->mem) && borrow_escape(self, -1, rline) != 0)
                 return -1;
-            if (semantics::mem_leak_active(self->mem) && self->sup->leak_return(-1, cond, rline) != 0)
+            if (semantics::mem_leak_active(self->mem) && ps_leak_return(self->sup, -1, cond, rline) != 0)
                 return -1;
             if (semantics::mem_leak_active(self->mem)) {
                 s = retire_before_return(self, s, !cond);
@@ -2250,7 +2250,7 @@ impl StmtOps for Stmt {
             if (self->slices.defer->defer_active_depth() > 0
                 && self->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
             if (is_err) (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern("err");
-            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return ps_fail(self->sup, "out of memory");
             return s;
         }
         if (is_err && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
@@ -2282,7 +2282,7 @@ impl StmtOps for Stmt {
                 lvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
             else if ((*runtime::arena::arena_node(self->arena, e)).kind == N_SLICE_RANGE
                      && (*runtime::arena::arena_node(self->arena, e)).a >= 0)
-                lvi = frontend::sym::sym_scope_find_var(self->sym, 
+                lvi = frontend::sym::sym_scope_find_var(self->sym,
                     (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, e)).a)).text2);
             ek = (*runtime::arena::arena_node(self->arena, e)).kind;
             match ((NodeKind){ .tag = ek }) {
@@ -2291,7 +2291,7 @@ impl StmtOps for Stmt {
                     && frontend::sym::sym_scope_var_at(self->sym, lvi)->slice_escape => {
                     if (tool::diag::ct_slice_warn(runtime::text::pos_new(eline, ecol),
                             "slice escape: 'return' hands back a view of a local array",
-                            semantics::mem_path(self->sup->mem)) != 0)
+                            semantics::mem_path(ps_mem(self->sup))) != 0)
                         return -1;
                 }
                 NodeKind.NK_VAR() if lvi >= 0
@@ -2306,7 +2306,7 @@ impl StmtOps for Stmt {
                        like `return s;` above. */
                     if (tool::diag::ct_slice_warn(runtime::text::pos_new(eline, ecol),
                             "slice escape: 'return' hands back a view of a local array",
-                            semantics::mem_path(self->sup->mem)) != 0)
+                            semantics::mem_path(ps_mem(self->sup))) != 0)
                         return -1;
                 }
                 NodeKind.NK_SLICE_RANGE() if lvi >= 0
@@ -2315,7 +2315,7 @@ impl StmtOps for Stmt {
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_static => {
                     if (tool::diag::ct_slice_warn(runtime::text::pos_new(eline, ecol),
                             "slice escape: 'return' hands back a subslice of a local array",
-                            semantics::mem_path(self->sup->mem)) != 0)
+                            semantics::mem_path(ps_mem(self->sup))) != 0)
                         return -1;
                 }
                 _ => { }
@@ -2326,7 +2326,7 @@ impl StmtOps for Stmt {
            E79-6: a warning in compile/build mode, an error under
            `ct check`. */
         if (frontend::sym::sym_ctx_of(self->sym)->ret_type[0]) {
-            int rvk = self->sup->str_handle_kind(frontend::sym::sym_ctx_of(self->sym)->ret_type);
+            int rvk = ps_str_handle_kind(self->sup, frontend::sym::sym_ctx_of(self->sym)->ret_type);
             if ((rvk == 3 || rvk == 4)
                 && str_escape_op(self, 1, e, 0, rvk, runtime::text::pos_new(rline, ecol), eline, 0) != 0)
                 return -1;
@@ -2353,7 +2353,7 @@ impl StmtOps for Stmt {
             if (strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") == 0) {
                 if (tool::diag::ct_type_class_warn(runtime::text::pos_new(eline, ecol), "",
                         "return: a value is not allowed in a void function",
-                        semantics::mem_path(self->sup->mem)) != 0)
+                        semantics::mem_path(ps_mem(self->sup))) != 0)
                     return -1;
             } else {
                 int is_zero = 0;
@@ -2379,9 +2379,9 @@ impl StmtOps for Stmt {
         {
             const char *tr;
             int ip = 0;
-            if (self->sup->iface_ref_type_text(frontend::sym::sym_ctx_of(self->sym)->ret_type, &tr, &ip)) {
+            if (ps_iface_ref_type_text(self->sup, frontend::sym::sym_ctx_of(self->sym)->ret_type, &tr, &ip)) {
                 int src = e;
-                e = self->sup->maybe_box(e, tr, ip);
+                e = ps_maybe_box(self->sup, e, tr, ip);
                 if (e < 0) return -1;
                 /* SH-75: a block-scope struct value cannot be boxed by its
                    address -- that frame ends at this return. Mark the fresh
@@ -2409,14 +2409,14 @@ impl StmtOps for Stmt {
             (*runtime::arena::arena_node(self->arena, s)).sflags |= 2;
         if (semantics::mem_leak_active(self->mem) && borrow_escape(self, e, rline) != 0)
             return -1;
-        if (semantics::mem_leak_active(self->mem) && self->sup->leak_return(e, cond, rline) != 0)
+        if (semantics::mem_leak_active(self->mem) && ps_leak_return(self->sup, e, cond, rline) != 0)
             return -1;
         if (semantics::mem_leak_active(self->mem) && return_reads_autodrop(self, e)) {
             (*runtime::arena::arena_node(self->arena, s)).aux = 1;
             (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(frontend::sym::sym_ctx_of(self->sym)->ret_type);
-            if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, s)).text) return ps_fail(self->sup, "out of memory");
         }
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         /* SH-33: release what is still owned before the value leaves, so
            the release is on the taken path instead of after the `return` */
         if (semantics::mem_leak_active(self->mem)) {
@@ -2430,21 +2430,21 @@ impl StmtOps for Stmt {
                 && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") != 0) {
                 (*runtime::arena::arena_node(self->arena, s)).aux = 1;
                 (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(frontend::sym::sym_ctx_of(self->sym)->ret_type);
-                if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+                if (!(*runtime::arena::arena_node(self->arena, s)).text) return ps_fail(self->sup, "out of memory");
             }
             if (self->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
         }
         if (is_err) (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_intern("err");
-        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->arena, s)).text2) return ps_fail(self->sup, "out of memory");
         return s;
     }
 
     int ps_delete(void)
     {
             int s, e;
-        s = self->sup->new_node(N_DELETE);
+        s = ps_new_node(self->sup, N_DELETE);
         if (s < 0) return -1;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         e = self->ex->parse_expr();
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = e;
@@ -2462,13 +2462,13 @@ impl StmtOps for Stmt {
             }
         }
         /* the object is released: it can neither leak nor auto-drop */
-        if (semantics::mem_leak_active(self->mem) && self->sup->leak_delete(e) != 0) return -1;
+        if (semantics::mem_leak_active(self->mem) && ps_leak_delete(self->sup, e) != 0) return -1;
         /* resolve the pointee's struct now (the variable may leave scope
            before the delete is emitted) and remember it only when it uses
            Drop; otherwise the emitter stays on the plain `free` path */
         {
             const char *dt = "";
-            if (self->sup->expr_type_text(e, &dt) == 0) {
+            if (ps_expr_type_text(self->sup, e, &dt) == 0) {
                 const char *dp = dt;
                 size_t dl;
                 int si;
@@ -2476,15 +2476,15 @@ impl StmtOps for Stmt {
                 dl = strlen(dp);
                 while (dl > 0 && (dp[dl - 1] == '*' || dp[dl - 1] == ' ')) dl = dl - 1;
                 (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern_len(dp, (int)dl);
-                if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+                if (!(*runtime::arena::arena_node(self->arena, s)).text) return ps_fail(self->sup, "out of memory");
                 si = frontend::sym::sym_adt_find_struct(self->sym, (*runtime::arena::arena_node(self->arena, s)).text);
                 if (si < 0 || !frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) {
                     (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern("");
-                    if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
+                    if (!(*runtime::arena::arena_node(self->arena, s)).text) return ps_fail(self->sup, "out of memory");
                 }
             }
         }
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         return s;
     }
 
@@ -2498,15 +2498,15 @@ impl StmtOps for Stmt {
         if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "a defer block cannot transfer control", semantics::mem_path(self->mem));
-        s = self->sup->new_node(N_BREAK);
+        s = ps_new_node(self->sup, N_BREAK);
         if (s < 0) return -1;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (self->slices.defer->err_ahead()) {
             is_err = 1;
             (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
-            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
-            self->sup->lex_next();
-            if (self->sup->expect(":")) return -1;
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
+            if (ps_expect(self->sup, ":")) return -1;
             if (self->nbreak == 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                     "err: break/continue is only allowed in a loop", semantics::mem_path(self->mem));
@@ -2518,7 +2518,7 @@ impl StmtOps for Stmt {
             && self->nbreak == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), bcol),
                 "break is only allowed in a loop or switch", semantics::mem_path(self->mem));
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         if (self->nbreak > 0
             && retire_before_jump(self, s, self->break_base[self->nbreak - 1]) < 0) return -1;
         if (self->nbreak > 0
@@ -2536,15 +2536,15 @@ impl StmtOps for Stmt {
         if (self->slices.defer->in_defer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "a defer block cannot transfer control", semantics::mem_path(self->mem));
-        s = self->sup->new_node(N_CONT);
+        s = ps_new_node(self->sup, N_CONT);
         if (s < 0) return -1;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (self->slices.defer->err_ahead()) {
             is_err = 1;
             (*runtime::arena::arena_node(self->arena, s)).text2 = runtime::text::ct_internf("err");
-            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
-            self->sup->lex_next();
-            if (self->sup->expect(":")) return -1;
+            if (!(*runtime::arena::arena_node(self->arena, s)).text2) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
+            if (ps_expect(self->sup, ":")) return -1;
             if (self->ncont == 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                     "err: break/continue is only allowed in a loop", semantics::mem_path(self->mem));
@@ -2553,7 +2553,7 @@ impl StmtOps for Stmt {
             && self->ncont == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), ccol),
                 "continue is only allowed in a loop", semantics::mem_path(self->mem));
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         if (self->ncont > 0
             && retire_before_jump(self, s, self->cont_base[self->ncont - 1]) < 0) return -1;
         if (self->ncont > 0
@@ -2564,10 +2564,10 @@ impl StmtOps for Stmt {
     int ps_if(void)
     {
             int s, e, c;
-        s = self->sup->new_node(N_IF);
+        s = ps_new_node(self->sup, N_IF);
         if (s < 0) return -1;
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
         self->ex->slices.types->assign_ok = 1;
         /* L44-4: the condition chooses which branch runs, so an early
            return there would change control flow. */
@@ -2576,13 +2576,13 @@ impl StmtOps for Stmt {
         self->ex->slices.types->try_ban--;
         self->ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
-        if (self->sup->expect(")") != 0) return -1;
+        if (ps_expect(self->sup, ")") != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = c;
         e = self->parse_branch();
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).b = e;
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "else")) {
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             e = self->parse_branch();
             if (e < 0) return -1;
             (*runtime::arena::arena_node(self->arena, s)).c = e;
@@ -2593,17 +2593,17 @@ impl StmtOps for Stmt {
     int ps_while(void)
     {
             int s, e, c;
-        s = self->sup->new_node(N_WHILE);
+        s = ps_new_node(self->sup, N_WHILE);
         if (s < 0) return -1;
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
         self->ex->slices.types->assign_ok = 1;
         self->ex->slices.types->try_ban++;
         c = self->ex->parse_expr();
         self->ex->slices.types->try_ban--;
         self->ex->slices.types->assign_ok = 0;
         if (c < 0) return -1;
-        if (self->sup->expect(")") != 0) return -1;
+        if (ps_expect(self->sup, ")") != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = c;
         if (jump_push(self, semantics::mem_nowner(self->mem), semantics::mem_nowner(self->mem)) != 0) return -1;
         e = self->parse_branch();
@@ -2617,11 +2617,11 @@ impl StmtOps for Stmt {
     {
             int s, e, c;
         int for_base;
-        s = self->sup->new_node(N_FOR);
+        s = ps_new_node(self->sup, N_FOR);
         if (s < 0) return -1;
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
-        if (self->sup->push_scope() != 0) return -1;
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
+        if (ps_push_scope(self->sup) != 0) return -1;
         /* `break` leaves the loop, so the initialiser's object goes with it;
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
@@ -2631,10 +2631,10 @@ impl StmtOps for Stmt {
         } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
             /* `for (static int i = 0; …)`: the initialiser runs once and `i`
                keeps its value across calls (D-3 of batch 10 for the marker) */
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             if (!self->is_decl_start()) {
-                self->sup->pop_scope();
-                return self->sup->fail("expected a declaration after 'static'");
+                ps_pop_scope(self->sup);
+                return ps_fail(self->sup, "expected a declaration after 'static'");
             }
             self->static_decl = 1;
             self->for_init = 1;
@@ -2642,7 +2642,7 @@ impl StmtOps for Stmt {
             self->for_init = 0;
             self->static_decl = 0;
             if (e < 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
             (*runtime::arena::arena_node(self->arena, s)).a = e;
@@ -2651,11 +2651,11 @@ impl StmtOps for Stmt {
             e = self->parse_decl_node();
             self->for_init = 0;
             if (e < 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
             if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a trailing defer needs a single declaration", semantics::mem_path(self->mem));
             }
@@ -2663,13 +2663,13 @@ impl StmtOps for Stmt {
         } else {
             e = self->parse_expr_stmt_node();
             if (e < 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
             (*runtime::arena::arena_node(self->arena, s)).a = e;
         }
-        if (self->sup->expect(";") != 0) {
-            self->sup->pop_scope();
+        if (ps_expect(self->sup, ";") != 0) {
+            ps_pop_scope(self->sup);
             return -1;
         }
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
@@ -2682,13 +2682,13 @@ impl StmtOps for Stmt {
             self->ex->slices.types->try_ban--;
             self->ex->slices.types->assign_ok = 0;
             if (c < 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
             (*runtime::arena::arena_node(self->arena, s)).b = c;
         }
-        if (self->sup->expect(";") != 0) {
-            self->sup->pop_scope();
+        if (ps_expect(self->sup, ";") != 0) {
+            ps_pop_scope(self->sup);
             return -1;
         }
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
@@ -2696,37 +2696,37 @@ impl StmtOps for Stmt {
         } else {
             e = self->parse_expr_stmt_node();
             if (e < 0) {
-                self->sup->pop_scope();
+                ps_pop_scope(self->sup);
                 return -1;
             }
             (*runtime::arena::arena_node(self->arena, s)).c = e;
         }
-        if (self->sup->expect(")") != 0) {
-            self->sup->pop_scope();
+        if (ps_expect(self->sup, ")") != 0) {
+            ps_pop_scope(self->sup);
             return -1;
         }
         if (jump_push(self, for_base, semantics::mem_nowner(self->mem)) != 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
         e = self->parse_branch();
         jump_pop(self, 1);
         if (e < 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
         (*runtime::arena::arena_node(self->arena, s)).d = e;
-        self->sup->pop_scope();
+        ps_pop_scope(self->sup);
         return s;
     }
 
     int ps_switch(void)
     {
             int s, e;
-        s = self->sup->new_node(N_SWITCH);
+        s = ps_new_node(self->sup, N_SWITCH);
         if (s < 0) return -1;
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
         self->ex->slices.types->assign_ok = 1;
         self->ex->slices.types->try_ban++;
         e = self->ex->parse_expr();
@@ -2734,9 +2734,9 @@ impl StmtOps for Stmt {
         self->ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = e;
-        if (self->sup->expect(")") != 0) return -1;
+        if (ps_expect(self->sup, ")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
-            return self->sup->fail("expected a block after switch (...)");
+            return ps_fail(self->sup, "expected a block after switch (...)");
         e = self->slices.switch_->parse_switch_body();
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).b = e;
@@ -2746,18 +2746,18 @@ impl StmtOps for Stmt {
     int ps_do(void)
     {
             int s, e;
-        s = self->sup->new_node(N_DOWHILE);
+        s = ps_new_node(self->sup, N_DOWHILE);
         if (s < 0) return -1;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (jump_push(self, semantics::mem_nowner(self->mem), semantics::mem_nowner(self->mem)) != 0) return -1;
         e = self->parse_branch();
         jump_pop(self, 1);
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).b = e;
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "while")))
-            return self->sup->fail("a do statement must be followed by while (...)");
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
+            return ps_fail(self->sup, "a do statement must be followed by while (...)");
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
         self->ex->slices.types->assign_ok = 1;
         self->ex->slices.types->try_ban++;
         e = self->ex->parse_expr();
@@ -2765,8 +2765,8 @@ impl StmtOps for Stmt {
         self->ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = e;
-        if (self->sup->expect(")") != 0) return -1;
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ")") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         return s;
     }
 
@@ -2778,10 +2778,10 @@ impl StmtOps for Stmt {
         if (self->slices.switch_->switch_depth > 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                                    "'borrow' is not supported inside a switch", semantics::mem_path(self->mem));
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         s = self->parse_decl_node();
         if (s < 0) return -1;
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         if (mark_borrow(self, s, runtime::text::pos_new(bline, bcol)) != 0) return -1;
         return s;
     }
@@ -2793,25 +2793,25 @@ impl StmtOps for Stmt {
         if (self->slices.defer->in_errdefer)
             return tool::diag::ct_sem_error(runtime::text::pos_new(own_line, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 "an own object cannot be rolled back by errdefer", semantics::mem_path(self->mem));
-        if (self->slices.switch_->switch_depth > 0) return self->sup->fail("own is not supported inside a switch");
-        self->sup->lex_next();
+        if (self->slices.switch_->switch_depth > 0) return ps_fail(self->sup, "own is not supported inside a switch");
+        ps_lex_next(self->sup);
         s = self->parse_decl_node();
         if (s < 0) return -1;
-        if (self->sup->expect(";") != 0) return -1;
-        if (self->sup->mark_owned(s, own_line) != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
+        if (ps_mark_owned(self->sup, s, own_line) != 0) return -1;
         return s;
     }
 
     int ps_attribute(void)
     {
         int a, r;
-        if (self->sup->attr_pool(&a) < 0) return -1;
+        if (ps_attr_pool(self->sup, &a) < 0) return -1;
         if (a < 0) return -1;
         if (self->decl_attr)
-            return self->sup->fail("duplicate __attribute__ on one declaration");
+            return ps_fail(self->sup, "duplicate __attribute__ on one declaration");
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static"))
             && !self->is_decl_start())
-            return self->sup->fail("an attribute must prefix a declaration");
+            return ps_fail(self->sup, "an attribute must prefix a declaration");
         self->decl_attr = a + 1;
         r = self->parse_stmt();
         self->decl_attr = 0;
@@ -2824,27 +2824,27 @@ impl StmtOps for Stmt {
         char nbuf[64];
         char *dpx;
         if (expr_type_spelling(self->ex->slices.type_parse)->decl_prefix[0])
-            return self->sup->fail("duplicate _Alignas on one declaration");
+            return ps_fail(self->sup, "duplicate _Alignas on one declaration");
         /* S1a-0 C2p-6: the prefix grows with the specifier, so a 2000-byte
            type name between the parentheses is not cut at 160. */
         dpx = (char *)malloc(TEXT_LIMIT);
-        if (!dpx) return self->sup->fail("out of memory");
+        if (!dpx) return ps_fail(self->sup, "out of memory");
         np = 0;
         dpx[0] = 0;
         if (self->ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, "_Alignas") != 0) {
             free(dpx);
             return -1;
         }
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))) {
             free(dpx);
-            return self->sup->fail("expected '(' after _Alignas");
+            return ps_fail(self->sup, "expected '(' after _Alignas");
         }
         depth = 0;
         for (;;) {
             if (frontend::lex::lex_tok(self->lex) == T_EOF) {
                 free(dpx);
-                return self->sup->fail("unterminated _Alignas");
+                return ps_fail(self->sup, "unterminated _Alignas");
             }
             if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex)) {
                 snprintf(nbuf, sizeof nbuf, "%ld", frontend::lex::lex_toknum(self->lex));
@@ -2864,15 +2864,15 @@ impl StmtOps for Stmt {
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
                 depth--;
                 if (depth == 0) {
-                    self->sup->lex_next();
+                    ps_lex_next(self->sup);
                     break;
                 }
             }
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
         }
         expr_type_spelling(self->ex->slices.type_parse)->decl_prefix = runtime::text::ct_intern(dpx);
         free(dpx);
-        if (!expr_type_spelling(self->ex->slices.type_parse)->decl_prefix) return self->sup->fail("out of memory");
+        if (!expr_type_spelling(self->ex->slices.type_parse)->decl_prefix) return ps_fail(self->sup, "out of memory");
         r = self->parse_stmt();
         if (r < 0) {
             expr_type_spelling(self->ex->slices.type_parse)->decl_prefix = "";
@@ -2880,7 +2880,7 @@ impl StmtOps for Stmt {
         }
         if (expr_type_spelling(self->ex->slices.type_parse)->decl_prefix[0]) {
             expr_type_spelling(self->ex->slices.type_parse)->decl_prefix = "";
-            return self->sup->fail("an _Alignas specifier must prefix a variable declaration");
+            return ps_fail(self->sup, "an _Alignas specifier must prefix a variable declaration");
         }
         return r;
     }
@@ -2888,17 +2888,17 @@ impl StmtOps for Stmt {
     int ps_static(void)
     {
             int s;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "own"))
-            return self->sup->fail("a static local cannot be 'own'");
+            return ps_fail(self->sup, "a static local cannot be 'own'");
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow"))
-            return self->sup->fail("a static local cannot be 'borrow'");
-        if (!self->is_decl_start()) return self->sup->fail("expected a declaration after 'static'");
+            return ps_fail(self->sup, "a static local cannot be 'borrow'");
+        if (!self->is_decl_start()) return ps_fail(self->sup, "expected a declaration after 'static'");
         self->static_decl = 1;
         s = self->parse_decl_node();
         self->static_decl = 0;
         if (s < 0) return -1;
-        if (self->sup->expect(";") != 0) return -1;
+        if (ps_expect(self->sup, ";") != 0) return -1;
         return s;
     }
 
@@ -2908,10 +2908,10 @@ impl StmtOps for Stmt {
         (void)self;
 
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) return self->parse_block();
-        if (self->sup->push_scope() != 0) return -1;
+        if (ps_push_scope(self->sup) != 0) return -1;
         if (self->slices.defer->ndefer_blocks >= 256) {
-            self->sup->pop_scope();
-            return self->sup->fail("blocks are nested too deeply");
+            ps_pop_scope(self->sup);
+            return ps_fail(self->sup, "blocks are nested too deeply");
         }
         self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
         self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
@@ -2922,31 +2922,31 @@ impl StmtOps for Stmt {
         base = semantics::mem_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope - 1);
         s = self->parse_stmt();
         if (s < 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
-        b = self->sup->new_node(N_BLOCK);
+        b = ps_new_node(self->sup, N_BLOCK);
         if (b < 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
         (*runtime::arena::arena_node(self->arena, b)).a = s;
         tail = s;
         if (self->slices.defer->defer_flush_block(b, &tail) != 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
         /* a braceless branch is still a scope: its `own` has to be released, or
            it leaks with no warning (`parse_block` does the same before its `}`) */
         if (semantics::mem_nowner(self->mem) > base && autodrop_append(self, b, base, &tail) != 0) {
-            self->sup->pop_scope();
+            ps_pop_scope(self->sup);
             return -1;
         }
-        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1), frontend::sym::sym_scope_of(self->sym)->nvar) != 0) {
-            self->sup->pop_scope();
+        if (semantics::mem_leak_active(self->mem) && ps_leak_scope(self->sup, frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1), frontend::sym::sym_scope_of(self->sym)->nvar) != 0) {
+            ps_pop_scope(self->sup);
             return -1;
         }
-        self->sup->pop_scope();
+        ps_pop_scope(self->sup);
         (void)self->slices.defer->defer_mark_block();
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         return b;
@@ -3081,11 +3081,11 @@ impl StmtOps for Stmt {
         slice_const = 0;
         slice_line = frontend::lex::lex_tokline(self->lex);
         slice_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        if (self->sup->slice_brackets_ahead(&slice_line, &slice_col)) {
-            self->sup->lex_next();
-            if (self->sup->expect("]") != 0) return -1;
+        if (ps_slice_brackets_ahead(self->sup, &slice_line, &slice_col)) {
+            ps_lex_next(self->sup);
+            if (ps_expect(self->sup, "]") != 0) return -1;
             is_slice = 1;
-            self->sup->note_slice();
+            ps_note_slice(self->sup);
             slice_elem = typebuf;
             if (strncmp(slice_elem, "const ", 6) == 0) {
                 slice_const = 1;
@@ -3107,14 +3107,14 @@ impl StmtOps for Stmt {
                 /* the declarator name came with the type (`int (*cb)(void *)`)
                    and a function pointer declares exactly one name */
                 if (!first_decl)
-                    return self->sup->fail("a function pointer declares one name");
+                    return ps_fail(self->sup, "a function pointer declares one name");
                 name = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_name);
-                if (!name) return self->sup->fail("out of memory");
+                if (!name) return ps_fail(self->sup, "out of memory");
                 first_decl = 0;
             } else {
             while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*")) {
                 stars++;
-                self->sup->lex_next();
+                ps_lex_next(self->sup);
             }
             /* `parse_type` folds the first declarator's stars into the type; each
                later declarator brings its own, so the star suffix is rebuilt per
@@ -3125,7 +3125,7 @@ impl StmtOps for Stmt {
                 tl--;
             }
             typebuf = runtime::text::ct_intern_len(typebuf, (int)tl);
-            if (!typebuf) return self->sup->fail("out of memory");
+            if (!typebuf) return ps_fail(self->sup, "out of memory");
             if (first_decl) {
                 /* P-7.2: `int[] *p` puts the star after the slice brackets,
                    so `parse_type` never folded it and `stars` already holds
@@ -3135,17 +3135,17 @@ impl StmtOps for Stmt {
             }
             for (si = 0; si < stars; si++) {
                 typebuf = runtime::text::ct_internf("%s *", typebuf);
-                if (!typebuf) return self->sup->fail("out of memory");
+                if (!typebuf) return ps_fail(self->sup, "out of memory");
             }
-            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a variable name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a variable name");
             /* LANG-51 / D-037: a by-value local of an opaque exported type is
                a Ct error, in the definition unit too. */
-            if (self->sup->opaque_value_check(typebuf, runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1)) != 0) return -1;
+            if (ps_opaque_value_check(self->sup, typebuf, runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1)) != 0) return -1;
             name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                                 frontend::lex::lex_tokstr_len(self->lex));
-            if (!name) return self->sup->fail("out of memory");
-            if (self->sup->decl_name_check(name) != 0) return -1;
-            self->sup->lex_next();
+            if (!name) return ps_fail(self->sup, "out of memory");
+            if (ps_decl_name_check(self->sup, name) != 0) return -1;
+            ps_lex_next(self->sup);
             }
             /* P-7.2 (P-4.1): a pointer-to-slice or slice array is the same
                "the view escapes its scope" placement error. */
@@ -3153,13 +3153,13 @@ impl StmtOps for Stmt {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(slice_line, slice_col),
                     "a slice 'T[]' cannot be a pointer or a container element",
                     semantics::mem_path(self->mem));
-            n = self->sup->new_node(N_DECL);
+            n = ps_new_node(self->sup, N_DECL);
             if (n < 0) return -1;
             if (self->static_decl) (*runtime::arena::arena_node(self->arena, n)).aux = 1;
             (*runtime::arena::arena_node(self->arena, n)).text = typebuf;
             (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(name);
-            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
-            if (self->sup->declare_var(name, typebuf) != 0) return -1;
+            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return ps_fail(self->sup, "out of memory");
+            if (ps_declare_var(self->sup, name, typebuf) != 0) return -1;
             if (is_slice) {
                 int svi0 = frontend::sym::sym_scope_find_var(self->sym, name);
                 if (svi0 >= 0) {
@@ -3167,7 +3167,7 @@ impl StmtOps for Stmt {
                     frontend::sym::sym_scope_var_at(self->sym, svi0)->slice_elem =
                         runtime::text::ct_intern(slice_elem);
                     if (!frontend::sym::sym_scope_var_at(self->sym, svi0)->slice_elem)
-                        return self->sup->fail("out of memory");
+                        return ps_fail(self->sup, "out of memory");
                     frontend::sym::sym_scope_var_at(self->sym, svi0)->slice_const = slice_const;
                 }
             }
@@ -3183,7 +3183,7 @@ impl StmtOps for Stmt {
                `parse_array_dims` only appends what follows the name (D-5) */
             if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims[0]) {
                     (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims);
-                    if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
+                    if (!(*runtime::arena::arena_node(self->arena, n)).text3) return ps_fail(self->sup, "out of memory");
             }
             {
                 int dim_line = frontend::lex::lex_tokline(self->lex);
@@ -3207,9 +3207,9 @@ impl StmtOps for Stmt {
                 /* A trailing attribute on a local (`int x __attribute__((unused));`)
                    is accepted as well; a declaration may not carry both forms. */
                 int ta;
-                if (self->sup->attr_pool(&ta) < 0) return -1;
+                if (ps_attr_pool(self->sup, &ta) < 0) return -1;
                 if (ap >= 0 && ta >= 0)
-                    return self->sup->fail("duplicate __attribute__ on one declaration");
+                    return ps_fail(self->sup, "duplicate __attribute__ on one declaration");
                 if (ta >= 0) (*runtime::arena::arena_node(self->arena, n)).attr = ta;
                 else if (ap >= 0) (*runtime::arena::arena_node(self->arena, n)).attr = ap;
             }
@@ -3220,7 +3220,7 @@ impl StmtOps for Stmt {
                     frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
                         runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, n)).text3);
                     if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
-                        return self->sup->fail("out of memory");
+                        return ps_fail(self->sup, "out of memory");
                 }
             }
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")) {
@@ -3228,7 +3228,7 @@ impl StmtOps for Stmt {
                    an owning value may be passed as an `out` actual later. */
                 int dvi = frontend::sym::sym_scope_find_var(self->sym, name);
                 if (dvi >= 0) frontend::sym::sym_scope_var_at(self->sym, dvi)->initialized = 1;
-                self->sup->lex_next();
+                ps_lex_next(self->sup);
                 if (is_slice) {
                     e = pdn_slice_init(self, name, slice_elem, dline, dcol);
                     if (e < 0) return -1;
@@ -3306,14 +3306,14 @@ impl StmtOps for Stmt {
                 return -1;
             /* a static local is deliberately not tracked: it outlives the scope,
                so neither a leak warning nor AutoDrop applies (D-4) */
-            if (!self->static_decl && semantics::mem_leak_active(self->mem) && self->sup->leak_decl(n) != 0) return -1;
+            if (!self->static_decl && semantics::mem_leak_active(self->mem) && ps_leak_decl(self->sup, n) != 0) return -1;
             if (head < 0) head = n;
             else (*runtime::arena::arena_node(self->arena, tail)).next = n;
             tail = n;
-            if (!self->sup->accept(",")) break;
+            if (!ps_accept(self->sup, ",")) break;
         }
         if ((*runtime::arena::arena_node(self->arena, head)).next >= 0) {
-            int w = self->sup->new_node(N_DECLS);
+            int w = ps_new_node(self->sup, N_DECLS);
             if (w < 0) return -1;
             (*runtime::arena::arena_node(self->arena, w)).a = head;
             return w;
@@ -3337,10 +3337,10 @@ impl StmtOps for Stmt {
         /* The built-in layer initialises `ptr`/`len` itself; the user-facing
            immutability rule applies only to callers. SH-125 F2: the layer's
            string units are named by leaf, not by a `lib/core/` path prefix. */
-        if (self->sup->mem->in_layer_file("Str.h.ct")
-            || self->sup->mem->in_layer_file("String.h.ct")
-            || self->sup->mem->in_layer_file("U16Str.h.ct")
-            || self->sup->mem->in_layer_file("U16String.h.ct"))
+        if (ps_mem(self->sup)->in_layer_file("Str.h.ct")
+            || ps_mem(self->sup)->in_layer_file("String.h.ct")
+            || ps_mem(self->sup)->in_layer_file("U16Str.h.ct")
+            || ps_mem(self->sup)->in_layer_file("U16String.h.ct"))
             return 0;
         k = (*runtime::arena::arena_node(self->arena, e)).kind;
         if (k == N_MEMBER) {
@@ -3371,7 +3371,7 @@ impl StmtOps for Stmt {
             && (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0))
             return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
                 "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()",
-                semantics::mem_path(self->sup->mem));
+                semantics::mem_path(ps_mem(self->sup)));
         return 0;
     }
 
@@ -3427,7 +3427,7 @@ impl StmtOps for Stmt {
             int ic = (*runtime::arena::arena_node(self->arena, e)).num;
             tool::diag::ct_sem_error(runtime::text::pos_new(il, ic),
                 "an 'into' statement needs a writable receiver",
-                semantics::mem_path(self->sup->mem));
+                semantics::mem_path(ps_mem(self->sup)));
             return -1;
         }
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && (frontend::lex::lex_tok_is(self->lex, "+=") || frontend::lex::lex_tok_is(self->lex, "-=")
@@ -3450,7 +3450,7 @@ impl StmtOps for Stmt {
             if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
                 && k2 != N_SLICE_INDEX
                 && k2 != N_DEREF && k2 != N_INTO_SELF)
-                return self->sup->fail("assignment target is not assignable");
+                return ps_fail(self->sup, "assignment target is not assignable");
             if (oc == '+') op = 1;
             else if (oc == '-') op = 2;
             else if (oc == '*') op = 3;
@@ -3461,12 +3461,12 @@ impl StmtOps for Stmt {
             else if (oc == '^') op = 8;
             else if (oc == '<') op = 9;
             else op = 10;
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             self->ex->slices.closure->into_ok = 1;
             rhs = self->ex->parse_expr();
             self->ex->slices.closure->into_ok = 0;
             if (rhs < 0) return -1;
-            n = self->sup->new_node(N_ASSIGN);
+            n = ps_new_node(self->sup, N_ASSIGN);
             if (n < 0) return -1;
             (*runtime::arena::arena_node(self->arena, n)).a = e;
             (*runtime::arena::arena_node(self->arena, n)).b = rhs;
@@ -3478,7 +3478,7 @@ impl StmtOps for Stmt {
             }
             if (check_closure_assign(self, n, scol) != 0) return -1;
             if (check_borrow_store(self, n) != 0) return -1;
-            if (semantics::mem_leak_active(self->mem) && self->sup->leak_assign(n) != 0) return -1;
+            if (semantics::mem_leak_active(self->mem) && ps_leak_assign(self->sup, n) != 0) return -1;
         } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")) {
             int k, ip;
             int rline, rcol;
@@ -3526,7 +3526,7 @@ impl StmtOps for Stmt {
                 if (recv < 0 || (*runtime::arena::arena_node(self->arena, recv)).kind != N_VAR)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                         "a custom subscript write needs a statement and an lvalue receiver",
-                        semantics::mem_path(self->sup->mem));
+                        semantics::mem_path(ps_mem(self->sup)));
                 if (csk == 4) {
                     /* D-034 D5: an interface value's write is the trait's
                        indexed `set` only. The trait declares it or the write
@@ -3542,7 +3542,7 @@ impl StmtOps for Stmt {
                     if (cform < 0) return -1;
                 }
                 if (cform == 2) {
-                    int dr = self->sup->new_node(N_DEREF);
+                    int dr = ps_new_node(self->sup, N_DEREF);
                     if (dr < 0) return -1;
                     (*runtime::arena::arena_node(self->arena, dr)).a = e;
                     (*runtime::arena::arena_node(self->arena, dr)).line = cl;
@@ -3555,17 +3555,17 @@ impl StmtOps for Stmt {
                 && (csk == 1 || csk == 2)) {
                 int ck = csk;
                 int idx;
-                self->sup->lex_next();
+                ps_lex_next(self->sup);
                 self->ex->slices.closure->into_ok = 1;
                 rhs = self->ex->parse_expr();
                 self->ex->slices.closure->into_ok = 0;
                 if (rhs < 0) return -1;
                 idx = (*runtime::arena::arena_node(self->arena, e)).b;
-                if (idx < 0) return self->sup->fail("a container subscript has no index");
+                if (idx < 0) return ps_fail(self->sup, "a container subscript has no index");
                 (*runtime::arena::arena_node(self->arena, idx)).next = rhs;
                 (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_intern(ck == 1 ? "set" : "put");
-                if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
-                n = self->sup->new_node(N_EXPR);
+                if (!(*runtime::arena::arena_node(self->arena, e)).text2) return ps_fail(self->sup, "out of memory");
+                n = ps_new_node(self->sup, N_EXPR);
                 if (n < 0) return -1;
                 (*runtime::arena::arena_node(self->arena, n)).a = e;
             } else if (csk == 3 || csk == 4) {
@@ -3574,7 +3574,7 @@ impl StmtOps for Stmt {
                 int vi, widx;
                 /* cform == 1 here: the set exists, matches the key and its
                    D-028 suffix is already on the node. */
-                self->sup->lex_next();
+                ps_lex_next(self->sup);
                 self->ex->slices.closure->into_ok = 1;
                 rhs = self->ex->parse_expr();
                 self->ex->slices.closure->into_ok = 0;
@@ -3585,15 +3585,15 @@ impl StmtOps for Stmt {
                                     || frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                             "a custom subscript set cannot take an 'own' or 'borrow' value",
-                            semantics::mem_path(self->sup->mem));
+                            semantics::mem_path(ps_mem(self->sup)));
                 }
                 widx = (*runtime::arena::arena_node(self->arena, e)).b;
                 if (widx < 0)
-                    return self->sup->fail("a custom subscript has no index");
+                    return ps_fail(self->sup, "a custom subscript has no index");
                 (*runtime::arena::arena_node(self->arena, widx)).next = rhs;
                 (*runtime::arena::arena_node(self->arena, e)).text2 = runtime::text::ct_internf("set");
-                if (!(*runtime::arena::arena_node(self->arena, e)).text2) return self->sup->fail("out of memory");
-                n = self->sup->new_node(N_EXPR);
+                if (!(*runtime::arena::arena_node(self->arena, e)).text2) return ps_fail(self->sup, "out of memory");
+                n = ps_new_node(self->sup, N_EXPR);
                 if (n < 0) return -1;
                 (*runtime::arena::arena_node(self->arena, n)).a = e;
             } else {
@@ -3607,15 +3607,15 @@ impl StmtOps for Stmt {
             if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
                 && k != N_SLICE_INDEX
                 && k != N_DEREF && k != N_INTO_SELF)
-                return self->sup->fail("assignment target is not assignable");
-            self->sup->lex_next();
+                return ps_fail(self->sup, "assignment target is not assignable");
+            ps_lex_next(self->sup);
             /* `p = strcmp;`: when the target is a function pointer, an unknown
                bare name may be a C library function, so it is emitted as-is. */
             if (k == N_VAR) {
                 int ttvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                 if (ttvi >= 0) tt = frontend::sym::sym_scope_var_at(self->sym, ttvi)->type;
             } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
-                if (self->sup->expr_type_text(e, &tt) != 0) tt = "";
+                if (ps_expr_type_text(self->sup, e, &tt) != 0) tt = "";
             }
             if (strstr(tt, "(*")) expr_call_site(self->ex->slices.call_check)->fnval_ok = 1;
             /* Phase 31 S11b: a brace list is not an expression, so an
@@ -3624,11 +3624,11 @@ impl StmtOps for Stmt {
                `tt` is filled by the query above, so the target type is known. */
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")
                 && (strncmp(tt, "struct Vec_", 11) == 0 || strncmp(tt, "Vec_", 4) == 0))
-                return self->sup->fail(
+                return ps_fail(self->sup,
                     "a brace list is not an expression; use Vec<T>::from or push");
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")
                 && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
-                return self->sup->fail(
+                return ps_fail(self->sup,
                     "a brace list is not an expression; use Map<K, V>::from or put");
             self->ex->slices.closure->into_ok = 1;
             rline = frontend::lex::lex_tokline(self->lex);
@@ -3640,9 +3640,9 @@ impl StmtOps for Stmt {
             /* LANG-46: an interface target boxes the source object by address.
                When the source is an automatic-storage local and the slot
                outlives the frame, the interface value borrows a dead object. */
-            if (tt[0] && self->sup->iface_ref_type_text(tt, &tr, &ip)
+            if (tt[0] && ps_iface_ref_type_text(self->sup, tt, &tr, &ip)
                 && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0
-                && self->sup->iface_escape_warn(e, k, rhs, runtime::text::pos_new(rline, rcol)) != 0)
+                && ps_iface_escape_warn(self->sup, e, k, rhs, runtime::text::pos_new(rline, rcol)) != 0)
                 return -1;
             /* D-029: assigning a function / function pointer to a function
                pointer target follows the same signature rule as the
@@ -3663,7 +3663,7 @@ impl StmtOps for Stmt {
                 int gvi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
                 if (gvi >= 0
                     && (frontend::sym::sym_scope_var_at(self->sym, gvi)->is_global || frontend::sym::sym_scope_var_at(self->sym, gvi)->is_static)
-                    && self->sup->str_store_warn(rhs, tt, runtime::text::pos_new(rline, rcol)) != 0)
+                    && ps_str_store_warn(self->sup, rhs, tt, runtime::text::pos_new(rline, rcol)) != 0)
                     return -1;
             }
             /* Phase 32 S4 (L32-2): the target's declared type against the
@@ -3680,23 +3680,23 @@ impl StmtOps for Stmt {
                     if (semantics::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
                 }
             }
-            if (self->sup->iface_ref_type_text(tt, &tr, &ip)
+            if (ps_iface_ref_type_text(self->sup, tt, &tr, &ip)
                 && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
-                if (self->sup->expr_is_slice(rhs))
+                if (ps_expr_is_slice(self->sup, rhs))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                         tool::sh::ct_scratch_fmt(
                             "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
                             tr), semantics::mem_path(self->mem));
-                rhs = self->sup->maybe_box(rhs, tr, ip);
+                rhs = ps_maybe_box(self->sup, rhs, tr, ip);
                 if (rhs < 0) return -1;
             }
-            n = self->sup->new_node(N_ASSIGN);
+            n = ps_new_node(self->sup, N_ASSIGN);
             if (n < 0) return -1;
             (*runtime::arena::arena_node(self->arena, n)).a = e;
             (*runtime::arena::arena_node(self->arena, n)).b = rhs;
             if (check_closure_assign(self, n, scol) != 0) return -1;
             if (check_borrow_store(self, n) != 0) return -1;
-            if (semantics::mem_leak_active(self->mem) && self->sup->leak_assign(n) != 0) return -1;
+            if (semantics::mem_leak_active(self->mem) && ps_leak_assign(self->sup, n) != 0) return -1;
             /* Phase 31 S23a (L31-14): rebinding a container local takes the
                provenance of the source -- a borrowed view stays borrowed, an
                owning value (`from`, `retain`, `pop`, a call) clears the bit. */
@@ -3725,7 +3725,7 @@ impl StmtOps for Stmt {
             /* SH-106: rebinding a `Str` / `U16Str` local follows its new
                owner; rebinding an owning local updates the immortal bit. */
             if (k == N_VAR) {
-                int hk = self->sup->str_handle_kind(tt);
+                int hk = ps_str_handle_kind(self->sup, tt);
                 if (hk == 3 || hk == 4) {
                     if (str_escape_op(self, 2, rhs,
                                       (*runtime::arena::arena_node(self->arena, e)).text2, hk,
@@ -3742,7 +3742,7 @@ impl StmtOps for Stmt {
         } else if ((*runtime::arena::arena_node(self->arena, e)).kind == N_POST) {
             n = e;
         } else {
-            n = self->sup->new_node(N_EXPR);
+            n = ps_new_node(self->sup, N_EXPR);
             if (n < 0) return -1;
             (*runtime::arena::arena_node(self->arena, n)).a = e;
         }
@@ -3753,10 +3753,10 @@ impl StmtOps for Stmt {
            itself parsed by this function, so `a, b, c` nests to the right --
            the evaluation is left to right either way, which is all `,` says. */
         while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             rhs = self->parse_expr_stmt_node();
             if (rhs < 0) return -1;
-            w = self->sup->new_node(N_BIN);
+            w = ps_new_node(self->sup, N_BIN);
             if (w < 0) return -1;
             (*runtime::arena::arena_node(self->arena, w)).a = n;
             (*runtime::arena::arena_node(self->arena, w)).b = rhs;

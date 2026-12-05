@@ -115,7 +115,7 @@ pub struct StmtLoop {
 pub int jump_push(struct Stmt *self, int brk, int cont)
 {
     if (self->nbreak >= 256 || (cont >= 0 && self->ncont >= 256))
-        return self->sup->fail("loops are nested too deeply");
+        return ps_fail(self->sup, "loops are nested too deeply");
     self->break_base[self->nbreak] = brk;
     self->break_is_switch[self->nbreak] = (cont < 0);
     self->slices.defer->defer_break_base[self->nbreak] = self->slices.defer->ndefer_blocks;
@@ -143,7 +143,7 @@ pub int range_bound(struct Stmt *self, long *out)
     col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "-")) {
         neg = 1;
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         line = frontend::lex::lex_tokline(self->lex);
         col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
     }
@@ -159,7 +159,7 @@ pub int range_bound(struct Stmt *self, long *out)
                 "a range bound must be an integer literal (got '%s')", spell),
             semantics::mem_path(self->mem));
     }
-    self->sup->lex_next();
+    ps_lex_next(self->sup);
     *out = neg ? -v : v;
     return 0;
 }
@@ -181,7 +181,7 @@ pub int range_element_bad_text(struct Stmt *self, const char *type, const char *
                            range_element_spelling_text(type), first + 1);
         return 1;
     }
-    if (self->sup->iface_ref_type_text(type, &tr, &ip) && !ip) {
+    if (ps_iface_ref_type_text(self->sup, type, &tr, &ip) && !ip) {
         if (why) *why = range_element_spelling_text(type);
         return 1;
     }
@@ -220,7 +220,7 @@ pub int kw_paren_ahead(struct Stmt *self, const char *kw)
     sstart = frontend::lex::lex_tokstart(self->lex);
     slstart = frontend::lex::lex_lstart(self->lex);
     stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
-    self->sup->lex_next();
+    ps_lex_next(self->sup);
     r = 0;
     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) r = 1;
     frontend::lex::lex_set_pos(self->lex, sp);
@@ -271,10 +271,10 @@ impl StmtLoop for ct_StmtLoop {
 
         line = frontend::lex::lex_tokline(self->e->lex);
         col = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
-        s = self->e->sup->new_node(N_LOOP);
+        s = ps_new_node(self->e->sup, N_LOOP);
         if (s < 0) return -1;
-        self->e->sup->lex_next();
-        if (self->e->sup->expect("(") != 0) return -1;
+        ps_lex_next(self->e->sup);
+        if (ps_expect(self->e->sup, "(") != 0) return -1;
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ".."))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "a loop range needs both bounds", semantics::mem_path(self->e->mem));
@@ -287,7 +287,7 @@ impl StmtLoop for ct_StmtLoop {
         if (cnt < 0) return -1;
         hi = -1;
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "..")) {
-            self->e->sup->lex_next();
+            ps_lex_next(self->e->sup);
             if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                                 "a loop range needs both bounds", semantics::mem_path(self->e->mem));
@@ -307,7 +307,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "loop takes exactly one count; use a native for to name the counter",
                                             semantics::mem_path(self->e->mem));
-        if (self->e->sup->expect(")") != 0) return -1;
+        if (ps_expect(self->e->sup, ")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "loop body must be a block", semantics::mem_path(self->e->mem));
@@ -342,13 +342,13 @@ impl StmtLoop for ct_StmtLoop {
                pointer (`expr_type` answers), but a two-dimensional one has no
                single element type and `expr_type` gives up, which used to leave
                `loop(m.cells)` completely silent. */
-            if (self->e->sup->expr_ctype_text(e, &ct) == 0 && strchr(ct, '[')) {
+            if (ps_expr_ctype_text(self->e->sup, e, &ct) == 0 && strchr(ct, '[')) {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt(
                          "a loop bound must be an integer (got '%s')", ct),
                     semantics::mem_path(self->e->mem));
             }
-            if (self->e->sup->expr_type_text(e, &t) != 0) continue;
+            if (ps_expr_type_text(self->e->sup, e, &t) != 0) continue;
             bare = 1;
             for (p = t; *p; p++)
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
@@ -380,9 +380,9 @@ impl StmtLoop for ct_StmtLoop {
                     return -1;
             }
         }
-        if (self->e->sup->push_scope() != 0) return -1;
-        if (self->e->sup->declare_var("i", "int") != 0) {
-            self->e->sup->pop_scope();
+        if (ps_push_scope(self->e->sup) != 0) return -1;
+        if (ps_declare_var(self->e->sup, "i", "int") != 0) {
+            ps_pop_scope(self->e->sup);
             return -1;
         }
         /* Only `loop` inside `loop` is reported (D22-5): the inner one shadows
@@ -392,24 +392,24 @@ impl StmtLoop for ct_StmtLoop {
             if (tool::diag::ct_loop_warn(runtime::text::pos_new(line, col),
                     "loop shadows the outer 'i'; use a native for to name the inner counter",
                     semantics::mem_path(self->e->mem)) != 0) {
-                self->e->sup->pop_scope();
+                ps_pop_scope(self->e->sup);
                 return -1;
             }
         }
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
         if (jump_push(self->e, semantics::mem_nowner(self->e->mem), semantics::mem_nowner(self->e->mem)) != 0) {
             self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
-            self->e->sup->pop_scope();
+            ps_pop_scope(self->e->sup);
             return -1;
         }
         body = self->e->parse_block();
         jump_pop(self->e, 1);
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
         if (body < 0) {
-            self->e->sup->pop_scope();
+            ps_pop_scope(self->e->sup);
             return -1;
         }
-        self->e->sup->pop_scope();
+        ps_pop_scope(self->e->sup);
         (*runtime::arena::arena_node(self->e->arena, s)).a = cnt;
         (*runtime::arena::arena_node(self->e->arena, s)).b = hi;
         (*runtime::arena::arena_node(self->e->arena, s)).d = body;
@@ -431,10 +431,10 @@ impl StmtLoop for ct_StmtLoop {
 
         line = frontend::lex::lex_tokline(self->e->lex);
         col = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
-        s = self->e->sup->new_node(N_FOREACH);
+        s = ps_new_node(self->e->sup, N_FOREACH);
         if (s < 0) return -1;
-        self->e->sup->lex_next();
-        if (self->e->sup->expect("(") != 0) return -1;
+        ps_lex_next(self->e->sup);
+        if (ps_expect(self->e->sup, "(") != 0) return -1;
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "foreach needs a collection expression",
@@ -447,7 +447,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "foreach takes exactly one collection",
                                             semantics::mem_path(self->e->mem));
-        if (self->e->sup->expect(")") != 0) return -1;
+        if (ps_expect(self->e->sup, ")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "foreach body must be a block",
@@ -524,7 +524,7 @@ impl StmtLoop for ct_StmtLoop {
                                             &enc, 0, runtime::text::pos_new(0, 0)) != 0)
                         return -1;
                     elem = runtime::text::ct_internf("struct %s", enc);
-                    if (!elem) return self->e->sup->fail("out of memory");
+                    if (!elem) return ps_fail(self->e->sup, "out of memory");
                 }
             }
         }
@@ -584,16 +584,16 @@ impl StmtLoop for ct_StmtLoop {
         }
         /* An interface value is a (vptr, data) pair; a by-value copy would
            bypass the vptr discipline, and the element type gives no owner. */
-        if (self->e->sup->iface_ref_type_text(elem, &tr, &ip) && !ip) {
+        if (ps_iface_ref_type_text(self->e->sup, elem, &tr, &ip) && !ip) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot copy interface values ('%s')",
                      frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         }   /* aux == 0: the Phase 27 array path ends here */
-        if (self->e->sup->push_scope() != 0) return -1;
-        if (self->e->sup->declare_var("item", elem) != 0) {
-            self->e->sup->pop_scope();
+        if (ps_push_scope(self->e->sup) != 0) return -1;
+        if (ps_declare_var(self->e->sup, "item", elem) != 0) {
+            ps_pop_scope(self->e->sup);
             return -1;
         }
         /* Phase 31 S23a (L31-13): inside a container loop `item` is a borrowed
@@ -605,22 +605,22 @@ impl StmtLoop for ct_StmtLoop {
         /* D29-14: an array or `Vec` also binds the read-only index `i`. A `Map`
            binds it too, so that naming it reports L29-18 instead of an
            undeclared name; the emitter prints no `i` line for a `Map` body. */
-        if (self->e->sup->declare_var("i", "int") != 0) {
-            self->e->sup->pop_scope();
+        if (ps_declare_var(self->e->sup, "i", "int") != 0) {
+            ps_pop_scope(self->e->sup);
             return -1;
         }
         if (self->e->slices.loop->foreach_depth > 0) {
             if (tool::diag::ct_loop_warn(runtime::text::pos_new(line, col),
                     "foreach shadows the outer 'item'; use a native for to name the binding",
                     semantics::mem_path(self->e->mem)) != 0) {
-                self->e->sup->pop_scope();
+                ps_pop_scope(self->e->sup);
                 return -1;
             }
         }
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
         if (jump_push(self->e, semantics::mem_nowner(self->e->mem), semantics::mem_nowner(self->e->mem)) != 0) {
             self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
-            self->e->sup->pop_scope();
+            ps_pop_scope(self->e->sup);
             return -1;
         }
         /* Phase 31 S23b (L31-22): the body may not mutate the container it is
@@ -631,7 +631,7 @@ impl StmtLoop for ct_StmtLoop {
         jump_pop(self->e, 1);
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
         if (body < 0) {
-            self->e->sup->pop_scope();
+            ps_pop_scope(self->e->sup);
             return -1;
         }
         /* D29-14: the bindings are fixed for the whole body. Redeclaring `item`
@@ -662,23 +662,23 @@ impl StmtLoop for ct_StmtLoop {
             } else {
                 continue;
             }
-            self->e->sup->pop_scope();
+            ps_pop_scope(self->e->sup);
             return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, nd)).line, 1), msg,
                                             semantics::mem_path(self->e->mem));
         }
-        self->e->sup->pop_scope();
+        ps_pop_scope(self->e->sup);
         (*runtime::arena::arena_node(self->e->arena, s)).text = elem;
-        if (!(*runtime::arena::arena_node(self->e->arena, s)).text) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, s)).text) return ps_fail(self->e->sup, "out of memory");
         /* aux: 0 = array, 1 = Vec, 2 = Map; text2 names the container instance
            the emitter calls `len` / `get` / `entry` on. */
         (*runtime::arena::arena_node(self->e->arena, s)).aux = aux;
         if (aux == 3) {
                 (*runtime::arena::arena_node(self->e->arena, s)).text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->e->sym, vi)->cname);
-                if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return self->e->sup->fail("out of memory");
+                if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return ps_fail(self->e->sup, "out of memory");
         }
         else {
             (*runtime::arena::arena_node(self->e->arena, s)).text2 = runtime::text::ct_intern(aux ? iname : "");
-            if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return self->e->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return ps_fail(self->e->sup, "out of memory");
         }
         (*runtime::arena::arena_node(self->e->arena, s)).a = c;
         (*runtime::arena::arena_node(self->e->arena, s)).d = body;
@@ -722,7 +722,7 @@ impl StmtLoop for ct_StmtLoop {
                     break;
                 }
             }
-            self->e->sup->lex_next();
+            ps_lex_next(self->e->sup);
         }
         frontend::lex::lex_set_pos(self->e->lex, sp);
         frontend::lex::lex_set_bol(self->e->lex, sbol);
@@ -762,8 +762,8 @@ impl StmtLoop for ct_StmtLoop {
         }
         if (range_bound(self->e, &start) != 0) return -1;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "..")))
-            return self->e->sup->fail("unexpected token");
-        self->e->sup->lex_next();
+            return ps_fail(self->e->sup, "unexpected token");
+        ps_lex_next(self->e->sup);
         if (range_bound(self->e, &stop) != 0) return -1;
         /* L24-3: an empty initialiser list has no target meaning. The bounds
            fit `long`, so the difference is compared in unsigned arithmetic and
@@ -803,9 +803,9 @@ impl StmtLoop for ct_StmtLoop {
         } else if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")) {
             close = "}";
         } else {
-            return self->e->sup->fail("expected '(' or '{' after the range bound");
+            return ps_fail(self->e->sup, "expected '(' or '{' after the range bound");
         }
-        self->e->sup->lex_next();
+        ps_lex_next(self->e->sup);
         save_dollar = self->e->ex->slices.types->dollar_ok;
         {
             int save_range = self->e->ex->slices.types->range_ctx;
@@ -816,8 +816,8 @@ impl StmtLoop for ct_StmtLoop {
         }
         self->e->ex->slices.types->dollar_ok = save_dollar;
         if (elem < 0) return -1;
-        if (self->e->sup->expect(close) != 0) return -1;
-        e = self->e->sup->new_node(N_INIT_RANGE);
+        if (ps_expect(self->e->sup, close) != 0) return -1;
+        e = ps_new_node(self->e->sup, N_INIT_RANGE);
         if (e < 0) return -1;
         /* One element subtree, however many elements: the node count does not
            grow with `count`, which is what makes the 1024 cap safe (D24-10). */
@@ -829,9 +829,9 @@ impl StmtLoop for ct_StmtLoop {
             /* non-empty `text2` is the emitter's marker for the literal +
                constructor form */
             (*runtime::arena::arena_node(self->e->arena, e)).text = runtime::text::ct_intern(elemtype);
-            if (!(*runtime::arena::arena_node(self->e->arena, e)).text) return self->e->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->e->arena, e)).text) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, e)).text2 = runtime::text::ct_intern(iname);
-            if (!(*runtime::arena::arena_node(self->e->arena, e)).text2) return self->e->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->e->arena, e)).text2) return ps_fail(self->e->sup, "out of memory");
         }
         return e;
     }

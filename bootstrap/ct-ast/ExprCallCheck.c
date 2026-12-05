@@ -402,8 +402,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     if (got == want)     {
         return 0;
     }
-    if (_self->e->sup->__frontend_parse_supportops_vptr->arity_warn(_self->e->sup, srcpos, callee, ct_tool_sh_ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
+    if (ct_frontend_parse_ps_arity_warn(_self->e->sup, srcpos, callee, ct_tool_sh_ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)     {
+        return ct_frontend_parse_ps_fail(_self->e->sup, "too many warnings");
     }
     return 0;
 }
@@ -442,11 +442,11 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     int r;
     r = ct_frontend_parse_argtype_mismatch_text(_self->e, args, fi, ti, mi, (&msg));
     if (r == 2)     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(_self->e->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
     }
     if (r == 1)     {
-        if (_self->e->sup->__frontend_parse_supportops_vptr->type_warn(_self->e->sup, srcpos, callee, msg) != 0)         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
+        if (ct_frontend_parse_ps_type_warn(_self->e->sup, srcpos, callee, msg) != 0)         {
+            return ct_frontend_parse_ps_fail(_self->e->sup, "too many warnings");
         }
     }
     return 0;
@@ -459,7 +459,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     if ((!ct_frontend_parse_argtype_mismatch_text(_self->e, args, (-1), ti, mi, (&msg))))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(_self->e->sup->mem));
+    return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:292 */
@@ -473,7 +473,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
         int cap;
         struct program_Call * grown;
         if ((*_self->e->ncalls) >= CAP_LIMIT)         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         cap = (((*_self->e->callcap) > 0) ? (*_self->e->callcap) : MAX_CALLS);
         while (((cap <= (*_self->e->ncalls)) && (cap < CAP_LIMIT)))         {
@@ -484,7 +484,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
         }
         grown = (struct program_Call *)(realloc((*_self->e->calls), ((size_t)(cap) * sizeof((*grown)))));
         if ((!grown))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         memset((grown + (*_self->e->callcap)), 0, ((size_t)((cap - (*_self->e->callcap))) * sizeof((*grown))));
         (*_self->e->calls) = grown;
@@ -492,11 +492,11 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     }
     (*_self->e->calls)[(*_self->e->ncalls)].caller = ct_runtime_text_ct_intern((*_self->e->cur_func));
     if ((!(*_self->e->calls)[(*_self->e->ncalls)].caller))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     (*_self->e->calls)[(*_self->e->ncalls)].callee = ct_runtime_text_ct_intern(callee);
     if ((!(*_self->e->calls)[(*_self->e->ncalls)].callee))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     (*_self->e->calls)[(*_self->e->ncalls)].line = line;
     (*_self->e->ncalls)++;
@@ -544,8 +544,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
         return 0;
     }
     snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, ct_semantics_mem_path(_self->e->sup->mem)) != 0)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
+    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup))) != 0)     {
+        return ct_frontend_parse_ps_fail(_self->e->sup, "too many warnings");
     }
     return 0;
 }
@@ -603,7 +603,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
         if ((!skip))         {
             const char * itr = "";
             int iip = 0;
-            if (self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, ft, (&itr), (&iip)))             {
+            if (ct_frontend_parse_ps_iface_ref_type_text(self->sup, ft, (&itr), (&iip)))             {
                 skip = 1;
             }
         }
@@ -616,7 +616,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
         if (((((!skip) && ((*ct_runtime_arena_arena_node(self->arena, cur)).kind == N_NUM)) && ((*ct_runtime_arena_arena_node(self->arena, cur)).num == 0)) && strchr(ft, '*')))         {
             skip = 1;
         }
-        if (((!skip) && (self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, cur, (&at)) != 0)))         {
+        if (((!skip) && (ct_frontend_parse_ps_expr_ctype_text(self->sup, cur, (&at)) != 0)))         {
             skip = 1;
         }
         if (((!skip) && strchr(at, '[')))         {

@@ -41,6 +41,7 @@ import build::RuntimeAmalgam;
 import build::CcCommand;
 import program::MapTable;
 import frontend::parse::Parser;
+import frontend::parse::ParseSupport;
 import frontend::parse::Expr;
 import frontend::parse::Mem2Writes;
 import backend::emit::EmitterQuery;
@@ -3218,7 +3219,7 @@ impl ModuleOps for Module {
     {
         int u;
         for (u = 0; u < builtin_layer_count(&self->builtins); u++)
-            builtin_layer_set_live(&self->builtins, u, mod_builtin_live_for(self, 
+            builtin_layer_set_live(&self->builtins, u, mod_builtin_live_for(self,
                 builtin_layer_unit(&self->builtins, u)));
         self->program.computed_live = 1;
         /* LANG-51: the semantic graph is a call graph, so a type-only use
@@ -3719,7 +3720,7 @@ static int module_assign_layout_owners(struct Module *self)
     return 0;
 }
 
-static 
+static
 int module_inst_layout_owner(struct Module *self, int ii)
 {
     int n;
@@ -3729,7 +3730,7 @@ int module_inst_layout_owner(struct Module *self, int ii)
     return ct_inst_layout_owner_rec(self, ii, 0);
 }
 
-static 
+static
 /* 1 = complete layout, 0 = opaque tag, 2 = not an exported type. */
 int module_struct_header_form(struct Module *self, int si)
 {
@@ -3745,7 +3746,7 @@ int module_struct_header_form(struct Module *self, int si)
     return 1;
 }
 
-static 
+static
 int module_inst_header_form(struct Module *self, int ii)
 {
     int n, tn, tmpl, si;
@@ -3764,7 +3765,7 @@ int module_inst_header_form(struct Module *self, int ii)
     return 1;
 }
 
-static 
+static
 int module_check_drop_visibility(struct Module *self)
 {
     int si, u, n, found, line;
@@ -4140,7 +4141,7 @@ static int module_src_wants_Box(struct Module *self, const char *path)
     return 0;
 }
 
-static 
+static
 int module_inputs_want_Box(struct Module *self, const char **ins, int n)
 {
     int i;
@@ -4256,7 +4257,7 @@ static int module_cc_options(struct Module *self, struct CcOptions *o, int emit_
     return 0;
 }
 
-static 
+static
 void module_cc_options_free(struct Module *self, struct CcOptions *o)
 {
     (void)self;
@@ -4271,7 +4272,7 @@ void module_cc_options_free(struct Module *self, struct CcOptions *o)
     o->nshims = 0;
 }
 
-static 
+static
 int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **argv)
 {
     /* S1a-0 C1: the per-run rows are heap blocks. `inputs` is bounded by
@@ -4395,7 +4396,7 @@ int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **
     return 0;
 }
 
-static 
+static
 int module_br_prepare(struct Module *self, struct BuildRun *r)
 {
     self->program.unit_table.nunits = 0;
@@ -4476,7 +4477,7 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
     return 0;
 }
 
-static 
+static
 int module_br_load_builtin(struct Module *self, struct BuildRun *r)
 {
     /* Phase 29 E29-5: the built-in layer is loaded as a unit of every
@@ -4574,7 +4575,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
     return 0;
 }
 
-static 
+static
 int module_br_load_inputs(struct Module *self, struct BuildRun *r)
 {
     /* P36 S4a2: the built-in layer's functions do not count against the
@@ -4656,7 +4657,7 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
     return 0;
 }
 
-static 
+static
 int module_br_lib(struct Module *self, struct BuildRun *r)
 {
         if (self->opts.lib_mode) {
@@ -4874,7 +4875,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
     return 0;
 }
 
-static 
+static
 int module_br_cache(struct Module *self, struct BuildRun *r)
 {
     for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
@@ -4976,7 +4977,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
     return 0;
 }
 
-static 
+static
 int module_br_emit(struct Module *self, struct BuildRun *r)
 {
     /* PH-64 T2: decide, once per build, which built-in units the program
@@ -5155,7 +5156,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
     return 0;
 }
 
-static 
+static
 int module_br_file_ok(struct Module *self, const char *path)
 {
     (void)self;
@@ -5405,7 +5406,7 @@ static int module_br_trim_builtin(struct Module *self)
     return 0;
 }
 
-static 
+static
 int module_br_finish(struct Module *self, struct BuildRun *r)
 {
     if (!self->opts.diag_emitted && tool::diag::ct_diag_emit(self->opts.diag_json, 1) != 0) return 1;
@@ -6248,14 +6249,14 @@ static int mod_lu_parse(struct Module *self, int u)
         int at0 = runtime::arena::arena_nargtemp(self->arena);
         int nn;
         /* D-036 D3.2: the activation flag belongs to this unit's parse. */
-        self->p->sup->builtin_map_used = 0;
-        self->p->sup->has_stmt_expr = 0;
-        self->p->sup->has_agginit = 0;
+        frontend::parse::ps_set_builtin_map_used(self->p->sup, 0);
+        frontend::parse::ps_set_has_stmt_expr(self->p->sup, 0);
+        frontend::parse::ps_set_has_agginit(self->p->sup, 0);
         self->program.unit_table.units[u].builtin_map_used = 0;
         self->program.unit_table.units[u].prog = frontend::parse::ct_parse_program();
-        self->program.unit_table.units[u].builtin_map_used = self->p->sup->builtin_map_used;
-        self->program.unit_table.units[u].has_stmt_expr = self->p->sup->has_stmt_expr;
-        self->program.unit_table.units[u].has_agginit = self->p->sup->has_agginit;
+        self->program.unit_table.units[u].builtin_map_used = frontend::parse::ps_builtin_map_used(self->p->sup);
+        self->program.unit_table.units[u].has_stmt_expr = frontend::parse::ps_has_stmt_expr(self->p->sup);
+        self->program.unit_table.units[u].has_agginit = frontend::parse::ps_has_agginit(self->p->sup);
         self->program.unit_table.units[u].has_outconv = runtime::arena::arena_noutconv(self->arena) > oc0 ? 1 : 0;
         self->program.unit_table.units[u].has_argtemp = runtime::arena::arena_nargtemp(self->arena) > at0 ? 1 : 0;
         for (nn = self->program.unit_table.units[u].node_start; nn < runtime::arena::arena_nnode(self->arena); nn++)

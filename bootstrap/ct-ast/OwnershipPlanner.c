@@ -1547,26 +1547,26 @@ static __attribute__((unused)) void ct_sb_local_push(const char * name, const ch
 }
 /* selfhost/ct-ast/semantics/OwnershipPlanner.h.ct:327 */
 int ct_semantics_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b) {
-    struct semantics_OwnPlaceKind _ct_match35 __attribute__((unused)) = (k);
-    if (_ct_match35.tag == 1)     {
+    struct semantics_OwnPlaceKind _ct_match36 __attribute__((unused)) = (k);
+    if (_ct_match36.tag == 1)     {
         return a;
     }
-    else if (_ct_match35.tag == 2)     {
+    else if (_ct_match36.tag == 2)     {
         return (a || b);
     }
-    else if (_ct_match35.tag == 3)     {
+    else if (_ct_match36.tag == 3)     {
         return a;
     }
-    else if (_ct_match35.tag == 4)     {
+    else if (_ct_match36.tag == 4)     {
         return 0;
     }
-    else if (_ct_match35.tag == 5)     {
+    else if (_ct_match36.tag == 5)     {
         return 0;
     }
-    else if (_ct_match35.tag == 6)     {
+    else if (_ct_match36.tag == 6)     {
         return 1;
     }
-    else if (_ct_match35.tag == 7)     {
+    else if (_ct_match36.tag == 7)     {
         return 1;
     }
     else     {

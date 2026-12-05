@@ -18,13 +18,14 @@ pub struct CallSite {
     /* PH-88: the emitter's one-function-per-kind dispatch slices add ~80
        distinct callees to ct-ast's own tree. v1-PH-2 S5's pattern scratch (DNF
        groups, or-pattern bindings, guards) adds another ~28, so the budget
-       doubles again. A macro cannot cross a unit boundary (the struct is
+       doubles again. R6-DOD `->sup->` entry-ization adds one `ps_*` callee per
+       consumed method/field (~62), so it doubles once more to 4096. A macro cannot cross a unit boundary (the struct is
        emitted into Expr.h), so the capacity is a literal; the check below
        spells the same number. Capacity, not semantics. */
-    char io_names[2048][64];
-    int  io_owner[2048];   /* cur_unit of the caller, so build mode can scope */
-    int  io_known[2048];   /* 1 when the callee resolves to a user/layer function */
-    int  io_line[2048];
+    char io_names[4096][64];
+    int  io_owner[4096];   /* cur_unit of the caller, so build mode can scope */
+    int  io_known[4096];   /* 1 when the callee resolves to a user/layer function */
+    int  io_line[4096];
     int  nio;
     int  call_line;
     int  call_col;

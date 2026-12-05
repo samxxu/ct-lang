@@ -129,15 +129,15 @@ impl ExprAdt for ct_ExprAdtCtor {
         if (self->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
         rn = tb;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ".")))
-            return self->e->sup->fail("expected '.' after an ADT type name");
-        self->e->sup->lex_next();
-        if (frontend::lex::lex_tok(self->e->lex) != T_ID) return self->e->sup->fail("expected a variant name after '.'");
+            return ps_fail(self->e->sup, "expected '.' after an ADT type name");
+        ps_lex_next(self->e->sup);
+        if (frontend::lex::lex_tok(self->e->lex) != T_ID) return ps_fail(self->e->sup, "expected a variant name after '.'");
         vline = frontend::lex::lex_tokline(self->e->lex);
         vcol = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
         vname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
                                              frontend::lex::lex_tokstr_len(self->e->lex));
-        if (!vname) return self->e->sup->fail("out of memory");
-        self->e->sup->lex_next();
+        if (!vname) return ps_fail(self->e->sup, "out of memory");
+        ps_lex_next(self->e->sup);
         adt = frontend::sym::ct_adt_from_type(rn);
         if (adt < 0) {
             /* a symbolic template spelling (`Opt<T>`) has no instance row yet;
@@ -145,28 +145,28 @@ impl ExprAdt for ct_ExprAdtCtor {
             const char *lt = strchr(rn, '<');
             if (lt) {
                 rn = runtime::text::ct_intern_len(rn, (int)(lt - rn));
-                if (!rn) return self->e->sup->fail("out of memory");
+                if (!rn) return ps_fail(self->e->sup, "out of memory");
                 adt = frontend::sym::ct_adt_find(rn);
             }
         }
         if (adt < 0) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                 tool::sh::ct_scratch_fmt("'%s' is not an ADT", rn),
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         }
         v = frontend::sym::ct_adt_variant(adt, vname);
         if (v < 0) {
             adts = frontend::sym::ct_adts(&nadts);
             return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol), tool::sh::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         }
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "("))) {
             adts = frontend::sym::ct_adts(&nadts);
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                 tool::sh::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         }
         args = self->e->parse_args();
         if (args < 0) return -1;
@@ -179,7 +179,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol), tool::sh::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         }
         /* LANG-48 (D-020 §6.1 extension): an ADT payload is an owning binding
            site, exactly like a declaration initialiser. A string literal
@@ -226,7 +226,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                non-immortal borrowed `Str` view would outlive its owner. */
             aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
             acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
-            if (self->e->sup->str_store_warn(a, adts[adt].variants[v].fields[k].type,
+            if (ps_str_store_warn(self->e->sup, a, adts[adt].variants[v].fields[k].type,
                                           runtime::text::pos_new(aline, acol)) != 0)
                 return -1;
             az = 0;
@@ -246,17 +246,17 @@ impl ExprAdt for ct_ExprAdtCtor {
             return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol), tool::sh::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
-                adts[adt].variants[v].fields[k].type, aty), semantics::mem_path(self->e->sup->mem));
+                adts[adt].variants[v].fields[k].type, aty), semantics::mem_path(ps_mem(self->e->sup)));
         }
-        n = self->e->sup->new_node(N_ADTCTOR);
+        n = ps_new_node(self->e->sup, N_ADTCTOR);
         if (n < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, n)).text = runtime::text::ct_intern(
             adts[adt].is_template ? tb : adts[adt].full);
-        if (!(*runtime::arena::arena_node(self->e->arena, n)).text) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, n)).text) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, n)).text2 = runtime::text::ct_intern(adts[adt].variants[v].cname);
-        if (!(*runtime::arena::arena_node(self->e->arena, n)).text2) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, n)).text2) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, n)).text3 = runtime::text::ct_intern(adts[adt].variants[v].name);
-        if (!(*runtime::arena::arena_node(self->e->arena, n)).text3) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, n)).text3) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, n)).num = v;
         (*runtime::arena::arena_node(self->e->arena, n)).line = tline;
         (*runtime::arena::arena_node(self->e->arena, n)).a = args;
@@ -281,7 +281,7 @@ impl ExprNew for ct_ExprAdtCtor {
         int stars, pn, mn, in_layer;
         (void)arrow;
 
-        if (self->e->sup->expr_type_text(recv, &ty) != 0) return 0;
+        if (ps_expr_type_text(self->e->sup, recv, &ty) != 0) return 0;
         p = ty;
         while (*p == ' ' || *p == '\t') p++;
         bl = strlen(p);
@@ -299,25 +299,25 @@ impl ExprNew for ct_ExprAdtCtor {
         if (!expr_is_builtin_Box_type(p)) return 0;
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
-        in_layer = self->e->sup->mem->in_layer_file("Vec.h.ct");
+        in_layer = ps_mem(self->e->sup)->in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return tool::diag::ct_sem_error(srcpos,
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         }
-        pn = self->e->sup->new_node(stars > 0 ? N_ARROW : N_MEMBER);
+        pn = ps_new_node(self->e->sup, stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, pn)).a = recv;
         (*runtime::arena::arena_node(self->e->arena, pn)).text2 = runtime::text::ct_internf("ptr");
-        if (!(*runtime::arena::arena_node(self->e->arena, pn)).text2) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, pn)).text2) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, pn)).text = trimmed;
-        if (!(*runtime::arena::arena_node(self->e->arena, pn)).text) return self->e->sup->fail("out of memory");
-        mn = self->e->sup->new_node(N_ARROW);
+        if (!(*runtime::arena::arena_node(self->e->arena, pn)).text) return ps_fail(self->e->sup, "out of memory");
+        mn = ps_new_node(self->e->sup, N_ARROW);
         if (mn < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, mn)).a = pn;
         (*runtime::arena::arena_node(self->e->arena, mn)).text2 = runtime::text::ct_intern(fname);
-        if (!(*runtime::arena::arena_node(self->e->arena, mn)).text2) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, mn)).text2) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, mn)).line = srcpos.line;
         (*runtime::arena::arena_node(self->e->arena, mn)).num = srcpos.col;
         *out = mn;
@@ -348,7 +348,7 @@ impl ExprNew for ct_ExprAdtCtor {
         save_start = frontend::lex::lex_tokstart(self->e->lex);
         save_lstart = frontend::lex::lex_lstart(self->e->lex);
         save_text_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); save_text_len = frontend::lex::lex_tokstr_len(self->e->lex);
-        self->e->sup->lex_next();
+        ps_lex_next(self->e->sup);
         res = 0;
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")) {
             res = 1;                        /* malformed, but still `new` */
@@ -403,66 +403,66 @@ impl ExprNew for ct_ExprAdtCtor {
         if (self->e->slices.types->static_init)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
-                semantics::mem_path(self->e->sup->mem));
-        self->e->sup->lex_next();              /* new */
+                semantics::mem_path(ps_mem(self->e->sup)));
+        ps_lex_next(self->e->sup);              /* new */
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         if (self->e->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
         if (strncmp(tbuf, "struct ", 7) != 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         base = tbuf + 7;
         if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         si = frontend::sym::sym_adt_find_struct(self->e->sym, base);
         if (si < 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         if (frontend::sym::sym_adt_struct_at(self->e->sym, si)->is_template || frontend::sym::sym_adt_struct_at(self->e->sym, si)->is_inst)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "MapEntry_", 9) == 0
             || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
             || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         if (frontend::sym::ct_tmpl_find("Box", self->e->cur_unit) < 0)
-            return self->e->sup->fail(
+            return ps_fail(self->e->sup,
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{"))) {
             const char *nmsg = runtime::text::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
-            if (!nmsg) return self->e->sup->fail("out of memory");
-            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), nmsg, semantics::mem_path(self->e->sup->mem));
+            if (!nmsg) return ps_fail(self->e->sup, "out of memory");
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), nmsg, semantics::mem_path(ps_mem(self->e->sup)));
         }
         {
             /* SH-115: the payload is the template's brace initializer, so the
                same literal-item judgement applies (`new P { .x = "s" }`). */
             int bl = frontend::lex::lex_tokline(self->e->lex);
             int bc = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
-            if (self->e->sup->init_raw(&raw) != 0) return -1;
-            if (self->e->sup->raw_method_call(raw))
+            if (ps_init_raw(self->e->sup, &raw) != 0) return -1;
+            if (ps_raw_method_call(self->e->sup, raw))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
-                    semantics::mem_path(self->e->sup->mem));
+                    semantics::mem_path(ps_mem(self->e->sup)));
             if (semantics::chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;
-        if (self->e->sup->rewrite_init_text(tbuf, raw, &fixed, &fixedcap) != 0) {
+        if (ps_rewrite_init_text(self->e->sup, tbuf, raw, &fixed, &fixedcap) != 0) {
             free(fixed);
             return -1;
         }
@@ -483,12 +483,12 @@ impl ExprNew for ct_ExprAdtCtor {
            spelling, so the node keeps both the Box instance and the payload */
         {
             int n, r;
-            n = self->e->sup->new_node(N_NEWOBJ);
+            n = ps_new_node(self->e->sup, N_NEWOBJ);
             if (n < 0) {
                 free(fixed);
                 return -1;
             }
-            r = self->e->sup->new_node(N_RAW);
+            r = ps_new_node(self->e->sup, N_RAW);
             if (r < 0) {
                 free(fixed);
                 return -1;
@@ -497,7 +497,7 @@ impl ExprNew for ct_ExprAdtCtor {
             for (k = 0; fixed[k]; k++)
                 if (runtime::arena::arena_str_put(self->e->arena, fixed[k]) != 0) {
                     free(fixed);
-                    return self->e->sup->fail("initializer is too long");
+                    return ps_fail(self->e->sup, "initializer is too long");
                 }
             runtime::arena::arena_str_end(self->e->arena);
             free(fixed);
@@ -507,7 +507,7 @@ impl ExprNew for ct_ExprAdtCtor {
             (*runtime::arena::arena_node(self->e->arena, n)).text = tbuf;
             (*runtime::arena::arena_node(self->e->arena, n)).text2 = enc;
             (*runtime::arena::arena_node(self->e->arena, n)).text3 = runtime::text::ct_internf("struct %s", enc);
-            if (!(*runtime::arena::arena_node(self->e->arena, n)).text3) return self->e->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->e->arena, n)).text3) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, n)).line = nline;
             (*runtime::arena::arena_node(self->e->arena, n)).num = ncol;
             return n;

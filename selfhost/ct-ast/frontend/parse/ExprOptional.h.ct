@@ -180,12 +180,12 @@ impl ExprOptional for ct_ExprOptional {
         strunc = frontend::lex::lex_toktrunc(self->e->lex);
         stext_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); stext_len = frontend::lex::lex_tokstr_len(self->e->lex);
         ssuf_ptr = frontend::lex::lex_toksuffix_ptr(self->e->lex); ssuf_len = frontend::lex::lex_toksuffix_len(self->e->lex);
-        self->e->sup->lex_next();
+        ps_lex_next(self->e->sup);
         if (frontend::lex::lex_tok(self->e->lex) == T_NUM && frontend::lex::lex_tok_first(self->e->lex) == '.') {
             kind = 0;
         } else if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT
                    && frontend::lex::lex_tok_is(self->e->lex, ".")) {
-            self->e->sup->lex_next();
+            ps_lex_next(self->e->sup);
             if (frontend::lex::lex_tok(self->e->lex) == T_ID) kind = 1;
         } else if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT
                    && frontend::lex::lex_tok_is(self->e->lex, "[")) {
@@ -216,14 +216,14 @@ impl ExprOptional for ct_ExprOptional {
         if (strncmp(ty, "struct ", 7) != 0 && strncmp(ty, "union ", 6) != 0)
             return 0;
         label = self->e->slices.subscript->custom_index_label_text(ty);
-        if (!label) return self->e->sup->fail("out of memory");
+        if (!label) return ps_fail(self->e->sup, "out of memory");
         if (subscript)
             return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
                 "optional subscript result must be a pointer or scalar; '%s' has no NULL representation",
-                label), semantics::mem_path(self->e->sup->mem));
+                label), semantics::mem_path(ps_mem(self->e->sup)));
         return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
             "optional chain result must be a pointer or scalar; '%s' has no NULL representation",
-            label), semantics::mem_path(self->e->sup->mem));
+            label), semantics::mem_path(ps_mem(self->e->sup)));
     }
 
     /* `recv?.field`: recv must be a struct pointer; the field must exist and
@@ -249,32 +249,32 @@ impl ExprOptional for ct_ExprOptional {
                 && strchr(ins[inst].ctype[1], '*') != 0)
                 return tool::diag::ct_sem_error(srcpos,
                     "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer",
-                    semantics::mem_path(self->e->sup->mem));
+                    semantics::mem_path(ps_mem(self->e->sup)));
         }
         rty = self->e->slices.static_type->static_ctype_text(recv, &ad, 0);
         if (!rty || ad != 0)
-            return self->e->sup->fail("cannot resolve the receiver type of '?.'");
+            return ps_fail(self->e->sup, "cannot resolve the receiver type of '?.'");
         if (strchr(rty, '*') == 0)
             return tool::diag::ct_sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         base = rty;
         n = strlen(base);
         while (n > 0 && base[n - 1] == ' ') n--;
         if (n == 0 || base[n - 1] != '*')
             return tool::diag::ct_sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         n--;
         while (n > 0 && base[n - 1] == ' ') n--;
         base = runtime::text::ct_intern_len(base, (int)n);
-        if (!base) return self->e->sup->fail("out of memory");
+        if (!base) return ps_fail(self->e->sup, "out of memory");
         if (strncmp(base, "struct ", 7) == 0) {
             base = runtime::text::ct_intern(base + 7);
-            if (!base) return self->e->sup->fail("out of memory");
+            if (!base) return ps_fail(self->e->sup, "out of memory");
         }
         si = frontend::sym::sym_adt_find_struct(self->e->sym, base);
-        if (si < 0) return self->e->sup->fail("the '?.' receiver is not a struct pointer");
+        if (si < 0) return ps_fail(self->e->sup, "the '?.' receiver is not a struct pointer");
         fi = -1;
         for (i = 0; i < frontend::sym::sym_adt_struct_at(self->e->sym, si)->nfields; i++)
             if (strcmp(frontend::sym::sym_adt_struct_field_at(self->e->sym, si, i)->name, fname) == 0) {
@@ -282,20 +282,20 @@ impl ExprOptional for ct_ExprOptional {
                 break;
             }
         if (fi < 0)
-            return self->e->sup->fail(tool::sh::ct_scratch_fmt(
+            return ps_fail(self->e->sup, tool::sh::ct_scratch_fmt(
                 "type '%s' has no field '%s'", base, fname));
         fty = self->e->slices.static_type->ctype_expand_text(frontend::sym::sym_adt_struct_field_at(self->e->sym, si, fi)->type, 0);
         if (!fty)
-            return self->e->sup->fail("cannot resolve the optional field type");
+            return ps_fail(self->e->sup, "cannot resolve the optional field type");
         if (self->e->slices.optional->opt_result_ok(fty, 0, srcpos) != 0) return -1;
-        m = self->e->sup->new_node(N_OPT);
+        m = ps_new_node(self->e->sup, N_OPT);
         if (m < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, m)).a = recv;
         (*runtime::arena::arena_node(self->e->arena, m)).aux = 1;
         (*runtime::arena::arena_node(self->e->arena, m)).line = srcpos.line;
         (*runtime::arena::arena_node(self->e->arena, m)).num = srcpos.col;
         (*runtime::arena::arena_node(self->e->arena, m)).text = runtime::text::ct_intern(fname);
-        if (!(*runtime::arena::arena_node(self->e->arena, m)).text) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, m)).text) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, m)).text2 = fty;
         (*runtime::arena::arena_node(self->e->arena, m)).text4 = rty;
         return m;
@@ -313,19 +313,19 @@ impl ExprOptional for ct_ExprOptional {
 
         rty = self->e->slices.static_type->static_ctype_text(recv, &ad, 0);
         if (!rty || ad != 0)
-            return self->e->sup->fail("cannot resolve the receiver type of '?['");
+            return ps_fail(self->e->sup, "cannot resolve the receiver type of '?['");
         if (strchr(rty, '*') == 0)
             return tool::diag::ct_sem_error(srcpos,
                 "optional subscript '?[' requires a pointer receiver; a struct value has no empty state",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
         base = rty;
         n = strlen(base);
         while (n > 0 && base[n - 1] == ' ') n--;
         n--;                            /* exactly one pointer layer */
         while (n > 0 && base[n - 1] == ' ') n--;
         base = runtime::text::ct_intern_len(base, (int)n);
-        if (!base) return self->e->sup->fail("out of memory");
-        m = self->e->sup->new_node(N_OPT);
+        if (!base) return ps_fail(self->e->sup, "out of memory");
+        m = ps_new_node(self->e->sup, N_OPT);
         if (m < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, m)).a = recv;
         (*runtime::arena::arena_node(self->e->arena, m)).b = idx;
@@ -336,12 +336,12 @@ impl ExprOptional for ct_ExprOptional {
             && (inst = frontend::sym::ct_inst_find(base + 7)) >= 0) {
             ins = frontend::sym::ct_insts(&nins);
             if (!ins || inst >= nins || ins[inst].nargs != 2)
-                return self->e->sup->fail("cannot resolve the Map value type");
+                return ps_fail(self->e->sup, "cannot resolve the Map value type");
             rty2 = runtime::text::ct_internf("%s *", ins[inst].ctype[1]);
-            if (!rty2) return self->e->sup->fail("out of memory");
+            if (!rty2) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, m)).aux = 3;
             (*runtime::arena::arena_node(self->e->arena, m)).text = runtime::text::ct_intern(base + 7);
-            if (!(*runtime::arena::arena_node(self->e->arena, m)).text) return self->e->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->e->arena, m)).text) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, m)).text2 = rty2;
             return m;
         }
@@ -363,7 +363,7 @@ impl ExprOptional for ct_ExprOptional {
         if (at < 0 || (*runtime::arena::arena_node(self->e->arena, at)).kind != N_OPT) return 0;
         return tool::diag::ct_sem_error(srcpos,
             "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken",
-            semantics::mem_path(self->e->sup->mem));
+            semantics::mem_path(ps_mem(self->e->sup)));
     }
 }
 
@@ -388,30 +388,30 @@ impl ExprTraitInst for ct_ExprOptional {
         {
             const char *tok = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
                                                           frontend::lex::lex_tokstr_len(self->e->lex));
-            if (!tok) return self->e->sup->fail("out of memory");
+            if (!tok) return ps_fail(self->e->sup, "out of memory");
             tname = frontend::sym::sym_type_resolve_text(self->e->sym, tok);
         }
-        if (!tname) return self->e->sup->fail("out of memory");
+        if (!tname) return ps_fail(self->e->sup, "out of memory");
         sti = frontend::sym::sym_adt_find_trait(self->e->sym, tname);
         if (sti < 0 || frontend::sym::sym_adt_of(self->e->sym)->traits[sti].ntparams == 0)
-            return self->e->sup->fail("internal: generic trait row vanished");
-        self->e->sup->lex_next();
+            return ps_fail(self->e->sup, "internal: generic trait row vanished");
+        ps_lex_next(self->e->sup);
         if (frontend::lex::lex_tok(self->e->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->e->lex, "<")) {
-            return self->e->sup->fail(runtime::text::ct_internf(
+            return ps_fail(self->e->sup, runtime::text::ct_internf(
                      "generic trait '%s' needs type arguments in a type position", tname));
         }
-        self->e->sup->lex_next();
+        ps_lex_next(self->e->sup);
         nargs = 0;
         for (;;) {
             carg = frontend::sym::ct_rows_reserve(carg, ccap, nargs + 1, &ccap);
             ctype = frontend::sym::ct_rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
-                return self->e->sup->fail("a generic trait has too many type arguments");
+                return ps_fail(self->e->sup, "a generic trait has too many type arguments");
             expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
             expr_type_spelling(self->e->slices.type_parse)->type_depth++;
             if (expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
                 expr_type_spelling(self->e->slices.type_parse)->type_depth--;
-                return self->e->sup->fail("generic type arguments nest deeper than 4");
+                return ps_fail(self->e->sup, "generic type arguments nest deeper than 4");
             }
             if (self->e->slices.type_parse->parse_type_text(&abuf) != 0) {
                 expr_type_spelling(self->e->slices.type_parse)->type_depth--;
@@ -421,18 +421,18 @@ impl ExprTraitInst for ct_ExprOptional {
             if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "[")) {
                 int gl = frontend::lex::lex_tokline(self->e->lex);
                 int gc = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
-                self->e->sup->lex_next();
+                ps_lex_next(self->e->sup);
                 if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "]"))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
-                        semantics::mem_path(self->e->sup->mem));
-                return self->e->sup->fail("expected '>' after the type arguments");
+                        semantics::mem_path(ps_mem(self->e->sup)));
+                return ps_fail(self->e->sup, "expected '>' after the type arguments");
             }
             if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')
                 || strchr(abuf, '(') || strchr(abuf, ')')
                 || strncmp(abuf, "const ", 6) == 0
                 || strncmp(abuf, "volatile ", 9) == 0) {
-                return self->e->sup->fail(runtime::text::ct_internf(
+                return ps_fail(self->e->sup, runtime::text::ct_internf(
                          "type argument '%s' cannot instantiate a generic trait", abuf));
             }
             for (gpi = 0; gpi < self->e->slices.instantiate->in_generic_ntparam; gpi++) {
@@ -440,12 +440,12 @@ impl ExprTraitInst for ct_ExprOptional {
                 if (!self->e->slices.instantiate->in_generic_tparam[gpi]) continue;
                 sym = frontend::sym::ct_generic_subst_text(abuf,
                                                            self->e->slices.instantiate->in_generic_tparam[gpi], "");
-                if (!sym) return self->e->sup->fail("out of memory");
+                if (!sym) return ps_fail(self->e->sup, "out of memory");
                 if (strcmp(sym, abuf) != 0)
-                    return self->e->sup->fail("symbolic trait type arguments are not supported yet");
+                    return ps_fail(self->e->sup, "symbolic trait type arguments are not supported yet");
             }
             if (frontend::sym::ct_row_set(ctype, nargs, abuf) != 0)
-                return self->e->sup->fail("out of memory");
+                return ps_fail(self->e->sup, "out of memory");
             if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* Keep `Vec<int>` rather than its C tag; a pointer suffix still
                    belongs to the argument's canonical spelling. */
@@ -453,24 +453,24 @@ impl ExprTraitInst for ct_ExprOptional {
                 base_len = strlen(expr_type_spelling(self->e->slices.type_parse)->last_bare_tag ? expr_type_spelling(self->e->slices.type_parse)->last_bare_tag : "");
                 if (base_len > 0 && strncmp(abuf, expr_type_spelling(self->e->slices.type_parse)->last_bare_tag, base_len) == 0) {
                     tailt = frontend::sym::ct_type_canon_text(abuf + base_len);
-                    if (!tailt) return self->e->sup->fail("out of memory");
+                    if (!tailt) return ps_fail(self->e->sup, "out of memory");
                 }
                 {
                     const char *ct = runtime::text::ct_internf("%s%s",
                                         expr_type_spelling(self->e->slices.type_parse)->inst_canon, tailt);
-                    if (!ct) return self->e->sup->fail("out of memory");
+                    if (!ct) return ps_fail(self->e->sup, "out of memory");
                     if (frontend::sym::ct_row_set(carg, nargs, ct) != 0)
-                        return self->e->sup->fail("out of memory");
+                        return ps_fail(self->e->sup, "out of memory");
                 }
             } else {
                 const char *cn = frontend::sym::ct_type_canon_text(abuf);
-                if (!cn) return self->e->sup->fail("out of memory");
+                if (!cn) return ps_fail(self->e->sup, "out of memory");
                 if (frontend::sym::ct_row_set(carg, nargs, cn) != 0)
-                    return self->e->sup->fail("out of memory");
+                    return ps_fail(self->e->sup, "out of memory");
             }
             nargs++;
             if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ",")) {
-                self->e->sup->lex_next();
+                ps_lex_next(self->e->sup);
                 continue;
             }
             break;
@@ -482,17 +482,17 @@ impl ExprTraitInst for ct_ExprOptional {
             frontend::lex::lex_set_tokstart(self->e->lex, frontend::lex::lex_tokstart(self->e->lex) + 1);
         }
         if (frontend::lex::lex_tok(self->e->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->e->lex, ">"))
-            return self->e->sup->fail("expected '>' after the type arguments");
-        self->e->sup->lex_next();
+            return ps_fail(self->e->sup, "expected '>' after the type arguments");
+        ps_lex_next(self->e->sup);
         ni = frontend::sym::sym_adt_trait_inst(self->e->sym, tname, nargs, carg, ctype, self->e->cur_unit);
-        if (ni < 0) return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
+        if (ni < 0) return ps_fail(self->e->sup, frontend::sym::sym_scope_last_error(self->e->sym));
         canon = trait_inst_spell(tname, nargs, carg);
-        if (!canon) return self->e->sup->fail("out of memory");
+        if (!canon) return ps_fail(self->e->sup, "out of memory");
         iface = runtime::text::ct_internf("%s_iface", frontend::sym::sym_adt_of(self->e->sym)->traits[ni].name);
-        if (!iface) return self->e->sup->fail("out of memory");
+        if (!iface) return ps_fail(self->e->sup, "out of memory");
         expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("struct %s", iface);
-        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
+        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->sup, "out of memory");
         expr_type_spelling(self->e->slices.type_parse)->saw_trait = 1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, iface) != 0) return -1;

@@ -133,15 +133,15 @@ pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env,
 
     p = strstr(host, "(*");
     if (!p || p == host)
-        return self->sup->fail_at(c->line,
+        return ps_fail_at(self->sup, c->line,
             "a closure cannot be used where a plain function pointer is expected");
     n = (size_t)(p - host);
     while (n > 0 && (host[n - 1] == ' ' || host[n - 1] == '\t')) n--;
     if (n == 0)
-        return self->sup->fail_at(c->line,
+        return ps_fail_at(self->sup, c->line,
             "a closure cannot be used where a plain function pointer is expected");
     ret = runtime::text::ct_intern_len(host, (int)n);
-    if (!ret) return self->sup->fail("out of memory");
+    if (!ret) return ps_fail(self->sup, "out of memory");
     hn = strlen(host);
     lp = -1;
     rp = -1;
@@ -150,10 +150,10 @@ pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env,
         else if (host[n] == ')') rp = (int)n;
     }
     if (lp < 0 || rp <= lp + 1)
-        return self->sup->fail_at(c->line,
+        return ps_fail_at(self->sup, c->line,
             "a closure cannot be used where a plain function pointer is expected");
     plist = runtime::text::ct_intern_len(host + lp + 1, rp - lp - 1);
-    if (!plist) return self->sup->fail("out of memory");
+    if (!plist) return ps_fail(self->sup, "out of memory");
     if (skip_env) {
         const char *comma = strchr(plist, ',');
         plist = comma ? comma + 1 : "";
@@ -164,7 +164,7 @@ pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env,
         while (plist_next_text(plist, &pos)) want++;
     }
     if (want != c->nparams)
-        return self->sup->fail_at(c->line, tool::sh::ct_scratch_fmt(
+        return ps_fail_at(self->sup, c->line, tool::sh::ct_scratch_fmt(
             "this closure takes %d parameters, but the expected type takes %d",
             c->nparams, want));
     pos = 0;
@@ -180,14 +180,14 @@ pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env,
             r = (fs < 0 || as < 0) ? -1 : (fs != as);
         }
         if (r == 1)
-            return self->sup->fail_at(c->line, tool::sh::ct_scratch_fmt(
+            return ps_fail_at(self->sup, c->line, tool::sh::ct_scratch_fmt(
                 "this closure's parameter %d is '%s', but the expected type is '%s'",
                 i + 1, c->ptype[i], item));
         i++;
     }
     if (set_ret) {
         c->ret = ret;
-        if (!c->ret) return self->sup->fail("out of memory");
+        if (!c->ret) return ps_fail(self->sup, "out of memory");
     }
     return 0;
 }
@@ -200,7 +200,7 @@ pub const char *str_handle_value_text(struct Expr *self, int e)
 
     if (e < 0) return (const char *)0;
     if ((*runtime::arena::arena_node(self->arena, e)).kind == N_CAST) return (const char *)0;
-    if (self->sup->expr_type_text(e, &ty) != 0) return (const char *)0;
+    if (ps_expr_type_text(self->sup, e, &ty) != 0) return (const char *)0;
     p = ty;
     while (*p == ' ' || *p == '\t') p++;
     if (strncmp(p, "struct ", 7) == 0) p += 7;
@@ -295,7 +295,7 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
     while (lp > ftype && *lp != '(') lp--;
     if (*lp != '(' || last <= lp + 1) return 0;
     ps = runtime::text::ct_intern_len(lp + 1, (int)(last - lp - 1));
-    if (!ps) return self->e->sup->fail("out of memory");
+    if (!ps) return ps_fail(self->e->sup, "out of memory");
     off = 0;
     ai = (args == 0) ? -1 : args;
     k = 0;
@@ -310,11 +310,11 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
         end = off;
         while (end > start && ps[end - 1] == ' ') end--;
         pt = runtime::text::ct_intern_len(ps + start, end - start);
-        if (!pt) return self->e->sup->fail("out of memory");
+        if (!pt) return ps_fail(self->e->sup, "out of memory");
         if (ps[off] == ',') off++;
         if (strcmp(pt, "void") == 0 && ai < 0) break;
         if (ai < 0) {
-            if (self->e->sup->arity_warn(srcpos, callee,
+            if (ps_arity_warn(self->e->sup, srcpos, callee,
                     tool::sh::ct_scratch_fmt("takes more arguments, %d given", k)) != 0)
                 return -1;
             break;
@@ -339,7 +339,7 @@ static int ck_callptr_args(struct ct_ExprTypes *self, const char *ftype, const c
         ai = (*runtime::arena::arena_node(self->e->arena, ai)).next;
     }
     if (!variadic && ai >= 0) {
-        if (self->e->sup->arity_warn(srcpos, callee,
+        if (ps_arity_warn(self->e->sup, srcpos, callee,
                 tool::sh::ct_scratch_fmt("takes fewer arguments, %d given", k + 1)) != 0)
             return -1;
     }
@@ -374,7 +374,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
     bl = strlen(bt);
     while (bl > 0 && bt[bl - 1] == ' ') bl--;
     base = runtime::text::ct_intern_len(bt, (int)bl);
-    if (!base) return self->e->sup->fail("out of memory");
+    if (!base) return ps_fail(self->e->sup, "out of memory");
     if (!base[0] || strchr(base, '*') || strchr(base, '[') || strchr(base, '('))
         return 0;
     si = frontend::sym::sym_adt_find_struct(self->e->sym, base);
@@ -404,7 +404,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
         if (!only_zero)
             return tool::diag::ct_sem_error(srcpos,
                 "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
     }
     pos = 0;
     i = 1;
@@ -448,7 +448,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
                 k++;
             }
             fname = runtime::text::ct_intern_len(raw + s0 + 1, fn);
-            if (!fname) return self->e->sup->fail("out of memory");
+            if (!fname) return ps_fail(self->e->sup, "out of memory");
             while (k < e0 && bplus_space(raw[k])) k++;
             if (fn > 0 && k < e0 && raw[k] == '=') {
                 k++;
@@ -677,25 +677,25 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             opty = self->e->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->e->arena, n)).a, &ad, 0);
             if (!opty || ad != 0) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
-                                         semantics::mem_path(self->e->sup->mem));
+                                         semantics::mem_path(ps_mem(self->e->sup)));
                 return (const char *)0;
             }
             otag = self->e->slices.types->result_tag_text(opty);
             if (!otag) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
-                                         semantics::mem_path(self->e->sup->mem));
+                                         semantics::mem_path(ps_mem(self->e->sup)));
                 return (const char *)0;
             }
             oi = frontend::sym::ct_inst_find(otag);
             oval = self->e->slices.types->result_cols_text(oi, &oerr);
             if (!oval) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
-                                         semantics::mem_path(self->e->sup->mem));
+                                         semantics::mem_path(ps_mem(self->e->sup)));
                 return (const char *)0;
             }
             if (!frontend::sym::sym_ctx_of(self->e->sym)->ret_type[0]) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' is not allowed here",
-                                         semantics::mem_path(self->e->sup->mem));
+                                         semantics::mem_path(ps_mem(self->e->sup)));
                 return (const char *)0;
             }
             if (strcmp(frontend::sym::sym_ctx_of(self->e->sym)->ret_type, "void") != 0) {
@@ -703,7 +703,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                 if (!rtag) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         "postfix '?' needs a function returning Result",
-                        semantics::mem_path(self->e->sup->mem));
+                        semantics::mem_path(ps_mem(self->e->sup)));
                     return (const char *)0;
                 }
                 oi = frontend::sym::ct_inst_find(rtag);
@@ -711,13 +711,13 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                 if (!rval) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         "postfix '?' needs a function returning Result",
-                        semantics::mem_path(self->e->sup->mem));
+                        semantics::mem_path(ps_mem(self->e->sup)));
                     return (const char *)0;
                 }
                 if (strcmp(oerr, rerr) != 0) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col), tool::sh::ct_scratch_fmt(
                         "'?': expected error type '%s', got '%s'", rerr, oerr),
-                        semantics::mem_path(self->e->sup->mem));
+                        semantics::mem_path(ps_mem(self->e->sup)));
                     return (const char *)0;
                 }
             }
@@ -777,7 +777,7 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
     int r;
 
     if (!formal || !formal[0] || !actual || !actual[0]) return 0;
-    if (self->e->sup->is_iface_type_text(formal, &tr)) return 0;
+    if (ps_is_iface_type_text(self->e->sup, formal, &tr)) return 0;
     if (is_zero && strchr(formal, '*')) return 0;
     r = arg_class_text(formal, actual, &fb, &ab);
     if (r == -1) return 0;
@@ -805,13 +805,13 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
        assignment, so it does not downgrade under `--check-level=warn`. */
     if (diag == 7 || diag == 8)
         return tool::diag::ct_sem_error(runtime::text::pos_new(semantics::chk_pos_line(&self->e->slices.static_type->pos), semantics::chk_pos_col(&self->e->slices.static_type->pos)), msg,
-                                        semantics::mem_path(self->e->sup->mem));
+                                        semantics::mem_path(ps_mem(self->e->sup)));
     /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
        a hard error (level 2) or the explicit `warn` downgrade; with no
        class level it is the same `record_type_warn` call as before, so
        `ct build` and `ct check --types` are unchanged. */
     return tool::diag::ct_type_class_warn(runtime::text::pos_new(semantics::chk_pos_line(&self->e->slices.static_type->pos), semantics::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
-                                          semantics::mem_path(self->e->sup->mem));
+                                          semantics::mem_path(ps_mem(self->e->sup)));
 }
 
 /* Phase 32 S7: bind, substitute, judge. The impl block is found the same
@@ -891,7 +891,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
             if (!frontend::sym::ct_is_container_type(ibase))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(semantics::chk_pos_line(&self->e->slices.static_type->pos), semantics::chk_pos_col(&self->e->slices.static_type->pos)),
                     "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
-                    semantics::mem_path(self->e->sup->mem));
+                    semantics::mem_path(ps_mem(self->e->sup)));
         }
         }
     }
@@ -988,10 +988,10 @@ impl ExprTypes for ct_ExprTypes {
             vi = frontend::sym::sym_scope_find_var(self->e->sym, (*runtime::arena::arena_node(self->e->arena, n)).text2);
             if (vi >= 0 && frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_fnparam) return n;
         }
-        m = self->e->sup->new_node(N_SLICE_RANGE);
+        m = ps_new_node(self->e->sup, N_SLICE_RANGE);
         if (m < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, m)).text = t;
-        if (!(*runtime::arena::arena_node(self->e->arena, m)).text) return self->e->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->e->arena, m)).text) return ps_fail(self->e->sup, "out of memory");
         (*runtime::arena::arena_node(self->e->arena, m)).aux = 3;
         (*runtime::arena::arena_node(self->e->arena, m)).a = n;
         (*runtime::arena::arena_node(self->e->arena, m)).b = -1;
@@ -1027,7 +1027,7 @@ impl ExprTypes for ct_ExprTypes {
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, e)).line, (*runtime::arena::arena_node(self->e->arena, e)).num), msg,
-                                                semantics::mem_path(self->e->sup->mem));
+                                                semantics::mem_path(ps_mem(self->e->sup)));
             }
         }
         if (e < 0 || (*runtime::arena::arena_node(self->e->arena, e)).kind != N_STR) return 0;
@@ -1052,7 +1052,7 @@ impl ExprTypes for ct_ExprTypes {
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
             tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, e)).line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
-                semantics::mem_path(self->e->sup->mem));
+                semantics::mem_path(ps_mem(self->e->sup)));
             return -1;
         }
         return 0;
@@ -1081,7 +1081,7 @@ impl ExprTry for ct_ExprTypes {
         strunc = frontend::lex::lex_toktrunc(self->e->lex);
         stext_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); stext_len = frontend::lex::lex_tokstr_len(self->e->lex);
         ssuf_ptr = frontend::lex::lex_toksuffix_ptr(self->e->lex); ssuf_len = frontend::lex::lex_toksuffix_len(self->e->lex);
-        self->e->sup->lex_next();          /* the token after the `?` */
+        ps_lex_next(self->e->sup);          /* the token after the `?` */
         r = 1;
         if (frontend::lex::lex_tok(self->e->lex) == T_ID || frontend::lex::lex_tok(self->e->lex) == T_NUM
             || frontend::lex::lex_tok(self->e->lex) == T_STR) {

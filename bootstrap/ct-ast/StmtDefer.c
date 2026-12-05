@@ -402,7 +402,7 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_trailing_a
         if (((((*ct_runtime_arena_arena_node(_self->e->arena, n)).kind == N_VAR) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, n)).text2, "$") == 0)) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, n)).text3, "range") != 0)))         {
             (*ct_runtime_arena_arena_node(_self->e->arena, n)).text2 = ct_runtime_text_ct_intern(name);
             if ((!(*ct_runtime_arena_arena_node(_self->e->arena, n)).text2))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
             }
         }
         if ((((*ct_runtime_arena_arena_node(_self->e->arena, n)).kind == N_DECL) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, n)).text2, name) == 0)))         {
@@ -454,13 +454,13 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_parse_trai
     if ((*ct_runtime_arena_arena_node(_self->e->arena, decl)).kind == N_DECLS)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a trailing defer needs a single declaration", ct_semantics_mem_path(_self->e->mem));
     }
-    d = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_DEFER);
+    d = ct_frontend_parse_ps_new_node(_self->e->sup, N_DEFER);
     if (d < 0)     {
         return (-1);
     }
     (*ct_runtime_arena_arena_node(_self->e->arena, d)).line = ct_frontend_lex_lex_tokline(_self->e->lex);
     (*ct_runtime_arena_arena_node(_self->e->arena, d)).aux = (is_err ? 1 : 0);
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
     {
         int save_dollar = _self->e->ex->slices.types->dollar_ok;
         int dvi;
@@ -469,11 +469,11 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_parse_trai
         _self->e->slices.defer->in_defer = 1;
         _self->e->slices.defer->in_errdefer = is_err;
         _self->e->ex->slices.types->dollar_ok = 1;
-        if (_self->e->sup->__frontend_parse_supportops_vptr->push_scope(_self->e->sup) != 0)         {
+        if (ct_frontend_parse_ps_push_scope(_self->e->sup) != 0)         {
             return (-1);
         }
-        if (_self->e->sup->__frontend_parse_supportops_vptr->declare_var(_self->e->sup, "$", (*ct_runtime_arena_arena_node(_self->e->arena, decl)).text) != 0)         {
-            _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+        if (ct_frontend_parse_ps_declare_var(_self->e->sup, "$", (*ct_runtime_arena_arena_node(_self->e->arena, decl)).text) != 0)         {
+            ct_frontend_parse_ps_pop_scope(_self->e->sup);
             return (-1);
         }
         dvi = ct_frontend_sym_sym_scope_find_var(_self->e->sym, "$");
@@ -496,7 +496,7 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_parse_trai
         _self->e->ex->slices.types->try_ban++;
         body = _self->e->__frontend_parse_stmtops_vptr->parse_block(_self->e);
         _self->e->ex->slices.types->try_ban--;
-        _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+        ct_frontend_parse_ps_pop_scope(_self->e->sup);
         _self->e->ex->slices.types->dollar_ok = save_dollar;
         _self->e->slices.defer->in_defer = save_defer;
         _self->e->slices.defer->in_errdefer = save_err;
@@ -592,7 +592,7 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_defer_run_
     struct frontend_parse_ct_StmtDefer *_self = self;
     int r;
     (void)(_self->e);
-    r = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_DEFER_RUN);
+    r = ct_frontend_parse_ps_new_node(_self->e->sup, N_DEFER_RUN);
     if (r < 0)     {
         return (-1);
     }
@@ -656,9 +656,9 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_try_attach
     struct frontend_parse_Expr * ex;
     ex = _self->e->ex;
     if (ex->slices.types->ntry_cleanup >= 512)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many postfix '?' in one program (limit 512)");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "too many postfix '?' in one program (limit 512)");
     }
-    blk = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_BLOCK);
+    blk = ct_frontend_parse_ps_new_node(_self->e->sup, N_BLOCK);
     if (blk < 0)     {
         return (-1);
     }
@@ -766,8 +766,8 @@ int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk
         if (((vi >= 0) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop)))         {
             continue;
         }
-        del = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_DELETE);
-        v = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_VAR);
+        del = ct_frontend_parse_ps_new_node(self->sup, N_DELETE);
+        v = ct_frontend_parse_ps_new_node(self->sup, N_VAR);
         if (((del < 0) || (v < 0)))         {
             return (-1);
         }
@@ -778,13 +778,13 @@ int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk
             (*ct_runtime_arena_arena_node(self->arena, ct_semantics_mem_own_decl(self->mem, d))).aux = 2;
             (*ct_runtime_arena_arena_node(self->arena, v)).text2 = ct_runtime_text_ct_internf("_ct_own_%d", ct_semantics_mem_own_decl(self->mem, d));
             if ((!(*ct_runtime_arena_arena_node(self->arena, v)).text2))             {
-                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(self->sup, "out of memory");
             }
         }
         else         {
             (*ct_runtime_arena_arena_node(self->arena, v)).text2 = ct_runtime_text_ct_intern(name);
             if ((!(*ct_runtime_arena_arena_node(self->arena, v)).text2))             {
-                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(self->sup, "out of memory");
             }
         }
         (*ct_runtime_arena_arena_node(self->arena, del)).a = v;
@@ -798,7 +798,7 @@ int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk
         }
         (*ct_runtime_arena_arena_node(self->arena, del)).text = ct_runtime_text_ct_intern_len(tp, (int)(bl));
         if ((!(*ct_runtime_arena_arena_node(self->arena, del)).text))         {
-            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(self->sup, "out of memory");
         }
         if ((*tail) < 0)         {
             (*ct_runtime_arena_arena_node(self->arena, blk)).a = del;

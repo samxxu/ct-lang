@@ -395,24 +395,24 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
     int s;
     int tail;
     (void)(_self->e);
-    if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, "{") != 0)     {
+    if (ct_frontend_parse_ps_expect(_self->e->sup, "{") != 0)     {
         return (-1);
     }
-    if (_self->e->sup->__frontend_parse_supportops_vptr->push_scope(_self->e->sup) != 0)     {
+    if (ct_frontend_parse_ps_push_scope(_self->e->sup) != 0)     {
         return (-1);
     }
-    blk = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_BLOCK);
+    blk = ct_frontend_parse_ps_new_node(_self->e->sup, N_BLOCK);
     if (blk < 0)     {
-        _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+        ct_frontend_parse_ps_pop_scope(_self->e->sup);
         return (-1);
     }
     if (ct_frontend_parse_jump_push(_self->e, ct_semantics_mem_own_base(_self->e->mem, (ct_frontend_sym_sym_scope_of(_self->e->sym)->nscope - 1)), (-1)) != 0)     {
-        _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+        ct_frontend_parse_ps_pop_scope(_self->e->sup);
         return (-1);
     }
     if (_self->e->slices.defer->ndefer_blocks >= 256)     {
-        _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "blocks are nested too deeply");
+        ct_frontend_parse_ps_pop_scope(_self->e->sup);
+        return ct_frontend_parse_ps_fail(_self->e->sup, "blocks are nested too deeply");
     }
     _self->e->slices.defer->defer_head[_self->e->slices.defer->ndefer_blocks] = (-1);
     _self->e->slices.defer->defer_tail[_self->e->slices.defer->ndefer_blocks] = (-1);
@@ -463,7 +463,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
             if (s < 0)             {
                 _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
                 ct_frontend_parse_jump_pop(_self->e, 0);
-                _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+                ct_frontend_parse_ps_pop_scope(_self->e->sup);
                 return (-1);
             }
             if (tail < 0)             {
@@ -478,16 +478,16 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
     if (_self->e->slices.defer->__frontend_parse_stmtdeferops_vptr->defer_flush_block(_self->e->slices.defer, blk, (&tail)) != 0)     {
         _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
         ct_frontend_parse_jump_pop(_self->e, 0);
-        _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+        ct_frontend_parse_ps_pop_scope(_self->e->sup);
         return (-1);
     }
     _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
     ct_frontend_parse_jump_pop(_self->e, 0);
-    if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, "}") != 0)     {
-        _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+    if (ct_frontend_parse_ps_expect(_self->e->sup, "}") != 0)     {
+        ct_frontend_parse_ps_pop_scope(_self->e->sup);
         return (-1);
     }
-    _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
+    ct_frontend_parse_ps_pop_scope(_self->e->sup);
     (void)(_self->e->slices.defer->__frontend_parse_stmtdeferops_vptr->defer_mark_block(_self->e->slices.defer));
     _self->e->slices.defer->ndefer_blocks = (_self->e->slices.defer->ndefer_blocks - 1);
     return blk;
@@ -504,15 +504,15 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_label
     int val;
     (void)(_self->e);
     if (_self->e->slices.defer->in_defer)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a defer block cannot declare a label");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a defer block cannot declare a label");
     }
-    s = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_CASE);
+    s = ct_frontend_parse_ps_new_node(_self->e->sup, N_CASE);
     if (s < 0)     {
         return (-1);
     }
     is_def = ct_frontend_lex_lex_tok_is(_self->e->lex, "default");
     (*ct_runtime_arena_arena_node(_self->e->arena, s)).aux = is_def;
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
     if ((!is_def))     {
         val = _self->e->slices.switch_->__frontend_parse_stmtswitch_vptr->parse_case_value(_self->e->slices.switch_);
         if (val < 0)         {
@@ -521,14 +521,14 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_label
         (*ct_runtime_arena_arena_node(_self->e->arena, s)).b = val;
         (*ct_runtime_arena_arena_node(_self->e->arena, s)).c = _self->e->slices.switch_->case_hi;
     }
-    if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ":") != 0)     {
+    if (ct_frontend_parse_ps_expect(_self->e->sup, ":") != 0)     {
         return (-1);
     }
     head = (-1);
     tail = (-1);
     while (((((ct_frontend_lex_lex_tok(_self->e->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "}")))) && (!((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->e->lex, "case") || ct_frontend_lex_lex_tok_is(_self->e->lex, "default"))))) && (!_self->e->slices.switch_->__frontend_parse_stmtswitch_vptr->label_ahead(_self->e->slices.switch_))))     {
         if ((_self->e->__frontend_parse_stmtops_vptr->is_decl_start(_self->e) || ((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "static"))))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a declaration cannot follow a case label; wrap it in a block");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "a declaration cannot follow a case label; wrap it in a block");
         }
         c = _self->e->__frontend_parse_stmtops_vptr->parse_stmt(_self->e);
         if (c < 0)         {
@@ -543,7 +543,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_label
         tail = c;
     }
     if (((head < 0) && ((ct_frontend_lex_lex_tok(_self->e->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "}")))))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a case label needs a statement");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a case label needs a statement");
     }
     (*ct_runtime_arena_arena_node(_self->e->arena, s)).a = head;
     return s;
@@ -561,18 +561,18 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_case_
         return (-1);
     }
     if ((((!_self->e->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->e->ex->slices.static_type, e)) && ((*ct_runtime_arena_arena_node(_self->e->arena, e)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->e->arena, e)).kind != N_RAW)))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a case label must be an integer constant");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a case label must be an integer constant");
     }
     if ((!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "..."))))     {
         return e;
     }
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
     hi = _self->e->ex->__frontend_parse_exprops_vptr->parse_expr(_self->e->ex);
     if (hi < 0)     {
         return (-1);
     }
     if ((((!_self->e->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->e->ex->slices.static_type, hi)) && ((*ct_runtime_arena_arena_node(_self->e->arena, hi)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->e->arena, hi)).kind != N_RAW)))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a case label must be an integer constant");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a case label must be an integer constant");
     }
     _self->e->slices.switch_->case_hi = hi;
     return e;
@@ -606,7 +606,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_label_ahead
     slstart = ct_frontend_lex_lex_lstart(_self->e->lex);
     stext_ptr = ct_frontend_lex_lex_tokstr_ptr(_self->e->lex);
     stext_len = ct_frontend_lex_lex_tokstr_len(_self->e->lex);
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
     r = 0;
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ":")))     {
         r = 1;
@@ -649,20 +649,20 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_named
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_defer)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a defer block cannot declare a label");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a defer block cannot declare a label");
     }
     line = ct_frontend_lex_lex_tokline(_self->e->lex);
     name = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->e->lex), ct_frontend_lex_lex_tokstr_len(_self->e->lex));
     if ((!name))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     if (ct_frontend_parse_ensure_label_capacity(_self->e, (_self->e->slices.control->nlabels + 1)) != 0)     {
         return (-1);
     }
     if (_self->e->slices.switch_->__frontend_parse_stmtswitch_vptr->label_find(_self->e->slices.switch_, name) >= 0)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, ct_tool_sh_ct_scratch_fmt("duplicate label '%s'", name));
+        return ct_frontend_parse_ps_fail(_self->e->sup, ct_tool_sh_ct_scratch_fmt("duplicate label '%s'", name));
     }
-    s = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_LABEL);
+    s = ct_frontend_parse_ps_new_node(_self->e->sup, N_LABEL);
     if (s < 0)     {
         return (-1);
     }
@@ -676,17 +676,17 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_named
     _self->e->slices.control->nlabels = (_self->e->slices.control->nlabels + 1);
     (*ct_runtime_arena_arena_node(_self->e->arena, s)).text2 = ct_runtime_text_ct_intern(name);
     if ((!(*ct_runtime_arena_arena_node(_self->e->arena, s)).text2))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-    if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ":") != 0)     {
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
+    if (ct_frontend_parse_ps_expect(_self->e->sup, ":") != 0)     {
         return (-1);
     }
     head = (-1);
     tail = (-1);
     while (((((ct_frontend_lex_lex_tok(_self->e->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "}")))) && (!((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->e->lex, "case") || ct_frontend_lex_lex_tok_is(_self->e->lex, "default"))))) && (!((head >= 0) && _self->e->slices.switch_->__frontend_parse_stmtswitch_vptr->label_ahead(_self->e->slices.switch_)))))     {
         if ((_self->e->__frontend_parse_stmtops_vptr->is_decl_start(_self->e) || ((ct_frontend_lex_lex_tok(_self->e->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->e->lex, "static"))))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a declaration cannot follow a label; wrap it in a block");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "a declaration cannot follow a label; wrap it in a block");
         }
         c = _self->e->__frontend_parse_stmtops_vptr->parse_stmt(_self->e);
         if (c < 0)         {
@@ -701,7 +701,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_named
         tail = c;
     }
     if (head < 0)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a label needs a statement");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a label needs a statement");
     }
     (*ct_runtime_arena_arena_node(_self->e->arena, s)).a = head;
     return s;
@@ -720,28 +720,28 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_goto(
     if (_self->e->slices.defer->in_defer)     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a defer block cannot transfer control", ct_semantics_mem_path(_self->e->mem));
     }
-    s = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_GOTO);
+    s = ct_frontend_parse_ps_new_node(_self->e->sup, N_GOTO);
     if (s < 0)     {
         return (-1);
     }
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
     if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected a label name");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "expected a label name");
     }
     if (ct_frontend_parse_ensure_goto_capacity(_self->e, (_self->e->slices.control->ngotos + 1)) != 0)     {
         return (-1);
     }
     name = ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->e->lex), ct_frontend_lex_lex_tokstr_len(_self->e->lex));
     if ((!name))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(_self->e->arena, s)).text2 = name;
     if ((!(*ct_runtime_arena_arena_node(_self->e->arena, s)).text2))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].name = name;
     if ((!_self->e->slices.control->gotos[_self->e->slices.control->ngotos].name))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].line = (*ct_runtime_arena_arena_node(_self->e->arena, s)).line;
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].depth = _self->e->slices.defer->ndefer_blocks;
@@ -750,8 +750,8 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_goto(
         _self->e->slices.control->gotos[_self->e->slices.control->ngotos].has[i] = 0;
     }
     _self->e->slices.control->ngotos = (_self->e->slices.control->ngotos + 1);
-    _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
-    if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ";") != 0)     {
+    ct_frontend_parse_ps_lex_next(_self->e->sup);
+    if (ct_frontend_parse_ps_expect(_self->e->sup, ";") != 0)     {
         return (-1);
     }
     return s;
@@ -893,11 +893,11 @@ int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt * self, i
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     grown = (struct frontend_parse_LabelRow *)(realloc(self->slices.control->labels, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     memset((grown + self->slices.control->labelcap), 0, ((size_t)((cap - self->slices.control->labelcap)) * sizeof((*grown))));
     self->slices.control->labels = grown;
@@ -919,11 +919,11 @@ int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt * self, in
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     grown = (struct frontend_parse_LabelRow *)(realloc(self->slices.control->gotos, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     memset((grown + self->slices.control->gotocap), 0, ((size_t)((cap - self->slices.control->gotocap)) * sizeof((*grown))));
     self->slices.control->gotos = grown;

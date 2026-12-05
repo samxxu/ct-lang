@@ -191,7 +191,7 @@ pub int bind_conv_inherent_text(struct Expr *self, const char *stype, const char
         for (pi = (*runtime::arena::arena_node(self->arena, m)).a; pi > 0; pi = (*runtime::arena::arena_node(self->arena, pi)).next) np++;
     }
     if (np != 0) return -3;
-    pooled = frontend::type::tc_inst_method_ret_text(self->sup->ty, ibase, method);
+    pooled = frontend::type::tc_inst_method_ret_text(ps_ty(self->sup), ibase, method);
     if (!pooled) pooled = (*runtime::arena::arena_node(self->arena, m)).text;
     if (!pooled) return -1;
     if (ret) *ret = pooled;
@@ -278,13 +278,13 @@ pub int bind_conv_binding(struct Expr *self, const char *stype, const char *targ
 pub int bind_conv_call_binding(struct Expr *self, int recv, const char *stype,
                                   const char *target, struct Pos srcpos)
 {
-    int n = self->sup->new_node(N_MCALL);
+    int n = ps_new_node(self->sup, N_MCALL);
     if (n < 0) return -1;
     (*runtime::arena::arena_node(self->arena, n)).aux = 12;
     (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(stype);
-    if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, n)).text4 = runtime::text::ct_intern(target);
-    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, n)).sflags = (*runtime::arena::arena_node(self->arena, n)).sflags | 4;
     (*runtime::arena::arena_node(self->arena, n)).a = recv;
     (*runtime::arena::arena_node(self->arena, n)).b = -1;
@@ -313,7 +313,7 @@ pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const cha
     if ((ibase = bind_conv_ibase_text(self, stype, &ptr)) != (const char *)0) {
         /* an inherent method wins over a mapping trait (D-020 lookup order) */
         if (bind_conv_inherent_text(self, stype, method, &ret, &ptr) >= 0) {
-            n = self->sup->new_node(N_MCALL);
+            n = ps_new_node(self->sup, N_MCALL);
             if (n < 0) return -1;
             (*runtime::arena::arena_node(self->arena, n)).aux = ptr ? 10 : 9;
             if (ptr) {
@@ -323,11 +323,11 @@ pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const cha
             } else {
                 (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(stype);
             }
-            if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, n)).text) return ps_fail(self->sup, "out of memory");
             (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(method);
-            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, n)).text2) return ps_fail(self->sup, "out of memory");
             (*runtime::arena::arena_node(self->arena, n)).text4 = runtime::text::ct_intern(target);
-            if (!(*runtime::arena::arena_node(self->arena, n)).text4) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, n)).text4) return ps_fail(self->sup, "out of memory");
             (*runtime::arena::arena_node(self->arena, n)).sflags |= 4;
             (*runtime::arena::arena_node(self->arena, n)).a = recv;
             (*runtime::arena::arena_node(self->arena, n)).b = -1;
@@ -336,15 +336,15 @@ pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const cha
             return n;
         }
     }
-    n = self->sup->new_node(N_MCALL);
+    n = ps_new_node(self->sup, N_MCALL);
     if (n < 0) return -1;
     (*runtime::arena::arena_node(self->arena, n)).aux = 6;
     (*runtime::arena::arena_node(self->arena, n)).text = runtime::text::ct_intern(stype);
-    if (!(*runtime::arena::arena_node(self->arena, n)).text) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(method);
-    if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text2) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, n)).text4 = runtime::text::ct_intern(target);
-    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return self->sup->fail("out of memory");
+    if (!(*runtime::arena::arena_node(self->arena, n)).text4) return ps_fail(self->sup, "out of memory");
     (*runtime::arena::arena_node(self->arena, n)).sflags |= 4;
     (*runtime::arena::arena_node(self->arena, n)).a = recv;
     (*runtime::arena::arena_node(self->arena, n)).b = -1;
@@ -369,14 +369,14 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
     if (expr < 0 || !target || !target[0]) return expr;
     if (strcmp(target, "void") == 0) return expr;
     if (strchr(target, '*')) return expr;
-    if (self->sup->expr_type_text(expr, &st) != 0 || !st[0]) return expr;
+    if (ps_expr_type_text(self->sup, expr, &st) != 0 || !st[0]) return expr;
     if (strchr(st, '*')) return expr;
     sk = bind_conv_key_text(st);
     tk = bind_conv_key_text(target);
     if (!sk || !tk) return expr;
     if (strcmp(sk, tk) == 0) return expr;
     /* an interface target is filled by the boxing pass, not by a conversion */
-    if (self->sup->iface_ref_type_text(target, &tr, &ip)
+    if (ps_iface_ref_type_text(self->sup, target, &tr, &ip)
         && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0)
         return expr;
     mm = bind_conv_inherent_text(self, st, "as", &ret, &ptr);
@@ -389,14 +389,14 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
             tool::sh::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
-            semantics::mem_path(self->sup->mem));
+            semantics::mem_path(ps_mem(self->sup)));
     }
     if (mm == -2)
         return tool::diag::ct_sem_error(srcpos,
-            "method is private to its unit", semantics::mem_path(self->sup->mem));
+            "method is private to its unit", semantics::mem_path(ps_mem(self->sup)));
     if (mm == -3)
         return tool::diag::ct_sem_error(srcpos,
-            "an 'as' conversion takes no arguments", semantics::mem_path(self->sup->mem));
+            "an 'as' conversion takes no arguments", semantics::mem_path(ps_mem(self->sup)));
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
@@ -428,7 +428,7 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
                  "import a mapping trait that declares 'as', or import a mapping unit "
                  "with a 'map binding' for this pair",
                  st, target, st),
-            semantics::mem_path(self->sup->mem));
+            semantics::mem_path(ps_mem(self->sup)));
     }
     return expr;
 }

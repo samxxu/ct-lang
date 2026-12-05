@@ -444,7 +444,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     if (code == CI_OK)     {
         const char * suf = _self->e->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_suffix(_self->e->slices.subscript, bty, m, row, inode);
         if ((!suf))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         if (((call_node >= 0) && (call_node < ct_runtime_arena_arena_nnode(_self->e->arena))))         {
             (*ct_runtime_arena_arena_node(_self->e->arena, call_node)).suffix = suf;
@@ -492,7 +492,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         else         {
             msg = ct_tool_sh_ct_scratch_fmt("trait '%s' declares no indexed get; 'o[k]' is not available", label);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
     }
     if (nfit == 0)     {
         if (writable)         {
@@ -501,16 +501,16 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         else         {
             msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no subscript: 'get' must take 1 parameter", label);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
     }
     actual = ((idx_node >= 0) ? ct_semantics_chk_type_text(idx_node, (&zero)) : 0);
     if (((!actual) || (!actual[0])))     {
         msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);
-        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
     }
     ak = ct_frontend_type_type_key_text(actual);
     if ((!ak))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     for (j = 0; j < ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm; j++)     {
         struct frontend_sym_MethodSig * m = (&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[j]);
@@ -523,7 +523,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         }
         pk = ct_frontend_type_type_key_text(ct_frontend_sym_MethodSig_type_at(m, 0));
         if ((!pk))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         if (strcmp(pk, ak) != 0)         {
             continue;
@@ -533,7 +533,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     }
     if (nmatch == 0)     {
         if (ct_tool_sh_ct_text_init((&buf), (&cap), 64) != 0)         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         for (j = 0; j < ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm; j++)         {
             struct frontend_sym_MethodSig * m = (&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[j]);
@@ -562,20 +562,20 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
             ct_tool_sh_ct_text_free((&buf), (&cap));
             buf = 0;
             if ((!cands))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
             }
             msg = ct_tool_sh_ct_scratch_fmt("trait '%s' has no indexed '%s' matching key type '%s': candidates are %s", label, name, actual, cands);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
     }
     if (nmatch > 1)     {
         msg = ct_tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[match], 0));
-        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
     }
     if (((call_node >= 0) && (call_node < ct_runtime_arena_arena_nnode(_self->e->arena))))     {
         const char * suf = ct_frontend_parse_ct_trait_slot_suffix(ti, match);
         if ((!suf))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         (*ct_runtime_arena_arena_node(_self->e->arena, call_node)).suffix = suf;
     }
@@ -583,7 +583,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     oom:
         ;
         ct_tool_sh_ct_text_free((&buf), (&cap));
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:779 */
@@ -600,7 +600,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     int grow = (-1);
     int gnode = (-1);
     if (((e < 0) || (e >= ct_runtime_arena_arena_nnode(_self->e->arena))))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a subscript node is missing");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "a subscript node is missing");
     }
     bty = (*ct_runtime_arena_arena_node(_self->e->arena, e)).text;
     idx = (*ct_runtime_arena_arena_node(_self->e->arena, e)).b;
@@ -608,7 +608,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     if (code == CI_OK)     {
         suf = _self->e->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_suffix(_self->e->slices.subscript, bty, m, row, inode);
         if ((!suf))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         (*ct_runtime_arena_arena_node(_self->e->arena, e)).suffix = suf;
         return 1;
@@ -617,7 +617,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     if ((((g == CI_OK) && (*ct_runtime_arena_arena_node(_self->e->arena, m)).text[0]) && strchr((*ct_runtime_arena_arena_node(_self->e->arena, m)).text, '*')))     {
         suf = _self->e->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_suffix(_self->e->slices.subscript, bty, m, grow, gnode);
         if ((!suf))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         (*ct_runtime_arena_arena_node(_self->e->arena, e)).suffix = suf;
         return 2;
@@ -714,7 +714,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     }
     fname = ct_runtime_text_ct_intern_len((lit + 1), ((int)(n) - 2));
     if ((!fname))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     if ((!fname[0]))     {
         return 0;
@@ -734,7 +734,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     if (ct_ckf_builtin_base(base))     {
         return 0;
     }
-    if (_self->e->sup->__frontend_parse_supportops_vptr->opaque_value_check(_self->e->sup, bty, srcpos) != 0)     {
+    if (ct_frontend_parse_ps_opaque_value_check(_self->e->sup, bty, srcpos) != 0)     {
         return (-1);
     }
     si = ct_frontend_sym_sym_adt_find_struct(_self->e->sym, base);
@@ -759,16 +759,16 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         if (((code == CI_OK) || (code == CI_AMBIG)))         {
             label = _self->e->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self->e->slices.subscript, bty);
             if ((!label))             {
-                return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+                return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
             }
             actual = ct_semantics_chk_type_text(idx, (&zero));
             if (((!actual) || (!actual[0])))             {
                 actual = "char *";
             }
             msg = ct_tool_sh_ct_scratch_fmt("type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'", label, fname, actual, fname);
-            return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+            return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
         }
-        m = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_MEMBER);
+        m = ct_frontend_parse_ps_new_node(_self->e->sup, N_MEMBER);
         if (m < 0)         {
             return (-1);
         }
@@ -783,19 +783,19 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     }
     label = _self->e->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self->e->slices.subscript, bty);
     if ((!label))     {
-        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
     }
     if (ct_frontend_sym_sym_adt_struct_at(_self->e->sym, si)->nfields > 0)     {
         const char * cands = ct_ckf_candidates_text(_self->e, si);
         if ((!cands))         {
-            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
+            return ct_frontend_parse_ps_fail(_self->e->sup, "out of memory");
         }
         msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no field '%s': candidates are %s", label, fname, cands);
     }
     else     {
         msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no field '%s'", label, fname);
     }
-    return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
+    return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(ct_frontend_parse_ps_mem(_self->e->sup)));
 }
 
 const struct frontend_parse_ExprSubscript_vtbl ct_frontend_parse_ct_ExprSubscript_frontend_parse_ExprSubscript_vtable = {
@@ -889,7 +889,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_is_private(stru
     if (((!owner) || (!owner[0])))     {
         return 1;
     }
-    return (strcmp(owner, ct_semantics_mem_path(self->sup->mem)) != 0);
+    return (strcmp(owner, ct_semantics_mem_path(ct_frontend_parse_ps_mem(self->sup))) != 0);
 }
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:208 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ci_collect(struct frontend_parse_Expr * self, const char * bty, const char * name, int * om, int * orow, int * onode, int cap) {
@@ -1197,11 +1197,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_emit_failure(st
     const char * msg;
     const char * cands;
     const char * actual;
-    const char * path = ct_semantics_mem_path(self->sup->mem);
+    const char * path = ct_semantics_mem_path(ct_frontend_parse_ps_mem(self->sup));
     int zero = 0;
     label = self->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_label_text(self->slices.subscript, bty);
     if ((!label))     {
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        return ct_frontend_parse_ps_fail(self->sup, "out of memory");
     }
     if (code == CI_PRIVATE)     {
         if (writable)         {
@@ -1232,7 +1232,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_emit_failure(st
                     if (((code == CI_NOMATCH) || (code == CI_AMBIG)))                     {
                         cands = ct_ci_candidates_text(self, bty, name, want, (code == CI_AMBIG), idx_node);
                         if ((!cands))                         {
-                            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                            return ct_frontend_parse_ps_fail(self->sup, "out of memory");
                         }
                         if (code == CI_AMBIG)                         {
                             msg = ct_tool_sh_ct_scratch_fmt("type '%s' has an ambiguous subscript: candidates are %s", label, cands);

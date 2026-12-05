@@ -63,8 +63,8 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
            that one instead. */
         vi = semantics::mem_own_var(self->mem, d);
         if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop) continue;
-        del = self->sup->new_node(N_DELETE);
-        v = self->sup->new_node(N_VAR);
+        del = ps_new_node(self->sup, N_DELETE);
+        v = ps_new_node(self->sup, N_VAR);
         if (del < 0 || v < 0) return -1;
         (*runtime::arena::arena_node(self->arena, del)).aux = semantics::mem_own_kind(self->mem, d);
         (*runtime::arena::arena_node(self->arena, del)).line = (*runtime::arena::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).line;
@@ -76,10 +76,10 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
                keeps every release on the symbol this entry was declared as. */
             (*runtime::arena::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).aux = 2;
             (*runtime::arena::arena_node(self->arena, v)).text2 = runtime::text::ct_internf("_ct_own_%d", semantics::mem_own_decl(self->mem, d));
-            if (!(*runtime::arena::arena_node(self->arena, v)).text2) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, v)).text2) return ps_fail(self->sup, "out of memory");
         } else {
             (*runtime::arena::arena_node(self->arena, v)).text2 = runtime::text::ct_intern(name);
-            if (!(*runtime::arena::arena_node(self->arena, v)).text2) return self->sup->fail("out of memory");
+            if (!(*runtime::arena::arena_node(self->arena, v)).text2) return ps_fail(self->sup, "out of memory");
         }
         (*runtime::arena::arena_node(self->arena, del)).a = v;
         tp = (*runtime::arena::arena_node(self->arena, semantics::mem_own_decl(self->mem, d))).text;
@@ -89,7 +89,7 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
         bl = strlen(tp);
         while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl = bl - 1;
         (*runtime::arena::arena_node(self->arena, del)).text = runtime::text::ct_intern_len(tp, (int)bl);
-        if (!(*runtime::arena::arena_node(self->arena, del)).text) return self->sup->fail("out of memory");
+        if (!(*runtime::arena::arena_node(self->arena, del)).text) return ps_fail(self->sup, "out of memory");
         if (*tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = del;
         else (*runtime::arena::arena_node(self->arena, *tail)).next = del;
         *tail = del;
@@ -182,7 +182,7 @@ impl StmtDeferOps for ct_StmtDefer {
                 && strcmp((*runtime::arena::arena_node(self->e->arena, n)).text2, "$") == 0
                 && strcmp((*runtime::arena::arena_node(self->e->arena, n)).text3, "range") != 0) {
                 (*runtime::arena::arena_node(self->e->arena, n)).text2 = runtime::text::ct_intern(name);
-                if (!(*runtime::arena::arena_node(self->e->arena, n)).text2) return self->e->sup->fail("out of memory");
+                if (!(*runtime::arena::arena_node(self->e->arena, n)).text2) return ps_fail(self->e->sup, "out of memory");
             }
             if ((*runtime::arena::arena_node(self->e->arena, n)).kind == N_DECL
                 && strcmp((*runtime::arena::arena_node(self->e->arena, n)).text2, name) == 0)
@@ -228,11 +228,11 @@ impl StmtDeferOps for ct_StmtDefer {
         if ((*runtime::arena::arena_node(self->e->arena, decl)).kind == N_DECLS)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                 "a trailing defer needs a single declaration", semantics::mem_path(self->e->mem));
-        d = self->e->sup->new_node(N_DEFER);
+        d = ps_new_node(self->e->sup, N_DEFER);
         if (d < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, d)).line = frontend::lex::lex_tokline(self->e->lex);
         (*runtime::arena::arena_node(self->e->arena, d)).aux = is_err ? 1 : 0;
-        self->e->sup->lex_next();
+        ps_lex_next(self->e->sup);
         {
             int save_dollar = self->e->ex->slices.types->dollar_ok;
             int dvi;
@@ -250,9 +250,9 @@ impl StmtDeferOps for ct_StmtDefer {
                `unknown receiver type` on a struct receiver. The row lives in
                its own scope for the duration of this block and is popped
                below, so nothing downstream ever sees the alias spelling. */
-            if (self->e->sup->push_scope() != 0) return -1;
-            if (self->e->sup->declare_var("$", (*runtime::arena::arena_node(self->e->arena, decl)).text) != 0) {
-                self->e->sup->pop_scope();
+            if (ps_push_scope(self->e->sup) != 0) return -1;
+            if (ps_declare_var(self->e->sup, "$", (*runtime::arena::arena_node(self->e->arena, decl)).text) != 0) {
+                ps_pop_scope(self->e->sup);
                 return -1;
             }
             dvi = frontend::sym::sym_scope_find_var(self->e->sym, "$");
@@ -277,7 +277,7 @@ impl StmtDeferOps for ct_StmtDefer {
             self->e->ex->slices.types->try_ban++;
             body = self->e->parse_block();
             self->e->ex->slices.types->try_ban--;
-            self->e->sup->pop_scope();
+            ps_pop_scope(self->e->sup);
             self->e->ex->slices.types->dollar_ok = save_dollar;
             self->e->slices.defer->in_defer = save_defer;
             self->e->slices.defer->in_errdefer = save_err;
@@ -335,7 +335,7 @@ impl StmtDeferOps for ct_StmtDefer {
     {
         int r;
         (void)self->e;
-        r = self->e->sup->new_node(N_DEFER_RUN);
+        r = ps_new_node(self->e->sup, N_DEFER_RUN);
         if (r < 0) return -1;
         (*runtime::arena::arena_node(self->e->arena, r)).a = body;
         (*runtime::arena::arena_node(self->e->arena, r)).line = line;
@@ -383,10 +383,10 @@ impl StmtDeferOps for ct_StmtDefer {
 
         ex = self->e->ex;
         if (ex->slices.types->ntry_cleanup >= 512)
-            return self->e->sup->fail("too many postfix '?' in one program (limit 512)");
+            return ps_fail(self->e->sup, "too many postfix '?' in one program (limit 512)");
         /* The releases are built into a scratch block (only its head is kept,
            so the fall-through path's own exit release is untouched). */
-        blk = self->e->sup->new_node(N_BLOCK);
+        blk = ps_new_node(self->e->sup, N_BLOCK);
         if (blk < 0) return -1;
         tail = -1;
         if (autodrop_append(self->e, blk, 0, &tail) != 0) return -1;

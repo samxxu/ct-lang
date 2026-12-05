@@ -82,9 +82,9 @@ static int mapb_ensure_maps(struct MapBuild *self, int need)
     cap = *self->mapcap > 0 ? *self->mapcap : MAX_MAPS;
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->sup->fail("out of memory");
+    if (need > cap) return ps_fail(self->sup, "out of memory");
     grown = (struct MapTable *)realloc(*self->maps, (size_t)cap * sizeof(*grown));
-    if (!grown) return self->sup->fail("out of memory");
+    if (!grown) return ps_fail(self->sup, "out of memory");
     memset(grown + *self->mapcap, 0,
            (size_t)(cap - *self->mapcap) * sizeof(*grown));
     *self->maps = grown;
@@ -103,9 +103,9 @@ static int mapb_ensure_binds(struct MapBuild *self, struct MapTable *m, int need
     cap = m->bcap > 0 ? m->bcap : MAX_METHODS;
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->sup->fail("out of memory");
+    if (need > cap) return ps_fail(self->sup, "out of memory");
     grown = (struct MapBind *)realloc(m->b, (size_t)cap * sizeof(*grown));
-    if (!grown) return self->sup->fail("out of memory");
+    if (!grown) return ps_fail(self->sup, "out of memory");
     memset(grown + m->bcap, 0, (size_t)(cap - m->bcap) * sizeof(*grown));
     m->b = grown;
     m->bcap = cap;
@@ -125,15 +125,15 @@ static int mapb_ensure_params(struct MapBuild *self, struct MapBind *b, int need
     cap = b->pcap > 0 ? b->pcap : MAX_PARAMS;
     while (cap < need && cap < CAP_LIMIT) cap *= 2;
     if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-    if (need > cap) return self->sup->fail("out of memory");
+    if (need > cap) return ps_fail(self->sup, "out of memory");
     params = (const char **)realloc((void *)b->params, (size_t)cap * sizeof(*params));
-    if (!params) return self->sup->fail("out of memory");
+    if (!params) return ps_fail(self->sup, "out of memory");
     for (i = b->pcap; i < cap; i++) params[i] = "";
     uses = (int *)realloc(b->uses, (size_t)cap * sizeof(*uses));
-    if (!uses) return self->sup->fail("out of memory");
+    if (!uses) return ps_fail(self->sup, "out of memory");
     memset(uses + b->pcap, 0, (size_t)(cap - b->pcap) * sizeof(*uses));
     sizes = (int *)realloc(b->sizeofs, (size_t)cap * sizeof(*sizes));
-    if (!sizes) return self->sup->fail("out of memory");
+    if (!sizes) return ps_fail(self->sup, "out of memory");
     memset(sizes + b->pcap, 0, (size_t)(cap - b->pcap) * sizeof(*sizes));
     b->params = params;
     b->uses = uses;
@@ -200,13 +200,13 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
     p = b->call;
     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
     if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
-        return self->sup->fail("a map recipe must be a single call");
+        return ps_fail(self->sup, "a map recipe must be a single call");
     while (mapb_ident((unsigned char)*p)) p++;
     while (*p == ' ' || *p == '\t') p++;
-    if (*p != '(') return self->sup->fail("a map recipe must be a single call");
+    if (*p != '(') return ps_fail(self->sup, "a map recipe must be a single call");
     depth = 0;
     for (;;) {
-        if (*p == 0) return self->sup->fail("a map recipe must be a single call");
+        if (*p == 0) return ps_fail(self->sup, "a map recipe must be a single call");
         if (*p == '"' || *p == '\'') {
             int q = (unsigned char)*p;
             p++;
@@ -227,7 +227,7 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
         p++;
     }
     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-    if (*p) return self->sup->fail("a map recipe must be a single call");
+    if (*p) return ps_fail(self->sup, "a map recipe must be a single call");
 
     for (i = 0; i < b->nparams; i++) {
         b->uses[i] = 0;
@@ -259,12 +259,12 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
         if (*p == '.' && *(p + 1) == '.' && *(p + 2) == '.') {
             const char *r = p + 3;
             if (!b->variadic)
-                return self->sup->fail("a map recipe uses '...' but the binding has no variadic tail");
+                return ps_fail(self->sup, "a map recipe uses '...' but the binding has no variadic tail");
             if (seen_ellipsis)
-                return self->sup->fail("a map recipe forwards '...' once");
+                return ps_fail(self->sup, "a map recipe forwards '...' once");
             while (*r == ' ' || *r == '\t' || *r == '\n' || *r == '\r') r++;
             if (*r != ')')
-                return self->sup->fail("'...' must be the last recipe argument");
+                return ps_fail(self->sup, "'...' must be the last recipe argument");
             seen_ellipsis = 1;
             prev = "...";
             p += 3;
@@ -292,7 +292,7 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
             if (i >= 0) {
                 if (after_inc || after_sizeof) {
                     if (after_inc) {
-                        return self->sup->fail(tool::sh::ct_scratch_fmt(
+                        return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                             "map recipe modifies binding parameter '%s'", tok));
                     }
                     b->sizeofs[i]++;
@@ -307,7 +307,7 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
                     if (*q == '<' && *(q + 1) == '<' && *(q + 2) == '=') inc = 1;
                     if (*q == '>' && *(q + 1) == '>' && *(q + 2) == '=') inc = 1;
                     if (inc) {
-                        return self->sup->fail(tool::sh::ct_scratch_fmt(
+                        return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                             "map recipe modifies binding parameter '%s'", tok));
                     }
                     b->uses[i]++;
@@ -329,7 +329,7 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
                         if (n > 0) {
                             pn = tool::sh::ct_scratch_fmt("%.*s", n, r);
                             if (mapb_param_index(b, pn) >= 0) {
-                                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                                     "map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
                             }
                         }
@@ -338,7 +338,7 @@ static int check_static_call(struct MapBuild *self, struct MapTable *m, struct M
             } else if (!seen_callee || member || after_type || mapb_all_caps(tok)) {
                 /* the callee, a member name, a type word's tag, or a macro */
             } else {
-                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                     "map recipe names '%s' but it is not a binding parameter", tok));
             }
             seen_callee = 1;
@@ -428,42 +428,42 @@ impl MapBuildOps for MapBuild {
             break;
         }
         if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
-            return self->sup->fail("a map call must name a function");
+            return ps_fail(self->sup, "a map call must name a function");
         while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                || (*p >= '0' && *p <= '9') || *p == '_') p++;
         while (*p == ' ' || *p == '\t') p++;
-        if (*p != '(') return self->sup->fail("a map call must be a single call");
+        if (*p != '(') return ps_fail(self->sup, "a map call must be a single call");
         p++;
         for (;;) {
             while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
             if (*p == ')') { p++; break; }
-            if (!*p) return self->sup->fail("unterminated map call");
+            if (!*p) return ps_fail(self->sup, "unterminated map call");
             n = 0;
             depth = 0;
             while (*p) {
                 if (depth == 0 && (*p == ',' || *p == ')')) break;
                 if (*p == '"' || *p == '\'') {
                     q = *p;
-                    if (n + 1 >= argcap) return self->sup->fail("a map argument is too long");
+                    if (n + 1 >= argcap) return ps_fail(self->sup, "a map argument is too long");
                     arg[n] = (char)q; n++; p++;
                     while (*p && *p != (char)q) {
                         if (*p == '\\' && *(p + 1)) {
-                            if (n + 2 >= argcap) return self->sup->fail("a map argument is too long");
+                            if (n + 2 >= argcap) return ps_fail(self->sup, "a map argument is too long");
                             arg[n] = *p; n++; p++;
                             arg[n] = *p; n++; p++;
                             continue;
                         }
-                        if (n + 1 >= argcap) return self->sup->fail("a map argument is too long");
+                        if (n + 1 >= argcap) return ps_fail(self->sup, "a map argument is too long");
                         arg[n] = *p; n++; p++;
                     }
-                    if (*p != (char)q) return self->sup->fail("unterminated literal in a map call");
-                    if (n + 1 >= argcap) return self->sup->fail("a map argument is too long");
+                    if (*p != (char)q) return ps_fail(self->sup, "unterminated literal in a map call");
+                    if (n + 1 >= argcap) return ps_fail(self->sup, "a map argument is too long");
                     arg[n] = *p; n++; p++;
                     continue;
                 }
                 if (*p == '(') depth++;
                 else if (*p == ')') depth--;
-                if (n + 1 >= argcap) return self->sup->fail("a map argument is too long");
+                if (n + 1 >= argcap) return ps_fail(self->sup, "a map argument is too long");
                 arg[n] = *p; n++; p++;
             }
             arg[n] = 0;
@@ -489,7 +489,7 @@ impl MapBuildOps for MapBuild {
                         w++;
                     }
                     if (*w != qq)
-                        return self->sup->fail("unterminated literal in a map call");
+                        return ps_fail(self->sup, "unterminated literal in a map call");
                     w++;
                     continue;
                 }
@@ -550,15 +550,15 @@ impl MapBuildOps for MapBuild {
                 }
             }
             if (!ok) {
-                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                     "map argument '%s' is not allowed", arg + ai));
             }
             if (*p == ',') { p++; continue; }
             if (*p == ')') continue;
-            return self->sup->fail("unterminated map call");
+            return ps_fail(self->sup, "unterminated map call");
         }
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-        if (*p) return self->sup->fail("trailing text after the map call");
+        if (*p) return ps_fail(self->sup, "trailing text after the map call");
         return 0;
     }
 
@@ -580,12 +580,12 @@ impl MapBuildOps for MapBuild {
         while (s[i]) {
             if (s[i] == '"' || s[i] == '\'') {
                 q = (unsigned char)s[i];
-                if (n + 2 >= TEXT_LIMIT) return self->sup->fail("the bound call is too long");
+                if (n + 2 >= TEXT_LIMIT) return ps_fail(self->sup, "the bound call is too long");
                 o[n] = s[i];
                 n++;
                 i++;
                 while (s[i]) {
-                    if (n + 2 >= TEXT_LIMIT) return self->sup->fail("the bound call is too long");
+                    if (n + 2 >= TEXT_LIMIT) return ps_fail(self->sup, "the bound call is too long");
                     o[n] = s[i];
                     n++;
                     if (s[i] == '\\' && s[i + 1]) {
@@ -601,7 +601,7 @@ impl MapBuildOps for MapBuild {
                 continue;
             }
             if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z') || s[i] == '_')) {
-                if (n + 2 >= TEXT_LIMIT) return self->sup->fail("the bound call is too long");
+                if (n + 2 >= TEXT_LIMIT) return ps_fail(self->sup, "the bound call is too long");
                 o[n] = s[i];
                 n++;
                 o[n] = 0;
@@ -626,13 +626,13 @@ impl MapBuildOps for MapBuild {
                 if (cn) {
                     l = strlen(cn);
                     if ((size_t)n + l + 1 >= (size_t)TEXT_LIMIT)
-                        return self->sup->fail("the bound call is too long");
+                        return ps_fail(self->sup, "the bound call is too long");
                     memcpy(o + n, cn, l);
                     n += (int)l;
                 } else {
                     l = (size_t)(s + i - start);
                     if ((size_t)n + l + 1 >= (size_t)TEXT_LIMIT)
-                        return self->sup->fail("the bound call is too long");
+                        return ps_fail(self->sup, "the bound call is too long");
                     memcpy(o + n, start, l);
                     n += (int)l;
                 }
@@ -640,7 +640,7 @@ impl MapBuildOps for MapBuild {
             }
         }
         *out = runtime::text::ct_intern(o);
-        if (!*out) return self->sup->fail("out of memory");
+        if (!*out) return ps_fail(self->sup, "out of memory");
         return 0;
     }
 
@@ -665,47 +665,47 @@ impl MapBuildOps for MapBuild {
 
         (void)srcpos.line;
         (void)srcpos.col;
-        self->sup->lex_next();                       /* consume `binding` */
+        ps_lex_next(self->sup);                       /* consume `binding` */
         if (!*self->unit_is_map)
-            return self->sup->fail("a map binding is only allowed in a .m.ct unit");
+            return ps_fail(self->sup, "a map binding is only allowed in a .m.ct unit");
         if (frontend::lex::lex_tok(self->lex) == T_EOF
             || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
-            return self->sup->fail("expected a source type after 'binding'");
+            return ps_fail(self->sup, "expected a source type after 'binding'");
         if (self->ex->slices.type_parse->parse_type_text(&src) != 0) return -1;
         if (!src[0] || !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
-            return self->sup->fail("expected '->' after a map binding's source type");
-        self->sup->lex_next();
+            return ps_fail(self->sup, "expected '->' after a map binding's source type");
+        ps_lex_next(self->sup);
         if (frontend::lex::lex_tok(self->lex) == T_EOF
             || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
-            return self->sup->fail("expected a target type after '->'");
+            return ps_fail(self->sup, "expected a target type after '->'");
         if (self->ex->slices.type_parse->parse_type_text(&dst) != 0) return -1;
-        if (!dst[0]) return self->sup->fail("expected a target type after '->'");
-        if (self->sup->expect("{") != 0) return -1;
+        if (!dst[0]) return ps_fail(self->sup, "expected a target type after '->'");
+        if (ps_expect(self->sup, "{") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "from")))
-            return self->sup->fail("expected 'from' in a map binding");
-        self->sup->lex_next();
-        if (self->sup->expect("(") != 0) return -1;
+            return ps_fail(self->sup, "expected 'from' in a map binding");
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, "(") != 0) return -1;
         if (frontend::lex::lex_tok(self->lex) != T_ID)
-            return self->sup->fail("expected a binding parameter name");
+            return ps_fail(self->sup, "expected a binding parameter name");
         param = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                              frontend::lex::lex_tokstr_len(self->lex));
-        if (!param) return self->sup->fail("out of memory");
-        self->sup->lex_next();
-        if (self->sup->expect(")") != 0) return -1;
+        if (!param) return ps_fail(self->sup, "out of memory");
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, ")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
-            return self->sup->fail("expected '->' in a map binding");
+            return ps_fail(self->sup, "expected '->' in a map binding");
         if (mapb_ensure_maps(self, *self->nmaps + 1) != 0) return -1;
         m = &(*self->maps)[*self->nmaps];
         m->trait = runtime::text::ct_intern("");
-        if (!m->trait) return self->sup->fail("out of memory");
+        if (!m->trait) return ps_fail(self->sup, "out of memory");
         m->inst = runtime::text::ct_intern("");
-        if (!m->inst) return self->sup->fail("out of memory");
+        if (!m->inst) return ps_fail(self->sup, "out of memory");
         m->cname = runtime::text::ct_intern("");
-        if (!m->cname) return self->sup->fail("out of memory");
+        if (!m->cname) return ps_fail(self->sup, "out of memory");
         m->prefix = runtime::text::ct_intern("");
-        if (!m->prefix) return self->sup->fail("out of memory");
+        if (!m->prefix) return ps_fail(self->sup, "out of memory");
         m->vtable = runtime::text::ct_intern("");
-        if (!m->vtable) return self->sup->fail("out of memory");
+        if (!m->vtable) return ps_fail(self->sup, "out of memory");
         m->host_type = src;
         m->bind_dst = dst;
         m->ns_host = 0;
@@ -715,8 +715,8 @@ impl MapBuildOps for MapBuild {
         m->is_builtin = 0;
         m->shadowed = 0;
         m->used = 0;
-        m->path = runtime::text::ct_intern(semantics::mem_path(self->sup->mem));
-        if (!m->path) return self->sup->fail("out of memory");
+        m->path = runtime::text::ct_intern(semantics::mem_path(ps_mem(self->sup)));
+        if (!m->path) return ps_fail(self->sup, "out of memory");
         m->line = srcpos.line;
         m->unit = unit;
         if (mapb_ensure_binds(self, m, 1) != 0) return -1;
@@ -724,7 +724,7 @@ impl MapBuildOps for MapBuild {
         b = &m->b[0];
         if (mapb_ensure_params(self, b, 1) != 0) return -1;
         b->method = runtime::text::ct_intern("from");
-        if (!b->method) return self->sup->fail("out of memory");
+        if (!b->method) return ps_fail(self->sup, "out of memory");
         b->params[0] = param;
         b->nparams = 1;
         b->ti = -1;
@@ -734,20 +734,20 @@ impl MapBuildOps for MapBuild {
         b->variadic = 0;
         b->shadowed = 0;
         b->wrapper = runtime::text::ct_intern("");
-        if (!b->wrapper) return self->sup->fail("out of memory");
+        if (!b->wrapper) return ps_fail(self->sup, "out of memory");
         b->line = srcpos.line;
         /* capture the recipe verbatim, exactly like the static `map trait`
            path: it is validated as one call, then expanded at the use site */
         callbuf = mapb_capture(self, &i);
-        if (!callbuf) return self->sup->fail("unterminated map binding recipe");
+        if (!callbuf) return ps_fail(self->sup, "unterminated map binding recipe");
         frontend::lex::lex_set_pos(self->lex, i);
-        self->sup->lex_next();
-        if (self->sup->expect(";") != 0) return -1;
-        if (self->sup->expect("}") != 0) return -1;
+        ps_lex_next(self->sup);
+        if (ps_expect(self->sup, ";") != 0) return -1;
+        if (ps_expect(self->sup, "}") != 0) return -1;
         b->call = callbuf;
         if (check_static_call(self, m, b) != 0) return -1;
         b->call = runtime::text::ct_intern(callbuf);
-        if (!b->call) return self->sup->fail("out of memory");
+        if (!b->call) return ps_fail(self->sup, "out of memory");
         for (k = 0; k < *self->nmaps; k++) {
             if (!(*self->maps)[k].is_binding) continue;
             if ((*self->maps)[k].unit != unit) continue;
@@ -757,7 +757,7 @@ impl MapBuildOps for MapBuild {
                 tool::sh::ct_scratch_fmt(
                      "duplicate map binding for '%s' -> '%s' (first at %s:%d)",
                      src, dst, (*self->maps)[k].path, (*self->maps)[k].line),
-                semantics::mem_path(self->sup->mem));
+                semantics::mem_path(ps_mem(self->sup)));
         }
         (*self->nmaps)++;
         return NO_NODE;
@@ -788,24 +788,24 @@ impl MapBuildOps for MapBuild {
 
         line = frontend::lex::lex_tokline(self->lex);
         col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        self->sup->lex_next();                       /* consume `map` */
+        ps_lex_next(self->sup);                       /* consume `map` */
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "binding"))
             return self->parse_binding(runtime::text::pos_new(line, col), unit);
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "trait")))
-            return self->sup->fail("expected 'trait' or 'binding'");
-        self->sup->lex_next();
-        if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a trait name");
+            return ps_fail(self->sup, "expected 'trait' or 'binding'");
+        ps_lex_next(self->sup);
+        if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a trait name");
         {
             const char *rtrait_t;
             tname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                                  frontend::lex::lex_tokstr_len(self->lex));
-            if (!tname) return self->sup->fail("out of memory");
+            if (!tname) return ps_fail(self->sup, "out of memory");
             rtrait_t = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }
         ti = frontend::sym::sym_adt_find_trait(self->sym, rtrait);
-        if (ti < 0) return self->sup->fail("map of an unknown trait");
+        if (ti < 0) return ps_fail(self->sup, "map of an unknown trait");
         is_static = *self->unit_is_map;
         type_host = 0;
         host_type = "";
@@ -815,27 +815,27 @@ impl MapBuildOps for MapBuild {
         icn = "";
         hostpath = "";
         hostcn = "";
-        self->sup->lex_next();
+        ps_lex_next(self->sup);
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "for")))
-            return self->sup->fail("expected 'for'");
-        self->sup->lex_next();
+            return ps_fail(self->sup, "expected 'for'");
+        ps_lex_next(self->sup);
         ns_host = 0;
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "instance")) {
             if (is_static)
-                return self->sup->fail("a .m.ct unit cannot bind a trait to an instance");
-            self->sup->lex_next();
-            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected an instance name");
+                return ps_fail(self->sup, "a .m.ct unit cannot bind a trait to an instance");
+            ps_lex_next(self->sup);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected an instance name");
             /* 2b.3: the instance may be spelled namespace-qualified (`hal::uart1`).
                The declared name is the last segment; the C spelling is the one the
                global was emitted under (mangled by its namespace). */
             for (;;) {
                 inst = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                                     frontend::lex::lex_tokstr_len(self->lex));
-                if (!inst) return self->sup->fail("out of memory");
-                self->sup->lex_next();
+                if (!inst) return ps_fail(self->sup, "out of memory");
+                ps_lex_next(self->sup);
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")) {
-                    self->sup->lex_next();
-                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name after '::'");
+                    ps_lex_next(self->sup);
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a name after '::'");
                     continue;
                 }
                 break;
@@ -845,7 +845,7 @@ impl MapBuildOps for MapBuild {
                 /* Nothing is synthesised: a typo would become a silent host. A
                    `void *name;` placeholder is the documented workaround, and a
                    namespace host (SH-20) is the object-free form. */
-                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                          "map instance '%s' is not declared (use 'void *%s;' as its host)",
                          inst, inst));
             }
@@ -856,29 +856,29 @@ impl MapBuildOps for MapBuild {
             /* SH-20: the host is a namespace, not an object. Nothing is declared,
                so the binding names its symbols after the namespace path and the
                interface value's self is NULL (the wrapper never uses it). */
-            self->sup->lex_next();
-            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a namespace name");
+            ps_lex_next(self->sup);
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a namespace name");
             ns_host = 1;
             /* S1a-0 C2p-6: both spellings are built with the pool join, so a
                namespace path longer than the old 160-byte row is kept whole. */
             for (;;) {
                 const char *seg = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                                                frontend::lex::lex_tokstr_len(self->lex));
-                if (!seg) return self->sup->fail("out of memory");
+                if (!seg) return ps_fail(self->sup, "out of memory");
                 if (hostpath[0]) {
                     hostpath = runtime::text::ct_intern_join(hostpath, "::");
-                    if (!hostpath) return self->sup->fail("out of memory");
+                    if (!hostpath) return ps_fail(self->sup, "out of memory");
                     hostcn = runtime::text::ct_intern_join(hostcn, "_");
-                    if (!hostcn) return self->sup->fail("out of memory");
+                    if (!hostcn) return ps_fail(self->sup, "out of memory");
                 }
                 hostpath = runtime::text::ct_intern_join(hostpath, seg);
-                if (!hostpath) return self->sup->fail("out of memory");
+                if (!hostpath) return ps_fail(self->sup, "out of memory");
                 hostcn = runtime::text::ct_intern_join(hostcn, seg);
-                if (!hostcn) return self->sup->fail("out of memory");
-                self->sup->lex_next();
+                if (!hostcn) return ps_fail(self->sup, "out of memory");
+                ps_lex_next(self->sup);
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")) {
-                    self->sup->lex_next();
-                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name after '::'");
+                    ps_lex_next(self->sup);
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a name after '::'");
                     continue;
                 }
                 break;
@@ -888,20 +888,20 @@ impl MapBuildOps for MapBuild {
             if (is_static && strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti].ns, icn) != 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a static trait for a namespace host must be declared in that namespace",
-                    semantics::mem_path(self->sup->mem));
+                    semantics::mem_path(ps_mem(self->sup)));
         } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "type")) {
             /* `map trait T for type <ctype>`: the first binding parameter is the
                receiver, matched against the call site's static type. Only a
                mapping unit may declare one. */
             if (!is_static)
-                return self->sup->fail("a type host is only allowed in a .m.ct unit");
+                return ps_fail(self->sup, "a type host is only allowed in a .m.ct unit");
             type_host = 1;
             is_static = 1;
             ns_host = 0;
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             if (frontend::lex::lex_tok(self->lex) == T_EOF
                 || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
-                return self->sup->fail("expected a type after 'for type'");
+                return ps_fail(self->sup, "expected a type after 'for type'");
             /* The host spelling goes through the same reader as a trait
                signature or a declaration, so a type alias expands and the key
                is computed on the underlying spelling. The pool-text reader
@@ -909,11 +909,11 @@ impl MapBuildOps for MapBuild {
             if (self->ex->slices.type_parse->parse_type_text(&host_type) != 0) return -1;
             if (!host_type[0]
                 || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")))
-                return self->sup->fail("expected a type after 'for type'");
+                return ps_fail(self->sup, "expected a type after 'for type'");
             inst = host_type;
             icn = host_type;
         } else {
-            return self->sup->fail("expected 'instance', 'namespace' or 'type'");
+            return ps_fail(self->sup, "expected 'instance', 'namespace' or 'type'");
         }
         /* Wrappers and the vtable share one prefix. A namespace host whose trait
            already carries that namespace in its C name (`hal::Writer` on `hal`)
@@ -926,11 +926,11 @@ impl MapBuildOps for MapBuild {
             prefix = rtrait;
         } else {
             prefix = runtime::text::ct_internf("%s_%s", icn, rtrait);
-            if (!prefix) return self->sup->fail("map symbol name is too long");
+            if (!prefix) return ps_fail(self->sup, "map symbol name is too long");
         }
         if (!is_static) {
             vt = runtime::text::ct_internf("ct_%s_vtable", prefix);
-            if (!vt) return self->sup->fail("map symbol name is too long");
+            if (!vt) return ps_fail(self->sup, "map symbol name is too long");
         }
         /* One map per prefix, across units: two declarations would emit the same
            wrappers and the same vtable twice. (A static map has no prefix; the
@@ -941,23 +941,23 @@ impl MapBuildOps for MapBuild {
                     tool::sh::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
                          tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),
-                    semantics::mem_path(self->sup->mem));
-                if (self->sup->skip_body() != 0) return -1;
+                    semantics::mem_path(ps_mem(self->sup)));
+                if (ps_skip_body(self->sup) != 0) return -1;
                 return NO_NODE;
             }
-        if (self->sup->expect("{") != 0) return -1;
+        if (ps_expect(self->sup, "{") != 0) return -1;
         if (mapb_ensure_maps(self, *self->nmaps + 1) != 0) return -1;
         m = &(*self->maps)[*self->nmaps];
         m->trait = runtime::text::ct_intern(rtrait);
-        if (!m->trait) return self->sup->fail("out of memory");
+        if (!m->trait) return ps_fail(self->sup, "out of memory");
         m->inst = runtime::text::ct_intern(inst);
-        if (!m->inst) return self->sup->fail("out of memory");
+        if (!m->inst) return ps_fail(self->sup, "out of memory");
         m->cname = runtime::text::ct_intern(icn);
-        if (!m->cname) return self->sup->fail("out of memory");
+        if (!m->cname) return ps_fail(self->sup, "out of memory");
         m->prefix = runtime::text::ct_intern(prefix);
-        if (!m->prefix) return self->sup->fail("out of memory");
+        if (!m->prefix) return ps_fail(self->sup, "out of memory");
         m->vtable = runtime::text::ct_intern(vt);
-        if (!m->vtable) return self->sup->fail("out of memory");
+        if (!m->vtable) return ps_fail(self->sup, "out of memory");
         m->ns_host = ns_host;
         m->is_static = is_static;
         m->type_host = type_host;
@@ -965,9 +965,9 @@ impl MapBuildOps for MapBuild {
         m->shadowed = 0;
         m->used = 0;
         m->host_type = runtime::text::ct_intern(host_type);
-        if (!m->host_type) return self->sup->fail("out of memory");
-        m->path = runtime::text::ct_intern(semantics::mem_path(self->sup->mem));
-        if (!m->path) return self->sup->fail("out of memory");
+        if (!m->host_type) return ps_fail(self->sup, "out of memory");
+        m->path = runtime::text::ct_intern(semantics::mem_path(ps_mem(self->sup)));
+        if (!m->path) return ps_fail(self->sup, "out of memory");
         m->nb = 0;
         m->line = line;
         m->unit = unit;
@@ -977,19 +977,19 @@ impl MapBuildOps for MapBuild {
             b = &m->b[m->nb];
             b->line = frontend::lex::lex_tokline(self->lex);
             b->shadowed = 0;
-            if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
+            if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a method name");
             b->method = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
                                                       frontend::lex::lex_tokstr_len(self->lex));
-            if (!b->method) return self->sup->fail("out of memory");
+            if (!b->method) return ps_fail(self->sup, "out of memory");
             mi = -1;
             for (k = 0; k < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; k++)
                 if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti].m[k].name, b->method) == 0) { mi = k; break; }
             if (mi < 0) {
-                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                          "'%s' is not a method of trait '%s'", b->method, rtrait));
             }
-            self->sup->lex_next();
-            if (self->sup->expect("(") != 0) return -1;
+            ps_lex_next(self->sup);
+            if (ps_expect(self->sup, "(") != 0) return -1;
             np = 0;
             b->variadic = 0;
             if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
@@ -999,37 +999,37 @@ impl MapBuildOps for MapBuild {
                        actuals the named parameters did not consume */
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
                         b->variadic = 1;
-                        self->sup->lex_next();
+                        ps_lex_next(self->sup);
                         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")))
-                            return self->sup->fail("'...' must be the last binding parameter");
+                            return ps_fail(self->sup, "'...' must be the last binding parameter");
                         break;
                     }
-                    if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a parameter name");
+                    if (frontend::lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a parameter name");
                     if (mapb_ensure_params(self, b, np + 1) != 0) return -1;
                     b->params[np] = runtime::text::ct_intern_len(
                         frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
-                    if (!b->params[np]) return self->sup->fail("out of memory");
+                    if (!b->params[np]) return ps_fail(self->sup, "out of memory");
                     np++;
-                    self->sup->lex_next();
+                    ps_lex_next(self->sup);
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-                        self->sup->lex_next();
+                        ps_lex_next(self->sup);
                         continue;
                     }
                     break;
                 }
             }
-            if (self->sup->expect(")") != 0) return -1;
+            if (ps_expect(self->sup, ")") != 0) return -1;
             b->nparams = np;
             b->recv = type_host ? 1 : 0;
             if (type_host && np == 0)
-                return self->sup->fail("a type host needs at least one binding parameter");
+                return ps_fail(self->sup, "a type host needs at least one binding parameter");
             want = frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].nparams + (type_host ? 1 : 0);
             if (np != want) {
                 if (type_host)
-                    return self->sup->fail(tool::sh::ct_scratch_fmt(
+                    return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                              "a type host binding has %d parameters but method '%s' takes %d",
                              np, b->method, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].nparams));
-                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                              "map binding for '%s' takes %d parameter(s), the trait declares %d",
                              b->method, np, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].nparams));
             }
@@ -1037,17 +1037,17 @@ impl MapBuildOps for MapBuild {
                recipe would drop the extra actuals silently, and a fixed method
                has no slot to receive them */
             if (b->variadic && !frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].variadic)
-                return self->sup->fail("this binding forwards '...' but the trait method is not variadic");
+                return ps_fail(self->sup, "this binding forwards '...' but the trait method is not variadic");
             if (!b->variadic && frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].variadic)
-                return self->sup->fail("a variadic trait method must forward '...' in its binding");
+                return ps_fail(self->sup, "a variadic trait method must forward '...' in its binding");
             if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
-                return self->sup->fail("expected '->'");
+                return ps_fail(self->sup, "expected '->'");
             /* Capture the RHS verbatim from self->lex->pos: no lex_next has run since the
                '->' token, so self->lex->pos sits just past it (the parse_init_raw trick). */
             callbuf = mapb_capture(self, &i);
-            if (!callbuf) return self->sup->fail("unterminated map call");
+            if (!callbuf) return ps_fail(self->sup, "unterminated map call");
             frontend::lex::lex_set_pos(self->lex, i);
-            self->sup->lex_next();
+            ps_lex_next(self->sup);
             /* `-> f` with a bare name binds the C function itself: no wrapper is
                generated, so the target's first parameter must already be
                `void *` (the slot type). Its prototype may come from an
@@ -1069,7 +1069,7 @@ impl MapBuildOps for MapBuild {
                 /* A direct binding hands the host pointer to the target as `self`,
                    and a namespace host has none (SH-20). */
                 if (b->direct && m->ns_host)
-                    return self->sup->fail("a namespace host has no self: bind with a wrapper call");
+                    return ps_fail(self->sup, "a namespace host has no self: bind with a wrapper call");
                 if (!b->direct && self->check_call((char *)b, inst) != 0) return -1;
                 if (!b->direct) {
                     if (self->rewrite_globals(callbuf, &b->call) != 0) return -1;
@@ -1079,32 +1079,32 @@ impl MapBuildOps for MapBuild {
                paths intern the captured recipe itself */
             if (is_static || b->direct) {
                 b->call = runtime::text::ct_intern(callbuf);
-                if (!b->call) return self->sup->fail("out of memory");
+                if (!b->call) return ps_fail(self->sup, "out of memory");
             }
-            if (self->sup->expect(";") != 0) return -1;
+            if (ps_expect(self->sup, ";") != 0) return -1;
             /* `wrapper` and `method` are sibling arrays of the same struct, so
                GCC's -Wrestrict cannot prove they miss each other; build the
                name aside and copy it in. A static map has no wrapper. */
             if (is_static) {
                 b->wrapper = runtime::text::ct_intern("");
-                if (!b->wrapper) return self->sup->fail("out of memory");
+                if (!b->wrapper) return ps_fail(self->sup, "out of memory");
             } else {
                 wname = tool::sh::ct_scratch_fmt("ct_%s_%s", m->prefix, b->method);
                 b->wrapper = runtime::text::ct_intern(wname);
-                if (!b->wrapper) return self->sup->fail("out of memory");
+                if (!b->wrapper) return ps_fail(self->sup, "out of memory");
             }
             b->ti = ti;
             b->mi = mi;
             m->nb++;
         }
-        if (self->sup->expect("}") != 0) return -1;
+        if (ps_expect(self->sup, "}") != 0) return -1;
         /* A map must bind every trait method exactly once: an unbound slot stays
            a null pointer (calling it crashes at run time), and a duplicate
            binding would emit the wrapper function twice (a C redefinition). */
         for (i = 0; i < m->nb; i++) {
             for (j = i + 1; j < m->nb; j++)
                 if (strcmp(m->b[i].method, m->b[j].method) == 0) {
-                    return self->sup->fail(tool::sh::ct_scratch_fmt(
+                    return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                              "duplicate binding for method '%s'", m->b[i].method));
                 }
         }
@@ -1116,7 +1116,7 @@ impl MapBuildOps for MapBuild {
                     break;
                 }
             if (!bound) {
-                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                return ps_fail(self->sup, tool::sh::ct_scratch_fmt(
                          "trait method '%s' is not bound by the map",
                          frontend::sym::sym_adt_of(self->sym)->traits[ti].m[k].name));
             }

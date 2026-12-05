@@ -293,10 +293,10 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Command;
 struct tool_driver_Driver;
 struct frontend_parse_CallSite {
-    char io_names[2048][64];
-    int io_owner[2048];
-    int io_known[2048];
-    int io_line[2048];
+    char io_names[4096][64];
+    int io_owner[4096];
+    int io_known[4096];
+    int io_line[4096];
     int nio;
     int call_line;
     int call_col;

@@ -198,7 +198,7 @@ static int ci_is_private(struct Expr *self, int m, int inode)
     if ((*runtime::arena::arena_node(self->arena, m)).d == 1) return 0;
     owner = (*runtime::arena::arena_node(self->arena, inode)).text3;
     if (!owner || !owner[0]) return 1;
-    return strcmp(owner, semantics::mem_path(self->sup->mem)) != 0;
+    return strcmp(owner, semantics::mem_path(ps_mem(self->sup))) != 0;
 }
 
 /* The same-name inherent candidates of `bty`, in declaration order. A generic
@@ -420,11 +420,11 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
                            int idx_node, struct Pos srcpos)
 {
     const char *label, *msg, *cands, *actual;
-    const char *path = semantics::mem_path(self->sup->mem);
+    const char *path = semantics::mem_path(ps_mem(self->sup));
     int zero = 0;
 
     label = self->slices.subscript->custom_index_label_text(bty);
-    if (!label) return self->sup->fail("out of memory");
+    if (!label) return ps_fail(self->sup, "out of memory");
     if (code == CI_PRIVATE) {
         if (writable)
             msg = tool::sh::ct_scratch_fmt(
@@ -454,7 +454,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
     } else if (code == CI_NOMATCH || code == CI_AMBIG) {
         cands = ci_candidates_text(self, bty, name, want,
                                    code == CI_AMBIG, idx_node);
-        if (!cands) return self->sup->fail("out of memory");
+        if (!cands) return ps_fail(self->sup, "out of memory");
         if (code == CI_AMBIG) {
             msg = tool::sh::ct_scratch_fmt(
                 "type '%s' has an ambiguous subscript: candidates are %s",
@@ -639,7 +639,7 @@ impl ExprSubscript for ct_ExprSubscript {
         }
         if (code == CI_OK) {
             const char *suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
-            if (!suf) return self->e->sup->fail("out of memory");
+            if (!suf) return ps_fail(self->e->sup, "out of memory");
             if (call_node >= 0 && call_node < runtime::arena::arena_nnode(self->e->arena))
                 (*runtime::arena::arena_node(self->e->arena, call_node)).suffix = suf;
             return m;
@@ -688,7 +688,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = tool::sh::ct_scratch_fmt(
                     "trait '%s' declares no indexed get; 'o[k]' is not available",
                     label);
-            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->e->sup->mem));
+            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->sup)));
         }
         /* The existing L52-4 arity wording, with the interface as its type. */
         if (nfit == 0) {
@@ -700,17 +700,17 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = tool::sh::ct_scratch_fmt(
                     "type '%s' has no subscript: 'get' must take 1 parameter",
                     label);
-            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->e->sup->mem));
+            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->sup)));
         }
         actual = idx_node >= 0 ? semantics::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = tool::sh::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
                 label);
-            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->e->sup->mem));
+            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->sup)));
         }
         ak = frontend::type::type_key_text(actual);
-        if (!ak) return self->e->sup->fail("out of memory");
+        if (!ak) return ps_fail(self->e->sup, "out of memory");
         for (j = 0; j < frontend::sym::sym_adt_of(self->e->sym)->traits[ti].nm; j++) {
             struct MethodSig *m =
                 &frontend::sym::sym_adt_of(self->e->sym)->traits[ti].m[j];
@@ -719,7 +719,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 continue;
             if (m->nparams != want || !m->has_params()) continue;
             pk = frontend::type::type_key_text(m->type_at(0));
-            if (!pk) return self->e->sup->fail("out of memory");
+            if (!pk) return ps_fail(self->e->sup, "out of memory");
             if (strcmp(pk, ak) != 0) continue;
             match = j;
             nmatch++;
@@ -727,7 +727,7 @@ impl ExprSubscript for ct_ExprSubscript {
         if (nmatch == 0) {
             /* D034-2: list the declared key types of the indexed candidates. */
             if (tool::sh::ct_text_init(&buf, &cap, 64) != 0)
-                return self->e->sup->fail("out of memory");
+                return ps_fail(self->e->sup, "out of memory");
             for (j = 0; j < frontend::sym::sym_adt_of(self->e->sym)->traits[ti].nm; j++) {
                 struct MethodSig *m =
                     &frontend::sym::sym_adt_of(self->e->sym)->traits[ti].m[j];
@@ -745,12 +745,12 @@ impl ExprSubscript for ct_ExprSubscript {
                 const char *cands = runtime::text::ct_intern(buf);
                 tool::sh::ct_text_free(&buf, &cap);
                 buf = 0;
-                if (!cands) return self->e->sup->fail("out of memory");
+                if (!cands) return ps_fail(self->e->sup, "out of memory");
                 msg = tool::sh::ct_scratch_fmt(
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
             }
-            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->e->sup->mem));
+            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->sup)));
         }
         if (nmatch > 1) {
             /* The declaration-side D034-5 check makes this unreachable for a
@@ -758,17 +758,17 @@ impl ExprSubscript for ct_ExprSubscript {
             msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 label, name, frontend::sym::sym_adt_of(self->e->sym)->traits[ti].m[match].type_at(0));
-            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->e->sup->mem));
+            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->sup)));
         }
         if (call_node >= 0 && call_node < runtime::arena::arena_nnode(self->e->arena)) {
             const char *suf = ct_trait_slot_suffix(ti, match);
-            if (!suf) return self->e->sup->fail("out of memory");
+            if (!suf) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, call_node)).suffix = suf;
         }
         return 0;
 oom:
         tool::sh::ct_text_free(&buf, &cap);
-        return self->e->sup->fail("out of memory");
+        return ps_fail(self->e->sup, "out of memory");
     }
 
     /* D-028 §1.4: the write form. 1 = the parsed read sugar `x[k]` becomes the
@@ -782,13 +782,13 @@ oom:
         const char *suf;
         int idx, m, row, inode, code, g, grow = -1, gnode = -1;
 
-        if (e < 0 || e >= runtime::arena::arena_nnode(self->e->arena)) return self->e->sup->fail("a subscript node is missing");
+        if (e < 0 || e >= runtime::arena::arena_nnode(self->e->arena)) return ps_fail(self->e->sup, "a subscript node is missing");
         bty = (*runtime::arena::arena_node(self->e->arena, e)).text;
         idx = (*runtime::arena::arena_node(self->e->arena, e)).b;
         code = ci_probe(self->e, bty, "set", 2, idx, 1, &m, &row, &inode);
         if (code == CI_OK) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, row, inode);
-            if (!suf) return self->e->sup->fail("out of memory");
+            if (!suf) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, e)).suffix = suf;
             return 1;
         }
@@ -798,7 +798,7 @@ oom:
         if (g == CI_OK && (*runtime::arena::arena_node(self->e->arena, m)).text[0]
             && strchr((*runtime::arena::arena_node(self->e->arena, m)).text, '*')) {
             suf = self->e->slices.subscript->custom_index_suffix(bty, m, grow, gnode);
-            if (!suf) return self->e->sup->fail("out of memory");
+            if (!suf) return ps_fail(self->e->sup, "out of memory");
             (*runtime::arena::arena_node(self->e->arena, e)).suffix = suf;
             return 2;
         }
@@ -867,7 +867,7 @@ fail:
         for (i = 1; i < (int)n - 1; i++)
             if (lit[i] == '"' || lit[i] == '\\') return 0;
         fname = runtime::text::ct_intern_len(lit + 1, (int)n - 2);
-        if (!fname) return self->e->sup->fail("out of memory");
+        if (!fname) return ps_fail(self->e->sup, "out of memory");
         if (!fname[0]) return 0;
         if (!ckf_receiver_ok(self->e, recv)) return 0;
         base = bty;
@@ -881,7 +881,7 @@ fail:
            any other by-value use of the opaque type, not an `cc` incomplete
            type. A complete-layout type and a plain forward declaration fall
            through unchanged (the latter keeps the L52-1 wording below). */
-        if (self->e->sup->opaque_value_check(bty, srcpos) != 0) return -1;
+        if (ps_opaque_value_check(self->e->sup, bty, srcpos) != 0) return -1;
         si = frontend::sym::sym_adt_find_struct(self->e->sym, base);
         if (si < 0) return 0;
         /* A forward declaration has no field rows yet; leave it to the
@@ -901,16 +901,16 @@ fail:
         if (fi >= 0) {
             if (code == CI_OK || code == CI_AMBIG) {
                 label = self->e->slices.subscript->custom_index_label_text(bty);
-                if (!label) return self->e->sup->fail("out of memory");
+                if (!label) return ps_fail(self->e->sup, "out of memory");
                 actual = semantics::chk_type_text(idx, &zero);
                 if (!actual || !actual[0]) actual = "char *";
                 msg = tool::sh::ct_scratch_fmt(
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",
                     label, fname, actual, fname);
                 return tool::diag::ct_sem_error(srcpos, msg,
-                                                semantics::mem_path(self->e->sup->mem));
+                                                semantics::mem_path(ps_mem(self->e->sup)));
             }
-            m = self->e->sup->new_node(N_MEMBER);
+            m = ps_new_node(self->e->sup, N_MEMBER);
             if (m < 0) return -1;
             (*runtime::arena::arena_node(self->e->arena, m)).a = recv;
             (*runtime::arena::arena_node(self->e->arena, m)).text2 = fname;
@@ -923,10 +923,10 @@ fail:
            with no `get` at all turns the miss into an unknown-field error. */
         if (code != CI_NONAME) return 0;
         label = self->e->slices.subscript->custom_index_label_text(bty);
-        if (!label) return self->e->sup->fail("out of memory");
+        if (!label) return ps_fail(self->e->sup, "out of memory");
         if (frontend::sym::sym_adt_struct_at(self->e->sym, si)->nfields > 0) {
             const char *cands = ckf_candidates_text(self->e, si);
-            if (!cands) return self->e->sup->fail("out of memory");
+            if (!cands) return ps_fail(self->e->sup, "out of memory");
             msg = tool::sh::ct_scratch_fmt(
                 "type '%s' has no field '%s': candidates are %s",
                 label, fname, cands);
@@ -934,7 +934,7 @@ fail:
             msg = tool::sh::ct_scratch_fmt(
                 "type '%s' has no field '%s'", label, fname);
         }
-        return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->e->sup->mem));
+        return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->sup)));
     }
 
 }
