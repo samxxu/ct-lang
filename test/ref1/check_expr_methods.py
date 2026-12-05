@@ -34,6 +34,7 @@ FAMILIES = [
     ("ct_ExprInstantiate", ["ExprInstantiate"]),
     ("ct_ExprCallCheck", ["ExprCallCheck", "ExprRecvMut", "ExprBinding"]),
     ("ct_ExprClosure", ["ExprClosure"]),
+    ("ct_ExprSubscript", ["ExprSubscript"]),
 ]
 CHECK_EXPR_CAP = False
 
