@@ -407,6 +407,7 @@ struct frontend_parse_ct_StmtControl {
     int ngotos;
     struct frontend_parse_LabelRow * gotos;
     int gotocap;
+    const struct frontend_parse_StmtControl_vtbl *__frontend_parse_stmtcontrol_vptr;
 };
 struct frontend_parse_ct_StmtSwitch {
     struct frontend_parse_Stmt * e;
@@ -476,7 +477,6 @@ struct frontend_parse_Stmt {
     const struct frontend_parse_StmtMatch_vtbl *__frontend_parse_stmtmatch_vptr;
     const struct frontend_parse_StmtLoop_vtbl *__frontend_parse_stmtloop_vptr;
     const struct frontend_parse_StmtSwitch_vtbl *__frontend_parse_stmtswitch_vptr;
-    const struct frontend_parse_StmtControl_vtbl *__frontend_parse_stmtcontrol_vptr;
 };
 
 #endif

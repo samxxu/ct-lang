@@ -575,7 +575,7 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     self->mem->leak_active = 1;
     self->mem->leak_frame = self->sym->nscope + 1;
     self->mem->leak_impl = 1;
-    self->st->func_begin();
+    self->st->slices.control->func_begin();
     body = self->st->parse_block();
     self->mem->leak_active = 0;
     self->mem->leak_frame = -1;
@@ -586,7 +586,7 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     if (body < 0) return -1;
     if (self->out_check_body(body, self->sym->traits[ti].m[mi].pnode,
                              self->sym->traits[ti].m[mi].line) != 0) return -1;
-    if (self->st->func_end() != 0) return -1;
+    if (self->st->slices.control->func_end() != 0) return -1;
     self->sym->traits[ti].m[mi].body = body;
     return 0;
 }
@@ -2630,7 +2630,7 @@ impl ParseOps for Parser {
         self->mem->leak_frame = self->sym->nscope + 1;
         self->mem->leak_impl = 0;
         self->mem->ret_owned = 0;
-        self->st->func_begin();
+        self->st->slices.control->func_begin();
         /* Phase 26: a generic call inside the template body has no instance
            yet, so the body may not contain one (L26-5). The expression layer
            reads this flag at the `<type>` call form. */
@@ -2670,7 +2670,7 @@ impl ParseOps for Parser {
         }
         /* labels are function-scoped: the goto table is judged once the whole
            body has been seen (a label may follow its `goto`) */
-        if (self->st->func_end() != 0) {
+        if (self->st->slices.control->func_end() != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -2727,7 +2727,7 @@ impl ParseOps for Parser {
             self->sup->pop_scope();
             return -1;
         }
-        if (self->st->missing_return_check(b, ret, func_line) != 0) {
+        if (self->st->slices.control->missing_return_check(b, ret, func_line) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -5160,7 +5160,7 @@ impl ParseOps for Parser {
             self->mem->leak_active = 1;
             self->mem->leak_frame = self->sym->nscope + 1;
             self->mem->leak_impl = 1;
-            self->st->func_begin();
+            self->st->slices.control->func_begin();
             body = self->st->parse_block();
             self->mem->leak_active = 0;
             self->mem->leak_frame = -1;
@@ -5177,7 +5177,7 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (self->st->func_end() != 0) {
+            if (self->st->slices.control->func_end() != 0) {
                 self->sup->pop_scope();
                 return -1;
             }
@@ -5394,7 +5394,7 @@ impl ParseOps for Parser {
             self->mem->leak_active = 1;
             self->mem->leak_frame = self->sym->nscope + 1;
             self->mem->leak_impl = 1;
-            self->st->func_begin();
+            self->st->slices.control->func_begin();
             body = self->st->parse_block();
             self->mem->leak_active = 0;
             self->mem->leak_frame = -1;
@@ -5411,7 +5411,7 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (self->st->func_end() != 0) {
+            if (self->st->slices.control->func_end() != 0) {
                 self->sup->pop_scope();
                 return -1;
             }
@@ -5883,7 +5883,7 @@ impl ParseOps for Parser {
             self->mem->leak_active = 1;
             self->mem->leak_frame = self->sym->nscope + 1;
             self->mem->leak_impl = 1;
-            self->st->func_begin();
+            self->st->slices.control->func_begin();
             body = self->st->parse_block();
             self->mem->leak_active = 0;
             self->mem->leak_frame = -1;
@@ -5900,7 +5900,7 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (self->st->func_end() != 0) {
+            if (self->st->slices.control->func_end() != 0) {
                 self->sup->pop_scope();
                 return -1;
             }

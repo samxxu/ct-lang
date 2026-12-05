@@ -115,119 +115,6 @@ pub struct StmtControl {
 }
 
 
-impl StmtControl for Stmt {
-    int stmt_terminates(int n)
-    {
-        int k, m;
-
-        if (n < 0) return 0;
-        k = (*runtime::arena::arena_node(self->arena, n)).kind;
-        if (k == N_RET || k == N_BREAK || k == N_CONT) return 1;
-        if (k == N_BLOCK) {
-            m = (*runtime::arena::arena_node(self->arena, n)).a;
-            if (m < 0) return 0;
-            while ((*runtime::arena::arena_node(self->arena, m)).next >= 0) m = (*runtime::arena::arena_node(self->arena, m)).next;
-            return self->stmt_terminates(m);
-        }
-        if (k == N_IF) {
-            int e = (*runtime::arena::arena_node(self->arena, n)).c;
-            if (e < 0) return 0;
-            return self->stmt_terminates((*runtime::arena::arena_node(self->arena, n)).b)
-                && self->stmt_terminates(e);
-        }
-        return 0;
-    }
-
-    int body_has_jump(int n)
-    {
-        if (n < 0) return 0;
-        {
-            int k = (*runtime::arena::arena_node(self->arena, n)).kind;
-            if (k == N_RET || k == N_WHILE || k == N_FOR || k == N_DOWHILE)
-                return 1;
-        }
-        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).a)) return 1;
-        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).b)) return 1;
-        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).c)) return 1;
-        if (self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).d)) return 1;
-        return self->body_has_jump((*runtime::arena::arena_node(self->arena, n)).next);
-    }
-
-    int missing_return_check(int body, const char *ret, int line)
-    {
-        if (!self->ex->check_mode || *self->ex->check_mode != 2) return 0;
-        if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
-        if (self->body_has_jump(body)) return 0;
-        return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
-            "non-void function may not return a value", self->mem->path);
-    }
-
-    int func_begin(void)
-    {
-        (void)self;
-        self->slices.control->nlabels = 0;
-        self->slices.control->ngotos = 0;
-        self->slices.control->f_string_local = 0;
-        self->nbreak = 0;
-        self->ncont = 0;
-        self->slices.uninit->u_reset();
-        self->slices.uninit->ndel = 0;
-        self->slices.defer->ndefer_blocks = 0;
-        self->slices.defer->ndefer_next_id = 0;
-        self->slices.defer->in_defer = 0;
-        self->slices.defer->in_errdefer = 0;
-        return 0;
-    }
-
-    int func_end(void)
-    {
-        int i, j, k, gd, ld;
-        (void)self;
-
-        /* SH-102: a `goto` cannot be released correctly across a scope that
-           owns a `String` / `U16String` local, so it is a hard error rather
-           than a silent leak or a release of an uninitialised handle. */
-        if (self->slices.control->f_string_local && self->slices.control->ngotos > 0)
-            return self->sup->fail_at(self->slices.control->gotos[0].line,
-                "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
-        for (i = 0; i < self->slices.control->ngotos; i++) {
-            int li = self->label_find(self->slices.control->gotos[i].name);
-            if (li < 0)
-                return self->sup->fail_at(self->slices.control->gotos[i].line,
-                    tool::sh::ct_scratch_fmt("label '%s' is not defined",
-                                             self->slices.control->gotos[i].name));
-            /* Only a path element below the label/goto LCA is a block boundary
-               the jump actually crosses. A defer on an ancestor common to both
-               sides is not crossed. */
-            gd = self->slices.control->gotos[i].depth;
-            ld = self->slices.control->labels[li].depth;
-            k = 0;
-            while (k < gd && k < ld
-                   && self->slices.control->gotos[i].path[k] == self->slices.control->labels[li].path[k]) k++;
-            for (j = k; j < gd; j++)
-                if (self->slices.control->gotos[i].has[j]) {
-                    int b, has_err = 0;
-                    for (b = 0; b < 256; b++)
-                        if (self->slices.defer->defer_ids[b] == self->slices.control->gotos[i].path[j])
-                            has_err = self->slices.defer->defer_block_err[b];
-                    return self->sup->fail_at(self->slices.control->gotos[i].line,
-                        has_err ? "a goto cannot cross a block with errdefer"
-                                : "a goto cannot cross a block with defer");
-                }
-            for (j = k; j < ld; j++)
-                if (self->slices.control->labels[li].has[j]) {
-                    int b, has_err = 0;
-                    for (b = 0; b < 256; b++)
-                        if (self->slices.defer->defer_ids[b] == self->slices.control->labels[li].path[j])
-                            has_err = self->slices.defer->defer_block_err[b];
-                    return self->sup->fail_at(self->slices.control->gotos[i].line,
-                        has_err ? "a goto cannot cross a block with errdefer"
-                                : "a goto cannot cross a block with defer");
-                }
-        }
-        return 0;
-    }
-}
 
 /* R3-3: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
@@ -239,3 +126,118 @@ struct ct_StmtControl *stmt_control_host(void)
 {
     return &g_stmt_control;
 }
+
+impl StmtControl for ct_StmtControl {
+    int stmt_terminates(int n)
+    {
+        int k, m;
+
+        if (n < 0) return 0;
+        k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
+        if (k == N_RET || k == N_BREAK || k == N_CONT) return 1;
+        if (k == N_BLOCK) {
+            m = (*runtime::arena::arena_node(self->e->arena, n)).a;
+            if (m < 0) return 0;
+            while ((*runtime::arena::arena_node(self->e->arena, m)).next >= 0) m = (*runtime::arena::arena_node(self->e->arena, m)).next;
+            return self->e->slices.control->stmt_terminates(m);
+        }
+        if (k == N_IF) {
+            int e = (*runtime::arena::arena_node(self->e->arena, n)).c;
+            if (e < 0) return 0;
+            return self->e->slices.control->stmt_terminates((*runtime::arena::arena_node(self->e->arena, n)).b)
+                && self->e->slices.control->stmt_terminates(e);
+        }
+        return 0;
+    }
+
+    int body_has_jump(int n)
+    {
+        if (n < 0) return 0;
+        {
+            int k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
+            if (k == N_RET || k == N_WHILE || k == N_FOR || k == N_DOWHILE)
+                return 1;
+        }
+        if (self->e->slices.control->body_has_jump((*runtime::arena::arena_node(self->e->arena, n)).a)) return 1;
+        if (self->e->slices.control->body_has_jump((*runtime::arena::arena_node(self->e->arena, n)).b)) return 1;
+        if (self->e->slices.control->body_has_jump((*runtime::arena::arena_node(self->e->arena, n)).c)) return 1;
+        if (self->e->slices.control->body_has_jump((*runtime::arena::arena_node(self->e->arena, n)).d)) return 1;
+        return self->e->slices.control->body_has_jump((*runtime::arena::arena_node(self->e->arena, n)).next);
+    }
+
+    int missing_return_check(int body, const char *ret, int line)
+    {
+        if (!self->e->ex->check_mode || *self->e->ex->check_mode != 2) return 0;
+        if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
+        if (self->e->slices.control->body_has_jump(body)) return 0;
+        return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
+            "non-void function may not return a value", self->e->mem->path);
+    }
+
+    int func_begin(void)
+    {
+        (void)self->e;
+        self->e->slices.control->nlabels = 0;
+        self->e->slices.control->ngotos = 0;
+        self->e->slices.control->f_string_local = 0;
+        self->e->nbreak = 0;
+        self->e->ncont = 0;
+        self->e->slices.uninit->u_reset();
+        self->e->slices.uninit->ndel = 0;
+        self->e->slices.defer->ndefer_blocks = 0;
+        self->e->slices.defer->ndefer_next_id = 0;
+        self->e->slices.defer->in_defer = 0;
+        self->e->slices.defer->in_errdefer = 0;
+        return 0;
+    }
+
+    int func_end(void)
+    {
+        int i, j, k, gd, ld;
+        (void)self->e;
+
+        /* SH-102: a `goto` cannot be released correctly across a scope that
+           owns a `String` / `U16String` local, so it is a hard error rather
+           than a silent leak or a release of an uninitialised handle. */
+        if (self->e->slices.control->f_string_local && self->e->slices.control->ngotos > 0)
+            return self->e->sup->fail_at(self->e->slices.control->gotos[0].line,
+                "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
+        for (i = 0; i < self->e->slices.control->ngotos; i++) {
+            int li = self->e->label_find(self->e->slices.control->gotos[i].name);
+            if (li < 0)
+                return self->e->sup->fail_at(self->e->slices.control->gotos[i].line,
+                    tool::sh::ct_scratch_fmt("label '%s' is not defined",
+                                             self->e->slices.control->gotos[i].name));
+            /* Only a path element below the label/goto LCA is a block boundary
+               the jump actually crosses. A defer on an ancestor common to both
+               sides is not crossed. */
+            gd = self->e->slices.control->gotos[i].depth;
+            ld = self->e->slices.control->labels[li].depth;
+            k = 0;
+            while (k < gd && k < ld
+                   && self->e->slices.control->gotos[i].path[k] == self->e->slices.control->labels[li].path[k]) k++;
+            for (j = k; j < gd; j++)
+                if (self->e->slices.control->gotos[i].has[j]) {
+                    int b, has_err = 0;
+                    for (b = 0; b < 256; b++)
+                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos[i].path[j])
+                            has_err = self->e->slices.defer->defer_block_err[b];
+                    return self->e->sup->fail_at(self->e->slices.control->gotos[i].line,
+                        has_err ? "a goto cannot cross a block with errdefer"
+                                : "a goto cannot cross a block with defer");
+                }
+            for (j = k; j < ld; j++)
+                if (self->e->slices.control->labels[li].has[j]) {
+                    int b, has_err = 0;
+                    for (b = 0; b < 256; b++)
+                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels[li].path[j])
+                            has_err = self->e->slices.defer->defer_block_err[b];
+                    return self->e->sup->fail_at(self->e->slices.control->gotos[i].line,
+                        has_err ? "a goto cannot cross a block with errdefer"
+                                : "a goto cannot cross a block with defer");
+                }
+        }
+        return 0;
+    }
+}
+

@@ -1897,7 +1897,7 @@ impl StmtOps for Stmt {
             if (tail < 0) (*runtime::arena::arena_node(self->arena, blk)).a = s;
             else (*runtime::arena::arena_node(self->arena, tail)).next = s;
             tail = s;
-            prev_jump = self->stmt_terminates(s);
+            prev_jump = self->slices.control->stmt_terminates(s);
         }
         }
         /* Phase 38: a block's defers run (reverse source order) before its

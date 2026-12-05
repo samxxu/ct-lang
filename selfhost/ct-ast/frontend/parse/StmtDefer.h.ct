@@ -402,7 +402,7 @@ impl StmtDeferOps for Stmt {
            them to the return/break/continue node). Printing the normal-exit
            copies again at the closing brace would be unreachable C, so the
            block tail keeps only the metadata copies TIR reads. */
-        terminating = (*tail >= 0 && self->stmt_terminates(*tail));
+        terminating = (*tail >= 0 && self->slices.control->stmt_terminates(*tail));
         n = 0;
         for (k = self->slices.defer->defer_head[i]; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
             if ((*runtime::arena::arena_node(self->arena, k)).aux == 1) continue;

@@ -644,7 +644,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_flush_block(
     if (i < 0)     {
         return 0;
     }
-    terminating = (((*tail) >= 0) && _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, (*tail)));
+    terminating = (((*tail) >= 0) && _self->slices.control->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self->slices.control, (*tail)));
     n = 0;
     for (k = _self->slices.defer->defer_head[i]; k >= 0; k = (*ct_runtime_arena_arena_node(_self->arena, k)).next)     {
         if ((*ct_runtime_arena_arena_node(_self->arena, k)).aux == 1)         {

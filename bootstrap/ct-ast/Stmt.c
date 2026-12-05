@@ -375,8 +375,7 @@ static struct frontend_parse_Stmt frontend_parse_g_stmt = { .__frontend_parse_st
         .__frontend_parse_stmtdeferops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable,
         .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable,
         .__frontend_parse_stmtloop_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable,
-        .__frontend_parse_stmtswitch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable,
-        .__frontend_parse_stmtcontrol_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable };
+        .__frontend_parse_stmtswitch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable };
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1590 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -682,7 +681,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                 (*ct_runtime_arena_arena_node(_self->arena, tail)).next = s;
             }
             tail = s;
-            prev_jump = _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, s);
+            prev_jump = _self->slices.control->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self->slices.control, s);
         }
     }
     if (_self->__frontend_parse_stmtdeferops_vptr->defer_flush_block(_self, blk, (&tail)) != 0)     {

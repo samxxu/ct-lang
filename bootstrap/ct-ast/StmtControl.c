@@ -333,162 +333,162 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable;
+const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_vtable;
 
 struct frontend_parse_ct_StmtControl * ct_frontend_parse_stmt_control_host(void);
-static struct frontend_parse_ct_StmtControl frontend_parse_g_stmt_control;
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:119 */
-static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
-    struct frontend_parse_Stmt *_self = self;
+static struct frontend_parse_ct_StmtControl frontend_parse_g_stmt_control = { .__frontend_parse_stmtcontrol_vptr = &ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_vtable };
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:131 */
+static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
+    struct frontend_parse_ct_StmtControl *_self = self;
     int k;
     int m;
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_runtime_arena_arena_node(_self->arena, n)).kind;
+    k = (*ct_runtime_arena_arena_node(_self->e->arena, n)).kind;
     if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))     {
         return 1;
     }
     if (k == N_BLOCK)     {
-        m = (*ct_runtime_arena_arena_node(_self->arena, n)).a;
+        m = (*ct_runtime_arena_arena_node(_self->e->arena, n)).a;
         if (m < 0)         {
             return 0;
         }
-        while ((*ct_runtime_arena_arena_node(_self->arena, m)).next >= 0)         {
-            m = (*ct_runtime_arena_arena_node(_self->arena, m)).next;
+        while ((*ct_runtime_arena_arena_node(_self->e->arena, m)).next >= 0)         {
+            m = (*ct_runtime_arena_arena_node(_self->e->arena, m)).next;
         }
-        return _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, m);
+        return _self->e->slices.control->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, m);
     }
     if (k == N_IF)     {
-        int e = (*ct_runtime_arena_arena_node(_self->arena, n)).c;
+        int e = (*ct_runtime_arena_arena_node(_self->e->arena, n)).c;
         if (e < 0)         {
             return 0;
         }
-        return (_self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).b) && _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, e));
+        return (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, (*ct_runtime_arena_arena_node(_self->e->arena, n)).b) && _self->e->slices.control->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, e));
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:141 */
-static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
-    struct frontend_parse_Stmt *_self = self;
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:153 */
+static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
+    struct frontend_parse_ct_StmtControl *_self = self;
     if (n < 0)     {
         return 0;
     }
     {
-        int k = (*ct_runtime_arena_arena_node(_self->arena, n)).kind;
+        int k = (*ct_runtime_arena_arena_node(_self->e->arena, n)).kind;
         if (((((k == N_RET) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_DOWHILE)))         {
             return 1;
         }
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a))     {
+    if (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_runtime_arena_arena_node(_self->e->arena, n)).a))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).b))     {
+    if (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_runtime_arena_arena_node(_self->e->arena, n)).b))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).c))     {
+    if (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_runtime_arena_arena_node(_self->e->arena, n)).c))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).d))     {
+    if (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_runtime_arena_arena_node(_self->e->arena, n)).d))     {
         return 1;
     }
-    return _self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).next);
+    return _self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_runtime_arena_arena_node(_self->e->arena, n)).next);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
-static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
-    struct frontend_parse_Stmt *_self = self;
-    if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2)))     {
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:168 */
+static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
+    struct frontend_parse_ct_StmtControl *_self = self;
+    if (((!_self->e->ex->check_mode) || ((*_self->e->ex->check_mode) != 2)))     {
         return 0;
     }
     if (((((!ret) || (!ret[0])) || (strcmp(ret, "void") == 0)) || (body < 0)))     {
         return 0;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, body))     {
+    if (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "non-void function may not return a value", _self->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "non-void function may not return a value", _self->e->mem->path);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */
-static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
-    struct frontend_parse_Stmt *_self = self;
-    (void)(_self);
-    _self->slices.control->nlabels = 0;
-    _self->slices.control->ngotos = 0;
-    _self->slices.control->f_string_local = 0;
-    _self->nbreak = 0;
-    _self->ncont = 0;
-    _self->slices.uninit->__frontend_parse_stmtuninit_vptr->u_reset(_self->slices.uninit);
-    _self->slices.uninit->ndel = 0;
-    _self->slices.defer->ndefer_blocks = 0;
-    _self->slices.defer->ndefer_next_id = 0;
-    _self->slices.defer->in_defer = 0;
-    _self->slices.defer->in_errdefer = 0;
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:177 */
+static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_func_begin(void *self) {
+    struct frontend_parse_ct_StmtControl *_self = self;
+    (void)(_self->e);
+    _self->e->slices.control->nlabels = 0;
+    _self->e->slices.control->ngotos = 0;
+    _self->e->slices.control->f_string_local = 0;
+    _self->e->nbreak = 0;
+    _self->e->ncont = 0;
+    _self->e->slices.uninit->__frontend_parse_stmtuninit_vptr->u_reset(_self->e->slices.uninit);
+    _self->e->slices.uninit->ndel = 0;
+    _self->e->slices.defer->ndefer_blocks = 0;
+    _self->e->slices.defer->ndefer_next_id = 0;
+    _self->e->slices.defer->in_defer = 0;
+    _self->e->slices.defer->in_errdefer = 0;
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:182 */
-static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
-    struct frontend_parse_Stmt *_self = self;
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:194 */
+static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_func_end(void *self) {
+    struct frontend_parse_ct_StmtControl *_self = self;
     int i;
     int j;
     int k;
     int gd;
     int ld;
-    (void)(_self);
-    if ((_self->slices.control->f_string_local && (_self->slices.control->ngotos > 0)))     {
-        return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
+    (void)(_self->e);
+    if ((_self->e->slices.control->f_string_local && (_self->e->slices.control->ngotos > 0)))     {
+        return _self->e->sup->__frontend_parse_supportops_vptr->fail_at(_self->e->sup, _self->e->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
     }
-    for (i = 0; i < _self->slices.control->ngotos; i++)     {
-        int li = _self->__frontend_parse_stmtswitch_vptr->label_find(_self, _self->slices.control->gotos[i].name);
+    for (i = 0; i < _self->e->slices.control->ngotos; i++)     {
+        int li = _self->e->__frontend_parse_stmtswitch_vptr->label_find(_self->e, _self->e->slices.control->gotos[i].name);
         if (li < 0)         {
-            return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[i].line, ct_tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->slices.control->gotos[i].name));
+            return _self->e->sup->__frontend_parse_supportops_vptr->fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, ct_tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->e->slices.control->gotos[i].name));
         }
-        gd = _self->slices.control->gotos[i].depth;
-        ld = _self->slices.control->labels[li].depth;
+        gd = _self->e->slices.control->gotos[i].depth;
+        ld = _self->e->slices.control->labels[li].depth;
         k = 0;
-        while ((((k < gd) && (k < ld)) && (_self->slices.control->gotos[i].path[k] == _self->slices.control->labels[li].path[k])))         {
+        while ((((k < gd) && (k < ld)) && (_self->e->slices.control->gotos[i].path[k] == _self->e->slices.control->labels[li].path[k])))         {
             k++;
         }
         for (j = k; j < gd; j++)         {
-            if (_self->slices.control->gotos[i].has[j])             {
+            if (_self->e->slices.control->gotos[i].has[j])             {
                 int b;
                 int has_err = 0;
                 for (b = 0; b < 256; b++)                 {
-                    if (_self->slices.defer->defer_ids[b] == _self->slices.control->gotos[i].path[j])                     {
-                        has_err = _self->slices.defer->defer_block_err[b];
+                    if (_self->e->slices.defer->defer_ids[b] == _self->e->slices.control->gotos[i].path[j])                     {
+                        has_err = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return _self->e->sup->__frontend_parse_supportops_vptr->fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
         for (j = k; j < ld; j++)         {
-            if (_self->slices.control->labels[li].has[j])             {
+            if (_self->e->slices.control->labels[li].has[j])             {
                 int b;
                 int has_err = 0;
                 for (b = 0; b < 256; b++)                 {
-                    if (_self->slices.defer->defer_ids[b] == _self->slices.control->labels[li].path[j])                     {
-                        has_err = _self->slices.defer->defer_block_err[b];
+                    if (_self->e->slices.defer->defer_ids[b] == _self->e->slices.control->labels[li].path[j])                     {
+                        has_err = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return _self->e->sup->__frontend_parse_supportops_vptr->fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
     }
     return 0;
 }
 
-const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable = {
-    .stmt_terminates = ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates,
-    .body_has_jump = ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump,
-    .missing_return_check = ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check,
-    .func_begin = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin,
-    .func_end = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end
+const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_vtable = {
+    .stmt_terminates = ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_stmt_terminates,
+    .body_has_jump = ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_body_has_jump,
+    .missing_return_check = ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_missing_return_check,
+    .func_begin = ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_func_begin,
+    .func_end = ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_func_end
 };
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:238 */
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:125 */
 struct frontend_parse_ct_StmtControl * ct_frontend_parse_stmt_control_host(void) {
     return (&frontend_parse_g_stmt_control);
 }
