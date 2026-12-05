@@ -80,6 +80,14 @@ BR_FIELDS = [
     "inputs", "ninput", "dirty", "cstate", "corder", "cn",
     "cmd", "cmdcap", "root_u", "rc",
 ]
+
+def stage_defs(fns, name):
+    """A stage definition, as the facade method at W6 or the free function
+    R6-2 moved it to (`module_br_*`, taking the facade explicitly)."""
+    out = list(fns.get(name, []))
+    if not out:
+        out = list(fns.get("module_" + name, []))
+    return out
 # S10: three inline blocks the split exposed were byte-identical copies; each
 # becomes one implementation (a method where it needs `Module` state, a free
 # function where it does not).
@@ -231,24 +239,29 @@ def module_errors(root):
             errs.append("module: build_main is %d lines (cap %d); move the "
                         "stage body into its own br_* method" % (lines, PRIMARY_CAP))
         for name in BR_STAGES:
-            if not re.search(r"\b%s\s*\(" % name, body):
+            if not re.search(r"\b(?:module_)?%s\s*\(" % name, body):
                 errs.append("module: build_main never calls `%s`" % name)
     for name in BR_STAGES:
-        defs = [f for f in fns.get(name, []) if f["kind"] == "method"]
+        defs = stage_defs(fns, name)
         if len(defs) != 1:
-            errs.append("module: %s must have exactly one method definition, "
+            errs.append("module: %s must have exactly one definition, "
                         "found %d" % (name, len(defs)))
     for name, kind in BR_S10:
         defs = [f for f in fns.get(name, []) if f["kind"] == kind]
+        if not defs:
+            # R6-2 moved the stage helpers off the facade: a `module_*` free
+            # function is the same single implementation.
+            defs = [f for f in fns.get("module_" + name, [])
+                    if f["kind"] == "free"]
         if len(defs) != 1:
-            errs.append("module: S10 %s must have exactly one %s definition, "
-                        "found %d" % (name, kind, len(defs)))
-    lib = fns.get("br_lib", [])
+            errs.append("module: S10 %s must have exactly one implementation, "
+                        "found %d" % (name, len(defs)))
+    lib = stage_defs(fns, "br_lib")
     if lib:
         body = lib[0]["body"]
         for name, want in (("br_copy_shim", 1), ("br_ar_objects", 2),
                            ("br_status_code", 1)):
-            got = len(re.findall(r"\b%s\s*\(" % name, body))
+            got = len(re.findall(r"\b(?:module_)?%s\s*\(" % name, body))
             if got < want:
                 errs.append("module: S10 br_lib must call `%s` %d time(s), "
                             "found %d" % (name, want, got))
@@ -258,15 +271,15 @@ def module_errors(root):
         if "sbuf[4096]" in body:
             errs.append("module: S10 br_lib still copies a shim inline; use "
                         "br_copy_shim()")
-    emit = fns.get("br_emit", [])
+    emit = stage_defs(fns, "br_emit")
     if emit:
         body = emit[0]["body"]
-        if not re.search(r"\bbr_copy_shim\s*\(", body):
+        if not re.search(r"\b(?:module_)?br_copy_shim\s*\(", body):
             errs.append("module: S10 br_emit still copies a shim inline; use "
                         "br_copy_shim()")
         if "sbuf[4096]" in body:
             errs.append("module: S10 br_emit still declares the shim buffer")
-    fin = fns.get("br_finish", [])
+    fin = stage_defs(fns, "br_finish")
     if fin and "128 + (" in fin[0]["body"]:
         errs.append("module: S10 br_finish still decodes the child status "
                     "inline; use br_status_code()")

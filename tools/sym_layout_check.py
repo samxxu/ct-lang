@@ -48,6 +48,9 @@ import p85_inventory as inv  # noqa: E402
 
 CT = os.path.join("selfhost", "ct-ast")
 SYMBOLS = os.path.join(CT, "frontend", "sym", "Symbols.h.ct")
+# R6-DOD: the parse-side facade entries live here; their bodies are the one
+# place a `self-><facade>(` call is the delegation under test.
+SUPPORT = os.path.join(CT, "frontend", "parse", "ParseSupport.h.ct")
 
 # (method, entry, return type, parameters, forwarded arguments)
 TYPE = [
@@ -433,6 +436,12 @@ def check_group(root, group, records, external):
             for m in rx.finditer(text):
                 recv = m.group(1)
                 if recv in allow:
+                    continue
+                # R6-DOD: `->sup->method(` became `ps_method(self->sup, ...)`;
+                # the delegate body in ParseSupport.h.ct is the facade now.
+                if (method in FACADE and recv == "self"
+                        and os.path.abspath(path)
+                        == os.path.abspath(os.path.join(root, SUPPORT))):
                     continue
                 if method in AMBIGUOUS and not is_symbol_receiver(recv):
                     continue
