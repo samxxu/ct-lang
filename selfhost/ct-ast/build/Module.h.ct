@@ -313,6 +313,15 @@ static int mod_emit_unit(struct Module *m, int u);
 
 /* Declared here, after the struct, so the parameter spells the mangled type. */
 static int ct_pkg_ns_clash(struct Module *m, char **msg, char **file);
+/* R6-2: the br_options stages (W6 function cap). */
+static int br_opt_switch(struct Module *self, struct BuildRun *r, char **argv);
+static int br_opt_arg(struct Module *self, struct BuildRun *r, int argc, char **argv);
+static int br_opt_one(struct Module *self, struct BuildRun *r, int argc, char **argv);
+/* R6-2: the load_unit stages (W6 function cap). */
+static int mod_lu_register(struct Module *self, const char *path, int *pu, int *p_is_hdr, int *p_is_map);
+static int mod_lu_dep_exports(struct Module *self, int u);
+static int mod_lu_parse(struct Module *self, int u);
+static void mod_lu_shadow_warn(struct Module *self, int u);
 
 /* PH-65 R5: two units with the same base both publishing a shim make the
    `#include "<base>.shim.h"` (and the `-I` set) ambiguous. */
@@ -3115,108 +3124,12 @@ impl ModuleOps for Module {
         char *dep;
         char *mysrc;
         int mysrclen;
-        int u, i, k, d, nrels, rb, is_hdr, is_map, dep_is_map, dup, dn, gn;
+        int u, i, k, d, nrels, rb, is_hdr, is_map, dep_is_map, dup;
         (void)self;
 
         for (u = 0; u < self->program.unit_table.nunits; u++)
             if (strcmp(self->program.unit_table.units[u].path, path) == 0) return u;
-        if (mod_ensure_unit_capacity(self, self->program.unit_table.nunits + 1) != 0) return -1;
-        u = self->program.unit_table.nunits;
-        self->program.unit_table.nunits++;
-        self->program.unit_table.units[u].path = tool::sh::ct_scratch_dup(path);
-        self->program.unit_table.units[u].ndep = 0;
-        self->program.unit_table.units[u].prog = -1;
-        self->program.unit_table.units[u].node_start = 0;
-        self->program.unit_table.units[u].node_end = 0;
-        self->program.unit_table.units[u].has_outconv = 0;
-        self->program.unit_table.units[u].has_argtemp = 0;
-        self->program.unit_table.units[u].has_stmt_expr = 0;
-        self->program.unit_table.units[u].has_anon_typedef = 0;
-        self->program.unit_table.units[u].digest = 0;
-        self->program.unit_table.units[u].ns = runtime::text::ct_intern("");
-        if (!self->program.unit_table.units[u].ns) return self->fail("out of memory");
-        self->program.unit_table.units[u].nsprefix = runtime::text::ct_intern("");
-        if (!self->program.unit_table.units[u].nsprefix) return self->fail("out of memory");
-        {
-            /* S1a-0 C2p-11: the base is a file-name component, but a deep path
-               still reaches this row; give the extractor the formal bound. */
-            char *basebuf = tool::sh::ct_scratch_alloc(1024);
-            if (self->base_name(path, basebuf, 1024, &is_hdr, &is_map) != 0)
-                return -1;
-            self->program.unit_table.units[u].base = runtime::text::ct_intern(basebuf);
-            if (!self->program.unit_table.units[u].base) return self->fail("out of memory");
-        }
-        self->program.unit_table.units[u].is_hdr = is_hdr;
-        self->program.unit_table.units[u].is_map = is_map;
-        /* LANG-11: `<base>.h.ct` and `<base>.ct` would both emit `<base>.c`
-           (the second silently overwrote the first). Refuse with both paths. */
-        if (!is_map) {
-            for (k = 0; k < u; k++) {
-                if (self->program.unit_table.units[k].is_map) continue;
-                /* Two shim headers with one base keep the PH-65 ambiguity
-                   diagnostic (they publish a header, not a `.c` collision). */
-                if (self->program.unit_table.units[k].is_hdr && is_hdr) continue;
-                if (strcmp(self->program.unit_table.units[k].base, self->program.unit_table.units[u].base) == 0) {
-                    const char *p1 = strrchr(self->program.unit_table.units[k].path, '/');
-                    const char *p2 = strrchr(path, '/');
-                    if (p1) p1++; else p1 = self->program.unit_table.units[k].path;
-                    if (p2) p2++; else p2 = path;
-                    self->fail(tool::sh::ct_scratch_fmt(
-                        "units '%s' and '%s' both emit '%s.c'; rename one",
-                        p1, p2, self->program.unit_table.units[u].base));
-                    return -1;
-                }
-            }
-        }
-        self->p->unit_is_map = is_map;
-        self->p->state.c_strict = (!is_map && self->c_boundary_for(path)) ? 1 : 0;
-        self->p->state.c_base = self->program.unit_table.units[u].base;
-        /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
-           an include root for the consumer, `<base>.shim.c` joins the program.
-           Header-only shims are the normal case; a source without its header
-           cannot declare anything for a recipe, so it is rejected by name. */
-        self->program.unit_table.units[u].has_shim = 0;
-        self->program.unit_table.units[u].shim_dir = (char *)0;
-        self->program.unit_table.units[u].shim_h = (char *)0;
-        self->program.unit_table.units[u].shim_c = (char *)0;
-        if (is_map || is_hdr) {
-            char *dir;
-            char *h;
-            char *c;
-            char *msg;
-            struct stat st;
-            /* The diagnostic names the file the user has to add, so it holds a
-               path; `sem_error` prints the message directly (no 160-byte cap). */
-            if (self->path_dir(path, &dir) != 0) return -1;
-            h = tool::sh::ct_scratch_fmt("%s/%s.shim.h", dir, self->program.unit_table.units[u].base);
-            c = tool::sh::ct_scratch_fmt("%s/%s.shim.c", dir, self->program.unit_table.units[u].base);
-            if (stat(h, &st) == 0) {
-                if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
-                    msg = tool::sh::ct_scratch_fmt(
-                        "a shim header is not a readable file: %s", h);
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
-                }
-                self->program.unit_table.units[u].shim_h = h;
-            }
-            if (stat(c, &st) == 0) {
-                if (!S_ISREG(st.st_mode)) {
-                    msg = tool::sh::ct_scratch_fmt(
-                        "a shim source is not a regular file: %s", c);
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
-                }
-                self->program.unit_table.units[u].shim_c = c;
-            }
-            if (is_map && self->program.unit_table.units[u].shim_c && !self->program.unit_table.units[u].shim_h) {
-                msg = tool::sh::ct_scratch_fmt(
-                    "a shim source needs a matching .shim.h: %s", h);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
-            }
-            if (self->program.unit_table.units[u].shim_h) {
-                self->program.unit_table.units[u].has_shim = 1;
-                self->program.unit_table.units[u].shim_dir = dir;
-            }
-        }
-
+        if (mod_lu_register(self, path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
         mysrc = (char *)frontend::lex::lex_src(self->lex);
         mysrclen = frontend::lex::lex_srclen(self->lex);
@@ -3316,134 +3229,7 @@ impl ModuleOps for Module {
         frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
         self->p->cur_func = "";
         self->p->nparams = 0;
-        /* 2a.2: an imported unit's `pub` global is declared `extern` in that
-           unit's header, so C links one object for both units. Register it here
-           as well, or this unit could not name it in `import count; g_counter`.
-           The C spelling is mangled by the owner's namespace (the same rule the
-           owner used when it declared the global); an `extern` declaration keeps
-           the library's own name and has no namespace to qualify with. */
-        for (i = 0; i < self->program.unit_table.units[u].ndep; i++) {
-            const char *gcn;
-            const char *gns;
-            const char *gname;
-            size_t gl;
-            dn = self->program.unit_table.units[u].depu[i];
-            for (gn = (*runtime::arena::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
-                 gn = (*runtime::arena::arena_node(self->arena, gn)).next) {
-                if ((*runtime::arena::arena_node(self->arena, gn)).kind != N_GLOBAL || (*runtime::arena::arena_node(self->arena, gn)).d != 1) continue;
-                gname = (*runtime::arena::arena_node(self->arena, gn)).text2;
-                if ((*runtime::arena::arena_node(self->arena, gn)).aux == 2 || !self->program.unit_table.units[dn].nsprefix[0]) {
-                    gcn = runtime::text::ct_intern(gname);
-                    if (!gcn) return self->fail("out of memory");
-                    gns = "";
-                } else {
-                    gcn = runtime::text::ct_intern_join(self->program.unit_table.units[dn].nsprefix, gname);
-                    if (!gcn) return self->fail("out of memory");
-                    gl = strlen(self->program.unit_table.units[dn].nsprefix);
-                    gns = runtime::text::ct_intern_len(self->program.unit_table.units[dn].nsprefix,
-                                                       (int)(gl > 0 ? gl - 1 : 0));
-                    if (!gns) return self->fail("out of memory");
-                }
-                if (!gcn) return self->fail("out of memory");
-                if (frontend::sym::sym_scope_declare_global(self->sym, gname, (*runtime::arena::arena_node(self->arena, gn)).text,
-                                              gcn, gns, 1) < 0)
-                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-                /* V29-4e: an imported pub array keeps its dimensions, so the
-                   subscript checker still sees `table[0]` as one element. */
-                if ((*runtime::arena::arena_node(self->arena, gn)).text3[0]) {
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, gname);
-                    if (vi >= 0) {
-                        frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
-                        frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
-                            runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, gn)).text3);
-                        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
-                            return self->fail("out of memory");
-                    }
-                }
-            }
-            /* An exported enum's members are file-scope constants (D-3). The
-               var table was reset for this unit, so they are registered here
-               under the owner's C spelling, exactly as the owner declared them. */
-            for (gn = (*runtime::arena::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
-                 gn = (*runtime::arena::arena_node(self->arena, gn)).next) {
-                const char *ccn;
-                const char *cns;
-                const char *cmn;
-                size_t cl;
-                int mv;
-                if ((*runtime::arena::arena_node(self->arena, gn)).kind != N_ENUM || (*runtime::arena::arena_node(self->arena, gn)).d != 1) continue;
-                /* Phase 84: an ADT introduces no file-scope variant constants
-                   (bare variant names are not a language form), so there is
-                   nothing to re-export here. */
-                if ((*runtime::arena::arena_node(self->arena, gn)).aux & 2) continue;
-                for (mv = (*runtime::arena::arena_node(self->arena, gn)).a; mv >= 0; mv = (*runtime::arena::arena_node(self->arena, mv)).next) {
-                    cmn = (*runtime::arena::arena_node(self->arena, mv)).text2;
-                    if (!self->program.unit_table.units[dn].nsprefix[0]) {
-                        ccn = runtime::text::ct_intern(cmn);
-                        cns = "";
-                    } else {
-                        ccn = runtime::text::ct_intern_join(self->program.unit_table.units[dn].nsprefix, cmn);
-                        cl = strlen(self->program.unit_table.units[dn].nsprefix);
-                        cns = runtime::text::ct_intern_len(self->program.unit_table.units[dn].nsprefix,
-                                                           (int)(cl > 0 ? cl - 1 : 0));
-                        if (!cns) return self->fail("out of memory");
-                    }
-                    if (!ccn) return self->fail("out of memory");
-                    if (frontend::sym::sym_scope_declare_const(self->sym, cmn, ccn, cns, 1) < 0)
-                        return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-                    if (frontend::sym::sym_scope_declare_const(self->sym, cmn, ccn,
-                                                 (*runtime::arena::arena_node(self->arena, gn)).text, 1) < 0)
-                        return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-                }
-            }
-            /* Exported types of the dependency, reachable by their bare name
-               here (SH-18). The table is per importing unit, so an unrelated
-               namespace elsewhere in the program cannot make a name ambiguous. */
-            for (gn = (*runtime::arena::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
-                 gn = (*runtime::arena::arena_node(self->arena, gn)).next) {
-                const char *full;
-                const char *bare;
-                size_t pl;
-                if ((*runtime::arena::arena_node(self->arena, gn)).d != 1) continue;
-                if ((*runtime::arena::arena_node(self->arena, gn)).kind != N_STRUCT
-                    && (*runtime::arena::arena_node(self->arena, gn)).kind != N_TYPEDEF
-                    && (*runtime::arena::arena_node(self->arena, gn)).kind != N_ENUM
-                    && (*runtime::arena::arena_node(self->arena, gn)).kind != N_UNION) continue;
-                full = (*runtime::arena::arena_node(self->arena, gn)).text2;
-                bare = full;
-                pl = strlen(self->program.unit_table.units[dn].nsprefix);
-                if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-                if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
-                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-                /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
-                   publishes `lib_Alias` as the declaration's name, but the
-                   source tag `Shape` must also resolve — otherwise the
-                   consumer emits the undeclared `Shape`. */
-                if ((*runtime::arena::arena_node(self->arena, gn)).kind == N_ENUM
-                    && ((*runtime::arena::arena_node(self->arena, gn)).aux & 3) == 3
-                    && (*runtime::arena::arena_node(self->arena, gn)).num > 0) {
-                    struct Adt *adts;
-                    int nadts, adi;
-                    adts = frontend::sym::ct_adts(&nadts);
-                    adi = (int)(*runtime::arena::arena_node(self->arena, gn)).num - 1;
-                    if (adts && adi >= 0 && adi < nadts
-                        && frontend::sym::sym_type_add_bare(self->sym, adts[adi].name, adts[adi].full) != 0)
-                        return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-                }
-            }
-            for (gn = self->program.unit_table.units[dn].tr_start; gn < self->program.unit_table.units[dn].tr_end; gn++) {
-                const char *full;
-                const char *bare;
-                size_t pl;
-                if (!frontend::sym::sym_adt_of(self->sym)->traits[gn].is_pub) continue;
-                full = frontend::sym::sym_adt_of(self->sym)->traits[gn].name;
-                bare = full;
-                pl = strlen(self->program.unit_table.units[dn].nsprefix);
-                if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-                if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
-                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-            }
-        }
+        if (mod_lu_dep_exports(self, u) != 0) return -1;
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
            loads above appended after it, so restore the counter to the slice
            end. The parse pass skips the same `import` lines with `scan_only`
@@ -3473,29 +3259,7 @@ impl ModuleOps for Module {
            are pre-scanned so a use before the declaration names the alias. */
         if (self->register_visible_type_aliases(u) != 0) return -1;
         if (self->scan_forward_type_aliases(self->program.unit_table.units[u].path, u) != 0) return -1;
-        self->program.unit_table.units[u].node_start = runtime::arena::arena_nnode(self->arena);
-        {
-            int oc0 = runtime::arena::arena_noutconv(self->arena);
-            int at0 = runtime::arena::arena_nargtemp(self->arena);
-            int nn;
-            /* D-036 D3.2: the activation flag belongs to this unit's parse. */
-            self->p->sup->builtin_map_used = 0;
-            self->p->sup->has_stmt_expr = 0;
-            self->p->sup->has_agginit = 0;
-            self->program.unit_table.units[u].builtin_map_used = 0;
-            self->program.unit_table.units[u].prog = frontend::parse::ct_parse_program();
-            self->program.unit_table.units[u].builtin_map_used = self->p->sup->builtin_map_used;
-            self->program.unit_table.units[u].has_stmt_expr = self->p->sup->has_stmt_expr;
-            self->program.unit_table.units[u].has_agginit = self->p->sup->has_agginit;
-            self->program.unit_table.units[u].has_outconv = runtime::arena::arena_noutconv(self->arena) > oc0 ? 1 : 0;
-            self->program.unit_table.units[u].has_argtemp = runtime::arena::arena_nargtemp(self->arena) > at0 ? 1 : 0;
-            for (nn = self->program.unit_table.units[u].node_start; nn < runtime::arena::arena_nnode(self->arena); nn++)
-                if ((*runtime::arena::arena_node(self->arena, nn)).kind == N_STRUCT
-                    && (*runtime::arena::arena_node(self->arena, nn)).aux != 0
-                    && (!(*runtime::arena::arena_node(self->arena, nn)).text
-                        || !(*runtime::arena::arena_node(self->arena, nn)).text[0]))
-                    self->program.unit_table.units[u].has_anon_typedef = 1;
-        }
+        if (mod_lu_parse(self, u) != 0) return -1;
         self->program.unit_table.units[u].node_end = runtime::arena::arena_nnode(self->arena);
         if (self->program.unit_table.units[u].prog < 0) return -1;
         /* Every local alias now exists: rewrite the exported targets in terms of
@@ -3523,39 +3287,7 @@ impl ModuleOps for Module {
            keeps its prologue / `-I` / shim copy. The warning is raw stderr, not
            a semantic warning: it must not count in `ct_diag_nwarn()` or turn
            `ct check` red. */
-        if (self->program.unit_table.units[u].is_map && !self->is_builtin_unit(u)) {
-            int mi, bi, mj, bj, moved = 0;
-            for (mi = 0; mi < self->p->tables.nmaps; mi++) {
-                struct MapTable *pm;
-                const char *pk;
-                if (self->p->tables.maps[mi].unit != u) continue;
-                if (!self->p->tables.maps[mi].is_static || !self->p->tables.maps[mi].type_host)
-                    continue;
-                pm = &self->p->tables.maps[mi];
-                pk = frontend::type::type_key_text(pm->host_type);
-                if (!pk) continue;
-                for (mj = 0; mj < self->p->tables.nmaps; mj++) {
-                    struct MapTable *bm;
-                    const char *bk;
-                    if (!self->p->tables.maps[mj].is_builtin) continue;
-                    if (!self->p->tables.maps[mj].is_static || !self->p->tables.maps[mj].type_host)
-                        continue;
-                    bm = &self->p->tables.maps[mj];
-                    bk = frontend::type::type_key_text(bm->host_type);
-                    if (!bk || strcmp(bk, pk) != 0) continue;
-                    for (bi = 0; bi < pm->nb; bi++)
-                        for (bj = 0; bj < bm->nb; bj++)
-                            if (strcmp(pm->b[bi].method, bm->b[bj].method) == 0) {
-                                pm->shadowed = 1;
-                                pm->b[bi].shadowed = 1;
-                                moved = 1;
-                            }
-                }
-            }
-            if (moved)
-                fprintf(stderr,
-                    "ctc: warning: 'std::str::CharStr' has moved into the built-in layer 'core'; unqualified calls use core's bindings (std 0.21.0 removes the package unit)\n");
-        }
+        mod_lu_shadow_warn(self, u);
         return u;
     }
 
@@ -4352,254 +4084,9 @@ impl ModuleOps for Module {
         if (self->opts.cflags != 0) self->opts.cflags[0] = 0;
         if (self->opts.ldflags != 0) self->opts.ldflags[0] = 0;
         for (r->i = 1; r->i < argc; r->i++) {
-            if (strcmp(argv[r->i], "-h") == 0 || strcmp(argv[r->i], "--help") == 0) {
-                printf("usage: %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>]\n"
-                       "                 [--locked] [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
-                       "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
-                       "                 [--check-level=off|warn|error]\n"
-                       "                 [--cflags <s>] [--ldflags <s>]\n"
-                       "                 [--line|--no-line] [--emit-map <file|->] [--emit-model <file|->]\n"
-                       "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
-                       "       --emit-c          user .c/.h + ct_runtime.c/.h (default)\n"
-                       "       --emit-c=single   one .c, runtime after the user code\n",
-                       self->opts.prog);
-                { r->rc = 0; return 1; }
-            }
-            if (strcmp(argv[r->i], "-v") == 0 || strcmp(argv[r->i], "--version") == 0) {
-                printf("%s v%s\n", self->opts.prog, self->opts.version);
-                { r->rc = 0; return 1; }
-            }
-            if (strcmp(argv[r->i], "--emit-c") == 0) {
-                self->opts.emit_c = 1;
-                self->opts.emit_layout = 1;
-                continue;
-            }
-            if (strncmp(argv[r->i], "--emit-c=", 9) == 0) {
-                const char *v = argv[r->i] + 9;
-                if (strcmp(v, "multi") == 0) {
-                    self->opts.emit_c = 1;
-                    self->opts.emit_layout = 1;
-                    continue;
-                }
-                if (strcmp(v, "single") == 0) {
-                    self->opts.emit_c = 1;
-                    self->opts.emit_layout = 2;
-                    continue;
-                }
-                fprintf(stderr, "ctc: --emit-c takes multi or single, not '%s'\n", v);
-                fprintf(stderr, "ctc:   --emit-c          user .c/.h + ct_runtime.c/.h\n");
-                fprintf(stderr, "ctc:   --emit-c=single   one .c, runtime after the user code\n");
-                { r->rc = 1; return 1; }
-            }
-            /* S1b-S2b: the LIR switch is the same in build mode as in compile
-               mode (on / shadow / off). */
-            if (strncmp(argv[r->i], "--ir=", 5) == 0) {
-                const char *v = argv[r->i] + 5;
-                if (strcmp(v, "on") == 0) {
-                    backend::lir::ct_lir_set_switch(1);
-                    continue;
-                }
-                if (strcmp(v, "shadow") == 0) {
-                    backend::lir::ct_lir_set_switch(2);
-                    continue;
-                }
-                if (strcmp(v, "off") == 0) {
-                    backend::lir::ct_lir_set_switch(0);
-                    continue;
-                }
-                fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
-                { r->rc = 1; return 1; }
-            }
-            if (strcmp(argv[r->i], "--lib") == 0) {
-                self->opts.lib_mode = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--runtime-checks") == 0) {
-                self->opts.runtime_checks = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--freestanding") == 0) {
-                self->opts.freestanding = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--allow-c-boundary") == 0) {
-                self->opts.c_boundary = 0;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--show-c-boundary") == 0) {
-                self->opts.show_c_boundary = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--show-io-headers") == 0) {
-                self->opts.show_io_headers = 1;
-                continue;
-            }
-            if (strncmp(argv[r->i], "--c-boundary=", 13) == 0) {
-                const char *v = argv[r->i] + 13;
-                if (strcmp(v, "strict") == 0) {
-                    self->opts.c_boundary = 1;
-                    continue;
-                }
-                if (strcmp(v, "allow") == 0) {
-                    self->opts.c_boundary = 0;
-                    continue;
-                }
-                fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
-                { r->rc = 1; return 1; }
-            }
-            if (strcmp(argv[r->i], "--alloc") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: --alloc needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                if (snprintf(self->opts.alloc_map, sizeof self->opts.alloc_map, "%s", argv[r->i])
-                        >= (int)sizeof self->opts.alloc_map) {
-                    fprintf(stderr, "ctc: --alloc value is too long\n");
-                    { r->rc = 1; return 1; }
-                }
-                continue;
-            }
-            if (strcmp(argv[r->i], "--outdir") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: --outdir needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                self->opts.outdir_opt = argv[r->i];
-                continue;
-            }
-            if (strcmp(argv[r->i], "--cc") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: --cc needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                self->opts.cc = argv[r->i];
-                continue;
-            }
-            if (strcmp(argv[r->i], "--cflags") == 0 || strcmp(argv[r->i], "--ldflags") == 0) {
-                int is_cf = argv[r->i][2] == 'c';
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: %s needs an argument\n", argv[r->i]);
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                char **fp;
-                int *fcap;
-                if (is_cf) {
-                    fp = &self->opts.cflags;
-                    fcap = &self->opts.cflagscap;
-                } else {
-                    fp = &self->opts.ldflags;
-                    fcap = &self->opts.ldflagscap;
-                }
-                if (ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0) {
-                    fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
-                    { r->rc = 1; return 1; }
-                }
-                continue;
-            }
-            if (strcmp(argv[r->i], "--diag-codes") == 0) {
-                self->opts.diag_codes = 1;
-                continue;
-            }
-            if (strncmp(argv[r->i], "--diagnostics=", 14) == 0) {
-                const char *v = argv[r->i] + 14;
-                if (strcmp(v, "json") == 0) {
-                    self->opts.diag_json = 1;
-                    continue;
-                }
-                if (strcmp(v, "text") == 0) {
-                    self->opts.diag_json = 0;
-                    continue;
-                }
-                fprintf(stderr, "ctc: unknown diagnostics format '%s'\n", v);
-                { r->rc = 1; return 1; }
-            }
-            if (strncmp(argv[r->i], "--std=", 6) == 0) {
-                const char *v = argv[r->i] + 6;
-                if (strcmp(v, "c99") == 0) {
-                    self->opts.std_flag = "-std=c99";
-                    continue;
-                }
-                if (strcmp(v, "gnu99") == 0) {
-                    self->opts.std_flag = "-std=gnu99";
-                    continue;
-                }
-                if (strcmp(v, "c11") == 0) {
-                    self->opts.std_flag = "-std=c11";
-                    continue;
-                }
-                fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
-                { r->rc = 1; return 1; }
-            }
-            if (strcmp(argv[r->i], "--line") == 0) {
-                self->opts.line_mode = 1;
-                self->opts.line_force = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--no-line") == 0) {
-                self->opts.line_mode = 0;
-                self->opts.line_force = 0;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--emit-map") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: --emit-map needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                self->program.map_path = tool::sh::ct_scratch_dup(argv[r->i]);
-                self->program.have_map = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--emit-model") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: --emit-model needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                self->program.model_path = tool::sh::ct_scratch_dup(argv[r->i]);
-                self->program.have_model = 1;
-                continue;
-            }
-            if (strcmp(argv[r->i], "-o") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: -o needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                r->oarg = argv[r->i];
-                continue;
-            }
-            if (strcmp(argv[r->i], "-I") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: -I needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                if (mod_ensure_incdir_capacity(self, self->program.imports.ninc + 1) != 0) {
-                    fprintf(stderr, "ctc: out of memory\n");
-                    { r->rc = 1; return 1; }
-                }
-                self->program.imports.incdirs[self->program.imports.ninc] = argv[r->i];
-                self->program.imports.ninc++;
-                continue;
-            }
-            if (strcmp(argv[r->i], "--ns-root") == 0) {
-                if (r->i + 1 >= argc) {
-                    fprintf(stderr, "ctc: --ns-root needs an argument\n");
-                    { r->rc = 1; return 1; }
-                }
-                r->i++;
-                self->program.imports.nsroot = argv[r->i];
-                continue;
-            }
-            if (argv[r->i][0] == '-' && argv[r->i][1]) {
-                fprintf(stderr, "ctc: unknown option '%s'\n", argv[r->i]);
-                { r->rc = 1; return 1; }
-            }
+            int st = br_opt_one(self, r, argc, argv);
+            if (st < 0) return 1;
+            if (st == 0) continue;
             if (r->ninput >= CAP_LIMIT) {
                 fprintf(stderr, "ctc: out of memory\n");
                 { r->rc = 1; return 1; }
@@ -6199,6 +5686,601 @@ cmd_too_long:
 /* S1a-0 C1: the unit table doubles from MAX_UNITS; each move rebinds the
    emitter, which holds `units` as a pointer (a realloc invalidates it).
    The new rows are zeroed so a fresh Unit starts at ndep 0 / dep NULL. */
+
+/* R6-2: `br_options`' switch-only flags (no separate argument). Returns 0 when
+   the current argv row was consumed, -1 to stop the run (rc already set), and
+   1 when the row is not one of these flags. */
+static int br_opt_switch(struct Module *self, struct BuildRun *r, char **argv)
+{
+    if (strcmp(argv[r->i], "-h") == 0 || strcmp(argv[r->i], "--help") == 0) {
+        printf("usage: %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>]\n"
+               "                 [--locked] [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
+               "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
+               "                 [--check-level=off|warn|error]\n"
+               "                 [--cflags <s>] [--ldflags <s>]\n"
+               "                 [--line|--no-line] [--emit-map <file|->] [--emit-model <file|->]\n"
+               "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
+               "       --emit-c          user .c/.h + ct_runtime.c/.h (default)\n"
+               "       --emit-c=single   one .c, runtime after the user code\n",
+               self->opts.prog);
+        { r->rc = 0; return -1; }
+    }
+    if (strcmp(argv[r->i], "-v") == 0 || strcmp(argv[r->i], "--version") == 0) {
+        printf("%s v%s\n", self->opts.prog, self->opts.version);
+        { r->rc = 0; return -1; }
+    }
+    if (strcmp(argv[r->i], "--emit-c") == 0) {
+        self->opts.emit_c = 1;
+        self->opts.emit_layout = 1;
+        return 0;
+    }
+    if (strncmp(argv[r->i], "--emit-c=", 9) == 0) {
+        const char *v = argv[r->i] + 9;
+        if (strcmp(v, "multi") == 0) {
+            self->opts.emit_c = 1;
+            self->opts.emit_layout = 1;
+            return 0;
+        }
+        if (strcmp(v, "single") == 0) {
+            self->opts.emit_c = 1;
+            self->opts.emit_layout = 2;
+            return 0;
+        }
+        fprintf(stderr, "ctc: --emit-c takes multi or single, not '%s'\n", v);
+        fprintf(stderr, "ctc:   --emit-c          user .c/.h + ct_runtime.c/.h\n");
+        fprintf(stderr, "ctc:   --emit-c=single   one .c, runtime after the user code\n");
+        { r->rc = 1; return -1; }
+    }
+    /* S1b-S2b: the LIR switch is the same in build mode as in compile
+       mode (on / shadow / off). */
+    if (strncmp(argv[r->i], "--ir=", 5) == 0) {
+        const char *v = argv[r->i] + 5;
+        if (strcmp(v, "on") == 0) {
+            backend::lir::ct_lir_set_switch(1);
+            return 0;
+        }
+        if (strcmp(v, "shadow") == 0) {
+            backend::lir::ct_lir_set_switch(2);
+            return 0;
+        }
+        if (strcmp(v, "off") == 0) {
+            backend::lir::ct_lir_set_switch(0);
+            return 0;
+        }
+        fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
+        { r->rc = 1; return -1; }
+    }
+    if (strcmp(argv[r->i], "--lib") == 0) {
+        self->opts.lib_mode = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--runtime-checks") == 0) {
+        self->opts.runtime_checks = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--freestanding") == 0) {
+        self->opts.freestanding = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--allow-c-boundary") == 0) {
+        self->opts.c_boundary = 0;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--show-c-boundary") == 0) {
+        self->opts.show_c_boundary = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--show-io-headers") == 0) {
+        self->opts.show_io_headers = 1;
+        return 0;
+    }
+
+    return 1;
+}
+
+/* R6-2: `br_options`' flags that take a value; a two-word flag advances
+   `r->i` exactly as the original loop did. Same return protocol as
+   `br_opt_switch`. */
+static int br_opt_arg(struct Module *self, struct BuildRun *r, int argc, char **argv)
+{
+    if (strncmp(argv[r->i], "--c-boundary=", 13) == 0) {
+        const char *v = argv[r->i] + 13;
+        if (strcmp(v, "strict") == 0) {
+            self->opts.c_boundary = 1;
+            return 0;
+        }
+        if (strcmp(v, "allow") == 0) {
+            self->opts.c_boundary = 0;
+            return 0;
+        }
+        fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
+        { r->rc = 1; return -1; }
+    }
+    if (strcmp(argv[r->i], "--alloc") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: --alloc needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        if (snprintf(self->opts.alloc_map, sizeof self->opts.alloc_map, "%s", argv[r->i])
+                >= (int)sizeof self->opts.alloc_map) {
+            fprintf(stderr, "ctc: --alloc value is too long\n");
+            { r->rc = 1; return -1; }
+        }
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--outdir") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: --outdir needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        self->opts.outdir_opt = argv[r->i];
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--cc") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: --cc needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        self->opts.cc = argv[r->i];
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--cflags") == 0 || strcmp(argv[r->i], "--ldflags") == 0) {
+        int is_cf = argv[r->i][2] == 'c';
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: %s needs an argument\n", argv[r->i]);
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        char **fp;
+        int *fcap;
+        if (is_cf) {
+            fp = &self->opts.cflags;
+            fcap = &self->opts.cflagscap;
+        } else {
+            fp = &self->opts.ldflags;
+            fcap = &self->opts.ldflagscap;
+        }
+        if (ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0) {
+            fprintf(stderr, "ctc: %s value is too long\n", is_cf ? "--cflags" : "--ldflags");
+            { r->rc = 1; return -1; }
+        }
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--diag-codes") == 0) {
+        self->opts.diag_codes = 1;
+        return 0;
+    }
+    if (strncmp(argv[r->i], "--diagnostics=", 14) == 0) {
+        const char *v = argv[r->i] + 14;
+        if (strcmp(v, "json") == 0) {
+            self->opts.diag_json = 1;
+            return 0;
+        }
+        if (strcmp(v, "text") == 0) {
+            self->opts.diag_json = 0;
+            return 0;
+        }
+        fprintf(stderr, "ctc: unknown diagnostics format '%s'\n", v);
+        { r->rc = 1; return -1; }
+    }
+    if (strncmp(argv[r->i], "--std=", 6) == 0) {
+        const char *v = argv[r->i] + 6;
+        if (strcmp(v, "c99") == 0) {
+            self->opts.std_flag = "-std=c99";
+            return 0;
+        }
+        if (strcmp(v, "gnu99") == 0) {
+            self->opts.std_flag = "-std=gnu99";
+            return 0;
+        }
+        if (strcmp(v, "c11") == 0) {
+            self->opts.std_flag = "-std=c11";
+            return 0;
+        }
+        fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
+        { r->rc = 1; return -1; }
+    }
+    if (strcmp(argv[r->i], "--line") == 0) {
+        self->opts.line_mode = 1;
+        self->opts.line_force = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--no-line") == 0) {
+        self->opts.line_mode = 0;
+        self->opts.line_force = 0;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--emit-map") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: --emit-map needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        self->program.map_path = tool::sh::ct_scratch_dup(argv[r->i]);
+        self->program.have_map = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--emit-model") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: --emit-model needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        self->program.model_path = tool::sh::ct_scratch_dup(argv[r->i]);
+        self->program.have_model = 1;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "-o") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: -o needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        r->oarg = argv[r->i];
+        return 0;
+    }
+    if (strcmp(argv[r->i], "-I") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: -I needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        if (mod_ensure_incdir_capacity(self, self->program.imports.ninc + 1) != 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            { r->rc = 1; return -1; }
+        }
+        self->program.imports.incdirs[self->program.imports.ninc] = argv[r->i];
+        self->program.imports.ninc++;
+        return 0;
+    }
+    if (strcmp(argv[r->i], "--ns-root") == 0) {
+        if (r->i + 1 >= argc) {
+            fprintf(stderr, "ctc: --ns-root needs an argument\n");
+            { r->rc = 1; return -1; }
+        }
+        r->i++;
+        self->program.imports.nsroot = argv[r->i];
+        return 0;
+    }
+
+    return 1;
+}
+
+/* R6-2: one argv row of the `ct build` option grammar. 1 = a positional
+   input (the caller appends it), 0 = consumed, -1 = stop. */
+static int br_opt_one(struct Module *self, struct BuildRun *r, int argc, char **argv)
+{
+    int st = br_opt_switch(self, r, argv);
+    if (st <= 0) return st;
+    st = br_opt_arg(self, r, argc, argv);
+    if (st <= 0) return st;
+    if (argv[r->i][0] == '-' && argv[r->i][1]) {
+        fprintf(stderr, "ctc: unknown option '%s'\n", argv[r->i]);
+        { r->rc = 1; return -1; }
+    }
+    return 1;
+}
+
+/* R6-2: `load_unit`'s registration + shim stage (W6 function cap). It owns the
+   unit row's identity, the `<base>.c` collision check and the `<base>.shim.h`
+   / `.shim.c` discovery; `load_unit` keeps the import/parse orchestration. */
+static int mod_lu_register(struct Module *self, const char *path, int *pu, int *p_is_hdr, int *p_is_map)
+{
+    int u, k, is_hdr, is_map;
+
+    if (mod_ensure_unit_capacity(self, self->program.unit_table.nunits + 1) != 0) return -1;
+    u = self->program.unit_table.nunits;
+    self->program.unit_table.nunits++;
+    self->program.unit_table.units[u].path = tool::sh::ct_scratch_dup(path);
+    self->program.unit_table.units[u].ndep = 0;
+    self->program.unit_table.units[u].prog = -1;
+    self->program.unit_table.units[u].node_start = 0;
+    self->program.unit_table.units[u].node_end = 0;
+    self->program.unit_table.units[u].has_outconv = 0;
+    self->program.unit_table.units[u].has_argtemp = 0;
+    self->program.unit_table.units[u].has_stmt_expr = 0;
+    self->program.unit_table.units[u].has_anon_typedef = 0;
+    self->program.unit_table.units[u].digest = 0;
+    self->program.unit_table.units[u].ns = runtime::text::ct_intern("");
+    if (!self->program.unit_table.units[u].ns) return self->fail("out of memory");
+    self->program.unit_table.units[u].nsprefix = runtime::text::ct_intern("");
+    if (!self->program.unit_table.units[u].nsprefix) return self->fail("out of memory");
+    {
+        /* S1a-0 C2p-11: the base is a file-name component, but a deep path
+           still reaches this row; give the extractor the formal bound. */
+        char *basebuf = tool::sh::ct_scratch_alloc(1024);
+        if (self->base_name(path, basebuf, 1024, &is_hdr, &is_map) != 0)
+            return -1;
+        self->program.unit_table.units[u].base = runtime::text::ct_intern(basebuf);
+        if (!self->program.unit_table.units[u].base) return self->fail("out of memory");
+    }
+    self->program.unit_table.units[u].is_hdr = is_hdr;
+    self->program.unit_table.units[u].is_map = is_map;
+    /* LANG-11: `<base>.h.ct` and `<base>.ct` would both emit `<base>.c`
+       (the second silently overwrote the first). Refuse with both paths. */
+    if (!is_map) {
+        for (k = 0; k < u; k++) {
+            if (self->program.unit_table.units[k].is_map) continue;
+            /* Two shim headers with one base keep the PH-65 ambiguity
+               diagnostic (they publish a header, not a `.c` collision). */
+            if (self->program.unit_table.units[k].is_hdr && is_hdr) continue;
+            if (strcmp(self->program.unit_table.units[k].base, self->program.unit_table.units[u].base) == 0) {
+                const char *p1 = strrchr(self->program.unit_table.units[k].path, '/');
+                const char *p2 = strrchr(path, '/');
+                if (p1) p1++; else p1 = self->program.unit_table.units[k].path;
+                if (p2) p2++; else p2 = path;
+                self->fail(tool::sh::ct_scratch_fmt(
+                    "units '%s' and '%s' both emit '%s.c'; rename one",
+                    p1, p2, self->program.unit_table.units[u].base));
+                return -1;
+            }
+        }
+    }
+    self->p->unit_is_map = is_map;
+    self->p->state.c_strict = (!is_map && self->c_boundary_for(path)) ? 1 : 0;
+    self->p->state.c_base = self->program.unit_table.units[u].base;
+    /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
+       an include root for the consumer, `<base>.shim.c` joins the program.
+       Header-only shims are the normal case; a source without its header
+       cannot declare anything for a recipe, so it is rejected by name. */
+    self->program.unit_table.units[u].has_shim = 0;
+    self->program.unit_table.units[u].shim_dir = (char *)0;
+    self->program.unit_table.units[u].shim_h = (char *)0;
+    self->program.unit_table.units[u].shim_c = (char *)0;
+    if (is_map || is_hdr) {
+        char *dir;
+        char *h;
+        char *c;
+        char *msg;
+        struct stat st;
+        /* The diagnostic names the file the user has to add, so it holds a
+           path; `sem_error` prints the message directly (no 160-byte cap). */
+        if (self->path_dir(path, &dir) != 0) return -1;
+        h = tool::sh::ct_scratch_fmt("%s/%s.shim.h", dir, self->program.unit_table.units[u].base);
+        c = tool::sh::ct_scratch_fmt("%s/%s.shim.c", dir, self->program.unit_table.units[u].base);
+        if (stat(h, &st) == 0) {
+            if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
+                msg = tool::sh::ct_scratch_fmt(
+                    "a shim header is not a readable file: %s", h);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
+            }
+            self->program.unit_table.units[u].shim_h = h;
+        }
+        if (stat(c, &st) == 0) {
+            if (!S_ISREG(st.st_mode)) {
+                msg = tool::sh::ct_scratch_fmt(
+                    "a shim source is not a regular file: %s", c);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
+            }
+            self->program.unit_table.units[u].shim_c = c;
+        }
+        if (is_map && self->program.unit_table.units[u].shim_c && !self->program.unit_table.units[u].shim_h) {
+            msg = tool::sh::ct_scratch_fmt(
+                "a shim source needs a matching .shim.h: %s", h);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(1, 1), msg, path);
+        }
+        if (self->program.unit_table.units[u].shim_h) {
+            self->program.unit_table.units[u].has_shim = 1;
+            self->program.unit_table.units[u].shim_dir = dir;
+        }
+    }
+
+    *pu = u;
+    *p_is_hdr = is_hdr;
+    *p_is_map = is_map;
+    return 0;
+}
+
+/* R6-2: re-export a loaded dependency's `pub` globals, enum constants, types
+   and traits into the importing unit's tables. */
+static int mod_lu_dep_exports(struct Module *self, int u)
+{
+    int i, dn, gn;
+
+    /* 2a.2: an imported unit's `pub` global is declared `extern` in that
+       unit's header, so C links one object for both units. Register it here
+       as well, or this unit could not name it in `import count; g_counter`.
+       The C spelling is mangled by the owner's namespace (the same rule the
+       owner used when it declared the global); an `extern` declaration keeps
+       the library's own name and has no namespace to qualify with. */
+    for (i = 0; i < self->program.unit_table.units[u].ndep; i++) {
+        const char *gcn;
+        const char *gns;
+        const char *gname;
+        size_t gl;
+        dn = self->program.unit_table.units[u].depu[i];
+        for (gn = (*runtime::arena::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
+             gn = (*runtime::arena::arena_node(self->arena, gn)).next) {
+            if ((*runtime::arena::arena_node(self->arena, gn)).kind != N_GLOBAL || (*runtime::arena::arena_node(self->arena, gn)).d != 1) continue;
+            gname = (*runtime::arena::arena_node(self->arena, gn)).text2;
+            if ((*runtime::arena::arena_node(self->arena, gn)).aux == 2 || !self->program.unit_table.units[dn].nsprefix[0]) {
+                gcn = runtime::text::ct_intern(gname);
+                if (!gcn) return self->fail("out of memory");
+                gns = "";
+            } else {
+                gcn = runtime::text::ct_intern_join(self->program.unit_table.units[dn].nsprefix, gname);
+                if (!gcn) return self->fail("out of memory");
+                gl = strlen(self->program.unit_table.units[dn].nsprefix);
+                gns = runtime::text::ct_intern_len(self->program.unit_table.units[dn].nsprefix,
+                                                   (int)(gl > 0 ? gl - 1 : 0));
+                if (!gns) return self->fail("out of memory");
+            }
+            if (!gcn) return self->fail("out of memory");
+            if (frontend::sym::sym_scope_declare_global(self->sym, gname, (*runtime::arena::arena_node(self->arena, gn)).text,
+                                          gcn, gns, 1) < 0)
+                return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+            /* V29-4e: an imported pub array keeps its dimensions, so the
+               subscript checker still sees `table[0]` as one element. */
+            if ((*runtime::arena::arena_node(self->arena, gn)).text3[0]) {
+                int vi = frontend::sym::sym_scope_find_var(self->sym, gname);
+                if (vi >= 0) {
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
+                        runtime::text::ct_intern((*runtime::arena::arena_node(self->arena, gn)).text3);
+                    if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
+                        return self->fail("out of memory");
+                }
+            }
+        }
+        /* An exported enum's members are file-scope constants (D-3). The
+           var table was reset for this unit, so they are registered here
+           under the owner's C spelling, exactly as the owner declared them. */
+        for (gn = (*runtime::arena::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
+             gn = (*runtime::arena::arena_node(self->arena, gn)).next) {
+            const char *ccn;
+            const char *cns;
+            const char *cmn;
+            size_t cl;
+            int mv;
+            if ((*runtime::arena::arena_node(self->arena, gn)).kind != N_ENUM || (*runtime::arena::arena_node(self->arena, gn)).d != 1) continue;
+            /* Phase 84: an ADT introduces no file-scope variant constants
+               (bare variant names are not a language form), so there is
+               nothing to re-export here. */
+            if ((*runtime::arena::arena_node(self->arena, gn)).aux & 2) continue;
+            for (mv = (*runtime::arena::arena_node(self->arena, gn)).a; mv >= 0; mv = (*runtime::arena::arena_node(self->arena, mv)).next) {
+                cmn = (*runtime::arena::arena_node(self->arena, mv)).text2;
+                if (!self->program.unit_table.units[dn].nsprefix[0]) {
+                    ccn = runtime::text::ct_intern(cmn);
+                    cns = "";
+                } else {
+                    ccn = runtime::text::ct_intern_join(self->program.unit_table.units[dn].nsprefix, cmn);
+                    cl = strlen(self->program.unit_table.units[dn].nsprefix);
+                    cns = runtime::text::ct_intern_len(self->program.unit_table.units[dn].nsprefix,
+                                                       (int)(cl > 0 ? cl - 1 : 0));
+                    if (!cns) return self->fail("out of memory");
+                }
+                if (!ccn) return self->fail("out of memory");
+                if (frontend::sym::sym_scope_declare_const(self->sym, cmn, ccn, cns, 1) < 0)
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+                if (frontend::sym::sym_scope_declare_const(self->sym, cmn, ccn,
+                                             (*runtime::arena::arena_node(self->arena, gn)).text, 1) < 0)
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+            }
+        }
+        /* Exported types of the dependency, reachable by their bare name
+           here (SH-18). The table is per importing unit, so an unrelated
+           namespace elsewhere in the program cannot make a name ambiguous. */
+        for (gn = (*runtime::arena::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
+             gn = (*runtime::arena::arena_node(self->arena, gn)).next) {
+            const char *full;
+            const char *bare;
+            size_t pl;
+            if ((*runtime::arena::arena_node(self->arena, gn)).d != 1) continue;
+            if ((*runtime::arena::arena_node(self->arena, gn)).kind != N_STRUCT
+                && (*runtime::arena::arena_node(self->arena, gn)).kind != N_TYPEDEF
+                && (*runtime::arena::arena_node(self->arena, gn)).kind != N_ENUM
+                && (*runtime::arena::arena_node(self->arena, gn)).kind != N_UNION) continue;
+            full = (*runtime::arena::arena_node(self->arena, gn)).text2;
+            bare = full;
+            pl = strlen(self->program.unit_table.units[dn].nsprefix);
+            if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
+            if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
+                return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+            /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
+               publishes `lib_Alias` as the declaration's name, but the
+               source tag `Shape` must also resolve — otherwise the
+               consumer emits the undeclared `Shape`. */
+            if ((*runtime::arena::arena_node(self->arena, gn)).kind == N_ENUM
+                && ((*runtime::arena::arena_node(self->arena, gn)).aux & 3) == 3
+                && (*runtime::arena::arena_node(self->arena, gn)).num > 0) {
+                struct Adt *adts;
+                int nadts, adi;
+                adts = frontend::sym::ct_adts(&nadts);
+                adi = (int)(*runtime::arena::arena_node(self->arena, gn)).num - 1;
+                if (adts && adi >= 0 && adi < nadts
+                    && frontend::sym::sym_type_add_bare(self->sym, adts[adi].name, adts[adi].full) != 0)
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+            }
+        }
+        for (gn = self->program.unit_table.units[dn].tr_start; gn < self->program.unit_table.units[dn].tr_end; gn++) {
+            const char *full;
+            const char *bare;
+            size_t pl;
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[gn].is_pub) continue;
+            full = frontend::sym::sym_adt_of(self->sym)->traits[gn].name;
+            bare = full;
+            pl = strlen(self->program.unit_table.units[dn].nsprefix);
+            if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
+            if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
+                return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+        }
+    }
+    return 0;
+}
+
+/* R6-2: one unit's parse stage: reset the shared parser state, parse the unit,
+   and record the node/outconv/argtemp facts the emitters read. */
+static int mod_lu_parse(struct Module *self, int u)
+{
+    self->program.unit_table.units[u].node_start = runtime::arena::arena_nnode(self->arena);
+    {
+        int oc0 = runtime::arena::arena_noutconv(self->arena);
+        int at0 = runtime::arena::arena_nargtemp(self->arena);
+        int nn;
+        /* D-036 D3.2: the activation flag belongs to this unit's parse. */
+        self->p->sup->builtin_map_used = 0;
+        self->p->sup->has_stmt_expr = 0;
+        self->p->sup->has_agginit = 0;
+        self->program.unit_table.units[u].builtin_map_used = 0;
+        self->program.unit_table.units[u].prog = frontend::parse::ct_parse_program();
+        self->program.unit_table.units[u].builtin_map_used = self->p->sup->builtin_map_used;
+        self->program.unit_table.units[u].has_stmt_expr = self->p->sup->has_stmt_expr;
+        self->program.unit_table.units[u].has_agginit = self->p->sup->has_agginit;
+        self->program.unit_table.units[u].has_outconv = runtime::arena::arena_noutconv(self->arena) > oc0 ? 1 : 0;
+        self->program.unit_table.units[u].has_argtemp = runtime::arena::arena_nargtemp(self->arena) > at0 ? 1 : 0;
+        for (nn = self->program.unit_table.units[u].node_start; nn < runtime::arena::arena_nnode(self->arena); nn++)
+            if ((*runtime::arena::arena_node(self->arena, nn)).kind == N_STRUCT
+                && (*runtime::arena::arena_node(self->arena, nn)).aux != 0
+                && (!(*runtime::arena::arena_node(self->arena, nn)).text
+                    || !(*runtime::arena::arena_node(self->arena, nn)).text[0]))
+                self->program.unit_table.units[u].has_anon_typedef = 1;
+    }
+
+    return 0;
+}
+
+/* R6-2: the D-036 D4.2/D4.6 built-in shadow warning, kept out of the unit
+   loader's orchestration body. */
+static void mod_lu_shadow_warn(struct Module *self, int u)
+{
+    if (self->program.unit_table.units[u].is_map && !self->is_builtin_unit(u)) {
+        int mi, bi, mj, bj, moved = 0;
+        for (mi = 0; mi < self->p->tables.nmaps; mi++) {
+            struct MapTable *pm;
+            const char *pk;
+            if (self->p->tables.maps[mi].unit != u) continue;
+            if (!self->p->tables.maps[mi].is_static || !self->p->tables.maps[mi].type_host)
+                continue;
+            pm = &self->p->tables.maps[mi];
+            pk = frontend::type::type_key_text(pm->host_type);
+            if (!pk) continue;
+            for (mj = 0; mj < self->p->tables.nmaps; mj++) {
+                struct MapTable *bm;
+                const char *bk;
+                if (!self->p->tables.maps[mj].is_builtin) continue;
+                if (!self->p->tables.maps[mj].is_static || !self->p->tables.maps[mj].type_host)
+                    continue;
+                bm = &self->p->tables.maps[mj];
+                bk = frontend::type::type_key_text(bm->host_type);
+                if (!bk || strcmp(bk, pk) != 0) continue;
+                for (bi = 0; bi < pm->nb; bi++)
+                    for (bj = 0; bj < bm->nb; bj++)
+                        if (strcmp(pm->b[bi].method, bm->b[bj].method) == 0) {
+                            pm->shadowed = 1;
+                            pm->b[bi].shadowed = 1;
+                            moved = 1;
+                        }
+            }
+        }
+        if (moved)
+            fprintf(stderr,
+                "ctc: warning: 'std::str::CharStr' has moved into the built-in layer 'core'; unqualified calls use core's bindings (std 0.21.0 removes the package unit)\n");
+    }
+}
+
 static int mod_ensure_unit_capacity(struct Module *m, int need)
 {
     int cap;

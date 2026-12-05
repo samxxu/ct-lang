@@ -8,7 +8,11 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=138210 io_cap=2048
+     emitted_before=49115 emitted_after=138277 io_cap=2048
+     (R6-2 `load_unit` 448→171 + 4 个 `mod_lu_*` 阶段、`br_options`
+      367→122 + 3 个 `br_opt_*` 阶段后复测：编译器自身发射 C
+      138210 -> 138277（+67）；79 用户语料逐字节、25 goldens、自举两轮
+      与 seed 两轮不变，切片清单仍为 76)
      (R6-1/R6-4a 后复测：`Command`/子命令与 return-place 共享决策表使
       发射 C 137934 -> 138210（+276）；用户语料、25 goldens、自举两轮与
       seed 两轮不变，切片清单仍为 76)
