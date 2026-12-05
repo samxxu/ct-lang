@@ -544,10 +544,10 @@ impl ExprClosure for ct_ExprClosure {
             for (;;) {
                 const char *pname_t;
                 if (self->e->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
-                if (self->e->slices.type_parse->fnptr_state) {
-                    if (!self->e->slices.type_parse->fnptr_name[0])
+                if (expr_type_spelling(self->e->slices.type_parse)->fnptr_state) {
+                    if (!expr_type_spelling(self->e->slices.type_parse)->fnptr_name[0])
                         return self->e->sup->fail("expected a parameter name");
-                    pname_t = runtime::text::ct_intern(self->e->slices.type_parse->fnptr_name);
+                    pname_t = runtime::text::ct_intern(expr_type_spelling(self->e->slices.type_parse)->fnptr_name);
                 } else {
                     if (frontend::lex::lex_tok(self->e->lex) != T_ID)
                         return self->e->sup->fail("expected a parameter name");

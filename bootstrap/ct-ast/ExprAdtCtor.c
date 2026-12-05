@@ -114,6 +114,9 @@ struct frontend_parse_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
+struct frontend_parse_TypeSpelling;
+struct frontend_parse_CallSite;
+struct frontend_parse_PrecedenceChain;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -447,8 +450,8 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_parse_adt_cto
         while (((cur > 0) && (k < nfields)))         {
             int nx = (*ct_runtime_arena_arena_node(_self->e->arena, cur)).next;
             const char * ft = adts[adt].variants[v].fields[k].type;
-            int aline = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_line[(_self->e->slices.call_check->arg_base + k)] : tline);
-            int acol = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_col[(_self->e->slices.call_check->arg_base + k)] : tcol);
+            int aline = (((ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
+            int acol = (((ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
             if ((!_self->e->slices.closure->__frontend_parse_exprclosure_vptr->arg_is_closure(_self->e->slices.closure, cur)))             {
                 int na;
                 if (_self->e->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(_self->e->slices.types, ft, cur) != 0)                 {
@@ -486,8 +489,8 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_parse_adt_cto
         if (k >= nfields)         {
             break;
         }
-        aline = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_line[(_self->e->slices.call_check->arg_base + k)] : tline);
-        acol = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_col[(_self->e->slices.call_check->arg_base + k)] : tcol);
+        aline = (((ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
+        acol = (((ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
         if (_self->e->sup->__frontend_parse_supportops_vptr->str_store_warn(_self->e->sup, a, adts[adt].variants[v].fields[k].type, ct_runtime_text_pos_new(aline, acol)) != 0)         {
             return (-1);
         }
@@ -512,8 +515,8 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_parse_adt_cto
         if (rc != 1)         {
             continue;
         }
-        aline = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_line[(_self->e->slices.call_check->arg_base + k)] : tline);
-        acol = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_col[(_self->e->slices.call_check->arg_base + k)] : tcol);
+        aline = (((ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_line[(ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tline);
+        acol = (((ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->argcap) ? ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_col[(ct_frontend_parse_expr_call_site(_self->e->slices.call_check)->arg_base + k)] : tcol);
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(aline, acol), ct_tool_sh_ct_scratch_fmt("argument %d of '%s.%s': expected '%s', got '%s'", (k + 1), adts[adt].name, vname, adts[adt].variants[v].fields[k].type, aty), ct_semantics_mem_path(_self->e->sup->mem));
     }
     n = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_ADTCTOR);

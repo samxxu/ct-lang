@@ -29,6 +29,9 @@ SLICES = "ct_ExprSlices"
 HOSTS = ["ct_ExprStaticType", "ct_ExprTypeParse", "ct_ExprInstantiate",
          "ct_ExprCallCheck", "ct_ExprClosure", "ct_ExprSubscript",
          "ct_ExprOptional", "ct_ExprAdtCtor", "ct_ExprTypes"]
+# R4-4: the type-spelling / call-site / precedence state moved from the two
+# hosts into three grammar records; the leaves are still one-per-tree.
+RECORDS = ["TypeSpelling", "CallSite", "PrecedenceChain"]
 ORIGINAL_FIELDS = [
     "arena", "lex", "sym", "sup", "cur_func", "calls", "ncalls", "callcap",
     "io_names", "io_owner", "io_known", "io_line", "nio", "fnptr_name",
@@ -94,7 +97,7 @@ def main():
     fails = []
 
     names = {}
-    for t in ["Expr"] + HOSTS + [SLICES]:
+    for t in ["Expr"] + HOSTS + RECORDS + [SLICES]:
         f = declared(units, t)
         if f is None:
             fails.append("%s is not declared in the tree" % t)
@@ -132,8 +135,11 @@ def main():
     pos_ok = ("pos" in names.get("ct_ExprStaticType", [])
               and set(field_names_for(units, "ct_ChkPos")) >= {"line", "col", "arg"})
     have = []
-    for t in ["Expr"] + HOSTS:
-        have.extend([n for n in names.get(t, []) if n not in ("e", "slices")])
+    for t in ["Expr"] + HOSTS + RECORDS:
+        # `max` is the precedence-chain cap, a new field of the record, not a
+        # baseline leaf.
+        have.extend([n for n in names.get(t, [])
+                     if n not in ("e", "slices", "max", "prec", "spelling", "site")])
     if pos_ok:
         have = [n for n in have if n != "pos"]
         expected = [n for n in ORIGINAL_FIELDS if n not in moved]
@@ -146,7 +152,7 @@ def main():
     if missing:
         fails.append("%d original Expr fields are gone: %s"
                      % (len(missing), " ".join(missing)))
-    extra = [n for n in have if n not in expected]
+    extra = [n for n in have if n not in expected and n != "max"]
     if extra:
         fails.append("%d fields were not in the baseline Expr: %s"
                      % (len(extra), " ".join(extra)))

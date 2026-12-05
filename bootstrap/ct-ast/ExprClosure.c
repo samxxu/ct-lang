@@ -189,6 +189,9 @@ struct frontend_parse_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
+struct frontend_parse_TypeSpelling;
+struct frontend_parse_CallSite;
+struct frontend_parse_PrecedenceChain;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -647,11 +650,11 @@ static int ct_frontend_parse_ct_ExprClosure_frontend_parse_ExprClosure_parse_clo
             if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&typebuf)) != 0)             {
                 return (-1);
             }
-            if (_self->e->slices.type_parse->fnptr_state)             {
-                if ((!_self->e->slices.type_parse->fnptr_name[0]))                 {
+            if (ct_frontend_parse_expr_type_spelling(_self->e->slices.type_parse)->fnptr_state)             {
+                if ((!ct_frontend_parse_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name[0]))                 {
                     return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "expected a parameter name");
                 }
-                pname_t = ct_runtime_text_ct_intern(_self->e->slices.type_parse->fnptr_name);
+                pname_t = ct_runtime_text_ct_intern(ct_frontend_parse_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
             }
             else             {
                 if (ct_frontend_lex_lex_tok(_self->e->lex) != T_ID)                 {

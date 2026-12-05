@@ -407,17 +407,17 @@ impl ExprTraitInst for ct_ExprOptional {
             ctype = frontend::sym::ct_rows_reserve(ctype, tccap, nargs + 1, &tccap);
             if (!carg || ccap < nargs + 1 || !ctype || tccap < nargs + 1)
                 return self->e->sup->fail("a generic trait has too many type arguments");
-            self->e->slices.type_parse->inst_canon = "";
-            self->e->slices.type_parse->type_depth++;
-            if (self->e->slices.type_parse->type_depth > 4) {
-                self->e->slices.type_parse->type_depth--;
+            expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
+            expr_type_spelling(self->e->slices.type_parse)->type_depth++;
+            if (expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
+                expr_type_spelling(self->e->slices.type_parse)->type_depth--;
                 return self->e->sup->fail("generic type arguments nest deeper than 4");
             }
             if (self->e->slices.type_parse->parse_type_text(&abuf) != 0) {
-                self->e->slices.type_parse->type_depth--;
+                expr_type_spelling(self->e->slices.type_parse)->type_depth--;
                 return -1;
             }
-            self->e->slices.type_parse->type_depth--;
+            expr_type_spelling(self->e->slices.type_parse)->type_depth--;
             if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "[")) {
                 int gl = frontend::lex::lex_tokline(self->e->lex);
                 int gc = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
@@ -446,18 +446,18 @@ impl ExprTraitInst for ct_ExprOptional {
             }
             if (frontend::sym::ct_row_set(ctype, nargs, abuf) != 0)
                 return self->e->sup->fail("out of memory");
-            if (self->e->slices.type_parse->inst_canon && self->e->slices.type_parse->inst_canon[0]) {
+            if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* Keep `Vec<int>` rather than its C tag; a pointer suffix still
                    belongs to the argument's canonical spelling. */
                 const char *tailt = "";
-                base_len = strlen(self->e->slices.type_parse->last_bare_tag ? self->e->slices.type_parse->last_bare_tag : "");
-                if (base_len > 0 && strncmp(abuf, self->e->slices.type_parse->last_bare_tag, base_len) == 0) {
+                base_len = strlen(expr_type_spelling(self->e->slices.type_parse)->last_bare_tag ? expr_type_spelling(self->e->slices.type_parse)->last_bare_tag : "");
+                if (base_len > 0 && strncmp(abuf, expr_type_spelling(self->e->slices.type_parse)->last_bare_tag, base_len) == 0) {
                     tailt = frontend::sym::ct_type_canon_text(abuf + base_len);
                     if (!tailt) return self->e->sup->fail("out of memory");
                 }
                 {
                     const char *ct = runtime::text::ct_internf("%s%s",
-                                        self->e->slices.type_parse->inst_canon, tailt);
+                                        expr_type_spelling(self->e->slices.type_parse)->inst_canon, tailt);
                     if (!ct) return self->e->sup->fail("out of memory");
                     if (frontend::sym::ct_row_set(carg, nargs, ct) != 0)
                         return self->e->sup->fail("out of memory");
@@ -490,10 +490,10 @@ impl ExprTraitInst for ct_ExprOptional {
         if (!canon) return self->e->sup->fail("out of memory");
         iface = runtime::text::ct_internf("%s_iface", frontend::sym::sym_adt_of(self->e->sym)->traits[ni].name);
         if (!iface) return self->e->sup->fail("out of memory");
-        self->e->slices.type_parse->inst_canon = canon;
-        self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", iface);
-        if (!self->e->slices.type_parse->last_bare_tag) return self->e->sup->fail("out of memory");
-        self->e->slices.type_parse->saw_trait = 1;
+        expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
+        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("struct %s", iface);
+        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
+        expr_type_spelling(self->e->slices.type_parse)->saw_trait = 1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, iface) != 0) return -1;
         return 0;

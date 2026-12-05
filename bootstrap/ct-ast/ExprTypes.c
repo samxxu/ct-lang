@@ -187,6 +187,9 @@ struct frontend_parse_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
+struct frontend_parse_TypeSpelling;
+struct frontend_parse_CallSite;
+struct frontend_parse_PrecedenceChain;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -870,9 +873,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
             if (out)             {
                 int pline;
                 int pcol;
-                if ((self->e->slices.call_check->arg_base + k) < self->e->slices.call_check->argcap)                 {
-                    pline = self->e->slices.call_check->arg_line[(self->e->slices.call_check->arg_base + k)];
-                    pcol = self->e->slices.call_check->arg_col[(self->e->slices.call_check->arg_base + k)];
+                if ((ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(self->e->slices.call_check)->argcap)                 {
+                    pline = ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_line[(ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_base + k)];
+                    pcol = ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_col[(ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                 }
                 else                 {
                     pline = srcpos.line;
@@ -1681,9 +1684,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
             if (out)             {
                 int pline = ct_semantics_chk_pos_line((&self->e->slices.static_type->pos));
                 int pcol = ct_semantics_chk_pos_col((&self->e->slices.static_type->pos));
-                if ((self->e->slices.call_check->arg_base + k) < self->e->slices.call_check->argcap)                 {
-                    pline = self->e->slices.call_check->arg_line[(self->e->slices.call_check->arg_base + k)];
-                    pcol = self->e->slices.call_check->arg_col[(self->e->slices.call_check->arg_base + k)];
+                if ((ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_base + k) < ct_frontend_parse_expr_call_site(self->e->slices.call_check)->argcap)                 {
+                    pline = ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_line[(ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_base + k)];
+                    pcol = ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_col[(ct_frontend_parse_expr_call_site(self->e->slices.call_check)->arg_base + k)];
                 }
                 ct_semantics_chk_pos_set((&self->e->slices.static_type->pos), ct_runtime_text_pos_new(pline, pcol), (k + 1));
                 if (ct_ck_assignable(self, fty, out, is_zero, 6) != 0)                 {

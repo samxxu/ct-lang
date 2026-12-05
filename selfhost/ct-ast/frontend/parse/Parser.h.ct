@@ -824,20 +824,20 @@ impl ParseDeclOps for ct_ParseDecl {
             return self->p->sup->fail(frontend::sym::sym_scope_last_error(self->p->sym));
         self->p->sup->lex_next();                       /* consume `=` */
         frontend::sym::sym_aliases_of(self->p->sym)->alias_decl++;
-        self->p->ex->slices.type_parse->saw_atomic = 0;
+        expr_type_spelling(self->p->ex->slices.type_parse)->saw_atomic = 0;
         if (self->p->ex->slices.type_parse->parse_type_text(&target) != 0) {
             frontend::sym::sym_aliases_of(self->p->sym)->alias_decl--;
             frontend::sym::sym_alias_abort(self->p->sym);
             return -1;
         }
-        if (self->p->ex->slices.type_parse->saw_atomic) {
+        if (expr_type_spelling(self->p->ex->slices.type_parse)->saw_atomic) {
             frontend::sym::sym_aliases_of(self->p->sym)->alias_decl--;
             frontend::sym::sym_alias_abort(self->p->sym);
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "an atomic value cannot be a typedef target", semantics::mem_path(self->p->mem));
         }
         frontend::sym::sym_aliases_of(self->p->sym)->alias_decl--;
-        if (self->p->ex->slices.type_parse->saw_trait) {
+        if (expr_type_spelling(self->p->ex->slices.type_parse)->saw_trait) {
             frontend::sym::sym_alias_abort(self->p->sym);
             {
                 char msg[512];
@@ -1141,7 +1141,7 @@ impl ParseDeclOps for ct_ParseDecl {
             const char *tbuf;
             char *dpx = 0;
             int dcap = 0;
-            if (self->p->ex->slices.type_parse->decl_prefix[0])
+            if (expr_type_spelling(self->p->ex->slices.type_parse)->decl_prefix[0])
                 return self->p->sup->fail("duplicate _Alignas on one declaration");
             /* Capture only the specifier; the rest of the declaration (a
                storage class included) is read by the recursive call. */
@@ -1177,16 +1177,16 @@ impl ParseDeclOps for ct_ParseDecl {
                 }
                 self->p->sup->lex_next();
             }
-            self->p->ex->slices.type_parse->decl_prefix = runtime::text::ct_intern(dpx);
+            expr_type_spelling(self->p->ex->slices.type_parse)->decl_prefix = runtime::text::ct_intern(dpx);
             tool::sh::ct_text_free(&dpx, &dcap);
-            if (!self->p->ex->slices.type_parse->decl_prefix) return self->p->sup->fail("out of memory");
+            if (!expr_type_spelling(self->p->ex->slices.type_parse)->decl_prefix) return self->p->sup->fail("out of memory");
             r = self->top_decl(is_pub);
             if (r < 0) {
-                self->p->ex->slices.type_parse->decl_prefix = "";
+                expr_type_spelling(self->p->ex->slices.type_parse)->decl_prefix = "";
                 return r;
             }
-            if (self->p->ex->slices.type_parse->decl_prefix[0]) {
-                self->p->ex->slices.type_parse->decl_prefix = "";
+            if (expr_type_spelling(self->p->ex->slices.type_parse)->decl_prefix[0]) {
+                expr_type_spelling(self->p->ex->slices.type_parse)->decl_prefix = "";
                 return self->p->sup->fail("an _Alignas specifier must prefix a variable declaration");
             }
             return r;
@@ -1921,11 +1921,11 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
         ctype = frontend::sym::ct_rows_reserve(ctype, ccap, nargs + 1, &ccap);
         if (!arg || acap < nargs + 1 || !ctype || ccap < nargs + 1)
             return self->sup->fail("a generic trait has too many type arguments");
-        self->ex->slices.type_parse->inst_canon = "";
+        expr_type_spelling(self->ex->slices.type_parse)->inst_canon = "";
         if (self->ex->slices.type_parse->parse_type_text(&abuf) != 0) return -1;
-        if (frontend::sym::ct_type_canon(self->ex->slices.type_parse->inst_canon
-                                             && self->ex->slices.type_parse->inst_canon[0]
-                                             ? self->ex->slices.type_parse->inst_canon : abuf,
+        if (frontend::sym::ct_type_canon(expr_type_spelling(self->ex->slices.type_parse)->inst_canon
+                                             && expr_type_spelling(self->ex->slices.type_parse)->inst_canon[0]
+                                             ? expr_type_spelling(self->ex->slices.type_parse)->inst_canon : abuf,
                                          arg[nargs], MAX_TEXT) != 0)
             return self->sup->fail("type is too long");
         snprintf(ctype[nargs], MAX_TEXT, "%s", abuf);
@@ -2253,8 +2253,8 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
     /* a file-scope name is visible to every function body */
     if (frontend::sym::sym_scope_declare_global(self->sym, name, ret, cname, gns, 0) < 0)
         return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-    if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0]) {
-            (*runtime::arena::arena_node(self->arena, g)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
+    if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims[0]) {
+            (*runtime::arena::arena_node(self->arena, g)).text3 = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims);
             if (!(*runtime::arena::arena_node(self->arena, g)).text3) return self->sup->fail("out of memory");
     }
     {
@@ -2635,8 +2635,8 @@ impl ParseOps for Parser {
         self->ex->build_mode = self->state.build_mode;
         self->ex->types_mode = &self->state.types_mode;
         self->ex->check_mode = self->state.check_mode;
-        self->ex->slices.call_check->narg_pos = 0;
-        self->ex->slices.call_check->arg_base = 0;
+        expr_call_site(self->ex->slices.call_check)->narg_pos = 0;
+        expr_call_site(self->ex->slices.call_check)->arg_base = 0;
         /* SH-60 / D-60-2: the per-unit signature evidence starts empty; the
            prologue loop below records the unit's `#include` headers. */
         self->sup->map_sig_begin(self->unit_is_map);
@@ -2803,7 +2803,7 @@ impl ParseOps for Parser {
                 "errdefer is not allowed here", semantics::mem_path(self->mem));
         func_line = frontend::lex::lex_tokline(self->lex);
         func_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        self->ex->slices.type_parse->saw_atomic = 0;
+        expr_type_spelling(self->ex->slices.type_parse)->saw_atomic = 0;
         if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
         /* P-7.2: `T[] name(` is a function returning a slice (a view the
            caller must not outlive); `T[] name =` / `T[] name;` is a
@@ -2821,8 +2821,8 @@ impl ParseOps for Parser {
                 ret = "struct _ct_slice";
             }
         }
-        if (self->ex->slices.type_parse->fnptr_state) {
-            name = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_name);
+        if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state) {
+            name = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_name);
             if (!name) return self->sup->fail("out of memory");
         } else {
             if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name");
@@ -2912,12 +2912,12 @@ impl ParseOps for Parser {
             is_generic = 1;
             /* A bare `T` return type was resolved as the same-named tag before
                the type parameter was known; restore it now (SH-63). */
-            if (self->ex->slices.type_parse->last_bare_tag[0]) {
-                int ll = (int)strlen(self->ex->slices.type_parse->last_bare_tag);
+            if (expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag[0]) {
+                int ll = (int)strlen(expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag);
                 int tl = (int)strlen(tparam);
-                if (ll > tl && self->ex->slices.type_parse->last_bare_tag[ll - tl - 1] == ' '
-                    && strcmp(self->ex->slices.type_parse->last_bare_tag + ll - tl, tparam) == 0
-                    && strncmp(ret, self->ex->slices.type_parse->last_bare_tag, (size_t)ll) == 0) {
+                if (ll > tl && expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag[ll - tl - 1] == ' '
+                    && strcmp(expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag + ll - tl, tparam) == 0
+                    && strncmp(ret, expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag, (size_t)ll) == 0) {
                     ret = runtime::text::ct_internf("%s%s", tparam, ret + ll);
                     if (!ret) return self->sup->fail("out of memory");
                 }
@@ -2927,7 +2927,7 @@ impl ParseOps for Parser {
             return pfun_global_var(self, ret, name, ret_slice, is_extern, is_static,
                                    is_pub, func_line, func_col, lead);
         }
-        if (self->ex->slices.type_parse->saw_atomic)
+        if (expr_type_spelling(self->ex->slices.type_parse)->saw_atomic)
             return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
                 "an atomic value cannot be a return type", semantics::mem_path(self->mem));
         /* D-029: the functor sugar is a function-pointer type, and a C
@@ -3018,8 +3018,8 @@ impl ParseOps for Parser {
             self->ex->slices.instantiate->in_generic_ntparam = 1;
         }
         if (is_generic) {
-            self->ex->slices.type_parse->in_generic_bound = runtime::text::ct_intern(bound);
-            if (!self->ex->slices.type_parse->in_generic_bound) return self->sup->fail("out of memory");
+            expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound = runtime::text::ct_intern(bound);
+            if (!expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound) return self->sup->fail("out of memory");
         }
         body_start = runtime::arena::arena_nnode(self->arena);
         b = self->st->parse_block();
@@ -3028,7 +3028,7 @@ impl ParseOps for Parser {
             self->ex->slices.instantiate->in_generic_tparam = 0;
             self->ex->slices.instantiate->in_generic_ntparam = 0;
         }
-        if (is_generic) self->ex->slices.type_parse->in_generic_bound = "";
+        if (is_generic) expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound = "";
         semantics::mem_set_leak_active(self->mem, 0);
         semantics::mem_set_leak_frame(self->mem, -1);
         self->cur_func = "";
@@ -3365,9 +3365,9 @@ impl ParseOps for Parser {
             /* LANG-51 / D-037: by-value parameter of an opaque exported type
                is refused (a pointer parameter is fine). */
             if (self->sup->opaque_value_check(typebuf, runtime::text::pos_new(bline, bcol)) != 0) return -1;
-            if (self->ex->slices.type_parse->fnptr_state) {
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state) {
                 /* the declarator name came with the type (`int (*cb)(void *)`) */
-                name = self->ex->slices.type_parse->fnptr_name;
+                name = expr_type_spelling(self->ex->slices.type_parse)->fnptr_name;
             } else {
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")") &&
                     strcmp(typebuf, "void") == 0) {
@@ -3382,7 +3382,7 @@ impl ParseOps for Parser {
             }
             /* C would adjust `int (*tbl[2])(int)` into a pointer to a pointer,
                which the abstract declarator the prototype spells cannot express */
-            if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0])
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims[0])
                 return self->sup->fail("function-pointer arrays are not supported as parameters");
             p = self->sup->new_node(N_PARAM);
             if (p < 0) return -1;
@@ -3401,7 +3401,7 @@ impl ParseOps for Parser {
                pointer declarator cannot be spelled `T *` without changing the
                meaning, so both shapes are refused here. */
             if ((seen_ref || seen_out)
-                && ((*runtime::arena::arena_node(self->arena, p)).text3[0] || self->ex->slices.type_parse->fnptr_state
+                && ((*runtime::arena::arena_node(self->arena, p)).text3[0] || expr_type_spelling(self->ex->slices.type_parse)->fnptr_state
                     || strstr(typebuf, "(*)")))
                 return self->sup->fail("ref/out parameters cannot be arrays or function pointers");
             if (seen_ref && seen_borrow)
@@ -3719,8 +3719,8 @@ impl ParseOps for Parser {
         count = 0;
         for (;;) {
             int stars = 0;
-            if (self->ex->slices.type_parse->fnptr_state) {
-                name = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_name);
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state) {
+                name = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_name);
                 if (!name) return self->sup->fail("out of memory");
             } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
                 name = "";
@@ -3756,8 +3756,8 @@ impl ParseOps for Parser {
             (*runtime::arena::arena_node(self->arena, m)).text2 = name;
             (*runtime::arena::arena_node(self->arena, m)).d = self->state.field_pub;
             (*runtime::arena::arena_node(self->arena, m)).num = self->state.field_col;
-            if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0]) {
-                    (*runtime::arena::arena_node(self->arena, m)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims[0]) {
+                    (*runtime::arena::arena_node(self->arena, m)).text3 = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims);
                     if (!(*runtime::arena::arena_node(self->arena, m)).text3) return self->sup->fail("out of memory");
             }
             if (self->ex->slices.static_type->parse_array_dims(m) != 0) return -1;
@@ -3793,9 +3793,9 @@ impl ParseOps for Parser {
             tail = m;
             count++;
             if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ","))) break;
-            if (self->ex->slices.type_parse->fnptr_state) return self->sup->fail("a function pointer declares one name");
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state) return self->sup->fail("a function pointer declares one name");
             self->sup->lex_next();
-            self->ex->slices.type_parse->fnptr_state = 0;
+            expr_type_spelling(self->ex->slices.type_parse)->fnptr_state = 0;
         }
         if (self->sup->expect(";") != 0) return -1;
         if (count == 1) return head;
@@ -4657,14 +4657,14 @@ impl ParseOps for Parser {
             }
             return t;
         }
-        self->ex->slices.type_parse->saw_atomic = 0;
+        expr_type_spelling(self->ex->slices.type_parse)->saw_atomic = 0;
         if (self->ex->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
-        if (self->ex->slices.type_parse->saw_atomic)
+        if (expr_type_spelling(self->ex->slices.type_parse)->saw_atomic)
             return tool::diag::ct_sem_error(runtime::text::pos_new(td_line, 1),
                 "an atomic value cannot be a typedef target", semantics::mem_path(self->mem));
-        if (self->ex->slices.type_parse->fnptr_state) {
+        if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state) {
             /* `typedef int (*BinOp)(int, int);`: the alias came with the type */
-            name = self->ex->slices.type_parse->fnptr_name;
+            name = expr_type_spelling(self->ex->slices.type_parse)->fnptr_name;
         } else {
             if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a typedef name");
             name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
@@ -4687,7 +4687,7 @@ impl ParseOps for Parser {
         (*runtime::arena::arena_node(self->arena, t)).text = typebuf;
         (*runtime::arena::arena_node(self->arena, t)).text2 = runtime::text::ct_intern(qname);
         if (!(*runtime::arena::arena_node(self->arena, t)).text2) return self->sup->fail("out of memory");
-        (*runtime::arena::arena_node(self->arena, t)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
+        (*runtime::arena::arena_node(self->arena, t)).text3 = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims);
         if (!(*runtime::arena::arena_node(self->arena, t)).text3) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, t)).d = is_pub;
         (*runtime::arena::arena_node(self->arena, t)).line = td_line;
@@ -4892,7 +4892,7 @@ impl ParseOps for Parser {
             rty = self->ex->slices.type_parse->parse_type_text(&ret);
             self->sup->map_sig = 0;
             if (rty != 0) return -1;
-            if (self->ex->slices.type_parse->fnptr_state)
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state)
                 return self->sup->fail("a trait method cannot return a function pointer");
             if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             mname_line = frontend::lex::lex_tokline(self->lex);
@@ -5040,7 +5040,7 @@ impl ParseOps for Parser {
                         if (seen_borrow || seen_ref || seen_out)
                             (*runtime::arena::arena_node(self->arena, sp)).line = bline;
                         if ((seen_ref || seen_out)
-                            && ((*runtime::arena::arena_node(self->arena, sp)).text3[0] || self->ex->slices.type_parse->fnptr_state))
+                            && ((*runtime::arena::arena_node(self->arena, sp)).text3[0] || expr_type_spelling(self->ex->slices.type_parse)->fnptr_state))
                             return self->sup->fail(
                                 "ref/out parameters cannot be arrays or function pointers");
                         if ((seen_ref || seen_out) && seen_borrow)
@@ -5288,7 +5288,7 @@ impl ParseOps for Parser {
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     semantics::mem_path(self->mem));
             if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
-            if (self->ex->slices.type_parse->fnptr_state)
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
             if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
@@ -5618,7 +5618,7 @@ impl ParseOps for Parser {
                         : "a pub method needs a pub struct in a .h.ct unit",
                     semantics::mem_path(self->mem));
             if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
-            if (self->ex->slices.type_parse->fnptr_state)
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
             if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
@@ -5866,7 +5866,7 @@ impl ParseOps for Parser {
            dispatches exactly like inside a bounded generic function. A bound
            that lands on the second parameter is not wired: the dispatch check
            reads one bound, the same limit a generic function has. */
-        self->ex->slices.type_parse->in_generic_bound = "";
+        expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound = "";
         {
             int tbi = frontend::sym::ct_tmpl_find(tmpl, self->cur_unit);
             int tbn, kb;
@@ -5875,15 +5875,15 @@ impl ParseOps for Parser {
             if (tbi >= 0 && tps && tps[tbi].ntparams > 0 && tn[0][0]) {
                 for (kb = 0; kb < nargs; kb++)
                     if (strcmp(pat[kb], tn[0]) == 0) {
-                        self->ex->slices.type_parse->in_generic_bound =
+                        expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound =
                             runtime::text::ct_intern(tps[tbi].bound[kb]);
-                        if (!self->ex->slices.type_parse->in_generic_bound)
+                        if (!expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound)
                             return self->sup->fail("out of memory");
                         /* A bounded body types `self` as the template's tag,
                            so `self->value` resolves to the parameter and the
                            dispatch above can see it; the emitter keeps its own
                            `void *self` and casts, so the C is unchanged. */
-                        if (self->ex->slices.type_parse->in_generic_bound[0]) {
+                        if (expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound[0]) {
                             htype = runtime::text::ct_internf("struct %s", tmpl);
                             if (!htype) return self->sup->fail("out of memory");
                         }
@@ -5979,7 +5979,7 @@ impl ParseOps for Parser {
                         semantics::mem_path(self->mem));
             }
             if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
-            if (self->ex->slices.type_parse->fnptr_state)
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
             if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a method name");
             /* S1a-0 C2p-7: the method name is a pool text, so a 2000-byte
@@ -6086,7 +6086,7 @@ impl ParseOps for Parser {
         }
         self->ex->slices.instantiate->in_generic_tparam = 0;
         self->ex->slices.instantiate->in_generic_ntparam = 0;
-        self->ex->slices.type_parse->in_generic_bound = "";
+        expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound = "";
         if (self->sup->expect("}") != 0) return -1;
         /* L36-1 (S1b): a `drop` body may not `release()` the same `self` field
            twice. Walk the `drop` method's body and report the first duplicate. */
@@ -6278,29 +6278,29 @@ void ct_parse_clear_error(void)
 
 int ct_parse_io_call_count(void)
 {
-    return g_parse.ex->slices.call_check->nio;
+    return expr_call_site(g_parse.ex->slices.call_check)->nio;
 }
 
 const char *ct_parse_io_call_name(int i)
 {
-    if (i < 0 || i >= g_parse.ex->slices.call_check->nio) return "";
-    return g_parse.ex->slices.call_check->io_names[i];
+    if (i < 0 || i >= expr_call_site(g_parse.ex->slices.call_check)->nio) return "";
+    return expr_call_site(g_parse.ex->slices.call_check)->io_names[i];
 }
 
 int ct_parse_io_call_unit(int i)
 {
-    if (i < 0 || i >= g_parse.ex->slices.call_check->nio) return -1;
-    return g_parse.ex->slices.call_check->io_owner[i];
+    if (i < 0 || i >= expr_call_site(g_parse.ex->slices.call_check)->nio) return -1;
+    return expr_call_site(g_parse.ex->slices.call_check)->io_owner[i];
 }
 
 int ct_parse_io_call_known(int i)
 {
-    if (i < 0 || i >= g_parse.ex->slices.call_check->nio) return 0;
-    return g_parse.ex->slices.call_check->io_known[i];
+    if (i < 0 || i >= expr_call_site(g_parse.ex->slices.call_check)->nio) return 0;
+    return expr_call_site(g_parse.ex->slices.call_check)->io_known[i];
 }
 
 int ct_parse_io_call_line(int i)
 {
-    if (i < 0 || i >= g_parse.ex->slices.call_check->nio) return 0;
-    return g_parse.ex->slices.call_check->io_line[i];
+    if (i < 0 || i >= expr_call_site(g_parse.ex->slices.call_check)->nio) return 0;
+    return expr_call_site(g_parse.ex->slices.call_check)->io_line[i];
 }

@@ -2823,7 +2823,7 @@ impl StmtOps for Stmt {
         int r, np, depth;
         char nbuf[64];
         char *dpx;
-        if (self->ex->slices.type_parse->decl_prefix[0])
+        if (expr_type_spelling(self->ex->slices.type_parse)->decl_prefix[0])
             return self->sup->fail("duplicate _Alignas on one declaration");
         /* S1a-0 C2p-6: the prefix grows with the specifier, so a 2000-byte
            type name between the parentheses is not cut at 160. */
@@ -2870,16 +2870,16 @@ impl StmtOps for Stmt {
             }
             self->sup->lex_next();
         }
-        self->ex->slices.type_parse->decl_prefix = runtime::text::ct_intern(dpx);
+        expr_type_spelling(self->ex->slices.type_parse)->decl_prefix = runtime::text::ct_intern(dpx);
         free(dpx);
-        if (!self->ex->slices.type_parse->decl_prefix) return self->sup->fail("out of memory");
+        if (!expr_type_spelling(self->ex->slices.type_parse)->decl_prefix) return self->sup->fail("out of memory");
         r = self->parse_stmt();
         if (r < 0) {
-            self->ex->slices.type_parse->decl_prefix = "";
+            expr_type_spelling(self->ex->slices.type_parse)->decl_prefix = "";
             return r;
         }
-        if (self->ex->slices.type_parse->decl_prefix[0]) {
-            self->ex->slices.type_parse->decl_prefix = "";
+        if (expr_type_spelling(self->ex->slices.type_parse)->decl_prefix[0]) {
+            expr_type_spelling(self->ex->slices.type_parse)->decl_prefix = "";
             return self->sup->fail("an _Alignas specifier must prefix a variable declaration");
         }
         return r;
@@ -3102,13 +3102,13 @@ impl StmtOps for Stmt {
             int stars = 0, si;
             size_t tl;
 
-            is_fnptr = self->ex->slices.type_parse->fnptr_state;
+            is_fnptr = expr_type_spelling(self->ex->slices.type_parse)->fnptr_state;
             if (is_fnptr) {
                 /* the declarator name came with the type (`int (*cb)(void *)`)
                    and a function pointer declares exactly one name */
                 if (!first_decl)
                     return self->sup->fail("a function pointer declares one name");
-                name = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_name);
+                name = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_name);
                 if (!name) return self->sup->fail("out of memory");
                 first_decl = 0;
             } else {
@@ -3181,8 +3181,8 @@ impl StmtOps for Stmt {
             }
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
-            if (self->ex->slices.type_parse->fnptr_state && self->ex->slices.type_parse->fnptr_dims[0]) {
-                    (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
+            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims[0]) {
+                    (*runtime::arena::arena_node(self->arena, n)).text3 = runtime::text::ct_intern(expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims);
                     if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
             }
             {
@@ -3243,7 +3243,7 @@ impl StmtOps for Stmt {
                 } else {
                     int eline, ecol;
                     /* `int (*p)(int) = strcmp;` may name a C library function */
-                    if (strstr(typebuf, "(*")) self->ex->slices.call_check->fnval_ok = 1;
+                    if (strstr(typebuf, "(*")) expr_call_site(self->ex->slices.call_check)->fnval_ok = 1;
                     self->ex->slices.closure->into_ok = 1;
                     eline = frontend::lex::lex_tokline(self->lex);
                     ecol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
@@ -3256,7 +3256,7 @@ impl StmtOps for Stmt {
                         self->ex->slices.types->static_init = save_sinit;
                     }
                     self->ex->slices.closure->into_ok = 0;
-                    self->ex->slices.call_check->fnval_ok = 0;
+                    expr_call_site(self->ex->slices.call_check)->fnval_ok = 0;
                     if (e < 0) return -1;
                     /* D-029: a function-pointer (or functor) declaration with a
                        deducible function actual must agree on arity / return
@@ -3617,7 +3617,7 @@ impl StmtOps for Stmt {
             } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
                 if (self->sup->expr_type_text(e, &tt) != 0) tt = "";
             }
-            if (strstr(tt, "(*")) self->ex->slices.call_check->fnval_ok = 1;
+            if (strstr(tt, "(*")) expr_call_site(self->ex->slices.call_check)->fnval_ok = 1;
             /* Phase 31 S11b: a brace list is not an expression, so an
                assignment to a `Vec` gets the dedicated text (L31-11) instead of
                the generic "expected an expression" the primary parser gives.
@@ -3635,7 +3635,7 @@ impl StmtOps for Stmt {
             rcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             rhs = self->ex->parse_expr();
             self->ex->slices.closure->into_ok = 0;
-            self->ex->slices.call_check->fnval_ok = 0;
+            expr_call_site(self->ex->slices.call_check)->fnval_ok = 0;
             if (rhs < 0) return -1;
             /* LANG-46: an interface target boxes the source object by address.
                When the source is an automatic-storage local and the slot

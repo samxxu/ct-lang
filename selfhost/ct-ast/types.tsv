@@ -24,7 +24,9 @@ ast	Node	row
 ast	NodeKind	row
 ast	NodeRef	row
 ast	OutConv	row
+grammar	CallSite	row
 grammar	Expr	host
+grammar	PrecedenceChain	row
 grammar	ExprAdtCtor	row
 grammar	ExprBinding	row
 grammar	ExprCallCheck	row
@@ -61,6 +63,7 @@ grammar	StmtRangeText	row
 grammar	StmtScope	row
 grammar	StmtSwitch	row
 grammar	StmtUninit	row
+grammar	TypeSpelling	row
 grammar	ct_ExprStaticType	row
 grammar	ct_ExprTypeParse	row
 grammar	ct_ExprInstantiate	row

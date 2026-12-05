@@ -194,10 +194,10 @@ impl ExprAdt for ct_ExprAdtCtor {
             while (cur > 0 && k < nfields) {
                 int nx = (*runtime::arena::arena_node(self->e->arena, cur)).next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
-                int aline = (self->e->slices.call_check->arg_base + k < self->e->slices.call_check->argcap)
-                            ? self->e->slices.call_check->arg_line[self->e->slices.call_check->arg_base + k] : tline;
-                int acol = (self->e->slices.call_check->arg_base + k < self->e->slices.call_check->argcap)
-                           ? self->e->slices.call_check->arg_col[self->e->slices.call_check->arg_base + k] : tcol;
+                int aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap)
+                            ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
+                int acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap)
+                           ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
                 if (!self->e->slices.closure->arg_is_closure(cur)) {
                     int na;
                     if (self->e->slices.types->lit_coerce(ft, cur) != 0) return -1;
@@ -224,8 +224,8 @@ impl ExprAdt for ct_ExprAdtCtor {
             if (k >= nfields) break;
             /* LANG-22: an ADT payload copies the value into the variant, so a
                non-immortal borrowed `Str` view would outlive its owner. */
-            aline = (self->e->slices.call_check->arg_base + k < self->e->slices.call_check->argcap) ? self->e->slices.call_check->arg_line[self->e->slices.call_check->arg_base + k] : tline;
-            acol = (self->e->slices.call_check->arg_base + k < self->e->slices.call_check->argcap) ? self->e->slices.call_check->arg_col[self->e->slices.call_check->arg_base + k] : tcol;
+            aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
+            acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
             if (self->e->sup->str_store_warn(a, adts[adt].variants[v].fields[k].type,
                                           runtime::text::pos_new(aline, acol)) != 0)
                 return -1;
@@ -241,8 +241,8 @@ impl ExprAdt for ct_ExprAdtCtor {
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;
-            aline = (self->e->slices.call_check->arg_base + k < self->e->slices.call_check->argcap) ? self->e->slices.call_check->arg_line[self->e->slices.call_check->arg_base + k] : tline;
-            acol = (self->e->slices.call_check->arg_base + k < self->e->slices.call_check->argcap) ? self->e->slices.call_check->arg_col[self->e->slices.call_check->arg_base + k] : tcol;
+            aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
+            acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
             return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol), tool::sh::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,

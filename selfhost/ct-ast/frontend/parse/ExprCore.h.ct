@@ -18,6 +18,9 @@ import frontend::sym::Symbols;
 import runtime::arena::Arena;
 import runtime::text::Pos;
 import semantics::TypeChk;
+import frontend::parse::TypeSpelling;
+import frontend::parse::CallSite;
+import frontend::parse::PrecedenceChain;
 
 namespace frontend::parse;
 /* `cur_func` and the call table stay the parser's (the driver reads them back),
@@ -419,62 +422,11 @@ pub struct ct_ExprStaticType {
 
 pub struct ct_ExprTypeParse {
     struct Expr *e;
-    /* A function-pointer declarator carries its name inside the type
-       (`int (*cb)(void *)`), so `parse_type` reads it and the caller takes it
-       from here instead of expecting an identifier of its own. S1a-0 C2p-5:
-       a pool text, so a 2000-byte name is not cut here. (D-7) */
-    const char *fnptr_name;
-    /* The array dimensions of a function pointer live inside its declarator
-       (`int (*tbl[2])(int)`), so `parse_type` collects them here and the four
-       declaration entries copy them into the node's `text3` (D-5). */
-    const char *fnptr_dims;   /* S1a-0 C2p-5: pool text */
-    int  fnptr_state;
-    /* D-029: nesting depth while `parse_type` reads a `(A,B) => R` functor
-       spelling. The sugar is a complete type and cannot nest, so a nonzero
-       depth makes the second `(` the existing nested-function-pointer error. */
-    int  functor_depth;
-    /* Phase 41: the type just read used the contextual `atomic` modifier.
-       Contexts that cannot hold an atomic value (return type, typedef) reset
-       this before parse_type and reject it afterwards. */
-    int  saw_atomic;
-    /* Set when the type just read named a trait. `parse_type` turns a trait
-       into its `struct T_iface`, which is right everywhere except a type
-       alias: a synonym must name a concrete spelling, so the alias parser
-       rejects the target with a message of its own. */
-    int  saw_trait;
-    /* A specifier captured before the storage class (`_Alignas(16) static int
-       g;`) arrives here; `parse_type` prepends it and clears the slot, so the
-       declaration keeps its canonical spelling (`static _Alignas(16) int g`). */
-    const char *decl_prefix;  /* S1a-0 C2p-5: pool text */
-    /* Phase 29: set while `parse_type` reads a type argument that is itself an
-       instance. Since S20b the surrounding instance takes that argument by its
-       C spelling (`struct Vec_int`), so the encoder produces one name in every
-       path (`Vec_Vec__int`); this flag only tells the reader the argument was an
-       instance. Empty when the last type was not an instance.
-       S1a-0 C2p-3: a pool text, so a long template name is not cut here. */
-    const char *inst_canon;
-    /* S1a-0 C2o: the segment scratch for `parse_qual_path`, a persistent row
-       block grown on demand (the old local `seg[8][160]` capped a path at
-       eight segments). */
-    const char **qseg;
-    int qsegcap;
-    /* Phase 29: nesting depth of `parse_type` while it reads type arguments;
-       deeper than four is refused (L29-4). */
-    int  type_depth;
-    /* Phase 28: the trait bound of the template whose body is being parsed.
-       A method call on the type parameter resolves against this trait instead
-       of failing to find a struct; empty for a plain template and outside one. */
-    const char *in_generic_bound;  /* S1a-0 C2p-5: pool text */
-    /* Phase 26 fix (SH-63): the last bare struct/union/enum tag `parse_type`
-       expanded into `struct <tag>`. A template whose return type was written
-       bare `T` must become the type parameter, not the same-named tag. */
-    /* S1a-0 C2p-3: the bare tag of the type just read is a pool text, so a
-       long struct name is not cut at the old 160-byte row. */
-    const char *last_bare_tag;
-    /* Phase 26 fix (SH-62, reopened): a `sizeof` / `_Alignof` / `alignof` type
-       operand written without parentheses (`sizeof T`) takes one type name and
-       stops before `*`, which belongs to the surrounding multiplication. */
-    int  type_no_ptr;
+    /* R4-4: the type-spelling facts (declarator name/dims, functor depth,
+       atomic/trait flags, path scratch, generic bound, bare tag, sizeof flag)
+       live in the grammar record; the reader bodies ask through
+       `expr_type_spelling`. */
+    struct TypeSpelling spelling;
 } use ExprTypeParse;
 
 
@@ -496,37 +448,9 @@ pub struct ct_ExprInstantiate {
 
 pub struct ct_ExprCallCheck {
     struct Expr *e;
-    /* PH-66 R1: every direct call's source name, resolved or not. The call
-       graph above only keeps calls to known functions; libc I/O is unknown by
-       design, so it needs this second list. */
-    /* PH-88: the emitter's one-function-per-kind dispatch slices add ~80 distinct
-       callees to ct-ast's own tree. v1-PH-2 S5's pattern scratch (DNF groups,
-       or-pattern bindings, guards) adds another ~28, so the budget doubles
-       again. A macro cannot cross a unit boundary (the struct is emitted into
-       Expr.h), so the capacity is a literal; the check below spells the same
-       number. Capacity, not semantics: the diagnostic text is unchanged, only
-       the point it fires moves. */
-    char io_names[2048][64];
-    int  io_owner[2048];   /* cur_unit of the caller, so build mode can scope */
-    int  io_known[2048];   /* 1 when the callee resolves to a user/layer function */
-    int  io_line[2048];
-    int  nio;
-    int  call_line;
-    int  call_col;
-    /* Phase 32 S7: each argument's own start position, captured while the
-       argument list is parsed. A nested call grows the frame past the
-       parent's slots; the frame is popped when the list closes. */
-    /* S1a-0 C1: the two parallel position blocks grow on demand; `argcap`
-       is their common capacity (MAX_ARG_POS is only the starting size). */
-    int *arg_line;
-    int *arg_col;
-    int  argcap;
-    int  narg_pos;
-    int  arg_base;
-    /* Set while the expression being parsed may name a C library function
-       (`p = strcmp;`, `p = &strcmp;`): an unknown bare identifier is then
-       emitted verbatim instead of being rejected. */
-    int  fnval_ok;
+    /* R4-4: the call-site facts (direct-call table, call position, argument
+       position frames, fn-value flag) live in the grammar record. */
+    struct CallSite site;
 } use ExprCallCheck, ExprRecvMut, ExprBinding;
 
 
@@ -677,13 +601,31 @@ pub struct Expr {
     /* Phase 29: the unit being parsed, copied from the parser when a unit
        starts, so an instance records who created it. */
     int  cur_unit;
-    /* F10 / SEC-07: current expression nesting depth. `parse_expr` increments
-       before the precedence chain and decrements after it, so a pathological
-       input (`((((...1...))))`) ends in a diagnostic instead of a stack
-       overflow. 1024 is the measured stack bound: 1000 levels build, 2000
-       overflow, so the guard has to fire before the default stack does. */
-    int  depth;
+    /* F10 / SEC-07: the precedence-chain recursion state. `parse_expr` enters
+       and leaves the chain through `expr_prec`, so a pathological input
+       (`((((...1...))))`) ends in a diagnostic instead of a stack overflow.
+       1024 is the measured stack bound: 1000 levels build, 2000 overflow, so
+       the guard has to fire before the default stack does. */
+    struct PrecedenceChain prec;
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
 } use ExprOps;
+
+/* R4-4: the three grammar records. A consumer asks for the record instead of
+   reaching a host field, so `parse_type` / call checking / `parse_expr` each
+   have one owner for their state. */
+pub struct TypeSpelling *expr_type_spelling(struct ct_ExprTypeParse *self)
+{
+    return &self->spelling;
+}
+
+pub struct CallSite *expr_call_site(struct ct_ExprCallCheck *self)
+{
+    return &self->site;
+}
+
+pub struct PrecedenceChain *expr_prec(struct Expr *self)
+{
+    return &self->prec;
+}

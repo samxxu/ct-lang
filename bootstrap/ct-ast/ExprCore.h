@@ -12,6 +12,9 @@
 #include "Arena.h"
 #include "Pos.h"
 #include "TypeChk.h"
+#include "TypeSpelling.h"
+#include "CallSite.h"
+#include "PrecedenceChain.h"
 
 #include "ct_runtime.h"
 
@@ -105,6 +108,9 @@ struct frontend_parse_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
+struct frontend_parse_TypeSpelling;
+struct frontend_parse_CallSite;
+struct frontend_parse_PrecedenceChain;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -491,20 +497,7 @@ struct frontend_parse_ct_ExprStaticType {
 };
 struct frontend_parse_ct_ExprTypeParse {
     struct frontend_parse_Expr * e;
-    const char * fnptr_name;
-    const char * fnptr_dims;
-    int fnptr_state;
-    int functor_depth;
-    int saw_atomic;
-    int saw_trait;
-    const char * decl_prefix;
-    const char * inst_canon;
-    const char * * qseg;
-    int qsegcap;
-    int type_depth;
-    const char * in_generic_bound;
-    const char * last_bare_tag;
-    int type_no_ptr;
+    struct frontend_parse_TypeSpelling spelling;
     const struct frontend_parse_ExprTypeParse_vtbl *__frontend_parse_exprtypeparse_vptr;
 };
 struct frontend_parse_ct_ExprInstantiate {
@@ -516,19 +509,7 @@ struct frontend_parse_ct_ExprInstantiate {
 };
 struct frontend_parse_ct_ExprCallCheck {
     struct frontend_parse_Expr * e;
-    char io_names[2048][64];
-    int io_owner[2048];
-    int io_known[2048];
-    int io_line[2048];
-    int nio;
-    int call_line;
-    int call_col;
-    int * arg_line;
-    int * arg_col;
-    int argcap;
-    int narg_pos;
-    int arg_base;
-    int fnval_ok;
+    struct frontend_parse_CallSite site;
     const struct frontend_parse_ExprCallCheck_vtbl *__frontend_parse_exprcallcheck_vptr;
     const struct frontend_parse_ExprRecvMut_vtbl *__frontend_parse_exprrecvmut_vptr;
     const struct frontend_parse_ExprBinding_vtbl *__frontend_parse_exprbinding_vptr;
@@ -604,9 +585,12 @@ struct frontend_parse_Expr {
     int * types_mode;
     int * check_mode;
     int cur_unit;
-    int depth;
+    struct frontend_parse_PrecedenceChain prec;
     struct frontend_parse_ct_ExprSlices slices;
     const struct frontend_parse_ExprOps_vtbl *__frontend_parse_exprops_vptr;
 };
+struct frontend_parse_TypeSpelling * ct_frontend_parse_expr_type_spelling(struct frontend_parse_ct_ExprTypeParse *);
+struct frontend_parse_CallSite * ct_frontend_parse_expr_call_site(struct frontend_parse_ct_ExprCallCheck *);
+struct frontend_parse_PrecedenceChain * ct_frontend_parse_expr_prec(struct frontend_parse_Expr *);
 
 #endif

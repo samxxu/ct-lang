@@ -193,6 +193,9 @@ struct frontend_parse_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
+struct frontend_parse_TypeSpelling;
+struct frontend_parse_CallSite;
+struct frontend_parse_PrecedenceChain;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -1762,7 +1765,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_alignas(void *self) 
     int depth;
     char nbuf[64];
     char * dpx;
-    if (_self->ex->slices.type_parse->decl_prefix[0])     {
+    if (ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->decl_prefix[0])     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "duplicate _Alignas on one declaration");
     }
     dpx = (char *)(malloc(TEXT_LIMIT));
@@ -1811,18 +1814,18 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_alignas(void *self) 
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     }
-    _self->ex->slices.type_parse->decl_prefix = ct_runtime_text_ct_intern(dpx);
+    ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->decl_prefix = ct_runtime_text_ct_intern(dpx);
     free(dpx);
-    if ((!_self->ex->slices.type_parse->decl_prefix))     {
+    if ((!ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->decl_prefix))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     r = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
     if (r < 0)     {
-        _self->ex->slices.type_parse->decl_prefix = "";
+        ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->decl_prefix = "";
         return r;
     }
-    if (_self->ex->slices.type_parse->decl_prefix[0])     {
-        _self->ex->slices.type_parse->decl_prefix = "";
+    if (ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->decl_prefix[0])     {
+        ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->decl_prefix = "";
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "an _Alignas specifier must prefix a variable declaration");
     }
     return r;
@@ -1970,12 +1973,12 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
         int stars = 0;
         int si;
         size_t tl;
-        is_fnptr = _self->ex->slices.type_parse->fnptr_state;
+        is_fnptr = ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_state;
         if (is_fnptr)         {
             if ((!first_decl))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a function pointer declares one name");
             }
-            name = ct_runtime_text_ct_intern(_self->ex->slices.type_parse->fnptr_name);
+            name = ct_runtime_text_ct_intern(ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_name);
             if ((!name))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
@@ -2060,8 +2063,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                 ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->initialized = 1;
             }
         }
-        if ((_self->ex->slices.type_parse->fnptr_state && _self->ex->slices.type_parse->fnptr_dims[0]))         {
-            (*ct_runtime_arena_arena_node(_self->arena, n)).text3 = ct_runtime_text_ct_intern(_self->ex->slices.type_parse->fnptr_dims);
+        if ((ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_state && ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_dims[0]))         {
+            (*ct_runtime_arena_arena_node(_self->arena, n)).text3 = ct_runtime_text_ct_intern(ct_frontend_parse_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_dims);
             if ((!(*ct_runtime_arena_arena_node(_self->arena, n)).text3))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
@@ -2136,7 +2139,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                         int eline;
                         int ecol;
                         if (strstr(typebuf, "(*"))                         {
-                            _self->ex->slices.call_check->fnval_ok = 1;
+                            ct_frontend_parse_expr_call_site(_self->ex->slices.call_check)->fnval_ok = 1;
                         }
                         _self->ex->slices.closure->into_ok = 1;
                         eline = ct_frontend_lex_lex_tokline(_self->lex);
@@ -2150,7 +2153,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                             _self->ex->slices.types->static_init = save_sinit;
                         }
                         _self->ex->slices.closure->into_ok = 0;
-                        _self->ex->slices.call_check->fnval_ok = 0;
+                        ct_frontend_parse_expr_call_site(_self->ex->slices.call_check)->fnval_ok = 0;
                         if (e < 0)                         {
                             return (-1);
                         }
@@ -2553,7 +2556,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                             }
                         }
                         if (strstr(tt, "(*"))                         {
-                            _self->ex->slices.call_check->fnval_ok = 1;
+                            ct_frontend_parse_expr_call_site(_self->ex->slices.call_check)->fnval_ok = 1;
                         }
                         if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")) && ((strncmp(tt, "struct Vec_", 11) == 0) || (strncmp(tt, "Vec_", 4) == 0))))                         {
                             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a brace list is not an expression; use Vec<T>::from or push");
@@ -2566,7 +2569,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         rcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
                         rhs = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
                         _self->ex->slices.closure->into_ok = 0;
-                        _self->ex->slices.call_check->fnval_ok = 0;
+                        ct_frontend_parse_expr_call_site(_self->ex->slices.call_check)->fnval_ok = 0;
                         if (rhs < 0)                         {
                             return (-1);
                         }

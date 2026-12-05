@@ -8,6 +8,9 @@
 #include "Arena.h"
 #include "Pos.h"
 #include "TypeChk.h"
+#include "TypeSpelling.h"
+#include "CallSite.h"
+#include "PrecedenceChain.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprCore.h.ct"
@@ -101,6 +104,9 @@ struct frontend_parse_ExprPure;
 struct semantics_TypeChk;
 struct semantics_ct_ChkPos;
 struct semantics_ct_ChkHost;
+struct frontend_parse_TypeSpelling;
+struct frontend_parse_CallSite;
+struct frontend_parse_PrecedenceChain;
 struct frontend_parse_Expr;
 struct frontend_parse_ct_ExprStaticType;
 struct frontend_parse_ct_ExprTypeParse;
@@ -272,3 +278,19 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 
+struct frontend_parse_TypeSpelling * ct_frontend_parse_expr_type_spelling(struct frontend_parse_ct_ExprTypeParse *);
+struct frontend_parse_CallSite * ct_frontend_parse_expr_call_site(struct frontend_parse_ct_ExprCallCheck *);
+struct frontend_parse_PrecedenceChain * ct_frontend_parse_expr_prec(struct frontend_parse_Expr *);
+
+/* selfhost/ct-ast/frontend/parse/ExprCore.h.ct:618 */
+struct frontend_parse_TypeSpelling * ct_frontend_parse_expr_type_spelling(struct frontend_parse_ct_ExprTypeParse * self) {
+    return (&self->spelling);
+}
+/* selfhost/ct-ast/frontend/parse/ExprCore.h.ct:623 */
+struct frontend_parse_CallSite * ct_frontend_parse_expr_call_site(struct frontend_parse_ct_ExprCallCheck * self) {
+    return (&self->site);
+}
+/* selfhost/ct-ast/frontend/parse/ExprCore.h.ct:628 */
+struct frontend_parse_PrecedenceChain * ct_frontend_parse_expr_prec(struct frontend_parse_Expr * self) {
+    return (&self->prec);
+}

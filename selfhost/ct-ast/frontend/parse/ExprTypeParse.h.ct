@@ -325,7 +325,7 @@ static int functor_params(struct Expr *self, const char **plist_out)
             break;
         }
         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
-        if (self->slices.type_parse->fnptr_state || strstr(pt, "(*)"))
+        if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(pt, "(*)"))
             return self->sup->fail("nested function pointers are not supported");
         if (strcmp(pt, "void") == 0) {
             if (frontend::lex::lex_tok(self->lex) != T_PUNCT
@@ -367,23 +367,23 @@ static int functor_parse(struct Expr *self, char *out, int cap, int *n)
     const char *rt;
     const char *sig;
 
-    if (self->slices.type_parse->functor_depth > 0)
+    if (expr_type_spelling(self->slices.type_parse)->functor_depth > 0)
         return self->sup->fail("nested function pointers are not supported");
-    self->slices.type_parse->functor_depth++;
+    expr_type_spelling(self->slices.type_parse)->functor_depth++;
     self->sup->lex_next();                       /* the `(` */
     if (functor_params(self, &plist) != 0) return -1;
     if (self->sup->expect("=>") != 0) return -1;
     if (self->slices.type_parse->parse_type_text(&rt) != 0) return -1;
-    if (self->slices.type_parse->fnptr_state || strstr(rt, "(*)"))
+    if (expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(rt, "(*)"))
         return self->sup->fail("nested function pointers are not supported");
     sig = runtime::text::ct_internf("(*)(%s)", plist);
     if (!sig) return self->sup->fail("out of memory");
     if (self->slices.type_parse->type_append(out, cap, n, rt) != 0) return -1;
     if (self->slices.type_parse->type_append(out, cap, n, sig) != 0) return -1;
-    self->slices.type_parse->fnptr_state = 0;
-    self->slices.type_parse->fnptr_name = "";
-    self->slices.type_parse->fnptr_dims = "";
-    self->slices.type_parse->functor_depth--;
+    expr_type_spelling(self->slices.type_parse)->fnptr_state = 0;
+    expr_type_spelling(self->slices.type_parse)->fnptr_name = "";
+    expr_type_spelling(self->slices.type_parse)->fnptr_dims = "";
+    expr_type_spelling(self->slices.type_parse)->functor_depth--;
     return 0;
 }
 
@@ -403,7 +403,7 @@ struct ct_ExprTypeParse *expr_type_parse_host(void)
    Returns 0 after consuming a supported form; `n` carries the written bytes. */
 static int tp_atomic(struct Expr *self, char *out, int cap, int *n)
 {
-                self->slices.type_parse->saw_atomic = 1;
+                expr_type_spelling(self->slices.type_parse)->saw_atomic = 1;
                 self->sup->lex_next();
                 if (frontend::lex::lex_tok(self->lex) == T_ID
                     && frontend::lex::lex_tok_is(self->lex, "_Atomic"))
@@ -499,7 +499,7 @@ static int tp_type_word(struct Expr *self, char *out, int cap, int *n)
    belongs to the type. A `(` that is not `(*` is restored untouched. */
 static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
 {
-        if (!self->slices.type_parse->type_no_ptr
+        if (!expr_type_spelling(self->slices.type_parse)->type_no_ptr
             && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
             int save_tok, save_line, save_srcline, save_bol;
             long save_num;
@@ -581,7 +581,7 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
                             break;
                         }
                         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
-                        if (self->slices.type_parse->fnptr_state)
+                        if (expr_type_spelling(self->slices.type_parse)->fnptr_state)
                             return self->sup->fail("nested function pointers are not supported");
                         if (frontend::lex::lex_tok(self->lex) == T_ID) self->sup->lex_next();
                         joiner = (pn > 0) ? ", " : "";
@@ -603,9 +603,9 @@ static int tp_fnptr(struct Expr *self, char *out, int cap, int *n)
                     if (!sig) return self->sup->fail("out of memory");
                     if (self->slices.type_parse->type_append(out, cap, n, sig) != 0) return -1;
                 }
-                self->slices.type_parse->fnptr_name = dname;
-                self->slices.type_parse->fnptr_dims = fdims;
-                self->slices.type_parse->fnptr_state = 1;
+                expr_type_spelling(self->slices.type_parse)->fnptr_name = dname;
+                expr_type_spelling(self->slices.type_parse)->fnptr_dims = fdims;
+                expr_type_spelling(self->slices.type_parse)->fnptr_state = 1;
             } else {
                 frontend::lex::lex_set_tok(self->lex, save_tok);
                 frontend::lex::lex_set_toknum(self->lex, save_num);
@@ -723,22 +723,22 @@ impl ExprTypeParse for ct_ExprTypeParse {
 
         n = 0;
         out[0] = 0;
-        if (self->e->slices.type_parse->decl_prefix[0]) {
-            int pn = snprintf(out, (size_t)cap, "%s", self->e->slices.type_parse->decl_prefix);
+        if (expr_type_spelling(self->e->slices.type_parse)->decl_prefix[0]) {
+            int pn = snprintf(out, (size_t)cap, "%s", expr_type_spelling(self->e->slices.type_parse)->decl_prefix);
             if (pn < 0 || pn >= cap) return self->e->sup->fail("type is too long");
             n = pn;
-            self->e->slices.type_parse->decl_prefix = "";
+            expr_type_spelling(self->e->slices.type_parse)->decl_prefix = "";
         }
-        self->e->slices.type_parse->fnptr_state = 0;
-        self->e->slices.type_parse->saw_trait = 0;
-        self->e->slices.type_parse->fnptr_name = "";
-        self->e->slices.type_parse->fnptr_dims = "";
-        self->e->slices.type_parse->last_bare_tag = "";
+        expr_type_spelling(self->e->slices.type_parse)->fnptr_state = 0;
+        expr_type_spelling(self->e->slices.type_parse)->saw_trait = 0;
+        expr_type_spelling(self->e->slices.type_parse)->fnptr_name = "";
+        expr_type_spelling(self->e->slices.type_parse)->fnptr_dims = "";
+        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = "";
         /* D-029: a broken functor spelling carries the arrow on the
            declaration line; name the shape at the `(` instead of the generic
            "expected a type". Checked before the `(*)` lookahead restores the
            token. */
-        if (!self->e->slices.type_parse->type_no_ptr
+        if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "(")
             && !functor_ahead(self->e) && functor_arrow_on_line(self->e))
             return self->e->sup->fail("a functor type needs a '(A, B) => R' shape");
@@ -746,7 +746,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
            spelling. It is a complete type, so the declarator name, array
            dimensions and initializer are read by the existing callers exactly
            as for `R (*)(A, B)`. */
-        if (!self->e->slices.type_parse->type_no_ptr
+        if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
             && frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "(")
             && functor_ahead(self->e)) {
             int fn = 0;
@@ -1027,29 +1027,29 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 match (frontend::sym::sym_types_of(self->e->sym)->types[ti].kind) {
                     1 => {
                         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                        self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", rname);
-                        if (!self->e->slices.type_parse->last_bare_tag) return self->e->sup->fail("out of memory");
+                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("struct %s", rname);
+                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
                     }
                     5 => {
                         if (self->e->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
-                        self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("enum %s", rname);
-                        if (!self->e->slices.type_parse->last_bare_tag) return self->e->sup->fail("out of memory");
+                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("enum %s", rname);
+                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
                     }
                     6 => {
                         if (self->e->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
-                        self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("union %s", rname);
-                        if (!self->e->slices.type_parse->last_bare_tag) return self->e->sup->fail("out of memory");
+                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("union %s", rname);
+                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
                     }
                     7 => {
                         /* Phase 84: an ADT is emitted as `struct <tag>`; the tag is
                            the same one the ADT registry records. */
                         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                        self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", rname);
-                        if (!self->e->slices.type_parse->last_bare_tag) return self->e->sup->fail("out of memory");
+                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("struct %s", rname);
+                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
                     }
                     3 => {
                         int sti = frontend::sym::sym_adt_find_trait(self->e->sym, rname);
-                        self->e->slices.type_parse->saw_trait = 1;
+                        expr_type_spelling(self->e->slices.type_parse)->saw_trait = 1;
                         if (sti >= 0 && frontend::sym::sym_adt_of(self->e->sym)->traits[sti].is_static)
                             return self->e->sup->fail("a static trait has no interface value");
                         if (sti >= 0 && frontend::sym::sym_adt_of(self->e->sym)->traits[sti].ntparams > 0) {
@@ -1070,7 +1070,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 self->e->sup->lex_next();
                 continue;
             }
-            if (!self->e->slices.type_parse->type_no_ptr && frontend::lex::lex_tok(self->e->lex) == T_PUNCT
+            if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr && frontend::lex::lex_tok(self->e->lex) == T_PUNCT
                 && frontend::lex::lex_tok_is(self->e->lex, "*")) {
                 if (self->e->slices.type_parse->type_append(out, cap, &n, "*") != 0) return -1;
                 self->e->sup->lex_next();
@@ -1088,7 +1088,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
             /* D-029: a malformed functor spelling (`(int, int => int`) still
                writes the arrow on the declaration; name the shape instead of
                the generic "expected a type". */
-            if (!self->e->slices.type_parse->type_no_ptr
+            if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr
                 && frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "(")
                 && functor_arrow_on_line(self->e))
                 return self->e->sup->fail("a functor type needs a '(A, B) => R' shape");
@@ -1174,17 +1174,17 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 pline = frontend::lex::lex_tokline(self->e->lex);
                 pcol = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
             }
-            self->e->slices.type_parse->inst_canon = "";
-            self->e->slices.type_parse->type_depth++;
-            if (self->e->slices.type_parse->type_depth > 4) {
-                self->e->slices.type_parse->type_depth--;
+            expr_type_spelling(self->e->slices.type_parse)->inst_canon = "";
+            expr_type_spelling(self->e->slices.type_parse)->type_depth++;
+            if (expr_type_spelling(self->e->slices.type_parse)->type_depth > 4) {
+                expr_type_spelling(self->e->slices.type_parse)->type_depth--;
                 return self->e->sup->fail("generic type arguments nest deeper than 4");
             }
             if (self->e->slices.type_parse->parse_type_text(&abuf) != 0) {
-                self->e->slices.type_parse->type_depth--;
+                expr_type_spelling(self->e->slices.type_parse)->type_depth--;
                 return -1;
             }
-            self->e->slices.type_parse->type_depth--;
+            expr_type_spelling(self->e->slices.type_parse)->type_depth--;
             /* P-7.2 (P-4.1): a slice is a non-owning view and may not be a
                generic type argument (`Vec<int[]>`); the container stores
                elements by value and would outlive the view. Recognise the
@@ -1213,7 +1213,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                type argument instantiates. */
             if (frontend::sym::ct_row_set(ctype, nargs, abuf) != 0)
                 return self->e->sup->fail("out of memory");
-            if (self->e->slices.type_parse->inst_canon && self->e->slices.type_parse->inst_canon[0]) {
+            if (expr_type_spelling(self->e->slices.type_parse)->inst_canon && expr_type_spelling(self->e->slices.type_parse)->inst_canon[0]) {
                 /* S20b: the argument is itself an instance (`Vec<int>` inside
                    `Map<char *, Vec<int>>`). Its identity is the C spelling the
                    nested instance was just given (`struct Vec_int`), so the
@@ -1269,8 +1269,8 @@ impl ExprTypeParse for ct_ExprTypeParse {
             if (sym) {
                 const char *raw = inst_spell(tname, nargs, carg);
                 if (!raw) return self->e->sup->fail("out of memory");
-                self->e->slices.type_parse->inst_canon = raw;
-                self->e->slices.type_parse->last_bare_tag = raw;
+                expr_type_spelling(self->e->slices.type_parse)->inst_canon = raw;
+                expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = raw;
                 if (self->e->slices.type_parse->type_append(out, cap, &n, raw) != 0) return -1;
                 return 0;
             }
@@ -1309,11 +1309,11 @@ impl ExprTypeParse for ct_ExprTypeParse {
         if (self->e->slices.instantiate->inst_make(tname, nargs, carg, ctype,
                             &enc, 0, runtime::text::pos_new(pline, pcol)) != 0)
             return -1;
-        self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", enc);
-        if (!self->e->slices.type_parse->last_bare_tag) return self->e->sup->fail("out of memory");
+        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = runtime::text::ct_internf("struct %s", enc);
+        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return self->e->sup->fail("out of memory");
         canon = inst_spell(tname, nargs, carg);
         if (!canon) return self->e->sup->fail("out of memory");
-        self->e->slices.type_parse->inst_canon = canon;
+        expr_type_spelling(self->e->slices.type_parse)->inst_canon = canon;
         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
         if (self->e->slices.type_parse->type_append(out, cap, &n, enc) != 0) return -1;
         return 0;
