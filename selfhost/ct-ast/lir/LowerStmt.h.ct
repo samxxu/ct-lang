@@ -488,6 +488,91 @@ static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
 }
 /* SH-127 S3 / FR-01: the `TS_DECL` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
+/* A pointer to a struct: the emitter writes the vptr statements after a heap
+   allocation (a call to malloc/calloc) and nothing for an aliasing initialiser.
+   The statements are keyed by the pointee's base name -- `emit_vptr_stmts`
+   strips the stars just like the type key it reads. */
+static int lw_decl_ptr_vptr(struct LowerSession *w, struct ct_tstmt *s, int sid, struct ct_tvar *v, const char *tag)
+{
+
+        /* A pointer to a struct: the emitter writes the vptr
+           statements after a heap allocation (a call to
+           malloc/calloc) and nothing for an aliasing initialiser.
+           The statements are keyed by the pointee's base name --
+           `emit_vptr_stmts` strips the stars just like the type
+           key it reads. */
+        if (s->nkids == 1) {
+            struct ct_texpr *it = &tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1];
+            if ((it->kind == TK_CALL || it->kind == TK_INTRINSIC)
+                && it->text
+                && (strcmp(it->text, "malloc") == 0
+                    || strcmp(it->text, "calloc") == 0)) {
+                char stmts[8192];
+                const char *base, *recv;
+                int bl, cs = 0;
+                bl = (int)strlen(tag);
+                while (bl > 0 && (tag[bl - 1] == '*'
+                                  || tag[bl - 1] == ' ')) bl--;
+                base = source::ct_intern_len(tag, bl);
+                recv = source::ct_internf("(*%s)",
+                                                 v->name ? v->name : "");
+                if (lir::lw_vptr_stmts(w, base, recv, stmts,
+                                  (int)sizeof(stmts), &cs, 0) != 0) {
+                    lir::lw_abort(w, "L7552");
+                    return 0;
+                }
+                if (cs > 0 && stmts[cs - 1] == '\n') cs--;
+                if (cs > 0) {
+                    w->cursor.l->stmts[sid - 1].vptr =
+                        source::ct_intern_len(stmts, cs);
+                    w->cursor.l->stmts[sid - 1].vptr_loop = 0;
+                }
+            }
+        }
+    return 0;
+}
+
+/* An array of trait-carrying values: the emitter prints the declaration,
+   then one loop writing every element's vptr. An initialised such array
+   falls back (the caller reads the initialiser as usual). Returns 1 when the
+   row was written, 0 when the array form does not apply, -1 on abort. */
+static int lw_decl_array_vptr(struct LowerSession *w, struct ct_tstmt *s, int sid, struct ct_tvar *v, const char *tag)
+{
+
+            /* an array of trait-carrying values: the emitter
+               prints the declaration, then one loop writing every
+               element's vptr. An initialised such array falls
+               back. */
+            char cnt[256], stmts[4096];
+            int ci = 0, cn = 0, cs = 0, k;
+            if (s->nkids != 0) { lir::lw_abort(w, "L7555"); return -1; }
+            k = 0;
+            while (v->dims[k] && v->dims[k] != '[') k++;
+            if (v->dims[k] == '[') k++;
+            while (v->dims[k] && v->dims[k] != ']'
+                   && ci < (int)sizeof(cnt) - 1)
+                cnt[ci++] = v->dims[k++];
+            cnt[ci] = 0;
+            if (ci == 0) { lir::lw_abort(w, "L7555"); return -1; }
+            {
+                const char *recv = source::ct_internf(
+                    "%s[_ct_i]", v->name ? v->name : "");
+                if (lir::lw_vptr_stmts(w, tag, recv, stmts,
+                                  (int)sizeof(stmts), &cs, 0) != 0
+                    || cs == 0) {
+                    lir::lw_abort(w, "L7556");
+                    return -1;
+                }
+                if (cs > 0 && stmts[cs - 1] == '\n') cs--;
+            }
+            (void)cn;
+            w->cursor.l->stmts[sid - 1].count = source::ct_intern(cnt);
+            w->cursor.l->stmts[sid - 1].vptr =
+                source::ct_intern_len(stmts, cs);
+            w->cursor.l->stmts[sid - 1].vptr_loop = 1;
+    return 1;
+}
+
 static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
@@ -606,77 +691,14 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                || strncmp(sp, "union ", 6) == 0)) {
         const char *tag = strncmp(sp, "struct ", 7) == 0 ? sp + 7 : sp + 6;
         if (strchr(tag, '*')) {
-            /* A pointer to a struct: the emitter writes the vptr
-               statements after a heap allocation (a call to
-               malloc/calloc) and nothing for an aliasing initialiser.
-               The statements are keyed by the pointee's base name --
-               `emit_vptr_stmts` strips the stars just like the type
-               key it reads. */
-            if (s->nkids == 1) {
-                struct ct_texpr *it = &tir::tmod_pools(w->cursor.m)->exprs[s->kids[0] - 1];
-                if ((it->kind == TK_CALL || it->kind == TK_INTRINSIC)
-                    && it->text
-                    && (strcmp(it->text, "malloc") == 0
-                        || strcmp(it->text, "calloc") == 0)) {
-                    char stmts[8192];
-                    const char *base, *recv;
-                    int bl, cs = 0;
-                    bl = (int)strlen(tag);
-                    while (bl > 0 && (tag[bl - 1] == '*'
-                                      || tag[bl - 1] == ' ')) bl--;
-                    base = source::ct_intern_len(tag, bl);
-                    recv = source::ct_internf("(*%s)",
-                                                     v->name ? v->name : "");
-                    if (lir::lw_vptr_stmts(w, base, recv, stmts,
-                                      (int)sizeof(stmts), &cs, 0) != 0) {
-                        lir::lw_abort(w, "L7552");
-                        return 0;
-                    }
-                    if (cs > 0 && stmts[cs - 1] == '\n') cs--;
-                    if (cs > 0) {
-                        w->cursor.l->stmts[sid - 1].vptr =
-                            source::ct_intern_len(stmts, cs);
-                        w->cursor.l->stmts[sid - 1].vptr_loop = 0;
-                    }
-                }
-            }
+            if (lw_decl_ptr_vptr(w, s, sid, v, tag) != 0) return 0;
         } else if (lir::lw_type_needs_init(w, v->type)) {
             char items[4096];
             int iused = 0, inject = 0;
             if (v->dims && v->dims[0]) {
-                /* an array of trait-carrying values: the emitter
-                   prints the declaration, then one loop writing every
-                   element's vptr. An initialised such array falls
-                   back. */
-                char cnt[256], stmts[4096];
-                int ci = 0, cn = 0, cs = 0, k;
-                if (s->nkids != 0) { lir::lw_abort(w, "L7555"); return 0; }
-                k = 0;
-                while (v->dims[k] && v->dims[k] != '[') k++;
-                if (v->dims[k] == '[') k++;
-                while (v->dims[k] && v->dims[k] != ']'
-                       && ci < (int)sizeof(cnt) - 1)
-                    cnt[ci++] = v->dims[k++];
-                cnt[ci] = 0;
-                if (ci == 0) { lir::lw_abort(w, "L7555"); return 0; }
-                {
-                    const char *recv = source::ct_internf(
-                        "%s[_ct_i]", v->name ? v->name : "");
-                    if (lir::lw_vptr_stmts(w, tag, recv, stmts,
-                                      (int)sizeof(stmts), &cs, 0) != 0
-                        || cs == 0) {
-                        lir::lw_abort(w, "L7556");
-                        return 0;
-                    }
-                    if (cs > 0 && stmts[cs - 1] == '\n') cs--;
-                }
-                (void)cn;
-                w->cursor.l->stmts[sid - 1].count = source::ct_intern(cnt);
-                w->cursor.l->stmts[sid - 1].vptr =
-                    source::ct_intern_len(stmts, cs);
-                w->cursor.l->stmts[sid - 1].vptr_loop = 1;
-                *out = sid;
-                return 0;
+                int hr = lw_decl_array_vptr(w, s, sid, v, tag);
+                if (hr < 0) return 0;
+                if (hr) { *out = sid; return 0; }
             }
             if (lir::lw_vptr_items(w, tag, "", items, (int)sizeof(items),
                               &iused, 0) != 0) {
