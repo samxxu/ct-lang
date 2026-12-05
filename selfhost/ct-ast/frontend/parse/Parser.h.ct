@@ -2370,6 +2370,152 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
     return g;
 }
 
+/* R3-2: the `<...>` type-argument list of a template impl. The caller owns
+   the rows and the count; the cursor sits on `<`. */
+static int pii_type_args(struct Parser *self, char ***pat, int *nargs, int *pcap,
+                         char **tn, int nt)
+{
+            self->sup->lex_next();
+            for (;;) {
+                *pat = frontend::sym::ct_rows_reserve(*pat, *pcap, *nargs + 1, pcap);
+                if (!*pat || *pcap < *nargs + 1)
+                    return self->sup->fail("a generic struct has too many type arguments");
+                {
+                    int aline = frontend::lex::lex_tokline(self->lex);
+                    int acol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+                    int l4line = 0, l4col = 0, deep = 0, badp = 0;
+
+                    if (self->parse_pat_arg((*pat)[*nargs], MAX_TEXT, 0,
+                                            &l4line, &l4col, &deep, &badp) != 0)
+                        return -1;
+                    if (deep)
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(l4line, l4col),
+                            "impl pattern nesting exceeds 4 levels", semantics::mem_path(self->mem));
+                    if (!badp) {
+                        /* L33-5: a pointer suffix on a type parameter (`T *`)
+                           has no concrete spelling to bind; a concrete pointer
+                           (`char *`) keeps the old support. */
+                        char *cs = tool::sh::ct_scratch_alloc(
+                                       (int)strlen((*pat)[*nargs]) + 1);
+                        int cn = 0, bi;
+                        const char *cs0 = (*pat)[*nargs];
+
+                        if (!cs) return self->sup->fail("out of memory");
+                        while (*cs0) {
+                            if (*cs0 != ' ' && *cs0 != '\t') cs[cn++] = *cs0;
+                            cs0++;
+                        }
+                        cs[cn] = 0;
+                        for (bi = 0; bi < nt && !badp; bi++) {
+                            const char *q = cs;
+                            int tl = (int)strlen(tn[bi]);
+                            while ((q = strstr(q, tn[bi])) != 0) {
+                                int pre = q == cs
+                                    || !((q[-1] >= 'a' && q[-1] <= 'z')
+                                         || (q[-1] >= 'A' && q[-1] <= 'Z')
+                                         || (q[-1] >= '0' && q[-1] <= '9')
+                                         || q[-1] == '_');
+                                if (pre && q[tl] == '*') badp = 1;
+                                q += tl;
+                            }
+                        }
+                    }
+                    if (badp)
+                        return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol),
+                            tool::sh::ct_scratch_fmt("unsupported impl pattern '%s'",
+                                                     (*pat)[*nargs]),
+                            semantics::mem_path(self->mem));
+                }
+                *nargs = *nargs + 1;
+                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
+                    self->sup->lex_next();
+                    continue;
+                }
+                break;
+            }
+            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">")))
+                return self->sup->fail("expected '>' after the type arguments");
+            self->sup->lex_next();
+        
+    return 0;
+}
+
+/* R3-2: the optional `use Trait` clause of a template impl, including the
+   one-to-one generic-trait adoption (`use Iter<T>`). Returns 0 whether or not
+   a clause was present; `*ti` stays -1 when there is none. */
+static int pii_use_clause(struct Parser *self, const char **use, int *ti,
+                          char **tn, int nt, int line)
+{
+    const char *ruse;
+
+    *ti = -1;
+    if ((*use)[0] || frontend::lex::lex_tok(self->lex) != T_ID
+        || !frontend::lex::lex_tok_is(self->lex, "use")) return 0;
+            self->sup->lex_next();
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
+                return self->sup->fail("expected a trait name after 'use'");
+            *use = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                               frontend::lex::lex_tokstr_len(self->lex));
+            if (!*use) return self->sup->fail("out of memory");
+            ruse = frontend::sym::sym_type_resolve_text(self->sym, (*use));
+            if (!ruse) return -1;
+            *use = ruse;
+            *ti = frontend::sym::sym_adt_find_trait(self->sym, (*use));
+            if (ti < 0 && strcmp((*use), "Drop") != 0 && strcmp((*use), "Handback") != 0)
+                return self->sup->fail("impl of an unknown trait");
+            self->sup->lex_next();
+            /* Phase 35 S5b (D35-6): a template impl may adopt a generic trait
+               only in the one-to-one shape `impl<T> MyVec<T> use Iter<T>`. The
+               row is created per instance (S5a), so the impl keeps the symbolic
+               spelling and the emitter binds it when the struct instance binds. */
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
+                char *full = 0;
+                int fcap = 0;
+                const char *targ;
+                int na = 0, ai, bad = 0;
+
+                self->sup->lex_next();
+                for (;;) {
+                    if (frontend::lex::lex_tok(self->lex) != T_ID)
+                        return self->sup->fail("expected a type argument");
+                    targ = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
+                                                        frontend::lex::lex_tokstr_len(self->lex));
+                    if (!targ) return self->sup->fail("out of memory");
+                    if (na >= nt || strcmp(targ, tn[na]) != 0) bad = 1;
+                    na++;
+                    self->sup->lex_next();
+                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
+                        self->sup->lex_next();
+                        continue;
+                    }
+                    break;
+                }
+                if (self->sup->expect(">") != 0) return -1;
+                if (na != nt) bad = 1;
+                if (bad)
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1),
+                        "unsupported generic trait implementation shape", semantics::mem_path(self->mem));
+                if (tool::sh::ct_text_init(&full, &fcap, 64) != 0)
+                    return self->sup->fail("out of memory");
+                if (tool::sh::ct_text_cat(&full, &fcap, ruse) != 0
+                    || tool::sh::ct_text_cat(&full, &fcap, "<") != 0)
+                    return self->sup->fail("out of memory");
+                for (ai = 0; ai < na; ai++) {
+                    if (ai > 0 && tool::sh::ct_text_cat(&full, &fcap, ",") != 0)
+                        return self->sup->fail("out of memory");
+                    if (tool::sh::ct_text_cat(&full, &fcap, tn[ai]) != 0)
+                        return self->sup->fail("out of memory");
+                }
+                if (tool::sh::ct_text_cat(&full, &fcap, ">") != 0)
+                    return self->sup->fail("out of memory");
+                *use = runtime::text::ct_intern(full);
+                tool::sh::ct_text_free(&full, &fcap);
+                if (!*use) return self->sup->fail("out of memory");
+            }
+        
+    return 0;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -5588,7 +5734,6 @@ impl ParseOps for Parser {
         char **pat = 0;
         int tcap = 0, pcap = 0;
         const char *use;
-        const char *ruse;
         const char *ret;
         const char *mname;
         const char *htype;
@@ -5670,132 +5815,10 @@ impl ParseOps for Parser {
             }
         }
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
-            self->sup->lex_next();
-            for (;;) {
-                pat = frontend::sym::ct_rows_reserve(pat, pcap, nargs + 1, &pcap);
-                if (!pat || pcap < nargs + 1)
-                    return self->sup->fail("a generic struct has too many type arguments");
-                {
-                    int aline = frontend::lex::lex_tokline(self->lex);
-                    int acol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                    int l4line = 0, l4col = 0, deep = 0, badp = 0;
-
-                    if (self->parse_pat_arg(pat[nargs], MAX_TEXT, 0,
-                                            &l4line, &l4col, &deep, &badp) != 0)
-                        return -1;
-                    if (deep)
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(l4line, l4col),
-                            "impl pattern nesting exceeds 4 levels", semantics::mem_path(self->mem));
-                    if (!badp) {
-                        /* L33-5: a pointer suffix on a type parameter (`T *`)
-                           has no concrete spelling to bind; a concrete pointer
-                           (`char *`) keeps the old support. */
-                        char *cs = tool::sh::ct_scratch_alloc(
-                                       (int)strlen(pat[nargs]) + 1);
-                        int cn = 0, bi;
-                        const char *cs0 = pat[nargs];
-
-                        if (!cs) return self->sup->fail("out of memory");
-                        while (*cs0) {
-                            if (*cs0 != ' ' && *cs0 != '\t') cs[cn++] = *cs0;
-                            cs0++;
-                        }
-                        cs[cn] = 0;
-                        for (bi = 0; bi < nt && !badp; bi++) {
-                            const char *q = cs;
-                            int tl = (int)strlen(tn[bi]);
-                            while ((q = strstr(q, tn[bi])) != 0) {
-                                int pre = q == cs
-                                    || !((q[-1] >= 'a' && q[-1] <= 'z')
-                                         || (q[-1] >= 'A' && q[-1] <= 'Z')
-                                         || (q[-1] >= '0' && q[-1] <= '9')
-                                         || q[-1] == '_');
-                                if (pre && q[tl] == '*') badp = 1;
-                                q += tl;
-                            }
-                        }
-                    }
-                    if (badp)
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol),
-                            tool::sh::ct_scratch_fmt("unsupported impl pattern '%s'",
-                                                     pat[nargs]),
-                            semantics::mem_path(self->mem));
-                }
-                nargs++;
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-                    self->sup->lex_next();
-                    continue;
-                }
-                break;
-            }
-            if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ">")))
-                return self->sup->fail("expected '>' after the type arguments");
-            self->sup->lex_next();
+            if (pii_type_args(self, &pat, &nargs, &pcap, tn, nt) != 0) return -1;
         }
         ti = -1;
-        if (!use[0] && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "use")) {
-            self->sup->lex_next();
-            if (frontend::lex::lex_tok(self->lex) != T_ID)
-                return self->sup->fail("expected a trait name after 'use'");
-            use = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
-                                               frontend::lex::lex_tokstr_len(self->lex));
-            if (!use) return self->sup->fail("out of memory");
-            ruse = frontend::sym::sym_type_resolve_text(self->sym, use);
-            if (!ruse) return -1;
-            use = ruse;
-            ti = frontend::sym::sym_adt_find_trait(self->sym, use);
-            if (ti < 0 && strcmp(use, "Drop") != 0 && strcmp(use, "Handback") != 0)
-                return self->sup->fail("impl of an unknown trait");
-            self->sup->lex_next();
-            /* Phase 35 S5b (D35-6): a template impl may adopt a generic trait
-               only in the one-to-one shape `impl<T> MyVec<T> use Iter<T>`. The
-               row is created per instance (S5a), so the impl keeps the symbolic
-               spelling and the emitter binds it when the struct instance binds. */
-            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
-                char *full = 0;
-                int fcap = 0;
-                const char *targ;
-                int na = 0, ai, bad = 0;
-
-                self->sup->lex_next();
-                for (;;) {
-                    if (frontend::lex::lex_tok(self->lex) != T_ID)
-                        return self->sup->fail("expected a type argument");
-                    targ = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
-                                                        frontend::lex::lex_tokstr_len(self->lex));
-                    if (!targ) return self->sup->fail("out of memory");
-                    if (na >= nt || strcmp(targ, tn[na]) != 0) bad = 1;
-                    na++;
-                    self->sup->lex_next();
-                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-                        self->sup->lex_next();
-                        continue;
-                    }
-                    break;
-                }
-                if (self->sup->expect(">") != 0) return -1;
-                if (na != nt) bad = 1;
-                if (bad)
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1),
-                        "unsupported generic trait implementation shape", semantics::mem_path(self->mem));
-                if (tool::sh::ct_text_init(&full, &fcap, 64) != 0)
-                    return self->sup->fail("out of memory");
-                if (tool::sh::ct_text_cat(&full, &fcap, ruse) != 0
-                    || tool::sh::ct_text_cat(&full, &fcap, "<") != 0)
-                    return self->sup->fail("out of memory");
-                for (ai = 0; ai < na; ai++) {
-                    if (ai > 0 && tool::sh::ct_text_cat(&full, &fcap, ",") != 0)
-                        return self->sup->fail("out of memory");
-                    if (tool::sh::ct_text_cat(&full, &fcap, tn[ai]) != 0)
-                        return self->sup->fail("out of memory");
-                }
-                if (tool::sh::ct_text_cat(&full, &fcap, ">") != 0)
-                    return self->sup->fail("out of memory");
-                use = runtime::text::ct_intern(full);
-                tool::sh::ct_text_free(&full, &fcap);
-                if (!use) return self->sup->fail("out of memory");
-            }
-        }
+        if (pii_use_clause(self, &use, &ti, tn, nt, line) != 0) return -1;
         if (self->sup->expect("{") != 0) return -1;
         node = self->sup->new_node(N_IMPL);
         if (node < 0) return -1;
