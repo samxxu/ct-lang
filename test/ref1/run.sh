@@ -378,6 +378,8 @@ sys.exit(1 if bad else 0)
         python3 test/ref1/check_fn_cap.py parse_impl_inst pii_
     run "pat_parse_atom <=400 (ppa_* helpers)" \
         python3 test/ref1/check_fn_cap.py pat_parse_atom ppa_
+    run "parse_type <=400 (tp_* helpers)" \
+        python3 test/ref1/check_fn_cap.py parse_type tp_
 }
 
 section_r31() {
