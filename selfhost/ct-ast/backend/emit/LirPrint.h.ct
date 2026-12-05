@@ -44,7 +44,6 @@ import backend::lir::LModuleTypes::ct_ltemp as ct_ltemp;
 import backend::lir::LModuleTypes::ct_lscope as ct_lscope;
 import backend::lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
 import backend::lir::LModuleTypes::ct_ltype as ct_ltype;
-import backend::verify::Verifier;
 import backend::lir::Lower;
 
 namespace backend::emit;

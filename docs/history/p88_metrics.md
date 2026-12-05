@@ -8,11 +8,15 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=138542 io_cap=4096
+     emitted_before=49115 emitted_after=138894 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
       自举/seed 两轮不变，切片清单仍为 76)
+     (W6 R6-cycle TIR/LIR checkpoint 拆分后复测：`Verifier.h.ct` 1004 -> 299 行，
+      LIR 段移入 `backend/lir/LirExpect.h.ct`（780 行）；发射 C
+      138542 -> 138894（+352：新单元头/尾与跨单元入口）；79 用户语料、
+      25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
      (R6-DOD `->sup->` 入口化后复测：51 个方法 + 7 个字段访问改走
       `ps_*` 入口（2,261 行 → 0），新增约 62 个 distinct callee，
       `CallSite` 的 distinct-call 容量 2048 -> 4096（容量，无诊断变化）；

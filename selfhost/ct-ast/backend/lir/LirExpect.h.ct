@@ -1,0 +1,780 @@
+/*
+ * LirExpect.h.ct - the LIR checkpoint (S1b-S2: V5-V10, contract §5.2).
+ *
+ * Split out of backend/verify/Verifier.h.ct in W6 R6-cycle: the TIR checkpoint
+ * stays with the `tir` module, the LIR checkpoint lives with the `lir` module
+ * it verifies.  A macro does not cross a unit, so the mirror defines below are
+ * repeated on purpose; test/ir/run.sh compares them.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+import runtime::text::Pos;
+import runtime::arena::Arena;
+import runtime::arena::Arena::ArgTemp as ArgTemp;
+
+import backend::tir::TModule;
+import backend::tir::TModuleTypes::TModule as TModule;
+
+import backend::lir::LModule;
+import backend::lir::LModuleTypes::ct_lblock as ct_lblock;
+import backend::lir::LModuleTypes::ct_lstmt as ct_lstmt;
+import backend::lir::LModuleTypes::ct_lfunc as ct_lfunc;
+import backend::lir::LModuleTypes::ct_ltemp as ct_ltemp;
+import backend::lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
+import backend::lir::LModuleTypes::ct_lscope as ct_lscope;
+import backend::lir::LModuleTypes::ct_lexpr as ct_lexpr;
+import backend::lir::LModuleTypes::LModule as LModule;
+
+namespace backend::lir;
+
+#define TK_ADDR              7
+#define TK_CALL             11
+#define TK_INTRINSIC        12
+#define TK_ASSIGN           26
+#define TK_POSTFIX          27
+#define TK_PREFIX           28
+#define VC_PLACE            1
+#define RT_NONE             0
+#define RT_DIRECT           1
+#define RT_INDIRECT         2
+#define RT_VIRTUAL          3
+#define RT_INTRINSIC        4
+#define RT_RECIPE           5
+#define RT_CLOSURE          6
+#define RT_BUILTIN          7
+#define RT_VAR              8
+#define TD_FUNC             1
+#define TD_TRAIT            7
+#define TD_STRUCT           3
+#define TE_INSTANTIATE      5
+#define N_CALL               7
+#define N_MCALL             30
+#define N_VAR               10
+#define LE_NAME              4
+#define LS_DECL              1
+#define LS_DEFER_RUN         5
+#define LS_ERRDEFER_RUN      6
+#define LS_DROP              4
+#define LS_JUMP             12
+#define LT_RETURN            1
+#define CL_DEFER             1
+#define CL_ERRDEFER          2
+#define CL_DROP              3
+#define CL_RELEASE           4
+#define CL_HANDBACK          5
+#define SC_FUNC              1
+#define LB_DEFER_BODY        8
+#define LB_SWITCH            9
+#define LJ_BREAK             1
+#define LJ_CONTINUE          2
+#define LB_WHILE_BODY        5
+#define LB_FOR_BODY          6
+#define LB_DO_BODY           7
+#define LT_NONE              0
+#define LT_RETURN            1
+#define LT_JUMP              2
+#define LT_CONDJUMP          3
+#define LT_SWITCH            4
+#define LT_GOTO              5
+#define LS_GOTO             13
+#define LR_INCLUDE           1
+#define LR_RECIPE            2
+#define LR_INTRINSIC         3
+#define LX_MAX_CHAIN 256
+#define LEXP_MAX 64
+
+/* ------------------------------------------------------------------------- */
+/* LIR checkpoint (S1b-S2): V5-V8 (contract §5.2)                            */
+/*                                                                           */
+/* The walk below recomputes every exit's cleanup set from the LIR rows,     */
+/* never from the lowerer's own result: it starts at the TScope table copied */
+/* into LModule, applies §4.3, and compares the sequence with the statements */
+/* the lowerer materialised. A failed check runs before the caller opens the */
+/* output file, so a negative leaves no `.c` behind.                         */
+/* ------------------------------------------------------------------------- */
+#define LX_MAX_CHAIN 256
+#define LEXP_MAX 64
+
+pub struct LirExpect {
+    int kind;
+    int origin;
+}
+
+static int g_lir_errors;
+static int g_lir_quiet;
+
+pub void ct_lir_verify_set_quiet(int quiet)
+{
+    g_lir_quiet = quiet ? 1 : 0;
+}
+
+static void lfail(struct LModule *l, int file, struct Pos srcpos,
+                  const char *code, const char *msg)
+{
+    struct TModule *m;
+    const char *path;
+
+    (void)l;
+    m = backend::tir::tmod_get();
+    path = "?";
+    if (m && file > 0 && file <= backend::tir::tmod_files(m)->nfiles) path = backend::tir::tmod_files(m)->files[file - 1];
+    if (!g_lir_quiet)
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
+    g_lir_errors++;
+}
+
+static int lver_scope_kind(struct LModule *l, int scope)
+{
+    if (scope <= 0 || scope > l->nscopes) return 0;
+    return l->scopes[scope - 1].kind;
+}
+
+static int lver_scope_parent(struct LModule *l, int scope)
+{
+    if (scope <= 0 || scope > l->nscopes) return 0;
+    return l->scopes[scope - 1].parent;
+}
+
+static int lver_active(struct ct_lcleanup *c, struct Pos srcpos, int all)
+{
+    if (all) return 1;
+    if (c->span.line < srcpos.line) return 1;
+    if (c->span.line == srcpos.line && c->span.col <= srcpos.col) return 1;
+    return 0;
+}
+
+static int lver_chain(struct LModule *l, int scope, int stop_scope, int stop_kind,
+                      int *out, int *nout)
+{
+    int n = 0;
+
+    while (scope > 0) {
+        if (n >= LX_MAX_CHAIN) { *nout = n; return -1; }
+        if (stop_scope > 0 && scope == stop_scope) {
+            out[n] = scope;
+            n++;
+            break;
+        }
+        if (stop_kind > 0 && lver_scope_kind(l, scope) == stop_kind) break;
+        out[n] = scope;
+        n++;
+        scope = lver_scope_parent(l, scope);
+    }
+    *nout = n;
+    return 0;
+}
+
+/* Recompute §4.3: deferred entries first (layers inner -> outer, reverse
+   source order), then owned entries in the table's own order -- the parser's
+   `autodrop_append` already stores release / handback in reverse declaration
+   order, so reversing again would flip them. */
+static int lver_expect(struct LModule *l, int *chain, int nchain, int edge,
+                       int all, struct Pos srcpos, struct LirExpect *out,
+                       int *nout)
+{
+    int n = 0, ci, k;
+
+    for (ci = 0; ci < nchain; ci++) {
+        struct ct_lscope *s = &l->scopes[chain[ci] - 1];
+        for (k = s->ncleanups - 1; k >= 0; k--) {
+            struct ct_lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
+            if (c->kind != CL_DEFER && c->kind != CL_ERRDEFER) continue;
+            if (edge == 0 && c->on_error) continue;
+            if (!lver_active(c, srcpos, all)) continue;
+            if (n >= LEXP_MAX) return -1;
+            out[n].kind = c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN : LS_DEFER_RUN;
+            out[n].origin = c->id;
+            n++;
+        }
+    }
+    for (ci = 0; ci < nchain; ci++) {
+        struct ct_lscope *s = &l->scopes[chain[ci] - 1];
+        for (k = 0; k < s->ncleanups; k++) {
+            struct ct_lcleanup *c = &l->cleanups[s->cleanups[k] - 1];
+            if (c->kind != CL_DROP && c->kind != CL_RELEASE
+                && c->kind != CL_HANDBACK) continue;
+            if (!lver_active(c, srcpos, all)) continue;
+            if (n >= LEXP_MAX) return -1;
+            out[n].kind = LS_DROP;
+            out[n].origin = c->id;
+            n++;
+        }
+    }
+    *nout = n;
+    return 0;
+}
+
+static int lver_cmp(struct LModule *l, struct LirExpect *exp, int nexp,
+                    int *ids, int nids, int file, struct Pos srcpos)
+{
+    int i, j = 0;
+
+    for (i = 0; i < nids; i++) {
+        struct ct_lstmt *s;
+        if (ids[i] <= 0 || ids[i] > l->nstmts) {
+            lfail(l, file, srcpos, "E-IR-106",
+                  "a cleanup set names no statement");
+            return 1;
+        }
+        s = &l->stmts[ids[i] - 1];
+        if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
+            && s->kind != LS_DROP) continue;
+        if (j >= nexp) {
+            lfail(l, file, srcpos, "E-IR-106",
+                  "a cleanup statement is not in the recomputed exit set");
+            return 1;
+        }
+        if (exp[j].kind != s->kind || exp[j].origin != s->origin) {
+            lfail(l, file, srcpos, "E-IR-106",
+                  "the cleanup set does not match the recomputed exit order");
+            return 1;
+        }
+        j++;
+    }
+    if (j != nexp) {
+        lfail(l, file, srcpos, "E-IR-106",
+              "the cleanup set is missing an entry");
+        return 1;
+    }
+    return 0;
+}
+
+/* V7: errdefer runs on error edges only, and no exit repeats an entry. */
+static int lver_v7_set(struct LModule *l, int *ids, int nids, int error_edge,
+                       int file, struct Pos srcpos)
+{
+    int i, j;
+
+    for (i = 0; i < nids; i++) {
+        struct ct_lstmt *s;
+        if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
+        s = &l->stmts[ids[i] - 1];
+        if (s->kind == LS_ERRDEFER_RUN && !error_edge) {
+            lfail(l, file, srcpos, "E-IR-107",
+                  "an errdefer runs on a normal exit");
+        }
+        if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
+            && s->kind != LS_DROP) continue;
+        for (j = 0; j < i; j++) {
+            struct ct_lstmt *p;
+            if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
+            p = &l->stmts[ids[j] - 1];
+            if (p->kind == s->kind && p->origin == s->origin) {
+                lfail(l, file, srcpos, "E-IR-107",
+                      "the exit repeats a cleanup entry");
+                break;
+            }
+        }
+    }
+    return 0;
+}
+
+static int lver_declared(struct LModule *l, struct ct_lfunc *f, const char *name)
+{
+    int i, j;
+
+    if (!name || !name[0]) return 0;
+    for (i = 0; i < f->nparams; i++)
+        if (f->params[i].name && strcmp(f->params[i].name, name) == 0) return 1;
+    for (i = 0; i < f->nblocks; i++) {
+        struct ct_lblock *b;
+        if (f->blocks[i] <= 0 || f->blocks[i] > l->nblocks) continue;
+        b = &l->blocks[f->blocks[i] - 1];
+        for (j = 0; j < b->nstmts; j++) {
+            struct ct_lstmt *s;
+            if (b->stmts[j] <= 0 || b->stmts[j] > l->nstmts) continue;
+            s = &l->stmts[b->stmts[j] - 1];
+            if (s->kind == LS_DECL && s->name && strcmp(s->name, name) == 0)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+/* The object a drop statement releases: an AutoDrop cleanup always names a
+   local through its operand expression (`name` on the statement is the base
+   type the printer needs, not the object). */
+static const char *lver_drop_object(struct LModule *l, struct ct_lstmt *s)
+{
+    struct ct_lexpr *e;
+
+    if (s->expr <= 0 || s->expr > l->nexprs) return "";
+    e = &l->exprs[s->expr - 1];
+    if (e->kind != LE_NAME) return "";
+    return e->text ? e->text : "";
+}
+
+/* V8: an object is dropped at most once per exit, and only a declared
+   object is dropped. (Move-after-use stays on the AST path for S2.) */
+static int lver_v8_set(struct LModule *l, struct ct_lfunc *f, int *ids, int nids,
+                       int file, struct Pos srcpos)
+{
+    int i, j;
+
+    for (i = 0; i < nids; i++) {
+        struct ct_lstmt *s;
+        if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
+        s = &l->stmts[ids[i] - 1];
+        if (s->kind != LS_DROP) continue;
+        if (!lver_declared(l, f, lver_drop_object(l, s))) {
+            lfail(l, file, srcpos, "E-IR-108",
+                  "a drop names an object that is not declared here");
+        }
+        for (j = 0; j < i; j++) {
+            struct ct_lstmt *p;
+            if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
+            p = &l->stmts[ids[j] - 1];
+            if (p->kind == LS_DROP
+                && strcmp(lver_drop_object(l, p), lver_drop_object(l, s)) == 0) {
+                lfail(l, file, srcpos, "E-IR-108",
+                      "the exit drops the same object twice");
+                break;
+            }
+        }
+    }
+    return 0;
+}
+
+/* V5: temporary discipline. One declaration per temporary, a legal spelling,
+   a unique name in the module, and a return value declared in the block that
+   prints it. */
+static int lver_tmp_prefix_ok(const char *nm)
+{
+    const char *p;
+
+    if (!nm) return 0;
+    if (strncmp(nm, "_ct_", 4) != 0) return 0;
+    p = nm + 4;
+    if (strncmp(p, "tmp", 3) == 0) p += 3;
+    else if (strncmp(p, "recv", 4) == 0) p += 4;
+    else if (strncmp(p, "opt", 3) == 0) p += 3;
+    else if (strncmp(p, "retval", 6) == 0) p += 6;
+    else if (strncmp(p, "ret", 3) == 0) p += 3;
+    else if (strncmp(p, "sret", 4) == 0) p += 4;
+    else if (strncmp(p, "new", 3) == 0) p += 3;
+    else if (*p == 'q') p += 1;
+    else if (strncmp(p, "match", 5) == 0) p += 5;
+    else if (strncmp(p, "sold", 4) == 0) p += 4;
+    else return 0;
+    if (!*p) return 0;
+    while (*p) {
+        if (*p < '0' || *p > '9') return 0;
+        p++;
+    }
+    return 1;
+}
+
+/* Which function owns a block: the one whose block list holds it, else -1. */
+static int lver_temp_func(struct LModule *l, int block)
+{
+    int i, j;
+
+    if (block <= 0) return -1;
+    for (i = 0; i < l->nfuncs; i++) {
+        struct ct_lfunc *f = &l->funcs[i];
+        for (j = 0; j < f->nblocks; j++)
+            if (f->blocks[j] == block) return i;
+    }
+    return -1;
+}
+
+static int lver_v5(struct LModule *l)
+{
+    int i, j;
+
+    for (i = 0; i < l->ntemps; i++) {
+        struct ct_ltemp *t = &l->temps[i];
+        if (!lver_tmp_prefix_ok(t->name)) {
+            lfail(l, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "a temporary does not use a compiler prefix");
+            continue;
+        }
+        if (t->decl_block <= 0 || t->decl_block > l->nblocks) {
+            lfail(l, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "a temporary is declared outside every block");
+            continue;
+        }
+        /* Temporaries are function-local and each body numbers from zero
+           (the seam shifts the body by the emitter's counter), so one name
+           may recur in a different function but never in the same one. */
+        for (j = 0; j < i; j++) {
+            int fj = lver_temp_func(l, l->temps[j].decl_block);
+            int fi2 = lver_temp_func(l, t->decl_block);
+            if (l->temps[j].name && t->name && fj == fi2
+                && strcmp(l->temps[j].name, t->name) == 0) {
+                lfail(l, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                      "two temporaries share one name");
+                break;
+            }
+        }
+    }
+    for (i = 0; i < l->nfuncs; i++) {
+        struct ct_lfunc *f = &l->funcs[i];
+        if (!f->ok) continue;
+        for (j = 0; j < f->nblocks; j++) {
+            struct ct_lblock *b;
+            if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
+            b = &l->blocks[f->blocks[j] - 1];
+            if (b->ret_temp <= 0) continue;
+            if (b->ret_temp > l->ntemps) {
+                lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-105",
+                      "a return names a temporary that does not exist");
+            } else if (l->temps[b->ret_temp - 1].decl_block != b->id) {
+                lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-105",
+                      "a temporary is used outside its declaring block");
+            }
+        }
+    }
+    return 0;
+}
+
+/* V9: the control-flow graph is complete. Every terminator is a legal row,
+   every jump names a block that exists (and a break/continue names a loop
+   body), and a value return does not appear in a void function. */
+static int lver_loop_kind(int kind)
+{
+    return kind == LB_WHILE_BODY || kind == LB_FOR_BODY || kind == LB_DO_BODY;
+}
+
+static int lver_v9(struct LModule *l)
+{
+    int i, j, k;
+
+    for (i = 0; i < l->nblocks; i++) {
+        struct ct_lblock *b = &l->blocks[i];
+        int legal = b->term == LT_NONE || b->term == LT_RETURN
+                 || b->term == LT_JUMP || b->term == LT_CONDJUMP
+                 || b->term == LT_SWITCH || b->term == LT_GOTO;
+        if (!legal) {
+            lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-109",
+                  "block has an illegal terminator");
+            continue;
+        }
+        if ((b->term == LT_JUMP || b->term == LT_GOTO || b->term == LT_SWITCH)
+            && (b->term_target <= 0 || b->term_target > l->nblocks)) {
+            lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-109",
+                  "terminator jumps to a block that does not exist");
+        }
+    }
+    for (i = 0; i < l->nfuncs; i++) {
+        struct ct_lfunc *f = &l->funcs[i];
+        if (!f->ok) continue;
+        for (j = 0; j < f->nblocks; j++) {
+            struct ct_lblock *b;
+            if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
+            b = &l->blocks[f->blocks[j] - 1];
+            if (b->term == LT_RETURN && b->ret_expr > 0 && f->ret > 0
+                && !b->term_err
+                && strcmp(backend::lir::lmod_cspell(l, f->ret), "void") == 0) {
+                lfail(l, b->span.file, runtime::text::pos_new(b->span.line, b->span.col), "E-IR-109",
+                      "a void function returns a value");
+            }
+            for (k = 0; k < b->nstmts; k++) {
+                struct ct_lstmt *s;
+                if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
+                s = &l->stmts[b->stmts[k] - 1];
+                if (s->kind != LS_JUMP) continue;
+                if (s->target <= 0 || s->target > l->nblocks) {
+                    lfail(l, s->span.file, runtime::text::pos_new(s->span.line, s->span.col),
+                          "E-IR-109", "jump target block does not exist");
+                } else if (!lver_loop_kind(l->blocks[s->target - 1].kind)
+                           && !(l->blocks[s->target - 1].kind == LB_SWITCH
+                                && s->aux == LJ_BREAK)) {
+                    lfail(l, s->span.file, runtime::text::pos_new(s->span.line, s->span.col),
+                          "E-IR-109", "break/continue targets a non-loop block");
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* V10: the raw boundary. A raw row has a legal origin and non-empty text, and
+   an untrusted row may not name a compiler-local helper (`_ct_*`) that the
+   LIR does not declare -- that is the "raw reaches into the emitter" fault. */
+static int lver_v10(struct LModule *l)
+{
+    int i;
+
+    for (i = 0; i < l->nrawcs; i++) {
+        struct ct_lrawc *r = &l->rawcs[i];
+        if (!r->text || !r->text[0]) {
+            lfail(l, r->span.file, runtime::text::pos_new(r->span.line, r->span.col), "E-IR-110",
+                  "raw C row is empty");
+            continue;
+        }
+        if (r->origin != LR_INCLUDE && r->origin != LR_RECIPE
+            && r->origin != LR_INTRINSIC) {
+            lfail(l, r->span.file, runtime::text::pos_new(r->span.line, r->span.col), "E-IR-110",
+                  "raw C row has an unknown origin");
+            continue;
+        }
+        if (!r->trusted && strstr(r->text, "_ct_")) {
+            lfail(l, r->span.file, runtime::text::pos_new(r->span.line, r->span.col), "E-IR-110",
+                  "untrusted raw C names a compiler-local helper");
+        }
+    }
+    return 0;
+}
+
+/* Test seam: CT_LIR_FAULT=<key> appends / mutates one row before the checks,
+   exactly like CT_TIR_FAULT does for V1-V4. Only reachable under the switch. */
+static void lver_fault(struct LModule *l, const char *key)
+{
+    int i, j;
+
+    if (strcmp(key, "ir-v5-temp-cross-scope") == 0) {
+        if (l->ntemps > 0) l->temps[0].decl_block = 0;
+        return;
+    }
+    if (strcmp(key, "ir-v6-cleanup-mismatch") == 0) {
+        for (i = 0; i < l->nblocks; i++) {
+            struct ct_lblock *b = &l->blocks[i];
+            if (b->ntermc > 0) { b->ntermc--; return; }
+            if (b->ntail > 0) { b->ntail--; return; }
+        }
+        return;
+    }
+    if (strcmp(key, "ir-v7-errdefer-normal") == 0) {
+        struct ct_lcleanup *c = 0;
+        for (j = 0; j < l->ncleanups; j++)
+            if (l->cleanups[j].kind == CL_ERRDEFER) { c = &l->cleanups[j]; break; }
+        if (!c) return;
+        for (i = 0; i < l->nblocks; i++) {
+            struct ct_lblock *b = &l->blocks[i];
+            int blk, sid;
+            if (b->ntail == 0 && b->ntermc == 0) continue;
+            blk = backend::lir::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
+            sid = backend::lir::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, runtime::text::pos_new(0, 0));
+            if (blk <= 0 || sid <= 0) return;
+            l->stmts[sid - 1].body_blk = blk;
+            l->stmts[sid - 1].origin = c->id;
+            if (b->ntail > 0) backend::lir::lmod_block_add_tail(l, i + 1, sid);
+            else backend::lir::lmod_block_add_cleanup(l, i + 1, sid);
+            return;
+        }
+        return;
+    }
+    if (strcmp(key, "ir-v9-dangling-jump") == 0) {
+        for (i = 0; i < l->nfuncs; i++) {
+            struct ct_lfunc *f = &l->funcs[i];
+            int j, k;
+            if (!f->ok) continue;
+            for (j = 0; j < f->nblocks; j++) {
+                struct ct_lblock *b;
+                int k2;
+                if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
+                b = &l->blocks[f->blocks[j] - 1];
+                for (k2 = 0; k2 < b->nstmts; k2++) {
+                    struct ct_lstmt *s2;
+                    if (b->stmts[k2] <= 0 || b->stmts[k2] > l->nstmts) continue;
+                    s2 = &l->stmts[b->stmts[k2] - 1];
+                    if (s2->kind != LS_JUMP) continue;
+                    s2->target = l->nblocks + 4096;
+                    return;
+                }
+            }
+            for (k = 0; k < f->nblocks; k++) {
+                struct ct_lblock *b;
+                if (f->blocks[k] <= 0 || f->blocks[k] > l->nblocks) continue;
+                b = &l->blocks[f->blocks[k] - 1];
+                b->term = LT_JUMP;
+                b->term_target = l->nblocks + 4096;
+                return;
+            }
+        }
+        return;
+    }
+    if (strcmp(key, "ir-v10-raw-local") == 0) {
+        int rid = backend::lir::lmod_new_rawc(l, LR_INTRINSIC, 0,
+                                              "_ct_secret_helper()");
+        (void)rid;
+        return;
+    }
+    if (strcmp(key, "ir-v8-double-drop") == 0) {
+        for (i = 0; i < l->nfuncs; i++) {
+            struct ct_lfunc *f = &l->funcs[i];
+            const char *name = 0;
+            if (!f->ok) continue;
+            if (f->nparams > 0) name = f->params[0].name;
+            if (!name)
+                for (j = 0; j < f->nblocks && !name; j++) {
+                    struct ct_lblock *b;
+                    int k;
+                    if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
+                    b = &l->blocks[f->blocks[j] - 1];
+                    for (k = 0; k < b->nstmts; k++) {
+                        struct ct_lstmt *s;
+                        if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
+                        s = &l->stmts[b->stmts[k] - 1];
+                        if (s->kind == LS_DECL && s->name) { name = s->name; break; }
+                    }
+                }
+            if (!name) continue;
+            for (j = 0; j < 2; j++) {
+                int sid = backend::lir::lmod_new_stmt(l, LS_DROP, 0, runtime::text::pos_new(0, 0));
+                if (sid <= 0) return;
+                l->stmts[sid - 1].name = name;
+                backend::lir::lmod_block_add_tail(l, f->root, sid);
+            }
+            return;
+        }
+        return;
+    }
+}
+
+static void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
+{
+    struct ct_lblock *b;
+    struct LirExpect exp[LEXP_MAX];
+    int chain[LX_MAX_CHAIN];
+    int nchain = 0, nexp = 0, i;
+
+    if (bid <= 0 || bid > l->nblocks) return;
+    b = &l->blocks[bid - 1];
+    /* The normal fall-out of one C block: its own scope, every entry. A
+       block that ends in a `return` has already run every scope cleanup on
+       the return edge (CQ-3, SH-132), so its closing-brace tail is empty. */
+    chain[0] = b->scope;
+    if (lver_expect(l, chain, 1, 0, 1, runtime::text::pos_new(0, 0), exp, &nexp) == 0) {
+        if (b->term == LT_RETURN || b->term == LT_JUMP || b->term == LT_GOTO)
+            nexp = 0;
+        lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail,
+                 b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
+        lver_v7_set(l, b->tail_cleanups, b->ntail, 0,
+                    b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
+        lver_v8_set(l, f, b->tail_cleanups, b->ntail,
+                    b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
+    }
+    if (b->term == LT_RETURN) {
+        nchain = 0;
+        lver_chain(l, b->scope, 0, SC_FUNC, chain, &nchain);
+        nexp = 0;
+        if (lver_expect(l, chain, nchain, b->term_err, 0, runtime::text::pos_new(b->span.line, b->span.col), exp, &nexp) == 0) {
+            lver_cmp(l, exp, nexp, b->term_cleanups, b->ntermc,
+                     b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
+            lver_v7_set(l, b->term_cleanups, b->ntermc, b->term_err,
+                        b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
+            lver_v8_set(l, f, b->term_cleanups, b->ntermc,
+                        b->span.file, runtime::text::pos_new(b->span.line, b->span.col));
+        }
+    }
+    for (i = 0; i < b->nstmts; i++) {
+        struct ct_lstmt *s;
+        int target_scope, stop_scope;
+        if (b->stmts[i] <= 0 || b->stmts[i] > l->nstmts) continue;
+        s = &l->stmts[b->stmts[i] - 1];
+        if (s->kind != LS_JUMP) continue;
+        stop_scope = 0;
+        if (s->target > 0 && s->target <= l->nblocks)
+            stop_scope = l->blocks[s->target - 1].scope;
+        target_scope = s->scope > 0 ? s->scope : b->scope;
+        nchain = 0;
+        if (stop_scope > 0)
+            lver_chain(l, target_scope, stop_scope, 0, chain, &nchain);
+        else
+            lver_chain(l, target_scope, 0, SC_FUNC, chain, &nchain);
+        nexp = 0;
+        if (lver_expect(l, chain, nchain, s->err_edge, 0, runtime::text::pos_new(s->span.line, s->span.col), exp, &nexp) == 0) {
+            lver_cmp(l, exp, nexp, s->cleanups, s->ncleanups,
+                     s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
+            lver_v7_set(l, s->cleanups, s->ncleanups, s->err_edge,
+                        s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
+            lver_v8_set(l, f, s->cleanups, s->ncleanups,
+                        s->span.file, runtime::text::pos_new(s->span.line, s->span.col));
+        }
+    }
+}
+
+/* V5 (LANG-41 extension): the argument temporaries the parser recorded are
+   declared exactly once, with the compiler prefix, on a real call node, and
+   carry both a type and a result spelling. They stay an AST-side statement
+   expression (the LANG-26 `out` precedent), so this is the half of V5 the LIR
+   temp table cannot see; a violated row is the same `E-IR-105` finding. */
+static int lver_argtemp(void)
+{
+    struct Arena *ar = runtime::arena::arena_get();
+    int i, j;
+
+    if (!ar) return 0;
+    /* Fault seam (test/ir and the LANG-41 fixture): a red V5 row on demand,
+       so the check itself is proven to be able to fail (G5). */
+    {
+        const char *fault = getenv("CT_ARGTEMP_FAULT");
+        if (fault && fault[0] && runtime::arena::arena_nargtemp(ar) > 0) {
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "an argument temporary has no type or result spelling");
+            return 0;
+        }
+    }
+    for (i = 0; i < runtime::arena::arena_nargtemp(ar); i++) {
+        struct ArgTemp *a = runtime::arena::arena_argtemp_at(ar, i);
+        const char *nm;
+        if (a->call <= 0 || a->call >= runtime::arena::arena_nnode(ar)
+            || ((*runtime::arena::arena_node(ar, a->call)).kind != N_CALL
+                && (*runtime::arena::arena_node(ar, a->call)).kind != N_MCALL)) {
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "an argument temporary does not name a call node");
+            continue;
+        }
+        if (a->actual <= 0 || a->actual >= runtime::arena::arena_nnode(ar)
+            || a->temp <= 0 || a->temp >= runtime::arena::arena_nnode(ar)
+            || (*runtime::arena::arena_node(ar, a->temp)).kind != N_VAR) {
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "an argument temporary is not a declared temporary");
+            continue;
+        }
+        nm = (*runtime::arena::arena_node(ar, a->temp)).text2;
+        if (!nm || strncmp(nm, "_ct_argtmp", 10) != 0) {
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "an argument temporary does not use the compiler prefix");
+            continue;
+        }
+        if (!a->type || !a->type[0] || !a->ret) {
+            lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                  "an argument temporary has no type or result spelling");
+            continue;
+        }
+        for (j = 0; j < i; j++)
+            if (runtime::arena::arena_argtemp_at(ar, j)->temp > 0 && runtime::arena::arena_argtemp_at(ar, j)->temp < runtime::arena::arena_nnode(ar)
+                && (*runtime::arena::arena_node(ar, runtime::arena::arena_argtemp_at(ar, j)->temp)).text2
+                && strcmp((*runtime::arena::arena_node(ar, runtime::arena::arena_argtemp_at(ar, j)->temp)).text2, nm) == 0) {
+                lfail(0, 0, runtime::text::pos_new(0, 0), "E-IR-105",
+                      "two argument temporaries share one name");
+                break;
+            }
+    }
+    return 0;
+}
+
+/* CP2, called after lowering and before the caller opens the output file. */
+pub int ct_lir_verify(struct LModule *l)
+{
+    const char *fault;
+    int i, j;
+
+    g_lir_errors = 0;
+    if (!l) return -1;
+    fault = getenv("CT_LIR_FAULT");
+    if (fault && fault[0]) lver_fault(l, fault);
+    lver_v5(l);
+    lver_argtemp();
+    lver_v9(l);
+    lver_v10(l);
+    for (i = 0; i < l->nfuncs; i++) {
+        struct ct_lfunc *f = &l->funcs[i];
+        if (!f->ok) continue;
+        for (j = 0; j < f->nblocks; j++) lver_block(l, f, f->blocks[j]);
+    }
+    if (g_lir_errors > 0) {
+        if (!g_lir_quiet)
+            fprintf(stderr, "lir: verifier: %d LIR invariant failure(s) in this unit\n",
+                    g_lir_errors);
+        return -1;
+    }
+    return 0;
+}

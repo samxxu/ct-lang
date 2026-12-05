@@ -9,13 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "Intern.h"
-#include "Arena.h"
 #include "TModule.h"
 #include "TGraph.h"
 #include "TModuleTypes.h"
-#include "LModule.h"
-#include "LModuleTypes.h"
 #include "Pos.h"
 
 #include "ct_runtime.h"
@@ -207,7 +203,6 @@ struct backend_tir_TirBody;
 struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
-struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_ct_hoist_ref;
@@ -242,6 +237,7 @@ struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
+struct backend_lir_LirExpect;
 struct backend_lir_LowerConfig;
 struct backend_emit_LirPrint;
 struct build_UnitGraph;
@@ -308,14 +304,8 @@ struct tool_driver_Driver;
 struct backend_verify_Verifier {
     int errors;
 };
-struct backend_verify_lir_expect {
-    int kind;
-    int origin;
-};
 int ct_backend_verify_ct_verifier_run(struct backend_tir_TModule *, int, struct backend_tir_ct_tmark *);
 int ct_backend_verify_ct_verifier_errors(void);
 void ct_backend_verify_ct_verifier_set_quiet(int);
-void ct_backend_verify_ct_lir_verify_set_quiet(int);
-int ct_backend_verify_ct_lir_verify(struct backend_lir_LModule *);
 
 #endif

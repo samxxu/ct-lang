@@ -13,7 +13,7 @@
   },
   "backend/lir": {
     "array_field": 28,
-    "errdefer": 3,
+    "errdefer": 6,
     "fixed_buf": 29,
     "global_state": 0,
     "intern": 46,
@@ -37,7 +37,7 @@
   },
   "backend/verify": {
     "array_field": 0,
-    "errdefer": 3,
+    "errdefer": 0,
     "fixed_buf": 0,
     "global_state": 0,
     "intern": 1,

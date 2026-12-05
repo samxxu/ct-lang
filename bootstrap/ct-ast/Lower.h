@@ -22,7 +22,7 @@
 #include "CleanupPlanner.h"
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
-#include "Verifier.h"
+#include "LirExpect.h"
 
 #include "ct_runtime.h"
 
@@ -213,7 +213,6 @@ struct backend_tir_TirBody;
 struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
-struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_ct_hoist_ref;
@@ -248,6 +247,7 @@ struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
+struct backend_lir_LirExpect;
 struct backend_lir_LowerConfig;
 struct backend_emit_LirPrint;
 struct build_UnitGraph;

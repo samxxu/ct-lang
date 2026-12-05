@@ -74,7 +74,7 @@ import backend::lir::LModuleTypes::ct_ltemp as ct_ltemp;
 import backend::lir::LModuleTypes::ct_lscope as ct_lscope;
 import backend::lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
 import backend::lir::LModuleTypes::ct_ltype as ct_ltype;
-import backend::verify::Verifier;
+import backend::lir::LirExpect;
 
 
 /* TIR kinds / values (mirrors of TModule.h.ct and TBuilder.h.ct). */
@@ -1133,9 +1133,9 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     {
         int quiet = ct_lir_quiet_fallback();
         int vrc;
-        backend::verify::ct_lir_verify_set_quiet(quiet);
-        vrc = backend::verify::ct_lir_verify(l);
-        backend::verify::ct_lir_verify_set_quiet(0);
+        backend::lir::ct_lir_verify_set_quiet(quiet);
+        vrc = backend::lir::ct_lir_verify(l);
+        backend::lir::ct_lir_verify_set_quiet(0);
         if (vrc != 0) return quiet ? 2 : 1;
     }
     lmod_report(l, base ? base : path);
@@ -1210,7 +1210,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
         return 1;
     }
     if (lw_lower_slice(w, unit, start) != 0) return 1;
-    if (backend::verify::ct_lir_verify(l) != 0) return 1;
+    if (backend::lir::ct_lir_verify(l) != 0) return 1;
     lmod_report(l, "build-unit");
     free(w->loops.loops);
     w->loops.loops = 0;

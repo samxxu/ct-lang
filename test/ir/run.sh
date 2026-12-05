@@ -63,6 +63,7 @@ files = [
     "selfhost/ct-ast/backend/lir/LModule.h.ct",
     "selfhost/ct-ast/backend/lir/Lower.h.ct",
     "selfhost/ct-ast/backend/verify/Verifier.h.ct",
+    "selfhost/ct-ast/backend/lir/LirExpect.h.ct",
 ]
 pat = re.compile(r"^#define\s+([A-Z][A-Z0-9_]*)\s+([0-9]+)\s*$")
 seen = {}

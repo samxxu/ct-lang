@@ -14,7 +14,7 @@
 #include "CleanupPlanner.h"
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
-#include "Verifier.h"
+#include "LirExpect.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/lir/Lower.h.ct"
@@ -409,7 +409,6 @@ struct backend_tir_TirBody;
 struct backend_tir_TirAdt;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
-struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_ct_hoist_ref;
@@ -444,6 +443,7 @@ struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
+struct backend_lir_LirExpect;
 struct backend_lir_LowerConfig;
 struct backend_emit_LirPrint;
 struct build_UnitGraph;
@@ -1040,9 +1040,9 @@ int ct_backend_lir_ct_lir_build_program(int prog, const char * path, const char 
     {
         int quiet = ct_backend_lir_ct_lir_quiet_fallback();
         int vrc;
-        ct_backend_verify_ct_lir_verify_set_quiet(quiet);
-        vrc = ct_backend_verify_ct_lir_verify(l);
-        ct_backend_verify_ct_lir_verify_set_quiet(0);
+        ct_backend_lir_ct_lir_verify_set_quiet(quiet);
+        vrc = ct_backend_lir_ct_lir_verify(l);
+        ct_backend_lir_ct_lir_verify_set_quiet(0);
         if (vrc != 0)         {
             return (quiet ? 2 : 1);
         }
@@ -1122,7 +1122,7 @@ int ct_backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     if (ct_lw_lower_slice(w, unit, start) != 0)     {
         return 1;
     }
-    if (ct_backend_verify_ct_lir_verify(l) != 0)     {
+    if (ct_backend_lir_ct_lir_verify(l) != 0)     {
         return 1;
     }
     ct_backend_lir_lmod_report(l, "build-unit");

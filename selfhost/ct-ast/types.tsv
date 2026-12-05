@@ -139,8 +139,8 @@ semantics	ct_ChkPos	row
 semantics	TypeCheck	row
 semantics	TypeInfer	row
 semantics	TypeInitRewrite	row
-semantics	Verifier	row
-semantics	lir_expect	row
+tir	Verifier	row
+lir	LirExpect	row
 tir	BuildContext	row
 tir	TBuilder	row
 tir	TExprKind	row
