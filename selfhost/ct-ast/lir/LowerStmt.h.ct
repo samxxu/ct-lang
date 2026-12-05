@@ -556,7 +556,7 @@ static int lw_decl_array_vptr(struct LowerSession *w, struct ct_tstmt *s, int si
             if (ci == 0) { lir::lw_abort(w, "L7555"); return -1; }
             {
                 const char *recv = source::ct_internf(
-                    "%s[_ct_i]", v->name ? v->name : "");
+                        "%s[_ct_i]", v->name ? v->name : "");
                 if (lir::lw_vptr_stmts(w, tag, recv, stmts,
                                   (int)sizeof(stmts), &cs, 0) != 0
                     || cs == 0) {
