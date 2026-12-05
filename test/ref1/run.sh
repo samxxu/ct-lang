@@ -374,6 +374,8 @@ sys.exit(1 if bad else 0)
         python3 test/ref1/check_fn_cap.py parse_trait ptr_
     run "parse_func <=400 (pfun_* helpers)" \
         python3 test/ref1/check_fn_cap.py parse_func pfun_
+    run "parse_impl_inst <=400 (pii_* helpers)" \
+        python3 test/ref1/check_fn_cap.py parse_impl_inst pii_
 }
 
 section_r31() {
