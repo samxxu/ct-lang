@@ -455,6 +455,23 @@ section_r41() {
         python3 tools/module_check.py --opaque --leaves Symbols
 }
 
+section_r41b() {
+    echo "== R4-1b Symbols methods: nine <=10-method record traits =="
+    # W4 caps the method surface: `Symbols` <=10 methods, and the 87
+    # `SymbolOps` methods split into nine traits on the nine records (each
+    # <=10).  Each record carries an `owner` back-pointer, so a method reaches
+    # another table through the owner.
+    run "Symbols method fixture (9 traits, owner links, 87 methods)" \
+        python3 test/ref1/check_symbols_methods.py
+    run "Symbols <=10 methods" \
+        python3 tools/module_check.py --limits --methods 10 --type Symbols
+    run "record hosts <=10 methods" \
+        python3 tools/module_check.py --limits --methods 10 \
+        --type Scope --type ParseCtx --type TypeTable --type BareTable \
+        --type AliasTable --type ImportAliasTable --type AdtTable \
+        --type FnRegistry --type CNameTable
+}
+
 section_r43() {
     echo "== R4-3 Diag: the error state is a session (two instances) =="
     # R4-3 (roadmap §3 W4): `Diag` stops being an implicit singleton receiver.
@@ -486,6 +503,7 @@ run_section() {
         R3-3m) section_r33m ;;
         R3-4) section_r34 ;;
         R4-1) section_r41 ;;
+        R4-1b) section_r41b ;;
         R4-3) section_r43 ;;
         all)
             section_r11
@@ -506,10 +524,11 @@ run_section() {
             section_r33m
             section_r34
             section_r41
+            section_r41b
             section_r43
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-3]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-3]\n' "$0" >&2
             exit 2
             ;;
     esac

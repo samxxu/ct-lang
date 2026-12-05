@@ -134,14 +134,21 @@ def main():
                          % (name, len(fields), CAP))
         have.extend(fields)
 
-    dup = sorted({n for n in have if have.count(n) > 1})
+    # R4-1b: each record gains one `struct Symbols *owner` back-pointer.  It
+    # is not a baseline leaf field, so it is checked as one per record rather
+    # than as part of the 60-field preservation set.
+    n_owner = have.count("owner")
+    if n_owner != len(TABLES):
+        fails.append("%d `owner` back-pointers, expected %d"
+                     % (n_owner, len(TABLES)))
+    dup = sorted({n for n in have if have.count(n) > 1 and n != "owner"})
     if dup:
         fails.append("fields declared more than once: %s" % " ".join(dup))
     missing = [n for n in ORIGINAL_FIELDS if n not in have]
     if missing:
         fails.append("%d original Symbols fields are gone: %s"
                      % (len(missing), " ".join(missing)))
-    extra = [n for n in have if n not in ORIGINAL_FIELDS]
+    extra = [n for n in have if n not in ORIGINAL_FIELDS and n != "owner"]
     if extra:
         fails.append("%d fields were not in the baseline Symbols: %s"
                      % (len(extra), " ".join(extra)))
