@@ -44,7 +44,7 @@ import p85_inventory as inv
 CT = os.path.join("selfhost", "ct-ast")
 EXPR = os.path.join(CT, "frontend", "parse", "Expr.h.ct")
 MODULE = os.path.join(CT, "build", "Module.h.ct")
-EMIT_EXPR = os.path.join(CT, "backend", "emit", "EmitExpr.h.ct")
+EMIT_EXPR = os.path.join(CT, "backend", "emit", "EmitWriters.h.ct")
 EMIT_SHELL = os.path.join(CT, "backend", "emit", "EmitShell.h.ct")
 EMIT_DECL = os.path.join(CT, "backend", "emit", "EmitDecl.h.ct")
 EMIT_HOST = os.path.join(CT, "backend", "emit", "Emitter.h.ct")
@@ -500,7 +500,7 @@ def emit_fixture(root, state_in_expr=False, sb_begin_missing=False,
     expr = os.path.join(root, EMIT_EXPR)
     os.makedirs(os.path.dirname(expr), exist_ok=True)
     etext = ("import semantics::OwnershipPlanner;\n\n"
-             "pub struct EmitExpr {\n    int unused;\n}\n\n"
+             "pub struct EmitWriters {\n    int unused;\n}\n\n"
              "int expr_body(void) { (void)own_decide(0, 0, 1); return sb_funcbody_take(0); }\n")
     if state_in_expr:
         etext += ("\nstatic struct StrRetain g_sb;\n")

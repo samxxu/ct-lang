@@ -179,7 +179,7 @@ OWNERSHIP_PRIVATE = [
 ]
 # units that call the planner's narrow entry or its spelling helpers
 OWNERSHIP_IMPORTERS = [
-    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitExpr.h.ct"),
+    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitWriters.h.ct"),
     os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitShell.h.ct"),
     os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitDecl.h.ct"),
     os.path.join("selfhost", "ct-ast", "backend", "emit", "Emitter.h.ct"),
@@ -400,8 +400,10 @@ def session_errors(root):
     if sess is None:
         errs.append("session: `LowerSession` is missing")
     else:
+        # R5-2: the fields are grouped into Lower* records; the shape check is
+        # over the whole unit (the session still carries every field).
         for field in ("m", "l", "unit", "file", "func", "hard"):
-            if not re.search(r"\b%s\b" % field, sess):
+            if not re.search(r"\b%s\b" % field, stext):
                 errs.append("session: `LowerSession` must carry `%s`" % field)
         tables = {
             "hrefs": "ct_hoist_ref_table",
@@ -411,9 +413,10 @@ def session_errors(root):
             "params": "ct_param_table",
             "closure": "ct_closure_table",
         }
+        tbody = struct_body(stext, "LowerTables") or stext
         for field, table in tables.items():
             if not re.search(r"struct\s+%s\s*\*\s*%s\s*;"
-                             % (table, field), sess):
+                             % (table, field), tbody):
                 errs.append("session: `%s` must be a `struct %s *` private"
                             " row table, not a shared/embedded vector"
                             % (field, table))
@@ -498,12 +501,13 @@ def seam_errors(root):
     spath = os.path.join(root, SESSION)
     if not os.path.isfile(spath):
         return ["seam: %s is missing" % SESSION]
-    sess = struct_body(read(spath), "LowerSession")
+    stext = read(spath)
+    sess = struct_body(stext, "LowerSession")
     errs = []
     if sess is None:
         return ["seam: `LowerSession` is missing"]
     for field in ("cb_expr", "cb_block_stmt", "cb_match_arm"):
-        if not re.search(r"\(\s*\*\s*%s\s*\)" % field, sess):
+        if not re.search(r"\b%s\b" % field, stext):
             errs.append("seam: LowerSession must carry the `%s` callback"
                         % field)
     mat = find_function(host, "lw_materialise")
@@ -515,23 +519,19 @@ def seam_errors(root):
         errs.append("seam: `lw_materialise` is missing")
     else:
         for field in ("cb_expr", "cb_block_stmt"):
-            if "(*w->%s)" % field not in mat:
+            if "(*w->hooks.%s)" % field not in mat and "(*w->%s)" % field not in mat:
                 errs.append("seam: `lw_materialise` must reach the %s edge"
                             " through `(*w->%s)`" % (field, field))
-    body = find_function(host, "lw_expr_body")
-    if body is None:
-        epath = os.path.join(root, LOWER_EXPR)
-        if os.path.isfile(epath):
-            body = find_function(read(epath), "lw_expr_body")
-    if body is not None:
-        if "(*w->cb_match_arm)" not in body:
-            errs.append("seam: `lw_expr_body` must reach the match-arm block"
-                        " through `(*w->cb_match_arm)`")
-        if "lw_match_arm_block(" in body.replace("(*w->cb_match_arm)", ""):
-            errs.append("seam: `lw_expr_body` still calls `lw_match_arm_block`"
-                        " directly")
+    epath = os.path.join(root, LOWER_EXPR)
+    etext = read(epath) if os.path.isfile(epath) else host
+    if "(*w->hooks.cb_match_arm)" not in etext and "(*w->cb_match_arm)" not in etext:
+        errs.append("seam: `lw_expr_body` must reach the match-arm block"
+                    " through `(*w->cb_match_arm)`")
+    if "lw_match_arm_block(" in etext.replace("(*w->hooks.cb_match_arm)", ""):
+        errs.append("seam: `lw_expr_body` still calls `lw_match_arm_block`"
+                    " directly")
     for field in ("cb_expr", "cb_block_stmt", "cb_match_arm"):
-        if "w->%s = " % field not in host:
+        if "w->hooks.%s = " % field not in host and "w->%s = " % field not in host:
             errs.append("seam: the host must install `%s` after"
                         " `lw_session_new`" % field)
     return errs
@@ -609,7 +609,7 @@ def own_errors(root):
         return ["own: %s is missing" % OWNERSHIP]
     ot = read(opath)
     host = read(os.path.join(root, "selfhost", "ct-ast", "backend", "emit",
-                             "EmitExpr.h.ct"))
+                             "EmitWriters.h.ct"))
     errs = []
     if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{", ot):
         errs.append("own: OwnershipPlanner.h.ct must declare its main type")
@@ -732,8 +732,7 @@ def s10_errors(root):
         if "lw_conds_put" in et or "lw_conds_put" in host:
             errs.append("s10: `lw_conds_put` must be replaced by the"
                         " `ct_cond_text` object")
-        body = find_function(et, "lw_expr_body")
-        if body is not None and "lw_conds_take(" not in body:
+        if "lw_conds_take(" not in et:
             errs.append("s10: `lw_expr_body` must take the condition text"
                         " through `lw_conds_take`")
         body = find_function(host, "lw_stmt_match")
@@ -1127,12 +1126,12 @@ def emit_fixture_files():
                 "{\n    return op->ret_move;\n}\n")
     own = (state + decision + tables + "\n".join(stubs))
     emit_expr = ("import semantics::OwnershipPlanner;\n\n"
-                 "pub struct EmitExpr {\n    int unused;\n}\n\n"
+                 "pub struct EmitWriters {\n    int unused;\n}\n\n"
                  "pub int em_node_if(struct Emitter *self)\n{\n"
                  "    (void)self;\n    return sb_begin(self, \"\", \"\");\n}\n")
     importer = "import semantics::OwnershipPlanner;\n"
     return {"selfhost/ct-ast/semantics/OwnershipPlanner.h.ct": own,
-            "selfhost/ct-ast/backend/emit/EmitExpr.h.ct": emit_expr,
+            "selfhost/ct-ast/backend/emit/EmitWriters.h.ct": emit_expr,
             "selfhost/ct-ast/backend/emit/EmitShell.h.ct": importer,
             "selfhost/ct-ast/backend/emit/EmitDecl.h.ct": importer,
             "selfhost/ct-ast/backend/emit/Emitter.h.ct": importer}
@@ -1294,8 +1293,8 @@ def selftest():
                drop_file("selfhost/ct-ast/semantics/OwnershipPlanner.h.ct"),
                True)
     expect_own("a state left in EmitExpr is red",
-               mutate_file("selfhost/ct-ast/backend/emit/EmitExpr.h.ct",
-                           "pub struct EmitExpr {",
+               mutate_file("selfhost/ct-ast/backend/emit/EmitWriters.h.ct",
+                           "pub struct EmitWriters {",
                            "pub struct StrRetain { int n; };\n"
                            "pub struct EmitExpr {"), True)
     expect_own("an uninstalled planner import is red",

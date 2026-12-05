@@ -89,11 +89,11 @@ fi
 # J2: the two emit points now write `ct_str_alloc(`.
 if ( cd "$root" && grep -q 'const char \*lit = "ct_str_alloc("' \
         selfhost/ct-ast/backend/lir/LowerTypes.h.ct ) \
-   && ( cd "$root" && grep -q 'fputs("ct_str_alloc(", self->out);' \
-        selfhost/ct-ast/backend/emit/EmitInit.h.ct ); then
+   && ( cd "$root" && grep -q 'fputs("ct_str_alloc(", self->env.out);' \
+        selfhost/ct-ast/backend/emit/EmitWriters.h.ct ); then
     ok "two emit points write ct_str_alloc("
 else
-    bad "emit points" "LowerTypes.h.ct / EmitInit.h.ct still name the retired function"
+    bad "emit points" "LowerTypes.h.ct / EmitWriters.h.ct still name the retired function"
 fi
 
 [ "$fail" -eq 0 ] && echo "lang38_concat: OK ($pass checks)"

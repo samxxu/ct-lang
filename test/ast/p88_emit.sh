@@ -46,7 +46,7 @@ root = sys.argv[1]
 # v1-PH-2 S8 tail: the five dispatchers live in EmitExpr (expr/node/inline/
 # field) and EmitDecl (type decl) after the D5/D6 pure move; the host keeps
 # the entry points. The inventory reads all three units as one program.
-UNITS = ["Emitter.h.ct", "EmitExpr.h.ct", "EmitDecl.h.ct"]
+UNITS = ["Emitter.h.ct", "EmitWriters.h.ct", "EmitDecl.h.ct"]
 src = "\n".join(open(os.path.join(root, "selfhost/ct-ast/backend/emit", u),
                      encoding="utf-8").read() for u in UNITS)
 arena = open(os.path.join(root, "selfhost/ct-ast/runtime/arena/Arena.h.ct"), encoding="utf-8").read()
@@ -146,7 +146,7 @@ def match_brace(s, i):
     raise SystemExit("unbalanced braces")
 
 def body_of(fn):
-    m = re.search(r"^    int " + fn + r"\(", src, re.M)
+    m = re.search(r"^(?:    )?(?:pub )?int " + fn + r"\([^;]*\)\s*$", src, re.M)
     if not m:
         return None
     j = src.index("{", m.end())
@@ -270,7 +270,7 @@ fi
 
 # 2) the inventory must be able to fail: delete the N_NUM arm in a source copy
 #    and require the compiler to reject it at the match (not a silent fallback).
-if python3 - "selfhost/ct-ast/backend/emit/EmitExpr.h.ct" "$tmp/mut/EmitExpr.h.ct" <<'PY'
+if python3 - "selfhost/ct-ast/backend/emit/EmitWriters.h.ct" "$tmp/mut/EmitWriters.h.ct" <<'PY'
 import re, sys, os
 src = open(sys.argv[1], encoding="utf-8").read()
 pat = re.compile(r"            NodeKind\.NK_NUM\(\) => \{\n"
@@ -284,7 +284,7 @@ PY
 then
     rm -rf "$tmp/mut/tree" "$tmp/mut/out"
     cp -R selfhost/ct-ast "$tmp/mut/tree"
-    cp "$tmp/mut/EmitExpr.h.ct" "$tmp/mut/tree/backend/emit/EmitExpr.h.ct"
+    cp "$tmp/mut/EmitWriters.h.ct" "$tmp/mut/tree/backend/emit/EmitWriters.h.ct"
     mkdir -p "$tmp/mut/out"
     if CT_C_BOUNDARY=allow "$CT" build --emit-c -I "$tmp/mut/tree" \
             "$tmp/mut/tree/main.ct" -o "$tmp/mut/out" \
