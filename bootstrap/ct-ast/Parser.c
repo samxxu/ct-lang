@@ -4644,7 +4644,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
                     int pk = 0;
                     for (k2 = params; k2 > 0; k2 = (*ct_runtime_arena_arena_node(_self->arena, k2)).next)                     {
                         const char * ft = ct_frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[tm_i], pk);
-                        if ((((!strchr(ft, '[')) && (!(*ct_runtime_arena_arena_node(_self->arena, k2)).text3[0])) && (_self->ex->__frontend_parse_exprclosure_vptr->decl_type_compat(_self->ex, ft, (*ct_runtime_arena_arena_node(_self->arena, k2)).text) == 1)))                         {
+                        if ((((!strchr(ft, '[')) && (!(*ct_runtime_arena_arena_node(_self->arena, k2)).text3[0])) && (_self->ex->slices.closure->__frontend_parse_exprclosure_vptr->decl_type_compat(_self->ex->slices.closure, ft, (*ct_runtime_arena_arena_node(_self->arena, k2)).text) == 1)))                         {
                             wmsg = ct_runtime_text_ct_internf("parameter %d type '%s' does not match the trait's '%s'", (pk + 1), (*ct_runtime_arena_arena_node(_self->arena, k2)).text, ft);
                             if ((!wmsg))                             {
                                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");

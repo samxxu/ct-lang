@@ -178,7 +178,7 @@ impl ExprAdt for Expr {
                             ? self->slices.call_check->arg_line[self->slices.call_check->arg_base + k] : tline;
                 int acol = (self->slices.call_check->arg_base + k < self->slices.call_check->argcap)
                            ? self->slices.call_check->arg_col[self->slices.call_check->arg_base + k] : tcol;
-                if (!self->arg_is_closure(cur)) {
+                if (!self->slices.closure->arg_is_closure(cur)) {
                     int na;
                     if (self->lit_coerce(ft, cur) != 0) return -1;
                     na = self->slices.call_check->binding_convert(cur, ft, runtime::text::pos_new(aline, acol));

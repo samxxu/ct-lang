@@ -1349,7 +1349,7 @@ static int pdn_bind_local(struct Stmt *self, int n, const char *name, const char
                checked, never emitted. */
             if ((*runtime::arena::arena_node(self->arena, n)).a >= 0
                 && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_CLOSURE
-                && self->ex->closure_bind((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).num,
+                && self->ex->slices.closure->closure_bind((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).num,
                                           typebuf, name) != 0)
                 return -1;
             /* E2 / E7: a declaration whose initialiser copies an existing

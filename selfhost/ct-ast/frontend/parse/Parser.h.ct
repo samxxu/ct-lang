@@ -5112,7 +5112,7 @@ impl ParseOps for Parser {
                     for (k2 = params; k2 > 0; k2 = (*runtime::arena::arena_node(self->arena, k2)).next) {
                         const char *ft = self->sym->traits[ti].m[tm_i].type_at(pk);
                         if (!strchr(ft, '[') && !(*runtime::arena::arena_node(self->arena, k2)).text3[0]
-                            && self->ex->decl_type_compat(ft, (*runtime::arena::arena_node(self->arena, k2)).text) == 1) {
+                            && self->ex->slices.closure->decl_type_compat(ft, (*runtime::arena::arena_node(self->arena, k2)).text) == 1) {
                             wmsg = runtime::text::ct_internf(
                                      "parameter %d type '%s' does not match the trait's '%s'",
                                      pk + 1, (*runtime::arena::arena_node(self->arena, k2)).text, ft);

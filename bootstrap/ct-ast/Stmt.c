@@ -3909,7 +3909,7 @@ static __attribute__((unused)) int ct_pdn_bind_local(struct frontend_parse_Stmt 
         }
     }
     ct_frontend_parse_expr_view_bind(self->ex, name, (*ct_runtime_arena_arena_node(self->arena, n)).a);
-    if (((((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_CLOSURE)) && (self->ex->__frontend_parse_exprclosure_vptr->closure_bind(self->ex, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).num, typebuf, name) != 0)))     {
+    if (((((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_CLOSURE)) && (self->ex->slices.closure->__frontend_parse_exprclosure_vptr->closure_bind(self->ex->slices.closure, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).num, typebuf, name) != 0)))     {
         return (-1);
     }
     if (((((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind != N_CLOSURE)) && (ct_check_closure_decl_init(self, n, name, dcol) != 0)))     {

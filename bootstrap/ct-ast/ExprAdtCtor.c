@@ -413,7 +413,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *se
             const char * ft = adts[adt].variants[v].fields[k].type;
             int aline = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_line[(_self->slices.call_check->arg_base + k)] : tline);
             int acol = (((_self->slices.call_check->arg_base + k) < _self->slices.call_check->argcap) ? _self->slices.call_check->arg_col[(_self->slices.call_check->arg_base + k)] : tcol);
-            if ((!_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur)))             {
+            if ((!_self->slices.closure->__frontend_parse_exprclosure_vptr->arg_is_closure(_self->slices.closure, cur)))             {
                 int na;
                 if (_self->__frontend_parse_exprtypes_vptr->lit_coerce(_self, ft, cur) != 0)                 {
                     return (-1);

@@ -300,16 +300,28 @@ pub int closure_walk_mutate(struct Expr *self, int ci, int n)
     return closure_walk_mutate(self, ci, nd->next);
 }
 
-impl ExprClosure for Expr {
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprClosure g_expr_closure;
+
+pub struct ct_ExprClosure *expr_closure_host(void);
+struct ct_ExprClosure *expr_closure_host(void)
+{
+    return &g_expr_closure;
+}
+
+impl ExprClosure for ct_ExprClosure {
     int type_is_fnptr(const char *t)
     {
-        (void)self;
+        (void)self->e;
         return t != 0 && strstr(t, "(*") != 0;
     }
 
     int type_is_void_ptr(const char *t)
     {
-        (void)self;
+        (void)self->e;
         return t != 0 && strncmp(t, "void *", 6) == 0;
     }
 
@@ -320,7 +332,7 @@ impl ExprClosure for Expr {
         int lp, rp, pos;
         size_t n, hn;
 
-        if (!self->type_is_fnptr(t)) return 0;
+        if (!self->e->slices.closure->type_is_fnptr(t)) return 0;
         hn = strlen(t);
         lp = -1;
         rp = -1;
@@ -344,11 +356,11 @@ impl ExprClosure for Expr {
         int vi;
 
         if (a < 0) return 0;
-        if ((*runtime::arena::arena_node(self->arena, a)).kind == N_CLOSURE) return 1;
-        if ((*runtime::arena::arena_node(self->arena, a)).kind != N_VAR) return 0;
-        name = (*runtime::arena::arena_node(self->arena, a)).text2;
-        vi = frontend::sym::sym_scope_find_var(self->sym, name);
-        return vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure;
+        if ((*runtime::arena::arena_node(self->e->arena, a)).kind == N_CLOSURE) return 1;
+        if ((*runtime::arena::arena_node(self->e->arena, a)).kind != N_VAR) return 0;
+        name = (*runtime::arena::arena_node(self->e->arena, a)).text2;
+        vi = frontend::sym::sym_scope_find_var(self->e->sym, name);
+        return vi >= 0 && frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_closure;
     }
 
     int closure_arg_count(int args)
@@ -358,8 +370,8 @@ impl ExprClosure for Expr {
         cur = args;
         n = 0;
         while (cur > 0) {
-            if (self->arg_is_closure(cur)) n++;
-            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
+            if (self->e->slices.closure->arg_is_closure(cur)) n++;
+            cur = (*runtime::arena::arena_node(self->e->arena, cur)).next;
         }
         return n;
     }
@@ -371,52 +383,52 @@ impl ExprClosure for Expr {
         const char *ft;
 
         e8 = "the compiler cannot see whether the callee keeps the environment; the environment dies with this frame";
-        if (fi >= 0) np = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
+        if (fi >= 0) np = frontend::sym::sym_fn_at(self->e->sym, fi)->nparams;
         else np = 0;
         cur = args;
         pos = 0;
         while (cur > 0) {
-            if (self->arg_is_closure(cur)) {
+            if (self->e->slices.closure->arg_is_closure(cur)) {
                 ok = 0;
                 ft = "";
-                if (fi >= 0 && pos < np) ft = frontend::sym::sym_fn_ptype(self->sym, fi, pos);
+                if (fi >= 0 && pos < np) ft = frontend::sym::sym_fn_ptype(self->e->sym, fi, pos);
                 if (fi >= 0 && pos + 1 < np)
-                    ok = self->formal_is_env_fn(ft)
-                         && self->type_is_void_ptr(frontend::sym::sym_fn_ptype(self->sym, fi, pos + 1));
+                    ok = self->e->slices.closure->formal_is_env_fn(ft)
+                         && self->e->slices.closure->type_is_void_ptr(frontend::sym::sym_fn_ptype(self->e->sym, fi, pos + 1));
                 if (!ok) {
-                    if (self->type_is_fnptr(ft) && !self->formal_is_env_fn(ft)) {
+                    if (self->e->slices.closure->type_is_fnptr(ft) && !self->e->slices.closure->formal_is_env_fn(ft)) {
                         tool::diag::ct_sem_error(srcpos,
                             "a closure cannot be used where a plain function pointer is expected",
-                            self->sup->mem->path);
+                            self->e->sup->mem->path);
                         tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                                self->sup->mem->path);
+                                                self->e->sup->mem->path);
                     } else {
                         tool::diag::ct_sem_error(srcpos,
                             "a closure argument must fill a '(fn, env)' parameter pair",
-                            self->sup->mem->path);
+                            self->e->sup->mem->path);
                         tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                                self->sup->mem->path);
-                        tool::diag::ct_sem_note(srcpos, e8, self->sup->mem->path);
+                                                self->e->sup->mem->path);
+                        tool::diag::ct_sem_note(srcpos, e8, self->e->sup->mem->path);
                     }
                     return -1;
                 }
-                if ((*runtime::arena::arena_node(self->arena, cur)).kind == N_CLOSURE) {
-                    if (self->closure_arg_bind((*runtime::arena::arena_node(self->arena, cur)).num, ft) != 0)
+                if ((*runtime::arena::arena_node(self->e->arena, cur)).kind == N_CLOSURE) {
+                    if (self->e->slices.closure->closure_arg_bind((*runtime::arena::arena_node(self->e->arena, cur)).num, ft) != 0)
                         return -1;
                 } else {
                     /* R03: a declared binding fills the pair as well. Its own
                        trampoline keeps the return type its declaration took, so
                        only the parameter tail is compared. */
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, cur)).text2);
-                    if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure
-                        && closure_match(self, frontend::sym::sym_scope_var_at(self->sym, vi)->closure_id, ft, 1, 0) != 0)
+                    int vi = frontend::sym::sym_scope_find_var(self->e->sym, (*runtime::arena::arena_node(self->e->arena, cur)).text2);
+                    if (vi >= 0 && frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_closure
+                        && closure_match(self->e, frontend::sym::sym_scope_var_at(self->e->sym, vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
                 }
                 pos += 2;
             } else {
                 pos++;
             }
-            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
+            cur = (*runtime::arena::arena_node(self->e->arena, cur)).next;
         }
         (void)callee;
         return 0;
@@ -427,53 +439,53 @@ impl ExprClosure for Expr {
         const char *ft;
         int cur, pos, ok, np;
 
-        np = self->sym->traits[ti].m[mi].nparams;
+        np = self->e->sym->traits[ti].m[mi].nparams;
         cur = args;
         pos = 0;
         while (cur > 0) {
-            if (self->arg_is_closure(cur)) {
+            if (self->e->slices.closure->arg_is_closure(cur)) {
                 ok = 0;
                 ft = "";
-                if (pos < np) ft = self->sym->traits[ti].m[mi].type_at(pos);
+                if (pos < np) ft = self->e->sym->traits[ti].m[mi].type_at(pos);
                 /* D25-5: the `...` tail has no fixed slot pair. When the
                    method is variadic and the pair would run past its named
                    parameters, that is L25-3 -- a case of its own, not the
                    generic non-pair L25-1 (the wording would otherwise say
                    got ''). */
-                if (self->sym->traits[ti].m[mi].variadic
+                if (self->e->sym->traits[ti].m[mi].variadic
                     && (pos >= np || pos + 1 >= np)) {
                     tool::diag::ct_sem_error(srcpos,
                         "a map recipe cannot pass a closure through '...'",
-                        self->sup->mem->path);
+                        self->e->sup->mem->path);
                     tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                            self->sup->mem->path);
+                                            self->e->sup->mem->path);
                     return -1;
                 }
                 if (pos + 1 < np)
-                    ok = self->formal_is_env_fn(ft)
-                         && self->type_is_void_ptr(self->sym->traits[ti].m[mi].type_at(pos + 1));
+                    ok = self->e->slices.closure->formal_is_env_fn(ft)
+                         && self->e->slices.closure->type_is_void_ptr(self->e->sym->traits[ti].m[mi].type_at(pos + 1));
                 if (!ok) {
                     tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
                         "a closure argument must fill a '(fn, env)' parameter pair (got '%s')",
-                        ft), self->sup->mem->path);
+                        ft), self->e->sup->mem->path);
                     tool::diag::ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT,
-                                            self->sup->mem->path);
+                                            self->e->sup->mem->path);
                     return -1;
                 }
-                if ((*runtime::arena::arena_node(self->arena, cur)).kind == N_CLOSURE) {
-                    if (self->closure_arg_bind((*runtime::arena::arena_node(self->arena, cur)).num, ft) != 0)
+                if ((*runtime::arena::arena_node(self->e->arena, cur)).kind == N_CLOSURE) {
+                    if (self->e->slices.closure->closure_arg_bind((*runtime::arena::arena_node(self->e->arena, cur)).num, ft) != 0)
                         return -1;
                 } else {
-                    int vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, cur)).text2);
-                    if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure
-                        && closure_match(self, frontend::sym::sym_scope_var_at(self->sym, vi)->closure_id, ft, 1, 0) != 0)
+                    int vi = frontend::sym::sym_scope_find_var(self->e->sym, (*runtime::arena::arena_node(self->e->arena, cur)).text2);
+                    if (vi >= 0 && frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_closure
+                        && closure_match(self->e, frontend::sym::sym_scope_var_at(self->e->sym, vi)->closure_id, ft, 1, 0) != 0)
                         return -1;
                 }
                 pos += 2;
             } else {
                 pos++;
             }
-            cur = (*runtime::arena::arena_node(self->arena, cur)).next;
+            cur = (*runtime::arena::arena_node(self->e->arena, cur)).next;
         }
         return 0;
     }
@@ -484,8 +496,8 @@ impl ExprClosure for Expr {
         const char *ab;
         int r = arg_class_text(formal, actual, &fb, &ab);
         if (r == 2) {
-            int fs = frontend::sym::sym_adt_find_struct(self->sym, fb + 6);
-            int as = frontend::sym::sym_adt_find_struct(self->sym, ab + 6);
+            int fs = frontend::sym::sym_adt_find_struct(self->e->sym, fb + 6);
+            int as = frontend::sym::sym_adt_find_struct(self->e->sym, ab + 6);
             r = (fs < 0 || as < 0) ? -1 : (fs != as);
         }
         return r;
@@ -495,21 +507,21 @@ impl ExprClosure for Expr {
     {
         int vi;
 
-        if (closure_match(self, ci, host, 0, 1) != 0) return -1;
-        vi = frontend::sym::sym_scope_find_var(self->sym, vname);
+        if (closure_match(self->e, ci, host, 0, 1) != 0) return -1;
+        vi = frontend::sym::sym_scope_find_var(self->e->sym, vname);
         if (vi < 0)
-            return self->sup->fail("a closure cannot be used where a plain function pointer is expected");
-        if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_global || frontend::sym::sym_scope_var_at(self->sym, vi)->is_static)
-            return self->sup->fail(tool::sh::ct_scratch_fmt(
+            return self->e->sup->fail("a closure cannot be used where a plain function pointer is expected");
+        if (frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_global || frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_static)
+            return self->e->sup->fail(tool::sh::ct_scratch_fmt(
                 "a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
-        frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure = 1;
-        frontend::sym::sym_scope_var_at(self->sym, vi)->closure_id = ci;
+        frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_closure = 1;
+        frontend::sym::sym_scope_var_at(self->e->sym, vi)->closure_id = ci;
         return 0;
     }
 
     int closure_arg_bind(int ci, const char *ftype)
     {
-        return closure_match(self, ci, ftype, 1, 1);
+        return closure_match(self->e, ci, ftype, 1, 1);
     }
 
     int parse_closure(void)
@@ -518,97 +530,87 @@ impl ExprClosure for Expr {
         const char *owner;
         int ci, pstart, body, n, line, col, save_assign;
 
-        line = frontend::lex::lex_tokline(self->lex);
-        col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-        owner = (self->cur_func && *self->cur_func) ? *self->cur_func : "";
-        ci = frontend::sym::sym_scope_closure_new(self->sym, owner);
-        if (ci < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-        self->sym->closures[ci].line = line;
-        self->sym->closures[ci].col = col;
-        self->sup->lex_next();                       /* the `(` */
-        pstart = self->sym->nvar;
-        if (frontend::sym::sym_scope_push(self->sym) != 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
+        line = frontend::lex::lex_tokline(self->e->lex);
+        col = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
+        owner = (self->e->cur_func && *self->e->cur_func) ? *self->e->cur_func : "";
+        ci = frontend::sym::sym_scope_closure_new(self->e->sym, owner);
+        if (ci < 0) return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
+        self->e->sym->closures[ci].line = line;
+        self->e->sym->closures[ci].col = col;
+        self->e->sup->lex_next();                       /* the `(` */
+        pstart = self->e->sym->nvar;
+        if (frontend::sym::sym_scope_push(self->e->sym) != 0) return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
+        if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"))) {
             for (;;) {
                 const char *pname_t;
-                if (self->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
-                if (self->slices.type_parse->fnptr_state) {
-                    if (!self->slices.type_parse->fnptr_name[0])
-                        return self->sup->fail("expected a parameter name");
-                    pname_t = runtime::text::ct_intern(self->slices.type_parse->fnptr_name);
+                if (self->e->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
+                if (self->e->slices.type_parse->fnptr_state) {
+                    if (!self->e->slices.type_parse->fnptr_name[0])
+                        return self->e->sup->fail("expected a parameter name");
+                    pname_t = runtime::text::ct_intern(self->e->slices.type_parse->fnptr_name);
                 } else {
-                    if (frontend::lex::lex_tok(self->lex) != T_ID)
-                        return self->sup->fail("expected a parameter name");
-                    pname_t = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
-                                                           frontend::lex::lex_tokstr_len(self->lex));
-                    self->sup->lex_next();
+                    if (frontend::lex::lex_tok(self->e->lex) != T_ID)
+                        return self->e->sup->fail("expected a parameter name");
+                    pname_t = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
+                                                           frontend::lex::lex_tokstr_len(self->e->lex));
+                    self->e->sup->lex_next();
                 }
-                if (!pname_t) return self->sup->fail("out of memory");
-                if (frontend::sym::sym_scope_declare_var(self->sym, pname_t, typebuf) != 0)
-                    return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-                if (self->sym->closures[ci].nparams >= 16)
-                    return self->sup->fail("a closure takes too many parameters (limit 16)");
-                self->sym->closures[ci].ptype[self->sym->closures[ci].nparams] = typebuf;
-                self->sym->closures[ci].pname[self->sym->closures[ci].nparams] = pname_t;
-                self->sym->closures[ci].nparams++;
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-                    self->sup->lex_next();
+                if (!pname_t) return self->e->sup->fail("out of memory");
+                if (frontend::sym::sym_scope_declare_var(self->e->sym, pname_t, typebuf) != 0)
+                    return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
+                if (self->e->sym->closures[ci].nparams >= 16)
+                    return self->e->sup->fail("a closure takes too many parameters (limit 16)");
+                self->e->sym->closures[ci].ptype[self->e->sym->closures[ci].nparams] = typebuf;
+                self->e->sym->closures[ci].pname[self->e->sym->closures[ci].nparams] = pname_t;
+                self->e->sym->closures[ci].nparams++;
+                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ",")) {
+                    self->e->sup->lex_next();
                     continue;
                 }
                 break;
             }
         }
-        if (self->sup->expect(")") != 0) return -1;
-        if (frontend::lex::lex_tok(self->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->lex, "=>"))
-            return self->sup->fail("expected '=>' after a closure's parameter list");
-        self->sup->lex_next();
+        if (self->e->sup->expect(")") != 0) return -1;
+        if (frontend::lex::lex_tok(self->e->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->e->lex, "=>"))
+            return self->e->sup->fail("expected '=>' after a closure's parameter list");
+        self->e->sup->lex_next();
         /* R09: the nesting stack is not optional. Dropping the push would leave
            an inner literal without its parent's environment, so the emitter
            would build it against the wrong frame; the cap is a hard error. */
-        if (self->slices.closure->ncl_stack >= 16)
-            return self->sup->fail("a closure is nested too deeply (limit 16)");
-        self->slices.closure->cl_stack[self->slices.closure->ncl_stack] = ci;
-        self->slices.closure->cl_pstart[self->slices.closure->ncl_stack] = pstart;
-        self->slices.closure->ncl_stack++;
+        if (self->e->slices.closure->ncl_stack >= 16)
+            return self->e->sup->fail("a closure is nested too deeply (limit 16)");
+        self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack] = ci;
+        self->e->slices.closure->cl_pstart[self->e->slices.closure->ncl_stack] = pstart;
+        self->e->slices.closure->ncl_stack++;
         /* S5: `=> { … }` is a block body; the statement layer owns blocks and
            this object cannot import it, so the parser installed a hook. */
         /* L44-4: a closure has no outer Result return target (D44-10). */
-        self->slices.types->try_ban++;
-        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
-            if (!self->slices.closure->st_hook)
-                return self->sup->fail("a block-bodied closure needs the statement parser");
-            body = self->slices.closure->st_hook(0, 0);
-            self->sym->closures[ci].is_block = 1;
+        self->e->slices.types->try_ban++;
+        if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")) {
+            if (!self->e->slices.closure->st_hook)
+                return self->e->sup->fail("a block-bodied closure needs the statement parser");
+            body = self->e->slices.closure->st_hook(0, 0);
+            self->e->sym->closures[ci].is_block = 1;
         } else {
-            save_assign = self->slices.types->assign_ok;
-            self->slices.types->assign_ok = 1;
-            body = self->parse_expr();
-            self->slices.types->assign_ok = save_assign;
+            save_assign = self->e->slices.types->assign_ok;
+            self->e->slices.types->assign_ok = 1;
+            body = self->e->parse_expr();
+            self->e->slices.types->assign_ok = save_assign;
         }
-        self->slices.types->try_ban--;
+        self->e->slices.types->try_ban--;
         if (body < 0) return -1;
-        self->sym->closures[ci].body = body;
-        if (closure_walk(self, ci, body, pstart) != 0) return -1;
-        if (closure_walk_shadow(self, ci, body) != 0) return -1;
-        if (closure_walk_mutate(self, ci, body) != 0) return -1;
-        if (self->slices.closure->ncl_stack > 0 && self->slices.closure->cl_stack[self->slices.closure->ncl_stack - 1] == ci)
-            self->slices.closure->ncl_stack--;
-        if (frontend::sym::sym_scope_pop(self->sym) != 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-        n = self->sup->new_node(N_CLOSURE);
+        self->e->sym->closures[ci].body = body;
+        if (closure_walk(self->e, ci, body, pstart) != 0) return -1;
+        if (closure_walk_shadow(self->e, ci, body) != 0) return -1;
+        if (closure_walk_mutate(self->e, ci, body) != 0) return -1;
+        if (self->e->slices.closure->ncl_stack > 0 && self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack - 1] == ci)
+            self->e->slices.closure->ncl_stack--;
+        if (frontend::sym::sym_scope_pop(self->e->sym) != 0) return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
+        n = self->e->sup->new_node(N_CLOSURE);
         if (n < 0) return -1;
-        (*runtime::arena::arena_node(self->arena, n)).num = ci;
-        (*runtime::arena::arena_node(self->arena, n)).a = body;
+        (*runtime::arena::arena_node(self->e->arena, n)).num = ci;
+        (*runtime::arena::arena_node(self->e->arena, n)).a = body;
         return n;
     }
 }
 
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_ExprClosure g_expr_closure;
-
-pub struct ct_ExprClosure *expr_closure_host(void);
-struct ct_ExprClosure *expr_closure_host(void)
-{
-    return &g_expr_closure;
-}

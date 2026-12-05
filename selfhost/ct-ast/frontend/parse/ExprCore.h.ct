@@ -599,7 +599,8 @@ pub struct ct_ExprClosure {
        the seed instead of parsing another primary. -1 = none; `ct_expr_bind`
        sets that up, since the instance is static. */
     int  postfix_seed;
-}
+} use ExprClosure;
+
 
 pub struct ct_ExprSubscript {
     struct Expr *e;
@@ -712,4 +713,4 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprClosure;
+} use ExprOps, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt;

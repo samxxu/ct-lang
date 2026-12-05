@@ -158,7 +158,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         if (!skip && (*runtime::arena::arena_node(self->arena, cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
            type, and it consumes two formals (see the tail of the loop) */
-        if (!skip && self->arg_is_closure(cur)) skip = 1;
+        if (!skip && self->slices.closure->arg_is_closure(cur)) skip = 1;
         /* `0` is a null pointer constant: C accepts it wherever a pointer
            is expected, so a derived `int` is not a mismatch. */
         if (!skip && (*runtime::arena::arena_node(self->arena, cur)).kind == N_NUM
@@ -199,7 +199,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
                 return 1;
             }
         }
-        if (self->arg_is_closure(cur)) k += 2;
+        if (self->slices.closure->arg_is_closure(cur)) k += 2;
         else k++;
         cur = (*runtime::arena::arena_node(self->arena, cur)).next;
     }

@@ -521,6 +521,7 @@ struct frontend_parse_ct_ExprClosure {
     long mat_state;
     int (*st_hook)(int, int);
     int postfix_seed;
+    const struct frontend_parse_ExprClosure_vtbl *__frontend_parse_exprclosure_vptr;
 };
 struct frontend_parse_ct_ExprSubscript {
     struct frontend_parse_Expr * e;
@@ -584,7 +585,6 @@ struct frontend_parse_Expr {
     const struct frontend_parse_ExprTry_vtbl *__frontend_parse_exprtry_vptr;
     const struct frontend_parse_ExprNew_vtbl *__frontend_parse_exprnew_vptr;
     const struct frontend_parse_ExprAdt_vtbl *__frontend_parse_expradt_vptr;
-    const struct frontend_parse_ExprClosure_vtbl *__frontend_parse_exprclosure_vptr;
 };
 
 #endif

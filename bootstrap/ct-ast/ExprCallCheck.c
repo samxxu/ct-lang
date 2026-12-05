@@ -556,7 +556,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
         if (((!skip) && ((*ct_runtime_arena_arena_node(self->arena, cur)).kind == N_CAST)))         {
             skip = 1;
         }
-        if (((!skip) && self->__frontend_parse_exprclosure_vptr->arg_is_closure(self, cur)))         {
+        if (((!skip) && self->slices.closure->__frontend_parse_exprclosure_vptr->arg_is_closure(self->slices.closure, cur)))         {
             skip = 1;
         }
         if (((((!skip) && ((*ct_runtime_arena_arena_node(self->arena, cur)).kind == N_NUM)) && ((*ct_runtime_arena_arena_node(self->arena, cur)).num == 0)) && strchr(ft, '*')))         {
@@ -609,7 +609,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
                 return 1;
             }
         }
-        if (self->__frontend_parse_exprclosure_vptr->arg_is_closure(self, cur))         {
+        if (self->slices.closure->__frontend_parse_exprclosure_vptr->arg_is_closure(self->slices.closure, cur))         {
             k += 2;
         }
         else         {
