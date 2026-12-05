@@ -30,6 +30,7 @@ CAP = 25
 # One entry per implemented slice. The mapping is family -> (host, traits).
 FAMILIES = [
     ("ct_StmtUninit", ["StmtUninit"]),
+    ("ct_StmtControl", ["StmtControl"]),
 ]
 CHECK_STMT_CAP = False
 
