@@ -436,6 +436,7 @@ struct frontend_parse_ct_StmtMatch {
     int last_yield_line;
     int last_yield_col;
     int last_yield_count;
+    const struct frontend_parse_StmtMatch_vtbl *__frontend_parse_stmtmatch_vptr;
 };
 struct frontend_parse_ct_StmtDefer {
     struct frontend_parse_Stmt * e;
@@ -476,7 +477,6 @@ struct frontend_parse_Stmt {
     struct frontend_parse_ct_StmtSlices slices;
     const struct frontend_parse_StmtOps_vtbl *__frontend_parse_stmtops_vptr;
     const struct frontend_parse_StmtDeferOps_vtbl *__frontend_parse_stmtdeferops_vptr;
-    const struct frontend_parse_StmtMatch_vtbl *__frontend_parse_stmtmatch_vptr;
 };
 
 #endif

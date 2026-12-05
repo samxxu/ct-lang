@@ -285,7 +285,8 @@ pub struct ct_StmtMatch {
     int  last_yield_line;
     int  last_yield_col;
     int  last_yield_count;
-}
+} use StmtMatch;
+
 
 pub struct ct_StmtDefer {
     struct Stmt *e;
@@ -350,4 +351,4 @@ pub struct Stmt {
     int  ncont;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
-} use StmtOps, StmtDeferOps, StmtMatch;
+} use StmtOps, StmtDeferOps;

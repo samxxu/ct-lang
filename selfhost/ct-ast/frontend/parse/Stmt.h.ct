@@ -2019,7 +2019,7 @@ impl StmtOps for Stmt {
         /* Phase 84: `match (subject) { … }` is a statement. A plain `match(x);`
            call has no brace block after the `)`, so the expression path keeps
            it and `match` stays usable as an ordinary name. */
-        if (self->match_ahead()) return self->parse_match();
+        if (self->slices.match->match_ahead()) return self->slices.match->parse_match();
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "do"))
             return self->ps_do();
         /* `parse_switch_body` consumes every label of its own body, so a label

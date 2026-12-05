@@ -372,8 +372,7 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct frontend_parse_Stmt 
 void ct_frontend_parse_ct_stmt_bind(void *, void *, void *, void *, void *, void *);
 struct frontend_parse_Stmt * ct_frontend_parse_stmt_get(void);
 static struct frontend_parse_Stmt frontend_parse_g_stmt = { .__frontend_parse_stmtops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtOps_vtable,
-        .__frontend_parse_stmtdeferops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable,
-        .__frontend_parse_stmtmatch_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtMatch_vtable };
+        .__frontend_parse_stmtdeferops_vptr = &ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable };
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1590 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) {
     struct frontend_parse_Stmt *_self = self;
@@ -786,8 +785,8 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "switch")))     {
         return _self->__frontend_parse_stmtops_vptr->ps_switch(_self);
     }
-    if (_self->__frontend_parse_stmtmatch_vptr->match_ahead(_self))     {
-        return _self->__frontend_parse_stmtmatch_vptr->parse_match(_self);
+    if (_self->slices.match->__frontend_parse_stmtmatch_vptr->match_ahead(_self->slices.match))     {
+        return _self->slices.match->__frontend_parse_stmtmatch_vptr->parse_match(_self->slices.match);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "do")))     {
         return _self->__frontend_parse_stmtops_vptr->ps_do(_self);

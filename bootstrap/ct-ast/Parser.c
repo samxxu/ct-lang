@@ -6706,10 +6706,10 @@ static __attribute__((unused)) int ct_parser_st_hook(int op, int arg) {
         return frontend_parse_g_parse.st->__frontend_parse_stmtdeferops_vptr->try_attach(frontend_parse_g_parse.st, arg);
     }
     if (op == 2)     {
-        return frontend_parse_g_parse.st->__frontend_parse_stmtmatch_vptr->parse_match_expr(frontend_parse_g_parse.st);
+        return frontend_parse_g_parse.st->slices.match->__frontend_parse_stmtmatch_vptr->parse_match_expr(frontend_parse_g_parse.st->slices.match);
     }
     if (op == 3)     {
-        return frontend_parse_g_parse.st->__frontend_parse_stmtmatch_vptr->expr_match_ahead(frontend_parse_g_parse.st);
+        return frontend_parse_g_parse.st->slices.match->__frontend_parse_stmtmatch_vptr->expr_match_ahead(frontend_parse_g_parse.st->slices.match);
     }
     return frontend_parse_g_parse.st->__frontend_parse_stmtops_vptr->parse_block(frontend_parse_g_parse.st);
 }
