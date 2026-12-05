@@ -28,7 +28,7 @@
 | ---: | --- | ---: | --- | --- | --- |
 | 1 | [`backend/lir/Lower.h.ct`](../../selfhost/ct-ast/backend/lir/Lower.h.ct) | 6,666 | TIR→LIR 降低、清理/drop、loop/switch、函数收尾 | `LowerExpr` / `LowerStmt` / `LowerCleanup` / `LowerFunction`；需拆 `Lower` 的 trait/状态访问 | **高**，2–4 周 |
 | 2 | [`frontend/parse/Expr.h.ct`](../../selfhost/ct-ast/frontend/parse/Expr.h.ct) | 6,425 | 表达式解析（调用/运算符/闭包/切片/`?`/optional chain/ADT/new） | `ExprAtom` / `ExprCall` / `ExprOperator` / `ExprPostfix` / `ExprClosure`；拆 `ExprOps` | **高**，2–4 周 |
-| 3 | [`backend/emit/EmitExpr.h.ct`](../../selfhost/ct-ast/backend/emit/EmitExpr.h.ct) | 6,303 | 表达式 C 发射、retain/release、slice、match | `EmitExprCall` / `EmitExprAggregate` / `EmitExprControl` / `EmitExprSlice`；沿用 `impl EmitExpr for Emitter` 的分片模式 | **中**，1.5–3 周 |
+| 3 | [`backend/emit/EmitWriters.h.ct`](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct) | 6,303 | 表达式 C 发射、retain/release、slice、match | `EmitExprCall` / `EmitExprAggregate` / `EmitExprControl` / `EmitExprSlice`；沿用 `impl EmitExpr for Emitter` 的分片模式 | **中**，1.5–3 周 |
 | 4 | [`frontend/parse/Parser.h.ct`](../../selfhost/ct-ast/frontend/parse/Parser.h.ct) | 6,166 | 程序/函数/记录/枚举/typedef/字段/属性 | 已有 `ParseDeclOps` 分片；可再拆 `ParseRecordOps` / `ParseFuncOps` / `ParseAttrOps` | **高**，2–4 周 |
 | 5 | [`tool/pkg/Pkg.h.ct`](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct) | 5,673 | 包管理：git、lock、store、install、index、meta | `PkgGit` / `PkgLock` / `PkgStore` / `PkgInstall` / `PkgMeta`；`PkgIndex` 已经独立 | **中高**，2–3 周 |
 | 6 | [`build/Module.h.ct`](../../selfhost/ct-ast/build/Module.h.ct) | 5,139 | 模块加载、import 解析、builtin、unit 依赖、cc 命令行 | `ModuleImport` / `ModuleUnits` / `ModuleBuiltin` / `ModuleCommand`；拆 `ModuleOps` | **高**，2–3 周 |

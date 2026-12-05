@@ -43,7 +43,7 @@
 
 ### 1.3 根因
 
-- 守卫：[`sb_struct_assign_check`](../../selfhost/ct-ast/backend/emit/EmitExpr.h.ct)（`EmitExpr.h.ct:6052-6073`）按**语法形状**判定：
+- 守卫：[`sb_struct_assign_check`](../../selfhost/ct-ast/backend/emit/EmitWriters.h.ct)（`EmitExpr.h.ct:6052-6073`）按**语法形状**判定：
   `N_ASSIGN` + 左值 `N_VAR` + 类型是“含 owning 字段的 struct” + 右值是 place（`VAR` / `MEMBER` /
   `INDEX` / `DEREF` …）→ 硬错。它不区分“用户别名拷贝”与“容器把元素搬进存储”。
 - 命中的两处语句：[`Vec.h.ct:230`](../../lib/core/Vec.h.ct)（`pop` 的 `z = d[self->h->len];`）
