@@ -308,6 +308,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 struct tool_driver_DriverOps_vtbl {
     int (*fail)(void *, const char *);
@@ -322,6 +323,12 @@ struct tool_driver_DriverOps_iface {
 
 static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver_DriverOps_vtable __attribute__((unused));
 
+struct tool_driver_Command {
+    const char * in;
+    char * out;
+    int prog;
+    int io_from;
+};
 struct tool_driver_Driver {
     FILE * out;
     struct runtime_arena_Arena * arena;
@@ -333,6 +340,14 @@ struct tool_driver_Driver {
     const char * version;
     const struct tool_driver_DriverOps_vtbl *__tool_driver_driverops_vptr;
 };
+static __attribute__((unused)) int ct_cmd_precheck(struct tool_driver_Driver *, int, char * *);
+static __attribute__((unused)) int ct_cmd_build(struct tool_driver_Driver *, int, char * *);
+static __attribute__((unused)) int ct_cmd_check(struct tool_driver_Driver *, int, char * *);
+static __attribute__((unused)) int ct_cmd_parse_head(struct tool_driver_Driver *, int, char * *, struct tool_driver_Command *);
+static __attribute__((unused)) int ct_cmd_parse_tail_arg(struct tool_driver_Driver *, int, char * *, struct tool_driver_Command *, int *, int *);
+static __attribute__((unused)) int ct_cmd_resolve_input(struct tool_driver_Driver *, struct tool_driver_Command *);
+static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver *, struct tool_driver_Command *);
+static __attribute__((unused)) int ct_cmd_emit(struct tool_driver_Driver *, struct tool_driver_Command *);
 static __attribute__((unused)) int ct_drv_lir_body(const char *, void *, int, int, int *, int);
 void ct_tool_driver_ct_driver_bind(void *, void *, void *, void *, void *, void *, const char *);
 int ct_tool_driver_ct_driver_run(int, char * *);
@@ -347,14 +362,14 @@ static const char * tool_driver_g_layer_files[] = {
     "Box.h.ct"
 };
 static struct tool_driver_Driver tool_driver_g_driver = { .__tool_driver_driverops_vptr = &ct_tool_driver_Driver_tool_driver_DriverOps_vtable };
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:157 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:177 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_fail(void *self, const char * msg) {
     struct tool_driver_Driver *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_fail(msg);
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:163 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:183 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self, const char * in, char * * out) {
     struct tool_driver_Driver *_self = self;
     size_t n;
@@ -369,7 +384,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:183 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:203 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, const char * in) {
     struct tool_driver_Driver *_self = self;
     char * cand;
@@ -589,30 +604,85 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
     return head;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:413 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:433 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, char * * argv) {
     struct tool_driver_Driver *_self = self;
-    const char * in;
-    char * out;
-    int i;
-    int prog;
-    int stdprog;
-    int io_from;
-    int fn_start;
-    FILE * f;
-    in = NULL;
-    out = NULL;
+    struct tool_driver_Command cmd;
+    int rc;
+    cmd.in = NULL;
+    cmd.out = NULL;
+    cmd.prog = (-1);
+    cmd.io_from = 0;
     _self->m->opts.check_mode = 0;
     _self->p->state.types_mode = 0;
     _self->m->opts.types_level = 0;
     ct_tool_diag_ct_diag_set_types_class(0, 0);
+    rc = ct_cmd_precheck(_self, argc, argv);
+    if (rc != 0)     {
+        return rc;
+    }
+    if (((argc > 1) && (strcmp(argv[1], "build") == 0)))     {
+        return ct_cmd_build(_self, argc, argv);
+    }
+    if (((argc > 1) && (strcmp(argv[1], "check") == 0)))     {
+        rc = ct_cmd_check(_self, argc, argv);
+        if (rc >= 0)         {
+            return rc;
+        }
+        argv++;
+        argc--;
+    }
+    else     {
+        if (((argc > 1) && (strcmp(argv[1], "compile") == 0)))         {
+            argv++;
+            argc--;
+        }
+    }
+    if (_self->m->opts.check_mode == 0)     {
+        ct_tool_diag_ct_diag_set_types_class(7, 2);
+    }
+    _self->m->program.build_mode = 0;
+    _self->m->opts.line_mode = 0;
+    _self->m->opts.line_force = (-1);
+    _self->m->program.have_map = 0;
+    rc = ct_cmd_parse_head(_self, argc, argv, (&cmd));
+    if (rc == 1)     {
+        return 1;
+    }
+    if (rc == 2)     {
+        return 0;
+    }
+    rc = ct_cmd_compile_unit(_self, (&cmd));
+    if (rc == 1)     {
+        return 1;
+    }
+    if (rc == 2)     {
+        return 0;
+    }
+    return ct_cmd_emit(_self, (&cmd));
+}
+
+static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver_DriverOps_vtable __attribute__((unused)) = {
+    .fail = ct_tool_driver_Driver_tool_driver_DriverOps_fail,
+    .default_output = ct_tool_driver_Driver_tool_driver_DriverOps_default_output,
+    .load_builtin = ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin,
+    .run = ct_tool_driver_Driver_tool_driver_DriverOps_run
+};
+
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:106 */
+static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
+    return ct_backend_emit_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:492 */
+static __attribute__((unused)) int ct_cmd_precheck(struct tool_driver_Driver * self, int argc, char * * argv) {
+    int i;
     for (i = 1; i < argc; i++)     {
         if (strcmp(argv[i], "--types") == 0)         {
             if ((!((argc > 1) && (strcmp(argv[1], "check") == 0))))             {
                 fprintf(stderr, "ctc: --types is only valid with 'ct check'\n");
                 return 1;
             }
-            _self->p->state.types_mode = 1;
+            self->p->state.types_mode = 1;
             break;
         }
     }
@@ -633,179 +703,178 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             break;
         }
     }
-    if (((argc > 1) && (strcmp(argv[1], "build") == 0)))     {
-        _self->m->opts.types_level = 2;
-        char * * roots;
-        char * * notes;
-        char * bargv[256];
-        int nroots;
-        int nnotes;
-        int rootcap;
-        int notecap;
-        int locked;
-        int bi;
-        int ai;
-        int want_help;
-        roots = NULL;
-        notes = NULL;
-        nroots = 0;
-        nnotes = 0;
-        rootcap = 0;
-        notecap = 0;
-        locked = 0;
-        want_help = 0;
-        for (ai = 2; ai < argc; ai++)         {
-            if (strcmp(argv[ai], "--locked") == 0)             {
-                locked = 1;
+    return 0;
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:533 */
+static __attribute__((unused)) int ct_cmd_build(struct tool_driver_Driver * self, int argc, char * * argv) {
+    self->m->opts.types_level = 2;
+    char * * roots;
+    char * * notes;
+    char * bargv[256];
+    int nroots;
+    int nnotes;
+    int rootcap;
+    int notecap;
+    int locked;
+    int bi;
+    int ai;
+    int want_help;
+    roots = NULL;
+    notes = NULL;
+    nroots = 0;
+    nnotes = 0;
+    rootcap = 0;
+    notecap = 0;
+    locked = 0;
+    want_help = 0;
+    for (ai = 2; ai < argc; ai++)     {
+        if (strcmp(argv[ai], "--locked") == 0)         {
+            locked = 1;
+        }
+        if (((((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)) || (strcmp(argv[ai], "-v") == 0)) || (strcmp(argv[ai], "--version") == 0)))         {
+            want_help = 1;
+        }
+    }
+    if (want_help)     {
+        return self->m->__build_moduleops_vptr->build_main(self->m, (argc - 1), (argv + 1));
+    }
+    if (ct_tool_pkg_ct_pkg_lock_roots(self->version, locked, (&roots), (&nroots), (&rootcap), (&notes), (&nnotes), (&notecap)) != 0)     {
+        return 1;
+    }
+    for (ai = 0; ai < nnotes; ai++)     {
+        fprintf(stderr, "ctc: note: %s\n", notes[ai]);
+    }
+    bi = 0;
+    bargv[bi++] = "build";
+    for (ai = 2; ai < argc; ai++)     {
+        if (strcmp(argv[ai], "--locked") == 0)         {
+            continue;
+        }
+        if (((strncmp(argv[ai], "--check-level=", 14) == 0) || (strcmp(argv[ai], "--check-level") == 0)))         {
+            const char * v;
+            int lv;
+            if (strcmp(argv[ai], "--check-level") == 0)             {
+                if ((ai + 1) >= argc)                 {
+                    fprintf(stderr, "ctc: --check-level needs an argument\n");
+                    return 1;
+                }
+                ai++;
+                v = argv[ai];
             }
-            if (((((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)) || (strcmp(argv[ai], "-v") == 0)) || (strcmp(argv[ai], "--version") == 0)))             {
-                want_help = 1;
+            else             {
+                v = (argv[ai] + 14);
             }
-        }
-        if (want_help)         {
-            return _self->m->__build_moduleops_vptr->build_main(_self->m, (argc - 1), (argv + 1));
-        }
-        if (ct_tool_pkg_ct_pkg_lock_roots(_self->version, locked, (&roots), (&nroots), (&rootcap), (&notes), (&nnotes), (&notecap)) != 0)         {
-            return 1;
-        }
-        for (ai = 0; ai < nnotes; ai++)         {
-            fprintf(stderr, "ctc: note: %s\n", notes[ai]);
-        }
-        bi = 0;
-        bargv[bi++] = "build";
-        for (ai = 2; ai < argc; ai++)         {
-            if (strcmp(argv[ai], "--locked") == 0)             {
-                continue;
+            if (strcmp(v, "off") == 0)             {
+                lv = 0;
             }
-            if (((strncmp(argv[ai], "--check-level=", 14) == 0) || (strcmp(argv[ai], "--check-level") == 0)))             {
-                const char * v;
-                int lv;
-                if (strcmp(argv[ai], "--check-level") == 0)                 {
-                    if ((ai + 1) >= argc)                     {
-                        fprintf(stderr, "ctc: --check-level needs an argument\n");
-                        return 1;
-                    }
-                    ai++;
-                    v = argv[ai];
+            else             {
+                if (strcmp(v, "warn") == 0)                 {
+                    lv = 1;
                 }
                 else                 {
-                    v = (argv[ai] + 14);
-                }
-                if (strcmp(v, "off") == 0)                 {
-                    lv = 0;
-                }
-                else                 {
-                    if (strcmp(v, "warn") == 0)                     {
-                        lv = 1;
+                    if (strcmp(v, "error") == 0)                     {
+                        lv = 2;
                     }
                     else                     {
-                        if (strcmp(v, "error") == 0)                         {
-                            lv = 2;
-                        }
-                        else                         {
-                            fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
-                            return 1;
-                        }
-                    }
-                }
-                _self->m->opts.types_level = lv;
-                continue;
-            }
-            if (bi >= 250)             {
-                fprintf(stderr, "ctc: too many build arguments\n");
-                return 1;
-            }
-            bargv[bi++] = argv[ai];
-        }
-        for (ai = 0; ai < nroots; ai++)         {
-            if (bi >= 250)             {
-                fprintf(stderr, "ctc: too many build arguments\n");
-                return 1;
-            }
-            bargv[bi++] = "-I";
-            bargv[bi++] = roots[ai];
-        }
-        return _self->m->__build_moduleops_vptr->build_main(_self->m, bi, bargv);
-    }
-    if (((argc > 1) && ((strcmp(argv[1], "compile") == 0) || (strcmp(argv[1], "check") == 0))))     {
-        if (strcmp(argv[1], "check") == 0)         {
-            int ai = 2;
-            const char * inp = NULL;
-            for (ai = 2; ai < argc; ai++)             {
-                if (strcmp(argv[ai], "--diag-codes") == 0)                 {
-                    _self->m->opts.diag_codes = 1;
-                }
-            }
-            ai = 2;
-            _self->m->opts.check_mode = 1;
-            ct_tool_diag_ct_diag_set_strict(1);
-            while (((ai < argc) && (argv[ai][0] == '-')))             {
-                ai++;
-            }
-            if (ai < argc)             {
-                inp = argv[ai];
-            }
-            if ((inp && ct_tool_driver_file_has_import(inp)))             {
-                char * dir = (char *)(0);
-                char * barg[10];
-                int bi = 0;
-                if (_self->m->__build_moduleops_vptr->path_dir(_self->m, inp, (&dir)) != 0)                 {
-                    dir = (char *)(0);
-                }
-                barg[bi++] = (char *)("build");
-                barg[bi++] = (char *)(inp);
-                barg[bi++] = (char *)("--emit-c");
-                barg[bi++] = (char *)("-o");
-                barg[bi++] = (char *)("/tmp");
-                if ((dir && dir[0]))                 {
-                    barg[bi++] = (char *)("-I");
-                    barg[bi++] = dir;
-                }
-                if (_self->m->opts.diag_codes)                 {
-                    barg[bi++] = (char *)("--diag-codes");
-                }
-                barg[bi] = 0;
-                ct_backend_emit_ct_emit_set_no_write(1);
-                {
-                    int rc = _self->m->__build_moduleops_vptr->build_main(_self->m, bi, barg);
-                    if (((rc == 0) && ((ct_tool_diag_ct_diag_nsem() > 0) || (ct_tool_diag_ct_diag_nwarn() > 0))))                     {
+                        fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
                         return 1;
                     }
-                    return rc;
                 }
             }
+            self->m->opts.types_level = lv;
+            continue;
         }
-        argv++;
-        argc--;
+        if (bi >= 250)         {
+            fprintf(stderr, "ctc: too many build arguments\n");
+            return 1;
+        }
+        bargv[bi++] = argv[ai];
     }
-    if (_self->m->opts.check_mode == 0)     {
-        ct_tool_diag_ct_diag_set_types_class(7, 2);
+    for (ai = 0; ai < nroots; ai++)     {
+        if (bi >= 250)         {
+            fprintf(stderr, "ctc: too many build arguments\n");
+            return 1;
+        }
+        bargv[bi++] = "-I";
+        bargv[bi++] = roots[ai];
     }
-    _self->m->program.build_mode = 0;
-    _self->m->opts.line_mode = 0;
-    _self->m->opts.line_force = (-1);
-    _self->m->program.have_map = 0;
+    return self->m->__build_moduleops_vptr->build_main(self->m, bi, bargv);
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:620 */
+static __attribute__((unused)) int ct_cmd_check(struct tool_driver_Driver * self, int argc, char * * argv) {
+    int ai = 2;
+    const char * inp = NULL;
+    for (ai = 2; ai < argc; ai++)     {
+        if (strcmp(argv[ai], "--diag-codes") == 0)         {
+            self->m->opts.diag_codes = 1;
+        }
+    }
+    ai = 2;
+    self->m->opts.check_mode = 1;
+    ct_tool_diag_ct_diag_set_strict(1);
+    while (((ai < argc) && (argv[ai][0] == '-')))     {
+        ai++;
+    }
+    if (ai < argc)     {
+        inp = argv[ai];
+    }
+    if ((inp && ct_tool_driver_file_has_import(inp)))     {
+        char * dir = (char *)(0);
+        char * barg[10];
+        int bi = 0;
+        if (self->m->__build_moduleops_vptr->path_dir(self->m, inp, (&dir)) != 0)         {
+            dir = (char *)(0);
+        }
+        barg[bi++] = (char *)("build");
+        barg[bi++] = (char *)(inp);
+        barg[bi++] = (char *)("--emit-c");
+        barg[bi++] = (char *)("-o");
+        barg[bi++] = (char *)("/tmp");
+        if ((dir && dir[0]))         {
+            barg[bi++] = (char *)("-I");
+            barg[bi++] = dir;
+        }
+        if (self->m->opts.diag_codes)         {
+            barg[bi++] = (char *)("--diag-codes");
+        }
+        barg[bi] = 0;
+        ct_backend_emit_ct_emit_set_no_write(1);
+        {
+            int rc = self->m->__build_moduleops_vptr->build_main(self->m, bi, barg);
+            if (((rc == 0) && ((ct_tool_diag_ct_diag_nsem() > 0) || (ct_tool_diag_ct_diag_nwarn() > 0))))             {
+                return 1;
+            }
+            return rc;
+        }
+    }
+    return (-1);
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:664 */
+static __attribute__((unused)) int ct_cmd_parse_head(struct tool_driver_Driver * self, int argc, char * * argv, struct tool_driver_Command * cmd) {
+    int i;
+    int rc;
+    int handled;
     for (i = 1; i < argc; i++)     {
         if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0)))         {
-            printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog, _self->m->opts.prog);
-            return 0;
+            printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog, self->m->opts.prog);
+            return 2;
         }
         if (((strcmp(argv[i], "-v") == 0) || (strcmp(argv[i], "--version") == 0)))         {
-            printf("%s v%s\n", _self->m->opts.prog, _self->version);
-            return 0;
+            printf("%s v%s\n", self->m->opts.prog, self->version);
+            return 2;
         }
         if (strcmp(argv[i], "--diag-codes") == 0)         {
-            _self->m->opts.diag_codes = 1;
+            self->m->opts.diag_codes = 1;
             continue;
         }
         if (strncmp(argv[i], "--diagnostics=", 14) == 0)         {
             const char * v = (argv[i] + 14);
             if (strcmp(v, "json") == 0)             {
-                _self->m->opts.diag_json = 1;
+                self->m->opts.diag_json = 1;
                 continue;
             }
             if (strcmp(v, "text") == 0)             {
-                _self->m->opts.diag_json = 0;
+                self->m->opts.diag_json = 0;
                 continue;
             }
             fprintf(stderr, "ctc: unknown diagnostics format '%s'\n", v);
@@ -814,30 +883,30 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         if (strncmp(argv[i], "--std=", 6) == 0)         {
             const char * v = (argv[i] + 6);
             if (strcmp(v, "c99") == 0)             {
-                _self->m->opts.std_flag = "-std=c99";
+                self->m->opts.std_flag = "-std=c99";
                 continue;
             }
             if (strcmp(v, "gnu99") == 0)             {
-                _self->m->opts.std_flag = "-std=gnu99";
+                self->m->opts.std_flag = "-std=gnu99";
                 continue;
             }
             if (strcmp(v, "c11") == 0)             {
-                _self->m->opts.std_flag = "-std=c11";
+                self->m->opts.std_flag = "-std=c11";
                 continue;
             }
             fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
             return 1;
         }
         if (strcmp(argv[i], "--emit-c") == 0)         {
-            _self->m->opts.emit_c = 1;
-            _self->m->opts.emit_layout = 2;
+            self->m->opts.emit_c = 1;
+            self->m->opts.emit_layout = 2;
             continue;
         }
         if (strncmp(argv[i], "--emit-c=", 9) == 0)         {
             const char * v = (argv[i] + 9);
             if (strcmp(v, "single") == 0)             {
-                _self->m->opts.emit_c = 1;
-                _self->m->opts.emit_layout = 2;
+                self->m->opts.emit_c = 1;
+                self->m->opts.emit_layout = 2;
                 continue;
             }
             if (strcmp(v, "multi") == 0)             {
@@ -867,29 +936,29 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             return 1;
         }
         if (strcmp(argv[i], "--freestanding") == 0)         {
-            _self->m->opts.freestanding = 1;
+            self->m->opts.freestanding = 1;
             continue;
         }
         if (strcmp(argv[i], "--allow-c-boundary") == 0)         {
-            _self->m->opts.c_boundary = 0;
+            self->m->opts.c_boundary = 0;
             continue;
         }
         if (strcmp(argv[i], "--show-c-boundary") == 0)         {
-            _self->m->opts.show_c_boundary = 1;
+            self->m->opts.show_c_boundary = 1;
             continue;
         }
         if (strcmp(argv[i], "--show-io-headers") == 0)         {
-            _self->m->opts.show_io_headers = 1;
+            self->m->opts.show_io_headers = 1;
             continue;
         }
         if (strncmp(argv[i], "--c-boundary=", 13) == 0)         {
             const char * v = (argv[i] + 13);
             if (strcmp(v, "strict") == 0)             {
-                _self->m->opts.c_boundary = 1;
+                self->m->opts.c_boundary = 1;
                 continue;
             }
             if (strcmp(v, "allow") == 0)             {
-                _self->m->opts.c_boundary = 0;
+                self->m->opts.c_boundary = 0;
                 continue;
             }
             fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
@@ -901,14 +970,14 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
                 return 1;
             }
             i++;
-            if (snprintf(_self->m->opts.alloc_map, sizeof(_self->m->opts.alloc_map), "%s", argv[i]) >= (int)(sizeof(_self->m->opts.alloc_map)))             {
+            if (snprintf(self->m->opts.alloc_map, sizeof(self->m->opts.alloc_map), "%s", argv[i]) >= (int)(sizeof(self->m->opts.alloc_map)))             {
                 fprintf(stderr, "ctc: --alloc value is too long\n");
                 return 1;
             }
             continue;
         }
         if (strcmp(argv[i], "--types") == 0)         {
-            _self->p->state.types_mode = 1;
+            self->p->state.types_mode = 1;
             continue;
         }
         if (strncmp(argv[i], "--check-level", 13) == 0)         {
@@ -945,174 +1014,240 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             ct_tool_diag_ct_diag_set_types_class(7, lv);
             continue;
         }
-        if (strcmp(argv[i], "--semantics") == 0)         {
-            _self->m->opts.check_mode = 2;
-            continue;
+        handled = 0;
+        rc = ct_cmd_parse_tail_arg(self, argc, argv, cmd, (&i), (&handled));
+        if (rc != 0)         {
+            return rc;
         }
-        if (strcmp(argv[i], "--outdir") == 0)         {
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: --outdir needs an argument\n");
-                return 1;
-            }
-            i++;
-            _self->m->opts.outdir_opt = argv[i];
-            continue;
-        }
-        if (strcmp(argv[i], "--cc") == 0)         {
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: --cc needs an argument\n");
-                return 1;
-            }
-            i++;
-            _self->m->opts.cc = argv[i];
-            continue;
-        }
-        if (((strcmp(argv[i], "--cflags") == 0) || (strcmp(argv[i], "--ldflags") == 0)))         {
-            int is_cf = (argv[i][2] == 'c');
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: %s needs an argument\n", argv[i]);
-                return 1;
-            }
-            i++;
-            char * * fp;
-            int * fcap;
-            if (is_cf)             {
-                fp = (&_self->m->opts.cflags);
-                fcap = (&_self->m->opts.cflagscap);
-            }
-            else             {
-                fp = (&_self->m->opts.ldflags);
-                fcap = (&_self->m->opts.ldflagscap);
-            }
-            if (ct_build_ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0)             {
-                fprintf(stderr, "ctc: %s value is too long\n", (is_cf ? "--cflags" : "--ldflags"));
-                return 1;
-            }
-            continue;
-        }
-        if (strcmp(argv[i], "-I") == 0)         {
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: -I needs an argument\n");
-                return 1;
-            }
-            fprintf(stderr, "ctc: warning: -I is ignored by %s mode; ""imports require 'ct build'\n", (_self->m->opts.check_mode ? "check" : "compile"));
-            i++;
-            continue;
-        }
-        if (strcmp(argv[i], "--line") == 0)         {
-            _self->m->opts.line_mode = 1;
-            _self->m->opts.line_force = 1;
-            continue;
-        }
-        if (strcmp(argv[i], "--no-line") == 0)         {
-            _self->m->opts.line_mode = 0;
-            _self->m->opts.line_force = 0;
-            continue;
-        }
-        if (strcmp(argv[i], "--emit-map") == 0)         {
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: --emit-map needs an argument\n");
-                return 1;
-            }
-            i++;
-            _self->m->program.map_path = ct_tool_sh_ct_scratch_dup(argv[i]);
-            _self->m->program.have_map = 1;
-            continue;
-        }
-        if (strcmp(argv[i], "--emit-model") == 0)         {
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: --emit-model needs an argument\n");
-                return 1;
-            }
-            i++;
-            _self->m->program.model_path = ct_tool_sh_ct_scratch_dup(argv[i]);
-            _self->m->program.have_model = 1;
-            continue;
-        }
-        if (strcmp(argv[i], "-o") == 0)         {
-            if ((i + 1) >= argc)             {
-                fprintf(stderr, "ctc: -o needs an argument\n");
-                return 1;
-            }
-            i++;
-            out = argv[i];
-            continue;
-        }
-        if (((argv[i][0] == '-') && argv[i][1]))         {
-            fprintf(stderr, "ctc: unknown option '%s'\n", argv[i]);
+        if ((!handled))         {
             return 1;
         }
-        if (in)         {
-            fprintf(stderr, "ctc: compile mode takes one input; '%s' is extra\n", argv[i]);
-            return 1;
-        }
-        in = argv[i];
     }
-    if ((!in))     {
-        fprintf(stderr, "usage: %s <input.ct> [-o <output.c>]\n", _self->m->opts.prog);
+    return 0;
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:859 */
+static __attribute__((unused)) int ct_cmd_parse_tail_arg(struct tool_driver_Driver * self, int argc, char * * argv, struct tool_driver_Command * cmd, int * pi, int * handled) {
+    int i;
+    i = (*pi);
+    (*handled) = 0;
+    if (strcmp(argv[i], "--semantics") == 0)     {
+        self->m->opts.check_mode = 2;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "--outdir") == 0)     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: --outdir needs an argument\n");
+            return 1;
+        }
+        i++;
+        self->m->opts.outdir_opt = argv[i];
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "--cc") == 0)     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: --cc needs an argument\n");
+            return 1;
+        }
+        i++;
+        self->m->opts.cc = argv[i];
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (((strcmp(argv[i], "--cflags") == 0) || (strcmp(argv[i], "--ldflags") == 0)))     {
+        int is_cf = (argv[i][2] == 'c');
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: %s needs an argument\n", argv[i]);
+            return 1;
+        }
+        i++;
+        char * * fp;
+        int * fcap;
+        if (is_cf)         {
+            fp = (&self->m->opts.cflags);
+            fcap = (&self->m->opts.cflagscap);
+        }
+        else         {
+            fp = (&self->m->opts.ldflags);
+            fcap = (&self->m->opts.ldflagscap);
+        }
+        if (ct_build_ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0)         {
+            fprintf(stderr, "ctc: %s value is too long\n", (is_cf ? "--cflags" : "--ldflags"));
+            return 1;
+        }
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "-I") == 0)     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: -I needs an argument\n");
+            return 1;
+        }
+        fprintf(stderr, "ctc: warning: -I is ignored by %s mode; ""imports require 'ct build'\n", (self->m->opts.check_mode ? "check" : "compile"));
+        i++;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "--line") == 0)     {
+        self->m->opts.line_mode = 1;
+        self->m->opts.line_force = 1;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "--no-line") == 0)     {
+        self->m->opts.line_mode = 0;
+        self->m->opts.line_force = 0;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "--emit-map") == 0)     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: --emit-map needs an argument\n");
+            return 1;
+        }
+        i++;
+        self->m->program.map_path = ct_tool_sh_ct_scratch_dup(argv[i]);
+        self->m->program.have_map = 1;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "--emit-model") == 0)     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: --emit-model needs an argument\n");
+            return 1;
+        }
+        i++;
+        self->m->program.model_path = ct_tool_sh_ct_scratch_dup(argv[i]);
+        self->m->program.have_model = 1;
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (strcmp(argv[i], "-o") == 0)     {
+        if ((i + 1) >= argc)         {
+            fprintf(stderr, "ctc: -o needs an argument\n");
+            return 1;
+        }
+        i++;
+        cmd->out = argv[i];
+        (*pi) = i;
+        (*handled) = 1;
+        return 0;
+    }
+    if (((argv[i][0] == '-') && argv[i][1]))     {
+        fprintf(stderr, "ctc: unknown option '%s'\n", argv[i]);
         return 1;
     }
-    if ((!_self->m->opts.check_mode))     {
+    if (cmd->in)     {
+        fprintf(stderr, "ctc: compile mode takes one input; '%s' is extra\n", argv[i]);
+        return 1;
+    }
+    cmd->in = argv[i];
+    (*pi) = i;
+    (*handled) = 1;
+    return 0;
+    return 0;
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1003 */
+static __attribute__((unused)) int ct_cmd_resolve_input(struct tool_driver_Driver * self, struct tool_driver_Command * cmd) {
+    const char * in;
+    char * out;
+    in = cmd->in;
+    out = cmd->out;
+    if ((!in))     {
+        fprintf(stderr, "usage: %s <input.ct> [-o <output.c>]\n", self->m->opts.prog);
+        return 1;
+    }
+    if ((!self->m->opts.check_mode))     {
         size_t pl = strlen(in);
         if (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)))         {
-            fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit%s\n", (_self->m->opts.diag_codes ? " [E-DRIVER-003]" : ""));
+            fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit%s\n", (self->m->opts.diag_codes ? " [E-DRIVER-003]" : ""));
             return 1;
         }
     }
-    if (((!out) && (!_self->m->opts.check_mode)))     {
-        if (_self->__tool_driver_driverops_vptr->default_output(_self, in, (&out)) != 0)         {
+    if (((!out) && (!self->m->opts.check_mode)))     {
+        if (self->__tool_driver_driverops_vptr->default_output(self, in, (&out)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
     }
-    if (_self->m->opts.show_c_boundary)     {
-        printf("%s\n", (_self->m->__build_moduleops_vptr->c_boundary_for(_self->m, in) ? "strict" : "allow"));
-        return 0;
+    cmd->out = out;
+    if (self->m->opts.show_c_boundary)     {
+        printf("%s\n", (self->m->__build_moduleops_vptr->c_boundary_for(self->m, in) ? "strict" : "allow"));
+        return 2;
     }
-    _self->m->path = in;
-    ct_frontend_parse_ct_parse_set_json(_self->m->opts.diag_json, 0, _self->m->opts.diag_codes);
-    ct_tool_diag_ct_diag_set_codes(_self->m->opts.diag_codes);
-    ct_semantics_mem_set_path(_self->mem, _self->m->path);
-    ct_frontend_sym_sym_scope_of(_self->sym)->path = ct_semantics_mem_path(_self->mem);
-    ct_backend_emit_ct_emit_set_path(_self->m->path);
-    ct_frontend_lex_lex_set_pos(_self->lex, 0);
-    ct_frontend_lex_lex_set_bol(_self->lex, 1);
-    ct_frontend_lex_lex_set_line(_self->lex, 1);
-    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
-    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
-    ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
+    return 0;
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1045 */
+static __attribute__((unused)) int ct_cmd_compile_unit(struct tool_driver_Driver * self, struct tool_driver_Command * cmd) {
+    const char * in;
+    int prog;
+    int stdprog;
+    int io_from;
+    int fn_start;
+    int rc;
+    rc = ct_cmd_resolve_input(self, cmd);
+    if (rc != 0)     {
+        return rc;
+    }
+    rc = ct_cmd_resolve_input(self, cmd);
+    if (rc != 0)     {
+        return rc;
+    }
+    in = cmd->in;
+    self->m->path = in;
+    ct_frontend_parse_ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
+    ct_tool_diag_ct_diag_set_codes(self->m->opts.diag_codes);
+    ct_semantics_mem_set_path(self->mem, self->m->path);
+    ct_frontend_sym_sym_scope_of(self->sym)->path = ct_semantics_mem_path(self->mem);
+    ct_backend_emit_ct_emit_set_path(self->m->path);
+    ct_frontend_lex_lex_set_pos(self->lex, 0);
+    ct_frontend_lex_lex_set_bol(self->lex, 1);
+    ct_frontend_lex_lex_set_line(self->lex, 1);
+    ct_frontend_lex_lex_set_tokline(self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(self->lex, 0);
+    ct_frontend_lex_lex_set_tokstart(self->lex, 0);
     ct_tool_diag_ct_diag_reset();
-    ct_tool_diag_ct_diag_set_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
-    ct_runtime_arena_arena_reset(_self->arena);
-    ct_frontend_sym_sym_scope_cname_reset(_self->sym);
-    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit = 0;
-    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = 0;
-    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
-    ct_frontend_sym_sym_fns_of(_self->sym)->nfunc = 0;
-    ct_frontend_sym_sym_scope_of(_self->sym)->nvar = 0;
-    ct_frontend_sym_sym_scope_of(_self->sym)->nscope = 0;
-    ct_semantics_mem_set_nowner(_self->mem, 0);
-    ct_semantics_mem_set_leak_active(_self->mem, 0);
-    ct_semantics_mem_set_leak_frame(_self->mem, (-1));
-    ct_semantics_mem_set_leak_impl(_self->mem, 0);
-    ct_semantics_mem_set_ret_owned(_self->mem, 0);
-    ct_frontend_sym_sym_types_of(_self->sym)->ntype = 0;
-    ct_frontend_sym_sym_type_index_drop(_self->sym);
-    ct_frontend_sym_sym_adt_index_drop(_self->sym);
-    ct_frontend_sym_sym_adt_of(_self->sym)->ntraits = 0;
-    ct_frontend_sym_sym_adt_of(_self->sym)->nstructs = 0;
-    ct_frontend_sym_sym_adt_of(_self->sym)->nstruct_inst = 0;
-    ct_frontend_sym_sym_bares_of(_self->sym)->ntb = 0;
-    ct_frontend_sym_sym_imports_of(_self->sym)->nalias = 0;
-    ct_frontend_sym_sym_aliases_of(_self->sym)->ntalias = 0;
-    ct_frontend_sym_sym_aliases_of(_self->sym)->ntachain = 0;
-    ct_frontend_sym_sym_aliases_of(_self->sym)->alias_decl = 0;
-    ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
-    _self->p->nparams = 0;
-    _self->p->tables.ncalls = 0;
-    _self->p->cur_func = "";
-    ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi = 65536;
-    stdprog = _self->__tool_driver_driverops_vptr->load_builtin(_self, in);
+    ct_tool_diag_ct_diag_set_leaks_error(self->m->__build_moduleops_vptr->leaks_for(self->m, in));
+    ct_runtime_arena_arena_reset(self->arena);
+    ct_frontend_sym_sym_scope_cname_reset(self->sym);
+    ct_frontend_sym_sym_scope_of(self->sym)->cur_unit = 0;
+    ct_frontend_sym_sym_scope_of(self->sym)->cur_unit_is_hdr = 0;
+    ct_frontend_sym_sym_scope_of(self->sym)->ns_src = "";
+    ct_frontend_sym_sym_fns_of(self->sym)->nfunc = 0;
+    ct_frontend_sym_sym_scope_of(self->sym)->nvar = 0;
+    ct_frontend_sym_sym_scope_of(self->sym)->nscope = 0;
+    ct_semantics_mem_set_nowner(self->mem, 0);
+    ct_semantics_mem_set_leak_active(self->mem, 0);
+    ct_semantics_mem_set_leak_frame(self->mem, (-1));
+    ct_semantics_mem_set_leak_impl(self->mem, 0);
+    ct_semantics_mem_set_ret_owned(self->mem, 0);
+    ct_frontend_sym_sym_types_of(self->sym)->ntype = 0;
+    ct_frontend_sym_sym_type_index_drop(self->sym);
+    ct_frontend_sym_sym_adt_index_drop(self->sym);
+    ct_frontend_sym_sym_adt_of(self->sym)->ntraits = 0;
+    ct_frontend_sym_sym_adt_of(self->sym)->nstructs = 0;
+    ct_frontend_sym_sym_adt_of(self->sym)->nstruct_inst = 0;
+    ct_frontend_sym_sym_bares_of(self->sym)->ntb = 0;
+    ct_frontend_sym_sym_imports_of(self->sym)->nalias = 0;
+    ct_frontend_sym_sym_aliases_of(self->sym)->ntalias = 0;
+    ct_frontend_sym_sym_aliases_of(self->sym)->ntachain = 0;
+    ct_frontend_sym_sym_aliases_of(self->sym)->alias_decl = 0;
+    ct_frontend_sym_sym_ctx_of(self->sym)->self_mode = 0;
+    self->p->nparams = 0;
+    self->p->tables.ncalls = 0;
+    self->p->cur_func = "";
+    ct_frontend_sym_sym_adt_of(self->sym)->builtin_tmpl_hi = 65536;
+    stdprog = self->__tool_driver_driverops_vptr->load_builtin(self, in);
     if (stdprog == (-2))     {
         ct_frontend_parse_ct_parse_report();
         return 1;
@@ -1120,28 +1255,28 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     {
         int btn;
         ct_frontend_sym_ct_tmpls((&btn));
-        ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi = btn;
+        ct_frontend_sym_sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
     }
-    ct_frontend_sym_sym_fns_of(_self->sym)->nfunc_base = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
-    io_from = _self->m->__build_moduleops_vptr->io_call_count(_self->m);
+    ct_frontend_sym_sym_fns_of(self->sym)->nfunc_base = ct_frontend_sym_sym_fns_of(self->sym)->nfunc;
+    io_from = self->m->__build_moduleops_vptr->io_call_count(self->m);
     if (stdprog >= 0)     {
         FILE * vs = fopen("vendor/std", "r");
         if (vs)         {
             fclose(vs);
             if (ct_tool_diag_ct_std_shadow_warn(ct_runtime_text_pos_new(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0)             {
-                return _self->__tool_driver_driverops_vptr->fail(_self, "too many warnings");
+                return self->__tool_driver_driverops_vptr->fail(self, "too many warnings");
             }
         }
     }
-    ct_frontend_sym_sym_scope_of(_self->sym)->ns = "";
-    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
-    _self->p->tables.ns_decl = "";
+    ct_frontend_sym_sym_scope_of(self->sym)->ns = "";
+    ct_frontend_sym_sym_scope_of(self->sym)->ns_src = "";
+    self->p->tables.ns_decl = "";
     {
         size_t pl = strlen(in);
-        _self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
-        _self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
-        ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = _self->p->state.unit_is_hdr;
-        _self->p->state.c_strict = (((!_self->p->unit_is_map) && _self->m->__build_moduleops_vptr->c_boundary_for(_self->m, in)) ? 1 : 0);
+        self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
+        self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
+        ct_frontend_sym_sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
+        self->p->state.c_strict = (((!self->p->unit_is_map) && self->m->__build_moduleops_vptr->c_boundary_for(self->m, in)) ? 1 : 0);
         {
             const char * b = in;
             const char * r;
@@ -1160,42 +1295,42 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
                     L -= 3;
                 }
             }
-            _self->p->state.c_base = ct_runtime_text_ct_intern_len(b, L);
-            if ((!_self->p->state.c_base))             {
-                return _self->__tool_driver_driverops_vptr->fail(_self, "out of memory");
+            self->p->state.c_base = ct_runtime_text_ct_intern_len(b, L);
+            if ((!self->p->state.c_base))             {
+                return self->__tool_driver_driverops_vptr->fail(self, "out of memory");
             }
         }
     }
     ct_frontend_parse_ct_parse_clear_error();
-    ct_frontend_lex_lex_set_pos(_self->lex, 0);
-    ct_frontend_lex_lex_set_bol(_self->lex, 1);
-    ct_frontend_lex_lex_set_line(_self->lex, 1);
-    ct_frontend_lex_lex_set_tokline(_self->lex, 1);
-    ct_frontend_lex_lex_set_lstart(_self->lex, 0);
-    ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
-    if (_self->m->__build_moduleops_vptr->read_file(_self->m, in) != 0)     {
+    ct_frontend_lex_lex_set_pos(self->lex, 0);
+    ct_frontend_lex_lex_set_bol(self->lex, 1);
+    ct_frontend_lex_lex_set_line(self->lex, 1);
+    ct_frontend_lex_lex_set_tokline(self->lex, 1);
+    ct_frontend_lex_lex_set_lstart(self->lex, 0);
+    ct_frontend_lex_lex_set_tokstart(self->lex, 0);
+    if (self->m->__build_moduleops_vptr->read_file(self->m, in) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
-    if (_self->m->__build_moduleops_vptr->scan_forward_type_aliases(_self->m, in, _self->p->cur_unit) != 0)     {
+    if (self->m->__build_moduleops_vptr->scan_forward_type_aliases(self->m, in, self->p->cur_unit) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
     {
-        ct_backend_emit_ct_emit_set_user_node_start(ct_runtime_arena_arena_nnode(_self->arena));
-        fn_start = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
+        ct_backend_emit_ct_emit_set_user_node_start(ct_runtime_arena_arena_nnode(self->arena));
+        fn_start = ct_frontend_sym_sym_fns_of(self->sym)->nfunc;
         prog = ct_frontend_parse_ct_parse_program();
-        if (((prog >= 0) && _self->m->opts.freestanding))         {
-            const char * iofn = _self->m->__build_moduleops_vptr->io_first_name(_self->m, io_from);
-            const char * src = ct_frontend_lex_lex_src(_self->lex);
+        if (((prog >= 0) && self->m->opts.freestanding))         {
+            const char * iofn = self->m->__build_moduleops_vptr->io_first_name(self->m, io_from);
+            const char * src = ct_frontend_lex_lex_src(self->lex);
             if ((src && ((ct_tool_driver_src_has_word(src, "malloc") || ct_tool_driver_src_has_word(src, "calloc")) || ct_tool_driver_src_has_word(src, "realloc"))))             {
                 iofn = "";
             }
             if (iofn[0])             {
-                fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"" build; provide it through a shim\n", in, _self->m->__build_moduleops_vptr->io_first_line(_self->m, io_from), iofn);
+                fprintf(stderr, "%s:%d: error: '%s' is not declared in a freestanding"" build; provide it through a shim\n", in, self->m->__build_moduleops_vptr->io_first_line(self->m, io_from), iofn);
                 return 1;
             }
         }
-        if (((prog >= 0) && _self->m->opts.show_io_headers))         {
-            int mask = _self->m->__build_moduleops_vptr->io_header_mask_tail(_self->m, io_from);
+        if (((prog >= 0) && self->m->opts.show_io_headers))         {
+            int mask = self->m->__build_moduleops_vptr->io_header_mask_tail(self->m, io_from);
             if ((mask & 1))             {
                 printf("stdio.h\n");
             }
@@ -1214,27 +1349,27 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     }
     if (stdprog >= 0)     {
         int last;
-        last = (*ct_runtime_arena_arena_node(_self->arena, stdprog)).a;
+        last = (*ct_runtime_arena_arena_node(self->arena, stdprog)).a;
         if (last > 0)         {
-            while ((*ct_runtime_arena_arena_node(_self->arena, last)).next > 0)             {
-                last = (*ct_runtime_arena_arena_node(_self->arena, last)).next;
+            while ((*ct_runtime_arena_arena_node(self->arena, last)).next > 0)             {
+                last = (*ct_runtime_arena_arena_node(self->arena, last)).next;
             }
-            (*ct_runtime_arena_arena_node(_self->arena, last)).next = (*ct_runtime_arena_arena_node(_self->arena, prog)).a;
+            (*ct_runtime_arena_arena_node(self->arena, last)).next = (*ct_runtime_arena_arena_node(self->arena, prog)).a;
             prog = stdprog;
         }
         else         {
             prog = stdprog;
         }
     }
-    if (_self->m->__build_moduleops_vptr->cycle_check(_self->m) != 0)     {
+    if (self->m->__build_moduleops_vptr->cycle_check(self->m) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
-    if (((!_self->m->opts.check_mode) && ct_tool_diag_ct_diag_leaks_failed()))     {
-        ct_tool_diag_ct_diag_emit(_self->m->opts.diag_json, 0);
+    if (((!self->m->opts.check_mode) && ct_tool_diag_ct_diag_leaks_failed()))     {
+        ct_tool_diag_ct_diag_emit(self->m->opts.diag_json, 0);
         return 1;
     }
     {
-        if (ct_frontend_parse_mem2_finish_unit(_self->arena, _self->sym, fn_start, ct_frontend_sym_sym_fns_of(_self->sym)->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
+        if (ct_frontend_parse_mem2_finish_unit(self->arena, self->sym, fn_start, ct_frontend_sym_sym_fns_of(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0)         {
             if (ct_tool_diag_ct_diag_nsem())             {
                 fprintf(stderr, "ctc: %d error(s) generated\n", ct_tool_diag_ct_diag_nsem());
             }
@@ -1244,20 +1379,35 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             return 1;
         }
     }
-    if (_self->m->opts.check_mode)     {
-        if (ct_tool_diag_ct_diag_emit(_self->m->opts.diag_json, 0) != 0)         {
+    if (self->m->opts.check_mode)     {
+        if (ct_tool_diag_ct_diag_emit(self->m->opts.diag_json, 0) != 0)         {
             return 1;
         }
         if (ct_tool_diag_ct_diag_nwarn() > 0)         {
             return 1;
         }
-        return 0;
+        return 2;
     }
-    if ((((((((((!_self->m->opts.line_mode) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map)) && (!_self->m->opts.freestanding)) && (!_self->m->opts.alloc_map[0])) && (!_self->m->opts.runtime_checks)))     {
+    cmd->prog = prog;
+    cmd->io_from = io_from;
+    return 0;
+}
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1283 */
+static __attribute__((unused)) int ct_cmd_emit(struct tool_driver_Driver * self, struct tool_driver_Command * cmd) {
+    const char * in;
+    char * out;
+    int prog;
+    int io_from;
+    FILE * f;
+    in = cmd->in;
+    out = cmd->out;
+    prog = cmd->prog;
+    io_from = cmd->io_from;
+    if ((((((((((!self->m->opts.line_mode) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map)) && (!self->m->opts.freestanding)) && (!self->m->opts.alloc_map[0])) && (!self->m->opts.runtime_checks)))     {
         ct_backend_lir_ct_lir_default_compile();
     }
     if (ct_backend_lir_ct_lir_on())     {
-        int lrc = ct_backend_lir_ct_lir_build_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->unit_is_map);
+        int lrc = ct_backend_lir_ct_lir_build_program(prog, in, self->p->state.c_base, "", self->p->state.unit_is_hdr, self->p->unit_is_map);
         if (((lrc == 2) && ct_backend_lir_ct_lir_quiet_fallback()))         {
             ct_backend_lir_ct_lir_set_switch(0);
         }
@@ -1268,92 +1418,80 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         }
     }
     else     {
-        if ((ct_backend_tir_ct_tir_shadow_on() && (ct_backend_tir_ct_tir_shadow_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->unit_is_map) != 0)))         {
+        if ((ct_backend_tir_ct_tir_shadow_on() && (ct_backend_tir_ct_tir_shadow_program(prog, in, self->p->state.c_base, "", self->p->state.unit_is_hdr, self->p->unit_is_map) != 0)))         {
             return 1;
         }
     }
     {
-        int do_trim = (((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map));
+        int do_trim = (((((((self->m->opts.emit_c && (self->m->opts.emit_layout == 2)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->m->opts.line_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map));
         ct_backend_emit_ct_emit_set_self_trim(do_trim);
     }
     f = fopen(out, "w");
     if ((!f))     {
-        fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (_self->m->opts.diag_codes ? " [E-DRIVER-004]" : ""));
+        fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (self->m->opts.diag_codes ? " [E-DRIVER-004]" : ""));
         return 1;
     }
-    _self->out = f;
-    ct_backend_emit_ct_emit_set_out(_self->out);
+    self->out = f;
+    ct_backend_emit_ct_emit_set_out(self->out);
     {
         char banner_path[4096];
-        ct_tool_sh_ct_comment_text(_self->m->path, banner_path, sizeof(banner_path));
-        fprintf(_self->out, "/* Generated by ct v%s from %s -- do not edit; change the .ct and re-run ct. */\n", _self->version, banner_path);
+        ct_tool_sh_ct_comment_text(self->m->path, banner_path, sizeof(banner_path));
+        fprintf(self->out, "/* Generated by ct v%s from %s -- do not edit; change the .ct and re-run ct. */\n", self->version, banner_path);
     }
-    fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n", _self->out);
+    fputs("/* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n", self->out);
     {
-        int mask = _self->m->__build_moduleops_vptr->io_header_mask_tail(_self->m, io_from);
+        int mask = self->m->__build_moduleops_vptr->io_header_mask_tail(self->m, io_from);
         int adn = 0;
-        if (_self->m->opts.freestanding)         {
+        if (self->m->opts.freestanding)         {
             mask = 0;
         }
         ct_backend_emit_ct_emit_bind_io_mask(mask);
         if ((mask & 1))         {
-            fputs("#include <stdio.h>\n", _self->out);
+            fputs("#include <stdio.h>\n", self->out);
         }
         if ((mask & 2))         {
-            fputs("#include <wchar.h>\n", _self->out);
+            fputs("#include <wchar.h>\n", self->out);
         }
         ct_frontend_sym_ct_adts((&adn));
         if (adn > 0)         {
-            fputs("#include <stddef.h>\n", _self->out);
+            fputs("#include <stddef.h>\n", self->out);
         }
     }
-    if (_self->m->opts.line_mode)     {
-        fprintf(_self->out, "#line 1 \"%s\"\n", ct_tool_sh_ct_stable_path(_self->m->path));
+    if (self->m->opts.line_mode)     {
+        fprintf(self->out, "#line 1 \"%s\"\n", ct_tool_sh_ct_stable_path(self->m->path));
     }
-    if ((((((((ct_backend_lir_ct_lir_on() && ct_backend_lir_ct_lir_emit_on()) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map)))     {
+    if ((((((((ct_backend_lir_ct_lir_on() && ct_backend_lir_ct_lir_emit_on()) && (!self->m->opts.line_mode)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map)))     {
         ct_backend_emit_ct_emit_set_body_hook(ct_drv_lir_body);
     }
-    if (_self->m->__build_moduleops_vptr->emit_program(_self->m, prog) != 0)     {
+    if (self->m->__build_moduleops_vptr->emit_program(self->m, prog) != 0)     {
         fclose(f);
         remove(out);
         return ct_frontend_parse_ct_parse_report();
     }
     if (fclose(f) != 0)     {
-        fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (_self->m->opts.diag_codes ? " [E-DRIVER-004]" : ""));
+        fprintf(stderr, "ctc: cannot write '%s'%s\n", out, (self->m->opts.diag_codes ? " [E-DRIVER-004]" : ""));
         return 1;
     }
     ct_backend_lir_ct_lir_report_printed();
-    if (((((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
+    if (((((((((self->m->opts.emit_c && (self->m->opts.emit_layout == 2)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->m->opts.line_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
         remove(out);
         return 1;
     }
-    if (_self->m->__build_moduleops_vptr->write_header(_self->m, out) != 0)     {
+    if (self->m->__build_moduleops_vptr->write_header(self->m, out) != 0)     {
         return ct_frontend_parse_ct_parse_report();
     }
-    if ((_self->m->program.have_map && (_self->m->__build_moduleops_vptr->write_map(_self->m, _self->m->program.map_path, prog, (-1)) != 0)))     {
+    if ((self->m->program.have_map && (self->m->__build_moduleops_vptr->write_map(self->m, self->m->program.map_path, prog, (-1)) != 0)))     {
         return ct_frontend_parse_ct_parse_report();
     }
-    if ((_self->m->program.have_model && (_self->m->__build_moduleops_vptr->write_model(_self->m, _self->m->program.model_path, prog) != 0)))     {
+    if ((self->m->program.have_model && (self->m->__build_moduleops_vptr->write_model(self->m, self->m->program.model_path, prog) != 0)))     {
         return ct_frontend_parse_ct_parse_report();
     }
-    if (ct_tool_diag_ct_diag_emit(_self->m->opts.diag_json, 0) != 0)     {
+    if (ct_tool_diag_ct_diag_emit(self->m->opts.diag_json, 0) != 0)     {
         return 1;
     }
     return 0;
 }
-
-static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver_DriverOps_vtable __attribute__((unused)) = {
-    .fail = ct_tool_driver_Driver_tool_driver_DriverOps_fail,
-    .default_output = ct_tool_driver_Driver_tool_driver_DriverOps_default_output,
-    .load_builtin = ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin,
-    .run = ct_tool_driver_Driver_tool_driver_DriverOps_run
-};
-
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:86 */
-static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
-    return ct_backend_emit_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
-}
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1288 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1427 */
 void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     tool_driver_g_driver.arena = (struct runtime_arena_Arena *)(arena);
     tool_driver_g_driver.lex = (struct frontend_lex_Lexer *)(lex);
@@ -1363,7 +1501,7 @@ void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * 
     tool_driver_g_driver.p = (struct frontend_parse_Parser *)(p);
     tool_driver_g_driver.version = version;
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1300 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1439 */
 int ct_tool_driver_ct_driver_run(int argc, char * * argv) {
     return tool_driver_g_driver.__tool_driver_driverops_vptr->run(&tool_driver_g_driver, argc, argv);
 }

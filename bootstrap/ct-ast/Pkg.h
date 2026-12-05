@@ -308,6 +308,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 int ct_tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
 int ct_tool_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);

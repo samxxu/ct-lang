@@ -291,6 +291,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 
 int ct_build_cc_compose(struct build_CcOptions *, char * *, int *);

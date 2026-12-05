@@ -306,6 +306,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 struct frontend_parse_SupportOps_vtbl {
     int (*fail)(void *, const char *);

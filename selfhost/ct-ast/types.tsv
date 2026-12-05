@@ -289,5 +289,6 @@ pkg	PkgStore	row
 pkg	PkgText	row
 pkg	Sha256	row
 pkg	ShaPaths	row
+cli	Command	row
 cli	Driver	session
 cli	SourceScan	row

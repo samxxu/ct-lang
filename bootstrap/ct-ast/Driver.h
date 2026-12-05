@@ -312,6 +312,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 void ct_tool_driver_ct_driver_bind(void *, void *, void *, void *, void *, void *, const char *);
 int ct_tool_driver_ct_driver_run(int, char * *);

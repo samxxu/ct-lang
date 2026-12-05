@@ -318,6 +318,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 
 static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession *, int, int, int, struct Vec_int *);

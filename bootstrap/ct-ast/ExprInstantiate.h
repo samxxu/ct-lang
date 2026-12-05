@@ -321,6 +321,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 extern const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_ct_ExprInstantiate_frontend_parse_ExprInstantiate_vtable;
 

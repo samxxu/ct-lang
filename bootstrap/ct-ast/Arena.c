@@ -293,6 +293,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 static const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable __attribute__((unused));
 

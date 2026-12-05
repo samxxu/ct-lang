@@ -303,6 +303,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 
 int ct_tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);

@@ -1,6 +1,6 @@
 # REF-1 W1 R1-4 module declaration: one design decision + its data.
 module = "cli"
 owns = ["Driver.h.ct", "SourceScan.h.ct"]
-types = ["Driver", "SourceScan"]
+types = ["Command", "Driver", "SourceScan"]
 exports = ["SourceScan"]
 deps = ["ast", "build", "diag", "emit", "grammar", "lex", "lir", "pkg", "semantics", "source", "symbols", "tir"]

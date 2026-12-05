@@ -34,3 +34,4 @@ selfhost/ct-ast/tool/pkg/PkgMeta.h.ct	3
 selfhost/ct-ast/tool/pkg/PkgStore.h.ct	3
 selfhost/ct-ast/tool/pkg/PkgText.h.ct	3
 selfhost/ct-ast/backend/tir/TModule.h.ct	7
+selfhost/ct-ast/tool/driver/Driver.h.ct	2

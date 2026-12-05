@@ -431,6 +431,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 const struct backend_emit_EmitOps_vtbl ct_backend_emit_Emitter_backend_emit_EmitOps_vtable;
 

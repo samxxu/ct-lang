@@ -290,6 +290,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 
 struct frontend_lex_TokenStream ct_frontend_lex_token_stream(struct frontend_lex_Lexer *);

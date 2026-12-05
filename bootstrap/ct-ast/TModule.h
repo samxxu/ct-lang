@@ -301,6 +301,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 struct backend_tir_TModule * ct_backend_tir_tmod_get(void);
 struct backend_tir_TirStats * ct_backend_tir_tmod_stats(struct backend_tir_TModule *);

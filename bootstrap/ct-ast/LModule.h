@@ -299,6 +299,7 @@ struct tool_pkg_LockRow;
 struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
+struct tool_driver_Command;
 struct tool_driver_Driver;
 struct backend_lir_LModulePlan * ct_backend_lir_lmod_plan_get(void);
 void ct_backend_lir_lmod_plan_set_live(int *, int);
