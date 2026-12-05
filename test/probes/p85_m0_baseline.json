@@ -398,7 +398,7 @@
       "selfhost/ct-ast/frontend/parse/Parser.h.ct::parse_trait_body"
     ],
     "28c9d28f725c963c65f2f7abe65ce6a088550faf301fe226cf7e8a8b612e322f": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.expr_returns"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.expr_returns"
     ],
     "28e1a5b4c60e99b6174801a59626194cb6286559728ed403b2ba1096c9adc3e9": [
       "selfhost/ct-ast/backend/emit/Emitter.h.ct::Emitter.emit_impls"
@@ -513,7 +513,7 @@
       "selfhost/ct-ast/frontend/parse/Expr.h.ct::Expr.container_init_check"
     ],
     "35409b61fbf59df53edf07d0cc5a8d2050574d269cce47338eac2374f01352a6": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.ret_same_struct"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.ret_same_struct"
     ],
     "36225b488b7ebdd255eb6eda1877ced0df268dde2caa23e45d717684c5b08c5a": [
       "selfhost/ct-ast/backend/emit/Emitter.h.ct::Emitter.write_header"
@@ -951,7 +951,7 @@
       "selfhost/ct-ast/frontend/parse/Stmt.h.ct::Stmt.parse_decl_node"
     ],
     "5f6851624b262648a0ddbcef5047277b916c73ba61fb45f87ffa970f3b1b0386": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::memory_get"
+      "selfhost/ct-ast/semantics/Memory.h.ct::memory_get"
     ],
     "5ff91ad2b275397d1a84593612a15e048f20b0a736c01a79a5a902144f9f3f53": [
       "selfhost/ct-ast/frontend/parse/Stmt.h.ct::Stmt.u_reset"
@@ -969,7 +969,7 @@
       "selfhost/ct-ast/frontend/sym/Symbols.h.ct::Symbols.find_func"
     ],
     "605fc8adfeec0bba2913a7a1e5accabd7c6bc4c45a77df986b63400844324eda": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.own_factory_ok"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.own_factory_ok"
     ],
     "6102f928a7937efc6048a060b459203637bc85502180edbf894d089a65c2a378": [
       "selfhost/ct-ast/frontend/sym/Symbols.h.ct::ct_adt_add"
@@ -1074,7 +1074,7 @@
       "selfhost/ct-ast/frontend/parse/ParseSupport.h.ct::ParseSupport.pop_scope"
     ],
     "6efa9ea7c9b023f5e13f9fe33731944a18a521f461962dc1fa3326764fe8323a": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.expr_alloc"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.expr_alloc"
     ],
     "6fbe90f318da82be8828979584b02282d7c118fa8c36fbd195906651222dd001": [
       "selfhost/ct-ast/frontend/module/Module.h.ct::Module.io_call_count"
@@ -1143,7 +1143,7 @@
       "selfhost/ct-ast/frontend/parse/Parser.h.ct::ct_parse_lex_next"
     ],
     "7704b50e8700d18d9da2da0dd2fa1699a5cc56bf79d4490cde5b7fc489215959": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.mark_owned"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.mark_owned"
     ],
     "77bab57c398ccb1cf40405fc2ccb8df054953714d298ac3f7a0d94e81da2ebb6": [
       "selfhost/ct-ast/frontend/parse/Parser.h.ct::Parser.drop_release_scan"
@@ -1228,7 +1228,7 @@
       "selfhost/ct-ast/tool/sh/Sh.h.ct::ct_sh_quote"
     ],
     "7fd5dd3dddbfd0660f2584b982f9fafdd2da0b133778139d9d0ca09e69bceea5": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.last_error"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.last_error"
     ],
     "8077043eef56206ff43e5e71991327ce336114fcb12b1ff5e21e1f2cce0ba53d": [
       "selfhost/ct-ast/backend/emit/Emitter.h.ct::impl_method_shadowed"
@@ -1477,7 +1477,7 @@
       "selfhost/ct-ast/frontend/module/Module.h.ct::Module.io_first_name"
     ],
     "99e9027dcd2094886b39f1b25d038586b7476131daacdc9f65a919842293de50": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.leak_assign"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.leak_assign"
     ],
     "99ee728bec4c84d3ec2c828558a411f2ee864e06e236359f7f458333b3a00a9d": [
       "selfhost/ct-ast/frontend/parse/Stmt.h.ct::Stmt.uninit_check"
@@ -1601,7 +1601,7 @@
       "selfhost/ct-ast/frontend/parse/Stmt.h.ct::Stmt.string_raw_write_check"
     ],
     "a745d340e2402174e449379dc5ed414bc751f92c8878c3c08276edbf9bf48c8c": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.leak_scope"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.leak_scope"
     ],
     "a74c5ab872afde987ceedf1a95a703452c1c92ccf29195a62882c40f5b1e87a8": [
       "selfhost/ct-ast/frontend/sym/Symbols.h.ct::ct_adts"
@@ -1714,7 +1714,7 @@
       "selfhost/ct-ast/frontend/type/TypeCheck.h.ct::TypeCheck.new_node"
     ],
     "b2b591b277edc9047dd80028892ff76b762db63cc5eb7796c2d59d98c774cfcd": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.leak_decl"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.leak_decl"
     ],
     "b2faf727de2541b6839a494d73d151759188d2f53f03693964cdbc8bbffba92b": [
       "selfhost/ct-ast/tool/pkg/Pkg.h.ct::Pkg.get_git"
@@ -1789,7 +1789,7 @@
       "selfhost/ct-ast/frontend/parse/Expr.h.ct::Expr.parse_bitand"
     ],
     "b957f555b48446b1ef76b2a105581aab8b0c8d2c18b49d98022e7c2c9527388a": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.leak_delete"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.leak_delete"
     ],
     "b9854165157315bff8c295e8167b3e121c0762ae966a020777fa9ea839d71e0b": [
       "selfhost/ct-ast/frontend/parse/Stmt.h.ct::Stmt.body_has_jump"
@@ -1867,7 +1867,7 @@
       "selfhost/ct-ast/tool/driver/Driver.h.ct::Driver.run"
     ],
     "c145429a642c07f32e26e17bd8a0ea60887421e699e7dbd3221104dc7b4da74a": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.leak_return"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.leak_return"
     ],
     "c14b20504c4cc49e732011fe0733af1584b7712c78fd1df9e5caf1ae2b05a801": [
       "selfhost/ct-ast/backend/emit/Emitter.h.ct::write_unit_header_body"
@@ -2155,7 +2155,7 @@
       "selfhost/ct-ast/frontend/module/Module.h.ct::ct_module_bind"
     ],
     "dcb2e16c25e4663997078d4b7d5194abaf5152541d8bffa94f4f08ee4b26b5fe": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.warn_leak"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.warn_leak"
     ],
     "dcdc84476415f16d3042e05c67e9e1bcaf4feeb8740169cdc92751ecfb9c0e4c": [
       "selfhost/ct-ast/frontend/sym/Symbols.h.ct::Symbols.find_type_alias"
@@ -2248,7 +2248,7 @@
       "selfhost/ct-ast/tool/diag/Diag.h.ct::Diag.reset"
     ],
     "e60f997008684c106233c41ee50e68053884b817b139262cf6f100cbe85dd8dd": [
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.expr_mentions"
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.expr_mentions"
     ],
     "e69baa4a7a680f18b331fa73b5ddd20ee9f0712f3489d9886f0769b801e338b3": [
       "selfhost/ct-ast/backend/emit/Emitter.h.ct::default_missing_field"
@@ -2303,7 +2303,7 @@
     ],
     "ebff87c75138ceb15e0d9faf5753e1f0dc8aed99a07690de608f28175a9c31a9": [
       "selfhost/ct-ast/backend/emit/Emitter.h.ct::Emitter.fail",
-      "selfhost/ct-ast/backend/mem/Memory.h.ct::Memory.fail",
+      "selfhost/ct-ast/semantics/Memory.h.ct::Memory.fail",
       "selfhost/ct-ast/frontend/type/TypeCheck.h.ct::TypeCheck.fail"
     ],
     "ed348ddadb16e998b47fa6293bf386ada0cbe19ebbf38d4fc54160858dae9f3c": [
@@ -2522,7 +2522,7 @@
     "selfhost/ct-ast/main.ct",
     "selfhost/ct-ast/backend/emit/Emitter.h.ct",
     "selfhost/ct-ast/backend/emit/Init.h.ct",
-    "selfhost/ct-ast/backend/mem/Memory.h.ct",
+    "selfhost/ct-ast/semantics/Memory.h.ct",
     "selfhost/ct-ast/frontend/lex/Lexer.h.ct",
     "selfhost/ct-ast/frontend/module/MapTable.h.ct",
     "selfhost/ct-ast/frontend/module/Module.h.ct",

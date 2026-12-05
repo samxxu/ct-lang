@@ -171,7 +171,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -982,7 +982,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
             score = ct_frontend_parse_inst_impl_score(ii);
             for (m = (*ct_runtime_arena_arena_node(_self->e->arena, im[ii].node)).a; m >= 0; m = (*ct_runtime_arena_arena_node(_self->e->arena, m)).next)             {
                 if (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, m)).text2, fname) == 0)                 {
-                    if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, im[ii].node)).text3, _self->e->sup->mem->path) != 0)))                     {
+                    if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, im[ii].node)).text3, ct_semantics_mem_path(_self->e->sup->mem)) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1012,7 +1012,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
         }
         for (m = (*ct_runtime_arena_arena_node(_self->e->arena, ni)).a; m >= 0; m = (*ct_runtime_arena_arena_node(_self->e->arena, m)).next)         {
             if (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, m)).text2, fname) == 0)             {
-                if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, ni)).text3, _self->e->sup->mem->path) != 0)))                 {
+                if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, ni)).text3, ct_semantics_mem_path(_self->e->sup->mem)) != 0)))                 {
                     return (-2);
                 }
                 return m;
@@ -1052,7 +1052,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
             score = ct_frontend_parse_inst_impl_score(ii);
             for (m = (*ct_runtime_arena_arena_node(_self->e->arena, im[ii].node)).a; m >= 0; m = (*ct_runtime_arena_arena_node(_self->e->arena, m)).next)             {
                 if (((*ct_runtime_arena_arena_node(_self->e->arena, m)).c && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, m)).text2, fname) == 0)))                 {
-                    if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, im[ii].node)).text3, _self->e->sup->mem->path) != 0)))                     {
+                    if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, im[ii].node)).text3, ct_semantics_mem_path(_self->e->sup->mem)) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1082,7 +1082,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
         }
         for (m = (*ct_runtime_arena_arena_node(_self->e->arena, ni)).a; m >= 0; m = (*ct_runtime_arena_arena_node(_self->e->arena, m)).next)         {
             if (((*ct_runtime_arena_arena_node(_self->e->arena, m)).c && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, m)).text2, fname) == 0)))             {
-                if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, ni)).text3, _self->e->sup->mem->path) != 0)))                 {
+                if ((((*ct_runtime_arena_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, ni)).text3, ct_semantics_mem_path(_self->e->sup->mem)) != 0)))                 {
                     return (-2);
                 }
                 return m;

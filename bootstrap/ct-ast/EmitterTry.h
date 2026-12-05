@@ -84,7 +84,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;

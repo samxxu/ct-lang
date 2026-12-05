@@ -165,7 +165,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -713,13 +713,13 @@ int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr
         if (strcmp(rk, tk) == 0)         {
             return ct_frontend_parse_bind_conv_call(self, expr, st, "as", target, srcpos);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_semantics_mem_path(self->sup->mem));
     }
     if (mm == (-2))     {
-        return ct_tool_diag_ct_sem_error(srcpos, "method is private to its unit", self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, "method is private to its unit", ct_semantics_mem_path(self->sup->mem));
     }
     if (mm == (-3))     {
-        return ct_tool_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_semantics_mem_path(self->sup->mem));
     }
     if (ct_frontend_parse_bind_conv_binding(self, st, target) > 0)     {
         return ct_frontend_parse_bind_conv_call_binding(self, expr, st, target, srcpos);
@@ -735,7 +735,7 @@ int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr
         return expr;
     }
     if ((ct_frontend_parse_bind_conv_struct_like(self, st) && ct_frontend_parse_bind_conv_struct_like(self, target)))     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_semantics_mem_path(self->sup->mem));
     }
     return expr;
 }

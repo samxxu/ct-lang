@@ -163,7 +163,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -513,7 +513,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprTypes_frontend_parse
             }
         }
         if ((!only_zero))         {
-            return ct_tool_diag_ct_sem_error(srcpos, "a handle cannot be initialized by a brace list; use its constructor or `{0}`", _self->e->sup->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, "a handle cannot be initialized by a brace list; use its constructor or `{0}`", ct_semantics_mem_path(_self->e->sup->mem));
         }
     }
     pos = 0;
@@ -965,38 +965,38 @@ static __attribute__((unused)) const char * ct_frontend_parse_ct_ExprTypes_front
                 int col = (int)((*ct_runtime_arena_arena_node(_self->e->arena, n)).num);
                 opty = _self->e->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->e->slices.static_type, (*ct_runtime_arena_arena_node(_self->e->arena, n)).a, (&ad), 0);
                 if (((!opty) || (ad != 0)))                 {
-                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", _self->e->sup->mem->path);
+                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", ct_semantics_mem_path(_self->e->sup->mem));
                     return (const char *)(0);
                 }
                 otag = _self->e->slices.types->__frontend_parse_exprtry_vptr->result_tag_text(_self->e->slices.types, opty);
                 if ((!otag))                 {
-                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", _self->e->sup->mem->path);
+                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", ct_semantics_mem_path(_self->e->sup->mem));
                     return (const char *)(0);
                 }
                 oi = ct_frontend_sym_ct_inst_find(otag);
                 oval = _self->e->slices.types->__frontend_parse_exprtry_vptr->result_cols_text(_self->e->slices.types, oi, (&oerr));
                 if ((!oval))                 {
-                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", _self->e->sup->mem->path);
+                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", ct_semantics_mem_path(_self->e->sup->mem));
                     return (const char *)(0);
                 }
                 if ((!_self->e->sym->ret_type[0]))                 {
-                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' is not allowed here", _self->e->sup->mem->path);
+                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' is not allowed here", ct_semantics_mem_path(_self->e->sup->mem));
                     return (const char *)(0);
                 }
                 if (strcmp(_self->e->sym->ret_type, "void") != 0)                 {
                     rtag = _self->e->slices.types->__frontend_parse_exprtry_vptr->result_tag_text(_self->e->slices.types, _self->e->sym->ret_type);
                     if ((!rtag))                     {
-                        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "postfix '?' needs a function returning Result", _self->e->sup->mem->path);
+                        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "postfix '?' needs a function returning Result", ct_semantics_mem_path(_self->e->sup->mem));
                         return (const char *)(0);
                     }
                     oi = ct_frontend_sym_ct_inst_find(rtag);
                     rval = _self->e->slices.types->__frontend_parse_exprtry_vptr->result_cols_text(_self->e->slices.types, oi, (&rerr));
                     if ((!rval))                     {
-                        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "postfix '?' needs a function returning Result", _self->e->sup->mem->path);
+                        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "postfix '?' needs a function returning Result", ct_semantics_mem_path(_self->e->sup->mem));
                         return (const char *)(0);
                     }
                     if (strcmp(oerr, rerr) != 0)                     {
-                        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), _self->e->sup->mem->path);
+                        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_semantics_mem_path(_self->e->sup->mem));
                         return (const char *)(0);
                     }
                 }
@@ -1094,9 +1094,9 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprTypes_frontend_parse
         }
     }
     if (((diag == 7) || (diag == 8)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->e->slices.static_type->chk_line, _self->e->slices.static_type->chk_col), msg, _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->e->slices.static_type->chk_line, _self->e->slices.static_type->chk_col), msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
-    return ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(_self->e->slices.static_type->chk_line, _self->e->slices.static_type->chk_col), "", msg, _self->e->sup->mem->path);
+    return ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(_self->e->slices.static_type->chk_line, _self->e->slices.static_type->chk_col), "", msg, ct_semantics_mem_path(_self->e->sup->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:804 */
@@ -1235,7 +1235,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprTypes_frontend_parse
                     continue;
                 }
                 if ((!ct_frontend_sym_ct_is_container_type(ibase)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->e->slices.static_type->chk_line, _self->e->slices.static_type->chk_col), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", _self->e->sup->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->e->slices.static_type->chk_line, _self->e->slices.static_type->chk_col), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_semantics_mem_path(_self->e->sup->mem));
                 }
             }
         }
@@ -1289,7 +1289,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprTypes_frontend_parse
         hb = ct_frontend_parse_str_handle_value_text(_self->e, e);
         if (hb)         {
             msg = ct_tool_sh_ct_scratch_fmt("cannot convert '%s' to '%s': use cstr() at the C boundary", hb, type);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, e)).line, (*ct_runtime_arena_arena_node(_self->e->arena, e)).num), msg, _self->e->sup->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, e)).line, (*ct_runtime_arena_arena_node(_self->e->arena, e)).num), msg, ct_semantics_mem_path(_self->e->sup->mem));
         }
     }
     if (((e < 0) || ((*ct_runtime_arena_arena_node(_self->e->arena, e)).kind != N_STR)))     {
@@ -1325,7 +1325,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprTypes_frontend_parse
         return 0;
     }
     if (((strcmp(base, "U16String") == 0) || (strcmp(base, "U16Str") == 0)))     {
-        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, e)).line, 1), "a UTF-16 string literal is not implicit; use U16String.from_utf8()", _self->e->sup->mem->path);
+        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, e)).line, 1), "a UTF-16 string literal is not implicit; use U16String.from_utf8()", ct_semantics_mem_path(_self->e->sup->mem));
         return (-1);
     }
     return 0;

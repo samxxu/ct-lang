@@ -23,18 +23,6 @@
     "vec": 30,
     "vec_op": 70
   },
-  "backend/mem": {
-    "array_field": 3,
-    "errdefer": 0,
-    "fixed_buf": 0,
-    "global_state": 0,
-    "intern": 9,
-    "match": 3,
-    "snprintf": 0,
-    "switch": 0,
-    "vec": 0,
-    "vec_op": 0
-  },
   "backend/tir": {
     "array_field": 3,
     "errdefer": 3,
@@ -162,6 +150,18 @@
     "global_state": 0,
     "intern": 0,
     "match": 0,
+    "snprintf": 0,
+    "switch": 0,
+    "vec": 0,
+    "vec_op": 0
+  },
+  "semantics": {
+    "array_field": 3,
+    "errdefer": 0,
+    "fixed_buf": 0,
+    "global_state": 0,
+    "intern": 9,
+    "match": 3,
     "snprintf": 0,
     "switch": 0,
     "vec": 0,

@@ -168,7 +168,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -445,7 +445,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         else         {
             msg = ct_tool_sh_ct_scratch_fmt("trait '%s' declares no indexed get; 'o[k]' is not available", label);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (nfit == 0)     {
         if (writable)         {
@@ -454,12 +454,12 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         else         {
             msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no subscript: 'get' must take 1 parameter", label);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     actual = ((idx_node >= 0) ? _self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e->slices.types, idx_node, (&zero)) : 0);
     if (((!actual) || (!actual[0])))     {
         msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);
-        return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     ak = ct_frontend_type_type_key_text(actual);
     if ((!ak))     {
@@ -519,11 +519,11 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
             }
             msg = ct_tool_sh_ct_scratch_fmt("trait '%s' has no indexed '%s' matching key type '%s': candidates are %s", label, name, actual, cands);
         }
-        return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (nmatch > 1)     {
         msg = ct_tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, ct_frontend_sym_MethodSig_type_at(&_self->e->sym->traits[ti].m[match], 0));
-        return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (((call_node >= 0) && (call_node < ct_runtime_arena_arena_nnode(_self->e->arena))))     {
         const char * suf = ct_frontend_parse_ct_trait_slot_suffix(ti, match);
@@ -719,7 +719,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
                 actual = "char *";
             }
             msg = ct_tool_sh_ct_scratch_fmt("type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'", label, fname, actual, fname);
-            return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
         }
         m = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_MEMBER);
         if (m < 0)         {
@@ -748,7 +748,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     else     {
         msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no field '%s'", label, fname);
     }
-    return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
 }
 
 const struct frontend_parse_ExprSubscript_vtbl ct_frontend_parse_ct_ExprSubscript_frontend_parse_ExprSubscript_vtable = {
@@ -842,7 +842,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_is_private(stru
     if (((!owner) || (!owner[0])))     {
         return 1;
     }
-    return (strcmp(owner, self->sup->mem->path) != 0);
+    return (strcmp(owner, ct_semantics_mem_path(self->sup->mem)) != 0);
 }
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:208 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ci_collect(struct frontend_parse_Expr * self, const char * bty, const char * name, int * om, int * orow, int * onode, int cap) {
@@ -1150,7 +1150,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_emit_failure(st
     const char * msg;
     const char * cands;
     const char * actual;
-    const char * path = self->sup->mem->path;
+    const char * path = ct_semantics_mem_path(self->sup->mem);
     int zero = 0;
     label = self->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_label_text(self->slices.subscript, bty);
     if ((!label))     {

@@ -22,7 +22,7 @@
 
 import frontend::sym::SymbolsTypeText;
 
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
@@ -326,7 +326,7 @@ static int check_borrow_param(struct Parser *self, int pnode, struct Pos srcpos)
                           (*runtime::arena::arena_node(self->arena, pnode)).text3[0] != 0);
     if (si < 0)
         return tool::diag::ct_sem_error(srcpos,
-                               "'borrow' requires a struct pointer parameter", self->mem->path);
+                               "'borrow' requires a struct pointer parameter", semantics::mem_path(self->mem));
     vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, pnode)).text2);
     if (vi >= 0) {
         frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed = 1;
@@ -441,7 +441,7 @@ static int trait_method_dup(struct Parser *self, int ti, int mi,
             const char *msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' declares duplicate method '%s' with the same parameter types",
                 self->sym->traits[ti].name, mname);
-            return tool::diag::ct_sem_error(srcpos, msg, self->mem->path);
+            return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->mem));
         }
     }
     return 0;
@@ -468,7 +468,7 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
     if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))
         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
             "the 'index' marker goes after the parameter list and before ';'",
-            self->mem->path);
+            semantics::mem_path(self->mem));
     /* D034-6: the write slot must return void (`o[k] = v` is a statement). */
     if (strcmp(m->name, "set") == 0
         && !(m->ret && strcmp(m->ret, "void") == 0)) {
@@ -476,7 +476,7 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
         if (!sig) return self->sup->fail("out of memory");
         msg = tool::sh::ct_scratch_fmt(
             "an indexed 'set' must return void: '%s'", sig);
-        return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), msg, self->mem->path);
+        return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), msg, semantics::mem_path(self->mem));
     }
     /* D034-5: one indexed get / set per key type in a trait. A key type is the
        first parameter's `type_key`; the return type is not part of it. */
@@ -498,7 +498,7 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
             msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 tname, mname, decl);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(mkline, mkcol), msg, self->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(mkline, mkcol), msg, semantics::mem_path(self->mem));
         }
     }
     return 0;
@@ -791,10 +791,10 @@ impl ParseDeclOps for Parser {
         col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         if (!self->unit_is_hdr && !self->unit_is_map)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                "a type alias is only allowed in a .h.ct or .m.ct unit", self->mem->path);
+                "a type alias is only allowed in a .h.ct or .m.ct unit", semantics::mem_path(self->mem));
         if (self->unit_is_map && !is_pub)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                "a type alias in a .m.ct unit must be 'pub'", self->mem->path);
+                "a type alias in a .m.ct unit must be 'pub'", semantics::mem_path(self->mem));
         self->sup->lex_next();                       /* consume `type` */
         if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a name after 'type'");
         name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
@@ -803,7 +803,7 @@ impl ParseDeclOps for Parser {
         self->sup->lex_next();
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")))
             return self->sup->fail("expected '=' in a type alias declaration");
-        if (self->sym->begin_type_alias(name, self->mem->path, line, is_pub,
+        if (self->sym->begin_type_alias(name, semantics::mem_path(self->mem), line, is_pub,
                                         self->cur_unit) != 0)
             return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         self->sup->lex_next();                       /* consume `=` */
@@ -818,7 +818,7 @@ impl ParseDeclOps for Parser {
             self->sym->alias_decl--;
             self->sym->abort_type_alias();
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                "an atomic value cannot be a typedef target", self->mem->path);
+                "an atomic value cannot be a typedef target", semantics::mem_path(self->mem));
         }
         self->sym->alias_decl--;
         if (self->ex->slices.type_parse->saw_trait) {
@@ -1063,26 +1063,26 @@ impl ParseDeclOps for Parser {
             dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "impl"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                    "a .m.ct unit cannot contain an impl", self->mem->path);
+                    "a .m.ct unit cannot contain an impl", semantics::mem_path(self->mem));
             if (frontend::lex::lex_tok(self->lex) == T_ID
                 && (frontend::lex::lex_tok_is(self->lex, "typedef")
                     || frontend::lex::lex_tok_is(self->lex, "struct")
                     || frontend::lex::lex_tok_is(self->lex, "union")
                     || frontend::lex::lex_tok_is(self->lex, "enum")))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a type", self->mem->path);
+                    "a .m.ct unit cannot declare a type", semantics::mem_path(self->mem));
             if (frontend::lex::lex_tok(self->lex) == T_ID
                 && (frontend::lex::lex_tok_is(self->lex, "static")
                     || frontend::lex::lex_tok_is(self->lex, "inline")))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a function", self->mem->path);
+                    "a .m.ct unit cannot declare a function", semantics::mem_path(self->mem));
             if (frontend::lex::lex_tok(self->lex) == T_ID
                 && (frontend::lex::lex_tok_is(self->lex, "extern")
                     || frontend::lex::lex_tok_is(self->lex, "own")
                     || frontend::lex::lex_tok_is(self->lex, "__attribute__")
                     || frontend::lex::lex_tok_is(self->lex, "_Alignas")))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a global variable", self->mem->path);
+                    "a .m.ct unit cannot declare a global variable", semantics::mem_path(self->mem));
             dn = self->parse_func(0, 0, 0);
             /* NO_NODE is a prototype: its row lives in the function table. It
                is negative, so it must be handled before the generic error test. */
@@ -1090,12 +1090,12 @@ impl ParseDeclOps for Parser {
             dk = (dn == NO_NODE) ? -1 : (*runtime::arena::arena_node(self->arena, dn)).kind;
             if (dn == NO_NODE)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a function", self->mem->path);
+                    "a .m.ct unit cannot declare a function", semantics::mem_path(self->mem));
             if (dk == N_FUNC)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                    "a .m.ct unit cannot define a function", self->mem->path);
+                    "a .m.ct unit cannot define a function", semantics::mem_path(self->mem));
             return tool::diag::ct_sem_error(runtime::text::pos_new(dline, dcol),
-                "a .m.ct unit cannot declare a global variable", self->mem->path);
+                "a .m.ct unit cannot declare a global variable", semantics::mem_path(self->mem));
         }
         /* A leading `__attribute__((…))` and a leading `_Alignas(…)` are both
            declaration prefixes: the attribute is held for `parse_func`, the
@@ -1225,16 +1225,16 @@ impl ParseDeclOps for Parser {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                     "'own' in a return type is not supported;"
                     " mark the call site instead: 'own struct <T> *p = factory();'",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
-                "'own' is only allowed inside a function body", self->mem->path);
+                "'own' is only allowed inside a function body", semantics::mem_path(self->mem));
         }
         /* `borrow` at file scope has no exit to hand the pointer back at, and
            passing it through as a type name emits C the C compiler rejects
            (SH-34) */
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "borrow"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
-                "'borrow' is only allowed inside a function body", self->mem->path);
+                "'borrow' is only allowed inside a function body", semantics::mem_path(self->mem));
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "typedef")) {
             n = self->parse_typedef(is_pub);
         } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "type")
@@ -1269,7 +1269,7 @@ impl ParseDeclOps for Parser {
                 n = self->parse_func(1, is_pub, 0);
                 if (n > 0 && (*runtime::arena::arena_node(self->arena, n)).kind != N_FUNC)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
-                        "'inline' can only declare a function", self->mem->path);
+                        "'inline' can only declare a function", semantics::mem_path(self->mem));
                 if (n > 0) (*runtime::arena::arena_node(self->arena, n)).num = 1;
             } else {
                 n = self->parse_func(1, is_pub, 0);
@@ -1285,7 +1285,7 @@ impl ParseDeclOps for Parser {
             n = self->parse_func(in_static, is_pub, 0);
             if (n > 0 && (*runtime::arena::arena_node(self->arena, n)).kind != N_FUNC)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(iline, icol),
-                    "'inline' can only declare a function", self->mem->path);
+                    "'inline' can only declare a function", semantics::mem_path(self->mem));
             if (n > 0) (*runtime::arena::arena_node(self->arena, n)).num = 1;
         } else if (frontend::lex::lex_tok(self->lex) == T_ID
                    && (frontend::lex::lex_tok_is(self->lex, "_Static_assert")
@@ -1298,7 +1298,7 @@ impl ParseDeclOps for Parser {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a strict C boundary forbids direct C declarations;"
                     " use <base>.shim.h or a .m.ct mapping",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             /* A declaration only, for a symbol the C library owns. Both forms
                are accepted: `extern int flag;` (a variable) and
                `extern int fn(int);` (a prototype); neither defines anything.
@@ -1317,12 +1317,12 @@ impl ParseDeclOps for Parser {
                 return -1;
             } else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_FUNC) {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
-                    "an extern declaration cannot define a function", self->mem->path);
+                    "an extern declaration cannot define a function", semantics::mem_path(self->mem));
             } else {
                 (*runtime::arena::arena_node(self->arena, n)).aux = 2;
                 if ((*runtime::arena::arena_node(self->arena, n)).a >= 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(eline, ecol),
-                        "an extern declaration cannot have an initialiser", self->mem->path);
+                        "an extern declaration cannot have an initialiser", semantics::mem_path(self->mem));
             }
         } else {
             n = self->parse_func(0, is_pub, 0);
@@ -1454,7 +1454,7 @@ static int check_generic_bounds(struct Parser *self)
                      "type argument '%s' cannot satisfy trait '%s' (not a struct)",
                      self->sym->ginsts[i].targ, frontend::sym::sym_fn_at(self->sym, f)->bound);
             tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col),
-                                     msg, self->mem->path);
+                                     msg, semantics::mem_path(self->mem));
             continue;
         }
         ok = impl_declares(self, si, frontend::sym::sym_fn_at(self->sym, f)->bound);
@@ -1466,7 +1466,7 @@ static int check_generic_bounds(struct Parser *self)
                      "type argument '%s' does not implement trait '%s'",
                      frontend::sym::sym_adt_struct_at(self->sym, si)->name, frontend::sym::sym_fn_at(self->sym, f)->bound);
             tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col),
-                                     msg, self->mem->path);
+                                     msg, semantics::mem_path(self->mem));
         }
     }
     return tool::diag::ct_diag_nsem() > base ? -1 : 0;
@@ -1499,7 +1499,7 @@ static int check_struct_bounds(struct Parser *self)
             if (frontend::sym::sym_adt_find_trait(self->sym, tp[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                          tp[ti].bound[k]);
-                tool::diag::ct_sem_error(runtime::text::pos_new(ins[i].line, ins[i].col), msg, self->mem->path);
+                tool::diag::ct_sem_error(runtime::text::pos_new(ins[i].line, ins[i].col), msg, semantics::mem_path(self->mem));
                 continue;
             }
             tbase = struct_name_text(arg);
@@ -1525,7 +1525,7 @@ static int check_struct_bounds(struct Parser *self)
                 snprintf(msg, sizeof msg,
                          "instance argument '%s' does not satisfy the bound '%s'",
                          arg, tp[ti].bound[k]);
-                tool::diag::ct_sem_error(runtime::text::pos_new(ins[i].line, ins[i].col), msg, self->mem->path);
+                tool::diag::ct_sem_error(runtime::text::pos_new(ins[i].line, ins[i].col), msg, semantics::mem_path(self->mem));
             }
         }
     }
@@ -1554,7 +1554,7 @@ static int check_trait_bounds(struct Parser *self)
             if (frontend::sym::sym_adt_find_trait(self->sym, self->sym->traits[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                          self->sym->traits[ti].bound[k]);
-                tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->traits[i].line, 1), msg, self->mem->path);
+                tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->traits[i].line, 1), msg, semantics::mem_path(self->mem));
                 continue;
             }
             tbase = struct_name_text(arg);
@@ -1573,7 +1573,7 @@ static int check_trait_bounds(struct Parser *self)
                          "'%s' does not satisfy the bound '%s' of '%s'",
                          tbase, self->sym->traits[ti].bound[k],
                          self->sym->traits[ti].name);
-                tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->traits[i].line, 1), msg, self->mem->path);
+                tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->traits[i].line, 1), msg, semantics::mem_path(self->mem));
             }
         }
     }
@@ -1704,7 +1704,7 @@ static int tmpl_raw_scan(struct Parser *self, int n)
             if (tmpl_raw_receiver(raw, k)) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(qline, qcol),
                     "a template print is a statement and does not produce a value",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
                 errs++;
             }
             if (sp) {
@@ -1784,7 +1784,7 @@ static int tmpl_raw_scan(struct Parser *self, int n)
                 if (ok && tmpl_raw_receiver(raw, k)) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(ql, qc),
                         "a template print is a statement and does not produce a value",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                     errs++;
                 }
                 if (sp > 0) {
@@ -1830,7 +1830,7 @@ static int check_tmpl_value_positions(struct Parser *self)
             && ((*runtime::arena::arena_node(self->arena, i)).sflags & 16) == 0) {
             tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, i)).line, (int)(*runtime::arena::arena_node(self->arena, i)).num),
                 "a template print is a statement and does not produce a value",
-                self->mem->path);
+                semantics::mem_path(self->mem));
             errs++;
         } else if (k == N_RAW) {
             errs += tmpl_raw_scan(self, i);
@@ -2105,7 +2105,7 @@ impl ParseOps for Parser {
                 if (frontend::lex::lex_toktrunc(self->lex))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                         "preprocessor line exceeds 65536 bytes; split it or move it to a header",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 /* SH-124: the include set is the evidence a cast can name a
                    standard header typedef (`(time_t)`, `(clock_t)`). It used to
                    be recorded for `.m.ct` signatures only; a cast is judged in
@@ -2115,7 +2115,7 @@ impl ParseOps for Parser {
                 if (self->c_strict && !self->unit_is_map
                     && pp_is(frontend::lex::lex_tok_cstr(self->lex), "#ct-raw"))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
-                        "a strict C boundary forbids #ct-raw", self->mem->path);
+                        "a strict C boundary forbids #ct-raw", semantics::mem_path(self->mem));
                 if (self->c_strict && !self->unit_is_map
                     && frontend::lex::lex_tok_prefix(self->lex, "#define")) {
                     /* A function-like macro (`#define F(x) ...`) can drag
@@ -2130,7 +2130,7 @@ impl ParseOps for Parser {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                             "a strict C boundary forbids function-like '#define';"
                             " use an object-like macro or <base>.shim.h",
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 }
                 if (self->c_strict && !self->unit_is_map
                     && frontend::lex::lex_tok_prefix(self->lex, "#include")) {
@@ -2144,7 +2144,7 @@ impl ParseOps for Parser {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                             "a strict C boundary forbids '#include';"
                             " use .m.ct or <base>.shim.h",
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 }
                 if (self->unit_is_map
                     && frontend::lex::lex_tok_prefix(self->lex, "#define")) {
@@ -2159,7 +2159,7 @@ impl ParseOps for Parser {
                     if (d < dend && *d == '(')
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                             "a strict .m.ct allows #include and object-like macros only",
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 }
                 if (self->unit_is_map
                     && !(frontend::lex::lex_tok_prefix(self->lex, "#include")
@@ -2167,7 +2167,7 @@ impl ParseOps for Parser {
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
                         "a .m.ct unit allows only #include and #define in its prologue;"
                         " put the C implementation in <base>.shim.h",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 if (pp_is(frontend::lex::lex_tok_cstr(self->lex), "#ct-raw")) {
                     n = raw_text_node(self);
                     if (n < 0) return -1;
@@ -2216,7 +2216,7 @@ impl ParseOps for Parser {
                 while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
                 if (*p == '{')
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                        "defer is only allowed inside a function", self->mem->path);
+                        "defer is only allowed inside a function", semantics::mem_path(self->mem));
             }
             n = self->top_decl(0);
             if (n == NO_NODE) continue;
@@ -2261,7 +2261,7 @@ impl ParseOps for Parser {
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "errdefer")
             && self->st->slices.defer->errdefer_ahead())
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), 1),
-                "errdefer is not allowed here", self->mem->path);
+                "errdefer is not allowed here", semantics::mem_path(self->mem));
         func_line = frontend::lex::lex_tokline(self->lex);
         func_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         self->ex->slices.type_parse->saw_atomic = 0;
@@ -2337,7 +2337,7 @@ impl ParseOps for Parser {
                     return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                         tool::sh::ct_scratch_fmt(
                             "unknown trait '%s' in a generic bound", raw),
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 /* L28-3: a `.m.ct` static trait has no vtable slot, and the two
                    built-in traits have no vtable at all; a bound would emit a
                    symbol nobody defines. */
@@ -2346,10 +2346,10 @@ impl ParseOps for Parser {
                     return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                         tool::sh::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                        "only one trait bound is supported", self->mem->path);
+                        "only one trait bound is supported", semantics::mem_path(self->mem));
                 /* Phase 35 S4 (D35-4): `T: Iter<int>` names an instance. The
                    bound is stored under its encoded name, so the dispatch in a
                    bounded body finds the very row the impl filled. */
@@ -2391,7 +2391,7 @@ impl ParseOps for Parser {
             if (ret_slice)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
                     "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             /* The name was checked once when it was read (SEC-22), before the
                function/global branch; nothing to repeat here. */
             /* A namespaced global is emitted under a prefixed C name, the same
@@ -2460,7 +2460,7 @@ impl ParseOps for Parser {
                 if (strchr((*runtime::arena::arena_node(self->arena, g)).text3, '$'))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(dim_line, dim_col),
                                                     "'$' cannot be used in an array dimension",
-                                                    self->mem->path);
+                                                    semantics::mem_path(self->mem));
             }
             attr = -1;
             ar = self->sup->attr_pool(&attr);
@@ -2493,7 +2493,7 @@ impl ParseOps for Parser {
                         if (self->sup->raw_method_call(raw))
                             return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                                 "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
-                                self->mem->path);
+                                semantics::mem_path(self->mem));
                         if (self->ex->slices.types->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
                             return -1;
                         /* REV F10: the `{` source column for the template scan. */
@@ -2552,7 +2552,7 @@ impl ParseOps for Parser {
         }
         if (self->ex->slices.type_parse->saw_atomic)
             return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
-                "an atomic value cannot be a return type", self->mem->path);
+                "an atomic value cannot be a return type", semantics::mem_path(self->mem));
         /* D-029: the functor sugar is a function-pointer type, and a C
            function cannot return one. The spelling `(A,B) => R ret` used as a
            return type would otherwise emit `R (*)(A, B) f(...)`, which is not
@@ -2560,7 +2560,7 @@ impl ParseOps for Parser {
         if (strstr(ret, "(*)"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(func_line, func_col),
                 "a function cannot return a function pointer; use a struct field or an 'out' parameter",
-                self->mem->path);
+                semantics::mem_path(self->mem));
         if (self->sup->push_scope() != 0) return -1;
         /* Parameter types written bare `T` must read as the type parameter,
            even when a struct/union/enum with that tag exists (SH-63). */
@@ -2758,7 +2758,7 @@ impl ParseOps for Parser {
                 snprintf(msg, sizeof msg,
                          "out parameter '%s' is not assigned on every path",
                          self->out_names[i]);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1), msg, semantics::mem_path(self->mem));
             }
         return 0;
     }
@@ -3317,7 +3317,7 @@ impl ParseOps for Parser {
                 if (self->sup->slice_brackets_ahead(&sl, &sc))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(sl, sc),
                         "a slice 'T[]' cannot be a struct field; it is a non-owning view",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 /* PH-81 S1a: a borrowed `Str` / `U16Str` is a view, so a field
                    would outlive the bytes it borrows; this is the struct
                    declaration layer `Box<Bad>` relies on. */
@@ -3326,7 +3326,7 @@ impl ParseOps for Parser {
                 if (strcmp(fb, "Str") == 0 || strcmp(fb, "U16Str") == 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
             }
         }
         /* the first declarator's stars are part of `typebuf`; later ones bring
@@ -3511,7 +3511,7 @@ impl ParseOps for Parser {
                 char msg[MAX_TEXT * 2];
                 snprintf(msg, sizeof msg,
                          "'%s' is a built-in type and cannot be redeclared", name);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(struct_line, 1), msg, self->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(struct_line, 1), msg, semantics::mem_path(self->mem));
             }
             if (self->sup->add_type(qname, is_union ? 6 : 1) != 0) return -1;
             if (self->sup->add_struct(qname) < 0) return -1;
@@ -3557,11 +3557,11 @@ impl ParseOps for Parser {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                             tool::sh::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             "a struct type parameter cannot carry more than one bound",
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                     snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
                 }
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
@@ -3590,7 +3590,7 @@ impl ParseOps for Parser {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate %s '%s'",
                                              is_union ? "union" : "struct", name),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
         }
         /* the body's `{` is where L2 reports an unresolved `use` trait */
         brace_line = frontend::lex::lex_tokline(self->lex);
@@ -3636,7 +3636,7 @@ impl ParseOps for Parser {
                                 tool::sh::ct_scratch_fmt(
                                     "struct '%s' uses undefined trait '%s'",
                                     name, frontend::sym::sym_adt_struct_at(self->sym, si3)->use[ui3]),
-                                self->mem->path);
+                                semantics::mem_path(self->mem));
                     }
                 }
             }
@@ -3664,7 +3664,7 @@ impl ParseOps for Parser {
 
             di = frontend::sym::sym_adt_find_struct(self->sym, qname);
             ti4 = frontend::sym::ct_tmpl_add(name, qname, nt, tparam, bound,
-                              self->decl_pub, self->cur_unit, self->mem->path,
+                              self->decl_pub, self->cur_unit, semantics::mem_path(self->mem),
                               struct_line);
             if (ti4 < 0) return self->sup->fail("out of memory");
             tps = frontend::sym::ct_tmpls(&tn4);
@@ -3765,11 +3765,11 @@ impl ParseOps for Parser {
             if (ti >= 0 && self->sym->types[ti].kind == 5)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate enum '%s'", name),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             if (ti >= 0 && self->sym->types[ti].kind == 7)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate ADT '%s'", name),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             self->sup->lex_next();
         } else if (tag_required) {
             return self->sup->fail("expected an enum name");
@@ -3808,7 +3808,7 @@ impl ParseOps for Parser {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             tool::sh::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                     snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
                 }
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
@@ -3853,10 +3853,10 @@ impl ParseOps for Parser {
                     tool::sh::ct_scratch_fmt(
                         "generic ADT '%s' conflicts with an existing generic type of the same name",
                         name),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             early_ti = frontend::sym::ct_tmpl_add(name, qname, nt, tparam, bound,
                                                   is_pub, self->cur_unit,
-                                                  self->mem->path, tline);
+                                                  semantics::mem_path(self->mem), tline);
             if (early_ti < 0) return self->sup->fail("out of memory");
             tps_e = frontend::sym::ct_tmpls(&tn_e);
             if (!tps_e) return self->sup->fail("out of memory");
@@ -3904,10 +3904,10 @@ impl ParseOps for Parser {
                     self->sup->lex_next();
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "["))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(fline, fcol),
-                            "an ADT payload field cannot be an array", self->mem->path);
+                            "an ADT payload field cannot be an array", semantics::mem_path(self->mem));
                     if (strcmp(ftype, "void") == 0)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(fline, fcol),
-                            "an ADT payload field cannot have type 'void'", self->mem->path);
+                            "an ADT payload field cannot have type 'void'", semantics::mem_path(self->mem));
                     fld = self->sup->new_node(N_ADTFIELD);
                     if (fld < 0) return -1;
                     (*runtime::arena::arena_node(self->arena, fld)).text = ftype;
@@ -3924,7 +3924,7 @@ impl ParseOps for Parser {
                    value would be a C-enum form, so it is refused where written */
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "="))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                        "an ADT variant cannot carry an explicit value", self->mem->path);
+                        "an ADT variant cannot carry an explicit value", semantics::mem_path(self->mem));
             } else if (self->sup->accept("=")) {
                 int vline, vcol;
                 vline = frontend::lex::lex_tokline(self->lex);
@@ -3933,7 +3933,7 @@ impl ParseOps for Parser {
                 if (e < 0) return -1;
                 if (!self->ex->slices.static_type->const_ok(e))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol),
-                        "an enum value must be an integer constant", self->mem->path);
+                        "an enum value must be an integer constant", semantics::mem_path(self->mem));
                 (*runtime::arena::arena_node(self->arena, tn)).a = e;
                 (*runtime::arena::arena_node(self->arena, tn)).d = vline;
                 (*runtime::arena::arena_node(self->arena, tn)).c = vcol;
@@ -3964,12 +3964,12 @@ impl ParseOps for Parser {
         is_adt = has_payload;
         if (is_adt && !name[0])
             return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
-                "an ADT needs a tag name (write `enum Shape { ... }`)", self->mem->path);
+                "an ADT needs a tag name (write `enum Shape { ... }`)", semantics::mem_path(self->mem));
         /* Phase 34 (L34-3): a generic C enum still has no monomorphisation
            axis; only a payload-bearing declaration is an ADT template. */
         if (templ && !is_adt)
             return tool::diag::ct_sem_error(runtime::text::pos_new(ltline, ltcol),
-                "generic enums are not supported", self->mem->path);
+                "generic enums are not supported", semantics::mem_path(self->mem));
         s = self->sup->new_node(N_ENUM);
         if (s < 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(name);
@@ -3989,19 +3989,19 @@ impl ParseOps for Parser {
         if (is_adt) {
             if (has_value)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(first_val_line, first_val_col),
-                    "an ADT variant cannot carry an explicit value", self->mem->path);
+                    "an ADT variant cannot carry an explicit value", semantics::mem_path(self->mem));
             if (!all_payload)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(first_nopay_line, first_nopay_col),
-                    "every variant of an ADT must carry a payload list", self->mem->path);
+                    "every variant of an ADT must carry a payload list", semantics::mem_path(self->mem));
             adt = frontend::sym::ct_adt_add(name, qname, is_pub, self->cur_unit,
-                                            self->mem->path, tline);
+                                            semantics::mem_path(self->mem), tline);
             if (adt == -2)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                     tool::sh::ct_scratch_fmt("duplicate ADT '%s'", name),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             if (adt < 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
-                    "too many ADT types in this build (limit 65536)", self->mem->path);
+                    "too many ADT types in this build (limit 65536)", semantics::mem_path(self->mem));
             (*runtime::arena::arena_node(self->arena, s)).aux = 2;          /* ADT */
             (*runtime::arena::arena_node(self->arena, s)).num = adt + 1;    /* registry row + 1 */
             for (tn = mem_first; tn >= 0; tn = (*runtime::arena::arena_node(self->arena, tn)).next) {
@@ -4014,7 +4014,7 @@ impl ParseOps for Parser {
                     return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, tn)).line, (*runtime::arena::arena_node(self->arena, tn)).num),
                         tool::sh::ct_scratch_fmt(
                             "too many variants for ADT '%s' (limit 65536)", name),
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 adts = frontend::sym::ct_adts(&nadts);
                 for (fld = (*runtime::arena::arena_node(self->arena, tn)).a; fld >= 0;
                      fld = (*runtime::arena::arena_node(self->arena, fld)).next) {
@@ -4025,14 +4025,14 @@ impl ParseOps for Parser {
                                 tool::sh::ct_scratch_fmt(
                                     "duplicate payload field '%s'",
                                     (*runtime::arena::arena_node(self->arena, fld)).text2),
-                                self->mem->path);
+                                semantics::mem_path(self->mem));
                     if (frontend::sym::ct_adt_add_field(adt, v, (*runtime::arena::arena_node(self->arena, fld)).text2,
                             (*runtime::arena::arena_node(self->arena, fld)).text) < 0)
                         return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, fld)).line, (*runtime::arena::arena_node(self->arena, fld)).num),
                             tool::sh::ct_scratch_fmt(
                                 "too many payload fields for '%s.%s' (limit 65536)",
                                 name, (*runtime::arena::arena_node(self->arena, tn)).text),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                     /* LANG-29 S2 / B3 (D-021 §3): an ADT payload is copied by
                        value and its owning leaves are retain/released, so a
                        bare `Str` view has no owner to keep alive. Store a
@@ -4044,7 +4044,7 @@ impl ParseOps for Parser {
                                  "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
                                  self->sup->str_handle_kind((*runtime::arena::arena_node(self->arena, fld)).text) == 4
                                      ? "U16Str" : "Str");
-                        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, fld)).line, (*runtime::arena::arena_node(self->arena, fld)).num), msg, self->mem->path);
+                        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, fld)).line, (*runtime::arena::arena_node(self->arena, fld)).num), msg, semantics::mem_path(self->mem));
                     }
                 }
             }
@@ -4080,12 +4080,12 @@ impl ParseOps for Parser {
                             tool::sh::ct_scratch_fmt(
                                 "generic ADT '%s' conflicts with an existing generic type of the same name",
                                 name),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 }
                 if (early_ti < 0) {
                     ti5 = frontend::sym::ct_tmpl_add(name, qname, nt, tparam, bound,
                                                      is_pub, self->cur_unit,
-                                                     self->mem->path, tline);
+                                                     semantics::mem_path(self->mem), tline);
                     if (ti5 < 0) return self->sup->fail("out of memory");
                 } else {
                     ti5 = early_ti;
@@ -4312,7 +4312,7 @@ impl ParseOps for Parser {
         if (self->ex->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
         if (self->ex->slices.type_parse->saw_atomic)
             return tool::diag::ct_sem_error(runtime::text::pos_new(td_line, 1),
-                "an atomic value cannot be a typedef target", self->mem->path);
+                "an atomic value cannot be a typedef target", semantics::mem_path(self->mem));
         if (self->ex->slices.type_parse->fnptr_state) {
             /* `typedef int (*BinOp)(int, int);`: the alias came with the type */
             name = self->ex->slices.type_parse->fnptr_name;
@@ -4366,7 +4366,7 @@ impl ParseOps for Parser {
             uti = frontend::sym::sym_adt_find_trait(self->sym, tname);
             if (uti >= 0 && self->sym->traits[uti].is_static)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                    "a static trait cannot be adopted", self->mem->path);
+                    "a static trait cannot be adopted", semantics::mem_path(self->mem));
             self->sup->lex_next();
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                 char *tnbuf = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
@@ -4427,7 +4427,7 @@ impl ParseOps for Parser {
         trait_line = frontend::lex::lex_tokline(self->lex);
         if (self->unit_is_map && !is_pub)
             return tool::diag::ct_sem_error(runtime::text::pos_new(trait_line, 1),
-                "a trait in a .m.ct unit must be 'pub'", self->mem->path);
+                "a trait in a .m.ct unit must be 'pub'", semantics::mem_path(self->mem));
         self->sup->lex_next();
         if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a trait name");
         name = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
@@ -4449,7 +4449,7 @@ impl ParseOps for Parser {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(trait_line, 1),
                     tool::sh::ct_scratch_fmt(
                         "'%s' is a reserved built-in trait and cannot be defined", name),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             }
         }
         save_ntraits = self->sym->ntraits;
@@ -4482,7 +4482,7 @@ impl ParseOps for Parser {
                             tool::sh::ct_scratch_fmt(
                                 "duplicate type parameter '%.*s'",
                                 frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 }
                 frontend::lex::lex_tok_copy(self->lex, tparam[ntp], MAX_TEXT);
                 tbound[ntp][0] = 0;
@@ -4498,7 +4498,7 @@ impl ParseOps for Parser {
                     self->sup->lex_next();
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                            "a type parameter supports one trait bound", self->mem->path);
+                            "a type parameter supports one trait bound", semantics::mem_path(self->mem));
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
                         if (parse_trait_inst_args(self, tbound[ntp], MAX_TEXT) < 0)
                             return -1;
@@ -4518,13 +4518,13 @@ impl ParseOps for Parser {
         if (frontend::sym::sym_adt_find_trait(self->sym, qname) >= 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                 tool::sh::ct_scratch_fmt("duplicate trait '%s'", name),
-                self->mem->path);
+                semantics::mem_path(self->mem));
         ti = self->sup->add_trait(qname);
         if (ti < 0) return -1;
         self->sym->traits[ti].is_pub = is_pub;
         self->sym->traits[ti].is_static = self->unit_is_map;
         self->sym->traits[ti].line = trait_line;
-        self->sym->traits[ti].path = runtime::text::ct_intern(self->mem->path);
+        self->sym->traits[ti].path = runtime::text::ct_intern(semantics::mem_path(self->mem));
         if (!self->sym->traits[ti].path) return self->sup->fail("out of memory");
         {
             const char *nsbuf;
@@ -4566,7 +4566,7 @@ impl ParseOps for Parser {
                 && frontend::lex::lex_tok_is(self->lex, "mut"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(mline, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "receiver mutability is written after the parameter list: 'int f() mut;'",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             /* D-034 D2 / D7: `index` is the postfix marker, never a prefix.
                Read the same position rule as `mut`: refuse the prefix spelling
                (and a marker left after a `;`) at the token, before the return
@@ -4577,7 +4577,7 @@ impl ParseOps for Parser {
                 && frontend::lex::lex_tok_is(self->lex, "index"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(mline, frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker goes after the parameter list and before ';'",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             /* SH-60 / D-60-2: a `.m.ct` signature is the one place where an
                unknown bare type name is an error instead of an opaque C
                spelling -- the recipe cannot verify it and there is no C
@@ -4634,7 +4634,7 @@ impl ParseOps for Parser {
                         if (!self->unit_is_map)
                             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                 "receiver mutability is only valid on a .m.ct trait method",
-                                self->mem->path);
+                                semantics::mem_path(self->mem));
                         self->sym->traits[ti].m[mi].is_mut = 1;
                         self->sup->lex_next();
                     }
@@ -4646,10 +4646,10 @@ impl ParseOps for Parser {
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                         if (self->unit_is_map)
                             return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
-                                "a .m.ct trait cannot carry a default body", self->mem->path);
+                                "a .m.ct trait cannot carry a default body", semantics::mem_path(self->mem));
                         if (ntp > 0)
                             return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
-                                "a generic trait cannot carry a default method body", self->mem->path);
+                                "a generic trait cannot carry a default method body", semantics::mem_path(self->mem));
                         if (parse_trait_body(self, ti, mi, ret) != 0) return -1;
                     } else if (self->sup->expect(";") != 0) {
                         return -1;
@@ -4763,7 +4763,7 @@ impl ParseOps for Parser {
                 if (!self->unit_is_map)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "receiver mutability is only valid on a .m.ct trait method",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 self->sym->traits[ti].m[mi].is_mut = 1;
                 self->sup->lex_next();
             }
@@ -4776,13 +4776,13 @@ impl ParseOps for Parser {
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
                 if (self->unit_is_map)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
-                        "a .m.ct trait cannot carry a default body", self->mem->path);
+                        "a .m.ct trait cannot carry a default body", semantics::mem_path(self->mem));
                 /* L35-3: a default body is expanded once per adopting struct,
                    so its `T` would need per-impl monomorphisation -- out of
                    scope for a parameterised trait. */
                 if (ntp > 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
-                        "a generic trait cannot carry a default method body", self->mem->path);
+                        "a generic trait cannot carry a default method body", semantics::mem_path(self->mem));
                 if (parse_trait_body(self, ti, mi, ret) != 0) return -1;
             } else if (self->sup->expect(";") != 0) {
                 return -1;
@@ -4819,7 +4819,7 @@ impl ParseOps for Parser {
             return tool::diag::ct_sem_error(runtime::text::pos_new(trait_line, 1),
                 tool::sh::ct_scratch_fmt(
                     "trait '%s' has no non-default method to break the cycle", name),
-                self->mem->path);
+                semantics::mem_path(self->mem));
         /* LANG-23: the built-in declaration is visible in lib/core but creates
            no dispatch row and no type entry. */
         if (discard) {
@@ -4853,7 +4853,7 @@ impl ParseOps for Parser {
         if (is_pub)
             return tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1),
                 "a pub impl block is not supported; mark methods",
-                self->mem->path);
+                semantics::mem_path(self->mem));
         self->sup->lex_next();
         /* Phase 29: `impl<T> Name<Args> [use Trait] { … }` writes against a
            template, so it has no struct row of its own. A `<` after a generic
@@ -4916,7 +4916,7 @@ impl ParseOps for Parser {
            never implemented. */
         if (ti >= 0 && self->sym->traits[ti].is_static) {
             if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1),
-                    "a static trait cannot be implemented", self->mem->path) != 0) return -1;
+                    "a static trait cannot be implemented", semantics::mem_path(self->mem)) != 0) return -1;
             if (self->sup->skip_body() != 0) return -1;
             return NO_NODE;
         }
@@ -4942,7 +4942,7 @@ impl ParseOps for Parser {
             const char *msg = runtime::text::ct_internf(
                 "impl for undefined struct '%s'", sname);
             if (!msg) return self->sup->fail("out of memory");
-            if (tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1), msg, self->mem->path) != 0)
+            if (tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1), msg, semantics::mem_path(self->mem)) != 0)
                 return -1;
             if (self->sup->skip_body() != 0) return -1;
             return NO_NODE;
@@ -4964,7 +4964,7 @@ impl ParseOps for Parser {
                          "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
                          tname, sname, (*runtime::arena::arena_node(self->arena, dup_i)).text3, (*runtime::arena::arena_node(self->arena, dup_i)).line);
                 if (!dmsg) return self->sup->fail("out of memory");
-                if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1), dmsg, self->mem->path) != 0) return -1;
+                if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1), dmsg, semantics::mem_path(self->mem)) != 0) return -1;
                 if (self->sup->skip_body() != 0) return -1;
                 return NO_NODE;
             }
@@ -4986,7 +4986,7 @@ impl ParseOps for Parser {
         (*runtime::arena::arena_node(self->arena, node)).text2 = rtrait;
         (*runtime::arena::arena_node(self->arena, node)).aux = si;
         (*runtime::arena::arena_node(self->arena, node)).text = stype;
-        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
+        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(semantics::mem_path(self->mem));
         if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         tail = -1;
         while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
@@ -4997,10 +4997,10 @@ impl ParseOps for Parser {
                vtable (docs/language-spec.md L29-3 promises a hard error). */
             if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "pub"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                    "a trait impl method cannot be pub", self->mem->path);
+                    "a trait impl method cannot be pub", semantics::mem_path(self->mem));
             if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                    "a static method cannot implement a trait", self->mem->path);
+                    "a static method cannot implement a trait", semantics::mem_path(self->mem));
             /* D-034 D2 / D3: the `index` marker belongs to the trait
                declaration. An impl writes the same signature without it; both
                the prefix attempt and the postfix one are this one hard error,
@@ -5008,7 +5008,7 @@ impl ParseOps for Parser {
             if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
             if (self->ex->slices.type_parse->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
@@ -5038,7 +5038,7 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             }
             /* D-035 D3.1: a dynamic trait method may carry `...`; the vtable
                slot grows the same tail. `meth_variadic` is the impl's own
@@ -5079,7 +5079,7 @@ impl ParseOps for Parser {
                     tool::sh::ct_scratch_fmt(
                         "'%s' is variadic in the trait but not in the impl (or the reverse)",
                         mname),
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             }
             if (ti >= 0 && tm_i < self->sym->traits[ti].nm) {
                 const char *wmsg;
@@ -5088,7 +5088,7 @@ impl ParseOps for Parser {
                              "return type '%s' does not match the trait's '%s'",
                              ret, self->sym->traits[ti].m[tm_i].ret);
                     if (!wmsg) return self->sup->fail("out of memory");
-                    if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, self->mem->path) != 0) {
+                    if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0) {
                         self->sup->pop_scope();
                         return -1;
                     }
@@ -5097,7 +5097,7 @@ impl ParseOps for Parser {
                              "takes %d parameter(s), the trait declares %d",
                              nimpl, self->sym->traits[ti].m[tm_i].nparams);
                     if (!wmsg) return self->sup->fail("out of memory");
-                    if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, self->mem->path) != 0) {
+                    if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0) {
                         self->sup->pop_scope();
                         return -1;
                     }
@@ -5118,7 +5118,7 @@ impl ParseOps for Parser {
                                      pk + 1, (*runtime::arena::arena_node(self->arena, k2)).text, ft);
                             if (!wmsg) return self->sup->fail("out of memory");
                             if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct,
-                                                        wmsg, self->mem->path) != 0) {
+                                                        wmsg, semantics::mem_path(self->mem)) != 0) {
                                 self->sup->pop_scope();
                                 return -1;
                             }
@@ -5146,7 +5146,7 @@ impl ParseOps for Parser {
                                      "parameter %d ref/out annotation does not match the trait's",
                                      pk2 + 1);
                             return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol), amsg,
-                                                            self->mem->path);
+                                                            semantics::mem_path(self->mem));
                         }
                     }
                 }
@@ -5241,7 +5241,7 @@ impl ParseOps for Parser {
                         tool::sh::ct_scratch_fmt(
                             "trait method '%s' is not implemented for struct '%s'",
                             self->sym->traits[ti].m[tm_i].name, sname),
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
                 }
             }
         }
@@ -5308,7 +5308,7 @@ impl ParseOps for Parser {
         (*runtime::arena::arena_node(self->arena, node)).text2 = runtime::text::ct_intern("");   /* inherent: no trait */
         if (!(*runtime::arena::arena_node(self->arena, node)).text2) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, node)).aux = si;
-        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
+        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(semantics::mem_path(self->mem));
         if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         tail = -1;
         while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
@@ -5338,7 +5338,7 @@ impl ParseOps for Parser {
                     adt >= 0
                         ? "a pub method needs a pub ADT in a .h.ct unit"
                         : "a pub method needs a pub struct in a .h.ct unit",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
             if (self->ex->slices.type_parse->fnptr_state)
                 return self->sup->fail("an impl method cannot return a function pointer");
@@ -5498,7 +5498,7 @@ impl ParseOps for Parser {
                     if (!braw) return self->sup->fail("out of memory");
                     return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc), tool::sh::ct_scratch_fmt(
                         "impl type parameter '%s' cannot repeat the bound '%s'",
-                        tn[nt - 1], braw), self->mem->path);
+                        tn[nt - 1], braw), semantics::mem_path(self->mem));
                 }
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
                     self->sup->lex_next();
@@ -5553,7 +5553,7 @@ impl ParseOps for Parser {
                         return -1;
                     if (deep)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(l4line, l4col),
-                            "impl pattern nesting exceeds 4 levels", self->mem->path);
+                            "impl pattern nesting exceeds 4 levels", semantics::mem_path(self->mem));
                     if (!badp) {
                         /* L33-5: a pointer suffix on a type parameter (`T *`)
                            has no concrete spelling to bind; a concrete pointer
@@ -5587,7 +5587,7 @@ impl ParseOps for Parser {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol),
                             tool::sh::ct_scratch_fmt("unsupported impl pattern '%s'",
                                                      pat[nargs]),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 }
                 nargs++;
                 if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
@@ -5645,7 +5645,7 @@ impl ParseOps for Parser {
                 if (na != nt) bad = 1;
                 if (bad)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(line, 1),
-                        "unsupported generic trait implementation shape", self->mem->path);
+                        "unsupported generic trait implementation shape", semantics::mem_path(self->mem));
                 if (tool::sh::ct_text_init(&full, &fcap, 64) != 0)
                     return self->sup->fail("out of memory");
                 if (tool::sh::ct_text_cat(&full, &fcap, ruse) != 0
@@ -5672,7 +5672,7 @@ impl ParseOps for Parser {
         if (!(*runtime::arena::arena_node(self->arena, node)).text) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, node)).text2 = runtime::text::ct_intern(use);
         if (!(*runtime::arena::arena_node(self->arena, node)).text2) return self->sup->fail("out of memory");
-        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(self->mem->path);
+        (*runtime::arena::arena_node(self->arena, node)).text3 = runtime::text::ct_intern(semantics::mem_path(self->mem));
         if (!(*runtime::arena::arena_node(self->arena, node)).text3) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, node)).aux = -1;   /* no struct row: this is a template */
         (*runtime::arena::arena_node(self->arena, node)).num = frontend::sym::ct_impl_add(tmpl, nt, tn,
@@ -5772,7 +5772,7 @@ impl ParseOps for Parser {
                 self->sup->lex_next();
                 if (use[0])
                     return tool::diag::ct_sem_error(runtime::text::pos_new(mline, 1),
-                        "a trait impl method cannot be pub", self->mem->path);
+                        "a trait impl method cannot be pub", semantics::mem_path(self->mem));
             }
             if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
                 if (use[0])
@@ -5793,7 +5793,7 @@ impl ParseOps for Parser {
             if (use[0] && frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             if (is_pub) {
                 int tsi = frontend::sym::sym_adt_find_struct(self->sym, tmpl);
                 int tpub = 0;
@@ -5821,7 +5821,7 @@ impl ParseOps for Parser {
                         is_adt_t
                             ? "a pub method needs a pub ADT in a .h.ct unit"
                             : "a pub method needs a pub struct in a .h.ct unit",
-                        self->mem->path);
+                        semantics::mem_path(self->mem));
             }
             if (self->ex->slices.type_parse->parse_type_text(&ret) != 0) return -1;
             if (self->ex->slices.type_parse->fnptr_state)
@@ -5851,7 +5851,7 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "the 'index' marker belongs to the trait declaration, not the impl",
-                    self->mem->path);
+                    semantics::mem_path(self->mem));
             }
             /* D-035 D3.1: an instantiated inherent method may be variadic; the
                instance copies the flag through the method node below. */
@@ -5983,7 +5983,7 @@ impl ParseOps for Parser {
                             tool::sh::ct_scratch_fmt(
                                 "field '%s' is released more than once in drop()",
                                 field),
-                            self->mem->path);
+                            semantics::mem_path(self->mem));
                 if (*nseen < 32) {
                     snprintf(seen + (*nseen) * MAX_TEXT, MAX_TEXT, "%s", field);
                     (*nseen)++;

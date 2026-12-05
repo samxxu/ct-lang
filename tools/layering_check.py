@@ -43,6 +43,10 @@ BACKEND_DIR = "backend"
 # (`ExprTry`, `ExprTypeText`), so 26 is the new ceiling and stays a ratchet:
 # lowering it is expected, raising it needs an explicit SH-128 exception.
 PARSE_MEMORY_BUDGET = 26
+# R3-4: `Memory` moved into the `semantics` slice, so the AutoDrop seam is
+# `semantics::Memory`.  The parser may reach that one symbol and no other
+# semantics unit; the budget above still counts the units that do.
+MEMORY_SEAM = "semantics::Memory"
 # SH-128: 178 backend->frontend import lines at the baseline; the slice does
 # not add any, so the number is pinned until a later slice lowers it.
 BACKEND_FRONTEND_BUDGET = 178
@@ -108,6 +112,17 @@ def check(root):
 
     for rel, lineno, module, marked in imports:
         where = "%s:%d" % (rel, lineno)
+        if rel.startswith(PARSE_DIR + os.sep) and module.startswith("semantics::"):
+            if module != MEMORY_SEAM:
+                if not marked:
+                    errors.append(
+                        "%s: parse unit imports '%s'; the parser may only "
+                        "reach semantics::Memory (the AutoDrop pass, see "
+                        "docs/design/sh128-layering.md)" % (where, module))
+            elif marked:
+                parse_memory_marked.append(rel)
+            else:
+                parse_memory.append(rel)
         if rel.startswith(FRONTEND_DIR + os.sep) and module.startswith("backend::"):
             front_back.append((rel, module, marked))
             if rel.startswith(PARSE_DIR + os.sep):
@@ -115,7 +130,7 @@ def check(root):
                     if not marked:
                         errors.append(
                             "%s: parse unit imports '%s'; the parser may only "
-                            "reach backend::mem::Memory (see "
+                            "reach semantics::Memory (see "
                             "docs/design/sh128-layering.md)" % (where, module))
                 elif marked:
                     parse_memory_marked.append(rel)
@@ -137,7 +152,7 @@ def check(root):
     unmarked_units = sorted(set(parse_memory))
     if len(unmarked_units) > PARSE_MEMORY_BUDGET:
         errors.append(
-            "frontend/parse has %d units importing backend::mem::Memory "
+            "frontend/parse has %d units importing semantics::Memory "
             "(budget %d); remove a dead import or lower the dependency"
             % (len(unmarked_units), PARSE_MEMORY_BUDGET))
     if len(back_front) > BACKEND_FRONTEND_BUDGET:
@@ -214,7 +229,7 @@ def selftest():
         # Case 1: a legitimate small tree (parse -> Memory, driver seam,
         # backend -> frontend data type) passes.
         for rel in ("frontend/parse/A.h.ct", "frontend/parse/B.h.ct"):
-            write_unit(tmp, rel, "import backend::mem::Memory;\n")
+            write_unit(tmp, rel, "import semantics::Memory;\n")
         write_unit(tmp, "backend/emit/E.h.ct", "import frontend::sym::Symbols;\n")
         if run_check(tmp) != 0:
             failures.append("the allowed layout was rejected")
@@ -260,7 +275,7 @@ def selftest():
         # Case 4: one unit over the Memory budget is red (budget + 1).
         for i in range(PARSE_MEMORY_BUDGET + 1):
             write_unit(tmp, "frontend/parse/M%d.h.ct" % i,
-                       "import backend::mem::Memory;\n")
+                       "import semantics::Memory;\n")
         if run_check(tmp) == 0:
             failures.append("a Memory budget overflow was accepted")
         else:

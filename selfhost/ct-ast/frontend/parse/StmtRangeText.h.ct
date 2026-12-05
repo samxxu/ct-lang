@@ -16,7 +16,7 @@ import frontend::lex::Lexer;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
 import frontend::sym::Symbols::StructInst as StructInst;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::Expr;
 import tool::diag::Diag;

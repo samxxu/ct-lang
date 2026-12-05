@@ -86,7 +86,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -291,7 +291,7 @@ int main(int argc, char * * argv) {
     struct frontend_lex_Lexer * lex;
     struct tool_cache_Cache * cache;
     struct frontend_sym_Symbols * sym;
-    struct backend_mem_Memory * mem;
+    struct semantics_Memory * mem;
     struct frontend_type_TypeCheck * ty;
     struct build_Module * m;
     struct frontend_parse_Parser * p;
@@ -300,7 +300,7 @@ int main(int argc, char * * argv) {
     cache = ct_tool_cache_cache_get();
     cache->version = CTC_VERSION;
     sym = ct_frontend_sym_symbols_get();
-    mem = ct_backend_mem_memory_get();
+    mem = ct_semantics_memory_get();
     mem->arena = arena;
     mem->sym = sym;
     ty = ct_frontend_type_type_get();

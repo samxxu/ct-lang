@@ -21,7 +21,7 @@ import frontend::lex::Lexer;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
 import frontend::sym::Symbols::StructInst as StructInst;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::Expr;
 import tool::diag::Diag;
@@ -149,15 +149,15 @@ pub int range_bound(struct Stmt *self, long *out)
     }
     /* `..` followed straight by `(` is a missing bound, not a bad one */
     if (!neg && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
-        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "a range initializer needs both bounds", self->mem->path);
+        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "a range initializer needs both bounds", semantics::mem_path(self->mem));
     rc = range_bound_value_text(self->lex, &v, &spell);
     if (rc == 2)
-        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "a range bound is out of range", self->mem->path);
+        return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "a range bound is out of range", semantics::mem_path(self->mem));
     if (rc == 1) {
         return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
             tool::sh::ct_scratch_fmt(
                 "a range bound must be an integer literal (got '%s')", spell),
-            self->mem->path);
+            semantics::mem_path(self->mem));
     }
     self->sup->lex_next();
     *out = neg ? -v : v;
@@ -277,10 +277,10 @@ impl StmtLoop for ct_StmtLoop {
         if (self->e->sup->expect("(") != 0) return -1;
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ".."))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
-                                            "a loop range needs both bounds", self->e->mem->path);
+                                            "a loop range needs both bounds", semantics::mem_path(self->e->mem));
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
-                                            "loop needs a count expression", self->e->mem->path);
+                                            "loop needs a count expression", semantics::mem_path(self->e->mem));
         self->e->ex->slices.types->assign_ok = 1;
         cnt = self->e->ex->parse_expr();
         self->e->ex->slices.types->assign_ok = 0;
@@ -290,7 +290,7 @@ impl StmtLoop for ct_StmtLoop {
             self->e->sup->lex_next();
             if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
-                                                "a loop range needs both bounds", self->e->mem->path);
+                                                "a loop range needs both bounds", semantics::mem_path(self->e->mem));
             self->e->ex->slices.types->assign_ok = 1;
             hi = self->e->ex->parse_expr();
             self->e->ex->slices.types->assign_ok = 0;
@@ -306,11 +306,11 @@ impl StmtLoop for ct_StmtLoop {
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ","))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "loop takes exactly one count; use a native for to name the counter",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         if (self->e->sup->expect(")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
-                                            "loop body must be a block", self->e->mem->path);
+                                            "loop body must be a block", semantics::mem_path(self->e->mem));
         /* Both bounds go through the same two checks. D23-8: a pointer, an
            array, a struct/union value or a function pointer is a hard error --
            comparing an address with the implicit `int i` is never intended, and
@@ -333,7 +333,7 @@ impl StmtLoop for ct_StmtLoop {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt(
                          "a loop bound must be an integer (got the array '%s')",
-                         frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                         frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
             }
             /* An array that is not a plain variable -- `m.cells`, a field
                declared with dimensions -- only shows its `[]` in the
@@ -346,7 +346,7 @@ impl StmtLoop for ct_StmtLoop {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt(
                          "a loop bound must be an integer (got '%s')", ct),
-                    self->e->mem->path);
+                    semantics::mem_path(self->e->mem));
             }
             if (self->e->sup->expr_type_text(e, &t) != 0) continue;
             bare = 1;
@@ -369,14 +369,14 @@ impl StmtLoop for ct_StmtLoop {
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt(
                          "a loop bound must be an integer (got '%s')", t),
-                    self->e->mem->path);
+                    semantics::mem_path(self->e->mem));
             }
             cls = loop_count_class(t);
             if (cls == 0) {
                 if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "loop",
                         tool::sh::ct_scratch_fmt(
                          "count must be an integer (got '%s'); the value is converted to int", t),
-                        self->e->mem->path) != 0)
+                        semantics::mem_path(self->e->mem)) != 0)
                     return -1;
             }
         }
@@ -391,7 +391,7 @@ impl StmtLoop for ct_StmtLoop {
         if (self->e->slices.loop->loop_depth > 0) {
             if (tool::diag::ct_loop_warn(runtime::text::pos_new(line, col),
                     "loop shadows the outer 'i'; use a native for to name the inner counter",
-                    self->e->mem->path) != 0) {
+                    semantics::mem_path(self->e->mem)) != 0) {
                 self->e->sup->pop_scope();
                 return -1;
             }
@@ -438,7 +438,7 @@ impl StmtLoop for ct_StmtLoop {
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "foreach needs a collection expression",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         self->e->ex->slices.types->assign_ok = 1;
         c = self->e->ex->parse_expr();
         self->e->ex->slices.types->assign_ok = 0;
@@ -446,21 +446,21 @@ impl StmtLoop for ct_StmtLoop {
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ","))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "foreach takes exactly one collection",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         if (self->e->sup->expect(")") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")))
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                                             "foreach body must be a block",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         if ((*runtime::arena::arena_node(self->e->arena, c)).kind != N_VAR)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                                             "foreach needs a plain array variable",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         vi = frontend::sym::sym_scope_find_var(self->e->sym, (*runtime::arena::arena_node(self->e->arena, c)).text2);
         if (vi < 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                                             "foreach needs a declared array",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         /* Phase 29 (D29-13): the built-in containers iterate through their own
            protocol -- `Vec` by `len`/`get`, `Map` by `len`/`entry`. `item` is a
            by-value copy either way; `i` is a read-only binding for `Vec` only,
@@ -512,7 +512,7 @@ impl StmtLoop for ct_StmtLoop {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                             tool::sh::ct_scratch_fmt(
                                  "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
-                                 ins[inst].ctype[kk]), self->e->mem->path);
+                                 ins[inst].ctype[kk]), semantics::mem_path(self->e->mem));
                     }
                 }
                 if (aux == 2) {
@@ -535,13 +535,13 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot iterate the array parameter '%s' (its length is lost)",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         if (!frontend::sym::sym_scope_var_at(self->e->sym, vi)->dims[0]) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach needs an array or a Vec/Map; '%s' is not iterable",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         elem = frontend::sym::sym_scope_var_at(self->e->sym, vi)->type;
         /* A function-pointer array stores its declarator in `text3` instead of
@@ -550,7 +550,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot iterate '%s'; its declarator is not a plain array",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         nd = 0;
         for (p = frontend::sym::sym_scope_var_at(self->e->sym, vi)->dims; *p; p++)
@@ -559,7 +559,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         /* A file-scope `int a[];` stays incomplete; the local `int a[] = {…}`
            is completed by its initialiser, which only C sees. */
@@ -567,7 +567,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach needs an array with a known length ('%s')",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         /* A typedef can hide an array element (`typedef int Row[4]; Row a[2];`);
            `Row item = a[i];` is not C, so refuse it like a second dimension. */
@@ -580,7 +580,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         /* An interface value is a (vptr, data) pair; a by-value copy would
            bypass the vptr discipline, and the element type gives no owner. */
@@ -588,7 +588,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot copy interface values ('%s')",
-                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), self->e->mem->path);
+                     frontend::sym::sym_scope_var_at(self->e->sym, vi)->name), semantics::mem_path(self->e->mem));
         }
         }   /* aux == 0: the Phase 27 array path ends here */
         if (self->e->sup->push_scope() != 0) return -1;
@@ -612,7 +612,7 @@ impl StmtLoop for ct_StmtLoop {
         if (self->e->slices.loop->foreach_depth > 0) {
             if (tool::diag::ct_loop_warn(runtime::text::pos_new(line, col),
                     "foreach shadows the outer 'item'; use a native for to name the binding",
-                    self->e->mem->path) != 0) {
+                    semantics::mem_path(self->e->mem)) != 0) {
                 self->e->sup->pop_scope();
                 return -1;
             }
@@ -664,7 +664,7 @@ impl StmtLoop for ct_StmtLoop {
             }
             self->e->sup->pop_scope();
             return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, nd)).line, 1), msg,
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         }
         self->e->sup->pop_scope();
         (*runtime::arena::arena_node(self->e->arena, s)).text = elem;
@@ -758,7 +758,7 @@ impl StmtLoop for ct_StmtLoop {
             is_vec = range_vec_target_text(type, &elemtype, &iname);
             if (!is_vec)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                                                "a range initializer declares an array", self->e->mem->path);
+                                                "a range initializer declares an array", semantics::mem_path(self->e->mem));
         }
         if (range_bound(self->e, &start) != 0) return -1;
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "..")))
@@ -769,10 +769,10 @@ impl StmtLoop for ct_StmtLoop {
            fit `long`, so the difference is compared in unsigned arithmetic and
            a huge span can never wrap into a plausible count. */
         if (stop <= start)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "an empty range has no elements", self->e->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "an empty range has no elements", semantics::mem_path(self->e->mem));
         cnt = (unsigned long)stop - (unsigned long)start;
         if (cnt > 1024)
-            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "too many range elements (limit 1024)", self->e->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "too many range elements (limit 1024)", semantics::mem_path(self->e->mem));
         /* L24-7: a numeric dimension has to agree with the range. `[]` and any
            spelling this layer cannot evaluate are left to C. A `Vec` declares
            no dimension, so the count is the only size. */
@@ -781,7 +781,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                      "the array size '%ld' does not match the range (%ld elements)",
-                     dim, (long)cnt), self->e->mem->path);
+                     dim, (long)cnt), semantics::mem_path(self->e->mem));
         }
         /* L24-6: scalar elements only -- for a `Vec` the element type is the
            instance's type argument, not the container struct */
@@ -791,7 +791,7 @@ impl StmtLoop for ct_StmtLoop {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(
                     "a range initializer cannot initialize '%s' elements", why),
-                self->e->mem->path);
+                semantics::mem_path(self->e->mem));
         }
         /* P29-1: the element list accepts the parenthesised form Phase 24
            froze (`0..3($)`) and the brace form the request writes

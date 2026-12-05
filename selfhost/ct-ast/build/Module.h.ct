@@ -29,7 +29,7 @@ import backend::tir::TBuilder;
 import backend::tir::TGraph;
 import backend::lir::Lower;
 import backend::verify::Verifier;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::lex::Lexer;
 import program::Unit;
 import build::UnitGraph;
@@ -2798,8 +2798,8 @@ impl ModuleOps for Module {
     {
         self->p->scan_only = 1;
         self->path = from;
-        self->mem->path = self->path;
-        self->sym->path = self->mem->path;
+        semantics::mem_set_path(self->mem, self->path);
+        self->sym->path = semantics::mem_path(self->mem);
         backend::emit::ct_emit_set_path(self->path);
         frontend::lex::lex_set_pos(self->lex, 0);
         frontend::lex::lex_set_bol(self->lex, 1);
@@ -3451,8 +3451,8 @@ impl ModuleOps for Module {
         self->p->nrels = rb + nrels;
         self->p->scan_only = 0;
         self->path = path;
-        self->mem->path = self->path;
-        self->sym->path = self->mem->path;
+        semantics::mem_set_path(self->mem, self->path);
+        self->sym->path = semantics::mem_path(self->mem);
         backend::emit::ct_emit_set_path(self->path);
         self->program.unit_table.units[u].fn_start = self->sym->nfunc;
         self->program.unit_table.units[u].tr_start = self->sym->ntraits;
@@ -6344,8 +6344,8 @@ static int mod_emit_unit(struct Module *m, int u)
     /* a diagnostic raised while emitting this unit must name this unit: the
        error store reads `mem->path`, the capacity messages `sym->path` */
     m->path = m->program.unit_table.units[u].path;
-    m->mem->path = m->path;
-    m->sym->path = m->mem->path;
+    semantics::mem_set_path(m->mem, m->path);
+    m->sym->path = semantics::mem_path(m->mem);
     backend::emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
     if (backend::emit::ct_emit_unit(u) != 0) {
         why = backend::emit::ct_emit_last_error();

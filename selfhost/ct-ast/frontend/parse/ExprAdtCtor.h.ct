@@ -14,7 +14,7 @@
 #include <string.h>
 
 import frontend::lex::Lexer;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ExprCore;
 import frontend::parse::ExprPure;
 import frontend::parse::ExprTypeText;
@@ -152,21 +152,21 @@ impl ExprAdt for ct_ExprAdtCtor {
         if (adt < 0) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                 tool::sh::ct_scratch_fmt("'%s' is not an ADT", rn),
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         }
         v = frontend::sym::ct_adt_variant(adt, vname);
         if (v < 0) {
             adts = frontend::sym::ct_adts(&nadts);
             return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol), tool::sh::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         }
         if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "("))) {
             adts = frontend::sym::ct_adts(&nadts);
             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
                 tool::sh::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         }
         args = self->e->parse_args();
         if (args < 0) return -1;
@@ -179,7 +179,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol), tool::sh::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         }
         /* LANG-48 (D-020 §6.1 extension): an ADT payload is an owning binding
            site, exactly like a declaration initialiser. A string literal
@@ -246,7 +246,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol), tool::sh::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
-                adts[adt].variants[v].fields[k].type, aty), self->e->sup->mem->path);
+                adts[adt].variants[v].fields[k].type, aty), semantics::mem_path(self->e->sup->mem));
         }
         n = self->e->sup->new_node(N_ADTCTOR);
         if (n < 0) return -1;
@@ -304,7 +304,7 @@ impl ExprNew for ct_ExprAdtCtor {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return tool::diag::ct_sem_error(srcpos,
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         }
         pn = self->e->sup->new_node(stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
@@ -403,42 +403,42 @@ impl ExprNew for ct_ExprAdtCtor {
         if (self->e->slices.types->static_init)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         self->e->sup->lex_next();              /* new */
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{"))
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         if (self->e->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
         if (strncmp(tbuf, "struct ", 7) != 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         base = tbuf + 7;
         if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         si = frontend::sym::sym_adt_find_struct(self->e->sym, base);
         if (si < 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         if (frontend::sym::sym_adt_struct_at(self->e->sym, si)->is_template || frontend::sym::sym_adt_struct_at(self->e->sym, si)->is_inst)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "MapEntry_", 9) == 0
             || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
             || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         if (frontend::sym::ct_tmpl_find("Box", self->e->cur_unit) < 0)
             return self->e->sup->fail(
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
@@ -446,7 +446,7 @@ impl ExprNew for ct_ExprAdtCtor {
             const char *nmsg = runtime::text::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
             if (!nmsg) return self->e->sup->fail("out of memory");
-            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), nmsg, self->e->sup->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(nline, ncol), nmsg, semantics::mem_path(self->e->sup->mem));
         }
         {
             /* SH-115: the payload is the template's brace initializer, so the
@@ -457,7 +457,7 @@ impl ExprNew for ct_ExprAdtCtor {
             if (self->e->sup->raw_method_call(raw))
                 return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
-                    self->e->sup->mem->path);
+                    semantics::mem_path(self->e->sup->mem));
             if (self->e->slices.types->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;

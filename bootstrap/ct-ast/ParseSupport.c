@@ -103,7 +103,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -289,7 +289,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if ((!ct_opaque_value_type(_self, type, 0, (&name))))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_tool_sh_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), (_self->mem ? _self->mem->path : ""));
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(((srcpos.line < 1) ? 1 : srcpos.line), ((srcpos.col < 1) ? 1 : srcpos.col)), ct_tool_sh_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((name && name[0]) ? name : "?")), (_self->mem ? ct_semantics_mem_path(_self->mem) : ""));
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:331 */
@@ -307,7 +307,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if ((((name[0] == '_') && (name[1] == '_')) || (((name[0] == '_') && (name[1] >= 'A')) && (name[1] <= 'Z'))))     {
         int line = (_self->lex ? ct_frontend_lex_lex_tokline(_self->lex) : 1);
         int col = (_self->lex ? ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1) : 0);
-        if (ct_tool_diag_ct_name_warn(ct_runtime_text_pos_new(line, col), ct_runtime_text_ct_internf("declaration name '%s' is reserved for the C implementation", name), (_self->mem ? _self->mem->path : "")) != 0)         {
+        if (ct_tool_diag_ct_name_warn(ct_runtime_text_pos_new(line, col), ct_runtime_text_ct_internf("declaration name '%s' is reserved for the C implementation", name), (_self->mem ? ct_semantics_mem_path(_self->mem) : "")) != 0)         {
             return _self->__frontend_parse_supportops_vptr->fail(_self, "too many warnings");
         }
     }
@@ -325,7 +325,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if ((!src))     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
     }
-    if (ct_frontend_sym_sym_scope_cname_claim(_self->sym, qname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? ct_frontend_lex_lex_tokline(_self->lex) : 0), space, 1) != 0)     {
+    if (ct_frontend_sym_sym_scope_cname_claim(_self->sym, qname, src, (_self->mem ? ct_semantics_mem_path(_self->mem) : ""), (_self->lex ? ct_frontend_lex_lex_tokline(_self->lex) : 0), space, 1) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
@@ -342,7 +342,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if ((!src))     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
     }
-    if (ct_frontend_sym_sym_scope_cname_claim(_self->sym, cname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? ct_frontend_lex_lex_tokline(_self->lex) : 0), 0, (is_static ? 1 : 0)) != 0)     {
+    if (ct_frontend_sym_sym_scope_cname_claim(_self->sym, cname, src, (_self->mem ? ct_semantics_mem_path(_self->mem) : ""), (_self->lex ? ct_frontend_lex_lex_tokline(_self->lex) : 0), 0, (is_static ? 1 : 0)) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
@@ -529,7 +529,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
         return 0;
     }
     snprintf(msg, sizeof(msg), "storing a non-immortal '%s' view; the owner must outlive the container", ((hk == 4) ? "U16Str" : "Str"));
-    return ct_tool_diag_ct_str_warn(srcpos, msg, _self->mem->path);
+    return ct_tool_diag_ct_str_warn(srcpos, msg, ct_semantics_mem_path(_self->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:511 */
@@ -687,12 +687,12 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
         return 0;
     }
     if (cls == 2)     {
-        return ct_tool_diag_ct_iface_warn(srcpos, ct_tool_sh_ct_scratch_fmt("interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object", name), _self->mem->path);
+        return ct_tool_diag_ct_iface_warn(srcpos, ct_tool_sh_ct_scratch_fmt("interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object", name), ct_semantics_mem_path(_self->mem));
     }
     if (cls == 3)     {
-        return ct_tool_diag_ct_iface_warn(srcpos, ct_tool_sh_ct_scratch_fmt("interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead", name), _self->mem->path);
+        return ct_tool_diag_ct_iface_warn(srcpos, ct_tool_sh_ct_scratch_fmt("interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead", name), ct_semantics_mem_path(_self->mem));
     }
-    return ct_tool_diag_ct_iface_warn(srcpos, ct_tool_sh_ct_scratch_fmt("interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it", name), _self->mem->path);
+    return ct_tool_diag_ct_iface_warn(srcpos, ct_tool_sh_ct_scratch_fmt("interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it", name), ct_semantics_mem_path(_self->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:662 */
@@ -770,8 +770,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
         }
         _self->errmsg = recorded;
         _self->errfile[0] = 0;
-        if (_self->mem->path)         {
-            snprintf(_self->errfile, sizeof(_self->errfile), "%s", _self->mem->path);
+        if (ct_semantics_mem_path(_self->mem))         {
+            snprintf(_self->errfile, sizeof(_self->errfile), "%s", ct_semantics_mem_path(_self->mem));
         }
         _self->errline = ct_frontend_lex_lex_tokline(_self->lex);
         _self->errcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
@@ -797,8 +797,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
         }
         _self->errmsg = recorded;
         _self->errfile[0] = 0;
-        if (_self->mem->path)         {
-            snprintf(_self->errfile, sizeof(_self->errfile), "%s", _self->mem->path);
+        if (ct_semantics_mem_path(_self->mem))         {
+            snprintf(_self->errfile, sizeof(_self->errfile), "%s", ct_semantics_mem_path(_self->mem));
         }
         _self->errline = line;
         _self->errcol = 1;
@@ -824,8 +824,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
         }
         _self->errmsg = recorded;
         _self->errfile[0] = 0;
-        if (_self->mem->path)         {
-            snprintf(_self->errfile, sizeof(_self->errfile), "%s", _self->mem->path);
+        if (ct_semantics_mem_path(_self->mem))         {
+            snprintf(_self->errfile, sizeof(_self->errfile), "%s", ct_semantics_mem_path(_self->mem));
         }
         _self->errline = srcpos.line;
         _self->errcol = srcpos.col;
@@ -931,7 +931,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:869 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_push_scope(void *self) {
     struct frontend_parse_ParseSupport *_self = self;
-    if (_self->mem->__backend_mem_memoryops_vptr->own_reserve(_self->mem, (_self->sym->nscope + 1)) != 0)     {
+    if (_self->mem->__semantics_memoryops_vptr->own_reserve(_self->mem, (_self->sym->nscope + 1)) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "too many nested scopes");
     }
     if (ct_frontend_sym_sym_scope_push(_self->sym) != 0)     {
@@ -1047,7 +1047,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
         }
     }
-    if (((!is_extern) && (ct_frontend_sym_sym_scope_cname_claim(_self->sym, cname, ct_frontend_sym_sym_scope_cname_src(_self->sym, name), (_self->mem ? _self->mem->path : ""), line, 0, (is_static ? 1 : 0)) != 0)))     {
+    if (((!is_extern) && (ct_frontend_sym_sym_scope_cname_claim(_self->sym, cname, ct_frontend_sym_sym_scope_cname_src(_self->sym, name), (_self->mem ? ct_semantics_mem_path(_self->mem) : ""), line, 0, (is_static ? 1 : 0)) != 0)))     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
     fn->cname = cname;
@@ -1254,19 +1254,19 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1161 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_arity_warn(void *self, struct runtime_text_Pos srcpos, const char * callee, const char * msg) {
     struct frontend_parse_ParseSupport *_self = self;
-    return ct_tool_diag_ct_arity_warn(srcpos, callee, msg, _self->mem->path);
+    return ct_tool_diag_ct_arity_warn(srcpos, callee, msg, ct_semantics_mem_path(_self->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1167 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_type_warn(void *self, struct runtime_text_Pos srcpos, const char * callee, const char * msg) {
     struct frontend_parse_ParseSupport *_self = self;
-    return ct_tool_diag_ct_type_warn(srcpos, callee, msg, _self->mem->path);
+    return ct_tool_diag_ct_type_warn(srcpos, callee, msg, ct_semantics_mem_path(_self->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1174 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_amb_warn(void *self, struct runtime_text_Pos srcpos, const char * method, const char * msg) {
     struct frontend_parse_ParseSupport *_self = self;
-    return ct_tool_diag_ct_amb_warn(srcpos, method, msg, _self->mem->path);
+    return ct_tool_diag_ct_amb_warn(srcpos, method, msg, ct_semantics_mem_path(_self->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1179 */
@@ -1365,7 +1365,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     char msg[MAX_TEXT * 2];
     if (_self->__frontend_parse_supportops_vptr->expr_is_slice(_self, n))     {
         snprintf(msg, sizeof(msg), "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", trait);
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (((*ct_runtime_arena_arena_node(_self->arena, n)).num > 0) ? (*ct_runtime_arena_arena_node(_self->arena, n)).num : 1)), msg, _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (((*ct_runtime_arena_arena_node(_self->arena, n)).num > 0) ? (*ct_runtime_arena_arena_node(_self->arena, n)).num : 1)), msg, ct_semantics_mem_path(_self->mem));
     }
     _self->ty->errmsg = "";
     bnode = ct_frontend_type_tc_maybe_box(_self->ty, n, trait, addr);
@@ -1609,8 +1609,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1463 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_mark_owned(void *self, int n, int line) {
     struct frontend_parse_ParseSupport *_self = self;
-    if (_self->mem->__backend_mem_memoryops_vptr->mark_owned(_self->mem, n, line) != 0)     {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->mem->__backend_mem_memoryops_vptr->last_error(_self->mem));
+    if (_self->mem->__semantics_memoryops_vptr->mark_owned(_self->mem, n, line) != 0)     {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->mem->__semantics_memoryops_vptr->last_error(_self->mem));
     }
     return 0;
 }
@@ -1618,14 +1618,14 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1470 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_decl(void *self, int n) {
     struct frontend_parse_ParseSupport *_self = self;
-    return _self->mem->__backend_mem_memoryops_vptr->leak_decl(_self->mem, n);
+    return _self->mem->__semantics_memoryops_vptr->leak_decl(_self->mem, n);
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1475 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_scope(void *self, int from, int to) {
     struct frontend_parse_ParseSupport *_self = self;
-    if (_self->mem->__backend_mem_memoryops_vptr->leak_scope(_self->mem, from, to) != 0)     {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->mem->__backend_mem_memoryops_vptr->last_error(_self->mem));
+    if (_self->mem->__semantics_memoryops_vptr->leak_scope(_self->mem, from, to) != 0)     {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->mem->__semantics_memoryops_vptr->last_error(_self->mem));
     }
     return 0;
 }
@@ -1633,14 +1633,14 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1482 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_assign(void *self, int n) {
     struct frontend_parse_ParseSupport *_self = self;
-    return _self->mem->__backend_mem_memoryops_vptr->leak_assign(_self->mem, n);
+    return _self->mem->__semantics_memoryops_vptr->leak_assign(_self->mem, n);
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1487 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_return(void *self, int ret, int conditional, int line) {
     struct frontend_parse_ParseSupport *_self = self;
-    if (_self->mem->__backend_mem_memoryops_vptr->leak_return(_self->mem, ret, conditional, line) != 0)     {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->mem->__backend_mem_memoryops_vptr->last_error(_self->mem));
+    if (_self->mem->__semantics_memoryops_vptr->leak_return(_self->mem, ret, conditional, line) != 0)     {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->mem->__semantics_memoryops_vptr->last_error(_self->mem));
     }
     return 0;
 }
@@ -1648,7 +1648,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1494 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_delete(void *self, int e) {
     struct frontend_parse_ParseSupport *_self = self;
-    return _self->mem->__backend_mem_memoryops_vptr->leak_delete(_self->mem, e);
+    return _self->mem->__semantics_memoryops_vptr->leak_delete(_self->mem, e);
 }
 
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:1499 */

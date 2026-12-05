@@ -17,7 +17,7 @@ import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
@@ -382,7 +382,7 @@ impl ExprTypes for ct_ExprTypes {
             if (!only_zero)
                 return tool::diag::ct_sem_error(srcpos,
                     "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
-                    self->e->sup->mem->path);
+                    semantics::mem_path(self->e->sup->mem));
         }
         pos = 0;
         i = 1;
@@ -657,25 +657,25 @@ impl ExprTypes for ct_ExprTypes {
                 opty = self->e->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->e->arena, n)).a, &ad, 0);
                 if (!opty || ad != 0) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
-                                             self->e->sup->mem->path);
+                                             semantics::mem_path(self->e->sup->mem));
                     return (const char *)0;
                 }
                 otag = self->e->slices.types->result_tag_text(opty);
                 if (!otag) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
-                                             self->e->sup->mem->path);
+                                             semantics::mem_path(self->e->sup->mem));
                     return (const char *)0;
                 }
                 oi = frontend::sym::ct_inst_find(otag);
                 oval = self->e->slices.types->result_cols_text(oi, &oerr);
                 if (!oval) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' needs a Result operand",
-                                             self->e->sup->mem->path);
+                                             semantics::mem_path(self->e->sup->mem));
                     return (const char *)0;
                 }
                 if (!self->e->sym->ret_type[0]) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' is not allowed here",
-                                             self->e->sup->mem->path);
+                                             semantics::mem_path(self->e->sup->mem));
                     return (const char *)0;
                 }
                 if (strcmp(self->e->sym->ret_type, "void") != 0) {
@@ -683,7 +683,7 @@ impl ExprTypes for ct_ExprTypes {
                     if (!rtag) {
                         tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                             "postfix '?' needs a function returning Result",
-                            self->e->sup->mem->path);
+                            semantics::mem_path(self->e->sup->mem));
                         return (const char *)0;
                     }
                     oi = frontend::sym::ct_inst_find(rtag);
@@ -691,13 +691,13 @@ impl ExprTypes for ct_ExprTypes {
                     if (!rval) {
                         tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                             "postfix '?' needs a function returning Result",
-                            self->e->sup->mem->path);
+                            semantics::mem_path(self->e->sup->mem));
                         return (const char *)0;
                     }
                     if (strcmp(oerr, rerr) != 0) {
                         tool::diag::ct_sem_error(runtime::text::pos_new(line, col), tool::sh::ct_scratch_fmt(
                             "'?': expected error type '%s', got '%s'", rerr, oerr),
-                            self->e->sup->mem->path);
+                            semantics::mem_path(self->e->sup->mem));
                         return (const char *)0;
                     }
                 }
@@ -785,13 +785,13 @@ impl ExprTypes for ct_ExprTypes {
            assignment, so it does not downgrade under `--check-level=warn`. */
         if (diag == 7 || diag == 8)
             return tool::diag::ct_sem_error(runtime::text::pos_new(self->e->slices.static_type->chk_line, self->e->slices.static_type->chk_col), msg,
-                                            self->e->sup->mem->path);
+                                            semantics::mem_path(self->e->sup->mem));
         /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
            a hard error (level 2) or the explicit `warn` downgrade; with no
            class level it is the same `record_type_warn` call as before, so
            `ct build` and `ct check --types` are unchanged. */
         return tool::diag::ct_type_class_warn(runtime::text::pos_new(self->e->slices.static_type->chk_line, self->e->slices.static_type->chk_col), "", msg,
-                                              self->e->sup->mem->path);
+                                              semantics::mem_path(self->e->sup->mem));
     }
 
     /* PH-79 fix SH-100: an array value where a `T[]` is expected is a view.
@@ -907,7 +907,7 @@ impl ExprTypes for ct_ExprTypes {
                 if (!frontend::sym::ct_is_container_type(ibase))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(self->e->slices.static_type->chk_line, self->e->slices.static_type->chk_col),
                         "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
-                        self->e->sup->mem->path);
+                        semantics::mem_path(self->e->sup->mem));
             }
             }
         }
@@ -971,7 +971,7 @@ impl ExprTypes for ct_ExprTypes {
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, e)).line, (*runtime::arena::arena_node(self->e->arena, e)).num), msg,
-                                                self->e->sup->mem->path);
+                                                semantics::mem_path(self->e->sup->mem));
             }
         }
         if (e < 0 || (*runtime::arena::arena_node(self->e->arena, e)).kind != N_STR) return 0;
@@ -996,7 +996,7 @@ impl ExprTypes for ct_ExprTypes {
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
             tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, e)).line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
             return -1;
         }
         return 0;

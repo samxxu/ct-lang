@@ -17,7 +17,7 @@ import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
@@ -687,7 +687,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     if (strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
                         if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
                             && strcmp((*runtime::arena::arena_node(self->e->arena, im[ii].node)).text3,
-                                      self->e->sup->mem->path) != 0)
+                                      semantics::mem_path(self->e->sup->mem)) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -714,7 +714,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                 if (strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
                     if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
                         && strcmp((*runtime::arena::arena_node(self->e->arena, ni)).text3,
-                                  self->e->sup->mem->path) != 0)
+                                  semantics::mem_path(self->e->sup->mem)) != 0)
                         return -2;
                     return m;
                 }
@@ -745,7 +745,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                         && strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
                         if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
                             && strcmp((*runtime::arena::arena_node(self->e->arena, im[ii].node)).text3,
-                                      self->e->sup->mem->path) != 0)
+                                      semantics::mem_path(self->e->sup->mem)) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -772,7 +772,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     && strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
                     if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
                         && strcmp((*runtime::arena::arena_node(self->e->arena, ni)).text3,
-                                  self->e->sup->mem->path) != 0)
+                                  semantics::mem_path(self->e->sup->mem)) != 0)
                         return -2;
                     return m;
                 }

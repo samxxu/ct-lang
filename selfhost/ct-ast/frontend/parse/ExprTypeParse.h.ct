@@ -17,7 +17,7 @@ import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::StdTable;
 import frontend::sym::Symbols;
@@ -851,7 +851,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                                      frontend::lex::lex_tok_cstr(self->e->lex), frontend::lex::lex_tok_cstr(self->e->lex));
                             if (!umsg) return self->e->sup->fail("out of memory");
                             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1),
-                                umsg, self->e->sup->mem->path);
+                                umsg, semantics::mem_path(self->e->sup->mem));
                         }
                         if (self->e->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
                         self->e->sup->lex_next();
@@ -1160,7 +1160,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                         strcmp(tname, "Box") == 0
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
                             : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
-                        self->e->sup->mem->path);
+                        semantics::mem_path(self->e->sup->mem));
                 return self->e->sup->fail("expected '>' after the type arguments");
             }
             if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')

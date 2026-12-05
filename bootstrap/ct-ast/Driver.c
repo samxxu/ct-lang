@@ -91,7 +91,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -281,7 +281,7 @@ struct tool_driver_Driver {
     struct frontend_lex_Lexer * lex;
     struct frontend_sym_Symbols * sym;
     struct build_Module * m;
-    struct backend_mem_Memory * mem;
+    struct semantics_Memory * mem;
     struct frontend_parse_Parser * p;
     const char * version;
     const struct tool_driver_DriverOps_vtbl *__tool_driver_driverops_vptr;
@@ -369,11 +369,11 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
         if (rr == 0)         {
             savepath = _self->m->path;
             _self->m->path = cand;
-            _self->mem->path = cand;
+            ct_semantics_mem_set_path(_self->mem, cand);
             _self->sym->path = cand;
             if (_self->m->__build_moduleops_vptr->read_file(_self->m, cand) != 0)             {
                 _self->m->path = savepath;
-                _self->mem->path = savepath;
+                ct_semantics_mem_set_path(_self->mem, savepath);
                 _self->sym->path = savepath;
                 return (-1);
             }
@@ -509,7 +509,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             prog = ct_frontend_parse_ct_parse_program();
             _self->mem->in_builtin_layer = 0;
             _self->m->path = savepath;
-            _self->mem->path = savepath;
+            ct_semantics_mem_set_path(_self->mem, savepath);
             _self->sym->path = savepath;
             if (prog < 0)             {
                 fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
@@ -1025,8 +1025,8 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     _self->m->path = in;
     ct_frontend_parse_ct_parse_set_json(_self->m->opts.diag_json, 0, _self->m->opts.diag_codes);
     ct_tool_diag_ct_diag_set_codes(_self->m->opts.diag_codes);
-    _self->mem->path = _self->m->path;
-    _self->sym->path = _self->mem->path;
+    ct_semantics_mem_set_path(_self->mem, _self->m->path);
+    _self->sym->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->m->path);
     ct_frontend_lex_lex_set_pos(_self->lex, 0);
     ct_frontend_lex_lex_set_bol(_self->lex, 1);
@@ -1311,7 +1311,7 @@ void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * 
     tool_driver_g_driver.arena = (struct runtime_arena_Arena *)(arena);
     tool_driver_g_driver.lex = (struct frontend_lex_Lexer *)(lex);
     tool_driver_g_driver.sym = (struct frontend_sym_Symbols *)(sym);
-    tool_driver_g_driver.mem = (struct backend_mem_Memory *)(mem);
+    tool_driver_g_driver.mem = (struct semantics_Memory *)(mem);
     tool_driver_g_driver.m = (struct build_Module *)(m);
     tool_driver_g_driver.p = (struct frontend_parse_Parser *)(p);
     tool_driver_g_driver.version = version;

@@ -15,7 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::lex::Lexer;
 import frontend::lex::TokenStream;
 import frontend::sym::Symbols;
@@ -332,7 +332,7 @@ impl SupportOps for ParseSupport {
             tool::sh::ct_scratch_fmt(
                 "opaque type '%s' cannot be used by value; use a pointer (D-037)",
                 name && name[0] ? name : "?"),
-            self->mem ? self->mem->path : "");
+            self->mem ? semantics::mem_path(self->mem) : "");
     }
 
     int decl_name_check(const char *name)
@@ -350,7 +350,7 @@ impl SupportOps for ParseSupport {
                     runtime::text::ct_internf(
                         "declaration name '%s' is reserved for the C implementation",
                         name),
-                    self->mem ? self->mem->path : "") != 0)
+                    self->mem ? semantics::mem_path(self->mem) : "") != 0)
                 return self->fail("too many warnings");
         }
         return 0;
@@ -362,7 +362,7 @@ impl SupportOps for ParseSupport {
         if (!qname || !qname[0]) return 0;
         src = frontend::sym::sym_scope_cname_src(self->sym, name);
         if (!src) return self->fail("out of memory");
-        if (frontend::sym::sym_scope_cname_claim(self->sym, qname, src, self->mem ? self->mem->path : "",
+        if (frontend::sym::sym_scope_cname_claim(self->sym, qname, src, self->mem ? semantics::mem_path(self->mem) : "",
                                    self->lex ? frontend::lex::lex_tokline(self->lex) : 0, space, 1) != 0)
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
@@ -374,7 +374,7 @@ impl SupportOps for ParseSupport {
         if (!cname || !cname[0]) return 0;
         src = frontend::sym::sym_scope_cname_src(self->sym, name);
         if (!src) return self->fail("out of memory");
-        if (frontend::sym::sym_scope_cname_claim(self->sym, cname, src, self->mem ? self->mem->path : "",
+        if (frontend::sym::sym_scope_cname_claim(self->sym, cname, src, self->mem ? semantics::mem_path(self->mem) : "",
                                    self->lex ? frontend::lex::lex_tokline(self->lex) : 0, 0,
                                    is_static ? 1 : 0) != 0)
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
@@ -510,7 +510,7 @@ impl SupportOps for ParseSupport {
         snprintf(msg, sizeof msg,
                  "storing a non-immortal '%s' view; the owner must outlive the container",
                  hk == 4 ? "U16Str" : "Str");
-        return tool::diag::ct_str_warn(srcpos, msg, self->mem->path);
+        return tool::diag::ct_str_warn(srcpos, msg, semantics::mem_path(self->mem));
     }
 
     /* LANG-46: 1 when `line` carries the `ct: allow-escape` marker, the same
@@ -653,14 +653,14 @@ impl SupportOps for ParseSupport {
         if (cls == 2)
             return tool::diag::ct_iface_warn(srcpos, tool::sh::ct_scratch_fmt(
                 "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
-                name), self->mem->path);
+                name), semantics::mem_path(self->mem));
         if (cls == 3)
             return tool::diag::ct_iface_warn(srcpos, tool::sh::ct_scratch_fmt(
                 "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
-                name), self->mem->path);
+                name), semantics::mem_path(self->mem));
         return tool::diag::ct_iface_warn(srcpos, tool::sh::ct_scratch_fmt(
             "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
-            name), self->mem->path);
+            name), semantics::mem_path(self->mem));
     }
 
     /* P-7.2: `[` `]` lookahead without consuming. The lexer has no peek, so
@@ -734,7 +734,7 @@ impl SupportOps for ParseSupport {
             if (!recorded) return -1;
             self->errmsg = recorded;
             self->errfile[0] = 0;
-            if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
+            if (semantics::mem_path(self->mem)) snprintf(self->errfile, sizeof self->errfile, "%s", semantics::mem_path(self->mem));
             self->errline = frontend::lex::lex_tokline(self->lex);
             self->errcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             /* at EOF the cursor's start is not on the line it reports */
@@ -756,7 +756,7 @@ impl SupportOps for ParseSupport {
             if (!recorded) return -1;
             self->errmsg = recorded;
             self->errfile[0] = 0;
-            if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
+            if (semantics::mem_path(self->mem)) snprintf(self->errfile, sizeof self->errfile, "%s", semantics::mem_path(self->mem));
             self->errline = line;
             self->errcol = 1;
             snprintf(self->errcode, sizeof self->errcode, "%s",
@@ -778,7 +778,7 @@ impl SupportOps for ParseSupport {
             if (!recorded) return -1;
             self->errmsg = recorded;
             self->errfile[0] = 0;
-            if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
+            if (semantics::mem_path(self->mem)) snprintf(self->errfile, sizeof self->errfile, "%s", semantics::mem_path(self->mem));
             self->errline = srcpos.line;
             self->errcol = srcpos.col;
             snprintf(self->errcode, sizeof self->errcode, "%s",
@@ -981,7 +981,7 @@ impl SupportOps for ParseSupport {
            merge below would keep a single row. */
         if (!is_extern
             && frontend::sym::sym_scope_cname_claim(self->sym, cname, frontend::sym::sym_scope_cname_src(self->sym, name),
-                                      self->mem ? self->mem->path : "", line, 0,
+                                      self->mem ? semantics::mem_path(self->mem) : "", line, 0,
                                       is_static ? 1 : 0) != 0)
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         fn->cname = cname;
@@ -1167,20 +1167,20 @@ impl SupportOps for ParseSupport {
        the driver re-points at each unit. */
     int arity_warn(struct Pos srcpos, const char *callee, const char *msg)
     {
-        return tool::diag::ct_arity_warn(srcpos, callee, msg, self->mem->path);
+        return tool::diag::ct_arity_warn(srcpos, callee, msg, semantics::mem_path(self->mem));
     }
 
     /* A call-site argument type mismatch (19.2); same warning path as arity. */
     int type_warn(struct Pos srcpos, const char *callee, const char *msg)
     {
-        return tool::diag::ct_type_warn(srcpos, callee, msg, self->mem->path);
+        return tool::diag::ct_type_warn(srcpos, callee, msg, semantics::mem_path(self->mem));
     }
 
     /* A bare call two traits of the receiver both declare (19.3, SH-46);
        same warning path as arity. */
     int amb_warn(struct Pos srcpos, const char *method, const char *msg)
     {
-        return tool::diag::ct_amb_warn(srcpos, method, msg, self->mem->path);
+        return tool::diag::ct_amb_warn(srcpos, method, msg, semantics::mem_path(self->mem));
     }
 
     const char *ns_decl_text(const char *name)
@@ -1280,7 +1280,7 @@ impl SupportOps for ParseSupport {
                      trait);
             return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num > 0
                                                 ? (*runtime::arena::arena_node(self->arena, n)).num : 1),
-                                            msg, self->mem->path);
+                                            msg, semantics::mem_path(self->mem));
         }
         self->ty->errmsg = "";
         bnode = frontend::type::tc_maybe_box(self->ty, n, trait, addr);

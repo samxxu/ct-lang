@@ -170,7 +170,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -529,7 +529,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
         (*ct_runtime_arena_arena_node(_self->e->arena, n)).num = 0;
         if ((((unsized && (!warned)) && first_dim) && (!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && (ct_frontend_lex_lex_tok_is(_self->e->lex, "[") || ct_frontend_lex_lex_tok_is(_self->e->lex, "="))))))         {
             warned = 1;
-            if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(dline, dcol), "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array", _self->e->sup->mem->path) != 0)             {
+            if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(dline, dcol), "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array", ct_semantics_mem_path(_self->e->sup->mem)) != 0)             {
                 return (-1);
             }
         }
@@ -1092,15 +1092,15 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
         at = (*ct_runtime_arena_arena_node(_self->e->arena, at)).a;
     }
     if (k == 1)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a Vec subscript is read-only; use set(i, v)", _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a Vec subscript is read-only; use set(i, v)", ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (k == 3)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a custom subscript supports only '='; use set(k, v)", _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a custom subscript supports only '='; use set(k, v)", ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (k == 4)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a custom subscript supports only '='; use set(k, v)", _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a custom subscript supports only '='; use set(k, v)", ct_semantics_mem_path(_self->e->sup->mem));
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a Map subscript is read-only; use put(k, v)", _self->e->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "a Map subscript is read-only; use put(k, v)", ct_semantics_mem_path(_self->e->sup->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1104 */
@@ -1115,9 +1115,9 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
         at = (*ct_runtime_arena_arena_node(_self->e->arena, at)).a;
     }
     if (((k == 3) || (k == 4)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "cannot take the address of a custom subscript; bind it to a local first", _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "cannot take the address of a custom subscript; bind it to a local first", ct_semantics_mem_path(_self->e->sup->mem));
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "cannot take the address of a container subscript; bind it to a local first", _self->e->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, at)).line, (*ct_runtime_arena_arena_node(_self->e->arena, at)).num), "cannot take the address of a container subscript; bind it to a local first", ct_semantics_mem_path(_self->e->sup->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1123 */
@@ -1264,7 +1264,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
     fn = ct_fnptr_param_count(fps);
     an = ct_fnptr_param_count(aps);
     if (fn != an)     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_runtime_text_ct_internf("function pointer arity mismatch: expected '%s', got '%s'", formal, actual), _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_runtime_text_ct_internf("function pointer arity mismatch: expected '%s', got '%s'", formal, actual), ct_semantics_mem_path(_self->e->sup->mem));
     }
     fk = ct_frontend_type_type_key_text(fret);
     ak = ct_frontend_type_type_key_text(aret);
@@ -1272,7 +1272,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
         return 0;
     }
     if (strcmp(fk, ak) != 0)     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_runtime_text_ct_internf("function pointer type mismatch: expected '%s', got '%s': return type differs", formal, actual), _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_runtime_text_ct_internf("function pointer type mismatch: expected '%s', got '%s': return type differs", formal, actual), ct_semantics_mem_path(_self->e->sup->mem));
     }
     return 0;
 }

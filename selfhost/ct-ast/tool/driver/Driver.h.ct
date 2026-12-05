@@ -26,7 +26,7 @@ import build::ModuleBoundary;
 import backend::emit::Emitter;
 import backend::tir::TBuilder;
 import backend::lir::Lower;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::lex::Lexer;
 import build::Module;
 import build::RuntimeAmalgam;
@@ -237,11 +237,11 @@ impl DriverOps for Driver {
             if (rr == 0) {
                 savepath = self->m->path;
                 self->m->path = cand;
-                self->mem->path = cand;
+                semantics::mem_set_path(self->mem, cand);
                 self->sym->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
-                    self->mem->path = savepath;
+                    semantics::mem_set_path(self->mem, savepath);
                     self->sym->path = savepath;
                     return -1;
                 }
@@ -392,7 +392,7 @@ impl DriverOps for Driver {
                 prog = frontend::parse::ct_parse_program();
                 self->mem->in_builtin_layer = 0;
                 self->m->path = savepath;
-                self->mem->path = savepath;
+                semantics::mem_set_path(self->mem, savepath);
                 self->sym->path = savepath;
                 if (prog < 0) {
                     fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
@@ -943,8 +943,8 @@ impl DriverOps for Driver {
            (compile/check -> stdout). Set before any lexer/parser call. */
         frontend::parse::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
         tool::diag::ct_diag_set_codes(self->m->opts.diag_codes);
-        self->mem->path = self->m->path;
-        self->sym->path = self->mem->path;
+        semantics::mem_set_path(self->mem, self->m->path);
+        self->sym->path = semantics::mem_path(self->mem);
         backend::emit::ct_emit_set_path(self->m->path);
         frontend::lex::lex_set_pos(self->lex, 0);
         frontend::lex::lex_set_bol(self->lex, 1);

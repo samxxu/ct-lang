@@ -17,7 +17,7 @@ import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
@@ -220,10 +220,10 @@ impl ExprOptional for ct_ExprOptional {
         if (subscript)
             return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
                 "optional subscript result must be a pointer or scalar; '%s' has no NULL representation",
-                label), self->e->sup->mem->path);
+                label), semantics::mem_path(self->e->sup->mem));
         return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
             "optional chain result must be a pointer or scalar; '%s' has no NULL representation",
-            label), self->e->sup->mem->path);
+            label), semantics::mem_path(self->e->sup->mem));
     }
 
     /* `recv?.field`: recv must be a struct pointer; the field must exist and
@@ -249,7 +249,7 @@ impl ExprOptional for ct_ExprOptional {
                 && strchr(ins[inst].ctype[1], '*') != 0)
                 return tool::diag::ct_sem_error(srcpos,
                     "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer",
-                    self->e->sup->mem->path);
+                    semantics::mem_path(self->e->sup->mem));
         }
         rty = self->e->slices.static_type->static_ctype_text(recv, &ad, 0);
         if (!rty || ad != 0)
@@ -257,14 +257,14 @@ impl ExprOptional for ct_ExprOptional {
         if (strchr(rty, '*') == 0)
             return tool::diag::ct_sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         base = rty;
         n = strlen(base);
         while (n > 0 && base[n - 1] == ' ') n--;
         if (n == 0 || base[n - 1] != '*')
             return tool::diag::ct_sem_error(srcpos,
                 "optional chain '?.' requires a pointer receiver; a struct value has no empty state",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         n--;
         while (n > 0 && base[n - 1] == ' ') n--;
         base = runtime::text::ct_intern_len(base, (int)n);
@@ -317,7 +317,7 @@ impl ExprOptional for ct_ExprOptional {
         if (strchr(rty, '*') == 0)
             return tool::diag::ct_sem_error(srcpos,
                 "optional subscript '?[' requires a pointer receiver; a struct value has no empty state",
-                self->e->sup->mem->path);
+                semantics::mem_path(self->e->sup->mem));
         base = rty;
         n = strlen(base);
         while (n > 0 && base[n - 1] == ' ') n--;
@@ -363,7 +363,7 @@ impl ExprOptional for ct_ExprOptional {
         if (at < 0 || (*runtime::arena::arena_node(self->e->arena, at)).kind != N_OPT) return 0;
         return tool::diag::ct_sem_error(srcpos,
             "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken",
-            self->e->sup->mem->path);
+            semantics::mem_path(self->e->sup->mem));
     }
 }
 
@@ -425,7 +425,7 @@ impl ExprTraitInst for ct_ExprOptional {
                 if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "]"))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(gl, gc),
                         "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
-                        self->e->sup->mem->path);
+                        semantics::mem_path(self->e->sup->mem));
                 return self->e->sup->fail("expected '>' after the type arguments");
             }
             if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')

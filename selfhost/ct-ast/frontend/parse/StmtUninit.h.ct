@@ -22,7 +22,7 @@ import frontend::lex::Lexer;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
 import frontend::sym::Symbols::StructInst as StructInst;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::Expr;
 import tool::diag::Diag;
@@ -278,7 +278,7 @@ impl StmtUninit for ct_StmtUninit {
                 if (strcmp(self->e->slices.uninit->u_addr[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
             if (defd) continue;
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
-                "read of uninitialized variable", self->e->mem->path);
+                "read of uninitialized variable", semantics::mem_path(self->e->mem));
         }
         return 0;
     }

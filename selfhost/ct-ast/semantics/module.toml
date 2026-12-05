@@ -1,0 +1,6 @@
+# REF-1 R3-4 semantics slice: the AutoDrop / leak analysis (Memory).
+module = "semantics"
+owns = ["Memory.h.ct"]
+types = ["Memory"]
+exports = ["Memory", "MemoryOps", "mem_path", "mem_set_path"]
+deps = ["ast", "diag", "source", "symbols"]

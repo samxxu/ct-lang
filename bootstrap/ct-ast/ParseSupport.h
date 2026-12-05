@@ -90,7 +90,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -345,7 +345,7 @@ struct frontend_parse_ParseSupport {
     struct frontend_lex_TokenStream stream;
     struct frontend_sym_Symbols * sym;
     struct frontend_type_TypeCheck * ty;
-    struct backend_mem_Memory * mem;
+    struct semantics_Memory * mem;
     const char * errmsg;
     char errfile[1024];
     int errline;

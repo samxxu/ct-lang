@@ -170,7 +170,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -604,7 +604,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                     _self->slices.match->in_match_arm = save_in_match_arm;
                     _self->slices.match->yield_depth = save_yield_depth;
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yl, yc), "an expression-match arm yields exactly once", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yl, yc), "an expression-match arm yields exactly once", ct_semantics_mem_path(_self->mem));
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 _self->ex->slices.types->assign_ok = 1;
@@ -637,7 +637,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                             _self->slices.match->in_match_arm = save_in_match_arm;
                             _self->slices.match->yield_depth = save_yield_depth;
-                            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yl, yc), "cannot determine the type yielded by this match arm", _self->mem->path);
+                            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(yl, yc), "cannot determine the type yielded by this match arm", ct_semantics_mem_path(_self->mem));
                         }
                     }
                     _self->slices.match->yield_type[dep] = ct_runtime_text_ct_intern(ytp);
@@ -656,14 +656,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                     _self->slices.match->in_match_arm = save_in_match_arm;
                     _self->slices.match->yield_depth = save_yield_depth;
                     if (again)                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(el, ec), "an expression-match arm yields exactly once", _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(el, ec), "an expression-match arm yields exactly once", ct_semantics_mem_path(_self->mem));
                     }
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(el, ec), "'yield' must be the last statement of an expression-match arm", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(el, ec), "'yield' must be the last statement of an expression-match arm", ct_semantics_mem_path(_self->mem));
                 }
                 continue;
             }
             if (((((prev_jump && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ";")))) && (!_self->slices.switch_->__frontend_parse_stmtswitch_vptr->label_ahead(_self->slices.switch_))))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "unreachable code after a jump", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "unreachable code after a jump", ct_semantics_mem_path(_self->mem));
             }
             s = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
             if (s < 0)             {
@@ -695,7 +695,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
         }
         if ((!at_start))         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "auto-drop requires the closing '}' at the start of a line", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "auto-drop requires the closing '}' at the start of a line", ct_semantics_mem_path(_self->mem));
         }
         if (ct_frontend_parse_autodrop_append(_self, blk, base, (&tail)) != 0)         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
@@ -732,7 +732,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
     int s;
     (void)(_self);
     if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "yield")) && (!(_self->slices.match->in_match_arm && (_self->slices.match->yield_depth > 0)))))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "'yield' is only allowed as the last statement of an expression-match arm", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "'yield' is only allowed as the last statement of an expression-match arm", ct_semantics_mem_path(_self->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->lex, "_Static_assert") || ct_frontend_lex_lex_tok_is(_self->lex, "static_assert"))))     {
         return _self->__frontend_parse_stmtops_vptr->ps_static_assert(_self);
@@ -744,7 +744,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
         return _self->__frontend_parse_stmtops_vptr->ps_defer(_self);
     }
     if (((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "$")) && (!_self->ex->slices.types->dollar_ok)) && (_self->ex->slices.closure->into_node < 0)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "'$' is read-only and only valid in the trailing block", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "'$' is read-only and only valid in the trailing block", ct_semantics_mem_path(_self->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ";")))     {
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -835,7 +835,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) 
         return (-1);
     }
     if ((_self->slices.defer->__frontend_parse_stmtdeferops_vptr->defer_ahead(_self->slices.defer) || _self->slices.defer->__frontend_parse_stmtdeferops_vptr->errdefer_ahead(_self->slices.defer)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a trailing defer needs a single declaration", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a trailing defer needs a single declaration", ct_semantics_mem_path(_self->mem));
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
@@ -891,13 +891,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_errdefer(void *self)
     int ecol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int body;
     if ((_self->slices.defer->in_defer || _self->slices.defer->in_errdefer))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an errdefer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.switch_->switch_depth > 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "errdefer is not allowed here", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "errdefer is not allowed here", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.defer->ndefer_blocks == 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "errdefer is not allowed here", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "errdefer is not allowed here", ct_semantics_mem_path(_self->mem));
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_DEFER);
     if (s < 0)     {
@@ -939,16 +939,16 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_defer(void *self) {
     int dcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int body;
     if (_self->slices.defer->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "an errdefer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.defer->in_defer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a defer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a defer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.switch_->switch_depth > 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "defer is not allowed inside a switch", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "defer is not allowed inside a switch", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.defer->ndefer_blocks == 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "defer is only allowed inside a function", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "defer is only allowed inside a function", ct_semantics_mem_path(_self->mem));
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_DEFER);
     if (s < 0)     {
@@ -989,10 +989,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     int ecol = 0;
     int is_err = 0;
     if (_self->slices.defer->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "an errdefer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.defer->in_defer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "a defer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "a defer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     for (rp = ct_frontend_lex_lex_lstart(_self->lex); rp < ct_frontend_lex_lex_tokstart(_self->lex); rp++)     {
         if ((((ct_frontend_lex_lex_src(_self->lex)[rp] != ' ') && (ct_frontend_lex_lex_src(_self->lex)[rp] != '\t')) && (ct_frontend_lex_lex_src(_self->lex)[rp] != '\r')))         {
@@ -1019,10 +1019,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ";")))     {
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         if (((is_err && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "void") != 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "an error return needs a value", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "an error return needs a value", ct_semantics_mem_path(_self->mem));
         }
         if ((((((_self->ex->types_mode && (*_self->ex->types_mode)) || ct_tool_diag_ct_type_class_return()) && (_self->ex->slices.closure->ncl_stack == 0)) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "void") != 0)))         {
-            if (ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(rline, rcol), "", ct_tool_sh_ct_scratch_fmt("return: missing a value (function returns '%s')", _self->sym->ret_type), _self->sup->mem->path) != 0)             {
+            if (ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(rline, rcol), "", ct_tool_sh_ct_scratch_fmt("return: missing a value (function returns '%s')", _self->sym->ret_type), ct_semantics_mem_path(_self->sup->mem)) != 0)             {
                 return (-1);
             }
         }
@@ -1050,7 +1050,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
         return s;
     }
     if (((is_err && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "void") == 0)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "a void function cannot return a value", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), "a void function cannot return a value", ct_semantics_mem_path(_self->mem));
     }
     _self->ex->slices.closure->into_ok = 1;
     eline = ct_frontend_lex_lex_tokline(_self->lex);
@@ -1087,7 +1087,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             if ((((lvi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_slice) && ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->slice_escape)) {
                 _ct_matched81 = 1;
                                 {
-                    if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0)                     {
+                    if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_semantics_mem_path(_self->sup->mem)) != 0)                     {
                         return (-1);
                     }
                 }
@@ -1097,7 +1097,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             if ((((((((lvi >= 0) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "struct _ct_slice") == 0)) && ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_array) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_fnparam)) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_global)) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_static))) {
                 _ct_matched81 = 1;
                                 {
-                    if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0)                     {
+                    if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_semantics_mem_path(_self->sup->mem)) != 0)                     {
                         return (-1);
                     }
                 }
@@ -1107,7 +1107,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             if (((((lvi >= 0) && ((*ct_runtime_arena_arena_node(_self->arena, e)).aux == 1)) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_global)) && (!ct_frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_static))) {
                 _ct_matched81 = 1;
                                 {
-                    if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(eline, ecol), "slice escape: 'return' hands back a subslice of a local array", _self->sup->mem->path) != 0)                     {
+                    if (ct_tool_diag_ct_slice_warn(ct_runtime_text_pos_new(eline, ecol), "slice escape: 'return' hands back a subslice of a local array", ct_semantics_mem_path(_self->sup->mem)) != 0)                     {
                         return (-1);
                     }
                 }
@@ -1133,7 +1133,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     }
     if ((((_self->ex->slices.closure->ncl_stack == 0) && _self->sym->ret_type[0]) && ((is_err || (_self->ex->types_mode && (*_self->ex->types_mode))) || ct_tool_diag_ct_type_class_return())))     {
         if (strcmp(_self->sym->ret_type, "void") == 0)         {
-            if (ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(eline, ecol), "", "return: a value is not allowed in a void function", _self->sup->mem->path) != 0)             {
+            if (ct_tool_diag_ct_type_class_warn(ct_runtime_text_pos_new(eline, ecol), "", "return: a value is not allowed in a void function", ct_semantics_mem_path(_self->sup->mem)) != 0)             {
                 return (-1);
             }
         }
@@ -1250,7 +1250,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_delete(void *self) {
                 return (-1);
             }
             if (dt > 0)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "double delete of an owned object", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "double delete of an owned object", ct_semantics_mem_path(_self->mem));
             }
         }
     }
@@ -1296,10 +1296,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_break(void *self) {
     int bcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int is_err = 0;
     if (_self->slices.defer->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "an errdefer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.defer->in_defer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "a defer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "a defer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BREAK);
     if (s < 0)     {
@@ -1317,14 +1317,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_break(void *self) {
             return (-1);
         }
         if (_self->nbreak == 0)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "err: break/continue is only allowed in a loop", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "err: break/continue is only allowed in a loop", ct_semantics_mem_path(_self->mem));
         }
         if (_self->break_is_switch[(_self->nbreak - 1)])         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "err: break is not allowed in a switch", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "err: break is not allowed in a switch", ct_semantics_mem_path(_self->mem));
         }
     }
     if (((((!is_err) && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && (_self->nbreak == 0)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "break is only allowed in a loop or switch", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), bcol), "break is only allowed in a loop or switch", ct_semantics_mem_path(_self->mem));
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
@@ -1345,10 +1345,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_continue(void *self)
     int ccol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     int is_err = 0;
     if (_self->slices.defer->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "an errdefer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.defer->in_defer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "a defer block cannot transfer control", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "a defer block cannot transfer control", ct_semantics_mem_path(_self->mem));
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_CONT);
     if (s < 0)     {
@@ -1366,11 +1366,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_continue(void *self)
             return (-1);
         }
         if (_self->ncont == 0)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "err: break/continue is only allowed in a loop", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "err: break/continue is only allowed in a loop", ct_semantics_mem_path(_self->mem));
         }
     }
     if (((((!is_err) && _self->ex->check_mode) && ((*_self->ex->check_mode) == 2)) && (_self->ncont == 0)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "continue is only allowed in a loop", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ccol), "continue is only allowed in a loop", ct_semantics_mem_path(_self->mem));
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
@@ -1515,7 +1515,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_for(void *self) {
                 }
                 if ((_self->slices.defer->__frontend_parse_stmtdeferops_vptr->defer_ahead(_self->slices.defer) || _self->slices.defer->__frontend_parse_stmtdeferops_vptr->errdefer_ahead(_self->slices.defer)))                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a trailing defer needs a single declaration", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a trailing defer needs a single declaration", ct_semantics_mem_path(_self->mem));
                 }
                 (*ct_runtime_arena_arena_node(_self->arena, s)).a = e;
             }
@@ -1669,7 +1669,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_borrow(void *self) {
     int bline = ct_frontend_lex_lex_tokline(_self->lex);
     int bcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     if (_self->slices.switch_->switch_depth > 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), "'borrow' is not supported inside a switch", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), "'borrow' is not supported inside a switch", ct_semantics_mem_path(_self->mem));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     s = _self->__frontend_parse_stmtops_vptr->parse_decl_node(_self);
@@ -1691,7 +1691,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_own(void *self) {
     int s;
     int own_line = ct_frontend_lex_lex_tokline(_self->lex);
     if (_self->slices.defer->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(own_line, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an own object cannot be rolled back by errdefer", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(own_line, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an own object cannot be rolled back by errdefer", ct_semantics_mem_path(_self->mem));
     }
     if (_self->slices.switch_->switch_depth > 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "own is not supported inside a switch");
@@ -2004,7 +2004,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         }
         if ((is_slice && strchr(typebuf, '*')))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(slice_line, slice_col), "a slice 'T[]' cannot be a pointer or a container element", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(slice_line, slice_col), "a slice 'T[]' cannot be a pointer or a container element", ct_semantics_mem_path(_self->mem));
         }
         n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_DECL);
         if (n < 0)         {
@@ -2052,10 +2052,10 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                 return (-1);
             }
             if (strchr((*ct_runtime_arena_arena_node(_self->arena, n)).text3, '$'))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dim_line, dim_col), "'$' cannot be used in an array dimension", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dim_line, dim_col), "'$' cannot be used in an array dimension", ct_semantics_mem_path(_self->mem));
             }
             if ((is_slice && (*ct_runtime_arena_arena_node(_self->arena, n)).text3[0]))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(slice_line, slice_col), "a slice 'T[]' cannot be an array element", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(slice_line, slice_col), "a slice 'T[]' cannot be an array element", ct_semantics_mem_path(_self->mem));
             }
         }
         {
@@ -2204,7 +2204,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_string_raw_write_check(
     if (e < 0)     {
         return 0;
     }
-    if ((((_self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "Str.h.ct") || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "String.h.ct")) || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "U16Str.h.ct")) || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "U16String.h.ct")))     {
+    if ((((_self->sup->mem->__semantics_memoryops_vptr->in_layer_file(_self->sup->mem, "Str.h.ct") || _self->sup->mem->__semantics_memoryops_vptr->in_layer_file(_self->sup->mem, "String.h.ct")) || _self->sup->mem->__semantics_memoryops_vptr->in_layer_file(_self->sup->mem, "U16Str.h.ct")) || _self->sup->mem->__semantics_memoryops_vptr->in_layer_file(_self->sup->mem, "U16String.h.ct")))     {
         return 0;
     }
     k = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
@@ -2255,7 +2255,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_string_raw_write_check(
         return 0;
     }
     if (((strchr(base, '*') == 0) && ((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0))))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()", _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or cstr()", ct_semantics_mem_path(_self->sup->mem));
     }
     return 0;
 }
@@ -2305,7 +2305,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
     if ((((*ct_runtime_arena_arena_node(_self->arena, e)).kind == N_INTO) && ((*ct_runtime_arena_arena_node(_self->arena, e)).aux == 3)))     {
         int il = (*ct_runtime_arena_arena_node(_self->arena, e)).line;
         int ic = (*ct_runtime_arena_arena_node(_self->arena, e)).num;
-        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(il, ic), "an 'into' statement needs a writable receiver", _self->sup->mem->path);
+        ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(il, ic), "an 'into' statement needs a writable receiver", ct_semantics_mem_path(_self->sup->mem));
         return (-1);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && (((((((((ct_frontend_lex_lex_tok_is(_self->lex, "+=") || ct_frontend_lex_lex_tok_is(_self->lex, "-=")) || ct_frontend_lex_lex_tok_is(_self->lex, "*=")) || ct_frontend_lex_lex_tok_is(_self->lex, "/=")) || ct_frontend_lex_lex_tok_is(_self->lex, "%=")) || ct_frontend_lex_lex_tok_is(_self->lex, "&=")) || ct_frontend_lex_lex_tok_is(_self->lex, "|=")) || ct_frontend_lex_lex_tok_is(_self->lex, "^=")) || ct_frontend_lex_lex_tok_is(_self->lex, "<<=")) || ct_frontend_lex_lex_tok_is(_self->lex, ">>="))))     {
@@ -2314,7 +2314,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
         char oc = ct_frontend_lex_lex_tok_first(_self->lex);
         k2 = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
         if (((k2 == N_SLICE_INDEX) && ((*ct_runtime_arena_arena_node(_self->arena, e)).aux == 1)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "cannot write to an element of a const slice", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "cannot write to an element of a const slice", ct_semantics_mem_path(_self->mem));
         }
         if (_self->ex->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->ex->slices.optional, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
@@ -2427,7 +2427,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         recv = (*ct_runtime_arena_arena_node(_self->arena, recv)).a;
                     }
                     if (((recv < 0) || ((*ct_runtime_arena_arena_node(_self->arena, recv)).kind != N_VAR)))                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(cl, cc), "a custom subscript write needs a statement and an lvalue receiver", _self->sup->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(cl, cc), "a custom subscript write needs a statement and an lvalue receiver", ct_semantics_mem_path(_self->sup->mem));
                     }
                     if (csk == 4)                     {
                         if (_self->ex->slices.subscript->__frontend_parse_exprsubscript_vptr->iface_index_method(_self->ex->slices.subscript, (*ct_runtime_arena_arena_node(_self->arena, e)).text, "set", 2, (*ct_runtime_arena_arena_node(_self->arena, e)).b, ct_runtime_text_pos_new(cl, cc), 1, e) != 0)                         {
@@ -2494,7 +2494,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         if ((*ct_runtime_arena_arena_node(_self->arena, rhs)).kind == N_VAR)                         {
                             vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, rhs)).text2);
                             if (((vi >= 0) && (ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->autodrop || ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->borrowed)))                             {
-                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(cl, cc), "a custom subscript set cannot take an 'own' or 'borrow' value", _self->sup->mem->path);
+                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(cl, cc), "a custom subscript set cannot take an 'own' or 'borrow' value", ct_semantics_mem_path(_self->sup->mem));
                             }
                         }
                         widx = (*ct_runtime_arena_arena_node(_self->arena, e)).b;
@@ -2515,7 +2515,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                     else                     {
                         k = (*ct_runtime_arena_arena_node(_self->arena, e)).kind;
                         if (((k == N_SLICE_INDEX) && ((*ct_runtime_arena_arena_node(_self->arena, e)).aux == 1)))                         {
-                            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "cannot write to an element of a const slice", _self->mem->path);
+                            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "cannot write to an element of a const slice", ct_semantics_mem_path(_self->mem));
                         }
                         if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->ex->slices.static_type, e) != 0)                         {
                             return (-1);
@@ -2593,7 +2593,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         }
                         if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip)) && (ct_frontend_sym_sym_adt_find_trait(_self->sym, tr) >= 0)))                         {
                             if (_self->sup->__frontend_parse_supportops_vptr->expr_is_slice(_self->sup, rhs))                             {
-                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), ct_tool_sh_ct_scratch_fmt("a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", tr), _self->mem->path);
+                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(rline, rcol), ct_tool_sh_ct_scratch_fmt("a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", tr), ct_semantics_mem_path(_self->mem));
                             }
                             rhs = _self->sup->__frontend_parse_supportops_vptr->maybe_box(_self->sup, rhs, tr, ip);
                             if (rhs < 0)                             {
@@ -2874,10 +2874,10 @@ static __attribute__((unused)) int ct_parse_struct_agg_init(struct frontend_pars
             break;
         }
         if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ((ct_frontend_lex_lex_tok_is(self->lex, "{") || ct_frontend_lex_lex_tok_is(self->lex, ".")) || ct_frontend_lex_lex_tok_is(self->lex, "["))))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "aggregate initializer with a method call is not supported yet ""in this form; use a flat positional list on an automatic local, ""or assign each field after `{0}`", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "aggregate initializer with a method call is not supported yet ""in this form; use a flat positional list on an automatic local, ""or assign each field after `{0}`", ct_semantics_mem_path(self->mem));
         }
         if (count >= ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "too many items in the aggregate initializer", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "too many items in the aggregate initializer", ct_semantics_mem_path(self->mem));
         }
         eline = ct_frontend_lex_lex_tokline(self->lex);
         ecol = ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1);
@@ -2886,18 +2886,18 @@ static __attribute__((unused)) int ct_parse_struct_agg_init(struct frontend_pars
             return (-1);
         }
         if ((((*ct_runtime_arena_arena_node(self->arena, e)).kind == N_OPT) || ((*ct_runtime_arena_arena_node(self->arena, e)).kind == N_TRY)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the item carries `?`; assign the field after the declaration", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the item carries `?`; assign the field after the declaration", ct_semantics_mem_path(self->mem));
         }
         if ((*ct_runtime_arena_arena_node(self->arena, e)).kind == N_TERN)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the item is a conditional expression; assign the field after"" the declaration", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the item is a conditional expression; assign the field after"" the declaration", ct_semantics_mem_path(self->mem));
         }
         if ((((*ct_runtime_arena_arena_node(self->arena, e)).kind == N_BIN) && ((*ct_runtime_arena_arena_node(self->arena, e)).aux == B_COMMA)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the item is a comma expression", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the item is a comma expression", ct_semantics_mem_path(self->mem));
         }
         if ((((*ct_runtime_arena_arena_node(self->arena, e)).kind == N_MCALL) && ((*ct_runtime_arena_arena_node(self->arena, e)).a >= 0)))         {
             k = (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, e)).a)).kind;
             if (((k == N_CALL) || (k == N_MCALL)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the receiver is itself a call result; bind it first", self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "aggregate initializer with a method call is not supported yet ""when the receiver is itself a call result; bind it first", ct_semantics_mem_path(self->mem));
             }
         }
         ft = ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, count)->type;
@@ -2964,7 +2964,7 @@ static __attribute__((unused)) int ct_parse_struct_agg_init(struct frontend_pars
         return (-1);
     }
     if (count == 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an empty aggregate initializer is not supported; use `{0}`", self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an empty aggregate initializer is not supported; use `{0}`", ct_semantics_mem_path(self->mem));
     }
     self->sup->has_agginit = 1;
     (*ct_runtime_arena_arena_node(self->arena, n)).b = first;
@@ -3043,10 +3043,10 @@ static __attribute__((unused)) int ct_return_reads_autodrop(struct frontend_pars
         if ((!ct_frontend_sym_sym_scope_var_at(self->sym, i)->autodrop))         {
             continue;
         }
-        if ((!self->mem->__backend_mem_memoryops_vptr->expr_mentions(self->mem, e, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name)))         {
+        if ((!self->mem->__semantics_memoryops_vptr->expr_mentions(self->mem, e, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name)))         {
             continue;
         }
-        if (self->mem->__backend_mem_memoryops_vptr->expr_returns(self->mem, e, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name))         {
+        if (self->mem->__semantics_memoryops_vptr->expr_returns(self->mem, e, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name))         {
             continue;
         }
         return 1;
@@ -3055,8 +3055,8 @@ static __attribute__((unused)) int ct_return_reads_autodrop(struct frontend_pars
 }
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:490 */
 static __attribute__((unused)) int ct_closure_error(struct frontend_parse_Stmt * self, struct runtime_text_Pos srcpos, const char * msg) {
-    ct_tool_diag_ct_sem_error(srcpos, msg, self->mem->path);
-    ct_tool_diag_ct_sem_note(srcpos, CT_CLOSURE_HINT, self->mem->path);
+    ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(self->mem));
+    ct_tool_diag_ct_sem_note(srcpos, CT_CLOSURE_HINT, ct_semantics_mem_path(self->mem));
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:500 */
@@ -3152,7 +3152,7 @@ static __attribute__((unused)) int ct_check_borrow_delete(struct frontend_parse_
     if (((vi < 0) || (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->borrowed)))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, e)).line, 1), "a borrowed pointer cannot be deleted", self->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, e)).line, 1), "a borrowed pointer cannot be deleted", ct_semantics_mem_path(self->mem));
 }
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:601 */
 static __attribute__((unused)) int ct_check_borrow_store(struct frontend_parse_Stmt * self, int n) {
@@ -3168,7 +3168,7 @@ static __attribute__((unused)) int ct_check_borrow_store(struct frontend_parse_S
     if (((lhs >= 0) && ((*ct_runtime_arena_arena_node(self->arena, lhs)).kind == N_VAR)))     {
         lv = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, lhs)).text2);
         if (((lv >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, lv)->borrowed))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, 1), "a borrowed pointer cannot be reassigned", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, 1), "a borrowed pointer cannot be reassigned", ct_semantics_mem_path(self->mem));
         }
     }
     bv = (-1);
@@ -3195,7 +3195,7 @@ static __attribute__((unused)) int ct_check_borrow_store(struct frontend_parse_S
     if ((!ct_frontend_parse_outlives(self->sym, lv, bv)))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, 1), ct_tool_sh_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", ct_frontend_sym_sym_scope_var_at(self->sym, lv)->name), self->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, 1), ct_tool_sh_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", ct_frontend_sym_sym_scope_var_at(self->sym, lv)->name), ct_semantics_mem_path(self->mem));
 }
 /* selfhost/ct-ast/frontend/parse/Stmt.h.ct:641 */
 static __attribute__((unused)) int ct_borrow_decl_ahead(struct frontend_parse_Stmt * self) {
@@ -3254,11 +3254,11 @@ static __attribute__((unused)) int ct_mark_borrow(struct frontend_parse_Stmt * s
     while (d >= 0)     {
         const char * tp = (*ct_runtime_arena_arena_node(self->arena, d)).text;
         if ((*ct_runtime_arena_arena_node(self->arena, d)).text3[0] != 0)         {
-            return ct_tool_diag_ct_sem_error(srcpos, "'borrow' does not support arrays", self->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, "'borrow' does not support arrays", ct_semantics_mem_path(self->mem));
         }
         bl = strlen(tp);
         if (((bl == 0) || (tp[(bl - 1)] != '*')))         {
-            return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", self->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", ct_semantics_mem_path(self->mem));
         }
         bl = strlen(tp);
         while (((bl > 0) && ((tp[(bl - 1)] == '*') || (tp[(bl - 1)] == ' '))))         {
@@ -3275,7 +3275,7 @@ static __attribute__((unused)) int ct_mark_borrow(struct frontend_parse_Stmt * s
         }
         si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
         if (((si < 0) || ((*ct_runtime_arena_arena_node(self->arena, d)).a < 0)))         {
-            return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", self->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", ct_semantics_mem_path(self->mem));
         }
         if (self->sup->__frontend_parse_supportops_vptr->expr_type_text(self->sup, (*ct_runtime_arena_arena_node(self->arena, d)).a, (&et)) == 0)         {
             el = strlen(et);
@@ -3293,18 +3293,18 @@ static __attribute__((unused)) int ct_mark_borrow(struct frontend_parse_Stmt * s
                     return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
                 }
                 if (strcmp(eb, base) != 0)                 {
-                    return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", self->mem->path);
+                    return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", ct_semantics_mem_path(self->mem));
                 }
             }
             else             {
-                return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", self->mem->path);
+                return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", ct_semantics_mem_path(self->mem));
             }
         }
         if ((!ct_frontend_sym_sym_adt_struct_at(self->sym, si)->uses_handback))         {
-            return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("struct '%s' does not use trait 'Handback'", base), self->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("struct '%s' does not use trait 'Handback'", base), ct_semantics_mem_path(self->mem));
         }
         if ((!ct_frontend_sym_sym_adt_struct_at(self->sym, si)->has_handback_impl))         {
-            return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("struct '%s' uses trait 'Handback' but this unit has no impl", base), self->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("struct '%s' uses trait 'Handback' but this unit has no impl", base), ct_semantics_mem_path(self->mem));
         }
         vi = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, d)).text2);
         if (vi >= 0)         {
@@ -3314,7 +3314,7 @@ static __attribute__((unused)) int ct_mark_borrow(struct frontend_parse_Stmt * s
             ct_frontend_sym_sym_scope_var_at(self->sym, vi)->own_line = srcpos.line;
         }
         if (self->mem->nowner >= 4096)         {
-            return self->mem->__backend_mem_memoryops_vptr->fail(self->mem, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
+            return self->mem->__semantics_memoryops_vptr->fail(self->mem, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
         }
         self->mem->own_decl[self->mem->nowner] = d;
         self->mem->own_kind[self->mem->nowner] = 1;
@@ -3334,11 +3334,11 @@ static __attribute__((unused)) int ct_borrow_escape(struct frontend_parse_Stmt *
         if ((!ct_frontend_sym_sym_scope_var_at(self->sym, i)->borrowed))         {
             continue;
         }
-        if ((!self->mem->__backend_mem_memoryops_vptr->expr_returns(self->mem, ret, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name)))         {
+        if ((!self->mem->__semantics_memoryops_vptr->expr_returns(self->mem, ret, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name)))         {
             continue;
         }
-        if (ct_tool_diag_ct_borrow_warn(line, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name, self->mem->path) != 0)         {
-            return self->mem->__backend_mem_memoryops_vptr->fail(self->mem, "too many warnings");
+        if (ct_tool_diag_ct_borrow_warn(line, ct_frontend_sym_sym_scope_var_at(self->sym, i)->name, ct_semantics_mem_path(self->mem)) != 0)         {
+            return self->mem->__semantics_memoryops_vptr->fail(self->mem, "too many warnings");
         }
         if ((!ct_frontend_sym_sym_scope_var_at(self->sym, i)->is_param))         {
             ct_frontend_sym_sym_scope_var_at(self->sym, i)->autodrop = 0;
@@ -3418,7 +3418,7 @@ static __attribute__((unused)) int ct_str_escape_op(struct frontend_parse_Stmt *
         if ((ct_str_escape_op(self, 4, (-1), 0, 0, ct_runtime_text_pos_new(stmt_line, 0), 0, 0) || ct_str_escape_op(self, 4, (-1), 0, 0, ct_runtime_text_pos_new(srcpos.line, 0), 0, 0)))         {
             return 0;
         }
-        return ct_tool_diag_ct_str_warn(srcpos, ct_tool_sh_ct_scratch_fmt("borrowed '%s' view escapes this statement: the temporary '%s' owner's lifetime ends at the end of the expression; bind the owner to a local first", ((vk == 4) ? "U16Str" : "Str"), ((vk == 4) ? "U16String" : "String")), self->sup->mem->path);
+        return ct_tool_diag_ct_str_warn(srcpos, ct_tool_sh_ct_scratch_fmt("borrowed '%s' view escapes this statement: the temporary '%s' owner's lifetime ends at the end of the expression; bind the owner to a local first", ((vk == 4) ? "U16Str" : "Str"), ((vk == 4) ? "U16String" : "String")), ct_semantics_mem_path(self->sup->mem));
     }
     if (op == 1)     {
         k = ct_str_escape_op(self, 0, e, name, vk, srcpos, stmt_line, 0);
@@ -3429,9 +3429,9 @@ static __attribute__((unused)) int ct_str_escape_op(struct frontend_parse_Stmt *
             return 0;
         }
         if (k == 2)         {
-            return ct_tool_diag_ct_str_warn(srcpos, ct_tool_sh_ct_scratch_fmt("borrowed '%s' view escapes 'return': the temporary '%s' owner's lifetime ends at the end of this expression; bind the owner to a local first", ((vk == 4) ? "U16Str" : "Str"), ((vk == 4) ? "U16String" : "String")), self->sup->mem->path);
+            return ct_tool_diag_ct_str_warn(srcpos, ct_tool_sh_ct_scratch_fmt("borrowed '%s' view escapes 'return': the temporary '%s' owner's lifetime ends at the end of this expression; bind the owner to a local first", ((vk == 4) ? "U16Str" : "Str"), ((vk == 4) ? "U16String" : "String")), ct_semantics_mem_path(self->sup->mem));
         }
-        return ct_tool_diag_ct_str_warn(srcpos, ct_tool_sh_ct_scratch_fmt("borrowed '%s' view escapes 'return': the local '%s' owner's lifetime ends with this frame; return an owning '%s' or a caller-owned view", ((vk == 4) ? "U16Str" : "Str"), ((vk == 4) ? "U16String" : "String"), ((vk == 4) ? "U16String" : "String")), self->sup->mem->path);
+        return ct_tool_diag_ct_str_warn(srcpos, ct_tool_sh_ct_scratch_fmt("borrowed '%s' view escapes 'return': the local '%s' owner's lifetime ends with this frame; return an owning '%s' or a caller-owned view", ((vk == 4) ? "U16Str" : "Str"), ((vk == 4) ? "U16String" : "String"), ((vk == 4) ? "U16String" : "String")), ct_semantics_mem_path(self->sup->mem));
     }
     return self->sup->__frontend_parse_supportops_vptr->str_escape_class_at(self->sup, e, depth);
 }
@@ -3457,10 +3457,10 @@ static __attribute__((unused)) int ct_parse_vec_brace_init(struct frontend_parse
         const char * tr;
         int ip = 0;
         if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "{")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a brace list cannot appear inside another brace initializer; build the inner container first", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a brace list cannot appear inside another brace initializer; build the inner container first", ct_semantics_mem_path(self->mem));
         }
         if (count >= 1024)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "too many initializer elements (limit 1024)", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "too many initializer elements (limit 1024)", ct_semantics_mem_path(self->mem));
         }
         eline = ct_frontend_lex_lex_tokline(self->lex);
         ecol = ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1);
@@ -3477,12 +3477,12 @@ static __attribute__((unused)) int ct_parse_vec_brace_init(struct frontend_parse
         if (self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, el, (&ety)) != 0)         {
             char msg[256];
             snprintf(msg, sizeof(msg), "cannot determine the type of initializer element %d", (count + 1));
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), msg, self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), msg, ct_semantics_mem_path(self->mem));
         }
         if ((!ct_frontend_parse_vbrace_type_same(ety, elem)))         {
             char msg[512];
             snprintf(msg, sizeof(msg), "initializer element %d has type '%s', expected '%s'", (count + 1), ety, elem);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), msg, self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), msg, ct_semantics_mem_path(self->mem));
         }
         if (self->sup->__frontend_parse_supportops_vptr->str_store_warn(self->sup, el, elem, ct_runtime_text_pos_new(eline, ecol)) != 0)         {
             return (-1);
@@ -3747,10 +3747,10 @@ static __attribute__((unused)) int ct_parse_map_brace_init(struct frontend_parse
         int vline;
         int vcol;
         if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "{")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a brace list cannot appear inside another brace initializer; build the inner container first", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a brace list cannot appear inside another brace initializer; build the inner container first", ct_semantics_mem_path(self->mem));
         }
         if (count >= 1024)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "too many initializer items (limit 1024)", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "too many initializer items (limit 1024)", ct_semantics_mem_path(self->mem));
         }
         kline = ct_frontend_lex_lex_tokline(self->lex);
         kcol = ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1);
@@ -3763,14 +3763,14 @@ static __attribute__((unused)) int ct_parse_map_brace_init(struct frontend_parse
             if (((self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, k, (&kty)) == 0) && (self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->brace_arg_ok(self->ex->slices.static_type, ktype, kty) == 1)))             {
                 char msg[512];
                 snprintf(msg, sizeof(msg), "initializer item %d has key type '%s', expected '%s'", (count + 1), kty, ktype);
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(kline, kcol), msg, self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(kline, kcol), msg, ct_semantics_mem_path(self->mem));
             }
         }
         {
             const char * dupdisp;
             int firstline = 0;
             if (ct_map_dup_key(self, keys, count, k, (&dupdisp), (&firstline)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(kline, kcol), ct_tool_sh_ct_scratch_fmt("duplicate key '%s' in a Map initializer (first at line %d)", dupdisp, firstline), self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(kline, kcol), ct_tool_sh_ct_scratch_fmt("duplicate key '%s' in a Map initializer (first at line %d)", dupdisp, firstline), ct_semantics_mem_path(self->mem));
             }
         }
         if (count < 1024)         {
@@ -3780,7 +3780,7 @@ static __attribute__((unused)) int ct_parse_map_brace_init(struct frontend_parse
             return (-1);
         }
         if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "{")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a brace list cannot appear inside another brace initializer; build the inner container first", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a brace list cannot appear inside another brace initializer; build the inner container first", ct_semantics_mem_path(self->mem));
         }
         vline = ct_frontend_lex_lex_tokline(self->lex);
         vcol = ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1);
@@ -3801,7 +3801,7 @@ static __attribute__((unused)) int ct_parse_map_brace_init(struct frontend_parse
             if (((self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, v, (&vty)) == 0) && (self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->brace_arg_ok(self->ex->slices.static_type, vtype, vty) == 1)))             {
                 char msg[512];
                 snprintf(msg, sizeof(msg), "initializer item %d has value type '%s', expected '%s'", (count + 1), vty, vtype);
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(vline, vcol), msg, self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(vline, vcol), msg, ct_semantics_mem_path(self->mem));
             }
         }
         it = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_INIT_ITEM);
@@ -3878,7 +3878,7 @@ static __attribute__((unused)) int ct_pdn_bind_local(struct frontend_parse_Stmt 
     if ((((((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] == 0)) && ct_frontend_sym_ct_is_container_type(typebuf)) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)))     {
         int vi = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2);
         if ((((vi >= 0) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cview)) && (strcmp(ct_frontend_sym_sym_scope_var_at(self->sym, vi)->type, typebuf) == 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a container is moved, not copied; use retain() or a function result", self->sup->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a container is moved, not copied; use retain() or a function result", ct_semantics_mem_path(self->sup->mem));
         }
     }
     if ((ct_frontend_sym_ct_is_container_type(typebuf) || ct_frontend_sym_ct_is_string_value_type(typebuf)))     {
@@ -3921,7 +3921,7 @@ static __attribute__((unused)) int ct_pdn_bind_local(struct frontend_parse_Stmt 
         int ip = 0;
         if ((self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, typebuf, (&tr), (&ip)) && (ct_frontend_sym_sym_adt_find_trait(self->sym, tr) >= 0)))         {
             if (self->sup->__frontend_parse_supportops_vptr->expr_is_slice(self->sup, (*ct_runtime_arena_arena_node(self->arena, n)).a))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(iline, icol), ct_tool_sh_ct_scratch_fmt("a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", tr), self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(iline, icol), ct_tool_sh_ct_scratch_fmt("a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", tr), ct_semantics_mem_path(self->mem));
             }
             e = self->sup->__frontend_parse_supportops_vptr->maybe_box(self->sup, (*ct_runtime_arena_arena_node(self->arena, n)).a, tr, ip);
             if (e < 0)             {
@@ -3949,7 +3949,7 @@ static __attribute__((unused)) int ct_pdn_brace_init(struct frontend_parse_Stmt 
     int fixedcap;
     if (ct_frontend_parse_range_vec_target_text(typebuf, (&elemtype), (&iname)))     {
         if (self->static_decl)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a Vec brace initializer is only supported in a local declaration", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a Vec brace initializer is only supported in a local declaration", ct_semantics_mem_path(self->mem));
         }
         e = ct_parse_vec_brace_init(self, elemtype, iname);
         if (e < 0)         {
@@ -3959,7 +3959,7 @@ static __attribute__((unused)) int ct_pdn_brace_init(struct frontend_parse_Stmt 
     else     {
         if (ct_frontend_parse_map_brace_target_text(typebuf, (&entrytype), (&mapname), (&ktype), (&vtype)))         {
             if (self->static_decl)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a Map brace initializer is only supported in a local declaration", self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a Map brace initializer is only supported in a local declaration", ct_semantics_mem_path(self->mem));
             }
             e = ct_parse_map_brace_init(self, entrytype, mapname, ktype, vtype);
             if (e < 0)             {
@@ -3988,7 +3988,7 @@ static __attribute__((unused)) int ct_pdn_brace_init(struct frontend_parse_Stmt 
                         return (-1);
                     }
                     if (self->sup->__frontend_parse_supportops_vptr->raw_method_call(self->sup, raw))                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", ct_semantics_mem_path(self->mem));
                     }
                     if (self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(self->ex->slices.types, typebuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                     {
                         return (-1);
@@ -4029,7 +4029,7 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct frontend_parse_Stmt 
     const char * raw2;
     const char * cname2;
     if (((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "{")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a slice 'T[]' has no initializer list; initialize it from an array or another slice", self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "a slice 'T[]' has no initializer list; initialize it from an array or another slice", ct_semantics_mem_path(self->mem));
     }
     e = self->ex->__frontend_parse_exprops_vptr->parse_expr(self->ex);
     if (e < 0)     {
@@ -4045,17 +4045,17 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct frontend_parse_Stmt 
         }
         if (ct_frontend_sym_sym_scope_var_at(self->sym, svi)->is_slice)         {
             if (strcmp(ct_frontend_sym_sym_scope_var_at(self->sym, svi)->slice_elem, slice_elem) != 0)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "slice element type does not match the declaration", self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "slice element type does not match the declaration", ct_semantics_mem_path(self->mem));
             }
             sroot = ct_frontend_sym_sym_scope_var_at(self->sym, svi)->slice_escape;
         }
         else         {
             if ((ct_frontend_sym_sym_scope_var_at(self->sym, svi)->is_array && (!ct_frontend_sym_sym_scope_var_at(self->sym, svi)->is_fnparam)))             {
                 if (strcmp(ct_frontend_sym_sym_scope_var_at(self->sym, svi)->type, slice_elem) != 0)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "slice element type does not match the array", self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "slice element type does not match the array", ct_semantics_mem_path(self->mem));
                 }
                 if (strchr(ct_frontend_sym_sym_scope_var_at(self->sym, svi)->dims, '('))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "slice element type does not match the array declarator", self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "slice element type does not match the array declarator", ct_semantics_mem_path(self->mem));
                 }
                 cname2 = ct_frontend_sym_sym_scope_var_at(self->sym, svi)->cname;
                 raw2 = ct_runtime_text_ct_internf("(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }", cname2, cname2, cname2);
@@ -4078,20 +4078,20 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct frontend_parse_Stmt 
                 sroot = ((!ct_frontend_sym_sym_scope_var_at(self->sym, svi)->is_global) && (!ct_frontend_sym_sym_scope_var_at(self->sym, svi)->is_static));
             }
             else             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a slice can only be initialized from an array or another slice", self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a slice can only be initialized from an array or another slice", ct_semantics_mem_path(self->mem));
             }
         }
     }
     else if (_ct_match82.tag == 7)     {
         const char * rt = "";
         if (((self->sup->__frontend_parse_supportops_vptr->expr_type_text(self->sup, e, (&rt)) != 0) || (strcmp(rt, "struct _ct_slice") != 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a slice can only be initialized from an array, a slice or a slice-returning call", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a slice can only be initialized from an array, a slice or a slice-returning call", ct_semantics_mem_path(self->mem));
         }
         sroot = 0;
     }
     else if (_ct_match82.tag == 75)     {
         if (strcmp((*ct_runtime_arena_arena_node(self->arena, e)).text, slice_elem) != 0)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "subslice element type does not match the declaration", self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "subslice element type does not match the declaration", ct_semantics_mem_path(self->mem));
         }
         svi = (-1);
         if ((*ct_runtime_arena_arena_node(self->arena, e)).a >= 0)         {
@@ -4107,7 +4107,7 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct frontend_parse_Stmt 
         }
     }
     else     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a slice can only be initialized from an array or another slice", self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a slice can only be initialized from an array or another slice", ct_semantics_mem_path(self->mem));
     }
     if (is_slice)     {
         int svi2 = ct_frontend_sym_sym_scope_find_var(self->sym, name);
@@ -4122,7 +4122,7 @@ void ct_frontend_parse_ct_stmt_bind(void * arena, void * lex, void * sym, void *
     frontend_parse_g_stmt.arena = (struct runtime_arena_Arena *)(arena);
     frontend_parse_g_stmt.lex = (struct frontend_lex_Lexer *)(lex);
     frontend_parse_g_stmt.sym = (struct frontend_sym_Symbols *)(sym);
-    frontend_parse_g_stmt.mem = (struct backend_mem_Memory *)(mem);
+    frontend_parse_g_stmt.mem = (struct semantics_Memory *)(mem);
     frontend_parse_g_stmt.sup = (struct frontend_parse_ParseSupport *)(sup);
     frontend_parse_g_stmt.ex = (struct frontend_parse_Expr *)(ex);
     frontend_parse_g_stmt.slices.uninit = ct_frontend_parse_stmt_uninit_host();

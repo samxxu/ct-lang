@@ -160,7 +160,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -382,10 +382,10 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
         return (-1);
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "..")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a loop range needs both bounds", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a loop range needs both bounds", ct_semantics_mem_path(_self->e->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ")")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "loop needs a count expression", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "loop needs a count expression", ct_semantics_mem_path(_self->e->mem));
     }
     _self->e->ex->slices.types->assign_ok = 1;
     cnt = _self->e->ex->__frontend_parse_exprops_vptr->parse_expr(_self->e->ex);
@@ -397,7 +397,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "..")))     {
         _self->e->sup->__frontend_parse_supportops_vptr->lex_next(_self->e->sup);
         if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ")")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a loop range needs both bounds", _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a loop range needs both bounds", ct_semantics_mem_path(_self->e->mem));
         }
         _self->e->ex->slices.types->assign_ok = 1;
         hi = _self->e->ex->__frontend_parse_exprops_vptr->parse_expr(_self->e->ex);
@@ -411,13 +411,13 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
         }
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ",")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "loop takes exactly one count; use a native for to name the counter", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "loop takes exactly one count; use a native for to name the counter", ct_semantics_mem_path(_self->e->mem));
     }
     if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ")") != 0)     {
         return (-1);
     }
     if ((!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "{"))))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "loop body must be a block", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "loop body must be a block", ct_semantics_mem_path(_self->e->mem));
     }
     bounds[0] = cnt;
     bounds[1] = hi;
@@ -429,10 +429,10 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
             vi = ct_frontend_sym_sym_scope_find_var(_self->e->sym, (*ct_runtime_arena_arena_node(_self->e->arena, e)).text2);
         }
         if (((vi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->is_array))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got the array '%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got the array '%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         if (((_self->e->sup->__frontend_parse_supportops_vptr->expr_ctype_text(_self->e->sup, e, (&ct)) == 0) && strchr(ct, '[')))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", ct), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", ct), ct_semantics_mem_path(_self->e->mem));
         }
         if (_self->e->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->e->sup, e, (&t)) != 0)         {
             continue;
@@ -450,11 +450,11 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
             }
         }
         if (((((strchr(t, '*') || strchr(t, '[')) || strchr(t, '(')) || (strncmp(t, "struct ", 7) == 0)) || (strncmp(t, "union ", 6) == 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", t), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", t), ct_semantics_mem_path(_self->e->mem));
         }
         cls = ct_frontend_parse_loop_count_class(t);
         if (cls == 0)         {
-            if (ct_tool_diag_ct_type_warn(ct_runtime_text_pos_new(line, col), "loop", ct_tool_sh_ct_scratch_fmt("count must be an integer (got '%s'); the value is converted to int", t), _self->e->mem->path) != 0)             {
+            if (ct_tool_diag_ct_type_warn(ct_runtime_text_pos_new(line, col), "loop", ct_tool_sh_ct_scratch_fmt("count must be an integer (got '%s'); the value is converted to int", t), ct_semantics_mem_path(_self->e->mem)) != 0)             {
                 return (-1);
             }
         }
@@ -467,7 +467,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
         return (-1);
     }
     if (_self->e->slices.loop->loop_depth > 0)     {
-        if (ct_tool_diag_ct_loop_warn(ct_runtime_text_pos_new(line, col), "loop shadows the outer 'i'; use a native for to name the inner counter", _self->e->mem->path) != 0)         {
+        if (ct_tool_diag_ct_loop_warn(ct_runtime_text_pos_new(line, col), "loop shadows the outer 'i'; use a native for to name the inner counter", ct_semantics_mem_path(_self->e->mem)) != 0)         {
             _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
             return (-1);
         }
@@ -526,7 +526,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
         return (-1);
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ")")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "foreach needs a collection expression", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "foreach needs a collection expression", ct_semantics_mem_path(_self->e->mem));
     }
     _self->e->ex->slices.types->assign_ok = 1;
     c = _self->e->ex->__frontend_parse_exprops_vptr->parse_expr(_self->e->ex);
@@ -535,20 +535,20 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
         return (-1);
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, ",")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "foreach takes exactly one collection", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "foreach takes exactly one collection", ct_semantics_mem_path(_self->e->mem));
     }
     if (_self->e->sup->__frontend_parse_supportops_vptr->expect(_self->e->sup, ")") != 0)     {
         return (-1);
     }
     if ((!((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "{"))))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "foreach body must be a block", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "foreach body must be a block", ct_semantics_mem_path(_self->e->mem));
     }
     if ((*ct_runtime_arena_arena_node(_self->e->arena, c)).kind != N_VAR)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "foreach needs a plain array variable", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "foreach needs a plain array variable", ct_semantics_mem_path(_self->e->mem));
     }
     vi = ct_frontend_sym_sym_scope_find_var(_self->e->sym, (*ct_runtime_arena_arena_node(_self->e->arena, c)).text2);
     if (vi < 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "foreach needs a declared array", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "foreach needs a declared array", ct_semantics_mem_path(_self->e->mem));
     }
     aux = 0;
     iname = ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->type;
@@ -584,7 +584,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
                     mt = ct_frontend_sym_ct_inst_find(tag);
                 }
                 if (((mt >= 0) && (strcmp(ct_frontend_sym_ct_insts((&nd))[mt].tmpl, "MapEntry") == 0)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), _self->e->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), ct_semantics_mem_path(_self->e->mem));
                 }
             }
             if (aux == 2)             {
@@ -600,14 +600,14 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
     }
     if (aux == 0)     {
         if ((ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->is_param || ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->is_fnparam))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot iterate the array parameter '%s' (its length is lost)", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot iterate the array parameter '%s' (its length is lost)", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         if ((!ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->dims[0]))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach needs an array or a Vec/Map; '%s' is not iterable", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach needs an array or a Vec/Map; '%s' is not iterable", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         elem = ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->type;
         if (((ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->dims[0] != '[') || strchr(elem, '(')))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot iterate '%s'; its declarator is not a plain array", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot iterate '%s'; its declarator is not a plain array", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         nd = 0;
         for (p = ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->dims; (*p); p++)         {
@@ -616,10 +616,10 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
             }
         }
         if (nd > 1)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         if ((ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->is_global && strstr(ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->dims, "[]")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach needs an array with a known length ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach needs an array with a known length ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         bare = 1;
         for (q = elem; (*q); q++)         {
@@ -628,10 +628,10 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
             }
         }
         if (((bare && (_self->e->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->e->sym, elem, (&ex)) == 0)) && strchr(ex, '[')))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         if ((_self->e->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->e->sup, elem, (&tr), (&ip)) && (!ip)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot copy interface values ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach cannot copy interface values ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
     }
     if (_self->e->sup->__frontend_parse_supportops_vptr->push_scope(_self->e->sup) != 0)     {
@@ -652,7 +652,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
         return (-1);
     }
     if (_self->e->slices.loop->foreach_depth > 0)     {
-        if (ct_tool_diag_ct_loop_warn(ct_runtime_text_pos_new(line, col), "foreach shadows the outer 'item'; use a native for to name the binding", _self->e->mem->path) != 0)         {
+        if (ct_tool_diag_ct_loop_warn(ct_runtime_text_pos_new(line, col), "foreach shadows the outer 'item'; use a native for to name the binding", ct_semantics_mem_path(_self->e->mem)) != 0)         {
             _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
             return (-1);
         }
@@ -691,7 +691,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
             }
         }
         _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, nd)).line, 1), msg, _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, nd)).line, 1), msg, ct_semantics_mem_path(_self->e->mem));
     }
     _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
     (*ct_runtime_arena_arena_node(_self->e->arena, s)).text = elem;
@@ -818,7 +818,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_range_ini
     if ((!(*ct_runtime_arena_arena_node(_self->e->arena, n)).text3[0]))     {
         is_vec = ct_frontend_parse_range_vec_target_text(type, (&elemtype), (&iname));
         if ((!is_vec))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a range initializer declares an array", _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a range initializer declares an array", ct_semantics_mem_path(_self->e->mem));
         }
     }
     if (ct_frontend_parse_range_bound(_self->e, (&start)) != 0)     {
@@ -832,17 +832,17 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_range_ini
         return (-1);
     }
     if (stop <= start)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "an empty range has no elements", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "an empty range has no elements", ct_semantics_mem_path(_self->e->mem));
     }
     cnt = ((unsigned long)(stop) - (unsigned long)(start));
     if (cnt > 1024)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "too many range elements (limit 1024)", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "too many range elements (limit 1024)", ct_semantics_mem_path(_self->e->mem));
     }
     if ((((!is_vec) && ct_frontend_parse_range_dim_value((*ct_runtime_arena_arena_node(_self->e->arena, n)).text3, (&dim))) && (dim != (long)(cnt))))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("the array size '%ld' does not match the range (%ld elements)", dim, (long)(cnt)), _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("the array size '%ld' does not match the range (%ld elements)", dim, (long)(cnt)), ct_semantics_mem_path(_self->e->mem));
     }
     if (ct_frontend_parse_range_element_bad_text(_self->e, (is_vec ? elemtype : type), (is_vec ? "" : (*ct_runtime_arena_arena_node(_self->e->arena, n)).text3), (&why)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a range initializer cannot initialize '%s' elements", why), _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a range initializer cannot initialize '%s' elements", why), ct_semantics_mem_path(_self->e->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->e->lex, "(")))     {
         close = ")";
@@ -944,14 +944,14 @@ int ct_frontend_parse_range_bound(struct frontend_parse_Stmt * self, long * out)
         col = ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1);
     }
     if ((((!neg) && (ct_frontend_lex_lex_tok(self->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(self->lex, "(")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a range initializer needs both bounds", self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a range initializer needs both bounds", ct_semantics_mem_path(self->mem));
     }
     rc = ct_frontend_parse_range_bound_value_text(self->lex, (&v), (&spell));
     if (rc == 2)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a range bound is out of range", self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a range bound is out of range", ct_semantics_mem_path(self->mem));
     }
     if (rc == 1)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a range bound must be an integer literal (got '%s')", spell), self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("a range bound must be an integer literal (got '%s')", spell), ct_semantics_mem_path(self->mem));
     }
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     (*out) = (neg ? (-v) : v);

@@ -151,7 +151,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -488,10 +488,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_type_alias
     line = ct_frontend_lex_lex_tokline(_self->lex);
     col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     if (((!_self->unit_is_hdr) && (!_self->unit_is_map)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a type alias is only allowed in a .h.ct or .m.ct unit", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a type alias is only allowed in a .h.ct or .m.ct unit", ct_semantics_mem_path(_self->mem));
     }
     if ((_self->unit_is_map && (!is_pub)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a type alias in a .m.ct unit must be 'pub'", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a type alias in a .m.ct unit must be 'pub'", ct_semantics_mem_path(_self->mem));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
@@ -505,7 +505,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_type_alias
     if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "="))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '=' in a type alias declaration");
     }
-    if (_self->sym->__frontend_sym_typealiasops_vptr->begin_type_alias(_self->sym, name, _self->mem->path, line, is_pub, _self->cur_unit) != 0)     {
+    if (_self->sym->__frontend_sym_typealiasops_vptr->begin_type_alias(_self->sym, name, ct_semantics_mem_path(_self->mem), line, is_pub, _self->cur_unit) != 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -519,7 +519,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_type_alias
     if (_self->ex->slices.type_parse->saw_atomic)     {
         _self->sym->alias_decl--;
         _self->sym->__frontend_sym_typealiasops_vptr->abort_type_alias(_self->sym);
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "an atomic value cannot be a typedef target", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "an atomic value cannot be a typedef target", ct_semantics_mem_path(_self->mem));
     }
     _self->sym->alias_decl--;
     if (_self->ex->slices.type_parse->saw_trait)     {
@@ -807,16 +807,16 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
         dline = ct_frontend_lex_lex_tokline(_self->lex);
         dcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "impl")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot contain an impl", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot contain an impl", ct_semantics_mem_path(_self->mem));
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (((ct_frontend_lex_lex_tok_is(_self->lex, "typedef") || ct_frontend_lex_lex_tok_is(_self->lex, "struct")) || ct_frontend_lex_lex_tok_is(_self->lex, "union")) || ct_frontend_lex_lex_tok_is(_self->lex, "enum"))))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a type", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a type", ct_semantics_mem_path(_self->mem));
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (ct_frontend_lex_lex_tok_is(_self->lex, "static") || ct_frontend_lex_lex_tok_is(_self->lex, "inline"))))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a function", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a function", ct_semantics_mem_path(_self->mem));
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && (((ct_frontend_lex_lex_tok_is(_self->lex, "extern") || ct_frontend_lex_lex_tok_is(_self->lex, "own")) || ct_frontend_lex_lex_tok_is(_self->lex, "__attribute__")) || ct_frontend_lex_lex_tok_is(_self->lex, "_Alignas"))))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a global variable", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a global variable", ct_semantics_mem_path(_self->mem));
         }
         dn = _self->__frontend_parse_parseops_vptr->parse_func(_self, 0, 0, 0);
         if (((dn < 0) && (dn != NO_NODE)))         {
@@ -824,12 +824,12 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
         }
         dk = ((dn == NO_NODE) ? (-1) : (*ct_runtime_arena_arena_node(_self->arena, dn)).kind);
         if (dn == NO_NODE)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a function", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a function", ct_semantics_mem_path(_self->mem));
         }
         if (dk == N_FUNC)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot define a function", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot define a function", ct_semantics_mem_path(_self->mem));
         }
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a global variable", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dline, dcol), "a .m.ct unit cannot declare a global variable", ct_semantics_mem_path(_self->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "__attribute__")))     {
         int a;
@@ -973,12 +973,12 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
         ct_frontend_lex_lex_set_tokstr_ptr(_self->lex, save_text_ptr);
         ct_frontend_lex_lex_set_tokstr_len(_self->lex, save_text_len);
         if (look)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "'own' in a return type is not supported;"" mark the call site instead: 'own struct <T> *p = factory();'", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "'own' in a return type is not supported;"" mark the call site instead: 'own struct <T> *p = factory();'", ct_semantics_mem_path(_self->mem));
         }
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "'own' is only allowed inside a function body", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "'own' is only allowed inside a function body", ct_semantics_mem_path(_self->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "borrow")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "'borrow' is only allowed inside a function body", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "'borrow' is only allowed inside a function body", ct_semantics_mem_path(_self->mem));
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "typedef")))     {
         n = _self->__frontend_parse_parseops_vptr->parse_typedef(_self, is_pub);
@@ -1030,7 +1030,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
                                             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                                             n = _self->__frontend_parse_parseops_vptr->parse_func(_self, 1, is_pub, 0);
                                             if (((n > 0) && ((*ct_runtime_arena_arena_node(_self->arena, n)).kind != N_FUNC)))                                             {
-                                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(iline, icol), "'inline' can only declare a function", _self->mem->path);
+                                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(iline, icol), "'inline' can only declare a function", ct_semantics_mem_path(_self->mem));
                                             }
                                             if (n > 0)                                             {
                                                 (*ct_runtime_arena_arena_node(_self->arena, n)).num = 1;
@@ -1052,7 +1052,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
                                             }
                                             n = _self->__frontend_parse_parseops_vptr->parse_func(_self, in_static, is_pub, 0);
                                             if (((n > 0) && ((*ct_runtime_arena_arena_node(_self->arena, n)).kind != N_FUNC)))                                             {
-                                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(iline, icol), "'inline' can only declare a function", _self->mem->path);
+                                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(iline, icol), "'inline' can only declare a function", ct_semantics_mem_path(_self->mem));
                                             }
                                             if (n > 0)                                             {
                                                 (*ct_runtime_arena_arena_node(_self->arena, n)).num = 1;
@@ -1065,7 +1065,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
                                             else                                             {
                                                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "extern")))                                                 {
                                                     if ((_self->c_strict && (!_self->unit_is_map)))                                                     {
-                                                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a strict C boundary forbids direct C declarations;"" use <base>.shim.h or a .m.ct mapping", _self->mem->path);
+                                                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a strict C boundary forbids direct C declarations;"" use <base>.shim.h or a .m.ct mapping", ct_semantics_mem_path(_self->mem));
                                                     }
                                                     int eline;
                                                     int ecol;
@@ -1081,12 +1081,12 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
                                                         }
                                                         else                                                         {
                                                             if ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_FUNC)                                                             {
-                                                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an extern declaration cannot define a function", _self->mem->path);
+                                                                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an extern declaration cannot define a function", ct_semantics_mem_path(_self->mem));
                                                             }
                                                             else                                                             {
                                                                 (*ct_runtime_arena_arena_node(_self->arena, n)).aux = 2;
                                                                 if ((*ct_runtime_arena_arena_node(_self->arena, n)).a >= 0)                                                                 {
-                                                                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an extern declaration cannot have an initialiser", _self->mem->path);
+                                                                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(eline, ecol), "an extern declaration cannot have an initialiser", ct_semantics_mem_path(_self->mem));
                                                                 }
                                                             }
                                                         }
@@ -1357,13 +1357,13 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *
     while (ct_frontend_lex_lex_tok(_self->lex) != T_EOF)     {
         if (ct_frontend_lex_lex_tok(_self->lex) == T_PP)         {
             if (ct_frontend_lex_lex_toktrunc(_self->lex))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "preprocessor line exceeds 65536 bytes; split it or move it to a header", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "preprocessor line exceeds 65536 bytes; split it or move it to a header", ct_semantics_mem_path(_self->mem));
             }
             if (ct_frontend_lex_lex_tok_prefix(_self->lex, "#include"))             {
                 _self->sup->__frontend_parse_supportops_vptr->map_include(_self->sup, ct_frontend_lex_lex_tok_cstr(_self->lex));
             }
             if (((_self->c_strict && (!_self->unit_is_map)) && ct_pp_is(ct_frontend_lex_lex_tok_cstr(_self->lex), "#ct-raw")))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict C boundary forbids #ct-raw", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict C boundary forbids #ct-raw", ct_semantics_mem_path(_self->mem));
             }
             if (((_self->c_strict && (!_self->unit_is_map)) && ct_frontend_lex_lex_tok_prefix(_self->lex, "#define")))             {
                 const char * d = (ct_frontend_lex_lex_tokstr_ptr(_self->lex) + 7);
@@ -1375,7 +1375,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *
                     d++;
                 }
                 if (((d < dend) && ((*d) == '(')))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict C boundary forbids function-like '#define';"" use an object-like macro or <base>.shim.h", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict C boundary forbids function-like '#define';"" use an object-like macro or <base>.shim.h", ct_semantics_mem_path(_self->mem));
                 }
             }
             if (((_self->c_strict && (!_self->unit_is_map)) && ct_frontend_lex_lex_tok_prefix(_self->lex, "#include")))             {
@@ -1391,7 +1391,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 if (((tlen != (int)(strlen(want))) || (memcmp(t, want, (size_t)(tlen)) != 0)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict C boundary forbids '#include';"" use .m.ct or <base>.shim.h", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict C boundary forbids '#include';"" use .m.ct or <base>.shim.h", ct_semantics_mem_path(_self->mem));
                 }
             }
             if ((_self->unit_is_map && ct_frontend_lex_lex_tok_prefix(_self->lex, "#define")))             {
@@ -1404,11 +1404,11 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *
                     d++;
                 }
                 if (((d < dend) && ((*d) == '(')))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict .m.ct allows #include and object-like macros only", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a strict .m.ct allows #include and object-like macros only", ct_semantics_mem_path(_self->mem));
                 }
             }
             if ((_self->unit_is_map && (!(ct_frontend_lex_lex_tok_prefix(_self->lex, "#include") || ct_frontend_lex_lex_tok_prefix(_self->lex, "#define")))))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a .m.ct unit allows only #include and #define in its prologue;"" put the C implementation in <base>.shim.h", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "a .m.ct unit allows only #include and #define in its prologue;"" put the C implementation in <base>.shim.h", ct_semantics_mem_path(_self->mem));
             }
             if (ct_pp_is(ct_frontend_lex_lex_tok_cstr(_self->lex), "#ct-raw"))             {
                 n = ct_raw_text_node(_self);
@@ -1465,7 +1465,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *
                 p++;
             }
             if ((*p) == '{')             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "defer is only allowed inside a function", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "defer is only allowed inside a function", ct_semantics_mem_path(_self->mem));
             }
         }
         n = _self->__frontend_parse_parsedeclops_vptr->top_decl(_self, 0);
@@ -1530,7 +1530,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
     lead = (_self->pending_attr ? (_self->pending_attr - 1) : (-1));
     _self->pending_attr = 0;
     if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "errdefer")) && _self->st->slices.defer->__frontend_parse_stmtdeferops_vptr->errdefer_ahead(_self->st->slices.defer)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "errdefer is not allowed here", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), 1), "errdefer is not allowed here", ct_semantics_mem_path(_self->mem));
     }
     func_line = ct_frontend_lex_lex_tokline(_self->lex);
     func_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
@@ -1607,13 +1607,13 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
             }
             bi = ct_frontend_sym_sym_adt_find_trait(_self->sym, bound);
             if ((((bi < 0) && (strcmp(bound, "Drop") != 0)) && (strcmp(bound, "Handback") != 0)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), ct_tool_sh_ct_scratch_fmt("unknown trait '%s' in a generic bound", raw), _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), ct_tool_sh_ct_scratch_fmt("unknown trait '%s' in a generic bound", raw), ct_semantics_mem_path(_self->mem));
             }
             if (((((bi >= 0) && _self->sym->traits[bi].is_static) || (strcmp(bound, "Drop") == 0)) || (strcmp(bound, "Handback") == 0)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), ct_tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), ct_tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_semantics_mem_path(_self->mem));
             }
             if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "+")))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "only one trait bound is supported", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "only one trait bound is supported", ct_semantics_mem_path(_self->mem));
             }
             if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "<")))             {
                 char * bbuf;
@@ -1657,7 +1657,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
         int g;
         int e;
         if (ret_slice)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(func_line, func_col), "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(func_line, func_col), "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter", ct_semantics_mem_path(_self->mem));
         }
         if (((is_extern || (!_self->sym->ns)) || (!_self->sym->ns[0])))         {
             cname = ct_runtime_text_ct_intern(name);
@@ -1722,7 +1722,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
                 }
             }
             if (strchr((*ct_runtime_arena_arena_node(_self->arena, g)).text3, '$'))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dim_line, dim_col), "'$' cannot be used in an array dimension", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dim_line, dim_col), "'$' cannot be used in an array dimension", ct_semantics_mem_path(_self->mem));
             }
         }
         attr = (-1);
@@ -1760,7 +1760,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
                         return (-1);
                     }
                     if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw))                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", ct_semantics_mem_path(_self->mem));
                     }
                     if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex->slices.types, ret, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                     {
                         return (-1);
@@ -1819,10 +1819,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
         return g;
     }
     if (_self->ex->slices.type_parse->saw_atomic)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(func_line, func_col), "an atomic value cannot be a return type", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(func_line, func_col), "an atomic value cannot be a return type", ct_semantics_mem_path(_self->mem));
     }
     if (strstr(ret, "(*)"))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(func_line, func_col), "a function cannot return a function pointer; use a struct field or an 'out' parameter", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(func_line, func_col), "a function cannot return a function pointer; use a struct field or an 'out' parameter", ct_semantics_mem_path(_self->mem));
     }
     if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)     {
         return (-1);
@@ -2015,7 +2015,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_report(void *sel
         if ((mask & (1 << i)) == 0)         {
             char msg[320];
             snprintf(msg, sizeof(msg), "out parameter '%s' is not assigned on every path", _self->out_names[i]);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, ct_semantics_mem_path(_self->mem));
         }
     }
     return 0;
@@ -2690,7 +2690,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void
             int sc;
             const char * fb = typebuf;
             if (_self->sup->__frontend_parse_supportops_vptr->slice_brackets_ahead(_self->sup, (&sl), (&sc)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(sl, sc), "a slice 'T[]' cannot be a struct field; it is a non-owning view", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(sl, sc), "a slice 'T[]' cannot be a struct field; it is a non-owning view", ct_semantics_mem_path(_self->mem));
             }
             if (strncmp(fb, "struct ", 7) == 0)             {
                 fb += 7;
@@ -2699,7 +2699,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void
                 fb++;
             }
             if (((strcmp(fb, "Str") == 0) || (strcmp(fb, "U16Str") == 0)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site", ct_semantics_mem_path(_self->mem));
             }
         }
     }
@@ -2921,7 +2921,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
         if (((!_self->mem->in_builtin_layer) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
             char msg[MAX_TEXT * 2];
             snprintf(msg, sizeof(msg), "'%s' is a built-in type and cannot be redeclared", name);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(struct_line, 1), msg, _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(struct_line, 1), msg, ct_semantics_mem_path(_self->mem));
         }
         if (_self->sup->__frontend_parse_supportops_vptr->add_type(_self->sup, qname, (is_union ? 6 : 1)) != 0)         {
             return (-1);
@@ -2963,10 +2963,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 bi = ct_frontend_sym_sym_adt_find_trait(_self->sym, raw);
                 if (((((bi >= 0) && _self->sym->traits[bi].is_static) || (strcmp(raw, "Drop") == 0)) || (strcmp(raw, "Handback") == 0)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), ct_tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bline, bcol), ct_tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_semantics_mem_path(_self->mem));
                 }
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "+")))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a struct type parameter cannot carry more than one bound", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a struct type parameter cannot carry more than one bound", ct_semantics_mem_path(_self->mem));
                 }
                 snprintf(bound[(nt - 1)], MAX_TEXT, "%s", raw);
             }
@@ -2992,7 +2992,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
     if (qname[0])     {
         int ex = ct_frontend_sym_sym_adt_find_struct(_self->sym, qname);
         if (((ex >= 0) && ct_frontend_sym_sym_adt_struct_at(_self->sym, ex)->defined))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate %s '%s'", (is_union ? "union" : "struct"), name), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate %s '%s'", (is_union ? "union" : "struct"), name), ct_semantics_mem_path(_self->mem));
         }
     }
     brace_line = ct_frontend_lex_lex_tokline(_self->lex);
@@ -3033,7 +3033,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
             if (si3 >= 0)             {
                 for (ui3 = 0; ui3 < ct_frontend_sym_sym_adt_struct_at(_self->sym, si3)->nuse; ui3++)                 {
                     if (ct_frontend_sym_sym_adt_find_trait(_self->sym, ct_frontend_sym_sym_adt_struct_at(_self->sym, si3)->use[ui3]) < 0)                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(brace_line, brace_col), ct_tool_sh_ct_scratch_fmt("struct '%s' uses undefined trait '%s'", name, ct_frontend_sym_sym_adt_struct_at(_self->sym, si3)->use[ui3]), _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(brace_line, brace_col), ct_tool_sh_ct_scratch_fmt("struct '%s' uses undefined trait '%s'", name, ct_frontend_sym_sym_adt_struct_at(_self->sym, si3)->use[ui3]), ct_semantics_mem_path(_self->mem));
                     }
                 }
             }
@@ -3060,7 +3060,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
         int ui4;
         struct frontend_sym_StructTmpl * tps;
         di = ct_frontend_sym_sym_adt_find_struct(_self->sym, qname);
-        ti4 = ct_frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, _self->decl_pub, _self->cur_unit, _self->mem->path, struct_line);
+        ti4 = ct_frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, _self->decl_pub, _self->cur_unit, ct_semantics_mem_path(_self->mem), struct_line);
         if (ti4 < 0)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -3178,10 +3178,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
         }
         ti = ct_frontend_sym_sym_type_find(_self->sym, qname);
         if (((ti >= 0) && (_self->sym->types[ti].kind == 5)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate enum '%s'", name), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate enum '%s'", name), ct_semantics_mem_path(_self->mem));
         }
         if (((ti >= 0) && (_self->sym->types[ti].kind == 7)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate ADT '%s'", name), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate ADT '%s'", name), ct_semantics_mem_path(_self->mem));
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     }
@@ -3220,7 +3220,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 bi = ct_frontend_sym_sym_adt_find_trait(_self->sym, raw);
                 if (((((bi >= 0) && _self->sym->traits[bi].is_static) || (strcmp(raw, "Drop") == 0)) || (strcmp(raw, "Handback") == 0)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), ct_semantics_mem_path(_self->mem));
                 }
                 snprintf(bound[(nt - 1)], MAX_TEXT, "%s", raw);
             }
@@ -3255,9 +3255,9 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
         tps_e = ct_frontend_sym_ct_tmpls((&tn_e));
         shadowable_e = (((tbx_e >= 0) && (tbx_e < _self->sym->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)));
         if (((tbx_e >= 0) && (((!tps_e) || ((tps_e[tbx_e].owner == _self->cur_unit) && (tbx_e >= _self->sym->builtin_tmpl_hi))) || (!shadowable_e))))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ltline, ltcol), ct_tool_sh_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ltline, ltcol), ct_tool_sh_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_semantics_mem_path(_self->mem));
         }
-        early_ti = ct_frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, is_pub, _self->cur_unit, _self->mem->path, tline);
+        early_ti = ct_frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, is_pub, _self->cur_unit, ct_semantics_mem_path(_self->mem), tline);
         if (early_ti < 0)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -3317,10 +3317,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "[")))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(fline, fcol), "an ADT payload field cannot be an array", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(fline, fcol), "an ADT payload field cannot be an array", ct_semantics_mem_path(_self->mem));
                 }
                 if (strcmp(ftype, "void") == 0)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(fline, fcol), "an ADT payload field cannot have type 'void'", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(fline, fcol), "an ADT payload field cannot have type 'void'", ct_semantics_mem_path(_self->mem));
                 }
                 fld = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_ADTFIELD);
                 if (fld < 0)                 {
@@ -3345,7 +3345,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                 return (-1);
             }
             if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "=")))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an ADT variant cannot carry an explicit value", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "an ADT variant cannot carry an explicit value", ct_semantics_mem_path(_self->mem));
             }
         }
         else         {
@@ -3359,7 +3359,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                     return (-1);
                 }
                 if ((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, e)))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(vline, vcol), "an enum value must be an integer constant", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(vline, vcol), "an enum value must be an integer constant", ct_semantics_mem_path(_self->mem));
                 }
                 (*ct_runtime_arena_arena_node(_self->arena, tn)).a = e;
                 (*ct_runtime_arena_arena_node(_self->arena, tn)).d = vline;
@@ -3399,10 +3399,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
     }
     is_adt = has_payload;
     if ((is_adt && (!name[0])))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), "an ADT needs a tag name (write `enum Shape { ... }`)", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), "an ADT needs a tag name (write `enum Shape { ... }`)", ct_semantics_mem_path(_self->mem));
     }
     if ((templ && (!is_adt)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ltline, ltcol), "generic enums are not supported", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ltline, ltcol), "generic enums are not supported", ct_semantics_mem_path(_self->mem));
     }
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_ENUM);
     if (s < 0)     {
@@ -3429,17 +3429,17 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
     }
     if (is_adt)     {
         if (has_value)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(first_val_line, first_val_col), "an ADT variant cannot carry an explicit value", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(first_val_line, first_val_col), "an ADT variant cannot carry an explicit value", ct_semantics_mem_path(_self->mem));
         }
         if ((!all_payload))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(first_nopay_line, first_nopay_col), "every variant of an ADT must carry a payload list", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(first_nopay_line, first_nopay_col), "every variant of an ADT must carry a payload list", ct_semantics_mem_path(_self->mem));
         }
-        adt = ct_frontend_sym_ct_adt_add(name, qname, is_pub, _self->cur_unit, _self->mem->path, tline);
+        adt = ct_frontend_sym_ct_adt_add(name, qname, is_pub, _self->cur_unit, ct_semantics_mem_path(_self->mem), tline);
         if (adt == (-2))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), ct_tool_sh_ct_scratch_fmt("duplicate ADT '%s'", name), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), ct_tool_sh_ct_scratch_fmt("duplicate ADT '%s'", name), ct_semantics_mem_path(_self->mem));
         }
         if (adt < 0)         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), "too many ADT types in this build (limit 65536)", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), "too many ADT types in this build (limit 65536)", ct_semantics_mem_path(_self->mem));
         }
         (*ct_runtime_arena_arena_node(_self->arena, s)).aux = 2;
         (*ct_runtime_arena_arena_node(_self->arena, s)).num = (adt + 1);
@@ -3451,22 +3451,22 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
             int nadts;
             v = ct_frontend_sym_ct_adt_add_variant(adt, (*ct_runtime_arena_arena_node(_self->arena, tn)).text, (*ct_runtime_arena_arena_node(_self->arena, tn)).text, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, tn)).line, (*ct_runtime_arena_arena_node(_self->arena, tn)).num));
             if (v < 0)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, tn)).line, (*ct_runtime_arena_arena_node(_self->arena, tn)).num), ct_tool_sh_ct_scratch_fmt("too many variants for ADT '%s' (limit 65536)", name), _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, tn)).line, (*ct_runtime_arena_arena_node(_self->arena, tn)).num), ct_tool_sh_ct_scratch_fmt("too many variants for ADT '%s' (limit 65536)", name), ct_semantics_mem_path(_self->mem));
             }
             adts = ct_frontend_sym_ct_adts((&nadts));
             for (fld = (*ct_runtime_arena_arena_node(_self->arena, tn)).a; fld >= 0; fld = (*ct_runtime_arena_arena_node(_self->arena, fld)).next)             {
                 for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)                 {
                     if (strcmp(adts[adt].variants[v].fields[seen].name, (*ct_runtime_arena_arena_node(_self->arena, fld)).text2) == 0)                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, fld)).line, (*ct_runtime_arena_arena_node(_self->arena, fld)).num), ct_tool_sh_ct_scratch_fmt("duplicate payload field '%s'", (*ct_runtime_arena_arena_node(_self->arena, fld)).text2), _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, fld)).line, (*ct_runtime_arena_arena_node(_self->arena, fld)).num), ct_tool_sh_ct_scratch_fmt("duplicate payload field '%s'", (*ct_runtime_arena_arena_node(_self->arena, fld)).text2), ct_semantics_mem_path(_self->mem));
                     }
                 }
                 if (ct_frontend_sym_ct_adt_add_field(adt, v, (*ct_runtime_arena_arena_node(_self->arena, fld)).text2, (*ct_runtime_arena_arena_node(_self->arena, fld)).text) < 0)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, fld)).line, (*ct_runtime_arena_arena_node(_self->arena, fld)).num), ct_tool_sh_ct_scratch_fmt("too many payload fields for '%s.%s' (limit 65536)", name, (*ct_runtime_arena_arena_node(_self->arena, tn)).text), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, fld)).line, (*ct_runtime_arena_arena_node(_self->arena, fld)).num), ct_tool_sh_ct_scratch_fmt("too many payload fields for '%s.%s' (limit 65536)", name, (*ct_runtime_arena_arena_node(_self->arena, tn)).text), ct_semantics_mem_path(_self->mem));
                 }
                 if (((_self->sup->__frontend_parse_supportops_vptr->str_handle_kind(_self->sup, (*ct_runtime_arena_arena_node(_self->arena, fld)).text) == 3) || (_self->sup->__frontend_parse_supportops_vptr->str_handle_kind(_self->sup, (*ct_runtime_arena_arena_node(_self->arena, fld)).text) == 4)))                 {
                     char msg[MAX_TEXT * 2];
                     snprintf(msg, sizeof(msg), "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()", ((_self->sup->__frontend_parse_supportops_vptr->str_handle_kind(_self->sup, (*ct_runtime_arena_arena_node(_self->arena, fld)).text) == 4) ? "U16Str" : "Str"));
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, fld)).line, (*ct_runtime_arena_arena_node(_self->arena, fld)).num), msg, _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, fld)).line, (*ct_runtime_arena_arena_node(_self->arena, fld)).num), msg, ct_semantics_mem_path(_self->mem));
                 }
             }
         }
@@ -3489,11 +3489,11 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                 struct frontend_sym_StructTmpl * tps_l = ct_frontend_sym_ct_tmpls((&tn_l));
                 int shadowable_l = (((tbx_l >= 0) && (tbx_l < _self->sym->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)));
                 if (((tbx_l >= 0) && (((!tps_l) || ((tps_l[tbx_l].owner == _self->cur_unit) && (tbx_l >= _self->sym->builtin_tmpl_hi))) || (!shadowable_l))))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), ct_tool_sh_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(tline, tcol), ct_tool_sh_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_semantics_mem_path(_self->mem));
                 }
             }
             if (early_ti < 0)             {
-                ti5 = ct_frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, is_pub, _self->cur_unit, _self->mem->path, tline);
+                ti5 = ct_frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, is_pub, _self->cur_unit, ct_semantics_mem_path(_self->mem), tline);
                 if (ti5 < 0)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
@@ -3786,7 +3786,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *
         return (-1);
     }
     if (_self->ex->slices.type_parse->saw_atomic)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(td_line, 1), "an atomic value cannot be a typedef target", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(td_line, 1), "an atomic value cannot be a typedef target", ct_semantics_mem_path(_self->mem));
     }
     if (_self->ex->slices.type_parse->fnptr_state)     {
         name = _self->ex->slices.type_parse->fnptr_name;
@@ -3863,7 +3863,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_use_list(void 
         }
         uti = ct_frontend_sym_sym_adt_find_trait(_self->sym, tname);
         if (((uti >= 0) && _self->sym->traits[uti].is_static))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a static trait cannot be adopted", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a static trait cannot be adopted", ct_semantics_mem_path(_self->mem));
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "<")))         {
@@ -3949,7 +3949,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
     (void)(_self);
     trait_line = ct_frontend_lex_lex_tokline(_self->lex);
     if ((_self->unit_is_map && (!is_pub)))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(trait_line, 1), "a trait in a .m.ct unit must be 'pub'", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(trait_line, 1), "a trait in a .m.ct unit must be 'pub'", ct_semantics_mem_path(_self->mem));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
@@ -3964,11 +3964,11 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
     }
     discard = 0;
     if (((strcmp(name, "Drop") == 0) || (strcmp(name, "Handback") == 0)))     {
-        if (_self->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->mem, "Vec.h.ct"))         {
+        if (_self->mem->__semantics_memoryops_vptr->in_layer_file(_self->mem, "Vec.h.ct"))         {
             discard = 1;
         }
         else         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(trait_line, 1), ct_tool_sh_ct_scratch_fmt("'%s' is a reserved built-in trait and cannot be defined", name), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(trait_line, 1), ct_tool_sh_ct_scratch_fmt("'%s' is a reserved built-in trait and cannot be defined", name), ct_semantics_mem_path(_self->mem));
         }
     }
     save_ntraits = _self->sym->ntraits;
@@ -3996,7 +3996,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
             }
             for (pi = 0; pi < ntp; pi++)             {
                 if (ct_frontend_lex_lex_tok_is(_self->lex, tparam[pi]))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate type parameter '%.*s'", ct_frontend_lex_lex_tokstr_len(_self->lex), ct_frontend_lex_lex_tokstr_ptr(_self->lex)), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate type parameter '%.*s'", ct_frontend_lex_lex_tokstr_len(_self->lex), ct_frontend_lex_lex_tokstr_ptr(_self->lex)), ct_semantics_mem_path(_self->mem));
                 }
             }
             ct_frontend_lex_lex_tok_copy(_self->lex, tparam[ntp], MAX_TEXT);
@@ -4010,7 +4010,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
                 ct_frontend_lex_lex_tok_copy(_self->lex, tbound[ntp], MAX_TEXT);
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "+")))                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a type parameter supports one trait bound", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a type parameter supports one trait bound", ct_semantics_mem_path(_self->mem));
                 }
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "<")))                 {
                     if (ct_parse_trait_inst_args(_self, tbound[ntp], MAX_TEXT) < 0)                     {
@@ -4030,7 +4030,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
         }
     }
     if (ct_frontend_sym_sym_adt_find_trait(_self->sym, qname) >= 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate trait '%s'", name), _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), ct_tool_sh_ct_scratch_fmt("duplicate trait '%s'", name), ct_semantics_mem_path(_self->mem));
     }
     ti = _self->sup->__frontend_parse_supportops_vptr->add_trait(_self->sup, qname);
     if (ti < 0)     {
@@ -4039,7 +4039,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
     _self->sym->traits[ti].is_pub = is_pub;
     _self->sym->traits[ti].is_static = _self->unit_is_map;
     _self->sym->traits[ti].line = trait_line;
-    _self->sym->traits[ti].path = ct_runtime_text_ct_intern(_self->mem->path);
+    _self->sym->traits[ti].path = ct_runtime_text_ct_intern(ct_semantics_mem_path(_self->mem));
     if ((!_self->sym->traits[ti].path))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -4077,10 +4077,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
     while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))     {
         mline = ct_frontend_lex_lex_tokline(_self->lex);
         if (((_self->unit_is_map && (ct_frontend_lex_lex_tok(_self->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->lex, "mut")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "receiver mutability is written after the parameter list: 'int f() mut;'", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "receiver mutability is written after the parameter list: 'int f() mut;'", ct_semantics_mem_path(_self->mem));
         }
         if ((((!_self->unit_is_map) && (ct_frontend_lex_lex_tok(_self->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->lex, "index")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker goes after the parameter list and before ';'", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker goes after the parameter list and before ';'", ct_semantics_mem_path(_self->mem));
         }
         _self->sup->map_sig = _self->unit_is_map;
         rty = _self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret));
@@ -4139,7 +4139,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "mut")))                 {
                     if ((!_self->unit_is_map))                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "receiver mutability is only valid on a .m.ct trait method", _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "receiver mutability is only valid on a .m.ct trait method", ct_semantics_mem_path(_self->mem));
                     }
                     _self->sym->traits[ti].m[mi].is_mut = 1;
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -4152,10 +4152,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
                 }
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")))                 {
                     if (_self->unit_is_map)                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a .m.ct trait cannot carry a default body", _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a .m.ct trait cannot carry a default body", ct_semantics_mem_path(_self->mem));
                     }
                     if (ntp > 0)                     {
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a generic trait cannot carry a default method body", _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a generic trait cannot carry a default method body", ct_semantics_mem_path(_self->mem));
                     }
                     if (ct_parse_trait_body(_self, ti, mi, ret) != 0)                     {
                         return (-1);
@@ -4279,7 +4279,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "mut")))         {
             if ((!_self->unit_is_map))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "receiver mutability is only valid on a .m.ct trait method", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "receiver mutability is only valid on a .m.ct trait method", ct_semantics_mem_path(_self->mem));
             }
             _self->sym->traits[ti].m[mi].is_mut = 1;
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -4294,10 +4294,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")))         {
             if (_self->unit_is_map)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a .m.ct trait cannot carry a default body", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a .m.ct trait cannot carry a default body", ct_semantics_mem_path(_self->mem));
             }
             if (ntp > 0)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a generic trait cannot carry a default method body", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a generic trait cannot carry a default method body", ct_semantics_mem_path(_self->mem));
             }
             if (ct_parse_trait_body(_self, ti, mi, ret) != 0)             {
                 return (-1);
@@ -4345,7 +4345,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
         free(edge);
     }
     if (dcycle)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(trait_line, 1), ct_tool_sh_ct_scratch_fmt("trait '%s' has no non-default method to break the cycle", name), _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(trait_line, 1), ct_tool_sh_ct_scratch_fmt("trait '%s' has no non-default method to break the cycle", name), ct_semantics_mem_path(_self->mem));
     }
     if (discard)     {
         _self->sym->ntraits = save_ntraits;
@@ -4387,7 +4387,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
     (void)(_self);
     impl_line = ct_frontend_lex_lex_tokline(_self->lex);
     if (is_pub)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(impl_line, 1), "a pub impl block is not supported; mark methods", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(impl_line, 1), "a pub impl block is not supported; mark methods", ct_semantics_mem_path(_self->mem));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "<")))     {
@@ -4455,7 +4455,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
         }
     }
     if (((ti >= 0) && _self->sym->traits[ti].is_static))     {
-        if (ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(impl_line, 1), "a static trait cannot be implemented", _self->mem->path) != 0)         {
+        if (ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(impl_line, 1), "a static trait cannot be implemented", ct_semantics_mem_path(_self->mem)) != 0)         {
             return (-1);
         }
         if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0)         {
@@ -4488,7 +4488,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
         if ((!msg))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        if (ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), msg, _self->mem->path) != 0)         {
+        if (ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), msg, ct_semantics_mem_path(_self->mem)) != 0)         {
             return (-1);
         }
         if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0)         {
@@ -4512,7 +4512,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
             if ((!dmsg))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            if (ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(impl_line, 1), dmsg, _self->mem->path) != 0)             {
+            if (ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(impl_line, 1), dmsg, ct_semantics_mem_path(_self->mem)) != 0)             {
                 return (-1);
             }
             if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0)             {
@@ -4540,7 +4540,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
     (*ct_runtime_arena_arena_node(_self->arena, node)).text2 = rtrait;
     (*ct_runtime_arena_arena_node(_self->arena, node)).aux = si;
     (*ct_runtime_arena_arena_node(_self->arena, node)).text = stype;
-    (*ct_runtime_arena_arena_node(_self->arena, node)).text3 = ct_runtime_text_ct_intern(_self->mem->path);
+    (*ct_runtime_arena_arena_node(_self->arena, node)).text3 = ct_runtime_text_ct_intern(ct_semantics_mem_path(_self->mem));
     if ((!(*ct_runtime_arena_arena_node(_self->arena, node)).text3))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -4548,13 +4548,13 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
     while (((ct_frontend_lex_lex_tok(_self->lex) != T_EOF) && (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "}")))))     {
         mline = ct_frontend_lex_lex_tokline(_self->lex);
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "pub")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a trait impl method cannot be pub", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a trait impl method cannot be pub", ct_semantics_mem_path(_self->mem));
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "static")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a static method cannot implement a trait", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "a static method cannot implement a trait", ct_semantics_mem_path(_self->mem));
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "index")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_semantics_mem_path(_self->mem));
         }
         if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
@@ -4587,7 +4587,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "index")))         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_semantics_mem_path(_self->mem));
         }
         meth_variadic = _self->variadic;
         nimpl = 0;
@@ -4622,7 +4622,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
         }
         if ((((ti >= 0) && (tm_i < _self->sym->traits[ti].nm)) && ((meth_variadic ? 1 : 0) != _self->sym->traits[ti].m[tm_i].variadic)))         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, mcol), ct_tool_sh_ct_scratch_fmt("'%s' is variadic in the trait but not in the impl (or the reverse)", mname), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, mcol), ct_tool_sh_ct_scratch_fmt("'%s' is variadic in the trait but not in the impl (or the reverse)", mname), ct_semantics_mem_path(_self->mem));
         }
         if (((ti >= 0) && (tm_i < _self->sym->traits[ti].nm)))         {
             const char * wmsg;
@@ -4631,7 +4631,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
                 if ((!wmsg))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                if (ct_tool_diag_ct_sig_warn(ct_runtime_text_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, _self->mem->path) != 0)                 {
+                if (ct_tool_diag_ct_sig_warn(ct_runtime_text_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_semantics_mem_path(_self->mem)) != 0)                 {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                     return (-1);
                 }
@@ -4642,7 +4642,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
                     if ((!wmsg))                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
-                    if (ct_tool_diag_ct_sig_warn(ct_runtime_text_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, _self->mem->path) != 0)                     {
+                    if (ct_tool_diag_ct_sig_warn(ct_runtime_text_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_semantics_mem_path(_self->mem)) != 0)                     {
                         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                         return (-1);
                     }
@@ -4656,7 +4656,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
                             if ((!wmsg))                             {
                                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                             }
-                            if (ct_tool_diag_ct_sig_warn(ct_runtime_text_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, _self->mem->path) != 0)                             {
+                            if (ct_tool_diag_ct_sig_warn(ct_runtime_text_pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, ct_semantics_mem_path(_self->mem)) != 0)                             {
                                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                                 return (-1);
                             }
@@ -4674,7 +4674,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
                     if (impl_ann != trait_ann)                     {
                         char amsg[MAX_TEXT + 96];
                         snprintf(amsg, sizeof(amsg), "parameter %d ref/out annotation does not match the trait's", (pk2 + 1));
-                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, mcol), amsg, _self->mem->path);
+                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, mcol), amsg, ct_semantics_mem_path(_self->mem));
                     }
                 }
             }
@@ -4758,7 +4758,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
                 }
             }
             if ((!found))             {
-                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(brace_line, brace_col), ct_tool_sh_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", _self->sym->traits[ti].m[tm_i].name, sname), _self->mem->path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(brace_line, brace_col), ct_tool_sh_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", _self->sym->traits[ti].m[tm_i].name, sname), ct_semantics_mem_path(_self->mem));
             }
         }
     }
@@ -4835,7 +4835,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     (*ct_runtime_arena_arena_node(_self->arena, node)).aux = si;
-    (*ct_runtime_arena_arena_node(_self->arena, node)).text3 = ct_runtime_text_ct_intern(_self->mem->path);
+    (*ct_runtime_arena_arena_node(_self->arena, node)).text3 = ct_runtime_text_ct_intern(ct_semantics_mem_path(_self->mem));
     if ((!(*ct_runtime_arena_arena_node(_self->arena, node)).text3))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -4865,7 +4865,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(
             }
         }
         if ((is_pub && ((!_self->unit_is_hdr) || (!type_is_pub))))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), ((adt >= 0) ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), ((adt >= 0) ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), ct_semantics_mem_path(_self->mem));
         }
         if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
@@ -5042,7 +5042,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
                 if ((!braw))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), ct_tool_sh_ct_scratch_fmt("impl type parameter '%s' cannot repeat the bound '%s'", tn[(nt - 1)], braw), _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), ct_tool_sh_ct_scratch_fmt("impl type parameter '%s' cannot repeat the bound '%s'", tn[(nt - 1)], braw), ct_semantics_mem_path(_self->mem));
             }
             if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ",")))             {
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -5103,7 +5103,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
                     return (-1);
                 }
                 if (deep)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(l4line, l4col), "impl pattern nesting exceeds 4 levels", _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(l4line, l4col), "impl pattern nesting exceeds 4 levels", ct_semantics_mem_path(_self->mem));
                 }
                 if ((!badp))                 {
                     char * cs = ct_tool_sh_ct_scratch_alloc(((int)(strlen(pat[nargs])) + 1));
@@ -5133,7 +5133,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
                     }
                 }
                 if (badp)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(aline, acol), ct_tool_sh_ct_scratch_fmt("unsupported impl pattern '%s'", pat[nargs]), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(aline, acol), ct_tool_sh_ct_scratch_fmt("unsupported impl pattern '%s'", pat[nargs]), ct_semantics_mem_path(_self->mem));
                 }
             }
             nargs++;
@@ -5202,7 +5202,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
                 bad = 1;
             }
             if (bad)             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), "unsupported generic trait implementation shape", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), "unsupported generic trait implementation shape", ct_semantics_mem_path(_self->mem));
             }
             if (ct_tool_sh_ct_text_init((&full), (&fcap), 64) != 0)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -5244,7 +5244,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
     if ((!(*ct_runtime_arena_arena_node(_self->arena, node)).text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    (*ct_runtime_arena_arena_node(_self->arena, node)).text3 = ct_runtime_text_ct_intern(_self->mem->path);
+    (*ct_runtime_arena_arena_node(_self->arena, node)).text3 = ct_runtime_text_ct_intern(ct_semantics_mem_path(_self->mem));
     if ((!(*ct_runtime_arena_arena_node(_self->arena, node)).text3))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -5329,7 +5329,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
             is_pub = 1;
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             if (use[0])             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a trait impl method cannot be pub", _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), "a trait impl method cannot be pub", ct_semantics_mem_path(_self->mem));
             }
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "static")))         {
@@ -5352,7 +5352,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
             }
         }
         if (((use[0] && (ct_frontend_lex_lex_tok(_self->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->lex, "index")))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_semantics_mem_path(_self->mem));
         }
         if (is_pub)         {
             int tsi = ct_frontend_sym_sym_adt_find_struct(_self->sym, tmpl);
@@ -5376,7 +5376,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
                 }
             }
             if (((!_self->unit_is_hdr) || (!tpub)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), (is_adt_t ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), _self->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), (is_adt_t ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), ct_semantics_mem_path(_self->mem));
             }
         }
         if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)         {
@@ -5409,7 +5409,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
         }
         if (((use[0] && (ct_frontend_lex_lex_tok(_self->lex) == T_ID)) && ct_frontend_lex_lex_tok_is(_self->lex, "index")))         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", ct_semantics_mem_path(_self->mem));
         }
         meth_variadic = _self->variadic;
         {
@@ -5551,7 +5551,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_drop_release_walk(vo
             field = (*ct_runtime_arena_arena_node(_self->arena, recv)).text2;
             for (k = 0; k < (*nseen); k++)             {
                 if (strcmp((seen + (k * MAX_TEXT)), field) == 0)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (int)((*ct_runtime_arena_arena_node(_self->arena, n)).num)), ct_tool_sh_ct_scratch_fmt("field '%s' is released more than once in drop()", field), _self->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (int)((*ct_runtime_arena_arena_node(_self->arena, n)).num)), ct_tool_sh_ct_scratch_fmt("field '%s' is released more than once in drop()", field), ct_semantics_mem_path(_self->mem));
                 }
             }
             if ((*nseen) < 32)             {
@@ -5649,7 +5649,7 @@ static __attribute__((unused)) int ct_check_borrow_param(struct frontend_parse_P
     int vi;
     si = ct_borrow_struct_of(self, (*ct_runtime_arena_arena_node(self->arena, pnode)).text, ((*ct_runtime_arena_arena_node(self->arena, pnode)).text3[0] != 0));
     if (si < 0)     {
-        return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires a struct pointer parameter", self->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, "'borrow' requires a struct pointer parameter", ct_semantics_mem_path(self->mem));
     }
     vi = ct_frontend_sym_sym_scope_find_var(self->sym, (*ct_runtime_arena_arena_node(self->arena, pnode)).text2);
     if (vi >= 0)     {
@@ -5781,7 +5781,7 @@ static __attribute__((unused)) int ct_trait_method_dup(struct frontend_parse_Par
         }
         {
             const char * msg = ct_tool_sh_ct_scratch_fmt("trait '%s' declares duplicate method '%s' with the same parameter types", self->sym->traits[ti].name, mname);
-            return ct_tool_diag_ct_sem_error(srcpos, msg, self->mem->path);
+            return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(self->mem));
         }
     }
     return 0;
@@ -5814,7 +5814,7 @@ static __attribute__((unused)) int ct_trait_index_marker(struct frontend_parse_P
     m->is_index = 1;
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     if (((ct_frontend_lex_lex_tok(self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(self->lex, "index")))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "the 'index' marker goes after the parameter list and before ';'", self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(self->lex), ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1)), "the 'index' marker goes after the parameter list and before ';'", ct_semantics_mem_path(self->mem));
     }
     if (((strcmp(m->name, "set") == 0) && (!(m->ret && (strcmp(m->ret, "void") == 0)))))     {
         const char * sig = ct_trait_sig_text(self, ti, mi);
@@ -5822,7 +5822,7 @@ static __attribute__((unused)) int ct_trait_index_marker(struct frontend_parse_P
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
         msg = ct_tool_sh_ct_scratch_fmt("an indexed 'set' must return void: '%s'", sig);
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(nline, ncol), msg, self->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(nline, ncol), msg, ct_semantics_mem_path(self->mem));
     }
     want = ((strcmp(m->name, "get") == 0) ? 1 : ((strcmp(m->name, "set") == 0) ? 2 : (-1)));
     if ((((want > 0) && (m->nparams == want)) && ct_frontend_sym_MethodSig_has_params(m)))     {
@@ -5847,7 +5847,7 @@ static __attribute__((unused)) int ct_trait_index_marker(struct frontend_parse_P
                 continue;
             }
             msg = ct_tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", tname, mname, decl);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mkline, mkcol), msg, self->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mkline, mkcol), msg, ct_semantics_mem_path(self->mem));
         }
     }
     return 0;
@@ -6097,7 +6097,7 @@ static __attribute__((unused)) int ct_check_generic_bounds(struct frontend_parse
         si = ct_frontend_sym_sym_adt_find_struct(self->sym, tbase);
         if (si < 0)         {
             snprintf(msg, sizeof(msg), "type argument '%s' cannot satisfy trait '%s' (not a struct)", self->sym->ginsts[i].targ, ct_frontend_sym_sym_fn_at(self->sym, f)->bound);
-            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col), msg, self->mem->path);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col), msg, ct_semantics_mem_path(self->mem));
             continue;
         }
         ok = ct_impl_declares(self, si, ct_frontend_sym_sym_fn_at(self->sym, f)->bound);
@@ -6108,7 +6108,7 @@ static __attribute__((unused)) int ct_check_generic_bounds(struct frontend_parse
         }
         if ((!ok))         {
             snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, ct_frontend_sym_sym_fn_at(self->sym, f)->bound);
-            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col), msg, self->mem->path);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col), msg, ct_semantics_mem_path(self->mem));
         }
     }
     return ((ct_tool_diag_ct_diag_nsem() > base) ? (-1) : 0);
@@ -6149,7 +6149,7 @@ static __attribute__((unused)) int ct_check_struct_bounds(struct frontend_parse_
             arg = ins[i].carg[k];
             if (ct_frontend_sym_sym_adt_find_trait(self->sym, tp[ti].bound[k]) < 0)             {
                 snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", tp[ti].bound[k]);
-                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ins[i].line, ins[i].col), msg, self->mem->path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ins[i].line, ins[i].col), msg, ct_semantics_mem_path(self->mem));
                 continue;
             }
             tbase = ct_struct_name_text(arg);
@@ -6175,7 +6175,7 @@ static __attribute__((unused)) int ct_check_struct_bounds(struct frontend_parse_
             }
             if ((!ok))             {
                 snprintf(msg, sizeof(msg), "instance argument '%s' does not satisfy the bound '%s'", arg, tp[ti].bound[k]);
-                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ins[i].line, ins[i].col), msg, self->mem->path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ins[i].line, ins[i].col), msg, ct_semantics_mem_path(self->mem));
             }
         }
     }
@@ -6209,7 +6209,7 @@ static __attribute__((unused)) int ct_check_trait_bounds(struct frontend_parse_P
             arg = self->sym->traits[i].carg[k];
             if (ct_frontend_sym_sym_adt_find_trait(self->sym, self->sym->traits[ti].bound[k]) < 0)             {
                 snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", self->sym->traits[ti].bound[k]);
-                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->traits[i].line, 1), msg, self->mem->path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->traits[i].line, 1), msg, ct_semantics_mem_path(self->mem));
                 continue;
             }
             tbase = ct_struct_name_text(arg);
@@ -6228,7 +6228,7 @@ static __attribute__((unused)) int ct_check_trait_bounds(struct frontend_parse_P
             }
             if ((!ok))             {
                 snprintf(msg, sizeof(msg), "'%s' does not satisfy the bound '%s' of '%s'", tbase, self->sym->traits[ti].bound[k], self->sym->traits[ti].name);
-                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->traits[i].line, 1), msg, self->mem->path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(self->sym->traits[i].line, 1), msg, ct_semantics_mem_path(self->mem));
             }
         }
     }
@@ -6374,7 +6374,7 @@ static __attribute__((unused)) int ct_tmpl_raw_scan(struct frontend_parse_Parser
                 col++;
             }
             if (ct_tmpl_raw_receiver(raw, k))             {
-                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(qline, qcol), "a template print is a statement and does not produce a value", self->mem->path);
+                ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(qline, qcol), "a template print is a statement and does not produce a value", ct_semantics_mem_path(self->mem));
                 errs++;
             }
             if (sp)             {
@@ -6453,7 +6453,7 @@ static __attribute__((unused)) int ct_tmpl_raw_scan(struct frontend_parse_Parser
                 sp--;
                 ok = (((!call) && lit) && (sig == 1));
                 if ((ok && ct_tmpl_raw_receiver(raw, k)))                 {
-                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ql, qc), "a template print is a statement and does not produce a value", self->mem->path);
+                    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ql, qc), "a template print is a statement and does not produce a value", ct_semantics_mem_path(self->mem));
                     errs++;
                 }
                 if (sp > 0)                 {
@@ -6504,7 +6504,7 @@ static __attribute__((unused)) int ct_check_tmpl_value_positions(struct frontend
     for (i = 0; i < n; i++)     {
         int k = (*ct_runtime_arena_arena_node(self->arena, i)).kind;
         if (((((k == N_BLOCK) && (*ct_runtime_arena_arena_node(self->arena, i)).text4) && (strcmp((*ct_runtime_arena_arena_node(self->arena, i)).text4, "_ct_template_print") == 0)) && (((*ct_runtime_arena_arena_node(self->arena, i)).sflags & 16) == 0)))         {
-            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, i)).line, (int)((*ct_runtime_arena_arena_node(self->arena, i)).num)), "a template print is a statement and does not produce a value", self->mem->path);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, i)).line, (int)((*ct_runtime_arena_arena_node(self->arena, i)).num)), "a template print is a statement and does not produce a value", ct_semantics_mem_path(self->mem));
             errs++;
         }
         else         {
@@ -6718,7 +6718,7 @@ void ct_frontend_parse_ct_parse_bind(void * arena, void * lex, void * sym, void 
     frontend_parse_g_parse.arena = (struct runtime_arena_Arena *)(arena);
     frontend_parse_g_parse.lex = (struct frontend_lex_Lexer *)(lex);
     frontend_parse_g_parse.sym = (struct frontend_sym_Symbols *)(sym);
-    frontend_parse_g_parse.mem = (struct backend_mem_Memory *)(mem);
+    frontend_parse_g_parse.mem = (struct semantics_Memory *)(mem);
     frontend_parse_g_parse.build_mode = (int *)(build_mode);
     frontend_parse_g_parse.check_mode = (int *)(check_mode);
     frontend_parse_g_parse.sup = ct_frontend_parse_parse_support_get();
@@ -6727,7 +6727,7 @@ void ct_frontend_parse_ct_parse_bind(void * arena, void * lex, void * sym, void 
     frontend_parse_g_parse.sup->stream = ct_frontend_lex_token_stream((struct frontend_lex_Lexer *)(lex));
     frontend_parse_g_parse.sup->sym = (struct frontend_sym_Symbols *)(sym);
     frontend_parse_g_parse.sup->ty = (struct frontend_type_TypeCheck *)(ty);
-    frontend_parse_g_parse.sup->mem = (struct backend_mem_Memory *)(mem);
+    frontend_parse_g_parse.sup->mem = (struct semantics_Memory *)(mem);
     frontend_parse_g_parse.calls = (struct program_Call *)(calloc(MAX_CALLS, sizeof((*frontend_parse_g_parse.calls))));
     if ((!frontend_parse_g_parse.calls))     {
         fprintf(stderr, "ctc: out of memory\n");

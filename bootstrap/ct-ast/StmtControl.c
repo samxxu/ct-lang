@@ -162,7 +162,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -408,7 +408,7 @@ static int ct_frontend_parse_ct_StmtControl_frontend_parse_StmtControl_missing_r
     if (_self->e->slices.control->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "non-void function may not return a value", _self->e->mem->path);
+    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "non-void function may not return a value", ct_semantics_mem_path(_self->e->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:177 */

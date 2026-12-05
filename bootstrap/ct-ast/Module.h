@@ -113,7 +113,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -370,7 +370,7 @@ struct build_Module {
     struct frontend_lex_Lexer * lex;
     struct frontend_sym_Symbols * sym;
     struct frontend_type_TypeCheck * ty;
-    struct backend_mem_Memory * mem;
+    struct semantics_Memory * mem;
     struct frontend_parse_Parser * p;
     struct tool_cache_Cache * cache;
     const char * path;

@@ -17,7 +17,7 @@ import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
@@ -389,14 +389,14 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
             tool::sh::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     }
     if (mm == -2)
         return tool::diag::ct_sem_error(srcpos,
-            "method is private to its unit", self->sup->mem->path);
+            "method is private to its unit", semantics::mem_path(self->sup->mem));
     if (mm == -3)
         return tool::diag::ct_sem_error(srcpos,
-            "an 'as' conversion takes no arguments", self->sup->mem->path);
+            "an 'as' conversion takes no arguments", semantics::mem_path(self->sup->mem));
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
@@ -428,7 +428,7 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
                  "import a mapping trait that declares 'as', or import a mapping unit "
                  "with a 'map binding' for this pair",
                  st, target, st),
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     }
     return expr;
 }

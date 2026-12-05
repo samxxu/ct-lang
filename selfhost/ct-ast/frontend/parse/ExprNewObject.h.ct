@@ -15,7 +15,7 @@
 #include <string.h>
 
 import frontend::lex::Lexer;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ExprCore;
 import frontend::parse::ExprPure;
 import frontend::parse::ParseSupport;

@@ -24,7 +24,7 @@ import frontend::sym::SymbolsTypeText;
 import frontend::lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::StdTable;
 import frontend::sym::Symbols;
@@ -472,13 +472,13 @@ static int check_refout_arg(struct Expr *self, int a, int ann, const char *ptype
     if (ann != 2 && ann != 3) return 0;
     if (!ref_arg_place(self, a))
         return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, a)).line, 1),
-            "ref/out argument must be an assignable place", self->sup->mem->path);
+            "ref/out argument must be an assignable place", semantics::mem_path(self->sup->mem));
     if (ann == 3 && type_is_owning(self, ptype)
         && (*runtime::arena::arena_node(self->arena, a)).kind == N_VAR) {
         vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, a)).text2);
         if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->initialized)
             return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, a)).line, 1),
-                "out owning argument must be initialized", self->sup->mem->path);
+                "out owning argument must be initialized", semantics::mem_path(self->sup->mem));
     }
     return 0;
 }
@@ -575,7 +575,7 @@ static int view_use(struct Expr *self, const char *name, struct Pos srcpos)
         if (self->slices.subscript->view_vi[j] == vi && self->slices.subscript->view_bad[j])
             return tool::diag::ct_sem_error(srcpos,
                 "a borrowed view is invalidated by a later mutation of its container; copy it with retain() first",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
     return 0;
 }
 
@@ -689,7 +689,7 @@ static int vararg_closure_tail(struct Expr *self, int args, int nparams,
         if (i >= nparams && self->slices.closure->arg_is_closure(a))
             return tool::diag::ct_sem_error(srcpos,
                 "a closure cannot be passed in a '...' tail",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         a = (*runtime::arena::arena_node(self->arena, a)).next;
         i++;
     }
@@ -742,7 +742,7 @@ static int member_recv_check(struct Expr *self, int recv, const char *fname,
             tool::sh::ct_scratch_fmt(
                 "'.' cannot access field '%s': '%s' is an interface value; "
                 "it has methods, not fields", fname, ifn),
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     {
         size_t fl = strlen(frty);
         while (fl > 0 && (frty[fl - 1] == ' ' || frty[fl - 1] == '\t'))
@@ -752,7 +752,7 @@ static int member_recv_check(struct Expr *self, int recv, const char *fname,
                 tool::sh::ct_scratch_fmt(
                     "'.' cannot access field '%s' through a pointer receiver; "
                     "use '->%s'", fname, fname),
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
     }
     return 0;
 }
@@ -773,7 +773,7 @@ static int tmpl_bad(struct Expr *self, struct Pos srcpos, const char *detail)
         tool::sh::ct_scratch_fmt(
             "malformed template placeholder: %s (escape literal braces as '{{' and '}}')",
             detail),
-        self->sup->mem->path);
+        semantics::mem_path(self->sup->mem));
     return -1;
 }
 
@@ -1106,7 +1106,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
         tool::diag::ct_sem_error(srcpos,
             tool::sh::ct_scratch_fmt(
                 "undefined name '%s' in a template placeholder", path),
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
         return -1;
     }
     key = tmpl_type_key(tp);
@@ -1118,7 +1118,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
         if (frontend::sym::sym_adt_find_struct(self->sym, "String") < 0) {
             tool::diag::ct_sem_error(srcpos,
                 "a template literal needs the built-in 'Str' view; it is not available in a freestanding build",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
             return -1;
         }
         if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_STG, srcpos);
@@ -1140,7 +1140,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
             tool::sh::ct_scratch_fmt(
                 "cannot format '%s' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.to_str()')",
                 tp),
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
         return -1;
     }
     if (r < 0) return -1;
@@ -1205,7 +1205,7 @@ static int bind_conv_explicit(struct Expr *self, int recv, const char *target, s
 
     if (self->sup->expr_type_text(recv, &st) != 0 || !st[0])
         return tool::diag::ct_sem_error(srcpos,
-            "cannot resolve the source type of this conversion", self->sup->mem->path);
+            "cannot resolve the source type of this conversion", semantics::mem_path(self->sup->mem));
     sk = bind_conv_key_text(st);
     tk = bind_conv_key_text(target);
     if (!sk || !tk) return self->sup->fail("out of memory");
@@ -1214,17 +1214,17 @@ static int bind_conv_explicit(struct Expr *self, int recv, const char *target, s
     mm = bind_conv_inherent_text(self, st, "as", &ret, &ptr);
     if (mm == -2)
         return tool::diag::ct_sem_error(srcpos,
-            "method is private to its unit", self->sup->mem->path);
+            "method is private to its unit", semantics::mem_path(self->sup->mem));
     if (mm == -3)
         return tool::diag::ct_sem_error(srcpos,
-            "an 'as' conversion takes no arguments", self->sup->mem->path);
+            "an 'as' conversion takes no arguments", semantics::mem_path(self->sup->mem));
     if (mm >= 0) {
         const char *rk = bind_conv_key_text(ret);
         if (!rk) return self->sup->fail("out of memory");
         if (strcmp(rk, tk) != 0)
             return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
                 "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
-                st, target, ret), self->sup->mem->path);
+                st, target, ret), semantics::mem_path(self->sup->mem));
         return bind_conv_call(self, recv, st, "as", target, srcpos);
     }
     if (bind_conv_binding(self, st, target) > 0)
@@ -1236,7 +1236,7 @@ static int bind_conv_explicit(struct Expr *self, int recv, const char *target, s
         "no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', "
         "import a mapping trait that declares 'as', or import a mapping unit "
         "with a 'map binding' for this pair",
-        st, target, st), self->sup->mem->path);
+        st, target, st), semantics::mem_path(self->sup->mem));
 }
 
 /* The strict tier: `x.to<T>()` answers `Option<T>`. The expected C spelling is
@@ -1255,7 +1255,7 @@ static int bind_conv_explicit_to(struct Expr *self, int recv, const char *target
 
     if (self->sup->expr_type_text(recv, &st) != 0 || !st[0])
         return tool::diag::ct_sem_error(srcpos,
-            "cannot resolve the source type of this conversion", self->sup->mem->path);
+            "cannot resolve the source type of this conversion", semantics::mem_path(self->sup->mem));
     {
         char *aa[1];
         const char *obase = "Option";
@@ -1269,29 +1269,29 @@ static int bind_conv_explicit_to(struct Expr *self, int recv, const char *target
         enc = frontend::sym::ct_inst_encode_text(obase, 1, aa);
         if (!enc)
             return tool::diag::ct_sem_error(srcpos,
-                "the strict conversion target is too long", self->sup->mem->path);
+                "the strict conversion target is too long", semantics::mem_path(self->sup->mem));
     }
     expect = runtime::text::ct_internf("struct %s", enc);
     if (!expect)
         return tool::diag::ct_sem_error(srcpos,
-            "the strict conversion target is too long", self->sup->mem->path);
+            "the strict conversion target is too long", semantics::mem_path(self->sup->mem));
     ek = bind_conv_key_text(expect);
     if (!ek) return self->sup->fail("out of memory");
     ret = "";
     mm = bind_conv_inherent_text(self, st, "to", &ret, &ptr);
     if (mm == -2)
         return tool::diag::ct_sem_error(srcpos,
-            "method is private to its unit", self->sup->mem->path);
+            "method is private to its unit", semantics::mem_path(self->sup->mem));
     if (mm == -3)
         return tool::diag::ct_sem_error(srcpos,
-            "a 'to' conversion takes no arguments", self->sup->mem->path);
+            "a 'to' conversion takes no arguments", semantics::mem_path(self->sup->mem));
     if (mm >= 0) {
         rk = bind_conv_key_text(ret);
         if (!rk) return self->sup->fail("out of memory");
         if (strcmp(rk, ek) != 0)
             return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
                 "no strict conversion from '%s' to '%s': 'to' answers '%s', expected '%s'",
-                st, target, ret, expect), self->sup->mem->path);
+                st, target, ret, expect), semantics::mem_path(self->sup->mem));
         return bind_conv_call(self, recv, st, "to", expect, srcpos);
     }
     ret = "";
@@ -1299,7 +1299,7 @@ static int bind_conv_explicit_to(struct Expr *self, int recv, const char *target
     if (nm > 0) return bind_conv_call(self, recv, st, "to", expect, srcpos);
     return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
         "no strict conversion from '%s' to '%s'; add an inherent 'to' method returning '%s' or import a mapping trait that declares 'to'",
-        st, target, expect), self->sup->mem->path);
+        st, target, expect), semantics::mem_path(self->sup->mem));
 }
 
 /* D-020 §6.1: an `out` actual whose formal and actual types convert both ways
@@ -1782,7 +1782,7 @@ static int bind_conv_arith(struct Expr *self, int left, int right, struct Pos sr
     if (!lc && !rc) return 0;
     return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
         "conversion is only allowed at a binding site (declaration/assignment/out/return); '%s' cannot be converted inside an expression",
-        lc ? lt : rt), self->sup->mem->path);
+        lc ? lt : rt), semantics::mem_path(self->sup->mem));
 }
 
 /* S1a-0 C1: the per-argument position frame is two parallel int blocks.
@@ -2267,7 +2267,7 @@ impl ExprOps for Expr {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         tool::sh::ct_scratch_fmt(
                             "undefined name '%s' in a template placeholder", path),
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
                     err = 1;
                     break;
                 }
@@ -2532,7 +2532,7 @@ impl ExprOps for Expr {
                early return there would skip the arm selection. */
             if ((*runtime::arena::arena_node(self->arena, left)).kind == N_TRY)
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (int)(*runtime::arena::arena_node(self->arena, left)).num),
-                    "'?' is not allowed here", self->sup->mem->path);
+                    "'?' is not allowed here", semantics::mem_path(self->sup->mem));
             self->sup->lex_next();
             /* L44-4: both arms are conditionally evaluated. */
             self->slices.types->try_ban++;
@@ -2572,7 +2572,7 @@ impl ExprOps for Expr {
                left to cc, so the diagnostic names the slice rule. */
             if (k2 == N_SLICE_INDEX && (*runtime::arena::arena_node(self->arena, left)).aux == 1)
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num),
-                    "cannot write to an element of a const slice", self->sup->mem->path);
+                    "cannot write to an element of a const slice", semantics::mem_path(self->sup->mem));
             /* PH-53 L53-6. */
             if (self->slices.optional->opt_lvalue_check(left, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num)) != 0)
                 return -1;
@@ -2588,10 +2588,10 @@ impl ExprOps for Expr {
                 if (!frontend::lex::lex_tok_is(self->lex, "="))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                         "a custom subscript supports only '='; use set(k, v)",
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
                 return tool::diag::ct_sem_error(runtime::text::pos_new(cl, cc),
                     "a custom subscript write needs a statement and an lvalue receiver",
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
             }
             /* Phase 31 O3 (L31-3/L31-4): an assignment in a value position
                writes the target just like the statement form. */
@@ -2647,7 +2647,7 @@ impl ExprOps for Expr {
                               frontend::sym::sym_scope_var_at(self->sym, vj)->type) == 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(aline, acol),
                         "a container is moved, not copied; use retain() or a function result",
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
             }
             n = self->sup->new_node(N_ASSIGN);
             if (n < 0) return -1;
@@ -2676,12 +2676,12 @@ impl ExprOps for Expr {
             col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             if (!allow) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                    "'into' block is not allowed here", self->sup->mem->path);
+                    "'into' block is not allowed here", semantics::mem_path(self->sup->mem));
                 return -1;
             }
             if (self->slices.closure->into_node >= 0) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                    "nested 'into' blocks are not supported", self->sup->mem->path);
+                    "nested 'into' blocks are not supported", semantics::mem_path(self->sup->mem));
                 return -1;
             }
             recv = n;
@@ -2691,7 +2691,7 @@ impl ExprOps for Expr {
                   || kind == N_DEREF || kind == N_INTO)) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "'into' needs a variable, field or call on its left",
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
                 return -1;
             }
             type = "";
@@ -2708,7 +2708,7 @@ impl ExprOps for Expr {
             if (type[0] == 0) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "cannot determine the receiver type of this 'into' block",
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
                 return -1;
             }
             /* L30-4: an interface value has no static member table, and an
@@ -2722,7 +2722,7 @@ impl ExprOps for Expr {
                         && frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop)) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         "'into' cannot take an interface or 'own' receiver",
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
                     return -1;
                 }
             }
@@ -2822,7 +2822,7 @@ impl ExprOps for Expr {
             if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, fname) == 0)
                 return 0;
         tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(
-            "no member '%s' on the 'into' receiver", fname), self->sup->mem->path);
+            "no member '%s' on the 'into' receiver", fname), semantics::mem_path(self->sup->mem));
         return -1;
     }
 
@@ -3106,7 +3106,7 @@ impl ExprOps for Expr {
                     if (self->sup->raw_method_call(raw))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     if (self->slices.types->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*runtime::arena::arena_node(self->arena, rn)).attr = bc;
@@ -3136,12 +3136,12 @@ impl ExprOps for Expr {
                             tool::sh::ct_scratch_fmt(
                                 "unknown type '%s' in cast; include the header that typedefs it, or declare 'pub type %s = <C spelling>;'",
                                 tbuf, tbuf),
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     return tool::diag::ct_sem_error(runtime::text::pos_new(cline, ccol),
                         tool::sh::ct_scratch_fmt(
                             "a cast target must be a scalar or pointer type, got '%s'",
                             tbuf),
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
                 }
             }
             e = self->parse_unary();
@@ -3342,7 +3342,7 @@ impl ExprOps for Expr {
                     && frontend::lex::lex_tok_is(self->lex, "("))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(oline, ocol),
                         "optional method calls are not supported; assign the receiver to a variable first",
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
                 m = self->slices.optional->opt_field(n, fname, runtime::text::pos_new(oline, ocol));
                 if (m < 0) return -1;
                 n = m;
@@ -3368,7 +3368,7 @@ impl ExprOps for Expr {
         if (self->slices.types->try_ban > 0 || !self->sym->ret_type[0]
             || self->slices.closure->into_node >= 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(qline, qcol),
-                "'?' is not allowed here", self->sup->mem->path);
+                "'?' is not allowed here", semantics::mem_path(self->sup->mem));
         self->sup->lex_next();
         m = self->sup->new_node(N_TRY);
         if (m < 0) return -1;
@@ -4182,7 +4182,7 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
             int smi = self->slices.instantiate->inst_static_method(ibase, sm);
             if (smi == -2)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
-                    "static method is private to its unit", self->sup->mem->path);
+                    "static method is private to its unit", semantics::mem_path(self->sup->mem));
             if (smi < 0)
                 return self->sup->fail(tool::sh::ct_scratch_fmt(
                     "'%s' has no static method '%s'", ibase, sm));
@@ -4313,7 +4313,7 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                         int swant = 0, sgot, sp2;
                         if (smi2 == -2)
                             return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
-                                "static method is private to its unit", self->sup->mem->path);
+                                "static method is private to its unit", semantics::mem_path(self->sup->mem));
                         if (smi2 < 0)
                             return self->sup->fail(tool::sh::ct_scratch_fmt(
                                 "'%s' has no static method '%s'", stext2, sm2));
@@ -4414,7 +4414,7 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                     tool::sh::ct_scratch_fmt(
                         "static method '%s' cannot be resolved: '%s' is a type name, "
-                        "not a variable", tm2, sres2), self->sup->mem->path);
+                        "not a variable", tm2, sres2), semantics::mem_path(self->sup->mem));
         }
     }
     return -2;
@@ -4734,17 +4734,17 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         if (strcmp(an, "ct_atomic_load") == 0) {
             if (got != 1)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
-                    "ct_atomic_load takes one argument", self->sup->mem->path);
+                    "ct_atomic_load takes one argument", semantics::mem_path(self->sup->mem));
             aop = "load";
         } else if (strcmp(an, "ct_atomic_store") == 0) {
             if (got != 2)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
-                    "ct_atomic_store takes two arguments", self->sup->mem->path);
+                    "ct_atomic_store takes two arguments", semantics::mem_path(self->sup->mem));
             aop = "store";
         } else {
             if (got != 3)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
-                    "ct_atomic_cas takes three arguments", self->sup->mem->path);
+                    "ct_atomic_cas takes three arguments", semantics::mem_path(self->sup->mem));
             aop = "cas";
         }
         t = "";
@@ -4770,13 +4770,13 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         if (!ap)
             return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                 "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         ap += 8;
         aq = strchr(ap, ')');
         if (!aq || (alen = (size_t)(aq - ap)) == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                 "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         base = runtime::text::ct_intern_len(ap, (int)alen);
         if (!base) return self->sup->fail("out of memory");
         for (aq++; *aq == ' '; aq++)
@@ -4784,7 +4784,7 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         if (*aq != '*')
             return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                 "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         if (strcmp(base, "int") == 0) asuf = "int";
         else if (strcmp(base, "long") == 0) asuf = "long";
         else if (strcmp(base, "_Bool") == 0) asuf = "bool";
@@ -4792,7 +4792,7 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         else
             return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                 "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
             int valarg = (strcmp(aop, "store") == 0) ? a2 : a3;
             const char *vt = "";
@@ -4825,7 +4825,7 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
             } else ok = 1;
             if (!ok)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
-                    "atomic value type mismatch", self->sup->mem->path);
+                    "atomic value type mismatch", semantics::mem_path(self->sup->mem));
         }
         if (strcmp(aop, "cas") == 0) {
             const char *et = "";
@@ -4852,7 +4852,7 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
             if (!has_ptr)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(id_line, id_col),
                     "pass &expected: a CAS needs the address of 'expected' to write the observed value back",
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
         }
         helper = runtime::text::ct_internf("_ct_atomic_%s_%s", aop, asuf);
         if (!helper) return self->sup->fail("out of memory");
@@ -4956,7 +4956,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                     tool::sh::ct_scratch_fmt(
                         "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
                         hb, (*runtime::arena::arena_node(self->arena, n)).text2),
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
             hidx++;
             hcur = (*runtime::arena::arena_node(self->arena, hcur)).next;
         }
@@ -5023,7 +5023,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
                             runtime::text::ct_internf(
                                 "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
                                 pk3 + 1, (*runtime::arena::arena_node(self->arena, n)).text2),
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     }
                 }
             }
@@ -5292,7 +5292,7 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                     runtime::text::ct_internf(
                         "generic template '%s' must be defined before its first instantiation",
                         nm),
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
             }
         }
         /* SH-66: a template generates no C symbol of its own, so a
@@ -5492,17 +5492,17 @@ static int pf_dollar(struct Expr *self, int n)
     if (!(self->slices.closure->mat_state & (1L << 62)))
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' is only allowed in a statement expression (PH-76)",
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     if (n < 0 || ((*runtime::arena::arena_node(self->arena, n)).kind != N_CALL
                   && (*runtime::arena::arena_node(self->arena, n)).kind != N_MCALL))
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' must follow a method call (PH-76)",
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     if ((*runtime::arena::arena_node(self->arena, n)).kind == N_MCALL
         && ((*runtime::arena::arena_node(self->arena, n)).aux == 5 || (*runtime::arena::arena_node(self->arena, n)).aux == 6))
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     self->sup->lex_next();
     if (frontend::lex::lex_tok(self->lex) != T_ID)
         return self->sup->fail("expected a variable name after '$'");
@@ -5515,11 +5515,11 @@ static int pf_dollar(struct Expr *self, int n)
     if (frontend::sym::sym_scope_var_at(self->sym, mvi)->autodrop || frontend::sym::sym_scope_var_at(self->sym, mvi)->borrowed)
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "own/borrow cannot be a '$' target (PH-76)",
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     if (strncmp(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, "const ", 6) == 0)
         return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
             "a const value cannot be a '$' target (PH-76)",
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     {
         const char *rty;
         int mz = 0, mad = 0;
@@ -5530,7 +5530,7 @@ static int pf_dollar(struct Expr *self, int n)
         if (!rty || !rty[0])
             return tool::diag::ct_sem_error(runtime::text::pos_new(dl, dc),
                 "'$' needs a non-void result; this hop has none (PH-76)",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         /* S7 REQ-TYPE-1: a `$` target is an assignment, so the
            compile default path judges it through the assignment
            class gate; `--types` / `build` are unchanged. */
@@ -5631,7 +5631,7 @@ static int pf_subscript(struct Expr *self, int n)
                                  "slice construction out of bounds: [%d,%d) for length %d",
                                  lo, hv, an);
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc), semsg,
-                                                        self->sup->mem->path);
+                                                        semantics::mem_path(self->sup->mem));
                     }
                 }
             }
@@ -6074,7 +6074,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     if ((*runtime::arena::arena_node(self->arena, n)).kind == N_OPT)
         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
             "optional method calls are not supported; assign the receiver to a variable first",
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     args = self->parse_args();
     if (args < 0) return -1;
     /* LANG-37 S0: `.format()` is the one template entry. A
@@ -6091,7 +6091,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
         if (args != 0) {
             tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                 "format() takes no arguments; move the value into a '{...}' placeholder",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
             return -1;
         }
         /* The sink allocates a `String` and the appends grow
@@ -6101,7 +6101,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             || frontend::sym::sym_adt_find_struct(self->sym, "String") < 0) {
             tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                 "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
             return -1;
         }
         tn = self->sup->new_node(N_BLOCK);
@@ -6142,7 +6142,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                 tool::sh::ct_scratch_fmt(
                     "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
                     fname),
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
             return -1;
         }
     }
@@ -6195,7 +6195,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             return -1;
     } else if ((inm = self->slices.instantiate->inst_inherent_method(ibase, fname)) == -2) {
         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
-            "method is private to its unit", self->sup->mem->path);
+            "method is private to its unit", semantics::mem_path(self->sup->mem));
     } else if (inm >= 0) {
         if (pf_call_inherent(self, n, m, fname, &args, ibase, inm,
                              piface, mline, mcol, arrow) != 0)
@@ -6289,7 +6289,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                     if (!frontend::sym::ct_is_container_type(rtype))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                 }
             }
             /* LANG-26 / D-020 §6.1: a trait method's convertible
@@ -6354,7 +6354,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
             tool::sh::ct_scratch_fmt(
                 "trait '%s' has no method '%s'",
                 self->slices.type_parse->in_generic_bound, fname),
-            self->sup->mem->path);
+            semantics::mem_path(self->sup->mem));
     bgot = arg_count(self->arena, args) + self->slices.closure->closure_arg_count(args);
     /* LANG-32 S3 / D-035 D3.5: a bounded trait method
        follows the dynamic-trait rule (`self` is also
@@ -6427,7 +6427,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                             tool::sh::ct_scratch_fmt(
                                 "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
                                 fname, fname),
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     }
                     /* Phase 31 S23b (L31-22): the loop reads the very
                        container the body would mutate. */
@@ -6440,7 +6440,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                         && iter_hit(self, (*runtime::arena::arena_node(self->arena, n)).text2))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "cannot mutate the container being iterated; take a copy or collect the indices first",
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
     /* Phase 31 S23b (L31-23): the mutation moves the stored values, so
        every view of this container taken earlier is stale from here. */
     if ((strcmp(fname, "put") == 0
@@ -6459,7 +6459,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                         && expr_borrow_root(self, n))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "cannot release a borrowed container view; call retain() first",
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     /* P-5.3 (SH-117): a `ref` parameter is an alias,
                        not an owner. The assignment site releases the
                        old value, so an explicit release through the
@@ -6472,7 +6472,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                         && (*runtime::arena::arena_node(self->arena, n)).aux == 2)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "cannot release through a 'ref' parameter; the callee does not own the handle (assign a new value instead)",
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     /* Phase 29: an inherent method of an instantiated
                        struct dispatches statically. The receiver's
                        concrete type is already in `ibase`, so the
@@ -6575,7 +6575,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                                 || frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed)
                                 return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                                     "a container cannot hold an 'own' or 'borrow' value",
-                                    self->sup->mem->path);
+                                    semantics::mem_path(self->sup->mem));
                         }
                     }
                     /* Phase 31 S2: an interface formal boxes its
@@ -6659,7 +6659,7 @@ static int pf_call_trait(struct Expr *self, int m, const char *fname, const char
                 tool::sh::ct_scratch_fmt(
                     "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
                     fname, fname),
-                self->sup->mem->path);
+                semantics::mem_path(self->sup->mem));
         }
         (*runtime::arena::arena_node(self->arena, m)).text = trtext;
         /* 19.3 (SH-46): a second trait of the same struct
@@ -6878,7 +6878,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                 tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                     tool::sh::ct_scratch_fmt(
                         "type mismatch: '%s' %s", fname, tmsg),
-                    self->sup->mem->path);
+                    semantics::mem_path(self->sup->mem));
                 return -1;
             }
             /* SH-60 / D-60-1: a method that writes
@@ -6944,7 +6944,7 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
                     || strcmp(rb, "U16Str") == 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                         "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()",
-                        self->sup->mem->path);
+                        semantics::mem_path(self->sup->mem));
             }
         }
     }
@@ -6985,7 +6985,7 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
                           && frontend::lex::lex_tok_is(self->lex, "[")))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                             "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
-                            self->sup->mem->path);
+                            semantics::mem_path(self->sup->mem));
                     m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
                     if (m < 0) return -1;
                     (*runtime::arena::arena_node(self->arena, m)).aux = aux;

@@ -29,7 +29,7 @@ import tool::diag::Diag;
 #define N_DECLS  40
 #define N_VAR    10
 
-namespace backend::mem;
+namespace semantics;
 pub trait MemoryOps {
     int  mark_owned(int n, int line);
     /* PH-49 D49-1a/b: 1 when `e` is a call whose Symbols row returns the
@@ -547,4 +547,21 @@ static struct Memory g_memory;
 struct Memory *memory_get(void)
 {
     return &g_memory;
+}
+
+/* R3-4: the diagnostic-path entry. The driver sets the file name diagnostics
+   report; every other unit reads it here instead of reaching into the record,
+   so `Memory`'s storage can move or change without touching its consumers
+   (J-7's 342 diagnostics keep the same spelling and position). */
+pub const char *mem_path(struct Memory *self);
+pub void mem_set_path(struct Memory *self, const char *path);
+
+const char *mem_path(struct Memory *self)
+{
+    return self->path;
+}
+
+void mem_set_path(struct Memory *self, const char *path)
+{
+    self->path = path;
 }

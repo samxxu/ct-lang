@@ -193,7 +193,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -567,8 +567,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(
     struct build_Module *_self = self;
     _self->p->scan_only = 1;
     _self->path = from;
-    _self->mem->path = _self->path;
-    _self->sym->path = _self->mem->path;
+    ct_semantics_mem_set_path(_self->mem, _self->path);
+    _self->sym->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->path);
     ct_frontend_lex_lex_set_pos(_self->lex, 0);
     ct_frontend_lex_lex_set_bol(_self->lex, 1);
@@ -1208,8 +1208,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     _self->p->nrels = (rb + nrels);
     _self->p->scan_only = 0;
     _self->path = path;
-    _self->mem->path = _self->path;
-    _self->sym->path = _self->mem->path;
+    ct_semantics_mem_set_path(_self->mem, _self->path);
+    _self->sym->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->path);
     _self->program.unit_table.units[u].fn_start = _self->sym->nfunc;
     _self->program.unit_table.units[u].tr_start = _self->sym->ntraits;
@@ -7099,8 +7099,8 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_emit_unit(stru
     }
     const char * why;
     m->path = m->program.unit_table.units[u].path;
-    m->mem->path = m->path;
-    m->sym->path = m->mem->path;
+    ct_semantics_mem_set_path(m->mem, m->path);
+    m->sym->path = ct_semantics_mem_path(m->mem);
     ct_backend_emit_ct_emit_bind_io_mask(ct_mod_io_header_mask(m, u));
     if (ct_backend_emit_ct_emit_unit(u) != 0)     {
         why = ct_backend_emit_ct_emit_last_error();
@@ -7167,7 +7167,7 @@ void ct_build_ct_module_bind(void * arena, void * lex, void * sym, void * ty, vo
     build_g_module.lex = (struct frontend_lex_Lexer *)(lex);
     build_g_module.sym = (struct frontend_sym_Symbols *)(sym);
     build_g_module.ty = (struct frontend_type_TypeCheck *)(ty);
-    build_g_module.mem = (struct backend_mem_Memory *)(mem);
+    build_g_module.mem = (struct semantics_Memory *)(mem);
     build_g_module.p = (struct frontend_parse_Parser *)(p);
     build_g_module.cache = (struct tool_cache_Cache *)(cache);
     if ((!build_g_units))     {

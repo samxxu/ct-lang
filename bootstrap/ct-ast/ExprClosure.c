@@ -166,7 +166,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -470,13 +470,13 @@ static int ct_frontend_parse_ct_ExprClosure_frontend_parse_ExprClosure_closure_a
             }
             if ((!ok))             {
                 if ((_self->e->slices.closure->__frontend_parse_exprclosure_vptr->type_is_fnptr(_self->e->slices.closure, ft) && (!_self->e->slices.closure->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft))))                 {
-                    ct_tool_diag_ct_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", _self->e->sup->mem->path);
-                    ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, _self->e->sup->mem->path);
+                    ct_tool_diag_ct_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_semantics_mem_path(_self->e->sup->mem));
+                    ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(_self->e->sup->mem));
                 }
                 else                 {
-                    ct_tool_diag_ct_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", _self->e->sup->mem->path);
-                    ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, _self->e->sup->mem->path);
-                    ct_tool_diag_ct_sem_note(srcpos, e8, _self->e->sup->mem->path);
+                    ct_tool_diag_ct_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_semantics_mem_path(_self->e->sup->mem));
+                    ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(_self->e->sup->mem));
+                    ct_tool_diag_ct_sem_note(srcpos, e8, ct_semantics_mem_path(_self->e->sup->mem));
                 }
                 return (-1);
             }
@@ -521,16 +521,16 @@ static int ct_frontend_parse_ct_ExprClosure_frontend_parse_ExprClosure_map_closu
                 ft = ct_frontend_sym_MethodSig_type_at(&_self->e->sym->traits[ti].m[mi], pos);
             }
             if ((_self->e->sym->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np))))             {
-                ct_tool_diag_ct_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", _self->e->sup->mem->path);
-                ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, _self->e->sup->mem->path);
+                ct_tool_diag_ct_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_semantics_mem_path(_self->e->sup->mem));
+                ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(_self->e->sup->mem));
                 return (-1);
             }
             if ((pos + 1) < np)             {
                 ok = (_self->e->slices.closure->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_frontend_sym_MethodSig_type_at(&_self->e->sym->traits[ti].m[mi], (pos + 1))));
             }
             if ((!ok))             {
-                ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), _self->e->sup->mem->path);
-                ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, _self->e->sup->mem->path);
+                ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_semantics_mem_path(_self->e->sup->mem));
+                ct_tool_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(_self->e->sup->mem));
                 return (-1);
             }
             if ((*ct_runtime_arena_arena_node(_self->e->arena, cur)).kind == N_CLOSURE)             {
@@ -729,8 +729,8 @@ const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_ct_ExprClosure_fr
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:130 */
 int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr * self, int line, const char * msg) {
-    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, self->sup->mem->path);
-    ct_tool_diag_ct_sem_note(ct_runtime_text_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, self->sup->mem->path);
+    ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 1), msg, ct_semantics_mem_path(self->sup->mem));
+    ct_tool_diag_ct_sem_note(ct_runtime_text_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(self->sup->mem));
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:137 */

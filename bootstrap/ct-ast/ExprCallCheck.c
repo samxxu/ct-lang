@@ -169,7 +169,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -395,7 +395,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     int r;
     r = ct_frontend_parse_argtype_mismatch_text(_self->e, args, fi, ti, mi, (&msg));
     if (r == 2)     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->e->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (r == 1)     {
         if (_self->e->sup->__frontend_parse_supportops_vptr->type_warn(_self->e->sup, srcpos, callee, msg) != 0)         {
@@ -412,7 +412,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     if ((!ct_frontend_parse_argtype_mismatch_text(_self->e, args, (-1), ti, mi, (&msg))))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->e->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(_self->e->sup->mem));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:292 */
@@ -497,7 +497,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
         return 0;
     }
     snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, _self->e->sup->mem->path) != 0)     {
+    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, ct_semantics_mem_path(_self->e->sup->mem)) != 0)     {
         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
     }
     return 0;

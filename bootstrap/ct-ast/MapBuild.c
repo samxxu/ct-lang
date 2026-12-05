@@ -92,7 +92,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -696,7 +696,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     m->is_builtin = 0;
     m->shadowed = 0;
     m->used = 0;
-    m->path = ct_runtime_text_ct_intern(_self->sup->mem->path);
+    m->path = ct_runtime_text_ct_intern(ct_semantics_mem_path(_self->sup->mem));
     if ((!m->path))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -760,7 +760,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
         if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
             continue;
         }
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), ct_semantics_mem_path(_self->sup->mem));
     }
     (*_self->nmaps)++;
     return NO_NODE;
@@ -915,7 +915,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
             inst = hostpath;
             icn = hostcn;
             if ((is_static && (strcmp(_self->sym->traits[ti].ns, icn) != 0)))             {
-                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", _self->sup->mem->path);
+                return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_semantics_mem_path(_self->sup->mem));
             }
         }
         else         {
@@ -967,7 +967,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
         if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
-            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), _self->sup->mem->path);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), ct_semantics_mem_path(_self->sup->mem));
             if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0)             {
                 return (-1);
             }
@@ -1011,7 +1011,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     if ((!m->host_type))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->path = ct_runtime_text_ct_intern(_self->sup->mem->path);
+    m->path = ct_runtime_text_ct_intern(ct_semantics_mem_path(_self->sup->mem));
     if ((!m->path))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }

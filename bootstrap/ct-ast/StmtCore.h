@@ -82,7 +82,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -464,7 +464,7 @@ struct frontend_parse_Stmt {
     struct runtime_arena_Arena * arena;
     struct frontend_lex_Lexer * lex;
     struct frontend_sym_Symbols * sym;
-    struct backend_mem_Memory * mem;
+    struct semantics_Memory * mem;
     struct frontend_parse_ParseSupport * sup;
     struct frontend_parse_Expr * ex;
     int static_decl;

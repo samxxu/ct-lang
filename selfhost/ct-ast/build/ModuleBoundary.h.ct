@@ -14,7 +14,7 @@
 
 #include "ModuleBoundary.shim.h"
 import backend::emit::Emitter;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::lex::Lexer;
 import program::Unit;
 import frontend::parse::Parser;

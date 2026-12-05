@@ -163,7 +163,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -545,7 +545,7 @@ static int ct_frontend_parse_ct_StmtUninit_frontend_parse_StmtUninit_uninit_chec
         if (defd)         {
             continue;
         }
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "read of uninitialized variable", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, 0), "read of uninitialized variable", ct_semantics_mem_path(_self->e->mem));
     }
     return 0;
 }

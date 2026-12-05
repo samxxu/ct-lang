@@ -21,7 +21,7 @@ import frontend::lex::Lexer;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
 import frontend::sym::Symbols::StructInst as StructInst;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::Expr;
 import tool::diag::Diag;
@@ -171,7 +171,7 @@ impl StmtControl for ct_StmtControl {
         if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
         if (self->e->slices.control->body_has_jump(body)) return 0;
         return tool::diag::ct_sem_error(runtime::text::pos_new(line, 0),
-            "non-void function may not return a value", self->e->mem->path);
+            "non-void function may not return a value", semantics::mem_path(self->e->mem));
     }
 
     int func_begin(void)

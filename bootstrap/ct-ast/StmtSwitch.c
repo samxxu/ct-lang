@@ -163,7 +163,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -397,7 +397,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(lab_line, lab_col), "duplicate case value", _self->e->mem->path);
+                                        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(lab_line, lab_col), "duplicate case value", ct_semantics_mem_path(_self->e->mem));
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -668,10 +668,10 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_goto(
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_errdefer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "an errdefer block cannot transfer control", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->e->mem));
     }
     if (_self->e->slices.defer->in_defer)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a defer block cannot transfer control", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a defer block cannot transfer control", ct_semantics_mem_path(_self->e->mem));
     }
     s = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_GOTO);
     if (s < 0)     {

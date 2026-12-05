@@ -89,7 +89,7 @@ struct tool_diag_DiagCodeRow;
 struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
-struct backend_mem_Memory;
+struct semantics_Memory;
 struct runtime_text_Span;
 struct frontend_lex_TokenStream;
 struct frontend_type_TypeCheck;
@@ -328,7 +328,7 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_errdefer_o
             int vi = ct_frontend_sym_sym_scope_find_var(_self->e->sym, (*ct_runtime_arena_arena_node(_self->e->arena, n)).text2);
             for (d = 0; ((vi >= 0) && (d < _self->e->mem->nowner)); d++)             {
                 if (_self->e->mem->own_var[d] == vi)                 {
-                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "an own object cannot be rolled back by errdefer", _self->e->mem->path);
+                    return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "an own object cannot be rolled back by errdefer", ct_semantics_mem_path(_self->e->mem));
                 }
             }
         }
@@ -359,10 +359,10 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_trailing_a
             }
         }
         if ((((*ct_runtime_arena_arena_node(_self->e->arena, n)).kind == N_DECL) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, n)).text2, name) == 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "a trailing block cannot shadow the '$' name", _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "a trailing block cannot shadow the '$' name", ct_semantics_mem_path(_self->e->mem));
         }
         if ((((((*ct_runtime_arena_arena_node(_self->e->arena, n)).kind == N_ASSIGN) && ((*ct_runtime_arena_arena_node(_self->e->arena, n)).a >= 0)) && ((*ct_runtime_arena_arena_node(_self->e->arena, (*ct_runtime_arena_arena_node(_self->e->arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(_self->e->arena, (*ct_runtime_arena_arena_node(_self->e->arena, n)).a)).text2, "$") == 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "'$' is read-only and only valid in the trailing block", _self->e->mem->path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "'$' is read-only and only valid in the trailing block", ct_semantics_mem_path(_self->e->mem));
         }
         if (_self->e->slices.defer->__frontend_parse_stmtdeferops_vptr->trailing_alias(_self->e->slices.defer, (*ct_runtime_arena_arena_node(_self->e->arena, n)).a, name) != 0)         {
             return (-1);
@@ -393,19 +393,19 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_parse_trai
         return 0;
     }
     if ((_self->e->slices.defer->in_defer || _self->e->slices.defer->in_errdefer))     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_semantics_mem_path(_self->e->mem));
     }
     if (_self->e->slices.switch_->switch_depth > 0)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_semantics_mem_path(_self->e->mem));
     }
     {
-        size_t pl = strlen(_self->e->mem->path);
-        if (((pl >= 5) && (strcmp(((_self->e->mem->path + pl) - 5), ".h.ct") == 0)))         {
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), _self->e->mem->path);
+        size_t pl = strlen(ct_semantics_mem_path(_self->e->mem));
+        if (((pl >= 5) && (strcmp(((ct_semantics_mem_path(_self->e->mem) + pl) - 5), ".h.ct") == 0)))         {
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_semantics_mem_path(_self->e->mem));
         }
     }
     if ((*ct_runtime_arena_arena_node(_self->e->arena, decl)).kind == N_DECLS)     {
-        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a trailing defer needs a single declaration", _self->e->mem->path);
+        return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->e->lex), ((ct_frontend_lex_lex_tokstart(_self->e->lex) - ct_frontend_lex_lex_lstart(_self->e->lex)) + 1)), "a trailing defer needs a single declaration", ct_semantics_mem_path(_self->e->mem));
     }
     d = _self->e->sup->__frontend_parse_supportops_vptr->new_node(_self->e->sup, N_DEFER);
     if (d < 0)     {

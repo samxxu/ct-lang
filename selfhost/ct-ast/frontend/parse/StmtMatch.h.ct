@@ -21,7 +21,7 @@ import frontend::lex::Lexer;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
 import frontend::sym::Symbols::StructInst as StructInst;
-import backend::mem::Memory;
+import semantics::Memory;
 import frontend::parse::ParseSupport;
 import frontend::parse::Expr;
 import tool::diag::Diag;
@@ -471,13 +471,13 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind different names ('%s' is missing)",
                          nm);
-                return tool::diag::ct_sem_error(srcpos, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(srcpos, msgbuf, semantics::mem_path(self->mem));
             }
             if (strcmp(g->binds[found].type, ty) != 0) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind '%s' as different types ('%s' and '%s')",
                          nm, ty, g->binds[found].type);
-                return tool::diag::ct_sem_error(srcpos, msgbuf, self->mem->path);
+                return tool::diag::ct_sem_error(srcpos, msgbuf, semantics::mem_path(self->mem));
             }
             if (strcmp(g->binds[found].path, path) != 0) same = 0;
         }
@@ -495,7 +495,7 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
                              "or-pattern alternatives bind different names ('%s' is missing)",
                              g->binds[j].name);
                     return tool::diag::ct_sem_error(srcpos, msgbuf,
-                                                    self->mem->path);
+                                                    semantics::mem_path(self->mem));
                 }
             }
         }
@@ -507,7 +507,7 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
                          "an or-pattern cannot bind '%s' of type '%s' at different offsets"
                          " (S5: integer payloads only)", nm, ty);
                 return tool::diag::ct_sem_error(srcpos, msgbuf,
-                                                self->mem->path);
+                                                semantics::mem_path(self->mem));
             }
             enc = (char *)0;
             elen = 0;
@@ -951,7 +951,7 @@ impl StmtMatch for ct_StmtMatch {
             if (frontend::lex::lex_tok(self->e->lex) != T_ID)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)",
-                    self->e->mem->path);
+                    semantics::mem_path(self->e->mem));
         }
         if (frontend::lex::lex_tok(self->e->lex) == T_ID && frontend::lex::lex_tok_is(self->e->lex, "_")) {
             self->e->sup->lex_next();
@@ -996,7 +996,7 @@ impl StmtMatch for ct_StmtMatch {
             if (kind != PAT_K_INT) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "literal pattern '%s' does not match type '%s'", lit, type);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->e->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
             }
             self->e->sup->lex_next();
             id = self->e->slices.match->pat_desc(PAT_LITERAL, runtime::text::ct_intern(lit), "", val);
@@ -1020,10 +1020,10 @@ impl StmtMatch for ct_StmtMatch {
             && frontend::lex::lex_tokstr_ptr(self->e->lex)[0] == '"')
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
-                self->e->mem->path);
+                semantics::mem_path(self->e->mem));
         if (frontend::lex::lex_tok(self->e->lex) != T_ID)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "expected a pattern",
-                                            self->e->mem->path);
+                                            semantics::mem_path(self->e->mem));
         /* v1-PH-2 S6: `Opt<int>.Some(v)` names the instance explicitly. The
            raw source decides before the token is consumed, because the type
            reader starts at the identifier; `Opt.Some(v)` (the inferred form)
@@ -1068,7 +1068,7 @@ impl StmtMatch for ct_StmtMatch {
             if (adt_override < 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                     tool::sh::ct_scratch_fmt("'%s' is not an ADT", gtb),
-                    self->e->mem->path);
+                    semantics::mem_path(self->e->mem));
             adts2 = frontend::sym::ct_adts(&nadts2);
             if (!adts2 || adt_override >= nadts2)
                 return self->e->sup->fail("the ADT row is missing");
@@ -1096,7 +1096,7 @@ impl StmtMatch for ct_StmtMatch {
                     snprintf(msgbuf, sizeof msgbuf,
                              "match arm names ADT '%s', but the subject is '%s'",
                              bname, type);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->e->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
             }
             {
                 const char *rn;
@@ -1108,7 +1108,7 @@ impl StmtMatch for ct_StmtMatch {
                     snprintf(msgbuf, sizeof msgbuf,
                              "match arm names '%s', which is not an ADT", bname);
                     return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                    self->e->mem->path);
+                                                    semantics::mem_path(self->e->mem));
                 }
                 if (other != adt) {
                     adts = frontend::sym::ct_adts(&nadts);
@@ -1134,7 +1134,7 @@ impl StmtMatch for ct_StmtMatch {
                              "match arm names ADT '%s', but the subject is '%s'",
                              adts[other].name, adts[adt].name);
                     return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                    self->e->mem->path);
+                                                    semantics::mem_path(self->e->mem));
                 }
             }
             self->e->sup->lex_next();
@@ -1150,7 +1150,7 @@ impl StmtMatch for ct_StmtMatch {
                          vname, adts[adt].name);
                 return tool::diag::ct_sem_error(
                     runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                    self->e->mem->path);
+                    semantics::mem_path(self->e->mem));
             }
             adts = frontend::sym::ct_adts(&nadts);
             self->e->sup->lex_next();
@@ -1183,7 +1183,7 @@ impl StmtMatch for ct_StmtMatch {
                                  adts[adt].variants[v].nfields,
                                  adts[adt].variants[v].nfields == 1 ? "" : "s");
                         return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                        self->e->mem->path);
+                                                        semantics::mem_path(self->e->mem));
                     }
                 }
                 sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
@@ -1209,7 +1209,7 @@ impl StmtMatch for ct_StmtMatch {
                          adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
                          adts[adt].variants[v].nfields,
                          adts[adt].variants[v].nfields == 1 ? "" : "s");
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->e->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
             }
             if (self->e->sup->expect(")") != 0) return -1;
             if (adts[adt].variants[v].nfields > 0) {
@@ -1250,7 +1250,7 @@ impl StmtMatch for ct_StmtMatch {
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', but the subject is '%s'",
                              bname, type);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->e->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
             }
             sd = frontend::sym::sym_adt_struct_at(self->e->sym, si);
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
@@ -1266,7 +1266,7 @@ impl StmtMatch for ct_StmtMatch {
                              "struct pattern names '%s', but the subject is '%s'",
                              bname, type);
                     return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                    self->e->mem->path);
+                                                    semantics::mem_path(self->e->mem));
                 }
             }
             self->e->sup->lex_next();
@@ -1312,7 +1312,7 @@ impl StmtMatch for ct_StmtMatch {
                     free(seen);
                     return tool::diag::ct_sem_error(
                         runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                        self->e->mem->path);
+                        semantics::mem_path(self->e->mem));
                 }
                 if (seen[fi]) {
                     snprintf(msgbuf, sizeof msgbuf,
@@ -1320,7 +1320,7 @@ impl StmtMatch for ct_StmtMatch {
                     free(seen);
                     return tool::diag::ct_sem_error(
                         runtime::text::pos_new(frontend::lex::lex_tokline(self->e->lex), frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                        self->e->mem->path);
+                        semantics::mem_path(self->e->mem));
                 }
                 seen[fi] = 1;
                 seen_n++;
@@ -1344,7 +1344,7 @@ impl StmtMatch for ct_StmtMatch {
                         snprintf(msgbuf, sizeof msgbuf,
                                  "duplicate binding '%s' in a match arm", fname);
                         return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf,
-                                                        self->e->mem->path);
+                                                        semantics::mem_path(self->e->mem));
                     }
                     if (child >= 0) (*runtime::arena::arena_node(self->e->arena, child)).b = 1;
                     if (pat_sig_add("*")) {
@@ -1378,7 +1378,7 @@ impl StmtMatch for ct_StmtMatch {
                          "struct pattern for '%s' is missing field '%s' (name it or write '..')",
                          sd->name, sd->field_at(q)->name);
                 free(seen);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->e->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
             }
             free(seen);            /* A struct pattern is irrefutable when every field is constrained
                by an irrefutable subpattern; `..` leaves the rest unconstrained
@@ -1405,7 +1405,7 @@ impl StmtMatch for ct_StmtMatch {
         if (rc == -2) {
             snprintf(msgbuf, sizeof msgbuf,
                      "duplicate binding '%s' in a match arm", bname);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, self->e->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
         }
         if (rc < 0) return self->e->sup->fail("out of memory");
         if (pat_sig_add("*")) return -1;
@@ -1438,7 +1438,7 @@ impl StmtMatch for ct_StmtMatch {
                 tool::sh::ct_scratch_fmt(
                     "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                     g_pat.subject_type ? g_pat.subject_type : ""),
-                self->e->mem->path);
+                semantics::mem_path(self->e->mem));
         }
         rc = self->e->slices.match->pat_parse_one(g_pat.subject_type, "");
         if (rc < 0) return -1;
@@ -1581,7 +1581,7 @@ impl StmtMatch for ct_StmtMatch {
         /* the subject type is read now, while its local is still in scope */
         if (self->e->sup->expr_type_text(e, &tybuf) != 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                "cannot determine the type of the match subject", self->e->mem->path);
+                "cannot determine the type of the match subject", semantics::mem_path(self->e->mem));
         {
             const char *bp;
             size_t n;
@@ -1613,7 +1613,7 @@ impl StmtMatch for ct_StmtMatch {
             snprintf(msg, sizeof msg,
                      "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                      tybuf);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->e->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
         }
         if (adt >= 0) {
             int nv;
@@ -1678,9 +1678,9 @@ impl StmtMatch for ct_StmtMatch {
                 free(covered);
                 if (arm_wild)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
-                        "duplicate wildcard match arm", self->e->mem->path);
+                        "duplicate wildcard match arm", semantics::mem_path(self->e->mem));
                 return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
-                    "a wildcard match arm must be the last arm", self->e->mem->path);
+                    "a wildcard match arm must be the last arm", semantics::mem_path(self->e->mem));
             }
             /* bindings enter scope before the guard: `p if cond` may name a
                binding, and the emitter writes the declarations before it. */
@@ -1703,7 +1703,7 @@ impl StmtMatch for ct_StmtMatch {
                             self->e->sup->pop_scope();
                             free(covered);
                             return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
-                                                            msg, self->e->mem->path);
+                                                            msg, semantics::mem_path(self->e->mem));
                         }
                         covered[v] = 1;
                         ncov++;
@@ -1802,7 +1802,7 @@ impl StmtMatch for ct_StmtMatch {
                     snprintf(msg, sizeof msg, "duplicate match arm pattern '%s'",
                              (*runtime::arena::arena_node(self->e->arena, b)).text2);
                     free(covered);
-                    return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, b)).line, (*runtime::arena::arena_node(self->e->arena, b)).attr), msg, self->e->mem->path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, b)).line, (*runtime::arena::arena_node(self->e->arena, b)).attr), msg, semantics::mem_path(self->e->mem));
                 }
             }
         }
@@ -1823,14 +1823,14 @@ impl StmtMatch for ct_StmtMatch {
                                  " (add the arm or write '_ => { … }')",
                                  adts[adt].name, adts[adt].variants[i].name);
                     free(covered);
-                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->e->mem->path);
+                    return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
                 }
             } else if (self->e->ex->types_mode && *self->e->ex->types_mode
                        && ncov == adts[adt].nvariants) {
                 snprintf(msg, sizeof msg,
                          "match covers every variant of '%s'; the wildcard arm is unnecessary",
                          adts[adt].name);
-                if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "", msg, self->e->mem->path) != 0) {
+                if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "", msg, semantics::mem_path(self->e->mem)) != 0) {
                     free(covered);
                     return -1;
                 }
@@ -1844,7 +1844,7 @@ impl StmtMatch for ct_StmtMatch {
                 snprintf(msg, sizeof msg,
                          "match on '%s' needs a final '_ => { … }' arm", subject);
             free(covered);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->e->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
         }
         free(covered);
         return s;
@@ -1934,7 +1934,7 @@ impl StmtMatch for ct_StmtMatch {
         if (self->e->sup->expect(")") != 0) return -1;
         if (self->e->sup->expr_type_text(e, &tybuf) != 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
-                "cannot determine the type of the match subject", self->e->mem->path);
+                "cannot determine the type of the match subject", semantics::mem_path(self->e->mem));
         {
             const char *b;
             size_t n;
@@ -1957,7 +1957,7 @@ impl StmtMatch for ct_StmtMatch {
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);
-            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->e->mem->path);
+            return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
         }
         adts = frontend::sym::ct_adts(&nadts);
         /* S1a-0 C3: the variant count is dynamic, so the coverage scratch grows
@@ -2013,9 +2013,9 @@ impl StmtMatch for ct_StmtMatch {
             if (seen_wild) {
                 if (arm_wild)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
-                        "duplicate wildcard match arm", self->e->mem->path);
+                        "duplicate wildcard match arm", semantics::mem_path(self->e->mem));
                 return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
-                    "a wildcard match arm must be the last arm", self->e->mem->path);
+                    "a wildcard match arm must be the last arm", semantics::mem_path(self->e->mem));
             }
             if (pat_bind_finish(self->e, runtime::text::pos_new(arm_line, arm_col)) != 0) return -1;
             if (self->e->slices.match->pat_commit() != 0) return -1;
@@ -2032,7 +2032,7 @@ impl StmtMatch for ct_StmtMatch {
                                  adts[adt].name, adts[adt].variants[v].name);
                         self->e->sup->pop_scope();
                         return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col), msg,
-                                                        self->e->mem->path);
+                                                        semantics::mem_path(self->e->mem));
                     }
                     covered[v] = 1;
                     ncov++;
@@ -2096,7 +2096,7 @@ impl StmtMatch for ct_StmtMatch {
                     if (pushed) self->e->sup->pop_scope();
                     return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                         "defer / own is not supported inside an expression-match arm",
-                        self->e->mem->path);
+                        semantics::mem_path(self->e->mem));
                 }
                 if (self->e->slices.match->last_yield_count > 0) {
                     yexpr = self->e->slices.match->last_yield_expr;
@@ -2116,7 +2116,7 @@ impl StmtMatch for ct_StmtMatch {
                         if (pushed) self->e->sup->pop_scope();
                         return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col),
                             "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
-                            self->e->mem->path);
+                            semantics::mem_path(self->e->mem));
                     }
                 }
             } else {
@@ -2139,7 +2139,7 @@ impl StmtMatch for ct_StmtMatch {
                             if (pushed) self->e->sup->pop_scope();
                             return tool::diag::ct_sem_error(runtime::text::pos_new(yline, ycol),
                                 "cannot determine the type yielded by this match arm",
-                                self->e->mem->path);
+                                semantics::mem_path(self->e->mem));
                         }
                     }
                     ytyped = 1;
@@ -2157,7 +2157,7 @@ impl StmtMatch for ct_StmtMatch {
                     if (pushed) self->e->sup->pop_scope();
                     return tool::diag::ct_sem_error(runtime::text::pos_new(yline, ycol),
                         "cannot determine the type yielded by this match arm",
-                        self->e->mem->path);
+                        semantics::mem_path(self->e->mem));
                 }
                 ykey = match_expr_type_key_text(ytype);
                 if (!ykey) return self->e->sup->fail("out of memory");
@@ -2174,7 +2174,7 @@ impl StmtMatch for ct_StmtMatch {
                              "match arm yields '%s', but an earlier arm yields '%s'",
                              ytype, rtype);
                     return tool::diag::ct_sem_error(runtime::text::pos_new(arm_line, arm_col), msg,
-                                                    self->e->mem->path);
+                                                    semantics::mem_path(self->e->mem));
                 }
                 /* `_ct_mres` is a placeholder: the emitter patches it to the
                    result temporary it actually declares. */
@@ -2248,7 +2248,7 @@ impl StmtMatch for ct_StmtMatch {
         if (!have_type) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "an expression match needs at least one arm that yields a value",
-                self->e->mem->path);
+                semantics::mem_path(self->e->mem));
         }
         (*runtime::arena::arena_node(self->e->arena, s)).text2 = rtype;
         if (!(*runtime::arena::arena_node(self->e->arena, s)).text2) return self->e->sup->fail("out of memory");
@@ -2264,13 +2264,13 @@ impl StmtMatch for ct_StmtMatch {
                     snprintf(msg, sizeof msg, "match does not cover variant '%s.%s'"
                              " (add the arm or write '_ => { … }')",
                              adts[adt].name, adts[adt].variants[i].name);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, self->e->mem->path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
             }
         } else if (self->e->ex->types_mode && *self->e->ex->types_mode && ncov == adts[adt].nvariants) {
             snprintf(msg, sizeof msg,
                      "match covers every variant of '%s'; the wildcard arm is unnecessary",
                      adts[adt].name);
-            if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "", msg, self->e->mem->path) != 0)
+            if (tool::diag::ct_type_warn(runtime::text::pos_new(line, col), "", msg, semantics::mem_path(self->e->mem)) != 0)
                 return -1;
         }
         return s;
