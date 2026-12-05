@@ -4,7 +4,7 @@
 | --- | --- |
 | 席位 | REQ 起草红线与发布口径；ARCH 提供迁移面；EDITOR 签收 |
 | 性质 | 施工前的治理物；把“允许暂时红”与“允许发布”写成可核对的表，**不是**放宽门禁 |
-| 基线 | `v1.3.1` 已发布（tag `v1.3.1` → `2d444630f`）；REF-1 W0 已收口（2026-12-04），W1 P0 交付待签收（REVIEW 2026-12-05 通过） |
+| 基线 | `v1.3.1` 已发布（tag `v1.3.1` → `2d444630f`）；REF-1 W0 已收口（2026-12-04），W1/W2/W3/W4「P0–P3 交付」（记录式，2026-12-05）；用户/自然人补签待 |
 | 依据 | [REF-1 方案 §4/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线](../planning/selfhost-refactor-roadmap.md) · [D-040](../decisions/D-040.md) · [REF-1 卡](ref1-workstream.md) · [J-1 spec](ref1-j1-spec.md) |
 | 不占位 | 不 bump 版本；不宣告任何 wave 已完成；J-8/J-11/J-12 未签收前 W1 不得开工 |
 
@@ -135,7 +135,7 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 | W1 P0 | `program` 抽出、`module.toml`、三脚本、`types.tsv`、`Module` 方法 ≤50 | DEV（2026-12-04；证据 [W1 报告](ref1-w1-report.md)） | VERIFY（2026-12-05 复跑红证/门禁） | EDITOR（2026-12-05 范围/证据；D-041/D-043） | REQ（2026-12-05 卡/账本） | REVIEW（2026-12-05 独立复核通过） | **W1「P0 交付」（2026-12-05）** |
 | W2 P1 | `source/lex/ast` 四类型 + 三入口 + J-5 三件 | DEV（2026-12-05；证据 [W2 报告](ref1-w2-report.md)） | VERIFY（2026-12-05 复跑 58/0 与红证） | EDITOR（2026-12-05 范围/证据；D-044/D-045） | REQ（2026-12-05 工作流卡） | REVIEW（2026-12-05 独立复核通过） | **W2「P1 交付」（2026-12-05）** |
 | W3 P2 | `grammar`/`semantics` 边界 + J-7 三件 | DEV（2026-12-05；证据 [W3 整改轮报告](ref1-w3-remedy.md)） | VERIFY（记录式 2026-12-05：J-7 两端 3/0、父子 31/31、7/31 红证抽跑、check-all/seed/goldens；`self-review`，用户补签待） | EDITOR（记录式 2026-12-05：范围按 [D-046](../decisions/D-046.md) 的 8 文件白名单；D-046 记录签收，自然人未签） | REQ（记录式 2026-12-05：版本 1.3.1 不变；342 裁定；卡/账本同步） | REVIEW（2026-12-05：E5-4 通过；整改轮 B1/B2/B3 闭合，见 [REV §11](../reviews/2026-12-05-ref1-w3-rev.md)） | **W3「P2 交付」（2026-12-05，记录式；D-046/用户补签待）** |
-| W4 P3 | `symbols`/`tir`/`diag` + 调用形 | DEV（2026-12-05；证据 [W4 报告](ref1-w4-report.md)、[W4b](ref1-w4b-report.md)、[W4c](ref1-w4c-report.md)） | 待签（红证父子 6/6、红树复跑 6/6；回滚演练未提供） | 待签（范围/证据；`baseline` 3/6 旧链待改述） | 待签（版本 1.3.1 不变） | REVIEW（2026-12-05：E5-5 机械判据通过；「P3 交付」不签，见 [W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)） | REVIEW 已复核；P3 交付未签 |
+| W4 P3 | `symbols`/`tir`/`diag` + 调用形 | DEV（2026-12-05；证据 [W4 报告](ref1-w4-report.md)、[W4b](ref1-w4b-report.md)、[W4c](ref1-w4c-report.md)、[回滚](ref1-w4-rollback.md)） | VERIFY（记录式 2026-12-05：红/绿父子 6/6、红树复跑 6/6 rc=1、单批回滚 6/6、check-all 10 道；`self-review`，用户补签待） | EDITOR（记录式 2026-12-05：6 任务路径集合 ⊆ 声明范围；T-7 映射接受；R4-2 口径 635 = 23 + 612；函数 ≤300 按 W3 D-046 机械 call-site 先例） | REQ（记录式 2026-12-05：版本 1.3.1 不变；342 裁定；卡/治理/roadmap 同步） | REVIEW（2026-12-05：E5-5 机械判据通过；B1–B6 由记录式签收包闭合，见 [W4 REV §11](../reviews/2026-12-05-ref1-w4-rev.md)） | **W4「P3 交付」（2026-12-05，记录式；用户/自然人补签待）** |
 | W5 P4 | `emit`/`lir` + 打印器归位 + `g_lir_out`=0 | 待派 | 待签（goldens/seed） | 待签 | — | 待签（golden 逐条） | 未开工 |
 | W6 P5 | 全量 DoD + G1 交付（不 bump） | 待派 | 待签（§2 全量） | 待签（范围） | 待签（收口） | 待签（终局命名） | 未开工 |
 
@@ -153,6 +153,14 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 > 标 `self-review`，做记录分离但不冒充自然人。VERIFY/EDITOR/REQ 三行由 DEV 按证据记录，
 > 自然人/用户补签未齐；因此只写「W3「P2 交付」（记录式）」，不写「W3 收口」「P2 四方签收」。
 > D-046 的 ARCH/EDITOR 记录签收同此口径，USER 未签。
+
+> **W4 记录式签收（2026-12-05）**：本仓单会话（`single-session-workflow`）；按
+> J-12 §3.1.3 标 `self-review`，做记录分离但不冒充自然人。VERIFY/EDITOR/REQ
+> 三行由 DEV 按证据记录：红/绿父子 6/6、红树复跑 6/6 rc=1、单批 `git revert`
+> 6/6（仓库外 clone，newest-first；证据 [回滚演练](ref1-w4-rollback.md)）、
+> `check-all` 10 道；范围 6 任务路径 ⊆ `selfhost/ct-ast`/`bootstrap`/`test/ref1`/
+> `tools/*baseline`/`docs/history`；版本 1.3.1 不变。只写
+> **W4「P3 交付」（记录式）**，不写「W4 收口」；用户/自然人补签待。
 
 ### 3.3 每批收口的最小签收包
 
@@ -173,6 +181,14 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 > （机器表 `ref1-w3-t7-baseline-map.tsv`）作为本批证据。该接受不改变“`baseline` 必须是
 > 实现前提交”的实质：映射后的实际父提交就是实现前提交，且是 `HEAD` 祖先。
 
+> **T-7 `baseline` 的 rebase 映射（W4，2026-12-05）**：W4 分支 rebase 后，6 个红提交
+> 中 **3 个** message `baseline:` 指向 rebase 前并行链（R4-2b `5735a33c1`、R4-3
+> `cd89b906a`、R4-4 `51492bda5`，均非 `HEAD` 祖先），实际父提交分别为
+> `dc0ba4626` / `98fa82e20` / `b6ef1326a`；红/绿父子 **6/6**，红树复跑 **6/6 rc=1**。
+> 按 6.6 T-7 的“不得改写历史”与 PN-5，不重写提交信息；J-12 接受
+> [W4 T-7 映射表](ref1-w4-t7-baseline-map.tsv) 的逐条「旧 baseline → 实际父提交」
+> 作为本批证据。该接受不改变“`baseline` 必须是实现前提交”的实质。
+
 ## 4 未决与待签
 
 - **W0 签收（2026-12-04）**：REVIEW 独立复核通过；VERIFY 复算 J-1/J-4；EDITOR 签 D-040 范围与证据；REQ 签 REF-1 卡与账本行。W0 已收口，W1 可开工。
@@ -185,7 +201,7 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 - **W2 未决口径（2026-12-05，修复轮后）**：① D-040 D3「对外入口 `Lexer` ≤6 / `Arena` ≤5」实测生成头 `Lexer` 40、`Arena` 16（trait 6/8）；[D-045](../decisions/D-045.md) 已起草（proposed，**EDITOR/REQ 待签**），口径为“D3 计数是 G1 终局目标，W2 只判不透明”，未签前 W2 不得写 6/5 已达成；② 路线 §2.2「本波触及对象 ≤500」下，W2 机械改动了 6 个存量 >500 行函数（`emit_impls` 532、`em_expr_mcall` 660、`lw_expr_body` 891、`parse_type` 611、`parse_decl_node` 559、`run` 866），仍待 EDITOR/REQ 裁定；③ 新类型未消费边界已修：R2-7 的 one-past（`96d11b2e4`/`613eaf08f`）、R2-8 的 `ts_reset` 显式失败与 `ts_span` 的 `toktrunc`（`868ea60fd`/`33fc4aa18`），seed 随 R2-8 重钉（`ac101af03`，3 文件）；④ `module_check --two-instance` 是 W6/G1 目标、命令尚未实现；W2 由 `w2_lex.ct` 双实例覆盖，J-1 spec 已加 W2 注。
 - **W3 复核（2026-12-05，当轮）**：REVIEW 独立复跑（[REV 报告](../reviews/2026-12-05-ref1-w3-rev.md)）：`Expr` 16/18、`Stmt` 15/25、`Parser` 20/23、W3 >400=0、`semantics` 对 `backend::emit|lir` import=0、J-7 3/3（342 诊断逐字、`--types` 58、goldens 4/4）、REF-1 81/0、check-all 10 道、check-ast 1845/0/6、seed 104+106、sanitizer 711；判定 **E5-4 通过**。当轮 **P2 交付不签**：D4.4 范围命中 8 个 `backend/emit` 文件、`ct_OwnHost` 26 字段 vs 20 上限、T-7 baseline 30/31 非父提交；原始记录保留在 REV §0–§10。
 - **W3 整改轮（2026-12-05）**：B1 由 [D-046](../decisions/D-046.md) 的 8 文件机械 call-site 例外闭合（J-7 两端 3/3、无 goldens/LIR/发射语句改动；白名单 `ref1-w3-d4-whitelist.txt`）；B2 由 `semantics/module.toml rows=["ct_OwnHost"]` + `module_check` 读 rows 且与 `types.tsv kind=row` 交叉校验闭合（`--limits --fields 20 --methods 25 --type ct_OwnHost` rc=0，输出 `fields 26 (row: exempt)`）；B3 由 31 行映射闭合（父子 31/31、message 不改写、J-12 接受映射，见 [W3 整改轮报告 §3](ref1-w3-remedy.md)）；B4 342 裁定不变。**W3「P2 交付」（2026-12-05，记录式；D-046 自然人/用户补签待）**。
-- **W4 复核（2026-12-05）**：REVIEW 独立复跑（[W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)）：`Symbols` 60/89→9 字段/10 方法（≤10）、记录 trait 9 个/87 方法、`TModule` 53→6、`TBuilder` 14/292、`Diag` 双会话、grammar 3 记录、`types.tsv` 266、直读 2,261/5,500、REF-1 **98/0**、J-7 **3/3**（342/58/4）、check-all 10 道、check-ast **1845/0/6**、seed **107+109**、goldens 25/25、pkg 165/0、security 10、sanitizer 711；判定 **E5-5 机械判据通过**。**「P3 交付」不签**：VERIFY/EDITOR/REQ 与回滚演练未齐；T-7 `baseline` 3/6 与三份报告提交链为 rebase 前旧链（实际映射见 REV §4）；1,342/1,405 不可复算（694 为红证计数、最终 635）；「本波触及函数 ≤300」按字面不成立（14 个存量 >300 被机械改写，待 EDITOR/REQ 裁定）。
+- **W4 复核（2026-12-05）**：REVIEW 独立复跑（[W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)）：`Symbols` 60/89→9 字段/10 方法（≤10）、记录 trait 9 个/87 方法、`TModule` 53→6、`TBuilder` 14/292、`Diag` 双会话、grammar 3 记录、`types.tsv` 266、直读 2,261/5,500、REF-1 **98/0**、J-7 **3/3**（342/58/4）、check-all 10 道、check-ast **1845/0/6**、seed **107+109**、goldens 25/25、pkg 165/0、security 10、sanitizer 711；判定 **E5-5 机械判据通过**。当轮 **「P3 交付」不签**：VERIFY/EDITOR/REQ 与回滚演练未齐；T-7 `baseline` 3/6 与三份报告提交链为 rebase 前旧链（实际映射见 REV §4）；1,342/1,405 不可复算（694 为红证计数、最终 635）；「本波触及函数 ≤300」按字面不成立（14 个存量 >300 被机械改写，待 EDITOR/REQ 裁定）。**整改轮（2026-12-05）**：上述 B1–B6 由 DEV 记录式签收包闭合——回滚 6/6、映射表落库、635 口径改述、p88 注改 134004、函数口径按 W3 D-046 先例由 EDITOR/REQ 记录式裁定；**W4「P3 交付」（记录式）**，不写「W4 收口」，用户/自然人补签待。
 - **版本**：REF-1 归 `v1-PH-3` 第三阶段，版本保持 `1.3.1`；W6 只判「G1 交付」，不 bump、不 tag。
 - **J-11 行**：W1–W6 每行开工前由 REQ 签；本文件只给矩阵与规则，不代签。W1 已实施，但本文件未见 W1 行独立签字记录，待 REQ 确认/补签。
 - **J-8 窗口**：`RW-W3-1`、`RW-W5-1` 等只在开窗时登记实际提交；本文件只给预期，不预填 sha。

@@ -1,0 +1,13 @@
+# REF-1 W4 T-7 baseline mapping: the six red/green pairs of the W4 scope.
+# `message_baseline` is the sha written in the red commit body; `actual_parent`
+# is the red commit's parent (the implementation-before commit).
+# The message history is not rewritten (PN-5 / 6.6 T-7). Red/green parent-child
+# holds 6/6; the red replay runs the fixture at the red commit (parent + test
+# commit), 6/6 rc=1.
+task	red	green	message_baseline	actual_parent	relation	red_replay_rc
+R4-1	8c2caa2b74686a9db957b742148b2ede82084968	98fa82e20f6f9e040b36386ec84d23332a57c769	4e32320190fc356d270533ecbe1f9ef9ffb74188	4e32320190fc356d270533ecbe1f9ef9ffb74188	parent	1
+R4-1b	acb989e4554abe81d798777e78719f9d8c1d97c2	d12ffb516636601e95a4b093e4de847f4e692ce3	14836525a4382d5a260b2657dccacd37895cf502	14836525a4382d5a260b2657dccacd37895cf502	parent	1
+R4-2a	25a69dd5d467060e371f28d529953f962cb66cbb	dc0ba4626eab731a0d5eb9fa87c4cff3c52f4c76	e65f70f2709d24614c83b08686280740f43c69fe	e65f70f2709d24614c83b08686280740f43c69fe	parent	1
+R4-2b	85727fab173f9c6f98032da70b34717608c2a9c4	b6ef1326ab13353f4134472c84cc1c2e9c571874	5735a33c16563d3eb15c048b40ea8a0c6e478961	dc0ba4626eab731a0d5eb9fa87c4cff3c52f4c76	old-chain -> actual parent	1
+R4-3	66bff813e30b53a276ae498d0429114f3da49641	8e9d9e550276c6ee1a99460e376f5d58a8b891a1	cd89b906aff357d20ae3ec7a6ba88398e93a45f5	98fa82e20f6f9e040b36386ec84d23332a57c769	old-chain -> actual parent	1
+R4-4	a113bcba0e4d97bd87067287bb214aa39df756cc	5c741047f050613c76f03bf2779c9d7ebeab450c	51492bda5e659f26125f3cd411720e2f0c74db6e	b6ef1326ab13353f4134472c84cc1c2e9c571874	old-chain -> actual parent	1
