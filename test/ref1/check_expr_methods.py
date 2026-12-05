@@ -31,6 +31,7 @@ CAP = 25
 FAMILIES = [
     ("ct_ExprStaticType", ["ExprStaticType"]),
     ("ct_ExprTypeParse", ["ExprTypeParse"]),
+    ("ct_ExprInstantiate", ["ExprInstantiate"]),
 ]
 CHECK_EXPR_CAP = False
 
