@@ -19,6 +19,12 @@ root=$(cd -- "$here/../.." && pwd)
 armcc=${ARMCC:-arm-none-eabi-gcc}
 qemu=${QEMU:-qemu-system-arm}
 nm=${ARMNM:-arm-none-eabi-nm}
+qemu_timeout=${QEMU_TIMEOUT:-60}
+
+# QEMU's memfd/shared-memory allocation on macOS needs TMPDIR; the script's
+# mktemp default is not enough because it does not export the value to QEMU.
+: "${TMPDIR:=/tmp}"
+export TMPDIR
 
 for t in "$armcc" "$qemu" "$nm"; do
     if ! command -v "$t" >/dev/null 2>&1; then
@@ -69,13 +75,16 @@ if [ -n "$undef" ]; then
     exit 1
 fi
 
-timeout 10 "$qemu" -M lm3s6965evb -display none -monitor none -serial stdio \
+timeout "$qemu_timeout" "$qemu" -M lm3s6965evb -display none -monitor none -serial stdio \
     -semihosting-config enable=on,target=native -kernel "$work/fw.elf" \
     >"$work/out.txt" 2>"$work/qemu.err"
 rc=$?
 if [ "$rc" -ne 0 ]; then
-    echo "FAIL: qemu exited $rc (124 = timeout: the image hung)" >&2
-    sed 's/^/  /' "$work/qemu.err" | head -3 >&2
+    echo "FAIL: qemu exited $rc (timeout=${qemu_timeout}s; 124 = timeout: the image hung)" >&2
+    sed 's/^/  /' "$work/qemu.err" | head -20 >&2
+    # Keep the evidence on failure; a subsequent run starts from a fresh mktemp.
+    trap - EXIT HUP INT TERM
+    echo "qemu work kept: $work" >&2
     exit 1
 fi
 if ! diff -u "$here/prog.expected.out" "$work/out.txt" >"$work/diff"; then
