@@ -573,353 +573,374 @@ pub int emit_type_decl(struct Emitter *self, int n, int ind, int with_semi)
             NodeKind.NK_ADTMEM() => { return self->fail_from(n, "unknown declaration node"); }
         }
     }
-pub int emit_impls(struct Emitter *self, int prog)
-    {
-        int n, m, k, u, body, dm;
-        const char *mslot;
-        int nr = backend::lir::lmod_plan_row_count(), r;
-        (void)self;
-        (void)prog;
+/* R6-DOD/W6 fn cap: the trait-impl rows of `emit_impls` (aux 1). */
+static int emit_impls_trait_rows(struct Emitter *self)
+{
+    int n, m, k, u, body, dm;
+    const char *mslot;
+    int nr = backend::lir::lmod_plan_row_count(), r;
 
-        /* S8 closeout: the impl rows a product writes are module-selected plan
-           rows (aux 1 = trait impl, 2 = inherent/ADT, 3 = all-default struct
-           adoption); the bodies below still walk the selected node. */
-        for (r = 0; r < nr; r++) {
-            int si, ti;
-            const char *tname;
-            const char *sname;
-            const char *mret;
-            if (backend::lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
-            if (backend::lir::lmod_plan_row_unit(r) != backend::lir::lmod_plan_shell_u()) continue;
-            if (backend::lir::lmod_plan_row_aux(r) != 1) continue;
-            n = backend::lir::lmod_plan_row_node(r);
-            si = (*runtime::arena::arena_node(self->env.arena, n)).aux;
-            tname = (*runtime::arena::arena_node(self->env.arena, n)).text2;
-            ti = -1;
-            for (k = 0; k < frontend::sym::sym_adt_of(self->env.sym)->ntraits; k++)
-                if (strcmp(frontend::sym::sym_adt_of(self->env.sym)->traits[k].name, tname) == 0) ti = k;
-            if (ti < 0 && strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0)
-                return self->fail_from(n, "impl of an unknown trait");
-            sname = (*runtime::arena::arena_node(self->env.arena, n)).text;
-            for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
-                const char *owner;
-                mret = (*runtime::arena::arena_node(self->env.arena, m)).text3[0] ? (*runtime::arena::arena_node(self->env.arena, m)).text3 : (*runtime::arena::arena_node(self->env.arena, m)).text;
-                /* the parser keys an impl closure by `<Struct>_<Trait>_<method>`,
-                   the same spelling the definition below takes */
-                owner = runtime::text::ct_internf("%s_%s_%s",
-                         frontend::sym::sym_adt_struct_at(self->env.sym, si)->name, tname,
-                         (*runtime::arena::arena_node(self->env.arena, m)).text2);
-                if (!owner) return self->fail("out of memory");
-                /* D-034 (I2): the vtable slot this body fills. A trait that
-                   declares the name twice spells it with its key suffix; the
-                   closure key above stays the parser's plain spelling. */
-                mslot = ti >= 0
-                        ? frontend::parse::ct_trait_impl_slot_text(ti, self->env.arena, m)
-                        : (*runtime::arena::arena_node(self->env.arena, m)).text2;
-                if (!mslot) return self->fail("out of memory");
-                if (emit_closures(self, owner, (*runtime::arena::arena_node(self->env.arena, m)).line) != 0) return -1;
-                self->closure.nclvar = 0;
-                self->closure.closure_ci = 0;
-                /* PH-48 D48-2 (U-2 A): a concrete Drop body is one link symbol,
-                   not a per-unit static copy. Compile mode keeps the static pair
-                   byte for byte; in build mode the owner unit exports the body
-                   (the struct's header carries its prototype) so a consumer's
-                   `delete` reaches the real implementation. Handback keeps the
-                   old linkage: PH-38 owns its channel. */
-                /* SH-130: a user method carries the trace marker. */
-                emit_user_marker(self, m);
-                /* LANG-53 S2: the same layer tag for a concrete trait impl
-                   (`String`/`Str` methods of the built-in layer). */
-                if (self->view.cur_unit < 0 && self->view.self_trim
-                    && n < self->view.user_node_start)
-                    fputs("/*@ct-lib*/\n", self->env.out);
-                if (strcmp(tname, "Drop") == 0 && self->view.cur_unit >= 0) {
-                    fprintf(self->env.out, "%s ", mret);
-                } else {
-                    fprintf(self->env.out, "static %s ", mret);
-                    /* A drop that nothing deletes is dead code; marking it keeps
-                       the output clean under -Wall without changing what is
-                       emitted. The attribute goes before the declarator: clang
-                       rejects the trailing position on a definition
-                       (-Wgcc-compat). */
-                    if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0)
-                        fputs("__attribute__((unused)) ", self->env.out);
-                }
-                fprintf(self->env.out, "%s(void *self",
-                        ct_export_join3(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
-                                        tname, mslot));
-                k = (*runtime::arena::arena_node(self->env.arena, m)).a;
-                while (k > 0) {
-                    fputs(", ", self->env.out);
-                    if ((*runtime::arena::arena_node(self->env.arena, k)).aux == 2
-                        || (*runtime::arena::arena_node(self->env.arena, k)).aux == 3) {
-                        const char *pbuf;
-                        pbuf = tool::sh::ct_scratch_fmt("%s *", (*runtime::arena::arena_node(self->env.arena, k)).text);
-                        if (emit_type_name_dims(self, pbuf, (*runtime::arena::arena_node(self->env.arena, k)).text2,
-                                                      (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
-                            return -1;
-                    } else if (emit_type_name_dims(self, (*runtime::arena::arena_node(self->env.arena, k)).text,
-                                                         (*runtime::arena::arena_node(self->env.arena, k)).text2,
-                                                         (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
-                        return -1;
-                    k = (*runtime::arena::arena_node(self->env.arena, k)).next;
-                }
-                /* D-035 D3.4: the impl definition carries the same `...` the
-                   trait's slot does (D035-7 keeps them in agreement). */
-                if (((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->env.out);
-                fputs(") {\n", self->env.out);
-                fprintf(self->env.out, "    %s *_self = self;\n", sname);
-                /* SH-102: retain the by-value string parameters at entry. */
-                if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).text2, sname))
-                    return self->fail("out of memory");
-                semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).a, 0);
-                semantics::sb_retain_params(own_host(), 1);
-                frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 1;
-                /* Phase 44: a postfix `?` in an impl body propagates the
-                   method's declared return type. */
-                self->fails.cur_ret = runtime::text::ct_intern(mret);
-                if (!self->fails.cur_ret) return self->fail("out of memory");
-                /* The trait fixes the signature, so an implementation may ignore
-                   a parameter. The cast to void has to lead the body: a trailing
-                   one would sit after the `return` and be dead code. */
-                body = (*runtime::arena::arena_node(self->env.arena, m)).b;
-                for (k = (*runtime::arena::arena_node(self->env.arena, m)).a; k > 0; k = (*runtime::arena::arena_node(self->env.arena, k)).next)
-                    if (!node_mentions(self, body, (*runtime::arena::arena_node(self->env.arena, k)).text2))
-                        fprintf(self->env.out, "    (void)%s;\n", (*runtime::arena::arena_node(self->env.arena, k)).text2);
-                /* D-035 D3.3: a zero-named variadic method anchors
-                   `va_start(ap, self)`, which the emitter spells with the C
-                   parameter, not `_self`; the derived local still needs its
-                   void cast or -Wunused-variable fires on a body that only
-                   anchors there. */
-                if (!node_mentions(self, body, "self")
-                    || ((((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0)
-                        && (*runtime::arena::arena_node(self->env.arena, m)).a <= 0))
-                    fputs("    (void)_self;\n", self->env.out);
-                /* S1b-S2c: an impl method body is the same statement list the
-                   lowerer carries, under its TIR key `<Base>.<method>`; the
-                   signature and the `_self` / void-cast prologue stay here. */
-                {
-                    (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
-                    int printed = 0;
-                    int last = 0;
-                    if (body_hook) {
-                        /* D-034 (I2): the seam key is the emitted symbol, so
-                           a duplicate trait name carries its slot suffix here
-                           too (the closure key above stays the plain one). */
-                        const char *key = tool::sh::ct_scratch_fmt("%s_%s%s%s",
-                                frontend::sym::sym_adt_struct_at(self->env.sym, si)->name, tname,
-                                (tname && tname[0]) ? "_" : "",
-                                mslot);
-                        int new_ntmp = self->into.ntmp;
-                        int hr = body_hook(key, self->env.out, 1, self->into.ntmp,
-                                           &new_ntmp, 1);
-                        if (hr < 0) { frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0; return -1; }
-                        if (hr > 0) { self->into.ntmp = new_ntmp; printed = 1; }
-                    }
-                    if (!printed) {
-                        k = (*runtime::arena::arena_node(self->env.arena, body)).a;
-                        while (k >= 0) {
-                            last = k;
-                            if (emit_node(self, k, 1) != 0) {
-                                frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
-                                return -1;
-                            }
-                            k = (*runtime::arena::arena_node(self->env.arena, k)).next;
-                        }
-                    }
-                    sb_end_body(self, 1, last);
-                }
-                frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
-                fputs("}\n\n", self->env.out);
+    /* S8 closeout: the impl rows a product writes are module-selected plan
+       rows (aux 1 = trait impl, 2 = inherent/ADT, 3 = all-default struct
+       adoption); the bodies below still walk the selected node. */
+    for (r = 0; r < nr; r++) {
+        int si, ti;
+        const char *tname;
+        const char *sname;
+        const char *mret;
+        if (backend::lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
+        if (backend::lir::lmod_plan_row_unit(r) != backend::lir::lmod_plan_shell_u()) continue;
+        if (backend::lir::lmod_plan_row_aux(r) != 1) continue;
+        n = backend::lir::lmod_plan_row_node(r);
+        si = (*runtime::arena::arena_node(self->env.arena, n)).aux;
+        tname = (*runtime::arena::arena_node(self->env.arena, n)).text2;
+        ti = -1;
+        for (k = 0; k < frontend::sym::sym_adt_of(self->env.sym)->ntraits; k++)
+            if (strcmp(frontend::sym::sym_adt_of(self->env.sym)->traits[k].name, tname) == 0) ti = k;
+        if (ti < 0 && strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0)
+            return self->fail_from(n, "impl of an unknown trait");
+        sname = (*runtime::arena::arena_node(self->env.arena, n)).text;
+        for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
+            const char *owner;
+            mret = (*runtime::arena::arena_node(self->env.arena, m)).text3[0] ? (*runtime::arena::arena_node(self->env.arena, m)).text3 : (*runtime::arena::arena_node(self->env.arena, m)).text;
+            /* the parser keys an impl closure by `<Struct>_<Trait>_<method>`,
+               the same spelling the definition below takes */
+            owner = runtime::text::ct_internf("%s_%s_%s",
+                     frontend::sym::sym_adt_struct_at(self->env.sym, si)->name, tname,
+                     (*runtime::arena::arena_node(self->env.arena, m)).text2);
+            if (!owner) return self->fail("out of memory");
+            /* D-034 (I2): the vtable slot this body fills. A trait that
+               declares the name twice spells it with its key suffix; the
+               closure key above stays the parser's plain spelling. */
+            mslot = ti >= 0
+                    ? frontend::parse::ct_trait_impl_slot_text(ti, self->env.arena, m)
+                    : (*runtime::arena::arena_node(self->env.arena, m)).text2;
+            if (!mslot) return self->fail("out of memory");
+            if (emit_closures(self, owner, (*runtime::arena::arena_node(self->env.arena, m)).line) != 0) return -1;
+            self->closure.nclvar = 0;
+            self->closure.closure_ci = 0;
+            /* PH-48 D48-2 (U-2 A): a concrete Drop body is one link symbol,
+               not a per-unit static copy. Compile mode keeps the static pair
+               byte for byte; in build mode the owner unit exports the body
+               (the struct's header carries its prototype) so a consumer's
+               `delete` reaches the real implementation. Handback keeps the
+               old linkage: PH-38 owns its channel. */
+            /* SH-130: a user method carries the trace marker. */
+            emit_user_marker(self, m);
+            /* LANG-53 S2: the same layer tag for a concrete trait impl
+               (`String`/`Str` methods of the built-in layer). */
+            if (self->view.cur_unit < 0 && self->view.self_trim
+                && n < self->view.user_node_start)
+                fputs("/*@ct-lib*/\n", self->env.out);
+            if (strcmp(tname, "Drop") == 0 && self->view.cur_unit >= 0) {
+                fprintf(self->env.out, "%s ", mret);
+            } else {
+                fprintf(self->env.out, "static %s ", mret);
+                /* A drop that nothing deletes is dead code; marking it keeps
+                   the output clean under -Wall without changing what is
+                   emitted. The attribute goes before the declarator: clang
+                   rejects the trailing position on a definition
+                   (-Wgcc-compat). */
+                if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0)
+                    fputs("__attribute__((unused)) ", self->env.out);
             }
-            /* A trait method the impl does not write inherits its default body
-               (override priority: the impl's version wins, D-4). */
+            fprintf(self->env.out, "%s(void *self",
+                    ct_export_join3(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
+                                    tname, mslot));
+            k = (*runtime::arena::arena_node(self->env.arena, m)).a;
+            while (k > 0) {
+                fputs(", ", self->env.out);
+                if ((*runtime::arena::arena_node(self->env.arena, k)).aux == 2
+                    || (*runtime::arena::arena_node(self->env.arena, k)).aux == 3) {
+                    const char *pbuf;
+                    pbuf = tool::sh::ct_scratch_fmt("%s *", (*runtime::arena::arena_node(self->env.arena, k)).text);
+                    if (emit_type_name_dims(self, pbuf, (*runtime::arena::arena_node(self->env.arena, k)).text2,
+                                                  (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
+                        return -1;
+                } else if (emit_type_name_dims(self, (*runtime::arena::arena_node(self->env.arena, k)).text,
+                                                     (*runtime::arena::arena_node(self->env.arena, k)).text2,
+                                                     (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
+                    return -1;
+                k = (*runtime::arena::arena_node(self->env.arena, k)).next;
+            }
+            /* D-035 D3.4: the impl definition carries the same `...` the
+               trait's slot does (D035-7 keeps them in agreement). */
+            if (((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->env.out);
+            fputs(") {\n", self->env.out);
+            fprintf(self->env.out, "    %s *_self = self;\n", sname);
+            /* SH-102: retain the by-value string parameters at entry. */
+            if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).text2, sname))
+                return self->fail("out of memory");
+            semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).a, 0);
+            semantics::sb_retain_params(own_host(), 1);
+            frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 1;
+            /* Phase 44: a postfix `?` in an impl body propagates the
+               method's declared return type. */
+            self->fails.cur_ret = runtime::text::ct_intern(mret);
+            if (!self->fails.cur_ret) return self->fail("out of memory");
+            /* The trait fixes the signature, so an implementation may ignore
+               a parameter. The cast to void has to lead the body: a trailing
+               one would sit after the `return` and be dead code. */
+            body = (*runtime::arena::arena_node(self->env.arena, m)).b;
+            for (k = (*runtime::arena::arena_node(self->env.arena, m)).a; k > 0; k = (*runtime::arena::arena_node(self->env.arena, k)).next)
+                if (!node_mentions(self, body, (*runtime::arena::arena_node(self->env.arena, k)).text2))
+                    fprintf(self->env.out, "    (void)%s;\n", (*runtime::arena::arena_node(self->env.arena, k)).text2);
+            /* D-035 D3.3: a zero-named variadic method anchors
+               `va_start(ap, self)`, which the emitter spells with the C
+               parameter, not `_self`; the derived local still needs its
+               void cast or -Wunused-variable fires on a body that only
+               anchors there. */
+            if (!node_mentions(self, body, "self")
+                || ((((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0)
+                    && (*runtime::arena::arena_node(self->env.arena, m)).a <= 0))
+                fputs("    (void)_self;\n", self->env.out);
+            /* S1b-S2c: an impl method body is the same statement list the
+               lowerer carries, under its TIR key `<Base>.<method>`; the
+               signature and the `_self` / void-cast prologue stay here. */
+            {
+                (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
+                int printed = 0;
+                int last = 0;
+                if (body_hook) {
+                    /* D-034 (I2): the seam key is the emitted symbol, so
+                       a duplicate trait name carries its slot suffix here
+                       too (the closure key above stays the plain one). */
+                    const char *key = tool::sh::ct_scratch_fmt("%s_%s%s%s",
+                            frontend::sym::sym_adt_struct_at(self->env.sym, si)->name, tname,
+                            (tname && tname[0]) ? "_" : "",
+                            mslot);
+                    int new_ntmp = self->into.ntmp;
+                    int hr = body_hook(key, self->env.out, 1, self->into.ntmp,
+                                       &new_ntmp, 1);
+                    if (hr < 0) { frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0; return -1; }
+                    if (hr > 0) { self->into.ntmp = new_ntmp; printed = 1; }
+                }
+                if (!printed) {
+                    k = (*runtime::arena::arena_node(self->env.arena, body)).a;
+                    while (k >= 0) {
+                        last = k;
+                        if (emit_node(self, k, 1) != 0) {
+                            frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
+                            return -1;
+                        }
+                        k = (*runtime::arena::arena_node(self->env.arena, k)).next;
+                    }
+                }
+                sb_end_body(self, 1, last);
+            }
+            frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
+            fputs("}\n\n", self->env.out);
+        }
+        /* A trait method the impl does not write inherits its default body
+           (override priority: the impl's version wins, D-4). */
+        if (ti >= 0)
+            for (dm = 0; dm < frontend::sym::sym_adt_of(self->env.sym)->traits[ti].nm; dm++) {
+                if (frontend::sym::sym_adt_of(self->env.sym)->traits[ti].m[dm].body < 0) continue;
+                if (impl_writes(self->env.arena, n, frontend::sym::sym_adt_of(self->env.sym)->traits[ti].m[dm].name)) continue;
+                if (emit_default_method(self, si, sname, ti, dm, n) != 0) return -1;
+            }
+        if (strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0) {
+            /* a trait nothing dispatches leaves the table unreferenced; an
+               exported one is reachable from the consumer unit instead */
+            if (vtable_exported(self, si, tname))
+                fprintf(self->env.out, "const struct %s_vtbl %s = {\n",
+                        tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
+                                              tname, "_vtable"));
+            else
+                fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
+                        tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
+                                              tname, "_vtable"));
+            u = 0;
+            for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
+                const char *vsl = ti >= 0
+                    ? frontend::parse::ct_trait_impl_slot_text(ti, self->env.arena, m)
+                    : (*runtime::arena::arena_node(self->env.arena, m)).text2;
+                if (!vsl) return self->fail("out of memory");
+                if (u > 0) fputs(",\n", self->env.out);
+                fprintf(self->env.out, "    .%s = %s", vsl,
+                        ct_export_join3(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
+                                        tname, vsl));
+                u++;
+            }
+            /* inherited defaults fill the remaining slots */
             if (ti >= 0)
                 for (dm = 0; dm < frontend::sym::sym_adt_of(self->env.sym)->traits[ti].nm; dm++) {
                     if (frontend::sym::sym_adt_of(self->env.sym)->traits[ti].m[dm].body < 0) continue;
                     if (impl_writes(self->env.arena, n, frontend::sym::sym_adt_of(self->env.sym)->traits[ti].m[dm].name)) continue;
-                    if (emit_default_method(self, si, sname, ti, dm, n) != 0) return -1;
-                }
-            if (strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0) {
-                /* a trait nothing dispatches leaves the table unreferenced; an
-                   exported one is reachable from the consumer unit instead */
-                if (vtable_exported(self, si, tname))
-                    fprintf(self->env.out, "const struct %s_vtbl %s = {\n",
-                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
-                                                  tname, "_vtable"));
-                else
-                    fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
-                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
-                                                  tname, "_vtable"));
-                u = 0;
-                for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
-                    const char *vsl = ti >= 0
-                        ? frontend::parse::ct_trait_impl_slot_text(ti, self->env.arena, m)
-                        : (*runtime::arena::arena_node(self->env.arena, m)).text2;
-                    if (!vsl) return self->fail("out of memory");
+                    const char *dsl = frontend::parse::ct_trait_slot_text(ti, dm);
+                    if (!dsl) return self->fail("out of memory");
                     if (u > 0) fputs(",\n", self->env.out);
-                    fprintf(self->env.out, "    .%s = %s", vsl,
+                    fprintf(self->env.out, "    .%s = %s", dsl,
                             ct_export_join3(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
-                                            tname, vsl));
+                                            tname, dsl));
                     u++;
                 }
-                /* inherited defaults fill the remaining slots */
-                if (ti >= 0)
-                    for (dm = 0; dm < frontend::sym::sym_adt_of(self->env.sym)->traits[ti].nm; dm++) {
-                        if (frontend::sym::sym_adt_of(self->env.sym)->traits[ti].m[dm].body < 0) continue;
-                        if (impl_writes(self->env.arena, n, frontend::sym::sym_adt_of(self->env.sym)->traits[ti].m[dm].name)) continue;
-                        const char *dsl = frontend::parse::ct_trait_slot_text(ti, dm);
-                        if (!dsl) return self->fail("out of memory");
-                        if (u > 0) fputs(",\n", self->env.out);
-                        fprintf(self->env.out, "    .%s = %s", dsl,
-                                ct_export_join3(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
-                                                tname, dsl));
-                        u++;
-                    }
-                fputs("\n};\n\n", self->env.out);
-            }
+            fputs("\n};\n\n", self->env.out);
         }
-        /* P34 S5a: non-generic inherent impl `impl Name { … }` (S4). The block
-           has no trait and no vtable; its methods are plain C functions named
-           `<Struct>_<method>`. Instance methods take `void *self` and cast it
-           to the struct pointer; static methods take no receiver. The body's
-           `self.field` (N_MEMBER) is rewritten to `_self->field` by the
-           self_mode-aware member emitter below. */
-        for (r = 0; r < nr; r++) {
-            int si, type_pub;
-            const char *sname;
-            const char *tag;
-            const char *mret;
-            if (backend::lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
-            if (backend::lir::lmod_plan_row_unit(r) != backend::lir::lmod_plan_shell_u()) continue;
-            if (backend::lir::lmod_plan_row_aux(r) != 2) continue;
-            n = backend::lir::lmod_plan_row_node(r);
-            si = (*runtime::arena::arena_node(self->env.arena, n)).aux;
-            sname = (*runtime::arena::arena_node(self->env.arena, n)).text;
-            /* LANG-29 S3 / B2: an ADT impl has no struct row (`aux = -2 - adt`);
-               its methods are named and typed by the ADT's C tag just like a
-               plain struct's, and its body uses the same `self_mode`. */
-            if (si <= -2) {
-                struct Adt *adts;
-                int nadts;
-                int type_adt = -2 - si;
-                adts = frontend::sym::ct_adts(&nadts);
-                if (!adts || type_adt >= nadts)
-                    return self->fail_from(n, "the ADT row is missing");
-                tag = adts[type_adt].full;
-                type_pub = adts[type_adt].is_pub;
-            } else {
-                tag = frontend::sym::sym_adt_struct_at(self->env.sym, si)->name;
-                type_pub = decl_is_pub(self, N_STRUCT, tag);
-            }
-            for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
-                const char *owner;
-                const char *suf;
-                int is_static;
-                mret = (*runtime::arena::arena_node(self->env.arena, m)).text[0] ? (*runtime::arena::arena_node(self->env.arena, m)).text : "void";
-                is_static = (*runtime::arena::arena_node(self->env.arena, m)).c;
-                /* D-028: an overloaded name carries the key suffix here, on
-                   its closure owner and on the LIR body seam, so the second
-                   overload gets its own function and its own body. */
-                suf = emit_overload_suffix(self, n, m);
-                if (!suf) return self->fail("out of memory");
-                owner = runtime::text::ct_internf("%s_%s%s", tag,
-                                                  (*runtime::arena::arena_node(self->env.arena, m)).text2, suf);
-                if (!owner) return self->fail("out of memory");
-                if (emit_closures(self, owner, (*runtime::arena::arena_node(self->env.arena, m)).line) != 0) return -1;
-                self->closure.nclvar = 0;
-                self->closure.closure_ci = 0;
-                /* P34 S5b: a `pub` struct publishes its methods, so they carry
-                   external linkage for importers; a private one stays static. */
-                /* SH-130: a user inherent method carries the trace marker. */
-                emit_user_marker(self, m);
-                /* LANG-53 S2 / E3-10: an inherent method whose `impl` block
-                   was parsed before the input watermark is built-in layer text
-                   (`Str.len` and the rest of the shim's callers); the
-                   compile-mode trim may drop it when nothing reaches it. */
-                if (self->view.cur_unit < 0 && self->view.self_trim
-                    && n < self->view.user_node_start)
-                    fputs("/*@ct-lib*/\n", self->env.out);
-                if (!type_pub
-                    || (*runtime::arena::arena_node(self->env.arena, m)).d != 1)
-                    fputs("static __attribute__((unused)) ", self->env.out);
-                fprintf(self->env.out, "%s %s(", mret,
-                        ct_export_join(tag, (*runtime::arena::arena_node(self->env.arena, m)).text2, suf));
-                if (!is_static)
-                    fprintf(self->env.out, "struct %s *self", tag);
-                k = (*runtime::arena::arena_node(self->env.arena, m)).a;
-                while (k > 0) {
-                    if (!is_static || k != (*runtime::arena::arena_node(self->env.arena, m)).a) fputs(", ", self->env.out);
-                    if ((*runtime::arena::arena_node(self->env.arena, k)).aux == 2
-                        || (*runtime::arena::arena_node(self->env.arena, k)).aux == 3) {
-                        const char *pbuf;
-                        pbuf = tool::sh::ct_scratch_fmt("%s *", (*runtime::arena::arena_node(self->env.arena, k)).text);
-                        if (emit_type_name_dims(self, pbuf, (*runtime::arena::arena_node(self->env.arena, k)).text2,
-                                                      (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
-                            return -1;
-                    } else if (emit_type_name_dims(self, (*runtime::arena::arena_node(self->env.arena, k)).text,
-                                                         (*runtime::arena::arena_node(self->env.arena, k)).text2,
-                                                         (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
+    }
+
+    return 0;
+}
+
+/* R6-DOD/W6 fn cap: the inherent/ADT impl rows of `emit_impls` (aux 2). */
+static int emit_impls_inherent_rows(struct Emitter *self)
+{
+    int n, m, k, body;
+    int nr = backend::lir::lmod_plan_row_count(), r;
+
+    /* P34 S5a: non-generic inherent impl `impl Name { … }` (S4). The block
+       has no trait and no vtable; its methods are plain C functions named
+       `<Struct>_<method>`. Instance methods take `void *self` and cast it
+       to the struct pointer; static methods take no receiver. The body's
+       `self.field` (N_MEMBER) is rewritten to `_self->field` by the
+       self_mode-aware member emitter below. */
+    for (r = 0; r < nr; r++) {
+        int si, type_pub;
+        const char *sname;
+        const char *tag;
+        const char *mret;
+        if (backend::lir::lmod_plan_row_kind(r) != LPS_IMPLDEF) continue;
+        if (backend::lir::lmod_plan_row_unit(r) != backend::lir::lmod_plan_shell_u()) continue;
+        if (backend::lir::lmod_plan_row_aux(r) != 2) continue;
+        n = backend::lir::lmod_plan_row_node(r);
+        si = (*runtime::arena::arena_node(self->env.arena, n)).aux;
+        sname = (*runtime::arena::arena_node(self->env.arena, n)).text;
+        /* LANG-29 S3 / B2: an ADT impl has no struct row (`aux = -2 - adt`);
+           its methods are named and typed by the ADT's C tag just like a
+           plain struct's, and its body uses the same `self_mode`. */
+        if (si <= -2) {
+            struct Adt *adts;
+            int nadts;
+            int type_adt = -2 - si;
+            adts = frontend::sym::ct_adts(&nadts);
+            if (!adts || type_adt >= nadts)
+                return self->fail_from(n, "the ADT row is missing");
+            tag = adts[type_adt].full;
+            type_pub = adts[type_adt].is_pub;
+        } else {
+            tag = frontend::sym::sym_adt_struct_at(self->env.sym, si)->name;
+            type_pub = decl_is_pub(self, N_STRUCT, tag);
+        }
+        for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
+            const char *owner;
+            const char *suf;
+            int is_static;
+            mret = (*runtime::arena::arena_node(self->env.arena, m)).text[0] ? (*runtime::arena::arena_node(self->env.arena, m)).text : "void";
+            is_static = (*runtime::arena::arena_node(self->env.arena, m)).c;
+            /* D-028: an overloaded name carries the key suffix here, on
+               its closure owner and on the LIR body seam, so the second
+               overload gets its own function and its own body. */
+            suf = emit_overload_suffix(self, n, m);
+            if (!suf) return self->fail("out of memory");
+            owner = runtime::text::ct_internf("%s_%s%s", tag,
+                                              (*runtime::arena::arena_node(self->env.arena, m)).text2, suf);
+            if (!owner) return self->fail("out of memory");
+            if (emit_closures(self, owner, (*runtime::arena::arena_node(self->env.arena, m)).line) != 0) return -1;
+            self->closure.nclvar = 0;
+            self->closure.closure_ci = 0;
+            /* P34 S5b: a `pub` struct publishes its methods, so they carry
+               external linkage for importers; a private one stays static. */
+            /* SH-130: a user inherent method carries the trace marker. */
+            emit_user_marker(self, m);
+            /* LANG-53 S2 / E3-10: an inherent method whose `impl` block
+               was parsed before the input watermark is built-in layer text
+               (`Str.len` and the rest of the shim's callers); the
+               compile-mode trim may drop it when nothing reaches it. */
+            if (self->view.cur_unit < 0 && self->view.self_trim
+                && n < self->view.user_node_start)
+                fputs("/*@ct-lib*/\n", self->env.out);
+            if (!type_pub
+                || (*runtime::arena::arena_node(self->env.arena, m)).d != 1)
+                fputs("static __attribute__((unused)) ", self->env.out);
+            fprintf(self->env.out, "%s %s(", mret,
+                    ct_export_join(tag, (*runtime::arena::arena_node(self->env.arena, m)).text2, suf));
+            if (!is_static)
+                fprintf(self->env.out, "struct %s *self", tag);
+            k = (*runtime::arena::arena_node(self->env.arena, m)).a;
+            while (k > 0) {
+                if (!is_static || k != (*runtime::arena::arena_node(self->env.arena, m)).a) fputs(", ", self->env.out);
+                if ((*runtime::arena::arena_node(self->env.arena, k)).aux == 2
+                    || (*runtime::arena::arena_node(self->env.arena, k)).aux == 3) {
+                    const char *pbuf;
+                    pbuf = tool::sh::ct_scratch_fmt("%s *", (*runtime::arena::arena_node(self->env.arena, k)).text);
+                    if (emit_type_name_dims(self, pbuf, (*runtime::arena::arena_node(self->env.arena, k)).text2,
+                                                  (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
                         return -1;
-                    k = (*runtime::arena::arena_node(self->env.arena, k)).next;
-                }
-                /* D-035 D3.4: struct inherent methods may end in `...`. */
-                if (((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->env.out);
-                fputs(") {\n", self->env.out);
-                if (!is_static)
-                    fprintf(self->env.out, "    %s *_self = self;\n", sname);
-                /* SH-102: retain the by-value string parameters at entry. */
-                if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).text2, sname))
-                    return self->fail("out of memory");
-                semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).a, 0);
-                semantics::sb_retain_params(own_host(), 1);
-                frontend::sym::sym_ctx_of(self->env.sym)->self_mode = is_static ? 0 : 1;
-                /* Phase 44: a postfix `?` in an inherent method body
-                   propagates the method's declared return type. */
-                self->fails.cur_ret = runtime::text::ct_intern(mret);
-                if (!self->fails.cur_ret) return self->fail("out of memory");
-                body = (*runtime::arena::arena_node(self->env.arena, m)).b;
-                for (k = (*runtime::arena::arena_node(self->env.arena, m)).a; k > 0; k = (*runtime::arena::arena_node(self->env.arena, k)).next)
-                    if (!node_mentions(self, body, (*runtime::arena::arena_node(self->env.arena, k)).text2))
-                        fprintf(self->env.out, "    (void)%s;\n", (*runtime::arena::arena_node(self->env.arena, k)).text2);
-                if (!is_static
-                    && (!node_mentions(self, body, "self")
-                        || ((((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0)
-                            && (*runtime::arena::arena_node(self->env.arena, m)).a <= 0)))
-                    fputs("    (void)_self;\n", self->env.out);
-                /* S1b-S2c: an inherent method body is the same statement list
-                   the lowerer carries under `<Struct>_<method>`; the signature
-                   and prologue stay here. */
-                {
-                    (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
-                    int printed = 0;
-                    int last = 0;
-                    if (body_hook) {
-                        const char *key = tool::sh::ct_scratch_fmt("%s_%s%s", tag,
-                                (*runtime::arena::arena_node(self->env.arena, m)).text2, suf);
-                        int new_ntmp = self->into.ntmp;
-                        int hr = body_hook(key, self->env.out, 1, self->into.ntmp,
-                                           &new_ntmp, 1);
-                        if (hr < 0) { frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0; return -1; }
-                        if (hr > 0) { self->into.ntmp = new_ntmp; printed = 1; }
-                    }
-                    if (!printed) {
-                        k = (*runtime::arena::arena_node(self->env.arena, body)).a;
-                        while (k >= 0) {
-                            last = k;
-                            if (emit_node(self, k, 1) != 0) {
-                                frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
-                                return -1;
-                            }
-                            k = (*runtime::arena::arena_node(self->env.arena, k)).next;
-                        }
-                    }
-                    sb_end_body(self, 1, last);
-                }
-                frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
-                fputs("}\n\n", self->env.out);
+                } else if (emit_type_name_dims(self, (*runtime::arena::arena_node(self->env.arena, k)).text,
+                                                     (*runtime::arena::arena_node(self->env.arena, k)).text2,
+                                                     (*runtime::arena::arena_node(self->env.arena, k)).text3) != 0)
+                    return -1;
+                k = (*runtime::arena::arena_node(self->env.arena, k)).next;
             }
+            /* D-035 D3.4: struct inherent methods may end in `...`. */
+            if (((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0) fputs(", ...", self->env.out);
+            fputs(") {\n", self->env.out);
+            if (!is_static)
+                fprintf(self->env.out, "    %s *_self = self;\n", sname);
+            /* SH-102: retain the by-value string parameters at entry. */
+            if (!semantics::sb_begin(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).text2, sname))
+                return self->fail("out of memory");
+            semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->env.arena, m)).a, 0);
+            semantics::sb_retain_params(own_host(), 1);
+            frontend::sym::sym_ctx_of(self->env.sym)->self_mode = is_static ? 0 : 1;
+            /* Phase 44: a postfix `?` in an inherent method body
+               propagates the method's declared return type. */
+            self->fails.cur_ret = runtime::text::ct_intern(mret);
+            if (!self->fails.cur_ret) return self->fail("out of memory");
+            body = (*runtime::arena::arena_node(self->env.arena, m)).b;
+            for (k = (*runtime::arena::arena_node(self->env.arena, m)).a; k > 0; k = (*runtime::arena::arena_node(self->env.arena, k)).next)
+                if (!node_mentions(self, body, (*runtime::arena::arena_node(self->env.arena, k)).text2))
+                    fprintf(self->env.out, "    (void)%s;\n", (*runtime::arena::arena_node(self->env.arena, k)).text2);
+            if (!is_static
+                && (!node_mentions(self, body, "self")
+                    || ((((*runtime::arena::arena_node(self->env.arena, m)).sflags & 1) != 0)
+                        && (*runtime::arena::arena_node(self->env.arena, m)).a <= 0)))
+                fputs("    (void)_self;\n", self->env.out);
+            /* S1b-S2c: an inherent method body is the same statement list
+               the lowerer carries under `<Struct>_<method>`; the signature
+               and prologue stay here. */
+            {
+                (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
+                int printed = 0;
+                int last = 0;
+                if (body_hook) {
+                    const char *key = tool::sh::ct_scratch_fmt("%s_%s%s", tag,
+                            (*runtime::arena::arena_node(self->env.arena, m)).text2, suf);
+                    int new_ntmp = self->into.ntmp;
+                    int hr = body_hook(key, self->env.out, 1, self->into.ntmp,
+                                       &new_ntmp, 1);
+                    if (hr < 0) { frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0; return -1; }
+                    if (hr > 0) { self->into.ntmp = new_ntmp; printed = 1; }
+                }
+                if (!printed) {
+                    k = (*runtime::arena::arena_node(self->env.arena, body)).a;
+                    while (k >= 0) {
+                        last = k;
+                        if (emit_node(self, k, 1) != 0) {
+                            frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
+                            return -1;
+                        }
+                        k = (*runtime::arena::arena_node(self->env.arena, k)).next;
+                    }
+                }
+                sb_end_body(self, 1, last);
+            }
+            frontend::sym::sym_ctx_of(self->env.sym)->self_mode = 0;
+            fputs("}\n\n", self->env.out);
         }
+    }
+
+    return 0;
+}
+
+pub int emit_impls(struct Emitter *self, int prog)
+    {
+        int n, dm;
+        int nr = backend::lir::lmod_plan_row_count(), r;
+        (void)self;
+
+        if (emit_impls_trait_rows(self) != 0) return -1;
+        if (emit_impls_inherent_rows(self) != 0) return -1;
         /* D-3: a struct that only `use`s an all-default trait needs no `impl`.
            The slot bodies are expanded here, once per struct, and the `use`
            clause is the sole adoption. A trait with an abstract method in this
