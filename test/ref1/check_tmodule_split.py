@@ -199,22 +199,81 @@ def judge_slice_a(units, fails):
                      % (len(hits), hits[0]))
 
 
+def judge_slice_b(units, fails):
+    mod_unit, mod_fields, _ = find_struct(units, "TModule")
+    if mod_unit is None:
+        fails.append("TModule is not declared in the tree")
+        return
+    if len(mod_fields) > CAP:
+        fails.append("TModule has %d fields (cap %d)" % (len(mod_fields), CAP))
+    if sorted(mod_fields) != sorted(LINKS_B):
+        fails.append("TModule fields %s != composition %s"
+                     % (" ".join(mod_fields), " ".join(sorted(LINKS_B))))
+    for link, record in LINKS_B.items():
+        if link not in mod_fields:
+            continue
+        if not is_link(mod_unit, link, record):
+            fails.append("TModule.%s is not a `struct %s`" % (link, record))
+
+    for name, want in (("TirPools", POOLS), ("TirBody", BODY), ("TirAdt", ADT)):
+        unit, fields, _ = find_struct(units, name)
+        if unit is None:
+            fails.append("%s is not declared" % name)
+        elif sorted(fields) != sorted(want):
+            fails.append("%s fields %s != baseline %s"
+                         % (name, " ".join(fields), " ".join(want)))
+        if unit is not None and not has_entry(units, "tmod_" + name[3:].lower()):
+            fails.append("tmod_%s entry is missing from TModule.h.ct"
+                         % name[3:].lower())
+
+    # Every baseline leaf survives exactly once across the records, none
+    # remains on TModule.
+    have = []
+    for name in ("TirPools", "TirBody", "TirAdt", "TirFiles", "TirStats"):
+        _, fields, _ = find_struct(units, name)
+        have.extend(fields or [])
+    missing = [f for f in ORIGINAL if f not in have]
+    extra = [f for f in have if f not in ORIGINAL]
+    dup = sorted({f for f in have if have.count(f) > 1})
+    if missing:
+        fails.append("%d baseline fields are gone: %s"
+                     % (len(missing), " ".join(missing)))
+    if extra:
+        fails.append("%d fields were not in baseline TModule: %s"
+                     % (len(extra), " ".join(extra)))
+    if dup:
+        fails.append("fields declared more than once: %s" % " ".join(dup))
+
+    hits = direct_reads(units, ORIGINAL)
+    if hits:
+        fails.append("%d direct TModule field reads remain (e.g. %s)"
+                     % (len(hits), hits[0]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slice", choices=["a"], default="a")
+    ap.add_argument("--slice", choices=["a", "b", "all"], default="all")
     args = ap.parse_args(argv)
     root = os.path.join(HERE, "..", "..")
     units = mc.scan_units(root)
     fails = []
     if args.slice in ("a", "all"):
         judge_slice_a(units, fails)
+    if args.slice in ("b", "all"):
+        judge_slice_b(units, fails)
     if fails:
         for f in fails:
             print("check_tmodule_split: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("check_tmodule_split: ok (R4-2a: TirStats %d + TirFiles %d, "
-          "TModule 42, 0 direct reads)"
-          % (len(STATS), len(FILES)))
+    if args.slice == "a":
+        print("check_tmodule_split: ok (R4-2a: TirStats %d + TirFiles %d, "
+              "TModule 42, 0 direct reads)"
+              % (len(STATS), len(FILES)))
+    else:
+        print("check_tmodule_split: ok (R4-2b: TModule 6 <= %d; records "
+              "%d/%d/%d/%d/%d; %d fields preserved; 0 direct reads)"
+              % (CAP, len(POOLS), len(BODY), len(ADT), len(FILES),
+                 len(STATS), len(ORIGINAL)))
     return 0
 
 

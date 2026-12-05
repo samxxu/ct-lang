@@ -485,6 +485,19 @@ section_r42a() {
         --type TirStats --type TirFiles
 }
 
+section_r42b() {
+    echo "== R4-2b TModule: thirteen pools into TirPools/TirBody/TirAdt =="
+    # The final slice: `TModule` is a six-link composition and no unit reads
+    # one of the 53 baseline fields directly any more.
+    run "TModule split fixture (6 links, 53 fields preserved)" \
+        python3 test/ref1/check_tmodule_split.py --slice b
+    run "TModule <=15 fields" \
+        python3 tools/module_check.py --limits --fields 15 --type TModule
+    run "TirPools/TirBody/TirAdt <=15 fields" \
+        python3 tools/module_check.py --limits --fields 15 \
+        --type TirPools --type TirBody --type TirAdt
+}
+
 section_r43() {
     echo "== R4-3 Diag: the error state is a session (two instances) =="
     # R4-3 (roadmap §3 W4): `Diag` stops being an implicit singleton receiver.
@@ -518,6 +531,7 @@ run_section() {
         R4-1) section_r41 ;;
         R4-1b) section_r41b ;;
         R4-2a) section_r42a ;;
+        R4-2b) section_r42b ;;
         R4-3) section_r43 ;;
         all)
             section_r11
@@ -540,10 +554,11 @@ run_section() {
             section_r41
             section_r41b
             section_r42a
+            section_r42b
             section_r43
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-3]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3]\n' "$0" >&2
             exit 2
             ;;
     esac
