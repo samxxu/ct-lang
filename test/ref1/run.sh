@@ -318,7 +318,14 @@ section_r28() {
 }
 
 section_r32() {
-    echo "== R3-2 parser: parse_decl_node <= 400 =="
+    echo "== R3-2 parser: field/method split + function caps =="
+    # R3-2 caps `Parser` at the W3 20-field limit. The fixture pins the split
+    # shape: two embedded phase records, all 43 baseline fields preserved.
+    run "Parser split fixture (2 phase records)" \
+        python3 test/ref1/check_parser_split.py
+    run "Parser <=20 fields" \
+        python3 tools/module_check.py --limits --fields 20 --type Parser
+    echo "-- parse_decl_node --"
     # W3 caps the function at 400 lines (roadmap §3 R3-2). The assertion also
     # requires the extraction helpers to exist -- a "split" that leaves one
     # 559-line body is the same debt, and the helpers themselves stay under the
