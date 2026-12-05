@@ -566,6 +566,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 lw_stmt_decl lw_decl_
     run "parse_decl_node <=250 (pd_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 parse_decl_node pd_
+    run "parse_match <=250 (pm_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_match pm_
 }
 
 section_r6cycle() {
