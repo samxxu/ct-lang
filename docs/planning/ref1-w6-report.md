@@ -1,16 +1,17 @@
-# REF-1 W6（P5）状态报告：R6-1 / R6-4a 交付，G1 交付未达成
+# REF-1 W6（P5）状态报告：R6-2 收口两片、直读归零，G1 交付未达成
 
 > **本报告不写「重构完成」，也不写「W5 收口」。** W6 的收口判据是
 > [工作流 §3 E5-7](ref1-workstream.md)：14 模块 / 108 类型 / 类型 ≤12/12 /
-> 函数 ≤250 / 直读 = 0 / 全量 DoD 绿。实测未全部成立，因此 R6-4 的结论是
-> **「G1 交付」未达成**，只交付 R6-1、R6-4a、R6-3 证据与 R6-5 评估。
+> 函数 ≤250 / 直读 = 0 / 全量 DoD 绿。实测仍有三项未成立，因此 R6-4 的结论是
+> **「G1 交付」未达成**；本轮交付 R6-2（两片）、R6-DOD（直读归零）、
+> `emit_impls` 函数 cap 与探针适配。
 
 | 项 | 值 |
 | --- | --- |
-| 工作树 | `/Users/samxx/dsh-ws/ct-lang/.temp/wt-ref1w6`，分支 `issue/ref1w6` |
-| 基线 | `2e7a5ace7`（W5 P4 交付） |
+| 工作树 | `/Users/samxx/dsh-ws/ct-lang/.temp/wt-ref1w6b`，分支 `issue/ref1w6b` |
+| 基线 | `15b14d33d`（本轮开工前的 W6 HEAD） |
 | 版本 | **1.3.1 不动**；不 push、不 tag、不改 `CTC_VERSION`、不手改 `bootstrap/` |
-| 时点 | 2026-12-05 |
+| 时点 | 2026-12-06 |
 | 席位 | DEV（实现与红证）；VERIFY/EDITOR/REQ 记录式待签 |
 | 依据 | [REF-1 卡](ref1-workstream.md) · [路线 §3 W6](selfhost-refactor-roadmap.md) · [D-047](../decisions/D-047.md) |
 
@@ -18,144 +19,177 @@
 
 | 片 | 交付 | 状态 | 证据 |
 | --- | --- | --- | --- |
-| R6-1 | `Driver::run` 866 → 54 行；`Command` + 7 个子命令；每子命令 ≤239 | **交付** | §2；`test/ref1/run.sh R6-1` |
-| R6-4a | return-place 单一决策表 `own_ret_place_decide` + AST/LIR 两个适配器 | **交付** | §3；A1–A6；`check_r6_4a.py`、`r6_4a_mutation.sh` |
-| R6-3 | `pkg` co-change 证据，结论不新增子模块 | **证据交付** | [pkg 证据](ref1-w6-pkg-cochange.md) |
-| R6-5 | 文件大小评估（不作门禁） | **评估交付** | [文件大小评估](ref1-w6-file-size.md) |
-| R6-2 | `build` 只做编排、`Module` 收口 | **未开工（按片停）** | 见 §5：`Module` 50 方法、`load_unit` 448、`br_options` 367，属整片重构，非本轮可独立回滚的小片 |
-| R6-4 | 全量 DoD 复跑与 G1 判定 | **判定完成：G1 交付未达成** | §4 |
+| R6-2a | `load_unit` 448→171、`br_options` 367→122；拆出 4+3 个阶段函数，全部 ≤250 | **交付** | §2.1；`test/ref1/run.sh R6-2` |
+| R6-2b | `Module` 方法 50→12；38 个阶段/查询方法外移为顶层 `module_*`；9 个窄入口给 Driver | **交付** | §2.2；`check_r6_2_methods.py` |
+| R6-DOD | `->sup->` 直读 2,261→0；62 个 `ps_*` 入口；distinct-call 容量 2048→4096 | **交付** | §3；`direct_read_check --expect 0` |
+| W6-fn1 | `emit_impls` 532→193（+207/149 两个阶段） | **交付** | §4；`test/ref1/run.sh R6-2` |
+| R6-3 | `pkg` co-change 证据，结论不新增子模块 | 证据交付 | [pkg 证据](ref1-w6-pkg-cochange.md) |
+| R6-5 | 文件大小评估（不作门禁） | 评估交付 | [文件大小评估](ref1-w6-file-size.md) |
+| R6-1 | `Driver::run` 866 → 54 行；`Command` + 子命令 | 交付（前一轮） | 父提交链 |
+| R6-4a | return-place 单一决策 + AST/LIR 适配器 | 交付（前一轮） | 父提交链 |
+| R6-2c | `build` 只做编排（依赖只到 program/semantics/emit/lir） | **未达成** | 模块 deps 仍 11 个（§5） |
+| R6-2/pkg | `pkg_index_refresh` 450→≤250 | **未开工** | §7 |
+| R6-4 | 全量 DoD 复跑与 G1 判定 | **判定完成：G1 交付未达成** | §5 |
 
 ## 1 T-7 映射（先红后绿）
 
 | 任务 | 红提交 | 实现提交 | 红证（原始输出） |
 | --- | --- | --- | --- |
-| R6-1 | `894f2ba1f` `test(ref1): R6-1 红` | `16651b015` `refactor(cli): R6-1 ...` | `check_r6_1: FAIL: Driver::run is 866 lines (cap 250)`；`no struct Command`；`0 cmd_*`；`test/ref1: 0 passed, 1 failed`（rc=1） |
-| R6-4a | `c9624e8e0` `test(ref1): R6-4a 红` | `f4eec15e9` `refactor(semantics): R6-4a ...` | `check_r6_4a: FAIL: semantics has no pub enum OwnPlaceKind`；`no own_ret_place_decide`；`sb_ret_place_unsafe does not route through ...`；rc=1 |
+| R6-2a | `12488329d` `test(ref1): R6-2 红` | `1e2d3975c` | `br_options is 367 lines (cap 250)`；`load_unit is 448 lines (cap 250)`；两个 helper 前缀缺失；`0 passed, 1 failed`（rc=1） |
+| R6-2b | `9dbe74aec` `test(ref1): R6-2 方法上限红` | `241fc210a` | `Module methods 50 > 12`；`1 passed, 1 failed`（rc=1） |
+| R6-DOD | `cdbbe5d73` `test(ref1): R6-DOD 直读红` | `892584ad2` | `->sup-> lines 2261 occurrences 2261 files 21`；`total 2261 > 0`；`0 passed, 1 failed`（rc=1） |
+| W6-fn1 | `e567744cd` `test(ref1): R6-2/emit_impls 红` | `87bbeb056` | `emit_impls is 532 lines (cap 250)`；`emit_impls_` 前缀缺失；`1 passed, 1 failed`（rc=1） |
 
-- 两个绿提交的**直接父提交**就是各自的红提交（T-7 的父子关系）；
-  `bootstrap/` 由 `gen-seed.sh` 在绿提交内重生成。
-- R6-1 跟进修复：`4cf0f0c19` 修 `--show-io-headers` 的成功出口（返回 2
-  而不是 0）。红证是 `p66_io_detect.sh` 的 `puts+fprintf` 用例
-  `want 'stdio.h', got ''`；修复后 `OK p66/io-detect`，seed 同步重生成。
-- A5 变异探针随 R6-4a 红提交一起落盘（`test/ref1/r6_4a_mutation.sh`）。
-- 红证 `baseline` 均为 `2e7a5ace7`，且是红提交的父提交（`git merge-base
-  --is-ancestor 2e7a5ace7 HEAD` 为真）。
+- 每个实现提交的**直接父提交**就是它的红提交；红证 `baseline` 是红提交的父提交
+  （`git merge-base --is-ancestor <baseline> HEAD` 为真）。
+- `ec47fa268` 是表示迁移后的探针适配（io cap 4096、`module_br_*`、`ps_*`
+  facade），不是行为实现；`check-all` 首轮 3 个假红由它转绿（§6）。
+- R6-DOD 的实现提交用**两级自举**：容量先落 stage-1 seed，再用它作
+  `CT_BOOTSTRAP_CT` 生成最终 seed；提交内两轮可复现。
 
-## 2 R6-1：`Driver::run` 拆分
+## 2 R6-2：build 收口
 
-**设计**：`tool/driver/Driver.h.ct` 增加 `struct Command`（`in` / `out` /
-`prog` / `io_from`，行类型）与 7 个静态子命令：
+### 2.1 `load_unit` / `br_options`（R6-2a）
+
+| 函数 | 行数 | 拆出的阶段 |
+| --- | ---: | --- |
+| `load_unit` | 171 | `mod_lu_register` 106、`mod_lu_dep_exports` 134、`mod_lu_parse` 28、`mod_lu_shadow_warn` 36 |
+| `module_br_options` | 122 | `br_opt_switch` 87、`br_opt_arg` 167、`br_opt_one` 12 |
+| `build_main` | 32 | 只派发 7 个 `br_*` 阶段 |
+
+返回协议：`br_opt_one` 1 = 位置输入、0 = 已消费、-1 = 停机（rc 已置），与原
+`continue` / `return 1` 语义逐字对应。
+
+### 2.2 `Module` 方法 50 → 12（R6-2b）
+
+保留的 12 个 facade：`fail` / `fail_emit` / `read_file` / `load_unit` /
+`find_builtin` / `is_builtin_unit` / `setup_builtin_live` / `build_main` /
+`emit_program` / `write_header` / `write_map` / `write_model`。
+
+- 38 个方法移为顶层 `module_*`（`struct Module *self` 显式第一参数）；
+  其中 9 个是 Driver 需要的 `pub` 窄入口（`path_dir`、`c_boundary_for`、
+  `leaks_for`、`cycle_check`、`io_header_mask_tail`、`io_first_line`、
+  `io_call_count`、`io_first_name`、`scan_forward_type_aliases`），
+  `Driver.h.ct` 的 9 处调用改为 `build::module_*`。
+- `build/module.toml` 的 `deps` 一行未改；夹具断言无新增反向依赖。
+- `Module` 字段 11、方法 12（`module_check --limits --fields 12 --methods 12`）。
+
+## 3 R6-DOD：`->sup->` 2,261 → 0
+
+- `ParseSupport.h.ct` 新增 62 个 `pub` 窄入口：51 个方法一个
+  `ps_<method>(struct ParseSupport *self, ...)`（单行委托）+ 7 个字段 getter
+  + 4 个 setter；存储仍私有。
+- 21 个消费单元改写（解析器 20 个单元裸调用；`build/Module.h.ct` 6 处
+  `frontend::parse::ps_*` + 新增 `import frontend::parse::ParseSupport`，
+  仍属 grammar 模块，未新增模块依赖）。
+- `CallSite` 的 distinct-call 容量 2048 → 4096：62 个新 callee 使自举超限；
+  这是容量而非语义（数组 ~320 KiB → ~640 KiB BSS），`p88_metrics` 的
+  `io_cap` 同步重钉。
+- `unit-name-lint.sh` 修一个假阳性（返回 `struct X *` 的函数行曾被算作第二个
+  主类型），新增 `--selftest` 三个负例并接入 R1-5 段。
+
+```console
+$ python3 tools/direct_read_check.py --check --expect 0
+direct_read_check: ->sup->              lines     0  occurrences     0  files   0
+direct_read_check: total 0 (terminal expectation 0)
+$ sh test/ref1/run.sh R6-DOD
+  ok    direct_read_check --expect 0
+```
+
+## 4 W6 函数 cap：`emit_impls`
 
 | 函数 | 行数 | 职责 |
 | --- | ---: | --- |
-| `run` | 54 | 模式预检、build/check/compile 派发、调用链 |
-| `cmd_precheck` | 39 | `--types` / `--check-level` / `--lib` 前置校验 |
-| `cmd_build` | 83 | `ct build`：lock roots + `-I` + `build_main` |
-| `cmd_check` | 40 | `ct check`：有 import 走 build 图，否则回落到 compile |
-| `cmd_parse_head` | 192 | 编译参数循环（模式/诊断/发射/LIR/分配器/类型） |
-| `cmd_parse_tail_arg` | 141 | 逐参数：输出、CC、行号、map/model、输入 |
-| `cmd_resolve_input` | 38 | 输入/输出路径、`.m.ct` 与 `--show-c-boundary` |
-| `cmd_compile_unit` | 235 | 解析输入 + 内建层 + 语义收尾（`ct check` 出口） |
-| `cmd_emit` | 136 | LIR/TIR、C 落盘、banner、trim、header/map/model |
+| `emit_impls` | 193 | aux 3（全默认 trait 采用）与 `use Drop` glue |
+| `emit_impls_trait_rows` | 207 | aux 1：trait impl 行、默认方法、vtable 槽 |
+| `emit_impls_inherent_rows` | 149 | aux 2：inherent/ADT impl 行 |
 
-**行为不变证据**：
+## 5 R6-4：全量 DoD 复跑（G1 判定）
 
-```console
-$ sh test/ref1/run.sh R6-1
-  ok    W6 driver split fixture
-test/ref1: 1 passed, 0 failed
-
-$ 79 files (test/cases/*.ct + examples/*/*.ct), old vs new compiler
-smoke compared=79 fail=0     # emitted C byte-identical
-
-$ bash test/ast/p66_io_detect.sh <bin>
-OK p66/io-detect            # --show-io-headers 出口回归（4cf0f0c19）
-```
-
-## 3 R6-4a：单一 return-place 决策 + 两个适配器（D-047 目标 A）
-
-**结构**：
-
-- `semantics/OwnershipPlanner.h.ct`：`pub enum OwnPlaceKind`（8 个类别）+
-  `own_ret_place_decide(kind, a, b)` 是唯一决策表（CAST→a；TERN→a‖b；
-  COMMA→a；NAME_MOVE/UNTRACKED→0；NAME_UNSAFE/PLACE→1；OTHER→0）。
-- AST 适配器 `sb_ret_place_unsafe`：只把 `N_*` 局部/符号行/位置 kind 分类成
-  `OwnPlaceKind`，所有 return 都走决策表。
-- LIR 适配器 `lw_ret_unsafe_place`：只把 `TK_*` / `ct_tvar` 分类成
-  `OwnPlaceKind`，所有 return 都走决策表。
-- `own_decide` 仍是 1 个定义 + 1 个消费点（`EmitWriters.h.ct:5597`），未新增。
-
-**A1–A6**：
-
-| # | 判据 | 证据 |
-| --- | --- | --- |
-| A1 | 决策分支只在一处；两适配器只分类 | `check_r6_4a.py`：共享表存在、两适配器无字面 `return 0/1`、全部 return 走共享表 |
-| A2 | 两适配器产出同一决策 | A5 变异：同一 arm 改动使两侧同时变；`test/ir/run.sh` 87 语料字节一致 |
-| A3 | 行为不变量 | `test/ref1/j7_baseline.sh`：342 诊断逐字、`--types` 58/0、goldens 4/4；`CT_IR_SELFHOST=0 bash test/ir/run.sh`：87/0 字节差、**1,477/1,511** body |
-| A4 | 无第二消费点 | `grep own_decide(` = 1 定义 + 1 调用 |
-| A5 | 变异两侧同红 | `r6_4a_mutation.sh`：clean `--ir=off/on` 都拒绝；把 `OWN_PK_PLACE` 1→0 重建后两侧都接受（4/4 ok） |
-| A6 | 门禁 | 见 §4.2：`check-all`、`check-ast`、`check-seed` 结果 |
-
-> A3 的 1,477/1,511 是 D-047 §3.4 的 LIR body 数，不是新目标。
->
-> seed 说明：两个绿提交都在提交内跑 `gen-seed.sh` 重生成 `bootstrap/`
-> （不手改生成 C）。只改源码不重生成时，`check-seed` 会在每个生成头多出
-> 新类型的 forward declaration，实测首轮 209 个 diff；重生成后两轮逐字节、
-> 手改负例红。
-
-## 4 R6-4：全量 DoD 复跑（G1 判定）
-
-### 4.1 判据与实测
+### 5.1 判据与实测
 
 | E5-7 判据 | 命令 | 实测 | 结论 |
 | --- | --- | --- | --- |
-| 14 模块 + 每模块 `module.toml` + 无反向 import | `python3 tools/module_check.py --check --recursive` | **19** 个 module 声明、108 unit、1 个 cycle；旧 `frontend/backend/runtime/tool` 仍在 | **红** |
-| 108 类型 | `python3 tools/module_check.py --types --expect 108` | **284** 行（基线 282，本轮 +Command +OwnPlaceKind） | **红** |
-| 类型 ≤12 字段 / ≤12 方法 | `--limits --fields 12 --methods 12` | **50** 项超限（如 `LModule` 48 字段、`Module` 50 方法、`ct_ExprStaticType` 22 方法、`Expr` 16/18） | **红** |
-| 函数 ≤250 | `python3 tools/fn_size.py --all --max 250` | **24** 个 >250（`emit_impls` 532、`load_unit` 448、`pkg_index_refresh` 450、`Driver::run` 已从 866 降到 54） | **红** |
-| 四类直读 = 0 | `python3 tools/direct_read_check.py --check --expect 0` | **2,261**（全部 `->sup->`，21 文件；其余三类 0） | **红** |
+| 14 模块 + 每模块 `module.toml` + 无反向 import | `python3 tools/module_check.py --check --recursive` | **19** 个 module 声明、1 个 cycle（8 条 `grammar↔lir↔semantics↔tir` 反向边）；旧 `frontend/backend/runtime/tool` 仍在 | **红** |
+| 108 类型 | `python3 tools/module_check.py --types --expect 108` | **284** 行 | **红** |
+| 类型 ≤12 字段 / ≤12 方法 | `--limits --fields 12 --methods 12` | **49** 项超限（`LModule` 48 字段、`Symbols` 60 字段等） | **红** |
+| 函数 ≤250 | `python3 tools/fn_size.py --all --max 250` | **21** 个 >250（`pkg_index_refresh` 450、`parse_enum_def` 399、`parse_impl` 397 等） | **红** |
+| 四类直读 = 0 | `python3 tools/direct_read_check.py --check --expect 0` | **0**（四类均零） | **绿** |
 | 命名只写「G1 交付」 | 文档扫描 | 本报告写「G1 交付未达成」；未写「重构完成」「W5 收口」 | 合规 |
 
-> 门禁面：`check-all` 10 道全绿（含 check-ast 1,845/0、goldens 4/4 + 25/25、
-> seed 两轮、security、lib-contract、docs）；但 E5-7 的模块/类型/函数/直读
-> 判据仍红，门禁绿不等于 G1 绿。
->
-> 结论：**R6-4 判定「G1 交付」未达成**。这不是「G1 完成/验收通过」，也不是
-> 「重构完成」；E5-7 的六项里五项红，不得写「G1 交付」。
+> 结论：**R6-4 判定「G1 交付」未达成**。E5-7 六项中直读已绿，模块/类型/
+> 类型上限/函数四项仍红；门禁绿不等于 G1 绿，不得写「G1 交付」。
 
-### 4.2 门禁复跑
+### 5.2 与本轮开工前的对比
+
+| 项 | `15b14d33d` | 本轮 HEAD | 变化 |
+| --- | ---: | ---: | --- |
+| 四类直读 | 2,261 | **0** | −2,261 |
+| 函数 >250 | 24 | **21** | −3（`load_unit`/`br_options`/`emit_impls`） |
+| `Module` 方法 | 50 | **12** | −38 |
+| 类型超限 | 50 | **49** | −1（`Module` 出列） |
+| types.tsv 行 | 284 | 284 | 无 |
+| 模块声明 / cycle | 19 / 1 | 19 / 1 | 无 |
+
+## 6 门禁复跑
 
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
-| check-all 10 道 | `bash selfhost/check-all.sh` | **OK（10 hard gates green）**；gate 8 `1845 passed, 0 failed, 6 skipped` |
-| check-ast | `bash selfhost/check-ast.sh` | **OK**（gate 8 内：1845 passed, 0 failed, 6 skipped） |
-| seed 两轮 | `bash selfhost/check-seed.sh` | **OK**（105 .c + 107 .h，两轮逐字节，手改 seed 负例红） |
-| goldens | `bash test/goldens/check-emit-goldens.sh <bin>` | **check-emit-goldens 4/4；check-goldens-ast 25/25** |
+| check-all 10 道 | `bash selfhost/check-all.sh` | **OK（10 hard gates green）** |
+| check-ast | `bash selfhost/check-ast.sh` | **OK**（gate 8：1845 passed, 0 failed, 6 skipped） |
+| seed 两轮 | `bash selfhost/check-seed.sh` | **OK**（105 .c + 107 .h，两轮逐字节，手改负例红） |
+| goldens | `bash test/goldens/check-emit-goldens.sh <bin>` | **4/4**；check-goldens-ast **25/25** |
 | pkg | `bash test/pkg/run.sh` | **165 passed, 0 failed**（rc=0） |
 | security | `bash test/security/run.sh` | **10 PASS, 0 EXPECTED-FAIL**（rc=0） |
 | sanitizer | `bash selfhost/check-sanitizers.sh` | **OK（711 checks, no sanitizer report）**（rc=0） |
-| REF-1 | `sh test/ref1/run.sh` | **103 passed, 0 failed**（rc=0） |
-| J-7 | `sh test/ref1/j7_baseline.sh <bin>` | 3/3（342 诊断 / 58 types / 4 goldens） |
+| REF-1 | `sh test/ref1/run.sh` | **107 passed, 0 failed**（rc=0） |
+| J-7 | `sh test/ref1/j7_baseline.sh <bin>` | **3/3**（342 诊断 / 58 types / 4 goldens） |
 | DoD | 本表 | G1 交付未达成 |
 
-> `check-all` 的首轮全量复跑红在 `p66/io-detect`（`--show-io-headers` 出口
-> 返回 0 导致 `cmd_emit` 读未初始化 `prog`）；`4cf0f0c19` 修复并由同一
-> 全量命令复跑为 **OK（10 hard gates green）**。这不是把红说成绿：红日志
-> 与修复提交都在案。
+> `check-all` 首轮在 `ec47fa268` 之前红在两个探针假阳性与一个容量边界
+> （`cap io_names` 仍按 2048、`b4_layout` 仍找 `br_*` 方法、`sym_layout`
+> 仍找 `sup->` facade）；`ec47fa268` 只改探针，复跑后 **OK（10 hard gates
+> green）**。红日志与修复提交都在案，不是把红说成绿。
 
-## 5 未开工/按片停
+## 7 未完成 / 按片停
 
-- **R6-2**（`build` 只做编排、`Module` 收口）：`build/Module.h.ct` 6,471 行、
-  `Module` 50 方法、`load_unit` 448、`br_options` 367。它是整片结构改造，
-  不能在一轮内独立验收/回滚；按“做不完按片停”停在这里，未做任何半成品。
-- **R6-4** 的剩余红项（19→14 模块、284→108 类型、50 项类型超限、
-  24 个函数、2,261 行直读）需要多轮任务，本轮不宣称完成。
-- 未改 `bootstrap/`；未 bump 版本；未 push/tag。
+- **R6-2c（`build` 只做编排，依赖只到 program/semantics/emit/lir）**：
+  `build/module.toml` 仍有 11 个 deps（ast/diag/grammar/lex/source/symbols/
+  tir）。`Module` 仍直接驱动 `Parser`/`TBuilder`/`Verifier`/`Lexer`；把
+  unit 装载下沉到 `program`、TIR 构建下沉到 `tir` 是整片结构改造，按片停。
+- **`pkg_index_refresh` 450 行**：需要把一次 `index refresh` 的 20+ 局部量
+  收成运行上下文（`BuildRun` 式的 `IndexRefresh`），会新增类型节点并牵动
+  `types.tsv`/`module.toml`/pkg 165 测试；本轮未开工，不做半成品。
+- **14 个一级模块目录**：物理迁移（`frontend/parse`→`grammar`、
+  `backend/emit`→`emit` 等）要求重写 1,250 条 import 与 108 条 namespace，
+  并同步 seed 路径；属 W3/P3 遗留的整片迁移，本轮未做。
+- **module cycle 1→0**：`grammar↔lir↔semantics↔tir` 的 8 条反向边是 W3
+  「semantics 不依赖 lir/tir」的遗留；要断环需把 parser/semantics/IR 的
+  调用改为接口或回调，非本轮可独立回滚的小片。
+- **types.tsv 284→108**：需按 14 模块的 108 节点重新归并 176 个类型；
+  与上面的目录迁移同批，未做。
+- **类型 ≤12/12**：49 项超限中最大的是 `Symbols`（60 字段）、`LModule`
+  （48 字段）、`TModule`/`TBuilder` 等 host；需要多轮拆分，未宣称完成。
+- **函数 ≤250**：21 个存量（`pkg_index_refresh`、`parse_*`、`tc_maybe_box`
+  等）；本轮只结清 `load_unit`/`br_options`/`emit_impls`。
 
-## 6 回滚
+## 8 回滚
 
-- R6-1：`git revert 16651b015`（`Driver.h.ct`、`driver/module.toml`、
-  `types.tsv` 的 `Command` 行、`run.sh` 计数）。
-- R6-4a：按 D-047 §7.2 成组回滚 `git revert -n f4eec15e9 c9624e8e0`；回滚后 R5-4
-  的债重新打开，R6-4 仍不得写「G1 交付」。
-- A5 探针与两个夹具在红提交内，回滚 R6-4a 红/绿对即可。
+- R6-2a：`git revert 1e2d3975c`（`Module.h.ct` 的阶段函数、`bootstrap`、
+  `p88_metrics` 的 pin）。
+- R6-2b：`git revert 241fc210a`（`Module.h.ct` 的 38 个 `module_*`、`Driver`
+  的 9 处调用、`check_r6_2_fn.py` 的目标名、`bootstrap`、p88 pin）。
+- R6-DOD：`git revert 892584ad2`（`ps_*` 入口、21 个消费单元的改写、
+  `CallSite` 容量、`unit-name-lint.sh` 与 selftest、`check-ast.sh`/p88 的
+  容量断言、`bootstrap`）。回滚后直读回到 2,261，R6-DOD 仍红。
+- `emit_impls`：`git revert 87bbeb056`。
+- 探针适配：`git revert ec47fa268`（只回退探针；此时 check-all 会因旧探针
+  红，属预期）。
+- 各片均一提交一交付物，回滚单个提交不影响其他片。
+
+## 9 版本与边界
+
+- 版本 **1.3.1** 不动；未 push、未 tag、未改 `CTC_VERSION`。
+- 未手改 `bootstrap/`：全部由 `gen-seed.sh` 重生成；R6-DOD 用两级自举
+  （stage-1 只提容量，stage-2 用 `CT_BOOTSTRAP_CT` 生成最终 seed）。
+- REF-1 归 `v1-PH-3`；不涉及已撤销的 phase 号。
