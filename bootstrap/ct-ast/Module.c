@@ -340,6 +340,8 @@ struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
+struct frontend_parse_ct_ParseTables;
+struct frontend_parse_ct_ParseState;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct build_ModuleBoundary;
@@ -565,7 +567,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_path_dir(void
 /* selfhost/ct-ast/build/Module.h.ct:2797 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(void *self, const char * from) {
     struct build_Module *_self = self;
-    _self->p->scan_only = 1;
+    _self->p->state.scan_only = 1;
     _self->path = from;
     ct_semantics_mem_set_path(_self->mem, _self->path);
     _self->sym->path = ct_semantics_mem_path(_self->mem);
@@ -584,14 +586,14 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "import")))         {
             if (ct_frontend_parse_ct_parse_skip_import() != 0)             {
-                _self->p->scan_only = 0;
+                _self->p->state.scan_only = 0;
                 return (-1);
             }
             continue;
         }
         break;
     }
-    _self->p->scan_only = 0;
+    _self->p->state.scan_only = 0;
     return 0;
 }
 
@@ -958,8 +960,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         }
     }
     _self->p->unit_is_map = is_map;
-    _self->p->c_strict = (((!is_map) && _self->__build_moduleops_vptr->c_boundary_for(_self, path)) ? 1 : 0);
-    _self->p->c_base = _self->program.unit_table.units[u].base;
+    _self->p->state.c_strict = (((!is_map) && _self->__build_moduleops_vptr->c_boundary_for(_self, path)) ? 1 : 0);
+    _self->p->state.c_base = _self->program.unit_table.units[u].base;
     _self->program.unit_table.units[u].has_shim = 0;
     _self->program.unit_table.units[u].shim_dir = (char *)(0);
     _self->program.unit_table.units[u].shim_h = (char *)(0);
@@ -1013,13 +1015,13 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(1, 1), ct_tool_sh_ct_scratch_fmt("the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)", path, _self->program.unit_table.units[u].base, dir, _self->program.unit_table.units[u].base), path);
         }
     }
-    rb = _self->p->nrels;
+    rb = _self->p->tables.nrels;
     if (_self->__build_moduleops_vptr->scan_imports(_self, path) != 0)     {
         return (-1);
     }
-    nrels = (_self->p->nrels - rb);
+    nrels = (_self->p->tables.nrels - rb);
     for (i = 0; i < nrels; i++)     {
-        if (_self->__build_moduleops_vptr->resolve_import(_self, path, _self->p->rels[(rb + i)], (&dep), (&is_hdr), (&dep_is_map), _self->p->rel_line[(rb + i)]) != 0)         {
+        if (_self->__build_moduleops_vptr->resolve_import(_self, path, _self->p->tables.rels[(rb + i)], (&dep), (&is_hdr), (&dep_is_map), _self->p->state.rel_line[(rb + i)]) != 0)         {
             return (-1);
         }
         d = _self->__build_moduleops_vptr->load_unit(_self, dep);
@@ -1029,7 +1031,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
         if (_self->program.unit_table.units[d].prog < 0)         {
             char * cmsg;
             cmsg = ct_tool_sh_ct_scratch_fmt("circular import: '%s' imports '%s', which is still being loaded", _self->program.unit_table.units[u].path, _self->program.unit_table.units[d].path);
-            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->p->rel_line[(rb + i)], 1), cmsg, path);
+            return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(_self->p->state.rel_line[(rb + i)], 1), cmsg, path);
         }
         dup = 0;
         for (k = 0; k < _self->program.unit_table.units[u].ndep; k++)         {
@@ -1069,7 +1071,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     _self->sym->ntalias = 0;
     _self->sym->ntachain = 0;
     _self->sym->alias_decl = 0;
-    _self->p->ns_decl = "";
+    _self->p->tables.ns_decl = "";
     _self->sym->self_mode = 0;
     _self->sym->ret_type = "";
     _self->p->cur_func = "";
@@ -1205,22 +1207,22 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             }
         }
     }
-    _self->p->nrels = (rb + nrels);
-    _self->p->scan_only = 0;
+    _self->p->tables.nrels = (rb + nrels);
+    _self->p->state.scan_only = 0;
     _self->path = path;
     ct_semantics_mem_set_path(_self->mem, _self->path);
     _self->sym->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->path);
     _self->program.unit_table.units[u].fn_start = _self->sym->nfunc;
     _self->program.unit_table.units[u].tr_start = _self->sym->ntraits;
-    _self->program.unit_table.units[u].call_start = _self->p->ncalls;
+    _self->program.unit_table.units[u].call_start = _self->p->tables.ncalls;
     _self->p->cur_unit = u;
     _self->sym->cur_unit = u;
     _self->sym->cur_unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
     _self->p->unit_is_map = _self->program.unit_table.units[u].is_map;
-    _self->p->unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
-    _self->p->c_strict = (((!_self->program.unit_table.units[u].is_map) && _self->__build_moduleops_vptr->c_boundary_for(_self, _self->program.unit_table.units[u].path)) ? 1 : 0);
-    _self->p->c_base = _self->program.unit_table.units[u].base;
+    _self->p->state.unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
+    _self->p->state.c_strict = (((!_self->program.unit_table.units[u].is_map) && _self->__build_moduleops_vptr->c_boundary_for(_self, _self->program.unit_table.units[u].path)) ? 1 : 0);
+    _self->p->state.c_base = _self->program.unit_table.units[u].base;
     if (_self->__build_moduleops_vptr->register_visible_type_aliases(_self, u) != 0)     {
         return (-1);
     }
@@ -1257,8 +1259,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     }
     _self->program.unit_table.units[u].fn_end = _self->sym->nfunc;
     _self->program.unit_table.units[u].tr_end = _self->sym->ntraits;
-    _self->program.unit_table.units[u].call_end = _self->p->ncalls;
-    _self->program.unit_table.units[u].ns = ct_runtime_text_ct_intern(_self->p->ns_decl);
+    _self->program.unit_table.units[u].call_end = _self->p->tables.ncalls;
+    _self->program.unit_table.units[u].ns = ct_runtime_text_ct_intern(_self->p->tables.ns_decl);
     if ((!_self->program.unit_table.units[u].ns))     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
@@ -1266,37 +1268,37 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     if ((!_self->program.unit_table.units[u].nsprefix))     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
-    _self->p->nrels = rb;
+    _self->p->tables.nrels = rb;
     if ((_self->program.unit_table.units[u].is_map && (!_self->__build_moduleops_vptr->is_builtin_unit(_self, u))))     {
         int mi;
         int bi;
         int mj;
         int bj;
         int moved = 0;
-        for (mi = 0; mi < _self->p->nmaps; mi++)         {
+        for (mi = 0; mi < _self->p->tables.nmaps; mi++)         {
             struct program_MapTable * pm;
             const char * pk;
-            if (_self->p->maps[mi].unit != u)             {
+            if (_self->p->tables.maps[mi].unit != u)             {
                 continue;
             }
-            if (((!_self->p->maps[mi].is_static) || (!_self->p->maps[mi].type_host)))             {
+            if (((!_self->p->tables.maps[mi].is_static) || (!_self->p->tables.maps[mi].type_host)))             {
                 continue;
             }
-            pm = (&_self->p->maps[mi]);
+            pm = (&_self->p->tables.maps[mi]);
             pk = ct_frontend_type_type_key_text(pm->host_type);
             if ((!pk))             {
                 continue;
             }
-            for (mj = 0; mj < _self->p->nmaps; mj++)             {
+            for (mj = 0; mj < _self->p->tables.nmaps; mj++)             {
                 struct program_MapTable * bm;
                 const char * bk;
-                if ((!_self->p->maps[mj].is_builtin))                 {
+                if ((!_self->p->tables.maps[mj].is_builtin))                 {
                     continue;
                 }
-                if (((!_self->p->maps[mj].is_static) || (!_self->p->maps[mj].type_host)))                 {
+                if (((!_self->p->tables.maps[mj].is_static) || (!_self->p->tables.maps[mj].type_host)))                 {
                     continue;
                 }
-                bm = (&_self->p->maps[mj]);
+                bm = (&_self->p->tables.maps[mj]);
                 bk = ct_frontend_type_type_key_text(bm->host_type);
                 if (((!bk) || (strcmp(bk, pk) != 0)))                 {
                     continue;
@@ -2593,7 +2595,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     ct_runtime_arena_arena_reset(_self->arena);
     ct_frontend_sym_sym_scope_cname_reset(_self->sym);
     _self->sym->cur_unit = 0;
-    _self->sym->cur_unit_is_hdr = (_self->p ? _self->p->unit_is_hdr : 0);
+    _self->sym->cur_unit_is_hdr = (_self->p ? _self->p->state.unit_is_hdr : 0);
     _self->sym->ns_src = "";
     _self->sym->nfunc = 0;
     _self->sym->nvar = 0;
@@ -2610,8 +2612,8 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     _self->sym->nstructs = 0;
     _self->sym->nstruct_inst = 0;
     _self->sym->ntb = 0;
-    _self->p->nrels = 0;
-    _self->p->scan_only = 0;
+    _self->p->tables.nrels = 0;
+    _self->p->state.scan_only = 0;
     _self->p->nparams = 0;
     _self->sym->self_mode = 0;
     _self->sym->ret_type = "";
@@ -2621,17 +2623,17 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     _self->sym->ntalias = 0;
     _self->sym->ntachain = 0;
     _self->sym->alias_decl = 0;
-    _self->p->ns_decl = "";
+    _self->p->tables.ns_decl = "";
     ct_frontend_lex_lex_set_line(_self->lex, 1);
     ct_frontend_lex_lex_set_tokline(_self->lex, 1);
     ct_frontend_lex_lex_set_lstart(_self->lex, 0);
     ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
-    _self->p->ncalls = 0;
+    _self->p->tables.ncalls = 0;
     ct_tool_diag_ct_diag_reset();
     ct_tool_diag_ct_diag_set_strict((_self->opts.check_mode ? 1 : 2));
     ct_tool_diag_ct_diag_set_types_level(_self->opts.types_level);
     if (_self->opts.types_level > 0)     {
-        _self->p->types_mode = 1;
+        _self->p->state.types_mode = 1;
     }
     ct_tool_diag_ct_diag_set_leaks_error(_self->__build_moduleops_vptr->leaks_for(_self, ((r->ninput > 0) ? r->inputs[0] : "")));
     _self->opts.diag_emitted = 0;
@@ -2695,9 +2697,9 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
                 ct_backend_emit_ct_emit_add_builtin(bu);
                 if (_self->program.unit_table.units[bu].is_map)                 {
                     int mi;
-                    for (mi = 0; mi < _self->p->nmaps; mi++)                     {
-                        if (_self->p->maps[mi].unit == bu)                         {
-                            _self->p->maps[mi].is_builtin = 1;
+                    for (mi = 0; mi < _self->p->tables.nmaps; mi++)                     {
+                        if (_self->p->tables.maps[mi].unit == bu)                         {
+                            _self->p->tables.maps[mi].is_builtin = 1;
                         }
                     }
                 }
@@ -4300,21 +4302,21 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_shadow_skip(s
     int any = 0;
     int live = 0;
     int used = 0;
-    if ((((!m->p) || (!m->p->maps)) || (u < 0)))     {
+    if ((((!m->p) || (!m->p->tables.maps)) || (u < 0)))     {
         return 0;
     }
-    for (mi = 0; mi < m->p->nmaps; mi++)     {
-        if (m->p->maps[mi].unit != u)         {
+    for (mi = 0; mi < m->p->tables.nmaps; mi++)     {
+        if (m->p->tables.maps[mi].unit != u)         {
             continue;
         }
-        if (m->p->maps[mi].is_binding)         {
+        if (m->p->tables.maps[mi].is_binding)         {
             continue;
         }
         any = 1;
-        if (ct_map_row_live((&m->p->maps[mi])))         {
+        if (ct_map_row_live((&m->p->tables.maps[mi])))         {
             live = 1;
         }
-        if (m->p->maps[mi].used)         {
+        if (m->p->tables.maps[mi].used)         {
             used = 1;
         }
     }
@@ -5625,14 +5627,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_vtable_exported(st
 /* selfhost/ct-ast/build/Module.h.ct:1508 */
 static __attribute__((unused)) __attribute__((unused)) int ct_map_vtable_exported(struct build_Module * self, int i) {
     int t;
-    t = ct_frontend_sym_sym_adt_find_trait(self->sym, self->p->maps[i].trait);
+    t = ct_frontend_sym_sym_adt_find_trait(self->sym, self->p->tables.maps[i].trait);
     if (((t < 0) || (!self->sym->traits[t].is_pub)))     {
         return 0;
     }
-    if (self->p->maps[i].ns_host)     {
+    if (self->p->tables.maps[i].ns_host)     {
         return 1;
     }
-    return ct_decl_is_pub(self, N_GLOBAL, self->p->maps[i].inst);
+    return ct_decl_is_pub(self, N_GLOBAL, self->p->tables.maps[i].inst);
 }
 /* selfhost/ct-ast/build/Module.h.ct:1522 */
 static __attribute__((unused)) __attribute__((unused)) int ct_adoption_default_only(struct build_Module * self, int si, const char * tname) {
@@ -5867,17 +5869,17 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
                 }
             }
         }
-        for (i = 0; i < self->p->nmaps; i++)         {
-            if (self->p->maps[i].unit != unit)             {
+        for (i = 0; i < self->p->tables.nmaps; i++)         {
+            if (self->p->tables.maps[i].unit != unit)             {
                 continue;
             }
-            if (self->p->maps[i].is_static)             {
+            if (self->p->tables.maps[i].is_static)             {
                 continue;
             }
             if ((!ct_map_vtable_exported(self, i)))             {
                 continue;
             }
-            if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_LINKEXTERN, unit, i, 1, 1, self->p->maps[i].trait) != 0)             {
+            if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_LINKEXTERN, unit, i, 1, 1, self->p->tables.maps[i].trait) != 0)             {
                 return 1;
             }
         }
@@ -5906,11 +5908,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             }
         }
     }
-    for (i = 0; i < self->p->nmaps; i++)     {
-        if (((unit >= 0) && (self->p->maps[i].unit != unit)))         {
+    for (i = 0; i < self->p->tables.nmaps; i++)     {
+        if (((unit >= 0) && (self->p->tables.maps[i].unit != unit)))         {
             continue;
         }
-        if (self->p->maps[i].is_static)         {
+        if (self->p->tables.maps[i].is_static)         {
             continue;
         }
         if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_MAPDEF, unit, i, ct_map_vtable_exported(self, i), 0, 0) != 0)         {
@@ -6107,9 +6109,9 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_add(int k
 }
 /* selfhost/ct-ast/build/Module.h.ct:1941 */
 static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(struct build_Module * self, int prog, int u) {
-    struct program_MapTable * maps = self->p->maps;
-    struct program_Call * calls = self->p->calls;
-    int nmaps = self->p->nmaps;
+    struct program_MapTable * maps = self->p->tables.maps;
+    struct program_Call * calls = self->p->tables.calls;
+    int nmaps = self->p->tables.nmaps;
     int trs;
     int tre;
     int fns;
@@ -6137,7 +6139,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(str
         fns = 0;
         fne = self->sym->nfunc;
         cls = 0;
-        cle = self->p->ncalls;
+        cle = self->p->tables.ncalls;
     }
     for (i = trs; i < tre; i++)     {
         parent = ct_backend_lir_lmod_map_plan_count();

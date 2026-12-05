@@ -70,6 +70,8 @@ grammar	ct_ExprSubscript	row
 grammar	ct_ExprOptional	row
 grammar	ct_ExprAdtCtor	row
 grammar	ct_ExprTypes	row
+grammar	ct_ParseTables	row
+grammar	ct_ParseState	row
 grammar	ct_ExprSlices	row
 grammar	ct_StmtUninit	row
 grammar	ct_StmtControl	row

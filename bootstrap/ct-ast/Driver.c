@@ -238,6 +238,8 @@ struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
+struct frontend_parse_ct_ParseTables;
+struct frontend_parse_ct_ParseState;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct build_ModuleBoundary;
@@ -502,7 +504,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             ct_frontend_lex_lex_set_tokline(_self->lex, 1);
             ct_frontend_lex_lex_set_lstart(_self->lex, 0);
             ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
-            _self->p->unit_is_hdr = 1;
+            _self->p->state.unit_is_hdr = 1;
             _self->p->unit_is_map = 0;
             _self->sym->cur_unit_is_hdr = 1;
             _self->mem->in_builtin_layer = 1;
@@ -556,7 +558,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     in = NULL;
     out = NULL;
     _self->m->opts.check_mode = 0;
-    _self->p->types_mode = 0;
+    _self->p->state.types_mode = 0;
     _self->m->opts.types_level = 0;
     ct_tool_diag_ct_diag_set_types_class(0, 0);
     for (i = 1; i < argc; i++)     {
@@ -565,7 +567,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
                 fprintf(stderr, "ctc: --types is only valid with 'ct check'\n");
                 return 1;
             }
-            _self->p->types_mode = 1;
+            _self->p->state.types_mode = 1;
             break;
         }
     }
@@ -861,7 +863,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             continue;
         }
         if (strcmp(argv[i], "--types") == 0)         {
-            _self->p->types_mode = 1;
+            _self->p->state.types_mode = 1;
             continue;
         }
         if (strncmp(argv[i], "--check-level", 13) == 0)         {
@@ -1062,7 +1064,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     _self->sym->alias_decl = 0;
     _self->sym->self_mode = 0;
     _self->p->nparams = 0;
-    _self->p->ncalls = 0;
+    _self->p->tables.ncalls = 0;
     _self->p->cur_func = "";
     _self->sym->builtin_tmpl_hi = 65536;
     stdprog = _self->__tool_driver_driverops_vptr->load_builtin(_self, in);
@@ -1088,13 +1090,13 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     }
     _self->sym->ns = "";
     _self->sym->ns_src = "";
-    _self->p->ns_decl = "";
+    _self->p->tables.ns_decl = "";
     {
         size_t pl = strlen(in);
         _self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
-        _self->p->unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
-        _self->sym->cur_unit_is_hdr = _self->p->unit_is_hdr;
-        _self->p->c_strict = (((!_self->p->unit_is_map) && _self->m->__build_moduleops_vptr->c_boundary_for(_self->m, in)) ? 1 : 0);
+        _self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
+        _self->sym->cur_unit_is_hdr = _self->p->state.unit_is_hdr;
+        _self->p->state.c_strict = (((!_self->p->unit_is_map) && _self->m->__build_moduleops_vptr->c_boundary_for(_self->m, in)) ? 1 : 0);
         {
             const char * b = in;
             const char * r;
@@ -1113,8 +1115,8 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
                     L -= 3;
                 }
             }
-            _self->p->c_base = ct_runtime_text_ct_intern_len(b, L);
-            if ((!_self->p->c_base))             {
+            _self->p->state.c_base = ct_runtime_text_ct_intern_len(b, L);
+            if ((!_self->p->state.c_base))             {
                 return _self->__tool_driver_driverops_vptr->fail(_self, "out of memory");
             }
         }
@@ -1206,11 +1208,11 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         }
         return 0;
     }
-    if ((((((((((!_self->m->opts.line_mode) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map)) && (!_self->m->opts.freestanding)) && (!_self->m->opts.alloc_map[0])) && (!_self->m->opts.runtime_checks)))     {
+    if ((((((((((!_self->m->opts.line_mode) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map)) && (!_self->m->opts.freestanding)) && (!_self->m->opts.alloc_map[0])) && (!_self->m->opts.runtime_checks)))     {
         ct_backend_lir_ct_lir_default_compile();
     }
     if (ct_backend_lir_ct_lir_on())     {
-        int lrc = ct_backend_lir_ct_lir_build_program(prog, in, _self->p->c_base, "", _self->p->unit_is_hdr, _self->p->unit_is_map);
+        int lrc = ct_backend_lir_ct_lir_build_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->unit_is_map);
         if (((lrc == 2) && ct_backend_lir_ct_lir_quiet_fallback()))         {
             ct_backend_lir_ct_lir_set_switch(0);
         }
@@ -1221,12 +1223,12 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         }
     }
     else     {
-        if ((ct_backend_tir_ct_tir_shadow_on() && (ct_backend_tir_ct_tir_shadow_program(prog, in, _self->p->c_base, "", _self->p->unit_is_hdr, _self->p->unit_is_map) != 0)))         {
+        if ((ct_backend_tir_ct_tir_shadow_on() && (ct_backend_tir_ct_tir_shadow_program(prog, in, _self->p->state.c_base, "", _self->p->state.unit_is_hdr, _self->p->unit_is_map) != 0)))         {
             return 1;
         }
     }
     {
-        int do_trim = (((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map));
+        int do_trim = (((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map));
         ct_backend_emit_ct_emit_set_self_trim(do_trim);
     }
     f = fopen(out, "w");
@@ -1263,7 +1265,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     if (_self->m->opts.line_mode)     {
         fprintf(_self->out, "#line 1 \"%s\"\n", ct_tool_sh_ct_stable_path(_self->m->path));
     }
-    if ((((((((ct_backend_lir_ct_lir_on() && ct_backend_lir_ct_lir_emit_on()) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map)))     {
+    if ((((((((ct_backend_lir_ct_lir_on() && ct_backend_lir_ct_lir_emit_on()) && (!_self->m->opts.line_mode)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map)))     {
         ct_backend_emit_ct_emit_set_body_hook(ct_drv_lir_body);
     }
     if (_self->m->__build_moduleops_vptr->emit_program(_self->m, prog) != 0)     {
@@ -1276,7 +1278,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         return 1;
     }
     ct_backend_lir_ct_lir_report_printed();
-    if (((((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
+    if (((((((((_self->m->opts.emit_c && (_self->m->opts.emit_layout == 2)) && (!_self->m->program.have_map)) && (!_self->m->program.have_model)) && (!_self->m->opts.abi_mode)) && (!_self->m->opts.line_mode)) && (!_self->p->state.unit_is_hdr)) && (!_self->p->unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
         remove(out);
         return 1;
     }

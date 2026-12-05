@@ -355,13 +355,13 @@ static int ct_unit_shadow_skip(struct Module *m, int u)
 {
     int mi, any = 0, live = 0, used = 0;
 
-    if (!m->p || !m->p->maps || u < 0) return 0;
-    for (mi = 0; mi < m->p->nmaps; mi++) {
-        if (m->p->maps[mi].unit != u) continue;
-        if (m->p->maps[mi].is_binding) continue;
+    if (!m->p || !m->p->tables.maps || u < 0) return 0;
+    for (mi = 0; mi < m->p->tables.nmaps; mi++) {
+        if (m->p->tables.maps[mi].unit != u) continue;
+        if (m->p->tables.maps[mi].is_binding) continue;
         any = 1;
-        if (ct_map_row_live(&m->p->maps[mi])) live = 1;
-        if (m->p->maps[mi].used) used = 1;
+        if (ct_map_row_live(&m->p->tables.maps[mi])) live = 1;
+        if (m->p->tables.maps[mi].used) used = 1;
     }
     return any && !live && !used;
 }
@@ -1509,12 +1509,12 @@ static int ct_map_vtable_exported(struct Module *self, int i)
 {
     int t;
 
-    t = frontend::sym::sym_adt_find_trait(self->sym, self->p->maps[i].trait);
+    t = frontend::sym::sym_adt_find_trait(self->sym, self->p->tables.maps[i].trait);
     if (t < 0 || !self->sym->traits[t].is_pub) return 0;
     /* a namespace host has no object to be private: `pub trait` is the whole
        contract (SH-20) */
-    if (self->p->maps[i].ns_host) return 1;
-    return ct_decl_is_pub(self, N_GLOBAL, self->p->maps[i].inst);
+    if (self->p->tables.maps[i].ns_host) return 1;
+    return ct_decl_is_pub(self, N_GLOBAL, self->p->tables.maps[i].inst);
 }
 
 /* An all-default trait fills its own slots, so an adoption `impl` with no
@@ -1718,13 +1718,13 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
                     return 1;
             }
         }
-        for (i = 0; i < self->p->nmaps; i++) {
-            if (self->p->maps[i].unit != unit) continue;
-            if (self->p->maps[i].is_static) continue;
+        for (i = 0; i < self->p->tables.nmaps; i++) {
+            if (self->p->tables.maps[i].unit != unit) continue;
+            if (self->p->tables.maps[i].is_static) continue;
             if (!ct_map_vtable_exported(self, i)) continue;
             if (backend::lir::lmod_plan_shell_add_stage(
                     LPS_LINKEXTERN, unit, i, 1, 1,
-                    self->p->maps[i].trait) != 0)
+                    self->p->tables.maps[i].trait) != 0)
                 return 1;
         }
     }
@@ -1753,9 +1753,9 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
                 return 1;
         }
     }
-    for (i = 0; i < self->p->nmaps; i++) {
-        if (unit >= 0 && self->p->maps[i].unit != unit) continue;
-        if (self->p->maps[i].is_static) continue;
+    for (i = 0; i < self->p->tables.nmaps; i++) {
+        if (unit >= 0 && self->p->tables.maps[i].unit != unit) continue;
+        if (self->p->tables.maps[i].is_static) continue;
         if (backend::lir::lmod_plan_shell_add_stage(
                 LPS_MAPDEF, unit, i, ct_map_vtable_exported(self, i), 0, 0) != 0)
             return 1;
@@ -1940,9 +1940,9 @@ static int ct_map_plan_add(int kind, int unit, int parent, int line, int a,
    where the ranges are the whole symbol table / call graph). */
 static int ct_map_plan_build(struct Module *self, int prog, int u)
 {
-    struct MapTable *maps = self->p->maps;
-    struct Call *calls = self->p->calls;
-    int nmaps = self->p->nmaps;
+    struct MapTable *maps = self->p->tables.maps;
+    struct Call *calls = self->p->tables.calls;
+    int nmaps = self->p->tables.nmaps;
     int trs, tre, fns, fne, cls, cle;
     int i, j, m, n, si, parent;
 
@@ -1960,7 +1960,7 @@ static int ct_map_plan_build(struct Module *self, int prog, int u)
         fns = 0;
         fne = self->sym->nfunc;
         cls = 0;
-        cle = self->p->ncalls;
+        cle = self->p->tables.ncalls;
     }
     /* traits, with their method rows */
     for (i = trs; i < tre; i++) {
@@ -2796,7 +2796,7 @@ impl ModuleOps for Module {
        not reset the counter, or an outer unit's rows would be lost. */
     int scan_imports(const char *from)
     {
-        self->p->scan_only = 1;
+        self->p->state.scan_only = 1;
         self->path = from;
         semantics::mem_set_path(self->mem, self->path);
         self->sym->path = semantics::mem_path(self->mem);
@@ -2814,12 +2814,12 @@ impl ModuleOps for Module {
                 continue;
             }
             if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "import")) {
-                if (frontend::parse::ct_parse_skip_import() != 0) { self->p->scan_only = 0; return -1; }
+                if (frontend::parse::ct_parse_skip_import() != 0) { self->p->state.scan_only = 0; return -1; }
                 continue;
             }
             break;
         }
-        self->p->scan_only = 0;
+        self->p->state.scan_only = 0;
         return 0;
     }
 
@@ -3168,8 +3168,8 @@ impl ModuleOps for Module {
             }
         }
         self->p->unit_is_map = is_map;
-        self->p->c_strict = (!is_map && self->c_boundary_for(path)) ? 1 : 0;
-        self->p->c_base = self->program.unit_table.units[u].base;
+        self->p->state.c_strict = (!is_map && self->c_boundary_for(path)) ? 1 : 0;
+        self->p->state.c_base = self->program.unit_table.units[u].base;
         /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
            an include root for the consumer, `<base>.shim.c` joins the program.
            Header-only shims are the normal case; a source without its header
@@ -3241,14 +3241,14 @@ impl ModuleOps for Module {
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
            load appends after them and restores the counter, so the slice stays
            valid while this loop walks it. */
-        rb = self->p->nrels;
+        rb = self->p->tables.nrels;
         if (self->scan_imports(path) != 0) return -1;
-        nrels = self->p->nrels - rb;
+        nrels = self->p->tables.nrels - rb;
         for (i = 0; i < nrels; i++) {
             if (self->resolve_import(path,
-                                     self->p->rels[rb + i],
+                                     self->p->tables.rels[rb + i],
                                      &dep, &is_hdr, &dep_is_map,
-                                     self->p->rel_line[rb + i]) != 0) return -1;
+                                     self->p->state.rel_line[rb + i]) != 0) return -1;
             /* SH-71 A-1: a mapping unit may also import a header unit. The
                type host's trait signature has to name the interface type it
                returns, and only a `.h.ct` unit publishes one; the header
@@ -3270,7 +3270,7 @@ impl ModuleOps for Module {
                 cmsg = tool::sh::ct_scratch_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return tool::diag::ct_sem_error(runtime::text::pos_new(self->p->rel_line[rb + i], 1), cmsg, path);
+                return tool::diag::ct_sem_error(runtime::text::pos_new(self->p->state.rel_line[rb + i], 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -3310,7 +3310,7 @@ impl ModuleOps for Module {
         self->sym->ntalias = 0;
         self->sym->ntachain = 0;
         self->sym->alias_decl = 0;
-        self->p->ns_decl = "";
+        self->p->tables.ns_decl = "";
         self->sym->self_mode = 0;
         self->sym->ret_type = "";
         self->p->cur_func = "";
@@ -3448,24 +3448,24 @@ impl ModuleOps for Module {
            end. The parse pass skips the same `import` lines with `scan_only`
            clear, which no longer records anything, so this unit is never
            charged for its dependencies' imports. */
-        self->p->nrels = rb + nrels;
-        self->p->scan_only = 0;
+        self->p->tables.nrels = rb + nrels;
+        self->p->state.scan_only = 0;
         self->path = path;
         semantics::mem_set_path(self->mem, self->path);
         self->sym->path = semantics::mem_path(self->mem);
         backend::emit::ct_emit_set_path(self->path);
         self->program.unit_table.units[u].fn_start = self->sym->nfunc;
         self->program.unit_table.units[u].tr_start = self->sym->ntraits;
-        self->program.unit_table.units[u].call_start = self->p->ncalls;
+        self->program.unit_table.units[u].call_start = self->p->tables.ncalls;
         self->p->cur_unit = u;
         self->sym->cur_unit = u;            /* SEC-22: stamp the cname rows */
         self->sym->cur_unit_is_hdr = self->program.unit_table.units[u].is_hdr;
         /* dependencies were parsed recursively and overwrote the flag */
         self->p->unit_is_map = self->program.unit_table.units[u].is_map;
-        self->p->unit_is_hdr = self->program.unit_table.units[u].is_hdr;
-        self->p->c_strict = (!self->program.unit_table.units[u].is_map
+        self->p->state.unit_is_hdr = self->program.unit_table.units[u].is_hdr;
+        self->p->state.c_strict = (!self->program.unit_table.units[u].is_map
                              && self->c_boundary_for(self->program.unit_table.units[u].path)) ? 1 : 0;
-        self->p->c_base = self->program.unit_table.units[u].base;
+        self->p->state.c_base = self->program.unit_table.units[u].base;
         /* Type aliases visible here: every `pub` alias of a unit in this unit's
            transitive import closure (the same reachability the map lookup and
            the generated C headers use). Then the unit's own top-level aliases
@@ -3503,8 +3503,8 @@ impl ModuleOps for Module {
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         self->program.unit_table.units[u].fn_end = self->sym->nfunc;
         self->program.unit_table.units[u].tr_end = self->sym->ntraits;
-        self->program.unit_table.units[u].call_end = self->p->ncalls;
-        self->program.unit_table.units[u].ns = runtime::text::ct_intern(self->p->ns_decl);
+        self->program.unit_table.units[u].call_end = self->p->tables.ncalls;
+        self->program.unit_table.units[u].ns = runtime::text::ct_intern(self->p->tables.ns_decl);
         if (!self->program.unit_table.units[u].ns) return self->fail("out of memory");
         /* `sym->ns` is the mangled prefix the unit's parser used for its
            exported names; its globals need the same prefix here. */
@@ -3513,7 +3513,7 @@ impl ModuleOps for Module {
         /* S1a-0 C1: drop this unit's import rows; the caller (or the next
            top-level load) starts from the slice base again, so the parser's
            block stays as large as the widest single unit, not the build. */
-        self->p->nrels = rb;
+        self->p->tables.nrels = rb;
         /* D-036 D4.2 / D4.6: a package mapping that overlaps the built-in
            layer's host key and method set is still loaded, but (a) its owner is
            told once per unit per build and (b) the overlapping row is marked
@@ -3524,22 +3524,22 @@ impl ModuleOps for Module {
            `ct check` red. */
         if (self->program.unit_table.units[u].is_map && !self->is_builtin_unit(u)) {
             int mi, bi, mj, bj, moved = 0;
-            for (mi = 0; mi < self->p->nmaps; mi++) {
+            for (mi = 0; mi < self->p->tables.nmaps; mi++) {
                 struct MapTable *pm;
                 const char *pk;
-                if (self->p->maps[mi].unit != u) continue;
-                if (!self->p->maps[mi].is_static || !self->p->maps[mi].type_host)
+                if (self->p->tables.maps[mi].unit != u) continue;
+                if (!self->p->tables.maps[mi].is_static || !self->p->tables.maps[mi].type_host)
                     continue;
-                pm = &self->p->maps[mi];
+                pm = &self->p->tables.maps[mi];
                 pk = frontend::type::type_key_text(pm->host_type);
                 if (!pk) continue;
-                for (mj = 0; mj < self->p->nmaps; mj++) {
+                for (mj = 0; mj < self->p->tables.nmaps; mj++) {
                     struct MapTable *bm;
                     const char *bk;
-                    if (!self->p->maps[mj].is_builtin) continue;
-                    if (!self->p->maps[mj].is_static || !self->p->maps[mj].type_host)
+                    if (!self->p->tables.maps[mj].is_builtin) continue;
+                    if (!self->p->tables.maps[mj].is_static || !self->p->tables.maps[mj].type_host)
                         continue;
-                    bm = &self->p->maps[mj];
+                    bm = &self->p->tables.maps[mj];
                     bk = frontend::type::type_key_text(bm->host_type);
                     if (!bk || strcmp(bk, pk) != 0) continue;
                     for (bi = 0; bi < pm->nb; bi++)
@@ -4689,7 +4689,7 @@ impl ModuleOps for Module {
            parsed even on a cache hit; the cache only skips emission). */
         frontend::sym::sym_scope_cname_reset(self->sym);
         self->sym->cur_unit = 0;
-        self->sym->cur_unit_is_hdr = self->p ? self->p->unit_is_hdr : 0;
+        self->sym->cur_unit_is_hdr = self->p ? self->p->state.unit_is_hdr : 0;
         self->sym->ns_src = "";
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
@@ -4708,8 +4708,8 @@ impl ModuleOps for Module {
         self->sym->nstructs = 0;
         self->sym->nstruct_inst = 0;
         self->sym->ntb = 0;
-        self->p->nrels = 0;
-        self->p->scan_only = 0;
+        self->p->tables.nrels = 0;
+        self->p->state.scan_only = 0;
         self->p->nparams = 0;
         self->sym->self_mode = 0;
         self->sym->ret_type = "";
@@ -4719,12 +4719,12 @@ impl ModuleOps for Module {
         self->sym->ntalias = 0;
         self->sym->ntachain = 0;
         self->sym->alias_decl = 0;
-        self->p->ns_decl = "";
+        self->p->tables.ns_decl = "";
         frontend::lex::lex_set_line(self->lex, 1);
         frontend::lex::lex_set_tokline(self->lex, 1);
         frontend::lex::lex_set_lstart(self->lex, 0);
         frontend::lex::lex_set_tokstart(self->lex, 0);
-        self->p->ncalls = 0;
+        self->p->tables.ncalls = 0;
         tool::diag::ct_diag_reset();
         /* PH-69-R1: `ct check` routed through the build graph keeps check
            severity (all findings are errors), not build's signature-only 2. */
@@ -4735,7 +4735,7 @@ impl ModuleOps for Module {
            the build is byte-for-byte what it was before PH-85. `warn` /
            `error` pick how a finding is treated. */
         tool::diag::ct_diag_set_types_level(self->opts.types_level);
-        if (self->opts.types_level > 0) self->p->types_mode = 1;
+        if (self->opts.types_level > 0) self->p->state.types_mode = 1;
         /* PH-82: one package per run, so the build's first input decides the
            leak policy for every unit in it (D-012's "本包"). */
         tool::diag::ct_diag_set_leaks_error(self->leaks_for(r->ninput > 0 ? r->inputs[0] : ""));
@@ -4816,9 +4816,9 @@ impl ModuleOps for Module {
                        activation gate can tell them apart from a package's. */
                     if (self->program.unit_table.units[bu].is_map) {
                         int mi;
-                        for (mi = 0; mi < self->p->nmaps; mi++)
-                            if (self->p->maps[mi].unit == bu)
-                                self->p->maps[mi].is_builtin = 1;
+                        for (mi = 0; mi < self->p->tables.nmaps; mi++)
+                            if (self->p->tables.maps[mi].unit == bu)
+                                self->p->tables.maps[mi].is_builtin = 1;
                     }
                 }
                 /* L29-W1: the shadow warning is the same on both paths. */

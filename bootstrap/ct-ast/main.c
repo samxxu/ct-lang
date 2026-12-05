@@ -233,6 +233,8 @@ struct frontend_parse_StmtDefer;
 struct frontend_parse_PatBind;
 struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
+struct frontend_parse_ct_ParseTables;
+struct frontend_parse_ct_ParseState;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct build_ModuleBoundary;
@@ -314,8 +316,8 @@ int main(int argc, char * * argv) {
     m->opts.version = CTC_VERSION;
     p = ct_frontend_parse_parse_get();
     ct_frontend_parse_ct_parse_bind(arena, lex, sym, ty, mem, (&m->program.build_mode), (&m->opts.check_mode));
-    ty->maps = (&p->maps);
-    ty->nmaps = (&p->nmaps);
+    ty->maps = (&p->tables.maps);
+    ty->nmaps = (&p->tables.nmaps);
     ct_build_ct_module_bind(arena, lex, sym, ty, mem, p, cache);
     base = ct_main_last_slash(argv[0]);
     base = (base ? (base + 1) : argv[0]);
@@ -329,8 +331,8 @@ int main(int argc, char * * argv) {
     }
     ct_backend_emit_ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, (&m->program.outdir), m->opts.prog);
     ct_backend_emit_ct_emit_bind_layout((&m->opts.emit_layout));
-    ct_backend_emit_ct_emit_bind_tables(m->program.unit_table.units, (&m->program.unit_table.nunits), (&p->maps), (&p->nmaps), (&p->calls), (&p->ncalls), (&m->program.build_mode), (&m->opts.line_mode), (&m->opts.runtime_checks), (&m->opts.abi_mode), (&m->opts.lib_root), m->opts.abi_exports, (&m->opts.abi_n));
-    ct_backend_emit_ct_emit_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->slice_used));
+    ct_backend_emit_ct_emit_bind_tables(m->program.unit_table.units, (&m->program.unit_table.nunits), (&p->tables.maps), (&p->tables.nmaps), (&p->tables.calls), (&p->tables.ncalls), (&m->program.build_mode), (&m->opts.line_mode), (&m->opts.runtime_checks), (&m->opts.abi_mode), (&m->opts.lib_root), m->opts.abi_exports, (&m->opts.abi_n));
+    ct_backend_emit_ct_emit_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->state.slice_used));
     ct_backend_emit_ct_emit_bind_parse((&p->nparams), p->pend_fields, (&p->npend));
     ct_tool_driver_ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
     if (((argc > 1) && ct_main_eq(argv[1], "index")))     {
