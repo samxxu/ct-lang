@@ -29,12 +29,15 @@
 
 | 任务 | 红提交 | 实现提交 | 红证（原始输出） |
 | --- | --- | --- | --- |
-| R6-1 | `39f142d53` `test(ref1): R6-1 红` | `7781616cd` `refactor(cli): R6-1 ...` | `check_r6_1: FAIL: Driver::run is 866 lines (cap 250)`；`no struct Command`；`0 cmd_*`；`test/ref1: 0 passed, 1 failed`（rc=1） |
-| R6-4a | `b49f26581` `test(ref1): R6-4a 红` | `<R6-4A-GREEN>` | `check_r6_4a: FAIL: semantics has no pub enum OwnPlaceKind`；`no own_ret_place_decide`；`sb_ret_place_unsafe does not route through ...`；rc=1 |
+| R6-1 | `894f2ba1f` `test(ref1): R6-1 红` | `16651b015` `refactor(cli): R6-1 ...` | `check_r6_1: FAIL: Driver::run is 866 lines (cap 250)`；`no struct Command`；`0 cmd_*`；`test/ref1: 0 passed, 1 failed`（rc=1） |
+| R6-4a | `c9624e8e0` `test(ref1): R6-4a 红` | `f4eec15e9` `refactor(semantics): R6-4a ...` | `check_r6_4a: FAIL: semantics has no pub enum OwnPlaceKind`；`no own_ret_place_decide`；`sb_ret_place_unsafe does not route through ...`；rc=1 |
 
-- 夹具修正（仍在实现提交之前）：`2f71ded60` 允许 4 空格方法缩进取函数体；
-  `c24a4248a` / `f5381bf05` 修正 A4 的 `own_decide(` 声明/定义/消费计数。
-- A5 变异探针独立提交：`d6d6168a6`。
+- 两个绿提交的**直接父提交**就是各自的红提交（T-7 的父子关系）；
+  `bootstrap/` 由 `gen-seed.sh` 在绿提交内重生成。
+- R6-1 跟进修复：`4cf0f0c19` 修 `--show-io-headers` 的成功出口（返回 2
+  而不是 0）。红证是 `p66_io_detect.sh` 的 `puts+fprintf` 用例
+  `want 'stdio.h', got ''`；修复后 `OK p66/io-detect`，seed 同步重生成。
+- A5 变异探针随 R6-4a 红提交一起落盘（`test/ref1/r6_4a_mutation.sh`）。
 - 红证 `baseline` 均为 `2e7a5ace7`，且是红提交的父提交（`git merge-base
   --is-ancestor 2e7a5ace7 HEAD` 为真）。
 
@@ -64,6 +67,9 @@ test/ref1: 1 passed, 0 failed
 
 $ 79 files (test/cases/*.ct + examples/*/*.ct), old vs new compiler
 smoke compared=79 fail=0     # emitted C byte-identical
+
+$ bash test/ast/p66_io_detect.sh <bin>
+OK p66/io-detect            # --show-io-headers 出口回归（4cf0f0c19）
 ```
 
 ## 3 R6-4a：单一 return-place 决策 + 两个适配器（D-047 目标 A）
@@ -91,6 +97,11 @@ smoke compared=79 fail=0     # emitted C byte-identical
 | A6 | 门禁 | 见 §4.2：`check-all`、`check-ast`、`check-seed` 结果 |
 
 > A3 的 1,477/1,511 是 D-047 §3.4 的 LIR body 数，不是新目标。
+>
+> seed 说明：两个绿提交都在提交内跑 `gen-seed.sh` 重生成 `bootstrap/`
+> （不手改生成 C）。只改源码不重生成时，`check-seed` 会在每个生成头多出
+> 新类型的 forward declaration，实测首轮 209 个 diff；重生成后两轮逐字节、
+> 手改负例红。
 
 ## 4 R6-4：全量 DoD 复跑（G1 判定）
 
@@ -100,11 +111,15 @@ smoke compared=79 fail=0     # emitted C byte-identical
 | --- | --- | --- | --- |
 | 14 模块 + 每模块 `module.toml` + 无反向 import | `python3 tools/module_check.py --check --recursive` | **19** 个 module 声明、108 unit、1 个 cycle；旧 `frontend/backend/runtime/tool` 仍在 | **红** |
 | 108 类型 | `python3 tools/module_check.py --types --expect 108` | **284** 行（基线 282，本轮 +Command +OwnPlaceKind） | **红** |
-| 类型 ≤12 字段 / ≤12 方法 | `--limits --fields 12 --methods 12` | **50** 项超限（如 `LModule` 48 字段、`Module` 50 方法、`Expr` 22/18） | **红** |
+| 类型 ≤12 字段 / ≤12 方法 | `--limits --fields 12 --methods 12` | **50** 项超限（如 `LModule` 48 字段、`Module` 50 方法、`ct_ExprStaticType` 22 方法、`Expr` 16/18） | **红** |
 | 函数 ≤250 | `python3 tools/fn_size.py --all --max 250` | **24** 个 >250（`emit_impls` 532、`load_unit` 448、`pkg_index_refresh` 450、`Driver::run` 已从 866 降到 54） | **红** |
 | 四类直读 = 0 | `python3 tools/direct_read_check.py --check --expect 0` | **2,261**（全部 `->sup->`，21 文件；其余三类 0） | **红** |
 | 命名只写「G1 交付」 | 文档扫描 | 本报告写「G1 交付未达成」；未写「重构完成」「W5 收口」 | 合规 |
 
+> 门禁面：`check-all` 10 道全绿（含 check-ast 1,845/0、goldens 4/4 + 25/25、
+> seed 两轮、security、lib-contract、docs）；但 E5-7 的模块/类型/函数/直读
+> 判据仍红，门禁绿不等于 G1 绿。
+>
 > 结论：**R6-4 判定「G1 交付」未达成**。这不是「G1 完成/验收通过」，也不是
 > 「重构完成」；E5-7 的六项里五项红，不得写「G1 交付」。
 
@@ -112,16 +127,21 @@ smoke compared=79 fail=0     # emitted C byte-identical
 
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
-| check-all 10 道 | `bash selfhost/check-all.sh` | `<CHECK-ALL>` |
-| check-ast | `bash selfhost/check-ast.sh` | `<CHECK-AST>` |
-| seed 两轮 | `bash selfhost/check-seed.sh` | `<CHECK-SEED>` |
-| goldens | `bash test/goldens/check-emit-goldens.sh <bin>` | `<GOLDENS>` |
-| pkg | `bash test/pkg/run.sh` | `<PKG>` |
-| security | `bash test/security/run.sh` | `<SECURITY>` |
-| sanitizer | `bash selfhost/check-sanitizers.sh` | `<SANITIZER>` |
-| REF-1 | `sh test/ref1/run.sh` | `<REF1>` |
+| check-all 10 道 | `bash selfhost/check-all.sh` | **OK（10 hard gates green）**；gate 8 `1845 passed, 0 failed, 6 skipped` |
+| check-ast | `bash selfhost/check-ast.sh` | **OK**（gate 8 内：1845 passed, 0 failed, 6 skipped） |
+| seed 两轮 | `bash selfhost/check-seed.sh` | **OK**（105 .c + 107 .h，两轮逐字节，手改 seed 负例红） |
+| goldens | `bash test/goldens/check-emit-goldens.sh <bin>` | **check-emit-goldens 4/4；check-goldens-ast 25/25** |
+| pkg | `bash test/pkg/run.sh` | **165 passed, 0 failed**（rc=0） |
+| security | `bash test/security/run.sh` | **10 PASS, 0 EXPECTED-FAIL**（rc=0） |
+| sanitizer | `bash selfhost/check-sanitizers.sh` | **OK（711 checks, no sanitizer report）**（rc=0） |
+| REF-1 | `sh test/ref1/run.sh` | **103 passed, 0 failed**（rc=0） |
 | J-7 | `sh test/ref1/j7_baseline.sh <bin>` | 3/3（342 诊断 / 58 types / 4 goldens） |
 | DoD | 本表 | G1 交付未达成 |
+
+> `check-all` 的首轮全量复跑红在 `p66/io-detect`（`--show-io-headers` 出口
+> 返回 0 导致 `cmd_emit` 读未初始化 `prog`）；`4cf0f0c19` 修复并由同一
+> 全量命令复跑为 **OK（10 hard gates green）**。这不是把红说成绿：红日志
+> 与修复提交都在案。
 
 ## 5 未开工/按片停
 
@@ -134,8 +154,8 @@ smoke compared=79 fail=0     # emitted C byte-identical
 
 ## 6 回滚
 
-- R6-1：`git revert 7781616cd`（`Driver.h.ct`、`driver/module.toml`、
+- R6-1：`git revert 16651b015`（`Driver.h.ct`、`driver/module.toml`、
   `types.tsv` 的 `Command` 行、`run.sh` 计数）。
-- R6-4a：按 D-047 §7.2 成组回滚 `git revert -n <green> <red>`；回滚后 R5-4
+- R6-4a：按 D-047 §7.2 成组回滚 `git revert -n f4eec15e9 c9624e8e0`；回滚后 R5-4
   的债重新打开，R6-4 仍不得写「G1 交付」。
-- A5 探针与两个夹具修正可单独 revert，不影响实现。
+- A5 探针与两个夹具在红提交内，回滚 R6-4a 红/绿对即可。
