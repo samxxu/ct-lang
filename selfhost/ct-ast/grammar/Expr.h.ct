@@ -2070,6 +2070,29 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
 static int pp_name_value(struct Expr *self, int n, int id_line, int id_col);
 static int pp_paren(struct Expr *self);
 static int pp_into_self(struct Expr *self);
+/* LANG-37: the first literal becomes the alloc's bytes (an empty template or
+   one starting with a placeholder starts empty); every later segment is an
+   append. */
+static int tmpl_expand_fmt_finish(struct Expr *self, int blk, int line, int col)
+{
+    int first = (*ast::arena_node(self->arena, blk)).a;
+    int lit0;
+    if (first >= 0 && (*ast::arena_node(self->arena, first)).aux == TMPL_FMT_LIT) {
+        lit0 = (*ast::arena_node(self->arena, first)).a;
+        (*ast::arena_node(self->arena, blk)).a = (*ast::arena_node(self->arena, first)).next;
+        (*ast::arena_node(self->arena, first)).next = -1;
+    } else {
+        lit0 = tmpl_str_node(self, "", 0, source::pos_new(line, col));
+        if (lit0 < 0) return -1;
+    }
+    {
+        int alloc = tmpl_alloc_call(self, lit0, source::pos_new(line, col));
+        if (alloc < 0) return -1;
+        (*ast::arena_node(self->arena, blk)).b = alloc;
+    }
+    return 0;
+}
+
 impl ExprOps for Expr {
     /* LANG-32 S2 / D-035 D2: rewrite a template carrier into the statement
        block D2.7 specifies. The scan runs on the *source* spelling of the
@@ -2307,24 +2330,7 @@ impl ExprOps for Expr {
                 err = 1;
         }
         if (!err && fmt) {
-            /* LANG-37: the first literal becomes the alloc's bytes (an empty
-               template or one starting with a placeholder starts empty); every
-               later segment is an append. */
-            int first = (*ast::arena_node(self->arena, blk)).a;
-            int lit0;
-            if (first >= 0 && (*ast::arena_node(self->arena, first)).aux == TMPL_FMT_LIT) {
-                lit0 = (*ast::arena_node(self->arena, first)).a;
-                (*ast::arena_node(self->arena, blk)).a = (*ast::arena_node(self->arena, first)).next;
-                (*ast::arena_node(self->arena, first)).next = -1;
-            } else {
-                lit0 = tmpl_str_node(self, "", 0, source::pos_new(line, col));
-                if (lit0 < 0) err = 1;
-            }
-            if (!err) {
-                int alloc = tmpl_alloc_call(self, lit0, source::pos_new(line, col));
-                if (alloc < 0) err = 1;
-                else (*ast::arena_node(self->arena, blk)).b = alloc;
-            }
+            if (tmpl_expand_fmt_finish(self, blk, line, col) != 0) err = 1;
         }
         if (!err && !fmt && strcmp(method, "println") == 0) {
             /* LANG-32 F1: `println` appends the kernel's newline bit, not a
