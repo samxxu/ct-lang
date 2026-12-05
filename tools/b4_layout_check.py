@@ -52,7 +52,7 @@ EMIT_HEADER = os.path.join(CT, "backend", "emit", "EmitHeader.h.ct")
 # SH-126 B4: the ownership state and its narrow entry now live in the
 # OwnershipPlanner unit; `EmitExpr` (the emission half) is the one consumer
 # that still reads `g_sb`, the shell / decl / host go through the entry.
-OWNERSHIP = os.path.join(CT, "backend", "emit", "OwnershipPlanner.h.ct")
+OWNERSHIP = os.path.join(CT, "semantics", "OwnershipPlanner.h.ct")
 SB_ENTRY = ["sb_begin", "sb_clear", "sb_reset"]
 # SH-126 B4 O3: `EmitExpr` may not name the ownership state; the block /
 # pending / row transitions it used to spell inline go through this entry.
@@ -499,7 +499,7 @@ def emit_fixture(root, state_in_expr=False, sb_begin_missing=False,
 
     expr = os.path.join(root, EMIT_EXPR)
     os.makedirs(os.path.dirname(expr), exist_ok=True)
-    etext = ("import backend::emit::OwnershipPlanner;\n\n"
+    etext = ("import semantics::OwnershipPlanner;\n\n"
              "pub struct EmitExpr {\n    int unused;\n}\n\n"
              "int expr_body(void) { (void)own_decide(0, 0, 1); return sb_funcbody_take(0); }\n")
     if state_in_expr:
