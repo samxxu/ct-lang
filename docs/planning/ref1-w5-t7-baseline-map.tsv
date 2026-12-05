@@ -1,0 +1,11 @@
+# REF-1 W5 T-7 baseline mapping: the three red/green pairs of the W5 scope.
+# `message_baseline` is the sha written in the red commit body; `actual_parent`
+# is the red commit's parent (the implementation-before commit).
+# The message history is not rewritten (PN-5 / 6.6 T-7). Red/green parent-child
+# holds 3/3; the red replay runs the W5 fixture at the red commit, 3/3 rc=1.
+# R5-2/R5-3 message baselines point at the parallel `issue/ref1w5` chain; this
+# table is the REVIEW mapping, not a rewrite. J-12 acceptance remains pending.
+task	red	green	message_baseline	actual_parent	relation	red_replay_rc
+R5-1	6835a1f3093b2b55b3dcf9406c86535a4a6379fa	ee431a1dd295bb13af87662592d85b63060c0444	ff1d13a2a56f9c5adc71849ab07f024075073e50	ff1d13a2a56f9c5adc71849ab07f024075073e50	parent	1
+R5-2	a0d021e6626cbfc31a63e3bef59464a88ca28aa4	2da7ea21c7edf633ada76226dfb90005b1f794f0	cf12f0cf31128e490928fe15cc73343d7fac34b5	ee431a1dd295bb13af87662592d85b63060c0444	old-chain -> actual parent	1
+R5-3	31f78cfb72bfd017fcc4039597b5f6f8ad68ad1a	9b7b03d6ab9dbf1cf313fd77423d20e6f88a810c	ae191f412fde7d9bac1546ec6538e8a72913413a	2da7ea21c7edf633ada76226dfb90005b1f794f0	old-chain -> actual parent	1
