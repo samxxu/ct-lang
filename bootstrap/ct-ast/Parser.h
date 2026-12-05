@@ -245,6 +245,7 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_ct_ParseTables;
 struct frontend_parse_ct_ParseState;
+struct frontend_parse_ct_ParseDecl;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct build_ModuleBoundary;
@@ -294,8 +295,6 @@ struct frontend_parse_ParseOps_vtbl {
     int (*parse_impl_inherent)(void *, const char *, int, int);
     int (*parse_pat_arg)(void *, char *, int, int, int *, int *, int *, int *);
     int (*parse_use_list)(void *, int);
-    int (*drop_release_scan)(void *, int);
-    int (*drop_release_walk)(void *, int, char *, int *);
 };
 struct frontend_parse_ParseOps_iface {
     void *self;
@@ -311,13 +310,15 @@ struct frontend_parse_ParseDeclOps_vtbl {
     int (*skip_import)(void *);
     int (*top_decl)(void *, int);
     int (*parse_namespace)(void *, int);
+    int (*drop_release_scan)(void *, int);
+    int (*drop_release_walk)(void *, int, char *, int *);
 };
 struct frontend_parse_ParseDeclOps_iface {
     void *self;
     const struct frontend_parse_ParseDeclOps_vtbl *vt;
 };
 
-extern const struct frontend_parse_ParseDeclOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable;
+extern const struct frontend_parse_ParseDeclOps_vtbl ct_frontend_parse_ct_ParseDecl_frontend_parse_ParseDeclOps_vtable;
 extern const struct frontend_parse_ParseOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseOps_vtable;
 
 struct frontend_parse_ct_ParseTables {
@@ -370,7 +371,11 @@ struct frontend_parse_Parser {
     struct frontend_parse_Stmt * st;
     struct frontend_parse_ct_ParseTables tables;
     struct frontend_parse_ct_ParseState state;
+    struct frontend_parse_ct_ParseDecl * decl;
     const struct frontend_parse_ParseOps_vtbl *__frontend_parse_parseops_vptr;
+};
+struct frontend_parse_ct_ParseDecl {
+    struct frontend_parse_Parser * p;
     const struct frontend_parse_ParseDeclOps_vtbl *__frontend_parse_parsedeclops_vptr;
 };
 void ct_frontend_parse_ct_parse_bind(void *, void *, void *, void *, void *, void *, void *);

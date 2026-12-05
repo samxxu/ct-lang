@@ -254,6 +254,7 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_ct_ParseTables;
 struct frontend_parse_ct_ParseState;
+struct frontend_parse_ct_ParseDecl;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct build_ModuleBoundary;
