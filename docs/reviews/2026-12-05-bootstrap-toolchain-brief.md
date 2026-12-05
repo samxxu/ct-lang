@@ -392,20 +392,17 @@ debug-no-timeout             -> qemu_rc=0
 
 原因：`run.sh` 固定 `timeout 10`；在这台机器上 QEMU 的启动/首次运行超过 10 秒，收到 SIGTERM 后退出（脚本看到 `qemu exited 1`，不是 124）。我本地机器启动更快，所以 10 秒能过，造成“我这边通过、你那边失败”的差异。
 
-修复建议（测试脚本改动，需确认）：
+最终修复（已落 `test/baremetal-qemu/run.sh`）：
 
 ```sh
-# 在 test/baremetal-qemu/run.sh
-qemu_timeout=${QEMU_TIMEOUT:-60}
-timeout "$qemu_timeout" "$qemu" ...
+qemu_timeout=${QEMU_TIMEOUT:-0}   # 默认不套外部 timeout
+if [ "$qemu_timeout" -gt 0 ]; then
+    timeout "$qemu_timeout" "$qemu" ...
+else
+    "$qemu" ...
+fi
 ```
 
-并把失败时的 `$work/qemu.err` 先打印/保留，再 `trap` 清理。
+原因进一步缩小：**直接 QEMU、timeout 60 在交互 shell 都能过，但脚本里的 timeout+QEMU 组合仍返回 `qemu exited 1` 且 stderr 为空**；因此默认改为直接运行，`QEMU_TIMEOUT=<seconds>` 才启用本地 watchdog。CI 自身有 job timeout 兜底。
 
-临时绕过：
-
-```sh
-timeout 60 qemu-system-arm ... -kernel .temp/qemu-keep/fw.elf
-```
-
-自动化脚本在慢机器上应使用 60 秒或可配置值，不要固定 10 秒。
+失败时现在会保留 `$work` 并打印最多 20 行 `qemu.err`，不再只留一句 `FAIL`。
