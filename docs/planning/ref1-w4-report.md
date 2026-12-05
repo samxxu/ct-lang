@@ -216,6 +216,9 @@ acffbeade fix(ref1): R4-1 sym_layout selftest 锚点随 Symbols 拆分更新
 `a113bcba0`→`5c741047f`。3 个 message `baseline:` 为旧链，按
 [映射表](ref1-w4-t7-baseline-map.tsv) 的实际父提交入证（不重写历史）。
 
+> 本记录式签收提交为 `a4c79a0f0`（`docs(ref1): W4 P3 记录式签收…`，2026-12-05）；
+> 上面的链止于复核轮 `d904855d0`，报告自身不列入链。
+
 ## 9 J-12 记录式签收与口径更正
 
 按 J-12 §3.1.3：本仓 `single-session-workflow`，标 `self-review`；下列三行由 DEV
