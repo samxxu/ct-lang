@@ -446,8 +446,6 @@ static const char * frontend_parse_g_vararg_warned[64];
 static int frontend_parse_g_nvararg_warned;
 static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_exprops_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprOps_vtable,
         .__frontend_parse_exprtypes_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTypes_vtable,
-        .__frontend_parse_exprtraitinst_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable,
-        .__frontend_parse_exproptional_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprOptional_vtable,
         .__frontend_parse_exprtry_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable,
         .__frontend_parse_exprnew_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprNew_vtable,
         .__frontend_parse_expradt_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable };
@@ -881,7 +879,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *
         if (((k2 == N_SLICE_INDEX) && ((*ct_runtime_arena_arena_node(_self->arena, left)).aux == 1)))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, left)).line, (*ct_runtime_arena_arena_node(_self->arena, left)).num), "cannot write to an element of a const slice", _self->sup->mem->path);
         }
-        if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, left, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, left)).line, (*ct_runtime_arena_arena_node(_self->arena, left)).num)) != 0)         {
+        if (_self->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->slices.optional, left, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, left)).line, (*ct_runtime_arena_arena_node(_self->arena, left)).num)) != 0)         {
             return (-1);
         }
         if (((_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self->slices.static_type, left) == 3) || (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self->slices.static_type, left) == 4)))         {
@@ -1587,7 +1585,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         if (ct_frontend_parse_is_range_index(_self->arena, e))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the range index '$' is not a variable");
         }
-        if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
+        if (_self->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->slices.optional, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
         }
         if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->slices.static_type, e) != 0)         {
@@ -1641,7 +1639,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         if (ct_frontend_parse_is_range_index(_self->arena, e))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the range index '$' is not a variable");
         }
-        if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
+        if (_self->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->slices.optional, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
         }
         if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_addr_check(_self->slices.static_type, e) != 0)         {
@@ -1750,7 +1748,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
             int okind;
             int oline;
             int ocol;
-            okind = _self->__frontend_parse_exproptional_vptr->opt_suffix_kind(_self);
+            okind = _self->slices.optional->__frontend_parse_exproptional_vptr->opt_suffix_kind(_self->slices.optional);
             if (okind != 0)             {
                 oline = ct_frontend_lex_lex_tokline(_self->lex);
                 ocol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
@@ -1768,7 +1766,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
                     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")))                     {
                         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(oline, ocol), "optional method calls are not supported; assign the receiver to a variable first", _self->sup->mem->path);
                     }
-                    m = _self->__frontend_parse_exproptional_vptr->opt_field(_self, n, fname, ct_runtime_text_pos_new(oline, ocol));
+                    m = _self->slices.optional->__frontend_parse_exproptional_vptr->opt_field(_self->slices.optional, n, fname, ct_runtime_text_pos_new(oline, ocol));
                     if (m < 0)                     {
                         return (-1);
                     }
@@ -1783,7 +1781,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
                 if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "]") != 0)                 {
                     return (-1);
                 }
-                m = _self->__frontend_parse_exproptional_vptr->opt_subscript(_self, n, idx, ct_runtime_text_pos_new(oline, ocol));
+                m = _self->slices.optional->__frontend_parse_exproptional_vptr->opt_subscript(_self->slices.optional, n, idx, ct_runtime_text_pos_new(oline, ocol));
                 if (m < 0)                 {
                     return (-1);
                 }
@@ -1829,7 +1827,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
         if (ct_frontend_parse_is_range_index(_self->arena, n))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the range index '$' is not a variable");
         }
-        if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, n, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (*ct_runtime_arena_arena_node(_self->arena, n)).num)) != 0)         {
+        if (_self->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->slices.optional, n, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (*ct_runtime_arena_arena_node(_self->arena, n)).num)) != 0)         {
             return (-1);
         }
         if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->slices.static_type, n) != 0)         {

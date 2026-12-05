@@ -3440,7 +3440,7 @@ impl StmtOps for Stmt {
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
                     "cannot write to an element of a const slice", self->mem->path);
             /* PH-53 L53-6: an optional chain is a value. */
-            if (self->ex->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
+            if (self->ex->slices.optional->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i] += 1` writes the value. */
             if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
@@ -3488,7 +3488,7 @@ impl StmtOps for Stmt {
             /* `N_DEREF` never fills `tt` below, and `iface_ref_type` reads it:
                an empty string is the "no type derived" case */
             /* PH-53 L53-6: `p?.b = 1` / `p?[i] = x`. */
-            if (self->ex->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
+            if (self->ex->slices.optional->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* PH-52: `obj[k] = v;` rewrites the parsed read sugar into a
                `set(k, v)` call. Only a plain `=` statement with an lvalue

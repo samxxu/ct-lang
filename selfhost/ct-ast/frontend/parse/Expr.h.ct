@@ -2574,7 +2574,7 @@ impl ExprOps for Expr {
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num),
                     "cannot write to an element of a const slice", self->sup->mem->path);
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(left, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(left, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, left)).line, (*runtime::arena::arena_node(self->arena, left)).num)) != 0)
                 return -1;
             /* PH-52 L52-6/L52-8: a custom subscript only writes as a plain
                `=` statement; a value-position assignment has no statement for
@@ -3165,7 +3165,7 @@ impl ExprOps for Expr {
             if (is_range_index(self->arena, e))
                 return self->sup->fail("the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `++v[i]` / `--v[i]` write the value. */
             if (self->slices.static_type->container_write_check(e) != 0) return -1;
@@ -3199,7 +3199,7 @@ impl ExprOps for Expr {
             if (is_range_index(self->arena, e))
                 return self->sup->fail("the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-5): `&v[i]` has no object to name. */
             if (self->slices.static_type->container_addr_check(e) != 0) return -1;
@@ -3325,7 +3325,7 @@ impl ExprOps for Expr {
         /* PH-53: `?.` / `?[` are parser combinations, not lexer
            tokens. `?.5` must fall through to the conditional operator
            (T1), so the lookahead never consumes. */
-        okind = self->opt_suffix_kind();
+        okind = self->slices.optional->opt_suffix_kind();
         if (okind != 0) {
             oline = frontend::lex::lex_tokline(self->lex);
             ocol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
@@ -3343,7 +3343,7 @@ impl ExprOps for Expr {
                     return tool::diag::ct_sem_error(runtime::text::pos_new(oline, ocol),
                         "optional method calls are not supported; assign the receiver to a variable first",
                         self->sup->mem->path);
-                m = self->opt_field(n, fname, runtime::text::pos_new(oline, ocol));
+                m = self->slices.optional->opt_field(n, fname, runtime::text::pos_new(oline, ocol));
                 if (m < 0) return -1;
                 n = m;
                 continue;
@@ -3352,7 +3352,7 @@ impl ExprOps for Expr {
             idx = self->parse_expr();
             if (idx < 0) return -1;
             if (self->sup->expect("]") != 0) return -1;
-            m = self->opt_subscript(n, idx, runtime::text::pos_new(oline, ocol));
+            m = self->slices.optional->opt_subscript(n, idx, runtime::text::pos_new(oline, ocol));
             if (m < 0) return -1;
             n = m;
             continue;
@@ -3399,7 +3399,7 @@ impl ExprOps for Expr {
             if (is_range_index(self->arena, n))
                 return self->sup->fail("the range index '$' is not a variable");
             /* PH-53 L53-6. */
-            if (self->opt_lvalue_check(n, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num)) != 0)
+            if (self->slices.optional->opt_lvalue_check(n, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i]++` writes the value. */
             if (self->slices.static_type->container_write_check(n) != 0) return -1;

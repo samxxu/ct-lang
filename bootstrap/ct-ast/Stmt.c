@@ -2315,7 +2315,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
         if (((k2 == N_SLICE_INDEX) && ((*ct_runtime_arena_arena_node(_self->arena, e)).aux == 1)))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "cannot write to an element of a const slice", _self->mem->path);
         }
-        if (_self->ex->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->ex, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
+        if (_self->ex->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->ex->slices.optional, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
         }
         if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->ex->slices.static_type, e) != 0)         {
@@ -2412,7 +2412,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
             const char * tt = "";
             const char * tr;
             ip = 0;
-            if (_self->ex->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->ex, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)             {
+            if (_self->ex->slices.optional->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->ex->slices.optional, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)             {
                 return (-1);
             }
             {

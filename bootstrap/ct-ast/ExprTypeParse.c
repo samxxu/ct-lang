@@ -853,7 +853,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
                     return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a static trait has no interface value");
                 }
                 if (((sti >= 0) && (_self->e->sym->traits[sti].ntparams > 0)))                 {
-                    if (_self->e->__frontend_parse_exprtraitinst_vptr->parse_trait_inst_type(_self->e, out, cap) != 0)                     {
+                    if (_self->e->slices.optional->__frontend_parse_exprtraitinst_vptr->parse_trait_inst_type(_self->e->slices.optional, out, cap) != 0)                     {
                         return (-1);
                     }
                     n = (int)(strlen(out));

@@ -898,7 +898,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                         if (sti >= 0 && self->e->sym->traits[sti].is_static)
                             return self->e->sup->fail("a static trait has no interface value");
                         if (sti >= 0 && self->e->sym->traits[sti].ntparams > 0) {
-                            if (self->e->parse_trait_inst_type(out, cap) != 0) return -1;
+                            if (self->e->slices.optional->parse_trait_inst_type(out, cap) != 0) return -1;
                             n = (int)strlen(out);
                             continue;
                         }
