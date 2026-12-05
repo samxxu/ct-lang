@@ -422,7 +422,7 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_parse_adt_cto
             int acol = (((_self->e->slices.call_check->arg_base + k) < _self->e->slices.call_check->argcap) ? _self->e->slices.call_check->arg_col[(_self->e->slices.call_check->arg_base + k)] : tcol);
             if ((!_self->e->slices.closure->__frontend_parse_exprclosure_vptr->arg_is_closure(_self->e->slices.closure, cur)))             {
                 int na;
-                if (_self->e->__frontend_parse_exprtypes_vptr->lit_coerce(_self->e, ft, cur) != 0)                 {
+                if (_self->e->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(_self->e->slices.types, ft, cur) != 0)                 {
                     return (-1);
                 }
                 na = _self->e->slices.call_check->__frontend_parse_exprbinding_vptr->binding_convert(_self->e->slices.call_check, cur, ft, ct_runtime_text_pos_new(aline, acol));
@@ -463,7 +463,7 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprAdt_parse_adt_cto
             return (-1);
         }
         az = 0;
-        aty = _self->e->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e, a, (&az));
+        aty = _self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e->slices.types, a, (&az));
         if ((!aty))         {
             continue;
         }
@@ -738,7 +738,7 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprNew_parse_new_exp
         if (_self->e->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->e->sup, raw))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", _self->e->sup->mem->path);
         }
-        if (_self->e->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->e, tbuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)         {
+        if (_self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->e->slices.types, tbuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)         {
             return (-1);
         }
     }

@@ -1346,11 +1346,11 @@ const char * ct_frontend_parse_ctype_try(struct frontend_parse_Expr * self, int 
     if (((!tmp) || (ad != 0)))     {
         return (const char *)(0);
     }
-    qtag = self->__frontend_parse_exprtry_vptr->result_tag_text(self, tmp);
+    qtag = self->slices.types->__frontend_parse_exprtry_vptr->result_tag_text(self->slices.types, tmp);
     if ((!qtag))     {
         return (const char *)(0);
     }
-    qval = self->__frontend_parse_exprtry_vptr->result_cols_text(self, ct_frontend_sym_ct_inst_find(qtag), (&qerr));
+    qval = self->slices.types->__frontend_parse_exprtry_vptr->result_cols_text(self->slices.types, ct_frontend_sym_ct_inst_find(qtag), (&qerr));
     if ((!qval))     {
         return (const char *)(0);
     }

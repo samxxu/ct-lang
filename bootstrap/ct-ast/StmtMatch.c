@@ -2104,7 +2104,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
             {
                 int yz = 0;
                 if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, yexpr, (&ytype)) != 0)                 {
-                    ytype = _self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex, yexpr, (&yz));
+                    ytype = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, yexpr, (&yz));
                     if ((!ytype))                     {
                         if (pushed)                         {
                             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);

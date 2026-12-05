@@ -2494,7 +2494,7 @@ impl ParseOps for Parser {
                             return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                                 "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
                                 self->mem->path);
-                        if (self->ex->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
+                        if (self->ex->slices.types->chk_brace_init(ret, raw, runtime::text::pos_new(bl, bc)) != 0)
                             return -1;
                         /* REV F10: the `{` source column for the template scan. */
                         (*runtime::arena::arena_node(self->arena, e)).attr = bc;
@@ -2529,7 +2529,7 @@ impl ParseOps for Parser {
                         return -1;
                     /* PH-80: a file-scope `String g = "x"` / `Str g = "x"` is
                        the same literal binding as a local declaration. */
-                    if (self->ex->lit_coerce(ret, e) != 0) return -1;
+                    if (self->ex->slices.types->lit_coerce(ret, e) != 0) return -1;
                 }
                 /* LANG-22: a file-scope `Str` / `U16Str` stores a view that
                    outlives every frame; only an immortal literal, a view of

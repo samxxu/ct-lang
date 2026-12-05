@@ -1716,7 +1716,7 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
                string literal gets its compile-time handle/view, and a handle
                at a pointer formal keeps P-3.5's `cannot convert` diagnostic.
                The view half below only fills the by-value `Str` slot. */
-            if (self->lit_coerce(ft, cur) != 0) return -1;
+            if (self->slices.types->lit_coerce(ft, cur) != 0) return -1;
             if ((*runtime::arena::arena_node(self->arena, cur)).kind != N_STR
                 && anns[k] != 2 && anns[k] != 3
                 && strview_type_is(ft, "Str")) {
@@ -3107,7 +3107,7 @@ impl ExprOps for Expr {
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             self->sup->mem->path);
-                    if (self->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
+                    if (self->slices.types->chk_brace_init(tbuf, raw, runtime::text::pos_new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*runtime::arena::arena_node(self->arena, rn)).attr = bc;
                 }
@@ -3357,7 +3357,7 @@ impl ExprOps for Expr {
             n = m;
             continue;
         }
-        if (!self->q_suffix_ahead()) break;
+        if (!self->slices.types->q_suffix_ahead()) break;
         qline = frontend::lex::lex_tokline(self->lex);
         qcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         /* L44-4: the expansion returns from the function, so a `?`
@@ -4903,7 +4903,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         const char *an0 = (*runtime::arena::arena_node(self->arena, n)).text2;
         const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
         if (ft
-            && self->chk_callptr_args(ft, an0, args,
+            && self->slices.types->chk_callptr_args(ft, an0, args,
                                       runtime::text::pos_new(self->slices.call_check->call_line, self->slices.call_check->call_col)) != 0)
             return -1;
     }
@@ -5102,7 +5102,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
             int is_cl = self->slices.closure->arg_is_closure(cur);
             if (!is_cl
                 && strcmp(frontend::sym::sym_fn_ptype(self->sym, fi, k), "struct _ct_slice") == 0) {
-                int view = self->slice_view_from_array(cur);
+                int view = self->slices.types->slice_view_from_array(cur);
                 if (view < 0) return -1;
                 if (view != cur) {
                     if (prev < 0) first_arg = view;
@@ -5539,7 +5539,7 @@ static int pf_dollar(struct Expr *self, int n)
             self->slices.static_type->chk_line = dl;
             self->slices.static_type->chk_col = dc;
             self->slices.static_type->chk_arg = 0;
-            if (self->chk_assignable(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, rty, 0, 8) != 0)
+            if (self->slices.types->chk_assignable(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, rty, 0, 8) != 0)
                 return -1;
         }
         (void)mz;
@@ -6129,7 +6129,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     if (!arrow && r2_plain_literal(self, n)
         && !r2_charptr_candidate(self, fname)
         && frontend::sym::sym_adt_find_struct(self->sym, "Str") >= 0) {
-        if (self->lit_coerce("Str", n) != 0) return -1;
+        if (self->slices.types->lit_coerce("Str", n) != 0) return -1;
         r2str = 1;
         /* D-035 D1.2: `Str` is available but declares no such
            method, and the literal has no `char *` host either
@@ -6557,7 +6557,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        `--types` / `build` keep the whole-B switch. */
                     if ((self->types_mode && *self->types_mode)
                         || tool::diag::ct_type_class_container()) {
-                        if (self->chk_mcall_args(ibase, fname, args) != 0)
+                        if (self->slices.types->chk_mcall_args(ibase, fname, args) != 0)
                             return -1;
                     }
                     /* L29-10 / L29-11: a container never stores an
@@ -6702,7 +6702,7 @@ static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname, int
           ? self->slices.static_type->static_ctype_text(mf, &fad, 0)
           : (const char *)0;
     if (fpt && fad == 0
-        && self->chk_callptr_args(fpt, fname, args, runtime::text::pos_new(mline, mcol)) != 0)
+        && self->slices.types->chk_callptr_args(fpt, fname, args, runtime::text::pos_new(mline, mcol)) != 0)
         return -1;
     return 0;
 }
@@ -7063,7 +7063,7 @@ static int pf_callptr(struct Expr *self, int n)
                          && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind
                             == N_VAR)
                     lbl = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2;
-                if (self->chk_callptr_args(ppt, lbl, args, runtime::text::pos_new(pcl, pcc)) != 0)
+                if (self->slices.types->chk_callptr_args(ppt, lbl, args, runtime::text::pos_new(pcl, pcc)) != 0)
                     return -1;
             }
         }

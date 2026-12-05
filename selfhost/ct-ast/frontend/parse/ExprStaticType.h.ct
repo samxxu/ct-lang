@@ -185,9 +185,9 @@ pub const char *ctype_try(struct Expr *self, int n, int *array_depth, int depth)
        operand itself has to be a `Result<T, E>`. */
     tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
-    qtag = self->result_tag_text(tmp);
+    qtag = self->slices.types->result_tag_text(tmp);
     if (!qtag) return (const char *)0;
-    qval = self->result_cols_text(frontend::sym::ct_inst_find(qtag), &qerr);
+    qval = self->slices.types->result_cols_text(frontend::sym::ct_inst_find(qtag), &qerr);
     if (!qval) return (const char *)0;
     return qval;
 }

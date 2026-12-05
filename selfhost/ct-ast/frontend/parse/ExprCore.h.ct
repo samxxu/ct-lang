@@ -657,7 +657,9 @@ pub struct ct_ExprTypes {
     int  ntry_cleanup;
     int  try_cleanup_node[512];
     int  try_cleanup_head[512];
-}
+} use ExprTypes, ExprTry;
+
+
 
 /* R3-1: the field composition. `Expr` keeps the cursor / table / mode
    fields every family reads; each family's own state lives on its host
@@ -718,4 +720,4 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps, ExprTypes, ExprTry;
+} use ExprOps;

@@ -449,7 +449,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         }
         return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
     }
-    actual = ((idx_node >= 0) ? _self->e->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e, idx_node, (&zero)) : 0);
+    actual = ((idx_node >= 0) ? _self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e->slices.types, idx_node, (&zero)) : 0);
     if (((!actual) || (!actual[0])))     {
         msg = ct_tool_sh_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);
         return ct_tool_diag_ct_sem_error(srcpos, msg, _self->e->sup->mem->path);
@@ -707,7 +707,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
             if ((!label))             {
                 return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
             }
-            actual = _self->e->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e, idx, (&zero));
+            actual = _self->e->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->e->slices.types, idx, (&zero));
             if (((!actual) || (!actual[0])))             {
                 actual = "char *";
             }
@@ -989,7 +989,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_probe(struct fr
         (*out_node) = onode[cand[0]];
         return CI_OK;
     }
-    actual = self->__frontend_parse_exprtypes_vptr->chk_type_text(self, idx_node, (&zero));
+    actual = self->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(self->slices.types, idx_node, (&zero));
     if (((!actual) || (!actual[0])))     {
         return CI_INFER;
     }
@@ -1080,7 +1080,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ci_candid
     int cap = 0;
     const char * out;
     if ((only_matching && (idx_node >= 0)))     {
-        actual = self->__frontend_parse_exprtypes_vptr->chk_type_text(self, idx_node, (&zero));
+        actual = self->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(self->slices.types, idx_node, (&zero));
         if ((actual && actual[0]))         {
             ak = ct_frontend_type_type_key_text(actual);
         }
@@ -1184,7 +1184,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ci_emit_failure(st
                             msg = ct_tool_sh_ct_scratch_fmt("type '%s' has an ambiguous subscript: candidates are %s", label, cands);
                         }
                         else                         {
-                            actual = ((idx_node >= 0) ? self->__frontend_parse_exprtypes_vptr->chk_type_text(self, idx_node, (&zero)) : 0);
+                            actual = ((idx_node >= 0) ? self->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(self->slices.types, idx_node, (&zero)) : 0);
                             if (((!actual) || (!actual[0])))                             {
                                 actual = "?";
                             }

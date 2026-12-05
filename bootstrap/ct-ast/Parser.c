@@ -1755,7 +1755,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
                     if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw))                     {
                         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", _self->mem->path);
                     }
-                    if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, ret, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                     {
+                    if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex->slices.types, ret, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                     {
                         return (-1);
                     }
                     (*ct_runtime_arena_arena_node(_self->arena, e)).attr = bc;
@@ -1793,7 +1793,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
                     if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex->slices.static_type, ret, e, ct_runtime_text_pos_new(func_line, func_col)) != 0)                     {
                         return (-1);
                     }
-                    if (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, ret, e) != 0)                     {
+                    if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex->slices.types, ret, e) != 0)                     {
                         return (-1);
                     }
                 }

@@ -553,6 +553,8 @@ struct frontend_parse_ct_ExprTypes {
     int ntry_cleanup;
     int try_cleanup_node[512];
     int try_cleanup_head[512];
+    const struct frontend_parse_ExprTypes_vtbl *__frontend_parse_exprtypes_vptr;
+    const struct frontend_parse_ExprTry_vtbl *__frontend_parse_exprtry_vptr;
 };
 struct frontend_parse_ct_ExprSlices {
     struct frontend_parse_ct_ExprStaticType * static_type;
@@ -583,8 +585,6 @@ struct frontend_parse_Expr {
     int depth;
     struct frontend_parse_ct_ExprSlices slices;
     const struct frontend_parse_ExprOps_vtbl *__frontend_parse_exprops_vptr;
-    const struct frontend_parse_ExprTypes_vtbl *__frontend_parse_exprtypes_vptr;
-    const struct frontend_parse_ExprTry_vtbl *__frontend_parse_exprtry_vptr;
 };
 
 #endif

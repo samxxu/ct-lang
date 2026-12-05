@@ -631,7 +631,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
                     int yz = 0;
                     const char * ytp;
                     if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, ye, (&ytp)) != 0)                     {
-                        ytp = _self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex, ye, (&yz));
+                        ytp = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, ye, (&yz));
                         if ((!ytp))                         {
                             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                             _self->in_match_arm = save_in_match_arm;
@@ -1059,7 +1059,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     if (e < 0)     {
         return (-1);
     }
-    if (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, _self->sym->ret_type, e) != 0)     {
+    if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex->slices.types, _self->sym->ret_type, e) != 0)     {
         return (-1);
     }
     if ((((!is_err) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "void") != 0)))     {
@@ -1125,7 +1125,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
         }
     }
     if ((_self->sym->ret_type[0] && (strcmp(_self->sym->ret_type, "struct _ct_slice") == 0)))     {
-        e = _self->ex->__frontend_parse_exprtypes_vptr->slice_view_from_array(_self->ex, e);
+        e = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->slice_view_from_array(_self->ex->slices.types, e);
         if (e < 0)         {
             return (-1);
         }
@@ -1138,18 +1138,18 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
         }
         else         {
             int is_zero = 0;
-            const char * out = _self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex, e, (&is_zero));
+            const char * out = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, e, (&is_zero));
             if (out)             {
                 _self->ex->slices.static_type->chk_line = eline;
                 _self->ex->slices.static_type->chk_col = ecol;
                 _self->ex->slices.static_type->chk_arg = 0;
                 if (is_err)                 {
-                    if (_self->ex->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex, _self->sym->ret_type, out, is_zero, 7) != 0)                     {
+                    if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex->slices.types, _self->sym->ret_type, out, is_zero, 7) != 0)                     {
                         return (-1);
                     }
                 }
                 else                 {
-                    if (_self->ex->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex, _self->sym->ret_type, out, is_zero, 3) != 0)                     {
+                    if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex->slices.types, _self->sym->ret_type, out, is_zero, 3) != 0)                     {
                         return (-1);
                     }
                 }
@@ -2135,7 +2135,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                         if (((!is_slice) && (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex->slices.static_type, typebuf, e, ct_runtime_text_pos_new(iline, icol)) != 0)))                         {
                             return (-1);
                         }
-                        if (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, typebuf, e) != 0)                         {
+                        if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex->slices.types, typebuf, e) != 0)                         {
                             return (-1);
                         }
                         if ((((!is_slice) && (!_self->static_decl)) && ((*ct_runtime_arena_arena_node(_self->arena, n)).text3[0] == 0)))                         {
@@ -2146,14 +2146,14 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                         }
                         if (((_self->ex->types_mode && (*_self->ex->types_mode)) || ct_tool_diag_ct_type_class_assign()))                         {
                             int is_zero = 0;
-                            const char * out = _self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex, e, (&is_zero));
+                            const char * out = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, e, (&is_zero));
                             if (out)                             {
                                 int array_lit_ok;
                                 _self->ex->slices.static_type->chk_line = eline;
                                 _self->ex->slices.static_type->chk_col = ecol;
                                 _self->ex->slices.static_type->chk_arg = 0;
                                 array_lit_ok = ((((*ct_runtime_arena_arena_node(_self->arena, n)).text3[0] != 0) && (strcmp(typebuf, "char") == 0)) && ((strcmp(out, "char *") == 0) || (strcmp(out, "const char *") == 0)));
-                                if (((!array_lit_ok) && (_self->ex->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex, typebuf, out, is_zero, 1) != 0)))                                 {
+                                if (((!array_lit_ok) && (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex->slices.types, typebuf, out, is_zero, 1) != 0)))                                 {
                                     return (-1);
                                 }
                             }
@@ -2233,7 +2233,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_string_raw_write_check(
         if (b < 0)         {
             return 0;
         }
-        ty = _self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex, b, (&z));
+        ty = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, b, (&z));
         if ((!ty))         {
             return 0;
         }
@@ -2563,7 +2563,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         if ((((k == N_VAR) && tt[0]) && (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex->slices.static_type, tt, rhs, ct_runtime_text_pos_new(rline, rcol)) != 0)))                         {
                             return (-1);
                         }
-                        if ((tt[0] && (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, tt, rhs) != 0)))                         {
+                        if ((tt[0] && (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex->slices.types, tt, rhs) != 0)))                         {
                             return (-1);
                         }
                         if (tt[0])                         {
@@ -2580,12 +2580,12 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         }
                         if ((((_self->ex->types_mode && (*_self->ex->types_mode)) || ct_tool_diag_ct_type_class_assign()) && tt[0]))                         {
                             int is_zero = 0;
-                            const char * out = _self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex, rhs, (&is_zero));
+                            const char * out = _self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(_self->ex->slices.types, rhs, (&is_zero));
                             if (out)                             {
                                 _self->ex->slices.static_type->chk_line = rline;
                                 _self->ex->slices.static_type->chk_col = rcol;
                                 _self->ex->slices.static_type->chk_arg = 0;
-                                if (_self->ex->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex, tt, out, is_zero, 2) != 0)                                 {
+                                if (_self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_assignable(_self->ex->slices.types, tt, out, is_zero, 2) != 0)                                 {
                                     return (-1);
                                 }
                             }
@@ -2900,7 +2900,7 @@ static __attribute__((unused)) int ct_parse_struct_agg_init(struct frontend_pars
             }
         }
         ft = ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, count)->type;
-        if (self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(self->ex, ft, e) != 0)         {
+        if (self->ex->slices.types->__frontend_parse_exprtypes_vptr->lit_coerce(self->ex->slices.types, ft, e) != 0)         {
             return (-1);
         }
         if ((!self->static_decl))         {
@@ -2909,12 +2909,12 @@ static __attribute__((unused)) int ct_parse_struct_agg_init(struct frontend_pars
                 return (-1);
             }
         }
-        actual = self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(self->ex, e, (&is_zero));
+        actual = self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_type_text(self->ex->slices.types, e, (&is_zero));
         if (actual)         {
             self->ex->slices.static_type->chk_line = eline;
             self->ex->slices.static_type->chk_col = ecol;
             self->ex->slices.static_type->chk_arg = 0;
-            if (self->ex->__frontend_parse_exprtypes_vptr->chk_assignable(self->ex, ft, actual, is_zero, 1) != 0)             {
+            if (self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_assignable(self->ex->slices.types, ft, actual, is_zero, 1) != 0)             {
                 return (-1);
             }
         }
@@ -3989,7 +3989,7 @@ static __attribute__((unused)) int ct_pdn_brace_init(struct frontend_parse_Stmt 
                     if (self->sup->__frontend_parse_supportops_vptr->raw_method_call(self->sup, raw))                     {
                         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(bl, bc), "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", self->mem->path);
                     }
-                    if (self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(self->ex, typebuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                     {
+                    if (self->ex->slices.types->__frontend_parse_exprtypes_vptr->chk_brace_init(self->ex->slices.types, typebuf, raw, ct_runtime_text_pos_new(bl, bc)) != 0)                     {
                         return (-1);
                     }
                     (*ct_runtime_arena_arena_node(self->arena, e)).attr = bc;

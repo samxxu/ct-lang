@@ -2122,7 +2122,7 @@ impl StmtMatch for Stmt {
                 {
                     int yz = 0;
                     if (self->sup->expr_type_text(yexpr, &ytype) != 0) {
-                        ytype = self->ex->chk_type_text(yexpr, &yz);
+                        ytype = self->ex->slices.types->chk_type_text(yexpr, &yz);
                         if (!ytype) {
                             if (pushed) self->sup->pop_scope();
                             return tool::diag::ct_sem_error(runtime::text::pos_new(yline, ycol),
