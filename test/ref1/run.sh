@@ -534,6 +534,12 @@ section_r61() {
         python3 test/ref1/check_r6_1.py
 }
 
+section_r64a() {
+    echo "== R6-4a single return-place decision + two adapters =="
+    run "W6 ownership single-decision fixture" \
+        python3 test/ref1/check_r6_4a.py
+}
+
 section_r43() {
     echo "== R4-3 Diag: the error state is a session (two instances) =="
     # R4-3 (roadmap §3 W4): `Diag` stops being an implicit singleton receiver.
@@ -574,6 +580,7 @@ run_section() {
         R5-2) section_r52 ;;
         R5-3) section_r53 ;;
         R6-1) section_r61 ;;
+        R6-4a) section_r64a ;;
         all)
             section_r11
             section_r12
@@ -602,9 +609,10 @@ run_section() {
             section_r52
             section_r53
             section_r61
+            section_r64a
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-4a]\n' "$0" >&2
             exit 2
             ;;
     esac
