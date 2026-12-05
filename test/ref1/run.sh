@@ -538,6 +538,8 @@ section_r62() {
     echo "== R6-2 build orchestration: Module function cap =="
     run "build/Module giant-function split fixture" \
         python3 test/ref1/check_r6_2_fn.py
+    run "Module facade method cap fixture" \
+        python3 test/ref1/check_r6_2_methods.py
 }
 
 section_r64a() {
