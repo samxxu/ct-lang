@@ -9,7 +9,7 @@ that holds `.ct` units carries a `module.toml` with four sections:
     types   = ["Unit", ...]        # the type nodes this slice declares
     exports = ["Unit", ...]        # the narrow public surface
     deps    = ["ast", ...]         # modules this slice may import
-    rows    = ["Node"]             # kind=row types (fields exempt from --limits)
+    rows    = ["Node"]             # kind=row types (exempt from --limits)
     opaque  = ["Lexer"]            # leaves whose storage must stay private
 
 `--check --recursive` judges the declarations, not the prose:
@@ -541,8 +541,24 @@ def load_type_baseline(path):
     return allow
 
 
-def collect_types(root):
+def load_type_kinds(root):
+    """(module, type) -> kind from types.tsv; {} when the file is absent.
+
+    `types.tsv` is the pinned inventory (J-1 §2.3), so it is the authority for
+    the row/behaviour classification used by `--limits`.  A missing file is not
+    an error here: `--types` owns that judgement, and the selftest trees that
+    exercise `--limits` do not carry one.
+    """
+    try:
+        return {(r["module"], r["type"]): r["kind"]
+                for r in load_types_tsv(root)}
+    except ConfigError:
+        return {}
+
+
+def collect_types(root, kinds=None):
     units = scan_units(root)
+    kinds = kinds or {}
     try:
         configs = discover_modules(root)
     except ConfigError:
@@ -566,7 +582,13 @@ def collect_types(root):
                 "kind": kind,
                 "fields": fields,
                 "methods": method_count(units, name, u),
-                "row": (mod, name) in rows or kind == "enum",
+                # kind=row means "no behaviour": the types.tsv row is enough
+                # on its own, so a 268-row inventory need not repeat every
+                # data record in module.toml `rows`.  `rows` stays a
+                # validated subset declaration (--types checks it), not the
+                # only way to earn the exemption.
+                "row": (kinds.get((mod, name)) == "row"
+                        or (mod, name) in rows or kind == "enum"),
             })
     return out
 
@@ -576,7 +598,7 @@ def check_limits(root, field_cap, method_cap, wanted, baseline_path):
     errors = []
     items = []
     found = set()
-    for t in collect_types(root):
+    for t in collect_types(root, load_type_kinds(root)):
         if wanted and t["type"] not in wanted:
             continue
         found.add(t["type"])
@@ -584,21 +606,26 @@ def check_limits(root, field_cap, method_cap, wanted, baseline_path):
         methods = t["methods"]
         items.append(dict(t))
         if t["row"]:
-            fields = None  # kind=row types are exempt from the field cap
+            # R6 type caliber: `--limits` constrains value/session/host only.
+            # A row type declares no behaviour, so neither its fields nor its
+            # methods are behaviour debt; a row with methods is a
+            # misclassification for --types to judge, not a cap violation.
+            fields = None
+            methods = None
         pinned = allow.get((t["file"], t["type"]))
         if pinned is not None:
             fed, med = pinned
             if fields is not None and fields > fed:
                 errors.append("%s:%s fields %d > pinned %d"
                               % (t["file"], t["type"], fields, fed))
-            if methods > med:
+            if methods is not None and methods > med:
                 errors.append("%s:%s methods %d > pinned %d"
                               % (t["file"], t["type"], methods, med))
             continue
         if field_cap is not None and fields is not None and fields > field_cap:
             errors.append("%s:%s fields %d > %d"
                           % (t["file"], t["type"], fields, field_cap))
-        if method_cap is not None and methods > method_cap:
+        if method_cap is not None and methods is not None and methods > method_cap:
             errors.append("%s:%s methods %d > %d"
                           % (t["file"], t["type"], methods, method_cap))
     for name in sorted(wanted or ()):

@@ -5,10 +5,16 @@
 # (mutual inclusion).  kind=row means the type declares no methods (pure
 # data/record); behaviour types are value (<=5 fields, <=5 methods), session
 # (<=10 fields, <=12 methods), host (the remaining stateful/facade objects).
-# W1 count: 218.  The plan's 108 nodes (14 primary + 94 subsidiary) are the
-# W6/G1 decomposition; ~89 exist today, ~19 are created/renamed in W2-W6, so
-# `--expect 108` is a G1 exit criterion (E5-7), not a W1 assertion.
-# Recompute: python3 tools/module_check.py --types --expect 218
+# Current count: 284 rows (268 row / 10 host / 5 session / 1 value).
+# The 108 figure in E5-7 is contested: D-040 D1 uses 108-109 as the *unit*
+# count (the tree has exactly 108 .ct units today), while the module map's
+# "~108 type nodes" is a design estimate.  Forcing 284 declarations down to
+# 108 would mean merging or pre-fabricating types, which D-040 D1 forbids;
+# [D-048](../../docs/decisions/D-048.md) asks REQ/EDITOR to adjudicate, and
+# --expect 284 stays the honest pin until then.
+# `--limits` constrains value/session/host only; kind=row is exempt by this
+# file, whether or not module.toml repeats the type in `rows`.
+# Recompute: python3 tools/module_check.py --types --expect 284
 source	Intern	row
 source	LineIndex	row
 source	Pos	row
