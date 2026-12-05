@@ -385,6 +385,14 @@ section_r33() {
         python3 tools/module_check.py --limits --fields 20 --type Stmt
 }
 
+section_r33m() {
+    echo "== R3-3m Stmt methods: one host per statement family =="
+    # The method side of W3 (<=25). The fixture grows one family per slice:
+    # the trait leaves `Stmt`, lands on its `ct_Stmt*` host, each host <= 25.
+    run "Stmt method fixture (families on hosts)" \
+        python3 test/ref1/check_stmt_methods.py
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -402,6 +410,7 @@ run_section() {
         R3-1m) section_r31m ;;
         R3-2) section_r32 ;;
         R3-3) section_r33 ;;
+        R3-3m) section_r33m ;;
         all)
             section_r11
             section_r12
@@ -418,9 +427,10 @@ run_section() {
             section_r31
             section_r31m
             section_r33
+            section_r33m
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m]\n' "$0" >&2
             exit 2
             ;;
     esac
