@@ -5,7 +5,7 @@
 > REF-1 归 `v1-PH-3` 第三阶段维护工作流；版本保持 **`1.3.1`**；不 bump、不 tag、不 push。
 > 主报告：[W3 报告](ref1-w3-report.md)；复核：[W3 REV](../reviews/2026-12-05-ref1-w3-rev.md)；
 > 决策：[D-046](../decisions/D-046.md)；卡：[REF-1 工作流](ref1-workstream.md)。
-> 整改轮代码提交 `6cadb74f4`；文档提交 `本报告提交（HEAD）`。
+> 整改轮代码提交 `6cadb74f4`；文档提交 `ae450775f`；本报告钉 sha 提交见 `git log -1`。
 
 ## 0 结论
 
@@ -193,3 +193,10 @@ bash selfhost/check-sanitizers.sh
 python3 test/docs/check-docs.py
 bash tools/check.sh g1 g6 g8
 ```
+
+| 项 | sha |
+| --- | --- |
+| P2 基线 | `81aa71037` |
+| 当轮 REVIEW 树 | `e9cf313c5` |
+| B2 代码提交 | `6cadb74f4` |
+| 整改文档提交 | `ae450775f` |
