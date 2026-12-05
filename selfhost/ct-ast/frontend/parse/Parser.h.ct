@@ -2140,6 +2140,60 @@ static int pim_dup_check(struct Parser *self, const char *rtrait, const char *tn
     return 0;
 }
 
+/* R3-2: the `trait Iter<T[, U]>` parameter list. The cursor sits on `<`;
+   the caller owns the rows and the count. */
+static int ptr_tparams(struct Parser *self, char ***tparam, char ***tbound,
+                       int *tcap, int *bcap, int *ntp)
+{
+    int pi;
+
+    self->sup->lex_next();
+    for (;;) {
+        *tparam = frontend::sym::ct_rows_reserve(*tparam, *tcap, *ntp + 1, tcap);
+        *tbound = frontend::sym::ct_rows_reserve(*tbound, *bcap, *ntp + 1, bcap);
+        if (!*tparam || *tcap < *ntp + 1 || !*tbound || *bcap < *ntp + 1)
+            return self->sup->fail("a trait has too many type parameters");
+        if (frontend::lex::lex_tok(self->lex) != T_ID)
+            return self->sup->fail("expected a type parameter name");
+        for (pi = 0; pi < *ntp; pi++) {
+            if (frontend::lex::lex_tok_is(self->lex, (*tparam)[pi]))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
+                    tool::sh::ct_scratch_fmt(
+                        "duplicate type parameter '%.*s'",
+                        frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)),
+                    semantics::mem_path(self->mem));
+        }
+        frontend::lex::lex_tok_copy(self->lex, (*tparam)[*ntp], MAX_TEXT);
+        (*tbound)[*ntp][0] = 0;
+        self->sup->lex_next();
+        /* `T: Show` names one trait. Multi-bounds are out of scope (L35-2);
+           the trait is resolved when an instance is created (S4), so a later
+           declaration is still fine here. */
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
+            self->sup->lex_next();
+            if (frontend::lex::lex_tok(self->lex) != T_ID)
+                return self->sup->fail("expected a trait name in the bound");
+            frontend::lex::lex_tok_copy(self->lex, (*tbound)[*ntp], MAX_TEXT);
+            self->sup->lex_next();
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
+                return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
+                    "a type parameter supports one trait bound", semantics::mem_path(self->mem));
+            if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
+                if (parse_trait_inst_args(self, (*tbound)[*ntp], MAX_TEXT) < 0)
+                    return -1;
+            }
+        }
+        *ntp = *ntp + 1;
+        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
+            self->sup->lex_next();
+            continue;
+        }
+        break;
+    }
+    if (self->sup->expect(">") != 0) return -1;
+    return 0;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -4605,50 +4659,7 @@ impl ParseOps for Parser {
         self->sup->lex_next();
         ntp = 0;
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
-            self->sup->lex_next();
-            for (;;) {
-                tparam = frontend::sym::ct_rows_reserve(tparam, tcap, ntp + 1, &tcap);
-                tbound = frontend::sym::ct_rows_reserve(tbound, bcap, ntp + 1, &bcap);
-                if (!tparam || tcap < ntp + 1 || !tbound || bcap < ntp + 1)
-                    return self->sup->fail("a trait has too many type parameters");
-                if (frontend::lex::lex_tok(self->lex) != T_ID)
-                    return self->sup->fail("expected a type parameter name");
-                for (pi = 0; pi < ntp; pi++) {
-                    if (frontend::lex::lex_tok_is(self->lex, tparam[pi]))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                            tool::sh::ct_scratch_fmt(
-                                "duplicate type parameter '%.*s'",
-                                frontend::lex::lex_tokstr_len(self->lex), frontend::lex::lex_tokstr_ptr(self->lex)),
-                            semantics::mem_path(self->mem));
-                }
-                frontend::lex::lex_tok_copy(self->lex, tparam[ntp], MAX_TEXT);
-                tbound[ntp][0] = 0;
-                self->sup->lex_next();
-                /* `T: Show` names one trait. Multi-bounds are out of scope
-                   (L35-2); the trait is resolved when an instance is created
-                   (S4), so a later declaration is still fine here. */
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ":")) {
-                    self->sup->lex_next();
-                    if (frontend::lex::lex_tok(self->lex) != T_ID)
-                        return self->sup->fail("expected a trait name in the bound");
-                    frontend::lex::lex_tok_copy(self->lex, tbound[ntp], MAX_TEXT);
-                    self->sup->lex_next();
-                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "+"))
-                        return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
-                            "a type parameter supports one trait bound", semantics::mem_path(self->mem));
-                    if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
-                        if (parse_trait_inst_args(self, tbound[ntp], MAX_TEXT) < 0)
-                            return -1;
-                    }
-                }
-                ntp++;
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
-                    self->sup->lex_next();
-                    continue;
-                }
-                break;
-            }
-            if (self->sup->expect(">") != 0) return -1;
+            if (ptr_tparams(self, &tparam, &tbound, &tcap, &bcap, &ntp) != 0) return -1;
         }
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
