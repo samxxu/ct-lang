@@ -80,12 +80,44 @@ def main():
     if used < 2:
         fails.append("the mem_path/mem_set_path entries are not used (found %d)" % used)
 
+    # R3-4 second slice: the rest of `Memory`'s storage is private too. Every
+    # field read/write outside the unit goes through a `semantics::mem_*`
+    # entry (the same shape `mem_path` set in the first slice).
+    mem_entries = (
+        "mem_arena", "mem_set_arena", "mem_sym", "mem_set_sym",
+        "mem_in_builtin_layer", "mem_set_in_builtin_layer",
+        "mem_own_decl", "mem_set_own_decl", "mem_nowner", "mem_set_nowner",
+        "mem_own_kind", "mem_set_own_kind", "mem_own_var", "mem_set_own_var",
+        "mem_own_base", "mem_set_own_base",
+        "mem_leak_active", "mem_set_leak_active",
+        "mem_leak_frame", "mem_set_leak_frame",
+        "mem_leak_impl", "mem_set_leak_impl",
+        "mem_ret_owned", "mem_set_ret_owned",
+    )
+    for name in mem_entries:
+        if ("%s(" % name) not in mem_text:
+            fails.append("the semantics::%s entry is not declared" % name)
+    mem_fields = ("arena", "sym", "in_builtin_layer", "own_decl", "nowner",
+                  "own_kind", "own_var", "own_base", "leak_active",
+                  "leak_frame", "leak_impl", "ret_owned")
+    field_reads = 0
+    entry_calls = 0
+    for f in tree_files():
+        text = open(f, encoding="utf-8", errors="replace").read()
+        field_reads += len(re.findall(r"\bmem->(?:%s)\b" % "|".join(mem_fields), text))
+        entry_calls += len(re.findall(r"\bsemantics::mem_[a-z_]+\(", text))
+    if field_reads:
+        fails.append("%d direct mem-><field> reads remain" % field_reads)
+    if entry_calls < 100:
+        fails.append("only %d semantics::mem_* entry calls (expected >= 100)" % entry_calls)
+
     if fails:
         for f in fails:
             print("check_semantics_slice: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("check_semantics_slice: ok (semantics/%s; 0 direct mem->path reads; "
-          "%d entry calls)" % (",".join(sem_units) or "-", used))
+          "%d mem_path entry calls; 0 direct mem-><field> reads; "
+          "%d mem_* entry calls)" % (",".join(sem_units) or "-", used, entry_calls))
     return 0
 
 
