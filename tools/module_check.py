@@ -918,6 +918,34 @@ def selftest():
         errors, n = check_types(root, 1)
         if not any("rows entry is missing from types.tsv" in e for e in errors):
             fails.append("rows absent from types.tsv: expected red")
+    # 3c. --limits caliber: only value/session/host are constrained.  A
+    # types.tsv `kind=row` type stays exempt even when module.toml does not
+    # repeat it in `rows` (the file, not the declaration, is the fact), and a
+    # row type's methods are not capped either.  A host type over the cap is
+    # still red, so the exemption cannot swallow the rule.
+    with tempfile.TemporaryDirectory() as root:
+        row = "namespace program;\nstruct Row {\n"
+        row += "".join("    int f%d;\n" % i for i in range(13))
+        row += "}\nimpl M for Row {\n"
+        for i in range(13):
+            row += ("    int m%d(int a)\n    {\n        return a;\n    }\n"
+                    % i)
+        row += "}\n"
+        host = "namespace program;\npub struct Host {\n"
+        host += "".join("    int f%d;\n" % i for i in range(13))
+        host += "}\n"
+        spec = {"program": {"module": "program",
+                            "units": {"Row.h.ct": row, "Host.h.ct": host},
+                            "types": ["Row", "Host"]}}
+        write_selftest_tree(root, modules=spec)
+        write_types(root, [("program", "Row", "row"),
+                           ("program", "Host", "host")])
+        errors, _ = check_limits(root, 12, 12, None, "")
+        if any("Row" in e for e in errors):
+            fails.append("kind=row exempt absent from rows: expected green, "
+                         "got %s" % [e for e in errors if "Row" in e][0])
+        if not any("Host fields 13 > 12" in e for e in errors):
+            fails.append("host 13 fields: expected red")
     # 4. 13 fields: behavior type red, row type green.
     with tempfile.TemporaryDirectory() as root:
         units = {"A.h.ct": "namespace program;\npub struct A {\n"
