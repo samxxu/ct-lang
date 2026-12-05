@@ -119,9 +119,13 @@ def run(*args):
     subprocess.run(args, cwd=ROOT, check=True)
 
 
+NS_TOKENS = [(k.rstrip(":"), v.rstrip(":")) for k, v in NS.items()]
+
+
 def rewrite_ns(text):
-    for old, new in NS.items():
-        text = text.replace(old, new)
+    for old, new in NS_TOKENS:
+        text = re.sub(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])",
+                      new, text)
     return text
 
 
@@ -213,7 +217,7 @@ def main():
             continue
         os.makedirs(os.path.join(CT, t), exist_ok=True)
         for name in sorted(os.listdir(src_dir)):
-            if not name.endswith(".ct"):
+            if not (name.endswith(".ct") or name.endswith(".shim.h")):
                 continue
             src = os.path.join(src_dir, name)
             dst = os.path.join(CT, t, name)
@@ -264,6 +268,9 @@ def main():
         p = os.path.join(CT, d, "module.toml")
         if os.path.isfile(p):
             run("git", "rm", "-q", os.path.relpath(p, ROOT))
+    root_toml = os.path.join(CT, "module.toml")
+    if os.path.isfile(root_toml):
+        run("git", "rm", "-q", os.path.relpath(root_toml, ROOT))
     for leg in LEGACY:
         p = os.path.join(CT, leg)
         if os.path.isdir(p):
