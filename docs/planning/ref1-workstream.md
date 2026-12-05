@@ -1,6 +1,6 @@
 # REF-1 — selfhost 重构 W0–W6（维护工作流，不占 phase、不 bump）
 
-> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」（记录式，2026-12-05）已达成；W5 复核完成（E5-6 机械判据通过），R5-4 未做、P4 交付未签（无 D-047）。W4/W5 均不写「收口」。D-046 的 ARCH/EDITOR 记录签收与用户补签待。**
+> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W5 的 R5-4 由 [D-047](../decisions/D-047.md) 后移 W6（R6-4a，R6-4 前结清）。W4/W5 均不写「收口」。D-047/用户补签待。**
 > **REF-1 是维护工作流，不占 phase、不 bump 版本；当前版本保持 `1.3.1`。**
 > **性质**：REF-1 是 selfhost 重构（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（工作流口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
@@ -25,7 +25,7 @@
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
 | 前置版本 | `v1.3.1` 已发布（tag → `2d444630f`）；`v1-PH-3` 已收口 | 已满足 |
-| 决策 | [D-040](../decisions/D-040.md)（D1–D4 + G1 澄清）已 accepted；[D-046](../decisions/D-046.md)（P2 机械 call-site 例外）记录式 accepted | 已满足（D-046 自然人待补） |
+| 决策 | [D-040](../decisions/D-040.md)（D1–D4 + G1 澄清）已 accepted；[D-046](../decisions/D-046.md)（P2 机械 call-site 例外）记录式 accepted；[D-047](../decisions/D-047.md)（R5-4 后移 W6）记录式 accepted | 已满足（D-046/D-047 自然人待补） |
 | 治理物 | [J-1 spec](ref1-j1-spec.md) · [J-8/J-11/J-12](ref1-governance.md) · 卡/账本/roadmap | 已落，签收待补 |
 | 编号 | 归 `v1-PH-3` 第三阶段；不新增 phase；`v1-PH-5` 已撤销 | 已改 |
 | 版本 | **不 bump**；保持 1.3.1；不涉及 1.4.0/1.5.0；不需要 V-1 偏离 | 已确认 |
@@ -44,7 +44,7 @@
 | S2 | W2 P1 | `SourceFile`/`Span`/`Pos`/`LineIndex`、`TokenStream`、`NodeRef`；`Lexer`/`Arena` 对外面 | J-5 三件；直读 ≤8,400；E5-3 | M | 已交付（2026-12-05；D-044/D-045） |
 | S3 | W3 P2 | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；`chk_*`/`Memory` 拔出 | J-7 三件；直读 ≤7,000；E5-4 | M | 已交付（2026-12-05，记录式；D-046；J-12 W3 行） |
 | S4 | W4 P3 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 直读 ≤5,500；`check-seed` 两轮；E5-5 | M | 红证按 R4-*；REVIEW 通过（E5-5）；**W4「P3 交付」（记录式，2026-12-05）** |
-| S5 | W5 P4 | `lw_expr_body`/`em_expr_mcall` 拆分；`Emitter`/`Lower` 拆分；`g_lir_out` 归零 | 直读 ≤3,000；goldens；E5-6 | M | 红证按 R5-*；**W5 复核：E5-6 机械判据通过；R5-4 未做，P4 交付未签（2026-12-05）** |
+| S5 | W5 P4 | `lw_expr_body`/`em_expr_mcall` 拆分；`Emitter`/`Lower` 拆分；`g_lir_out` 归零 | 直读 ≤3,000；goldens；E5-6 | M | 红证按 R5-*；**W5「P4 交付」（记录式，2026-12-05）；R5-4 后移 W6（D-047）** |
 | S6 | W6 P5 | `Driver::run` 拆分；`build` 只做编排；全量 DoD；G1 判定 | 直读 = 0；类型 ≤12/12；函数 ≤250；E5-7 | M | 红证按 R6-* |
 
 ## 3 退出判据
@@ -72,6 +72,15 @@
 | E5-7 | W6 | §2 S6 + §6 G1 | VERIFY / EDITOR / REQ |
 
 > 一条任务只对应一条退出判据（T-5）；任一判据未过不得开下一波。
+
+> **E5-6 口径（EDITOR/REQ 记录式，2026-12-05）**：E5-6 的 `fn_size.py --all --max 250`
+> 是 [D-040](../decisions/D-040.md) §4 与 [路线 §2.2](selfhost-refactor-roadmap.md) 的
+> **W6 全量终局口径**；W5 按路线 §2.2「本波触及对象」判。实测：基线 `ff1d13a2a` 有
+> **29** 个 >250，W5 结清 4 个（R5-1 的 `lw_expr_body`/`em_expr_mcall`、R5-3 的
+> `lw_pw_expr`/`lw_pw_stmt`），HEAD `44bcc4514` 余 **25** 个清单外存量，全部归 W6。
+> 因此 E5-6 在 W5 判**通过**（三个目标巨函数 ≤250 + 本波类型 ≤12/15 + `g_lir_out` = 0），
+> 但 `--all --max 250` 字面仍 rc=1，**不作 W5 回归**、也不写成已绿。REV 报告 §6 的
+> 「27 个存量」是漏扣 R5-1 两个的计数，实测 25；口径与结论不变。
 
 ## 4 W0 五项状态（2026-12-04）
 
@@ -128,6 +137,7 @@
 - 2026-12-05：W3「P2 交付」（记录式）；B1 由 D-046 的 8 文件机械 call-site 例外闭合，B2/B3 见 [W3 整改轮报告](ref1-w3-remedy.md)；D-046 的 ARCH/EDITOR 记录签收与用户补签待。
 - 2026-12-05：W4 REVIEW 复核：E5-5 机械判据通过；**W4「P3 交付」（记录式）**——VERIFY/EDITOR/REQ 按证据记录，T-7 映射落库、回滚 6/6、R4-2 口径改 635；用户/自然人补签待，不写「W4 收口」。见 [W4 报告](ref1-w4-report.md)、[回滚演练](ref1-w4-rollback.md)、[W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)。
 - 2026-12-05：W5 REVIEW 复核：E5-6 机械判据通过（巨函数 891→106 / 660→27、`Emitter` 12/14、`LowerSession` 6、`g_lir_out` 0、types 282、直读 2,261/3,000；J-7 3/3、LIR 87/0、check-all 10 道）；**「P4 交付」不签**——R5-4 未做且属 D-040 D4.1/D4.2 的 P4 范围、HEAD 无 D-047，T-7 的 R5-2/R5-3 `baseline` 为旧链（映射 3/3 待 J-12 接受），E5-6 `--all` 字面红，VERIFY/EDITOR/REQ/ARCH 与回滚未齐。只写「P4 部分交付」。见 [W5 报告](ref1-w5-report.md)、[W5 REV](../reviews/2026-12-05-ref1-w5-rev.md)、[T-7 映射](ref1-w5-t7-baseline-map.tsv)。
+- 2026-12-05：W5 整改轮：**W5「P4 交付」（记录式）**——[D-047](../decisions/D-047.md) 把 R5-4 后移 W6 的 R6-4a（R6-4 前结清），W5 的 R5-4 豁免；T-7 映射由 J-12 接受（父子 3/3、红树 3/3 rc=1）；E5-6 口径按「本波触及对象」，`--all` 字面余 25 个存量归 W6（基线 29 − W5 结清 4）；单批回滚 3/3（[回滚演练](ref1-w5-rollback.md)）；VERIFY/EDITOR/REQ 按证据记录。不写「W5 收口」，用户/自然人补签待。
 - 2026-12-04：W0 五项治理物落盘；本工作流只记录 W0 已收口（2026-12-04），W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。

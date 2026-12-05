@@ -4,7 +4,11 @@
 # The message history is not rewritten (PN-5 / 6.6 T-7). Red/green parent-child
 # holds 3/3; the red replay runs the W5 fixture at the red commit, 3/3 rc=1.
 # R5-2/R5-3 message baselines point at the parallel `issue/ref1w5` chain; this
-# table is the REVIEW mapping, not a rewrite. J-12 acceptance remains pending.
+# table is the REVIEW mapping, not a rewrite. J-12 accepted this mapping for the
+# W5 batch on 2026-12-05 (record-style, see ref1-governance.md §3.3): the
+# `actual_parent` column is the implementation-before commit, and replaying the
+# red tree with `git archive <actual_parent>` gives 3/3 rc=1. The acceptance does
+# not rewrite any commit message (PN-5 / 6.6 T-7).
 task	red	green	message_baseline	actual_parent	relation	red_replay_rc
 R5-1	6835a1f3093b2b55b3dcf9406c86535a4a6379fa	ee431a1dd295bb13af87662592d85b63060c0444	ff1d13a2a56f9c5adc71849ab07f024075073e50	ff1d13a2a56f9c5adc71849ab07f024075073e50	parent	1
 R5-2	a0d021e6626cbfc31a63e3bef59464a88ca28aa4	2da7ea21c7edf633ada76226dfb90005b1f794f0	cf12f0cf31128e490928fe15cc73343d7fac34b5	ee431a1dd295bb13af87662592d85b63060c0444	old-chain -> actual parent	1
