@@ -344,6 +344,8 @@ static __attribute__((unused)) int ct_tc_format_value(struct semantics_TypeCheck
 static __attribute__((unused)) int ct_tc_expr_into(struct semantics_TypeCheck *, int, char *, int);
 static __attribute__((unused)) int ct_ctype_member(struct semantics_TypeCheck *, int, char *, int, int);
 static __attribute__((unused)) int ct_tc_expr_match(struct semantics_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_mb_addr_ok(int);
+static __attribute__((unused)) int ct_tc_mb_iface_array_ok(struct semantics_TypeCheck *, int);
 
 /* selfhost/ct-ast/semantics/TypeInfer.h.ct:101 */
 int ct_semantics_tc_is_iface_type(struct semantics_TypeCheck * self, const char * type, char * tout, int tcap) {
@@ -874,7 +876,520 @@ int ct_semantics_tc_expr_ctype_text(struct semantics_TypeCheck * self, int n, co
     (*out) = pooled;
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:422 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:424 */
+static __attribute__((unused)) int ct_tc_mb_addr_ok(int nk) {
+    struct ast_NodeKind _ct_match27 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match27.tag == 10)     {
+        return 1;
+    }
+    else if (_ct_match27.tag == 24)     {
+        return 1;
+    }
+    else if (_ct_match27.tag == 25)     {
+        return 1;
+    }
+    else if (_ct_match27.tag == 26)     {
+        return 1;
+    }
+    else if (_ct_match27.tag == 28)     {
+        return 1;
+    }
+    else if (_ct_match27.tag == 0)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 1)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 2)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 3)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 4)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 5)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 6)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 7)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 8)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 9)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 11)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 12)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 13)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 14)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 15)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 16)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 17)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 18)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 19)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 20)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 21)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 22)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 23)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 27)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 29)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 30)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 31)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 32)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 33)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 34)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 35)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 36)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 37)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 38)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 39)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 40)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 41)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 42)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 43)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 44)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 45)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 46)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 47)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 48)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 49)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 50)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 51)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 52)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 53)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 54)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 55)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 56)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 57)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 58)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 59)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 60)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 61)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 62)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 63)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 64)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 65)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 66)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 67)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 68)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 69)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 70)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 71)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 72)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 73)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 74)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 75)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 76)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 77)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 78)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 79)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 80)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 81)     {
+        return 0;
+    }
+    else if (_ct_match27.tag == 82)     {
+        return 0;
+    }
+    else     {
+        return 0;
+    }
+}
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:516 */
+static __attribute__((unused)) int ct_tc_mb_iface_array_ok(struct semantics_TypeCheck * self, int n) {
+    int nk = (*ct_ast_arena_node(self->arena, n)).kind;
+    struct ast_NodeKind _ct_match28 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match28.tag == 10)     {
+        return 1;
+    }
+    else if (_ct_match28.tag == 0)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 1)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 2)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 3)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 4)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 5)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 6)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 7)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 8)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 9)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 11)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 12)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 13)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 14)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 15)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 16)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 17)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 18)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 19)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 20)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 21)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 22)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 23)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 24)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 25)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 26)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 27)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 28)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 29)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 30)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 31)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 32)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 33)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 34)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 35)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 36)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 37)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 38)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 39)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 40)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 41)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 42)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 43)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 44)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 45)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 46)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 47)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 48)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 49)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 50)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 51)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 52)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 53)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 54)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 55)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 56)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 57)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 58)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 59)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 60)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 61)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 62)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 63)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 64)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 65)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 66)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 67)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 68)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 69)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 70)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 71)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 72)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 73)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 74)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 75)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 76)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 77)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 78)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 79)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 80)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 81)     {
+        return 0;
+    }
+    else if (_ct_match28.tag == 82)     {
+        return 0;
+    }
+    else     {
+        return 0;
+    }
+}
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:607 */
 int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const char * trait, int addr) {
     const char * t;
     const char * tname;
@@ -899,8 +1414,8 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
     nk = (*ct_ast_arena_node(self->arena, n)).kind;
     mptr = 0;
     iname = "";
-    struct ast_NodeKind _ct_match27 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-    if (_ct_match27.tag == 34)     {
+    struct ast_NodeKind _ct_match29 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+    if (_ct_match29.tag == 34)     {
         if (strcmp((*ct_ast_arena_node(self->arena, n)).text, trait) != 0)         {
             return ct_semantics_tc_fail(self, "interface type mismatch");
         }
@@ -915,174 +1430,174 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
         (*ct_ast_arena_node(self->arena, bnode)).a = n;
         return bnode;
     }
-    else if (_ct_match27.tag == 10)     {
+    else if (_ct_match29.tag == 10)     {
         iname = (*ct_ast_arena_node(self->arena, n)).text2;
     }
-    else if (_ct_match27.tag == 27)     {
+    else if (_ct_match29.tag == 27)     {
         if ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, n)).a)).kind == N_VAR)         {
             iname = (*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, n)).a)).text2;
             mptr = 1;
         }
     }
-    else if (_ct_match27.tag == 0)     {
+    else if (_ct_match29.tag == 0)     {
     }
-    else if (_ct_match27.tag == 1)     {
+    else if (_ct_match29.tag == 1)     {
     }
-    else if (_ct_match27.tag == 2)     {
+    else if (_ct_match29.tag == 2)     {
     }
-    else if (_ct_match27.tag == 3)     {
+    else if (_ct_match29.tag == 3)     {
     }
-    else if (_ct_match27.tag == 4)     {
+    else if (_ct_match29.tag == 4)     {
     }
-    else if (_ct_match27.tag == 5)     {
+    else if (_ct_match29.tag == 5)     {
     }
-    else if (_ct_match27.tag == 6)     {
+    else if (_ct_match29.tag == 6)     {
     }
-    else if (_ct_match27.tag == 7)     {
+    else if (_ct_match29.tag == 7)     {
     }
-    else if (_ct_match27.tag == 8)     {
+    else if (_ct_match29.tag == 8)     {
     }
-    else if (_ct_match27.tag == 9)     {
+    else if (_ct_match29.tag == 9)     {
     }
-    else if (_ct_match27.tag == 11)     {
+    else if (_ct_match29.tag == 11)     {
     }
-    else if (_ct_match27.tag == 12)     {
+    else if (_ct_match29.tag == 12)     {
     }
-    else if (_ct_match27.tag == 13)     {
+    else if (_ct_match29.tag == 13)     {
     }
-    else if (_ct_match27.tag == 14)     {
+    else if (_ct_match29.tag == 14)     {
     }
-    else if (_ct_match27.tag == 15)     {
+    else if (_ct_match29.tag == 15)     {
     }
-    else if (_ct_match27.tag == 16)     {
+    else if (_ct_match29.tag == 16)     {
     }
-    else if (_ct_match27.tag == 17)     {
+    else if (_ct_match29.tag == 17)     {
     }
-    else if (_ct_match27.tag == 18)     {
+    else if (_ct_match29.tag == 18)     {
     }
-    else if (_ct_match27.tag == 19)     {
+    else if (_ct_match29.tag == 19)     {
     }
-    else if (_ct_match27.tag == 20)     {
+    else if (_ct_match29.tag == 20)     {
     }
-    else if (_ct_match27.tag == 21)     {
+    else if (_ct_match29.tag == 21)     {
     }
-    else if (_ct_match27.tag == 22)     {
+    else if (_ct_match29.tag == 22)     {
     }
-    else if (_ct_match27.tag == 23)     {
+    else if (_ct_match29.tag == 23)     {
     }
-    else if (_ct_match27.tag == 24)     {
+    else if (_ct_match29.tag == 24)     {
     }
-    else if (_ct_match27.tag == 25)     {
+    else if (_ct_match29.tag == 25)     {
     }
-    else if (_ct_match27.tag == 26)     {
+    else if (_ct_match29.tag == 26)     {
     }
-    else if (_ct_match27.tag == 28)     {
+    else if (_ct_match29.tag == 28)     {
     }
-    else if (_ct_match27.tag == 29)     {
+    else if (_ct_match29.tag == 29)     {
     }
-    else if (_ct_match27.tag == 30)     {
+    else if (_ct_match29.tag == 30)     {
     }
-    else if (_ct_match27.tag == 31)     {
+    else if (_ct_match29.tag == 31)     {
     }
-    else if (_ct_match27.tag == 32)     {
+    else if (_ct_match29.tag == 32)     {
     }
-    else if (_ct_match27.tag == 33)     {
+    else if (_ct_match29.tag == 33)     {
     }
-    else if (_ct_match27.tag == 35)     {
+    else if (_ct_match29.tag == 35)     {
     }
-    else if (_ct_match27.tag == 36)     {
+    else if (_ct_match29.tag == 36)     {
     }
-    else if (_ct_match27.tag == 37)     {
+    else if (_ct_match29.tag == 37)     {
     }
-    else if (_ct_match27.tag == 38)     {
+    else if (_ct_match29.tag == 38)     {
     }
-    else if (_ct_match27.tag == 39)     {
+    else if (_ct_match29.tag == 39)     {
     }
-    else if (_ct_match27.tag == 40)     {
+    else if (_ct_match29.tag == 40)     {
     }
-    else if (_ct_match27.tag == 41)     {
+    else if (_ct_match29.tag == 41)     {
     }
-    else if (_ct_match27.tag == 42)     {
+    else if (_ct_match29.tag == 42)     {
     }
-    else if (_ct_match27.tag == 43)     {
+    else if (_ct_match29.tag == 43)     {
     }
-    else if (_ct_match27.tag == 44)     {
+    else if (_ct_match29.tag == 44)     {
     }
-    else if (_ct_match27.tag == 45)     {
+    else if (_ct_match29.tag == 45)     {
     }
-    else if (_ct_match27.tag == 46)     {
+    else if (_ct_match29.tag == 46)     {
     }
-    else if (_ct_match27.tag == 47)     {
+    else if (_ct_match29.tag == 47)     {
     }
-    else if (_ct_match27.tag == 48)     {
+    else if (_ct_match29.tag == 48)     {
     }
-    else if (_ct_match27.tag == 49)     {
+    else if (_ct_match29.tag == 49)     {
     }
-    else if (_ct_match27.tag == 50)     {
+    else if (_ct_match29.tag == 50)     {
     }
-    else if (_ct_match27.tag == 51)     {
+    else if (_ct_match29.tag == 51)     {
     }
-    else if (_ct_match27.tag == 52)     {
+    else if (_ct_match29.tag == 52)     {
     }
-    else if (_ct_match27.tag == 53)     {
+    else if (_ct_match29.tag == 53)     {
     }
-    else if (_ct_match27.tag == 54)     {
+    else if (_ct_match29.tag == 54)     {
     }
-    else if (_ct_match27.tag == 55)     {
+    else if (_ct_match29.tag == 55)     {
     }
-    else if (_ct_match27.tag == 56)     {
+    else if (_ct_match29.tag == 56)     {
     }
-    else if (_ct_match27.tag == 57)     {
+    else if (_ct_match29.tag == 57)     {
     }
-    else if (_ct_match27.tag == 58)     {
+    else if (_ct_match29.tag == 58)     {
     }
-    else if (_ct_match27.tag == 59)     {
+    else if (_ct_match29.tag == 59)     {
     }
-    else if (_ct_match27.tag == 60)     {
+    else if (_ct_match29.tag == 60)     {
     }
-    else if (_ct_match27.tag == 61)     {
+    else if (_ct_match29.tag == 61)     {
     }
-    else if (_ct_match27.tag == 62)     {
+    else if (_ct_match29.tag == 62)     {
     }
-    else if (_ct_match27.tag == 63)     {
+    else if (_ct_match29.tag == 63)     {
     }
-    else if (_ct_match27.tag == 64)     {
+    else if (_ct_match29.tag == 64)     {
     }
-    else if (_ct_match27.tag == 65)     {
+    else if (_ct_match29.tag == 65)     {
     }
-    else if (_ct_match27.tag == 66)     {
+    else if (_ct_match29.tag == 66)     {
     }
-    else if (_ct_match27.tag == 67)     {
+    else if (_ct_match29.tag == 67)     {
     }
-    else if (_ct_match27.tag == 68)     {
+    else if (_ct_match29.tag == 68)     {
     }
-    else if (_ct_match27.tag == 69)     {
+    else if (_ct_match29.tag == 69)     {
     }
-    else if (_ct_match27.tag == 70)     {
+    else if (_ct_match29.tag == 70)     {
     }
-    else if (_ct_match27.tag == 71)     {
+    else if (_ct_match29.tag == 71)     {
     }
-    else if (_ct_match27.tag == 72)     {
+    else if (_ct_match29.tag == 72)     {
     }
-    else if (_ct_match27.tag == 73)     {
+    else if (_ct_match29.tag == 73)     {
     }
-    else if (_ct_match27.tag == 74)     {
+    else if (_ct_match29.tag == 74)     {
     }
-    else if (_ct_match27.tag == 75)     {
+    else if (_ct_match29.tag == 75)     {
     }
-    else if (_ct_match27.tag == 76)     {
+    else if (_ct_match29.tag == 76)     {
     }
-    else if (_ct_match27.tag == 77)     {
+    else if (_ct_match29.tag == 77)     {
     }
-    else if (_ct_match27.tag == 78)     {
+    else if (_ct_match29.tag == 78)     {
     }
-    else if (_ct_match27.tag == 79)     {
+    else if (_ct_match29.tag == 79)     {
     }
-    else if (_ct_match27.tag == 80)     {
+    else if (_ct_match29.tag == 80)     {
     }
-    else if (_ct_match27.tag == 81)     {
+    else if (_ct_match29.tag == 81)     {
     }
-    else if (_ct_match27.tag == 82)     {
+    else if (_ct_match29.tag == 82)     {
     }
     else     {
     }
@@ -1116,180 +1631,8 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
             if (ip == addr)             {
                 return n;
             }
-            if (((!ip) && addr))             {
-                struct ast_NodeKind _ct_match28 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-                if (_ct_match28.tag == 10)                 {
-                    int vi = ct_symbols_sym_scope_find_var(self->sym, (*ct_ast_arena_node(self->arena, n)).text2);
-                    if (((vi >= 0) && ct_symbols_sym_scope_var_at(self->sym, vi)->is_array))                     {
-                        return n;
-                    }
-                }
-                else if (_ct_match28.tag == 0)                 {
-                }
-                else if (_ct_match28.tag == 1)                 {
-                }
-                else if (_ct_match28.tag == 2)                 {
-                }
-                else if (_ct_match28.tag == 3)                 {
-                }
-                else if (_ct_match28.tag == 4)                 {
-                }
-                else if (_ct_match28.tag == 5)                 {
-                }
-                else if (_ct_match28.tag == 6)                 {
-                }
-                else if (_ct_match28.tag == 7)                 {
-                }
-                else if (_ct_match28.tag == 8)                 {
-                }
-                else if (_ct_match28.tag == 9)                 {
-                }
-                else if (_ct_match28.tag == 11)                 {
-                }
-                else if (_ct_match28.tag == 12)                 {
-                }
-                else if (_ct_match28.tag == 13)                 {
-                }
-                else if (_ct_match28.tag == 14)                 {
-                }
-                else if (_ct_match28.tag == 15)                 {
-                }
-                else if (_ct_match28.tag == 16)                 {
-                }
-                else if (_ct_match28.tag == 17)                 {
-                }
-                else if (_ct_match28.tag == 18)                 {
-                }
-                else if (_ct_match28.tag == 19)                 {
-                }
-                else if (_ct_match28.tag == 20)                 {
-                }
-                else if (_ct_match28.tag == 21)                 {
-                }
-                else if (_ct_match28.tag == 22)                 {
-                }
-                else if (_ct_match28.tag == 23)                 {
-                }
-                else if (_ct_match28.tag == 24)                 {
-                }
-                else if (_ct_match28.tag == 25)                 {
-                }
-                else if (_ct_match28.tag == 26)                 {
-                }
-                else if (_ct_match28.tag == 27)                 {
-                }
-                else if (_ct_match28.tag == 28)                 {
-                }
-                else if (_ct_match28.tag == 29)                 {
-                }
-                else if (_ct_match28.tag == 30)                 {
-                }
-                else if (_ct_match28.tag == 31)                 {
-                }
-                else if (_ct_match28.tag == 32)                 {
-                }
-                else if (_ct_match28.tag == 33)                 {
-                }
-                else if (_ct_match28.tag == 34)                 {
-                }
-                else if (_ct_match28.tag == 35)                 {
-                }
-                else if (_ct_match28.tag == 36)                 {
-                }
-                else if (_ct_match28.tag == 37)                 {
-                }
-                else if (_ct_match28.tag == 38)                 {
-                }
-                else if (_ct_match28.tag == 39)                 {
-                }
-                else if (_ct_match28.tag == 40)                 {
-                }
-                else if (_ct_match28.tag == 41)                 {
-                }
-                else if (_ct_match28.tag == 42)                 {
-                }
-                else if (_ct_match28.tag == 43)                 {
-                }
-                else if (_ct_match28.tag == 44)                 {
-                }
-                else if (_ct_match28.tag == 45)                 {
-                }
-                else if (_ct_match28.tag == 46)                 {
-                }
-                else if (_ct_match28.tag == 47)                 {
-                }
-                else if (_ct_match28.tag == 48)                 {
-                }
-                else if (_ct_match28.tag == 49)                 {
-                }
-                else if (_ct_match28.tag == 50)                 {
-                }
-                else if (_ct_match28.tag == 51)                 {
-                }
-                else if (_ct_match28.tag == 52)                 {
-                }
-                else if (_ct_match28.tag == 53)                 {
-                }
-                else if (_ct_match28.tag == 54)                 {
-                }
-                else if (_ct_match28.tag == 55)                 {
-                }
-                else if (_ct_match28.tag == 56)                 {
-                }
-                else if (_ct_match28.tag == 57)                 {
-                }
-                else if (_ct_match28.tag == 58)                 {
-                }
-                else if (_ct_match28.tag == 59)                 {
-                }
-                else if (_ct_match28.tag == 60)                 {
-                }
-                else if (_ct_match28.tag == 61)                 {
-                }
-                else if (_ct_match28.tag == 62)                 {
-                }
-                else if (_ct_match28.tag == 63)                 {
-                }
-                else if (_ct_match28.tag == 64)                 {
-                }
-                else if (_ct_match28.tag == 65)                 {
-                }
-                else if (_ct_match28.tag == 66)                 {
-                }
-                else if (_ct_match28.tag == 67)                 {
-                }
-                else if (_ct_match28.tag == 68)                 {
-                }
-                else if (_ct_match28.tag == 69)                 {
-                }
-                else if (_ct_match28.tag == 70)                 {
-                }
-                else if (_ct_match28.tag == 71)                 {
-                }
-                else if (_ct_match28.tag == 72)                 {
-                }
-                else if (_ct_match28.tag == 73)                 {
-                }
-                else if (_ct_match28.tag == 74)                 {
-                }
-                else if (_ct_match28.tag == 75)                 {
-                }
-                else if (_ct_match28.tag == 76)                 {
-                }
-                else if (_ct_match28.tag == 77)                 {
-                }
-                else if (_ct_match28.tag == 78)                 {
-                }
-                else if (_ct_match28.tag == 79)                 {
-                }
-                else if (_ct_match28.tag == 80)                 {
-                }
-                else if (_ct_match28.tag == 81)                 {
-                }
-                else if (_ct_match28.tag == 82)                 {
-                }
-                else                 {
-                }
+            if ((((!ip) && addr) && ct_tc_mb_iface_array_ok(self, n)))             {
+                return n;
             }
         }
         return ct_semantics_tc_fail(self, "interface type mismatch");
@@ -1332,255 +1675,8 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
     if ((!found))     {
         return ct_semantics_tc_fail(self, "the struct does not use this trait");
     }
-    if ((!is_ptr))     {
-        struct ast_NodeKind _ct_match29 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-        if (_ct_match29.tag == 10)         {
-        }
-        else if (_ct_match29.tag == 24)         {
-        }
-        else if (_ct_match29.tag == 25)         {
-        }
-        else if (_ct_match29.tag == 26)         {
-        }
-        else if (_ct_match29.tag == 28)         {
-        }
-        else if (_ct_match29.tag == 0)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 1)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 2)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 3)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 4)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 5)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 6)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 7)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 8)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 9)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 11)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 12)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 13)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 14)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 15)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 16)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 17)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 18)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 19)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 20)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 21)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 22)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 23)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 27)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 29)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 30)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 31)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 32)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 33)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 34)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 35)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 36)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 37)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 38)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 39)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 40)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 41)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 42)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 43)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 44)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 45)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 46)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 47)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 48)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 49)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 50)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 51)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 52)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 53)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 54)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 55)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 56)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 57)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 58)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 59)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 60)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 61)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 62)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 63)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 64)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 65)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 66)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 67)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 68)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 69)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 70)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 71)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 72)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 73)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 74)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 75)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 76)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 77)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 78)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 79)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 80)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 81)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else if (_ct_match29.tag == 82)         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
-        else         {
-            return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
-        }
+    if (((!is_ptr) && (!ct_tc_mb_addr_ok(nk))))     {
+        return ct_semantics_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
     }
     bnode = ct_semantics_tc_new_node(self, N_BOX);
     if (bnode < 0)     {
@@ -1598,7 +1694,7 @@ int ct_semantics_tc_maybe_box(struct semantics_TypeCheck * self, int n, const ch
     }
     return bnode;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:795 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:804 */
 const char * ct_semantics_tc_inst_method_ret_text(struct semantics_TypeCheck * self, const char * ibase, const char * fname) {
     const char * base;
     const char * ret;
@@ -1699,14 +1795,14 @@ const char * ct_semantics_tc_inst_method_ret_text(struct semantics_TypeCheck * s
     }
     return ret;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:861 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:870 */
 static __attribute__((unused)) int ct_tc_expr_adtctor(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "struct %s", (*ct_ast_arena_node(self->arena, n)).text) >= cap)     {
         return (-1);
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:870 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:879 */
 static __attribute__((unused)) int ct_tc_expr_var(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     int i;
     const char * why;
@@ -1721,7 +1817,7 @@ static __attribute__((unused)) int ct_tc_expr_var(struct semantics_TypeCheck * s
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:886 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:895 */
 static __attribute__((unused)) int ct_tc_expr_index(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     size_t ln;
     if (ct_semantics_tc_expr_type(self, (*ct_ast_arena_node(self->arena, n)).a, out, cap) != 0)     {
@@ -1746,7 +1842,7 @@ static __attribute__((unused)) int ct_tc_expr_index(struct semantics_TypeCheck *
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:909 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:918 */
 static __attribute__((unused)) int ct_tc_expr_addr(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if (ct_semantics_tc_expr_type(self, (*ct_ast_arena_node(self->arena, n)).a, out, cap) != 0)     {
         return (-1);
@@ -1757,7 +1853,7 @@ static __attribute__((unused)) int ct_tc_expr_addr(struct semantics_TypeCheck * 
     strcat(out, " *");
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:919 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:928 */
 static __attribute__((unused)) int ct_tc_expr_mcall(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if ((*ct_ast_arena_node(self->arena, n)).aux == 5)     {
         int ti = ct_symbols_sym_adt_find_trait(self->sym, (*ct_ast_arena_node(self->arena, n)).text);
@@ -1859,7 +1955,7 @@ static __attribute__((unused)) int ct_tc_expr_mcall(struct semantics_TypeCheck *
     }
     return (-1);
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1016 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1025 */
 static __attribute__((unused)) int ct_tc_expr_call(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     int i;
     i = ct_symbols_sym_fn_find(self->sym, (*ct_ast_arena_node(self->arena, n)).text2);
@@ -1871,7 +1967,7 @@ static __attribute__((unused)) int ct_tc_expr_call(struct semantics_TypeCheck * 
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1027 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1036 */
 static __attribute__((unused)) int ct_tc_expr_member_or_arrow(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     const char * rt = "";
     const char * sname;
@@ -1910,21 +2006,21 @@ static __attribute__((unused)) int ct_tc_expr_member_or_arrow(struct semantics_T
     }
     return (-1);
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1062 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1071 */
 static __attribute__((unused)) int ct_tc_expr_box(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "struct %s_iface%s", (*ct_ast_arena_node(self->arena, n)).text, (((*ct_ast_arena_node(self->arena, n)).aux & 2) ? " *" : "")) >= cap)     {
         return (-1);
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1071 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1080 */
 static __attribute__((unused)) int ct_tc_expr_newobj(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_arena_node(self->arena, n)).text3) >= cap)     {
         return (-1);
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1079 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1088 */
 static __attribute__((unused)) int ct_tc_expr_num(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     const char * sfx = (*ct_ast_arena_node(self->arena, n)).text;
     const char * t = "int";
@@ -1956,7 +2052,7 @@ static __attribute__((unused)) int ct_tc_expr_num(struct semantics_TypeCheck * s
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1096 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1105 */
 static __attribute__((unused)) int ct_tc_expr_fnum(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     size_t ln = strlen((*ct_ast_arena_node(self->arena, n)).text);
     const char * t = "double";
@@ -1973,7 +2069,7 @@ static __attribute__((unused)) int ct_tc_expr_fnum(struct semantics_TypeCheck * 
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1110 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1119 */
 static __attribute__((unused)) int ct_tc_expr_str(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     const char * t;
     if ((*ct_ast_arena_node(self->arena, n)).aux == 1)     {
@@ -1992,14 +2088,14 @@ static __attribute__((unused)) int ct_tc_expr_str(struct semantics_TypeCheck * s
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1126 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1135 */
 static __attribute__((unused)) int ct_tc_expr_cast(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "%s", (*ct_ast_arena_node(self->arena, n)).text) >= cap)     {
         return (-1);
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1136 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1145 */
 static __attribute__((unused)) int ct_tc_expr_sizeof(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     (void)(self);
     (void)(n);
@@ -2008,7 +2104,7 @@ static __attribute__((unused)) int ct_tc_expr_sizeof(struct semantics_TypeCheck 
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1147 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1156 */
 static __attribute__((unused)) int ct_tc_template_carrier(struct semantics_TypeCheck * self, int n) {
     if (((n < 0) || ((*ct_ast_arena_node(self->arena, n)).kind != N_BLOCK)))     {
         return 0;
@@ -2018,7 +2114,7 @@ static __attribute__((unused)) int ct_tc_template_carrier(struct semantics_TypeC
     }
     return (strcmp((*ct_ast_arena_node(self->arena, n)).text4, "_ct_template_print") == 0);
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1155 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1164 */
 static __attribute__((unused)) int ct_tc_format_value(struct semantics_TypeCheck * self, int n) {
     if (((n < 0) || ((*ct_ast_arena_node(self->arena, n)).kind != N_BLOCK)))     {
         return 0;
@@ -2028,7 +2124,7 @@ static __attribute__((unused)) int ct_tc_format_value(struct semantics_TypeCheck
     }
     return (strcmp((*ct_ast_arena_node(self->arena, n)).text4, "_ct_template_format") == 0);
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1164 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1173 */
 static __attribute__((unused)) int ct_tc_expr_into(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if ((*ct_ast_arena_node(self->arena, n)).text[0] == 0)     {
         return (-1);
@@ -2038,7 +2134,7 @@ static __attribute__((unused)) int ct_tc_expr_into(struct semantics_TypeCheck * 
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1174 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1183 */
 static __attribute__((unused)) int ct_ctype_member(struct semantics_TypeCheck * self, int n, char * out, int cap, int is_ptr) {
     const char * rt = "";
     const char * sname;
@@ -2066,7 +2162,7 @@ static __attribute__((unused)) int ct_ctype_member(struct semantics_TypeCheck * 
     }
     return (-1);
 }
-/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1197 */
+/* selfhost/ct-ast/semantics/TypeInfer.h.ct:1206 */
 static __attribute__((unused)) int ct_tc_expr_match(struct semantics_TypeCheck * self, int n, char * out, int cap) {
     if (((*ct_ast_arena_node(self->arena, n)).sflags & 8) == 0)     {
         return (-1);

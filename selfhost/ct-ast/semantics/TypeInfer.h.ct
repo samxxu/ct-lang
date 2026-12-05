@@ -419,6 +419,191 @@ pub int tc_expr_ctype_text(struct TypeCheck *self, int n, const char **out)
     }
 
 
+/* Only an addressable operand may be boxed into a non-pointer interface: a
+   struct-valued call is an rvalue, and `(void *)&mk()` is invalid C. */
+static int tc_mb_addr_ok(int nk)
+{
+    match ((NodeKind){ .tag = nk }) {
+        NodeKind.NK_VAR() => { return 1; }
+        NodeKind.NK_MEMBER() => { return 1; }
+        NodeKind.NK_ARROW() => { return 1; }
+        NodeKind.NK_INDEX() => { return 1; }
+        NodeKind.NK_DEREF() => { return 1; }
+        NodeKind.NK_UNUSED0() => { return 0; }
+        NodeKind.NK_PROG() => { return 0; }
+        NodeKind.NK_PP() => { return 0; }
+        NodeKind.NK_FUNC() => { return 0; }
+        NodeKind.NK_BLOCK() => { return 0; }
+        NodeKind.NK_RET() => { return 0; }
+        NodeKind.NK_EXPR() => { return 0; }
+        NodeKind.NK_CALL() => { return 0; }
+        NodeKind.NK_NUM() => { return 0; }
+        NodeKind.NK_STR() => { return 0; }
+        NodeKind.NK_BIN() => { return 0; }
+        NodeKind.NK_DECL() => { return 0; }
+        NodeKind.NK_ASSIGN() => { return 0; }
+        NodeKind.NK_IF() => { return 0; }
+        NodeKind.NK_WHILE() => { return 0; }
+        NodeKind.NK_FOR() => { return 0; }
+        NodeKind.NK_UNARY() => { return 0; }
+        NodeKind.NK_POST() => { return 0; }
+        NodeKind.NK_PARAM() => { return 0; }
+        NodeKind.NK_STRUCT() => { return 0; }
+        NodeKind.NK_TYPEDEF() => { return 0; }
+        NodeKind.NK_GLOBAL() => { return 0; }
+        NodeKind.NK_FIELD() => { return 0; }
+        NodeKind.NK_ADDR() => { return 0; }
+        NodeKind.NK_METHOD() => { return 0; }
+        NodeKind.NK_MCALL() => { return 0; }
+        NodeKind.NK_RAW() => { return 0; }
+        NodeKind.NK_UNUSED32() => { return 0; }
+        NodeKind.NK_IMPL() => { return 0; }
+        NodeKind.NK_BOX() => { return 0; }
+        NodeKind.NK_CAST() => { return 0; }
+        NodeKind.NK_SIZEOF() => { return 0; }
+        NodeKind.NK_TERN() => { return 0; }
+        NodeKind.NK_BREAK() => { return 0; }
+        NodeKind.NK_CONT() => { return 0; }
+        NodeKind.NK_DECLS() => { return 0; }
+        NodeKind.NK_DELETE() => { return 0; }
+        NodeKind.NK_SWITCH() => { return 0; }
+        NodeKind.NK_CASE() => { return 0; }
+        NodeKind.NK_DOWHILE() => { return 0; }
+        NodeKind.NK_ENUM() => { return 0; }
+        NodeKind.NK_ENUMVAL() => { return 0; }
+        NodeKind.NK_OFFSETOF() => { return 0; }
+        NodeKind.NK_UNION() => { return 0; }
+        NodeKind.NK_LABEL() => { return 0; }
+        NodeKind.NK_GOTO() => { return 0; }
+        NodeKind.NK_COMPOUND() => { return 0; }
+        NodeKind.NK_EMPTY() => { return 0; }
+        NodeKind.NK_VAARG() => { return 0; }
+        NodeKind.NK_FNUM() => { return 0; }
+        NodeKind.NK_SASSERT() => { return 0; }
+        NodeKind.NK_FIELDS() => { return 0; }
+        NodeKind.NK_PRE() => { return 0; }
+        NodeKind.NK_RAW_TEXT() => { return 0; }
+        NodeKind.NK_CLOSURE() => { return 0; }
+        NodeKind.NK_LOOP() => { return 0; }
+        NodeKind.NK_INIT_RANGE() => { return 0; }
+        NodeKind.NK_FOREACH() => { return 0; }
+        NodeKind.NK_INTO() => { return 0; }
+        NodeKind.NK_INTO_SELF() => { return 0; }
+        NodeKind.NK_INIT_BRACE() => { return 0; }
+        NodeKind.NK_INIT_ITEM() => { return 0; }
+        NodeKind.NK_INIT_MBRACE() => { return 0; }
+        NodeKind.NK_UNUSED68() => { return 0; }
+        NodeKind.NK_DEFER() => { return 0; }
+        NodeKind.NK_DEFER_RUN() => { return 0; }
+        NodeKind.NK_TRY() => { return 0; }
+        NodeKind.NK_OPT() => { return 0; }
+        NodeKind.NK_MATSEQ() => { return 0; }
+        NodeKind.NK_SLICE_INDEX() => { return 0; }
+        NodeKind.NK_SLICE_RANGE() => { return 0; }
+        NodeKind.NK_SLICE_GET() => { return 0; }
+        NodeKind.NK_NEWOBJ() => { return 0; }
+        NodeKind.NK_MATCH() => { return 0; }
+        NodeKind.NK_ARM() => { return 0; }
+        NodeKind.NK_BIND() => { return 0; }
+        NodeKind.NK_ADTCTOR() => { return 0; }
+        NodeKind.NK_ADTFIELD() => { return 0; }
+        NodeKind.NK_ADTMEM() => { return 0; }
+    }
+}
+
+/* An interface value array decays to a pointer in an interface context; a
+   plain scalar/struct operand does not. */
+static int tc_mb_iface_array_ok(struct TypeCheck *self, int n)
+{
+    int nk = (*ast::arena_node(self->arena, n)).kind;
+    match ((NodeKind){ .tag = nk }) {
+        NodeKind.NK_VAR() => { return 1; }
+        NodeKind.NK_UNUSED0() => { return 0; }
+        NodeKind.NK_PROG() => { return 0; }
+        NodeKind.NK_PP() => { return 0; }
+        NodeKind.NK_FUNC() => { return 0; }
+        NodeKind.NK_BLOCK() => { return 0; }
+        NodeKind.NK_RET() => { return 0; }
+        NodeKind.NK_EXPR() => { return 0; }
+        NodeKind.NK_CALL() => { return 0; }
+        NodeKind.NK_NUM() => { return 0; }
+        NodeKind.NK_STR() => { return 0; }
+        NodeKind.NK_BIN() => { return 0; }
+        NodeKind.NK_DECL() => { return 0; }
+        NodeKind.NK_ASSIGN() => { return 0; }
+        NodeKind.NK_IF() => { return 0; }
+        NodeKind.NK_WHILE() => { return 0; }
+        NodeKind.NK_FOR() => { return 0; }
+        NodeKind.NK_UNARY() => { return 0; }
+        NodeKind.NK_POST() => { return 0; }
+        NodeKind.NK_PARAM() => { return 0; }
+        NodeKind.NK_STRUCT() => { return 0; }
+        NodeKind.NK_TYPEDEF() => { return 0; }
+        NodeKind.NK_GLOBAL() => { return 0; }
+        NodeKind.NK_FIELD() => { return 0; }
+        NodeKind.NK_MEMBER() => { return 0; }
+        NodeKind.NK_ARROW() => { return 0; }
+        NodeKind.NK_INDEX() => { return 0; }
+        NodeKind.NK_ADDR() => { return 0; }
+        NodeKind.NK_DEREF() => { return 0; }
+        NodeKind.NK_METHOD() => { return 0; }
+        NodeKind.NK_MCALL() => { return 0; }
+        NodeKind.NK_RAW() => { return 0; }
+        NodeKind.NK_UNUSED32() => { return 0; }
+        NodeKind.NK_IMPL() => { return 0; }
+        NodeKind.NK_BOX() => { return 0; }
+        NodeKind.NK_CAST() => { return 0; }
+        NodeKind.NK_SIZEOF() => { return 0; }
+        NodeKind.NK_TERN() => { return 0; }
+        NodeKind.NK_BREAK() => { return 0; }
+        NodeKind.NK_CONT() => { return 0; }
+        NodeKind.NK_DECLS() => { return 0; }
+        NodeKind.NK_DELETE() => { return 0; }
+        NodeKind.NK_SWITCH() => { return 0; }
+        NodeKind.NK_CASE() => { return 0; }
+        NodeKind.NK_DOWHILE() => { return 0; }
+        NodeKind.NK_ENUM() => { return 0; }
+        NodeKind.NK_ENUMVAL() => { return 0; }
+        NodeKind.NK_OFFSETOF() => { return 0; }
+        NodeKind.NK_UNION() => { return 0; }
+        NodeKind.NK_LABEL() => { return 0; }
+        NodeKind.NK_GOTO() => { return 0; }
+        NodeKind.NK_COMPOUND() => { return 0; }
+        NodeKind.NK_EMPTY() => { return 0; }
+        NodeKind.NK_VAARG() => { return 0; }
+        NodeKind.NK_FNUM() => { return 0; }
+        NodeKind.NK_SASSERT() => { return 0; }
+        NodeKind.NK_FIELDS() => { return 0; }
+        NodeKind.NK_PRE() => { return 0; }
+        NodeKind.NK_RAW_TEXT() => { return 0; }
+        NodeKind.NK_CLOSURE() => { return 0; }
+        NodeKind.NK_LOOP() => { return 0; }
+        NodeKind.NK_INIT_RANGE() => { return 0; }
+        NodeKind.NK_FOREACH() => { return 0; }
+        NodeKind.NK_INTO() => { return 0; }
+        NodeKind.NK_INTO_SELF() => { return 0; }
+        NodeKind.NK_INIT_BRACE() => { return 0; }
+        NodeKind.NK_INIT_ITEM() => { return 0; }
+        NodeKind.NK_INIT_MBRACE() => { return 0; }
+        NodeKind.NK_UNUSED68() => { return 0; }
+        NodeKind.NK_DEFER() => { return 0; }
+        NodeKind.NK_DEFER_RUN() => { return 0; }
+        NodeKind.NK_TRY() => { return 0; }
+        NodeKind.NK_OPT() => { return 0; }
+        NodeKind.NK_MATSEQ() => { return 0; }
+        NodeKind.NK_SLICE_INDEX() => { return 0; }
+        NodeKind.NK_SLICE_RANGE() => { return 0; }
+        NodeKind.NK_SLICE_GET() => { return 0; }
+        NodeKind.NK_NEWOBJ() => { return 0; }
+        NodeKind.NK_MATCH() => { return 0; }
+        NodeKind.NK_ARM() => { return 0; }
+        NodeKind.NK_BIND() => { return 0; }
+        NodeKind.NK_ADTCTOR() => { return 0; }
+        NodeKind.NK_ADTFIELD() => { return 0; }
+        NodeKind.NK_ADTMEM() => { return 0; }
+    }
+}
+
 pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
     {
         const char *t;
@@ -570,97 +755,7 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
             if (strcmp(tname, trait) == 0) {
                 if (ip == addr) return n;
                 /* an array of interface values decays to a pointer */
-                if (!ip && addr) {
-                    match ((NodeKind){ .tag = nk }) {
-                        NodeKind.NK_VAR() => {
-                            int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, n)).text2);
-                            if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->is_array) return n;
-                        }
-                        NodeKind.NK_UNUSED0() => { }
-                        NodeKind.NK_PROG() => { }
-                        NodeKind.NK_PP() => { }
-                        NodeKind.NK_FUNC() => { }
-                        NodeKind.NK_BLOCK() => { }
-                        NodeKind.NK_RET() => { }
-                        NodeKind.NK_EXPR() => { }
-                        NodeKind.NK_CALL() => { }
-                        NodeKind.NK_NUM() => { }
-                        NodeKind.NK_STR() => { }
-                        NodeKind.NK_BIN() => { }
-                        NodeKind.NK_DECL() => { }
-                        NodeKind.NK_ASSIGN() => { }
-                        NodeKind.NK_IF() => { }
-                        NodeKind.NK_WHILE() => { }
-                        NodeKind.NK_FOR() => { }
-                        NodeKind.NK_UNARY() => { }
-                        NodeKind.NK_POST() => { }
-                        NodeKind.NK_PARAM() => { }
-                        NodeKind.NK_STRUCT() => { }
-                        NodeKind.NK_TYPEDEF() => { }
-                        NodeKind.NK_GLOBAL() => { }
-                        NodeKind.NK_FIELD() => { }
-                        NodeKind.NK_MEMBER() => { }
-                        NodeKind.NK_ARROW() => { }
-                        NodeKind.NK_INDEX() => { }
-                        NodeKind.NK_ADDR() => { }
-                        NodeKind.NK_DEREF() => { }
-                        NodeKind.NK_METHOD() => { }
-                        NodeKind.NK_MCALL() => { }
-                        NodeKind.NK_RAW() => { }
-                        NodeKind.NK_UNUSED32() => { }
-                        NodeKind.NK_IMPL() => { }
-                        NodeKind.NK_BOX() => { }
-                        NodeKind.NK_CAST() => { }
-                        NodeKind.NK_SIZEOF() => { }
-                        NodeKind.NK_TERN() => { }
-                        NodeKind.NK_BREAK() => { }
-                        NodeKind.NK_CONT() => { }
-                        NodeKind.NK_DECLS() => { }
-                        NodeKind.NK_DELETE() => { }
-                        NodeKind.NK_SWITCH() => { }
-                        NodeKind.NK_CASE() => { }
-                        NodeKind.NK_DOWHILE() => { }
-                        NodeKind.NK_ENUM() => { }
-                        NodeKind.NK_ENUMVAL() => { }
-                        NodeKind.NK_OFFSETOF() => { }
-                        NodeKind.NK_UNION() => { }
-                        NodeKind.NK_LABEL() => { }
-                        NodeKind.NK_GOTO() => { }
-                        NodeKind.NK_COMPOUND() => { }
-                        NodeKind.NK_EMPTY() => { }
-                        NodeKind.NK_VAARG() => { }
-                        NodeKind.NK_FNUM() => { }
-                        NodeKind.NK_SASSERT() => { }
-                        NodeKind.NK_FIELDS() => { }
-                        NodeKind.NK_PRE() => { }
-                        NodeKind.NK_RAW_TEXT() => { }
-                        NodeKind.NK_CLOSURE() => { }
-                        NodeKind.NK_LOOP() => { }
-                        NodeKind.NK_INIT_RANGE() => { }
-                        NodeKind.NK_FOREACH() => { }
-                        NodeKind.NK_INTO() => { }
-                        NodeKind.NK_INTO_SELF() => { }
-                        NodeKind.NK_INIT_BRACE() => { }
-                        NodeKind.NK_INIT_ITEM() => { }
-                        NodeKind.NK_INIT_MBRACE() => { }
-                        NodeKind.NK_UNUSED68() => { }
-                        NodeKind.NK_DEFER() => { }
-                        NodeKind.NK_DEFER_RUN() => { }
-                        NodeKind.NK_TRY() => { }
-                        NodeKind.NK_OPT() => { }
-                        NodeKind.NK_MATSEQ() => { }
-                        NodeKind.NK_SLICE_INDEX() => { }
-                        NodeKind.NK_SLICE_RANGE() => { }
-                        NodeKind.NK_SLICE_GET() => { }
-                        NodeKind.NK_NEWOBJ() => { }
-                        NodeKind.NK_MATCH() => { }
-                        NodeKind.NK_ARM() => { }
-                        NodeKind.NK_BIND() => { }
-                        NodeKind.NK_ADTCTOR() => { }
-                        NodeKind.NK_ADTFIELD() => { }
-                        NodeKind.NK_ADTMEM() => { }
-                    }
-                }
+                if (!ip && addr && tc_mb_iface_array_ok(self, n)) return n;
             }
             return tc_fail(self, "interface type mismatch");
         }
@@ -692,94 +787,8 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
            operand may be boxed; a struct-valued call is an rvalue, and
            `(void *)&mk()` is invalid C. Reject it here instead of emitting C
            the backend cannot compile. */
-        if (!is_ptr) {
-            match ((NodeKind){ .tag = nk }) {
-                NodeKind.NK_VAR() => { }
-                NodeKind.NK_MEMBER() => { }
-                NodeKind.NK_ARROW() => { }
-                NodeKind.NK_INDEX() => { }
-                NodeKind.NK_DEREF() => { }
-                NodeKind.NK_UNUSED0() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_PROG() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_PP() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_FUNC() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_BLOCK() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_RET() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_EXPR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_CALL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_NUM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_STR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_BIN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_DECL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ASSIGN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_IF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_WHILE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_FOR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_UNARY() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_POST() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_PARAM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_STRUCT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_TYPEDEF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_GLOBAL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_FIELD() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ADDR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_METHOD() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_MCALL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_RAW() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_UNUSED32() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_IMPL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_BOX() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_CAST() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_SIZEOF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_TERN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_BREAK() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_CONT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_DECLS() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_DELETE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_SWITCH() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_CASE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_DOWHILE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ENUM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ENUMVAL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_OFFSETOF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_UNION() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_LABEL() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_GOTO() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_COMPOUND() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_EMPTY() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_VAARG() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_FNUM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_SASSERT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_FIELDS() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_PRE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_RAW_TEXT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_CLOSURE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_LOOP() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_INIT_RANGE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_FOREACH() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_INTO() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_INTO_SELF() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_INIT_BRACE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_INIT_ITEM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_INIT_MBRACE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_UNUSED68() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_DEFER() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_DEFER_RUN() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_TRY() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_OPT() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_MATSEQ() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_SLICE_INDEX() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_SLICE_RANGE() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_SLICE_GET() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_NEWOBJ() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_MATCH() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ARM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_BIND() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ADTCTOR() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ADTFIELD() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-                NodeKind.NK_ADTMEM() => { return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first"); }
-            }
-        }
+        if (!is_ptr && !tc_mb_addr_ok(nk))
+            return tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         bnode = tc_new_node(self, N_BOX);
         if (bnode < 0) return -1;
         (*ast::arena_node(self->arena, bnode)).a = n;
