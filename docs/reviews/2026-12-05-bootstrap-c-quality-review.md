@@ -300,9 +300,9 @@ QEMU 最大静态栈帧 8 B（`prog.ct`/`main` 等）；Renode 同样 8 B。两�
 ## 8. 未覆盖 / 限制
 
 - 无硬件真机；QEMU/Renode 只作 `simulator/pre-pilot`，不能证明真实周期/功耗/中断栈；
-- Renode 运行按脚本 skip（known-slow），未强行用 Podman 重跑；
-- 无 `cppcheck`/`clang-tidy`/`scan-build`/`valgrind`/`perf`；静态分析以 `clang --analyze` 为主；
-- fuzz 与 `check-ast` 全量均已跑完；ASan/UBSan 只跑代表样例；
+- Renode：QEMU Cortex-M3 已通过；Podman/Renode Cortex-M4 本轮尝试未完成（容器启动/下载模型较慢），不宣称通过；
+- `cppcheck`、`clang-tidy`、`scan-build` 已补跑；`valgrind`/`perf` 仍不可用；静态分析以 `clang --analyze` 为主；
+- fuzz 与 `check-ast` 全量均已跑完；ASan/UBSan 代表样例通过，Linux 容器 ASan 本轮尝试未完成；
 - 人工深读按风险抽样，不是逐行读 15.5 万行；P0 需要定向输入复现，当前没有；
 - 没有运行 Windows/MSVC/32 位/大端/非 Apple clang 的验证；Linux 容器构建只用于复现 warning，未作为正式产物。
 
