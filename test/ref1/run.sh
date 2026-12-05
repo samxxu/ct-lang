@@ -56,7 +56,7 @@ section_r15() {
     # (+1 = 223). The plan's 108-node decomposition stays the W6/G1 target, so
     # --expect 108 is an E5-7 criterion, not a W2 one.
     run "types.tsv present" test -s selfhost/ct-ast/types.tsv
-    run "types.tsv 224 rows, kinds + module.toml mutual inclusion" \
+    run "types.tsv 284 rows, kinds + module.toml mutual inclusion" \
         python3 tools/module_check.py --types --expect 282
 
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
@@ -260,7 +260,7 @@ section_r22() {
         bad "0 bare (int line, int col) parameter pairs" "$n remain"
     fi
     # The four types are in the pinned inventory and the module declaration.
-    run "types.tsv 224 rows, kinds + module.toml mutual inclusion" \
+    run "types.tsv 284 rows, kinds + module.toml mutual inclusion" \
         python3 tools/module_check.py --types --expect 282
     run "recursive module declarations still green" \
         python3 tools/module_check.py --check --recursive \
@@ -528,6 +528,12 @@ section_r53() {
         python3 test/ref1/check_w5_printer.py
 }
 
+section_r61() {
+    echo "== R6-1 Driver::run: Command + subcommands <=250 =="
+    run "W6 driver split fixture" \
+        python3 test/ref1/check_r6_1.py
+}
+
 section_r43() {
     echo "== R4-3 Diag: the error state is a session (two instances) =="
     # R4-3 (roadmap §3 W4): `Diag` stops being an implicit singleton receiver.
@@ -567,6 +573,7 @@ run_section() {
         R5-1) section_r51 ;;
         R5-2) section_r52 ;;
         R5-3) section_r53 ;;
+        R6-1) section_r61 ;;
         all)
             section_r11
             section_r12
@@ -594,9 +601,10 @@ run_section() {
             section_r51
             section_r52
             section_r53
+            section_r61
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1]\n' "$0" >&2
             exit 2
             ;;
     esac
