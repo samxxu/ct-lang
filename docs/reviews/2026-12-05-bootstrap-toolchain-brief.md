@@ -337,3 +337,41 @@ snprintf '%s' may be truncated
 - `snprintf`：`StmtMatch.h.ct:988` 的 `char lit[64]` 接收最长 159 字节的 `cview`，会截断诊断文本；不是越界，但应放大缓冲或显式截断。
 
 这两条已写入主报告 P2-8/P2-9。
+
+## 11. QEMU `TMPDIR` 根因（2026-12-05 复现）
+
+用户环境里 `test/baremetal-qemu/run.sh` 报 `qemu exited 1`，但手动命令通过。已定位到 **`TMPDIR` 未设置**：
+
+```sh
+env -u TMPDIR CT_C_BOUNDARY=allow bash test/baremetal-qemu/run.sh ./.temp/bootstrap-review/ct-base
+# qemu exited 134:
+# qemu_memfd_alloc() ... failed to allocate shared memory: No such file or directory
+
+TMPDIR=/tmp CT_C_BOUNDARY=allow bash test/baremetal-qemu/run.sh ./.temp/bootstrap-review/ct-base
+# OK baremetal-qemu
+```
+
+macOS QEMU 11.1.3 需要 `TMPDIR` 指向可写临时目录；run.sh 只在 `mktemp` 时用了 `${TMPDIR:-/tmp}`，但没有给 QEMU 进程设置 TMPDIR，所以 QEMU 的 memfd 分配失败。
+
+修复命令：
+
+```sh
+export TMPDIR=/tmp
+CT_C_BOUNDARY=allow bash test/baremetal-qemu/run.sh ./.temp/bootstrap-review/ct-base
+```
+
+长期修复（测试脚本改动，需确认）：
+
+```sh
+# 在 test/baremetal-qemu/run.sh 开头加：
+: "${TMPDIR:=/tmp}"
+export TMPDIR
+```
+
+或运行前：
+
+```sh
+TMPDIR=/tmp CT_C_BOUNDARY=allow bash test/baremetal-qemu/run.sh ...
+```
+
+这不是固件/QEMU machine 问题；`lm3s6965evb` 和 `qemu.elf` 都正常。
