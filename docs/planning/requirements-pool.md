@@ -248,7 +248,7 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-MEM-1` |
 | **现象** | 提案方向的「CFG + 数据流所有权」在仓库里没有承载物：无 CFG、无 IR、无基本块、无独立 pass 框架，判定全部内联在递归下降解析器与符号表里；泄漏诊断走 `check-archive` 的逐字节比对。 |
-| **证据锚点** | 全仓 `cfg / basic block / dominator / dataflow` 只命中一处无关注释 [Expr.h.ct:3044](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3044)；[check-ast.sh:34-38](../../selfhost/check-ast.sh#L34-L38)（泄漏与错误恢复两段与 L2 逐字节比对）；[check-ast.sh:13](../../selfhost/check-ast.sh#L13)（通用等价判据明确「不比诊断」）；[Memory.h.ct:44-60](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L44-L60)（`own_decl` / `own_base` 表）；[language-spec.md:1285](../language-spec.md#434-表达式里的赋值ct-ast)（值位置赋值绕过记账）。 |
+| **证据锚点** | 全仓 `cfg / basic block / dominator / dataflow` 只命中一处无关注释 [Expr.h.ct:3044](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3044)；[check-ast.sh:34-38](../../selfhost/check-ast.sh#L34-L38)（泄漏与错误恢复两段与 L2 逐字节比对）；[check-ast.sh:13](../../selfhost/check-ast.sh#L13)（通用等价判据明确「不比诊断」）；[Memory.h.ct:44-60](../../selfhost/ct-ast/semantics/Memory.h.ct#L44-L60)（`own_decl` / `own_base` 表）；[language-spec.md:1285](../language-spec.md#434-表达式里的赋值ct-ast)（值位置赋值绕过记账）。 |
 | **影响** | 任何新分析要么输出与老实现完全一致的文本，要么改 golden——后者等于推翻「golden 是 oracle」；量级 5,000 行以上（AST→CFG、流敏感状态机、跨过程摘要、夹具与门禁四块）。 |
 | **建议做法** | 不建新框架。先把已判得出的错误接到默认出口（v0-PH-43），再做 `REQ-MEM-2` 的单元内一层摘要；CFG 只作为「触发条件出现后再评估」的储备。 |
 | **当前判定** | **`v1-PH-2` S7 只复评，不承诺实施**；量级 5,000+ 行。 |
@@ -264,7 +264,7 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-MEM-2` |
 | **现象** | `borrow` 只是作用域 / 参数级注解，不是生命周期类型：`store(c)`（实参未标 `borrow`）与 `s->p = c` 不检查；`goto` 跨过声明会静默失效；不区分池对象与栈对象。 |
-| **证据锚点** | [language-spec.md:1497-1498](../language-spec.md#440-borrow-与-handbackphase-5-续仅-ct-ast)（文档自认「不要宣称『有了 borrow 就不会悬垂』」）；[Memory.h.ct:44-60](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L44-L60)；[Stmt.h.ct:284-324](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L284-L324)（`retire_before_return` / jump 出口注入）。 |
+| **证据锚点** | [language-spec.md:1497-1498](../language-spec.md#440-borrow-与-handbackphase-5-续仅-ct-ast)（文档自认「不要宣称『有了 borrow 就不会悬垂』」）；[Memory.h.ct:44-60](../../selfhost/ct-ast/semantics/Memory.h.ct#L44-L60)；[Stmt.h.ct:284-324](../../selfhost/ct-ast/frontend/parse/Stmt.h.ct#L284-L324)（`retire_before_return` / jump 出口注入）。 |
 | **影响** | 栈地址写进全局或字段时 `check` / `--types` 均 rc=0；ASAN 默认配置也看不见（见 `REQ-CI-2`）。 |
 | **最小可行形态** | 单元内、**一层调用**的写入摘要：被调函数若把某个形参写入全局 / 字段 / 容器，则该形参必须标 `borrow`，否则调用点硬错；函数指针与递归走保守放行；不做跨单元、不做完整生命周期。量级 300–600 行 + 夹具。 |
 | **为什么不进 43 / 45** | v0-PH-43 只判 `return err:` 载荷可赋值；v0-PH-45 只做闭包 `return` 跳过与指针基类型 / 层数判据。二者都不引入「写入摘要」这一新判定族，也不需要新符号表；硬塞会把两个小相扩成类型系统相。 |

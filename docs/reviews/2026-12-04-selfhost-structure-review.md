@@ -226,7 +226,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | 19 | `ExprOps` | [ExprCore.h.ct:23](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct#L23) | [Expr.h.ct:2063](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2063) |
 | 18 | `EmitExpr` | [EmitterCore.h.ct:173](../../selfhost/ct-ast/backend/emit/EmitterCore.h.ct#L173) | [EmitExpr.h.ct:336](../../selfhost/ct-ast/backend/emit/EmitExpr.h.ct#L336) |
 | 17 | `ExprStaticType` | [ExprCore.h.ct:76](../../selfhost/ct-ast/frontend/parse/ExprCore.h.ct#L76) | [ExprStaticType.h.ct:465](../../selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct#L465) |
-| 15 | `MemoryOps` | [Memory.h.ct:33](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L33) | [Memory.h.ct:96](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L96) |
+| 15 | `MemoryOps` | [Memory.h.ct:33](../../selfhost/ct-ast/semantics/Memory.h.ct#L33) | [Memory.h.ct:96](../../selfhost/ct-ast/semantics/Memory.h.ct#L96) |
 | 15 | `EmitDecl` | [EmitterCore.h.ct:133](../../selfhost/ct-ast/backend/emit/EmitterCore.h.ct#L133) | [EmitDecl.h.ct:177](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L177) |
 | 13 | `StmtDeferOps` | [StmtCore.h.ct:161](../../selfhost/ct-ast/frontend/parse/StmtCore.h.ct#L161) | [StmtDefer.h.ct:100](../../selfhost/ct-ast/frontend/parse/StmtDefer.h.ct#L100) |
 

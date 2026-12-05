@@ -70,7 +70,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 位置 | [`Memory.h.ct:75`](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L75) `int own_base[256]`；[`ParseSupport.h.ct:596-600`](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L596-L600) |
+| 位置 | [`Memory.h.ct:75`](../../selfhost/ct-ast/semantics/Memory.h.ct#L75) `int own_base[256]`；[`ParseSupport.h.ct:596-600`](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L596-L600) |
 | 触发 | 150 层嵌套 `loop(1){}`（`/tmp/ctsec/w1/nested_loop150.ct`） |
 | 证据 | `AddressSanitizer: global-buffer-overflow ... WRITE of size 4 ... 0 bytes after global 'backend_mem_g_memory'`；UBSAN `index 256/257 out of bounds for int[256]`；复核时已独立重跑复现 |
 | 影响 | `Symbols::push_scope` 已改为动态扩容，`own_base` 仍是固定 256，且 `push_scope` 写入无边界判断。先覆盖同结构体 `leak_*`/`errmsg` 指针，再写出整个 `Memory` 全局，破坏相邻全局数据 |
