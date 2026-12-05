@@ -56,6 +56,7 @@ struct Vec_frontend__sym__Field;
 struct frontend_sym_StructDef;
 struct frontend_sym_StructTable;
 struct Vec_frontend__sym__StructDef;
+struct frontend_sym_Symbols;
 struct frontend_sym_GenericInst;
 struct frontend_sym_StructTmpl;
 struct frontend_sym_StructInst;
@@ -76,7 +77,6 @@ struct frontend_sym_ImportAliasTable;
 struct frontend_sym_AdtTable;
 struct frontend_sym_FnRegistry;
 struct frontend_sym_CNameTable;
-struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
@@ -554,6 +554,7 @@ struct frontend_sym_BareTypeRow {
     int ambiguous;
 };
 struct frontend_sym_Scope {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_VarTable * vtab;
     int nvar;
     struct frontend_sym_ScopeStack * sstack;
@@ -567,25 +568,33 @@ struct frontend_sym_Scope {
     int cur_unit_is_hdr;
     const char * path;
     const char * errmsg;
+    const struct frontend_sym_ScopeCoreOps_vtbl *__frontend_sym_scopecoreops_vptr;
 };
 struct frontend_sym_ParseCtx {
+    struct frontend_sym_Symbols * owner;
     int self_mode;
     const char * ret_type;
     const char * trait_default;
+    const struct frontend_sym_DeclOps_vtbl *__frontend_sym_declops_vptr;
 };
 struct frontend_sym_TypeTable {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_TypeRow * types;
     int ntype;
     int * tindex;
     int tindexcap;
     int typecap;
+    const struct frontend_sym_TypeOps_vtbl *__frontend_sym_typeops_vptr;
 };
 struct frontend_sym_BareTable {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_BareTypeRow * bares;
     int ntb;
     int tbcap;
+    const struct frontend_sym_NameOps_vtbl *__frontend_sym_nameops_vptr;
 };
 struct frontend_sym_AliasTable {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_TypeAlias * taliases;
     int ntalias;
     int taliascap;
@@ -595,13 +604,17 @@ struct frontend_sym_AliasTable {
     int ngtalias;
     int gtaliascap;
     int alias_decl;
+    const struct frontend_sym_TraitOps_vtbl *__frontend_sym_traitops_vptr;
 };
 struct frontend_sym_ImportAliasTable {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_AliasRow * aliases;
     int nalias;
     int aliascap;
+    const struct frontend_sym_MethOps_vtbl *__frontend_sym_methops_vptr;
 };
 struct frontend_sym_AdtTable {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_Trait * traits;
     int ntraits;
     int traitscap;
@@ -614,8 +627,10 @@ struct frontend_sym_AdtTable {
     int methcap;
     int nmeth;
     int builtin_tmpl_hi;
+    const struct frontend_sym_StructOps_vtbl *__frontend_sym_structops_vptr;
 };
 struct frontend_sym_FnRegistry {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_FnTable * ftab;
     int nfunc;
     int atomic_used;
@@ -623,13 +638,16 @@ struct frontend_sym_FnRegistry {
     struct frontend_sym_GenericInst * ginsts;
     int nginsts;
     int ginstcap;
+    const struct frontend_sym_FnOps_vtbl *__frontend_sym_fnops_vptr;
 };
 struct frontend_sym_CNameTable {
+    struct frontend_sym_Symbols * owner;
     struct frontend_sym_CNameRow * cnames;
     int ncname;
     int cnamecap;
     int * cindex;
     int cindexcap;
+    const struct frontend_sym_CNameOps_vtbl *__frontend_sym_cnameops_vptr;
 };
 struct Vec_frontend__sym__FnParam ct_Vec_frontend__sym__FnParam_from(struct frontend_sym_FnParam * items, int n);
 int ct_Vec_frontend__sym__FnParam_len(void *self);

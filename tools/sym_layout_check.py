@@ -274,7 +274,56 @@ FACADE = {"add_type", "ns_decl_name", "ns_decl_text", "resolve_type",
 # name is unique enough to keep the strict any-receiver check.
 AMBIGUOUS = {"fail", "last_error"}
 
-TRAIT_RX = re.compile(r"(?:pub\s+)?trait SymbolOps \{(.*?)\n\}", re.S)
+# R4-1b: the 87 `SymbolOps` methods now live on nine record traits.  Each
+# record hosts one trait of at most ten methods; the entry families below are
+# unchanged, but an entry now routes to `self-><record>.<method>(...)`.
+RECORDS = ["Scope", "ParseCtx", "TypeTable", "BareTable", "AliasTable",
+           "ImportAliasTable", "AdtTable", "FnRegistry", "CNameTable"]
+LINK_OF = {"Scope": "scope", "ParseCtx": "ctx", "TypeTable": "types",
+           "BareTable": "bares", "AliasTable": "aliases",
+           "ImportAliasTable": "imports", "AdtTable": "adt",
+           "FnRegistry": "fns", "CNameTable": "cnames"}
+HOST = {}
+for _rec, _names in {
+    "Scope": "grow ensure_var_capacity ensure_scope_capacity "
+             "ensure_closure_capacity push_scope pop_scope var_at scope_at "
+             "closure_new declare_var",
+    "ParseCtx": "declare_global declare_const is_const_name var_cname "
+                "var_cname_text var_ambiguous find_var var_type var_type_text "
+                "find_qualified_global",
+    "CNameTable": "reserved_name unit_name fail last_error cname_src "
+                  "ensure_cname_capacity cname_index_put cname_reindex "
+                  "cname_claim cname_reset",
+    "FnRegistry": "find_func resolve_func ensure_fn_capacity fn_at fn_ptype "
+                  "fn_pdim fn_pann fn_set_param fn_copy_row "
+                  "ensure_fn_param_capacity",
+    "TypeTable": "find_type tindex_build tindex_put tindex_drop add_type "
+                 "set_type_target type_target_of type_target_text "
+                 "ensure_type_capacity ensure_ginst_capacity",
+    "BareTable": "add_bare_type ensure_bare_capacity resolve_type "
+                 "resolve_type_text ns_decl_name ns_decl_text add_alias "
+                 "ensure_alias_capacity ensure_type_alias_capacity "
+                 "ensure_global_type_alias_capacity",
+    "AdtTable": "find_struct sindex_build sindex_put sindex_drop add_struct "
+                "struct_at struct_field_at ensure_struct_capacity "
+                "ensure_struct_field_capacity add_struct_inst",
+    "AliasTable": "find_trait add_trait ensure_trait_table_capacity "
+                  "ensure_trait_capacity ensure_meth_param_capacity "
+                  "ensure_tmpl_field_capacity trait_inst impl_use_concrete",
+    "ImportAliasTable": "add_meth_ann meth_variadic find_meth_ann "
+                        "ensure_meth_ann_capacity "
+                        "ensure_meth_ann_param_capacity method_trait "
+                        "method_trait_text method_trait_amb "
+                        "method_trait_amb_text",
+}.items():
+    for _name in _names.split():
+        HOST[_name] = _rec
+RECORD_TRAIT = {"Scope": "ScopeCoreOps", "ParseCtx": "DeclOps",
+                "CNameTable": "CNameOps", "FnRegistry": "FnOps",
+                "TypeTable": "TypeOps", "BareTable": "NameOps",
+                "AdtTable": "StructOps", "AliasTable": "TraitOps",
+                "ImportAliasTable": "MethOps"}
+METHOD_CAP = 10
 CALL_RX = r"\b([A-Za-z_][A-Za-z0-9_]*)\s*->\s*%s\s*\("
 
 
@@ -320,8 +369,8 @@ def body_of(rec):
 
 
 def expected_body(rec):
-    _method, _entry, ret, _params, args = rec
-    call = "self->%s(%s)" % (rec[0], args)
+    method, _entry, ret, _params, args = rec
+    call = "self->%s.%s(%s)" % (LINK_OF[HOST[method]], method, args)
     return ("return %s;" % call) if ret != "void" else ("%s;" % call)
 
 
@@ -523,11 +572,28 @@ def check(root):
     sym_path = os.path.join(root, SYMBOLS)
     if not os.path.isfile(sym_path):
         return ["Symbols unit is missing: %s" % SYMBOLS]
-    text = read(sym_path)
-    m = TRAIT_RX.search(inv.blank(text))
-    if not m:
-        return ["SymbolOps trait declaration is missing from %s" % SYMBOLS]
-    declared = set(method_names(m.group(1)))
+    declared = set()
+    unit_funcs = inv.parse_unit(root, SYMBOLS)["functions"]
+    n_symbols = 0
+    for f in unit_funcs:
+        if f["kind"] != "method":
+            continue
+        if f["owner"] in RECORDS:
+            declared.add(f["name"])
+        elif f["owner"] == "Symbols":
+            n_symbols += 1
+            if f["name"] in HOST:
+                errs.append("Symbols still implements the record method `%s`"
+                            % f["name"])
+    if n_symbols > METHOD_CAP:
+        errs.append("Symbols has %d methods (cap %d)"
+                    % (n_symbols, METHOD_CAP))
+    for record in RECORDS:
+        n = sum(1 for f in unit_funcs
+                if f["kind"] == "method" and f["owner"] == record)
+        if n > METHOD_CAP:
+            errs.append("%s has %d methods (cap %d)"
+                        % (record, n, METHOD_CAP))
     mapped = set()
     for group, records in GROUPS.items():
         for rec in records:
@@ -535,10 +601,6 @@ def check(root):
             if not rec[1].startswith("sym_%s_" % group):
                 errs.append("%s: entry %s does not start with sym_%s_"
                             % (group, rec[1], group))
-    if set(ENABLED) == set(GROUPS) and re.search(
-            r"\bpub\s+trait\s+SymbolOps\b", inv.blank(text)):
-        errs.append("SymbolOps must be unit-internal once all four groups are "
-                    "narrowed: drop `pub` from the trait")
     if declared != mapped:
         extra = sorted(declared - mapped)
         missing = sorted(mapped - declared)
@@ -611,11 +673,12 @@ def selftest():
     def drop_entry(root):
         edit(os.path.join(root, SYMBOLS),
              "int sym_type_find(struct Symbols *self, const char *name)\n{\n"
-             "    return self->find_type(name);\n}\n", "")
+             "    return self->types.find_type(name);\n}\n", "")
 
     def wrong_route(root):
         edit(os.path.join(root, SYMBOLS),
-             "return self->find_type(name);", "return self->find_trait(name);")
+             "return self->types.find_type(name);",
+             "return self->adt.find_trait(name);")
 
     def duplicate_entry(root):
         path = os.path.join(root, SYMBOLS)
@@ -641,12 +704,12 @@ def selftest():
 
     def s10_fn_inline_lookup(root):
         edit(os.path.join(root, SYMBOLS),
-             "    p = sym_fn_param_row(self, fi, k);",
+             "    p = sym_fn_param_row(self->owner, fi, k);",
              "    p = self->fn_at(fi);")
 
     def s10_inline_realloc(root):
         edit(os.path.join(root, SYMBOLS),
-             "        if (sym_rows_ensure((void **)&self->types.types,",
+             "        if (sym_rows_ensure((void **)&self->owner->types.types,",
              "        realloc(0, 1);\n        if (sym_rows_ensure((void **)&self->types.types,")
 
     def s10_no_helper(root):
@@ -655,7 +718,7 @@ def selftest():
 
     def s10_no_route(root):
         edit(os.path.join(root, SYMBOLS),
-             "if (sym_rows_ensure((void **)&self->bares.bares, &self->bares.tbcap, need,",
+             "if (sym_rows_ensure((void **)&self->owner->bares.bares, &self->owner->bares.tbcap, need,",
              "if (realloc(self->bares.bares, (size_t)need),")
 
     def external_entry(root):
@@ -667,7 +730,7 @@ def selftest():
     def scope_drop_entry(root):
         edit(os.path.join(root, SYMBOLS),
              "struct Var *sym_scope_var_at(struct Symbols *self, int i)\n"
-             "{\n    return self->var_at(i);\n}\n", "")
+             "{\n    return self->scope.var_at(i);\n}\n", "")
 
     def s10_scope_helper_gone(root):
         edit(os.path.join(root, SYMBOLS),
@@ -676,13 +739,13 @@ def selftest():
 
     def s10_scope_inline_lookup(root):
         edit(os.path.join(root, SYMBOLS),
-             "    v = sym_scope_var_row(self, name);",
+             "    v = sym_scope_var_row(self->owner, name);",
              "    v = self->var_at(self->find_var(name));")
 
     def adt_drop_entry(root):
         edit(os.path.join(root, SYMBOLS),
              "int sym_adt_find_struct(struct Symbols *self, const char *name)\n"
-             "{\n    return self->find_struct(name);\n}\n", "")
+             "{\n    return self->adt.find_struct(name);\n}\n", "")
 
     def adt_stray_direct(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
@@ -697,12 +760,15 @@ def selftest():
 
     def s10_adt_inline_normalise(root):
         edit(os.path.join(root, SYMBOLS),
-             "    key = sym_adt_recv_key(self, stype);",
+             "    key = sym_adt_recv_key(self->owner, stype);",
              '    key = stype; if (strncmp(base, "struct ", 7) == 0) base += 7;')
 
-    def trait_public(root):
-        edit(os.path.join(root, SYMBOLS),
-             "trait SymbolOps {", "pub trait SymbolOps {")
+    def symbols_keeps_method(root):
+        path = os.path.join(root, SYMBOLS)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\nimpl CNameOps for Symbols {\n"
+                     "    int cname_reset(void)\n"
+                     "    {\n        return 0;\n    }\n}\n")
 
     def scope_stray_direct(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
@@ -726,7 +792,7 @@ def selftest():
         ("S10 grower bypassed", s10_no_route),
         ("S10 fn row helper missing", s10_fn_helper_gone),
         ("S10 fn row lookup inline", s10_fn_inline_lookup),
-        ("SymbolOps trait public after narrowing", trait_public),
+        ("record method still implemented by Symbols", symbols_keeps_method),
         ("S10 scope row helper missing", s10_scope_helper_gone),
         ("S10 scope row lookup inline", s10_scope_inline_lookup),
         ("S10 adt receiver helper missing", s10_adt_helper_gone),
