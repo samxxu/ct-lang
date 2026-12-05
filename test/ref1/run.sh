@@ -362,6 +362,10 @@ sys.exit(1 if bad else 0)
     else
         bad "parse_decl_node <=400 and pdn_* helpers <=400" "$r32_out"
     fi
+    echo "-- W3 >400 functions --"
+    # One line per function split (each `test` commit adds the next one).
+    run "parse_expr_stmt_node <=400 (pes_* helpers)" \
+        python3 test/ref1/check_fn_cap.py parse_expr_stmt_node pes_
 }
 
 section_r31() {
