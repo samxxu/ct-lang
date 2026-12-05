@@ -2062,8 +2062,7 @@ static int pp_qual_trait_ns(struct Expr *self, int n, const char *qv,
 static int pp_qual_elided(struct Expr *self, int n, const char *qc,
                           const char *qv, int id_line, int id_col);
 static int pp_qual_recv(struct Expr *self, int n, const char *qc,
-                        const char *qv, const char *nbuf,
-                        int id_line, int id_col);
+                        const char *nbuf, int id_line, int id_col);
 static int pp_call_template_guard(struct Expr *self, int n);
 static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id_col);
 static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col);
@@ -4566,8 +4565,7 @@ static int pp_qual_elided(struct Expr *self, int n, const char *qc,
    receiver, so the node is the same static-recipe call as a
    type-host method (`aux == 6`), with the forced trait in `text3`. */
 static int pp_qual_recv(struct Expr *self, int n, const char *qc,
-                        const char *qv, const char *nbuf,
-                        int id_line, int id_col)
+                        const char *nbuf, int id_line, int id_col)
 {
     int args;
 
@@ -4693,7 +4691,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
     (*ast::arena_node(self->arena, n)).text2 = nbuf;
     if (qf == 3) return pp_qual_trait_ns(self, n, qv, id_line, id_col);
     if (qf == 4) return pp_qual_elided(self, n, qc, qv, id_line, id_col);
-    if (qf == 5) return pp_qual_recv(self, n, qc, qv, nbuf, id_line, id_col);
+    if (qf == 5) return pp_qual_recv(self, n, qc, nbuf, id_line, id_col);
     if (qf == 2) {
         tag = source::ct_internf("%s|%s", tsrc, qv);
         if (!tag) return ps_fail(self->sup, "out of memory");
