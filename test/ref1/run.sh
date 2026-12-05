@@ -325,6 +325,12 @@ section_r32() {
         python3 test/ref1/check_parser_split.py
     run "Parser <=20 fields" \
         python3 tools/module_check.py --limits --fields 20 --type Parser
+    # The method side: ParseDeclOps (8) + the two drop-body walkers leave
+    # Parser for ct_ParseDecl; ParseOps drops to 24 protos.
+    run "Parser method fixture (ParseDeclOps host)" \
+        python3 test/ref1/check_parser_methods.py
+    run "Parser <=25 methods" \
+        python3 tools/module_check.py --limits --methods 25 --type Parser
     echo "-- parse_decl_node --"
     # W3 caps the function at 400 lines (roadmap §3 R3-2). The assertion also
     # requires the extraction helpers to exist -- a "split" that leaves one
