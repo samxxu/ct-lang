@@ -752,10 +752,12 @@ struct ct_StmtMatch *stmt_match_host(void)
 /* R3-2: the `{ field: pat, .. }` struct pattern branch of pat_parse_atom.
    The caller has already resolved the subject type and read the struct name. */
 static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const char *path,
-                              int kind, int si, const char *bname, int line, int col)
+                              int kind, int si, const char *bname, struct Pos srcpos)
 {
     char msgbuf[3 * MAX_TEXT];
     int id, first, last;
+    int line = srcpos.line;
+    int col = srcpos.col;
 
             struct StructDef *sd;
             int seen_n, rest, any_refutable;
@@ -1397,7 +1399,8 @@ impl StmtMatch for ct_StmtMatch {
             return id;
         }
         if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "{")) {
-            return ppa_struct_pattern(self, type, path, kind, si, bname, line, col);
+            return ppa_struct_pattern(self, type, path, kind, si, bname,
+                                      runtime::text::pos_new(line, col));
         }
         /* a binder */
         if (kind == PAT_K_ADT || kind == PAT_K_STRUCT) {
