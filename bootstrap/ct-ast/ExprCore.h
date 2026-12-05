@@ -490,6 +490,7 @@ struct frontend_parse_ct_ExprInstantiate {
     int in_generic;
     char * * in_generic_tparam;
     int in_generic_ntparam;
+    const struct frontend_parse_ExprInstantiate_vtbl *__frontend_parse_exprinstantiate_vptr;
 };
 struct frontend_parse_ct_ExprCallCheck {
     struct frontend_parse_Expr * e;
@@ -584,7 +585,6 @@ struct frontend_parse_Expr {
     const struct frontend_parse_ExprRecvMut_vtbl *__frontend_parse_exprrecvmut_vptr;
     const struct frontend_parse_ExprCallCheck_vtbl *__frontend_parse_exprcallcheck_vptr;
     const struct frontend_parse_ExprClosure_vtbl *__frontend_parse_exprclosure_vptr;
-    const struct frontend_parse_ExprInstantiate_vtbl *__frontend_parse_exprinstantiate_vptr;
 };
 
 #endif

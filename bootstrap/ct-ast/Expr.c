@@ -455,8 +455,7 @@ static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_ex
         .__frontend_parse_expradt_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable,
         .__frontend_parse_exprrecvmut_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable,
         .__frontend_parse_exprcallcheck_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable,
-        .__frontend_parse_exprclosure_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable,
-        .__frontend_parse_exprinstantiate_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable };
+        .__frontend_parse_exprclosure_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable };
 /* selfhost/ct-ast/frontend/parse/Expr.h.ct:2064 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self, int tn) {
     struct frontend_parse_Expr *_self = self;
@@ -3562,7 +3561,7 @@ static __attribute__((unused)) int ct_bind_outconv_rewrite(struct frontend_parse
             for (pi = a; ((pi > 0) && (np < 16)); pi = (*ct_runtime_arena_arena_node(self->arena, pi)).next)             {
                 const char * ftr = (*ct_runtime_arena_arena_node(self->arena, pi)).text;
                 if (((ibase && ftr) && ftr[0]))                 {
-                    const char * sub = self->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(self, ibase, ftr);
+                    const char * sub = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(self->slices.instantiate, ibase, ftr);
                     if ((sub && sub[0]))                     {
                         ftr = sub;
                     }
@@ -3837,7 +3836,7 @@ static __attribute__((unused)) int ct_strview_rewrite(struct frontend_parse_Expr
                 const char * at = "";
                 int mi;
                 if (((ct_strview_place(self, cur) && (self->sup->__frontend_parse_supportops_vptr->expr_type_text(self->sup, cur, (&at)) == 0)) && ct_strview_type_is(at, "String")))                 {
-                    mi = self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self, "struct String", "as_str");
+                    mi = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self->slices.instantiate, "struct String", "as_str");
                     if ((((mi >= 0) && ((*ct_runtime_arena_arena_node(self->arena, mi)).a <= 0)) && ct_strview_type_is((*ct_runtime_arena_arena_node(self->arena, mi)).text, "Str")))                     {
                         int mn = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
                         const char * sh;
@@ -4481,7 +4480,7 @@ static __attribute__((unused)) int ct_pp_dollar(struct frontend_parse_Expr * sel
 /* selfhost/ct-ast/frontend/parse/Expr.h.ct:4152 */
 static __attribute__((unused)) int ct_pp_tmpl_static(struct frontend_parse_Expr * self, int id_line, int id_col) {
     int args;
-    if ((((ct_frontend_sym_ct_tmpl_find(ct_frontend_lex_lex_tok_cstr(self->lex), self->cur_unit) >= 0) || (ct_frontend_lex_lex_tok_is(self->lex, "box") && (ct_frontend_sym_ct_tmpl_find("Box", self->cur_unit) >= 0))) && self->__frontend_parse_exprinstantiate_vptr->static_call_ahead(self)))     {
+    if ((((ct_frontend_sym_ct_tmpl_find(ct_frontend_lex_lex_tok_cstr(self->lex), self->cur_unit) >= 0) || (ct_frontend_lex_lex_tok_is(self->lex, "box") && (ct_frontend_sym_ct_tmpl_find("Box", self->cur_unit) >= 0))) && self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->static_call_ahead(self->slices.instantiate)))     {
         const char * ibase;
         const char * sm;
         int mn;
@@ -4508,7 +4507,7 @@ static __attribute__((unused)) int ct_pp_tmpl_static(struct frontend_parse_Expr 
             return (-1);
         }
         {
-            int smi = self->__frontend_parse_exprinstantiate_vptr->inst_static_method(self, ibase, sm);
+            int smi = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_static_method(self->slices.instantiate, ibase, sm);
             if (smi == (-2))             {
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(id_line, id_col), "static method is private to its unit", self->sup->mem->path);
             }
@@ -4647,7 +4646,7 @@ static __attribute__((unused)) int ct_pp_struct_static(struct frontend_parse_Exp
                             return (-1);
                         }
                         {
-                            int smi2 = self->__frontend_parse_exprinstantiate_vptr->inst_static_method(self, sibase, sm2);
+                            int smi2 = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_static_method(self->slices.instantiate, sibase, sm2);
                             int swant = 0;
                             int sgot;
                             int sp2;
@@ -5767,7 +5766,7 @@ static __attribute__((unused)) int ct_pp_ident(struct frontend_parse_Expr * self
     (void)(self);
     id_line = ct_frontend_lex_lex_tokline(self->lex);
     id_col = ((ct_frontend_lex_lex_tokstart(self->lex) - ct_frontend_lex_lex_lstart(self->lex)) + 1);
-    if ((((ct_frontend_sym_ct_tmpl_find(ct_frontend_lex_lex_tok_cstr(self->lex), self->cur_unit) >= 0) || (ct_frontend_lex_lex_tok_is(self->lex, "box") && (ct_frontend_sym_ct_tmpl_find("Box", self->cur_unit) >= 0))) && self->__frontend_parse_exprinstantiate_vptr->static_call_ahead(self)))     {
+    if ((((ct_frontend_sym_ct_tmpl_find(ct_frontend_lex_lex_tok_cstr(self->lex), self->cur_unit) >= 0) || (ct_frontend_lex_lex_tok_is(self->lex, "box") && (ct_frontend_sym_ct_tmpl_find("Box", self->cur_unit) >= 0))) && self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->static_call_ahead(self->slices.instantiate)))     {
         return ct_pp_tmpl_static(self, id_line, id_col);
     }
     {
@@ -5821,7 +5820,7 @@ static __attribute__((unused)) int ct_pp_ident(struct frontend_parse_Expr * self
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "expected '>' after the generic type argument");
             }
             self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
-            gi = self->__frontend_parse_exprinstantiate_vptr->generic_instance(self, gfi, targ, ct_runtime_text_pos_new(id_line, id_col));
+            gi = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->generic_instance(self->slices.instantiate, gfi, targ, ct_runtime_text_pos_new(id_line, id_col));
             if (gi < 0)             {
                 return (-1);
             }
@@ -6481,7 +6480,7 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
             return (-1);
         }
         r2str = 1;
-        if (self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self, "struct Str", fname) < 0)         {
+        if (self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self->slices.instantiate, "struct Str", fname) < 0)         {
             ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, (((*ct_runtime_arena_arena_node(self->arena, n)).attr > 0) ? (*ct_runtime_arena_arena_node(self->arena, n)).attr : mcol)), ct_tool_sh_ct_scratch_fmt("no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first", fname), self->sup->mem->path);
             return (-1);
         }
@@ -6531,7 +6530,7 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
                 }
             }
             else             {
-                if ((inm = self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self, ibase, fname)) == (-2))                 {
+                if ((inm = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self->slices.instantiate, ibase, fname)) == (-2))                 {
                     return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, mcol), "method is private to its unit", self->sup->mem->path);
                 }
                 else                 {
@@ -6812,7 +6811,7 @@ static __attribute__((unused)) int ct_pf_call_inherent(struct frontend_parse_Exp
             const char * fty;
             const char * ftr;
             int fip = 0;
-            fty = self->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(self, ibase, (*ct_runtime_arena_arena_node(self->arena, pi)).text);
+            fty = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(self->slices.instantiate, ibase, (*ct_runtime_arena_arena_node(self->arena, pi)).text);
             if (fty)             {
                 if (((((strcmp(fname, "push") == 0) || (strcmp(fname, "set") == 0)) || (strcmp(fname, "put") == 0)) && (self->sup->__frontend_parse_supportops_vptr->str_store_warn(self->sup, ai, fty, ct_runtime_text_pos_new((((self->slices.call_check->arg_base + aidx) < self->slices.call_check->argcap) ? self->slices.call_check->arg_line[(self->slices.call_check->arg_base + aidx)] : mline), (((self->slices.call_check->arg_base + aidx) < self->slices.call_check->argcap) ? self->slices.call_check->arg_col[(self->slices.call_check->arg_base + aidx)] : mcol))) != 0)))                 {
                     return (-1);

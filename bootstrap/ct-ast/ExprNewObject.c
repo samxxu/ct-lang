@@ -494,7 +494,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *se
         char * cc[1];
         aa[0] = (char *)(tbuf);
         cc[0] = (char *)(tbuf);
-        if (_self->__frontend_parse_exprinstantiate_vptr->inst_make(_self, "Box", 1, aa, cc, (&enc), 0, ct_runtime_text_pos_new(nline, ncol)) != 0)         {
+        if (_self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_make(_self->slices.instantiate, "Box", 1, aa, cc, (&enc), 0, ct_runtime_text_pos_new(nline, ncol)) != 0)         {
             free(fixed);
             return (-1);
         }

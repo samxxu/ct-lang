@@ -1515,7 +1515,7 @@ const char * ct_frontend_parse_ctype_mcall(struct frontend_parse_Expr * self, in
     (void)(array_depth);
     (void)(depth);
     if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 10)))     {
-        i = self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self, (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
+        i = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self->slices.instantiate, (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
     }
     else     {
         i = (-1);
@@ -1531,7 +1531,7 @@ const char * ct_frontend_parse_ctype_mcall(struct frontend_parse_Expr * self, in
                 return (const char *)(0);
             }
         }
-        rs = self->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(self, ib, (*ct_runtime_arena_arena_node(self->arena, i)).text);
+        rs = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(self->slices.instantiate, ib, (*ct_runtime_arena_arena_node(self->arena, i)).text);
         if (rs)         {
             return rs;
         }

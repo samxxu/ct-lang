@@ -248,7 +248,7 @@ impl ExprNew for Expr {
             char *cc[1];
             aa[0] = (char *)tbuf;
             cc[0] = (char *)tbuf;
-            if (self->inst_make("Box", 1, aa, cc, &enc, 0,
+            if (self->slices.instantiate->inst_make("Box", 1, aa, cc, &enc, 0,
                                 runtime::text::pos_new(nline, ncol)) != 0) {
                 free(fixed);
                 return -1;

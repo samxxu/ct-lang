@@ -422,7 +422,7 @@ int ct_frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr * self,
     if ((!ibase))     {
         return (-1);
     }
-    m = self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self, ibase, method);
+    m = self->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self->slices.instantiate, ibase, method);
     if (m == (-2))     {
         return (-2);
     }

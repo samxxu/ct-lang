@@ -342,7 +342,7 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
        (`text` is the declared return type); a trait method reads the
        signature. */
     if ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10)
-        i = self->inst_inherent_method((*runtime::arena::arena_node(self->arena, n)).text,
+        i = self->slices.instantiate->inst_inherent_method((*runtime::arena::arena_node(self->arena, n)).text,
                                        (*runtime::arena::arena_node(self->arena, n)).text2);
     else
         i = -1;
@@ -357,7 +357,7 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
             ib = runtime::text::ct_internf("struct %s", ib);
             if (!ib) return (const char *)0;
         }
-        rs = self->inst_subst_type_text(ib, (*runtime::arena::arena_node(self->arena, i)).text);
+        rs = self->slices.instantiate->inst_subst_type_text(ib, (*runtime::arena::arena_node(self->arena, i)).text);
         if (rs) return rs;
         return self->slices.static_type->ctype_expand_text((*runtime::arena::arena_node(self->arena, i)).text, 0);
     }

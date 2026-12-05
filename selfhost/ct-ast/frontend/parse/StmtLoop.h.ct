@@ -507,7 +507,7 @@ impl StmtLoop for Stmt {
                     /* The item type is the matching `MapEntry` instance; its
                        layout is registered here so the C spelling exists even
                        when the user never wrote `MapEntry<...>` themselves. */
-                    if (self->ex->inst_make("MapEntry", 2,
+                    if (self->ex->slices.instantiate->inst_make("MapEntry", 2,
                                             ins[inst].carg, ins[inst].ctype,
                                             &enc, 0, runtime::text::pos_new(0, 0)) != 0)
                         return -1;

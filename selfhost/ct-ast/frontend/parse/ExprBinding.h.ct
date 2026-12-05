@@ -182,7 +182,7 @@ pub int bind_conv_inherent_text(struct Expr *self, const char *stype, const char
     if (ret) *ret = "";
     ibase = bind_conv_ibase_text(self, stype, is_ptr);
     if (!ibase) return -1;
-    m = self->inst_inherent_method(ibase, method);
+    m = self->slices.instantiate->inst_inherent_method(ibase, method);
     if (m == -2) return -2;
     if (m < 0) return -1;
     np = 0;

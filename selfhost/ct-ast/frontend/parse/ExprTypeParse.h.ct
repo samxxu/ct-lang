@@ -1267,7 +1267,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
                   nargs, carg);
         if (!enc) return self->e->sup->fail("out of memory");
-        if (self->e->inst_make(tname, nargs, carg, ctype,
+        if (self->e->slices.instantiate->inst_make(tname, nargs, carg, ctype,
                             &enc, 0, runtime::text::pos_new(pline, pcol)) != 0)
             return -1;
         self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", enc);

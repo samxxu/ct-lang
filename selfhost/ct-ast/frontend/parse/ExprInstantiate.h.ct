@@ -139,7 +139,19 @@ pub int expr_generic_param(struct Expr *self, const char *name)
     return 0;
 }
 
-impl ExprInstantiate for Expr {
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprInstantiate g_expr_instantiate;
+
+pub struct ct_ExprInstantiate *expr_instantiate_host(void);
+struct ct_ExprInstantiate *expr_instantiate_host(void)
+{
+    return &g_expr_instantiate;
+}
+
+impl ExprInstantiate for ct_ExprInstantiate {
     int generic_instance(int gfi, const char *targ, struct Pos srcpos)
     {
         const char *cname;
@@ -148,19 +160,19 @@ impl ExprInstantiate for Expr {
         int i, k, ni, fi, suffix, taken, seq;
 
         seq = 1;
-        for (i = 0; i < self->sym->nginsts; i++) {
-            if (self->sym->ginsts[i].owner != self->cur_unit) continue;
-            if (self->sym->ginsts[i].func == gfi
-                && strcmp(self->sym->ginsts[i].targ, targ) == 0)
+        for (i = 0; i < self->e->sym->nginsts; i++) {
+            if (self->e->sym->ginsts[i].owner != self->e->cur_unit) continue;
+            if (self->e->sym->ginsts[i].func == gfi
+                && strcmp(self->e->sym->ginsts[i].targ, targ) == 0)
                 return i;
             seq++;
         }
-        if (frontend::sym::sym_fn_ensure_inst_capacity(self->sym, self->sym->nginsts + 1) != 0) return -1;
-        if (frontend::sym::sym_fn_ensure_capacity(self->sym, self->sym->nfunc + 1) != 0)
-            return self->sup->fail(tool::sh::ct_scratch_fmt(
+        if (frontend::sym::sym_fn_ensure_inst_capacity(self->e->sym, self->e->sym->nginsts + 1) != 0) return -1;
+        if (frontend::sym::sym_fn_ensure_capacity(self->e->sym, self->e->sym->nfunc + 1) != 0)
+            return self->e->sup->fail(tool::sh::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
-        tmpl = frontend::sym::sym_fn_at(self->sym, gfi);
-        if (!tmpl) return self->sup->fail("function table out of range");
+        tmpl = frontend::sym::sym_fn_at(self->e->sym, gfi);
+        if (!tmpl) return self->e->sup->fail("function table out of range");
         /* `<name>__ct<N>`; a user function may already hold the spelling, so a
            numeric suffix is retried a bounded number of times (R6). Another
            unit's static instance is not a collision in this unit's C file. */
@@ -170,57 +182,57 @@ impl ExprInstantiate for Expr {
                 cname = runtime::text::ct_internf("%s__ct%d", tmpl->cname, seq);
             else
                 cname = runtime::text::ct_internf("%s__ct%d_%d", tmpl->cname, seq, suffix);
-            if (!cname) return self->sup->fail("out of memory");
-            fi = frontend::sym::sym_fn_find(self->sym, cname);
+            if (!cname) return self->e->sup->fail("out of memory");
+            fi = frontend::sym::sym_fn_find(self->e->sym, cname);
             taken = (fi >= 0);
-            for (i = 0; taken && i < self->sym->nginsts; i++)
-                if (self->sym->ginsts[i].row == fi
-                    && self->sym->ginsts[i].owner != self->cur_unit)
+            for (i = 0; taken && i < self->e->sym->nginsts; i++)
+                if (self->e->sym->ginsts[i].row == fi
+                    && self->e->sym->ginsts[i].owner != self->e->cur_unit)
                     taken = 0;
         }
-        if (taken) return self->sup->fail("cannot name a generic instance uniquely");
-        ni = self->sym->nfunc;
-        self->sym->nfunc++;
+        if (taken) return self->e->sup->fail("cannot name a generic instance uniquely");
+        ni = self->e->sym->nfunc;
+        self->e->sym->nfunc++;
         /* S8b R5: the row clone copies the scalars and deep-copies the
            parameter rows into the instance's own block, so the substitution
            below cannot write into the template's rows. `tmpl` stays valid:
            growing a row's parameter block never moves the function table. */
-        if (frontend::sym::sym_fn_copy_row(self->sym, ni, gfi) != 0) return -1;
-        inst = frontend::sym::sym_fn_at(self->sym, ni);
-        if (!inst) return self->sup->fail("function table out of range");
+        if (frontend::sym::sym_fn_copy_row(self->e->sym, ni, gfi) != 0) return -1;
+        inst = frontend::sym::sym_fn_at(self->e->sym, ni);
+        if (!inst) return self->e->sup->fail("function table out of range");
         inst->cname = cname;
         inst->name = inst->cname;
         inst->is_static = 1;
         inst->is_pub = 0;
         inst->ntparams = 0;
         inst->tparam = runtime::text::ct_intern("");
-        if (!inst->tparam) return self->sup->fail("out of memory");
+        if (!inst->tparam) return self->e->sup->fail("out of memory");
         /* S1a-0 C2p-6: the return type is substituted with the pool-text form.
            The old fixed 160-byte copy failed for a 2000-byte argument and the
            row kept the template's `T`, which then leaked into the emitted
            prototype as an unknown type. */
         itxt = frontend::sym::ct_generic_subst_text(tmpl->ret, tmpl->tparam, targ);
-        if (!itxt) return self->sup->fail("out of memory");
+        if (!itxt) return self->e->sup->fail("out of memory");
         inst->ret = itxt;
         for (k = 0; k < tmpl->nparams; k++) {
             const char *sub = frontend::sym::ct_generic_subst_text(
-                                  frontend::sym::sym_fn_ptype(self->sym, gfi, k), tmpl->tparam, targ);
-            if (!sub) return self->sup->fail("out of memory");
-            if (frontend::sym::sym_fn_set_param(self->sym, ni, k, sub, frontend::sym::sym_fn_pdim(self->sym, gfi, k),
-                                        frontend::sym::sym_fn_pann(self->sym, gfi, k)) != 0)
-                return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
+                                  frontend::sym::sym_fn_ptype(self->e->sym, gfi, k), tmpl->tparam, targ);
+            if (!sub) return self->e->sup->fail("out of memory");
+            if (frontend::sym::sym_fn_set_param(self->e->sym, ni, k, sub, frontend::sym::sym_fn_pdim(self->e->sym, gfi, k),
+                                        frontend::sym::sym_fn_pann(self->e->sym, gfi, k)) != 0)
+                return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
         }
         inst->nparams = tmpl->nparams;
-        i = self->sym->nginsts;
-        self->sym->ginsts[i].func = gfi;
-        self->sym->ginsts[i].row = ni;
-        self->sym->ginsts[i].owner = self->cur_unit;
-        self->sym->ginsts[i].targ = runtime::text::ct_intern(targ);
-        if (!self->sym->ginsts[i].targ) return self->sup->fail("out of memory");
-        self->sym->ginsts[i].cname = inst->cname;
-        self->sym->ginsts[i].line = srcpos.line;
-        self->sym->ginsts[i].col = srcpos.col;
-        self->sym->nginsts++;
+        i = self->e->sym->nginsts;
+        self->e->sym->ginsts[i].func = gfi;
+        self->e->sym->ginsts[i].row = ni;
+        self->e->sym->ginsts[i].owner = self->e->cur_unit;
+        self->e->sym->ginsts[i].targ = runtime::text::ct_intern(targ);
+        if (!self->e->sym->ginsts[i].targ) return self->e->sup->fail("out of memory");
+        self->e->sym->ginsts[i].cname = inst->cname;
+        self->e->sym->ginsts[i].line = srcpos.line;
+        self->e->sym->ginsts[i].col = srcpos.col;
+        self->e->sym->nginsts++;
         return i;
     }
 
@@ -236,12 +248,12 @@ impl ExprInstantiate for Expr {
         if (strncmp(p, "struct ", 7) == 0) p += 7;
         base = p;
         if (strchr(base, '*') != 0) return 0;
-        si = frontend::sym::sym_adt_find_struct(self->sym, base);
+        si = frontend::sym::sym_adt_find_struct(self->e->sym, base);
         if (si < 0) return 0;
-        if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template) return 0;
-        if (frontend::sym::sym_adt_struct_at(self->sym, si)->nuse > 0) return 1;
-        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
-            if (self->container_vptr_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type,
+        if (frontend::sym::sym_adt_struct_at(self->e->sym, si)->is_template) return 0;
+        if (frontend::sym::sym_adt_struct_at(self->e->sym, si)->nuse > 0) return 1;
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->e->sym, si)->nfields; fi++)
+            if (self->e->slices.instantiate->container_vptr_type(frontend::sym::sym_adt_struct_field_at(self->e->sym, si, fi)->type,
                                           depth + 1))
                 return 1;
         return 0;
@@ -253,7 +265,7 @@ impl ExprInstantiate for Expr {
         const char *p;
         int n, has_ptr;
 
-        (void)self;
+        (void)self->e;
         p = ctype;
         while (*p == ' ') p++;
         if (strncmp(p, "struct ", 7) == 0) p += 7;
@@ -277,7 +289,7 @@ impl ExprInstantiate for Expr {
         struct StructInst *ins;
         struct StructTmpl *tp;
 
-        (void)self;
+        (void)self->e;
         cur = runtime::text::ct_intern(spell);
         if (!cur) return (const char *)0;
         if (strncmp(ibase, "struct ", 7) == 0) {
@@ -304,7 +316,7 @@ impl ExprInstantiate for Expr {
 
     int inst_subst_type(const char *ibase, const char *spell, char *out, int cap)
     {
-        const char *t = self->inst_subst_type_text(ibase, spell);
+        const char *t = self->e->slices.instantiate->inst_subst_type_text(ibase, spell);
 
         if (!t) return 0;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
@@ -337,7 +349,7 @@ impl ExprInstantiate for Expr {
             if (tps[ai].owner >= 0 && tps[ai].owner != owner) return 1;
             for (k = 0; k < ins[inst].nargs; k++)
                 if (ins[inst].ctype[k]
-                    && self->inst_arg_foreign(tps[ai].owner, ins[inst].ctype[k],
+                    && self->e->slices.instantiate->inst_arg_foreign(tps[ai].owner, ins[inst].ctype[k],
                                               depth + 1))
                     return 1;
             return 0;
@@ -350,10 +362,10 @@ impl ExprInstantiate for Expr {
             return 0;
         }
         if (strncmp(ctype, "struct ", 7) != 0) return 0;
-        ai = frontend::sym::sym_adt_find_struct(self->sym, base);
+        ai = frontend::sym::sym_adt_find_struct(self->e->sym, base);
         if (ai < 0) return 0;
-        return frontend::sym::sym_adt_struct_at(self->sym, ai)->owner >= 0
-               && frontend::sym::sym_adt_struct_at(self->sym, ai)->owner != owner;
+        return frontend::sym::sym_adt_struct_at(self->e->sym, ai)->owner >= 0
+               && frontend::sym::sym_adt_struct_at(self->e->sym, ai)->owner != owner;
     }
 
     int container_elem_foreign(const char *ctype, int container_tmpl)
@@ -367,10 +379,10 @@ impl ExprInstantiate for Expr {
 
         tps = frontend::sym::ct_tmpls(&tn);
         if (!tps || container_tmpl < 0) return 0;
-        if (self->sup->iface_ref_type_text(ctype, &tr, &ip)) {
-            ti = frontend::sym::sym_adt_find_trait(self->sym, tr);
-            if (ti >= 0 && self->sym->traits[ti].path[0]
-                && strcmp(self->sym->traits[ti].path, tps[container_tmpl].path) != 0)
+        if (self->e->sup->iface_ref_type_text(ctype, &tr, &ip)) {
+            ti = frontend::sym::sym_adt_find_trait(self->e->sym, tr);
+            if (ti >= 0 && self->e->sym->traits[ti].path[0]
+                && strcmp(self->e->sym->traits[ti].path, tps[container_tmpl].path) != 0)
                 return 1;
             return 0;
         }
@@ -398,7 +410,7 @@ impl ExprInstantiate for Expr {
                instance itself may be written by the unit that named it (e.g.
                `Vec<Node>` nested in `Vec<Vec<Node>>`, where `Node` belongs to
                the consumer), and then its layout is not visible here. */
-            if (self->inst_arg_foreign(tps[ti2].owner, ctype, 0)) return 1;
+            if (self->e->slices.instantiate->inst_arg_foreign(tps[ti2].owner, ctype, 0)) return 1;
             return 0;
         }
         /* A container element always needs the per-instance helpers; a plain
@@ -410,9 +422,9 @@ impl ExprInstantiate for Expr {
            cannot travel in the template's header). The container that stores
            it by value has to move there too, or the template's unit would
            write a body over an incomplete type. */
-        if (self->inst_arg_foreign(tps[ti2].owner, ctype, 0)) return 1;
-        life = self->inst_inherent_method(ctype, "retain") >= 0
-            && self->inst_inherent_method(ctype, "release") >= 0;
+        if (self->e->slices.instantiate->inst_arg_foreign(tps[ti2].owner, ctype, 0)) return 1;
+        life = self->e->slices.instantiate->inst_inherent_method(ctype, "retain") >= 0
+            && self->e->slices.instantiate->inst_inherent_method(ctype, "release") >= 0;
         return life;
     }
 
@@ -423,9 +435,9 @@ impl ExprInstantiate for Expr {
         const char *enc;
         int tn, ti2, k, si2, fi2, pi2, nt2, carried2;
 
-        ti2 = frontend::sym::ct_tmpl_find(tname, self->cur_unit);
+        ti2 = frontend::sym::ct_tmpl_find(tname, self->e->cur_unit);
         tp = frontend::sym::ct_tmpls(&tn);
-        if (!tp || ti2 < 0) return self->sup->fail("internal: template row vanished");
+        if (!tp || ti2 < 0) return self->e->sup->fail("internal: template row vanished");
         nt2 = tp[ti2].ntparams;
         if (nargs != nt2) {
             char msg[MAX_TEXT * 2];
@@ -434,7 +446,7 @@ impl ExprInstantiate for Expr {
                          ? "generic ADT '%s' takes %d type arguments, %d given"
                          : "generic struct '%s' takes %d type arguments, %d given",
                      tname, nt2, nargs);
-            return self->sup->fail(msg);
+            return self->e->sup->fail(msg);
         }
         /* PH-81 S1a: `Box<T>` is an owning slot, so T may not be a borrowed
            view (`Str` / `U16Str` / a slice). The struct-declaration layer
@@ -446,7 +458,7 @@ impl ExprInstantiate for Expr {
                 || strcmp(c0, "struct U16Str") == 0 || strcmp(c0, "U16Str") == 0
                 || strcmp(c0, "struct _ct_slice") == 0
                 || strstr(c0, "[]") != 0)
-                return self->sup->fail(
+                return self->e->sup->fail(
                     "a borrowed view cannot be boxed; Box<T> owns its payload (use String for an owning string)");
         }
         /* L29-13 (Phase 31 O1 partial unfreeze): interface values
@@ -454,14 +466,14 @@ impl ExprInstantiate for Expr {
            vptr-bearing concrete structs are refused here. */
         if (strcmp(tname, "Vec") == 0 || strcmp(tname, "Map") == 0) {
             for (pi2 = 0; pi2 < nargs; pi2++)
-                if (self->container_vptr_type(cargs[pi2], 0))
-                    return self->sup->fail(
+                if (self->e->slices.instantiate->container_vptr_type(cargs[pi2], 0))
+                    return self->e->sup->fail(
                         "interface and vptr-bearing values cannot be stored in a container");
             /* L31-1: an interface pointer has no boxing path into the slot; the
                value form (`Vec<Show>`) is what the user wants. */
             for (pi2 = 0; pi2 < nargs; pi2++)
-                if (self->container_iface_ptr(cargs[pi2]))
-                    return self->sup->fail(
+                if (self->e->slices.instantiate->container_iface_ptr(cargs[pi2]))
+                    return self->e->sup->fail(
                         "a container of interface pointers is not supported; store the interface value itself");
         }
         /* v1-PH-2 S6b: the shadow row's encoded base keeps its instances off
@@ -469,25 +481,25 @@ impl ExprInstantiate for Expr {
         enc = frontend::sym::ct_inst_encode_text(
                   (tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname,
                   nargs, args);
-        if (!enc) return self->sup->fail("out of memory");
+        if (!enc) return self->e->sup->fail("out of memory");
         /* S20b follow-up: the encoded tag is a C struct name, so it may not
            name a struct the user declared. Without this the two definitions
            collide and only cc notices, after the layouts have been merged. */
         {
-            int cx = frontend::sym::sym_adt_find_struct(self->sym, enc);
-            if (cx >= 0 && !frontend::sym::sym_adt_struct_at(self->sym, cx)->is_inst) {
-                return self->sup->fail(runtime::text::ct_internf(
+            int cx = frontend::sym::sym_adt_find_struct(self->e->sym, enc);
+            if (cx >= 0 && !frontend::sym::sym_adt_struct_at(self->e->sym, cx)->is_inst) {
+                return self->e->sup->fail(runtime::text::ct_internf(
                          "the instance name '%s' collides with a declared struct", enc));
             }
         }
-        carried2 = (tp[ti2].is_pub && tp[ti2].owner == self->cur_unit) ? 1 : 0;
+        carried2 = (tp[ti2].is_pub && tp[ti2].owner == self->e->cur_unit) ? 1 : 0;
         k = frontend::sym::ct_inst_add(enc, tname, nargs, args, cargs,
-                                       self->cur_unit, carried2, srcpos);
+                                       self->e->cur_unit, carried2, srcpos);
         if (k == -2) {
-            return self->sup->fail(runtime::text::ct_internf(
+            return self->e->sup->fail(runtime::text::ct_internf(
                      "two type arguments encode to the same C name '%s'", enc));
         }
-        if (k < 0) return self->sup->fail("out of memory");
+        if (k < 0) return self->e->sup->fail("out of memory");
         /* v1-PH-2 S6: a generic ADT instance is a concrete ADT row carrying the
            substituted payloads. Creating it here means the matcher, the
            constructor and the layout writer see one ordinary ADT; the struct
@@ -509,10 +521,10 @@ impl ExprInstantiate for Expr {
                     for (ak = 0; ak < nt2; ak++) {
                         sub = frontend::sym::ct_generic_subst_text(
                                   sub, tp[ti2].tparam[ak], cargs[ak]);
-                        if (!sub) return self->sup->fail("out of memory");
+                        if (!sub) return self->e->sup->fail("out of memory");
                     }
                     if (sub && strchr(sub, '<')) {
-                        if (self->inst_register_nested(sub, depth + 1) != 0)
+                        if (self->e->slices.instantiate->inst_register_nested(sub, depth + 1) != 0)
                             return -1;
                     }
                     adtmpl = frontend::sym::ct_adts(&adn);
@@ -520,13 +532,13 @@ impl ExprInstantiate for Expr {
                 }
             }
             if (frontend::sym::ct_adt_inst_add(tp[ti2].adt, enc, nargs, cargs) < 0)
-                return self->sup->fail(runtime::text::ct_internf(
+                return self->e->sup->fail(runtime::text::ct_internf(
                          "cannot instantiate generic ADT '%s'", tname));
         }
-        si2 = frontend::sym::sym_adt_add_struct_inst(self->sym, enc);
-        if (si2 < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-        if (frontend::sym::sym_adt_struct_at(self->sym, si2)->nfields == 0) {
-            if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, si2, tp[ti2].nfields) != 0)
+        si2 = frontend::sym::sym_adt_add_struct_inst(self->e->sym, enc);
+        if (si2 < 0) return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
+        if (frontend::sym::sym_adt_struct_at(self->e->sym, si2)->nfields == 0) {
+            if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->e->sym, si2, tp[ti2].nfields) != 0)
                 return -1;
             for (fi2 = 0; fi2 < tp[ti2].nfields; fi2++) {
                 const char *sub2 = tp[ti2].field_at(fi2)->type;
@@ -535,31 +547,31 @@ impl ExprInstantiate for Expr {
                 for (pi2 = 0; pi2 < nt2; pi2++) {
                     sub2 = frontend::sym::ct_generic_subst_text(
                                sub2, tp[ti2].tparam[pi2], cargs[pi2]);
-                    if (!sub2) return self->sup->fail("out of memory");
+                    if (!sub2) return self->e->sup->fail("out of memory");
                 }
-                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->name =
+                frontend::sym::sym_adt_struct_field_at(self->e->sym, si2, fi2)->name =
                     tp[ti2].field_at(fi2)->name;
-                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->type = sub2;
-                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->dims =
+                frontend::sym::sym_adt_struct_field_at(self->e->sym, si2, fi2)->type = sub2;
+                frontend::sym::sym_adt_struct_field_at(self->e->sym, si2, fi2)->dims =
                     tp[ti2].field_at(fi2)->dims;
-                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->is_bitfield =
+                frontend::sym::sym_adt_struct_field_at(self->e->sym, si2, fi2)->is_bitfield =
                     tp[ti2].field_at(fi2)->is_bitfield;
-                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->is_pub =
+                frontend::sym::sym_adt_struct_field_at(self->e->sym, si2, fi2)->is_pub =
                     tp[ti2].field_at(fi2)->is_pub;
-                if (self->inst_register_nested(sub2, depth + 1) != 0) return -1;
+                if (self->e->slices.instantiate->inst_register_nested(sub2, depth + 1) != 0) return -1;
             }
-            frontend::sym::sym_adt_struct_at(self->sym, si2)->nfields = tp[ti2].nfields;
+            frontend::sym::sym_adt_struct_at(self->e->sym, si2)->nfields = tp[ti2].nfields;
             for (fi2 = 0; fi2 < tp[ti2].nuse; fi2++)
-                frontend::sym::sym_adt_struct_at(self->sym, si2)->use[fi2] = tp[ti2].use[fi2];
-            frontend::sym::sym_adt_struct_at(self->sym, si2)->nuse = tp[ti2].nuse;
+                frontend::sym::sym_adt_struct_at(self->e->sym, si2)->use[fi2] = tp[ti2].use[fi2];
+            frontend::sym::sym_adt_struct_at(self->e->sym, si2)->nuse = tp[ti2].nuse;
         }
-        frontend::sym::sym_adt_struct_at(self->sym, si2)->defined = 1;
-        frontend::sym::sym_adt_struct_at(self->sym, si2)->is_pub = tp[ti2].is_pub;
-        frontend::sym::sym_adt_struct_at(self->sym, si2)->declared_here = carried2;
+        frontend::sym::sym_adt_struct_at(self->e->sym, si2)->defined = 1;
+        frontend::sym::sym_adt_struct_at(self->e->sym, si2)->is_pub = tp[ti2].is_pub;
+        frontend::sym::sym_adt_struct_at(self->e->sym, si2)->declared_here = carried2;
         /* P36 S2a2: the built-in `Drop`/`Handback` flags copy with the template;
            the glue loop skips templates and reads these flags on instances. */
-        frontend::sym::sym_adt_struct_at(self->sym, si2)->uses_drop = tp[ti2].uses_drop;
-        frontend::sym::sym_adt_struct_at(self->sym, si2)->uses_handback = tp[ti2].uses_handback;
+        frontend::sym::sym_adt_struct_at(self->e->sym, si2)->uses_drop = tp[ti2].uses_drop;
+        frontend::sym::sym_adt_struct_at(self->e->sym, si2)->uses_handback = tp[ti2].uses_handback;
         /* a `use` clause on a template impl adopts the trait for every matching
            instance, whichever was written first */
         {
@@ -569,26 +581,26 @@ impl ExprInstantiate for Expr {
                 if (im3[ii3].use[0] && frontend::sym::ct_impl_matches(ii3, k)) {
                     int is_builtin = (strcmp(im3[ii3].use, "Drop") == 0
                                       || strcmp(im3[ii3].use, "Handback") == 0)
-                                     && frontend::sym::sym_adt_find_trait(self->sym, im3[ii3].use) < 0;
+                                     && frontend::sym::sym_adt_find_trait(self->e->sym, im3[ii3].use) < 0;
                     /* Phase 35 S5a: `use Iter<T>` becomes the instance row this
                        struct's argument names (`Iter_int`). */
                     char *cuse = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
-                    if (!cuse) return self->sup->fail("out of memory");
+                    if (!cuse) return self->e->sup->fail("out of memory");
                     if (is_builtin) {
                         if (strcmp(im3[ii3].use, "Drop") == 0)
-                            frontend::sym::sym_adt_struct_at(self->sym, si2)->has_drop_impl = 1;
+                            frontend::sym::sym_adt_struct_at(self->e->sym, si2)->has_drop_impl = 1;
                         /* Handback has no vptr either; the flag is read by the
                            prototype emission like for non-generic impls. */
-                    } else if (frontend::sym::sym_adt_impl_use_concrete(self->sym, im3[ii3].use,
-                            nargs, args, cargs, self->cur_unit,
+                    } else if (frontend::sym::sym_adt_impl_use_concrete(self->e->sym, im3[ii3].use,
+                            nargs, args, cargs, self->e->cur_unit,
                             cuse, TEXT_LIMIT) != 0) {
-                        return self->sup->fail("type is too long");
+                        return self->e->sup->fail("type is too long");
                     } else {
-                        self->sup->adopt_use(enc, cuse);
+                        self->e->sup->adopt_use(enc, cuse);
                     }
                 }
         }
-        if (self->sup->add_type(enc, 1) != 0) return -1;
+        if (self->e->sup->add_type(enc, 1) != 0) return -1;
         *enc_out = enc;
         /* H-A (Phase 31): `Map` keeps its entries behind `h->data`, so the
            `MapEntry<K, V>` instance is no longer implied by an `entries`
@@ -598,8 +610,8 @@ impl ExprInstantiate for Expr {
         if (strcmp(tname, "Map") == 0 && nt2 > 1) {
             const char *esub = runtime::text::ct_internf("struct MapEntry<%s, %s> *",
                                                          cargs[0], cargs[1]);
-            if (!esub) return self->sup->fail("out of memory");
-            if (self->inst_register_nested(esub, depth + 1) != 0) return -1;
+            if (!esub) return self->e->sup->fail("out of memory");
+            if (self->e->slices.instantiate->inst_register_nested(esub, depth + 1) != 0) return -1;
         }
         return 0;
     }
@@ -627,17 +639,17 @@ impl ExprInstantiate for Expr {
            resolves it once the outer instance binds. */
         bad = 0;
         for (k = 0; k < nargs; k++)
-            if (expr_generic_param(self, args[k])) bad = 1;
+            if (expr_generic_param(self->e, args[k])) bad = 1;
         if (bad) return 0;
         for (k = 0; k < nargs; k++)
-            if (self->inst_register_nested(args[k], depth + 1) != 0) return -1;
+            if (self->e->slices.instantiate->inst_register_nested(args[k], depth + 1) != 0) return -1;
         for (k = 0; k < nargs; k++) {
             const char *canon = frontend::sym::ct_type_canon_text(args[k]);
             if (!canon
                 || frontend::sym::ct_row_set(cargs, k, canon) != 0)
                 return 0;
         }
-        ti2 = frontend::sym::ct_tmpl_find(name, self->cur_unit);
+        ti2 = frontend::sym::ct_tmpl_find(name, self->e->cur_unit);
         if (ti2 < 0) return 0;
         {
             int tn2;
@@ -649,7 +661,7 @@ impl ExprInstantiate for Expr {
         }
         if (!enc) return 0;
         if (frontend::sym::ct_inst_find(enc) >= 0) return 0;
-        return self->inst_make(name, nargs, cargs, cargs, &enc, depth,
+        return self->e->slices.instantiate->inst_make(name, nargs, cargs, cargs, &enc, depth,
                                runtime::text::pos_new(0, 0));
     }
 
@@ -670,12 +682,12 @@ impl ExprInstantiate for Expr {
                 if (im[ii].use[0]) continue;
                 if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(ii);
-                for (m = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; m >= 0;
-                     m = (*runtime::arena::arena_node(self->arena, m)).next)
-                    if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
-                        if ((*runtime::arena::arena_node(self->arena, m)).d != 1
-                            && strcmp((*runtime::arena::arena_node(self->arena, im[ii].node)).text3,
-                                      self->sup->mem->path) != 0)
+                for (m = (*runtime::arena::arena_node(self->e->arena, im[ii].node)).a; m >= 0;
+                     m = (*runtime::arena::arena_node(self->e->arena, m)).next)
+                    if (strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
+                        if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
+                            && strcmp((*runtime::arena::arena_node(self->e->arena, im[ii].node)).text3,
+                                      self->e->sup->mem->path) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -690,19 +702,19 @@ impl ExprInstantiate for Expr {
            N_IMPL node whose trait name is empty and whose receiver type is
            `ibase`. A non-generic struct has no `ct_inst` row, so the lookup
            falls back to scanning the arena for that block. */
-        for (ni = 0; ni < runtime::arena::arena_nnode(self->arena); ni++) {
-            if ((*runtime::arena::arena_node(self->arena, ni)).kind != N_IMPL) continue;
-            if ((*runtime::arena::arena_node(self->arena, ni)).text2[0]) continue;
+        for (ni = 0; ni < runtime::arena::arena_nnode(self->e->arena); ni++) {
+            if ((*runtime::arena::arena_node(self->e->arena, ni)).kind != N_IMPL) continue;
+            if ((*runtime::arena::arena_node(self->e->arena, ni)).text2[0]) continue;
             /* -1 is a template impl (`impl<T> Box<T>`); an ADT inherent impl
                carries `-2 - adt` (LANG-29 S3 / B2). */
-            if ((*runtime::arena::arena_node(self->arena, ni)).aux == -1) continue;
-            if (strcmp((*runtime::arena::arena_node(self->arena, ni)).text, ibase) != 0) continue;
-            for (m = (*runtime::arena::arena_node(self->arena, ni)).a; m >= 0;
-                 m = (*runtime::arena::arena_node(self->arena, m)).next)
-                if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
-                    if ((*runtime::arena::arena_node(self->arena, m)).d != 1
-                        && strcmp((*runtime::arena::arena_node(self->arena, ni)).text3,
-                                  self->sup->mem->path) != 0)
+            if ((*runtime::arena::arena_node(self->e->arena, ni)).aux == -1) continue;
+            if (strcmp((*runtime::arena::arena_node(self->e->arena, ni)).text, ibase) != 0) continue;
+            for (m = (*runtime::arena::arena_node(self->e->arena, ni)).a; m >= 0;
+                 m = (*runtime::arena::arena_node(self->e->arena, m)).next)
+                if (strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
+                    if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
+                        && strcmp((*runtime::arena::arena_node(self->e->arena, ni)).text3,
+                                  self->e->sup->mem->path) != 0)
                         return -2;
                     return m;
                 }
@@ -727,13 +739,13 @@ impl ExprInstantiate for Expr {
                 if (im[ii].use[0]) continue;
                 if (!frontend::sym::ct_impl_matches(ii, inst)) continue;
                 score = inst_impl_score(ii);
-                for (m = (*runtime::arena::arena_node(self->arena, im[ii].node)).a; m >= 0;
-                     m = (*runtime::arena::arena_node(self->arena, m)).next)
-                    if ((*runtime::arena::arena_node(self->arena, m)).c
-                        && strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
-                        if ((*runtime::arena::arena_node(self->arena, m)).d != 1
-                            && strcmp((*runtime::arena::arena_node(self->arena, im[ii].node)).text3,
-                                      self->sup->mem->path) != 0)
+                for (m = (*runtime::arena::arena_node(self->e->arena, im[ii].node)).a; m >= 0;
+                     m = (*runtime::arena::arena_node(self->e->arena, m)).next)
+                    if ((*runtime::arena::arena_node(self->e->arena, m)).c
+                        && strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
+                        if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
+                            && strcmp((*runtime::arena::arena_node(self->e->arena, im[ii].node)).text3,
+                                      self->e->sup->mem->path) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -747,20 +759,20 @@ impl ExprInstantiate for Expr {
         /* P34 S5a: non-generic inherent static method (S4 `static` marker in
            `c`). Same arena scan as `inst_inherent_method`, but a `static`
            method answers only here and never to an instance call. */
-        for (ni = 0; ni < runtime::arena::arena_nnode(self->arena); ni++) {
-            if ((*runtime::arena::arena_node(self->arena, ni)).kind != N_IMPL) continue;
-            if ((*runtime::arena::arena_node(self->arena, ni)).text2[0]) continue;
+        for (ni = 0; ni < runtime::arena::arena_nnode(self->e->arena); ni++) {
+            if ((*runtime::arena::arena_node(self->e->arena, ni)).kind != N_IMPL) continue;
+            if ((*runtime::arena::arena_node(self->e->arena, ni)).text2[0]) continue;
             /* -1 is a template impl (`impl<T> Box<T>`); an ADT inherent impl
                carries `-2 - adt` (LANG-29 S3 / B2). */
-            if ((*runtime::arena::arena_node(self->arena, ni)).aux == -1) continue;
-            if (strcmp((*runtime::arena::arena_node(self->arena, ni)).text, ibase) != 0) continue;
-            for (m = (*runtime::arena::arena_node(self->arena, ni)).a; m >= 0;
-                 m = (*runtime::arena::arena_node(self->arena, m)).next)
-                if ((*runtime::arena::arena_node(self->arena, m)).c
-                    && strcmp((*runtime::arena::arena_node(self->arena, m)).text2, fname) == 0) {
-                    if ((*runtime::arena::arena_node(self->arena, m)).d != 1
-                        && strcmp((*runtime::arena::arena_node(self->arena, ni)).text3,
-                                  self->sup->mem->path) != 0)
+            if ((*runtime::arena::arena_node(self->e->arena, ni)).aux == -1) continue;
+            if (strcmp((*runtime::arena::arena_node(self->e->arena, ni)).text, ibase) != 0) continue;
+            for (m = (*runtime::arena::arena_node(self->e->arena, ni)).a; m >= 0;
+                 m = (*runtime::arena::arena_node(self->e->arena, m)).next)
+                if ((*runtime::arena::arena_node(self->e->arena, m)).c
+                    && strcmp((*runtime::arena::arena_node(self->e->arena, m)).text2, fname) == 0) {
+                    if ((*runtime::arena::arena_node(self->e->arena, m)).d != 1
+                        && strcmp((*runtime::arena::arena_node(self->e->arena, ni)).text3,
+                                  self->e->sup->mem->path) != 0)
                         return -2;
                     return m;
                 }
@@ -776,94 +788,84 @@ impl ExprInstantiate for Expr {
         const char *stext_ptr; int stext_len;
         const char *ssuf_ptr; int ssuf_len;
 
-        sp = frontend::lex::lex_pos(self->lex);
-        sbol = frontend::lex::lex_bol(self->lex);
-        stok = frontend::lex::lex_tok(self->lex);
-        snum = frontend::lex::lex_toknum(self->lex);
-        sline = frontend::lex::lex_line(self->lex);
-        stokline = frontend::lex::lex_tokline(self->lex);
-        sstart = frontend::lex::lex_tokstart(self->lex);
-        slstart = frontend::lex::lex_lstart(self->lex);
-        sfloat = frontend::lex::lex_tokfloat(self->lex);
-        strunc = frontend::lex::lex_toktrunc(self->lex);
-        stext_ptr = frontend::lex::lex_tokstr_ptr(self->lex); stext_len = frontend::lex::lex_tokstr_len(self->lex);
-        ssuf_ptr = frontend::lex::lex_toksuffix_ptr(self->lex); ssuf_len = frontend::lex::lex_toksuffix_len(self->lex);
+        sp = frontend::lex::lex_pos(self->e->lex);
+        sbol = frontend::lex::lex_bol(self->e->lex);
+        stok = frontend::lex::lex_tok(self->e->lex);
+        snum = frontend::lex::lex_toknum(self->e->lex);
+        sline = frontend::lex::lex_line(self->e->lex);
+        stokline = frontend::lex::lex_tokline(self->e->lex);
+        sstart = frontend::lex::lex_tokstart(self->e->lex);
+        slstart = frontend::lex::lex_lstart(self->e->lex);
+        sfloat = frontend::lex::lex_tokfloat(self->e->lex);
+        strunc = frontend::lex::lex_toktrunc(self->e->lex);
+        stext_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); stext_len = frontend::lex::lex_tokstr_len(self->e->lex);
+        ssuf_ptr = frontend::lex::lex_toksuffix_ptr(self->e->lex); ssuf_len = frontend::lex::lex_toksuffix_len(self->e->lex);
         depth = 0;
         r = 0;
-        self->sup->lex_next();          /* the template name */
-        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<"))) {
-            frontend::lex::lex_set_pos(self->lex, sp);
-            frontend::lex::lex_set_bol(self->lex, sbol);
-            frontend::lex::lex_set_tok(self->lex, stok);
-            frontend::lex::lex_set_toknum(self->lex, snum);
-            frontend::lex::lex_set_line(self->lex, sline);
-            frontend::lex::lex_set_tokline(self->lex, stokline);
-            frontend::lex::lex_set_tokstart(self->lex, sstart);
-            frontend::lex::lex_set_lstart(self->lex, slstart);
-            frontend::lex::lex_set_tokfloat(self->lex, sfloat);
-            frontend::lex::lex_set_toktrunc(self->lex, strunc);
-            frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
-            frontend::lex::lex_set_toksuffix_ptr(self->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, ssuf_len);
+        self->e->sup->lex_next();          /* the template name */
+        if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "<"))) {
+            frontend::lex::lex_set_pos(self->e->lex, sp);
+            frontend::lex::lex_set_bol(self->e->lex, sbol);
+            frontend::lex::lex_set_tok(self->e->lex, stok);
+            frontend::lex::lex_set_toknum(self->e->lex, snum);
+            frontend::lex::lex_set_line(self->e->lex, sline);
+            frontend::lex::lex_set_tokline(self->e->lex, stokline);
+            frontend::lex::lex_set_tokstart(self->e->lex, sstart);
+            frontend::lex::lex_set_lstart(self->e->lex, slstart);
+            frontend::lex::lex_set_tokfloat(self->e->lex, sfloat);
+            frontend::lex::lex_set_toktrunc(self->e->lex, strunc);
+            frontend::lex::lex_set_tokstr_ptr(self->e->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->e->lex, stext_len);
+            frontend::lex::lex_set_toksuffix_ptr(self->e->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->e->lex, ssuf_len);
             return 0;
         }
-        self->sup->lex_next();          /* the `<` */
+        self->e->sup->lex_next();          /* the `<` */
         depth = 1;
-        while (frontend::lex::lex_tok(self->lex) != T_EOF) {
-            if (frontend::lex::lex_tok(self->lex) == T_PUNCT) {
-                if (frontend::lex::lex_tok_is(self->lex, "<")) {
+        while (frontend::lex::lex_tok(self->e->lex) != T_EOF) {
+            if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT) {
+                if (frontend::lex::lex_tok_is(self->e->lex, "<")) {
                     depth++;
-                } else if (frontend::lex::lex_tok_is(self->lex, ">") && depth > 0) {
+                } else if (frontend::lex::lex_tok_is(self->e->lex, ">") && depth > 0) {
                     depth--;
                     if (depth == 0) {
-                        self->sup->lex_next();
+                        self->e->sup->lex_next();
                         break;
                     }
-                } else if (frontend::lex::lex_tok_is(self->lex, ">>") && depth > 1) {
+                } else if (frontend::lex::lex_tok_is(self->e->lex, ">>") && depth > 1) {
                     depth -= 2;
                     if (depth == 0) {
-                        self->sup->lex_next();
+                        self->e->sup->lex_next();
                         break;
                     }
-                } else if (frontend::lex::lex_tok_is(self->lex, ";") || frontend::lex::lex_tok_is(self->lex, "{")
-                           || frontend::lex::lex_tok_is(self->lex, "}") || frontend::lex::lex_tok_is(self->lex, "(")
-                           || frontend::lex::lex_tok_is(self->lex, ")") || frontend::lex::lex_tok_is(self->lex, "=")) {
+                } else if (frontend::lex::lex_tok_is(self->e->lex, ";") || frontend::lex::lex_tok_is(self->e->lex, "{")
+                           || frontend::lex::lex_tok_is(self->e->lex, "}") || frontend::lex::lex_tok_is(self->e->lex, "(")
+                           || frontend::lex::lex_tok_is(self->e->lex, ")") || frontend::lex::lex_tok_is(self->e->lex, "=")) {
                     break;
                 }
             }
-            self->sup->lex_next();
+            self->e->sup->lex_next();
         }
-        if (depth == 0 && frontend::lex::lex_tok(self->lex) == T_PUNCT
-            && frontend::lex::lex_tok_is(self->lex, "::")) {
-            self->sup->lex_next();
-            if (frontend::lex::lex_tok(self->lex) == T_ID) {
-                self->sup->lex_next();
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT
-                    && frontend::lex::lex_tok_is(self->lex, "(")) r = 1;
+        if (depth == 0 && frontend::lex::lex_tok(self->e->lex) == T_PUNCT
+            && frontend::lex::lex_tok_is(self->e->lex, "::")) {
+            self->e->sup->lex_next();
+            if (frontend::lex::lex_tok(self->e->lex) == T_ID) {
+                self->e->sup->lex_next();
+                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT
+                    && frontend::lex::lex_tok_is(self->e->lex, "(")) r = 1;
             }
         }
-        frontend::lex::lex_set_pos(self->lex, sp);
-        frontend::lex::lex_set_bol(self->lex, sbol);
-        frontend::lex::lex_set_tok(self->lex, stok);
-        frontend::lex::lex_set_toknum(self->lex, snum);
-        frontend::lex::lex_set_line(self->lex, sline);
-        frontend::lex::lex_set_tokline(self->lex, stokline);
-        frontend::lex::lex_set_tokstart(self->lex, sstart);
-        frontend::lex::lex_set_lstart(self->lex, slstart);
-        frontend::lex::lex_set_tokfloat(self->lex, sfloat);
-        frontend::lex::lex_set_toktrunc(self->lex, strunc);
-        frontend::lex::lex_set_tokstr_ptr(self->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->lex, stext_len);
-        frontend::lex::lex_set_toksuffix_ptr(self->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->lex, ssuf_len);
+        frontend::lex::lex_set_pos(self->e->lex, sp);
+        frontend::lex::lex_set_bol(self->e->lex, sbol);
+        frontend::lex::lex_set_tok(self->e->lex, stok);
+        frontend::lex::lex_set_toknum(self->e->lex, snum);
+        frontend::lex::lex_set_line(self->e->lex, sline);
+        frontend::lex::lex_set_tokline(self->e->lex, stokline);
+        frontend::lex::lex_set_tokstart(self->e->lex, sstart);
+        frontend::lex::lex_set_lstart(self->e->lex, slstart);
+        frontend::lex::lex_set_tokfloat(self->e->lex, sfloat);
+        frontend::lex::lex_set_toktrunc(self->e->lex, strunc);
+        frontend::lex::lex_set_tokstr_ptr(self->e->lex, stext_ptr); frontend::lex::lex_set_tokstr_len(self->e->lex, stext_len);
+        frontend::lex::lex_set_toksuffix_ptr(self->e->lex, ssuf_ptr); frontend::lex::lex_set_toksuffix_len(self->e->lex, ssuf_len);
         return r;
     }
 }
 
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_ExprInstantiate g_expr_instantiate;
-
-pub struct ct_ExprInstantiate *expr_instantiate_host(void);
-struct ct_ExprInstantiate *expr_instantiate_host(void)
-{
-    return &g_expr_instantiate;
-}

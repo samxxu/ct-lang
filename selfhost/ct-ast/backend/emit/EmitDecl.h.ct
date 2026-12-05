@@ -1831,8 +1831,8 @@ pub int inst_elem_foreign(struct Emitter *self, int ii)
     /* An interface value (its trait's unit) or an owning instance (its
        template's unit) is judged by the Phase 31 reader. */
     ex = frontend::parse::expr_get();
-    if (ex->container_elem_foreign(e1, tmpl)) return 1;
-    if (e2 != 0 && ex->container_elem_foreign(e2, tmpl)) return 1;
+    if (ex->slices.instantiate->container_elem_foreign(e1, tmpl)) return 1;
+    if (e2 != 0 && ex->slices.instantiate->container_elem_foreign(e2, tmpl)) return 1;
     /* A plain struct carries its declaring unit directly (Phase 33): its
        definition travels only through that unit's header, which the container's
        unit does not include unless it is the same unit. */

@@ -1225,7 +1225,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
     if ((!enc))     {
         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
     }
-    if (_self->e->__frontend_parse_exprinstantiate_vptr->inst_make(_self->e, tname, nargs, carg, ctype, (&enc), 0, ct_runtime_text_pos_new(pline, pcol)) != 0)     {
+    if (_self->e->slices.instantiate->__frontend_parse_exprinstantiate_vptr->inst_make(_self->e->slices.instantiate, tname, nargs, carg, ctype, (&enc), 0, ct_runtime_text_pos_new(pline, pcol)) != 0)     {
         return (-1);
     }
     _self->e->slices.type_parse->last_bare_tag = ct_runtime_text_ct_internf("struct %s", enc);
