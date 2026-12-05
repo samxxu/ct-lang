@@ -41,7 +41,7 @@ def read(path):
 TARGETS = [
     ("selfhost/ct-ast/frontend/type/TypeInfer.h.ct", "tc_expr_ctype", 1),
     ("selfhost/ct-ast/frontend/type/TypeInfer.h.ct", "tc_maybe_box", 3),
-    ("selfhost/ct-ast/frontend/parse/ExprTypes.h.ct", "chk_type_text", 1),
+    ("selfhost/ct-ast/frontend/parse/ExprTypes.h.ct", "ck_type_text", 1),
 ]
 
 def skip(s, i):
@@ -81,7 +81,7 @@ def match_brace(s, i):
     raise SystemExit("unbalanced braces")
 
 def body_of(src, fn):
-    m = re.search(r"^\s*(?:pub\s+)?(?:int\s+|const char \*)" + fn + r"\([^;\n]*\)\n\s*\{", src, re.M)
+    m = re.search(r"^\s*(?:pub\s+|static\s+)?(?:int\s+|const char \*)" + fn + r"\([^;\n]*\)\n\s*\{", src, re.M)
     if not m:
         return None
     j = src.index("{", m.end() - 1)
@@ -158,7 +158,7 @@ import os, re, shutil, sys
 root, dest = sys.argv[1], sys.argv[2]
 src = os.path.join(root, "selfhost/ct-ast/frontend/parse/ExprTypes.h.ct")
 text = open(src, encoding="utf-8").read()
-pat = re.compile(r"                NodeKind\.NK_STR\(\) => \{\n.*?\n                \}\n", re.S)
+pat = re.compile(r"(?m)^[ \t]*NodeKind\.NK_STR\(\) => \{\n.*?\n[ \t]*\}\n", re.S)
 if not pat.search(text):
     raise SystemExit("the NK_STR arm is missing")
 if os.path.isdir(dest):
