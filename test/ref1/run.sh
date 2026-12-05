@@ -558,6 +558,51 @@ section_r6cycle() {
     fi
 }
 
+section_r6tree() {
+    echo "== R6-tree: 14 module directories, legacy dirs gone (E5-7) =="
+    # G1 structural assertion (D-040 D2, plan §2.1): the top level is exactly
+    # the 14 target modules, each with one module.toml; frontend/backend/
+    # runtime/tool are gone, and the root carries only main.ct.
+    run "module_check --tree (14 dirs, legacy gone)" \
+        python3 tools/module_check.py --tree
+    bad_list=""
+    for d in source lex ast grammar symbols semantics tir lir emit program build diag pkg cli; do
+        [ -f "selfhost/ct-ast/$d/module.toml" ] || bad_list="$bad_list $d"
+    done
+    if [ -z "$bad_list" ]; then
+        ok "14 module.toml (one per module directory)"
+    else
+        bad "14 module.toml (one per module directory)" "missing:$bad_list"
+    fi
+    n_files=$(find selfhost/ct-ast -name module.toml | wc -l | tr -d ' ')
+    if [ "$n_files" -eq 14 ]; then
+        ok "module.toml count is 14"
+    else
+        bad "module.toml count is 14" "$n_files"
+    fi
+    for leg in frontend backend runtime tool; do
+        if [ -d "selfhost/ct-ast/$leg" ]; then
+            bad "legacy $leg/ gone" "still exists"
+        else
+            ok "legacy $leg/ gone"
+        fi
+    done
+    root_ct=$(find selfhost/ct-ast -maxdepth 1 -type f -name '*.ct' -printf '%f\n' 2>/dev/null || find selfhost/ct-ast -maxdepth 1 -type f -name '*.ct' -exec basename {} \;)
+    if [ "$root_ct" = "main.ct" ]; then
+        ok "root carries only main.ct"
+    else
+        bad "root carries only main.ct" "$root_ct"
+    fi
+    if out=$(python3 tools/module_check.py --check --recursive 2>&1) \
+       && printf '%s\n' "$out" | grep -q '14 module declaration(s)' \
+       && printf '%s\n' "$out" | grep -q ', 0 cycle(s)'; then
+        ok "14 declarations, acyclic module graph"
+    else
+        bad "14 declarations, acyclic module graph" \
+            "$(printf '%s\n' "$out" | head -2 | tr '\n' ' ')"
+    fi
+}
+
 section_r6dod() {
     echo "== R6 DoD: four-class direct reads = 0 (E5-7 terminal) =="
     # J-1 §3 terminal expectation: no `self->lex->`, `->arena->nodes[`,
@@ -614,6 +659,7 @@ run_section() {
         R6-1) section_r61 ;;
         R6-2) section_r62 ;;
         R6-cycle) section_r6cycle ;;
+        R6-tree) section_r6tree ;;
         R6-DOD) section_r6dod ;;
         R6-4a) section_r64a ;;
         all)
@@ -646,11 +692,12 @@ run_section() {
             section_r61
             section_r62
             section_r6cycle
+            section_r6tree
             section_r6dod
             section_r64a
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-DOD|R6-4a]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-DOD|R6-4a]\n' "$0" >&2
             exit 2
             ;;
     esac
