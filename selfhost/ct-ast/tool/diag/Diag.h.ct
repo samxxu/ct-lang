@@ -62,76 +62,7 @@ struct Warn {
     const char *msg;
 }
 
-trait DiagStore {
-    /* S8b D1: the warning store's grower is a method, like the rest of the
-       class; it was the unit's last `struct Diag *self` free function. */
-    int  grow_warns(void);
-    int  sem_error(struct Pos srcpos, const char *msg, const char *path);
-    int  record_sig_warn(struct Pos srcpos, const char *method, const char *trait,
-                         const char *stype, const char *msg, const char *path);
-    int  record_arity_warn(struct Pos srcpos, const char *callee, const char *msg,
-                           const char *path);
-    int  record_type_warn(struct Pos srcpos, const char *callee, const char *msg,
-                          const char *path);
-    int  record_amb_warn(struct Pos srcpos, const char *method, const char *msg,
-                         const char *path);
-    /* SH-60 / D-60-1: a `mut` static method on a literal or top-level-const
-       receiver. Same severity policy as the other call-site findings: a
-       warning in compile / build mode, an error under `ct check`. */
-    int  record_recv_warn(struct Pos srcpos, const char *method, const char *msg,
-                          const char *path);
-    int  record_loop_warn(struct Pos srcpos, const char *msg, const char *path);
-    /* P-7.2: a direct `return` of a slice that views a local array. */
-    int  record_slice_warn(struct Pos srcpos, const char *msg, const char *path);
-    /* SH-106: a borrowed `Str` view of a local / temporary `String` owner
-       escaping through `return` or a local binding. Same severity policy as
-       `slice_escape`: a warning in compile/build mode, an error under
-       `ct check`. */
-    int  record_str_warn(struct Pos srcpos, const char *msg, const char *path);
-    /* LANG-46: an interface value that boxes an automatic-storage local is
-       stored in a longer-lived container, so the borrowed view dangles once
-       the frame returns. Same severity policy as `str_escape`: a warning in
-       compile/build mode, an error under `ct check`. */
-    int  record_iface_warn(struct Pos srcpos, const char *msg, const char *path);
-    /* SEC-22: a declaration name in the C implementation's reserved family
-       (`__*` / `_[A-Z]*`) that the six hard spellings do not cover. */
-    int  record_name_warn(struct Pos srcpos, const char *msg, const char *path);
-    /* LANG-24 Stage A: a deprecated spelling (`box<T>`); always a warning. */
-    int  record_deprecated(struct Pos srcpos, const char *msg, const char *path);
-    int  record_std_shadow(struct Pos srcpos, const char *msg, const char *path);
-    int  record_leak(int kind, int line, int path_line, const char *file,
-                     const char *var, const char *tname);
-    /* PH-82: a direct `Box<X>` field cycle (kind 10); `msg` carries the whole
-       sentence and the chain, because the record has no variable/type slot. */
-    int  record_cycle(struct Pos srcpos, const char *msg, const char *path);
-    /* SH-128 FR-13: the direct-cycle graph stopped at its fixed window
-       (256 rows / 64 `Box<X>` edges per row), so the analysis is incomplete.
-       It is not a cycle finding itself; `msg` says what was not analysed.
-       Same escalation policy as a cycle finding: `leaks = error` and
-       `ct check` turn it into an error, the warn paths keep exit 0. */
-    int  record_cycle_limit(struct Pos srcpos, const char *msg, const char *path);
-    int  emit(int json, int to_stderr);
-    void put_json(FILE *f, const char *s);
-    int  nsem(void);
-    int  nwarn(void);
-    void set_strict(int on);
-    /* PH-85 S85d: the B checker's level when it runs on the build path.
-       0 off (no gate runs), 1 warn (the finding prints but the build goes on),
-       2 error (the finding is a hard error, the pre-PH-85 meaning). */
-    void set_types_level(int on);
-    /* S7 REQ-TYPE-1: the class mask / level `ct compile` uses. The store only
-       keeps the values; the gates read them through the `ct_type_class_*`
-       primitives below, so both grammar layers agree on one policy. */
-    void set_types_class(int mask, int level);
-    /* LANG-25: text mode appends the stable code only on request. */
-    void set_codes(int on);
-    int  type_fail(struct Pos srcpos, const char *msg, const char *path);
-    /* PH-82: `leaks = error` in the package manifest. It escalates the
-       existing `potential leak` records (kinds 0/2) to errors, so the run
-       fails before it writes a product; `strict` keeps its own meaning. */
-    void set_leaks_error(int on);
-    void reset(void);
-}
+
 
 struct Diag {
     struct Warn *warns;
@@ -168,7 +99,7 @@ struct Diag {
     /* LANG-25: `--diag-codes` appends `[E-...]` / `[W-...]` to text lines.
        Default text stays byte-identical; JSON carries the code either way. */
     int  codes;
-} use DiagStore;
+}
 
 /* S1a-0 C2p: record text goes into the one intern pool; an allocation failure
    is reported by the pool itself and an empty field keeps the printers safe. */
@@ -207,833 +138,848 @@ static void diag_loc(FILE *f, const struct Warn *w, int strict)
     else fprintf(f, "%s:%d:", w->file, w->line);
 }
 
-impl DiagStore for Diag {
     /* S1a-0 C1: the warning store grows instead of stopping at MAX_WARNINGS. */
-    int grow_warns(void)
-    {
-        int cap;
-        struct Warn *grown;
-        if (self->warns && self->nwarns < self->wcap) return 0;
-        cap = self->wcap > 0 ? self->wcap * 2 : MAX_WARNINGS;
-        if (cap > WARN_LIMIT) {
-            if (self->wcap >= WARN_LIMIT) return -1;
-            cap = WARN_LIMIT;
-        }
-        grown = (struct Warn *)realloc(self->warns, (size_t)cap * sizeof(*self->warns));
-        if (!grown) return -1;
-        self->warns = grown;
-        self->wcap = cap;
-        return 0;
+static int  diag_grow_warns(struct Diag *self)
+{
+    int cap;
+    struct Warn *grown;
+    if (self->warns && self->nwarns < self->wcap) return 0;
+    cap = self->wcap > 0 ? self->wcap * 2 : MAX_WARNINGS;
+    if (cap > WARN_LIMIT) {
+        if (self->wcap >= WARN_LIMIT) return -1;
+        cap = WARN_LIMIT;
     }
+    grown = (struct Warn *)realloc(self->warns, (size_t)cap * sizeof(*self->warns));
+    if (!grown) return -1;
+    self->warns = grown;
+    self->wcap = cap;
+    return 0;
+}
 
-    /* A semantic error in L2's shape (`file:line:col: error: ...`). Reporting is
-       followed by resynchronisation in `parse_program`, so the rest of the file
-       is still checked; `run`/`build_main` close with L2's summary line. */
-    int sem_error(struct Pos srcpos, const char *msg, const char *path)
-    {
-        const char *code;
-        code = ct_diag_code_for_error(msg);
+/* A semantic error in L2's shape (`file:line:col: error: ...`). Reporting is
+   followed by resynchronisation in `parse_program`, so the rest of the file
+   is still checked; `run`/`build_main` close with L2's summary line. */
+static int  diag_sem_error(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    const char *code;
+    code = ct_diag_code_for_error(msg);
+    if (self->codes && code[0])
+        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
+    else
+        fprintf(stderr, "%s:%d:%d: error: %s\n", path, srcpos.line, srcpos.col, msg);
+    self->nsem++;
+    /* past the cap the reports are cascades of the first few, not news */
+    if (self->nsem > MAX_ERRORS) {
+        fprintf(stderr, "ctc: too many errors, stopping\n");
+        exit(1);
+    }
+    return -1;
+}
+
+/* PH-85 S85d: a B/`--types` finding on the build path. At level 1 it
+   prints a warning and returns 0, so the gate's caller keeps going and the
+   build still writes its products; every other level is `sem_error`. */
+static int  diag_type_fail(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    if (self->types_level == 1) {
+        const char *code = ct_diag_code_for_error(msg);
         if (self->codes && code[0])
-            fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
+            fprintf(stderr, "%s:%d:%d: warning: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
         else
-            fprintf(stderr, "%s:%d:%d: error: %s\n", path, srcpos.line, srcpos.col, msg);
-        self->nsem++;
-        /* past the cap the reports are cascades of the first few, not news */
-        if (self->nsem > MAX_ERRORS) {
-            fprintf(stderr, "ctc: too many errors, stopping\n");
-            exit(1);
-        }
-        return -1;
-    }
-
-    /* PH-85 S85d: a B/`--types` finding on the build path. At level 1 it
-       prints a warning and returns 0, so the gate's caller keeps going and the
-       build still writes its products; every other level is `sem_error`. */
-    int type_fail(struct Pos srcpos, const char *msg, const char *path)
-    {
-        if (self->types_level == 1) {
-            const char *code = ct_diag_code_for_error(msg);
-            if (self->codes && code[0])
-                fprintf(stderr, "%s:%d:%d: warning: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
-            else
-                fprintf(stderr, "%s:%d:%d: warning: %s\n", path, srcpos.line, srcpos.col, msg);
-            return 0;
-        }
-        return self->sem_error(srcpos, msg, path);
-    }
-
-    int record_sig_warn(struct Pos srcpos, const char *method, const char *trait,
-                        const char *stype, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 1;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = diag_intern(method);
-        w->tname = diag_intern(trait);
-        w->stype = diag_intern(stype);
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        if (self->strict == 2) self->sig_errs++;
+            fprintf(stderr, "%s:%d:%d: warning: %s\n", path, srcpos.line, srcpos.col, msg);
         return 0;
     }
+    return diag_sem_error(self, srcpos, msg, path);
+}
 
-    /* A call whose argument count does not match the resolved signature (19.1).
-       Compile mode keeps it a warning so `ct compile` / `ct build` keep their
-       exit codes and artifacts (D19-4); `ct check` (19.4) raises the same
-       record to an error. */
-    int record_arity_warn(struct Pos srcpos, const char *callee, const char *msg,
-                          const char *path)
-    {
-        /* PH-85 S85d: `--check-level=error` escalates the B findings this
-           store would otherwise keep as warnings. The count moves `nsem`, so
-           `build_main` stops before any product is written. */
-        if (self->types_level == 2) {
-            const char *full = runtime::text::ct_internf(
-                "arity mismatch: '%s' %s", callee, msg);
-            if (!full) return -1;
-            (void)self->sem_error(srcpos, full, path);
-            return 0;
-        }
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 4;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = diag_intern(callee);
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
+static int  diag_record_sig_warn(struct Diag *self, struct Pos srcpos, const char *method, const char *trait,
+                    const char *stype, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 1;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = diag_intern(method);
+    w->tname = diag_intern(trait);
+    w->stype = diag_intern(stype);
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    if (self->strict == 2) self->sig_errs++;
+    return 0;
+}
+
+/* A call whose argument count does not match the resolved signature (19.1).
+   Compile mode keeps it a warning so `ct compile` / `ct build` keep their
+   exit codes and artifacts (D19-4); `ct check` (19.4) raises the same
+   record to an error. */
+static int  diag_record_arity_warn(struct Diag *self, struct Pos srcpos, const char *callee, const char *msg,
+                      const char *path)
+{
+    /* PH-85 S85d: `--check-level=error` escalates the B findings this
+       store would otherwise keep as warnings. The count moves `nsem`, so
+       `build_main` stops before any product is written. */
+    if (self->types_level == 2) {
+        const char *full = runtime::text::ct_internf(
+            "arity mismatch: '%s' %s", callee, msg);
+        if (!full) return -1;
+        (void)diag_sem_error(self, srcpos, full, path);
         return 0;
     }
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 4;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = diag_intern(callee);
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* One argument whose type is confidently incompatible with the resolved
-       signature (19.2). Same severity policy as arity: a warning in compile
-       mode, an error under `ct check`. */
-    int record_type_warn(struct Pos srcpos, const char *callee, const char *msg,
-                         const char *path)
-    {
-        if (self->types_level == 2) {
-            const char *full;
-            if (callee[0])
-                full = runtime::text::ct_internf("type mismatch: '%s' %s", callee, msg);
-            else
-                full = runtime::text::ct_internf("%s", msg);
-            if (!full) return -1;
-            (void)self->sem_error(srcpos, full, path);
-            return 0;
-        }
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 5;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = diag_intern(callee);
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
+/* One argument whose type is confidently incompatible with the resolved
+   signature (19.2). Same severity policy as arity: a warning in compile
+   mode, an error under `ct check`. */
+static int  diag_record_type_warn(struct Diag *self, struct Pos srcpos, const char *callee, const char *msg,
+                     const char *path)
+{
+    if (self->types_level == 2) {
+        const char *full;
+        if (callee[0])
+            full = runtime::text::ct_internf("type mismatch: '%s' %s", callee, msg);
+        else
+            full = runtime::text::ct_internf("%s", msg);
+        if (!full) return -1;
+        (void)diag_sem_error(self, srcpos, full, path);
         return 0;
     }
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 5;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = diag_intern(callee);
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* A bare method call two traits of the receiver both declare (19.3,
-       SH-46). The first match in `use` order stays the resolution (the spec
-       pins it), so this is only ever a warning; `ct check` (19.4) raises it
-       to an error. */
-    int record_amb_warn(struct Pos srcpos, const char *method, const char *msg,
-                        const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 6;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = diag_intern(method);
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* A bare method call two traits of the receiver both declare (19.3,
+   SH-46). The first match in `use` order stays the resolution (the spec
+   pins it), so this is only ever a warning; `ct check` (19.4) raises it
+   to an error. */
+static int  diag_record_amb_warn(struct Diag *self, struct Pos srcpos, const char *method, const char *msg,
+                    const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 6;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = diag_intern(method);
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* SH-60 / D-60-1: `mut` wrote its receiver but the receiver cannot be
-       written (a literal or a top-level const value). Same record shape and
-       severity policy as 19.2 / 19.3. */
-    int record_recv_warn(struct Pos srcpos, const char *method, const char *msg,
-                         const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 13;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = diag_intern(method);
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* SH-60 / D-60-1: `mut` wrote its receiver but the receiver cannot be
+   written (a literal or a top-level const value). Same record shape and
+   severity policy as 19.2 / 19.3. */
+static int  diag_record_recv_warn(struct Diag *self, struct Pos srcpos, const char *method, const char *msg,
+                     const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 13;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = diag_intern(method);
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* An inner `loop` shadows the outer loop's implicit `i` (Phase 22, D22-5).
-       Same severity policy as the other diagnostics: a warning in compile mode,
-       an error under `ct check`. Only `loop`-in-`loop` gets here -- a
-       hand-written `int i` or a native `for` is ordinary C shadowing. */
-    int record_loop_warn(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 7;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* An inner `loop` shadows the outer loop's implicit `i` (Phase 22, D22-5).
+   Same severity policy as the other diagnostics: a warning in compile mode,
+   an error under `ct check`. Only `loop`-in-`loop` gets here -- a
+   hand-written `int i` or a native `for` is ordinary C shadowing. */
+static int  diag_record_loop_warn(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 7;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* P-7.2 (P-4.3): a direct `return` of a slice that views a local array.
-       A lint in compile mode, an error under `ct check`, matching the other
-       record-and-report warnings. */
-    int record_slice_warn(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 9;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* P-7.2 (P-4.3): a direct `return` of a slice that views a local array.
+   A lint in compile mode, an error under `ct check`, matching the other
+   record-and-report warnings. */
+static int  diag_record_slice_warn(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 9;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* LANG-24 Stage A: `box<T>` is a deprecated alias for `Box<T>`. This is
-       a compatibility notice, not a type error, so it stays `warning:` in
-       every mode including `ct check` (v1.1 removes the alias). */
-    int record_deprecated(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 12;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* LANG-24 Stage A: `box<T>` is a deprecated alias for `Box<T>`. This is
+   a compatibility notice, not a type error, so it stays `warning:` in
+   every mode including `ct check` (v1.1 removes the alias). */
+static int  diag_record_deprecated(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 12;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* SH-106: a borrowed `Str` / `U16Str` view of a local or temporary
-       owning handle escaping the frame. Same severity policy as the slice
-       lint: a warning in compile mode, an error under `ct check`. */
-    int record_str_warn(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 11;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* SH-106: a borrowed `Str` / `U16Str` view of a local or temporary
+   owning handle escaping the frame. Same severity policy as the slice
+   lint: a warning in compile mode, an error under `ct check`. */
+static int  diag_record_str_warn(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 11;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* LANG-46: an interface value whose source is an automatic-storage local
-       is stored where it outlives the frame. */
-    int record_iface_warn(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 14;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* LANG-46: an interface value whose source is an automatic-storage local
+   is stored where it outlives the frame. */
+static int  diag_record_iface_warn(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 14;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* SEC-22: a declaration name in the C implementation's reserved family.
-       Same severity policy as the other parser warnings: text in compile /
-       build mode, escalated under `ct check`. */
-    int record_name_warn(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 15;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* SEC-22: a declaration name in the C implementation's reserved family.
+   Same severity policy as the other parser warnings: text in compile /
+   build mode, escalated under `ct check`. */
+static int  diag_record_name_warn(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 15;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* L29-W1: the built-in container layer wins over a project-local
-       `vendor/std`; the warning names the shadowed path. */    int record_std_shadow(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 8;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
-    int record_leak(int kind, int line, int path_line, const char *file,
-                    const char *var, const char *tname)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = kind;
-        w->line = line;
-        w->col = 0;
-        w->path_line = path_line;
-        w->file = diag_dup(file);
-        if (!w->file) return -1;
-        w->var = diag_intern(var);
-        w->tname = diag_intern(tname);
-        w->stype = "";
-        w->msg = "";
-        self->nwarns++;
-        return 0;
-    }
+/* L29-W1: the built-in container layer wins over a project-local
+   `vendor/std`; the warning names the shadowed path. */
+static int diag_record_std_shadow(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 8;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
+static int  diag_record_leak(struct Diag *self, int kind, int line, int path_line, const char *file,
+                const char *var, const char *tname)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = kind;
+    w->line = line;
+    w->col = 0;
+    w->path_line = path_line;
+    w->file = diag_dup(file);
+    if (!w->file) return -1;
+    w->var = diag_intern(var);
+    w->tname = diag_intern(tname);
+    w->stype = "";
+    w->msg = "";
+    self->nwarns++;
+    return 0;
+}
 
-    /* PH-82: the direct-cycle finding (kind 10). The record carries the whole
-       sentence so text and JSON share one wording; `col` is the declared
-       struct's column, which `ct check` prints with the location contract. */
-    int record_cycle(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 10;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* PH-82: the direct-cycle finding (kind 10). The record carries the whole
+   sentence so text and JSON share one wording; `col` is the declared
+   struct's column, which `ct check` prints with the location contract. */
+static int  diag_record_cycle(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 10;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* SH-128 FR-13: the direct-cycle graph hit its per-struct degree window
-       (kind 16); the struct-row count is no longer a window. Shape and
-       severity policy follow `record_cycle`: `msg` carries the whole
-       sentence, and `leaks = error` / `ct check` make it an error so a
-       truncated analysis cannot pass as an authoritative one. */
-    int record_cycle_limit(struct Pos srcpos, const char *msg, const char *path)
-    {
-        struct Warn *w;
-        (void)self;
-        if (self->grow_warns() != 0) return -1;
-        w = &self->warns[self->nwarns];
-        w->kind = 16;
-        w->line = srcpos.line;
-        w->col = srcpos.col;
-        w->path_line = 0;
-        w->file = diag_dup(path);
-        if (!w->file) return -1;
-        w->var = "";
-        w->tname = "";
-        w->stype = "";
-        w->msg = diag_intern(msg);
-        self->nwarns++;
-        return 0;
-    }
+/* SH-128 FR-13: the direct-cycle graph hit its per-struct degree window
+   (kind 16); the struct-row count is no longer a window. Shape and
+   severity policy follow `record_cycle`: `msg` carries the whole
+   sentence, and `leaks = error` / `ct check` make it an error so a
+   truncated analysis cannot pass as an authoritative one. */
+static int  diag_record_cycle_limit(struct Diag *self, struct Pos srcpos, const char *msg, const char *path)
+{
+    struct Warn *w;
+    (void)self;
+    if (diag_grow_warns(self) != 0) return -1;
+    w = &self->warns[self->nwarns];
+    w->kind = 16;
+    w->line = srcpos.line;
+    w->col = srcpos.col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if (!w->file) return -1;
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    self->nwarns++;
+    return 0;
+}
 
-    /* The emitter's `emit_json_str` is an EmitOps method, so this unit keeps a
-       local copy; the escaping must match it byte for byte (the JSON documents
-       are compared against L2's). */
-    void put_json(FILE *f, const char *s)
-    {
-        (void)self;
-        for (; *s; s++) {
-            if (*s == '"' || *s == '\\') {
-                fputc('\\', f);
-                fputc(*s, f);
-            } else if (*s == '\n') {
-                fputs("\\n", f);
-            } else if (*s == '\t') {
-                fputs("\\t", f);
-            } else if ((unsigned char)*s < 0x20) {
-                fputc('?', f);
-            } else {
-                fputc(*s, f);
-            }
-        }
-    }
-
-    /* One JSON document or one line per warning -- the same shape and wording
-       L2 uses (D39). Compile mode sends JSON to stdout, build mode to stderr
-       (stdout already carries the suggested cc command). */
-    int emit(int json, int to_stderr)
-    {
-        int i;
-        FILE *jf;
-        FILE *tf;
-        /* `ct check` turns these into findings; compile and build keep `warning` */
-        const char *sev = self->strict == 1 ? "error" : "warning";
-        const char *sigsev = (self->strict == 1 || self->strict == 2) ? "error" : "warning";
-        /* PH-82: the leak records (kinds 0/2) and the direct-cycle record
-           (kind 10) follow `leaks = error` in every mode; other classes do
-           not. */
-        const char *leaksev = (self->strict == 1 || self->leaks_error) ? "error" : "warning";
-        int leak_errs = 0;
-        (void)self;
-        jf = to_stderr ? stderr : stdout;
-        tf = stderr;
-        if (self->nwarns == 0) return 0;
-        if (self->leaks_error) {
-            for (i = 0; i < self->nwarns; i++) {
-                int k = self->warns[i].kind;
-                if (k == 0 || k == 2 || k == 10 || k == 16) leak_errs++;
-            }
-        }
-        if (json) {
-            fputs("{\"warnings\":[", jf);
-            for (i = 0; i < self->nwarns; i++) {
-                struct Warn *w = &self->warns[i];
-                int wk;
-                if (i) fputc(',', jf);
-                fputc('{', jf);
-                fputs("\"code\":\"", jf);
-                self->put_json(jf, ct_diag_warn_code(w->kind));
-                fputs("\",", jf);
-                if (self->strict == 1 || (w->kind == 1 && self->strict == 2)
-                    || (self->leaks_error
-                        && (w->kind == 0 || w->kind == 2 || w->kind == 10
-                            || w->kind == 16)))
-                    fputs("\"severity\":\"error\",", jf);
-                wk = w->kind;
-                /* S8B-REM-1 R8 / D4: one subject, thirteen warning kinds;
-                   the old `else` fallback is the wildcard arm. */
-                match (wk) {
-                    1 => {
-                        fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"method\":\"", jf);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"trait\":\"", jf);
-                        self->put_json(jf, w->tname);
-                        fputs("\",\"struct\":\"", jf);
-                        self->put_json(jf, w->stype);
-                        fputs("\",\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    2 => {
-                        fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"type_name\":\"", jf);
-                        self->put_json(jf, w->tname);
-                        fprintf(jf, "*\",\"message\":\"may leak on a return path\","
-                                     "\"path_line\":%d}", w->path_line);
-                    }
-                    3 => {
-                        fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
-                    }
-                    4 => {
-                        fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"callee\":\"", jf);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    5 => {
-                        fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"callee\":\"", jf);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    6 => {
-                        fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"method\":\"", jf);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    7 => {
-                        fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    8 => {
-                        fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    9 => {
-                        fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    14 => {
-                        /* LANG-46: an interface value of a local escapes. */
-                        fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    15 => {
-                        /* SEC-22: a declaration name in the reserved family. */
-                        fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    11 => {
-                        fputs("\"type\":\"str_escape\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    12 => {
-                        /* LANG-24: a compatibility notice, never escalated. */
-                        fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    13 => {
-                        /* SH-60: a `mut` method on a read-only receiver. */
-                        fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"method\":\"", jf);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    10 => {
-                        /* PH-82: a direct `Box<X>` field cycle; `message` already
-                           names the chain, so JSON carries no separate field. */
-                        fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    16 => {
-                        /* SH-128 FR-13: the cycle graph's fixed window; the
-                           message already says what was not analysed. */
-                        fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,", w->line);
-                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
-                        fputs("\"message\":\"", jf);
-                        self->put_json(jf, w->msg);
-                        fputs("\"}", jf);
-                    }
-                    _ => {
-                        fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
-                        self->put_json(jf, w->file);
-                        fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
-                        self->put_json(jf, w->var);
-                        fputs("\",\"type_name\":\"", jf);
-                        self->put_json(jf, w->tname);
-                        fputs("*\",\"message\":\"allocated but never deleted\"}", jf);
-                    }
-                }
-            }
-            fputs("]}\n", jf);
+/* The emitter's `emit_json_str` is an EmitOps method, so this unit keeps a
+   local copy; the escaping must match it byte for byte (the JSON documents
+   are compared against L2's). */
+static void  diag_put_json(struct Diag *self, FILE *f, const char *s)
+{
+    (void)self;
+    for (; *s; s++) {
+        if (*s == '"' || *s == '\\') {
+            fputc('\\', f);
+            fputc(*s, f);
+        } else if (*s == '\n') {
+            fputs("\\n", f);
+        } else if (*s == '\t') {
+            fputs("\\t", f);
+        } else if ((unsigned char)*s < 0x20) {
+            fputc('?', f);
         } else {
-            for (i = 0; i < self->nwarns; i++) {
-                struct Warn *w = &self->warns[i];
-                /* `ct check` follows the source location contract
-                   (`file:line:col:`); compile and build stay `file:line:` so
-                   their bytes do not move (D19-4). */
-                char csuf[64];
-                const char *wcode = ct_diag_warn_code(w->kind);
-                if (self->codes && wcode[0]) snprintf(csuf, sizeof csuf, " [%s]", wcode);
-                else csuf[0] = 0;
-                /* S1a-0 C2l: the location prints from the owned path; the old
-                   fixed `loc` copy cut it at the 1024-byte cap. */
-                diag_loc(tf, w, self->strict);
-                int wk = w->kind;
-                /* S8B-REM-1 R8 / D4: one subject, thirteen warning kinds;
-                   the old `else` fallback is the wildcard arm. */
-                match (wk) {
-                    1 => {
-                        fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n",
-                                sigsev, w->var, w->tname, w->stype, w->msg, csuf);
-                    }
-                    2 => {
-                        fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n",
-                                leaksev, w->var, w->tname, w->path_line, csuf);
-                    }
-                    3 => {
-                        fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n",
-                                sev, csuf);
-                    }
-                    4 => {
-                        fprintf(tf, " %s: arity mismatch: '%s' %s%s\n",
-                                sev, w->var, w->msg, csuf);
-                    }
-                    5 => {
-                        /* Phase 32: an empty callee means the message already
-                           carries its own label (`initializer: …`), so nothing
-                           is prefixed. */
-                        if (w->var[0])
-                            fprintf(tf, " %s: type mismatch: '%s' %s%s\n",
-                                    sev, w->var, w->msg, csuf);
-                        else
-                            fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    6 => {
-                        fprintf(tf, " %s: ambiguous method: '%s' %s%s\n",
-                                sev, w->var, w->msg, csuf);
-                    }
-                    7 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    8 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    9 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    11 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    12 => {
-                        /* LANG-24: the deprecated alias always prints `warning:`,
-                           even when `ct check` escalates the other findings. */
-                        fprintf(tf, " warning: %s%s\n", w->msg, csuf);
-                    }
-                    13 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    14 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    15 => {
-                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                    }
-                    10 => {
-                        fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
-                    }
-                    16 => {
-                        fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
-                    }
-                    _ => {
-                        fprintf(tf, " %s: potential leak: '%s' (%s*) allocated but never deleted%s\n",
-                                leaksev, w->var, w->tname, csuf);
-                    }
-                }
-            }
+            fputc(*s, f);
         }
-        /* PH-82: the leak escalation is the run's failure signal even when
-           `strict` is not build's 2 (compile mode has 0). */
-        if (leak_errs > 0) return leak_errs;
-        return self->strict == 2 ? self->sig_errs : 0;
-    }
-
-    int nsem(void)
-    {
-        (void)self;
-        return self->nsem;
-    }
-
-    int nwarn(void)
-    {
-        (void)self;
-        return self->nwarns;
-    }
-
-    void set_types_level(int on)
-    {
-        self->types_level = on;
-    }
-
-    /* S7 REQ-TYPE-1: set by the driver once per run (the compile/bare form);
-       `ct_diag_reset` runs once per unit and must not clear a run policy. */
-    void set_types_class(int mask, int level)
-    {
-        self->types_class_mask = mask;
-        self->types_class_level = level;
-    }
-
-    void set_codes(int on)
-    {
-        self->codes = on ? 1 : 0;
-    }
-
-    void set_strict(int on)
-    {
-        (void)self;
-        self->strict = on;
-    }
-
-    void set_leaks_error(int on)
-    {
-        (void)self;
-        self->leaks_error = on ? 1 : 0;
-    }
-
-    void reset(void)
-    {
-        int i;
-        (void)self;
-        /* S1a-0 C2l: each record owns its file path; a reset (one per unit in
-           build mode) releases them before the slots are reused. */
-        for (i = 0; i < self->nwarns; i++) {
-            free(self->warns[i].file);
-            self->warns[i].file = (char *)0;
-        }
-        self->nwarns = 0;
-        self->nsem = 0;
-        self->sig_errs = 0;
-        self->leaks_error = 0;
     }
 }
+
+/* One JSON document or one line per warning -- the same shape and wording
+   L2 uses (D39). Compile mode sends JSON to stdout, build mode to stderr
+   (stdout already carries the suggested cc command). */
+static void diag_emit_json(struct Diag *self, FILE *jf)
+{
+    int i;
+
+        fputs("{\"warnings\":[", jf);
+        for (i = 0; i < self->nwarns; i++) {
+            struct Warn *w = &self->warns[i];
+            int wk;
+            if (i) fputc(',', jf);
+            fputc('{', jf);
+            fputs("\"code\":\"", jf);
+            diag_put_json(self, jf, ct_diag_warn_code(w->kind));
+            fputs("\",", jf);
+            if (self->strict == 1 || (w->kind == 1 && self->strict == 2)
+                || (self->leaks_error
+                    && (w->kind == 0 || w->kind == 2 || w->kind == 10
+                        || w->kind == 16)))
+                fputs("\"severity\":\"error\",", jf);
+            wk = w->kind;
+            /* S8B-REM-1 R8 / D4: one subject, thirteen warning kinds;
+               the old `else` fallback is the wildcard arm. */
+            match (wk) {
+                1 => {
+                    fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"method\":\"", jf);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"trait\":\"", jf);
+                    diag_put_json(self, jf, w->tname);
+                    fputs("\",\"struct\":\"", jf);
+                    diag_put_json(self, jf, w->stype);
+                    fputs("\",\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                2 => {
+                    fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"type_name\":\"", jf);
+                    diag_put_json(self, jf, w->tname);
+                    fprintf(jf, "*\",\"message\":\"may leak on a return path\","
+                                 "\"path_line\":%d}", w->path_line);
+                }
+                3 => {
+                    fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
+                }
+                4 => {
+                    fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"callee\":\"", jf);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                5 => {
+                    fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"callee\":\"", jf);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                6 => {
+                    fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"method\":\"", jf);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                7 => {
+                    fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                8 => {
+                    fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                9 => {
+                    fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                14 => {
+                    /* LANG-46: an interface value of a local escapes. */
+                    fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                15 => {
+                    /* SEC-22: a declaration name in the reserved family. */
+                    fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                11 => {
+                    fputs("\"type\":\"str_escape\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                12 => {
+                    /* LANG-24: a compatibility notice, never escalated. */
+                    fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                13 => {
+                    /* SH-60: a `mut` method on a read-only receiver. */
+                    fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"method\":\"", jf);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                10 => {
+                    /* PH-82: a direct `Box<X>` field cycle; `message` already
+                       names the chain, so JSON carries no separate field. */
+                    fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                16 => {
+                    /* SH-128 FR-13: the cycle graph's fixed window; the
+                       message already says what was not analysed. */
+                    fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                    fputs("\"message\":\"", jf);
+                    diag_put_json(self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                _ => {
+                    fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
+                    diag_put_json(self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
+                    diag_put_json(self, jf, w->var);
+                    fputs("\",\"type_name\":\"", jf);
+                    diag_put_json(self, jf, w->tname);
+                    fputs("*\",\"message\":\"allocated but never deleted\"}", jf);
+                }
+            }
+        }
+        fputs("]}\n", jf);
+}
+
+static int  diag_emit(struct Diag *self, int json, int to_stderr)
+{
+    int i;
+    FILE *jf;
+    FILE *tf;
+    /* `ct check` turns these into findings; compile and build keep `warning` */
+    const char *sev = self->strict == 1 ? "error" : "warning";
+    const char *sigsev = (self->strict == 1 || self->strict == 2) ? "error" : "warning";
+    /* PH-82: the leak records (kinds 0/2) and the direct-cycle record
+       (kind 10) follow `leaks = error` in every mode; other classes do
+       not. */
+    const char *leaksev = (self->strict == 1 || self->leaks_error) ? "error" : "warning";
+    int leak_errs = 0;
+    (void)self;
+    jf = to_stderr ? stderr : stdout;
+    tf = stderr;
+    if (self->nwarns == 0) return 0;
+    if (self->leaks_error) {
+        for (i = 0; i < self->nwarns; i++) {
+            int k = self->warns[i].kind;
+            if (k == 0 || k == 2 || k == 10 || k == 16) leak_errs++;
+        }
+    }
+    if (json) {
+        diag_emit_json(self, jf);
+    } else {
+        for (i = 0; i < self->nwarns; i++) {
+            struct Warn *w = &self->warns[i];
+            /* `ct check` follows the source location contract
+               (`file:line:col:`); compile and build stay `file:line:` so
+               their bytes do not move (D19-4). */
+            char csuf[64];
+            const char *wcode = ct_diag_warn_code(w->kind);
+            if (self->codes && wcode[0]) snprintf(csuf, sizeof csuf, " [%s]", wcode);
+            else csuf[0] = 0;
+            /* S1a-0 C2l: the location prints from the owned path; the old
+               fixed `loc` copy cut it at the 1024-byte cap. */
+            diag_loc(tf, w, self->strict);
+            int wk = w->kind;
+            /* S8B-REM-1 R8 / D4: one subject, thirteen warning kinds;
+               the old `else` fallback is the wildcard arm. */
+            match (wk) {
+                1 => {
+                    fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n",
+                            sigsev, w->var, w->tname, w->stype, w->msg, csuf);
+                }
+                2 => {
+                    fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n",
+                            leaksev, w->var, w->tname, w->path_line, csuf);
+                }
+                3 => {
+                    fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n",
+                            sev, csuf);
+                }
+                4 => {
+                    fprintf(tf, " %s: arity mismatch: '%s' %s%s\n",
+                            sev, w->var, w->msg, csuf);
+                }
+                5 => {
+                    /* Phase 32: an empty callee means the message already
+                       carries its own label (`initializer: …`), so nothing
+                       is prefixed. */
+                    if (w->var[0])
+                        fprintf(tf, " %s: type mismatch: '%s' %s%s\n",
+                                sev, w->var, w->msg, csuf);
+                    else
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                6 => {
+                    fprintf(tf, " %s: ambiguous method: '%s' %s%s\n",
+                            sev, w->var, w->msg, csuf);
+                }
+                7 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                8 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                9 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                11 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                12 => {
+                    /* LANG-24: the deprecated alias always prints `warning:`,
+                       even when `ct check` escalates the other findings. */
+                    fprintf(tf, " warning: %s%s\n", w->msg, csuf);
+                }
+                13 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                14 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                15 => {
+                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                }
+                10 => {
+                    fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
+                }
+                16 => {
+                    fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
+                }
+                _ => {
+                    fprintf(tf, " %s: potential leak: '%s' (%s*) allocated but never deleted%s\n",
+                            leaksev, w->var, w->tname, csuf);
+                }
+            }
+        }
+    }
+    /* PH-82: the leak escalation is the run's failure signal even when
+       `strict` is not build's 2 (compile mode has 0). */
+    if (leak_errs > 0) return leak_errs;
+    return self->strict == 2 ? self->sig_errs : 0;
+}
+
+static int  diag_nsem(struct Diag *self)
+{
+    (void)self;
+    return self->nsem;
+}
+
+static int  diag_nwarn(struct Diag *self)
+{
+    (void)self;
+    return self->nwarns;
+}
+
+static void  diag_set_types_level(struct Diag *self, int on)
+{
+    self->types_level = on;
+}
+
+/* S7 REQ-TYPE-1: set by the driver once per run (the compile/bare form);
+   `ct_diag_reset` runs once per unit and must not clear a run policy. */
+static void  diag_set_types_class(struct Diag *self, int mask, int level)
+{
+    self->types_class_mask = mask;
+    self->types_class_level = level;
+}
+
+static void  diag_set_codes(struct Diag *self, int on)
+{
+    self->codes = on ? 1 : 0;
+}
+
+static void  diag_set_strict(struct Diag *self, int on)
+{
+    (void)self;
+    self->strict = on;
+}
+
+static void  diag_set_leaks_error(struct Diag *self, int on)
+{
+    (void)self;
+    self->leaks_error = on ? 1 : 0;
+}
+
+static void  diag_reset(struct Diag *self)
+{
+    int i;
+    (void)self;
+    /* S1a-0 C2l: each record owns its file path; a reset (one per unit in
+       build mode) releases them before the slots are reused. */
+    for (i = 0; i < self->nwarns; i++) {
+        free(self->warns[i].file);
+        self->warns[i].file = (char *)0;
+    }
+    self->nwarns = 0;
+    self->nsem = 0;
+    self->sig_errs = 0;
+    self->leaks_error = 0;
+}
+
 
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
 static struct Diag g_diag;
+/* R4-3: the explicit-session surface. A session handle is opaque outside this
+   unit; the `ct_*` wrappers stay the default-session compatibility path. */
+pub struct Diag *diag_session_new(void);
+pub void diag_session_free(struct Diag *d);
+pub void diag_session_reset(struct Diag *d);
+pub int diag_session_sem_error(struct Diag *d, struct Pos srcpos, const char *msg, const char *path);
+pub int diag_session_nsem(struct Diag *d);
+pub int diag_session_nwarn(struct Diag *d);
 
 /* Only primitives cross the unit boundary; the path is passed per call because
    the driver may reset it (`build` re-points it at each unit). */
 pub int ct_sem_error(struct Pos srcpos, const char *msg, const char *path);
 int ct_sem_error(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.sem_error(srcpos, msg, path);
+    return diag_sem_error(&g_diag, srcpos, msg, path);
 }
 
 /* The `note:` channel (Phase 21 S4, D21-6): a hint that follows an error but is
@@ -1050,46 +996,46 @@ pub int ct_sig_warn(struct Pos srcpos, const char *method, const char *trait, co
 int ct_sig_warn(struct Pos srcpos, const char *method, const char *trait,
                 const char *stype, const char *msg, const char *path)
 {
-    return g_diag.record_sig_warn(srcpos, method, trait, stype, msg, path);
+    return diag_record_sig_warn(&g_diag, srcpos, method, trait, stype, msg, path);
 }
 
 pub int ct_arity_warn(struct Pos srcpos, const char *callee, const char *msg, const char *path);
 int ct_arity_warn(struct Pos srcpos, const char *callee, const char *msg, const char *path)
 {
-    return g_diag.record_arity_warn(srcpos, callee, msg, path);
+    return diag_record_arity_warn(&g_diag, srcpos, callee, msg, path);
 }
 
 pub int ct_type_warn(struct Pos srcpos, const char *callee, const char *msg, const char *path);
 int ct_type_warn(struct Pos srcpos, const char *callee, const char *msg, const char *path)
 {
-    return g_diag.record_type_warn(srcpos, callee, msg, path);
+    return diag_record_type_warn(&g_diag, srcpos, callee, msg, path);
 }
 
 pub int ct_amb_warn(struct Pos srcpos, const char *method, const char *msg, const char *path);
 int ct_amb_warn(struct Pos srcpos, const char *method, const char *msg, const char *path)
 {
-    return g_diag.record_amb_warn(srcpos, method, msg, path);
+    return diag_record_amb_warn(&g_diag, srcpos, method, msg, path);
 }
 
 /* SH-60 / D-60-1: a `mut` method on a literal / top-level-const receiver. */
 pub int ct_recv_warn(struct Pos srcpos, const char *method, const char *msg, const char *path);
 int ct_recv_warn(struct Pos srcpos, const char *method, const char *msg, const char *path)
 {
-    return g_diag.record_recv_warn(srcpos, method, msg, path);
+    return diag_record_recv_warn(&g_diag, srcpos, method, msg, path);
 }
 
 /* A nested `loop` shadows the outer `i` (Phase 22, D22-5). */
 pub int ct_loop_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_loop_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_loop_warn(srcpos, msg, path);
+    return diag_record_loop_warn(&g_diag, srcpos, msg, path);
 }
 
 /* P-7.2: a slice that views a local array escaping through `return`. */
 pub int ct_slice_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_slice_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_slice_warn(srcpos, msg, path);
+    return diag_record_slice_warn(&g_diag, srcpos, msg, path);
 }
 
 /* SH-106: a borrowed `Str` view of a local / temporary `String` owner
@@ -1097,13 +1043,13 @@ int ct_slice_warn(struct Pos srcpos, const char *msg, const char *path)
 pub int ct_name_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_name_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_name_warn(srcpos, msg, path);
+    return diag_record_name_warn(&g_diag, srcpos, msg, path);
 }
 
 pub int ct_str_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_str_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_str_warn(srcpos, msg, path);
+    return diag_record_str_warn(&g_diag, srcpos, msg, path);
 }
 
 /* LANG-46: an interface value of an automatic-storage local outliving its
@@ -1111,27 +1057,27 @@ int ct_str_warn(struct Pos srcpos, const char *msg, const char *path)
 pub int ct_iface_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_iface_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_iface_warn(srcpos, msg, path);
+    return diag_record_iface_warn(&g_diag, srcpos, msg, path);
 }
 
 /* LANG-24 Stage A: the `box<T>` alias is deprecated; one record per use. */
 pub int ct_deprecated_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_deprecated_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_deprecated(srcpos, msg, path);
+    return diag_record_deprecated(&g_diag, srcpos, msg, path);
 }
 
 pub int ct_std_shadow_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_std_shadow_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_std_shadow(srcpos, msg, path);
+    return diag_record_std_shadow(&g_diag, srcpos, msg, path);
 }
 
 pub int ct_leak_warn(int kind, int line, int path_line, const char *file, const char *var, const char *tname);
 int ct_leak_warn(int kind, int line, int path_line, const char *file,
                  const char *var, const char *tname)
 {
-    return g_diag.record_leak(kind, line, path_line, file, var, tname);
+    return diag_record_leak(&g_diag, kind, line, path_line, file, var, tname);
 }
 
 /* A borrowed pointer handed back through `return` (kind 3); the type name is
@@ -1139,19 +1085,19 @@ int ct_leak_warn(int kind, int line, int path_line, const char *file,
 pub int ct_borrow_warn(int line, const char *var, const char *path);
 int ct_borrow_warn(int line, const char *var, const char *path)
 {
-    return g_diag.record_leak(3, line, 0, path, var, "");
+    return diag_record_leak(&g_diag, 3, line, 0, path, var, "");
 }
 
 pub int ct_diag_emit(int json, int to_stderr);
 int ct_diag_emit(int json, int to_stderr)
 {
-    return g_diag.emit(json, to_stderr);
+    return diag_emit(&g_diag, json, to_stderr);
 }
 
 pub int ct_diag_nsem(void);
 int ct_diag_nsem(void)
 {
-    return g_diag.nsem();
+    return diag_nsem(&g_diag);
 }
 
 /* `ct check` (19.4): findings are errors, so the entry reports `error:` lines,
@@ -1159,7 +1105,7 @@ int ct_diag_nsem(void)
 pub int ct_diag_nwarn(void);
 int ct_diag_nwarn(void)
 {
-    return g_diag.nwarn();
+    return diag_nwarn(&g_diag);
 }
 
 /* PH-82: `leaks = error` from the package manifest; a warn package keeps the
@@ -1167,7 +1113,7 @@ int ct_diag_nwarn(void)
 pub void ct_diag_set_leaks_error(int on);
 void ct_diag_set_leaks_error(int on)
 {
-    g_diag.set_leaks_error(on);
+    diag_set_leaks_error(&g_diag, on);
 }
 
 /* 1 when the run has at least one leak record and the manifest asked for
@@ -1189,7 +1135,7 @@ int ct_diag_leaks_failed(void)
 pub int ct_cycle_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_cycle_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_cycle(srcpos, msg, path);
+    return diag_record_cycle(&g_diag, srcpos, msg, path);
 }
 
 /* SH-128 FR-13: the direct-cycle graph stopped at its fixed per-struct
@@ -1197,13 +1143,13 @@ int ct_cycle_warn(struct Pos srcpos, const char *msg, const char *path)
 pub int ct_cycle_limit_warn(struct Pos srcpos, const char *msg, const char *path);
 int ct_cycle_limit_warn(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.record_cycle_limit(srcpos, msg, path);
+    return diag_record_cycle_limit(&g_diag, srcpos, msg, path);
 }
 
 pub void ct_diag_set_strict(int on);
 void ct_diag_set_strict(int on)
 {
-    g_diag.set_strict(on);
+    diag_set_strict(&g_diag, on);
 }
 
 /* PH-85 S85d: `ct build --check-level=off|warn|error`. The level is a run
@@ -1211,7 +1157,7 @@ void ct_diag_set_strict(int on)
 pub void ct_diag_set_types_level(int on);
 void ct_diag_set_types_level(int on)
 {
-    g_diag.set_types_level(on);
+    diag_set_types_level(&g_diag, on);
 }
 
 /* S7 REQ-TYPE-1: the three §4.53 classes on the default path. `ct compile`
@@ -1221,7 +1167,7 @@ void ct_diag_set_types_level(int on)
 pub void ct_diag_set_types_class(int mask, int level);
 void ct_diag_set_types_class(int mask, int level)
 {
-    g_diag.set_types_class(mask, level);
+    diag_set_types_class(&g_diag, mask, level);
 }
 
 pub int ct_type_class_assign(void);
@@ -1253,24 +1199,65 @@ int ct_type_class_warn(struct Pos srcpos, const char *callee, const char *msg,
                        const char *path)
 {
     if (g_diag.types_class_level == 2)
-        return g_diag.sem_error(srcpos, msg, path);
-    return g_diag.record_type_warn(srcpos, callee, msg, path);
+        return diag_sem_error(&g_diag, srcpos, msg, path);
+    return diag_record_type_warn(&g_diag, srcpos, callee, msg, path);
 }
 
 pub void ct_diag_set_codes(int on);
 void ct_diag_set_codes(int on)
 {
-    g_diag.set_codes(on);
+    diag_set_codes(&g_diag, on);
 }
 
 pub int ct_type_fail(struct Pos srcpos, const char *msg, const char *path);
 int ct_type_fail(struct Pos srcpos, const char *msg, const char *path)
 {
-    return g_diag.type_fail(srcpos, msg, path);
+    return diag_type_fail(&g_diag, srcpos, msg, path);
 }
 
 pub void ct_diag_reset(void);
 void ct_diag_reset(void)
 {
-    g_diag.reset();
+    diag_reset(&g_diag);
+}
+
+/* R4-3: the session family. `Diag` is no longer a class with an implicit
+   receiver: the error state is an explicit session, so two of them can
+   coexist. `diag_session_new` returns a zeroed store (the same initial state
+   `g_diag` starts in), `diag_session_free` releases its records, and the
+   readers report that session's counters only. The `ct_*` wrappers below keep
+   the default session for the driver and the parser. */
+pub struct Diag *diag_session_new(void)
+{
+    struct Diag *d = (struct Diag *)calloc(1, sizeof(*d));
+    return d;
+}
+
+pub void diag_session_free(struct Diag *d)
+{
+    if (!d) return;
+    diag_reset(d);
+    free(d->warns);
+    free(d);
+}
+
+pub void diag_session_reset(struct Diag *d)
+{
+    if (d) diag_reset(d);
+}
+
+pub int diag_session_sem_error(struct Diag *d, struct Pos srcpos,
+                               const char *msg, const char *path)
+{
+    return d ? diag_sem_error(d, srcpos, msg, path) : 0;
+}
+
+pub int diag_session_nsem(struct Diag *d)
+{
+    return d ? diag_nsem(d) : 0;
+}
+
+pub int diag_session_nwarn(struct Diag *d)
+{
+    return d ? diag_nwarn(d) : 0;
 }

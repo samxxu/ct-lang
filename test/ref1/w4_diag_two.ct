@@ -34,7 +34,7 @@ static int one(void)
     if (tool::diag::diag_session_nsem(a) != 2) bad++;
     if (tool::diag::diag_session_nsem(b) != 1) bad++;
     /* the default (ct_*) session is not a third alias of a or b */
-    if (tool::diag::ct_nsem() != 0) bad++;
+    if (tool::diag::ct_diag_nsem() != 0) bad++;
     /* resetting A clears A only */
     tool::diag::diag_session_reset(a);
     if (tool::diag::diag_session_nsem(a) != 0) bad++;
