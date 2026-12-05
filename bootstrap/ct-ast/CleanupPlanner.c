@@ -144,6 +144,18 @@ struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
 struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
+struct backend_emit_EmitEnv;
+struct backend_emit_EmitUnitView;
+struct backend_emit_EmitModes;
+struct backend_emit_EmitAlloc;
+struct backend_emit_EmitAbi;
+struct backend_emit_EmitParseScratch;
+struct backend_emit_EmitHoistScratch;
+struct backend_emit_EmitIntoScratch;
+struct backend_emit_EmitFail;
+struct backend_emit_EmitGeneric;
+struct backend_emit_EmitClosure;
+struct backend_emit_EmitMapScratch;
 struct backend_emit_Emitter;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
@@ -157,7 +169,6 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct backend_emit_OwnBind;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -176,7 +187,10 @@ struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_lir_ct_lshellrow;
+struct backend_emit_EmitHeader;
+struct backend_emit_EmitWriters;
 struct backend_emit_EmitBuf;
+struct backend_emit_EmitDecl;
 struct backend_tir_ct_tnode;
 struct backend_tir_ct_lneed;
 struct backend_tir_ct_tedge;
@@ -229,7 +243,13 @@ struct backend_lir_ct_param_table;
 struct Vec_backend__lir__ct__param__own;
 struct backend_lir_ct_closure_table;
 struct Vec_backend__lir__ct__closure__binding;
+struct backend_lir_LowerCursor;
+struct backend_lir_LowerLoops;
+struct backend_lir_LowerFlags;
+struct backend_lir_LowerWalk;
+struct backend_lir_LowerTables;
 struct backend_lir_LowerSession;
+struct backend_lir_LowerHooks;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
@@ -328,8 +348,8 @@ int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession * w, int 
     if (func_scope <= 0)     {
         return 0;
     }
-    for (i = 0; i < ct_backend_tir_tmod_body(w->m)->nscopes; i++)     {
-        struct backend_tir_ct_tscope * sc = (&ct_backend_tir_tmod_body(w->m)->scopes[i]);
+    for (i = 0; i < ct_backend_tir_tmod_body(w->cursor.m)->nscopes; i++)     {
+        struct backend_tir_ct_tscope * sc = (&ct_backend_tir_tmod_body(w->cursor.m)->scopes[i]);
         int s = sc->id;
         while (((s > 0) && (s != func_scope)))         {
             s = ct_backend_lir_lw_scope_parent(w, s);
@@ -339,7 +359,7 @@ int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession * w, int 
         }
         for (k = 0; k < sc->ncleanups; k++)         {
             int cid = sc->cleanups[k];
-            if (((cid <= 0) || (cid > ct_backend_tir_tmod_body(w->m)->ncleanups)))             {
+            if (((cid <= 0) || (cid > ct_backend_tir_tmod_body(w->cursor.m)->ncleanups)))             {
                 continue;
             }
             return 1;
@@ -363,56 +383,56 @@ static __attribute__((unused)) int ct_lw_active(struct backend_lir_LowerSession 
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:125 */
 int ct_backend_lir_lw_push_loop(struct backend_lir_LowerSession * w, int block) {
-    if (w->nloops >= w->loopcap)     {
-        int cap = ((w->loopcap > 0) ? (w->loopcap * 2) : 16);
-        int * grown = (int *)(realloc(w->loops, ((size_t)(cap) * sizeof((*grown)))));
+    if (w->loops.nloops >= w->loops.loopcap)     {
+        int cap = ((w->loops.loopcap > 0) ? (w->loops.loopcap * 2) : 16);
+        int * grown = (int *)(realloc(w->loops.loops, ((size_t)(cap) * sizeof((*grown)))));
         if ((!grown))         {
-            w->hard = 1;
+            w->flags.hard = 1;
             return (-1);
         }
-        w->loops = grown;
-        w->loopcap = cap;
+        w->loops.loops = grown;
+        w->loops.loopcap = cap;
     }
-    w->loops[w->nloops] = block;
-    w->nloops++;
+    w->loops.loops[w->loops.nloops] = block;
+    w->loops.nloops++;
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:138 */
 int ct_backend_lir_lw_loop_id(struct backend_lir_LowerSession * w) {
-    if (w->nloops <= 0)     {
+    if (w->loops.nloops <= 0)     {
         return 0;
     }
-    return w->loops[(w->nloops - 1)];
+    return w->loops.loops[(w->loops.nloops - 1)];
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:143 */
 int ct_backend_lir_lw_push_break(struct backend_lir_LowerSession * w, int block) {
-    if (w->nbreaks >= w->breakcap)     {
-        int cap = ((w->breakcap > 0) ? (w->breakcap * 2) : 16);
-        int * grown = (int *)(realloc(w->breaks, ((size_t)(cap) * sizeof((*grown)))));
+    if (w->loops.nbreaks >= w->loops.breakcap)     {
+        int cap = ((w->loops.breakcap > 0) ? (w->loops.breakcap * 2) : 16);
+        int * grown = (int *)(realloc(w->loops.breaks, ((size_t)(cap) * sizeof((*grown)))));
         if ((!grown))         {
-            w->hard = 1;
+            w->flags.hard = 1;
             return (-1);
         }
-        w->breaks = grown;
-        w->breakcap = cap;
+        w->loops.breaks = grown;
+        w->loops.breakcap = cap;
     }
-    w->breaks[w->nbreaks] = block;
-    w->nbreaks++;
+    w->loops.breaks[w->loops.nbreaks] = block;
+    w->loops.nbreaks++;
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:156 */
 int ct_backend_lir_lw_break_id(struct backend_lir_LowerSession * w) {
-    if (w->nbreaks <= 0)     {
+    if (w->loops.nbreaks <= 0)     {
         return 0;
     }
-    return w->breaks[(w->nbreaks - 1)];
+    return w->loops.breaks[(w->loops.nbreaks - 1)];
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:161 */
 static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession * w, int scope, int stop_scope, int stop_kind, struct Vec_int * out) {
     while (scope > 0)     {
         if (((stop_scope > 0) && (scope == stop_scope)))         {
             if (ct_Vec_int_push(out, scope) == 0)             {
-                w->hard = 1;
+                w->flags.hard = 1;
                 return (-1);
             }
             break;
@@ -421,7 +441,7 @@ static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession *
             break;
         }
         if (ct_Vec_int_push(out, scope) == 0)         {
-            w->hard = 1;
+            w->flags.hard = 1;
             return (-1);
         }
         if (((stop_scope == 0) && (stop_kind == 0)))         {
@@ -435,12 +455,12 @@ static __attribute__((unused)) int ct_lw_chain(struct backend_lir_LowerSession *
 static __attribute__((unused)) int ct_lw_drop_base(struct backend_lir_LowerSession * w, struct backend_lir_ct_lcleanup * c, const char * * base) {
     int teid = c->body_stmt;
     (*base) = "";
-    if (((teid <= 0) || (teid > ct_backend_tir_tmod_pools(w->m)->nexprs)))     {
+    if (((teid <= 0) || (teid > ct_backend_tir_tmod_pools(w->cursor.m)->nexprs)))     {
         return (-1);
     }
     {
-        int tid = ct_backend_tir_tmod_pools(w->m)->exprs[(teid - 1)].type;
-        const char * sp = ct_backend_tir_tmod_cspell(w->m, tid);
+        int tid = ct_backend_tir_tmod_pools(w->cursor.m)->exprs[(teid - 1)].type;
+        const char * sp = ct_backend_tir_tmod_cspell(w->cursor.m, tid);
         size_t n;
         if (strncmp(sp, "struct ", 7) == 0)         {
             sp += 7;
@@ -461,9 +481,9 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
     int ci;
     int k;
     for (ci = 0; ci < ct_Vec_int_len(chain); ci++)     {
-        struct backend_lir_ct_lscope * s = (&w->l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
+        struct backend_lir_ct_lscope * s = (&w->cursor.l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
         for (k = (s->ncleanups - 1); k >= 0; k--)         {
-            struct backend_lir_ct_lcleanup * c = (&w->l->cleanups[(s->cleanups[k] - 1)]);
+            struct backend_lir_ct_lcleanup * c = (&w->cursor.l->cleanups[(s->cleanups[k] - 1)]);
             int body;
             int sid;
             if (((c->kind != CL_DEFER) && (c->kind != CL_ERRDEFER)))             {
@@ -475,27 +495,27 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
             if (ct_lw_active(w, c, srcpos, all) == 0)             {
                 continue;
             }
-            body = (*w->cb_block_stmt)(w, c->body_stmt, LB_DEFER_BODY, parent_block);
+            body = (*w->hooks.cb_block_stmt)(w, c->body_stmt, LB_DEFER_BODY, parent_block);
             if (body <= 0)             {
                 return (-1);
             }
-            sid = ct_backend_lir_lmod_new_stmt(w->l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
+            sid = ct_backend_lir_lmod_new_stmt(w->cursor.l, ((c->kind == CL_ERRDEFER) ? LS_ERRDEFER_RUN : LS_DEFER_RUN), c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
-                w->hard = 1;
+                w->flags.hard = 1;
                 return (-1);
             }
-            w->l->stmts[(sid - 1)].body_blk = body;
-            w->l->stmts[(sid - 1)].aux = c->body_stmt;
-            w->l->stmts[(sid - 1)].origin = c->id;
+            w->cursor.l->stmts[(sid - 1)].body_blk = body;
+            w->cursor.l->stmts[(sid - 1)].aux = c->body_stmt;
+            w->cursor.l->stmts[(sid - 1)].origin = c->id;
             if (ct_Vec_int_push(out, sid) == 0)             {
                 return (-1);
             }
         }
     }
     for (ci = 0; ci < ct_Vec_int_len(chain); ci++)     {
-        struct backend_lir_ct_lscope * s = (&w->l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
+        struct backend_lir_ct_lscope * s = (&w->cursor.l->scopes[(ct_Vec_int_get(chain, ci) - 1)]);
         for (k = 0; k < s->ncleanups; k++)         {
-            struct backend_lir_ct_lcleanup * c = (&w->l->cleanups[(s->cleanups[k] - 1)]);
+            struct backend_lir_ct_lcleanup * c = (&w->cursor.l->cleanups[(s->cleanups[k] - 1)]);
             const char * base;
             int sid;
             int ex;
@@ -506,27 +526,27 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
             if (ct_lw_active(w, c, srcpos, all) == 0)             {
                 continue;
             }
-            ex = (*w->cb_expr)(w, c->body_stmt);
+            ex = (*w->hooks.cb_expr)(w, c->body_stmt);
             if (ex <= 0)             {
                 return (-1);
             }
             if (ct_lw_drop_base(w, c, (&base)) != 0)             {
-                w->aborted = 1;
+                w->flags.aborted = 1;
                 return (-1);
             }
-            ty = ct_backend_lir_lw_type(w, ct_backend_tir_tmod_pools(w->m)->exprs[(c->body_stmt - 1)].type);
-            sid = ct_backend_lir_lmod_new_stmt(w->l, LS_DROP, c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
+            ty = ct_backend_lir_lw_type(w, ct_backend_tir_tmod_pools(w->cursor.m)->exprs[(c->body_stmt - 1)].type);
+            sid = ct_backend_lir_lmod_new_stmt(w->cursor.l, LS_DROP, c->span.file, ct_runtime_text_pos_new(c->span.line, c->span.col));
             if (sid <= 0)             {
-                w->hard = 1;
+                w->flags.hard = 1;
                 return (-1);
             }
-            w->l->stmts[(sid - 1)].expr = ex;
-            w->l->stmts[(sid - 1)].type = ty;
-            w->l->stmts[(sid - 1)].name = base;
-            w->l->stmts[(sid - 1)].aux = ((c->kind == CL_HANDBACK) ? 1 : ((c->kind == CL_DROP) ? 2 : 3));
-            w->l->stmts[(sid - 1)].origin = c->id;
-            w->l->stmts[(sid - 1)].err_edge = c->on_error;
-            w->l->stmts[(sid - 1)].assignable = 1;
+            w->cursor.l->stmts[(sid - 1)].expr = ex;
+            w->cursor.l->stmts[(sid - 1)].type = ty;
+            w->cursor.l->stmts[(sid - 1)].name = base;
+            w->cursor.l->stmts[(sid - 1)].aux = ((c->kind == CL_HANDBACK) ? 1 : ((c->kind == CL_DROP) ? 2 : 3));
+            w->cursor.l->stmts[(sid - 1)].origin = c->id;
+            w->cursor.l->stmts[(sid - 1)].err_edge = c->on_error;
+            w->cursor.l->stmts[(sid - 1)].assignable = 1;
             if (ct_Vec_int_push(out, sid) == 0)             {
                 return (-1);
             }
@@ -538,8 +558,8 @@ static __attribute__((unused)) int ct_lw_materialise(struct backend_lir_LowerSes
 int ct_backend_lir_lw_add_cleanups_to_stmt(struct backend_lir_LowerSession * w, int sid, struct Vec_int * ids) {
     int i;
     for (i = 0; i < ct_Vec_int_len(ids); i++)     {
-        if (ct_backend_lir_lmod_stmt_add_cleanup(w->l, sid, ct_Vec_int_get(ids, i)) != 0)         {
-            w->hard = 1;
+        if (ct_backend_lir_lmod_stmt_add_cleanup(w->cursor.l, sid, ct_Vec_int_get(ids, i)) != 0)         {
+            w->flags.hard = 1;
             return (-1);
         }
     }
@@ -549,8 +569,8 @@ int ct_backend_lir_lw_add_cleanups_to_stmt(struct backend_lir_LowerSession * w, 
 int ct_backend_lir_lw_add_cleanups_to_block(struct backend_lir_LowerSession * w, int blk, struct Vec_int * ids) {
     int i;
     for (i = 0; i < ct_Vec_int_len(ids); i++)     {
-        if (ct_backend_lir_lmod_block_add_cleanup(w->l, blk, ct_Vec_int_get(ids, i)) != 0)         {
-            w->hard = 1;
+        if (ct_backend_lir_lmod_block_add_cleanup(w->cursor.l, blk, ct_Vec_int_get(ids, i)) != 0)         {
+            w->flags.hard = 1;
             return (-1);
         }
     }
@@ -560,8 +580,8 @@ int ct_backend_lir_lw_add_cleanups_to_block(struct backend_lir_LowerSession * w,
 static __attribute__((unused)) int ct_lw_add_tail_to_block(struct backend_lir_LowerSession * w, int blk, struct Vec_int * ids) {
     int i;
     for (i = 0; i < ct_Vec_int_len(ids); i++)     {
-        if (ct_backend_lir_lmod_block_add_tail(w->l, blk, ct_Vec_int_get(ids, i)) != 0)         {
-            w->hard = 1;
+        if (ct_backend_lir_lmod_block_add_tail(w->cursor.l, blk, ct_Vec_int_get(ids, i)) != 0)         {
+            w->flags.hard = 1;
             return (-1);
         }
     }
@@ -574,7 +594,7 @@ int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession * w, int blk
     struct Vec_int keep = { 0 };
     int n;
     if (ct_Vec_int_push(&chain, scope) == 0)     {
-        w->hard = 1;
+        w->flags.hard = 1;
         int _ct_retval43 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
@@ -593,7 +613,7 @@ int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession * w, int blk
     if (skip_owned)     {
         int i;
         for (i = 0; i < ct_Vec_int_len(&ids); i++)         {
-            if (w->l->stmts[(ct_Vec_int_get(&ids, i) - 1)].kind != LS_DROP)             {
+            if (w->cursor.l->stmts[(ct_Vec_int_get(&ids, i) - 1)].kind != LS_DROP)             {
                 ct_Vec_int_push(&keep, ct_Vec_int_get(&ids, i));
             }
         }
@@ -616,11 +636,11 @@ int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession * w, int blk
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:311 */
 int ct_backend_lir_lw_block_within(struct backend_lir_LowerSession * w, int blk, int cand) {
-    while (((blk > 0) && (blk <= w->l->nblocks)))     {
+    while (((blk > 0) && (blk <= w->cursor.l->nblocks)))     {
         if (blk == cand)         {
             return 1;
         }
-        blk = w->l->blocks[(blk - 1)].parent;
+        blk = w->cursor.l->blocks[(blk - 1)].parent;
     }
     return 0;
 }
@@ -630,20 +650,20 @@ int ct_backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession * w, int i
     int sid;
     (void)(ind_span);
     (void)(kind);
-    e = ct_backend_lir_lmod_new_expr(w->l, LE_NAME, 0, ct_runtime_text_pos_new(0, 0));
+    e = ct_backend_lir_lmod_new_expr(w->cursor.l, LE_NAME, 0, ct_runtime_text_pos_new(0, 0));
     if (e <= 0)     {
-        w->hard = 1;
+        w->flags.hard = 1;
         return (-1);
     }
-    w->l->exprs[(e - 1)].text = ct_backend_lir_lw_own_at(w, i)->name;
-    w->l->exprs[(e - 1)].type = ct_backend_lir_lmod_type(w->l, "void");
-    sid = ct_backend_lir_lmod_new_stmt(w->l, LS_RELEASE, 0, ct_runtime_text_pos_new(0, 0));
+    w->cursor.l->exprs[(e - 1)].text = ct_backend_lir_lw_own_at(w, i)->name;
+    w->cursor.l->exprs[(e - 1)].type = ct_backend_lir_lmod_type(w->cursor.l, "void");
+    sid = ct_backend_lir_lmod_new_stmt(w->cursor.l, LS_RELEASE, 0, ct_runtime_text_pos_new(0, 0));
     if (sid <= 0)     {
-        w->hard = 1;
+        w->flags.hard = 1;
         return (-1);
     }
-    w->l->stmts[(sid - 1)].expr = e;
-    w->l->stmts[(sid - 1)].name = ct_backend_lir_lw_own_at(w, i)->prefix;
+    w->cursor.l->stmts[(sid - 1)].expr = e;
+    w->cursor.l->stmts[(sid - 1)].name = ct_backend_lir_lw_own_at(w, i)->prefix;
     return sid;
 }
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:335 */
@@ -657,8 +677,8 @@ int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession * w, int blo
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
         return _ct_retval47;
     }
-    stop_scope = w->l->blocks[(loop - 1)].scope;
-    if (ct_lw_chain(w, w->l->blocks[(block - 1)].scope, stop_scope, 0, (&chain)) != 0)     {
+    stop_scope = w->cursor.l->blocks[(loop - 1)].scope;
+    if (ct_lw_chain(w, w->cursor.l->blocks[(block - 1)].scope, stop_scope, 0, (&chain)) != 0)     {
         int _ct_retval48 = (-1);
         return _ct_retval48;
     }
@@ -673,7 +693,7 @@ int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession * w, int blo
 int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession * w, int block, int edge, struct runtime_text_Pos srcpos, struct Vec_int * ids) {
     struct Vec_int chain = { 0 };
     int n;
-    if (ct_lw_chain(w, w->l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
+    if (ct_lw_chain(w, w->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
         int _ct_retval50 = (-1);
         return _ct_retval50;
     }
@@ -688,10 +708,10 @@ int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession * w, int b
 int ct_backend_lir_lw_lir_mentions(struct backend_lir_LowerSession * w, int eid, const char * name) {
     struct backend_lir_ct_lexpr * e;
     int i;
-    if (((((eid <= 0) || (eid > w->l->nexprs)) || (!name)) || (!name[0])))     {
+    if (((((eid <= 0) || (eid > w->cursor.l->nexprs)) || (!name)) || (!name[0])))     {
         return 0;
     }
-    e = (&w->l->exprs[(eid - 1)]);
+    e = (&w->cursor.l->exprs[(eid - 1)]);
     if (e->kind == LE_NAME)     {
         return (e->text && (strcmp(e->text, name) == 0));
     }
@@ -714,10 +734,10 @@ int ct_backend_lir_lw_lir_mentions(struct backend_lir_LowerSession * w, int eid,
 static __attribute__((unused)) int ct_lw_lir_returns(struct backend_lir_LowerSession * w, int eid, const char * name) {
     struct backend_lir_ct_lexpr * e;
     int i;
-    if (((((eid <= 0) || (eid > w->l->nexprs)) || (!name)) || (!name[0])))     {
+    if (((((eid <= 0) || (eid > w->cursor.l->nexprs)) || (!name)) || (!name[0])))     {
         return 0;
     }
-    e = (&w->l->exprs[(eid - 1)]);
+    e = (&w->cursor.l->exprs[(eid - 1)]);
     if (e->kind == LE_NAME)     {
         return (e->text && (strcmp(e->text, name) == 0));
     }
@@ -740,14 +760,14 @@ int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int
     int ci;
     int k;
     int hit = 0;
-    if (ct_lw_chain(w, w->l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
+    if (ct_lw_chain(w, w->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
         int _ct_retval52 = 0;
         return _ct_retval52;
     }
     for (ci = 0; ci < ct_Vec_int_len(&chain); ci++)     {
-        struct backend_lir_ct_lscope * sc = (&w->l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
+        struct backend_lir_ct_lscope * sc = (&w->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
         for (k = 0; k < sc->ncleanups; k++)         {
-            struct backend_lir_ct_lcleanup * c = (&w->l->cleanups[(sc->cleanups[k] - 1)]);
+            struct backend_lir_ct_lcleanup * c = (&w->cursor.l->cleanups[(sc->cleanups[k] - 1)]);
             const char * nm;
             if (ct_lw_active(w, c, srcpos, 0) == 0)             {
                 continue;
@@ -759,13 +779,13 @@ int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int
             if ((((c->kind != CL_DROP) && (c->kind != CL_RELEASE)) && (c->kind != CL_HANDBACK)))             {
                 continue;
             }
-            if ((((ret_expr <= 0) || (c->body_stmt <= 0)) || (c->body_stmt > ct_backend_tir_tmod_pools(w->m)->nexprs)))             {
+            if ((((ret_expr <= 0) || (c->body_stmt <= 0)) || (c->body_stmt > ct_backend_tir_tmod_pools(w->cursor.m)->nexprs)))             {
                 continue;
             }
-            if (ct_backend_tir_tmod_pools(w->m)->exprs[(c->body_stmt - 1)].kind != TK_NAME_LOCAL)             {
+            if (ct_backend_tir_tmod_pools(w->cursor.m)->exprs[(c->body_stmt - 1)].kind != TK_NAME_LOCAL)             {
                 continue;
             }
-            nm = ct_backend_tir_tmod_pools(w->m)->exprs[(c->body_stmt - 1)].text;
+            nm = ct_backend_tir_tmod_pools(w->cursor.m)->exprs[(c->body_stmt - 1)].text;
             if ((ct_backend_lir_lw_lir_mentions(w, ret_expr, nm) && (!ct_lw_lir_returns(w, ret_expr, nm))))             {
                 hit = 1;
                 break;
@@ -784,7 +804,7 @@ int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession * w, int
 /* selfhost/ct-ast/backend/lir/CleanupPlanner.h.ct:432 */
 int ct_backend_lir_lw_sb_tail(struct backend_lir_LowerSession * w, int blk) {
     int q;
-    if ((((w->l->blocks[(blk - 1)].term == LT_RETURN) || (w->l->blocks[(blk - 1)].term == LT_JUMP)) || (w->l->blocks[(blk - 1)].term == LT_GOTO)))     {
+    if ((((w->cursor.l->blocks[(blk - 1)].term == LT_RETURN) || (w->cursor.l->blocks[(blk - 1)].term == LT_JUMP)) || (w->cursor.l->blocks[(blk - 1)].term == LT_GOTO)))     {
         return 0;
     }
     for (q = (ct_backend_lir_lw_own_count(w) - 1); q >= 0; q--)     {
@@ -796,8 +816,8 @@ int ct_backend_lir_lw_sb_tail(struct backend_lir_LowerSession * w, int blk) {
         if (rsid <= 0)         {
             return (-1);
         }
-        if (ct_backend_lir_lmod_block_add_tail(w->l, blk, rsid) != 0)         {
-            w->hard = 1;
+        if (ct_backend_lir_lmod_block_add_tail(w->cursor.l, blk, rsid) != 0)         {
+            w->flags.hard = 1;
             return (-1);
         }
     }

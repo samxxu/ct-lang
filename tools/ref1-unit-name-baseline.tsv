@@ -18,11 +18,12 @@ selfhost/ct-ast/backend/tir/TModuleTypes.h.ct	9
 selfhost/ct-ast/backend/lir/LModule.h.ct	4
 selfhost/ct-ast/backend/lir/LModuleTypes.h.ct	5
 selfhost/ct-ast/backend/lir/Lower.h.ct	1
+selfhost/ct-ast/backend/lir/LowerSession.h.ct	7
 selfhost/ct-ast/backend/verify/Verifier.h.ct	2
-selfhost/ct-ast/backend/emit/EmitExpr.h.ct	2
 selfhost/ct-ast/backend/emit/EmitShell.h.ct	2
+selfhost/ct-ast/backend/emit/EmitWriters.h.ct	2
 selfhost/ct-ast/backend/emit/Emitter.h.ct	1
-selfhost/ct-ast/backend/emit/EmitterCore.h.ct	1
+selfhost/ct-ast/backend/emit/EmitterCore.h.ct	13
 selfhost/ct-ast/semantics/OwnershipPlanner.h.ct	8
 selfhost/ct-ast/tool/diag/Diag.h.ct	2
 selfhost/ct-ast/tool/diag/DiagRegistry.h.ct	3

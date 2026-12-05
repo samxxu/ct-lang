@@ -23,13 +23,12 @@
 #include "EmitterQuery.h"
 #include "EmitterMapText.h"
 #include "EmitterCore.h"
-#include "OwnBind.h"
 #include "OwnershipPlanner.h"
 #include "EmitHeader.h"
-#include "EmitExpr.h"
 #include "Sh.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
+#include "EmitWriters.h"
 
 #include "ct_runtime.h"
 
@@ -142,6 +141,18 @@ struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
 struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
+struct backend_emit_EmitEnv;
+struct backend_emit_EmitUnitView;
+struct backend_emit_EmitModes;
+struct backend_emit_EmitAlloc;
+struct backend_emit_EmitAbi;
+struct backend_emit_EmitParseScratch;
+struct backend_emit_EmitHoistScratch;
+struct backend_emit_EmitIntoScratch;
+struct backend_emit_EmitFail;
+struct backend_emit_EmitGeneric;
+struct backend_emit_EmitClosure;
+struct backend_emit_EmitMapScratch;
 struct backend_emit_Emitter;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
@@ -155,7 +166,6 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct backend_emit_OwnBind;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -174,7 +184,10 @@ struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_lir_ct_lshellrow;
+struct backend_emit_EmitHeader;
+struct backend_emit_EmitWriters;
 struct backend_emit_EmitBuf;
+struct backend_emit_EmitDecl;
 struct backend_tir_ct_tnode;
 struct backend_tir_ct_lneed;
 struct backend_tir_ct_tedge;
@@ -227,7 +240,13 @@ struct backend_lir_ct_param_table;
 struct Vec_backend__lir__ct__param__own;
 struct backend_lir_ct_closure_table;
 struct Vec_backend__lir__ct__closure__binding;
+struct backend_lir_LowerCursor;
+struct backend_lir_LowerLoops;
+struct backend_lir_LowerFlags;
+struct backend_lir_LowerWalk;
+struct backend_lir_LowerTables;
 struct backend_lir_LowerSession;
+struct backend_lir_LowerHooks;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
@@ -296,11 +315,21 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct backend_emit_EmitDecl_vtbl ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable;
-
 struct backend_emit_EmitDecl {
     int unused;
 };
+int ct_backend_emit_emit_type_decl(struct backend_emit_Emitter *, int, int, int);
+int ct_backend_emit_emit_impls(struct backend_emit_Emitter *, int);
+int ct_backend_emit_emit_global_decl(struct backend_emit_Emitter *, int);
+int ct_backend_emit_emit_global_extern(struct backend_emit_Emitter *, int);
+int ct_backend_emit_decl_is_pub(struct backend_emit_Emitter *, int, const char *);
+int ct_backend_emit_vtable_exported(struct backend_emit_Emitter *, int, const char *);
+int ct_backend_emit_map_vtable_exported(struct backend_emit_Emitter *, int);
+int ct_backend_emit_emit_link_externs(struct backend_emit_Emitter *, int, int);
+int ct_backend_emit_emit_inherent_protos(struct backend_emit_Emitter *, int);
+int ct_backend_emit_emit_trait_decls(struct backend_emit_Emitter *);
+int ct_backend_emit_emit_maps(struct backend_emit_Emitter *, int);
+int ct_backend_emit_emit_unit_init(struct backend_emit_Emitter *, int);
 void ct_backend_emit_emit_life_proto_reset(void);
 int ct_backend_emit_emit_life_proto_once(const char *);
 int ct_backend_emit_unit_init_needed(struct backend_emit_Emitter *, int);

@@ -128,6 +128,18 @@ struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
 struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
+struct backend_emit_EmitEnv;
+struct backend_emit_EmitUnitView;
+struct backend_emit_EmitModes;
+struct backend_emit_EmitAlloc;
+struct backend_emit_EmitAbi;
+struct backend_emit_EmitParseScratch;
+struct backend_emit_EmitHoistScratch;
+struct backend_emit_EmitIntoScratch;
+struct backend_emit_EmitFail;
+struct backend_emit_EmitGeneric;
+struct backend_emit_EmitClosure;
+struct backend_emit_EmitMapScratch;
 struct backend_emit_Emitter;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
@@ -141,7 +153,6 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct backend_emit_OwnBind;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -160,7 +171,10 @@ struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_lir_ct_lshellrow;
+struct backend_emit_EmitHeader;
+struct backend_emit_EmitWriters;
 struct backend_emit_EmitBuf;
+struct backend_emit_EmitDecl;
 struct backend_tir_ct_tnode;
 struct backend_tir_ct_lneed;
 struct backend_tir_ct_tedge;
@@ -213,7 +227,13 @@ struct backend_lir_ct_param_table;
 struct Vec_backend__lir__ct__param__own;
 struct backend_lir_ct_closure_table;
 struct Vec_backend__lir__ct__closure__binding;
+struct backend_lir_LowerCursor;
+struct backend_lir_LowerLoops;
+struct backend_lir_LowerFlags;
+struct backend_lir_LowerWalk;
+struct backend_lir_LowerTables;
 struct backend_lir_LowerSession;
+struct backend_lir_LowerHooks;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
@@ -302,92 +322,6 @@ struct backend_emit_EmitShell_iface {
     const struct backend_emit_EmitShell_vtbl *vt;
 };
 
-struct backend_emit_EmitHeader_vtbl {
-    int (*emit_struct_fwd)(void *);
-    int (*emit_proto)(void *, int);
-    int (*emit_vtable_fwd)(void *, int);
-    int (*header_guard)(void *, const char *, char * *);
-    int (*write_map)(void *, const char *, int, int);
-    int (*write_model)(void *, const char *, int);
-    int (*emit_json_str)(void *, FILE *, const char *);
-    int (*write_header)(void *, const char *);
-    int (*write_abi_header)(void *, const char *);
-};
-struct backend_emit_EmitHeader_iface {
-    void *self;
-    const struct backend_emit_EmitHeader_vtbl *vt;
-};
-
-struct backend_emit_EmitDecl_vtbl {
-    int (*emit_type_decl)(void *, int, int, int);
-    int (*emit_impls)(void *, int);
-    int (*emit_global_decl)(void *, int);
-    int (*emit_global_extern)(void *, int);
-    int (*decl_is_pub)(void *, int, const char *);
-    int (*vtable_exported)(void *, int, const char *);
-    int (*map_vtable_exported)(void *, int);
-    int (*emit_link_externs)(void *, int, int);
-    int (*emit_inherent_protos)(void *, int);
-    int (*unit_has_drop_impl)(void *, int, int);
-    int (*drop_visible)(void *, int);
-    int (*node_mentions)(void *, int, const char *);
-    int (*emit_trait_decls)(void *);
-    int (*emit_maps)(void *, int);
-    int (*emit_unit_init)(void *, int);
-};
-struct backend_emit_EmitDecl_iface {
-    void *self;
-    const struct backend_emit_EmitDecl_vtbl *vt;
-};
-
-struct backend_emit_EmitExpr_vtbl {
-    int (*emit_node)(void *, int, int);
-    int (*emit_field)(void *, int, int);
-    int (*emit_inline)(void *, int);
-    int (*emit_expr)(void *, int);
-    int (*emit_outconv)(void *, int);
-    int (*emit_argtemp)(void *, int);
-    int (*emit_argtemp_decls)(void *, int);
-    int (*emit_argtemp_releases)(void *, int);
-    int (*emit_format)(void *, int);
-    int (*emit_format_stmts)(void *, int, int);
-    int (*emit_argtemp_stmts)(void *, int, int);
-    int (*argtemp_index)(void *, int);
-    int (*emit_type_name)(void *, const char *, const char *);
-    int (*emit_type_name_dims)(void *, const char *, const char *, const char *);
-    int (*emit_ref_arg)(void *, int);
-    int (*emit_value_for)(void *, const char *, int);
-    int (*emit_cond)(void *, int);
-    int (*emit_indent)(void *, int);
-};
-struct backend_emit_EmitExpr_iface {
-    void *self;
-    const struct backend_emit_EmitExpr_vtbl *vt;
-};
-
-struct backend_emit_EmitInit_vtbl {
-    int (*emit_raw_init)(void *, int, const char *, const char *, int);
-    int (*emit_range_init)(void *, int);
-    int (*emit_brace_init)(void *, int);
-    int (*emit_map_brace_init)(void *, int);
-};
-struct backend_emit_EmitInit_iface {
-    void *self;
-    const struct backend_emit_EmitInit_vtbl *vt;
-};
-
-struct backend_emit_EmitHoist_vtbl {
-    int (*expr_unstable)(void *, int);
-    int (*hoist_rvalue)(void *, int);
-    int (*hoist_scan)(void *, int, int);
-    int (*emit_hoists)(void *, int);
-    int (*hoist_expr)(void *, int, int);
-};
-struct backend_emit_EmitHoist_iface {
-    void *self;
-    const struct backend_emit_EmitHoist_vtbl *vt;
-};
-
 struct backend_emit_EmitInvariant_vtbl {
     int (*invariant_edge)(void *, int, int, int);
     int (*invariant_scan)(void *, int, int);
@@ -410,7 +344,7 @@ struct backend_emit_EmitterTryOps_iface {
     const struct backend_emit_EmitterTryOps_vtbl *vt;
 };
 
-struct backend_emit_Emitter {
+struct backend_emit_EmitEnv {
     struct runtime_arena_Arena * arena;
     struct frontend_sym_Symbols * sym;
     struct frontend_type_TypeCheck * ty;
@@ -418,35 +352,47 @@ struct backend_emit_Emitter {
     FILE * out;
     const char * path;
     const char * version;
+};
+struct backend_emit_EmitUnitView {
     struct program_Unit * units;
     int * nunits;
     int builtins[9];
     int nbuiltin;
+    int cur_unit;
+    int user_node_start;
+    int self_trim;
+    int user_trim;
+};
+struct backend_emit_EmitModes {
     int io_mask;
     int no_write;
-    struct program_MapTable * * maps;
-    int * nmaps;
-    struct program_Call * * calls;
-    int * ncalls;
     int * build_mode;
     int * line_mode;
     int * emit_layout;
     int * runtime_checks;
     int * freestanding;
+};
+struct backend_emit_EmitAlloc {
     char * alloc_map;
     const char * alloc_m;
     const char * alloc_f;
     const char * alloc_r;
     const char * alloc_c;
+};
+struct backend_emit_EmitAbi {
     int * abi_mode;
     int * abi_root;
     int * abi_exports;
     int * abi_n;
     char * * outdir;
     const char * prog;
+};
+struct backend_emit_EmitParseScratch {
     int * nparams;
     struct frontend_sym_Field * pend_fields;
     int * npend;
+};
+struct backend_emit_EmitHoistScratch {
     int * hoist_calls;
     int hoistcap;
     int nhoist;
@@ -457,6 +403,8 @@ struct backend_emit_Emitter {
     int reachcap;
     int * shell_emit_state;
     int shell_emit_cap;
+};
+struct backend_emit_EmitIntoScratch {
     int opt_nodes[8];
     int nopt;
     int opt_scan;
@@ -464,24 +412,18 @@ struct backend_emit_Emitter {
     int intocap;
     int ninto;
     int ntmp;
-    int raw_call;
+};
+struct backend_emit_EmitFail {
     int failline;
     int failcol;
     const char * errmsg;
     const char * cur_ret;
     int try_discard;
+    int raw_call;
+};
+struct backend_emit_EmitGeneric {
     const char * gprefix;
     struct backend_emit_Init * init;
-    int cur_unit;
-    int user_node_start;
-    int self_trim;
-    int user_trim;
-    int closure_ci;
-    const char * clvar[64];
-    int clid[64];
-    int nclvar;
-    int range_depth;
-    int range_k;
     const char * * gtparam;
     const char * * gtarg;
     int gtntparam;
@@ -490,15 +432,38 @@ struct backend_emit_Emitter {
     const char * gtname;
     const char * ginst;
     int cbody;
+};
+struct backend_emit_EmitClosure {
+    int closure_ci;
+    const char * clvar[64];
+    int clid[64];
+    int nclvar;
+    int range_depth;
+    int range_k;
+};
+struct backend_emit_EmitMapScratch {
+    struct program_MapTable * * maps;
+    int * nmaps;
+    struct program_Call * * calls;
+    int * ncalls;
+};
+struct backend_emit_Emitter {
+    struct backend_emit_EmitEnv env;
+    struct backend_emit_EmitUnitView view;
+    struct backend_emit_EmitModes modes;
+    struct backend_emit_EmitAlloc alloc;
+    struct backend_emit_EmitAbi abi;
+    struct backend_emit_EmitParseScratch parse;
+    struct backend_emit_EmitHoistScratch hoist;
+    struct backend_emit_EmitIntoScratch into;
+    struct backend_emit_EmitFail fails;
+    struct backend_emit_EmitGeneric gen;
+    struct backend_emit_EmitClosure closure;
+    struct backend_emit_EmitMapScratch maps;
     const struct backend_emit_EmitOps_vtbl *__backend_emit_emitops_vptr;
     const struct backend_emit_EmitShell_vtbl *__backend_emit_emitshell_vptr;
-    const struct backend_emit_EmitHeader_vtbl *__backend_emit_emitheader_vptr;
-    const struct backend_emit_EmitDecl_vtbl *__backend_emit_emitdecl_vptr;
-    const struct backend_emit_EmitExpr_vtbl *__backend_emit_emitexpr_vptr;
     const struct backend_emit_EmitterTryOps_vtbl *__backend_emit_emittertryops_vptr;
     const struct backend_emit_EmitInvariant_vtbl *__backend_emit_emitinvariant_vptr;
-    const struct backend_emit_EmitHoist_vtbl *__backend_emit_emithoist_vptr;
-    const struct backend_emit_EmitInit_vtbl *__backend_emit_emitinit_vptr;
 };
 const char * ct_backend_emit_ct_export_name(const char *);
 const char * ct_backend_emit_ct_export_join(const char *, const char *, const char *);

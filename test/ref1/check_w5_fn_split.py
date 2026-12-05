@@ -21,7 +21,7 @@ import sys
 CAP = 250
 TARGETS = {
     "lw_expr_body": ("backend/lir/LowerExpr.h.ct", "lw_eb_"),
-    "em_expr_mcall": ("backend/emit/EmitExpr.h.ct", "em_mc_"),
+    "em_expr_mcall": ("backend/emit/EmitWriters.h.ct", "em_mc_"),
 }
 
 

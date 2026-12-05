@@ -585,16 +585,16 @@ pub int ct_lir_ready(void)
 static int lw_tables_have_into(struct LowerSession *w, struct ct_tmark *mark)
 {
     int i;
-    for (i = mark->nexprs; i < backend::tir::tmod_pools(w->m)->nexprs; i++)
-        if (backend::tir::tmod_pools(w->m)->exprs[i].kind == TK_INTO_TARGET
-            || backend::tir::tmod_pools(w->m)->exprs[i].kind == TK_INTO_SELF)
+    for (i = mark->nexprs; i < backend::tir::tmod_pools(w->cursor.m)->nexprs; i++)
+        if (backend::tir::tmod_pools(w->cursor.m)->exprs[i].kind == TK_INTO_TARGET
+            || backend::tir::tmod_pools(w->cursor.m)->exprs[i].kind == TK_INTO_SELF)
             return 1;
     return 0;
 }
 
 static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mark)
 {
-    struct TModule *m = w->m;
+    struct TModule *m = w->cursor.m;
     int i, j, k;
 
     for (i = mark->ndecls; i < backend::tir::tmod_pools(m)->ndecls; i++)
@@ -788,14 +788,14 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
 
 static int lw_lower_func(struct LowerSession *w, int decl)
 {
-    struct ct_tdecl *d = &backend::tir::tmod_pools(w->m)->decls[decl - 1];
+    struct ct_tdecl *d = &backend::tir::tmod_pools(w->cursor.m)->decls[decl - 1];
     int f, start_blocks, i, root;
     const char *rs;
 
     if (d->body <= 0) return 0;            /* prototype only; the shell prints it */
     if (backend::lir::lw_decl_is_template(w, d)) return 0;  /* no C body of its own */
-    w->l->stat_funcs++;
-    rs = backend::tir::tmod_cspell(w->m, d->type);
+    w->cursor.l->stat_funcs++;
+    rs = backend::tir::tmod_cspell(w->cursor.m, d->type);
     if (!rs) rs = "void";
     /* LANG-43: a by-value `Option` / `Result` return now materialises and
        retains its payload copy on the AST path. The LIR printer does not model
@@ -806,19 +806,19 @@ static int lw_lower_func(struct LowerSession *w, int decl)
         backend::lir::lw_abort(w, "Loptret");
         return 0;
     }
-    f = lmod_new_func(w->l, d->name, backend::lir::lw_type_text(w, rs), decl);
-    if (f <= 0) { w->hard = 1; return 0; }
-    w->l->funcs[f - 1].is_static = d->is_static;
+    f = lmod_new_func(w->cursor.l, d->name, backend::lir::lw_type_text(w, rs), decl);
+    if (f <= 0) { w->flags.hard = 1; return 0; }
+    w->cursor.l->funcs[f - 1].is_static = d->is_static;
     if (d->cname && d->cname[0])
-        w->l->funcs[f - 1].cname = runtime::text::ct_intern(d->cname);
-    w->l->funcs[f - 1].seam = (d->is_method && d->cname && d->cname[0])
-                                  ? w->l->funcs[f - 1].cname
+        w->cursor.l->funcs[f - 1].cname = runtime::text::ct_intern(d->cname);
+    w->cursor.l->funcs[f - 1].seam = (d->is_method && d->cname && d->cname[0])
+                                  ? w->cursor.l->funcs[f - 1].cname
                                   : runtime::text::ct_intern(d->name);
-    w->func = f;
-    w->func_scope = d->scope;
-    w->func_has_self = 0;
+    w->cursor.func = f;
+    w->flags.func_scope = d->scope;
+    w->flags.func_has_self = 0;
     backend::lir::lw_rows_clear(w);
-    w->ret_type = w->l->funcs[f - 1].ret;
+    w->cursor.ret_type = w->cursor.l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
         || (backend::lir::lw_spelling_by_value(rs) && backend::lir::lw_own_kind(w, rs) != 0)) {
         /* D-013: a by-value owning result is materialised into _ct_sretN and
@@ -826,46 +826,46 @@ static int lw_lower_func(struct LowerSession *w, int decl)
            is boxed by the AST writer. */
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: return type '%s' needs owning glue\n", rs);
-        w->aborted = 1;
+        w->flags.aborted = 1;
     }
     /* Temps are function-local in the product, so number them from zero and
        let the seam shift the whole body by the emitter's counter at entry.
        A module-wide counter would encode the *lowering* order, which is not
        the emission order (impl methods are written before plain functions). */
-    w->l->tmp_next = 0;
-    w->l->funcs[f - 1].temp_start = w->l->tmp_next;
+    w->cursor.l->tmp_next = 0;
+    w->cursor.l->funcs[f - 1].temp_start = w->cursor.l->tmp_next;
     {
-        int start_temps = w->l->ntemps;
-        w->tmp_start_temps = start_temps;
+        int start_temps = w->cursor.l->ntemps;
+        w->walk.tmp_start_temps = start_temps;
     }
-    w->aborted = 0;
-    w->drop_seen = 0;
-    w->expr_depth = 0;
-    w->hoist_depth = 0;
-    w->nloops = 0;
-    start_blocks = w->l->nblocks;
+    w->flags.aborted = 0;
+    w->flags.drop_seen = 0;
+    w->walk.expr_depth = 0;
+    w->walk.hoist_depth = 0;
+    w->loops.nloops = 0;
+    start_blocks = w->cursor.l->nblocks;
     /* parameters, in source order, from the function scope's variable rows */
-    if (d->scope > 0 && d->scope <= backend::tir::tmod_body(w->m)->nscopes) {
-        struct ct_tscope *sc = &backend::tir::tmod_body(w->m)->scopes[d->scope - 1];
+    if (d->scope > 0 && d->scope <= backend::tir::tmod_body(w->cursor.m)->nscopes) {
+        struct ct_tscope *sc = &backend::tir::tmod_body(w->cursor.m)->scopes[d->scope - 1];
         for (i = 0; i < sc->nvars; i++) {
             struct ct_tvar *v;
             int vi = sc->vars[i];
-            if (vi <= 0 || vi > backend::tir::tmod_body(w->m)->nvars) continue;
-            v = &backend::tir::tmod_body(w->m)->vars[vi - 1];
+            if (vi <= 0 || vi > backend::tir::tmod_body(w->cursor.m)->nvars) continue;
+            v = &backend::tir::tmod_body(w->cursor.m)->vars[vi - 1];
             if (!v->is_param) continue;
-            if (backend::tir::tmod_has_free_param(w->m, v->type)) {
-                w->aborted = 1;
+            if (backend::tir::tmod_has_free_param(w->cursor.m, v->type)) {
+                w->flags.aborted = 1;
                 break;
             }
             {
-                const char *psp = backend::tir::tmod_cspell(w->m, v->type);
+                const char *psp = backend::tir::tmod_cspell(w->cursor.m, v->type);
                 int pk;
                 if (v->is_ref && backend::lir::lw_spelling_by_value(psp)
                     && backend::lir::lw_own_kind(w, psp) != 0) {
                     /* a `ref` / `out` owning handle target is the caller's
                        storage; the emitter's param_own rebind contract is not
                        part of this slice */
-                    w->aborted = 1;
+                    w->flags.aborted = 1;
                     break;
                 }
                 pk = (!v->is_ref && backend::lir::lw_spelling_by_value(psp))
@@ -877,79 +877,79 @@ static int lw_lower_func(struct LowerSession *w, int decl)
                        body so exits see it; the root block is created first. */
                     if (backend::lir::lw_param_add(w, v->name, backend::lir::lw_own_prefix(w, psp, pk),
                                      pk) == 0) {
-                        w->hard = 1;
+                        w->flags.hard = 1;
                         return 0;
                     }
                 }
             }
-            if (lmod_func_add_param(w->l, f, v->name, backend::lir::lw_type(w, v->type), 0) != 0) {
-                w->hard = 1;
+            if (lmod_func_add_param(w->cursor.l, f, v->name, backend::lir::lw_type(w, v->type), 0) != 0) {
+                w->flags.hard = 1;
                 return 0;
             }
             if (d->is_method && v->name && strcmp(v->name, "self") == 0)
-                w->func_has_self = 1;
+                w->flags.func_has_self = 1;
         }
     }
-    if (!w->aborted) {
+    if (!w->flags.aborted) {
         int rloop = 0;
         root = backend::lir::lw_block_new(w, d->body, LB_ROOT, 0, &rloop);
-        if (root <= 0) { w->hard = 1; return 0; }
-        w->root = root;
-        w->l->funcs[f - 1].root = root;
+        if (root <= 0) { w->flags.hard = 1; return 0; }
+        w->cursor.root = root;
+        w->cursor.l->funcs[f - 1].root = root;
         /* the parameter retains come before every body statement */
         for (i = 0; i < backend::lir::lw_param_count(w); i++) {
-            int rsid = lmod_new_stmt(w->l, LS_RETAINPARAM,
-                                     w->l->blocks[root - 1].span.file,
-                                     runtime::text::pos_new(w->l->blocks[root - 1].span.line, w->l->blocks[root - 1].span.col));
-            if (rsid <= 0) { w->hard = 1; return 0; }
+            int rsid = lmod_new_stmt(w->cursor.l, LS_RETAINPARAM,
+                                     w->cursor.l->blocks[root - 1].span.file,
+                                     runtime::text::pos_new(w->cursor.l->blocks[root - 1].span.line, w->cursor.l->blocks[root - 1].span.col));
+            if (rsid <= 0) { w->flags.hard = 1; return 0; }
             if (backend::lir::lw_sb_add2(w, backend::lir::lw_param_at(w, i)->name, root,
                            backend::lir::lw_param_at(w, i)->kind,
                            backend::lir::lw_param_at(w, i)->prefix, 1,
                            d->is_method ? 1 : 0) != 0) {
-                w->hard = 1;
+                w->flags.hard = 1;
                 return 0;
             }
             backend::lir::lw_own_set_param(w, backend::lir::lw_own_count(w) - 1);
-            w->l->stmts[rsid - 1].name =
+            w->cursor.l->stmts[rsid - 1].name =
                 backend::lir::lw_own_at(w, backend::lir::lw_own_count(w) - 1)->name;
-            w->l->stmts[rsid - 1].retain_pfx = backend::lir::lw_param_at(w, i)->prefix;
+            w->cursor.l->stmts[rsid - 1].retain_pfx = backend::lir::lw_param_at(w, i)->prefix;
             /* An impl method's prologue is printed by the emitter, which
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
             if (!d->is_method
-                && lmod_block_add_stmt(w->l, root, rsid) != 0) {
-                w->hard = 1;
+                && lmod_block_add_stmt(w->cursor.l, root, rsid) != 0) {
+                w->flags.hard = 1;
                 return 0;
             }
         }
         if (backend::lir::lw_block_finish(w, d->body, root, LB_ROOT) <= 0) {
-            w->hard = 1;
+            w->flags.hard = 1;
             return 0;
         }
     }
-    for (i = start_blocks; i < w->l->nblocks; i++)
-        if (lmod_func_add_block(w->l, f, i + 1) != 0) { w->hard = 1; return 0; }
-    w->l->funcs[f - 1].temp_end = w->l->tmp_next;
-    if (w->aborted || w->hard || w->drop_seen || w->no_bodies) {
+    for (i = start_blocks; i < w->cursor.l->nblocks; i++)
+        if (lmod_func_add_block(w->cursor.l, f, i + 1) != 0) { w->flags.hard = 1; return 0; }
+    w->cursor.l->funcs[f - 1].temp_end = w->cursor.l->tmp_next;
+    if (w->flags.aborted || w->flags.hard || w->flags.drop_seen || w->flags.no_bodies) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: function '%s' not lowered\n", d->name ? d->name : "");
-        w->l->funcs[f - 1].ok = 0;
-        w->l->ready = 0;
+        w->cursor.l->funcs[f - 1].ok = 0;
+        w->cursor.l->ready = 0;
         /* The body stays on the AST path, so its `_ct_*N` allocations never
            happen in the product: give the numbers back or every later body
            starts at a counter the emitter never reached. */
-        w->l->tmp_next = w->l->funcs[f - 1].temp_start;
-        w->l->ntemps = w->tmp_start_temps;
-        w->l->funcs[f - 1].temp_end = w->l->tmp_next;
-        if (w->hard) return -1;
+        w->cursor.l->tmp_next = w->cursor.l->funcs[f - 1].temp_start;
+        w->cursor.l->ntemps = w->walk.tmp_start_temps;
+        w->cursor.l->funcs[f - 1].temp_end = w->cursor.l->tmp_next;
+        if (w->flags.hard) return -1;
     } else {
-        w->l->funcs[f - 1].ok = 1;
-        w->l->stat_funcs_ok++;
+        w->cursor.l->funcs[f - 1].ok = 1;
+        w->cursor.l->stat_funcs_ok++;
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: lowered '%s' seam='%s'\n",
                     d->name ? d->name : "",
-                    w->l->funcs[f - 1].seam ? w->l->funcs[f - 1].seam : "");
-        if (lmod_add_decl(w->l, f) != 0) { w->hard = 1; return -1; }
+                    w->cursor.l->funcs[f - 1].seam ? w->cursor.l->funcs[f - 1].seam : "");
+        if (lmod_add_decl(w->cursor.l, f) != 0) { w->flags.hard = 1; return -1; }
     }
     return 0;
 }
@@ -960,9 +960,9 @@ static int lw_copy_scopes(struct LowerSession *w)
 {
     int i, k;
 
-    for (i = 0; i < backend::tir::tmod_body(w->m)->nscopes; i++) {
-        struct ct_tscope *s = &backend::tir::tmod_body(w->m)->scopes[i];
-        int ls = lmod_new_scope(w->l, s->parent, s->kind);
+    for (i = 0; i < backend::tir::tmod_body(w->cursor.m)->nscopes; i++) {
+        struct ct_tscope *s = &backend::tir::tmod_body(w->cursor.m)->scopes[i];
+        int ls = lmod_new_scope(w->cursor.l, s->parent, s->kind);
         if (ls <= 0) return -1;
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: scope %d kind=%d parent=%d ncleanups=%d\n",
@@ -970,9 +970,9 @@ static int lw_copy_scopes(struct LowerSession *w)
         for (k = 0; k < s->ncleanups; k++) {
             int cid = s->cleanups[k];
             struct ct_tcleanup *c;
-            if (cid <= 0 || cid > backend::tir::tmod_body(w->m)->ncleanups) return -1;
-            c = &backend::tir::tmod_body(w->m)->cleanups[cid - 1];
-            if (lmod_scope_add_cleanup(w->l, ls, c->kind, c->body, c->on_error,
+            if (cid <= 0 || cid > backend::tir::tmod_body(w->cursor.m)->ncleanups) return -1;
+            c = &backend::tir::tmod_body(w->cursor.m)->cleanups[cid - 1];
+            if (lmod_scope_add_cleanup(w->cursor.l, ls, c->kind, c->body, c->on_error,
                                        c->span.file, runtime::text::pos_new(c->span.line, c->span.col)) <= 0)
                 return -1;
         }
@@ -984,7 +984,7 @@ static int lw_copy_scopes(struct LowerSession *w)
    before the TIR builder ran, so only this unit's rows are visited. */
 static int lw_lower_slice(struct LowerSession *w, int unit, int start)
 {
-    struct TModule *m = w->m;
+    struct TModule *m = w->cursor.m;
     int i;
 
     for (i = start; i < backend::tir::tmod_pools(m)->ndecls; i++) {
@@ -1004,12 +1004,12 @@ static int lw_lower_slice(struct LowerSession *w, int unit, int start)
             return 1;
         }
     }
-    if (w->hard) {
+    if (w->flags.hard) {
         fprintf(stderr, "lir: a LIR pool refused a row\n");
         return 1;
     }
-    w->l->ready = (w->l->stat_funcs == 0
-                   || w->l->stat_funcs_ok == w->l->stat_funcs);
+    w->cursor.l->ready = (w->cursor.l->stat_funcs == 0
+                   || w->cursor.l->stat_funcs_ok == w->cursor.l->stat_funcs);
     return 0;
 }
 
@@ -1046,9 +1046,9 @@ static struct LowerSession *lw_session_take(struct LModule *l)
     if (w) return w;
     w = backend::lir::lw_session_new();
     if (!w) return 0;
-    w->cb_expr = lw_cb_expr;
-    w->cb_block_stmt = lw_cb_block_stmt;
-    w->cb_match_arm = lw_cb_match_arm;
+    w->hooks.cb_expr = lw_cb_expr;
+    w->hooks.cb_block_stmt = lw_cb_block_stmt;
+    w->hooks.cb_match_arm = lw_cb_match_arm;
     l->lower = (void *)w;
     return w;
 }
@@ -1070,18 +1070,18 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
     l->enabled = 1;
-    w->l = l;
-    w->m = backend::tir::tmod_get();
-    m = w->m;
-    w->hard = 0;
-    w->drop_seen = 0;
-    w->unit = 0;
-    w->aborted = 0;
-    w->no_bodies = g_lir_config.global_no_bodies;
-    w->func = 0;
-    w->loops = 0;
-    w->nloops = 0;
-    w->loopcap = 0;
+    w->cursor.l = l;
+    w->cursor.m = backend::tir::tmod_get();
+    m = w->cursor.m;
+    w->flags.hard = 0;
+    w->flags.drop_seen = 0;
+    w->cursor.unit = 0;
+    w->flags.aborted = 0;
+    w->flags.no_bodies = g_lir_config.global_no_bodies;
+    w->cursor.func = 0;
+    w->loops.loops = 0;
+    w->loops.nloops = 0;
+    w->loops.loopcap = 0;
     backend::tir::tmod_mark(m, &mark);
     start = mark.ndecls;
     {
@@ -1096,7 +1096,7 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         if (trc != 0) return quiet ? 2 : 1;
     }
     unit = backend::tir::tmod_pools(m)->nunits;
-    w->unit = unit;
+    w->cursor.unit = unit;
     l->path = path;
     if (lw_tables_have_into(w, &mark)) {
         /* No lowering at all: the abort would otherwise leave half-built
@@ -1105,12 +1105,12 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         return 0;
     }
     if (runtime::arena::arena_noutconv(runtime::arena::arena_get()) > 0
-        || runtime::arena::arena_nargtemp(runtime::arena::arena_get()) > 0) w->no_bodies = 1;
+        || runtime::arena::arena_nargtemp(runtime::arena::arena_get()) > 0) w->flags.no_bodies = 1;
     if (lw_tables_have_long_text(w, &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",
                     LW_NAME_MAX);
-        w->no_bodies = 1;
+        w->flags.no_bodies = 1;
     }
     l->ready = 1;
     if (lw_copy_scopes(w) != 0) {
@@ -1136,14 +1136,14 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         if (vrc != 0) return quiet ? 2 : 1;
     }
     lmod_report(l, base ? base : path);
-    free(w->loops);
-    w->loops = 0;
-    w->nloops = 0;
-    w->loopcap = 0;
-    free(w->breaks);
-    w->breaks = 0;
-    w->nbreaks = 0;
-    w->breakcap = 0;
+    free(w->loops.loops);
+    w->loops.loops = 0;
+    w->loops.nloops = 0;
+    w->loops.loopcap = 0;
+    free(w->loops.breaks);
+    w->loops.breaks = 0;
+    w->loops.nbreaks = 0;
+    w->loops.breakcap = 0;
     return 0;
 }
 
@@ -1168,22 +1168,22 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
     l->enabled = 1;
-    w->l = l;
-    w->m = backend::tir::tmod_get();
-    m = w->m;
-    w->hard = 0;
-    w->drop_seen = 0;
-    w->aborted = 0;
-    w->no_bodies = g_lir_config.global_no_bodies;
-    w->func = 0;
-    w->loops = 0;
-    w->nloops = 0;
-    w->loopcap = 0;
+    w->cursor.l = l;
+    w->cursor.m = backend::tir::tmod_get();
+    m = w->cursor.m;
+    w->flags.hard = 0;
+    w->flags.drop_seen = 0;
+    w->flags.aborted = 0;
+    w->flags.no_bodies = g_lir_config.global_no_bodies;
+    w->cursor.func = 0;
+    w->loops.loops = 0;
+    w->loops.nloops = 0;
+    w->loops.loopcap = 0;
     backend::tir::tmod_mark(m, &mark);
     start = mark.ndecls;
     if (backend::tir::ct_tir_build_unit(up, mod_unit) != 0) return 1;
     unit = backend::tir::tmod_pools(m)->nunits;
-    w->unit = unit;
+    w->cursor.unit = unit;
     {
         struct Unit *uu = (struct Unit *)up;
         if (uu) l->path = uu->path;
@@ -1198,9 +1198,9 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
         if (uu && (uu->has_outconv || uu->has_argtemp
                    || uu->has_agginit
                    || uu->has_anon_typedef
-                   || uu->has_stmt_expr)) w->no_bodies = 1;
+                   || uu->has_stmt_expr)) w->flags.no_bodies = 1;
     }
-    if (lw_tables_have_long_text(w, &mark)) w->no_bodies = 1;
+    if (lw_tables_have_long_text(w, &mark)) w->flags.no_bodies = 1;
     l->ready = 1;
     if (lw_copy_scopes(w) != 0) {
         fprintf(stderr, "lir: cannot copy the scope table\n");
@@ -1209,14 +1209,14 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
     if (lw_lower_slice(w, unit, start) != 0) return 1;
     if (backend::verify::ct_lir_verify(l) != 0) return 1;
     lmod_report(l, "build-unit");
-    free(w->loops);
-    w->loops = 0;
-    w->nloops = 0;
-    w->loopcap = 0;
-    free(w->breaks);
-    w->breaks = 0;
-    w->nbreaks = 0;
-    w->breakcap = 0;
+    free(w->loops.loops);
+    w->loops.loops = 0;
+    w->loops.nloops = 0;
+    w->loops.loopcap = 0;
+    free(w->loops.breaks);
+    w->loops.breaks = 0;
+    w->loops.nbreaks = 0;
+    w->loops.breakcap = 0;
     return 0;
 }
 
@@ -1436,8 +1436,8 @@ static int lw_pw_match_ternary(struct LowerSession *w, struct ct_lexpr *e)
         if (getenv("CT_SH131_DEBUG")) fprintf(stderr, "mt: nkids=%d op=%d\n", e ? e->nkids : -1, e ? e->op : -1);
         return 0;
     }
-    if (e->kids[0] <= 0 || e->kids[0] > w->l->nexprs) return 0;
-    op = &w->l->exprs[e->kids[0] - 1];
+    if (e->kids[0] <= 0 || e->kids[0] > w->cursor.l->nexprs) return 0;
+    op = &w->cursor.l->exprs[e->kids[0] - 1];
     if (op->kind != LE_NAME) { if (getenv("CT_SH131_DEBUG")) fprintf(stderr, "mt: op kind=%d\n", op->kind); return 0; }
     narm = (e->nkids - 1) / 2;
     /* every arm body is exactly one assignment of a plain expression */
@@ -1445,16 +1445,16 @@ static int lw_pw_match_ternary(struct LowerSession *w, struct ct_lexpr *e)
         int blk = e->kids[2 + 2 * j];
         struct ct_lblock *b;
         struct ct_lstmt *st;
-        if (blk <= 0 || blk > w->l->nblocks) return 0;
-        b = &w->l->blocks[blk - 1];
+        if (blk <= 0 || blk > w->cursor.l->nblocks) return 0;
+        b = &w->cursor.l->blocks[blk - 1];
         if (b->nstmts != 1) return 0;
-        st = &w->l->stmts[b->stmts[0] - 1];
+        st = &w->cursor.l->stmts[b->stmts[0] - 1];
         if (st->kind == LS_MATCHYIELD) {
             if (st->expr <= 0) return 0;
         } else if (st->kind == LS_ASSIGN && st->rhs > 0) {
-            if (!w->l->exprs[st->rhs - 1].text
-                && w->l->exprs[st->rhs - 1].kind != LE_NUM
-                && w->l->exprs[st->rhs - 1].kind != LE_FNUM)
+            if (!w->cursor.l->exprs[st->rhs - 1].text
+                && w->cursor.l->exprs[st->rhs - 1].kind != LE_NUM
+                && w->cursor.l->exprs[st->rhs - 1].kind != LE_FNUM)
                 return 0;
         } else {
             return 0;
@@ -1466,7 +1466,7 @@ static int lw_pw_match_ternary(struct LowerSession *w, struct ct_lexpr *e)
     for (j = 0; j < narm; j++) {
         int variant = e->kids[1 + 2 * j];
         int blk = e->kids[2 + 2 * j];
-        struct ct_lstmt *st = &w->l->stmts[w->l->blocks[blk - 1].stmts[0] - 1];
+        struct ct_lstmt *st = &w->cursor.l->stmts[w->cursor.l->blocks[blk - 1].stmts[0] - 1];
         int stexpr = st->kind == LS_MATCHYIELD ? st->expr : st->rhs;
         if (variant >= 0) {
             if (j > 0) fputs(" : ", g_lir_out);
@@ -1489,8 +1489,8 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
     struct ct_lexpr *e;
     int i;
 
-    if (eid <= 0 || eid > w->l->nexprs) return -1;
-    e = &w->l->exprs[eid - 1];
+    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
+    e = &w->cursor.l->exprs[eid - 1];
     switch (e->kind) {
         case LE_NUM:
             fprintf(g_lir_out, "%ld%s", e->num, e->text ? e->text : "");
@@ -1568,7 +1568,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                 fputs(").len", g_lir_out);
             }
             fprintf(g_lir_out, ", sizeof(%s), \"%s:%d\")", et,
-                    w->l->path ? w->l->path : "", e->span.line);
+                    w->cursor.l->path ? w->cursor.l->path : "", e->span.line);
             return 0;
         }
         case LE_COMPOUND: {
@@ -1593,7 +1593,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             }
             fprintf(g_lir_out, "(%s)", sp);
             if (nuses && e->nkids == 1) {
-                struct ct_lexpr *k = &w->l->exprs[e->kids[0] - 1];
+                struct ct_lexpr *k = &w->cursor.l->exprs[e->kids[0] - 1];
                 if (k->kind == LE_RAW && k->text) {
                     const char *r = k->text;
                     int len = (int)strlen(r), only = 1, q, e;
@@ -1639,7 +1639,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             }
             return 0;
         case LE_TEMP: {
-            const char *nm = lmod_temp_name(w->l, (int)e->num, w->tmp_delta);
+            const char *nm = lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta);
             if (e->op == 1) fputs("(*", g_lir_out);
             fputs(nm, g_lir_out);
             if (e->op == 1) fputs(")", g_lir_out);
@@ -1685,12 +1685,12 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
         case LE_MATCHEXPR: {
             if (lw_pw_match_ternary(w, e) > 0) return 0;
             int kn = (int)e->num;
-            int k = lmod_temp_num(w->l, kn, w->tmp_delta);
+            int k = lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
             char mbuf[64];
             const char *m = mbuf;
             int narm = (e->nkids - 1) / 2, j;
             snprintf(mbuf, sizeof(mbuf), "%s",
-                     lmod_temp_name(w->l, kn, w->tmp_delta));
+                     lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta));
             int ext = (e->op & 2) != 0;
             const char *cs = e->extra ? e->extra : "";
             fprintf(g_lir_out, "({ struct %s %s = (", e->text ? e->text : "", m);
@@ -1761,8 +1761,8 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             char qbuf[64];
             const char *q = qbuf;
             snprintf(qbuf, sizeof(qbuf), "%s",
-                     lmod_temp_name(w->l, (int)e->num, w->tmp_delta));
-            int qn = lmod_temp_num(w->l, (int)e->num, w->tmp_delta);
+                     lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+            int qn = lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
             char vty[512], ety[512];
             const char *sep;
             int k;
@@ -1800,7 +1800,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             int temp = (int)e->num;
             char obuf[64];
             snprintf(obuf, sizeof(obuf), "%s",
-                     temp > 0 ? lmod_temp_name(w->l, temp, w->tmp_delta) : "");
+                     temp > 0 ? lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "");
             fputs("(", g_lir_out);
             if (temp > 0) {
                 fprintf(g_lir_out, "(%s = ", obuf);
@@ -1927,7 +1927,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                 if (e->op == 9) {
                     int no_amp = 0;
                     if (e->nkids > 0) {
-                        struct ct_lexpr *r = &w->l->exprs[e->kids[0] - 1];
+                        struct ct_lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
                         if (r->kind == LE_NAME && r->text
                             && strcmp(r->text, "_self") == 0)
                             no_amp = 1;
@@ -2012,7 +2012,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                    interface stores `_self`, not `&_self`. */
                 int no_amp = e->op & 1;
                 if (!no_amp && e->nkids > 0) {
-                    struct ct_lexpr *r = &w->l->exprs[e->kids[0] - 1];
+                    struct ct_lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
                     if (r->kind == LE_NAME && r->text
                         && strcmp(r->text, "_self") == 0)
                         no_amp = 1;
@@ -2110,9 +2110,9 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                    The module function table says whether the name belongs to
                    this product (`printf` arrives as LE_INTRINSIC instead). */
                 int fi;
-                for (fi = 0; fi < w->l->nfuncs; fi++)
-                    if (w->l->funcs[fi].cname
-                        && strcmp(w->l->funcs[fi].cname, cn) == 0) {
+                for (fi = 0; fi < w->cursor.l->nfuncs; fi++)
+                    if (w->cursor.l->funcs[fi].cname
+                        && strcmp(w->cursor.l->funcs[fi].cname, cn) == 0) {
                         cn = lw_export_c_name(cn);
                         break;
                     }
@@ -2153,11 +2153,11 @@ static int lw_pw_match_stmts(struct LowerSession *w, int eid, int ind,
     const char *m;
     const char *cs;
 
-    if (eid <= 0 || eid > w->l->nexprs) return -1;
-    e = &w->l->exprs[eid - 1];
+    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
+    e = &w->cursor.l->exprs[eid - 1];
     kn = (int)e->num;
-    k = lmod_temp_num(w->l, kn, w->tmp_delta);
-    m = lmod_temp_name(w->l, kn, w->tmp_delta);
+    k = lmod_temp_num(w->cursor.l, kn, w->flags.tmp_delta);
+    m = lmod_temp_name(w->cursor.l, kn, w->flags.tmp_delta);
     narm = (e->nkids - 1) / 2;
     ext = (e->op & 2) != 0;
     cs = e->extra ? e->extra : "";
@@ -2246,11 +2246,11 @@ static int lw_pw_try_stmts(struct LowerSession *w, int eid, int ind,
     const char *sep;
     int k;
 
-    if (eid <= 0 || eid > w->l->nexprs) return -1;
-    e = &w->l->exprs[eid - 1];
+    if (eid <= 0 || eid > w->cursor.l->nexprs) return -1;
+    e = &w->cursor.l->exprs[eid - 1];
     snprintf(qbuf, sizeof(qbuf), "%s",
-             lmod_temp_name(w->l, (int)e->num, w->tmp_delta));
-    qn = lmod_temp_num(w->l, (int)e->num, w->tmp_delta);
+             lmod_temp_name(w->cursor.l, (int)e->num, w->flags.tmp_delta));
+    qn = lmod_temp_num(w->cursor.l, (int)e->num, w->flags.tmp_delta);
     snprintf(vty, sizeof(vty), "%s", e->extra ? e->extra : "");
     sep = strchr(vty, '\n');
     if (sep) {
@@ -2291,7 +2291,7 @@ static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int i
     /* SH-131: a non-local `?` / match initialiser is unwrapped into ordinary
        statements before the declaration line. */
     if (!inline_form && s->expr > 0 && !s->retain_rhs) {
-        struct ct_lexpr *pe = &w->l->exprs[s->expr - 1];
+        struct ct_lexpr *pe = &w->cursor.l->exprs[s->expr - 1];
         if (pe->kind == LE_TRY || pe->kind == LE_MATCHEXPR) {
             int prc = pe->kind == LE_TRY
                           ? lw_pw_try_stmts(w, s->expr, ind, pre,
@@ -2306,7 +2306,7 @@ static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int i
     if (!inline_form && s->aux == 1) fputs("static ", g_lir_out);
     {
         const char *sp = (s->spelling && s->spelling[0])
-                             ? s->spelling : lmod_cspell(w->l, s->type);
+                             ? s->spelling : lmod_cspell(w->cursor.l, s->type);
         const char *star = sp ? strstr(sp, "(*)") : 0;
         if (star) {
             /* `int (*)(…)` takes the name inside the parentheses, the same
@@ -2325,7 +2325,7 @@ static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int i
     if (s->attr && s->attr[0]) fprintf(g_lir_out, " %s", s->attr);
     if (s->zero_init && s->expr <= 0) fputs(" = { 0 }", g_lir_out);
     if (s->expr > 0) {
-        struct ct_lexpr *ie = &w->l->exprs[s->expr - 1];
+        struct ct_lexpr *ie = &w->cursor.l->exprs[s->expr - 1];
         int self_assign = ie->kind == LE_INIT_RANGE
                        || ie->kind == LE_INIT_BRACE
                        || ie->kind == LE_INIT_MBRACE;
@@ -2349,8 +2349,8 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
 {
     struct ct_lstmt *s;
 
-    if (sid <= 0 || sid > w->l->nstmts) return -1;
-    s = &w->l->stmts[sid - 1];
+    if (sid <= 0 || sid > w->cursor.l->nstmts) return -1;
+    s = &w->cursor.l->stmts[sid - 1];
     switch (s->kind) {
         case LS_EMPTY:
             return 0;
@@ -2394,8 +2394,8 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             int i;
             for (i = 0; i < s->nkids; i++) {
                 struct ct_lstmt *sub;
-                if (s->kids[i] <= 0 || s->kids[i] > w->l->nstmts) return -1;
-                sub = &w->l->stmts[s->kids[i] - 1];
+                if (s->kids[i] <= 0 || s->kids[i] > w->cursor.l->nstmts) return -1;
+                sub = &w->cursor.l->stmts[s->kids[i] - 1];
                 if (sub->kind != LS_DECL) return -1;
                 if (lw_pw_decl(w, sub, ind, 0) != 0) return -1;
             }
@@ -2410,7 +2410,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                 soldbuf[0] = 0;
                 if (s->sold_temp > 0)
                     snprintf(soldbuf, sizeof(soldbuf), "%s",
-                             lmod_temp_name(w->l, s->sold_temp, w->tmp_delta));
+                             lmod_temp_name(w->cursor.l, s->sold_temp, w->flags.tmp_delta));
                 lw_ind(ind);
                 fputs("{ ", g_lir_out);
                 if (s->sold_temp > 0)
@@ -2490,9 +2490,9 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
         case LS_MATCH: {
             char mbuf[64];
             const char *m = mbuf;
-            int kn = lmod_temp_num(w->l, s->origin, w->tmp_delta);
+            int kn = lmod_temp_num(w->cursor.l, s->origin, w->flags.tmp_delta);
             snprintf(mbuf, sizeof(mbuf), "%s",
-                     lmod_temp_name(w->l, s->origin, w->tmp_delta));
+                     lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta));
             int narm = s->nkids / 2, j;
             int nonadt = s->aux & 4;
             int ptr = s->aux & 1;
@@ -2575,7 +2575,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             return 0;
         }
         case LS_MATCHBIND: {
-            const char *m = lmod_temp_name(w->l, s->target, w->tmp_delta);
+            const char *m = lmod_temp_name(w->cursor.l, s->target, w->flags.tmp_delta);
             const char *path = s->member ? s->member : "";
             lw_ind(ind);
             fprintf(g_lir_out, "%s %s __attribute__((unused)) = ",
@@ -2597,7 +2597,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             return 0;
         }
         case LS_MATCHWRAP: {
-            int kn = lmod_temp_num(w->l, s->target, w->tmp_delta);
+            int kn = lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             int level = ind;
             if (s->expr > 0) {
                 lw_ind(ind);
@@ -2619,7 +2619,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             return 0;
         }
         case LS_MATCHYIELD: {
-            int k = lmod_temp_num(w->l, s->target, w->tmp_delta);
+            int k = lmod_temp_num(w->cursor.l, s->target, w->flags.tmp_delta);
             lw_ind(ind);
             fprintf(g_lir_out, "_ct_mres%d = ", k);
             if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
@@ -2627,8 +2627,8 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             return 0;
         }
         case LS_RETBLOCK:
-            if (s->body_blk <= 0 || s->body_blk > w->l->nblocks) return -1;
-            return lw_pw_return(w, &w->l->blocks[s->body_blk - 1], ind);
+            if (s->body_blk <= 0 || s->body_blk > w->cursor.l->nblocks) return -1;
+            return lw_pw_return(w, &w->cursor.l->blocks[s->body_blk - 1], ind);
         case LS_RELEASE:
             lw_ind(ind);
             fprintf(g_lir_out, "ct_%s_release(&", s->name ? s->name : "String");
@@ -2643,15 +2643,15 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                     s->name ? s->name : "");
             return 0;
         case LS_TEMPDECL: {
-            const char *nm = lmod_temp_name(w->l, s->origin, w->tmp_delta);
+            const char *nm = lmod_temp_name(w->cursor.l, s->origin, w->flags.tmp_delta);
             lw_ind(ind);
             if (s->aux == 2) {
-                fprintf(g_lir_out, "%s * %s = &(", lmod_cspell(w->l, s->type),
+                fprintf(g_lir_out, "%s * %s = &(", lmod_cspell(w->cursor.l, s->type),
                         nm);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", g_lir_out);
             } else {
-                fprintf(g_lir_out, "%s %s", lmod_cspell(w->l, s->type), nm);
+                fprintf(g_lir_out, "%s %s", lmod_cspell(w->cursor.l, s->type), nm);
                 if (s->expr > 0) {
                     fputs(" = ", g_lir_out);
                     if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
@@ -2685,7 +2685,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                     fputs("); ", g_lir_out);
                 }
                 fprintf(g_lir_out, "%s(",
-                        w->l->free_sym ? w->l->free_sym : "free");
+                        w->cursor.l->free_sym ? w->cursor.l->free_sym : "free");
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
                 fputs("); ", g_lir_out);
             }
@@ -2726,9 +2726,9 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                    block and the loop header starts empty -- the AST writer's
                    shape. */
                 struct ct_lstmt *is;
-                if (s->init_stmt <= 0 || s->init_stmt > w->l->nstmts)
+                if (s->init_stmt <= 0 || s->init_stmt > w->cursor.l->nstmts)
                     return -1;
-                is = &w->l->stmts[s->init_stmt - 1];
+                is = &w->cursor.l->stmts[s->init_stmt - 1];
                 if (is->kind != LS_DECL) return -1;
                 lw_ind(ind);
                 fputs("{\n", g_lir_out);
@@ -2749,7 +2749,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             lw_ind(ind);
             fputs("for (", g_lir_out);
             if (s->init_stmt > 0) {
-                struct ct_lstmt *is = &w->l->stmts[s->init_stmt - 1];
+                struct ct_lstmt *is = &w->cursor.l->stmts[s->init_stmt - 1];
                 if (is->kind == LS_DECL) {
                     if (lw_pw_decl(w, is, ind, 1) != 0) return -1;
                 } else if (is->kind == LS_ASSIGN) {
@@ -2767,7 +2767,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             fputs(") ", g_lir_out);
             return lw_pw_block(w, s->body_blk, ind);
         case LS_FOREACH: {
-            int k = s->loop_k + w->tmp_delta;
+            int k = s->loop_k + w->flags.tmp_delta;
             const char *it = s->item_type ? s->item_type : "int";
             const char *fn = s->fname ? s->fname : "";
             int k2;
@@ -2831,8 +2831,8 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                 lw_ind(ind + 2);
                 fputs("(void)i;\n", g_lir_out);
             }
-            if (s->body_blk > 0 && s->body_blk <= w->l->nblocks) {
-                struct ct_lblock *b = &w->l->blocks[s->body_blk - 1];
+            if (s->body_blk > 0 && s->body_blk <= w->cursor.l->nblocks) {
+                struct ct_lblock *b = &w->cursor.l->blocks[s->body_blk - 1];
                 for (k2 = 0; k2 < b->nstmts; k2++)
                     if (lw_pw_stmt(w, b->stmts[k2], ind + 2) != 0) return -1;
                 if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, ind + 2) != 0)
@@ -2845,7 +2845,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             return 0;
         }
         case LS_LOOP: {
-            int k = s->loop_k + w->tmp_delta;
+            int k = s->loop_k + w->flags.tmp_delta;
             lw_ind(ind);
             if (!s->aux) {
                 fprintf(g_lir_out, "for (int i = 0, _ct_loop_n_%d = (", k);
@@ -2894,8 +2894,8 @@ static int lw_pw_return(struct LowerSession *w, struct ct_lblock *b, int ind)
     const char *tname = "";
 
     if (!wrap && b->ret_expr > 0
-        && b->ret_expr <= w->l->nexprs
-        && w->l->exprs[b->ret_expr - 1].kind == LE_MATCHEXPR) {
+        && b->ret_expr <= w->cursor.l->nexprs
+        && w->cursor.l->exprs[b->ret_expr - 1].kind == LE_MATCHEXPR) {
         char mretval[64];
         if (lw_pw_match_stmts(w, b->ret_expr, ind, mretval,
                               (int)sizeof mretval) != 0)
@@ -2906,11 +2906,11 @@ static int lw_pw_return(struct LowerSession *w, struct ct_lblock *b, int ind)
         return 0;
     }
     if (wrap) {
-        if (b->ret_temp <= 0 || b->ret_temp > w->l->ntemps) return -1;
-        t = &w->l->temps[b->ret_temp - 1];
-        tname = lmod_temp_name(w->l, b->ret_temp, w->tmp_delta);
+        if (b->ret_temp <= 0 || b->ret_temp > w->cursor.l->ntemps) return -1;
+        t = &w->cursor.l->temps[b->ret_temp - 1];
+        tname = lmod_temp_name(w->cursor.l, b->ret_temp, w->flags.tmp_delta);
         lw_ind(ind);
-        fprintf(g_lir_out, "%s %s = ", lmod_cspell(w->l, t->type), tname);
+        fprintf(g_lir_out, "%s %s = ", lmod_cspell(w->cursor.l, t->type), tname);
         if (lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0) return -1;
         fputs(";\n", g_lir_out);
         if (b->ret_retain) {
@@ -2941,8 +2941,8 @@ static int lw_pw_block(struct LowerSession *w, int blk, int ind)
     struct ct_lblock *b;
     int i;
 
-    if (blk <= 0 || blk > w->l->nblocks) return -1;
-    b = &w->l->blocks[blk - 1];
+    if (blk <= 0 || blk > w->cursor.l->nblocks) return -1;
+    b = &w->cursor.l->blocks[blk - 1];
     lw_ind(ind);
     fputs("{\n", g_lir_out);
     for (i = 0; i < b->nstmts; i++)
@@ -2973,8 +2973,8 @@ static int lw_pw_stmts_only(struct LowerSession *w, int blk, int ind)
     struct ct_lblock *b;
     int i;
 
-    if (blk <= 0 || blk > w->l->nblocks) return -1;
-    b = &w->l->blocks[blk - 1];
+    if (blk <= 0 || blk > w->cursor.l->nblocks) return -1;
+    b = &w->cursor.l->blocks[blk - 1];
     for (i = 0; i < b->nstmts; i++)
         if (lw_pw_stmt(w, b->stmts[i], ind) != 0) return -1;
     if (b->term == LT_RETURN) {
@@ -3010,8 +3010,8 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
            whole body. A negative delta would mean the lowering spent more
            numbers than the emitter would have -- a real divergence, so that
            body stays on the AST path. */
-        w->tmp_delta = ntmp;
-        w->l = l;
+        w->flags.tmp_delta = ntmp;
+        w->cursor.l = l;
         g_lir_out = (FILE *)out;
         if (stmts) {
             /* an impl method: the emitter already wrote the signature, the
@@ -3044,10 +3044,10 @@ static int lw_pw_params(struct LowerSession *w, struct ct_lfunc *f, int names)
     for (i = 0; i < f->nparams; i++) {
         if (i > 0) fputs(", ", g_lir_out);
         if (names) {
-            fprintf(g_lir_out, "%s %s", lmod_cspell(w->l, f->params[i].type),
+            fprintf(g_lir_out, "%s %s", lmod_cspell(w->cursor.l, f->params[i].type),
                     f->params[i].name ? f->params[i].name : "");
         } else {
-            fputs(lmod_cspell(w->l, f->params[i].type), g_lir_out);
+            fputs(lmod_cspell(w->cursor.l, f->params[i].type), g_lir_out);
         }
     }
     fputs(names ? ") " : ")", g_lir_out);
@@ -3062,7 +3062,7 @@ pub int ct_lir_emit(FILE *out)
 
     if (!out || !w) return 1;
     g_lir_out = out;
-    w->l = l;
+    w->cursor.l = l;
     l->emitting = 1;
     /* prototypes, in program order */
     for (i = 0; i < l->ndecls; i++) {

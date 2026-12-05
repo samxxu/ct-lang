@@ -107,142 +107,17 @@ pub trait EmitShell {
    the Emitter surface; the bodies are in `EmitHeader.h.ct` (pure move). The
    `.c`-side unit-header writer moved to `EmitShell` with its instance
    closure / ADT-glue helpers. */
-pub trait EmitHeader {
-    int  emit_struct_fwd(void);
-
-    int  emit_proto(int i);
-
-    int  emit_vtable_fwd(int prog);
-
-    int  header_guard(const char *base, char **out);
-
-    int  write_map(const char *dest, int prog, int u);
-
-    int  write_model(const char *dest, int prog);
-
-    int  emit_json_str(FILE *f, const char *s);
-
-    int  write_header(const char *outc);
-
-    int  write_abi_header(const char *path);
-}
 
 /* S8 D5: the declaration / trait / impl-surface writers, including the type
    declaration kind slices and the concrete `impl` body writer. Bodies live in
    `EmitDecl.h.ct`. */
-pub trait EmitDecl {
-    /* PH-79 fix SH-100: one value against an expected C type. An array where a
-       slice (`struct _ct_slice`) is expected becomes a `{ptr,len}` view. */
-    int  emit_type_decl(int n, int ind, int with_semi);
-
-    /* PH-48 D48-2: the concrete `impl Drop` unit and the callable check; both
-       live on the trait so the compiler's MAX_FUNCS budget stays untouched
-       (the self-hosted build is at its top-level signature ceiling). */
-    int  emit_impls(int prog);
-
-    int  emit_global_decl(int n);
-
-    int  emit_global_extern(int n);
-
-    int  decl_is_pub(int kind, const char *name);
-
-    int  vtable_exported(int si, const char *tname);
-
-    int  map_vtable_exported(int i);
-
-    int  emit_link_externs(int prog, int u);
-
-    int  emit_inherent_protos(int u);
-
-    int  unit_has_drop_impl(int u, int si);
-
-    int  drop_visible(int si);
-
-    int  node_mentions(int n, const char *name);
-
-    int  emit_trait_decls(void);
-
-    int  emit_maps(int u);
-
-    int  emit_unit_init(int prog);
-}
 
 /* S8 D6: expression spelling / condition / indentation and the kind
    dispatchers. Bodies live in `EmitExpr.h.ct`; the kind slices they dispatch
    to moved with them, so the trait owns the whole body writer. */
-pub trait EmitExpr {
-    int  emit_node(int n, int ind);
-
-    int  emit_field(int n, int ind);
-
-    int  emit_inline(int n);
-
-    int  emit_expr(int n);
-
-    /* LANG-26 / D-020 §6.1: a call whose `out` actual needed a temporary. The
-       call is emitted as one GNU statement expression: the forward conversion
-       initialises the temporary, the call runs, the write-back follows. */
-    int  emit_outconv(int n);
-
-    /* LANG-41: a call whose by-value owning actual was a pure expression
-       temporary. Same GNU statement-expression shape as `emit_outconv`, with
-       the caller's reference released after the call instead of a write-back. */
-    int  emit_argtemp(int n);
-
-    int  emit_argtemp_decls(int n);
-
-    int  emit_argtemp_releases(int n);
-
-    /* LANG-37: a `.format()` value node. Emitted as one GNU statement
-       expression -- `ct_str_alloc` for the first segment, one
-       `ct_str_append*` call per later segment, the temporary as the value. */
-    int  emit_format(int n);
-
-    /* SH-131 O2: the same two shapes as ordinary statements. `text3` is the
-       named temporary the surrounding expression reads. */
-    int  emit_format_stmts(int n, int ind);
-
-    int  emit_argtemp_stmts(int n, int ind);
-
-    /* SH-131 O2: the arena row for a call's owning argument temporary, or -1. */
-    int  argtemp_index(int n);
-
-    int  emit_type_name(const char *type, const char *name);
-
-    int  emit_type_name_dims(const char *type, const char *name, const char *dims);
-
-    int  emit_ref_arg(int n);
-
-    int  emit_value_for(const char *want, int n);
-
-    int  emit_cond(int n);
-
-    int  emit_indent(int n);
-}
-
-pub trait EmitInit {
-    int  emit_raw_init(int raw, const char *type, const char *dims, int assign);
-
-    int  emit_range_init(int n);
-
-    int  emit_brace_init(int n);
-
-    int  emit_map_brace_init(int n);
-}
 
 
-pub trait EmitHoist {
-    int  expr_unstable(int n);
 
-    int  hoist_rvalue(int n);
-
-    int  hoist_scan(int n, int top);
-
-    int  emit_hoists(int ind);
-
-    int  hoist_expr(int n, int ind);
-
-}
 
 
 pub trait EmitInvariant {
@@ -285,7 +160,8 @@ pub trait EmitterTryOps {
    output sink at one run's state. The emission scratch (hoisted temporaries)
    lives here too; the parser's signature/field scratch is only *pointed at*
    (it belongs to the driver), and so is the version string. */
-pub struct Emitter {
+/* R5-2/env: one field group of the emitter state. */
+pub struct EmitEnv {
     struct Arena *arena;
     struct Symbols *sym;
     struct TypeCheck *ty;
@@ -293,172 +169,142 @@ pub struct Emitter {
     FILE *out;
     const char *path;
     const char *version;
-    struct Unit *units;  int *nunits;
-    /* Phase 29 E29-5: the built-in container unit is loaded in `ct build` but is
-       not an import edge of any unit (it must not key the cache), so the
-       emitter includes its header explicitly. -1 when the layer is absent. */
-    int  builtins[9];   /* P34 S9a / SH-120: Vec / Option / Result / Str /
-                           String / U16Str / U16String / Box layer units;
-                           D-036 D1 adds the layer's own `CharStr.m.ct` in
-                           slot 8 (build / check modes only) */
-    int  nbuiltin;
-    /* PH-66 R2: bit0 <stdio.h>, bit1 <wchar.h> -- headers the unit's direct
-       libc I/O calls need. Bound by the module layer before each unit. */
-    int  io_mask;
-    /* PH-69-R1: `ct check` reuses the build pipeline but must not write. */
-    int  no_write;
-    /* S1a-0 C1: the map table grows while parsing; the emitter holds the
-       parser's slot (like `calls`) and dereferences it at every read. */
-    struct MapTable  **maps;  int *nmaps;
-    struct Call **calls;  int *ncalls;
-    int  *build_mode;
-    int  *line_mode;
-    /* SH-130: 0 = not emitting C, 1 = user TUs + ct_runtime, 2 = one file.
-       Non-zero asks the body writer for a `/* file.ct:NN *\/` marker on every
-       function that belongs to a user unit. */
-    int  *emit_layout;
-    int  *runtime_checks;  /* Phase 37 O2: guard a null vtable before iface dispatch */
-    /* PH-64: the bare-metal contract, bound by `ct_emit_bind_flags`. */
-    int  *freestanding;
+}
+
+/* R5-2/view: one field group of the emitter state. */
+pub struct EmitUnitView {
+    struct Unit *units;
+    int *nunits;
+    int builtins[9];
+    int nbuiltin;
+    int cur_unit;
+    int user_node_start;
+    int self_trim;
+    int user_trim;
+}
+
+/* R5-2/modes: one field group of the emitter state. */
+pub struct EmitModes {
+    int io_mask;
+    int no_write;
+    int *build_mode;
+    int *line_mode;
+    int *emit_layout;
+    int *runtime_checks;
+    int *freestanding;
+}
+
+/* R5-2/alloc: one field group of the emitter state. */
+pub struct EmitAlloc {
     char *alloc_map;
-    /* PH-64: the split of `--alloc A[,B[,C[,D]]]`; defaults keep libc.
-       S8b D3: the four names are interned texts, not 64-byte rows, so an
-       override can never be silently cut and the defaults are literals. */
     const char *alloc_m;
     const char *alloc_f;
     const char *alloc_r;
     const char *alloc_c;
-    /* Phase 39 R3: set only while the module layer asks for `<base>.abi.h`. */
-    int  *abi_mode;
-    int  *abi_root;
-    int  *abi_exports;
-    int  *abi_n;
-    char **outdir;              /* S1a-0 C2l: points at Module.outdir */
+}
+
+/* R5-2/abi: one field group of the emitter state. */
+pub struct EmitAbi {
+    int *abi_mode;
+    int *abi_root;
+    int *abi_exports;
+    int *abi_n;
+    char **outdir;
     const char *prog;
-    /* parse-time scratch owned by the driver */
-    int  *nparams;
+}
+
+/* R5-2/parse: one field group of the emitter state. */
+pub struct EmitParseScratch {
+    int *nparams;
     struct Field *pend_fields;
-    int  *npend;
-    /* emission scratch */
-    /* S1a-0 C1: the per-statement hoist/into lists grow on demand. */
+    int *npend;
+}
+
+/* R5-2/hoist: one field group of the emitter state. */
+pub struct EmitHoistScratch {
     int *hoist_calls;
-    int  hoistcap;
-    int  nhoist;
-    /* SH-131 O2: per-statement `.format()` / owning-argument-temporary
-       actions, in post-order so a nested action is emitted before the one
-       that reads its temporary. They expand to ordinary declarations and
-       statements instead of a GNU statement expression. */
+    int hoistcap;
+    int nhoist;
     int *stmt_hoists;
-    int  stmt_hoist_cap;
-    int  nstmt_hoists;
-    /* S1a-0 C1: the unit-reachability walks (`map_visible`,
-       `emit_map_prologues`, `inst_visible_in_unit`) share one scratch row
-       instead of a `char[MAX_UNITS]` stack row. */
+    int stmt_hoist_cap;
+    int nstmt_hoists;
     char *reach;
-    int  reachcap;
-    /* S8 shell: the per-run "this generic instance shell was already walked"
-       state. It used to be a unit-scope `g_shell_emit_state` block; it is
-       emission scratch, so it lives on the instance (the struct grows). */
+    int reachcap;
     int *shell_emit_state;
-    int  shell_emit_cap;
-    /* PH-53: optional-chain nodes whose receiver needs a `_ct_optN`
-       temporary. The declaration is emitted at the statement head; the
-       assignment stays in the ternary's condition so evaluation is lazy. */
-    int  opt_nodes[8];
-    int  nopt;
-    int  opt_scan;              /* PH-53: collect optional temps only */
-    /* Phase 30: receivers whose block is spliced at the statement head */
+    int shell_emit_cap;
+}
+
+/* R5-2/into: one field group of the emitter state. */
+pub struct EmitIntoScratch {
+    int opt_nodes[8];
+    int nopt;
+    int opt_scan;
     int *into_nodes;
-    int  intocap;
-    int  ninto;
-    int  ntmp;
-    int  raw_call;
-    int  failline;              /* the source line of the node that failed, 0 = none */
-    int  failcol;               /* its source column when the caller knows it, 0 = none */
-    /* S1a-0 C2n-3: the failure message, the current return type and the other
-       per-body spellings moved from `char[160]` to pool text. A message names
-       symbols the emitter only concatenates (trait + struct + method), and the
-       return type / instance names are already interned upstream; a row cut
-       them at 160 bytes. The pool owns the text; an empty string (not NULL)
-       marks "none", so the driver's `why[0]` stays safe. */
+    int intocap;
+    int ninto;
+    int ntmp;
+}
+
+/* R5-2/fails: one field group of the emitter state. */
+pub struct EmitFail {
+    int failline;
+    int failcol;
     const char *errmsg;
-    /* Phase 44: the C return type of the function or method whose body is being
-       written, so a postfix `?` knows its propagation target. Empty outside a
-       function body (a file-scope `?` has no outer Result to return). */
     const char *cur_ret;
-    /* Phase 44: set while a statement discards an expression's value, so a
-       postfix `?` releases the payload it would otherwise leak. */
-    int  try_discard;
-    /* The mangled prefix of the unit being written (`a_b_`, empty at the root).
-       A namespaced global is emitted as `<prefix><name>`; `emit_program` sets
-       this from `frontend::sym::sym_scope_of(sym)->ns`, the build writers from `units[u].nsprefix`. */
+    int try_discard;
+    int raw_call;
+}
+
+/* R5-2/gen: one field group of the emitter state. */
+pub struct EmitGeneric {
     const char *gprefix;
-    /* the vptr / initialiser writer (Init.h.ct) */
     struct Init *init;
-    /* the unit being written: `-1` in compile mode, which has no map closure */
-    int  cur_unit;
-    /* LANG-53 S2: the first arena node the input program owns in compile
-       mode. A function body below it belongs to the built-in layer, so the
-       emitter tags it `/*@ct-lib*\/` and the self-consumption trim may drop
-       it when nothing reaches it. -1 outside compile mode / before bind. */
-    int  user_node_start;
-    /* LANG-53 S2: 1 only when the driver will run `ct_amalgam_trim_compile`
-       on this compile-mode product. Every trim tag is emitted under this bit,
-       so a mode that keeps its C untrimmed (`--emit-map`, `--line`, abi,
-       header/mapping inputs) never sees a tag in its product. */
-    int  self_trim;
-    /* LANG-53 S3: 1 when the build will prune the user units of an `--emit-c`
-       product. A raw block is then bracketed with keep tags, because the trim
-       must not guess whether its C text is a private function. */
-    int  user_trim;
-    /* Phase 21 S3: the closure whose body is being written (`ci + 1`, 0 = none)
-       so a captured name prints `_ct_cl_e->name`, and the closure variables in
-       scope at the current statement (name -> id) for call-site expansion. */
-    int  closure_ci;
-    const char *clvar[64];
-    int  clid[64];
-    int  nclvar;
-    /* Phase 24: `> 0` while an `N_INIT_RANGE` initialiser is being written, and
-       the index of the element being written. `$` prints `((int)<range_k>)`, so
-       the placeholder never reaches C and the element subtree is emitted once
-       per element without being copied. */
-    int  range_depth;
-    int  range_k;
-    /* Phase 26: the template being written as a monomorphised instance. All
-       three are empty when no instance is active; the type-printing paths
-       substitute `gtparam` with `gtarg`, and `N_FUNC` prints `gtname` in place
-       of the template's own C name. No AST field is touched (D26-7).
-       S1a-0 C3: `gtparam`/`gtarg` are row blocks of `gtntparam` entries, grown
-       on demand; `gtcap` is their shared capacity.
-       S1a-0 C2p-6: each row is a pool text reference, not a MAX_TEXT buffer,
-       so a 2000-byte type argument is substituted whole. */
     const char **gtparam;
     const char **gtarg;
-    int  gtntparam;
-    int  gtcap;
-    int  gtacap;
+    int gtntparam;
+    int gtcap;
+    int gtacap;
     const char *gtname;
-    /* Phase 31: the instance whose inherent method is being written. The
-       reserved element-lifecycle calls (`_ct_elem_retain` /
-       `_ct_elem_release`) in a container's body bind to this instance's
-       per-instance helper, so no AST copy is needed. Empty outside an instance
-       method. */
     const char *ginst;
-    /* LANG-36 F3: 1 only while the *body* of a built-in `Vec` / `Map`
-       instance method is being written. The whole-struct guard exemption is
-       scoped by this flag, not by `ginst`: the instance name used to stay
-       bound after the body and switched the declaration / assignment /
-       return guards off for every later function and unit. */
-    int  cbody;
-    /* PH-80 SH-102 (D-013 §3): the owning by-value `String` / `U16String`
-       bindings in the body being written. A by-value parameter is retained at
-       entry, every owning local is released at scope exit, and an assignment
-       retains the right-hand side before releasing the old value. `sb_own` is 0
-       for a borrowed view (a `Vec.get` / `Map.get` result), which must neither
-       be retained nor released. `sb_blk` holds the binding depth at each
-       statement block so a `break` / `continue` can release what the skipped
-       closing brace would have. The literals are the documented caps. */
-} use EmitOps, EmitShell, EmitHeader, EmitDecl, EmitExpr, EmitterTryOps, EmitInvariant, EmitHoist, EmitInit;
+    int cbody;
+}
+
+/* R5-2/closure: one field group of the emitter state. */
+pub struct EmitClosure {
+    int closure_ci;
+    const char *clvar[64];
+    int clid[64];
+    int nclvar;
+    int range_depth;
+    int range_k;
+}
+
+/* R5-2/maps: one field group of the emitter state. */
+pub struct EmitMapScratch {
+    struct MapTable **maps;
+    int *nmaps;
+    struct Call **calls;
+    int *ncalls;
+}
+
+/* The emitter host. R5-2 groups the former 73-field flat state into twelve
+   records and moves the writer methods off the type (the writer surface is one
+   free-function family per writer), so the host stays at the W5 ceiling:
+   <=12 fields, <=15 methods. Layout only; behavior unchanged. */
+pub struct Emitter {
+    struct EmitEnv env;
+    struct EmitUnitView view;
+    struct EmitModes modes;
+    struct EmitAlloc alloc;
+    struct EmitAbi abi;
+    struct EmitParseScratch parse;
+    struct EmitHoistScratch hoist;
+    struct EmitIntoScratch into;
+    struct EmitFail fails;
+    struct EmitGeneric gen;
+    struct EmitClosure closure;
+    struct EmitMapScratch maps;
+} use EmitOps, EmitShell, EmitterTryOps, EmitInvariant;
 
 /* SH-130: a `/* source.ct:NN *\/` line before a function the user wrote. Only
    an `--emit-c` product asks for it; a node outside the current unit's range
@@ -469,17 +315,17 @@ int emit_user_marker(struct Emitter *self, int n)
 {
     int bi, isb;
 
-    if (!self->emit_layout || !*self->emit_layout) return 0;
-    if (self->cur_unit < 0) return 0;
+    if (!self->modes.emit_layout || !*self->modes.emit_layout) return 0;
+    if (self->view.cur_unit < 0) return 0;
     isb = 0;
-    for (bi = 0; bi < self->nbuiltin; bi++)
-        if (self->builtins[bi] == self->cur_unit) isb = 1;
+    for (bi = 0; bi < self->view.nbuiltin; bi++)
+        if (self->view.builtins[bi] == self->view.cur_unit) isb = 1;
     if (isb) return 0;
-    if (n < self->units[self->cur_unit].node_start
-        || n >= self->units[self->cur_unit].node_end) return 0;
-    fprintf(self->out, "/* %s:%d */\n",
-            tool::sh::ct_stable_path(self->path),
-            (*runtime::arena::arena_node(self->arena, n)).line);
+    if (n < self->view.units[self->view.cur_unit].node_start
+        || n >= self->view.units[self->view.cur_unit].node_end) return 0;
+    fprintf(self->env.out, "/* %s:%d */\n",
+            tool::sh::ct_stable_path(self->env.path),
+            (*runtime::arena::arena_node(self->env.arena, n)).line);
     return 0;
 }
 
@@ -496,13 +342,13 @@ pub void emit_raw_c_text(struct Emitter *self, const char *t, int len)
         char c = t[i];
         if (c == '"' || c == '\'') {
             char q = c;
-            fputc(c, self->out);
+            fputc(c, self->env.out);
             i++;
             while (i < len) {
-                fputc(t[i], self->out);
+                fputc(t[i], self->env.out);
                 if (t[i] == '\\' && i + 1 < len) {
                     i++;
-                    fputc(t[i], self->out);
+                    fputc(t[i], self->env.out);
                 } else if (t[i] == q) {
                     i++;
                     break;
@@ -514,17 +360,17 @@ pub void emit_raw_c_text(struct Emitter *self, const char *t, int len)
         if (c == '/' && i + 1 < len && (t[i + 1] == '/' || t[i + 1] == '*')) {
             if (t[i + 1] == '/') {
                 while (i < len) {
-                    fputc(t[i], self->out);
+                    fputc(t[i], self->env.out);
                     if (t[i] == '\n') { i++; break; }
                     i++;
                 }
             } else {
-                fputc('/', self->out); fputc('*', self->out);
+                fputc('/', self->env.out); fputc('*', self->env.out);
                 i += 2;
                 while (i < len) {
-                    fputc(t[i], self->out);
+                    fputc(t[i], self->env.out);
                     if (t[i] == '*' && i + 1 < len && t[i + 1] == '/') {
-                        fputc('/', self->out);
+                        fputc('/', self->env.out);
                         i += 2;
                         break;
                     }
@@ -546,17 +392,17 @@ pub void emit_raw_c_text(struct Emitter *self, const char *t, int len)
             if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
                 member = 1;
             name = runtime::text::ct_intern_len(t + i, j - i);
-            fi = name ? frontend::sym::sym_fn_find(self->sym, name) : -1;
+            fi = name ? frontend::sym::sym_fn_find(self->env.sym, name) : -1;
             if (!member && fi >= 0
-                && !frontend::sym::sym_fn_at(self->sym, fi)->is_extern
-                && strcmp(frontend::sym::sym_fn_at(self->sym, fi)->cname, "main") != 0)
-                fputs(ct_export_name(name), self->out);
+                && !frontend::sym::sym_fn_at(self->env.sym, fi)->is_extern
+                && strcmp(frontend::sym::sym_fn_at(self->env.sym, fi)->cname, "main") != 0)
+                fputs(ct_export_name(name), self->env.out);
             else
-                fwrite(t + i, 1, (size_t)(j - i), self->out);
+                fwrite(t + i, 1, (size_t)(j - i), self->env.out);
             i = j;
             continue;
         }
-        fputc(c, self->out);
+        fputc(c, self->env.out);
         i++;
     }
 }

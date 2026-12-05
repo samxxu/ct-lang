@@ -84,6 +84,16 @@ import backend::lir::LModuleTypes::LSpellRow as LSpellRow;
 #define LSP_PARAM    2
 
 namespace backend::emit;
+
+pub int emit_struct_fwd(struct Emitter *self);
+pub int emit_proto(struct Emitter *self, int i);
+pub int emit_vtable_fwd(struct Emitter *self, int prog);
+pub int header_guard(struct Emitter *self, const char *base, char **out);
+pub int write_map(struct Emitter *self, const char *dest, int prog, int u);
+pub int write_model(struct Emitter *self, const char *dest, int prog);
+pub int emit_json_str(struct Emitter *self, FILE *f, const char *s);
+pub int write_header(struct Emitter *self, const char *outc);
+pub int write_abi_header(struct Emitter *self, const char *path);
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct EmitHeader {
@@ -93,12 +103,12 @@ pub struct EmitHeader {
 pub int adoption_default_only(struct Emitter *e, int si, const char *tname)
 {
     int ti, mi;
-    ti = frontend::sym::sym_adt_find_trait(e->sym, tname);
+    ti = frontend::sym::sym_adt_find_trait(e->env.sym, tname);
     if (ti < 0) return 0;
-    if (impl_exists_anywhere(e->arena, si, tname)) return 0;
-    if (frontend::sym::sym_adt_of(e->sym)->traits[ti].nm == 0) return 0;
-    for (mi = 0; mi < frontend::sym::sym_adt_of(e->sym)->traits[ti].nm; mi++)
-        if (frontend::sym::sym_adt_of(e->sym)->traits[ti].m[mi].body < 0) return 0;
+    if (impl_exists_anywhere(e->env.arena, si, tname)) return 0;
+    if (frontend::sym::sym_adt_of(e->env.sym)->traits[ti].nm == 0) return 0;
+    for (mi = 0; mi < frontend::sym::sym_adt_of(e->env.sym)->traits[ti].nm; mi++)
+        if (frontend::sym::sym_adt_of(e->env.sym)->traits[ti].m[mi].body < 0) return 0;
     return 1;
 }
 
@@ -118,8 +128,7 @@ static struct LSpellRow *abi_param_row(int funrow, int k)
     return (struct LSpellRow *)0;
 }
 
-impl EmitHeader for Emitter {
-    int emit_proto(int i)
+pub int emit_proto(struct Emitter *self, int i)
     {
         int k;
         (void)self;
@@ -127,45 +136,45 @@ impl EmitHeader for Emitter {
         /* LANG-53 S2: a compile-mode prototype for a layer function carries
            the same tag as its body, so the self-consumption trim does not
            root every layer body through its own prototype. */
-        if (self->cur_unit < 0 && self->self_trim
-            && i >= 0 && i < frontend::sym::sym_fns_of(self->sym)->nfunc_base)
-            fputs("/*@ct-lib*/\n", self->out);
+        if (self->view.cur_unit < 0 && self->view.self_trim
+            && i >= 0 && i < frontend::sym::sym_fns_of(self->env.sym)->nfunc_base)
+            fputs("/*@ct-lib*/\n", self->env.out);
         /* a generic template is never a C symbol of its own (Phase 26) */
-        if (frontend::sym::sym_fn_at(self->sym, i)->ntparams > 0) return 0;
+        if (frontend::sym::sym_fn_at(self->env.sym, i)->ntparams > 0) return 0;
         /* SH-131: every non-pub generated function is TU-local. `main` is the
            executable entry point and an `extern` declaration names a foreign
            symbol, so both keep external linkage. */
-        if (frontend::sym::sym_fn_at(self->sym, i)->is_static
-            || (!frontend::sym::sym_fn_at(self->sym, i)->is_pub
-                && !frontend::sym::sym_fn_at(self->sym, i)->is_extern
-                && strcmp(frontend::sym::sym_fn_at(self->sym, i)->cname, "main") != 0))
-            fputs("static __attribute__((unused)) ", self->out);
-        fprintf(self->out, "%s %s(", frontend::sym::sym_fn_at(self->sym, i)->ret,
-                frontend::sym::sym_fn_at(self->sym, i)->is_extern
-                    ? frontend::sym::sym_fn_at(self->sym, i)->cname
-                    : ct_export_name(frontend::sym::sym_fn_at(self->sym, i)->cname));
-        if (frontend::sym::sym_fn_at(self->sym, i)->nparams == 0) {
-            fputs("void", self->out);
+        if (frontend::sym::sym_fn_at(self->env.sym, i)->is_static
+            || (!frontend::sym::sym_fn_at(self->env.sym, i)->is_pub
+                && !frontend::sym::sym_fn_at(self->env.sym, i)->is_extern
+                && strcmp(frontend::sym::sym_fn_at(self->env.sym, i)->cname, "main") != 0))
+            fputs("static __attribute__((unused)) ", self->env.out);
+        fprintf(self->env.out, "%s %s(", frontend::sym::sym_fn_at(self->env.sym, i)->ret,
+                frontend::sym::sym_fn_at(self->env.sym, i)->is_extern
+                    ? frontend::sym::sym_fn_at(self->env.sym, i)->cname
+                    : ct_export_name(frontend::sym::sym_fn_at(self->env.sym, i)->cname));
+        if (frontend::sym::sym_fn_at(self->env.sym, i)->nparams == 0) {
+            fputs("void", self->env.out);
         } else {
-            for (k = 0; k < frontend::sym::sym_fn_at(self->sym, i)->nparams; k++) {
-                if (k > 0) fputs(", ", self->out);
-                fputs(frontend::sym::sym_fn_ptype(self->sym, i, k), self->out);
-                if (frontend::sym::sym_fn_pann(self->sym, i, k) == 2
-                    || frontend::sym::sym_fn_pann(self->sym, i, k) == 3)
-                    fputs(" *", self->out);
-                fputs(frontend::sym::sym_fn_pdim(self->sym, i, k), self->out);
+            for (k = 0; k < frontend::sym::sym_fn_at(self->env.sym, i)->nparams; k++) {
+                if (k > 0) fputs(", ", self->env.out);
+                fputs(frontend::sym::sym_fn_ptype(self->env.sym, i, k), self->env.out);
+                if (frontend::sym::sym_fn_pann(self->env.sym, i, k) == 2
+                    || frontend::sym::sym_fn_pann(self->env.sym, i, k) == 3)
+                    fputs(" *", self->env.out);
+                fputs(frontend::sym::sym_fn_pdim(self->env.sym, i, k), self->env.out);
             }
-            if (frontend::sym::sym_fn_at(self->sym, i)->variadic) fputs(", ...", self->out);
+            if (frontend::sym::sym_fn_at(self->env.sym, i)->variadic) fputs(", ...", self->env.out);
         }
-        fputs(")", self->out);
+        fputs(")", self->env.out);
         /* a GNU attribute rides after the parameter list, where the source had it */
-        if (frontend::sym::sym_fn_at(self->sym, i)->attr >= 0)
-            fprintf(self->out, " %s", runtime::arena::arena_str_at(self->arena, frontend::sym::sym_fn_at(self->sym, i)->attr));
-        fputs(";\n", self->out);
+        if (frontend::sym::sym_fn_at(self->env.sym, i)->attr >= 0)
+            fprintf(self->env.out, " %s", runtime::arena::arena_str_at(self->env.arena, frontend::sym::sym_fn_at(self->env.sym, i)->attr));
+        fputs(";\n", self->env.out);
         return 0;
     }
 
-    int emit_vtable_fwd(int prog)
+pub int emit_vtable_fwd(struct Emitter *self, int prog)
     {
         int nr = backend::lir::lmod_plan_row_count(), r;
         int u = backend::lir::lmod_plan_shell_u();
@@ -181,43 +190,43 @@ impl EmitHeader for Emitter {
             kind = backend::lir::lmod_plan_row_kind(r);
             si = backend::lir::lmod_plan_row_node(r);
             if (kind == LPS_VTBLFWD) {
-                if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
+                if (si < 0 || si >= frontend::sym::sym_adt_of(self->env.sym)->nstructs) continue;
                 tname = backend::lir::lmod_plan_row_text(r);
                 if (backend::lir::lmod_plan_row_aux(r))
-                    fprintf(self->out, "const struct %s_vtbl %s;\n",
-                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                    fprintf(self->env.out, "const struct %s_vtbl %s;\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
                                                   tname, "_vtable"));
                 else
-                    fprintf(self->out, "static const struct %s_vtbl %s __attribute__((unused));\n",
-                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                    fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->env.sym, si)->name,
                                                   tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
-                if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
+                if (si < 0 || si >= frontend::sym::sym_adt_of(self->env.sym)->nstructs) continue;
                 /* LANG-53 S2: in compile mode the Drop prototype is layer /
                    glue text; tag it so an unreached Drop body is trimmed with
                    it instead of being rooted by its own declaration. */
-                if (self->cur_unit < 0 && self->self_trim)
-                    fputs("/*@ct-lib*/\n", self->out);
+                if (self->view.cur_unit < 0 && self->view.self_trim)
+                    fputs("/*@ct-lib*/\n", self->env.out);
                 if (backend::lir::lmod_plan_row_aux(r) == 2)
-                    fprintf(self->out, "void ct_%s_Drop_drop(void *self);\n",
-                            frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                    fprintf(self->env.out, "void ct_%s_Drop_drop(void *self);\n",
+                            frontend::sym::sym_adt_struct_at(self->env.sym, si)->name);
                 else if (backend::lir::lmod_plan_row_aux(r) == 3)
-                    fprintf(self->out, "extern void ct_%s_Drop_drop(void *self);\n",
-                            frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                    fprintf(self->env.out, "extern void ct_%s_Drop_drop(void *self);\n",
+                            frontend::sym::sym_adt_struct_at(self->env.sym, si)->name);
                 else
-                    fprintf(self->out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
-                            frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                    fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
+                            frontend::sym::sym_adt_struct_at(self->env.sym, si)->name);
             } else if (kind == LPS_HANDBAK) {
-                if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
-                fprintf(self->out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n",
-                        frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                if (si < 0 || si >= frontend::sym::sym_adt_of(self->env.sym)->nstructs) continue;
+                fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n",
+                        frontend::sym::sym_adt_struct_at(self->env.sym, si)->name);
             }
         }
-        if (frontend::sym::sym_adt_of(self->sym)->nstructs) fputs("\n", self->out);
+        if (frontend::sym::sym_adt_of(self->env.sym)->nstructs) fputs("\n", self->env.out);
         return 0;
     }
 
-    int emit_struct_fwd(void)
+pub int emit_struct_fwd(struct Emitter *self)
     {
         int nr = backend::lir::lmod_plan_row_count(), r;
         int u = backend::lir::lmod_plan_shell_u();
@@ -229,16 +238,16 @@ impl EmitHeader for Emitter {
             if (backend::lir::lmod_plan_row_kind(r) != LPS_STRUCTFWD) continue;
             if (backend::lir::lmod_plan_row_unit(r) != u) continue;
             si = backend::lir::lmod_plan_row_node(r);
-            if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
+            if (si < 0 || si >= frontend::sym::sym_adt_of(self->env.sym)->nstructs) continue;
             if (backend::lir::lmod_plan_row_aux(r))
-                fprintf(self->out, "union %s;\n", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                fprintf(self->env.out, "union %s;\n", frontend::sym::sym_adt_struct_at(self->env.sym, si)->name);
             else
-                fprintf(self->out, "struct %s;\n", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                fprintf(self->env.out, "struct %s;\n", frontend::sym::sym_adt_struct_at(self->env.sym, si)->name);
         }
         return 0;
     }
 
-    int header_guard(const char *base, char **out)
+pub int header_guard(struct Emitter *self, const char *base, char **out)
     {
         size_t n, i, m;
         char *buf;
@@ -265,7 +274,7 @@ impl EmitHeader for Emitter {
         return 0;
     }
 
-    int emit_json_str(FILE *f, const char *s)
+pub int emit_json_str(struct Emitter *self, FILE *f, const char *s)
     {
         (void)self;
         for (; *s; s++) {
@@ -285,9 +294,9 @@ impl EmitHeader for Emitter {
         return 0;
     }
 
-    int write_model(const char *dest, int prog)
+pub int write_model(struct Emitter *self, const char *dest, int prog)
     {
-        if (self->no_write) return 0;
+        if (self->modes.no_write) return 0;
         FILE *f;
         const char *path;
         int i, j, nrows, first;
@@ -300,15 +309,15 @@ impl EmitHeader for Emitter {
             f = tool::sh::ct_product_open(dest, "w");
             if (!f) return self->fail("cannot write the model");
         }
-        path = self->path;
+        path = self->env.path;
         /* S8 closeout: the three sections are plan rows selected by the module
            layer; this writer no longer reads the symbol table or the AST. */
         nrows = backend::lir::lmod_map_plan_count();
         fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
         fputs("  \"compiler\": \"ct v", f);
-        self->emit_json_str(f, self->version);
+        emit_json_str(self, f, self->env.version);
         fputs("\",\n  \"file\": \"", f);
-        self->emit_json_str(f, path);
+        emit_json_str(self, f, path);
         fputs("\",\n  \"structs\": [", f);
 
         first = 1;
@@ -320,9 +329,9 @@ impl EmitHeader for Emitter {
             fputs("{\"kind\":\"", f);
             fputs(r->b ? "union" : "struct", f);
             fputs("\",\"name\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = backend::lir::lmod_map_plan_row(j);
@@ -330,11 +339,11 @@ impl EmitHeader for Emitter {
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"name\":\"", f);
-                self->emit_json_str(f, c->t1);
+                emit_json_str(self, f, c->t1);
                 fputs("\",\"type\":\"", f);
-                self->emit_json_str(f, c->t2);
+                emit_json_str(self, f, c->t2);
                 fputs("\",\"visibility\":\"unknown\",\"loc\":{\"file\":\"", f);
-                self->emit_json_str(f, path);
+                emit_json_str(self, f, path);
                 fprintf(f, "\",\"line\":%d,\"col\":%d}}", c->a, c->b);
             }
             fputs("]}", f);
@@ -348,9 +357,9 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_MENUM) continue;
             if (!first) fputc(',', f);
             fputs("{\"kind\":\"enum\",\"name\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = backend::lir::lmod_map_plan_row(j);
@@ -358,7 +367,7 @@ impl EmitHeader for Emitter {
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"name\":\"", f);
-                self->emit_json_str(f, c->t1);
+                emit_json_str(self, f, c->t1);
                 fprintf(f, "\",\"value\":%d}", c->a);
             }
             fputs("]}", f);
@@ -372,11 +381,11 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_MFUNC) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"cname\":\"", f);
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fputs("\",\"visibility\":\"unknown\",\"returns\":\"", f);
-            self->emit_json_str(f, r->t3);
+            emit_json_str(self, f, r->t3);
             fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = backend::lir::lmod_map_plan_row(j);
@@ -384,7 +393,7 @@ impl EmitHeader for Emitter {
                 if (!ffirst) fputc(',', f);
                 ffirst = 0;
                 fputs("{\"type\":\"", f);
-                self->emit_json_str(f, c->t1);
+                emit_json_str(self, f, c->t1);
                 fputs("\"}", f);
             }
             fputs("]}", f);
@@ -395,9 +404,9 @@ impl EmitHeader for Emitter {
         return 0;
     }
 
-    int write_map(const char *dest, int prog, int u)
+pub int write_map(struct Emitter *self, const char *dest, int prog, int u)
     {
-        if (self->no_write) return 0;
+        if (self->modes.no_write) return 0;
         FILE *f;
         const char *path;
         int i, j, nrows, first;
@@ -410,14 +419,14 @@ impl EmitHeader for Emitter {
             f = tool::sh::ct_product_open(dest, "w");
             if (!f) return self->fail("cannot write the map");
         }
-        path = self->path;
+        path = self->env.path;
         /* S8 closeout: the six sections are plan rows selected by the module
            layer; this writer no longer reads the symbol table or the AST. */
         nrows = backend::lir::lmod_map_plan_count();
         fputs("{\n", f);
-        fprintf(f, "  \"compiler\": \"ct v%s\",\n", self->version);
+        fprintf(f, "  \"compiler\": \"ct v%s\",\n", self->env.version);
         fputs("  \"file\": \"", f);
-        self->emit_json_str(f, path);
+        emit_json_str(self, f, path);
         fputs("\",\n", f);
 
         fputs("  \"traits\": [", f);
@@ -428,11 +437,11 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_TRAIT || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"cname\":\"", f);
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d,\"methods\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = backend::lir::lmod_map_plan_row(j);
@@ -440,9 +449,9 @@ impl EmitHeader for Emitter {
                 if (!mfirst) fputc(',', f);
                 mfirst = 0;
                 fputs("{\"name\":\"", f);
-                self->emit_json_str(f, c->t1);
+                emit_json_str(self, f, c->t1);
                 fputs("\",\"ret\":\"", f);
-                self->emit_json_str(f, c->t2);
+                emit_json_str(self, f, c->t2);
                 fprintf(f, "\",\"params\":%d}", c->a);
             }
             fputs("]}", f);
@@ -458,11 +467,11 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_STRUCT || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"cname\":\"", f);
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d,\"uses\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = backend::lir::lmod_map_plan_row(j);
@@ -470,7 +479,7 @@ impl EmitHeader for Emitter {
                 if (!ufirst) fputc(',', f);
                 ufirst = 0;
                 fputc('"', f);
-                self->emit_json_str(f, c->t1);
+                emit_json_str(self, f, c->t1);
                 fputc('"', f);
             }
             fputs("]}", f);
@@ -485,11 +494,11 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_FUNC || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"name\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d,\"ret\":\"", r->line);
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fprintf(f, "\",\"params\":%d}", r->b);
             first = 0;
         }
@@ -502,17 +511,17 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_IMPL || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"struct\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"trait\":\"", f);
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fputs("\",\"method\":\"", f);
-            self->emit_json_str(f, r->t3);
+            emit_json_str(self, f, r->t3);
             fputs("\",\"symbol\":\"", f);
             fprintf(f, "ct_%s_%s_%s", r->t1, r->t2, r->t3);
             fputs("\",\"ret\":\"", f);
-            self->emit_json_str(f, r->t4);
+            emit_json_str(self, f, r->t4);
             fprintf(f, "\",\"params\":%d,\"file\":\"", r->a);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d}", r->line);
             first = 0;
         }
@@ -525,11 +534,11 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_CALL || r->unit != u) continue;
             if (!first) fputc(',', f);
             fputs("{\"caller\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             fputs("\",\"callee\":\"", f);
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d}", r->line);
             first = 0;
         }
@@ -543,17 +552,17 @@ impl EmitHeader for Emitter {
             if (!r || r->kind != LMP_MAP) continue;
             if (!first) fputc(',', f);
             fputs("{\"trait\":\"", f);
-            self->emit_json_str(f, r->t1);
+            emit_json_str(self, f, r->t1);
             if (r->b & LMP_MAP_STATIC) {
                 fputs("\",\"static\":true", f);
                 /* A mapping unit's shim is part of that map's definition, so
                    the JSON names the files a consumer build has to carry. */
                 if (r->b & LMP_MAP_SHIM) {
                     fputs(",\"shim\":{\"header\":\"", f);
-                    self->emit_json_str(f, r->t4);
+                    emit_json_str(self, f, r->t4);
                     if (r->b & LMP_MAP_SHIM_SRC) {
                         fputs("\",\"source\":\"", f);
-                        self->emit_json_str(f, r->t5);
+                        emit_json_str(self, f, r->t5);
                     }
                     fputs("\"}", f);
                 }
@@ -561,17 +570,17 @@ impl EmitHeader for Emitter {
             } else {
                 fputs("\",\"instance\":\"", f);
             }
-            self->emit_json_str(f, r->t2);
+            emit_json_str(self, f, r->t2);
             fputs("\",\"host\":\"", f);
             if (r->b & LMP_MAP_TYPE_HOST) fputs("type", f);
             else if (r->b & LMP_MAP_NS_HOST) fputs("namespace", f);
             else fputs("instance", f);
             if (r->b & LMP_MAP_TYPE_HOST) {
                 fputs("\",\"type\":\"", f);
-                self->emit_json_str(f, r->t3);
+                emit_json_str(self, f, r->t3);
             }
             fputs("\",\"file\":\"", f);
-            self->emit_json_str(f, path);
+            emit_json_str(self, f, path);
             fprintf(f, "\",\"line\":%d,\"bindings\":[", r->line);
             for (j = 0; j < nrows; j++) {
                 struct LMapRow *c = backend::lir::lmod_map_plan_row(j);
@@ -579,9 +588,9 @@ impl EmitHeader for Emitter {
                 if (!bfirst) fputc(',', f);
                 bfirst = 0;
                 fputs("{\"method\":\"", f);
-                self->emit_json_str(f, c->t1);
+                emit_json_str(self, f, c->t1);
                 fputs("\",\"symbol\":\"", f);
-                self->emit_json_str(f, c->t2);
+                emit_json_str(self, f, c->t2);
                 if (r->b & LMP_MAP_STATIC)
                     fputs("\",\"wrapper\":false,\"inline\":true}", f);
                 else
@@ -599,7 +608,7 @@ impl EmitHeader for Emitter {
         return 0;
     }
 
-    int write_abi_header(const char *path)
+pub int write_abi_header(struct Emitter *self, const char *path)
     {
         int i, j, k, n, ns, root, nr, p;
         int order[256];
@@ -622,10 +631,10 @@ impl EmitHeader for Emitter {
             if (n < 256) order[n++] = i;
         }
         if (root < 0 || n <= 0) return self->fail("cannot spell the ABI header");
-        if (root >= *self->nunits) return self->fail("bad ABI root unit");
-        upper = tool::sh::ct_scratch_alloc((int)strlen(self->units[root].base) + 1);
+        if (root >= *self->view.nunits) return self->fail("bad ABI root unit");
+        upper = tool::sh::ct_scratch_alloc((int)strlen(self->view.units[root].base) + 1);
         {
-            const char *ub = self->units[root].base;
+            const char *ub = self->view.units[root].base;
             size_t ul = strlen(ub);
             for (i = 0; i < (int)ul; i++) {
                 char c = ub[i];
@@ -655,10 +664,10 @@ impl EmitHeader for Emitter {
         if (!f) return self->fail("cannot write the ABI header");
         {
             char banner_path[4096];
-            tool::sh::ct_comment_text(tool::sh::ct_stable_path(self->path),
+            tool::sh::ct_comment_text(tool::sh::ct_stable_path(self->env.path),
                               banner_path, sizeof banner_path);
             fprintf(f, "/* Generated by ct v%s from %s -- ABI surface; do not edit. */\n",
-                    self->version, banner_path);
+                    self->env.version, banner_path);
         }
         fputs("/* Only the declarations in this file are ABI; the archive nm surface may be larger. */\n", f);
         fprintf(f, "#ifndef %s_ABI_H\n#define %s_ABI_H\n\n", upper, upper);
@@ -730,12 +739,12 @@ impl EmitHeader for Emitter {
         return 0;
     }
 
-    int write_header(const char *outc)
+pub int write_header(struct Emitter *self, const char *outc)
     {
-        if (self->no_write) return 0;
+        if (self->modes.no_write) return 0;
         char *path;
-        if (self->abi_mode && *self->abi_mode)
-            return self->write_abi_header(outc);
+        if (self->abi.abi_mode && *self->abi.abi_mode)
+            return write_abi_header(self, outc);
         char *base;
         char *guard;
         const char *name;
@@ -756,7 +765,7 @@ impl EmitHeader for Emitter {
         n = strlen(base);
         if (n < 3) return self->fail("output name too short");
         base[n - 2] = 0;
-        if (self->header_guard(base, &guard) != 0) return -1;
+        if (header_guard(self, base, &guard) != 0) return -1;
 
         f = tool::sh::ct_product_open(path, "w");
         if (!f) return self->fail("cannot write the header");
@@ -764,16 +773,15 @@ impl EmitHeader for Emitter {
         fprintf(f, "#define %s\n\n", guard);
         {
             char banner_path[4096];
-            tool::sh::ct_comment_text(tool::sh::ct_stable_path(self->path),
+            tool::sh::ct_comment_text(tool::sh::ct_stable_path(self->env.path),
                               banner_path, sizeof banner_path);
             fprintf(f, "/* Generated by ct v%s from %s (Phase 0: types only, the\n"
                        "   generated .c is self-contained).\n"
                        "   Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n\n",
-                    self->version, banner_path);
+                    self->env.version, banner_path);
         }
         fputs("#endif\n", f);
         if (fclose(f) != 0) return self->fail("cannot write the header");
         return 0;
     }
 
-}

@@ -63,7 +63,7 @@ impl EmitterTryOps for Emitter {
         if (!ins || inst >= ninst) return (const char *)0;
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return (const char *)0;
         if (ins[inst].tmpl_row < 0
-            || ins[inst].tmpl_row >= frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi) return (const char *)0;
+            || ins[inst].tmpl_row >= frontend::sym::sym_adt_of(self->env.sym)->builtin_tmpl_hi) return (const char *)0;
         return runtime::text::ct_intern(buf);
     }
 
@@ -79,7 +79,7 @@ impl EmitterTryOps for Emitter {
         if (!ins || inst < 0 || inst >= ninst) return 0;
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return 0;
         if (ins[inst].tmpl_row < 0
-            || ins[inst].tmpl_row >= frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi) return 0;
+            || ins[inst].tmpl_row >= frontend::sym::sym_adt_of(self->env.sym)->builtin_tmpl_hi) return 0;
         if (snprintf(val, (size_t)vcap, "%s", ins[inst].ctype[0]) >= vcap) return 0;
         if (snprintf(err, (size_t)ecap, "%s", ins[inst].carg[1]) >= ecap) return 0;
         return 1;
@@ -123,37 +123,37 @@ impl EmitterTryOps for Emitter {
                 base[bl] = 0;
             }
         }
-        si = frontend::sym::sym_adt_find_struct(self->sym, base);
+        si = frontend::sym::sym_adt_find_struct(self->env.sym, base);
         if (si < 0) return 0;
         inst = frontend::sym::ct_inst_find(base);
         ins = frontend::sym::ct_insts(&ninst);
-        for (n = 0; n < runtime::arena::arena_nnode(self->arena); n++) {
-            if ((*runtime::arena::arena_node(self->arena, n)).kind != N_IMPL) continue;
-            if ((*runtime::arena::arena_node(self->arena, n)).text2[0]) continue;   /* trait impl */
-            if ((*runtime::arena::arena_node(self->arena, n)).aux == si) {
+        for (n = 0; n < runtime::arena::arena_nnode(self->env.arena); n++) {
+            if ((*runtime::arena::arena_node(self->env.arena, n)).kind != N_IMPL) continue;
+            if ((*runtime::arena::arena_node(self->env.arena, n)).text2[0]) continue;   /* trait impl */
+            if ((*runtime::arena::arena_node(self->env.arena, n)).aux == si) {
                 /* a concrete inherent impl for this struct */
-            } else if ((*runtime::arena::arena_node(self->arena, n)).aux == -1 && inst >= 0 && inst < ninst
-                       && strcmp((*runtime::arena::arena_node(self->arena, n)).text, ins[inst].tmpl) == 0) {
+            } else if ((*runtime::arena::arena_node(self->env.arena, n)).aux == -1 && inst >= 0 && inst < ninst
+                       && strcmp((*runtime::arena::arena_node(self->env.arena, n)).text, ins[inst].tmpl) == 0) {
                 /* the template's inherent impl, applied to this instance */
             } else {
                 continue;
             }
-            for (m = (*runtime::arena::arena_node(self->arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->arena, m)).next) {
-                if (strcmp((*runtime::arena::arena_node(self->arena, m)).text2, "release") != 0) continue;
+            for (m = (*runtime::arena::arena_node(self->env.arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->env.arena, m)).next) {
+                if (strcmp((*runtime::arena::arena_node(self->env.arena, m)).text2, "release") != 0) continue;
                 /* an instance method: 0 (the empty chain) or -1 means no
                    parameters beyond the receiver */
-                if ((*runtime::arena::arena_node(self->arena, m)).a > 0 || (*runtime::arena::arena_node(self->arena, m)).c) continue;
+                if ((*runtime::arena::arena_node(self->env.arena, m)).a > 0 || (*runtime::arena::arena_node(self->env.arena, m)).c) continue;
                 /* an exported method is callable from another unit; a private
                    one only when its struct lives in this unit */
-                if (!((*runtime::arena::arena_node(self->arena, m)).d == 1 || self->cur_unit == -1
-                      || frontend::sym::sym_adt_struct_at(self->sym, si)->owner == self->cur_unit))
+                if (!((*runtime::arena::arena_node(self->env.arena, m)).d == 1 || self->view.cur_unit == -1
+                      || frontend::sym::sym_adt_struct_at(self->env.sym, si)->owner == self->view.cur_unit))
                     continue;
-                fprintf(self->out, "%s_release(&%s.%s); ", ct_export_name(base), tmp, field);
+                fprintf(self->env.out, "%s_release(&%s.%s); ", ct_export_name(base), tmp, field);
                 return 0;
             }
         }
-        if (frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop)
-            fprintf(self->out, "ct_%s_Drop_drop(&%s.%s); ", base, tmp, field);
+        if (frontend::sym::sym_adt_struct_at(self->env.sym, si)->uses_drop)
+            fprintf(self->env.out, "ct_%s_Drop_drop(&%s.%s); ", base, tmp, field);
         return 0;
     }
 }

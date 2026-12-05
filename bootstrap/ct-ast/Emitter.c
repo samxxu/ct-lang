@@ -16,19 +16,16 @@
 #include "EmitterQuery.h"
 #include "EmitterMapText.h"
 #include "EmitterCore.h"
-#include "OwnBind.h"
 #include "OwnershipPlanner.h"
 #include "Sh.h"
 #include "EmitterTry.h"
 #include "EmitInvariant.h"
-#include "EmitHoist.h"
-#include "EmitInit.h"
 #include "EmitHeader.h"
 #include "EmitDecl.h"
-#include "EmitExpr.h"
 #include "EmitShell.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
+#include "EmitWriters.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/Emitter.h.ct"
@@ -260,6 +257,18 @@ struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
 struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
+struct backend_emit_EmitEnv;
+struct backend_emit_EmitUnitView;
+struct backend_emit_EmitModes;
+struct backend_emit_EmitAlloc;
+struct backend_emit_EmitAbi;
+struct backend_emit_EmitParseScratch;
+struct backend_emit_EmitHoistScratch;
+struct backend_emit_EmitIntoScratch;
+struct backend_emit_EmitFail;
+struct backend_emit_EmitGeneric;
+struct backend_emit_EmitClosure;
+struct backend_emit_EmitMapScratch;
 struct backend_emit_Emitter;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
@@ -273,7 +282,6 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct backend_emit_OwnBind;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -292,7 +300,10 @@ struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_lir_ct_lshellrow;
+struct backend_emit_EmitHeader;
+struct backend_emit_EmitWriters;
 struct backend_emit_EmitBuf;
+struct backend_emit_EmitDecl;
 struct backend_tir_ct_tnode;
 struct backend_tir_ct_lneed;
 struct backend_tir_ct_tedge;
@@ -345,7 +356,13 @@ struct backend_lir_ct_param_table;
 struct Vec_backend__lir__ct__param__own;
 struct backend_lir_ct_closure_table;
 struct Vec_backend__lir__ct__closure__binding;
+struct backend_lir_LowerCursor;
+struct backend_lir_LowerLoops;
+struct backend_lir_LowerFlags;
+struct backend_lir_LowerWalk;
+struct backend_lir_LowerTables;
 struct backend_lir_LowerSession;
+struct backend_lir_LowerHooks;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
@@ -447,30 +464,25 @@ void ct_backend_emit_ct_emit_set_no_write(int);
 int ct_backend_emit_ct_emit_no_write(void);
 static struct backend_emit_Emitter backend_emit_g_emit = { .__backend_emit_emitops_vptr = &ct_backend_emit_Emitter_backend_emit_EmitOps_vtable,
         .__backend_emit_emitshell_vptr = &ct_backend_emit_Emitter_backend_emit_EmitShell_vtable,
-        .__backend_emit_emitheader_vptr = &ct_backend_emit_Emitter_backend_emit_EmitHeader_vtable,
-        .__backend_emit_emitdecl_vptr = &ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable,
-        .__backend_emit_emitexpr_vptr = &ct_backend_emit_Emitter_backend_emit_EmitExpr_vtable,
         .__backend_emit_emittertryops_vptr = &ct_backend_emit_Emitter_backend_emit_EmitterTryOps_vtable,
-        .__backend_emit_emitinvariant_vptr = &ct_backend_emit_Emitter_backend_emit_EmitInvariant_vtable,
-        .__backend_emit_emithoist_vptr = &ct_backend_emit_Emitter_backend_emit_EmitHoist_vtable,
-        .__backend_emit_emitinit_vptr = &ct_backend_emit_Emitter_backend_emit_EmitInit_vtable };
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:951 */
+        .__backend_emit_emitinvariant_vptr = &ct_backend_emit_Emitter_backend_emit_EmitInvariant_vtable };
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:948 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self, int prog) {
     struct backend_emit_Emitter *_self = self;
-    if (_self->no_write)     {
+    if (_self->modes.no_write)     {
         return 0;
     }
     (void)(_self);
     ct_backend_emit_emit_life_proto_reset();
-    _self->errmsg = "";
-    _self->failline = 0;
-    _self->failcol = 0;
-    _self->cur_unit = (-1);
+    _self->fails.errmsg = "";
+    _self->fails.failline = 0;
+    _self->fails.failcol = 0;
+    _self->view.cur_unit = (-1);
     ct_backend_lir_lmod_plan_set_shell((-1), 0);
     if (_self->__backend_emit_emitinvariant_vptr->invariant_check(_self, prog) != 0)     {
         return (-1);
     }
-    _self->gprefix = ct_frontend_sym_sym_scope_of(_self->sym)->ns;
+    _self->gen.gprefix = ct_frontend_sym_sym_scope_of(_self->env.sym)->ns;
     {
         int nr = ct_backend_lir_lmod_plan_row_count();
         int r;
@@ -480,32 +492,32 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
                 continue;
             }
             t = ct_backend_lir_lmod_plan_row_text(r);
-            if (((_self->io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))             {
+            if (((_self->modes.io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))             {
                 continue;
             }
-            if (((_self->io_mask & 2) && (strcmp(t, "#include <wchar.h>") == 0)))             {
+            if (((_self->modes.io_mask & 2) && (strcmp(t, "#include <wchar.h>") == 0)))             {
                 continue;
             }
-            fprintf(_self->out, "%s\n", t);
+            fprintf(_self->env.out, "%s\n", t);
         }
     }
-    if ((_self->alloc_map && _self->alloc_map[0]))     {
-        fprintf(_self->out, "extern void *%s(__SIZE_TYPE__);\n", _self->alloc_m);
-        fprintf(_self->out, "extern void %s(void *);\n", _self->alloc_f);
+    if ((_self->alloc.alloc_map && _self->alloc.alloc_map[0]))     {
+        fprintf(_self->env.out, "extern void *%s(__SIZE_TYPE__);\n", _self->alloc.alloc_m);
+        fprintf(_self->env.out, "extern void %s(void *);\n", _self->alloc.alloc_f);
     }
-    if (ct_frontend_sym_sym_fns_of(_self->sym)->atomic_used)     {
-        fputs("/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n""#define _Atomic(T) T\n""static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n""    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n""    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n""    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n""    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n""    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n""    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n""    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n""    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n""    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n""    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n""    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n""    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n""                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n", _self->out);
+    if (ct_frontend_sym_sym_fns_of(_self->env.sym)->atomic_used)     {
+        fputs("/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n""#define _Atomic(T) T\n""static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n""    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n""    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n""    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n""    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n""    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n""    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n""    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n""    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n""    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n""    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n""    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n""    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n""                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n", _self->env.out);
     }
     if ((backend_emit_g_slice_used && (*backend_emit_g_slice_used)))     {
         ct_backend_emit_emit_slice_helpers(_self);
     }
-    if (_self->__backend_emit_emitheader_vptr->emit_struct_fwd(_self) != 0)     {
+    if (ct_backend_emit_emit_struct_fwd(_self) != 0)     {
         return (-1);
     }
-    if (_self->__backend_emit_emitdecl_vptr->emit_trait_decls(_self) != 0)     {
+    if (ct_backend_emit_emit_trait_decls(_self) != 0)     {
         return (-1);
     }
-    if (_self->__backend_emit_emitheader_vptr->emit_vtable_fwd(_self, prog) != 0)     {
+    if (ct_backend_emit_emit_vtable_fwd(_self, prog) != 0)     {
         return (-1);
     }
     {
@@ -522,7 +534,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
             }
             else             {
                 if (ct_backend_lir_lmod_plan_row_kind(r) == LPS_TYPE)                 {
-                    if (_self->__backend_emit_emitdecl_vptr->emit_type_decl(_self, ct_backend_lir_lmod_plan_row_node(r), 0, 1) != 0)                     {
+                    if (ct_backend_emit_emit_type_decl(_self, ct_backend_lir_lmod_plan_row_node(r), 0, 1) != 0)                     {
                         return (-1);
                     }
                 }
@@ -546,10 +558,10 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
                 ct_backend_emit_emit_life_proto_once("U16String_retain");
                 ct_backend_emit_emit_life_proto_once("U16String_release");
             }
-            if (_self->self_trim)             {
-                fputs("/*@ct-lib*/\n", _self->out);
+            if (_self->view.self_trim)             {
+                fputs("/*@ct-lib*/\n", _self->env.out);
             }
-            fputs(t, _self->out);
+            fputs(t, _self->env.out);
         }
     }
     if (ct_backend_emit_emit_struct_insts(_self, (-1), 0) != 0)     {
@@ -577,12 +589,12 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
             if ((((ct_backend_lir_lmod_plan_row_kind(r) != LPS_PROTO) || (ct_backend_lir_lmod_plan_row_unit(r) != (-1))) || (ct_backend_lir_lmod_plan_row_hdr(r) != 0)))             {
                 continue;
             }
-            if (_self->__backend_emit_emitheader_vptr->emit_proto(_self, ct_backend_lir_lmod_plan_row_node(r)) != 0)             {
+            if (ct_backend_emit_emit_proto(_self, ct_backend_lir_lmod_plan_row_node(r)) != 0)             {
                 return (-1);
             }
         }
     }
-    if (_self->__backend_emit_emitdecl_vptr->emit_inherent_protos(_self, (-1)) != 0)     {
+    if (ct_backend_emit_emit_inherent_protos(_self, (-1)) != 0)     {
         return (-1);
     }
     {
@@ -590,7 +602,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
         int r;
         for (r = 0; r < nr; r++)         {
             if (((ct_backend_lir_lmod_plan_row_kind(r) == LPS_SASSERT) && (ct_backend_lir_lmod_plan_row_unit(r) == (-1))))             {
-                if (_self->__backend_emit_emitexpr_vptr->emit_node(_self, ct_backend_lir_lmod_plan_row_node(r), 0) != 0)                 {
+                if (ct_backend_emit_emit_node(_self, ct_backend_lir_lmod_plan_row_node(r), 0) != 0)                 {
                     return (-1);
                 }
             }
@@ -601,16 +613,16 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
         int r;
         for (r = 0; r < nr; r++)         {
             if ((((ct_backend_lir_lmod_plan_row_kind(r) == LPS_GLOBAL) && (ct_backend_lir_lmod_plan_row_unit(r) == (-1))) && (!(ct_backend_lir_lmod_plan_row_aux(r) & 2))))             {
-                if (_self->__backend_emit_emitdecl_vptr->emit_type_decl(_self, ct_backend_lir_lmod_plan_row_node(r), 0, 1) != 0)                 {
+                if (ct_backend_emit_emit_type_decl(_self, ct_backend_lir_lmod_plan_row_node(r), 0, 1) != 0)                 {
                     return (-1);
                 }
             }
         }
     }
-    if (_self->__backend_emit_emitdecl_vptr->emit_impls(_self, prog) != 0)     {
+    if (ct_backend_emit_emit_impls(_self, prog) != 0)     {
         return (-1);
     }
-    if (_self->__backend_emit_emitdecl_vptr->emit_maps(_self, (-1)) != 0)     {
+    if (ct_backend_emit_emit_maps(_self, (-1)) != 0)     {
         return (-1);
     }
     {
@@ -625,10 +637,10 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
                 continue;
             }
             fn = ct_backend_lir_lmod_plan_row_node(r);
-            if (ct_backend_emit_emit_closures(_self, (*ct_runtime_arena_arena_node(_self->arena, fn)).text2, (*ct_runtime_arena_arena_node(_self->arena, fn)).line) != 0)             {
+            if (ct_backend_emit_emit_closures(_self, (*ct_runtime_arena_arena_node(_self->env.arena, fn)).text2, (*ct_runtime_arena_arena_node(_self->env.arena, fn)).line) != 0)             {
                 return (-1);
             }
-            if (_self->__backend_emit_emitexpr_vptr->emit_node(_self, fn, 0) != 0)             {
+            if (ct_backend_emit_emit_node(_self, fn, 0) != 0)             {
                 return (-1);
             }
         }
@@ -636,16 +648,16 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
     if (ct_backend_emit_emit_generic_defs(_self, (-1)) != 0)     {
         return (-1);
     }
-    if (_self->__backend_emit_emitdecl_vptr->emit_unit_init(_self, prog) != 0)     {
+    if (ct_backend_emit_emit_unit_init(_self, prog) != 0)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1293 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1290 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, int u) {
     struct backend_emit_Emitter *_self = self;
-    if (_self->no_write)     {
+    if (_self->modes.no_write)     {
         return 0;
     }
     ct_backend_emit_emit_life_proto_reset();
@@ -653,18 +665,18 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, in
     FILE * f;
     int rc;
     (void)(_self);
-    _self->errmsg = "";
-    _self->failline = 0;
-    _self->failcol = 0;
-    _self->gprefix = _self->units[u].nsprefix;
-    path = ct_tool_sh_ct_scratch_fmt("%s/%s.c", (*_self->outdir), _self->units[u].base);
+    _self->fails.errmsg = "";
+    _self->fails.failline = 0;
+    _self->fails.failcol = 0;
+    _self->gen.gprefix = _self->view.units[u].nsprefix;
+    path = ct_tool_sh_ct_scratch_fmt("%s/%s.c", (*_self->abi.outdir), _self->view.units[u].base);
     f = ct_tool_sh_ct_product_open(path, "w");
     if ((!f))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the output file (a symbolic link or non-regular file is in the way)");
     }
-    _self->out = f;
-    _self->path = _self->units[u].path;
-    _self->cur_unit = u;
+    _self->env.out = f;
+    _self->env.path = _self->view.units[u].path;
+    _self->view.cur_unit = u;
     rc = ct_backend_emit_emit_unit_body(_self, u);
     if (((fclose(f) != 0) && (rc == 0)))     {
         rc = _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the output file");
@@ -672,36 +684,36 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, in
     return rc;
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1355 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1352 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail(void *self, const char * msg) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
-    if ((!_self->errmsg[0]))     {
-        _self->errmsg = ct_runtime_text_ct_intern(msg);
-        if ((!_self->errmsg))         {
-            _self->errmsg = "out of memory";
+    if ((!_self->fails.errmsg[0]))     {
+        _self->fails.errmsg = ct_runtime_text_ct_intern(msg);
+        if ((!_self->fails.errmsg))         {
+            _self->fails.errmsg = "out of memory";
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1371 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1368 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, int n, const char * msg) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
-    if (((n >= 0) && (!_self->errmsg[0])))     {
-        _self->failline = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
+    if (((n >= 0) && (!_self->fails.errmsg[0])))     {
+        _self->fails.failline = (*ct_runtime_arena_arena_node(_self->env.arena, n)).line;
     }
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1381 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1378 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from_col(void *self, int n, int col, const char * msg) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
-    if (((n >= 0) && (!_self->errmsg[0])))     {
-        _self->failline = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
-        _self->failcol = col;
+    if (((n >= 0) && (!_self->fails.errmsg[0])))     {
+        _self->fails.failline = (*ct_runtime_arena_arena_node(_self->env.arena, n)).line;
+        _self->fails.failcol = col;
     }
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);
 }
@@ -714,83 +726,83 @@ const struct backend_emit_EmitOps_vtbl ct_backend_emit_Emitter_backend_emit_Emit
     .fail_from_col = ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from_col
 };
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1402 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1399 */
 void ct_backend_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog) {
-    backend_emit_g_emit.arena = (struct runtime_arena_Arena *)(arena);
-    backend_emit_g_emit.sym = (struct frontend_sym_Symbols *)(sym);
-    backend_emit_g_emit.ty = (struct frontend_type_TypeCheck *)(ty);
-    backend_emit_g_emit.lex = (struct frontend_lex_Lexer *)(lex);
-    backend_emit_g_emit.version = version;
-    backend_emit_g_emit.outdir = outdir;
-    backend_emit_g_emit.prog = prog;
-    ct_backend_emit_ct_init_bind(sym, (void * *)((&backend_emit_g_emit.out)));
-    backend_emit_g_emit.init = ct_backend_emit_init_get();
-    backend_emit_g_emit.errmsg = "";
-    backend_emit_g_emit.cur_ret = "";
-    backend_emit_g_emit.gtname = "";
-    backend_emit_g_emit.ginst = "";
-    backend_emit_g_emit.cbody = 0;
-    backend_emit_g_emit.emit_layout = 0;
-    backend_emit_g_emit.user_node_start = (-1);
-    backend_emit_g_emit.self_trim = 0;
-    backend_emit_g_emit.user_trim = 0;
+    backend_emit_g_emit.env.arena = (struct runtime_arena_Arena *)(arena);
+    backend_emit_g_emit.env.sym = (struct frontend_sym_Symbols *)(sym);
+    backend_emit_g_emit.env.ty = (struct frontend_type_TypeCheck *)(ty);
+    backend_emit_g_emit.env.lex = (struct frontend_lex_Lexer *)(lex);
+    backend_emit_g_emit.env.version = version;
+    backend_emit_g_emit.abi.outdir = outdir;
+    backend_emit_g_emit.abi.prog = prog;
+    ct_backend_emit_ct_init_bind(sym, (void * *)((&backend_emit_g_emit.env.out)));
+    backend_emit_g_emit.gen.init = ct_backend_emit_init_get();
+    backend_emit_g_emit.fails.errmsg = "";
+    backend_emit_g_emit.fails.cur_ret = "";
+    backend_emit_g_emit.gen.gtname = "";
+    backend_emit_g_emit.gen.ginst = "";
+    backend_emit_g_emit.gen.cbody = 0;
+    backend_emit_g_emit.modes.emit_layout = 0;
+    backend_emit_g_emit.view.user_node_start = (-1);
+    backend_emit_g_emit.view.self_trim = 0;
+    backend_emit_g_emit.view.user_trim = 0;
     ct_backend_emit_own_host_init((&backend_emit_g_emit));
     ct_semantics_sb_clear(ct_backend_emit_own_host());
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1432 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1429 */
 void ct_backend_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
-    backend_emit_g_emit.units = (struct program_Unit *)(units);
-    backend_emit_g_emit.nunits = nunits;
-    backend_emit_g_emit.maps = (struct program_MapTable * *)(maps);
-    backend_emit_g_emit.nmaps = nmaps;
-    backend_emit_g_emit.calls = (struct program_Call * *)(calls);
-    backend_emit_g_emit.ncalls = ncalls;
-    backend_emit_g_emit.build_mode = build_mode;
-    backend_emit_g_emit.line_mode = line_mode;
-    backend_emit_g_emit.runtime_checks = runtime_checks;
-    backend_emit_g_emit.io_mask = 0;
-    backend_emit_g_emit.abi_mode = abi_mode;
-    backend_emit_g_emit.abi_root = abi_root;
-    backend_emit_g_emit.abi_exports = abi_exports;
-    backend_emit_g_emit.abi_n = abi_n;
+    backend_emit_g_emit.view.units = (struct program_Unit *)(units);
+    backend_emit_g_emit.view.nunits = nunits;
+    backend_emit_g_emit.maps.maps = (struct program_MapTable * *)(maps);
+    backend_emit_g_emit.maps.nmaps = nmaps;
+    backend_emit_g_emit.maps.calls = (struct program_Call * *)(calls);
+    backend_emit_g_emit.maps.ncalls = ncalls;
+    backend_emit_g_emit.modes.build_mode = build_mode;
+    backend_emit_g_emit.modes.line_mode = line_mode;
+    backend_emit_g_emit.modes.runtime_checks = runtime_checks;
+    backend_emit_g_emit.modes.io_mask = 0;
+    backend_emit_g_emit.abi.abi_mode = abi_mode;
+    backend_emit_g_emit.abi.abi_root = abi_root;
+    backend_emit_g_emit.abi.abi_exports = abi_exports;
+    backend_emit_g_emit.abi.abi_n = abi_n;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1456 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1453 */
 void ct_backend_emit_ct_emit_bind_units(void * units) {
-    backend_emit_g_emit.units = (struct program_Unit *)(units);
+    backend_emit_g_emit.view.units = (struct program_Unit *)(units);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1465 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1462 */
 void ct_backend_emit_ct_emit_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {
-    backend_emit_g_emit.freestanding = freestanding;
-    backend_emit_g_emit.alloc_map = alloc_map;
+    backend_emit_g_emit.modes.freestanding = freestanding;
+    backend_emit_g_emit.alloc.alloc_map = alloc_map;
     backend_emit_g_slice_used = slice_used;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1473 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1470 */
 void ct_backend_emit_ct_emit_bind_layout(int * emit_layout) {
-    backend_emit_g_emit.emit_layout = emit_layout;
+    backend_emit_g_emit.modes.emit_layout = emit_layout;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1478 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1475 */
 void ct_backend_emit_ct_emit_bind_plan(struct backend_lir_LModulePlan * plan) {
     backend_emit_g_plan = plan;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1489 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1486 */
 void ct_backend_emit_ct_emit_bind_parse(int * nparams, void * pend_fields, int * npend) {
-    backend_emit_g_emit.nparams = nparams;
-    backend_emit_g_emit.pend_fields = (struct frontend_sym_Field *)(pend_fields);
-    backend_emit_g_emit.npend = npend;
+    backend_emit_g_emit.parse.nparams = nparams;
+    backend_emit_g_emit.parse.pend_fields = (struct frontend_sym_Field *)(pend_fields);
+    backend_emit_g_emit.parse.npend = npend;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1497 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1494 */
 int ct_backend_emit_ct_emit_ntmp(void) {
-    return backend_emit_g_emit.ntmp;
+    return backend_emit_g_emit.into.ntmp;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1503 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1500 */
 void ct_backend_emit_ct_emit_set_out(void * out) {
-    backend_emit_g_emit.out = (FILE *)(out);
+    backend_emit_g_emit.env.out = (FILE *)(out);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1514 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1511 */
 void ct_backend_emit_ct_emit_set_body_hook(int (*fn)(const char *, void *, int, int, int *, int)) {
     backend_emit_g_body_hook = fn;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1521 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1518 */
 int ct_backend_emit_ct_emit_body_hook(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     {
         int (*body_hook)(const char *, void *, int, int, int *, int) = backend_emit_g_body_hook;
@@ -800,80 +812,80 @@ int ct_backend_emit_ct_emit_body_hook(const char * name, void * out, int ind, in
         return (*body_hook)(name, out, ind, ntmp, new_ntmp, stmts);
     }
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1534 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1531 */
 void ct_backend_emit_ct_emit_clear_builtins(void) {
-    backend_emit_g_emit.nbuiltin = 0;
+    backend_emit_g_emit.view.nbuiltin = 0;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1540 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1537 */
 void ct_backend_emit_ct_emit_add_builtin(int u) {
-    if (backend_emit_g_emit.nbuiltin < 9)     {
-        backend_emit_g_emit.builtins[backend_emit_g_emit.nbuiltin] = u;
-        backend_emit_g_emit.nbuiltin += 1;
+    if (backend_emit_g_emit.view.nbuiltin < 9)     {
+        backend_emit_g_emit.view.builtins[backend_emit_g_emit.view.nbuiltin] = u;
+        backend_emit_g_emit.view.nbuiltin += 1;
     }
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1554 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1551 */
 void ct_backend_emit_ct_emit_set_path(const char * path) {
-    backend_emit_g_emit.path = path;
+    backend_emit_g_emit.env.path = path;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1563 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1560 */
 void ct_backend_emit_ct_emit_set_user_node_start(int n) {
-    backend_emit_g_emit.user_node_start = n;
+    backend_emit_g_emit.view.user_node_start = n;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1571 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1568 */
 void ct_backend_emit_ct_emit_set_self_trim(int on) {
-    backend_emit_g_emit.self_trim = on;
+    backend_emit_g_emit.view.self_trim = on;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1579 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1576 */
 void ct_backend_emit_ct_emit_set_user_trim(int on) {
-    backend_emit_g_emit.user_trim = on;
+    backend_emit_g_emit.view.user_trim = on;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1585 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1582 */
 int ct_backend_emit_ct_emit_program(int prog) {
     ct_backend_emit_sync_alloc((&backend_emit_g_emit));
     return backend_emit_g_emit.__backend_emit_emitops_vptr->emit_program(&backend_emit_g_emit, prog);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1592 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1589 */
 int ct_backend_emit_ct_emit_unit(int u) {
     ct_backend_emit_sync_alloc((&backend_emit_g_emit));
     return backend_emit_g_emit.__backend_emit_emitops_vptr->emit_unit(&backend_emit_g_emit, u);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1599 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1596 */
 int ct_backend_emit_ct_emit_unit_header(int u) {
     return backend_emit_g_emit.__backend_emit_emitshell_vptr->write_unit_header(&backend_emit_g_emit, u);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1605 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1602 */
 int ct_backend_emit_ct_emit_header(const char * outc) {
-    return backend_emit_g_emit.__backend_emit_emitheader_vptr->write_header(&backend_emit_g_emit, outc);
+    return ct_backend_emit_write_header((&backend_emit_g_emit), outc);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1611 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1608 */
 int ct_backend_emit_ct_emit_map(const char * dest, int prog, int u) {
-    return backend_emit_g_emit.__backend_emit_emitheader_vptr->write_map(&backend_emit_g_emit, dest, prog, u);
+    return ct_backend_emit_write_map((&backend_emit_g_emit), dest, prog, u);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1617 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1614 */
 int ct_backend_emit_ct_emit_model(const char * dest, int prog) {
-    return backend_emit_g_emit.__backend_emit_emitheader_vptr->write_model(&backend_emit_g_emit, dest, prog);
+    return ct_backend_emit_write_model((&backend_emit_g_emit), dest, prog);
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1623 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1620 */
 const char * ct_backend_emit_ct_emit_last_error(void) {
-    return backend_emit_g_emit.errmsg;
+    return backend_emit_g_emit.fails.errmsg;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1630 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1627 */
 int ct_backend_emit_ct_emit_error_line(void) {
-    return backend_emit_g_emit.failline;
+    return backend_emit_g_emit.fails.failline;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1637 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1634 */
 int ct_backend_emit_ct_emit_error_col(void) {
-    return backend_emit_g_emit.failcol;
+    return backend_emit_g_emit.fails.failcol;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1642 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1639 */
 void ct_backend_emit_ct_emit_bind_io_mask(int mask) {
-    backend_emit_g_emit.io_mask = mask;
+    backend_emit_g_emit.modes.io_mask = mask;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1648 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1645 */
 void ct_backend_emit_ct_emit_set_no_write(int on) {
-    backend_emit_g_emit.no_write = on;
+    backend_emit_g_emit.modes.no_write = on;
 }
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1654 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1651 */
 int ct_backend_emit_ct_emit_no_write(void) {
-    return backend_emit_g_emit.no_write;
+    return backend_emit_g_emit.modes.no_write;
 }

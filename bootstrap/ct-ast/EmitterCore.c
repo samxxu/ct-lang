@@ -123,6 +123,18 @@ struct frontend_parse_ExprNewObject;
 struct backend_emit_EmitterText;
 struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
+struct backend_emit_EmitEnv;
+struct backend_emit_EmitUnitView;
+struct backend_emit_EmitModes;
+struct backend_emit_EmitAlloc;
+struct backend_emit_EmitAbi;
+struct backend_emit_EmitParseScratch;
+struct backend_emit_EmitHoistScratch;
+struct backend_emit_EmitIntoScratch;
+struct backend_emit_EmitFail;
+struct backend_emit_EmitGeneric;
+struct backend_emit_EmitClosure;
+struct backend_emit_EmitMapScratch;
 struct backend_emit_Emitter;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
@@ -136,7 +148,6 @@ struct Vec_semantics__sb__live__row;
 struct Vec_semantics__sb__block__row;
 struct Vec_semantics__sb__field__row;
 struct Vec_semantics__sb__local__row;
-struct backend_emit_OwnBind;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -155,7 +166,10 @@ struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_lir_ct_lshellrow;
+struct backend_emit_EmitHeader;
+struct backend_emit_EmitWriters;
 struct backend_emit_EmitBuf;
+struct backend_emit_EmitDecl;
 struct backend_tir_ct_tnode;
 struct backend_tir_ct_lneed;
 struct backend_tir_ct_tedge;
@@ -208,7 +222,13 @@ struct backend_lir_ct_param_table;
 struct Vec_backend__lir__ct__param__own;
 struct backend_lir_ct_closure_table;
 struct Vec_backend__lir__ct__closure__binding;
+struct backend_lir_LowerCursor;
+struct backend_lir_LowerLoops;
+struct backend_lir_LowerFlags;
+struct backend_lir_LowerWalk;
+struct backend_lir_LowerTables;
 struct backend_lir_LowerSession;
+struct backend_lir_LowerHooks;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
@@ -326,45 +346,45 @@ const char * ct_backend_emit_ct_export_join(const char * a, const char * b, cons
 const char * ct_backend_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:468 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:314 */
 int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
     int bi;
     int isb;
-    if (((!self->emit_layout) || (!(*self->emit_layout))))     {
+    if (((!self->modes.emit_layout) || (!(*self->modes.emit_layout))))     {
         return 0;
     }
-    if (self->cur_unit < 0)     {
+    if (self->view.cur_unit < 0)     {
         return 0;
     }
     isb = 0;
-    for (bi = 0; bi < self->nbuiltin; bi++)     {
-        if (self->builtins[bi] == self->cur_unit)         {
+    for (bi = 0; bi < self->view.nbuiltin; bi++)     {
+        if (self->view.builtins[bi] == self->view.cur_unit)         {
             isb = 1;
         }
     }
     if (isb)     {
         return 0;
     }
-    if (((n < self->units[self->cur_unit].node_start) || (n >= self->units[self->cur_unit].node_end)))     {
+    if (((n < self->view.units[self->view.cur_unit].node_start) || (n >= self->view.units[self->view.cur_unit].node_end)))     {
         return 0;
     }
-    fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), (*ct_runtime_arena_arena_node(self->arena, n)).line);
+    fprintf(self->env.out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->env.path), (*ct_runtime_arena_arena_node(self->env.arena, n)).line);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:491 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:337 */
 void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {
         char c = t[i];
         if (((c == '"') || (c == '\'')))         {
             char q = c;
-            fputc(c, self->out);
+            fputc(c, self->env.out);
             i++;
             while (i < len)             {
-                fputc(t[i], self->out);
+                fputc(t[i], self->env.out);
                 if (((t[i] == '\\') && ((i + 1) < len)))                 {
                     i++;
-                    fputc(t[i], self->out);
+                    fputc(t[i], self->env.out);
                 }
                 else                 {
                     if (t[i] == q)                     {
@@ -379,7 +399,7 @@ void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const c
         if ((((c == '/') && ((i + 1) < len)) && ((t[(i + 1)] == '/') || (t[(i + 1)] == '*'))))         {
             if (t[(i + 1)] == '/')             {
                 while (i < len)                 {
-                    fputc(t[i], self->out);
+                    fputc(t[i], self->env.out);
                     if (t[i] == '\n')                     {
                         i++;
                         break;
@@ -388,13 +408,13 @@ void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const c
                 }
             }
             else             {
-                fputc('/', self->out);
-                fputc('*', self->out);
+                fputc('/', self->env.out);
+                fputc('*', self->env.out);
                 i += 2;
                 while (i < len)                 {
-                    fputc(t[i], self->out);
+                    fputc(t[i], self->env.out);
                     if ((((t[i] == '*') && ((i + 1) < len)) && (t[(i + 1)] == '/')))                     {
-                        fputc('/', self->out);
+                        fputc('/', self->env.out);
                         i += 2;
                         break;
                     }
@@ -419,17 +439,17 @@ void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const c
                 member = 1;
             }
             name = ct_runtime_text_ct_intern_len((t + i), (j - i));
-            fi = (name ? ct_frontend_sym_sym_fn_find(self->sym, name) : (-1));
-            if (((((!member) && (fi >= 0)) && (!ct_frontend_sym_sym_fn_at(self->sym, fi)->is_extern)) && (strcmp(ct_frontend_sym_sym_fn_at(self->sym, fi)->cname, "main") != 0)))             {
-                fputs(ct_backend_emit_ct_export_name(name), self->out);
+            fi = (name ? ct_frontend_sym_sym_fn_find(self->env.sym, name) : (-1));
+            if (((((!member) && (fi >= 0)) && (!ct_frontend_sym_sym_fn_at(self->env.sym, fi)->is_extern)) && (strcmp(ct_frontend_sym_sym_fn_at(self->env.sym, fi)->cname, "main") != 0)))             {
+                fputs(ct_backend_emit_ct_export_name(name), self->env.out);
             }
             else             {
-                fwrite((t + i), 1, (size_t)((j - i)), self->out);
+                fwrite((t + i), 1, (size_t)((j - i)), self->env.out);
             }
             i = j;
             continue;
         }
-        fputc(c, self->out);
+        fputc(c, self->env.out);
         i++;
     }
 }
