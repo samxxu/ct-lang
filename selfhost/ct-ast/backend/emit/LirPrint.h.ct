@@ -81,8 +81,6 @@ pub struct LirPrint {
 #define TK_MATCH_ARM        18
 #define TK_ADT_CTOR         19
 #define TK_INTO_SELF        32
-#define TK_ADT_CTOR         19
-#define TK_MATCH_ARM        18
 #define TK_INIT_RANGE       34
 #define TK_INIT_BRACE       35
 #define TK_INIT_MBRACE      36
@@ -262,9 +260,6 @@ pub struct LirPrint {
 /* ------------------------------------------------------------------------- */
 /* Printing: LIR -> C (the subset, byte for byte)                            */
 /* ------------------------------------------------------------------------- */
-#define PW_EXPR   1
-#define PW_COND   2
-#define PW_INLINE 3
 
 
 /* Find group `gi` of a `|`-separated cond encoding (the S5 or-pattern). */
@@ -2480,3 +2475,4 @@ pub int ct_lir_emit(FILE *out)
     l->emitting = 0;
     return 0;
 }
+

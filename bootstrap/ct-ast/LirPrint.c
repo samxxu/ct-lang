@@ -49,8 +49,6 @@
 #define TK_MATCH_ARM        18
 #define TK_ADT_CTOR         19
 #define TK_INTO_SELF        32
-#define TK_ADT_CTOR         19
-#define TK_MATCH_ARM        18
 #define TK_INIT_RANGE       34
 #define TK_INIT_BRACE       35
 #define TK_INIT_MBRACE      36
@@ -223,9 +221,6 @@
 #define LTK_SOLD            9
 #define LX_MAX_CHAIN 256
 #define LW_NAME_MAX 256
-#define PW_EXPR   1
-#define PW_COND   2
-#define PW_INLINE 3
 #define PW_EXPR   1
 #define PW_COND   2
 #define PW_INLINE 3
@@ -563,7 +558,7 @@ static __attribute__((unused)) int ct_lw_pw_params(struct backend_lir_LowerSessi
 int ct_backend_emit_ct_lir_emit(FILE *);
 static int backend_emit_g_lir_range_k;
 
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:271 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:266 */
 static __attribute__((unused)) int ct_lw_cond_group(const char * enc, int gi, const char * * start, const char * * end) {
     const char * p = enc;
     int i;
@@ -581,7 +576,7 @@ static __attribute__((unused)) int ct_lw_cond_group(const char * enc, int gi, co
         p = (bar + 1);
     }
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:291 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:286 */
 static __attribute__((unused)) int ct_lw_pw_cond_row(const char * m, const char * p, const char * end, int leading_and, FILE * out) {
     const char * eq = 0;
     const char * semi = 0;
@@ -609,7 +604,7 @@ static __attribute__((unused)) int ct_lw_pw_cond_row(const char * m, const char 
     fputs(")", out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:312 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:307 */
 static __attribute__((unused)) int ct_lw_pw_cond_rows(const char * m, const char * p, const char * end, FILE * out) {
     int first = 1;
     if (p >= end)     {
@@ -630,7 +625,7 @@ static __attribute__((unused)) int ct_lw_pw_cond_rows(const char * m, const char
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:332 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:327 */
 static __attribute__((unused)) int ct_lw_pw_or_bind(const char * m, const char * enc, const char * conds, FILE * out) {
     const char * p = enc;
     int nentry = 1;
@@ -687,7 +682,7 @@ static __attribute__((unused)) int ct_lw_pw_or_bind(const char * m, const char *
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:372 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:367 */
 static __attribute__((unused)) int ct_lw_pw_conds(const char * m, const char * seg, FILE * out) {
     if ((!seg))     {
         return 0;
@@ -732,7 +727,7 @@ static __attribute__((unused)) int ct_lw_pw_conds(const char * m, const char * s
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:409 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:404 */
 static __attribute__((unused)) void ct_lw_ind(int ind, FILE * out) {
     int i;
     (void)(i);
@@ -740,7 +735,7 @@ static __attribute__((unused)) void ct_lw_ind(int ind, FILE * out) {
         fputs("    ", out);
     }
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:416 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:411 */
 static __attribute__((unused)) const char * ct_lw_bin_op(int op) {
     switch (op)     {
         case LB_SUB:
@@ -802,7 +797,7 @@ static __attribute__((unused)) const char * ct_lw_bin_op(int op) {
             return "+";
     }
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:441 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:436 */
 static __attribute__((unused)) const char * ct_lw_assign_op(int op) {
     switch (op)     {
         case 1:
@@ -840,14 +835,14 @@ static __attribute__((unused)) const char * ct_lw_assign_op(int op) {
             return " = ";
     }
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:460 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:455 */
 static __attribute__((unused)) int ct_lw_pw_kid(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int i, int ctx) {
     if (((i < 0) || (i >= e->nkids)))     {
         return (-1);
     }
     return ct_lw_pw_expr(w, e->kids[i], ctx);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:470 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:465 */
 static __attribute__((unused)) int ct_lw_pw_match_ternary(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e) {
     int narm;
     int j;
@@ -937,7 +932,7 @@ static __attribute__((unused)) int ct_lw_pw_match_ternary(struct backend_lir_Low
     fputs(")", w->cursor.out);
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:527 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:522 */
 static __attribute__((unused)) int ct_lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
     struct backend_lir_ct_lexpr * e;
     if (((eid <= 0) || (eid > w->cursor.l->nexprs)))     {
@@ -1054,7 +1049,7 @@ static __attribute__((unused)) int ct_lw_pw_expr(struct backend_lir_LowerSession
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:599 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:594 */
 static __attribute__((unused)) int ct_lw_pws_expr_0(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1073,7 +1068,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_0(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:615 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:610 */
 static __attribute__((unused)) int ct_lw_pws_expr_1(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1190,7 +1185,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_1(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:694 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:689 */
 static __attribute__((unused)) int ct_lw_pws_expr_2(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     int i;
@@ -1284,7 +1279,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_2(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:772 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:767 */
 static __attribute__((unused)) int ct_lw_pws_expr_3(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     int i;
@@ -1326,7 +1321,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_3(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:807 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:802 */
 static __attribute__((unused)) int ct_lw_pws_expr_4(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1361,7 +1356,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_4(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:835 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:830 */
 static __attribute__((unused)) int ct_lw_pws_expr_5(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1466,7 +1461,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_5(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:918 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:913 */
 static __attribute__((unused)) int ct_lw_pws_expr_6(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1514,7 +1509,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_6(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:965 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:960 */
 static __attribute__((unused)) int ct_lw_pws_expr_7(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1588,7 +1583,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_7(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1008 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1003 */
 static __attribute__((unused)) int ct_lw_pws_expr_8(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     int i;
@@ -1730,7 +1725,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_8(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1102 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1097 */
 static __attribute__((unused)) int ct_lw_pws_expr_9(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1783,7 +1778,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_9(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1142 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1137 */
 static __attribute__((unused)) int ct_lw_pws_expr_10(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1871,7 +1866,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_10(struct backend_lir_LowerSes
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1202 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1197 */
 static __attribute__((unused)) int ct_lw_pws_expr_11(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     switch (e->kind)     {
@@ -1917,7 +1912,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_11(struct backend_lir_LowerSes
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1243 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1238 */
 static __attribute__((unused)) int ct_lw_pws_expr_12(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     int i;
@@ -2032,7 +2027,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_12(struct backend_lir_LowerSes
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1317 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1312 */
 static __attribute__((unused)) int ct_lw_pws_expr_13(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int ctx) {
     (void)(ctx);
     int i;
@@ -2077,7 +2072,7 @@ static __attribute__((unused)) int ct_lw_pws_expr_13(struct backend_lir_LowerSes
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1387 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1382 */
 static __attribute__((unused)) int ct_lw_pw_cleanups(struct backend_lir_LowerSession * w, int * ids, int n, int ind) {
     (void)(ind);
     (void)(ind);
@@ -2100,7 +2095,7 @@ static __attribute__((unused)) int ct_lw_pw_cleanups(struct backend_lir_LowerSes
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1410 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1405 */
 static __attribute__((unused)) int ct_lw_pw_match_stmts(struct backend_lir_LowerSession * w, int eid, int ind, char * out, int cap) {
     struct backend_lir_ct_lexpr * e;
     int kn;
@@ -2207,7 +2202,7 @@ static __attribute__((unused)) int ct_lw_pw_match_stmts(struct backend_lir_Lower
     snprintf(out, (size_t)(cap), "_ct_mres%d", k);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1500 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1495 */
 static __attribute__((unused)) int ct_lw_pw_try_stmts(struct backend_lir_LowerSession * w, int eid, int ind, char * out, int cap) {
     struct backend_lir_ct_lexpr * e;
     char qbuf[64];
@@ -2256,7 +2251,7 @@ static __attribute__((unused)) int ct_lw_pw_try_stmts(struct backend_lir_LowerSe
     snprintf(out, (size_t)(cap), "_ct_v%d", qn);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1548 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1543 */
 static __attribute__((unused)) int ct_lw_pw_decl(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind, int inline_form) {
     char pre[64];
     int pre_ok = 0;
@@ -2323,7 +2318,7 @@ static __attribute__((unused)) int ct_lw_pw_decl(struct backend_lir_LowerSession
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1610 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1605 */
 static __attribute__((unused)) int ct_lw_pw_stmt(struct backend_lir_LowerSession * w, int sid, int ind) {
     struct backend_lir_ct_lstmt * s;
     if (((sid <= 0) || (sid > w->cursor.l->nstmts)))     {
@@ -2409,7 +2404,7 @@ static __attribute__((unused)) int ct_lw_pw_stmt(struct backend_lir_LowerSession
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1665 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1660 */
 static __attribute__((unused)) int ct_lw_pws_stmt_0(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_EMPTY:
@@ -2460,7 +2455,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_0(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1710 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1705 */
 static __attribute__((unused)) int ct_lw_pws_stmt_1(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     int i;
     (void)(i);
@@ -2487,7 +2482,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_1(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1730 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1725 */
 static __attribute__((unused)) int ct_lw_pws_stmt_2(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_ASSIGN:
@@ -2562,7 +2557,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_2(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1788 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1783 */
 static __attribute__((unused)) int ct_lw_pws_stmt_3(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_SWITCH:
@@ -2617,7 +2612,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_3(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1830 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1825 */
 static __attribute__((unused)) int ct_lw_pws_stmt_4(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_MATCH:
@@ -2731,7 +2726,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_4(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1924 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1919 */
 static __attribute__((unused)) int ct_lw_pws_stmt_5(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_MATCHBIND:
@@ -2794,7 +2789,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_5(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1975 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:1970 */
 static __attribute__((unused)) int ct_lw_pws_stmt_6(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_MATCHYIELD:
@@ -2861,7 +2856,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_6(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2027 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2022 */
 static __attribute__((unused)) int ct_lw_pws_stmt_7(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     switch (s->kind)     {
         case LS_DROP:
@@ -2912,7 +2907,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_7(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2070 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2065 */
 static __attribute__((unused)) int ct_lw_pws_stmt_8(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     int i;
     (void)(i);
@@ -3020,7 +3015,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_8(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2146 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2141 */
 static __attribute__((unused)) int ct_lw_pws_stmt_9(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     int i;
     (void)(i);
@@ -3121,7 +3116,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_9(struct backend_lir_LowerSess
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2233 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2228 */
 static __attribute__((unused)) int ct_lw_pws_stmt_10(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind) {
     int i;
     (void)(i);
@@ -3177,7 +3172,7 @@ static __attribute__((unused)) int ct_lw_pws_stmt_10(struct backend_lir_LowerSes
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2279 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2274 */
 static __attribute__((unused)) int ct_lw_pw_return(struct backend_lir_LowerSession * w, struct backend_lir_ct_lblock * b, int ind) {
     int wrap = (b->ret_temp > 0);
     struct backend_lir_ct_ltemp * t = 0;
@@ -3231,7 +3226,7 @@ static __attribute__((unused)) int ct_lw_pw_return(struct backend_lir_LowerSessi
     fputs(";\n", w->cursor.out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2328 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2323 */
 static __attribute__((unused)) int ct_lw_pw_block(struct backend_lir_LowerSession * w, int blk, int ind) {
     struct backend_lir_ct_lblock * b;
     int i;
@@ -3266,7 +3261,7 @@ static __attribute__((unused)) int ct_lw_pw_block(struct backend_lir_LowerSessio
     fputs("}\n", w->cursor.out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2361 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2356 */
 static __attribute__((unused)) int ct_lw_pw_stmts_only(struct backend_lir_LowerSession * w, int blk, int ind) {
     struct backend_lir_ct_lblock * b;
     int i;
@@ -3295,7 +3290,7 @@ static __attribute__((unused)) int ct_lw_pw_stmts_only(struct backend_lir_LowerS
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2380 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2375 */
 int ct_backend_emit_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     struct backend_lir_LowerSession * w = (struct backend_lir_LowerSession *)(l->lower);
@@ -3345,7 +3340,7 @@ int ct_backend_emit_ct_lir_try_body(const char * name, void * out, int ind, int 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2428 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2423 */
 static __attribute__((unused)) int ct_lw_pw_params(struct backend_lir_LowerSession * w, struct backend_lir_ct_lfunc * f, int names) {
     int i;
     (void)(i);
@@ -3367,7 +3362,7 @@ static __attribute__((unused)) int ct_lw_pw_params(struct backend_lir_LowerSessi
     fputs((names ? ") " : ")"), w->cursor.out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2450 */
+/* selfhost/ct-ast/backend/emit/LirPrint.h.ct:2445 */
 int ct_backend_emit_ct_lir_emit(FILE * out) {
     struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     struct backend_lir_LowerSession * w = (struct backend_lir_LowerSession *)(l->lower);

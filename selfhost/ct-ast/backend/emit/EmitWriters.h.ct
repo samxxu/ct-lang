@@ -123,28 +123,7 @@
 #define U_BNOT 3
 #define P_INC 1
 #define MAX_TEXT   160
-#define B_AND     12
-#define B_BAND    15
-#define B_BOR     16
-#define B_COMMA   19
-#define B_DIV     4
-#define B_MOD     11
-#define B_MUL     3
-#define B_OR      13
-#define B_SHL     17
-#define B_SHR     18
-#define B_SUB     2
-#define B_XOR     14
-#define MAX_TEXT  160
-#define N_DEFER   69
-#define N_INTO    63
-#define N_MATSEQ  73
-#define N_SLICE_GET 76
-#define N_TRY     71
 #define OWN_CTX_RETURN 1
-#define P_INC     1
-#define U_BNOT    3
-#define U_NEG     1
 
 import backend::emit::EmitterCore;
 import backend::emit::EmitterText;
@@ -7038,3 +7017,4 @@ pub int drop_visible(struct Emitter *self, int si)
         if (!frontend::sym::sym_adt_struct_at(self->env.sym, si)->has_drop_impl) return 1;
         return unit_has_drop_impl(self, owner, si);
     }
+
