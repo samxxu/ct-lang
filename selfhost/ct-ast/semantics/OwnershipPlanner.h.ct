@@ -8,7 +8,7 @@
  * state and the decisions now live here; `EmitExpr` (and the shell / decl
  * units) only call them while printing. R3-4 moved the unit into the semantics
  * slice and removed its dependency on the `Emitter` type: the printer state and
- * the six call-backs it needs arrive through the injected `ct_OwnHost` value
+ * the fourteen call-backs it needs arrive through the injected `ct_OwnHost` value
  * object, so this unit imports no `backend::emit` / `backend::lir` unit and the
  * import graph stays acyclic.
  *
@@ -38,7 +38,7 @@ namespace semantics;
 
 /* The host the decisions run against. The emitter fills this value object at
    bind time; the pointer fields track the emitter's live scalars (`out`,
-   `ntmp`, the generic substitution rows) and the function pointers are the six
+   `ntmp`, the generic substitution rows) and the function pointers are the fourteen
    call-backs the printer half needs. No backend type appears in this record,
    so the planner never imports the unit that owns it. */
 pub struct ct_OwnHost {

@@ -543,16 +543,21 @@ def load_type_baseline(path):
 
 def collect_types(root):
     units = scan_units(root)
-    rows = set()
     try:
         configs = discover_modules(root)
     except ConfigError:
         configs = {}
+    # `rows` is a (module, type) declaration, not a bare name: a row in one
+    # module must not exempt a same-named type in another module.
+    rows = set()
     for d, cfg in configs.items():
+        mod = cfg.get("module", d)
         for name in cfg.get("rows", []):
-            rows.add(name)
+            rows.add((mod, name))
     out = []
     for u in units:
+        cfg = configs.get(u.dir, {})
+        mod = cfg.get("module", u.dir)
         for name, kind in declared_types(u):
             fields = struct_info(u, name)[0] if kind in ("struct", "union") else None
             out.append({
@@ -561,7 +566,7 @@ def collect_types(root):
                 "kind": kind,
                 "fields": fields,
                 "methods": method_count(units, name, u),
-                "row": name in rows or kind == "enum",
+                "row": (mod, name) in rows or kind == "enum",
             })
     return out
 
@@ -689,11 +694,14 @@ def check_types(root, expect):
     except ConfigError as exc:
         return [str(exc)], total
     declared = {}
+    declared_rows = {}
     for cfg in configs.values():
         mod = cfg.get("module")
         if not mod:
             continue
         declared.setdefault(mod, set()).update(cfg.get("types", []))
+        for name in cfg.get("rows", []):
+            declared_rows.setdefault(mod, set()).add(name)
     for module in sorted(set(per_module) | set(declared)):
         in_tsv = per_module.get(module, set())
         in_toml = declared.get(module, set())
@@ -703,6 +711,24 @@ def check_types(root, expect):
         for name in sorted(in_toml - in_tsv):
             errors.append("%s/%s: module.toml type is missing from types.tsv"
                           % (module, name))
+    # `rows` exempts a type from the field cap (J-1 §2.3).  The exemption is a
+    # machine fact only when the declaration agrees with types.tsv: the row
+    # must be listed there and its kind must be `row`.  This does not make
+    # every kind=row type exempt -- W1 keeps the field ratchet driven by the
+    # explicit module.toml `rows` list.
+    tsv_kind = {(r["module"], r["type"]): r["kind"] for r in rows}
+    for module in sorted(declared_rows):
+        for name in sorted(declared_rows[module]):
+            key = (module, name)
+            if key not in tsv_kind:
+                errors.append("%s/%s: module.toml rows entry is missing from "
+                              "types.tsv" % (module, name))
+            elif tsv_kind[key] != "row":
+                errors.append("%s/%s: module.toml rows entry has kind %r, "
+                              "expected 'row'" % (module, name, tsv_kind[key]))
+            if name not in declared.get(module, set()):
+                errors.append("%s/%s: module.toml rows entry is not in its "
+                              "`types` list" % (module, name))
     return errors, total
 
 
@@ -871,6 +897,27 @@ def selftest():
         errors, n = check_types(root, None)
         if not any("Unit" in e for e in errors):
             fails.append("module.toml type absent from types.tsv: expected red")
+    # 3b. module.toml `rows` must agree with types.tsv `kind=row`.
+    with tempfile.TemporaryDirectory() as root:
+        units = {"A.h.ct": "namespace program;\npub struct A {\n    int a;\n}\n",
+                 "Row.h.ct": "namespace program;\nstruct Row {\n    int a;\n}\n"}
+        spec = {"program": {"module": "program", "units": units,
+                            "types": ["A", "Row"], "rows": ["Row"]}}
+        write_selftest_tree(root, modules=spec)
+        write_types(root, [("program", "A", "value"),
+                           ("program", "Row", "row")])
+        errors, n = check_types(root, 2)
+        if errors:
+            fails.append("rows kind=row: expected green, got %s" % errors[0])
+        write_types(root, [("program", "A", "value"),
+                           ("program", "Row", "host")])
+        errors, n = check_types(root, 2)
+        if not any("expected 'row'" in e for e in errors):
+            fails.append("rows over a host type: expected red")
+        write_types(root, [("program", "A", "value")])
+        errors, n = check_types(root, 1)
+        if not any("rows entry is missing from types.tsv" in e for e in errors):
+            fails.append("rows absent from types.tsv: expected red")
     # 4. 13 fields: behavior type red, row type green.
     with tempfile.TemporaryDirectory() as root:
         units = {"A.h.ct": "namespace program;\npub struct A {\n"
@@ -979,10 +1026,17 @@ def main(argv=None):
         if args.json:
             emit_json(tool=TOOL, mode="limits", items=items, violations=errors)
         else:
-            shown = [t for t in items if t["fields"] is not None]
+            wanted = set(args.type)
+            shown = [t for t in items
+                     if t["fields"] is not None or t["type"] in wanted]
             for t in sorted(shown, key=lambda x: -(x["fields"] or 0))[:5]:
-                print("module_check: %-24s fields %3d methods %3d  %s"
-                      % (t["type"], t["fields"], t["methods"], t["file"]))
+                if t["row"]:
+                    print("module_check: %-24s fields %3d (row: exempt) "
+                          "methods %3d  %s"
+                          % (t["type"], t["fields"], t["methods"], t["file"]))
+                else:
+                    print("module_check: %-24s fields %3d methods %3d  %s"
+                          % (t["type"], t["fields"], t["methods"], t["file"]))
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0
