@@ -1006,6 +1006,191 @@ static int pm_arm_cover(struct Stmt *self, int adt, int guarded, int arm_catch, 
     return 0;
 }
 
+/* The expression-match subject's C spelling without its stars, with a leading
+   `struct ` removed; `is_ptr` records a trailing `*`. */
+static int pme_subject(struct Stmt *self, const char *tybuf, int *is_ptr, const char **tname)
+{
+    const char *b;
+    size_t n;
+    b = tybuf;
+    while (*b == ' ' || *b == '\t') b++;
+    n = strlen(b);
+    *is_ptr = 0;
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
+        if (b[n - 1] == '*') *is_ptr = 1;
+        n--;
+    }
+    if (n >= 7 && strncmp(b, "struct ", 7) == 0) {
+        b += 7;
+        n -= 7;
+    }
+    *tname = source::ct_intern_len(b, (int)n);
+    if (!*tname) return ps_fail(self->sup, "out of memory");
+    return 0;
+}
+
+/* The arm's value: a block that yields (`yield` or a trailing `return`) or a
+   bare expression; `block_form` records which spelling the source used. */
+static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_col, int *body_out, int *yexpr_out, int *ytyped_out, int *block_form_out, int *yline_out, int *ycol_out, const char **ytype_out)
+{
+    int body = 0, yexpr = -1, ytyped = 0, block_form = 0, yline = 0, ycol = 0;
+    const char *ytype = "";
+
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")) {
+            block_form = 1;
+            int q, last, deferring;
+            self->slices.match->match_arm_pending = 1;
+            body = self->parse_block();
+            if (body < 0) {
+                if (pushed) ps_pop_scope(self->sup);
+                return -1;
+            }
+            /* A `defer` / `own` in the arm would run before the value
+               leaves the block; this slice refuses the combination
+               instead of emitting an assignment after the cleanup. */
+            deferring = 0;
+            for (q = (*ast::arena_node(self->arena, body)).a; q >= 0; q = (*ast::arena_node(self->arena, q)).next)
+                if ((*ast::arena_node(self->arena, q)).kind == N_DEFER_RUN
+                    || (*ast::arena_node(self->arena, q)).kind == N_DELETE)
+                    deferring = 1;
+            if (deferring && self->slices.match->last_yield_count > 0) {
+                if (pushed) ps_pop_scope(self->sup);
+                return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
+                    "defer / own is not supported inside an expression-match arm",
+                    semantics::mem_path(self->mem));
+            }
+            if (self->slices.match->last_yield_count > 0) {
+                yexpr = self->slices.match->last_yield_expr;
+                yline = self->slices.match->last_yield_line;
+                ycol = self->slices.match->last_yield_col;
+                ytype = self->slices.match->last_yield_type;
+                ytyped = 1;
+            } else {
+                last = -1;
+                for (q = (*ast::arena_node(self->arena, body)).a; q >= 0; q = (*ast::arena_node(self->arena, q)).next)
+                    last = q;
+                if (last >= 0 && ((*ast::arena_node(self->arena, last)).kind == N_RET
+                                  || (*ast::arena_node(self->arena, last)).kind == N_BREAK
+                                  || (*ast::arena_node(self->arena, last)).kind == N_CONT)) {
+                    yexpr = -1;             /* diverging arm */
+                } else {
+                    if (pushed) ps_pop_scope(self->sup);
+                    return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
+                        "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
+                        semantics::mem_path(self->mem));
+                }
+            }
+        } else {
+            yline = lex::lex_tokline(self->lex);
+            ycol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+            self->ex->slices.types->assign_ok = 1;
+            self->ex->slices.types->try_ban++;
+            yexpr = self->ex->parse_expr();
+            self->ex->slices.types->try_ban--;
+            self->ex->slices.types->assign_ok = 0;
+            if (yexpr < 0) {
+                if (pushed) ps_pop_scope(self->sup);
+                return -1;
+            }
+            {
+                int yz = 0;
+                if (ps_expr_type_text(self->sup, yexpr, &ytype) != 0) {
+                    ytype = semantics::chk_type_text(yexpr, &yz);
+                    if (!ytype) {
+                        if (pushed) ps_pop_scope(self->sup);
+                        return diag::ct_sem_error(source::pos_new(yline, ycol),
+                            "cannot determine the type yielded by this match arm",
+                            semantics::mem_path(self->mem));
+                    }
+                }
+                ytyped = 1;
+            }
+            body = ps_new_node(self->sup, N_BLOCK);
+            if (body < 0) {
+                if (pushed) ps_pop_scope(self->sup);
+                return -1;
+            }
+            (*ast::arena_node(self->arena, body)).a = -1;
+        }
+    *body_out = body;
+    *yexpr_out = yexpr;
+    *ytyped_out = ytyped;
+    *block_form_out = block_form;
+    *yline_out = yline;
+    *ycol_out = ycol;
+    *ytype_out = ytype;
+    return 0;
+}
+
+/* The result temporary: `_ct_mres` is a placeholder the emitter patches to the
+   temporary it actually declares. */
+static int pme_arm_asg(struct Stmt *self, int pushed, int body, int yexpr, int yline, int ycol, const char *ytype, int arm_line, int arm_col, int ytyped, int *have_type_out, const char **rtype_out, const char **rkey_out, int *asg_out)
+{
+    int have_type = *have_type_out;
+    const char *rtype = *rtype_out;
+    const char *rkey = *rkey_out;
+    const char *ykey = "";
+    char msg[3 * MAX_TEXT];
+    int i, asg = -1;
+
+        if (yexpr >= 0) {
+            if (!ytyped) {
+                if (pushed) ps_pop_scope(self->sup);
+                return diag::ct_sem_error(source::pos_new(yline, ycol),
+                    "cannot determine the type yielded by this match arm",
+                    semantics::mem_path(self->mem));
+            }
+            ykey = match_expr_type_key_text(ytype);
+            if (!ykey) return ps_fail(self->sup, "out of memory");
+            if (!have_type) {
+                /* `ytype` may still point at the arm's `ybuf` fallback;
+                   intern it so the node's row outlives the frame. */
+                rtype = source::ct_intern(ytype);
+                if (!rtype) return ps_fail(self->sup, "out of memory");
+                rkey = ykey;
+                have_type = 1;
+            } else if (strcmp(ykey, rkey) != 0) {
+                if (pushed) ps_pop_scope(self->sup);
+                snprintf(msg, sizeof msg,
+                         "match arm yields '%s', but an earlier arm yields '%s'",
+                         ytype, rtype);
+                return diag::ct_sem_error(source::pos_new(arm_line, arm_col), msg,
+                                                semantics::mem_path(self->mem));
+            }
+            /* `_ct_mres` is a placeholder: the emitter patches it to the
+               result temporary it actually declares. */
+            {
+                int tv, last;
+                tv = ps_new_node(self->sup, N_VAR);
+                asg = ps_new_node(self->sup, N_ASSIGN);
+                if (tv < 0 || asg < 0) {
+                    if (pushed) ps_pop_scope(self->sup);
+                    return -1;
+                }
+                (*ast::arena_node(self->arena, tv)).text2 = source::ct_intern("_ct_mres");
+                if (!(*ast::arena_node(self->arena, tv)).text2) return ps_fail(self->sup, "out of memory");
+                (*ast::arena_node(self->arena, tv)).line = yline;
+                (*ast::arena_node(self->arena, tv)).num = ycol;
+                (*ast::arena_node(self->arena, asg)).a = tv;
+                (*ast::arena_node(self->arena, asg)).b = yexpr;
+                (*ast::arena_node(self->arena, asg)).text = source::ct_intern(ytype);
+                if (!(*ast::arena_node(self->arena, asg)).text) return ps_fail(self->sup, "out of memory");
+                (*ast::arena_node(self->arena, asg)).line = yline;
+                (*ast::arena_node(self->arena, asg)).num = ycol;
+                last = -1;
+                for (i = (*ast::arena_node(self->arena, body)).a; i >= 0; i = (*ast::arena_node(self->arena, i)).next)
+                    last = i;
+                if (last < 0) (*ast::arena_node(self->arena, body)).a = asg;
+                else (*ast::arena_node(self->arena, last)).next = asg;
+            }
+        }
+    *have_type_out = have_type;
+    *rtype_out = rtype;
+    *rkey_out = rkey;
+    *asg_out = asg;
+    return 0;
+}
+
 impl StmtMatch for ct_StmtMatch {
     int pat_begin(int adt, const char *subject_type, int is_ptr)
     {
@@ -1981,41 +2166,14 @@ impl StmtMatch for ct_StmtMatch {
         if (ps_expr_type_text(self->e->sup, e, &tybuf) != 0)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "cannot determine the type of the match subject", semantics::mem_path(self->e->mem));
-        {
-            const char *b;
-            size_t n;
-            b = tybuf;
-            while (*b == ' ' || *b == '\t') b++;
-            n = strlen(b);
-            is_ptr = 0;
-            while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '*')) {
-                if (b[n - 1] == '*') is_ptr = 1;
-                n--;
-            }
-            if (n >= 7 && strncmp(b, "struct ", 7) == 0) {
-                b += 7;
-                n -= 7;
-            }
-            tname = source::ct_intern_len(b, (int)n);
-            if (!tname) return ps_fail(self->e->sup, "out of memory");
-        }
+        if (pme_subject(self->e, tybuf, &is_ptr, &tname) != 0) return -1;
         adt = symbols::ct_adt_from_type(tname);
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);
             return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
         }
-        adts = symbols::ct_adts(&nadts);
-        /* S1a-0 C3: the variant count is dynamic, so the coverage scratch grows
-           with it instead of stopping at a fixed 96 rows. */
-        {
-            int nv = adts[adt].nvariants > 0 ? adts[adt].nvariants : 1;
-            covered = (int *)calloc((size_t)(2 * nv), sizeof(*covered));
-            if (!covered) return ps_fail(self->e->sup, "out of memory");
-            for (i = 0; i < nv; i++) covered[i] = 0;
-            mention = covered + nv;
-            for (i = 0; i < nv; i++) mention[i] = 0;
-        }
+        if (pm_alloc_cover(self->e, adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
         seen_wild = 0;
         have_type = 0;
@@ -2121,134 +2279,13 @@ impl StmtMatch for ct_StmtMatch {
             block_form = 0;
             yline = arm_line;
             ycol = arm_col;
-            if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
-                block_form = 1;
-                int q, last, deferring;
-                self->e->slices.match->match_arm_pending = 1;
-                body = self->e->parse_block();
-                if (body < 0) {
-                    if (pushed) ps_pop_scope(self->e->sup);
-                    return -1;
-                }
-                /* A `defer` / `own` in the arm would run before the value
-                   leaves the block; this slice refuses the combination
-                   instead of emitting an assignment after the cleanup. */
-                deferring = 0;
-                for (q = (*ast::arena_node(self->e->arena, body)).a; q >= 0; q = (*ast::arena_node(self->e->arena, q)).next)
-                    if ((*ast::arena_node(self->e->arena, q)).kind == N_DEFER_RUN
-                        || (*ast::arena_node(self->e->arena, q)).kind == N_DELETE)
-                        deferring = 1;
-                if (deferring && self->e->slices.match->last_yield_count > 0) {
-                    if (pushed) ps_pop_scope(self->e->sup);
-                    return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                        "defer / own is not supported inside an expression-match arm",
-                        semantics::mem_path(self->e->mem));
-                }
-                if (self->e->slices.match->last_yield_count > 0) {
-                    yexpr = self->e->slices.match->last_yield_expr;
-                    yline = self->e->slices.match->last_yield_line;
-                    ycol = self->e->slices.match->last_yield_col;
-                    ytype = self->e->slices.match->last_yield_type;
-                    ytyped = 1;
-                } else {
-                    last = -1;
-                    for (q = (*ast::arena_node(self->e->arena, body)).a; q >= 0; q = (*ast::arena_node(self->e->arena, q)).next)
-                        last = q;
-                    if (last >= 0 && ((*ast::arena_node(self->e->arena, last)).kind == N_RET
-                                      || (*ast::arena_node(self->e->arena, last)).kind == N_BREAK
-                                      || (*ast::arena_node(self->e->arena, last)).kind == N_CONT)) {
-                        yexpr = -1;             /* diverging arm */
-                    } else {
-                        if (pushed) ps_pop_scope(self->e->sup);
-                        return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                            "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
-                            semantics::mem_path(self->e->mem));
-                    }
-                }
-            } else {
-                yline = lex::lex_tokline(self->e->lex);
-                ycol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
-                self->e->ex->slices.types->assign_ok = 1;
-                self->e->ex->slices.types->try_ban++;
-                yexpr = self->e->ex->parse_expr();
-                self->e->ex->slices.types->try_ban--;
-                self->e->ex->slices.types->assign_ok = 0;
-                if (yexpr < 0) {
-                    if (pushed) ps_pop_scope(self->e->sup);
-                    return -1;
-                }
-                {
-                    int yz = 0;
-                    if (ps_expr_type_text(self->e->sup, yexpr, &ytype) != 0) {
-                        ytype = semantics::chk_type_text(yexpr, &yz);
-                        if (!ytype) {
-                            if (pushed) ps_pop_scope(self->e->sup);
-                            return diag::ct_sem_error(source::pos_new(yline, ycol),
-                                "cannot determine the type yielded by this match arm",
-                                semantics::mem_path(self->e->mem));
-                        }
-                    }
-                    ytyped = 1;
-                }
-                body = ps_new_node(self->e->sup, N_BLOCK);
-                if (body < 0) {
-                    if (pushed) ps_pop_scope(self->e->sup);
-                    return -1;
-                }
-                (*ast::arena_node(self->e->arena, body)).a = -1;
-            }
+            if (pme_arm_value(self->e, pushed, arm_line, arm_col, &body, &yexpr,
+                              &ytyped, &block_form, &yline, &ycol, &ytype) != 0)
+                return -1;
             asg = -1;
-            if (yexpr >= 0) {
-                if (!ytyped) {
-                    if (pushed) ps_pop_scope(self->e->sup);
-                    return diag::ct_sem_error(source::pos_new(yline, ycol),
-                        "cannot determine the type yielded by this match arm",
-                        semantics::mem_path(self->e->mem));
-                }
-                ykey = match_expr_type_key_text(ytype);
-                if (!ykey) return ps_fail(self->e->sup, "out of memory");
-                if (!have_type) {
-                    /* `ytype` may still point at the arm's `ybuf` fallback;
-                       intern it so the node's row outlives the frame. */
-                    rtype = source::ct_intern(ytype);
-                    if (!rtype) return ps_fail(self->e->sup, "out of memory");
-                    rkey = ykey;
-                    have_type = 1;
-                } else if (strcmp(ykey, rkey) != 0) {
-                    if (pushed) ps_pop_scope(self->e->sup);
-                    snprintf(msg, sizeof msg,
-                             "match arm yields '%s', but an earlier arm yields '%s'",
-                             ytype, rtype);
-                    return diag::ct_sem_error(source::pos_new(arm_line, arm_col), msg,
-                                                    semantics::mem_path(self->e->mem));
-                }
-                /* `_ct_mres` is a placeholder: the emitter patches it to the
-                   result temporary it actually declares. */
-                {
-                    int tv, last;
-                    tv = ps_new_node(self->e->sup, N_VAR);
-                    asg = ps_new_node(self->e->sup, N_ASSIGN);
-                    if (tv < 0 || asg < 0) {
-                        if (pushed) ps_pop_scope(self->e->sup);
-                        return -1;
-                    }
-                    (*ast::arena_node(self->e->arena, tv)).text2 = source::ct_intern("_ct_mres");
-                    if (!(*ast::arena_node(self->e->arena, tv)).text2) return ps_fail(self->e->sup, "out of memory");
-                    (*ast::arena_node(self->e->arena, tv)).line = yline;
-                    (*ast::arena_node(self->e->arena, tv)).num = ycol;
-                    (*ast::arena_node(self->e->arena, asg)).a = tv;
-                    (*ast::arena_node(self->e->arena, asg)).b = yexpr;
-                    (*ast::arena_node(self->e->arena, asg)).text = source::ct_intern(ytype);
-                    if (!(*ast::arena_node(self->e->arena, asg)).text) return ps_fail(self->e->sup, "out of memory");
-                    (*ast::arena_node(self->e->arena, asg)).line = yline;
-                    (*ast::arena_node(self->e->arena, asg)).num = ycol;
-                    last = -1;
-                    for (i = (*ast::arena_node(self->e->arena, body)).a; i >= 0; i = (*ast::arena_node(self->e->arena, i)).next)
-                        last = i;
-                    if (last < 0) (*ast::arena_node(self->e->arena, body)).a = asg;
-                    else (*ast::arena_node(self->e->arena, last)).next = asg;
-                }
-            }
+            if (pme_arm_asg(self->e, pushed, body, yexpr, yline, ycol, ytype, ytyped,
+                            arm_line, arm_col, &have_type, &rtype, &rkey, &asg) != 0)
+                return -1;
             arm = ps_new_node(self->e->sup, N_ARM);
             if (arm < 0) {
                 if (pushed) ps_pop_scope(self->e->sup);

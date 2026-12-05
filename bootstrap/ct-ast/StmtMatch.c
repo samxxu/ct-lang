@@ -456,9 +456,12 @@ static __attribute__((unused)) int ct_ppa_struct_pattern(struct grammar_ct_StmtM
 static __attribute__((unused)) int ct_pm_subject(struct grammar_Stmt *, const char *, int *, const char * *);
 static __attribute__((unused)) int ct_pm_alloc_cover(struct grammar_Stmt *, int, struct symbols_Adt * *, int *, int * *, int * *);
 static __attribute__((unused)) int ct_pm_arm_cover(struct grammar_Stmt *, int, int, int, struct symbols_Adt *, int *, int *, int *, int *, int *, int, int);
+static __attribute__((unused)) int ct_pme_subject(struct grammar_Stmt *, const char *, int *, const char * *);
+static __attribute__((unused)) int ct_pme_arm_value(struct grammar_Stmt *, int, int, int, int *, int *, int *, int *, int *, int *, const char * *);
+static __attribute__((unused)) int ct_pme_arm_asg(struct grammar_Stmt *, int, int, int, int, int, const char *, int, int, int, int *, const char * *, const char * *, int *);
 static struct grammar_PatCtx grammar_g_pat;
 static struct grammar_ct_StmtMatch grammar_g_stmt_match = { .__grammar_stmtmatch_vptr = &ct_grammar_ct_StmtMatch_grammar_StmtMatch_vtable };
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1004 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1189 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct grammar_ct_StmtMatch *_self = self;
     (void)_self;
@@ -490,7 +493,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_begin(void *self, int a
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1036 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1221 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct grammar_ct_StmtMatch *_self = self;
     char * buf;
@@ -627,7 +630,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_classify(void *self, co
     return result;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1115 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1300 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct grammar_ct_StmtMatch *_self = self;
     int id;
@@ -647,7 +650,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_desc(void *self, int fo
     return id;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1137 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1322 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
     struct grammar_ct_StmtMatch *_self = self;
     struct grammar_PatGroup * base;
@@ -703,7 +706,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_one(void *self, c
     return rc;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1188 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1373 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
     struct grammar_ct_StmtMatch *_self = self;
     int line;
@@ -1068,7 +1071,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_atom(void *self, 
     return id;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1515 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1700 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_top(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int rc;
@@ -1106,7 +1109,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_parse_top(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1550 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1735 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_commit(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int i;
@@ -1168,7 +1171,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_pat_commit(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1600 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1785 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_match_ahead(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     const char * p;
@@ -1247,7 +1250,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_match_ahead(void *self) {
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1650 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1835 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int s;
@@ -1537,7 +1540,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1893 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:2078 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_expr_match_ahead(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     const char * p;
@@ -1616,7 +1619,7 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_expr_match_ahead(void *self
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1943 */
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:2128 */
 static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self) {
     struct grammar_ct_StmtMatch *_self = self;
     int s;
@@ -1678,49 +1681,16 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self
     if (ct_grammar_ps_expr_type_text(_self->e->sup, e, (&tybuf)) != 0)     {
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "cannot determine the type of the match subject", ct_semantics_mem_path(_self->e->mem));
     }
-    {
-        const char * b;
-        size_t n;
-        b = tybuf;
-        while ((((*b) == ' ') || ((*b) == '\t')))         {
-            b++;
-        }
-        n = strlen(b);
-        is_ptr = 0;
-        while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*'))))         {
-            if (b[(n - 1)] == '*')             {
-                is_ptr = 1;
-            }
-            n--;
-        }
-        if (((n >= 7) && (strncmp(b, "struct ", 7) == 0)))         {
-            b += 7;
-            n -= 7;
-        }
-        tname = ct_source_ct_intern_len(b, (int)(n));
-        if ((!tname))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-        }
+    if (ct_pme_subject(_self->e, tybuf, (&is_ptr), (&tname)) != 0)     {
+        return (-1);
     }
     adt = ct_symbols_ct_adt_from_type(tname);
     if (adt < 0)     {
         snprintf(msg, sizeof(msg), "match needs an ADT value, but '%s' is not an ADT", tybuf);
         return ct_diag_ct_sem_error(ct_source_pos_new(line, col), msg, ct_semantics_mem_path(_self->e->mem));
     }
-    adts = ct_symbols_ct_adts((&nadts));
-    {
-        int nv = ((adts[adt].nvariants > 0) ? adts[adt].nvariants : 1);
-        covered = (int *)(calloc((size_t)((2 * nv)), sizeof((*covered))));
-        if ((!covered))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-        }
-        for (i = 0; i < nv; i++)         {
-            covered[i] = 0;
-        }
-        mention = (covered + nv);
-        for (i = 0; i < nv; i++)         {
-            mention[i] = 0;
-        }
+    if (ct_pm_alloc_cover(_self->e, adt, (&adts), (&nadts), (&covered), (&mention)) != 0)     {
+        return (-1);
     }
     ncov = 0;
     seen_wild = 0;
@@ -1846,155 +1816,12 @@ static int ct_grammar_ct_StmtMatch_grammar_StmtMatch_parse_match_expr(void *self
         block_form = 0;
         yline = arm_line;
         ycol = arm_col;
-        if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "{")))         {
-            block_form = 1;
-            int q;
-            int last;
-            int deferring;
-            _self->e->slices.match->match_arm_pending = 1;
-            body = _self->e->__grammar_stmtops_vptr->parse_block(_self->e);
-            if (body < 0)             {
-                if (pushed)                 {
-                    ct_grammar_ps_pop_scope(_self->e->sup);
-                }
-                return (-1);
-            }
-            deferring = 0;
-            for (q = (*ct_ast_arena_node(_self->e->arena, body)).a; q >= 0; q = (*ct_ast_arena_node(_self->e->arena, q)).next)             {
-                if ((((*ct_ast_arena_node(_self->e->arena, q)).kind == N_DEFER_RUN) || ((*ct_ast_arena_node(_self->e->arena, q)).kind == N_DELETE)))                 {
-                    deferring = 1;
-                }
-            }
-            if ((deferring && (_self->e->slices.match->last_yield_count > 0)))             {
-                if (pushed)                 {
-                    ct_grammar_ps_pop_scope(_self->e->sup);
-                }
-                return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), "defer / own is not supported inside an expression-match arm", ct_semantics_mem_path(_self->e->mem));
-            }
-            if (_self->e->slices.match->last_yield_count > 0)             {
-                yexpr = _self->e->slices.match->last_yield_expr;
-                yline = _self->e->slices.match->last_yield_line;
-                ycol = _self->e->slices.match->last_yield_col;
-                ytype = _self->e->slices.match->last_yield_type;
-                ytyped = 1;
-            }
-            else             {
-                last = (-1);
-                for (q = (*ct_ast_arena_node(_self->e->arena, body)).a; q >= 0; q = (*ct_ast_arena_node(_self->e->arena, q)).next)                 {
-                    last = q;
-                }
-                if (((last >= 0) && ((((*ct_ast_arena_node(_self->e->arena, last)).kind == N_RET) || ((*ct_ast_arena_node(_self->e->arena, last)).kind == N_BREAK)) || ((*ct_ast_arena_node(_self->e->arena, last)).kind == N_CONT))))                 {
-                    yexpr = (-1);
-                }
-                else                 {
-                    if (pushed)                     {
-                        ct_grammar_ps_pop_scope(_self->e->sup);
-                    }
-                    return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')", ct_semantics_mem_path(_self->e->mem));
-                }
-            }
-        }
-        else         {
-            yline = ct_lex_lex_tokline(_self->e->lex);
-            ycol = ((ct_lex_lex_tokstart(_self->e->lex) - ct_lex_lex_lstart(_self->e->lex)) + 1);
-            _self->e->ex->slices.types->assign_ok = 1;
-            _self->e->ex->slices.types->try_ban++;
-            yexpr = _self->e->ex->__grammar_exprops_vptr->parse_expr(_self->e->ex);
-            _self->e->ex->slices.types->try_ban--;
-            _self->e->ex->slices.types->assign_ok = 0;
-            if (yexpr < 0)             {
-                if (pushed)                 {
-                    ct_grammar_ps_pop_scope(_self->e->sup);
-                }
-                return (-1);
-            }
-            {
-                int yz = 0;
-                if (ct_grammar_ps_expr_type_text(_self->e->sup, yexpr, (&ytype)) != 0)                 {
-                    ytype = ct_semantics_chk_type_text(yexpr, (&yz));
-                    if ((!ytype))                     {
-                        if (pushed)                         {
-                            ct_grammar_ps_pop_scope(_self->e->sup);
-                        }
-                        return ct_diag_ct_sem_error(ct_source_pos_new(yline, ycol), "cannot determine the type yielded by this match arm", ct_semantics_mem_path(_self->e->mem));
-                    }
-                }
-                ytyped = 1;
-            }
-            body = ct_grammar_ps_new_node(_self->e->sup, N_BLOCK);
-            if (body < 0)             {
-                if (pushed)                 {
-                    ct_grammar_ps_pop_scope(_self->e->sup);
-                }
-                return (-1);
-            }
-            (*ct_ast_arena_node(_self->e->arena, body)).a = (-1);
+        if (ct_pme_arm_value(_self->e, pushed, arm_line, arm_col, (&body), (&yexpr), (&ytyped), (&block_form), (&yline), (&ycol), (&ytype)) != 0)         {
+            return (-1);
         }
         asg = (-1);
-        if (yexpr >= 0)         {
-            if ((!ytyped))             {
-                if (pushed)                 {
-                    ct_grammar_ps_pop_scope(_self->e->sup);
-                }
-                return ct_diag_ct_sem_error(ct_source_pos_new(yline, ycol), "cannot determine the type yielded by this match arm", ct_semantics_mem_path(_self->e->mem));
-            }
-            ykey = ct_grammar_match_expr_type_key_text(ytype);
-            if ((!ykey))             {
-                return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-            }
-            if ((!have_type))             {
-                rtype = ct_source_ct_intern(ytype);
-                if ((!rtype))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-                }
-                rkey = ykey;
-                have_type = 1;
-            }
-            else             {
-                if (strcmp(ykey, rkey) != 0)                 {
-                    if (pushed)                     {
-                        ct_grammar_ps_pop_scope(_self->e->sup);
-                    }
-                    snprintf(msg, sizeof(msg), "match arm yields '%s', but an earlier arm yields '%s'", ytype, rtype);
-                    return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), msg, ct_semantics_mem_path(_self->e->mem));
-                }
-            }
-            {
-                int tv;
-                int last;
-                tv = ct_grammar_ps_new_node(_self->e->sup, N_VAR);
-                asg = ct_grammar_ps_new_node(_self->e->sup, N_ASSIGN);
-                if (((tv < 0) || (asg < 0)))                 {
-                    if (pushed)                     {
-                        ct_grammar_ps_pop_scope(_self->e->sup);
-                    }
-                    return (-1);
-                }
-                (*ct_ast_arena_node(_self->e->arena, tv)).text2 = ct_source_ct_intern("_ct_mres");
-                if ((!(*ct_ast_arena_node(_self->e->arena, tv)).text2))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-                }
-                (*ct_ast_arena_node(_self->e->arena, tv)).line = yline;
-                (*ct_ast_arena_node(_self->e->arena, tv)).num = ycol;
-                (*ct_ast_arena_node(_self->e->arena, asg)).a = tv;
-                (*ct_ast_arena_node(_self->e->arena, asg)).b = yexpr;
-                (*ct_ast_arena_node(_self->e->arena, asg)).text = ct_source_ct_intern(ytype);
-                if ((!(*ct_ast_arena_node(_self->e->arena, asg)).text))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
-                }
-                (*ct_ast_arena_node(_self->e->arena, asg)).line = yline;
-                (*ct_ast_arena_node(_self->e->arena, asg)).num = ycol;
-                last = (-1);
-                for (i = (*ct_ast_arena_node(_self->e->arena, body)).a; i >= 0; i = (*ct_ast_arena_node(_self->e->arena, i)).next)                 {
-                    last = i;
-                }
-                if (last < 0)                 {
-                    (*ct_ast_arena_node(_self->e->arena, body)).a = asg;
-                }
-                else                 {
-                    (*ct_ast_arena_node(_self->e->arena, last)).next = asg;
-                }
-            }
+        if (ct_pme_arm_asg(_self->e, pushed, body, yexpr, yline, ycol, ytype, ytyped, arm_line, arm_col, (&have_type), (&rtype), (&rkey), (&asg)) != 0)         {
+            return (-1);
         }
         arm = ct_grammar_ps_new_node(_self->e->sup, N_ARM);
         if (arm < 0)         {
@@ -2993,5 +2820,213 @@ static __attribute__((unused)) int ct_pm_arm_cover(struct grammar_Stmt * self, i
             (*guarded_catch) = 1;
         }
     }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1005 */
+static __attribute__((unused)) int ct_pme_subject(struct grammar_Stmt * self, const char * tybuf, int * is_ptr, const char * * tname) {
+    const char * b;
+    size_t n;
+    b = tybuf;
+    while ((((*b) == ' ') || ((*b) == '\t')))     {
+        b++;
+    }
+    n = strlen(b);
+    (*is_ptr) = 0;
+    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*'))))     {
+        if (b[(n - 1)] == '*')         {
+            (*is_ptr) = 1;
+        }
+        n--;
+    }
+    if (((n >= 7) && (strncmp(b, "struct ", 7) == 0)))     {
+        b += 7;
+        n -= 7;
+    }
+    (*tname) = ct_source_ct_intern_len(b, (int)(n));
+    if ((!(*tname)))     {
+        return ct_grammar_ps_fail(self->sup, "out of memory");
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1028 */
+static __attribute__((unused)) int ct_pme_arm_value(struct grammar_Stmt * self, int pushed, int arm_line, int arm_col, int * body_out, int * yexpr_out, int * ytyped_out, int * block_form_out, int * yline_out, int * ycol_out, const char * * ytype_out) {
+    int body = 0;
+    int yexpr = (-1);
+    int ytyped = 0;
+    int block_form = 0;
+    int yline = 0;
+    int ycol = 0;
+    const char * ytype = "";
+    if (((ct_lex_lex_tok(self->lex) == T_PUNCT) && ct_lex_lex_tok_is(self->lex, "{")))     {
+        block_form = 1;
+        int q;
+        int last;
+        int deferring;
+        self->slices.match->match_arm_pending = 1;
+        body = self->__grammar_stmtops_vptr->parse_block(self);
+        if (body < 0)         {
+            if (pushed)             {
+                ct_grammar_ps_pop_scope(self->sup);
+            }
+            return (-1);
+        }
+        deferring = 0;
+        for (q = (*ct_ast_arena_node(self->arena, body)).a; q >= 0; q = (*ct_ast_arena_node(self->arena, q)).next)         {
+            if ((((*ct_ast_arena_node(self->arena, q)).kind == N_DEFER_RUN) || ((*ct_ast_arena_node(self->arena, q)).kind == N_DELETE)))             {
+                deferring = 1;
+            }
+        }
+        if ((deferring && (self->slices.match->last_yield_count > 0)))         {
+            if (pushed)             {
+                ct_grammar_ps_pop_scope(self->sup);
+            }
+            return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), "defer / own is not supported inside an expression-match arm", ct_semantics_mem_path(self->mem));
+        }
+        if (self->slices.match->last_yield_count > 0)         {
+            yexpr = self->slices.match->last_yield_expr;
+            yline = self->slices.match->last_yield_line;
+            ycol = self->slices.match->last_yield_col;
+            ytype = self->slices.match->last_yield_type;
+            ytyped = 1;
+        }
+        else         {
+            last = (-1);
+            for (q = (*ct_ast_arena_node(self->arena, body)).a; q >= 0; q = (*ct_ast_arena_node(self->arena, q)).next)             {
+                last = q;
+            }
+            if (((last >= 0) && ((((*ct_ast_arena_node(self->arena, last)).kind == N_RET) || ((*ct_ast_arena_node(self->arena, last)).kind == N_BREAK)) || ((*ct_ast_arena_node(self->arena, last)).kind == N_CONT))))             {
+                yexpr = (-1);
+            }
+            else             {
+                if (pushed)                 {
+                    ct_grammar_ps_pop_scope(self->sup);
+                }
+                return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')", ct_semantics_mem_path(self->mem));
+            }
+        }
+    }
+    else     {
+        yline = ct_lex_lex_tokline(self->lex);
+        ycol = ((ct_lex_lex_tokstart(self->lex) - ct_lex_lex_lstart(self->lex)) + 1);
+        self->ex->slices.types->assign_ok = 1;
+        self->ex->slices.types->try_ban++;
+        yexpr = self->ex->__grammar_exprops_vptr->parse_expr(self->ex);
+        self->ex->slices.types->try_ban--;
+        self->ex->slices.types->assign_ok = 0;
+        if (yexpr < 0)         {
+            if (pushed)             {
+                ct_grammar_ps_pop_scope(self->sup);
+            }
+            return (-1);
+        }
+        {
+            int yz = 0;
+            if (ct_grammar_ps_expr_type_text(self->sup, yexpr, (&ytype)) != 0)             {
+                ytype = ct_semantics_chk_type_text(yexpr, (&yz));
+                if ((!ytype))                 {
+                    if (pushed)                     {
+                        ct_grammar_ps_pop_scope(self->sup);
+                    }
+                    return ct_diag_ct_sem_error(ct_source_pos_new(yline, ycol), "cannot determine the type yielded by this match arm", ct_semantics_mem_path(self->mem));
+                }
+            }
+            ytyped = 1;
+        }
+        body = ct_grammar_ps_new_node(self->sup, N_BLOCK);
+        if (body < 0)         {
+            if (pushed)             {
+                ct_grammar_ps_pop_scope(self->sup);
+            }
+            return (-1);
+        }
+        (*ct_ast_arena_node(self->arena, body)).a = (-1);
+    }
+    (*body_out) = body;
+    (*yexpr_out) = yexpr;
+    (*ytyped_out) = ytyped;
+    (*block_form_out) = block_form;
+    (*yline_out) = yline;
+    (*ycol_out) = ycol;
+    (*ytype_out) = ytype;
+    return 0;
+}
+/* selfhost/ct-ast/grammar/StmtMatch.h.ct:1121 */
+static __attribute__((unused)) int ct_pme_arm_asg(struct grammar_Stmt * self, int pushed, int body, int yexpr, int yline, int ycol, const char * ytype, int arm_line, int arm_col, int ytyped, int * have_type_out, const char * * rtype_out, const char * * rkey_out, int * asg_out) {
+    int have_type = (*have_type_out);
+    const char * rtype = (*rtype_out);
+    const char * rkey = (*rkey_out);
+    const char * ykey = "";
+    char msg[3 * MAX_TEXT];
+    int i;
+    int asg = (-1);
+    if (yexpr >= 0)     {
+        if ((!ytyped))         {
+            if (pushed)             {
+                ct_grammar_ps_pop_scope(self->sup);
+            }
+            return ct_diag_ct_sem_error(ct_source_pos_new(yline, ycol), "cannot determine the type yielded by this match arm", ct_semantics_mem_path(self->mem));
+        }
+        ykey = ct_grammar_match_expr_type_key_text(ytype);
+        if ((!ykey))         {
+            return ct_grammar_ps_fail(self->sup, "out of memory");
+        }
+        if ((!have_type))         {
+            rtype = ct_source_ct_intern(ytype);
+            if ((!rtype))             {
+                return ct_grammar_ps_fail(self->sup, "out of memory");
+            }
+            rkey = ykey;
+            have_type = 1;
+        }
+        else         {
+            if (strcmp(ykey, rkey) != 0)             {
+                if (pushed)                 {
+                    ct_grammar_ps_pop_scope(self->sup);
+                }
+                snprintf(msg, sizeof(msg), "match arm yields '%s', but an earlier arm yields '%s'", ytype, rtype);
+                return ct_diag_ct_sem_error(ct_source_pos_new(arm_line, arm_col), msg, ct_semantics_mem_path(self->mem));
+            }
+        }
+        {
+            int tv;
+            int last;
+            tv = ct_grammar_ps_new_node(self->sup, N_VAR);
+            asg = ct_grammar_ps_new_node(self->sup, N_ASSIGN);
+            if (((tv < 0) || (asg < 0)))             {
+                if (pushed)                 {
+                    ct_grammar_ps_pop_scope(self->sup);
+                }
+                return (-1);
+            }
+            (*ct_ast_arena_node(self->arena, tv)).text2 = ct_source_ct_intern("_ct_mres");
+            if ((!(*ct_ast_arena_node(self->arena, tv)).text2))             {
+                return ct_grammar_ps_fail(self->sup, "out of memory");
+            }
+            (*ct_ast_arena_node(self->arena, tv)).line = yline;
+            (*ct_ast_arena_node(self->arena, tv)).num = ycol;
+            (*ct_ast_arena_node(self->arena, asg)).a = tv;
+            (*ct_ast_arena_node(self->arena, asg)).b = yexpr;
+            (*ct_ast_arena_node(self->arena, asg)).text = ct_source_ct_intern(ytype);
+            if ((!(*ct_ast_arena_node(self->arena, asg)).text))             {
+                return ct_grammar_ps_fail(self->sup, "out of memory");
+            }
+            (*ct_ast_arena_node(self->arena, asg)).line = yline;
+            (*ct_ast_arena_node(self->arena, asg)).num = ycol;
+            last = (-1);
+            for (i = (*ct_ast_arena_node(self->arena, body)).a; i >= 0; i = (*ct_ast_arena_node(self->arena, i)).next)             {
+                last = i;
+            }
+            if (last < 0)             {
+                (*ct_ast_arena_node(self->arena, body)).a = asg;
+            }
+            else             {
+                (*ct_ast_arena_node(self->arena, last)).next = asg;
+            }
+        }
+    }
+    (*have_type_out) = have_type;
+    (*rtype_out) = rtype;
+    (*rkey_out) = rkey;
+    (*asg_out) = asg;
     return 0;
 }
