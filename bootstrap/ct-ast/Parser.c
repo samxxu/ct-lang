@@ -1701,7 +1701,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
         {
             int dim_line = ct_frontend_lex_lex_tokline(_self->lex);
             int dim_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-            if (_self->ex->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex, g) != 0)             {
+            if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex->slices.static_type, g) != 0)             {
                 return (-1);
             }
             if ((*ct_runtime_arena_arena_node(_self->arena, g)).text3[0])             {
@@ -1739,7 +1739,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
                 int off;
                 int k;
                 int fixedcap;
-                if (_self->ex->__frontend_parse_exprstatictype_vptr->container_global_init_check(_self->ex, ret) != 0)                 {
+                if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_global_init_check(_self->ex->slices.static_type, ret) != 0)                 {
                     return (-1);
                 }
                 e = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_RAW);
@@ -1790,7 +1790,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
                     if (e < 0)                     {
                         return (-1);
                     }
-                    if (_self->ex->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex, ret, e, ct_runtime_text_pos_new(func_line, func_col)) != 0)                     {
+                    if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex->slices.static_type, ret, e, ct_runtime_text_pos_new(func_line, func_col)) != 0)                     {
                         return (-1);
                     }
                     if (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, ret, e) != 0)                     {
@@ -2335,7 +2335,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *s
                 (*ct_runtime_arena_arena_node(_self->arena, p)).aux = 3;
             }
         }
-        if (_self->ex->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex, p) != 0)         {
+        if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex->slices.static_type, p) != 0)         {
             return (-1);
         }
         if ((strstr(typebuf, "(*)") && (*ct_runtime_arena_arena_node(_self->arena, p)).text3[0]))         {
@@ -2768,7 +2768,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
         }
-        if (_self->ex->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex, m) != 0)         {
+        if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex->slices.static_type, m) != 0)         {
             return (-1);
         }
         ao = (-1);
@@ -2794,7 +2794,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void
             if (w < 0)             {
                 return (-1);
             }
-            if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, w)) && ((*ct_runtime_arena_arena_node(_self->arena, w)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, w)).kind != N_RAW)))             {
+            if ((((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, w)) && ((*ct_runtime_arena_arena_node(_self->arena, w)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, w)).kind != N_RAW)))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a bit-field width must be an integer constant");
             }
             (*ct_runtime_arena_arena_node(_self->arena, m)).aux = 1;
@@ -3351,7 +3351,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                 if (e < 0)                 {
                     return (-1);
                 }
-                if ((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, e)))                 {
+                if ((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, e)))                 {
                     return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(vline, vcol), "an enum value must be an integer constant", _self->mem->path);
                 }
                 (*ct_runtime_arena_arena_node(_self->arena, tn)).a = e;
@@ -4225,7 +4225,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
                     }
                     (*ct_runtime_arena_arena_node(_self->arena, sp)).text = ptype;
                     (*ct_runtime_arena_arena_node(_self->arena, sp)).text2 = pname;
-                    if (_self->ex->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex, sp) != 0)                     {
+                    if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex->slices.static_type, sp) != 0)                     {
                         return (-1);
                     }
                     if ((*ct_runtime_arena_arena_node(_self->arena, sp)).text3[0])                     {

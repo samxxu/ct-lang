@@ -46,10 +46,23 @@ def impl_targets(units, trait):
 
 
 def use_list(units, type_name):
+    """The trait list on the struct's closing line (`} use A, B;`).
+
+    module_check.struct_info looks one line past the close, so it does not see
+    the same-line list this tree uses; the fixture reads it directly.
+    """
     for u in units:
-        f, traits = mc.struct_info(u, type_name)
-        if f is not None:
-            return traits
+        lines = u.code.splitlines()
+        for i, line in enumerate(lines):
+            if not line.startswith("pub struct %s {" % type_name):
+                continue
+            depth = line.count("{") - line.count("}")
+            for body in lines[i + 1:]:
+                depth += body.count("{") - body.count("}")
+                if depth == 0:
+                    m = re.match(r"^\}\s+use\s+([^;]+);", body)
+                    return [t.strip() for t in m.group(1).split(",")] if m else []
+            return None
     return None
 
 

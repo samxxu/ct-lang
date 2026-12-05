@@ -277,7 +277,7 @@ int ct_backend_emit_dims_depth(const char * dims) {
 int ct_backend_emit_hoist_ctype(int n, char * out, int cap, int * depth) {
     struct frontend_parse_Expr * ex;
     ex = ct_frontend_parse_expr_get();
-    return ex->__frontend_parse_exprstatictype_vptr->static_ctype(ex, n, out, cap, depth, 0);
+    return ex->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype(ex->slices.static_type, n, out, cap, depth, 0);
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:77 */
 const char * ct_backend_emit_sb_prefix(int kind) {

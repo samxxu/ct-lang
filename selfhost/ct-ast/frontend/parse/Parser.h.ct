@@ -2441,7 +2441,7 @@ impl ParseOps for Parser {
             {
                 int dim_line = frontend::lex::lex_tokline(self->lex);
                 int dim_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                if (self->ex->parse_array_dims(g) != 0) return -1;
+                if (self->ex->slices.static_type->parse_array_dims(g) != 0) return -1;
                 if ((*runtime::arena::arena_node(self->arena, g)).text3[0]) {
                     int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                     if (vi >= 0) {
@@ -2481,7 +2481,7 @@ impl ParseOps for Parser {
                     char *fixed;
                     int off, k, fixedcap;
                     /* V29-4: a Vec / Map has no C aggregate initializer. */
-                    if (self->ex->container_global_init_check(ret) != 0) return -1;
+                    if (self->ex->slices.static_type->container_global_init_check(ret) != 0) return -1;
                     e = self->sup->new_node(N_RAW);
                     if (e < 0) return -1;
                     {
@@ -2525,7 +2525,7 @@ impl ParseOps for Parser {
                     if (e < 0) return -1;
                     /* D-029: a file-scope function-pointer initializer follows
                        the same signature rule as a local one. */
-                    if (self->ex->fnptr_sig_check(ret, e, runtime::text::pos_new(func_line, func_col)) != 0)
+                    if (self->ex->slices.static_type->fnptr_sig_check(ret, e, runtime::text::pos_new(func_line, func_col)) != 0)
                         return -1;
                     /* PH-80: a file-scope `String g = "x"` / `Str g = "x"` is
                        the same literal binding as a local declaration. */
@@ -3014,7 +3014,7 @@ impl ParseOps for Parser {
             if (!(*runtime::arena::arena_node(self->arena, p)).text2) return self->sup->fail("out of memory");
             if (seen_ref) (*runtime::arena::arena_node(self->arena, p)).aux = 2;
             else if (seen_out) (*runtime::arena::arena_node(self->arena, p)).aux = 3;
-            if (self->ex->parse_array_dims(p) != 0) return -1;
+            if (self->ex->slices.static_type->parse_array_dims(p) != 0) return -1;
             /* D-029: the functor sugar is the same abstract declarator as a
                hand-written function pointer, so its array shape is refused by
                the same parameter rule. */
@@ -3383,7 +3383,7 @@ impl ParseOps for Parser {
                     (*runtime::arena::arena_node(self->arena, m)).text3 = runtime::text::ct_intern(self->ex->slices.type_parse->fnptr_dims);
                     if (!(*runtime::arena::arena_node(self->arena, m)).text3) return self->sup->fail("out of memory");
             }
-            if (self->ex->parse_array_dims(m) != 0) return -1;
+            if (self->ex->slices.static_type->parse_array_dims(m) != 0) return -1;
             /* `int x __attribute__((aligned(8)));`: the attribute follows the
                declarator (and a bit-field's width is emitted before it) */
             ao = -1;
@@ -3405,7 +3405,7 @@ impl ParseOps for Parser {
                 if (w < 0) return -1;
                 /* the same constant rule a `case` label follows: a whole name is
                    allowed whether or not it is declared (it may be a macro) */
-                if (!self->ex->const_ok(w) && (*runtime::arena::arena_node(self->arena, w)).kind != N_VAR
+                if (!self->ex->slices.static_type->const_ok(w) && (*runtime::arena::arena_node(self->arena, w)).kind != N_VAR
                     && (*runtime::arena::arena_node(self->arena, w)).kind != N_RAW)
                     return self->sup->fail("a bit-field width must be an integer constant");
                 (*runtime::arena::arena_node(self->arena, m)).aux = 1;
@@ -3931,7 +3931,7 @@ impl ParseOps for Parser {
                 vcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
                 e = self->ex->parse_expr();
                 if (e < 0) return -1;
-                if (!self->ex->const_ok(e))
+                if (!self->ex->slices.static_type->const_ok(e))
                     return tool::diag::ct_sem_error(runtime::text::pos_new(vline, vcol),
                         "an enum value must be an integer constant", self->mem->path);
                 (*runtime::arena::arena_node(self->arena, tn)).a = e;
@@ -4719,7 +4719,7 @@ impl ParseOps for Parser {
                         if (sp < 0) return -1;
                         (*runtime::arena::arena_node(self->arena, sp)).text = ptype;
                         (*runtime::arena::arena_node(self->arena, sp)).text2 = pname;
-                        if (self->ex->parse_array_dims(sp) != 0) return -1;
+                        if (self->ex->slices.static_type->parse_array_dims(sp) != 0) return -1;
                         if ((*runtime::arena::arena_node(self->arena, sp)).text3[0]) {
                             ptype = runtime::text::ct_intern_join(
                                 ptype, (*runtime::arena::arena_node(self->arena, sp)).text3);

@@ -448,7 +448,8 @@ pub struct ct_ExprStaticType {
     int  chk_line;
     int  chk_col;
     int  chk_arg;
-}
+} use ExprStaticType;
+
 
 pub struct ct_ExprTypeParse {
     struct Expr *e;
@@ -706,4 +707,4 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps, ExprBinding, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprRecvMut, ExprCallCheck, ExprClosure, ExprInstantiate, ExprTypeParse, ExprStaticType;
+} use ExprOps, ExprBinding, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprRecvMut, ExprCallCheck, ExprClosure, ExprInstantiate, ExprTypeParse;

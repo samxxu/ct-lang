@@ -436,7 +436,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *se
             return ct_tool_diag_ct_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", _self->sup->mem->path);
         }
     }
-    rty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, recv, (&ad), 0);
+    rty = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->slices.static_type, recv, (&ad), 0);
     if (((!rty) || (ad != 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the receiver type of '?.'");
     }
@@ -479,7 +479,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *se
     if (fi < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("type '%s' has no field '%s'", base, fname));
     }
-    fty = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type, 0);
+    fty = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self->slices.static_type, ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type, 0);
     if ((!fty))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the optional field type");
     }
@@ -515,7 +515,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void
     int inst;
     int nins;
     struct frontend_sym_StructInst * ins;
-    rty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, recv, (&ad), 0);
+    rty = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->slices.static_type, recv, (&ad), 0);
     if (((!rty) || (ad != 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the receiver type of '?['");
     }

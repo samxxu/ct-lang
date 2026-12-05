@@ -358,7 +358,7 @@ impl StmtSwitch for Stmt {
         self->case_hi = -1;
         e = self->ex->parse_expr();
         if (e < 0) return -1;
-        if (!self->ex->const_ok(e) && (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR
+        if (!self->ex->slices.static_type->const_ok(e) && (*runtime::arena::arena_node(self->arena, e)).kind != N_VAR
             && (*runtime::arena::arena_node(self->arena, e)).kind != N_RAW)
             return self->sup->fail("a case label must be an integer constant");
         /* `case <low> ... <high>:` -- a GNU / C23 range. Both ends follow the
@@ -367,7 +367,7 @@ impl StmtSwitch for Stmt {
         self->sup->lex_next();
         hi = self->ex->parse_expr();
         if (hi < 0) return -1;
-        if (!self->ex->const_ok(hi) && (*runtime::arena::arena_node(self->arena, hi)).kind != N_VAR
+        if (!self->ex->slices.static_type->const_ok(hi) && (*runtime::arena::arena_node(self->arena, hi)).kind != N_VAR
             && (*runtime::arena::arena_node(self->arena, hi)).kind != N_RAW)
             return self->sup->fail("a case label must be an integer constant");
         self->case_hi = hi;

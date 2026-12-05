@@ -402,7 +402,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *sel
         return 0;
     }
     if ((ct_frontend_lex_lex_tok_is(_self->lex, "box") || (ct_frontend_lex_lex_tok_is(_self->lex, "Box") && (ct_frontend_sym_ct_tmpl_find("Box", (-1)) >= 0))))     {
-        return _self->ex->__frontend_parse_exprstatictype_vptr->tok_is_type_name(_self->ex);
+        return _self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->tok_is_type_name(_self->ex->slices.static_type);
     }
     if (ct_frontend_lex_lex_tok_is(_self->lex, "_Alignas"))     {
         return 1;
@@ -859,7 +859,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_static_assert(void *
     if (cnd < 0)     {
         return (-1);
     }
-    if ((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, cnd)))     {
+    if ((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, cnd)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a static assertion needs a constant condition");
     }
     (*ct_runtime_arena_arena_node(_self->arena, s)).a = cnd;
@@ -2047,7 +2047,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
         {
             int dim_line = ct_frontend_lex_lex_tokline(_self->lex);
             int dim_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-            if (_self->ex->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex, n) != 0)             {
+            if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->parse_array_dims(_self->ex->slices.static_type, n) != 0)             {
                 return (-1);
             }
             if (strchr((*ct_runtime_arena_arena_node(_self->arena, n)).text3, '$'))             {
@@ -2132,7 +2132,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                         if (e < 0)                         {
                             return (-1);
                         }
-                        if (((!is_slice) && (_self->ex->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex, typebuf, e, ct_runtime_text_pos_new(iline, icol)) != 0)))                         {
+                        if (((!is_slice) && (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex->slices.static_type, typebuf, e, ct_runtime_text_pos_new(iline, icol)) != 0)))                         {
                             return (-1);
                         }
                         if (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, typebuf, e) != 0)                         {
@@ -2318,7 +2318,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
         if (_self->ex->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self->ex, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
         }
-        if (_self->ex->__frontend_parse_exprstatictype_vptr->container_write_check(_self->ex, e) != 0)         {
+        if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->ex->slices.static_type, e) != 0)         {
             return (-1);
         }
         if (_self->__frontend_parse_stmtops_vptr->string_raw_write_check(_self, e) != 0)         {
@@ -2416,7 +2416,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                 return (-1);
             }
             {
-                int csk = _self->ex->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self->ex, e);
+                int csk = _self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self->ex->slices.static_type, e);
                 int cform = 0;
                 if ((((*ct_runtime_arena_arena_node(_self->arena, e)).kind == N_MCALL) && ((csk == 3) || (csk == 4))))                 {
                     int cl = (*ct_runtime_arena_arena_node(_self->arena, e)).line;
@@ -2516,7 +2516,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         if (((k == N_SLICE_INDEX) && ((*ct_runtime_arena_arena_node(_self->arena, e)).aux == 1)))                         {
                             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num), "cannot write to an element of a const slice", _self->mem->path);
                         }
-                        if (_self->ex->__frontend_parse_exprstatictype_vptr->container_write_check(_self->ex, e) != 0)                         {
+                        if (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->ex->slices.static_type, e) != 0)                         {
                             return (-1);
                         }
                         if (_self->__frontend_parse_stmtops_vptr->string_raw_write_check(_self, e) != 0)                         {
@@ -2560,7 +2560,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         if ((((tt[0] && _self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip))) && (ct_frontend_sym_sym_adt_find_trait(_self->sym, tr) >= 0)) && (_self->sup->__frontend_parse_supportops_vptr->iface_escape_warn(_self->sup, e, k, rhs, ct_runtime_text_pos_new(rline, rcol)) != 0)))                         {
                             return (-1);
                         }
-                        if ((((k == N_VAR) && tt[0]) && (_self->ex->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex, tt, rhs, ct_runtime_text_pos_new(rline, rcol)) != 0)))                         {
+                        if ((((k == N_VAR) && tt[0]) && (_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex->slices.static_type, tt, rhs, ct_runtime_text_pos_new(rline, rcol)) != 0)))                         {
                             return (-1);
                         }
                         if ((tt[0] && (_self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(_self->ex, tt, rhs) != 0)))                         {
@@ -3759,7 +3759,7 @@ static __attribute__((unused)) int ct_parse_map_brace_init(struct frontend_parse
         }
         {
             const char * kty = "";
-            if (((self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, k, (&kty)) == 0) && (self->ex->__frontend_parse_exprstatictype_vptr->brace_arg_ok(self->ex, ktype, kty) == 1)))             {
+            if (((self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, k, (&kty)) == 0) && (self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->brace_arg_ok(self->ex->slices.static_type, ktype, kty) == 1)))             {
                 char msg[512];
                 snprintf(msg, sizeof(msg), "initializer item %d has key type '%s', expected '%s'", (count + 1), kty, ktype);
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(kline, kcol), msg, self->mem->path);
@@ -3797,7 +3797,7 @@ static __attribute__((unused)) int ct_parse_map_brace_init(struct frontend_parse
                     return (-1);
                 }
             }
-            if (((self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, v, (&vty)) == 0) && (self->ex->__frontend_parse_exprstatictype_vptr->brace_arg_ok(self->ex, vtype, vty) == 1)))             {
+            if (((self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(self->sup, v, (&vty)) == 0) && (self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->brace_arg_ok(self->ex->slices.static_type, vtype, vty) == 1)))             {
                 char msg[512];
                 snprintf(msg, sizeof(msg), "initializer item %d has value type '%s', expected '%s'", (count + 1), vty, vtype);
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(vline, vcol), msg, self->mem->path);
@@ -3973,7 +3973,7 @@ static __attribute__((unused)) int ct_pdn_brace_init(struct frontend_parse_Stmt 
                 }
             }
             else             {
-                if (self->ex->__frontend_parse_exprstatictype_vptr->container_init_check(self->ex, typebuf) != 0)                 {
+                if (self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->container_init_check(self->ex->slices.static_type, typebuf) != 0)                 {
                     return (-1);
                 }
                 e = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_RAW);

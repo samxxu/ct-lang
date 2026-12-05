@@ -457,8 +457,7 @@ static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_ex
         .__frontend_parse_exprcallcheck_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable,
         .__frontend_parse_exprclosure_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable,
         .__frontend_parse_exprinstantiate_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable,
-        .__frontend_parse_exprtypeparse_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable,
-        .__frontend_parse_exprstatictype_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprStaticType_vtable };
+        .__frontend_parse_exprtypeparse_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable };
 /* selfhost/ct-ast/frontend/parse/Expr.h.ct:2064 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self, int tn) {
     struct frontend_parse_Expr *_self = self;
@@ -892,7 +891,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *
         if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, left, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, left)).line, (*ct_runtime_arena_arena_node(_self->arena, left)).num)) != 0)         {
             return (-1);
         }
-        if (((_self->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self, left) == 3) || (_self->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self, left) == 4)))         {
+        if (((_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self->slices.static_type, left) == 3) || (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self->slices.static_type, left) == 4)))         {
             int cl = (*ct_runtime_arena_arena_node(_self->arena, left)).line;
             int cc = (*ct_runtime_arena_arena_node(_self->arena, left)).num;
             if ((!ct_frontend_lex_lex_tok_is(_self->lex, "=")))             {
@@ -900,7 +899,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *
             }
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(cl, cc), "a custom subscript write needs a statement and an lvalue receiver", _self->sup->mem->path);
         }
-        if (_self->__frontend_parse_exprstatictype_vptr->container_write_check(_self, left) != 0)         {
+        if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->slices.static_type, left) != 0)         {
             return (-1);
         }
         if ((((((((k2 != N_VAR) && (k2 != N_MEMBER)) && (k2 != N_ARROW)) && (k2 != N_INDEX)) && (k2 != N_SLICE_INDEX)) && (k2 != N_DEREF)) && (k2 != N_INTO_SELF)))         {
@@ -969,7 +968,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *
         }
         if (((op == 0) && (k2 == N_VAR)))         {
             const char * lt = ct_frontend_sym_sym_scope_var_type_text(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, left)).text2);
-            if ((lt && (_self->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self, lt, right, ct_runtime_text_pos_new(aline, acol)) != 0)))             {
+            if ((lt && (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->slices.static_type, lt, right, ct_runtime_text_pos_new(aline, acol)) != 0)))             {
                 return (-1);
             }
         }
@@ -1445,7 +1444,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         sline = ct_frontend_lex_lex_tokline(_self->lex);
         scol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")) && _self->__frontend_parse_exprstatictype_vptr->next_is_type_name(_self)))         {
+        if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")) && _self->slices.static_type->__frontend_parse_exprstatictype_vptr->next_is_type_name(_self->slices.static_type)))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0)             {
                 return (-1);
@@ -1464,7 +1463,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
             (*ct_runtime_arena_arena_node(_self->arena, n)).aux = kind;
             return n;
         }
-        if (_self->__frontend_parse_exprstatictype_vptr->tok_is_type_name(_self))         {
+        if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->tok_is_type_name(_self->slices.static_type))         {
             _self->slices.type_parse->type_no_ptr = 1;
             rc = _self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf));
             _self->slices.type_parse->type_no_ptr = 0;
@@ -1500,7 +1499,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
     if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")) && ct_closure_ahead(_self)))     {
         return _self->__frontend_parse_exprclosure_vptr->parse_closure(_self);
     }
-    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")) && _self->__frontend_parse_exprstatictype_vptr->next_is_type_name(_self)))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")) && _self->slices.static_type->__frontend_parse_exprstatictype_vptr->next_is_type_name(_self->slices.static_type)))     {
         const char * tbuf;
         int cline;
         int ccol;
@@ -1523,7 +1522,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
             if (((tl > 0) && (tbuf[(tl - 1)] == '*')))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a compound literal needs an object type");
             }
-            if (_self->__frontend_parse_exprstatictype_vptr->container_init_check(_self, tbuf) != 0)             {
+            if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_init_check(_self->slices.static_type, tbuf) != 0)             {
                 return (-1);
             }
             rn = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_RAW);
@@ -1598,7 +1597,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
         }
-        if (_self->__frontend_parse_exprstatictype_vptr->container_write_check(_self, e) != 0)         {
+        if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->slices.static_type, e) != 0)         {
             return (-1);
         }
         n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_PRE);
@@ -1652,7 +1651,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, e, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, e)).line, (*ct_runtime_arena_arena_node(_self->arena, e)).num)) != 0)         {
             return (-1);
         }
-        if (_self->__frontend_parse_exprstatictype_vptr->container_addr_check(_self, e) != 0)         {
+        if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_addr_check(_self->slices.static_type, e) != 0)         {
             return (-1);
         }
         n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_ADDR);
@@ -1683,7 +1682,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_container_index_check(v
     struct frontend_parse_Expr *_self = self;
     const char * ty;
     int ad;
-    ty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, base, (&ad), 0);
+    ty = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->slices.static_type, base, (&ad), 0);
     if ((!ty))     {
         return 0;
     }
@@ -1814,7 +1813,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
             (*ct_runtime_arena_arena_node(_self->arena, m)).a = n;
             (*ct_runtime_arena_arena_node(_self->arena, m)).line = qline;
             (*ct_runtime_arena_arena_node(_self->arena, m)).num = qcol;
-            qty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, n, (&qad), 0);
+            qty = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->slices.static_type, n, (&qad), 0);
             if ((qty && (qad == 0)))             {
                 (*ct_runtime_arena_arena_node(_self->arena, m)).text = qty;
                 if ((!(*ct_runtime_arena_arena_node(_self->arena, m)).text))                 {
@@ -1840,7 +1839,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
         if (_self->__frontend_parse_exproptional_vptr->opt_lvalue_check(_self, n, ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->arena, n)).line, (*ct_runtime_arena_arena_node(_self->arena, n)).num)) != 0)         {
             return (-1);
         }
-        if (_self->__frontend_parse_exprstatictype_vptr->container_write_check(_self, n) != 0)         {
+        if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->container_write_check(_self->slices.static_type, n) != 0)         {
             return (-1);
         }
         k = (*ct_runtime_arena_arena_node(_self->arena, n)).kind;
@@ -1875,10 +1874,10 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *sel
     if (ct_frontend_lex_lex_tok(_self->lex) == T_STR)     {
         return ct_pp_string(_self);
     }
-    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "offsetof")) && _self->__frontend_parse_exprstatictype_vptr->offsetof_ahead(_self)))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "offsetof")) && _self->slices.static_type->__frontend_parse_exprstatictype_vptr->offsetof_ahead(_self->slices.static_type)))     {
         return ct_pp_offsetof(_self);
     }
-    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "va_arg")) && _self->__frontend_parse_exprstatictype_vptr->offsetof_ahead(_self)))     {
+    if ((((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "va_arg")) && _self->slices.static_type->__frontend_parse_exprstatictype_vptr->offsetof_ahead(_self->slices.static_type)))     {
         return ct_pp_va_arg(_self);
     }
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "$")))     {
@@ -5887,7 +5886,7 @@ static __attribute__((unused)) int ct_pf_dollar(struct frontend_parse_Expr * sel
         const char * rty;
         int mz = 0;
         int mad = 0;
-        rty = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, n, (&mad), 0);
+        rty = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, n, (&mad), 0);
         if (((!rty) || (!rty[0])))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(dl, dc), "'$' needs a non-void result; this hop has none (PH-76)", self->sup->mem->path);
         }
@@ -6039,7 +6038,7 @@ static __attribute__((unused)) int ct_pf_subscript(struct frontend_parse_Expr * 
     int bd = 0;
     int known;
     int sugar = 0;
-    bty = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, n, (&bd), 0);
+    bty = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, n, (&bd), 0);
     known = (bty != 0);
     if (((((known && (bd == 0)) && (strchr(bty, '*') == 0)) && (strncmp(bty, "struct ", 7) != 0)) && (ct_frontend_sym_sym_adt_find_struct(self->sym, bty) >= 0)))     {
         bty = ct_runtime_text_ct_internf("struct %s", bty);
@@ -6123,7 +6122,7 @@ static __attribute__((unused)) int ct_pf_subscript_sugar(struct frontend_parse_E
     if ((((rt >= 0) && ((*ct_runtime_arena_arena_node(self->arena, rt)).kind == N_CALL)) && (!(*ct_runtime_arena_arena_node(self->arena, rt)).text[0])))     {
         const char * rty;
         rd2 = 0;
-        rty = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, rt, (&rd2), 0);
+        rty = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, rt, (&rd2), 0);
         if ((rty && (rd2 == 0)))         {
             (*ct_runtime_arena_arena_node(self->arena, rt)).text = rty;
         }
@@ -6249,7 +6248,7 @@ static __attribute__((unused)) int ct_pf_subscript_iface(struct frontend_parse_E
             rt3 = (*ct_runtime_arena_arena_node(self->arena, rt3)).a;
         }
         if ((((rt3 >= 0) && ((*ct_runtime_arena_arena_node(self->arena, rt3)).kind == N_CALL)) && (!(*ct_runtime_arena_arena_node(self->arena, rt3)).text[0])))         {
-            const char * rty3 = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, rt3, (&rd3), 0);
+            const char * rty3 = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, rt3, (&rd3), 0);
             if ((rty3 && (rd3 == 0)))             {
                 (*ct_runtime_arena_arena_node(self->arena, rt3)).text = rty3;
             }
@@ -6318,7 +6317,7 @@ static __attribute__((unused)) int ct_pf_subscript_struct(struct frontend_parse_
     if ((((rt >= 0) && ((*ct_runtime_arena_arena_node(self->arena, rt)).kind == N_CALL)) && (!(*ct_runtime_arena_arena_node(self->arena, rt)).text[0])))     {
         const char * rty;
         rd2 = 0;
-        rty = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, rt, (&rd2), 0);
+        rty = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, rt, (&rd2), 0);
         if ((rty && (rd2 == 0)))         {
             (*ct_runtime_arena_arena_node(self->arena, rt)).text = rty;
         }
@@ -6549,7 +6548,7 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
                     }
                 }
             }
-            if (((!(*ct_runtime_arena_arena_node(self->arena, m)).text[0]) && self->__frontend_parse_exprstatictype_vptr->fnptr_field(self, rtype, fname)))             {
+            if (((!(*ct_runtime_arena_arena_node(self->arena, m)).text[0]) && self->slices.static_type->__frontend_parse_exprstatictype_vptr->fnptr_field(self->slices.static_type, rtype, fname)))             {
                 if (ct_pf_call_fnptr(self, n, m, fname, args, mline, mcol, arrow) != 0)                 {
                     return (-1);
                 }
@@ -6906,7 +6905,7 @@ static __attribute__((unused)) int ct_pf_call_fnptr(struct frontend_parse_Expr *
     (*ct_runtime_arena_arena_node(self->arena, m)).a = ((args == 0) ? (-1) : args);
     (*ct_runtime_arena_arena_node(self->arena, m)).b = mf;
     (*ct_runtime_arena_arena_node(self->arena, m)).aux = 2;
-    fpt = ((self->types_mode && (*self->types_mode)) ? self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, mf, (&fad), 0) : (const char *)(0));
+    fpt = ((self->types_mode && (*self->types_mode)) ? self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, mf, (&fad), 0) : (const char *)(0));
     if (((fpt && (fad == 0)) && (self->__frontend_parse_exprtypes_vptr->chk_callptr_args(self, fpt, fname, args, ct_runtime_text_pos_new(mline, mcol)) != 0)))     {
         return (-1);
     }
@@ -7207,7 +7206,7 @@ static __attribute__((unused)) int ct_pf_callptr(struct frontend_parse_Expr * se
             const char * lbl;
             int pad = 0;
             int typed = 0;
-            ppt = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, n, (&pad), 0);
+            ppt = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, n, (&pad), 0);
             if ((ppt && (pad == 0)))             {
                 typed = 1;
             }
@@ -7216,7 +7215,7 @@ static __attribute__((unused)) int ct_pf_callptr(struct frontend_parse_Expr * se
                     int dn = (*ct_runtime_arena_arena_node(self->arena, n)).a;
                     const char * dty;
                     int dad = 0;
-                    dty = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, dn, (&dad), 0);
+                    dty = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, dn, (&dad), 0);
                     if (((dty && (dad == 0)) && strstr(dty, "(*")))                     {
                         ppt = dty;
                         typed = 1;

@@ -70,7 +70,7 @@ int hoist_ctype(int n, char *out, int cap, int *depth)
 {
     struct Expr *ex;
     ex = frontend::parse::expr_get();
-    return ex->static_ctype(n, out, cap, depth, 0);
+    return ex->slices.static_type->static_ctype(n, out, cap, depth, 0);
 }
 
 /* SH-102: the method prefix for a kind from `ct_is_string_value_type`. */

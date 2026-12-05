@@ -954,7 +954,7 @@ static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_pars
                 int oi;
                 int line = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
                 int col = (int)((*ct_runtime_arena_arena_node(_self->arena, n)).num);
-                opty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, (*ct_runtime_arena_arena_node(_self->arena, n)).a, (&ad), 0);
+                opty = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->slices.static_type, (*ct_runtime_arena_arena_node(_self->arena, n)).a, (&ad), 0);
                 if (((!opty) || (ad != 0)))                 {
                     ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", _self->sup->mem->path);
                     return (const char *)(0);
@@ -1103,7 +1103,7 @@ static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTyp
     if (((((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_SLICE_RANGE) || ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_SLICE_INDEX)) || ((*ct_runtime_arena_arena_node(_self->arena, n)).kind == N_SLICE_GET)))     {
         return n;
     }
-    t = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, n, (&d), 0);
+    t = _self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self->slices.static_type, n, (&d), 0);
     if (((!t) || (d != 1)))     {
         return n;
     }
@@ -1481,7 +1481,7 @@ int ct_frontend_parse_str_handle_value(struct frontend_parse_Expr * self, int e,
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:232 */
 const char * ct_frontend_parse_chk_type_static_text(struct frontend_parse_Expr * self, int n) {
     int ad;
-    const char * t = self->__frontend_parse_exprstatictype_vptr->static_ctype_text(self, n, (&ad), 0);
+    const char * t = self->slices.static_type->__frontend_parse_exprstatictype_vptr->static_ctype_text(self->slices.static_type, n, (&ad), 0);
     if (((!t) || (ad != 0)))     {
         return (const char *)(0);
     }

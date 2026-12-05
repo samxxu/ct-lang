@@ -162,7 +162,7 @@ pub const char *ctype_var(struct Expr *self, int n, int *array_depth, int depth)
     (void)depth;
     i = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
     if (i < 0) return (const char *)0;
-    ty = self->ctype_expand_text(frontend::sym::sym_scope_var_at(self->sym, i)->type, 0);
+    ty = self->slices.static_type->ctype_expand_text(frontend::sym::sym_scope_var_at(self->sym, i)->type, 0);
     if (!ty) return (const char *)0;
     if (frontend::sym::sym_scope_var_at(self->sym, i)->is_array) {
         for (dim = frontend::sym::sym_scope_var_at(self->sym, i)->dims; *dim; dim++)
@@ -183,7 +183,7 @@ pub const char *ctype_try(struct Expr *self, int n, int *array_depth, int depth)
     /* Phase 44: `expr?` answers the operand's `value` type, so a chained form
        (`f()?.x`) resolves the same spelling the operand's payload has. The
        operand itself has to be a `Result<T, E>`. */
-    tmp = self->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
     qtag = self->result_tag_text(tmp);
     if (!qtag) return (const char *)0;
@@ -197,14 +197,14 @@ pub const char *ctype_index(struct Expr *self, int n, int *array_depth, int dept
 {
     const char *tmp;
     int ad;
-    tmp = self->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
     if (!tmp) return (const char *)0;
     if (ad > 0) {
         /* one array dimension: the spelling is already the element */
         *array_depth = ad - 1;
         return tmp;
     }
-    return self->peel_ptr_text(tmp);
+    return self->slices.static_type->peel_ptr_text(tmp);
 }
 
 /* PH-87 S87a slice: `DEREF` (static C type). */
@@ -212,13 +212,13 @@ pub const char *ctype_deref(struct Expr *self, int n, int *array_depth, int dept
 {
     const char *tmp;
     int ad;
-    tmp = self->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
     if (!tmp) return (const char *)0;
     if (ad > 0) {
         *array_depth = ad - 1;
         return tmp;
     }
-    return self->peel_ptr_text(tmp);
+    return self->slices.static_type->peel_ptr_text(tmp);
 }
 
 /* PH-87 S87a slice: `ADDR` (static C type). */
@@ -227,7 +227,7 @@ pub const char *ctype_addr(struct Expr *self, int n, int *array_depth, int depth
     const char *tmp;
     int ad;
     (void)array_depth;
-    tmp = self->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
     if (!tmp[0]) return (const char *)0;
     return runtime::text::ct_internf("%s%s*", tmp,
@@ -255,11 +255,11 @@ pub const char *ctype_member_or_arrow(struct Expr *self, int n, int *array_depth
         *array_depth = 0;
         return runtime::text::ct_intern("const uint16_t *");
     }
-    tmp = self->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
+    tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, n)).a, &ad, depth + 1);
     if (!tmp || ad != 0) return (const char *)0;
     if ((*runtime::arena::arena_node(self->arena, n)).kind == N_ARROW) {
         /* `->` walks through exactly one pointer */
-        tmp = self->peel_ptr_text(tmp);
+        tmp = self->slices.static_type->peel_ptr_text(tmp);
         if (!tmp) return (const char *)0;
     }
     ty = tmp;
@@ -269,7 +269,7 @@ pub const char *ctype_member_or_arrow(struct Expr *self, int n, int *array_depth
     for (i = 0; i < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; i++) {
         if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->name,
                    (*runtime::arena::arena_node(self->arena, n)).text2) != 0) continue;
-        f = self->ctype_expand_text(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->type, 0);
+        f = self->slices.static_type->ctype_expand_text(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->type, 0);
         if (!f) return (const char *)0;
         for (ty = frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->dims; *ty; ty++)
             if (*ty == '[') (*array_depth)++;
@@ -292,30 +292,30 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
         int ci = (*runtime::arena::arena_node(self->arena, n)).b;
         if (ci >= 0 && (*runtime::arena::arena_node(self->arena, ci)).kind == N_DEREF) {
             int ad2;
-            tmp = self->static_ctype_text((*runtime::arena::arena_node(self->arena, ci)).a, &ad2, depth + 1);
+            tmp = self->slices.static_type->static_ctype_text((*runtime::arena::arena_node(self->arena, ci)).a, &ad2, depth + 1);
             if (!tmp || ad2 != 0) return (const char *)0;
-            r = self->fnptr_ret_text(tmp);
+            r = self->slices.static_type->fnptr_ret_text(tmp);
             if (r) return r;
-            tmp = self->peel_ptr_text(tmp);
+            tmp = self->slices.static_type->peel_ptr_text(tmp);
             if (!tmp) return (const char *)0;
-            return self->fnptr_ret_text(tmp);
+            return self->slices.static_type->fnptr_ret_text(tmp);
         }
-        tmp = self->static_ctype_text(ci, &ad, depth + 1);
+        tmp = self->slices.static_type->static_ctype_text(ci, &ad, depth + 1);
         if (!tmp || ad != 0) return (const char *)0;
-        return self->fnptr_ret_text(tmp);
+        return self->slices.static_type->fnptr_ret_text(tmp);
     }
     i = frontend::sym::sym_fn_resolve(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
     if (i >= 0) {
         if (!frontend::sym::sym_fn_at(self->sym, i)->ret[0] || strcmp(frontend::sym::sym_fn_at(self->sym, i)->ret, "void") == 0)
             return (const char *)0;
-        return self->ctype_expand_text(frontend::sym::sym_fn_at(self->sym, i)->ret, 0);
+        return self->slices.static_type->ctype_expand_text(frontend::sym::sym_fn_at(self->sym, i)->ret, 0);
     }
     /* `fp()` on a function-pointer variable (a plain name). */
     i = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
     if (i < 0) return (const char *)0;
-    tmp = self->ctype_expand_text(frontend::sym::sym_scope_var_at(self->sym, i)->type, 0);
+    tmp = self->slices.static_type->ctype_expand_text(frontend::sym::sym_scope_var_at(self->sym, i)->type, 0);
     if (!tmp) return (const char *)0;
-    return self->fnptr_ret_text(tmp);
+    return self->slices.static_type->fnptr_ret_text(tmp);
 }
 
 /* PH-87 S87a slice: `OPT` (static C type). */
@@ -359,7 +359,7 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
         }
         rs = self->inst_subst_type_text(ib, (*runtime::arena::arena_node(self->arena, i)).text);
         if (rs) return rs;
-        return self->ctype_expand_text((*runtime::arena::arena_node(self->arena, i)).text, 0);
+        return self->slices.static_type->ctype_expand_text((*runtime::arena::arena_node(self->arena, i)).text, 0);
     }
     si = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
     if (si < 0) return (const char *)0;
@@ -368,7 +368,7 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
                    (*runtime::arena::arena_node(self->arena, n)).text2) != 0) continue;
         if (!self->sym->traits[si].m[i].ret[0]
             || strcmp(self->sym->traits[si].m[i].ret, "void") == 0) return (const char *)0;
-        return self->ctype_expand_text(self->sym->traits[si].m[i].ret, 0);
+        return self->slices.static_type->ctype_expand_text(self->sym->traits[si].m[i].ret, 0);
     }
     return (const char *)0;
     /* PH-79 fix SH-100: the element spelling travels on the node, so the
@@ -463,13 +463,25 @@ static int fnptr_param_count(const char *ps)
     return seen ? n : 0;
 }
 
-impl ExprStaticType for Expr {
+
+/* R3-1: the one host instance. File scope so the emitter writes the
+   trait vptr initialisers into the static initialiser once the family's
+   methods move onto this record. */
+static struct ct_ExprStaticType g_expr_static_type;
+
+pub struct ct_ExprStaticType *expr_static_type_host(void);
+struct ct_ExprStaticType *expr_static_type_host(void)
+{
+    return &g_expr_static_type;
+}
+
+impl ExprStaticType for ct_ExprStaticType {
     int parse_array_dims(int n)
     {
         int warned = 0;
         int ndims = 0;
-        (void)self;
-        while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")) {
+        (void)self->e;
+        while (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "[")) {
             const char *dim;
             const char *cur;
             int unsized, open, raw, dline, dcol, first_dim;
@@ -480,9 +492,9 @@ impl ExprStaticType for Expr {
                its element type, so its first `[]` is ordinary C. */
             first_dim = (ndims == 0);
             ndims++;
-            open = frontend::lex::lex_tokstart(self->lex);             /* the `[` itself */
-            dline = frontend::lex::lex_tokline(self->lex);
-            dcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
+            open = frontend::lex::lex_tokstart(self->e->lex);             /* the `[` itself */
+            dline = frontend::lex::lex_tokline(self->e->lex);
+            dcol = frontend::lex::lex_tokstart(self->e->lex) - frontend::lex::lex_lstart(self->e->lex) + 1;
             dim = "";
             /* SH-66: a dimension is copied verbatim and is not one of the
                seven positions `ct_generic_subst` rewrites, so a type parameter
@@ -490,50 +502,50 @@ impl ExprStaticType for Expr {
                §4.48 promises a hard error here instead of a silent product;
                the scan runs at the `[` so the diagnostic points at the
                dimension rather than the token after it. */
-            if (self->slices.instantiate->in_generic_ntparam > 0) {
+            if (self->e->slices.instantiate->in_generic_ntparam > 0) {
                 int p = open + 1;
                 int depth = 0;
-                while (frontend::lex::lex_src(self->lex)[p]) {
-                    char ch = frontend::lex::lex_src(self->lex)[p];
+                while (frontend::lex::lex_src(self->e->lex)[p]) {
+                    char ch = frontend::lex::lex_src(self->e->lex)[p];
                     int id0 = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')
                               || ch == '_';
                     if (id0) {
                         int q = p + 1;
                         int gpi, hit = 0;
                         const char *hitn = 0;
-                        while (frontend::lex::lex_src(self->lex)[q]) {
-                            char c2 = frontend::lex::lex_src(self->lex)[q];
+                        while (frontend::lex::lex_src(self->e->lex)[q]) {
+                            char c2 = frontend::lex::lex_src(self->e->lex)[q];
                             if (!((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z')
                                   || (c2 >= '0' && c2 <= '9') || c2 == '_'))
                                 break;
                             q++;
                         }
-                        for (gpi = 0; gpi < self->slices.instantiate->in_generic_ntparam; gpi++) {
-                            const char *gpn = self->slices.instantiate->in_generic_tparam[gpi];
+                        for (gpi = 0; gpi < self->e->slices.instantiate->in_generic_ntparam; gpi++) {
+                            const char *gpn = self->e->slices.instantiate->in_generic_tparam[gpi];
                             int tlen;
                             if (!gpn || !gpn[0]) continue;
                             tlen = (int)strlen(gpn);
                             if (q - p == tlen
-                                && strncmp(frontend::lex::lex_src(self->lex) + p, gpn, (size_t)tlen) == 0) {
+                                && strncmp(frontend::lex::lex_src(self->e->lex) + p, gpn, (size_t)tlen) == 0) {
                                 hit = 1;
                                 hitn = gpn;
                                 break;
                             }
                         }
                         if (hit)
-                            return self->sup->fail(tool::sh::ct_scratch_fmt(
+                            return self->e->sup->fail(tool::sh::ct_scratch_fmt(
                                 "type parameter '%s' cannot be used in an array dimension",
                                 hitn));
                         p = q;
-                    } else if (ch == '/' && frontend::lex::lex_src(self->lex)[p + 1] == '*') {
+                    } else if (ch == '/' && frontend::lex::lex_src(self->e->lex)[p + 1] == '*') {
                         /* a block comment is not code: a dimension may carry
                            one, so skip it before tokenising the text */
                         p += 2;
-                        while (frontend::lex::lex_src(self->lex)[p]
-                               && !(frontend::lex::lex_src(self->lex)[p] == '*'
-                                    && frontend::lex::lex_src(self->lex)[p + 1] == '/'))
+                        while (frontend::lex::lex_src(self->e->lex)[p]
+                               && !(frontend::lex::lex_src(self->e->lex)[p] == '*'
+                                    && frontend::lex::lex_src(self->e->lex)[p + 1] == '/'))
                             p++;
-                        if (frontend::lex::lex_src(self->lex)[p]) p += 2;
+                        if (frontend::lex::lex_src(self->e->lex)[p]) p += 2;
                     } else if (ch == '[') {
                         depth++;
                         p++;
@@ -546,21 +558,21 @@ impl ExprStaticType for Expr {
                     }
                 }
             }
-            self->sup->lex_next();
-            if (frontend::lex::lex_tok(self->lex) == T_NUM) {
-                dim = runtime::text::ct_internf("[%ld]", frontend::lex::lex_toknum(self->lex));
-            } else if (frontend::lex::lex_tok(self->lex) == T_ID) {
+            self->e->sup->lex_next();
+            if (frontend::lex::lex_tok(self->e->lex) == T_NUM) {
+                dim = runtime::text::ct_internf("[%ld]", frontend::lex::lex_toknum(self->e->lex));
+            } else if (frontend::lex::lex_tok(self->e->lex) == T_ID) {
                 /* a constant (an enum member) is emitted under its C name; an
                    undeclared macro name stays as written (D-9) */
-                const char *tok = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
-                                                              frontend::lex::lex_tokstr_len(self->lex));
-                const char *cn = tok ? frontend::sym::sym_scope_var_cname_text(self->sym, tok) : (const char *)0;
+                const char *tok = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex),
+                                                              frontend::lex::lex_tokstr_len(self->e->lex));
+                const char *cn = tok ? frontend::sym::sym_scope_var_cname_text(self->e->sym, tok) : (const char *)0;
                 if (cn)
                     dim = runtime::text::ct_internf("[%s]", cn);
                 else
-                    dim = runtime::text::ct_internf("[%.*s]", frontend::lex::lex_tokstr_len(self->lex),
-                                                    frontend::lex::lex_tokstr_ptr(self->lex));
-            } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]")) {
+                    dim = runtime::text::ct_internf("[%.*s]", frontend::lex::lex_tokstr_len(self->e->lex),
+                                                    frontend::lex::lex_tokstr_ptr(self->e->lex));
+            } else if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "]")) {
                 /* `T a[][N]`: an unsized parameter dimension (10.6) */
                 dim = "[]";
                 unsized = 1;
@@ -568,10 +580,10 @@ impl ExprStaticType for Expr {
                 raw = 1;
             }
             if (!unsized && !raw) {
-                self->sup->lex_next();
+                self->e->sup->lex_next();
                 /* more than one token inside the brackets (`[MAX_NAME * 2]`):
                    the expression is kept as written */
-                if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "]"))) {
+                if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "]"))) {
                     raw = 1;
                     dim = "";
                 }
@@ -583,8 +595,8 @@ impl ExprStaticType for Expr {
                 int p2, d2;
                 p2 = open + 1;
                 d2 = 0;
-                while (frontend::lex::lex_src(self->lex)[p2]) {
-                    char ch = frontend::lex::lex_src(self->lex)[p2];
+                while (frontend::lex::lex_src(self->e->lex)[p2]) {
+                    char ch = frontend::lex::lex_src(self->e->lex)[p2];
                     if (ch == '[') d2++;
                     else if (ch == ']') {
                         if (d2 == 0) break;
@@ -592,19 +604,19 @@ impl ExprStaticType for Expr {
                     }
                     p2++;
                 }
-                if (frontend::lex::lex_src(self->lex)[p2] != ']') return self->sup->fail("expected an array length");
-                dim = runtime::text::ct_intern_len(frontend::lex::lex_src(self->lex) + open, p2 - open + 1);
-                if (!dim) return self->sup->fail("out of memory");
-                frontend::lex::lex_set_pos(self->lex, p2 + 1);
-                self->sup->lex_next();
-            } else if (self->sup->expect("]") != 0) {
+                if (frontend::lex::lex_src(self->e->lex)[p2] != ']') return self->e->sup->fail("expected an array length");
+                dim = runtime::text::ct_intern_len(frontend::lex::lex_src(self->e->lex) + open, p2 - open + 1);
+                if (!dim) return self->e->sup->fail("out of memory");
+                frontend::lex::lex_set_pos(self->e->lex, p2 + 1);
+                self->e->sup->lex_next();
+            } else if (self->e->sup->expect("]") != 0) {
                 return -1;
             }
-            if (!dim) return self->sup->fail("out of memory");
-            cur = runtime::text::ct_intern_join((*runtime::arena::arena_node(self->arena, n)).text3, dim);
-            (*runtime::arena::arena_node(self->arena, n)).text3 = cur;
-            if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
-            (*runtime::arena::arena_node(self->arena, n)).num = 0;      /* text3 is the authoritative spelling */
+            if (!dim) return self->e->sup->fail("out of memory");
+            cur = runtime::text::ct_intern_join((*runtime::arena::arena_node(self->e->arena, n)).text3, dim);
+            (*runtime::arena::arena_node(self->e->arena, n)).text3 = cur;
+            if (!(*runtime::arena::arena_node(self->e->arena, n)).text3) return self->e->sup->fail("out of memory");
+            (*runtime::arena::arena_node(self->e->arena, n)).num = 0;      /* text3 is the authoritative spelling */
             /* E79-1: `T a[]` is the old spelling. With an initializer it is an
                inferred-length array and stays; a parameter, field or
                uninitialised declaration is deprecated in favour of `T[]`.
@@ -613,12 +625,12 @@ impl ExprStaticType for Expr {
                element type that already has dimensions, or is a later
                dimension. Only a lone empty `[]` warns. */
             if (unsized && !warned && first_dim
-                && !(frontend::lex::lex_tok(self->lex) == T_PUNCT
-                     && (frontend::lex::lex_tok_is(self->lex, "[") || frontend::lex::lex_tok_is(self->lex, "=")))) {
+                && !(frontend::lex::lex_tok(self->e->lex) == T_PUNCT
+                     && (frontend::lex::lex_tok_is(self->e->lex, "[") || frontend::lex::lex_tok_is(self->e->lex, "=")))) {
                 warned = 1;
                 if (tool::diag::ct_slice_warn(runtime::text::pos_new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
-                        self->sup->mem->path) != 0)
+                        self->e->sup->mem->path) != 0)
                     return -1;
             }
         }
@@ -631,34 +643,34 @@ impl ExprStaticType for Expr {
         long save_num;
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
-        (void)self;
-        save_tok = frontend::lex::lex_tok(self->lex);
-        save_num = frontend::lex::lex_toknum(self->lex);
-        save_line = frontend::lex::lex_tokline(self->lex);
-        save_pos = frontend::lex::lex_pos(self->lex);
-        save_srcline = frontend::lex::lex_line(self->lex);
-        save_bol = frontend::lex::lex_bol(self->lex);
-        save_start = frontend::lex::lex_tokstart(self->lex);
-        save_lstart = frontend::lex::lex_lstart(self->lex);
-        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
+        (void)self->e;
+        save_tok = frontend::lex::lex_tok(self->e->lex);
+        save_num = frontend::lex::lex_toknum(self->e->lex);
+        save_line = frontend::lex::lex_tokline(self->e->lex);
+        save_pos = frontend::lex::lex_pos(self->e->lex);
+        save_srcline = frontend::lex::lex_line(self->e->lex);
+        save_bol = frontend::lex::lex_bol(self->e->lex);
+        save_start = frontend::lex::lex_tokstart(self->e->lex);
+        save_lstart = frontend::lex::lex_lstart(self->e->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); save_text_len = frontend::lex::lex_tokstr_len(self->e->lex);
         res = 0;
-        if (frontend::lex::lex_tok(self->lex) == T_ID) {
+        if (frontend::lex::lex_tok(self->e->lex) == T_ID) {
             const char *rtn;
             /* DOC-87 Stage 2: `core::Vec v;` in a statement position. The
                declaration lookahead reads one name, so walk an `ns::` prefix to
                the final segment; the lexer state is restored below. */
             {
-                const char *qp = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex)
-                                 + frontend::lex::lex_tokstr_len(self->lex);
+                const char *qp = frontend::lex::lex_src(self->e->lex) + frontend::lex::lex_tokstart(self->e->lex)
+                                 + frontend::lex::lex_tokstr_len(self->e->lex);
                 while (*qp == ' ' || *qp == '\t') qp++;
                 if (qp[0] == ':' && qp[1] == ':') {
                     for (;;) {
                         const char *nq;
-                        self->sup->lex_next();       /* `::` */
-                        if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::"))) break;
-                        self->sup->lex_next();       /* the segment */
-                        if (frontend::lex::lex_tok(self->lex) != T_ID) break;
-                        nq = frontend::lex::lex_src(self->lex) + frontend::lex::lex_tokstart(self->lex) + frontend::lex::lex_tokstr_len(self->lex);
+                        self->e->sup->lex_next();       /* `::` */
+                        if (!(frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "::"))) break;
+                        self->e->sup->lex_next();       /* the segment */
+                        if (frontend::lex::lex_tok(self->e->lex) != T_ID) break;
+                        nq = frontend::lex::lex_src(self->e->lex) + frontend::lex::lex_tokstart(self->e->lex) + frontend::lex::lex_tokstr_len(self->e->lex);
                         while (*nq == ' ' || *nq == '\t') nq++;
                         if (!(nq[0] == ':' && nq[1] == ':')) break;
                     }
@@ -668,17 +680,17 @@ impl ExprStaticType for Expr {
                is a type in every type position (`sizeof(Box<T>)`, a cast, a
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
-            if ((frontend::lex::lex_tok_is(self->lex, "Box") || frontend::lex::lex_tok_is(self->lex, "box"))
-                && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0) {
-                size_t p2 = frontend::lex::lex_pos(self->lex);
+            if ((frontend::lex::lex_tok_is(self->e->lex, "Box") || frontend::lex::lex_tok_is(self->e->lex, "box"))
+                && frontend::sym::ct_tmpl_find("Box", self->e->cur_unit) >= 0) {
+                size_t p2 = frontend::lex::lex_pos(self->e->lex);
                 int d2 = 0;
                 int closed = 0;
-                while (frontend::lex::lex_src(self->lex)[p2] == ' ' || frontend::lex::lex_src(self->lex)[p2] == '\t') p2++;
-                if (frontend::lex::lex_src(self->lex)[p2] == '<') {
+                while (frontend::lex::lex_src(self->e->lex)[p2] == ' ' || frontend::lex::lex_src(self->e->lex)[p2] == '\t') p2++;
+                if (frontend::lex::lex_src(self->e->lex)[p2] == '<') {
                     p2++;
-                    while (frontend::lex::lex_src(self->lex)[p2] && frontend::lex::lex_src(self->lex)[p2] != '\n') {
-                        if (frontend::lex::lex_src(self->lex)[p2] == '<') d2++;
-                        else if (frontend::lex::lex_src(self->lex)[p2] == '>') {
+                    while (frontend::lex::lex_src(self->e->lex)[p2] && frontend::lex::lex_src(self->e->lex)[p2] != '\n') {
+                        if (frontend::lex::lex_src(self->e->lex)[p2] == '<') d2++;
+                        else if (frontend::lex::lex_src(self->e->lex)[p2] == '>') {
                             if (d2 == 0) { p2++; closed = 1; break; }
                             d2--;
                         }
@@ -689,39 +701,39 @@ impl ExprStaticType for Expr {
             } else
             /* `T` inside its own template body is a type, even though the
                ALL_CAPS rule below would read it as a macro constant. */
-            if (self->slices.instantiate->in_generic && expr_generic_token(self)) {
+            if (self->e->slices.instantiate->in_generic && expr_generic_token(self->e)) {
                 res = 1;
             } else
             /* `_Atomic(type)` is a type on its own: the word is a keyword, so
                the balanced list (and optional stars) is all that stands between
                it and the cast's closing parenthesis. */
-            if (frontend::lex::lex_tok_is(self->lex, "_Atomic")) {
+            if (frontend::lex::lex_tok_is(self->e->lex, "_Atomic")) {
                 int d = 0;
-                self->sup->lex_next();
-                if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) {
+                self->e->sup->lex_next();
+                if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "(")) {
                     for (;;) {
-                        if (frontend::lex::lex_tok(self->lex) == T_EOF) break;
-                        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")) d++;
-                        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")) {
+                        if (frontend::lex::lex_tok(self->e->lex) == T_EOF) break;
+                        if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "(")) d++;
+                        if (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")")) {
                             d--;
                             if (d == 0) {
-                                self->sup->lex_next();
+                                self->e->sup->lex_next();
                                 break;
                             }
                         }
-                        self->sup->lex_next();
+                        self->e->sup->lex_next();
                     }
-                    while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*"))
-                        self->sup->lex_next();
-                    res = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"));
+                    while (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "*"))
+                        self->e->sup->lex_next();
+                    res = (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"));
                 }
             } else
             /* resolve first: an imported name is a type even though the table
                only holds its mangled spelling */
-            if (self->is_type_word(frontend::lex::lex_tok_cstr(self->lex))) {
+            if (self->e->is_type_word(frontend::lex::lex_tok_cstr(self->e->lex))) {
                 res = 1;
-            } else if ((rtn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)))) != 0
-                       && frontend::sym::sym_type_find(self->sym, rtn) >= 0) {
+            } else if ((rtn = frontend::sym::sym_type_resolve_text(self->e->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex), frontend::lex::lex_tokstr_len(self->e->lex)))) != 0
+                       && frontend::sym::sym_type_find(self->e->sym, rtn) >= 0) {
                 res = 1;
             } else {
                 /* A type name only a header declares (`time_t`), used in a cast
@@ -732,32 +744,32 @@ impl ExprStaticType for Expr {
                    (`(time_t)`, `(time_t *)`); `(f(x))` is a call in parentheses,
                    which is what an undeclared library name looks like. */
                 int i, caps;
-                caps = (frontend::lex::lex_tok_first(self->lex) != 0);
-                for (i = 0; i < frontend::lex::lex_tokstr_len(self->lex); i++) {
-                    char cc = frontend::lex::lex_tokstr_ptr(self->lex)[i];
+                caps = (frontend::lex::lex_tok_first(self->e->lex) != 0);
+                for (i = 0; i < frontend::lex::lex_tokstr_len(self->e->lex); i++) {
+                    char cc = frontend::lex::lex_tokstr_ptr(self->e->lex)[i];
                     if (!((cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_')) {
                         caps = 0;
                         break;
                     }
                 }
-                if (!caps && frontend::sym::sym_scope_find_var(self->sym, frontend::lex::lex_tok_cstr(self->lex)) < 0
-                    && frontend::sym::sym_fn_find(self->sym, frontend::lex::lex_tok_cstr(self->lex)) < 0) {
-                    self->sup->lex_next();
-                    while (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "*"))
-                        self->sup->lex_next();
-                    res = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"));
+                if (!caps && frontend::sym::sym_scope_find_var(self->e->sym, frontend::lex::lex_tok_cstr(self->e->lex)) < 0
+                    && frontend::sym::sym_fn_find(self->e->sym, frontend::lex::lex_tok_cstr(self->e->lex)) < 0) {
+                    self->e->sup->lex_next();
+                    while (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "*"))
+                        self->e->sup->lex_next();
+                    res = (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, ")"));
                 }
             }
         }
-        frontend::lex::lex_set_tok(self->lex, save_tok);
-        frontend::lex::lex_set_toknum(self->lex, save_num);
-        frontend::lex::lex_set_tokline(self->lex, save_line);
-        frontend::lex::lex_set_pos(self->lex, save_pos);
-        frontend::lex::lex_set_line(self->lex, save_srcline);
-        frontend::lex::lex_set_bol(self->lex, save_bol);
-        frontend::lex::lex_set_tokstart(self->lex, save_start);
-        frontend::lex::lex_set_lstart(self->lex, save_lstart);
-        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
+        frontend::lex::lex_set_tok(self->e->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->e->lex, save_num);
+        frontend::lex::lex_set_tokline(self->e->lex, save_line);
+        frontend::lex::lex_set_pos(self->e->lex, save_pos);
+        frontend::lex::lex_set_line(self->e->lex, save_srcline);
+        frontend::lex::lex_set_bol(self->e->lex, save_bol);
+        frontend::lex::lex_set_tokstart(self->e->lex, save_start);
+        frontend::lex::lex_set_lstart(self->e->lex, save_lstart);
+        frontend::lex::lex_set_tokstr_ptr(self->e->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->e->lex, save_text_len);
         return res;
     }
 
@@ -767,27 +779,27 @@ impl ExprStaticType for Expr {
         long save_num;
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
-        (void)self;
-        save_tok = frontend::lex::lex_tok(self->lex);
-        save_num = frontend::lex::lex_toknum(self->lex);
-        save_line = frontend::lex::lex_tokline(self->lex);
-        save_pos = frontend::lex::lex_pos(self->lex);
-        save_srcline = frontend::lex::lex_line(self->lex);
-        save_bol = frontend::lex::lex_bol(self->lex);
-        save_start = frontend::lex::lex_tokstart(self->lex);
-        save_lstart = frontend::lex::lex_lstart(self->lex);
-        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
-        self->sup->lex_next();
-        res = self->tok_is_type_name();
-        frontend::lex::lex_set_tok(self->lex, save_tok);
-        frontend::lex::lex_set_toknum(self->lex, save_num);
-        frontend::lex::lex_set_tokline(self->lex, save_line);
-        frontend::lex::lex_set_pos(self->lex, save_pos);
-        frontend::lex::lex_set_line(self->lex, save_srcline);
-        frontend::lex::lex_set_bol(self->lex, save_bol);
-        frontend::lex::lex_set_tokstart(self->lex, save_start);
-        frontend::lex::lex_set_lstart(self->lex, save_lstart);
-        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
+        (void)self->e;
+        save_tok = frontend::lex::lex_tok(self->e->lex);
+        save_num = frontend::lex::lex_toknum(self->e->lex);
+        save_line = frontend::lex::lex_tokline(self->e->lex);
+        save_pos = frontend::lex::lex_pos(self->e->lex);
+        save_srcline = frontend::lex::lex_line(self->e->lex);
+        save_bol = frontend::lex::lex_bol(self->e->lex);
+        save_start = frontend::lex::lex_tokstart(self->e->lex);
+        save_lstart = frontend::lex::lex_lstart(self->e->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); save_text_len = frontend::lex::lex_tokstr_len(self->e->lex);
+        self->e->sup->lex_next();
+        res = self->e->slices.static_type->tok_is_type_name();
+        frontend::lex::lex_set_tok(self->e->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->e->lex, save_num);
+        frontend::lex::lex_set_tokline(self->e->lex, save_line);
+        frontend::lex::lex_set_pos(self->e->lex, save_pos);
+        frontend::lex::lex_set_line(self->e->lex, save_srcline);
+        frontend::lex::lex_set_bol(self->e->lex, save_bol);
+        frontend::lex::lex_set_tokstart(self->e->lex, save_start);
+        frontend::lex::lex_set_lstart(self->e->lex, save_lstart);
+        frontend::lex::lex_set_tokstr_ptr(self->e->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->e->lex, save_text_len);
         return res;
     }
 
@@ -797,23 +809,23 @@ impl ExprStaticType for Expr {
         long save_num;
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
-        (void)self;
-        save_tok = frontend::lex::lex_tok(self->lex);
-        save_num = frontend::lex::lex_toknum(self->lex);
-        save_line = frontend::lex::lex_tokline(self->lex);
-        save_pos = frontend::lex::lex_pos(self->lex);
-        save_srcline = frontend::lex::lex_line(self->lex);
-        save_bol = frontend::lex::lex_bol(self->lex);
-        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
-        self->sup->lex_next();
-        res = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("));
-        frontend::lex::lex_set_tok(self->lex, save_tok);
-        frontend::lex::lex_set_toknum(self->lex, save_num);
-        frontend::lex::lex_set_tokline(self->lex, save_line);
-        frontend::lex::lex_set_pos(self->lex, save_pos);
-        frontend::lex::lex_set_line(self->lex, save_srcline);
-        frontend::lex::lex_set_bol(self->lex, save_bol);
-        frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
+        (void)self->e;
+        save_tok = frontend::lex::lex_tok(self->e->lex);
+        save_num = frontend::lex::lex_toknum(self->e->lex);
+        save_line = frontend::lex::lex_tokline(self->e->lex);
+        save_pos = frontend::lex::lex_pos(self->e->lex);
+        save_srcline = frontend::lex::lex_line(self->e->lex);
+        save_bol = frontend::lex::lex_bol(self->e->lex);
+        save_text_ptr = frontend::lex::lex_tokstr_ptr(self->e->lex); save_text_len = frontend::lex::lex_tokstr_len(self->e->lex);
+        self->e->sup->lex_next();
+        res = (frontend::lex::lex_tok(self->e->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->e->lex, "("));
+        frontend::lex::lex_set_tok(self->e->lex, save_tok);
+        frontend::lex::lex_set_toknum(self->e->lex, save_num);
+        frontend::lex::lex_set_tokline(self->e->lex, save_line);
+        frontend::lex::lex_set_pos(self->e->lex, save_pos);
+        frontend::lex::lex_set_line(self->e->lex, save_srcline);
+        frontend::lex::lex_set_bol(self->e->lex, save_bol);
+        frontend::lex::lex_set_tokstr_ptr(self->e->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->e->lex, save_text_len);
         return res;
     }
 
@@ -822,7 +834,7 @@ impl ExprStaticType for Expr {
         const char *base;
         size_t n;
         int s, fi, ti;
-        (void)self;
+        (void)self->e;
 
         base = stype;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
@@ -832,13 +844,13 @@ impl ExprStaticType for Expr {
         if (n == 0) return 0;
         base = runtime::text::ct_intern_len(base, (int)n);
         if (!base) return 0;
-        s = frontend::sym::sym_adt_find_struct(self->sym, base);
+        s = frontend::sym::sym_adt_find_struct(self->e->sym, base);
         if (s < 0) return 0;
-        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, s)->nfields; fi++) {
-            if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, s, fi)->name, field) != 0) continue;
-            if (strstr(frontend::sym::sym_adt_struct_field_at(self->sym, s, fi)->type, "(*")) return 1;
-            ti = frontend::sym::sym_type_find(self->sym, frontend::sym::sym_adt_struct_field_at(self->sym, s, fi)->type);
-            return (ti >= 0 && self->sym->types[ti].kind == 4);
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->e->sym, s)->nfields; fi++) {
+            if (strcmp(frontend::sym::sym_adt_struct_field_at(self->e->sym, s, fi)->name, field) != 0) continue;
+            if (strstr(frontend::sym::sym_adt_struct_field_at(self->e->sym, s, fi)->type, "(*")) return 1;
+            ti = frontend::sym::sym_type_find(self->e->sym, frontend::sym::sym_adt_struct_field_at(self->e->sym, s, fi)->type);
+            return (ti >= 0 && self->e->sym->types[ti].kind == 4);
         }
         return 0;
     }
@@ -846,23 +858,23 @@ impl ExprStaticType for Expr {
     int const_ok(int n)
     {
         int k;
-        (void)self;
+        (void)self->e;
 
         if (n < 0) return 0;
-        k = (*runtime::arena::arena_node(self->arena, n)).kind;
+        k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
         if (k == N_NUM || k == N_RAW || k == N_SIZEOF || k == N_OFFSETOF) return 1;
         if (k == N_STR) {
             /* a character literal keeps its quotes in the pool; a string does
                not form an integer constant */
-            return runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, n)).num)[0] == '\'';
+            return runtime::arena::arena_str_at(self->e->arena, (int)(*runtime::arena::arena_node(self->e->arena, n)).num)[0] == '\'';
         }
-        if (k == N_VAR) return frontend::sym::sym_scope_is_const_name(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
+        if (k == N_VAR) return frontend::sym::sym_scope_is_const_name(self->e->sym, (*runtime::arena::arena_node(self->e->arena, n)).text2);
         if (k == N_UNARY)
-            return ((*runtime::arena::arena_node(self->arena, n)).aux == U_NEG || (*runtime::arena::arena_node(self->arena, n)).aux == U_NOT
-                    || (*runtime::arena::arena_node(self->arena, n)).aux == U_BNOT)
-                && self->const_ok((*runtime::arena::arena_node(self->arena, n)).a);
+            return ((*runtime::arena::arena_node(self->e->arena, n)).aux == U_NEG || (*runtime::arena::arena_node(self->e->arena, n)).aux == U_NOT
+                    || (*runtime::arena::arena_node(self->e->arena, n)).aux == U_BNOT)
+                && self->e->slices.static_type->const_ok((*runtime::arena::arena_node(self->e->arena, n)).a);
         if (k == N_BIN)
-            return self->const_ok((*runtime::arena::arena_node(self->arena, n)).a) && self->const_ok((*runtime::arena::arena_node(self->arena, n)).b);
+            return self->e->slices.static_type->const_ok((*runtime::arena::arena_node(self->e->arena, n)).a) && self->e->slices.static_type->const_ok((*runtime::arena::arena_node(self->e->arena, n)).b);
         return 0;
     }
 
@@ -894,14 +906,14 @@ impl ExprStaticType for Expr {
                 break;
             }
         }
-        if (bare && (target = frontend::sym::sym_type_target_text(self->sym, name)) != 0)
-            return self->ctype_expand_text(target, depth + 1);
+        if (bare && (target = frontend::sym::sym_type_target_text(self->e->sym, name)) != 0)
+            return self->e->slices.static_type->ctype_expand_text(target, depth + 1);
         return name;
     }
 
     int ctype_expand(const char *in, char *out, int cap, int depth)
     {
-        const char *t = self->ctype_expand_text(in, depth);
+        const char *t = self->e->slices.static_type->ctype_expand_text(in, depth);
 
         if (!t) return 0;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
@@ -913,7 +925,7 @@ impl ExprStaticType for Expr {
         const char *p, *q;
         int len, depth;
 
-        (void)self;
+        (void)self->e;
         p = strstr(ftype, "(*)");
         if (!p || p == ftype) return (const char *)0;
         q = p + 3;
@@ -936,7 +948,7 @@ impl ExprStaticType for Expr {
 
     int fnptr_ret(const char *ftype, char *out, int cap)
     {
-        const char *t = self->fnptr_ret_text(ftype);
+        const char *t = self->e->slices.static_type->fnptr_ret_text(ftype);
 
         if (!t) return 0;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
@@ -947,7 +959,7 @@ impl ExprStaticType for Expr {
     {
         int len;
 
-        (void)self;
+        (void)self->e;
         len = (int)strlen(ty);
         while (len > 0 && ty[len - 1] == ' ') len--;
         if (len <= 0 || ty[len - 1] != '*') return (const char *)0;
@@ -959,7 +971,7 @@ impl ExprStaticType for Expr {
 
     int peel_ptr(const char *ty, char *out, int cap)
     {
-        const char *t = self->peel_ptr_text(ty);
+        const char *t = self->e->slices.static_type->peel_ptr_text(ty);
 
         if (!t) return 0;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
@@ -972,31 +984,31 @@ impl ExprStaticType for Expr {
 
         *array_depth = 0;
         if (n < 0 || depth > 8) return (const char *)0;
-        k = (*runtime::arena::arena_node(self->arena, n)).kind;
+        k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
         /* LANG-37: a `.format()` sink is an owning `String` value. */
-        if (k == N_BLOCK && (*runtime::arena::arena_node(self->arena, n)).text4
-            && strcmp((*runtime::arena::arena_node(self->arena, n)).text4,
+        if (k == N_BLOCK && (*runtime::arena::arena_node(self->e->arena, n)).text4
+            && strcmp((*runtime::arena::arena_node(self->e->arena, n)).text4,
                       "_ct_template_format") == 0)
             return runtime::text::ct_intern("struct String");
-        if (k == N_ADTCTOR) return ctype_adtctor(self, n, array_depth, depth);
-        if (k == N_VAR) return ctype_var(self, n, array_depth, depth);
-        if (k == N_TRY) return ctype_try(self, n, array_depth, depth);
-        if (k == N_INDEX) return ctype_index(self, n, array_depth, depth);
-        if (k == N_DEREF) return ctype_deref(self, n, array_depth, depth);
-        if (k == N_ADDR) return ctype_addr(self, n, array_depth, depth);
-        if (k == N_MEMBER || k == N_ARROW) return ctype_member_or_arrow(self, n, array_depth, depth);
-        if (k == N_CALL) return ctype_call(self, n, array_depth, depth);
-        if (k == N_OPT) return ctype_opt(self, n, array_depth, depth);
-        if (k == N_MCALL) return ctype_mcall(self, n, array_depth, depth);
-        if (k == N_SLICE_INDEX) return ctype_slice_index(self, n, array_depth, depth);
-        if (k == N_SLICE_GET) return ctype_slice_get(self, n, array_depth, depth);
-        if (k == N_SLICE_RANGE) return ctype_slice_range(self, n, array_depth, depth);
+        if (k == N_ADTCTOR) return ctype_adtctor(self->e, n, array_depth, depth);
+        if (k == N_VAR) return ctype_var(self->e, n, array_depth, depth);
+        if (k == N_TRY) return ctype_try(self->e, n, array_depth, depth);
+        if (k == N_INDEX) return ctype_index(self->e, n, array_depth, depth);
+        if (k == N_DEREF) return ctype_deref(self->e, n, array_depth, depth);
+        if (k == N_ADDR) return ctype_addr(self->e, n, array_depth, depth);
+        if (k == N_MEMBER || k == N_ARROW) return ctype_member_or_arrow(self->e, n, array_depth, depth);
+        if (k == N_CALL) return ctype_call(self->e, n, array_depth, depth);
+        if (k == N_OPT) return ctype_opt(self->e, n, array_depth, depth);
+        if (k == N_MCALL) return ctype_mcall(self->e, n, array_depth, depth);
+        if (k == N_SLICE_INDEX) return ctype_slice_index(self->e, n, array_depth, depth);
+        if (k == N_SLICE_GET) return ctype_slice_get(self->e, n, array_depth, depth);
+        if (k == N_SLICE_RANGE) return ctype_slice_range(self->e, n, array_depth, depth);
         return (const char *)0;
     }
 
     int static_ctype(int n, char *out, int cap, int *array_depth, int depth)
     {
-        const char *t = self->static_ctype_text(n, array_depth, depth);
+        const char *t = self->e->slices.static_type->static_ctype_text(n, array_depth, depth);
 
         if (!t) return 0;
         if (snprintf(out, (size_t)cap, "%s", t) >= cap) return 0;
@@ -1006,10 +1018,10 @@ impl ExprStaticType for Expr {
     int container_init_check(const char *ctype)
     {
         if (strncmp(ctype, "struct Vec_", 11) == 0 || strncmp(ctype, "Vec_", 4) == 0)
-            return self->sup->fail(
+            return self->e->sup->fail(
                 "a Vec cannot be initialized from a brace list: use a range initializer or Vec<T>::from");
         if (strncmp(ctype, "struct Map_", 11) == 0 || strncmp(ctype, "Map_", 4) == 0)
-            return self->sup->fail(
+            return self->e->sup->fail(
                 "a Map cannot be initialized from a brace list: use put(key, value)");
         return 0;
     }
@@ -1017,10 +1029,10 @@ impl ExprStaticType for Expr {
     int container_global_init_check(const char *ctype)
     {
         if (strncmp(ctype, "struct Vec_", 11) == 0 || strncmp(ctype, "Vec_", 4) == 0)
-            return self->sup->fail(
+            return self->e->sup->fail(
                 "a Vec brace initializer is only supported in a local declaration");
         if (strncmp(ctype, "struct Map_", 11) == 0 || strncmp(ctype, "Map_", 4) == 0)
-            return self->sup->fail(
+            return self->e->sup->fail(
                 "a Map brace initializer is only supported in a local declaration");
         return 0;
     }
@@ -1028,33 +1040,33 @@ impl ExprStaticType for Expr {
     int container_subscript_kind(int n)
     {
         while (n >= 0) {
-            int k = (*runtime::arena::arena_node(self->arena, n)).kind;
+            int k = (*runtime::arena::arena_node(self->e->arena, n)).kind;
             /* PH-62 S4: a nested write's receiver is `at` (the slot-creating
                form); the write path must rewrite that node to `put` as well,
                so both names mark a writable container subscript. */
             if (k == N_MCALL
-                && ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10
+                && ((*runtime::arena::arena_node(self->e->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->e->arena, n)).aux == 10
                     /* D-034: an interface value's subscript sugar is the
                        trait vtable call (aux 3) and only the position marks it
                        as a write target. */
-                    || (*runtime::arena::arena_node(self->arena, n)).aux == 3)
-                && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "get") == 0
-                    || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "at") == 0)) {
-                if (strncmp((*runtime::arena::arena_node(self->arena, n)).text, "struct Vec_", 11) == 0
-                    || strncmp((*runtime::arena::arena_node(self->arena, n)).text, "Vec_", 4) == 0)
+                    || (*runtime::arena::arena_node(self->e->arena, n)).aux == 3)
+                && (strcmp((*runtime::arena::arena_node(self->e->arena, n)).text2, "get") == 0
+                    || strcmp((*runtime::arena::arena_node(self->e->arena, n)).text2, "at") == 0)) {
+                if (strncmp((*runtime::arena::arena_node(self->e->arena, n)).text, "struct Vec_", 11) == 0
+                    || strncmp((*runtime::arena::arena_node(self->e->arena, n)).text, "Vec_", 4) == 0)
                     return 1;
-                if (strncmp((*runtime::arena::arena_node(self->arena, n)).text, "struct Map_", 11) == 0
-                    || strncmp((*runtime::arena::arena_node(self->arena, n)).text, "Map_", 4) == 0)
+                if (strncmp((*runtime::arena::arena_node(self->e->arena, n)).text, "struct Map_", 11) == 0
+                    || strncmp((*runtime::arena::arena_node(self->e->arena, n)).text, "Map_", 4) == 0)
                     return 2;
                 /* PH-52: a sugar node carries the `[` position; an explicit
                    `x.get(k)` call does not, so it keeps the generic
                    "not assignable" wording instead of the subscript rule. */
-                if ((*runtime::arena::arena_node(self->arena, n)).line > 0 && (*runtime::arena::arena_node(self->arena, n)).num > 0)
-                    return (*runtime::arena::arena_node(self->arena, n)).aux == 3 ? 4 : 3;
+                if ((*runtime::arena::arena_node(self->e->arena, n)).line > 0 && (*runtime::arena::arena_node(self->e->arena, n)).num > 0)
+                    return (*runtime::arena::arena_node(self->e->arena, n)).aux == 3 ? 4 : 3;
                 return 0;
             }
             if (k != N_MEMBER && k != N_ARROW) return 0;
-            n = (*runtime::arena::arena_node(self->arena, n)).a;
+            n = (*runtime::arena::arena_node(self->e->arena, n)).a;
         }
         return 0;
     }
@@ -1062,50 +1074,50 @@ impl ExprStaticType for Expr {
     /* L31-3 / L31-4 at the subscript's own position. */
     int container_write_check(int n)
     {
-        int k = self->container_subscript_kind(n);
+        int k = self->e->slices.static_type->container_subscript_kind(n);
         int at = n;
         if (k == 0) return 0;
-        while (at >= 0 && ((*runtime::arena::arena_node(self->arena, at)).kind == N_MEMBER
-                           || (*runtime::arena::arena_node(self->arena, at)).kind == N_ARROW))
-            at = (*runtime::arena::arena_node(self->arena, at)).a;
+        while (at >= 0 && ((*runtime::arena::arena_node(self->e->arena, at)).kind == N_MEMBER
+                           || (*runtime::arena::arena_node(self->e->arena, at)).kind == N_ARROW))
+            at = (*runtime::arena::arena_node(self->e->arena, at)).a;
         if (k == 1)
-            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, at)).line, (*runtime::arena::arena_node(self->arena, at)).num),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, at)).line, (*runtime::arena::arena_node(self->e->arena, at)).num),
                                             "a Vec subscript is read-only; use set(i, v)",
-                                            self->sup->mem->path);
+                                            self->e->sup->mem->path);
         if (k == 3)
-            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, at)).line, (*runtime::arena::arena_node(self->arena, at)).num),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, at)).line, (*runtime::arena::arena_node(self->e->arena, at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            self->sup->mem->path);
+                                            self->e->sup->mem->path);
         /* D-034 D7 (stage two): only the plain `=` statement writes through
            the indexed `set`; `+=` / `++` / `--` keep the L52-6 wording that the
            inherent protocol already uses. */
         if (k == 4)
-            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, at)).line, (*runtime::arena::arena_node(self->arena, at)).num),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, at)).line, (*runtime::arena::arena_node(self->e->arena, at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            self->sup->mem->path);
-        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, at)).line, (*runtime::arena::arena_node(self->arena, at)).num),
+                                            self->e->sup->mem->path);
+        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, at)).line, (*runtime::arena::arena_node(self->e->arena, at)).num),
                                         "a Map subscript is read-only; use put(k, v)",
-                                        self->sup->mem->path);
+                                        self->e->sup->mem->path);
     }
 
     /* Phase 31 O3 (L31-5): a subscript names a value, so it has no address. */
     int container_addr_check(int n)
     {
-        int k = self->container_subscript_kind(n);
+        int k = self->e->slices.static_type->container_subscript_kind(n);
         int at = n;
         if (k == 0) return 0;
-        while (at >= 0 && ((*runtime::arena::arena_node(self->arena, at)).kind == N_MEMBER
-                           || (*runtime::arena::arena_node(self->arena, at)).kind == N_ARROW))
-            at = (*runtime::arena::arena_node(self->arena, at)).a;
+        while (at >= 0 && ((*runtime::arena::arena_node(self->e->arena, at)).kind == N_MEMBER
+                           || (*runtime::arena::arena_node(self->e->arena, at)).kind == N_ARROW))
+            at = (*runtime::arena::arena_node(self->e->arena, at)).a;
         /* D-034 D4: `&o[k]` keeps the v0-PH-52 L52-7 wording (the interface
            path only widens the object, not the text). */
         if (k == 3 || k == 4)
-            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, at)).line, (*runtime::arena::arena_node(self->arena, at)).num),
+            return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, at)).line, (*runtime::arena::arena_node(self->e->arena, at)).num),
                                             "cannot take the address of a custom subscript; bind it to a local first",
-                                            self->sup->mem->path);
-        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, at)).line, (*runtime::arena::arena_node(self->arena, at)).num),
+                                            self->e->sup->mem->path);
+        return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->e->arena, at)).line, (*runtime::arena::arena_node(self->e->arena, at)).num),
                                         "cannot take the address of a container subscript; bind it to a local first",
-                                        self->sup->mem->path);
+                                        self->e->sup->mem->path);
     }
 
     int brace_arg_ok(const char *formal, const char *actual)
@@ -1117,8 +1129,8 @@ impl ExprStaticType for Expr {
         r = arg_class_text(formal, actual, &fb, &ab);
         if (r != 2) return r;
         if (strncmp(fb, "struct", 6) != 0 || strncmp(ab, "struct", 6) != 0) return 2;
-        fs = frontend::sym::sym_adt_find_struct(self->sym, fb + 6);
-        as = frontend::sym::sym_adt_find_struct(self->sym, ab + 6);
+        fs = frontend::sym::sym_adt_find_struct(self->e->sym, fb + 6);
+        as = frontend::sym::sym_adt_find_struct(self->e->sym, ab + 6);
         if (fs < 0 || as < 0) return -1;
         return fs == as ? 0 : 1;
     }
@@ -1140,47 +1152,47 @@ impl ExprStaticType for Expr {
         cap = 0;
 
         if (e < 0) return (const char *)0;
-        k = (*runtime::arena::arena_node(self->arena, e)).kind;
-        if (k == N_ADDR) return self->expr_fnptr_sig((*runtime::arena::arena_node(self->arena, e)).a);
+        k = (*runtime::arena::arena_node(self->e->arena, e)).kind;
+        if (k == N_ADDR) return self->e->slices.static_type->expr_fnptr_sig((*runtime::arena::arena_node(self->e->arena, e)).a);
         if (k == N_RAW) {
             /* a bare function name is emitted as an N_RAW carrying its C name */
-            name = (*runtime::arena::arena_node(self->arena, e)).text;
-            fi = frontend::sym::sym_fn_find(self->sym, name);
+            name = (*runtime::arena::arena_node(self->e->arena, e)).text;
+            fi = frontend::sym::sym_fn_find(self->e->sym, name);
             if (fi < 0) return (const char *)0;
             goto named_func;
         }
         if (k != N_VAR) return (const char *)0;
-        name = (*runtime::arena::arena_node(self->arena, e)).text2;
-        vi = frontend::sym::sym_scope_find_var(self->sym, name);
+        name = (*runtime::arena::arena_node(self->e->arena, e)).text2;
+        vi = frontend::sym::sym_scope_find_var(self->e->sym, name);
         if (vi >= 0) {
-            if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_closure) return (const char *)0;
-            if (frontend::sym::sym_scope_var_at(self->sym, vi)->type
-                && strstr(frontend::sym::sym_scope_var_at(self->sym, vi)->type, "(*)"))
-                return frontend::sym::sym_scope_var_at(self->sym, vi)->type;
+            if (frontend::sym::sym_scope_var_at(self->e->sym, vi)->is_closure) return (const char *)0;
+            if (frontend::sym::sym_scope_var_at(self->e->sym, vi)->type
+                && strstr(frontend::sym::sym_scope_var_at(self->e->sym, vi)->type, "(*)"))
+                return frontend::sym::sym_scope_var_at(self->e->sym, vi)->type;
             return (const char *)0;
         }
-        fi = frontend::sym::sym_fn_find(self->sym, name);
+        fi = frontend::sym::sym_fn_find(self->e->sym, name);
         if (fi < 0) return (const char *)0;
     named_func:
-        if (frontend::sym::sym_fn_at(self->sym, fi)->variadic) return (const char *)0;
-        n = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
+        if (frontend::sym::sym_fn_at(self->e->sym, fi)->variadic) return (const char *)0;
+        n = frontend::sym::sym_fn_at(self->e->sym, fi)->nparams;
         for (i = 0; i < n; i++) {
             /* pann 1 is `borrow`: it changes no C signature, so the address of
                such a function is still spellable. Only `ref` / `out` add the
                pointer the C function-pointer type cannot express. */
-            if (frontend::sym::sym_fn_pann(self->sym, fi, i) == 2
-                || frontend::sym::sym_fn_pann(self->sym, fi, i) == 3) return (const char *)0;
-            if (frontend::sym::sym_fn_pdim(self->sym, fi, i) && frontend::sym::sym_fn_pdim(self->sym, fi, i)[0])
+            if (frontend::sym::sym_fn_pann(self->e->sym, fi, i) == 2
+                || frontend::sym::sym_fn_pann(self->e->sym, fi, i) == 3) return (const char *)0;
+            if (frontend::sym::sym_fn_pdim(self->e->sym, fi, i) && frontend::sym::sym_fn_pdim(self->e->sym, fi, i)[0])
                 return (const char *)0;
         }
         if (tool::sh::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
-        if (tool::sh::ct_text_cat(&buf, &cap, frontend::sym::sym_fn_at(self->sym, fi)->ret) != 0)
+        if (tool::sh::ct_text_cat(&buf, &cap, frontend::sym::sym_fn_at(self->e->sym, fi)->ret) != 0)
             goto fail;
         if (tool::sh::ct_text_cat(&buf, &cap, " (*)(") != 0) goto fail;
         for (i = 0; i < n; i++) {
             if (i > 0 && tool::sh::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
             if (tool::sh::ct_text_cat(&buf, &cap,
-                                      frontend::sym::sym_fn_ptype(self->sym, fi, i)) != 0)
+                                      frontend::sym::sym_fn_ptype(self->e->sym, fi, i)) != 0)
                 goto fail;
         }
         if (n == 0 && tool::sh::ct_text_cat(&buf, &cap, "void") != 0) goto fail;
@@ -1210,7 +1222,7 @@ impl ExprStaticType for Expr {
         int fn, an;
 
         if (!formal || !strstr(formal, "(*)")) return 0;
-        actual = self->expr_fnptr_sig(e);
+        actual = self->e->slices.static_type->expr_fnptr_sig(e);
         if (!actual) return 0;
         if (!fnptr_sig_parts(formal, &fret, &fps)) return 0;
         if (!fnptr_sig_parts(actual, &aret, &aps)) return 0;
@@ -1220,7 +1232,7 @@ impl ExprStaticType for Expr {
             return tool::diag::ct_sem_error(srcpos,
                 runtime::text::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
-                    formal, actual), self->sup->mem->path);
+                    formal, actual), self->e->sup->mem->path);
         fk = frontend::type::type_key_text(fret);
         ak = frontend::type::type_key_text(aret);
         if (!fk || !ak) return 0;
@@ -1228,18 +1240,8 @@ impl ExprStaticType for Expr {
             return tool::diag::ct_sem_error(srcpos,
                 runtime::text::ct_internf(
                     "function pointer type mismatch: expected '%s', got '%s': return type differs",
-                    formal, actual), self->sup->mem->path);
+                    formal, actual), self->e->sup->mem->path);
         return 0;
     }
 }
 
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ct_ExprStaticType g_expr_static_type;
-
-pub struct ct_ExprStaticType *expr_static_type_host(void);
-struct ct_ExprStaticType *expr_static_type_host(void)
-{
-    return &g_expr_static_type;
-}

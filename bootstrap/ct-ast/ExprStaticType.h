@@ -270,7 +270,7 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_Expr_frontend_parse_ExprStaticType_vtable;
+extern const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_ct_ExprStaticType_frontend_parse_ExprStaticType_vtable;
 
 struct frontend_parse_ExprStaticType {
     int unused;

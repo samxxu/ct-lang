@@ -2581,8 +2581,8 @@ impl ExprOps for Expr {
                the void `set`, and a compound operator has no read-modify-write
                spelling in the protocol. D-034 adds the interface value (kind
                4) to the same rule. */
-            if (self->container_subscript_kind(left) == 3
-                || self->container_subscript_kind(left) == 4) {
+            if (self->slices.static_type->container_subscript_kind(left) == 3
+                || self->slices.static_type->container_subscript_kind(left) == 4) {
                 int cl = (*runtime::arena::arena_node(self->arena, left)).line;
                 int cc = (*runtime::arena::arena_node(self->arena, left)).num;
                 if (!frontend::lex::lex_tok_is(self->lex, "="))
@@ -2595,7 +2595,7 @@ impl ExprOps for Expr {
             }
             /* Phase 31 O3 (L31-3/L31-4): an assignment in a value position
                writes the target just like the statement form. */
-            if (self->container_write_check(left) != 0) return -1;
+            if (self->slices.static_type->container_write_check(left) != 0) return -1;
             /* Phase 30 S11: inside an `into` block `$` is a writable lvalue
                (an `own` receiver never reaches here -- L30-4 refuses it). */
             if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
@@ -2632,7 +2632,7 @@ impl ExprOps for Expr {
             if (op == 0 && k2 == N_VAR) {
                 const char *lt = frontend::sym::sym_scope_var_type_text(self->sym, 
                     (*runtime::arena::arena_node(self->arena, left)).text2);
-                if (lt && self->fnptr_sig_check(lt, right, runtime::text::pos_new(aline, acol)) != 0)
+                if (lt && self->slices.static_type->fnptr_sig_check(lt, right, runtime::text::pos_new(aline, acol)) != 0)
                     return -1;
             }
             /* L29-9: assigning one container binding to another copies it,
@@ -3023,7 +3023,7 @@ impl ExprOps for Expr {
             scol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
-                && self->next_is_type_name()) {
+                && self->slices.static_type->next_is_type_name()) {
                 self->sup->lex_next();
                 if (self->parse_type_text(&tbuf) != 0) return -1;
                 /* LANG-51 / D-037: `sizeof(Vis)` on an opaque exported type is
@@ -3041,7 +3041,7 @@ impl ExprOps for Expr {
                this branch is what keeps `sizeof T` out of the expression path.
                `type_no_ptr` stops the type at the name: a following `*` belongs
                to the surrounding multiplication. */
-            if (self->tok_is_type_name()) {
+            if (self->slices.static_type->tok_is_type_name()) {
                 self->slices.type_parse->type_no_ptr = 1;
                 rc = self->parse_type_text(&tbuf);
                 self->slices.type_parse->type_no_ptr = 0;
@@ -3071,7 +3071,7 @@ impl ExprOps for Expr {
             && closure_ahead(self))
             return self->parse_closure();
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
-            && self->next_is_type_name()) {
+            && self->slices.static_type->next_is_type_name()) {
             const char *tbuf;
             int cline, ccol;
             /* The diagnostic points at the cast's `(`; the type reader moves
@@ -3094,7 +3094,7 @@ impl ExprOps for Expr {
                 size_t tl = strlen(tbuf);
                 if (tl > 0 && tbuf[tl - 1] == '*')
                     return self->sup->fail("a compound literal needs an object type");
-                if (self->container_init_check(tbuf) != 0) return -1;
+                if (self->slices.static_type->container_init_check(tbuf) != 0) return -1;
                 rn = self->sup->new_node(N_RAW);
                 if (rn < 0) return -1;
                 {
@@ -3168,7 +3168,7 @@ impl ExprOps for Expr {
             if (self->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `++v[i]` / `--v[i]` write the value. */
-            if (self->container_write_check(e) != 0) return -1;
+            if (self->slices.static_type->container_write_check(e) != 0) return -1;
             n = self->sup->new_node(N_PRE);
             if (n < 0) return -1;
             (*runtime::arena::arena_node(self->arena, n)).a = e;
@@ -3202,7 +3202,7 @@ impl ExprOps for Expr {
             if (self->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-5): `&v[i]` has no object to name. */
-            if (self->container_addr_check(e) != 0) return -1;
+            if (self->slices.static_type->container_addr_check(e) != 0) return -1;
             n = self->sup->new_node(N_ADDR);
             if (n < 0) return -1;
             (*runtime::arena::arena_node(self->arena, n)).a = e;
@@ -3252,7 +3252,7 @@ impl ExprOps for Expr {
         const char *ty;
         int ad;
 
-        ty = self->static_ctype_text(base, &ad, 0);
+        ty = self->slices.static_type->static_ctype_text(base, &ad, 0);
         if (!ty) return 0;
         if (ad > 0) return 0;
         if (strchr(ty, '*') != 0) return 0;
@@ -3378,7 +3378,7 @@ impl ExprOps for Expr {
         /* The operand's static type is read while its locals are still
            in scope; the emitter runs after the scopes are popped, so it
            cannot resolve a variable operand on its own. */
-        qty = self->static_ctype_text(n, &qad, 0);
+        qty = self->slices.static_type->static_ctype_text(n, &qad, 0);
         if (qty && qad == 0) {
                 (*runtime::arena::arena_node(self->arena, m)).text = qty;
                 if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
@@ -3402,7 +3402,7 @@ impl ExprOps for Expr {
             if (self->opt_lvalue_check(n, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i]++` writes the value. */
-            if (self->container_write_check(n) != 0) return -1;
+            if (self->slices.static_type->container_write_check(n) != 0) return -1;
             k = (*runtime::arena::arena_node(self->arena, n)).kind;
             if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX && k != N_DEREF)
                 return self->sup->fail("'++' / '--' need an assignable target");
@@ -3436,10 +3436,10 @@ impl ExprOps for Expr {
         if (frontend::lex::lex_tok(self->lex) == T_NUM) return pp_number(self);
         if (frontend::lex::lex_tok(self->lex) == T_STR) return pp_string(self);
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "offsetof")
-            && self->offsetof_ahead())
+            && self->slices.static_type->offsetof_ahead())
             return pp_offsetof(self);
         if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "va_arg")
-            && self->offsetof_ahead())
+            && self->slices.static_type->offsetof_ahead())
             return pp_va_arg(self);
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "$"))
             return pp_dollar(self);
@@ -5523,7 +5523,7 @@ static int pf_dollar(struct Expr *self, int n)
     {
         const char *rty;
         int mz = 0, mad = 0;
-        rty = self->static_ctype_text(n, &mad, 0);
+        rty = self->slices.static_type->static_ctype_text(n, &mad, 0);
         /* A void hop has no value to assign; an unresolvable call
            has no type to check either, so v1 refuses both at `$`
            instead of emitting `x = ...void...` for the host cc. */
@@ -5677,7 +5677,7 @@ static int pf_subscript(struct Expr *self, int n)
     int bd = 0;
     int known;
     int sugar = 0;
-    bty = self->static_ctype_text(n, &bd, 0);
+    bty = self->slices.static_type->static_ctype_text(n, &bd, 0);
     known = bty != 0;
     /* PH-80: a built-in struct reached through a bare name can
        still be spelled `String` / `Str` at this point (the
@@ -5760,7 +5760,7 @@ static int pf_subscript_sugar(struct Expr *self, int n, const char *bty)
         && !(*runtime::arena::arena_node(self->arena, rt)).text[0]) {
         const char *rty;
         rd2 = 0;
-        rty = self->static_ctype_text(rt, &rd2, 0);
+        rty = self->slices.static_type->static_ctype_text(rt, &rd2, 0);
         if (rty && rd2 == 0)
             (*runtime::arena::arena_node(self->arena, rt)).text = rty;
         if (!(*runtime::arena::arena_node(self->arena, rt)).text) return self->sup->fail("out of memory");
@@ -5885,7 +5885,7 @@ static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
             rt3 = (*runtime::arena::arena_node(self->arena, rt3)).a;
         if (rt3 >= 0 && (*runtime::arena::arena_node(self->arena, rt3)).kind == N_CALL
             && !(*runtime::arena::arena_node(self->arena, rt3)).text[0]) {
-            const char *rty3 = self->static_ctype_text(rt3, &rd3, 0);
+            const char *rty3 = self->slices.static_type->static_ctype_text(rt3, &rd3, 0);
             if (rty3 && rd3 == 0)
                 (*runtime::arena::arena_node(self->arena, rt3)).text = rty3;
             if (!(*runtime::arena::arena_node(self->arena, rt3)).text)
@@ -5962,7 +5962,7 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
         && !(*runtime::arena::arena_node(self->arena, rt)).text[0]) {
         const char *rty;
         rd2 = 0;
-        rty = self->static_ctype_text(rt, &rd2, 0);
+        rty = self->slices.static_type->static_ctype_text(rt, &rd2, 0);
         if (rty && rd2 == 0)
             (*runtime::arena::arena_node(self->arena, rt)).text = rty;
         if (!(*runtime::arena::arena_node(self->arena, rt)).text) return self->sup->fail("out of memory");
@@ -6208,7 +6208,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     /* No trait answered: a function-pointer field called directly is the
        callee itself, so `o.add(2, 3)` is a call through `o.add` -- the shape
        `p(x)` takes, but with a member node as the callee (D-4). */
-    if (!(*runtime::arena::arena_node(self->arena, m)).text[0] && self->fnptr_field(rtype, fname)) {
+    if (!(*runtime::arena::arena_node(self->arena, m)).text[0] && self->slices.static_type->fnptr_field(rtype, fname)) {
         if (pf_call_fnptr(self, n, m, fname, args, mline, mcol,
                           arrow) != 0)
             return -1;
@@ -6699,7 +6699,7 @@ static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname, int
        the prototype comes from the field's type --
        the residual path LANG-19 left open. */
     fpt = (self->types_mode && *self->types_mode)
-          ? self->static_ctype_text(mf, &fad, 0)
+          ? self->slices.static_type->static_ctype_text(mf, &fad, 0)
           : (const char *)0;
     if (fpt && fad == 0
         && self->chk_callptr_args(fpt, fname, args, runtime::text::pos_new(mline, mcol)) != 0)
@@ -7038,7 +7038,7 @@ static int pf_callptr(struct Expr *self, int n)
             const char *lbl;
             int pad = 0;
             int typed = 0;
-            ppt = self->static_ctype_text(n, &pad, 0);
+            ppt = self->slices.static_type->static_ctype_text(n, &pad, 0);
             if (ppt && pad == 0) {
                 typed = 1;
             } else if ((*runtime::arena::arena_node(self->arena, n)).kind == N_DEREF) {
@@ -7049,7 +7049,7 @@ static int pf_callptr(struct Expr *self, int n)
                 int dn = (*runtime::arena::arena_node(self->arena, n)).a;
                 const char *dty;
                 int dad = 0;
-                dty = self->static_ctype_text(dn, &dad, 0);
+                dty = self->slices.static_type->static_ctype_text(dn, &dad, 0);
                 if (dty && dad == 0 && strstr(dty, "(*")) {
                     ppt = dty;
                     typed = 1;

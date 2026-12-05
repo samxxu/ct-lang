@@ -1159,7 +1159,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         {
             const char *kty = "";
             if (self->sup->expr_ctype_text(k, &kty) == 0
-                && self->ex->brace_arg_ok(ktype, kty) == 1) {
+                && self->ex->slices.static_type->brace_arg_ok(ktype, kty) == 1) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
                          "initializer item %d has key type '%s', expected '%s'",
@@ -1197,7 +1197,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
                 if (v < 0) return -1;
             }
             if (self->sup->expr_ctype_text(v, &vty) == 0
-                && self->ex->brace_arg_ok(vtype, vty) == 1) {
+                && self->ex->slices.static_type->brace_arg_ok(vtype, vty) == 1) {
                 char msg[512];
                 snprintf(msg, sizeof msg,
                          "initializer item %d has value type '%s', expected '%s'",
@@ -1436,7 +1436,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                     } else {
                     /* V29-4: a Map has no C aggregate initializer; the cursor
                        still sits on `{`, so the refusal is positioned. */
-                    if (self->ex->container_init_check(typebuf) != 0) return -1;
+                    if (self->ex->slices.static_type->container_init_check(typebuf) != 0) return -1;
                     e = self->sup->new_node(N_RAW);
                     if (e < 0) return -1;
                     {
@@ -1617,7 +1617,7 @@ impl StmtOps for Stmt {
         if (frontend::lex::lex_tok_is(self->lex, "box")
             || (frontend::lex::lex_tok_is(self->lex, "Box")
                 && frontend::sym::ct_tmpl_find("Box", -1) >= 0))
-            return self->ex->tok_is_type_name();
+            return self->ex->slices.static_type->tok_is_type_name();
         /* an alignment or atomic specifier may open a block-scope declaration */
         if (frontend::lex::lex_tok_is(self->lex, "_Alignas")) return 1;
         if (frontend::lex::lex_tok_is(self->lex, "_Atomic")) return 1;
@@ -2088,7 +2088,7 @@ impl StmtOps for Stmt {
         if (self->sup->expect("(") != 0) return -1;
         cnd = self->ex->parse_expr();
         if (cnd < 0) return -1;
-        if (!self->ex->const_ok(cnd))
+        if (!self->ex->slices.static_type->const_ok(cnd))
             return self->sup->fail("a static assertion needs a constant condition");
         (*runtime::arena::arena_node(self->arena, s)).a = cnd;
         if (self->sup->accept(",")) {
@@ -3175,7 +3175,7 @@ impl StmtOps for Stmt {
             {
                 int dim_line = frontend::lex::lex_tokline(self->lex);
                 int dim_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
-                if (self->ex->parse_array_dims(n) != 0) return -1;
+                if (self->ex->slices.static_type->parse_array_dims(n) != 0) return -1;
                 /* Phase 24 L24-10: `$` has no meaning in a dimension, with or
                    without a range initialiser (`int a[$] = 5;` included). Every
                    declarator's dimensions pass here, so the text can never slip
@@ -3250,7 +3250,7 @@ impl StmtOps for Stmt {
                        type; the sugar is the same type as the hand-written
                        pointer, so the same rule applies to both. */
                     if (!is_slice
-                        && self->ex->fnptr_sig_check(typebuf, e, runtime::text::pos_new(iline, icol)) != 0)
+                        && self->ex->slices.static_type->fnptr_sig_check(typebuf, e, runtime::text::pos_new(iline, icol)) != 0)
                         return -1;
                     /* PH-80: bind a bare literal to String / Str (and refuse an
                        implicit UTF-16 literal) before the optional type pass. */
@@ -3443,7 +3443,7 @@ impl StmtOps for Stmt {
             if (self->ex->opt_lvalue_check(e, runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num)) != 0)
                 return -1;
             /* Phase 31 O3 (L31-3/L31-4): `v[i] += 1` writes the value. */
-            if (self->ex->container_write_check(e) != 0) return -1;
+            if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
             if (self->string_raw_write_check(e) != 0) return -1;
             if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
                 && k2 != N_SLICE_INDEX
@@ -3495,7 +3495,7 @@ impl StmtOps for Stmt {
                receiver is accepted; the generic assignment path below would
                emit `x[...] = v` (or `get(...) = v`) and lose the write. */
             {
-            int csk = self->ex->container_subscript_kind(e);
+            int csk = self->ex->slices.static_type->container_subscript_kind(e);
             int cform = 0;
             /* D-028 §1.4: a custom subscript's write form is decided before
                the generic `=` path runs. Form 2 (no matching `set`, but the
@@ -3600,7 +3600,7 @@ impl StmtOps for Stmt {
                 return tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, e)).line, (*runtime::arena::arena_node(self->arena, e)).num),
                     "cannot write to an element of a const slice", self->mem->path);
             /* Phase 31 O3 (L31-3/L31-4): `v[i] = x` / `m[k] = x`. */
-            if (self->ex->container_write_check(e) != 0) return -1;
+            if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
             if (self->string_raw_write_check(e) != 0) return -1;
             if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
                 && k != N_SLICE_INDEX
@@ -3646,7 +3646,7 @@ impl StmtOps for Stmt {
                pointer target follows the same signature rule as the
                declaration initializer. */
             if (k == N_VAR && tt[0]
-                && self->ex->fnptr_sig_check(tt, rhs, runtime::text::pos_new(rline, rcol)) != 0)
+                && self->ex->slices.static_type->fnptr_sig_check(tt, rhs, runtime::text::pos_new(rline, rcol)) != 0)
                 return -1;
             /* PH-80: the same expected-type binding on a plain assignment. */
             if (tt[0] && self->ex->lit_coerce(tt, rhs) != 0) return -1;

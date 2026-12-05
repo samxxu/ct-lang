@@ -504,7 +504,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     if (e < 0)     {
         return (-1);
     }
-    if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, e)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_RAW)))     {
+    if ((((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, e)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_RAW)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a case label must be an integer constant");
     }
     if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "..."))))     {
@@ -515,7 +515,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     if (hi < 0)     {
         return (-1);
     }
-    if ((((!_self->ex->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex, hi)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_RAW)))     {
+    if ((((!_self->ex->slices.static_type->__frontend_parse_exprstatictype_vptr->const_ok(_self->ex->slices.static_type, hi)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_VAR)) && ((*ct_runtime_arena_arena_node(_self->arena, hi)).kind != N_RAW)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a case label must be an integer constant");
     }
     _self->case_hi = hi;

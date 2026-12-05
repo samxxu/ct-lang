@@ -465,6 +465,7 @@ struct frontend_parse_ct_ExprStaticType {
     int chk_line;
     int chk_col;
     int chk_arg;
+    const struct frontend_parse_ExprStaticType_vtbl *__frontend_parse_exprstatictype_vptr;
 };
 struct frontend_parse_ct_ExprTypeParse {
     struct frontend_parse_Expr * e;
@@ -584,7 +585,6 @@ struct frontend_parse_Expr {
     const struct frontend_parse_ExprClosure_vtbl *__frontend_parse_exprclosure_vptr;
     const struct frontend_parse_ExprInstantiate_vtbl *__frontend_parse_exprinstantiate_vptr;
     const struct frontend_parse_ExprTypeParse_vtbl *__frontend_parse_exprtypeparse_vptr;
-    const struct frontend_parse_ExprStaticType_vtbl *__frontend_parse_exprstatictype_vptr;
 };
 
 #endif
