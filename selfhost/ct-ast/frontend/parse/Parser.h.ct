@@ -2041,6 +2041,49 @@ static int enum_adt_ahead(struct Parser *self)
     }
 }
 
+/* R3-2: register a generic ADT template row before its member list is read,
+   so a payload may name the template itself (`List<T> next`). `early_out`
+   stays -1 when the declaration is not a template/ADT pair. */
+static int ped_early_tmpl(struct Parser *self, const char *name, const char *qname,
+                          int nt, char **tparam, char **bound, int is_pub,
+                          int tline, int ltline, int ltcol, int *early_out)
+{
+    struct StructTmpl *tps_e;
+    int tn_e, tbx_e, shadowable_e, early_ti;
+
+    *early_out = -1;
+    /* v1-PH-2 S6b: `Option` / `Result` may shadow the built-in generic struct
+       of the same name in this unit; every other visible template of that
+       name is still a hard conflict. */
+    tbx_e = frontend::sym::ct_tmpl_find(name, self->cur_unit);
+    tps_e = frontend::sym::ct_tmpls(&tn_e);
+    shadowable_e = tbx_e >= 0 && tbx_e < self->sym->builtin_tmpl_hi
+                   && (strcmp(name, "Option") == 0
+                       || strcmp(name, "Result") == 0);
+    if (tbx_e >= 0
+        && (!tps_e
+            || (tps_e[tbx_e].owner == self->cur_unit
+                && tbx_e >= self->sym->builtin_tmpl_hi)
+            || !shadowable_e))
+        return tool::diag::ct_sem_error(runtime::text::pos_new(ltline, ltcol),
+            tool::sh::ct_scratch_fmt(
+                "generic ADT '%s' conflicts with an existing generic type of the same name",
+                name),
+            semantics::mem_path(self->mem));
+    early_ti = frontend::sym::ct_tmpl_add(name, qname, nt, tparam, bound,
+                                          is_pub, self->cur_unit,
+                                          semantics::mem_path(self->mem), tline);
+    if (early_ti < 0) return self->sup->fail("out of memory");
+    tps_e = frontend::sym::ct_tmpls(&tn_e);
+    if (!tps_e) return self->sup->fail("out of memory");
+    tps_e[early_ti].is_adt = 1;
+    tps_e[early_ti].adt = -1;
+    tps_e[early_ti].is_pub = is_pub;
+    tps_e[early_ti].owner = self->cur_unit;
+    *early_out = early_ti;
+    return 0;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -3900,36 +3943,8 @@ impl ParseOps for Parser {
            ADT row itself follows the body (its variants are not known yet);
            `adt` is patched below. */
         if (templ && pre_adt && name[0]) {
-            struct StructTmpl *tps_e;
-            int tn_e, tbx_e, shadowable_e;
-            /* v1-PH-2 S6b: `Option` / `Result` may shadow the built-in generic
-               struct of the same name in this unit; every other visible
-               template of that name is still a hard conflict. */
-            tbx_e = frontend::sym::ct_tmpl_find(name, self->cur_unit);
-            tps_e = frontend::sym::ct_tmpls(&tn_e);
-            shadowable_e = tbx_e >= 0 && tbx_e < self->sym->builtin_tmpl_hi
-                           && (strcmp(name, "Option") == 0
-                               || strcmp(name, "Result") == 0);
-            if (tbx_e >= 0
-                && (!tps_e
-                    || (tps_e[tbx_e].owner == self->cur_unit
-                        && tbx_e >= self->sym->builtin_tmpl_hi)
-                    || !shadowable_e))
-                return tool::diag::ct_sem_error(runtime::text::pos_new(ltline, ltcol),
-                    tool::sh::ct_scratch_fmt(
-                        "generic ADT '%s' conflicts with an existing generic type of the same name",
-                        name),
-                    semantics::mem_path(self->mem));
-            early_ti = frontend::sym::ct_tmpl_add(name, qname, nt, tparam, bound,
-                                                  is_pub, self->cur_unit,
-                                                  semantics::mem_path(self->mem), tline);
-            if (early_ti < 0) return self->sup->fail("out of memory");
-            tps_e = frontend::sym::ct_tmpls(&tn_e);
-            if (!tps_e) return self->sup->fail("out of memory");
-            tps_e[early_ti].is_adt = 1;
-            tps_e[early_ti].adt = -1;
-            tps_e[early_ti].is_pub = is_pub;
-            tps_e[early_ti].owner = self->cur_unit;
+            if (ped_early_tmpl(self, name, qname, nt, tparam, bound, is_pub,
+                               tline, ltline, ltcol, &early_ti) != 0) return -1;
         }
         /* inside the member list the declared parameters are types, exactly as
            they are inside a generic struct body (D26-4) */
