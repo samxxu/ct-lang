@@ -140,6 +140,29 @@ def main():
     if chk_calls < 30:
         fails.append("only %d semantics::chk_* entry calls (expected >= 30)" % chk_calls)
 
+    # R3-4 second slice: the ownership planner is a semantics unit with an
+    # injected host (no `Emitter` type, no back-end import). The emitter writes
+    # through the `semantics::sb_*` / `own_decide` entries only.
+    planner = os.path.join(SEM, "OwnershipPlanner.h.ct")
+    pl_text = open(planner, encoding="utf-8").read() if os.path.isfile(planner) else ""
+    for name in ("namespace semantics", "pub struct OwnershipPlanner",
+                 "pub struct ct_OwnHost", "sb_assign(", "own_decide(",
+                 "own_move_index("):
+        if name not in pl_text:
+            fails.append("semantics/OwnershipPlanner.h.ct does not declare %s" % name)
+    if os.path.isfile(os.path.join(ROOT, "selfhost", "ct-ast", "backend", "emit",
+                                   "OwnershipPlanner.h.ct")):
+        fails.append("backend/emit/OwnershipPlanner.h.ct still exists")
+    if re.search(r"\bstruct\s+Emitter\b", pl_text):
+        fails.append("semantics/OwnershipPlanner.h.ct still names struct Emitter")
+    emit_calls = 0
+    for f in tree_files():
+        text = open(f, encoding="utf-8", errors="replace").read()
+        emit_calls += len(re.findall(r"\bsemantics::sb_[a-z_]+\(", text))
+    if emit_calls < 40:
+        fails.append("only %d semantics::sb_* calls from the emitter (expected >= 40)"
+                     % emit_calls)
+
     if fails:
         for f in fails:
             print("check_semantics_slice: FAIL: %s" % f, file=sys.stderr)
@@ -147,8 +170,8 @@ def main():
     print("check_semantics_slice: ok (semantics/%s; 0 direct mem->path reads; "
           "%d mem_path entry calls; 0 direct mem-><field> reads; "
           "%d mem_* entry calls; 0 direct ->chk_*; 0 direct chk position; "
-          "%d chk_* entry calls)" % (",".join(sem_units) or "-", used,
-          entry_calls, chk_calls))
+          "%d chk_* entry calls; %d planner entry calls)"
+          % (",".join(sem_units) or "-", used, entry_calls, chk_calls, emit_calls))
     return 0
 
 
