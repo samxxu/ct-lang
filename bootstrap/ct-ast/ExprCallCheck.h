@@ -267,7 +267,9 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable;
+extern const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_vtable;
+extern const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprRecvMut_vtable;
+extern const struct frontend_parse_ExprBinding_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprBinding_vtable;
 
 struct frontend_parse_ExprCallCheck {
     int unused;

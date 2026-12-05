@@ -507,6 +507,9 @@ struct frontend_parse_ct_ExprCallCheck {
     int narg_pos;
     int arg_base;
     int fnval_ok;
+    const struct frontend_parse_ExprCallCheck_vtbl *__frontend_parse_exprcallcheck_vptr;
+    const struct frontend_parse_ExprRecvMut_vtbl *__frontend_parse_exprrecvmut_vptr;
+    const struct frontend_parse_ExprBinding_vtbl *__frontend_parse_exprbinding_vptr;
 };
 struct frontend_parse_ct_ExprClosure {
     struct frontend_parse_Expr * e;
@@ -574,7 +577,6 @@ struct frontend_parse_Expr {
     int depth;
     struct frontend_parse_ct_ExprSlices slices;
     const struct frontend_parse_ExprOps_vtbl *__frontend_parse_exprops_vptr;
-    const struct frontend_parse_ExprBinding_vtbl *__frontend_parse_exprbinding_vptr;
     const struct frontend_parse_ExprTypes_vtbl *__frontend_parse_exprtypes_vptr;
     const struct frontend_parse_ExprTraitInst_vtbl *__frontend_parse_exprtraitinst_vptr;
     const struct frontend_parse_ExprSubscript_vtbl *__frontend_parse_exprsubscript_vptr;
@@ -582,8 +584,6 @@ struct frontend_parse_Expr {
     const struct frontend_parse_ExprTry_vtbl *__frontend_parse_exprtry_vptr;
     const struct frontend_parse_ExprNew_vtbl *__frontend_parse_exprnew_vptr;
     const struct frontend_parse_ExprAdt_vtbl *__frontend_parse_expradt_vptr;
-    const struct frontend_parse_ExprRecvMut_vtbl *__frontend_parse_exprrecvmut_vptr;
-    const struct frontend_parse_ExprCallCheck_vtbl *__frontend_parse_exprcallcheck_vptr;
     const struct frontend_parse_ExprClosure_vtbl *__frontend_parse_exprclosure_vptr;
 };
 

@@ -325,48 +325,4 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable;
-
-/* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:123 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, struct runtime_text_Pos srcpos, const char * method) {
-    struct frontend_parse_Expr *_self = self;
-    char msg[MAX_TEXT * 2];
-    const char * t;
-    int k;
-    int why;
-    int vi;
-    if ((!is_mut))     {
-        return 0;
-    }
-    why = 0;
-    k = ((recv >= 0) ? (*ct_runtime_arena_arena_node(_self->arena, recv)).kind : (-1));
-    if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM)))     {
-        why = 1;
-    }
-    t = (rtype ? rtype : "");
-    while ((((*t) == ' ') || ((*t) == '\t')))     {
-        t++;
-    }
-    if (((!why) && (strncmp(t, "const ", 6) == 0)))     {
-        why = 2;
-    }
-    if (((!why) && (k == N_VAR)))     {
-        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, recv)).text2);
-        if (((vi >= 0) && (strncmp(ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->type, "const ", 6) == 0)))         {
-            why = 2;
-        }
-    }
-    if ((!why))     {
-        return 0;
-    }
-    snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, _self->sup->mem->path) != 0)     {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many warnings");
-    }
-    return 0;
-}
-
-const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable = {
-    .recv_mut_check = ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check
-};
 

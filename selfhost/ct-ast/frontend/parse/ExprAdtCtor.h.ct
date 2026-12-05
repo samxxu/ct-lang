@@ -181,7 +181,7 @@ impl ExprAdt for Expr {
                 if (!self->arg_is_closure(cur)) {
                     int na;
                     if (self->lit_coerce(ft, cur) != 0) return -1;
-                    na = self->binding_convert(cur, ft, runtime::text::pos_new(aline, acol));
+                    na = self->slices.call_check->binding_convert(cur, ft, runtime::text::pos_new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
                         (*runtime::arena::arena_node(self->arena, na)).next = nx;

@@ -561,7 +561,10 @@ pub struct ct_ExprCallCheck {
        (`p = strcmp;`, `p = &strcmp;`): an unknown bare identifier is then
        emitted verbatim instead of being rejected. */
     int  fnval_ok;
-}
+} use ExprCallCheck, ExprRecvMut, ExprBinding;
+
+
+
 
 pub struct ct_ExprClosure {
     struct Expr *e;
@@ -709,4 +712,4 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps, ExprBinding, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprRecvMut, ExprCallCheck, ExprClosure;
+} use ExprOps, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprClosure;

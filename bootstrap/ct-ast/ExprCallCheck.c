@@ -101,6 +101,7 @@
 #define U_NOT 2
 #define U_BNOT 3
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
+#define MAX_TEXT 160
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -332,124 +333,181 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable;
+const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_vtable;
+const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprRecvMut_vtable;
+const struct frontend_parse_ExprBinding_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprBinding_vtable;
 
 int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr *, int, int, int, int, const char * *);
 struct frontend_parse_ct_ExprCallCheck * ct_frontend_parse_expr_call_check_host(void);
-static struct frontend_parse_ct_ExprCallCheck frontend_parse_g_expr_call_check;
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:210 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void *self, struct runtime_text_Pos srcpos, const char * callee, int got, int want) {
-    struct frontend_parse_Expr *_self = self;
+static __attribute__((unused)) struct frontend_parse_ct_ExprCallCheck frontend_parse_g_expr_call_check = { .__frontend_parse_exprcallcheck_vptr = &ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_vtable,
+        .__frontend_parse_exprrecvmut_vptr = &ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprRecvMut_vtable,
+        .__frontend_parse_exprbinding_vptr = &ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprBinding_vtable };
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:226 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_arity_check(void *self, struct runtime_text_Pos srcpos, const char * callee, int got, int want) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
     if (got == want)     {
         return 0;
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->arity_warn(_self->sup, srcpos, callee, ct_tool_sh_ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)     {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many warnings");
+    if (_self->e->sup->__frontend_parse_supportops_vptr->arity_warn(_self->e->sup, srcpos, callee, ct_tool_sh_ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)     {
+        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:219 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *self, struct runtime_text_Pos srcpos, const char * trait, const char * method, int got) {
-    struct frontend_parse_Expr *_self = self;
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:235 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_map_arity(void *self, struct runtime_text_Pos srcpos, const char * trait, const char * method, int got) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
     int ti;
     int mi;
     int want;
-    ti = ct_frontend_sym_sym_adt_find_trait(_self->sym, trait);
+    ti = ct_frontend_sym_sym_adt_find_trait(_self->e->sym, trait);
     if (ti < 0)     {
         return 0;
     }
-    for (mi = 0; mi < _self->sym->traits[ti].nm; mi++)     {
-        if (strcmp(_self->sym->traits[ti].m[mi].name, method) == 0)         {
+    for (mi = 0; mi < _self->e->sym->traits[ti].nm; mi++)     {
+        if (strcmp(_self->e->sym->traits[ti].m[mi].name, method) == 0)         {
             break;
         }
     }
-    if (mi >= _self->sym->traits[ti].nm)     {
+    if (mi >= _self->e->sym->traits[ti].nm)     {
         return 0;
     }
-    want = _self->sym->traits[ti].m[mi].nparams;
-    if ((_self->sym->traits[ti].m[mi].variadic && (got >= want)))     {
+    want = _self->e->sym->traits[ti].m[mi].nparams;
+    if ((_self->e->sym->traits[ti].m[mi].variadic && (got >= want)))     {
         return 0;
     }
-    return _self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, srcpos, method, got, want);
+    return _self->e->slices.call_check->__frontend_parse_exprcallcheck_vptr->arity_check(_self->e->slices.call_check, srcpos, method, got, want);
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:232 */
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:248 */
 
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:240 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(void *self, struct runtime_text_Pos srcpos, const char * callee, int args, int fi, int ti, int mi) {
-    struct frontend_parse_Expr *_self = self;
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:256 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_argtype_check(void *self, struct runtime_text_Pos srcpos, const char * callee, int args, int fi, int ti, int mi) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
     const char * msg = "";
     int r;
-    r = ct_frontend_parse_argtype_mismatch_text(_self, args, fi, ti, mi, (&msg));
+    r = ct_frontend_parse_argtype_mismatch_text(_self->e, args, fi, ti, mi, (&msg));
     if (r == 2)     {
-        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->e->sup->mem->path);
     }
     if (r == 1)     {
-        if (_self->sup->__frontend_parse_supportops_vptr->type_warn(_self->sup, srcpos, callee, msg) != 0)         {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many warnings");
+        if (_self->e->sup->__frontend_parse_supportops_vptr->type_warn(_self->e->sup, srcpos, callee, msg) != 0)         {
+            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:263 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static(void *self, struct runtime_text_Pos srcpos, const char * callee, int args, int ti, int mi) {
-    struct frontend_parse_Expr *_self = self;
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:279 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_argtype_check_static(void *self, struct runtime_text_Pos srcpos, const char * callee, int args, int ti, int mi) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
     const char * msg = "";
-    if ((!ct_frontend_parse_argtype_mismatch_text(_self, args, (-1), ti, mi, (&msg))))     {
+    if ((!ct_frontend_parse_argtype_mismatch_text(_self->e, args, (-1), ti, mi, (&msg))))     {
         return 0;
     }
-    return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(srcpos, ct_tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->e->sup->mem->path);
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:276 */
-static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call(void *self, const char * callee, int line) {
-    struct frontend_parse_Expr *_self = self;
-    (void)(_self);
-    if (((!_self->cur_func) || (!(*_self->cur_func)[0])))     {
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:292 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_record_call(void *self, const char * callee, int line) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
+    (void)(_self->e);
+    if (((!_self->e->cur_func) || (!(*_self->e->cur_func)[0])))     {
         return 0;
     }
-    if ((*_self->ncalls) >= (*_self->callcap))     {
+    if ((*_self->e->ncalls) >= (*_self->e->callcap))     {
         int cap;
         struct program_Call * grown;
-        if ((*_self->ncalls) >= CAP_LIMIT)         {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+        if ((*_self->e->ncalls) >= CAP_LIMIT)         {
+            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
         }
-        cap = (((*_self->callcap) > 0) ? (*_self->callcap) : MAX_CALLS);
-        while (((cap <= (*_self->ncalls)) && (cap < CAP_LIMIT)))         {
+        cap = (((*_self->e->callcap) > 0) ? (*_self->e->callcap) : MAX_CALLS);
+        while (((cap <= (*_self->e->ncalls)) && (cap < CAP_LIMIT)))         {
             cap *= 2;
         }
         if (cap > CAP_LIMIT)         {
             cap = CAP_LIMIT;
         }
-        grown = (struct program_Call *)(realloc((*_self->calls), ((size_t)(cap) * sizeof((*grown)))));
+        grown = (struct program_Call *)(realloc((*_self->e->calls), ((size_t)(cap) * sizeof((*grown)))));
         if ((!grown))         {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+            return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
         }
-        memset((grown + (*_self->callcap)), 0, ((size_t)((cap - (*_self->callcap))) * sizeof((*grown))));
-        (*_self->calls) = grown;
-        (*_self->callcap) = cap;
+        memset((grown + (*_self->e->callcap)), 0, ((size_t)((cap - (*_self->e->callcap))) * sizeof((*grown))));
+        (*_self->e->calls) = grown;
+        (*_self->e->callcap) = cap;
     }
-    (*_self->calls)[(*_self->ncalls)].caller = ct_runtime_text_ct_intern((*_self->cur_func));
-    if ((!(*_self->calls)[(*_self->ncalls)].caller))     {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+    (*_self->e->calls)[(*_self->e->ncalls)].caller = ct_runtime_text_ct_intern((*_self->e->cur_func));
+    if ((!(*_self->e->calls)[(*_self->e->ncalls)].caller))     {
+        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
     }
-    (*_self->calls)[(*_self->ncalls)].callee = ct_runtime_text_ct_intern(callee);
-    if ((!(*_self->calls)[(*_self->ncalls)].callee))     {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+    (*_self->e->calls)[(*_self->e->ncalls)].callee = ct_runtime_text_ct_intern(callee);
+    if ((!(*_self->e->calls)[(*_self->e->ncalls)].callee))     {
+        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
     }
-    (*_self->calls)[(*_self->ncalls)].line = line;
-    (*_self->ncalls)++;
+    (*_self->e->calls)[(*_self->e->ncalls)].line = line;
+    (*_self->e->ncalls)++;
     return 0;
 }
 
-const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable = {
-    .arity_check = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check,
-    .map_arity = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity,
-    .argtype_check = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check,
-    .argtype_check_static = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static,
-    .record_call = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call
+const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_vtable = {
+    .arity_check = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_arity_check,
+    .map_arity = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_map_arity,
+    .argtype_check = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_argtype_check,
+    .argtype_check_static = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_argtype_check_static,
+    .record_call = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprCallCheck_record_call
+};
+
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:325 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, struct runtime_text_Pos srcpos, const char * method) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
+    char msg[MAX_TEXT * 2];
+    const char * t;
+    int k;
+    int why;
+    int vi;
+    if ((!is_mut))     {
+        return 0;
+    }
+    why = 0;
+    k = ((recv >= 0) ? (*ct_runtime_arena_arena_node(_self->e->arena, recv)).kind : (-1));
+    if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM)))     {
+        why = 1;
+    }
+    t = (rtype ? rtype : "");
+    while ((((*t) == ' ') || ((*t) == '\t')))     {
+        t++;
+    }
+    if (((!why) && (strncmp(t, "const ", 6) == 0)))     {
+        why = 2;
+    }
+    if (((!why) && (k == N_VAR)))     {
+        vi = ct_frontend_sym_sym_scope_find_var(_self->e->sym, (*ct_runtime_arena_arena_node(_self->e->arena, recv)).text2);
+        if (((vi >= 0) && (strncmp(ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->type, "const ", 6) == 0)))         {
+            why = 2;
+        }
+    }
+    if ((!why))     {
+        return 0;
+    }
+    snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
+    if (ct_tool_diag_ct_recv_warn(srcpos, method, msg, _self->e->sup->mem->path) != 0)     {
+        return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "too many warnings");
+    }
+    return 0;
+}
+
+const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprRecvMut_vtable = {
+    .recv_mut_check = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprRecvMut_recv_mut_check
+};
+
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:354 */
+static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprBinding_binding_convert(void *self, int expr, const char * target, struct runtime_text_Pos srcpos) {
+    struct frontend_parse_ct_ExprCallCheck *_self = self;
+    return ct_frontend_parse_bind_conv_site(_self->e, expr, target, srcpos);
+}
+
+const struct frontend_parse_ExprBinding_vtbl ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprBinding_vtable = {
+    .binding_convert = ct_frontend_parse_ct_ExprCallCheck_frontend_parse_ExprBinding_binding_convert
 };
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:133 */
@@ -561,7 +619,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:313 */
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:216 */
 struct frontend_parse_ct_ExprCallCheck * ct_frontend_parse_expr_call_check_host(void) {
     return (&frontend_parse_g_expr_call_check);
 }

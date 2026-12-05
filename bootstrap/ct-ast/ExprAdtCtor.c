@@ -418,7 +418,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *se
                 if (_self->__frontend_parse_exprtypes_vptr->lit_coerce(_self, ft, cur) != 0)                 {
                     return (-1);
                 }
-                na = _self->__frontend_parse_exprbinding_vptr->binding_convert(_self, cur, ft, ct_runtime_text_pos_new(aline, acol));
+                na = _self->slices.call_check->__frontend_parse_exprbinding_vptr->binding_convert(_self->slices.call_check, cur, ft, ct_runtime_text_pos_new(aline, acol));
                 if (na < 0)                 {
                     return (-1);
                 }

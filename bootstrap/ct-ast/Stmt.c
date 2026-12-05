@@ -1063,7 +1063,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
         return (-1);
     }
     if ((((!is_err) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "void") != 0)))     {
-        e = _self->ex->__frontend_parse_exprbinding_vptr->binding_convert(_self->ex, e, _self->sym->ret_type, ct_runtime_text_pos_new(eline, ecol));
+        e = _self->ex->slices.call_check->__frontend_parse_exprbinding_vptr->binding_convert(_self->ex->slices.call_check, e, _self->sym->ret_type, ct_runtime_text_pos_new(eline, ecol));
         if (e < 0)         {
             return (-1);
         }
@@ -2139,7 +2139,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
                             return (-1);
                         }
                         if ((((!is_slice) && (!_self->static_decl)) && ((*ct_runtime_arena_arena_node(_self->arena, n)).text3[0] == 0)))                         {
-                            e = _self->ex->__frontend_parse_exprbinding_vptr->binding_convert(_self->ex, e, typebuf, ct_runtime_text_pos_new(iline, icol));
+                            e = _self->ex->slices.call_check->__frontend_parse_exprbinding_vptr->binding_convert(_self->ex->slices.call_check, e, typebuf, ct_runtime_text_pos_new(iline, icol));
                             if (e < 0)                             {
                                 return (-1);
                             }
@@ -2567,7 +2567,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                             return (-1);
                         }
                         if (tt[0])                         {
-                            rhs = _self->ex->__frontend_parse_exprbinding_vptr->binding_convert(_self->ex, rhs, tt, ct_runtime_text_pos_new(rline, rcol));
+                            rhs = _self->ex->slices.call_check->__frontend_parse_exprbinding_vptr->binding_convert(_self->ex->slices.call_check, rhs, tt, ct_runtime_text_pos_new(rline, rcol));
                             if (rhs < 0)                             {
                                 return (-1);
                             }
@@ -2904,7 +2904,7 @@ static __attribute__((unused)) int ct_parse_struct_agg_init(struct frontend_pars
             return (-1);
         }
         if ((!self->static_decl))         {
-            e = self->ex->__frontend_parse_exprbinding_vptr->binding_convert(self->ex, e, ft, ct_runtime_text_pos_new(eline, ecol));
+            e = self->ex->slices.call_check->__frontend_parse_exprbinding_vptr->binding_convert(self->ex->slices.call_check, e, ft, ct_runtime_text_pos_new(eline, ecol));
             if (e < 0)             {
                 return (-1);
             }

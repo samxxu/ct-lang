@@ -4227,7 +4227,7 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
                 }
             }
         }
-        if (self->map_arity(runtime::text::pos_new(id_line, id_col), ibase, sm,
+        if (self->slices.call_check->map_arity(runtime::text::pos_new(id_line, id_col), ibase, sm,
                             arg_count(self->arena, args)
                             + self->closure_arg_count(args)) != 0)
             return -1;
@@ -4342,7 +4342,7 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
                             vararg_warn(self, sm2);
                         }
                     }
-                    if (self->map_arity(runtime::text::pos_new(id_line, id_col), sibase, sm2,
+                    if (self->slices.call_check->map_arity(runtime::text::pos_new(id_line, id_col), sibase, sm2,
                                         arg_count(self->arena, args)
                                             + self->closure_arg_count(args)) != 0)
                         return -1;
@@ -4464,7 +4464,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, mn)).text3 = qv;
         if (!(*runtime::arena::arena_node(self->arena, mn)).text3) return self->sup->fail("out of memory");
-        if (self->map_arity(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
+        if (self->slices.call_check->map_arity(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                             mname, arg_count(self->arena, args)
                             + self->closure_arg_count(args)) != 0)
             return -1;
@@ -4491,7 +4491,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                         args = na;
                         (*runtime::arena::arena_node(self->arena, mn)).b = args;
                     }
-                    if (self->argtype_check_static(runtime::text::pos_new(id_line, id_col), mname, args,
+                    if (self->slices.call_check->argtype_check_static(runtime::text::pos_new(id_line, id_col), mname, args,
                                                    ti3, mi3) != 0)
                         return -1;
                 }
@@ -4518,7 +4518,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
         if (!(*runtime::arena::arena_node(self->arena, mn)).text2) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, mn)).text3 = qv;
         if (!(*runtime::arena::arena_node(self->arena, mn)).text3) return self->sup->fail("out of memory");
-        if (self->map_arity(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
+        if (self->slices.call_check->map_arity(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                             qc, arg_count(self->arena, args)
                             + self->closure_arg_count(args)) != 0)
             return -1;
@@ -4542,7 +4542,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                         args = na;
                         (*runtime::arena::arena_node(self->arena, mn)).b = args;
                     }
-                    if (self->argtype_check_static(runtime::text::pos_new(id_line, id_col), qc, args,
+                    if (self->slices.call_check->argtype_check_static(runtime::text::pos_new(id_line, id_col), qc, args,
                                                    ti3, mi3) != 0)
                         return -1;
                 }
@@ -4605,7 +4605,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                 if (mi3 < self->sym->traits[ti3].nm) {
                     if (!(self->sym->traits[ti3].m[mi3].variadic
                           && got >= self->sym->traits[ti3].m[mi3].nparams)
-                        && self->arity_check(runtime::text::pos_new(id_line, id_col), qc, got,
+                        && self->slices.call_check->arity_check(runtime::text::pos_new(id_line, id_col), qc, got,
                                              self->sym->traits[ti3].m[mi3].nparams) != 0)
                         return -1;
                     /* 25.1: the receiver stays apart, so the
@@ -4621,14 +4621,14 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                         rest = na;
                         (*runtime::arena::arena_node(self->arena, mn)).b = rest;
                     }
-                    if (self->argtype_check_static(runtime::text::pos_new(id_line, id_col), qc, rest,
+                    if (self->slices.call_check->argtype_check_static(runtime::text::pos_new(id_line, id_col), qc, rest,
                                                    ti3, mi3) != 0)
                         return -1;
                     /* SH-60 / D-60-1: `Trait::method(recv, ...)`
                        keeps the receiver as the first actual, so
                        the same literal / top-level-const rule
                        applies. */
-                    if (self->recv_mut_check(args, rtype,
+                    if (self->slices.call_check->recv_mut_check(args, rtype,
                                              self->sym->traits[ti3].m[mi3].is_mut,
                                              runtime::text::pos_new(id_line, id_col), qc) != 0)
                         return -1;
@@ -4962,7 +4962,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         }
     }
     /* the call graph keeps the name the source wrote */
-    if (fi >= 0 && self->record_call((*runtime::arena::arena_node(self->arena, n)).text2, id_line) != 0) return -1;
+    if (fi >= 0 && self->slices.call_check->record_call((*runtime::arena::arena_node(self->arena, n)).text2, id_line) != 0) return -1;
     /* Phase 21 S4: a closure actual must fill the callee's
        `(fn, env)` pair; an unresolved callee cannot be verified. */
     if (args > 0
@@ -4977,7 +4977,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         got = arg_count(self->arena, args) + self->closure_arg_count(args);
         want = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
         tail_ok = frontend::sym::sym_fn_at(self->sym, fi)->variadic && got > want;
-        if (!tail_ok && self->arity_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
+        if (!tail_ok && self->slices.call_check->arity_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                                           got, want) != 0)
             return -1;
     }
@@ -5045,7 +5045,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
        the boxing pass rewrites interface arguments (an interface
        formal is skipped here, boxing owns it). */
     if (fi >= 0
-        && self->argtype_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
+        && self->slices.call_check->argtype_check(runtime::text::pos_new(id_line, id_col), (*runtime::arena::arena_node(self->arena, n)).text2,
                                args, fi, -1, -1) != 0)
         return -1;
     /* Phase 78 S2a: a ref/out actual is a place, and an owning
@@ -6256,7 +6256,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             /* a static recipe must still agree on the count: the
                surplus is only legal when the recipe forwards it */
             if (mi < self->sym->traits[t].nm
-                && self->map_arity(runtime::text::pos_new(mline, mcol), (*runtime::arena::arena_node(self->arena, m)).text,
+                && self->slices.call_check->map_arity(runtime::text::pos_new(mline, mcol), (*runtime::arena::arena_node(self->arena, m)).text,
                                    fname, arg_count(self->arena, args)
                                          + self->closure_arg_count(args)) != 0)
                 return -1;
@@ -6316,7 +6316,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                     args = na;
                     (*runtime::arena::arena_node(self->arena, m)).b = args;
                 }
-                if (self->argtype_check(runtime::text::pos_new(mline, mcol), fname, args, -1, t, mi) != 0)
+                if (self->slices.call_check->argtype_check(runtime::text::pos_new(mline, mcol), fname, args, -1, t, mi) != 0)
                     return -1;
             }
             /* Phase 78 S2b: a trait method's ref/out actuals obey
@@ -6368,7 +6368,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
                 return -1;
             vararg_warn(self, fname);
         }
-    } else if (self->arity_check(runtime::text::pos_new(mline, mcol), fname, bgot,
+    } else if (self->slices.call_check->arity_check(runtime::text::pos_new(mline, mcol), fname, bgot,
                           self->sym->traits[bt].m[bmi].nparams) != 0) {
         return -1;
     }
@@ -6391,7 +6391,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
         args = na;
         (*runtime::arena::arena_node(self->arena, m)).b = args;
     }
-    if (self->argtype_check(runtime::text::pos_new(mline, mcol), fname, args, -1, bt, bmi) != 0)
+    if (self->slices.call_check->argtype_check(runtime::text::pos_new(mline, mcol), fname, args, -1, bt, bmi) != 0)
         return -1;
     /* Phase 78 S2b: the bound trait's annotations
        decide the actuals on a constrained call too. */
@@ -6499,7 +6499,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                                     return -1;
                                 vararg_warn(self, fname);
                             }
-                        } else if (self->arity_check(runtime::text::pos_new(mline, mcol), fname,
+                        } else if (self->slices.call_check->arity_check(runtime::text::pos_new(mline, mcol), fname,
                                                      got, want) != 0) {
                             return -1;
                         }
@@ -6885,7 +6885,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                its receiver cannot target a literal or
                a top-level const value. */
             if (mut_any > 0 && mut_plain == 0
-                && self->recv_mut_check(n, rt2, 1,
+                && self->slices.call_check->recv_mut_check(n, rt2, 1,
                                         runtime::text::pos_new(mline, mcol), fname) != 0)
                 return -1;
         }

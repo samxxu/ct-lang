@@ -119,30 +119,3 @@ pub struct ExprRecvMut {
 }
 
 
-impl ExprRecvMut for Expr {
-    int recv_mut_check(int recv, const char *rtype, int is_mut, struct Pos srcpos,
-                       const char *method)
-    {
-        char msg[MAX_TEXT * 2];
-        const char *t;
-        int k, why, vi;
-
-        if (!is_mut) return 0;
-        why = 0;
-        k = (recv >= 0) ? (*runtime::arena::arena_node(self->arena, recv)).kind : -1;
-        if (k == N_STR || k == N_NUM || k == N_FNUM) why = 1;
-        t = rtype ? rtype : "";
-        while (*t == ' ' || *t == '\t') t++;
-        if (!why && strncmp(t, "const ", 6) == 0) why = 2;
-        if (!why && k == N_VAR) {
-            vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, recv)).text2);
-            if (vi >= 0 && strncmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, "const ", 6) == 0) why = 2;
-        }
-        if (!why) return 0;
-        snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
-                 method, why == 1 ? "a literal" : "a top-level const value");
-        if (tool::diag::ct_recv_warn(srcpos, method, msg, self->sup->mem->path) != 0)
-            return self->sup->fail("too many warnings");
-        return 0;
-    }
-}

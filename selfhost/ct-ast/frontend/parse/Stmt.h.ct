@@ -330,7 +330,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, count)->type;
         if (self->ex->lit_coerce(ft, e) != 0) return -1;
         if (!self->static_decl) {
-            e = self->ex->binding_convert(e, ft, runtime::text::pos_new(eline, ecol));
+            e = self->ex->slices.call_check->binding_convert(e, ft, runtime::text::pos_new(eline, ecol));
             if (e < 0) return -1;
         }
         actual = self->ex->chk_type_text(e, &is_zero);
@@ -2254,7 +2254,7 @@ impl StmtOps for Stmt {
            value result. */
         if (!is_err && self->sym->ret_type[0]
             && strcmp(self->sym->ret_type, "void") != 0) {
-            e = self->ex->binding_convert(e, self->sym->ret_type, runtime::text::pos_new(eline, ecol));
+            e = self->ex->slices.call_check->binding_convert(e, self->sym->ret_type, runtime::text::pos_new(eline, ecol));
             if (e < 0) return -1;
         }
         /* P-7.2 (P-4.3): a direct `return` of a slice that views a local
@@ -3258,7 +3258,7 @@ impl StmtOps for Stmt {
                     /* LANG-26: a declaration initialiser is a binding site. */
                     if (!is_slice && !self->static_decl
                         && (*runtime::arena::arena_node(self->arena, n)).text3[0] == 0) {
-                        e = self->ex->binding_convert(e, typebuf, runtime::text::pos_new(iline, icol));
+                        e = self->ex->slices.call_check->binding_convert(e, typebuf, runtime::text::pos_new(iline, icol));
                         if (e < 0) return -1;
                     }
                     /* Phase 32 S3 (L32-1): the declared type against the
@@ -3652,7 +3652,7 @@ impl StmtOps for Stmt {
             if (tt[0] && self->ex->lit_coerce(tt, rhs) != 0) return -1;
             /* LANG-26: a plain assignment is a binding site. */
             if (tt[0]) {
-                rhs = self->ex->binding_convert(rhs, tt, runtime::text::pos_new(rline, rcol));
+                rhs = self->ex->slices.call_check->binding_convert(rhs, tt, runtime::text::pos_new(rline, rcol));
                 if (rhs < 0) return -1;
             }
             /* LANG-22: a `Str` global / static outlives the frame, so a

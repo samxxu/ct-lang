@@ -433,9 +433,3 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
     return expr;
 }
 
-impl ExprBinding for Expr {
-    int binding_convert(int expr, const char *target, struct Pos srcpos)
-    {
-        return bind_conv_site(self, expr, target, srcpos);
-    }
-}
