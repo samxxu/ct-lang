@@ -350,6 +350,11 @@ struct semantics_OwnDecision {
 };
 typedef char _ct_sassert1[
     (offsetof(struct semantics_OwnDecision, tag) == 0) ? 1 : -1] __attribute__((unused)); /* semantics_OwnDecision: the tag must come first */
+struct semantics_OwnPlaceKind {
+    int tag;
+};
+typedef char _ct_sassert2[
+    (offsetof(struct semantics_OwnPlaceKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* semantics_OwnPlaceKind: the tag must come first */
 struct Vec_semantics__sb__live__row ct_Vec_semantics__sb__live__row_from(struct semantics_sb_live_row * items, int n);
 int ct_Vec_semantics__sb__live__row_len(void *self);
 struct semantics_sb_live_row ct_Vec_semantics__sb__live__row_get(void *self, int i);
@@ -397,6 +402,7 @@ int ct_Vec_semantics__sb__local__row_release(void *self);
 struct semantics_OwnershipPlanner * ct_semantics_own_planner(void);
 int ct_semantics_own_decide(struct semantics_OwnershipPlanner *, int, int);
 int ct_semantics_own_move_index(struct semantics_OwnershipPlanner *);
+int ct_semantics_own_ret_place_decide(struct semantics_OwnPlaceKind, int, int);
 int ct_semantics_sb_begin(struct semantics_ct_OwnHost *, const char *, const char *);
 void ct_semantics_sb_clear(struct semantics_ct_OwnHost *);
 void ct_semantics_sb_reset(struct semantics_ct_OwnHost *);

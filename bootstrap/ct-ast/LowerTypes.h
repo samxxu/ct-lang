@@ -17,6 +17,7 @@
 #include "LModule.h"
 #include "LowerSession.h"
 #include "LModuleTypes.h"
+#include "OwnershipPlanner.h"
 
 #include "ct_runtime.h"
 

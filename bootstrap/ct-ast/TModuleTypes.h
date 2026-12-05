@@ -374,7 +374,7 @@ struct backend_tir_ct_texpr {
 struct backend_tir_TExprKind {
     int tag;
 };
-typedef char _ct_sassert2[
+typedef char _ct_sassert3[
     (offsetof(struct backend_tir_TExprKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* backend_tir_TExprKind: the tag must come first */
 struct backend_tir_ct_tstmt {
     int id;
@@ -396,7 +396,7 @@ struct backend_tir_ct_tstmt {
 struct backend_tir_TStmtKind {
     int tag;
 };
-typedef char _ct_sassert3[
+typedef char _ct_sassert4[
     (offsetof(struct backend_tir_TStmtKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* backend_tir_TStmtKind: the tag must come first */
 struct backend_tir_ct_tscope {
     int id;

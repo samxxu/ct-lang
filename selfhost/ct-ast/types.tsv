@@ -240,6 +240,7 @@ emit	EmitClosure	row
 emit	EmitMapScratch	row
 emit	EmitWriters	row
 semantics	OwnDecision	row
+semantics	OwnPlaceKind	row
 semantics	OwnershipPlanner	row
 semantics	StrRetain	row
 semantics	sb_block_row	row

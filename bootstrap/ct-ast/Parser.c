@@ -1051,8 +1051,8 @@ static int ct_frontend_parse_ct_ParseDecl_frontend_parse_ParseDeclOps_top_decl(v
                 }
                 else                 {
                     if (((ct_frontend_lex_lex_tok(_self->p->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->p->lex, "map")))                     {
-                        struct frontend_parse_MapBuild * _ct_tmp83 = ct_frontend_parse_mapbuild_get();
-                        n = _ct_tmp83->__frontend_parse_mapbuildops_vptr->parse(_ct_tmp83, _self->p->cur_unit);
+                        struct frontend_parse_MapBuild * _ct_tmp84 = ct_frontend_parse_mapbuild_get();
+                        n = _ct_tmp84->__frontend_parse_mapbuildops_vptr->parse(_ct_tmp84, _self->p->cur_unit);
                     }
                     else                     {
                         if (((ct_frontend_lex_lex_tok(_self->p->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->p->lex, "enum")))                         {

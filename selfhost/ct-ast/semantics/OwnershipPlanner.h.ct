@@ -308,6 +308,38 @@ pub enum OwnDecision {
 pub int own_decide(struct OwnershipPlanner *op, int node, int ctx);
 pub int own_move_index(struct OwnershipPlanner *op);
 
+/* R6-4a / D-047 §3.1: the single return-place decision table. The two
+   representations feed it through adapters that only classify: the AST
+   adapter `sb_ret_place_unsafe` and the LIR adapter `lw_ret_unsafe_place`.
+   Every "is this returned place unsafe?" branch lives in `own_ret_place_decide`
+   below; an adapter that returns a literal 0/1 has taken a decision back. */
+pub enum OwnPlaceKind {
+    OWN_PK_OTHER(),           /* not a tracked place: safe */
+    OWN_PK_CAST(),            /* decision = the cast operand */
+    OWN_PK_TERN(),            /* decision = either arm */
+    OWN_PK_COMMA(),           /* decision = the last operand */
+    OWN_PK_NAME_MOVE(),       /* a local that is the documented move: safe */
+    OWN_PK_NAME_UNTRACKED(),  /* not a tracked variable: safe */
+    OWN_PK_NAME_UNSAFE(),     /* parameter / static / global: unsafe */
+    OWN_PK_PLACE(),           /* member / arrow / deref / index: unsafe */
+}
+
+pub int own_ret_place_decide(struct OwnPlaceKind k, int a, int b)
+{
+    match (k) {
+        OwnPlaceKind.OWN_PK_CAST() => { return a; }
+        OwnPlaceKind.OWN_PK_TERN() => { return a || b; }
+        OwnPlaceKind.OWN_PK_COMMA() => { return a; }
+        OwnPlaceKind.OWN_PK_NAME_MOVE() => { return 0; }
+        OwnPlaceKind.OWN_PK_NAME_UNTRACKED() => { return 0; }
+        OwnPlaceKind.OWN_PK_NAME_UNSAFE() => { return 1; }
+        OwnPlaceKind.OWN_PK_PLACE() => { return 1; }
+        OwnPlaceKind.OWN_PK_OTHER() => { return 0; }
+    }
+    return 0;
+}
+
+
 /* kind mirrors (a #define does not cross a unit). */
 #define B_COMMA   19
 #define N_ADDR    27
@@ -1844,34 +1876,48 @@ pub int sb_struct_decl_check(struct ct_OwnHost *self, int n)
 static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n)
 {
     int k, vi;
-    if (n < 0) return 0;
+    if (n < 0)
+        return own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
     k = (*runtime::arena::arena_node(self->arena, n)).kind;
-    if (k == N_CAST) return sb_ret_place_unsafe(self, (*runtime::arena::arena_node(self->arena, n)).a);
+    if (k == N_CAST)
+        return own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_CAST(),
+            sb_ret_place_unsafe(self, (*runtime::arena::arena_node(self->arena, n)).a),
+            0);
     if (k == N_TERN)
-        return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b)
-            || sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).c);
+        return own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_TERN(),
+            sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b),
+            sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).c));
     if (k == N_BIN && (*runtime::arena::arena_node(self->arena, n)).aux == B_COMMA)
-        return sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b);
+        return own_ret_place_decide(
+            OwnPlaceKind.OWN_PK_COMMA(),
+            sb_rhs_place(self, (*runtime::arena::arena_node(self->arena, n)).b),
+            0);
     if (k == N_VAR) {
         /* The emitter keeps its own local / parameter table: a function
            parameter is not in `sym->find_var`, so the parameter mark travels
            with the row (`sb_local_row.param`). A local row is the documented move. */
         vi = sb_lfind(self, (*runtime::arena::arena_node(self->arena, n)).text2);
         if (vi >= 0) {
-            if (!sb_local_at(vi)->param && !sb_local_at(vi)->is_static) return 0;
-            return 1;
+            if (!sb_local_at(vi)->param && !sb_local_at(vi)->is_static)
+                return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
+            return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
         }
         vi = frontend::sym::sym_scope_find_var(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
-        if (vi < 0) return 0;   /* not a tracked variable: leave it alone */
-        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam
-            && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_param
-            && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_global
-            && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_static)
-            return 0;
-        return 1;
+        if (vi < 0)   /* not a tracked variable: leave it alone */
+            return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
+        if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam
+            || frontend::sym::sym_scope_var_at(self->sym, vi)->is_param
+            || frontend::sym::sym_scope_var_at(self->sym, vi)->is_global
+            || frontend::sym::sym_scope_var_at(self->sym, vi)->is_static)
+            return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
+        return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
     }
-    return k == N_MEMBER || k == N_ARROW || k == N_DEREF || k == N_INDEX
-        || k == N_SLICE_INDEX;
+    if (k == N_MEMBER || k == N_ARROW || k == N_DEREF || k == N_INDEX
+        || k == N_SLICE_INDEX)
+        return own_ret_place_decide(OwnPlaceKind.OWN_PK_PLACE(), 0, 0);
+    return own_ret_place_decide(OwnPlaceKind.OWN_PK_OTHER(), 0, 0);
 }
 pub int sb_struct_return_check(struct ct_OwnHost *self, int n)
 {
