@@ -14,7 +14,9 @@ that holds `.ct` units carries a `module.toml` with four sections:
 
 `--check --recursive` judges the declarations, not the prose:
 
-  1. every unit directory (including the root, for `main.ct`) has module.toml;
+  1. every unit directory has module.toml; the root `main.ct` is declared by
+     the `cli` module's `root = ["main.ct"]` line (the root carries no
+     module.toml, so the tree has exactly 14 declarations);
   2. the unit's `namespace` equals its directory (root main.ct excepted);
   3. the directory's `.ct` set equals `owns`;
   4. every `import` resolves to a declared unit and to a module in `deps`
@@ -389,8 +391,23 @@ def check_modules(root, recursive, baseline_path):
     dirs = sorted({u.dir for u in units})
     configs = discover_modules(root)
 
+    # W6d: the root entry (`main.ct`) is owned by the `cli` module's `root`
+    # list; it is the one unit allowed to live outside its module directory.
+    root_decl = None
+    for d, cfg in sorted(configs.items()):
+        if "root" in cfg:
+            if root_decl is not None:
+                errors.append("%s/module.toml: duplicate `root` declaration"
+                              % d)
+            root_decl = (d, cfg)
+    if root_decl is not None and "." not in dirs:
+        errors.append("%s/module.toml: `root` lists main.ct but the root has "
+                      "no unit" % root_decl[0])
+
     # 1. every unit directory has a declaration.
     for d in dirs:
+        if d == "." and root_decl is not None:
+            continue
         if d not in configs:
             errors.append("%s: no module.toml" % d)
     # The root holds only main.ct (module=cli); known directories that only
@@ -401,7 +418,10 @@ def check_modules(root, recursive, baseline_path):
     for u in units:
         per_dir.setdefault(u.dir, []).append(u)
     for d in dirs:
-        cfg = configs.get(d)
+        if d == "." and root_decl is not None:
+            cfg = root_decl[1]
+        else:
+            cfg = configs.get(d)
         if cfg is None:
             continue
         if "module" not in cfg:
@@ -409,7 +429,7 @@ def check_modules(root, recursive, baseline_path):
         elif cfg["module"] not in TARGETS:
             errors.append("%s/module.toml: module %r is not one of the 14"
                           % (d, cfg["module"]))
-        owns = cfg.get("owns", [])
+        owns = cfg.get("root", []) if d == "." else cfg.get("owns", [])
         files = sorted(os.path.basename(u.rel) for u in per_dir[d])
         if sorted(owns) != files:
             missing = sorted(set(files) - set(owns))
@@ -435,6 +455,8 @@ def check_modules(root, recursive, baseline_path):
     # 4. imports resolve and are declared in deps.
     ns_to_dir, by_dir_unit, resolve = make_resolver(units)
     dir_module = {d: c["module"] for d, c in configs.items() if "module" in c}
+    if root_decl is not None and "module" in root_decl[1]:
+        dir_module["."] = root_decl[1]["module"]
     for u in units:
         src = dir_module.get(u.dir)
         for imp in u.imports:
@@ -652,12 +674,12 @@ def check_opaque(root, leaves):
     return errors
 
 
-TYPES_TSV = os.path.join(CT_ROOT, "types.tsv")
+TYPES_TSV = os.path.join("selfhost", "types.tsv")
 TYPE_KINDS = ("value", "session", "host", "row")
 
 
 def load_types_tsv(root):
-    """Rows `module<TAB>type<TAB>kind` from selfhost/ct-ast/types.tsv."""
+    """Rows `module<TAB>type<TAB>kind` from selfhost/types.tsv."""
     path = os.path.join(root, TYPES_TSV)
     if not os.path.isfile(path):
         raise ConfigError("%s is missing (J-1 §2.3)" % TYPES_TSV)

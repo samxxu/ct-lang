@@ -56,7 +56,7 @@ section_r15() {
     # W2 R2-2 adds Pos/Span/LineIndex/SourceFile (+4 = 222) and R2-4 NodeRef
     # (+1 = 223). The plan's 108-node decomposition stays the W6/G1 target, so
     # --expect 108 is an E5-7 criterion, not a W2 one.
-    run "types.tsv present" test -s selfhost/ct-ast/types.tsv
+    run "types.tsv present" test -s selfhost/types.tsv
     run "types.tsv 284 rows, kinds + module.toml mutual inclusion" \
         python3 tools/module_check.py --types --expect 284
 
