@@ -6,6 +6,8 @@
 > 基线：`4e3232019`（W3 整改轮端点）。卡：[工作流](ref1-workstream.md)；
 > 路线：[§3 W4](selfhost-refactor-roadmap.md)；方案：[P3](../planning/selfhost-refactor-plan.md)；
 > 脚本规格：[J-1](ref1-j1-spec.md)；上一波：[W3 报告](ref1-w3-report.md)。
+> 后续：R4-1b（方法面）已由 [W4b 报告](ref1-w4b-report.md) 交付（DEV 起草，不签收）；
+> 本文件 §4/§7 的「未做」条目保留为上一轮口径。
 
 ## 0 结论（状态：部分交付，不签收）
 
