@@ -375,3 +375,37 @@ TMPDIR=/tmp CT_C_BOUNDARY=allow bash test/baremetal-qemu/run.sh ...
 ```
 
 这不是固件/QEMU machine 问题；`lm3s6965evb` 和 `qemu.elf` 都正常。
+
+## 12. QEMU 真实根因：固定 `timeout 10` 太短
+
+用户环境实测：
+
+```text
+直接 qemu                    -> boot ok / tick=3
+timeout 60 qemu              -> boot ok / tick=3
+run.sh（timeout 10）          -> qemu exited 1
+debug-10（timeout 10）        -> qemu exited 1
+debug-no-timeout             -> qemu_rc=0
+```
+
+同一份 `fw.elf`（sha256 相同）在 `timeout 60` 下通过，在 `timeout 10` 下失败；不是 ELF、QEMU 版本或 TMPDIR。
+
+原因：`run.sh` 固定 `timeout 10`；在这台机器上 QEMU 的启动/首次运行超过 10 秒，收到 SIGTERM 后退出（脚本看到 `qemu exited 1`，不是 124）。我本地机器启动更快，所以 10 秒能过，造成“我这边通过、你那边失败”的差异。
+
+修复建议（测试脚本改动，需确认）：
+
+```sh
+# 在 test/baremetal-qemu/run.sh
+qemu_timeout=${QEMU_TIMEOUT:-60}
+timeout "$qemu_timeout" "$qemu" ...
+```
+
+并把失败时的 `$work/qemu.err` 先打印/保留，再 `trap` 清理。
+
+临时绕过：
+
+```sh
+timeout 60 qemu-system-arm ... -kernel .temp/qemu-keep/fw.elf
+```
+
+自动化脚本在慢机器上应使用 60 秒或可配置值，不要固定 10 秒。
