@@ -1,0 +1,13 @@
+# REF-1 W3/P2 D4.2 exception whitelist (D-046).
+# The P2 diff may touch only these backend/emit paths.  `backend/lir` and any
+# other backend/emit path remain forbidden by D-040 D4.2/D4.4.
+# Run the check with `git diff -M` so the OwnershipPlanner move is one rename
+# (R079) rather than a backend/emit deletion; the old path is not an emit change.
+selfhost/ct-ast/backend/emit/EmitDecl.h.ct
+selfhost/ct-ast/backend/emit/EmitExpr.h.ct
+selfhost/ct-ast/backend/emit/EmitShell.h.ct
+selfhost/ct-ast/backend/emit/Emitter.h.ct
+selfhost/ct-ast/backend/emit/EmitterText.h.ct
+selfhost/ct-ast/backend/emit/EmitterTry.h.ct
+selfhost/ct-ast/backend/emit/OwnBind.h.ct
+selfhost/ct-ast/backend/emit/module.toml

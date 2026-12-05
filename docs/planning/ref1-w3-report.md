@@ -1,7 +1,7 @@
 # REF-1 W3（P2）收口报告：语义边界与巨型类型拆分
 
-> 中文 · 性质：**DEV 起草的 W3 收口证据；REVIEW 2026-12-05 已独立复核
-> （E5-4 通过，P2 交付不签，见 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md)）；VERIFY/EDITOR/REQ 未签**。
+> 中文 · 性质：**DEV 起草的 W3 收口证据；REVIEW 2026-12-05 已独立复核（E5-4 通过）；
+> 整改轮 B1/B2/B3 闭合后为「W3「P2 交付」（记录式，2026-12-05），D-046 与用户补签待**。
 > 红证由 VERIFY 认定、范围由 EDITOR 签、独立复核由 REVIEW 做；本文件不代替任何签字。
 > REF-1 归 `v1-PH-3` 第三阶段维护工作流；版本保持 **`1.3.1`**；本波
 > **不 bump、不 tag、不 push**。
@@ -11,11 +11,11 @@
 > 边界：[D-038](../decisions/D-038.md)（生成 C 逐字节只作 P0/P1 安全网，
 > 诊断逐字是硬判据）。
 
-## 0 结论（REVIEW 已复核；VERIFY/EDITOR/REQ 未签）
+## 0 结论（W3「P2 交付」记录式；D-046/用户补签待）
 
-W3（P2）的五个实现任务 R3-1…R3-5 在代码层面全部完成；R3-6 只交证据草稿，
-**没有** VERIFY/EDITOR/REQ 签字；REVIEW 2026-12-05 已独立复核（E5-4 通过，
-P2 交付不签，见 §11），因此本报告只写「W3 收口证据」，不写「P2 交付」「重构完成」：
+W3（P2）的五个实现任务 R3-1…R3-5 在代码层面全部完成。REVIEW 2026-12-05 当轮判
+E5-4 通过、P2 交付不签（B1/B2/B3，见 §11）；整改轮已闭合三项（§12），按 J-12 §3.1.3
+记录式签收「W3「P2 交付」（记录式，2026-12-05）」；**不写「W3 收口」「重构完成」**：
 
 - **R3-1 完成**：`Expr` 70 字段 / 103 方法 → **16 字段 / 18 方法**；
   9 个 `ct_Expr*` 表达式族宿主，单宿主字段最多 15、方法最多 22。
@@ -28,10 +28,13 @@ P2 交付不签，见 §11），因此本报告只写「W3 收口证据」，不
 - **R3-4 第二片完成**（本轮）：`Memory` 其余 12 字段 111 处直读 → **0**
   （24 个 `semantics::mem_*` 入口）；`chk_*` 10 名 / 71 处直调直读 → **0**
   （`semantics::TypeChk` 的 `ct_ChkHost` + `ct_ChkPos`）；`OwnershipPlanner`
-  迁入 `semantics/`，`struct Emitter` 依赖改为注入的 `ct_OwnHost`，
-  `semantics` 对 `backend::emit|lir` 的 import 仍为 **0**。
+  迁入 `semantics/`，`struct Emitter` 依赖改为注入的 `ct_OwnHost`（26 字段 =
+  12 个 live 指针 + 14 个回调，`module.toml rows=["ct_OwnHost"]`），
+  `semantics` 对 `backend::emit|lir` 的 import 仍为 **0**；8 个 `backend/emit`
+  文件的机械 call-site 由 [D-046](../decisions/D-046.md) 界定。
 - **R3-5 保持**：J-7 三件套 3/3（**342** 诊断逐字、`--types` 58、emit goldens 4/4）。
-- **R3-6**：REVIEW 已复核（E5-4 通过；P2 交付不签，见 §11）；VERIFY/EDITOR/REQ 与用户补签未齐。
+- **R3-6**：REVIEW 当轮判 E5-4 通过、P2 交付不签（§11）；整改轮闭合 B1/B2/B3，
+  W3「P2 交付」（记录式，2026-12-05）；D-046 的 ARCH/EDITOR 记录签收与用户补签待（§12）。
 
 ## 1 任务状态（路线 §3 W3）
 
@@ -42,7 +45,7 @@ P2 交付不签，见 §11），因此本报告只写「W3 收口证据」，不
 | R3-3 | `Stmt` 按语句类拆，≤20 字段、≤25 方法 | **完成**（6 宿主） | `R3-3`、`R3-3m` |
 | R3-4 | `semantics` 切片 + `Memory`/`chk_*`/`OwnershipPlanner` 入口化 | **完成**（两片） | §3、§4.2；`R3-4` |
 | R3-5 | J-7 三件套：342 诊断逐字、`--types`、生成 C | **保持基线**（3/3 绿） | §5；`sh test/ref1/j7_baseline.sh` |
-| R3-6 | P2 证据与签收 | **REVIEW 已复核；VERIFY/EDITOR/REQ 未签** | 本文件 §11；[REV 报告](../reviews/2026-12-05-ref1-w3-rev.md) |
+| R3-6 | P2 证据与签收 | **W3「P2 交付」（记录式）；D-046/用户补签待** | 本文件 §11/§12；[REV 报告](../reviews/2026-12-05-ref1-w3-rev.md) |
 
 ## 2 提交链（W3）
 
@@ -97,11 +100,12 @@ check_semantics_slice: FAIL: only 0 semantics::sb_* calls from the emitter (expe
 1
 ```
 
-> **已知证据缺口（未签项）**：本分支 rebase 后，31 个 `test(...) 红` 提交中
-> 28 个正文 `baseline:` 指向并行分支的旧 sha（`git merge-base --is-ancestor`
-> 不成立）；`b80afb50c`（`a56dd6ba2`）与 `40b640063`（`065cb4aaa`）是祖先但
-> 不是父提交；仅 `6e4404ac1` 的 baseline 是父提交。红/绿父子与红证复跑仍
-> 31/31 成立（实际对见 §2 与 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md) §5.2）。
+> **T-7 baseline（整改轮闭合）**：本分支 rebase 后，31 个 `test(...) 红` 提交中
+> 28 个正文 `baseline:` 指向并行分支的旧 sha（非 `HEAD` 祖先）、2 个是祖先但不是父提交
+> （`b80afb50c`、`40b640063`）、1 个是父提交（`6e4404ac1`）。红/绿父子 **31/31** 成立；
+> 按“message 历史不可改”不重写提交信息，逐条「旧 baseline → 实际父提交」映射见
+> [整改报告 §3](ref1-w3-remedy.md)（机器表 `ref1-w3-t7-baseline-map.tsv`），
+> J-12 接受该映射。
 
 ## 4 实现细节
 
@@ -141,12 +145,13 @@ check_semantics_slice: FAIL: only 0 semantics::sb_* calls from the emitter (expe
 
 - `backend/emit/OwnershipPlanner.h.ct` → `semantics/OwnershipPlanner.h.ct`
   （`namespace semantics`），决策状态与打印半部原样保留；
-- 新 `ct_OwnHost` 值对象：指针字段跟踪 emitter 的 live 标量
-  （`out`/`ntmp`/`cur_ret`/`ginst`/`cbody`/`gtparam`/`gtarg`/`gtntparam`），
-  函数指针注入 13 个打印/查询回调（`emit_expr`/`emit_indent`/`emit_hoists`/
+- 新 `ct_OwnHost` 值对象：**26 字段** = 12 个 live 指针
+  （`out`/`ntmp`/`cur_ret`/`ginst`/`cbody`/`gtparam`/`gtarg`/`gtntparam` 等）
+  + **14 个**打印/查询回调（`emit_expr`/`emit_indent`/`emit_hoists`/
   `emit_type_name_dims`/`hoist_rvalue`/`fail_from`/`node_mentions`/
   `export_name`/`prefix`/`text_place_p`/`view_ret`/`text_has_word`/
-  `life_needs_handle_guard`/`is_builtin_box`）；
+  `life_needs_handle_guard`/`is_builtin_box`）；`semantics/module.toml`
+  以 `rows = ["ct_OwnHost"]` 声明该纯数据记录，`module_check --limits` 按 row 免字段上限；
 - 新 `backend/emit/OwnBind.h.ct`：`own_host_init(&g_emit)` 装表 +
   `own_host()`；`ct_emit_bind` 先装表再 `sb_clear`；
 - emit 侧 108 处调用改走 `semantics::sb_*/adt_*/own_decide/own_move_index`；
@@ -177,6 +182,7 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 | `Expr` 字段/方法 | 16 / 18 | **16 / 18** | `module_check --limits` |
 | `Parser` 字段/方法 | 20 / 23 | **20 / 23** | 同上 |
 | `Stmt` 字段/方法 | 15 / 25 | **15 / 25** | 同上 |
+| `ct_OwnHost` 字段/回调 | 26 / 14 | **26 / 14** | `module_check --limits … --type ct_OwnHost`（row 免字段上限；14 个函数指针不是方法） |
 | W3 >400 函数 | 0 | **0** | `fn_size --all --max 400`（8 个余项全属 W5/W6） |
 | `types.tsv` 行数 | 244 | **249** | `module_check --types --expect 249` |
 | 编译器单元数 | 105 | **107** | `module_check --check --recursive --baseline` |
@@ -223,8 +229,10 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
   用户语料与 goldens 逐字节不变（J-7 3/3、seed 两轮）。
 - **领域棘轮重钉**：`backend/emit` 的 L2 计数下降、`semantics` 上升，
   `dogfood_metrics --check` 按「纯域转移」重钉；合计不变（§S11）。
-- **`ct_OwnHost` 是注入记录**（24 字段，函数指针表 + live 指针），不是 W3
-  的状态宿主；W3 的 ≤20/≤25 仍按 `Expr`/`Parser`/`Stmt` 等状态宿主计。
+- **`ct_OwnHost` 是注入记录**（**26 字段** = 12 个 live 指针 + **14 个**回调；
+  `module.toml rows=["ct_OwnHost"]`），不是 W3 的状态宿主；W3 的 ≤20/≤25 仍按
+  `Expr`/`Parser`/`Stmt` 等状态宿主计。旧报告 §4.2(c)/§8 的「24 字段 / 13 回调」
+  已按实测更正（§12.2）。
 - **342 vs 345**：诊断 manifest 条数差异早于本波，按 D-038 不静默重钉。
 - **R3-2 红证 baseline 字段**：见 §3 的「已知证据缺口」，需 VERIFY/REV 裁定。
 
@@ -239,14 +247,16 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 
 ### 9.2 未完成 / 不签项
 
-1. **R3-6 签收**：REVIEW 已独立复核（2026-12-05，E5-4 通过、P2 交付不签，见 §11）；
-   VERIFY 复跑红证/J-7、EDITOR 签范围仍待签；本报告不写「P2 交付」。
-2. **342 vs 345**：REQ/REV 裁定（D-038 不静默重钉）。
-3. **R3-2 红证 baseline 字段**：本分支 rebase 后的已知缺口，见 §3；
-   建议 VERIFY 用实际 parent 复算或在签收记录里注明。
+1. **R3-6 签收**：整改轮已闭合 B1/B2/B3（§12），W3「P2 交付」（记录式，2026-12-05）；
+   D-046 的 ARCH/EDITOR 记录签收与用户补签未齐，**不写「W3 收口」**。
+2. **342 vs 345**：维持 342 裁定；345/343 是文档陈旧文字，由 REQ 纯文档修正，不重钉 manifest。
+3. **R3-2 红证 baseline 字段**：已闭合（[整改报告 §3](ref1-w3-remedy.md)）：31 个红提交按实际父提交逐条映射，
+   红/绿父子 31/31，message 历史不改写；J-12 接受该映射。
 4. **W5/W6 的 8 个 >400 函数**：不属 W3，留给 R5/R6。
 5. **LIR 共享 `OwnershipAnalyzer`**：P2 只把 planner 迁入 `semantics`；
    LIR 的 `lw_sb_*` 仍是一份独立实现，删除/共享决策归 W5（方案 §P4）。
+6. **D-046 自然人签字**：ARCH/EDITOR 为记录式，USER 未签；补签前不得写
+   「D-046 已由自然人签收」或「D-040 已改判」。
 
 ## 10 sha 索引
 
@@ -262,12 +272,15 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 | 门禁夹具重钉（lower_layout / dogfood） | `198eeb194` |
 | 门禁夹具重钉（p88helpers） | `8062e28c8` |
 | 门禁夹具重钉（b4_layout） | `b83dc680c` |
+| R3-6 B2 代码提交（rows/module_check） | `6cadb74f4` |
 
 ## 11 REVIEW 复核（2026-12-05）
 
 > 席位：REV（J-7 诊断逐字/golden）兼 REVIEW（W3 独立复核）；单会话 `self-review`，
 > 用户补签待。复核树 HEAD `3e0ae885c`；只写报告/治理，不改源码/版本/seed/tag。
 > 完整命令与证据见 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md)。
+>
+> **本节保留当轮（B1/B2/B3 未闭合时）的原始复核结论；整改轮复核见 §12。**
 
 - **E5-4 通过**：`Expr` 16/18、`Stmt` 15/25、`Parser` 20/23；W3 >400 = 0；
   `semantics` 对 `backend::emit|lir` import = 0；J-7 3/3（342 诊断逐字、`--types` 58、
@@ -278,3 +291,10 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 - **342 裁定**：manifest 自 `v1.3.1` 起 342 行未变，342 为准；345/343 是陈旧文字。
 - **报告更正**：§2/§3/§10 的 R3-4 第二片 sha 已按本分支实际红/绿对改写；
   §3 的「已知证据缺口」从 R3-2 十处扩大到 31 个红提交中的 30 处（28 非祖先 + 2 祖先非父）。
+
+## 12 整改轮（2026-12-05，记录式）
+
+- B1/B2/B3 的闭合、8 文件白名单、`ct_OwnHost` 26/14 与 31 行 T-7 映射、门禁复跑与
+  记录式签收：见 [W3 整改轮报告](ref1-w3-remedy.md)。
+- 整改轮代码提交 `6cadb74f4`；文档提交见本轮 HEAD。版本保持 `1.3.1`；不 bump、不 tag、不 push。
+- 结论：**W3「P2 交付」（记录式，2026-12-05；D-046/用户补签待）**；不写「W3 收口」「重构完成」。
