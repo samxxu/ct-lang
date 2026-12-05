@@ -5873,7 +5873,7 @@ static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
     (*runtime::arena::arena_node(self->arena, m)).a = n;
     (*runtime::arena::arena_node(self->arena, m)).b = idx;
     if (!wop
-        && self->iface_index_method(trname, "get", 1, idx, runtime::text::pos_new(bl, bc), 0, m) != 0)
+        && self->slices.subscript->iface_index_method(trname, "get", 1, idx, runtime::text::pos_new(bl, bc), 0, m) != 0)
         return -1;
     /* A call receiver is an rvalue: the emitter names it in a
        temporary before taking its address, which is why the
@@ -5926,7 +5926,7 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
                       || frontend::lex::lex_tok_is(self->lex, ">>=")
                       || frontend::lex::lex_tok_is(self->lex, "++")
                       || frontend::lex::lex_tok_is(self->lex, "--"));
-        m = self->const_key_fold(bty, n, idx, runtime::text::pos_new(bl, bc), wop);
+        m = self->slices.subscript->const_key_fold(bty, n, idx, runtime::text::pos_new(bl, bc), wop);
         if (m < 0) return -1;
         if (m > 0) {
             return m;
@@ -5950,7 +5950,7 @@ static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
        it instead of rejecting a legal `x[k] = v`. */
     {
         int def = (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "="));
-        gm = self->custom_index_method(bty, "get", 1, runtime::text::pos_new(bl, bc), 0,
+        gm = self->slices.subscript->custom_index_method(bty, "get", 1, runtime::text::pos_new(bl, bc), 0,
                                        idx, m, def);
         if (gm < 0 && gm != -2) return -1;
     }

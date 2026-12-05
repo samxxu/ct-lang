@@ -615,7 +615,8 @@ pub struct ct_ExprSubscript {
        `foreach`, so a mutation call on it inside the body is refused. */
     int  niter;
     const char *iter[8];   /* S1a-0 C2p-5: pool texts */
-}
+} use ExprSubscript;
+
 
 pub struct ct_ExprOptional {
     struct Expr *e;
@@ -713,4 +714,4 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt;
+} use ExprOps, ExprTypes, ExprTraitInst, ExprOptional, ExprTry, ExprNew, ExprAdt;

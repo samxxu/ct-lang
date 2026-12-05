@@ -175,7 +175,7 @@ impl ExprOptional for Expr {
         if (strchr(ty, '*') != 0) return 0;
         if (strncmp(ty, "struct ", 7) != 0 && strncmp(ty, "union ", 6) != 0)
             return 0;
-        label = self->custom_index_label_text(ty);
+        label = self->slices.subscript->custom_index_label_text(ty);
         if (!label) return self->sup->fail("out of memory");
         if (subscript)
             return tool::diag::ct_sem_error(srcpos, tool::sh::ct_scratch_fmt(

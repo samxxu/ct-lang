@@ -404,7 +404,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void
     if (((strncmp(ty, "struct ", 7) != 0) && (strncmp(ty, "union ", 6) != 0)))     {
         return 0;
     }
-    label = _self->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self, ty);
+    label = _self->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self->slices.subscript, ty);
     if ((!label))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }

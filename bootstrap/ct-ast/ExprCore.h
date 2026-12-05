@@ -531,6 +531,7 @@ struct frontend_parse_ct_ExprSubscript {
     int view_bad[64];
     int niter;
     const char * iter[8];
+    const struct frontend_parse_ExprSubscript_vtbl *__frontend_parse_exprsubscript_vptr;
 };
 struct frontend_parse_ct_ExprOptional {
     struct frontend_parse_Expr * e;
@@ -580,7 +581,6 @@ struct frontend_parse_Expr {
     const struct frontend_parse_ExprOps_vtbl *__frontend_parse_exprops_vptr;
     const struct frontend_parse_ExprTypes_vtbl *__frontend_parse_exprtypes_vptr;
     const struct frontend_parse_ExprTraitInst_vtbl *__frontend_parse_exprtraitinst_vptr;
-    const struct frontend_parse_ExprSubscript_vtbl *__frontend_parse_exprsubscript_vptr;
     const struct frontend_parse_ExprOptional_vtbl *__frontend_parse_exproptional_vptr;
     const struct frontend_parse_ExprTry_vtbl *__frontend_parse_exprtry_vptr;
     const struct frontend_parse_ExprNew_vtbl *__frontend_parse_exprnew_vptr;

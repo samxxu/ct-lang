@@ -2429,13 +2429,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(cl, cc), "a custom subscript write needs a statement and an lvalue receiver", _self->sup->mem->path);
                     }
                     if (csk == 4)                     {
-                        if (_self->ex->__frontend_parse_exprsubscript_vptr->iface_index_method(_self->ex, (*ct_runtime_arena_arena_node(_self->arena, e)).text, "set", 2, (*ct_runtime_arena_arena_node(_self->arena, e)).b, ct_runtime_text_pos_new(cl, cc), 1, e) != 0)                         {
+                        if (_self->ex->slices.subscript->__frontend_parse_exprsubscript_vptr->iface_index_method(_self->ex->slices.subscript, (*ct_runtime_arena_arena_node(_self->arena, e)).text, "set", 2, (*ct_runtime_arena_arena_node(_self->arena, e)).b, ct_runtime_text_pos_new(cl, cc), 1, e) != 0)                         {
                             return (-1);
                         }
                         cform = 1;
                     }
                     else                     {
-                        cform = _self->ex->__frontend_parse_exprsubscript_vptr->custom_index_write_form(_self->ex, e, ct_runtime_text_pos_new(cl, cc));
+                        cform = _self->ex->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_write_form(_self->ex->slices.subscript, e, ct_runtime_text_pos_new(cl, cc));
                         if (cform < 0)                         {
                             return (-1);
                         }

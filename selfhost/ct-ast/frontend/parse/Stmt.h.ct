@@ -3530,13 +3530,13 @@ impl StmtOps for Stmt {
                        indexed `set` only. The trait declares it or the write
                        is a compile-time error (D034-8); there is no borrow-
                        write form, so no `get` fallback and no form 2. */
-                    if (self->ex->iface_index_method(
+                    if (self->ex->slices.subscript->iface_index_method(
                             (*runtime::arena::arena_node(self->arena, e)).text, "set", 2,
                             (*runtime::arena::arena_node(self->arena, e)).b, runtime::text::pos_new(cl, cc), 1, e) != 0)
                         return -1;
                     cform = 1;
                 } else {
-                    cform = self->ex->custom_index_write_form(e, runtime::text::pos_new(cl, cc));
+                    cform = self->ex->slices.subscript->custom_index_write_form(e, runtime::text::pos_new(cl, cc));
                     if (cform < 0) return -1;
                 }
                 if (cform == 2) {

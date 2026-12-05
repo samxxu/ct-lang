@@ -447,7 +447,6 @@ static int frontend_parse_g_nvararg_warned;
 static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_exprops_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprOps_vtable,
         .__frontend_parse_exprtypes_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTypes_vtable,
         .__frontend_parse_exprtraitinst_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable,
-        .__frontend_parse_exprsubscript_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprSubscript_vtable,
         .__frontend_parse_exproptional_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprOptional_vtable,
         .__frontend_parse_exprtry_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable,
         .__frontend_parse_exprnew_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprNew_vtable,
@@ -6233,7 +6232,7 @@ static __attribute__((unused)) int ct_pf_subscript_iface(struct frontend_parse_E
     }
     (*ct_runtime_arena_arena_node(self->arena, m)).a = n;
     (*ct_runtime_arena_arena_node(self->arena, m)).b = idx;
-    if (((!wop) && (self->__frontend_parse_exprsubscript_vptr->iface_index_method(self, trname, "get", 1, idx, ct_runtime_text_pos_new(bl, bc), 0, m) != 0)))     {
+    if (((!wop) && (self->slices.subscript->__frontend_parse_exprsubscript_vptr->iface_index_method(self->slices.subscript, trname, "get", 1, idx, ct_runtime_text_pos_new(bl, bc), 0, m) != 0)))     {
         return (-1);
     }
     {
@@ -6272,7 +6271,7 @@ static __attribute__((unused)) int ct_pf_subscript_struct(struct frontend_parse_
     }
     {
         int wop = ((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ((((((((((((ct_frontend_lex_lex_tok_is(self->lex, "=") || ct_frontend_lex_lex_tok_is(self->lex, "+=")) || ct_frontend_lex_lex_tok_is(self->lex, "-=")) || ct_frontend_lex_lex_tok_is(self->lex, "*=")) || ct_frontend_lex_lex_tok_is(self->lex, "/=")) || ct_frontend_lex_lex_tok_is(self->lex, "%=")) || ct_frontend_lex_lex_tok_is(self->lex, "&=")) || ct_frontend_lex_lex_tok_is(self->lex, "|=")) || ct_frontend_lex_lex_tok_is(self->lex, "^=")) || ct_frontend_lex_lex_tok_is(self->lex, "<<=")) || ct_frontend_lex_lex_tok_is(self->lex, ">>=")) || ct_frontend_lex_lex_tok_is(self->lex, "++")) || ct_frontend_lex_lex_tok_is(self->lex, "--")));
-        m = self->__frontend_parse_exprsubscript_vptr->const_key_fold(self, bty, n, idx, ct_runtime_text_pos_new(bl, bc), wop);
+        m = self->slices.subscript->__frontend_parse_exprsubscript_vptr->const_key_fold(self->slices.subscript, bty, n, idx, ct_runtime_text_pos_new(bl, bc), wop);
         if (m < 0)         {
             return (-1);
         }
@@ -6299,7 +6298,7 @@ static __attribute__((unused)) int ct_pf_subscript_struct(struct frontend_parse_
     (*ct_runtime_arena_arena_node(self->arena, m)).b = idx;
     {
         int def = ((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "="));
-        gm = self->__frontend_parse_exprsubscript_vptr->custom_index_method(self, bty, "get", 1, ct_runtime_text_pos_new(bl, bc), 0, idx, m, def);
+        gm = self->slices.subscript->__frontend_parse_exprsubscript_vptr->custom_index_method(self->slices.subscript, bty, "get", 1, ct_runtime_text_pos_new(bl, bc), 0, idx, m, def);
         if (((gm < 0) && (gm != (-2))))         {
             return (-1);
         }
