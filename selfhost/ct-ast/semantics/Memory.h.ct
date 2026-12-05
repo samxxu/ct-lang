@@ -77,7 +77,7 @@ pub struct Memory {
        itself, must follow the declaration). */
     int  own_var[4096];
     /* F01 / SEC-01: one `nowner` snapshot per scope, indexed by
-       `sym->nscope - 1`. It grows with the scope stack (`own_reserve`) instead
+       `frontend::sym::sym_scope_of(sym)->nscope - 1`. It grows with the scope stack (`own_reserve`) instead
        of overflowing a fixed 256-slot array at ~150 nested blocks. */
     int *own_base;
     int  own_cap;
@@ -179,12 +179,12 @@ impl MemoryOps for Memory {
                A nested shadow is a different row in a different scope and is
                left alone. */
             if (vi >= 0) {
-                int sbase = self->sym->nscope > 0
-                            ? frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1) : 0;
+                int sbase = frontend::sym::sym_scope_of(self->sym)->nscope > 0
+                            ? frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1) : 0;
                 /* Any earlier same-scope row with this name is a C
                    redeclaration; when the new one is `own` the pair is exactly
                    L49-2 (a zero-initialised first binding counts too). */
-                for (i = self->sym->nvar - 1; i >= sbase; i--) {
+                for (i = frontend::sym::sym_scope_of(self->sym)->nvar - 1; i >= sbase; i--) {
                     if (i == vi || strcmp(frontend::sym::sym_scope_var_at(self->sym, i)->name, name) != 0) continue;
                     msg = runtime::text::ct_internf(
                         "duplicate 'own' binding for '%s'", name);
@@ -227,11 +227,11 @@ impl MemoryOps for Memory {
         const char *rt;
         size_t bl;
 
-        if (si < 0 || si >= self->sym->nstructs) return 0;
+        if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) return 0;
         if (e < 0 || (*runtime::arena::arena_node(self->arena, e)).kind != N_CALL) return 0;
         fi = frontend::sym::sym_fn_find(self->sym, (*runtime::arena::arena_node(self->arena, e)).text2);
         if (fi < 0)
-            for (i = 0; i < self->sym->nfunc; i++)
+            for (i = 0; i < frontend::sym::sym_fns_of(self->sym)->nfunc; i++)
                 if (strcmp(frontend::sym::sym_fn_at(self->sym, i)->name, (*runtime::arena::arena_node(self->arena, e)).text2) == 0) {
                     fi = i;
                     break;
@@ -376,7 +376,7 @@ impl MemoryOps for Memory {
                 frontend::sym::sym_scope_var_at(self->sym, vi)->own_line = (*runtime::arena::arena_node(self->arena, n)).line;
             }
         }
-        for (i = 0; i < self->sym->nvar; i++) {
+        for (i = 0; i < frontend::sym::sym_scope_of(self->sym)->nvar; i++) {
             if (i == vi) continue;
             /* a borrow keeps its handback (SH-35) */
             if (frontend::sym::sym_scope_var_at(self->sym, i)->borrowed) continue;
@@ -422,7 +422,7 @@ impl MemoryOps for Memory {
                 _ => { }
             }
         }
-        for (i = 0; i < self->sym->nvar; i++) {
+        for (i = 0; i < frontend::sym::sym_scope_of(self->sym)->nvar; i++) {
             /* a borrow keeps its handback: its escape rules live in
                check_borrow_store, and the exit must still hand the object back
                (SH-35) */
@@ -449,7 +449,7 @@ impl MemoryOps for Memory {
     {
         int i;
         (void)self;
-        for (i = 0; i < self->sym->nvar; i++) {
+        for (i = 0; i < frontend::sym::sym_scope_of(self->sym)->nvar; i++) {
             int pos = 0;
             if (frontend::sym::sym_scope_var_at(self->sym, i)->autodrop) {
                 /* Only a real transfer cancels the exit call: `return b->n;`

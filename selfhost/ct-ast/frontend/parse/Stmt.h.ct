@@ -459,7 +459,7 @@ static int return_reads_autodrop(struct Stmt *self, int e)
 {
     int i;
 
-    for (i = 0; i < self->sym->nvar; i++) {
+    for (i = 0; i < frontend::sym::sym_scope_of(self->sym)->nvar; i++) {
         if (!frontend::sym::sym_scope_var_at(self->sym, i)->autodrop) continue;
         if (!self->mem->expr_mentions(e, frontend::sym::sym_scope_var_at(self->sym, i)->name)) continue;
         if (self->mem->expr_returns(e, frontend::sym::sym_scope_var_at(self->sym, i)->name)) continue;
@@ -768,7 +768,7 @@ static int borrow_escape(struct Stmt *self, int ret, int line)
     int i;
 
     if (ret < 0) return 0;
-    for (i = 0; i < self->sym->nvar; i++) {
+    for (i = 0; i < frontend::sym::sym_scope_of(self->sym)->nvar; i++) {
         if (!frontend::sym::sym_scope_var_at(self->sym, i)->borrowed) continue;
         if (!self->mem->expr_returns(ret, frontend::sym::sym_scope_var_at(self->sym, i)->name)) continue;
         if (tool::diag::ct_borrow_warn(line, frontend::sym::sym_scope_var_at(self->sym, i)->name, semantics::mem_path(self->mem)) != 0)
@@ -1806,7 +1806,7 @@ impl StmtOps for Stmt {
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
         self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
-        base = semantics::mem_own_base(self->mem, self->sym->nscope - 1);
+        base = semantics::mem_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope - 1);
         blk = self->sup->new_node(N_BLOCK);
         if (blk < 0) {
             self->sup->pop_scope();
@@ -1946,7 +1946,7 @@ impl StmtOps for Stmt {
         }
         /* a scope that closes with a still-owned heap object leaks it (L2
            reports it at the same point, keeping the warning order) */
-        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1), self->sym->nvar) != 0) {
+        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1), frontend::sym::sym_scope_of(self->sym)->nvar) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -2206,7 +2206,7 @@ impl StmtOps for Stmt {
             if (frontend::lex::lex_src(self->lex)[rp] != ' ' && frontend::lex::lex_src(self->lex)[rp] != '\t' && frontend::lex::lex_src(self->lex)[rp] != '\r') at_start = 0;
         /* a return nested in a block (or written mid-line) may be skipped
            at run time, so it only warns about what it leaves behind */
-        cond = !at_start || self->sym->nscope > semantics::mem_leak_frame(self->mem);
+        cond = !at_start || frontend::sym::sym_scope_of(self->sym)->nscope > semantics::mem_leak_frame(self->mem);
         s = self->sup->new_node(N_RET);
         if (s < 0) return -1;
         self->sup->lex_next();
@@ -2219,8 +2219,8 @@ impl StmtOps for Stmt {
         }
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             self->sup->lex_next();
-            if (is_err && self->sym->ret_type[0]
-                && strcmp(self->sym->ret_type, "void") != 0)
+            if (is_err && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+                && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") != 0)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                     "an error return needs a value", semantics::mem_path(self->mem));
             /* Phase 32 S5 (L32-4): a value-returning function may not
@@ -2229,12 +2229,12 @@ impl StmtOps for Stmt {
             if (((self->ex->types_mode && *self->ex->types_mode)
                  || tool::diag::ct_type_class_return())
                 && self->ex->slices.closure->ncl_stack == 0
-                && self->sym->ret_type[0]
-                && strcmp(self->sym->ret_type, "void") != 0) {
+                && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+                && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") != 0) {
                 if (tool::diag::ct_type_class_warn(runtime::text::pos_new(rline, rcol), "",
                         tool::sh::ct_scratch_fmt(
                             "return: missing a value (function returns '%s')",
-                            self->sym->ret_type),
+                            frontend::sym::sym_ctx_of(self->sym)->ret_type),
                         semantics::mem_path(self->sup->mem)) != 0)
                     return -1;
             }
@@ -2253,8 +2253,8 @@ impl StmtOps for Stmt {
             if (!(*runtime::arena::arena_node(self->arena, s)).text2) return self->sup->fail("out of memory");
             return s;
         }
-        if (is_err && self->sym->ret_type[0]
-            && strcmp(self->sym->ret_type, "void") == 0)
+        if (is_err && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+            && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") == 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(rline, rcol),
                 "a void function cannot return a value", semantics::mem_path(self->mem));
         self->ex->slices.closure->into_ok = 1;
@@ -2264,12 +2264,12 @@ impl StmtOps for Stmt {
         self->ex->slices.closure->into_ok = 0;
         if (e < 0) return -1;
         /* PH-80: `return "x"` in a String/Str function binds the literal. */
-        if (self->ex->slices.types->lit_coerce(self->sym->ret_type, e) != 0) return -1;
+        if (self->ex->slices.types->lit_coerce(frontend::sym::sym_ctx_of(self->sym)->ret_type, e) != 0) return -1;
         /* LANG-26: `return` is a binding site when the function declares a
            value result. */
-        if (!is_err && self->sym->ret_type[0]
-            && strcmp(self->sym->ret_type, "void") != 0) {
-            e = self->ex->slices.call_check->binding_convert(e, self->sym->ret_type, runtime::text::pos_new(eline, ecol));
+        if (!is_err && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+            && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") != 0) {
+            e = self->ex->slices.call_check->binding_convert(e, frontend::sym::sym_ctx_of(self->sym)->ret_type, runtime::text::pos_new(eline, ecol));
             if (e < 0) return -1;
         }
         /* P-7.2 (P-4.3): a direct `return` of a slice that views a local
@@ -2295,8 +2295,8 @@ impl StmtOps for Stmt {
                         return -1;
                 }
                 NodeKind.NK_VAR() if lvi >= 0
-                    && self->sym->ret_type[0]
-                    && strcmp(self->sym->ret_type, "struct _ct_slice") == 0
+                    && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+                    && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "struct _ct_slice") == 0
                     && frontend::sym::sym_scope_var_at(self->sym, lvi)->is_array
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_fnparam
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_global
@@ -2325,8 +2325,8 @@ impl StmtOps for Stmt {
            local or temporary owning handle. Same severity policy as
            E79-6: a warning in compile/build mode, an error under
            `ct check`. */
-        if (self->sym->ret_type[0]) {
-            int rvk = self->sup->str_handle_kind(self->sym->ret_type);
+        if (frontend::sym::sym_ctx_of(self->sym)->ret_type[0]) {
+            int rvk = self->sup->str_handle_kind(frontend::sym::sym_ctx_of(self->sym)->ret_type);
             if ((rvk == 3 || rvk == 4)
                 && str_escape_op(self, 1, e, 0, rvk, runtime::text::pos_new(rline, ecol), eline, 0) != 0)
                 return -1;
@@ -2335,8 +2335,8 @@ impl StmtOps for Stmt {
            `T[]` hands back a view, exactly like `int[] s = a;` does. The
            conversion is a node, so the emitter spells the `{ptr,len}`
            compound literal from the array lvalue. */
-        if (self->sym->ret_type[0]
-            && strcmp(self->sym->ret_type, "struct _ct_slice") == 0) {
+        if (frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+            && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "struct _ct_slice") == 0) {
             e = self->ex->slices.types->slice_view_from_array(e);
             if (e < 0) return -1;
         }
@@ -2347,10 +2347,10 @@ impl StmtOps for Stmt {
            under `--types`. The `is_err` branch uses the hard-error diag
            channel (7), so `ct compile` also refuses to write bad C; the
            ordinary return keeps the opt-in warning path. */
-        if (self->ex->slices.closure->ncl_stack == 0 && self->sym->ret_type[0]
+        if (self->ex->slices.closure->ncl_stack == 0 && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
             && (is_err || (self->ex->types_mode && *self->ex->types_mode)
                 || tool::diag::ct_type_class_return())) {
-            if (strcmp(self->sym->ret_type, "void") == 0) {
+            if (strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") == 0) {
                 if (tool::diag::ct_type_class_warn(runtime::text::pos_new(eline, ecol), "",
                         "return: a value is not allowed in a void function",
                         semantics::mem_path(self->sup->mem)) != 0)
@@ -2361,10 +2361,10 @@ impl StmtOps for Stmt {
                 if (out) {
                     semantics::chk_pos_set(&self->ex->slices.static_type->pos, runtime::text::pos_new(eline, ecol), 0);
                     if (is_err) {
-                        if (semantics::chk_assignable(self->sym->ret_type, out,
+                        if (semantics::chk_assignable(frontend::sym::sym_ctx_of(self->sym)->ret_type, out,
                                                      is_zero, 7) != 0)
                             return -1;
-                    } else if (semantics::chk_assignable(self->sym->ret_type, out,
+                    } else if (semantics::chk_assignable(frontend::sym::sym_ctx_of(self->sym)->ret_type, out,
                                                         is_zero, 3) != 0)
                         return -1;
                 }
@@ -2379,7 +2379,7 @@ impl StmtOps for Stmt {
         {
             const char *tr;
             int ip = 0;
-            if (self->sup->iface_ref_type_text(self->sym->ret_type, &tr, &ip)) {
+            if (self->sup->iface_ref_type_text(frontend::sym::sym_ctx_of(self->sym)->ret_type, &tr, &ip)) {
                 int src = e;
                 e = self->sup->maybe_box(e, tr, ip);
                 if (e < 0) return -1;
@@ -2404,7 +2404,7 @@ impl StmtOps for Stmt {
         /* PH-80 SH-102 (D-013 §3): handing back a borrowed string view as
            an owning handle needs a retain; the emitter reads this bit. */
         if (e >= 0
-            && frontend::sym::ct_is_string_value_type(self->sym->ret_type)
+            && frontend::sym::ct_is_string_value_type(frontend::sym::sym_ctx_of(self->sym)->ret_type)
             && frontend::parse::expr_borrow_root(self->ex, e))
             (*runtime::arena::arena_node(self->arena, s)).sflags |= 2;
         if (semantics::mem_leak_active(self->mem) && borrow_escape(self, e, rline) != 0)
@@ -2413,7 +2413,7 @@ impl StmtOps for Stmt {
             return -1;
         if (semantics::mem_leak_active(self->mem) && return_reads_autodrop(self, e)) {
             (*runtime::arena::arena_node(self->arena, s)).aux = 1;
-            (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(self->sym->ret_type);
+            (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(frontend::sym::sym_ctx_of(self->sym)->ret_type);
             if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
         }
         if (self->sup->expect(";") != 0) return -1;
@@ -2426,10 +2426,10 @@ impl StmtOps for Stmt {
         if (self->slices.defer->defer_active_depth() > 0) {
             /* D38-3: the value is evaluated before the defers run, so a
                defer that rewrites a local cannot change what is returned */
-            if ((*runtime::arena::arena_node(self->arena, s)).a >= 0 && self->sym->ret_type[0]
-                && strcmp(self->sym->ret_type, "void") != 0) {
+            if ((*runtime::arena::arena_node(self->arena, s)).a >= 0 && frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
+                && strcmp(frontend::sym::sym_ctx_of(self->sym)->ret_type, "void") != 0) {
                 (*runtime::arena::arena_node(self->arena, s)).aux = 1;
-                (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(self->sym->ret_type);
+                (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(frontend::sym::sym_ctx_of(self->sym)->ret_type);
                 if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
             }
             if (self->slices.defer->defer_prepend(s, 0, is_err) != 0) return -1;
@@ -2625,7 +2625,7 @@ impl StmtOps for Stmt {
         /* `break` leaves the loop, so the initialiser's object goes with it;
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
-        for_base = semantics::mem_own_base(self->mem, self->sym->nscope - 1);
+        for_base = semantics::mem_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope - 1);
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             (*runtime::arena::arena_node(self->arena, s)).a = -1;
         } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
@@ -2919,7 +2919,7 @@ impl StmtOps for Stmt {
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
         self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
-        base = semantics::mem_own_base(self->mem, self->sym->nscope - 1);
+        base = semantics::mem_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope - 1);
         s = self->parse_stmt();
         if (s < 0) {
             self->sup->pop_scope();
@@ -2942,7 +2942,7 @@ impl StmtOps for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1), self->sym->nvar) != 0) {
+        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, frontend::sym::sym_scope_of(self->sym)->nscope - 1), frontend::sym::sym_scope_of(self->sym)->nvar) != 0) {
             self->sup->pop_scope();
             return -1;
         }

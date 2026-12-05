@@ -211,7 +211,7 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
                 (*runtime::arena::arena_node(self->arena, n)).sflags |= 16;
                 tool::diag::ct_sem_error(runtime::text::pos_new((*runtime::arena::arena_node(self->arena, n)).line, (*runtime::arena::arena_node(self->arena, n)).num),
                                          "a template print is a statement and does not produce a value",
-                                         self->sym->path);
+                                         frontend::sym::sym_scope_of(self->sym)->path);
             }
             return tc_fail(self, "a template print is a statement and does not produce a value");
         }
@@ -430,7 +430,7 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
 
         {
             int st = frontend::sym::sym_adt_find_trait(self->sym, trait);
-            if (st >= 0 && self->sym->traits[st].is_static)
+            if (st >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[st].is_static)
                 return tc_fail(self, "a static trait has no interface value");
         }
         nk = (*runtime::arena::arena_node(self->arena, n)).kind;
@@ -871,7 +871,7 @@ static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap)
 {
     int i;
             const char *why;
-            self->sym->errmsg = "";
+            frontend::sym::sym_scope_of(self->sym)->errmsg = "";
             i = frontend::sym::sym_scope_var_type(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2, out, cap);
             if (i < 0) {
                 why = frontend::sym::sym_scope_last_error(self->sym);
@@ -925,11 +925,11 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                 int ti = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
                 int mi;
                 if (ti < 0) return -1;
-                for (mi = 0; mi < self->sym->traits[ti].nm; mi++)
-                    if (strcmp(self->sym->traits[ti].m[mi].name,
+                for (mi = 0; mi < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; mi++)
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].name,
                                (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
-                                     self->sym->traits[ti].m[mi].ret) >= cap) return -1;
+                                     frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;
@@ -970,7 +970,7 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                             if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]
                                 && (*self->maps)[i].b[j].shadowed) break;
                             if (snprintf(out, (size_t)cap, "%s",
-                                         self->sym->traits[(*self->maps)[i].b[j].ti]
+                                         frontend::sym::sym_adt_of(self->sym)->traits[(*self->maps)[i].b[j].ti]
                                              .m[(*self->maps)[i].b[j].mi].ret) >= cap) return -1;
                             return 0;
                         }
@@ -987,11 +987,11 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                 int ti = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
                 int mi;
                 if (ti < 0) return -1;
-                for (mi = 0; mi < self->sym->traits[ti].nm; mi++)
-                    if (strcmp(self->sym->traits[ti].m[mi].name,
+                for (mi = 0; mi < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; mi++)
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].name,
                                (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                         if (snprintf(out, (size_t)cap, "%s",
-                                     self->sym->traits[ti].m[mi].ret) >= cap) return -1;
+                                     frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
                 return -1;

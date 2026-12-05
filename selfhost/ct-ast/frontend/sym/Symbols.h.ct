@@ -1032,30 +1032,14 @@ pub struct BareTypeRow {
     int  ambiguous;        /* two namespaces export the same bare name */
 }
 
-pub struct Symbols {
-    /* The big tables are heap blocks allocated in `symbols_get` (SH-42): as
-       inline arrays in the file-scope instance they put ~21 MB of zeroes into
-       __DATA. The caps of the remaining block tables stay literal, mirroring
-       the MAX_* values above.
-       S8b R5: the function table is a `Vec<struct Fn>` behind `ftab` (the
-       backing record is opaque to the header); `nfunc` is the live count of
-       the unit being parsed and the rows are reused across units, so the
-       table is reset by index only and never freed. S8b R6 does the same for
-       `vars` (`vtab`) and the scope stack (`sstack`), S8b R7 for the struct
-       table (`stab`). */
-    struct FnTable *ftab;
-    int  nfunc;
-    /* Phase 41: any ct_atomic_* builtin was lowered in this program, so the
-       emitter must write the static inline helper block into each .c. */
-    int  atomic_used;
-    /* P36 S4a2: functions registered by the built-in layer before the user
-       program starts. `MAX_FUNCS` bounds the user's budget, so the check is
-       `nfunc >= nfunc_base + MAX_FUNCS`; the table itself is allocated with
-       headroom (`MAX_FUNCS + 64`). */
-    int  nfunc_base;
-    struct GenericInst *ginsts;
-    int  nginsts;
-    int  ginstcap;
+/* R4-1: `Symbols` used to be one 60-field record. The fields are now grouped
+   by the table they belong to: each record below owns one responsibility and
+   the singleton keeps one value per record. The records stay `pub` because
+   they are the rows' composition point; the singleton itself is opaque outside
+   this unit (the `sym_*_of` entries hand a table out without exposing the
+   unit's storage layout). A per-unit reset only brings the live counts back to
+   0, so no record is reallocated. */
+pub struct Scope {
     /* S8b R6: the variable table is a `Vec<struct Var>` behind `vtab` and the
        scope stack is a `Vec<int>` behind `sstack` (both backing records are
        opaque to the header). `nvar` / `nscope` are the live counts of the unit
@@ -1065,63 +1049,9 @@ pub struct Symbols {
     int  nvar;
     struct ScopeStack *sstack;
     int  nscope;
-    /* S8b D2: one row block replaces the old three parallel blocks
-       (`types` / `type_kind` / `type_target`). S1a-0 C2p-3 keeps the name and
-       target columns as pointer rows, so a 2000-byte struct name is not cut at
-       the old MAX_TEXT stride. */
-    struct TypeRow *types;
-    int  ntype;
-    /* F11 / SEC-08: open-addressed name -> row index for `types`, `row + 1`
-       per slot and 0 marking a free slot. `find_type` was a linear scan, so
-       every struct registration (which calls it to reject a duplicate) made a
-       50k-struct unit quadratic. Dropped when a new unit resets the table. */
-    int *tindex;
-    int  tindexcap;
-    int  typecap;
-    /* v1-PH-2 S6b: every template row below this index was declared by the
-       built-in layer (loaded as units before the program). In compile mode
-       both sides have owner 0, so the row index -- not the owner -- is what
-       tells a built-in template from a user one. `Module` and the compile
-       driver set it once, before the program is parsed. */
-    int  builtin_tmpl_hi;
-    struct Trait *traits;
-    int  ntraits;
-    int  traitscap;
-    /* S8b R7: the per-unit struct table is a `Vec<struct StructDef>` behind
-       `stab` (the backing record is opaque to the header). Declaration rows
-       and instance rows share it in insertion order; `nstruct_inst` still
-       counts the instance half and the per-unit reset only brings `nstructs`
-       and `nstruct_inst` back to 0, so no row is reallocated. */
-    struct StructTable *stab;
-    int  nstructs;
-    int  nstruct_inst;              /* the instance half of `stab` */
-    /* F11 / SEC-08: open-addressed name -> row index for `stab`. `add_struct`
-       calls `find_struct` to reject a duplicate, so the old scan made 50k
-       struct declarations quadratic on its own. */
-    int *sindex;
-    int  sindexcap;
     struct Closure *closures;
     int  nclosure;
     int  closurecap;
-    /* Phase 78 S2b: inherent-method parameter annotations, filled while the
-       impl block is parsed. A template impl stores its template host, so an
-       instance call (`Box<int>`) finds it after normalisation. */
-    /* 256 = MAX_METH_ANN, spelled literally: macros do not cross the unit
-       boundary, so the generated header must see the number. */
-    /* S1a-0 C1: the inherent-method annotation rows grow on demand. */
-    struct MethAnn *meth;
-    int  methcap;
-    int  nmeth;
-    /* An exported type declared in a namespace is also reachable by its bare
-       name, so a consumer need not alias-import it. A second unit exporting the
-       same bare name from another namespace marks it ambiguous: the alias
-       import remains the escape hatch. */
-    /* S1a-0 C2o: exported type names are pool texts and grow on demand; the
-       old `char[128][160]` cut both the count and one exported name's length.
-       S8b D2: one row block instead of the three parallel blocks. */
-    struct BareTypeRow *bares;
-    int  ntb;
-    int  tbcap;
     /* S1a-0 C2o: the current namespace prefix is a pool text (`A_B_`), so a
        long namespace path is not cut at the old 160-byte row. Empty is "". */
     const char *ns;
@@ -1135,48 +1065,20 @@ pub struct Symbols {
        visibility struct declared in this very unit (an imported `pub` struct
        always comes from a header). */
     int  cur_unit_is_hdr;
-    /* SEC-22: the program-level `cname -> source name` registry. It is reset
-       once per build/compile run, not per unit: a cross-unit collision is only
-       visible when both units' rows are in the same table. `cindex` is an
-       open-addressed multimap (duplicate C names are allowed in different
-       spaces / linkages, so a probe scans to the first empty slot). */
-    struct CNameRow *cnames;
-    int  ncname;
-    int  cnamecap;
-    int *cindex;
-    int  cindexcap;
     /* The input the table is filling, kept in step with `mem->path` by the
        driver and the module layer. The capacity messages name it: a generated
        file with hundreds of declarations otherwise leaves the reader hunting
        for the unit that overflowed (SH-53). */
     const char *path;
-    /* `import a::b::C as D;` brings one exported name in under `D` for this unit
-       only (the table resets per unit); `alias_full` is the mangled C name. */
-    /* S1a-0 C1/C2n-1: the import-alias rows grow on demand from 24. Each
-       entry names an interned text owned by runtime::text::Intern. S8b D2:
-       one row block holds both columns (`ensure_alias_capacity` grows it in
-       one realloc); before C1 these were fixed `char [24][160]` arrays. */
-    struct AliasRow *aliases;
-    int  nalias;
-    int  aliascap;
-    /* Type aliases (`pub type X = T;`): a per-unit visible table plus a global
-       registry of every declaration loaded in this build. The global half is
-       what lets `parse_type` say "declared in ... but not imported" instead of
-       treating the name as an opaque C type. Both blocks are heap allocated. */
-    struct TypeAlias *taliases;
-    int  ntalias;
-    int  taliascap;
-    /* S1a-0 C2p-5: pool texts; a 2000-byte alias name is not cut by a row. */
-    const char *tachain[32];    /* MAX_ALIAS_CHAIN, spelled out for the header */
-    int  ntachain;
-    struct TypeAlias *gtaliases;
-    int  ngtalias;
-    int  gtaliascap;
-    /* 1 while `parse_type` reads the right-hand side of a `type` declaration.
-       A forward reference there is deferred as raw text (so alias cycles and
-       legal forward targets stay one mechanism); outside it, a forward row is
-       a use before the declaration and is reported. */
-    int  alias_decl;
+    /* S1a-0 C2p: pool text, not a 160-byte row. The bare message `fail`
+       recorded; Ast adds the position. */
+    const char *errmsg;
+}
+
+/* R4-1: the parser's one-unit context. Kept apart from `Scope` because it
+   changes at every function/impl boundary while the scope tables live for the
+   whole unit. */
+pub struct ParseCtx {
     int  self_mode;             /* inside an impl body: `self` -> `_self` */
     /* S1a-0 C2p-4: an interned text, so a 2000-byte return type is kept whole
        for the return-statement checks and the emitter's drop spelling. */
@@ -1185,9 +1087,145 @@ pub struct Symbols {
        through. Empty everywhere else. The adopting struct is unknown at parse
        time, so the receiver resolves to the enclosing trait by construction. */
     const char *trait_default;  /* S1a-0 C2p-5: pool text */
-    /* S1a-0 C2p: a pool text, not a 160-byte row. */
-    const char *errmsg;         /* the bare message `fail` recorded; Ast adds the position */
+}
+
+/* S8b D2: one row block replaces the old three parallel blocks
+   (`types` / `type_kind` / `type_target`). S1a-0 C2p-3 keeps the name and
+   target columns as pointer rows, so a 2000-byte struct name is not cut at
+   the old MAX_TEXT stride.
+   F11 / SEC-08: open-addressed name -> row index for `types`, `row + 1` per
+   slot and 0 marking a free slot. `find_type` was a linear scan, so every
+   struct registration (which calls it to reject a duplicate) made a 50k-struct
+   unit quadratic. Dropped when a new unit resets the table. */
+pub struct TypeTable {
+    struct TypeRow *types;
+    int  ntype;
+    int *tindex;
+    int  tindexcap;
+    int  typecap;
+}
+
+/* S1a-0 C2o: exported type names are pool texts and grow on demand; the old
+   `char[128][160]` cut both the count and one exported name's length. S8b D2:
+   one row block instead of the three parallel blocks. */
+pub struct BareTable {
+    struct BareTypeRow *bares;
+    int  ntb;
+    int  tbcap;
+}
+
+/* Type aliases (`pub type X = T;`): a per-unit visible table plus a global
+   registry of every declaration loaded in this build. The global half is what
+   lets `parse_type` say "declared in ... but not imported" instead of treating
+   the name as an opaque C type. Both blocks are heap allocated. The expansion
+   chain (`tachain`) is a pool-text stack: a 2000-byte alias name is not cut by
+   a row (S1a-0 C2p-5). `alias_decl` is 1 while `parse_type` reads the
+   right-hand side of a `type` declaration: a forward reference there is
+   deferred as raw text, outside it a forward row is a use before the
+   declaration and is reported. */
+pub struct AliasTable {
+    struct TypeAlias *taliases;
+    int  ntalias;
+    int  taliascap;
+    const char *tachain[32];    /* MAX_ALIAS_CHAIN, spelled out for the header */
+    int  ntachain;
+    struct TypeAlias *gtaliases;
+    int  ngtalias;
+    int  gtaliascap;
+    int  alias_decl;
+}
+
+/* `import a::b::C as D;` brings one exported name in under `D` for this unit
+   only (the table resets per unit); `alias_full` is the mangled C name.
+   S1a-0 C1/C2n-1: the rows grow on demand from 24; each entry names an
+   interned text owned by runtime::text::Intern. S8b D2: one row block holds
+   both columns (`ensure_alias_capacity` grows it in one realloc). */
+pub struct ImportAliasTable {
+    struct AliasRow *aliases;
+    int  nalias;
+    int  aliascap;
+}
+
+/* S8b R7: the per-unit struct table is a `Vec<struct StructDef>` behind
+   `stab` (the backing record is opaque to the header). Declaration rows and
+   instance rows share it in insertion order; `nstruct_inst` counts the
+   instance half and the per-unit reset only brings `nstructs` and
+   `nstruct_inst` back to 0, so no row is reallocated.
+   F11 / SEC-08: `sindex` is the open-addressed name -> row index for `stab`.
+   Phase 78 S2b: `meth` holds inherent-method parameter annotations; a template
+   impl stores its template host so an instance call finds it after
+   normalisation. v1-PH-2 S6b: `builtin_tmpl_hi` is the first template row the
+   user program declared (built-in rows are below it). */
+pub struct AdtTable {
+    struct Trait *traits;
+    int  ntraits;
+    int  traitscap;
+    struct StructTable *stab;
+    int  nstructs;
+    int  nstruct_inst;              /* the instance half of `stab` */
+    int *sindex;
+    int  sindexcap;
+    struct MethAnn *meth;
+    int  methcap;
+    int  nmeth;
+    int  builtin_tmpl_hi;
+}
+
+/* S8b R5: the function table is a `Vec<struct Fn>` behind `ftab` (the backing
+   record is opaque to the header); `nfunc` is the live count of the unit being
+   parsed and the rows are reused across units, so the table is reset by index
+   only and never freed. Phase 41 `atomic_used`: any `ct_atomic_*` builtin was
+   lowered in this program, so the emitter must write the static inline helper
+   block into each .c. P36 S4a2 `nfunc_base`: functions registered by the
+   built-in layer before the user program starts; `MAX_FUNCS` bounds the user's
+   budget, so the check is `nfunc >= nfunc_base + MAX_FUNCS`. */
+pub struct FnRegistry {
+    struct FnTable *ftab;
+    int  nfunc;
+    int  atomic_used;
+    int  nfunc_base;
+    struct GenericInst *ginsts;
+    int  nginsts;
+    int  ginstcap;
+}
+
+/* SEC-22: the program-level `cname -> source name` registry. It is reset once
+   per build/compile run, not per unit: a cross-unit collision is only visible
+   when both units' rows are in the same table. `cindex` is an open-addressed
+   multimap (duplicate C names are allowed in different spaces / linkages, so a
+   probe scans to the first empty slot). */
+pub struct CNameTable {
+    struct CNameRow *cnames;
+    int  ncname;
+    int  cnamecap;
+    int *cindex;
+    int  cindexcap;
+}
+
+struct Symbols {
+    struct Scope scope;
+    struct ParseCtx ctx;
+    struct TypeTable types;
+    struct BareTable bares;
+    struct AliasTable aliases;
+    struct ImportAliasTable imports;
+    struct AdtTable adt;
+    struct FnRegistry fns;
+    struct CNameTable cnames;
 } use SymbolOps, TypeAliasOps;
+
+/* R4-1: the table entries. A consumer takes one table pointer and reads its
+   row records; the singleton's storage layout stays in this unit, so the
+   generated header carries the records but never `struct Symbols`. */
+pub struct Scope *sym_scope_of(struct Symbols *self) { return &self->scope; }
+pub struct ParseCtx *sym_ctx_of(struct Symbols *self) { return &self->ctx; }
+pub struct TypeTable *sym_types_of(struct Symbols *self) { return &self->types; }
+pub struct BareTable *sym_bares_of(struct Symbols *self) { return &self->bares; }
+pub struct AliasTable *sym_aliases_of(struct Symbols *self) { return &self->aliases; }
+pub struct ImportAliasTable *sym_imports_of(struct Symbols *self) { return &self->imports; }
+pub struct AdtTable *sym_adt_of(struct Symbols *self) { return &self->adt; }
+pub struct FnRegistry *sym_fns_of(struct Symbols *self) { return &self->fns; }
+pub struct CNameTable *sym_cnames_of(struct Symbols *self) { return &self->cnames; }
 
 pub struct Symbols *symbols_get(void);
 
@@ -1226,6 +1264,19 @@ pub int sym_type_ns_decl_name(struct Symbols *self, const char *name, char *out,
 pub const char *sym_type_ns_decl_text(struct Symbols *self, const char *name);
 pub int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap);
 pub const char *sym_type_resolve_text(struct Symbols *self, const char *name);
+
+/* R4-1: the type-alias narrow entries (the `sym_type_*` family's counterpart).
+   `TypeAliasOps` stays the one implementation; `struct Symbols` is opaque, so
+   these are the only alias surface a consumer outside this unit can reach. */
+pub int sym_alias_find(struct Symbols *self, const char *name);
+pub int sym_alias_begin(struct Symbols *self, const char *name, const char *path, int line, int is_pub, int owner);
+pub int sym_alias_finish(struct Symbols *self, const char *target);
+pub void sym_alias_abort(struct Symbols *self);
+pub int sym_alias_add_forward(struct Symbols *self, const char *name, const char *path, int line, int owner);
+pub int sym_alias_add_visible(struct Symbols *self, const char *name, const char *target, const char *path, int line, int owner);
+pub int sym_alias_find_global(struct Symbols *self, const char *name, char *path, int cap, int *line);
+pub int sym_alias_expand_text(struct Symbols *self, const char *name, const char **out);
+pub int sym_alias_resolve_exported(struct Symbols *self, int owner);
 
 
 /* SH-126 B3: the scope-role narrow entries (same shape as the other
@@ -1373,51 +1424,51 @@ impl SymbolOps for Symbols {
        allocation (SH-42: never the file-scope __DATA instance). */
     int grow(void)
     {
-        if (!self->ftab) {
-            self->ftab = (struct FnTable *)calloc(1, sizeof(struct FnTable));
-            if (!self->ftab) return -1;
+        if (!self->fns.ftab) {
+            self->fns.ftab = (struct FnTable *)calloc(1, sizeof(struct FnTable));
+            if (!self->fns.ftab) return -1;
         }
-        if (!self->vtab) {
-            self->vtab = (struct VarTable *)calloc(1, sizeof(struct VarTable));
-            if (!self->vtab) return -1;
+        if (!self->scope.vtab) {
+            self->scope.vtab = (struct VarTable *)calloc(1, sizeof(struct VarTable));
+            if (!self->scope.vtab) return -1;
         }
-        if (!self->sstack) {
-            self->sstack = (struct ScopeStack *)calloc(1, sizeof(struct ScopeStack));
-            if (!self->sstack) return -1;
+        if (!self->scope.sstack) {
+            self->scope.sstack = (struct ScopeStack *)calloc(1, sizeof(struct ScopeStack));
+            if (!self->scope.sstack) return -1;
         }
-        if (!self->ginsts) {
-            self->ginsts = calloc(MAX_GENERIC_INSTS, sizeof(*self->ginsts));
-            if (!self->ginsts) return -1;
-            self->ginstcap = MAX_GENERIC_INSTS;
+        if (!self->fns.ginsts) {
+            self->fns.ginsts = calloc(MAX_GENERIC_INSTS, sizeof(*self->fns.ginsts));
+            if (!self->fns.ginsts) return -1;
+            self->fns.ginstcap = MAX_GENERIC_INSTS;
         }
-        if (!self->traits) {
-            self->traits = calloc(MAX_TRAITS, sizeof(*self->traits));
-            if (!self->traits) return -1;
-            self->traitscap = MAX_TRAITS;
+        if (!self->adt.traits) {
+            self->adt.traits = calloc(MAX_TRAITS, sizeof(*self->adt.traits));
+            if (!self->adt.traits) return -1;
+            self->adt.traitscap = MAX_TRAITS;
         }
-        if (!self->stab) {
-            self->stab = (struct StructTable *)calloc(1, sizeof(struct StructTable));
-            if (!self->stab) return -1;
+        if (!self->adt.stab) {
+            self->adt.stab = (struct StructTable *)calloc(1, sizeof(struct StructTable));
+            if (!self->adt.stab) return -1;
         }
-        if (!self->closures) {
-            self->closures = calloc(MAX_CLOSURES, sizeof(*self->closures));
-            if (!self->closures) return -1;
-            self->closurecap = MAX_CLOSURES;
+        if (!self->scope.closures) {
+            self->scope.closures = calloc(MAX_CLOSURES, sizeof(*self->scope.closures));
+            if (!self->scope.closures) return -1;
+            self->scope.closurecap = MAX_CLOSURES;
         }
-        if (!self->taliases) {
-            self->taliases = calloc(MAX_TYPE_ALIASES, sizeof(*self->taliases));
-            if (!self->taliases) return -1;
-            self->taliascap = MAX_TYPE_ALIASES;
+        if (!self->aliases.taliases) {
+            self->aliases.taliases = calloc(MAX_TYPE_ALIASES, sizeof(*self->aliases.taliases));
+            if (!self->aliases.taliases) return -1;
+            self->aliases.taliascap = MAX_TYPE_ALIASES;
         }
-        if (!self->gtaliases) {
-            self->gtaliases = calloc(MAX_GLOBAL_TYPE_ALIASES, sizeof(*self->gtaliases));
-            if (!self->gtaliases) return -1;
-            self->gtaliascap = MAX_GLOBAL_TYPE_ALIASES;
+        if (!self->aliases.gtaliases) {
+            self->aliases.gtaliases = calloc(MAX_GLOBAL_TYPE_ALIASES, sizeof(*self->aliases.gtaliases));
+            if (!self->aliases.gtaliases) return -1;
+            self->aliases.gtaliascap = MAX_GLOBAL_TYPE_ALIASES;
         }
-        if (!self->types) {
-            self->types = (struct TypeRow *)calloc(MAX_TYPES, sizeof(*self->types));
-            if (!self->types) return -1;
-            self->typecap = MAX_TYPES;
+        if (!self->types.types) {
+            self->types.types = (struct TypeRow *)calloc(MAX_TYPES, sizeof(*self->types.types));
+            if (!self->types.types) return -1;
+            self->types.typecap = MAX_TYPES;
         }
         return 0;
     }
@@ -1427,14 +1478,14 @@ impl SymbolOps for Symbols {
     int fail(const char *msg)
     {
         (void)self;
-        self->errmsg = runtime::text::ct_internf("%s", msg);
+        self->scope.errmsg = runtime::text::ct_internf("%s", msg);
         return -1;
     }
 
     const char *last_error(void)
     {
         (void)self;
-        return self->errmsg ? self->errmsg : "";
+        return self->scope.errmsg ? self->scope.errmsg : "";
     }
 
     /* R10: `_ct_` names the compiler's own products. The check used to guard
@@ -1452,15 +1503,15 @@ impl SymbolOps for Symbols {
         struct Fn z;
         if (need <= 0) return 0;
         if (need > CAP_LIMIT) return -1;
-        if (!self->ftab) {
-            self->ftab = (struct FnTable *)calloc(1, sizeof(struct FnTable));
-            if (!self->ftab) return -1;
+        if (!self->fns.ftab) {
+            self->fns.ftab = (struct FnTable *)calloc(1, sizeof(struct FnTable));
+            if (!self->fns.ftab) return -1;
         }
-        while (self->ftab->rows.len() < need) {
+        while (self->fns.ftab->rows.len() < need) {
             memset(&z, 0, sizeof(z));
             z.body = -1;            /* Phase 26: no definition node yet */
             z.attr = -1;            /* no GNU attribute yet */
-            if (self->ftab->rows.push(z) == 0) return -1;
+            if (self->fns.ftab->rows.push(z) == 0) return -1;
         }
         return 0;
     }
@@ -1468,8 +1519,8 @@ impl SymbolOps for Symbols {
     /* S8b R5: the row named by index. 0 for an index with no row. */
     struct Fn *fn_at(int i)
     {
-        if (!self->ftab || i < 0) return (struct Fn *)0;
-        return self->ftab->rows.at(i);
+        if (!self->fns.ftab || i < 0) return (struct Fn *)0;
+        return self->fns.ftab->rows.at(i);
     }
 
     /* S8b R5: the three parameter columns. Each answers the zero value the
@@ -1540,7 +1591,7 @@ impl SymbolOps for Symbols {
     {
         struct Fn *r;
         struct FnParam p;
-        if (fi < 0 || fi >= self->nfunc) return self->fail("function table out of range");
+        if (fi < 0 || fi >= self->fns.nfunc) return self->fail("function table out of range");
         if (need <= 0) return 0;
         if (need > CAP_LIMIT) return self->fail("out of memory");
         r = self->fn_at(fi);
@@ -1566,13 +1617,13 @@ impl SymbolOps for Symbols {
         struct Var z;
         if (need <= 0) return 0;
         if (need > CAP_LIMIT) return self->fail("out of memory");
-        if (!self->vtab) {
-            self->vtab = (struct VarTable *)calloc(1, sizeof(struct VarTable));
-            if (!self->vtab) return self->fail("out of memory");
+        if (!self->scope.vtab) {
+            self->scope.vtab = (struct VarTable *)calloc(1, sizeof(struct VarTable));
+            if (!self->scope.vtab) return self->fail("out of memory");
         }
-        while (self->vtab->rows.len() < need) {
+        while (self->scope.vtab->rows.len() < need) {
             memset(&z, 0, sizeof(z));
-            if (self->vtab->rows.push(z) == 0) return self->fail("out of memory");
+            if (self->scope.vtab->rows.push(z) == 0) return self->fail("out of memory");
         }
         return 0;
     }
@@ -1581,12 +1632,12 @@ impl SymbolOps for Symbols {
     {
         if (need <= 0) return 0;
         if (need > CAP_LIMIT) return self->fail("out of memory");
-        if (!self->sstack) {
-            self->sstack = (struct ScopeStack *)calloc(1, sizeof(struct ScopeStack));
-            if (!self->sstack) return self->fail("out of memory");
+        if (!self->scope.sstack) {
+            self->scope.sstack = (struct ScopeStack *)calloc(1, sizeof(struct ScopeStack));
+            if (!self->scope.sstack) return self->fail("out of memory");
         }
-        while (self->sstack->rows.len() < need) {
-            if (self->sstack->rows.push(0) == 0) return self->fail("out of memory");
+        while (self->scope.sstack->rows.len() < need) {
+            if (self->scope.sstack->rows.push(0) == 0) return self->fail("out of memory");
         }
         return 0;
     }
@@ -1594,8 +1645,8 @@ impl SymbolOps for Symbols {
     /* S8b R6: the variable row named by index. 0 for an index with no row. */
     struct Var *var_at(int i)
     {
-        if (!self->vtab || i < 0) return (struct Var *)0;
-        return self->vtab->rows.at(i);
+        if (!self->scope.vtab || i < 0) return (struct Var *)0;
+        return self->scope.vtab->rows.at(i);
     }
 
     /* S8b R6: the scope-stack reader. 0 for a slot with no row, the value the
@@ -1603,8 +1654,8 @@ impl SymbolOps for Symbols {
     int scope_at(int i)
     {
         int *p;
-        if (!self->sstack || i < 0) return 0;
-        p = self->sstack->rows.at(i);
+        if (!self->scope.sstack || i < 0) return 0;
+        p = self->scope.sstack->rows.at(i);
         return p ? *p : 0;
     }
 
@@ -1613,8 +1664,8 @@ impl SymbolOps for Symbols {
        a row block either grows or stays put. */
     int ensure_type_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->types, &self->typecap, need,
-                            (int)sizeof(*self->types), MAX_TYPES) != 0)
+        if (sym_rows_ensure((void **)&self->types.types, &self->types.typecap, need,
+                            (int)sizeof(*self->types.types), MAX_TYPES) != 0)
             return self->fail("out of memory");
         return 0;
     }
@@ -1627,17 +1678,17 @@ impl SymbolOps for Symbols {
         int cap;
         struct GenericInst *grown;
         (void)self;
-        if (need <= self->ginstcap) return 0;
-        cap = self->ginstcap > 0 ? self->ginstcap : MAX_GENERIC_INSTS;
+        if (need <= self->fns.ginstcap) return 0;
+        cap = self->fns.ginstcap > 0 ? self->fns.ginstcap : MAX_GENERIC_INSTS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        grown = (struct GenericInst *)realloc(self->ginsts, (size_t)cap * sizeof(*grown));
+        grown = (struct GenericInst *)realloc(self->fns.ginsts, (size_t)cap * sizeof(*grown));
         if (!grown) return self->fail("out of memory");
-        memset(grown + self->ginstcap, 0,
-               (size_t)(cap - self->ginstcap) * sizeof(*grown));
-        self->ginsts = grown;
-        self->ginstcap = cap;
+        memset(grown + self->fns.ginstcap, 0,
+               (size_t)(cap - self->fns.ginstcap) * sizeof(*grown));
+        self->fns.ginsts = grown;
+        self->fns.ginstcap = cap;
         return 0;
     }
 
@@ -1646,32 +1697,32 @@ impl SymbolOps for Symbols {
         int cap;
         struct Closure *grown;
         (void)self;
-        if (need <= self->closurecap) return 0;
-        cap = self->closurecap > 0 ? self->closurecap : MAX_CLOSURES;
+        if (need <= self->scope.closurecap) return 0;
+        cap = self->scope.closurecap > 0 ? self->scope.closurecap : MAX_CLOSURES;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        grown = (struct Closure *)realloc(self->closures, (size_t)cap * sizeof(*grown));
+        grown = (struct Closure *)realloc(self->scope.closures, (size_t)cap * sizeof(*grown));
         if (!grown) return self->fail("out of memory");
-        memset(grown + self->closurecap, 0,
-               (size_t)(cap - self->closurecap) * sizeof(*grown));
-        self->closures = grown;
-        self->closurecap = cap;
+        memset(grown + self->scope.closurecap, 0,
+               (size_t)(cap - self->scope.closurecap) * sizeof(*grown));
+        self->scope.closures = grown;
+        self->scope.closurecap = cap;
         return 0;
     }
 
     int ensure_type_alias_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->taliases, &self->taliascap, need,
-                            (int)sizeof(*self->taliases), MAX_TYPE_ALIASES) != 0)
+        if (sym_rows_ensure((void **)&self->aliases.taliases, &self->aliases.taliascap, need,
+                            (int)sizeof(*self->aliases.taliases), MAX_TYPE_ALIASES) != 0)
             return self->fail("out of memory");
         return 0;
     }
 
     int ensure_global_type_alias_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->gtaliases, &self->gtaliascap, need,
-                            (int)sizeof(*self->gtaliases), MAX_GLOBAL_TYPE_ALIASES) != 0)
+        if (sym_rows_ensure((void **)&self->aliases.gtaliases, &self->aliases.gtaliascap, need,
+                            (int)sizeof(*self->aliases.gtaliases), MAX_GLOBAL_TYPE_ALIASES) != 0)
             return self->fail("out of memory");
         return 0;
     }
@@ -1689,26 +1740,26 @@ impl SymbolOps for Symbols {
     {
         const char *slash;
         (void)self;
-        if (!self->path || !self->path[0]) return "this unit";
-        slash = strrchr(self->path, '/');
-        return slash ? slash + 1 : self->path;
+        if (!self->scope.path || !self->scope.path[0]) return "this unit";
+        slash = strrchr(self->scope.path, '/');
+        return slash ? slash + 1 : self->scope.path;
     }
 
     int push_scope(void)
     {
         (void)self;
-        if (self->ensure_scope_capacity(self->nscope + 1) != 0) return -1;
-        self->sstack->rows.set(self->nscope, self->nvar);
-        self->nscope++;
+        if (self->ensure_scope_capacity(self->scope.nscope + 1) != 0) return -1;
+        self->scope.sstack->rows.set(self->scope.nscope, self->scope.nvar);
+        self->scope.nscope++;
         return 0;
     }
 
     int pop_scope(void)
     {
         (void)self;
-        if (self->nscope <= 0) return self->fail("scope stack underflow");
-        self->nscope--;
-        self->nvar = self->scope_at(self->nscope);
+        if (self->scope.nscope <= 0) return self->fail("scope stack underflow");
+        self->scope.nscope--;
+        self->scope.nvar = self->scope_at(self->scope.nscope);
         return 0;
     }
 
@@ -1717,8 +1768,8 @@ impl SymbolOps for Symbols {
         struct Closure *c;
         int i;
         (void)self;
-        if (self->ensure_closure_capacity(self->nclosure + 1) != 0) return -1;
-        c = &self->closures[self->nclosure];
+        if (self->ensure_closure_capacity(self->scope.nclosure + 1) != 0) return -1;
+        c = &self->scope.closures[self->scope.nclosure];
         c->owner = runtime::text::ct_intern(owner ? owner : "");
         if (!c->owner) return self->fail("out of memory");
         c->ret = "";
@@ -1738,7 +1789,7 @@ impl SymbolOps for Symbols {
         c->ncap = 0;
         c->line = 0;
         c->col = 0;
-        return self->nclosure++;
+        return self->scope.nclosure++;
     }
 
     int declare_var(const char *name, const char *type)
@@ -1750,8 +1801,8 @@ impl SymbolOps for Symbols {
            declaration could otherwise collide with them in the generated C. */
         if (self->reserved_name(name))
             return self->fail("identifier '__ct_' is reserved for the compiler");
-        if (self->ensure_var_capacity(self->nvar + 1) != 0) return -1;
-        i = self->nvar;
+        if (self->ensure_var_capacity(self->scope.nvar + 1) != 0) return -1;
+        i = self->scope.nvar;
         /* S8b R6: the row is fetched once. No later statement grows the
            variable table (only `ct_intern` runs), so the pointer stays valid. */
         r = self->var_at(i);
@@ -1793,7 +1844,7 @@ impl SymbolOps for Symbols {
         r->slice_escape = 0;
         r->str_escape = 0;
         r->str_immortal = 0;
-        self->nvar++;
+        self->scope.nvar++;
         return 0;
     }
 
@@ -1810,9 +1861,9 @@ impl SymbolOps for Symbols {
         (void)self;
         if (self->reserved_name(name))
             return self->fail("identifier '__ct_' is reserved for the compiler");
-        if (self->ensure_var_capacity(self->nvar + 1) != 0) return -1;
-        i = self->nvar;
-        self->nvar++;
+        if (self->ensure_var_capacity(self->scope.nvar + 1) != 0) return -1;
+        i = self->scope.nvar;
+        self->scope.nvar++;
         /* S8b R6: fetch the row once; the loop below only reads earlier rows
            and never grows the table. */
         r = self->var_at(i);
@@ -1916,7 +1967,7 @@ impl SymbolOps for Symbols {
     {
         int i;
         (void)self;
-        for (i = self->nvar - 1; i >= 0; i--)
+        for (i = self->scope.nvar - 1; i >= 0; i--)
             if (self->var_at(i)->is_global && strcmp(self->var_at(i)->name, name) == 0
                 && strcmp(self->var_at(i)->ns, qual) == 0)
                 return self->var_at(i)->cname;
@@ -1927,7 +1978,7 @@ impl SymbolOps for Symbols {
     {
         int i;
         (void)self;
-        for (i = self->nvar - 1; i >= 0; i--)
+        for (i = self->scope.nvar - 1; i >= 0; i--)
             if (strcmp(self->var_at(i)->name, name) == 0) return i;
         return -1;
     }
@@ -1957,7 +2008,7 @@ impl SymbolOps for Symbols {
     {
         int i;
         (void)self;
-        for (i = 0; i < self->nfunc; i++)
+        for (i = 0; i < self->fns.nfunc; i++)
             if (strcmp(self->fn_at(i)->cname, cname) == 0) return i;
         return -1;
     }
@@ -1975,27 +2026,27 @@ impl SymbolOps for Symbols {
         meth_host_key(host, key, sizeof key);
         if (!key[0] || !name[0]) return 0;
         i = -1;
-        for (k = 0; k < self->nmeth; k++)
-            if (strcmp(self->meth[k].host, key) == 0
-                && strcmp(self->meth[k].name, name) == 0) {
+        for (k = 0; k < self->adt.nmeth; k++)
+            if (strcmp(self->adt.meth[k].host, key) == 0
+                && strcmp(self->adt.meth[k].name, name) == 0) {
                 i = k;
                 break;
             }
         if (i < 0) {
-            if (self->ensure_meth_ann_capacity(self->nmeth + 1) != 0) return -1;
-            i = self->nmeth;
-            self->nmeth++;
+            if (self->ensure_meth_ann_capacity(self->adt.nmeth + 1) != 0) return -1;
+            i = self->adt.nmeth;
+            self->adt.nmeth++;
         }
-        self->meth[i].host = runtime::text::ct_intern(key);
-        if (!self->meth[i].host) return self->fail("out of memory");
-        self->meth[i].name = runtime::text::ct_intern(name);
-        if (!self->meth[i].name) return self->fail("out of memory");
+        self->adt.meth[i].host = runtime::text::ct_intern(key);
+        if (!self->adt.meth[i].host) return self->fail("out of memory");
+        self->adt.meth[i].name = runtime::text::ct_intern(name);
+        if (!self->adt.meth[i].name) return self->fail("out of memory");
         if (nparams > 0
             && self->ensure_meth_ann_param_capacity(i, nparams) != 0) return -1;
-        self->meth[i].nparams = nparams;
-        self->meth[i].variadic = variadic ? 1 : 0;
+        self->adt.meth[i].nparams = nparams;
+        self->adt.meth[i].variadic = variadic ? 1 : 0;
         for (k = 0; k < nparams; k++)
-            self->meth[i].pann[k] = (k < nparams && pann) ? (char)pann[k] : 0;
+            self->adt.meth[i].pann[k] = (k < nparams && pann) ? (char)pann[k] : 0;
         return 0;
     }
 
@@ -2008,14 +2059,14 @@ impl SymbolOps for Symbols {
         int i;
 
         meth_host_key(host, key, sizeof key);
-        for (i = 0; i < self->nmeth; i++) {
-            size_t hl = strlen(self->meth[i].host);
-            int hit = strcmp(self->meth[i].host, key) == 0;
-            if (!hit && hl > 0 && strncmp(key, self->meth[i].host, hl) == 0
+        for (i = 0; i < self->adt.nmeth; i++) {
+            size_t hl = strlen(self->adt.meth[i].host);
+            int hit = strcmp(self->adt.meth[i].host, key) == 0;
+            if (!hit && hl > 0 && strncmp(key, self->adt.meth[i].host, hl) == 0
                 && key[hl] == '_')
                 hit = 1;
-            if (!hit || strcmp(self->meth[i].name, name) != 0) continue;
-            return self->meth[i].variadic ? 1 : 0;
+            if (!hit || strcmp(self->adt.meth[i].name, name) != 0) continue;
+            return self->adt.meth[i].variadic ? 1 : 0;
         }
         return 0;
     }
@@ -2029,20 +2080,20 @@ impl SymbolOps for Symbols {
         (void)self;
 
         meth_host_key(host, key, sizeof key);
-        for (i = 0; i < self->nmeth; i++) {
-            size_t hl = strlen(self->meth[i].host);
-            int hit = strcmp(self->meth[i].host, key) == 0;
+        for (i = 0; i < self->adt.nmeth; i++) {
+            size_t hl = strlen(self->adt.meth[i].host);
+            int hit = strcmp(self->adt.meth[i].host, key) == 0;
             /* A generic template's row is keyed by the template (`Box`), while
                the emitter sees the encoded instance (`Box_int`). A `<row>_`
                prefix names the same template; no pair of templates can collide
                on this because the underscore is the encoding separator. */
-            if (!hit && hl > 0 && strncmp(key, self->meth[i].host, hl) == 0
+            if (!hit && hl > 0 && strncmp(key, self->adt.meth[i].host, hl) == 0
                 && key[hl] == '_')
                 hit = 1;
-            if (!hit || strcmp(self->meth[i].name, name) != 0) continue;
+            if (!hit || strcmp(self->adt.meth[i].name, name) != 0) continue;
             for (k = 0; k < cap; k++)
-                pann[k] = (k < self->meth[i].nparams)
-                              ? (int)(unsigned char)self->meth[i].pann[k] : 0;
+                pann[k] = (k < self->adt.meth[i].nparams)
+                              ? (int)(unsigned char)self->adt.meth[i].pann[k] : 0;
             return 0;
         }
         return -1;
@@ -2058,8 +2109,8 @@ impl SymbolOps for Symbols {
         int i, hits;
         (void)self;
 
-        if (self->ns && self->ns[0]) {
-            full = runtime::text::ct_intern_join(self->ns, name);
+        if (self->scope.ns && self->scope.ns[0]) {
+            full = runtime::text::ct_intern_join(self->scope.ns, name);
             if (!full) return self->fail("out of memory");
             i = self->find_func(full);
             if (i >= 0) return i;
@@ -2067,7 +2118,7 @@ impl SymbolOps for Symbols {
         i = self->find_func(name);
         if (i >= 0) return i;
         hits = 0;
-        for (i = 0; i < self->nfunc; i++)
+        for (i = 0; i < self->fns.nfunc; i++)
             if (strcmp(self->fn_at(i)->name, name) == 0) hits++;
         if (hits > 1)
             return self->fail("that function is exported by more than one namespace");
@@ -2081,19 +2132,19 @@ impl SymbolOps for Symbols {
         unsigned mask, h, k;
         int i;
         if (!name) return -1;
-        if (!self->tindex && self->tindex_build() != 0) {
+        if (!self->types.tindex && self->tindex_build() != 0) {
             /* Out of memory: the scan is slower but still correct. */
-            for (i = 0; i < self->ntype; i++)
-                if (self->types[i].name && strcmp(self->types[i].name, name) == 0)
+            for (i = 0; i < self->types.ntype; i++)
+                if (self->types.types[i].name && strcmp(self->types.types[i].name, name) == 0)
                     return i;
             return -1;
         }
-        mask = (unsigned)self->tindexcap - 1;
+        mask = (unsigned)self->types.tindexcap - 1;
         h = type_index_hash(name) & mask;
-        for (k = 0; k < (unsigned)self->tindexcap; k++) {
-            int e = self->tindex[(h + k) & mask];
+        for (k = 0; k < (unsigned)self->types.tindexcap; k++) {
+            int e = self->types.tindex[(h + k) & mask];
             if (e == 0) return -1;
-            if (self->types[e - 1].name && strcmp(self->types[e - 1].name, name) == 0)
+            if (self->types.types[e - 1].name && strcmp(self->types.types[e - 1].name, name) == 0)
                 return e - 1;
         }
         return -1;
@@ -2103,15 +2154,15 @@ impl SymbolOps for Symbols {
     {
         int cap, i;
         cap = 16;
-        while (cap < self->ntype * 2) cap = cap * 2;
-        free(self->tindex);
-        self->tindex = (int *)calloc((size_t)cap, sizeof(int));
-        if (!self->tindex) {
-            self->tindexcap = 0;
+        while (cap < self->types.ntype * 2) cap = cap * 2;
+        free(self->types.tindex);
+        self->types.tindex = (int *)calloc((size_t)cap, sizeof(int));
+        if (!self->types.tindex) {
+            self->types.tindexcap = 0;
             return -1;
         }
-        self->tindexcap = cap;
-        for (i = 0; i < self->ntype; i++) self->tindex_put(i);
+        self->types.tindexcap = cap;
+        for (i = 0; i < self->types.ntype; i++) self->tindex_put(i);
         return 0;
     }
 
@@ -2119,14 +2170,14 @@ impl SymbolOps for Symbols {
     {
         unsigned mask, h, k;
         const char *n;
-        if (!self->tindex || ti < 0 || ti >= self->ntype) return;
-        n = self->types[ti].name;
+        if (!self->types.tindex || ti < 0 || ti >= self->types.ntype) return;
+        n = self->types.types[ti].name;
         if (!n) return;
-        mask = (unsigned)self->tindexcap - 1;
+        mask = (unsigned)self->types.tindexcap - 1;
         h = type_index_hash(n) & mask;
-        for (k = 0; k < (unsigned)self->tindexcap; k++) {
-            if (self->tindex[(h + k) & mask] == 0) {
-                self->tindex[(h + k) & mask] = ti + 1;
+        for (k = 0; k < (unsigned)self->types.tindexcap; k++) {
+            if (self->types.tindex[(h + k) & mask] == 0) {
+                self->types.tindex[(h + k) & mask] = ti + 1;
                 return;
             }
         }
@@ -2134,9 +2185,9 @@ impl SymbolOps for Symbols {
 
     void tindex_drop(void)
     {
-        free(self->tindex);
-        self->tindex = 0;
-        self->tindexcap = 0;
+        free(self->types.tindex);
+        self->types.tindex = 0;
+        self->types.tindexcap = 0;
     }
 
     /* SEC-22: qualify a declaration's source name with the unit's namespace in
@@ -2145,25 +2196,25 @@ impl SymbolOps for Symbols {
     const char *cname_src(const char *name)
     {
         if (!name) name = "";
-        if (!self->ns_src || !self->ns_src[0]) return runtime::text::ct_intern(name);
-        return runtime::text::ct_internf("%s::%s", self->ns_src, name);
+        if (!self->scope.ns_src || !self->scope.ns_src[0]) return runtime::text::ct_intern(name);
+        return runtime::text::ct_internf("%s::%s", self->scope.ns_src, name);
     }
 
     int ensure_cname_capacity(int need)
     {
         int cap;
         struct CNameRow *grown;
-        if (need <= self->cnamecap) return 0;
-        cap = self->cnamecap > 0 ? self->cnamecap : 16;
+        if (need <= self->cnames.cnamecap) return 0;
+        cap = self->cnames.cnamecap > 0 ? self->cnames.cnamecap : 16;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        grown = (struct CNameRow *)realloc(self->cnames, (size_t)cap * sizeof(*grown));
+        grown = (struct CNameRow *)realloc(self->cnames.cnames, (size_t)cap * sizeof(*grown));
         if (!grown) return self->fail("out of memory");
-        memset(grown + self->cnamecap, 0,
-               (size_t)(cap - self->cnamecap) * sizeof(*grown));
-        self->cnames = grown;
-        self->cnamecap = cap;
+        memset(grown + self->cnames.cnamecap, 0,
+               (size_t)(cap - self->cnames.cnamecap) * sizeof(*grown));
+        self->cnames.cnames = grown;
+        self->cnames.cnamecap = cap;
         return 0;
     }
 
@@ -2174,14 +2225,14 @@ impl SymbolOps for Symbols {
     {
         unsigned mask, h, k;
         const char *n;
-        if (!self->cindex || ci < 0 || ci >= self->ncname) return;
-        n = self->cnames[ci].cname;
+        if (!self->cnames.cindex || ci < 0 || ci >= self->cnames.ncname) return;
+        n = self->cnames.cnames[ci].cname;
         if (!n) return;
-        mask = (unsigned)self->cindexcap - 1;
+        mask = (unsigned)self->cnames.cindexcap - 1;
         h = type_index_hash(n) & mask;
-        for (k = 0; k < (unsigned)self->cindexcap; k++) {
-            if (self->cindex[(h + k) & mask] == 0) {
-                self->cindex[(h + k) & mask] = ci + 1;
+        for (k = 0; k < (unsigned)self->cnames.cindexcap; k++) {
+            if (self->cnames.cindex[(h + k) & mask] == 0) {
+                self->cnames.cindex[(h + k) & mask] = ci + 1;
                 return;
             }
         }
@@ -2191,15 +2242,15 @@ impl SymbolOps for Symbols {
     {
         int cap, i;
         cap = 16;
-        while (cap < self->ncname * 2) cap = cap * 2;
-        free(self->cindex);
-        self->cindex = (int *)calloc((size_t)cap, sizeof(int));
-        if (!self->cindex) {
-            self->cindexcap = 0;
+        while (cap < self->cnames.ncname * 2) cap = cap * 2;
+        free(self->cnames.cindex);
+        self->cnames.cindex = (int *)calloc((size_t)cap, sizeof(int));
+        if (!self->cnames.cindex) {
+            self->cnames.cindexcap = 0;
             return -1;
         }
-        self->cindexcap = cap;
-        for (i = 0; i < self->ncname; i++) self->cname_index_put(i);
+        self->cnames.cindexcap = cap;
+        for (i = 0; i < self->cnames.ncname; i++) self->cname_index_put(i);
         return 0;
     }
 
@@ -2217,17 +2268,17 @@ impl SymbolOps for Symbols {
         int ci;
         if (!cname || !cname[0]) return 0;
         if (!src) src = "";
-        if (self->cindexcap == 0 || self->ncname * 2 >= self->cindexcap) {
+        if (self->cnames.cindexcap == 0 || self->cnames.ncname * 2 >= self->cnames.cindexcap) {
             if (self->cname_reindex() != 0) return self->fail("out of memory");
         }
-        mask = (unsigned)self->cindexcap - 1;
+        mask = (unsigned)self->cnames.cindexcap - 1;
         h = type_index_hash(cname) & mask;
-        for (k = 0; k < (unsigned)self->cindexcap; k++) {
-            int e = self->cindex[(h + k) & mask];
+        for (k = 0; k < (unsigned)self->cnames.cindexcap; k++) {
+            int e = self->cnames.cindex[(h + k) & mask];
             if (e == 0) break;
-            r = &self->cnames[e - 1];
+            r = &self->cnames.cnames[e - 1];
             if (strcmp(r->cname, cname) != 0 || r->space != space) continue;
-            if (r->unit == self->cur_unit) {
+            if (r->unit == self->scope.cur_unit) {
                 if (strcmp(r->src, src) == 0) return 0;     /* same declaration again */
             } else if (r->linkage == 0 && linkage == 0) {
                 if (strcmp(r->src, src) == 0) return 0;     /* one source, many units */
@@ -2240,9 +2291,9 @@ impl SymbolOps for Symbols {
                 "'%s' and '%s' both generate the C name '%s' (first at %s:%d); rename one",
                 r->src, src, cname, base ? base : "?", r->line));
         }
-        if (self->ensure_cname_capacity(self->ncname + 1) != 0) return -1;
-        ci = self->ncname;
-        r = &self->cnames[ci];
+        if (self->ensure_cname_capacity(self->cnames.ncname + 1) != 0) return -1;
+        ci = self->cnames.ncname;
+        r = &self->cnames.cnames[ci];
         r->cname = runtime::text::ct_intern(cname);
         r->src = runtime::text::ct_intern(src);
         r->file = runtime::text::ct_intern(file ? file : "");
@@ -2250,21 +2301,21 @@ impl SymbolOps for Symbols {
         r->line = line;
         r->space = space;
         r->linkage = linkage;
-        r->unit = self->cur_unit;
-        self->ncname++;
+        r->unit = self->scope.cur_unit;
+        self->cnames.ncname++;
         self->cname_index_put(ci);
         return 0;
     }
 
     void cname_reset(void)
     {
-        free(self->cindex);
-        self->cindex = 0;
-        self->cindexcap = 0;
-        free(self->cnames);
-        self->cnames = 0;
-        self->ncname = 0;
-        self->cnamecap = 0;
+        free(self->cnames.cindex);
+        self->cnames.cindex = 0;
+        self->cnames.cindexcap = 0;
+        free(self->cnames.cnames);
+        self->cnames.cnames = 0;
+        self->cnames.ncname = 0;
+        self->cnames.cnamecap = 0;
     }
 
     int add_type(const char *name, int kind)
@@ -2276,31 +2327,31 @@ impl SymbolOps for Symbols {
         i = self->find_type(name);
         if (i >= 0) {
             /* a struct tag discovered while parsing a type keeps its kind */
-            if (self->types[i].kind == 0) self->types[i].kind = kind;
+            if (self->types.types[i].kind == 0) self->types.types[i].kind = kind;
             return 0;
         }
         /* A finished alias already owns this spelling; the two would disagree
            about what the name means, so the later declaration is the error. A
            forward row is only the pre-scan's placeholder and does not clash. */
         i = self->find_type_alias(name);
-        if (i < 0 && self->ns && self->ns[0]) {
-            size_t nl = strlen(self->ns);
-            if (strncmp(name, self->ns, nl) == 0)
+        if (i < 0 && self->scope.ns && self->scope.ns[0]) {
+            size_t nl = strlen(self->scope.ns);
+            if (strncmp(name, self->scope.ns, nl) == 0)
                 i = self->find_type_alias(name + nl);
         }
-        if (i >= 0 && !self->taliases[i].forward)
+        if (i >= 0 && !self->aliases.taliases[i].forward)
             return self->fail(runtime::text::ct_internf(
                 "type '%s' conflicts with an existing type alias", name));
-        if (self->ensure_type_capacity(self->ntype + 1) != 0) return -1;
-        self->types[self->ntype].name = runtime::text::ct_intern(name);
-        if (!self->types[self->ntype].name) return self->fail("out of memory");
-        self->types[self->ntype].kind = kind;
-        self->ntype++;
-        if (self->tindex) {
-            if (self->ntype * 2 >= self->tindexcap) {
+        if (self->ensure_type_capacity(self->types.ntype + 1) != 0) return -1;
+        self->types.types[self->types.ntype].name = runtime::text::ct_intern(name);
+        if (!self->types.types[self->types.ntype].name) return self->fail("out of memory");
+        self->types.types[self->types.ntype].kind = kind;
+        self->types.ntype++;
+        if (self->types.tindex) {
+            if (self->types.ntype * 2 >= self->types.tindexcap) {
                 if (self->tindex_build() != 0) self->tindex_drop();
             } else {
-                self->tindex_put(self->ntype - 1);
+                self->tindex_put(self->types.ntype - 1);
             }
         }
         return 0;
@@ -2314,8 +2365,8 @@ impl SymbolOps for Symbols {
         int i;
         i = self->find_type(name);
         if (i < 0) return 0;
-        self->types[i].target = runtime::text::ct_intern(target);
-        if (!self->types[i].target) return self->fail("out of memory");
+        self->types.types[i].target = runtime::text::ct_intern(target);
+        if (!self->types.types[i].target) return self->fail("out of memory");
         return 1;
     }
 
@@ -2323,8 +2374,8 @@ impl SymbolOps for Symbols {
     {
         int i;
         i = self->find_type(name);
-        if (i < 0 || !self->types[i].target || !self->types[i].target[0]) return 0;
-        snprintf(out, (size_t)cap, "%s", self->types[i].target);
+        if (i < 0 || !self->types.types[i].target || !self->types.types[i].target[0]) return 0;
+        snprintf(out, (size_t)cap, "%s", self->types.types[i].target);
         return 1;
     }
 
@@ -2332,9 +2383,9 @@ impl SymbolOps for Symbols {
     {
         int i;
         i = self->find_type(name);
-        if (i < 0 || !self->types[i].target || !self->types[i].target[0])
+        if (i < 0 || !self->types.types[i].target || !self->types.types[i].target[0])
             return (const char *)0;
-        return self->types[i].target;
+        return self->types.types[i].target;
     }
 
     /* S8b R7: the per-unit struct table is one `Vec` row block behind `stab`,
@@ -2348,13 +2399,13 @@ impl SymbolOps for Symbols {
         struct StructDef z;
         if (need <= 0) return 0;
         if (need > CAP_LIMIT + CAP_LIMIT) return self->fail("out of memory");
-        if (!self->stab) {
-            self->stab = (struct StructTable *)calloc(1, sizeof(struct StructTable));
-            if (!self->stab) return self->fail("out of memory");
+        if (!self->adt.stab) {
+            self->adt.stab = (struct StructTable *)calloc(1, sizeof(struct StructTable));
+            if (!self->adt.stab) return self->fail("out of memory");
         }
-        while (self->stab->rows.len() < need) {
+        while (self->adt.stab->rows.len() < need) {
             memset(&z, 0, sizeof(z));
-            if (self->stab->rows.push(z) == 0) return self->fail("out of memory");
+            if (self->adt.stab->rows.push(z) == 0) return self->fail("out of memory");
         }
         return 0;
     }
@@ -2362,8 +2413,8 @@ impl SymbolOps for Symbols {
     /* S8b R7: the struct row named by index. 0 for an index with no row. */
     struct StructDef *struct_at(int i)
     {
-        if (!self->stab || i < 0) return (struct StructDef *)0;
-        return self->stab->rows.at(i);
+        if (!self->adt.stab || i < 0) return (struct StructDef *)0;
+        return self->adt.stab->rows.at(i);
     }
 
     /* S8b R7: the field row of struct `si`, the reader for a call site that
@@ -2371,7 +2422,7 @@ impl SymbolOps for Symbols {
     struct Field *struct_field_at(int si, int fi)
     {
         struct StructDef *r;
-        if (si < 0 || si >= self->nstructs) return (struct Field *)0;
+        if (si < 0 || si >= self->adt.nstructs) return (struct Field *)0;
         r = self->struct_at(si);
         if (!r || !r->fset) return (struct Field *)0;
         return r->fset->rows.at(fi);
@@ -2384,7 +2435,7 @@ impl SymbolOps for Symbols {
     {
         struct StructDef *r;
         struct Field z;
-        if (si < 0 || si >= self->nstructs) return self->fail("struct table out of range");
+        if (si < 0 || si >= self->adt.nstructs) return self->fail("struct table out of range");
         if (need <= 0) return 0;
         if (need > CAP_LIMIT) return self->fail("out of memory");
         r = self->struct_at(si);
@@ -2427,16 +2478,16 @@ impl SymbolOps for Symbols {
         unsigned mask, h, k;
         int i;
         if (!name) return -1;
-        if (!self->sindex && self->sindex_build() != 0) {
-            for (i = 0; i < self->nstructs; i++)
+        if (!self->adt.sindex && self->sindex_build() != 0) {
+            for (i = 0; i < self->adt.nstructs; i++)
                 if (self->struct_at(i) && strcmp(self->struct_at(i)->name, name) == 0)
                     return i;
             return -1;
         }
-        mask = (unsigned)self->sindexcap - 1;
+        mask = (unsigned)self->adt.sindexcap - 1;
         h = type_index_hash(name) & mask;
-        for (k = 0; k < (unsigned)self->sindexcap; k++) {
-            int e = self->sindex[(h + k) & mask];
+        for (k = 0; k < (unsigned)self->adt.sindexcap; k++) {
+            int e = self->adt.sindex[(h + k) & mask];
             if (e == 0) return -1;
             if (self->struct_at(e - 1)->name
                 && strcmp(self->struct_at(e - 1)->name, name) == 0)
@@ -2449,15 +2500,15 @@ impl SymbolOps for Symbols {
     {
         int cap, i;
         cap = 16;
-        while (cap < self->nstructs * 2) cap = cap * 2;
-        free(self->sindex);
-        self->sindex = (int *)calloc((size_t)cap, sizeof(int));
-        if (!self->sindex) {
-            self->sindexcap = 0;
+        while (cap < self->adt.nstructs * 2) cap = cap * 2;
+        free(self->adt.sindex);
+        self->adt.sindex = (int *)calloc((size_t)cap, sizeof(int));
+        if (!self->adt.sindex) {
+            self->adt.sindexcap = 0;
             return -1;
         }
-        self->sindexcap = cap;
-        for (i = 0; i < self->nstructs; i++) self->sindex_put(i);
+        self->adt.sindexcap = cap;
+        for (i = 0; i < self->adt.nstructs; i++) self->sindex_put(i);
         return 0;
     }
 
@@ -2465,14 +2516,14 @@ impl SymbolOps for Symbols {
     {
         unsigned mask, h, k;
         const char *n;
-        if (!self->sindex || si < 0 || si >= self->nstructs) return;
+        if (!self->adt.sindex || si < 0 || si >= self->adt.nstructs) return;
         n = self->struct_at(si)->name;
         if (!n) return;
-        mask = (unsigned)self->sindexcap - 1;
+        mask = (unsigned)self->adt.sindexcap - 1;
         h = type_index_hash(n) & mask;
-        for (k = 0; k < (unsigned)self->sindexcap; k++) {
-            if (self->sindex[(h + k) & mask] == 0) {
-                self->sindex[(h + k) & mask] = si + 1;
+        for (k = 0; k < (unsigned)self->adt.sindexcap; k++) {
+            if (self->adt.sindex[(h + k) & mask] == 0) {
+                self->adt.sindex[(h + k) & mask] = si + 1;
                 return;
             }
         }
@@ -2480,9 +2531,9 @@ impl SymbolOps for Symbols {
 
     void sindex_drop(void)
     {
-        free(self->sindex);
-        self->sindex = 0;
-        self->sindexcap = 0;
+        free(self->adt.sindex);
+        self->adt.sindex = 0;
+        self->adt.sindexcap = 0;
     }
 
     int add_struct(const char *name)
@@ -2492,8 +2543,8 @@ impl SymbolOps for Symbols {
         if (!name[0]) return -1;
         i = self->find_struct(name);
         if (i >= 0) return i;
-        if (self->ensure_struct_capacity(self->nstructs + 1) != 0) return -1;
-        r = self->struct_at(self->nstructs);
+        if (self->ensure_struct_capacity(self->adt.nstructs + 1) != 0) return -1;
+        r = self->struct_at(self->adt.nstructs);
         if (!r) return self->fail("out of memory");
         r->name = runtime::text::ct_intern(name);
         if (!r->name) return self->fail("out of memory");
@@ -2513,15 +2564,15 @@ impl SymbolOps for Symbols {
         r->is_pub = 0;
         r->declared_here = 0;
         r->owner = -1;
-        self->nstructs++;
-        if (self->sindex) {
-            if (self->nstructs * 2 >= self->sindexcap) {
+        self->adt.nstructs++;
+        if (self->adt.sindex) {
+            if (self->adt.nstructs * 2 >= self->adt.sindexcap) {
                 if (self->sindex_build() != 0) self->sindex_drop();
             } else {
-                self->sindex_put(self->nstructs - 1);
+                self->sindex_put(self->adt.nstructs - 1);
             }
         }
-        return self->nstructs - 1;
+        return self->adt.nstructs - 1;
     }
 
     int add_struct_inst(const char *name)
@@ -2530,13 +2581,13 @@ impl SymbolOps for Symbols {
         struct StructDef *r;
         i = self->find_struct(name);
         if (i >= 0) return i;
-        if (self->nstruct_inst >= CAP_LIMIT) return self->fail("out of memory");
+        if (self->adt.nstruct_inst >= CAP_LIMIT) return self->fail("out of memory");
         i = self->add_struct(name);
         if (i < 0) return -1;
         r = self->struct_at(i);
         if (!r) return self->fail("out of memory");
         r->is_inst = 1;
-        self->nstruct_inst++;
+        self->adt.nstruct_inst++;
         return i;
     }
 
@@ -2544,8 +2595,8 @@ impl SymbolOps for Symbols {
     {
         int i;
         (void)self;
-        for (i = 0; i < self->ntraits; i++)
-            if (strcmp(self->traits[i].name, name) == 0) return i;
+        for (i = 0; i < self->adt.ntraits; i++)
+            if (strcmp(self->adt.traits[i].name, name) == 0) return i;
         return -1;
     }
 
@@ -2557,17 +2608,17 @@ impl SymbolOps for Symbols {
         int cap;
         struct Trait *grown;
         (void)self;
-        if (need <= self->traitscap) return 0;
-        cap = self->traitscap > 0 ? self->traitscap : MAX_TRAITS;
+        if (need <= self->adt.traitscap) return 0;
+        cap = self->adt.traitscap > 0 ? self->adt.traitscap : MAX_TRAITS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        grown = (struct Trait *)realloc(self->traits, (size_t)cap * sizeof(*grown));
+        grown = (struct Trait *)realloc(self->adt.traits, (size_t)cap * sizeof(*grown));
         if (!grown) return self->fail("out of memory");
-        memset(grown + self->traitscap, 0,
-               (size_t)(cap - self->traitscap) * sizeof(*grown));
-        self->traits = grown;
-        self->traitscap = cap;
+        memset(grown + self->adt.traitscap, 0,
+               (size_t)(cap - self->adt.traitscap) * sizeof(*grown));
+        self->adt.traits = grown;
+        self->adt.traitscap = cap;
         return 0;
     }
 
@@ -2580,19 +2631,19 @@ impl SymbolOps for Symbols {
         int cap;
         struct MethodSig *grown;
         (void)self;
-        if (ti < 0 || ti >= self->ntraits) return self->fail("trait table out of range");
-        if (need <= self->traits[ti].mcap) return 0;
-        cap = self->traits[ti].mcap > 0 ? self->traits[ti].mcap : MAX_METHODS;
+        if (ti < 0 || ti >= self->adt.ntraits) return self->fail("trait table out of range");
+        if (need <= self->adt.traits[ti].mcap) return 0;
+        cap = self->adt.traits[ti].mcap > 0 ? self->adt.traits[ti].mcap : MAX_METHODS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        grown = (struct MethodSig *)realloc(self->traits[ti].m,
+        grown = (struct MethodSig *)realloc(self->adt.traits[ti].m,
                                            (size_t)cap * sizeof(*grown));
         if (!grown) return self->fail("out of memory");
-        memset(grown + self->traits[ti].mcap, 0,
-               (size_t)(cap - self->traits[ti].mcap) * sizeof(*grown));
-        self->traits[ti].m = grown;
-        self->traits[ti].mcap = cap;
+        memset(grown + self->adt.traits[ti].mcap, 0,
+               (size_t)(cap - self->adt.traits[ti].mcap) * sizeof(*grown));
+        self->adt.traits[ti].m = grown;
+        self->adt.traits[ti].mcap = cap;
         return 0;
     }
 
@@ -2606,17 +2657,17 @@ impl SymbolOps for Symbols {
     {
         struct MethParam p;
         struct MethParamSet *set;
-        if (ti < 0 || ti >= self->ntraits) return self->fail("trait table out of range");
+        if (ti < 0 || ti >= self->adt.ntraits) return self->fail("trait table out of range");
         /* During signature parsing the row being filled is `nm` (it becomes
            `nm + 1` when the signature closes), so `mi == nm` is valid. */
-        if (mi < 0 || mi > self->traits[ti].nm) return self->fail("method table out of range");
+        if (mi < 0 || mi > self->adt.traits[ti].nm) return self->fail("method table out of range");
         if (need <= 0) return 0;
         if (need > CAP_LIMIT) return self->fail("out of memory");
-        set = self->traits[ti].m[mi].pset;
+        set = self->adt.traits[ti].m[mi].pset;
         if (!set) {
             set = (struct MethParamSet *)calloc(1, sizeof(struct MethParamSet));
             if (!set) return self->fail("out of memory");
-            self->traits[ti].m[mi].pset = set;
+            self->adt.traits[ti].m[mi].pset = set;
         }
         while (set->rows.len() < need) {
             memset(&p, 0, sizeof(p));
@@ -2630,17 +2681,17 @@ impl SymbolOps for Symbols {
     {
         int cap;
         struct MethAnn *grown;
-        if (need <= self->methcap) return 0;
-        cap = self->methcap > 0 ? self->methcap : MAX_METH_ANN;
+        if (need <= self->adt.methcap) return 0;
+        cap = self->adt.methcap > 0 ? self->adt.methcap : MAX_METH_ANN;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        grown = (struct MethAnn *)realloc(self->meth, (size_t)cap * sizeof(*grown));
+        grown = (struct MethAnn *)realloc(self->adt.meth, (size_t)cap * sizeof(*grown));
         if (!grown) return self->fail("out of memory");
-        memset(grown + self->methcap, 0,
-               (size_t)(cap - self->methcap) * sizeof(*grown));
-        self->meth = grown;
-        self->methcap = cap;
+        memset(grown + self->adt.methcap, 0,
+               (size_t)(cap - self->adt.methcap) * sizeof(*grown));
+        self->adt.meth = grown;
+        self->adt.methcap = cap;
         return 0;
     }
 
@@ -2649,17 +2700,17 @@ impl SymbolOps for Symbols {
     {
         int cap;
         char *anns;
-        if (mi < 0 || mi >= self->nmeth) return self->fail("annotation table out of range");
-        if (need <= self->meth[mi].pcap) return 0;
-        cap = self->meth[mi].pcap > 0 ? self->meth[mi].pcap : MAX_PARAMS;
+        if (mi < 0 || mi >= self->adt.nmeth) return self->fail("annotation table out of range");
+        if (need <= self->adt.meth[mi].pcap) return 0;
+        cap = self->adt.meth[mi].pcap > 0 ? self->adt.meth[mi].pcap : MAX_PARAMS;
         while (cap < need && cap < CAP_LIMIT) cap *= 2;
         if (cap > CAP_LIMIT) cap = CAP_LIMIT;
         if (need > cap) return self->fail("out of memory");
-        anns = (char *)realloc(self->meth[mi].pann, (size_t)cap);
+        anns = (char *)realloc(self->adt.meth[mi].pann, (size_t)cap);
         if (!anns) return self->fail("out of memory");
-        memset(anns + self->meth[mi].pcap, 0, (size_t)(cap - self->meth[mi].pcap));
-        self->meth[mi].pann = anns;
-        self->meth[mi].pcap = cap;
+        memset(anns + self->adt.meth[mi].pcap, 0, (size_t)(cap - self->adt.meth[mi].pcap));
+        self->adt.meth[mi].pann = anns;
+        self->adt.meth[mi].pcap = cap;
         return 0;
     }
 
@@ -2669,22 +2720,22 @@ impl SymbolOps for Symbols {
         (void)self;
         i = self->find_trait(name);
         if (i >= 0) return i;
-        if (self->ensure_trait_table_capacity(self->ntraits + 1) != 0) return -1;
-        self->traits[self->ntraits].name = runtime::text::ct_intern(name);
-        if (!self->traits[self->ntraits].name) return self->fail("out of memory");
-        self->traits[self->ntraits].path = runtime::text::ct_intern("");
-        if (!self->traits[self->ntraits].path) return self->fail("out of memory");
-        self->traits[self->ntraits].ns = runtime::text::ct_intern("");
-        if (!self->traits[self->ntraits].ns) return self->fail("out of memory");
+        if (self->ensure_trait_table_capacity(self->adt.ntraits + 1) != 0) return -1;
+        self->adt.traits[self->adt.ntraits].name = runtime::text::ct_intern(name);
+        if (!self->adt.traits[self->adt.ntraits].name) return self->fail("out of memory");
+        self->adt.traits[self->adt.ntraits].path = runtime::text::ct_intern("");
+        if (!self->adt.traits[self->adt.ntraits].path) return self->fail("out of memory");
+        self->adt.traits[self->adt.ntraits].ns = runtime::text::ct_intern("");
+        if (!self->adt.traits[self->adt.ntraits].ns) return self->fail("out of memory");
         /* A row reused after the per-unit reset keeps its method block and
            row-block capacities (the old rows are dead, the allocation is not).
            Counts are reset so a stale instance row cannot look like a
            template. */
-        self->traits[self->ntraits].nm = 0;
-        self->traits[self->ntraits].nargs = 0;
-        self->traits[self->ntraits].ntparams = 0;
-        self->ntraits++;
-        return self->ntraits - 1;
+        self->adt.traits[self->adt.ntraits].nm = 0;
+        self->adt.traits[self->adt.ntraits].nargs = 0;
+        self->adt.traits[self->adt.ntraits].ntparams = 0;
+        self->adt.ntraits++;
+        return self->adt.ntraits - 1;
     }
 
     int trait_inst(const char *tname, int nargs, char **args, char **cargs,
@@ -2696,16 +2747,16 @@ impl SymbolOps for Symbols {
         ti = self->find_trait(tname);
         if (ti < 0)
             return self->fail(runtime::text::ct_internf("unknown trait '%s'", tname));
-        if (self->traits[ti].ntparams == 0)
+        if (self->adt.traits[ti].ntparams == 0)
             return self->fail(runtime::text::ct_internf("trait '%s' is not generic", tname));
-        if (self->traits[ti].ntparams != nargs)
+        if (self->adt.traits[ti].ntparams != nargs)
             return self->fail(runtime::text::ct_internf(
                 "generic trait '%s' takes %d type arguments, %d given",
-                tname, self->traits[ti].ntparams, nargs));
+                tname, self->adt.traits[ti].ntparams, nargs));
         /* Phase 35 S6 (L35-4): the template's owner is the only unit that may
            create an instance row. A consumer naming one would split the vtable
            and the interface layout across two units. */
-        if (owner >= 0 && self->traits[ti].owner >= 0 && self->traits[ti].owner != owner)
+        if (owner >= 0 && self->adt.traits[ti].owner >= 0 && self->adt.traits[ti].owner != owner)
             return self->fail("a generic trait instance must be created in its owner unit");
         /* `Iter<char *>` and `Iter<char*>` must land on the same row. Nested
            instances keep their source-canonical spelling (`Vec<int>`). */
@@ -2715,7 +2766,7 @@ impl SymbolOps for Symbols {
         if (ni >= 0) {
             /* S7 (L35-6): a user-declared trait that happens to carry the
                encoded name is a collision, not a reusable instance row. */
-            if (self->traits[ni].tmpl < 0)
+            if (self->adt.traits[ni].tmpl < 0)
                 return self->fail(runtime::text::ct_internf(
                     "trait instance name '%s' collides with a declared type", enc));
             return ni;
@@ -2739,17 +2790,17 @@ impl SymbolOps for Symbols {
         }
         ni = self->add_trait(enc);
         if (ni < 0) return -1;
-        self->traits[ni].tmpl = ti;
-        self->traits[ni].ntparams = 0;
-        self->traits[ni].nargs = nargs;
-        self->traits[ni].carg = ct_rows_reserve(self->traits[ni].carg,
-                                                self->traits[ni].cacap,
-                                                nargs, &self->traits[ni].cacap);
-        if ((nargs > 0 && !self->traits[ni].carg)
-            || self->traits[ni].cacap < nargs)
+        self->adt.traits[ni].tmpl = ti;
+        self->adt.traits[ni].ntparams = 0;
+        self->adt.traits[ni].nargs = nargs;
+        self->adt.traits[ni].carg = ct_rows_reserve(self->adt.traits[ni].carg,
+                                                self->adt.traits[ni].cacap,
+                                                nargs, &self->adt.traits[ni].cacap);
+        if ((nargs > 0 && !self->adt.traits[ni].carg)
+            || self->adt.traits[ni].cacap < nargs)
             return self->fail("out of memory");
         for (pi = 0; pi < nargs; pi++)
-            if (ct_row_set(self->traits[ni].carg, pi,
+            if (ct_row_set(self->adt.traits[ni].carg, pi,
                            args && args[pi] ? args[pi] : "") != 0)
                 return self->fail("out of memory");
         /* The instance owns its signatures: grow its own block and copy the
@@ -2758,25 +2809,25 @@ impl SymbolOps for Symbols {
            interned text instead of writing through the template's pointer.
            Sharing `m` would still let a later growth of either row invalidate
            the other, so the block is per-instance. */
-        if (self->ensure_trait_capacity(ni, self->traits[ti].nm) != 0) return -1;
-        self->traits[ni].nm = self->traits[ti].nm;
-        for (mi = 0; mi < self->traits[ti].nm; mi++) {
+        if (self->ensure_trait_capacity(ni, self->adt.traits[ti].nm) != 0) return -1;
+        self->adt.traits[ni].nm = self->adt.traits[ti].nm;
+        for (mi = 0; mi < self->adt.traits[ti].nm; mi++) {
             struct MethParamSet *keep;
             /* SH-123 S1c2: the row assignment shares the template's parameter
                handle; detach it and deep-copy the rows into the instance's own
                block, because the substitution below rewrites them (the S8b R5
                `fn_copy_row` shape). A reused instance row keeps its buffer. */
-            keep = self->traits[ni].m[mi].pset;
+            keep = self->adt.traits[ni].m[mi].pset;
             if (keep) keep->rows.clear();
-            self->traits[ni].m[mi] = self->traits[ti].m[mi];
-            self->traits[ni].m[mi].pset = keep;
-            if (self->traits[ti].m[mi].nparams > 0) {
-                int np = self->traits[ti].m[mi].nparams;
+            self->adt.traits[ni].m[mi] = self->adt.traits[ti].m[mi];
+            self->adt.traits[ni].m[mi].pset = keep;
+            if (self->adt.traits[ti].m[mi].nparams > 0) {
+                int np = self->adt.traits[ti].m[mi].nparams;
                 if (self->ensure_meth_param_capacity(ni, mi, np) != 0) return -1;
                 for (pk = 0; pk < np; pk++) {
-                    const char *pt = self->traits[ti].m[mi].type_at(pk);
-                    int ann = self->traits[ti].m[mi].ann_at(pk);
-                    self->traits[ni].m[mi].set_param(pk, pt, ann);
+                    const char *pt = self->adt.traits[ti].m[mi].type_at(pk);
+                    int ann = self->adt.traits[ti].m[mi].ann_at(pk);
+                    self->adt.traits[ni].m[mi].set_param(pk, pt, ann);
                 }
             }
             /* D35-3: the instance owns concrete signatures. The impl parser can
@@ -2786,17 +2837,17 @@ impl SymbolOps for Symbols {
                2000-byte argument is not cut at a MAX_TEXT scratch row. */
             for (pi = 0; pi < nargs; pi++) {
                 const char *sub = cargs && cargs[pi] ? cargs[pi] : "";
-                const char *nret = ct_generic_subst_text(self->traits[ni].m[mi].ret,
-                                                         self->traits[ti].tparam[pi], sub);
+                const char *nret = ct_generic_subst_text(self->adt.traits[ni].m[mi].ret,
+                                                         self->adt.traits[ti].tparam[pi], sub);
                 if (!nret) return self->fail("out of memory");
-                self->traits[ni].m[mi].ret = nret;
-                for (pk = 0; pk < self->traits[ni].m[mi].nparams; pk++) {
-                    const char *pt = self->traits[ni].m[mi].type_at(pk);
-                    int ann = self->traits[ni].m[mi].ann_at(pk);
+                self->adt.traits[ni].m[mi].ret = nret;
+                for (pk = 0; pk < self->adt.traits[ni].m[mi].nparams; pk++) {
+                    const char *pt = self->adt.traits[ni].m[mi].type_at(pk);
+                    int ann = self->adt.traits[ni].m[mi].ann_at(pk);
                     const char *ntype = ct_generic_subst_text(
-                        pt, self->traits[ti].tparam[pi], sub);
+                        pt, self->adt.traits[ti].tparam[pi], sub);
                     if (!ntype) return self->fail("out of memory");
-                    self->traits[ni].m[mi].set_param(pk, ntype, ann);
+                    self->adt.traits[ni].m[mi].set_param(pk, ntype, ann);
                 }
             }
         }
@@ -2805,36 +2856,36 @@ impl SymbolOps for Symbols {
            emit the same vtable member twice. Reject the collapsed signature;
            the diagnostic is the same duplicate-method rule the declaration
            side uses (`A93E6701`). */
-        for (mi = 0; mi < self->traits[ni].nm; mi++) {
+        for (mi = 0; mi < self->adt.traits[ni].nm; mi++) {
             for (mj = 0; mj < mi; mj++) {
                 int same = 1;
-                if (strcmp(self->traits[ni].m[mi].name,
-                           self->traits[ni].m[mj].name) != 0) continue;
-                if (self->traits[ni].m[mi].nparams
-                    != self->traits[ni].m[mj].nparams) continue;
-                for (mk = 0; mk < self->traits[ni].m[mi].nparams; mk++) {
+                if (strcmp(self->adt.traits[ni].m[mi].name,
+                           self->adt.traits[ni].m[mj].name) != 0) continue;
+                if (self->adt.traits[ni].m[mi].nparams
+                    != self->adt.traits[ni].m[mj].nparams) continue;
+                for (mk = 0; mk < self->adt.traits[ni].m[mi].nparams; mk++) {
                     const char *a, *b;
-                    if (!self->traits[ni].m[mi].pset
-                        || !self->traits[ni].m[mj].pset) { same = 0; break; }
+                    if (!self->adt.traits[ni].m[mi].pset
+                        || !self->adt.traits[ni].m[mj].pset) { same = 0; break; }
                     a = type_key_text_low(
-                        self->traits[ni].m[mi].type_at(mk));
+                        self->adt.traits[ni].m[mi].type_at(mk));
                     b = type_key_text_low(
-                        self->traits[ni].m[mj].type_at(mk));
+                        self->adt.traits[ni].m[mj].type_at(mk));
                     if (!a || !b) { same = 0; break; }
                     if (strcmp(a, b) != 0) { same = 0; break; }
                 }
                 if (!same) continue;
                 return self->fail(runtime::text::ct_internf(
                     "trait '%s' declares duplicate method '%s' with the same parameter types",
-                    self->traits[ni].name, self->traits[ni].m[mi].name));
+                    self->adt.traits[ni].name, self->adt.traits[ni].m[mi].name));
             }
         }
-        self->traits[ni].is_pub = self->traits[ti].is_pub;
-        self->traits[ni].is_static = self->traits[ti].is_static;
-        self->traits[ni].line = self->traits[ti].line;
-        self->traits[ni].path = self->traits[ti].path;
-        self->traits[ni].ns = self->traits[ti].ns;
-        self->traits[ni].owner = owner;
+        self->adt.traits[ni].is_pub = self->adt.traits[ti].is_pub;
+        self->adt.traits[ni].is_static = self->adt.traits[ti].is_static;
+        self->adt.traits[ni].line = self->adt.traits[ti].line;
+        self->adt.traits[ni].path = self->adt.traits[ti].path;
+        self->adt.traits[ni].ns = self->adt.traits[ti].ns;
+        self->adt.traits[ni].owner = owner;
         if (self->add_type(enc, 3) != 0) return -1;
         return ni;
     }
@@ -2868,7 +2919,7 @@ impl SymbolOps for Symbols {
         if (ni < 0 && owner >= 0)
             ni = self->trait_inst(tname, nargs, args, cargs, owner);
         if (ni < 0) return -1;
-        if (snprintf(out, (size_t)cap, "%s", self->traits[ni].name) >= cap) return -1;
+        if (snprintf(out, (size_t)cap, "%s", self->adt.traits[ni].name) >= cap) return -1;
         return 0;
     }
 
@@ -2891,9 +2942,9 @@ impl SymbolOps for Symbols {
         for (ti = 0; ti < self->struct_at(s)->nuse; ti++) {
             int t = self->find_trait(self->struct_at(s)->use[ti]);
             if (t < 0) continue;
-            for (mi = 0; mi < self->traits[t].nm; mi++) {
-                if (strcmp(self->traits[t].m[mi].name, method) == 0) {
-                    w = snprintf(tout, (size_t)tcap, "%s", self->traits[t].name);
+            for (mi = 0; mi < self->adt.traits[t].nm; mi++) {
+                if (strcmp(self->adt.traits[t].m[mi].name, method) == 0) {
+                    w = snprintf(tout, (size_t)tcap, "%s", self->adt.traits[t].name);
                     if (w < 0 || w >= tcap) return -1;
                     return 0;
                 }
@@ -2915,9 +2966,9 @@ impl SymbolOps for Symbols {
         for (ti = 0; ti < self->struct_at(s)->nuse; ti++) {
             int t = self->find_trait(self->struct_at(s)->use[ti]);
             if (t < 0) continue;
-            for (mi = 0; mi < self->traits[t].nm; mi++)
-                if (strcmp(self->traits[t].m[mi].name, method) == 0)
-                    return self->traits[t].name;
+            for (mi = 0; mi < self->adt.traits[t].nm; mi++)
+                if (strcmp(self->adt.traits[t].m[mi].name, method) == 0)
+                    return self->adt.traits[t].name;
         }
         return (const char *)0;
     }
@@ -2942,10 +2993,10 @@ impl SymbolOps for Symbols {
         for (ti = 0; ti < self->struct_at(s)->nuse; ti++) {
             int t = self->find_trait(self->struct_at(s)->use[ti]);
             if (t < 0) continue;
-            if (strcmp(self->traits[t].name, first) == 0) continue;
-            for (mi = 0; mi < self->traits[t].nm; mi++)
-                if (strcmp(self->traits[t].m[mi].name, method) == 0)
-                    return self->traits[t].name;
+            if (strcmp(self->adt.traits[t].name, first) == 0) continue;
+            for (mi = 0; mi < self->adt.traits[t].nm; mi++)
+                if (strcmp(self->adt.traits[t].m[mi].name, method) == 0)
+                    return self->adt.traits[t].name;
         }
         return (const char *)0;
     }
@@ -2968,7 +3019,7 @@ impl SymbolOps for Symbols {
     {
         int w;
         (void)self;
-        w = snprintf(out, (size_t)cap, "%s%s", self->ns, name);
+        w = snprintf(out, (size_t)cap, "%s%s", self->scope.ns, name);
         if (w < 0 || w >= cap) return self->fail("name is too long");
         return 0;
     }
@@ -2976,8 +3027,8 @@ impl SymbolOps for Symbols {
     const char *ns_decl_text(const char *name)
     {
         if (!name) name = "";
-        if (!self->ns || !self->ns[0]) return runtime::text::ct_intern(name);
-        return runtime::text::ct_intern_join(self->ns, name);
+        if (!self->scope.ns || !self->scope.ns[0]) return runtime::text::ct_intern(name);
+        return runtime::text::ct_intern_join(self->scope.ns, name);
     }
 
     /* Grow the import-alias rows to at least `need`. Mirrors the other S1a-0
@@ -2985,8 +3036,8 @@ impl SymbolOps for Symbols {
        CAP_LIMIT, and fail with the OOM message past that. */
     int ensure_alias_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->aliases, &self->aliascap, need,
-                            (int)sizeof(*self->aliases), MAX_IMPORT_ALIASES) != 0)
+        if (sym_rows_ensure((void **)&self->imports.aliases, &self->imports.aliascap, need,
+                            (int)sizeof(*self->imports.aliases), MAX_IMPORT_ALIASES) != 0)
             return self->fail("out of memory");
         return 0;
     }
@@ -2999,17 +3050,17 @@ impl SymbolOps for Symbols {
         int i;
         (void)self;
 
-        for (i = 0; i < self->nalias; i++) {
-            if (strcmp(self->aliases[i].name, name) != 0) continue;
-            if (strcmp(self->aliases[i].full, full) == 0) return 0;
+        for (i = 0; i < self->imports.nalias; i++) {
+            if (strcmp(self->imports.aliases[i].name, name) != 0) continue;
+            if (strcmp(self->imports.aliases[i].full, full) == 0) return 0;
             return self->fail("one alias names two imports");
         }
-        if (self->ensure_alias_capacity(self->nalias + 1) != 0) return -1;
-        self->aliases[self->nalias].name = runtime::text::ct_intern(name);
-        if (!self->aliases[self->nalias].name) return self->fail("out of memory");
-        self->aliases[self->nalias].full = runtime::text::ct_intern(full);
-        if (!self->aliases[self->nalias].full) return self->fail("out of memory");
-        self->nalias++;
+        if (self->ensure_alias_capacity(self->imports.nalias + 1) != 0) return -1;
+        self->imports.aliases[self->imports.nalias].name = runtime::text::ct_intern(name);
+        if (!self->imports.aliases[self->imports.nalias].name) return self->fail("out of memory");
+        self->imports.aliases[self->imports.nalias].full = runtime::text::ct_intern(full);
+        if (!self->imports.aliases[self->imports.nalias].full) return self->fail("out of memory");
+        self->imports.nalias++;
         return 0;
     }
 
@@ -3017,8 +3068,8 @@ impl SymbolOps for Symbols {
        128-row size to the formal ceiling (S1a-0 C2o). */
     int ensure_bare_capacity(int need)
     {
-        if (sym_rows_ensure((void **)&self->bares, &self->tbcap, need,
-                            (int)sizeof(*self->bares), MAX_EXPORTED_TYPES) != 0)
+        if (sym_rows_ensure((void **)&self->bares.bares, &self->bares.tbcap, need,
+                            (int)sizeof(*self->bares.bares), MAX_EXPORTED_TYPES) != 0)
             return self->fail("out of memory");
         return 0;
     }
@@ -3031,19 +3082,19 @@ impl SymbolOps for Symbols {
         int i;
         (void)self;
 
-        for (i = 0; i < self->ntb; i++) {
-            if (strcmp(self->bares[i].name, name) != 0) continue;
-            if (strcmp(self->bares[i].full, full) == 0) return 0;
-            self->bares[i].ambiguous = 1;
+        for (i = 0; i < self->bares.ntb; i++) {
+            if (strcmp(self->bares.bares[i].name, name) != 0) continue;
+            if (strcmp(self->bares.bares[i].full, full) == 0) return 0;
+            self->bares.bares[i].ambiguous = 1;
             return 0;
         }
-        if (self->ensure_bare_capacity(self->ntb + 1) != 0) return -1;
-        self->bares[self->ntb].name = runtime::text::ct_intern(name);
-        if (!self->bares[self->ntb].name) return self->fail("out of memory");
-        self->bares[self->ntb].full = runtime::text::ct_intern(full);
-        if (!self->bares[self->ntb].full) return self->fail("out of memory");
-        self->bares[self->ntb].ambiguous = 0;
-        self->ntb++;
+        if (self->ensure_bare_capacity(self->bares.ntb + 1) != 0) return -1;
+        self->bares.bares[self->bares.ntb].name = runtime::text::ct_intern(name);
+        if (!self->bares.bares[self->bares.ntb].name) return self->fail("out of memory");
+        self->bares.bares[self->bares.ntb].full = runtime::text::ct_intern(full);
+        if (!self->bares.bares[self->bares.ntb].full) return self->fail("out of memory");
+        self->bares.bares[self->bares.ntb].ambiguous = 0;
+        self->bares.ntb++;
         return 0;
     }
 
@@ -3054,20 +3105,20 @@ impl SymbolOps for Symbols {
         int w, i;
         (void)self;
 
-        for (i = 0; i < self->nalias; i++) {
-            if (strcmp(self->aliases[i].name, name) != 0) continue;
-            w = snprintf(out, (size_t)cap, "%s", self->aliases[i].full);
+        for (i = 0; i < self->imports.nalias; i++) {
+            if (strcmp(self->imports.aliases[i].name, name) != 0) continue;
+            w = snprintf(out, (size_t)cap, "%s", self->imports.aliases[i].full);
             if (w < 0 || w >= cap) return self->fail("name is too long");
             return 0;
         }
-        if (self->ns && self->ns[0]) {
+        if (self->scope.ns && self->scope.ns[0]) {
             /* S1a-0 C2n-1: build the qualified spelling as a pool text, not
                a fixed 160-byte row. The old walk stopped with "name is too
                long" once `ns + name` passed the row, even though no such
                declaration existed and the caller would have kept the short
                spelling. Anything past TEXT_LIMIT cannot name a table row
                either, so only the lookup is skipped, not the caller. */
-            const char *qn = runtime::text::ct_intern_join(self->ns, name);
+            const char *qn = runtime::text::ct_intern_join(self->scope.ns, name);
             if (!qn) return self->fail("out of memory");
             if (self->find_type(qn) >= 0 || self->find_trait(qn) >= 0
                 || self->find_struct(qn) >= 0) {
@@ -3077,11 +3128,11 @@ impl SymbolOps for Symbols {
             }
         }
         /* an exported type from another namespace, reachable by its bare name */
-        for (i = 0; i < self->ntb; i++) {
-            if (strcmp(self->bares[i].name, name) != 0) continue;
-            if (self->bares[i].ambiguous)
+        for (i = 0; i < self->bares.ntb; i++) {
+            if (strcmp(self->bares.bares[i].name, name) != 0) continue;
+            if (self->bares.bares[i].ambiguous)
                 return self->fail("that type is exported by more than one namespace; import it as an alias");
-            w = snprintf(out, (size_t)cap, "%s", self->bares[i].full);
+            w = snprintf(out, (size_t)cap, "%s", self->bares.bares[i].full);
             if (w < 0 || w >= cap) return self->fail("name is too long");
             return 0;
         }
@@ -3095,23 +3146,23 @@ impl SymbolOps for Symbols {
         int i;
         (void)self;
         if (!name) name = "";
-        for (i = 0; i < self->nalias; i++)
-            if (strcmp(self->aliases[i].name, name) == 0)
-                return self->aliases[i].full;
-        if (self->ns && self->ns[0]) {
-            const char *qn = runtime::text::ct_intern_join(self->ns, name);
+        for (i = 0; i < self->imports.nalias; i++)
+            if (strcmp(self->imports.aliases[i].name, name) == 0)
+                return self->imports.aliases[i].full;
+        if (self->scope.ns && self->scope.ns[0]) {
+            const char *qn = runtime::text::ct_intern_join(self->scope.ns, name);
             if (!qn) return (const char *)0;
             if (self->find_type(qn) >= 0 || self->find_trait(qn) >= 0
                 || self->find_struct(qn) >= 0)
                 return qn;
         }
-        for (i = 0; i < self->ntb; i++) {
-            if (strcmp(self->bares[i].name, name) != 0) continue;
+        for (i = 0; i < self->bares.ntb; i++) {
+            if (strcmp(self->bares.bares[i].name, name) != 0) continue;
             /* an ambiguous export has no single spelling; hand back the bare
                name and let the caller's table lookup decide, as the buffer
                version's failure did */
-            if (self->bares[i].ambiguous) return runtime::text::ct_intern(name);
-            return self->bares[i].full;
+            if (self->bares.bares[i].ambiguous) return runtime::text::ct_intern(name);
+            return self->bares.bares[i].full;
         }
         return runtime::text::ct_intern(name);
     }
@@ -3121,8 +3172,8 @@ impl TypeAliasOps for Symbols {
     int find_type_alias(const char *name)
     {
         int i;
-        for (i = 0; i < self->ntalias; i++)
-            if (strcmp(self->taliases[i].name, name) == 0) return i;
+        for (i = 0; i < self->aliases.ntalias; i++)
+            if (strcmp(self->aliases.taliases[i].name, name) == 0) return i;
         return -1;
     }
 
@@ -3141,8 +3192,8 @@ impl TypeAliasOps for Symbols {
         /* Declarations inside a namespace are stored under the mangled spelling
            (`lib_Thing`), so a trait or typedef declared above is a conflict even
            though the alias keeps its bare name. */
-        if (self->ns && self->ns[0]) {
-            const char *qn = runtime::text::ct_intern_join(self->ns, name);
+        if (self->scope.ns && self->scope.ns[0]) {
+            const char *qn = runtime::text::ct_intern_join(self->scope.ns, name);
             if (!qn) return self->fail("out of memory");
             if (self->find_type(qn) >= 0)
                 return self->fail(runtime::text::ct_internf(
@@ -3150,67 +3201,67 @@ impl TypeAliasOps for Symbols {
         }
         i = self->find_type_alias(name);
         if (i >= 0) {
-            if (self->taliases[i].owner == owner) {
-                if (!self->taliases[i].forward)
+            if (self->aliases.taliases[i].owner == owner) {
+                if (!self->aliases.taliases[i].forward)
                     return self->fail(runtime::text::ct_internf(
                         "duplicate type alias '%s' (first at %s:%d)",
-                        name, self->taliases[i].path, self->taliases[i].line));
-                self->taliases[i].line = line;
-                self->taliases[i].is_pub = is_pub;
-                self->taliases[i].path = runtime::text::ct_intern(path);
-        if (!self->taliases[i].path) return self->fail("out of memory");
-                self->taliases[i].forward = 0;
-                self->taliases[i].resolving = 1;
-                if (self->ntachain >= MAX_ALIAS_CHAIN)
+                        name, self->aliases.taliases[i].path, self->aliases.taliases[i].line));
+                self->aliases.taliases[i].line = line;
+                self->aliases.taliases[i].is_pub = is_pub;
+                self->aliases.taliases[i].path = runtime::text::ct_intern(path);
+        if (!self->aliases.taliases[i].path) return self->fail("out of memory");
+                self->aliases.taliases[i].forward = 0;
+                self->aliases.taliases[i].resolving = 1;
+                if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
                     return self->fail("type alias expansion is too deep");
-                self->tachain[self->ntachain] = runtime::text::ct_intern(name);
-                if (!self->tachain[self->ntachain]) return self->fail("out of memory");
-                self->ntachain++;
+                self->aliases.tachain[self->aliases.ntachain] = runtime::text::ct_intern(name);
+                if (!self->aliases.tachain[self->aliases.ntachain]) return self->fail("out of memory");
+                self->aliases.ntachain++;
                 return 0;
             }
             /* An imported row is just a synonym registered for this unit. A
                local declaration of the same name shadows it in place: the
                local target is what the rest of this unit sees from here on. */
-            memset(&self->taliases[i], 0, sizeof(self->taliases[i]));
-            self->taliases[i].name = runtime::text::ct_intern(name);
-            if (!self->taliases[i].name) return self->fail("out of memory");
-            self->taliases[i].path = runtime::text::ct_intern(path);
-        if (!self->taliases[i].path) return self->fail("out of memory");
-            self->taliases[i].line = line;
-            self->taliases[i].is_pub = is_pub;
-            self->taliases[i].owner = owner;
-            self->taliases[i].resolving = 1;
-            if (self->ntachain >= MAX_ALIAS_CHAIN)
+            memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
+            self->aliases.taliases[i].name = runtime::text::ct_intern(name);
+            if (!self->aliases.taliases[i].name) return self->fail("out of memory");
+            self->aliases.taliases[i].path = runtime::text::ct_intern(path);
+        if (!self->aliases.taliases[i].path) return self->fail("out of memory");
+            self->aliases.taliases[i].line = line;
+            self->aliases.taliases[i].is_pub = is_pub;
+            self->aliases.taliases[i].owner = owner;
+            self->aliases.taliases[i].resolving = 1;
+            if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
                 return self->fail("type alias expansion is too deep");
-            self->tachain[self->ntachain] = runtime::text::ct_intern(name);
-            if (!self->tachain[self->ntachain]) return self->fail("out of memory");
-            self->ntachain++;
+            self->aliases.tachain[self->aliases.ntachain] = runtime::text::ct_intern(name);
+            if (!self->aliases.tachain[self->aliases.ntachain]) return self->fail("out of memory");
+            self->aliases.ntachain++;
             return 0;
         }
         if (self->find_type(name) >= 0)
             return self->fail(runtime::text::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
-        for (i = 0; i < self->nalias; i++)
-            if (strcmp(self->aliases[i].name, name) == 0)
+        for (i = 0; i < self->imports.nalias; i++)
+            if (strcmp(self->imports.aliases[i].name, name) == 0)
                 return self->fail(runtime::text::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
-        if (self->ensure_type_alias_capacity(self->ntalias + 1) != 0) return -1;
-        i = self->ntalias;
-        self->ntalias++;
-        memset(&self->taliases[i], 0, sizeof(self->taliases[i]));
-        self->taliases[i].name = runtime::text::ct_intern(name);
-        if (!self->taliases[i].name) return self->fail("out of memory");
-        self->taliases[i].path = runtime::text::ct_intern(path);
-        if (!self->taliases[i].path) return self->fail("out of memory");
-        self->taliases[i].line = line;
-        self->taliases[i].is_pub = is_pub;
-        self->taliases[i].owner = owner;
-        self->taliases[i].resolving = 1;
-        if (self->ntachain >= MAX_ALIAS_CHAIN)
+        if (self->ensure_type_alias_capacity(self->aliases.ntalias + 1) != 0) return -1;
+        i = self->aliases.ntalias;
+        self->aliases.ntalias++;
+        memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
+        self->aliases.taliases[i].name = runtime::text::ct_intern(name);
+        if (!self->aliases.taliases[i].name) return self->fail("out of memory");
+        self->aliases.taliases[i].path = runtime::text::ct_intern(path);
+        if (!self->aliases.taliases[i].path) return self->fail("out of memory");
+        self->aliases.taliases[i].line = line;
+        self->aliases.taliases[i].is_pub = is_pub;
+        self->aliases.taliases[i].owner = owner;
+        self->aliases.taliases[i].resolving = 1;
+        if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
             return self->fail("type alias expansion is too deep");
-        self->tachain[self->ntachain] = runtime::text::ct_intern(name);
-        if (!self->tachain[self->ntachain]) return self->fail("out of memory");
-        self->ntachain++;
+        self->aliases.tachain[self->aliases.ntachain] = runtime::text::ct_intern(name);
+        if (!self->aliases.tachain[self->aliases.ntachain]) return self->fail("out of memory");
+        self->aliases.ntachain++;
         return 0;
     }
 
@@ -3218,27 +3269,27 @@ impl TypeAliasOps for Symbols {
     {
         int i, g;
         const char *tgt;
-        if (self->ntachain <= 0) return self->fail("internal: type alias declaration is not open");
-        i = self->find_type_alias(self->tachain[self->ntachain - 1]);
+        if (self->aliases.ntachain <= 0) return self->fail("internal: type alias declaration is not open");
+        i = self->find_type_alias(self->aliases.tachain[self->aliases.ntachain - 1]);
         if (i < 0) return self->fail("internal: type alias declaration is not open");
         tgt = runtime::text::ct_intern(target);
         if (!tgt) return self->fail("out of memory");
-        self->taliases[i].target = tgt;
-        self->taliases[i].forward = 0;
-        self->taliases[i].resolving = 0;
-        if (self->ensure_global_type_alias_capacity(self->ngtalias + 1) != 0) return -1;
-        g = self->ngtalias;
-        self->ngtalias++;
-        self->gtaliases[g] = self->taliases[i];
-        self->gtaliases[g].forward = 0;
-        self->gtaliases[g].resolving = 0;
-        self->ntachain--;
+        self->aliases.taliases[i].target = tgt;
+        self->aliases.taliases[i].forward = 0;
+        self->aliases.taliases[i].resolving = 0;
+        if (self->ensure_global_type_alias_capacity(self->aliases.ngtalias + 1) != 0) return -1;
+        g = self->aliases.ngtalias;
+        self->aliases.ngtalias++;
+        self->aliases.gtaliases[g] = self->aliases.taliases[i];
+        self->aliases.gtaliases[g].forward = 0;
+        self->aliases.gtaliases[g].resolving = 0;
+        self->aliases.ntachain--;
         return 0;
     }
 
     void abort_type_alias(void)
     {
-        if (self->ntachain > 0) self->ntachain--;
+        if (self->aliases.ntachain > 0) self->aliases.ntachain--;
     }
 
     /* A name found by the module layer's top-level pre-scan. It only exists so a
@@ -3249,17 +3300,17 @@ impl TypeAliasOps for Symbols {
         int i;
         if (self->find_type_alias(name) >= 0) return 0;
         if (self->find_type(name) >= 0) return 0;
-        if (self->ensure_type_alias_capacity(self->ntalias + 1) != 0) return -1;
-        i = self->ntalias;
-        self->ntalias++;
-        memset(&self->taliases[i], 0, sizeof(self->taliases[i]));
-        self->taliases[i].name = runtime::text::ct_intern(name);
-        if (!self->taliases[i].name) return self->fail("out of memory");
-        self->taliases[i].path = runtime::text::ct_intern(path);
-        if (!self->taliases[i].path) return self->fail("out of memory");
-        self->taliases[i].line = line;
-        self->taliases[i].owner = owner;
-        self->taliases[i].forward = 1;
+        if (self->ensure_type_alias_capacity(self->aliases.ntalias + 1) != 0) return -1;
+        i = self->aliases.ntalias;
+        self->aliases.ntalias++;
+        memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
+        self->aliases.taliases[i].name = runtime::text::ct_intern(name);
+        if (!self->aliases.taliases[i].name) return self->fail("out of memory");
+        self->aliases.taliases[i].path = runtime::text::ct_intern(path);
+        if (!self->aliases.taliases[i].path) return self->fail("out of memory");
+        self->aliases.taliases[i].line = line;
+        self->aliases.taliases[i].owner = owner;
+        self->aliases.taliases[i].forward = 1;
         return 0;
     }
 
@@ -3271,46 +3322,46 @@ impl TypeAliasOps for Symbols {
                                int line, int owner)
     {
         int i;
-        for (i = 0; i < self->ntalias; i++) {
-            if (strcmp(self->taliases[i].name, name) != 0) continue;
-            if (self->taliases[i].target
-                && strcmp(self->taliases[i].target, target) == 0) return 0;
+        for (i = 0; i < self->aliases.ntalias; i++) {
+            if (strcmp(self->aliases.taliases[i].name, name) != 0) continue;
+            if (self->aliases.taliases[i].target
+                && strcmp(self->aliases.taliases[i].target, target) == 0) return 0;
             return self->fail(runtime::text::ct_internf(
                 "type alias '%s' is exported by both %s and %s",
-                name, self->taliases[i].path, path));
+                name, self->aliases.taliases[i].path, path));
         }
         if (self->find_type(name) >= 0)
             return self->fail(runtime::text::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
-        for (i = 0; i < self->nalias; i++)
-            if (strcmp(self->aliases[i].name, name) == 0)
+        for (i = 0; i < self->imports.nalias; i++)
+            if (strcmp(self->imports.aliases[i].name, name) == 0)
                 return self->fail(runtime::text::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
-        if (self->ensure_type_alias_capacity(self->ntalias + 1) != 0) return -1;
-        i = self->ntalias;
-        self->ntalias++;
-        memset(&self->taliases[i], 0, sizeof(self->taliases[i]));
-        self->taliases[i].name = runtime::text::ct_intern(name);
-        if (!self->taliases[i].name) return self->fail("out of memory");
-        self->taliases[i].target = runtime::text::ct_intern(target);
-        if (!self->taliases[i].target) return self->fail("out of memory");
-        self->taliases[i].path = runtime::text::ct_intern(path);
-        if (!self->taliases[i].path) return self->fail("out of memory");
-        self->taliases[i].line = line;
-        self->taliases[i].owner = owner;
+        if (self->ensure_type_alias_capacity(self->aliases.ntalias + 1) != 0) return -1;
+        i = self->aliases.ntalias;
+        self->aliases.ntalias++;
+        memset(&self->aliases.taliases[i], 0, sizeof(self->aliases.taliases[i]));
+        self->aliases.taliases[i].name = runtime::text::ct_intern(name);
+        if (!self->aliases.taliases[i].name) return self->fail("out of memory");
+        self->aliases.taliases[i].target = runtime::text::ct_intern(target);
+        if (!self->aliases.taliases[i].target) return self->fail("out of memory");
+        self->aliases.taliases[i].path = runtime::text::ct_intern(path);
+        if (!self->aliases.taliases[i].path) return self->fail("out of memory");
+        self->aliases.taliases[i].line = line;
+        self->aliases.taliases[i].owner = owner;
         return 0;
     }
 
     int find_global_type_alias(const char *name, char *path, int cap, int *line)
     {
         int i;
-        for (i = 0; i < self->ngtalias; i++) {
-            if (strcmp(self->gtaliases[i].name, name) != 0) continue;
+        for (i = 0; i < self->aliases.ngtalias; i++) {
+            if (strcmp(self->aliases.gtaliases[i].name, name) != 0) continue;
             /* a private alias of another unit is not a name this unit could
                ever import, so it stays an opaque C spelling */
-            if (!self->gtaliases[i].is_pub) continue;
-            snprintf(path, (size_t)cap, "%s", self->gtaliases[i].path);
-            *line = self->gtaliases[i].line;
+            if (!self->aliases.gtaliases[i].is_pub) continue;
+            snprintf(path, (size_t)cap, "%s", self->aliases.gtaliases[i].path);
+            *line = self->aliases.gtaliases[i].line;
             return 0;
         }
         return -1;
@@ -3332,8 +3383,8 @@ impl TypeAliasOps for Symbols {
             *out = pooled;
             return 0;
         }
-        if (self->taliases[i].forward) {
-            if (!self->alias_decl)
+        if (self->aliases.taliases[i].forward) {
+            if (!self->aliases.alias_decl)
                 return self->fail(runtime::text::ct_internf(
                     "type alias '%s' must be declared before it is used", name));
             pooled = runtime::text::ct_intern(name);
@@ -3341,30 +3392,30 @@ impl TypeAliasOps for Symbols {
             *out = pooled;
             return 0;
         }
-        for (k = 0; k < self->ntachain; k++) {
+        for (k = 0; k < self->aliases.ntachain; k++) {
             const char *cyc;
-            if (strcmp(self->tachain[k], name) != 0) continue;
+            if (strcmp(self->aliases.tachain[k], name) != 0) continue;
             cyc = tool::sh::ct_scratch_fmt("type alias cycle: ");
             if (!cyc) return -1;
-            for (; k < self->ntachain; k++) {
-                cyc = tool::sh::ct_scratch_fmt("%s'%s' -> ", cyc, self->tachain[k]);
+            for (; k < self->aliases.ntachain; k++) {
+                cyc = tool::sh::ct_scratch_fmt("%s'%s' -> ", cyc, self->aliases.tachain[k]);
                 if (!cyc) return -1;
             }
             cyc = tool::sh::ct_scratch_fmt("%s'%s'", cyc, name);
             if (!cyc) return -1;
             return self->fail(cyc);
         }
-        if (self->ntachain >= MAX_ALIAS_CHAIN)
+        if (self->aliases.ntachain >= MAX_ALIAS_CHAIN)
             return self->fail("type alias expansion is too deep");
-        self->tachain[self->ntachain] = runtime::text::ct_intern(name);
-        if (!self->tachain[self->ntachain]) return self->fail("out of memory");
-        self->ntachain++;
-        if (!self->taliases[i].target || !self->taliases[i].target[0]) {
-            self->ntachain--;
+        self->aliases.tachain[self->aliases.ntachain] = runtime::text::ct_intern(name);
+        if (!self->aliases.tachain[self->aliases.ntachain]) return self->fail("out of memory");
+        self->aliases.ntachain++;
+        if (!self->aliases.taliases[i].target || !self->aliases.taliases[i].target[0]) {
+            self->aliases.ntachain--;
             return self->fail("type alias has no target");
         }
-        k = self->expand_type_text_text(self->taliases[i].target, out);
-        self->ntachain--;
+        k = self->expand_type_text_text(self->aliases.taliases[i].target, out);
+        self->aliases.ntachain--;
         return k;
     }
 
@@ -3435,19 +3486,19 @@ impl TypeAliasOps for Symbols {
     {
         int i;
         const char *out;
-        for (i = 0; i < self->ngtalias; i++) {
-            if (self->gtaliases[i].owner != owner) continue;
-            if (!self->gtaliases[i].target) continue;
-            if (self->expand_type_text_text(self->gtaliases[i].target, &out) != 0)
+        for (i = 0; i < self->aliases.ngtalias; i++) {
+            if (self->aliases.gtaliases[i].owner != owner) continue;
+            if (!self->aliases.gtaliases[i].target) continue;
+            if (self->expand_type_text_text(self->aliases.gtaliases[i].target, &out) != 0)
                 return -1;
-            self->gtaliases[i].target = out;
+            self->aliases.gtaliases[i].target = out;
         }
-        for (i = 0; i < self->ntalias; i++) {
-            if (self->taliases[i].owner != owner) continue;
-            if (!self->taliases[i].target) continue;
-            if (self->expand_type_text_text(self->taliases[i].target, &out) != 0)
+        for (i = 0; i < self->aliases.ntalias; i++) {
+            if (self->aliases.taliases[i].owner != owner) continue;
+            if (!self->aliases.taliases[i].target) continue;
+            if (self->expand_type_text_text(self->aliases.taliases[i].target, &out) != 0)
                 return -1;
-            self->taliases[i].target = out;
+            self->aliases.taliases[i].target = out;
         }
         return 0;
     }
@@ -3459,9 +3510,9 @@ static struct Symbols g_symbols;
 
 struct Symbols *symbols_get(void)
 {
-    if (!g_symbols.ret_type) g_symbols.ret_type = "";   /* non-NULL before the first body */
-    if (!g_symbols.trait_default) g_symbols.trait_default = "";   /* C2p-5: non-NULL outside a default body */
-    if (!g_symbols.ns_src) g_symbols.ns_src = "";       /* SEC-22: non-NULL at the root */
+    if (!g_symbols.ctx.ret_type) g_symbols.ctx.ret_type = "";   /* non-NULL before the first body */
+    if (!g_symbols.ctx.trait_default) g_symbols.ctx.trait_default = "";   /* C2p-5: non-NULL outside a default body */
+    if (!g_symbols.scope.ns_src) g_symbols.scope.ns_src = "";       /* SEC-22: non-NULL at the root */
     if (g_symbols.grow() != 0) {
         fprintf(stderr, "ctc: out of memory\n");
         exit(1);
@@ -3564,23 +3615,23 @@ int ct_tmpl_find(const char *name, int unit)
        `builtin_tmpl_hi` are the built-in layer's: compile mode gives both
        sides owner 0, so the row index is the discriminator there. */
     for (i = n - 1; i >= 0; i--)
-        if (t[i].owner == unit && i >= sym->builtin_tmpl_hi
+        if (t[i].owner == unit && i >= sym->adt.builtin_tmpl_hi
             && strcmp(t[i].name, name) == 0) return i;
     /* 2. A `pub` template of a directly imported unit. The per-unit bare-name
        table already holds exactly the exported types this unit imports; the
        template's `full` is the C tag that table names. */
     if (unit >= 0) {
-        ntb = sym->ntb;
+        ntb = sym->bares.ntb;
         for (b = ntb - 1; b >= 0; b--) {
-            if (!sym->bares[b].name || strcmp(sym->bares[b].name, name) != 0) continue;
+            if (!sym->bares.bares[b].name || strcmp(sym->bares.bares[b].name, name) != 0) continue;
             for (i = n - 1; i >= 0; i--)
-                if (t[i].full && sym->bares[b].full
-                    && strcmp(t[i].full, sym->bares[b].full) == 0) return i;
+                if (t[i].full && sym->bares.bares[b].full
+                    && strcmp(t[i].full, sym->bares.bares[b].full) == 0) return i;
         }
     }
     /* 3. The built-in layer, for every unit that does not shadow it. */
     for (i = n - 1; i >= 0; i--)
-        if (i < sym->builtin_tmpl_hi && strcmp(t[i].name, name) == 0) return i;
+        if (i < sym->adt.builtin_tmpl_hi && strcmp(t[i].name, name) == 0) return i;
     /* 4. No unit context (compile mode's emitter): the last row wins, which is
        the user's own declaration in the one-unit case. */
     if (unit < 0) {
@@ -3610,7 +3661,7 @@ int ct_tmpl_add(const char *name, const char *full, int ntprm,
        built-in layer itself is parsed the boundary is the ceiling, so every
        row is a candidate; afterwards only the user rows are. */
     for (i = n - 1; t && i >= 0; i--)
-        if (t[i].owner == owner && i >= (sym ? sym->builtin_tmpl_hi : 0)
+        if (t[i].owner == owner && i >= (sym ? sym->adt.builtin_tmpl_hi : 0)
             && strcmp(t[i].name, name) == 0) return i;
     i = ct_tmpl_find(name, owner);
     shadow = 0;
@@ -3618,7 +3669,7 @@ int ct_tmpl_add(const char *name, const char *full, int ntprm,
         /* v1-PH-2 S6b: only the two built-in generic structs that the S6
            acceptance names may be shadowed; every other built-in template name
            keeps the hard conflict its own declaration layer reports. */
-        if (sym && i < sym->builtin_tmpl_hi
+        if (sym && i < sym->adt.builtin_tmpl_hi
             && (strcmp(name, "Option") == 0 || strcmp(name, "Result") == 0))
             shadow = 1;
         else
@@ -3688,7 +3739,7 @@ int ct_struct_mixed_vis(struct Symbols *sym, int si)
     int fi, has_pub = 0, has_priv = 0;
     struct StructDef *sd;
 
-    if (!sym || si < 0 || si >= sym->nstructs) return 0;
+    if (!sym || si < 0 || si >= sym->adt.nstructs) return 0;
     sd = sym_adt_struct_at(sym, si);
     if (!sd) return 0;
     for (fi = 0; fi < sd->nfields; fi++) {
@@ -4492,6 +4543,60 @@ int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap)
 const char *sym_type_resolve_text(struct Symbols *self, const char *name)
 {
     return self->resolve_type_text(name);
+}
+
+/* R4-1: the type-alias narrow entries. `TypeAliasOps` stays the one
+   implementation; these four-family entries are the only alias surface a
+   consumer outside this unit can reach now that `struct Symbols` is opaque. */
+int sym_alias_find(struct Symbols *self, const char *name)
+{
+    return self->find_type_alias(name);
+}
+
+int sym_alias_begin(struct Symbols *self, const char *name, const char *path,
+                    int line, int is_pub, int owner)
+{
+    return self->begin_type_alias(name, path, line, is_pub, owner);
+}
+
+int sym_alias_finish(struct Symbols *self, const char *target)
+{
+    return self->finish_type_alias(target);
+}
+
+void sym_alias_abort(struct Symbols *self)
+{
+    self->abort_type_alias();
+}
+
+int sym_alias_add_forward(struct Symbols *self, const char *name,
+                          const char *path, int line, int owner)
+{
+    return self->add_forward_type_alias(name, path, line, owner);
+}
+
+int sym_alias_add_visible(struct Symbols *self, const char *name,
+                          const char *target, const char *path, int line,
+                          int owner)
+{
+    return self->add_visible_type_alias(name, target, path, line, owner);
+}
+
+int sym_alias_find_global(struct Symbols *self, const char *name, char *path,
+                          int cap, int *line)
+{
+    return self->find_global_type_alias(name, path, cap, line);
+}
+
+int sym_alias_expand_text(struct Symbols *self, const char *name,
+                          const char **out)
+{
+    return self->expand_type_alias_text(name, out);
+}
+
+int sym_alias_resolve_exported(struct Symbols *self, int owner)
+{
+    return self->resolve_exported_type_aliases(owner);
 }
 
 /* SH-126 B3: sym_fn_* entry bodies; each forwards to the owning method. */

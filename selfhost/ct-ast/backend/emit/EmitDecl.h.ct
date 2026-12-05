@@ -231,26 +231,26 @@ impl EmitDecl for Emitter {
             if (backend::lir::lmod_plan_row_unit(r) != u) continue;
             if (backend::lir::lmod_plan_row_hdr(r) != hdr) continue;
             t = backend::lir::lmod_plan_row_node(r);
-            if (t < 0 || t >= self->sym->ntraits) continue;
-            fprintf(self->out, "struct %s_vtbl {\n", self->sym->traits[t].name);
-            for (m = 0; m < self->sym->traits[t].nm; m++) {
+            if (t < 0 || t >= frontend::sym::sym_adt_of(self->sym)->ntraits) continue;
+            fprintf(self->out, "struct %s_vtbl {\n", frontend::sym::sym_adt_of(self->sym)->traits[t].name);
+            for (m = 0; m < frontend::sym::sym_adt_of(self->sym)->traits[t].nm; m++) {
                 const char *fslot = frontend::parse::ct_trait_slot_text(t, m);
                 if (!fslot) return self->fail("out of memory");
-                fprintf(self->out, "    %s (*%s)(void *", self->sym->traits[t].m[m].ret,
+                fprintf(self->out, "    %s (*%s)(void *", frontend::sym::sym_adt_of(self->sym)->traits[t].m[m].ret,
                         fslot);
-                for (k = 0; k < self->sym->traits[t].m[m].nparams; k++) {
-                    int ann = self->sym->traits[t].m[m].ann_at(k);
-                    fprintf(self->out, ", %s", self->sym->traits[t].m[m].type_at(k));
+                for (k = 0; k < frontend::sym::sym_adt_of(self->sym)->traits[t].m[m].nparams; k++) {
+                    int ann = frontend::sym::sym_adt_of(self->sym)->traits[t].m[m].ann_at(k);
+                    fprintf(self->out, ", %s", frontend::sym::sym_adt_of(self->sym)->traits[t].m[m].type_at(k));
                     if (ann == 2 || ann == 3) fputs(" *", self->out);
                 }
                 /* D-035 D3.4: the slot keeps the trait's `...`; the named
                    parameters are already spelled, so the tail is appended. */
-                if (self->sym->traits[t].m[m].variadic) fputs(", ...", self->out);
+                if (frontend::sym::sym_adt_of(self->sym)->traits[t].m[m].variadic) fputs(", ...", self->out);
                 fputs(");\n", self->out);
             }
             fputs("};\n", self->out);
             fprintf(self->out, "struct %s_iface {\n    void *self;\n    const struct %s_vtbl *vt;\n};\n\n",
-                    self->sym->traits[t].name, self->sym->traits[t].name);
+                    frontend::sym::sym_adt_of(self->sym)->traits[t].name, frontend::sym::sym_adt_of(self->sym)->traits[t].name);
         }
         return 0;
     }
@@ -273,7 +273,7 @@ impl EmitDecl for Emitter {
                 struct MapBind *b;
                 struct MethodSig *sig;
                 b = &(*self->maps)[i].b[j];
-                sig = &self->sym->traits[b->ti].m[b->mi];
+                sig = &frontend::sym::sym_adt_of(self->sym)->traits[b->ti].m[b->mi];
                 /* a direct binding fills the slot with the C function itself */
                 if (b->direct) continue;
                 fprintf(self->out, "static %s %s(void *self", sig->ret, b->wrapper);
@@ -346,7 +346,7 @@ impl EmitDecl for Emitter {
                         (*self->maps)[node].trait, (*self->maps)[node].vtable);
             } else {
                 const char *tname = backend::lir::lmod_plan_row_text(r);
-                if (node < 0 || node >= self->sym->nstructs) continue;
+                if (node < 0 || node >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
                 fprintf(self->out, "extern const struct %s_vtbl %s;\n",
                         tname, ct_export_join(
                             frontend::sym::sym_adt_struct_at(self->sym, node)->name,
@@ -365,7 +365,7 @@ impl EmitDecl for Emitter {
 
         if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
         t = frontend::sym::sym_adt_find_trait(self->sym, tname);
-        if (t < 0 || !self->sym->traits[t].is_pub) return 0;
+        if (t < 0 || !frontend::sym::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
         return self->decl_is_pub(N_STRUCT, frontend::sym::sym_adt_struct_at(self->sym, si)->name);
     }
 
@@ -375,7 +375,7 @@ impl EmitDecl for Emitter {
         (void)self;
 
         t = frontend::sym::sym_adt_find_trait(self->sym, (*self->maps)[i].trait);
-        if (t < 0 || !self->sym->traits[t].is_pub) return 0;
+        if (t < 0 || !frontend::sym::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
         /* a namespace host has no object to be private: `pub trait` is the
            whole contract (SH-20) */
         if ((*self->maps)[i].ns_host) return 1;
@@ -400,7 +400,7 @@ impl EmitDecl for Emitter {
         int owner;
 
         if (self->cur_unit < 0) return 1;
-        if (si < 0 || si >= self->sym->nstructs) return 1;
+        if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) return 1;
         if (!frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) return 1;
         if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst) return 1;
         owner = frontend::sym::sym_adt_struct_at(self->sym, si)->owner;
@@ -628,8 +628,8 @@ impl EmitDecl for Emitter {
             si = (*runtime::arena::arena_node(self->arena, n)).aux;
             tname = (*runtime::arena::arena_node(self->arena, n)).text2;
             ti = -1;
-            for (k = 0; k < self->sym->ntraits; k++)
-                if (strcmp(self->sym->traits[k].name, tname) == 0) ti = k;
+            for (k = 0; k < frontend::sym::sym_adt_of(self->sym)->ntraits; k++)
+                if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[k].name, tname) == 0) ti = k;
             if (ti < 0 && strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0)
                 return self->fail_from(n, "impl of an unknown trait");
             sname = (*runtime::arena::arena_node(self->arena, n)).text;
@@ -706,7 +706,7 @@ impl EmitDecl for Emitter {
                     return self->fail("out of memory");
                 semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, m)).a, 0);
                 semantics::sb_retain_params(own_host(), 1);
-                self->sym->self_mode = 1;
+                frontend::sym::sym_ctx_of(self->sym)->self_mode = 1;
                 /* Phase 44: a postfix `?` in an impl body propagates the
                    method's declared return type. */
                 self->cur_ret = runtime::text::ct_intern(mret);
@@ -745,7 +745,7 @@ impl EmitDecl for Emitter {
                         int new_ntmp = self->ntmp;
                         int hr = body_hook(key, self->out, 1, self->ntmp,
                                            &new_ntmp, 1);
-                        if (hr < 0) { self->sym->self_mode = 0; return -1; }
+                        if (hr < 0) { frontend::sym::sym_ctx_of(self->sym)->self_mode = 0; return -1; }
                         if (hr > 0) { self->ntmp = new_ntmp; printed = 1; }
                     }
                     if (!printed) {
@@ -753,7 +753,7 @@ impl EmitDecl for Emitter {
                         while (k >= 0) {
                             last = k;
                             if (self->emit_node(k, 1) != 0) {
-                                self->sym->self_mode = 0;
+                                frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
                                 return -1;
                             }
                             k = (*runtime::arena::arena_node(self->arena, k)).next;
@@ -761,15 +761,15 @@ impl EmitDecl for Emitter {
                     }
                     sb_end_body(self, 1, last);
                 }
-                self->sym->self_mode = 0;
+                frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
                 fputs("}\n\n", self->out);
             }
             /* A trait method the impl does not write inherits its default body
                (override priority: the impl's version wins, D-4). */
             if (ti >= 0)
-                for (dm = 0; dm < self->sym->traits[ti].nm; dm++) {
-                    if (self->sym->traits[ti].m[dm].body < 0) continue;
-                    if (impl_writes(self->arena, n, self->sym->traits[ti].m[dm].name)) continue;
+                for (dm = 0; dm < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; dm++) {
+                    if (frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].body < 0) continue;
+                    if (impl_writes(self->arena, n, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].name)) continue;
                     if (emit_default_method(self, si, sname, ti, dm, n) != 0) return -1;
                 }
             if (strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0) {
@@ -797,9 +797,9 @@ impl EmitDecl for Emitter {
                 }
                 /* inherited defaults fill the remaining slots */
                 if (ti >= 0)
-                    for (dm = 0; dm < self->sym->traits[ti].nm; dm++) {
-                        if (self->sym->traits[ti].m[dm].body < 0) continue;
-                        if (impl_writes(self->arena, n, self->sym->traits[ti].m[dm].name)) continue;
+                    for (dm = 0; dm < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; dm++) {
+                        if (frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].body < 0) continue;
+                        if (impl_writes(self->arena, n, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].name)) continue;
                         const char *dsl = frontend::parse::ct_trait_slot_text(ti, dm);
                         if (!dsl) return self->fail("out of memory");
                         if (u > 0) fputs(",\n", self->out);
@@ -905,7 +905,7 @@ impl EmitDecl for Emitter {
                     return self->fail("out of memory");
                 semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, m)).a, 0);
                 semantics::sb_retain_params(own_host(), 1);
-                self->sym->self_mode = is_static ? 0 : 1;
+                frontend::sym::sym_ctx_of(self->sym)->self_mode = is_static ? 0 : 1;
                 /* Phase 44: a postfix `?` in an inherent method body
                    propagates the method's declared return type. */
                 self->cur_ret = runtime::text::ct_intern(mret);
@@ -932,7 +932,7 @@ impl EmitDecl for Emitter {
                         int new_ntmp = self->ntmp;
                         int hr = body_hook(key, self->out, 1, self->ntmp,
                                            &new_ntmp, 1);
-                        if (hr < 0) { self->sym->self_mode = 0; return -1; }
+                        if (hr < 0) { frontend::sym::sym_ctx_of(self->sym)->self_mode = 0; return -1; }
                         if (hr > 0) { self->ntmp = new_ntmp; printed = 1; }
                     }
                     if (!printed) {
@@ -940,7 +940,7 @@ impl EmitDecl for Emitter {
                         while (k >= 0) {
                             last = k;
                             if (self->emit_node(k, 1) != 0) {
-                                self->sym->self_mode = 0;
+                                frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
                                 return -1;
                             }
                             k = (*runtime::arena::arena_node(self->arena, k)).next;
@@ -948,7 +948,7 @@ impl EmitDecl for Emitter {
                     }
                     sb_end_body(self, 1, last);
                 }
-                self->sym->self_mode = 0;
+                frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
                 fputs("}\n\n", self->out);
             }
         }
@@ -971,24 +971,24 @@ impl EmitDecl for Emitter {
                 ti = frontend::sym::sym_adt_find_trait(self->sym, tname);
                 if (ti < 0) continue;
                 if (impl_exists_anywhere(self->arena, si, tname)) continue;
-                if (self->sym->traits[ti].nm == 0) continue;
-                for (dm = 0; dm < self->sym->traits[ti].nm; dm++)
-                    if (self->sym->traits[ti].m[dm].body < 0) {
+                if (frontend::sym::sym_adt_of(self->sym)->traits[ti].nm == 0) continue;
+                for (dm = 0; dm < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; dm++)
+                    if (frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].body < 0) {
                         /* S1a-0 C2n-3: the message names two symbols that
                            can each be 159 bytes; a 160-byte row cut the
                            struct half. Build it run-scoped. */
                         const char *emsg;
                         emsg = tool::sh::ct_scratch_fmt(
                                  "trait method '%s' is not implemented for struct '%s'",
-                                 self->sym->traits[ti].m[dm].name, frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+                                 frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].name, frontend::sym::sym_adt_struct_at(self->sym, si)->name);
                         return self->fail_from(n, emsg);
                     }
                 type_index = frontend::sym::sym_type_find(self->sym, frontend::sym::sym_adt_struct_at(self->sym, si)->name);
-                if (type_index >= 0 && self->sym->types[type_index].kind == 1)
+                if (type_index >= 0 && frontend::sym::sym_types_of(self->sym)->types[type_index].kind == 1)
                     stype = tool::sh::ct_scratch_fmt("struct %s", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
                 else
                     stype = tool::sh::ct_scratch_dup(frontend::sym::sym_adt_struct_at(self->sym, si)->name);
-                for (dm = 0; dm < self->sym->traits[ti].nm; dm++)
+                for (dm = 0; dm < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; dm++)
                     if (emit_default_method(self, si, stype, ti, dm, n) != 0) return -1;
                 if (self->vtable_exported(si, tname))
                     fprintf(self->out, "const struct %s_vtbl %s = {\n",
@@ -998,7 +998,7 @@ impl EmitDecl for Emitter {
                     fprintf(self->out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
                             tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
                                                   tname, "_vtable"));
-                for (dm = 0; dm < self->sym->traits[ti].nm; dm++) {
+                for (dm = 0; dm < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; dm++) {
                     const char *asl = frontend::parse::ct_trait_slot_text(ti, dm);
                     if (!asl) return self->fail("out of memory");
                     if (dm > 0) fputs(",\n", self->out);
@@ -1021,7 +1021,7 @@ impl EmitDecl for Emitter {
            (E48-4). */
         {
         int si;
-        for (si = 0; si < self->sym->nstructs; si++) {
+        for (si = 0; si < frontend::sym::sym_adt_of(self->sym)->nstructs; si++) {
             int has = 0, fi, used = 0, legacy, host_hidden = 0;
             const char *sname;
             if (!frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) continue;
@@ -1574,8 +1574,8 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
 
     wrote = 0;
     for (pass = 0; pass < 3; pass++) {
-        for (ci = 0; ci < self->sym->nclosure; ci++) {
-            struct Closure *c = &self->sym->closures[ci];
+        for (ci = 0; ci < frontend::sym::sym_scope_of(self->sym)->nclosure; ci++) {
+            struct Closure *c = &frontend::sym::sym_scope_of(self->sym)->closures[ci];
             if (!c->ret[0]) continue;              /* not bound to a host type */
             if (!closure_owned(self, c->owner, owner)) continue;
             wrote = 1;
@@ -1658,14 +1658,14 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     const char *fld;
     const char *msg;
 
-    sig = &e->sym->traits[ti].m[mi];
+    sig = &frontend::sym::sym_adt_of(e->sym)->traits[ti].m[mi];
     fld = default_missing_field_text(e->arena, sig->body, e->sym, si);
     if (fld) {
         /* S1a-0 C2n-3: five symbols, each up to 159 bytes; the old 512-byte
            row could still cut the tail. */
         msg = tool::sh::ct_scratch_fmt(
                  "trait %s::%s (declared at %s:%d) cannot be expanded for struct %s: no field '%s'",
-                 e->sym->traits[ti].name, sig->name, e->sym->traits[ti].path,
+                 frontend::sym::sym_adt_of(e->sym)->traits[ti].name, sig->name, frontend::sym::sym_adt_of(e->sym)->traits[ti].path,
                  sig->line, frontend::sym::sym_adt_struct_at(e->sym, si)->name, fld);
         return e->fail_from(at, msg);
     }
@@ -1675,7 +1675,7 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
         fprintf(e->out, "static %s ", sig->ret);
         fprintf(e->out, "%s(void *self",
                 ct_export_join3(frontend::sym::sym_adt_struct_at(e->sym, si)->name,
-                                e->sym->traits[ti].name, dslot));
+                                frontend::sym::sym_adt_of(e->sym)->traits[ti].name, dslot));
     }
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*runtime::arena::arena_node(e->arena, p)).next) {
@@ -1712,7 +1712,7 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     if (!semantics::sb_begin(own_host(), sig->name, stype)) return e->fail("out of memory");
     semantics::sb_push_params(own_host(), sig->pnode, 1);
     semantics::sb_retain_params(own_host(), 1);
-    e->sym->self_mode = 1;
+    frontend::sym::sym_ctx_of(e->sym)->self_mode = 1;
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*runtime::arena::arena_node(e->arena, p)).next) {
         if ((*runtime::arena::arena_node(e->arena, p)).text2[0]) {
@@ -1736,13 +1736,13 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     while (k >= 0) {
         last = k;
         if (e->emit_node(k, 1) != 0) {
-            e->sym->self_mode = 0;
+            frontend::sym::sym_ctx_of(e->sym)->self_mode = 0;
             return -1;
         }
         k = (*runtime::arena::arena_node(e->arena, k)).next;
     }
     sb_end_body(e, 1, last);
-    e->sym->self_mode = 0;
+    frontend::sym::sym_ctx_of(e->sym)->self_mode = 0;
     fputs("}\n\n", e->out);
     return 0;
 }
@@ -2139,7 +2139,7 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
         if (!adts || adi < 0 || adi >= adts_n) return 0;
         tagp = adts[adi].full;
     } else {
-        if (si < 0 || si >= self->sym->nstructs) return 0;
+        if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) return 0;
         tagp = frontend::sym::sym_adt_struct_at(self->sym, si)->name;
     }
     for (m = (*runtime::arena::arena_node(self->arena, n)).a; m >= 0; m = (*runtime::arena::arena_node(self->arena, m)).next) {

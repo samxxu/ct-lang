@@ -359,7 +359,7 @@ impl StmtLoop for ct_StmtLoop {
                    only when it fits the diagnostic row, otherwise leave the
                    bare name for the checks below. */
                 const char *ex;
-                if (self->e->sym->expand_type_alias_text(t, &ex) == 0)
+                if (frontend::sym::sym_alias_expand_text(self->e->sym, t, &ex) == 0)
                     t = ex;
             }
             /* `[` is a backstop here: the two checks above already reject
@@ -575,7 +575,7 @@ impl StmtLoop for ct_StmtLoop {
         for (q = elem; *q; q++)
             if (!((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
                   || (*q >= '0' && *q <= '9') || *q == '_')) bare = 0;
-        if (bare && self->e->sym->expand_type_alias_text(elem, &ex) == 0
+        if (bare && frontend::sym::sym_alias_expand_text(self->e->sym, elem, &ex) == 0
             && strchr(ex, '[')) {
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 tool::sh::ct_scratch_fmt(

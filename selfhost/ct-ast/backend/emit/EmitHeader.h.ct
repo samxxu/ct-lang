@@ -96,9 +96,9 @@ pub int adoption_default_only(struct Emitter *e, int si, const char *tname)
     ti = frontend::sym::sym_adt_find_trait(e->sym, tname);
     if (ti < 0) return 0;
     if (impl_exists_anywhere(e->arena, si, tname)) return 0;
-    if (e->sym->traits[ti].nm == 0) return 0;
-    for (mi = 0; mi < e->sym->traits[ti].nm; mi++)
-        if (e->sym->traits[ti].m[mi].body < 0) return 0;
+    if (frontend::sym::sym_adt_of(e->sym)->traits[ti].nm == 0) return 0;
+    for (mi = 0; mi < frontend::sym::sym_adt_of(e->sym)->traits[ti].nm; mi++)
+        if (frontend::sym::sym_adt_of(e->sym)->traits[ti].m[mi].body < 0) return 0;
     return 1;
 }
 
@@ -128,7 +128,7 @@ impl EmitHeader for Emitter {
            the same tag as its body, so the self-consumption trim does not
            root every layer body through its own prototype. */
         if (self->cur_unit < 0 && self->self_trim
-            && i >= 0 && i < self->sym->nfunc_base)
+            && i >= 0 && i < frontend::sym::sym_fns_of(self->sym)->nfunc_base)
             fputs("/*@ct-lib*/\n", self->out);
         /* a generic template is never a C symbol of its own (Phase 26) */
         if (frontend::sym::sym_fn_at(self->sym, i)->ntparams > 0) return 0;
@@ -181,7 +181,7 @@ impl EmitHeader for Emitter {
             kind = backend::lir::lmod_plan_row_kind(r);
             si = backend::lir::lmod_plan_row_node(r);
             if (kind == LPS_VTBLFWD) {
-                if (si < 0 || si >= self->sym->nstructs) continue;
+                if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
                 tname = backend::lir::lmod_plan_row_text(r);
                 if (backend::lir::lmod_plan_row_aux(r))
                     fprintf(self->out, "const struct %s_vtbl %s;\n",
@@ -192,7 +192,7 @@ impl EmitHeader for Emitter {
                             tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
                                                   tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
-                if (si < 0 || si >= self->sym->nstructs) continue;
+                if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
                 /* LANG-53 S2: in compile mode the Drop prototype is layer /
                    glue text; tag it so an unreached Drop body is trimmed with
                    it instead of being rooted by its own declaration. */
@@ -208,12 +208,12 @@ impl EmitHeader for Emitter {
                     fprintf(self->out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
                             frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             } else if (kind == LPS_HANDBAK) {
-                if (si < 0 || si >= self->sym->nstructs) continue;
+                if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
                 fprintf(self->out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n",
                         frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             }
         }
-        if (self->sym->nstructs) fputs("\n", self->out);
+        if (frontend::sym::sym_adt_of(self->sym)->nstructs) fputs("\n", self->out);
         return 0;
     }
 
@@ -229,7 +229,7 @@ impl EmitHeader for Emitter {
             if (backend::lir::lmod_plan_row_kind(r) != LPS_STRUCTFWD) continue;
             if (backend::lir::lmod_plan_row_unit(r) != u) continue;
             si = backend::lir::lmod_plan_row_node(r);
-            if (si < 0 || si >= self->sym->nstructs) continue;
+            if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
             if (backend::lir::lmod_plan_row_aux(r))
                 fprintf(self->out, "union %s;\n", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             else

@@ -391,7 +391,7 @@ pub struct Emitter {
     int  try_discard;
     /* The mangled prefix of the unit being written (`a_b_`, empty at the root).
        A namespaced global is emitted as `<prefix><name>`; `emit_program` sets
-       this from `sym->ns`, the build writers from `units[u].nsprefix`. */
+       this from `frontend::sym::sym_scope_of(sym)->ns`, the build writers from `units[u].nsprefix`. */
     const char *gprefix;
     /* the vptr / initialiser writer (Init.h.ct) */
     struct Init *init;

@@ -201,6 +201,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -453,7 +462,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
     if (_self->__backend_emit_emitinvariant_vptr->invariant_check(_self, prog) != 0)     {
         return (-1);
     }
-    _self->gprefix = _self->sym->ns;
+    _self->gprefix = ct_frontend_sym_sym_scope_of(_self->sym)->ns;
     {
         int nr = ct_backend_lir_lmod_plan_row_count();
         int r;
@@ -476,7 +485,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
         fprintf(_self->out, "extern void *%s(__SIZE_TYPE__);\n", _self->alloc_m);
         fprintf(_self->out, "extern void %s(void *);\n", _self->alloc_f);
     }
-    if (_self->sym->atomic_used)     {
+    if (ct_frontend_sym_sym_fns_of(_self->sym)->atomic_used)     {
         fputs("/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n""#define _Atomic(T) T\n""static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n""    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n""    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n""    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n""    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n""    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n""    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n""    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n""    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n""    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n""    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n""    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n""    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n""                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n", _self->out);
     }
     if ((backend_emit_g_slice_used && (*backend_emit_g_slice_used)))     {

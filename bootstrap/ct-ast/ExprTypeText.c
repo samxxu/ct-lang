@@ -66,6 +66,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -899,21 +908,21 @@ static __attribute__((unused)) int ct_trait_slot_dup(int ti, int mi) {
     struct frontend_sym_Symbols * sym = ct_frontend_sym_symbols_get();
     const char * name;
     int j;
-    if ((((!sym) || (ti < 0)) || (ti >= sym->ntraits)))     {
+    if ((((!sym) || (ti < 0)) || (ti >= ct_frontend_sym_sym_adt_of(sym)->ntraits)))     {
         return 0;
     }
-    if (((mi < 0) || (mi >= sym->traits[ti].nm)))     {
+    if (((mi < 0) || (mi >= ct_frontend_sym_sym_adt_of(sym)->traits[ti].nm)))     {
         return 0;
     }
-    name = sym->traits[ti].m[mi].name;
+    name = ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[mi].name;
     if ((!name))     {
         return 0;
     }
-    for (j = 0; j < sym->traits[ti].nm; j++)     {
+    for (j = 0; j < ct_frontend_sym_sym_adt_of(sym)->traits[ti].nm; j++)     {
         if (j == mi)         {
             continue;
         }
-        if ((sym->traits[ti].m[j].name && (strcmp(sym->traits[ti].m[j].name, name) == 0)))         {
+        if ((ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[j].name && (strcmp(ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[j].name, name) == 0)))         {
             return 1;
         }
     }
@@ -930,7 +939,7 @@ const char * ct_frontend_parse_ct_trait_slot_suffix(int ti, int mi) {
     if ((!ct_trait_slot_dup(ti, mi)))     {
         return "";
     }
-    m = (&sym->traits[ti].m[mi]);
+    m = (&ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[mi]);
     if (ct_tool_sh_ct_text_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
@@ -958,10 +967,10 @@ const char * ct_frontend_parse_ct_trait_slot_suffix(int ti, int mi) {
 const char * ct_frontend_parse_ct_trait_slot_text(int ti, int mi) {
     struct frontend_sym_Symbols * sym = ct_frontend_sym_symbols_get();
     const char * suf;
-    if ((((!sym) || (ti < 0)) || (ti >= sym->ntraits)))     {
+    if ((((!sym) || (ti < 0)) || (ti >= ct_frontend_sym_sym_adt_of(sym)->ntraits)))     {
         return "";
     }
-    if (((mi < 0) || (mi >= sym->traits[ti].nm)))     {
+    if (((mi < 0) || (mi >= ct_frontend_sym_sym_adt_of(sym)->traits[ti].nm)))     {
         return "";
     }
     suf = ct_frontend_parse_ct_trait_slot_suffix(ti, mi);
@@ -969,9 +978,9 @@ const char * ct_frontend_parse_ct_trait_slot_text(int ti, int mi) {
         return (const char *)(0);
     }
     if ((!suf[0]))     {
-        return sym->traits[ti].m[mi].name;
+        return ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[mi].name;
     }
-    return ct_runtime_text_ct_internf("%s%s", sym->traits[ti].m[mi].name, suf);
+    return ct_runtime_text_ct_internf("%s%s", ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[mi].name, suf);
 }
 /* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:651 */
 const char * ct_frontend_parse_ct_trait_impl_slot_text(int ti, struct runtime_arena_Arena * ar, int mnode) {
@@ -984,7 +993,7 @@ const char * ct_frontend_parse_ct_trait_impl_slot_text(int ti, struct runtime_ar
     int np = 0;
     int pk;
     const char * txt[64];
-    if (((((!sym) || (!ar)) || (ti < 0)) || (ti >= sym->ntraits)))     {
+    if (((((!sym) || (!ar)) || (ti < 0)) || (ti >= ct_frontend_sym_sym_adt_of(sym)->ntraits)))     {
         return "";
     }
     if (((mnode < 0) || (mnode >= ct_runtime_arena_arena_nnode(ar))))     {
@@ -1001,8 +1010,8 @@ const char * ct_frontend_parse_ct_trait_impl_slot_text(int ti, struct runtime_ar
         }
         np++;
     }
-    for (cand = 0; cand < sym->traits[ti].nm; cand++)     {
-        struct frontend_sym_MethodSig * m = (&sym->traits[ti].m[cand]);
+    for (cand = 0; cand < ct_frontend_sym_sym_adt_of(sym)->traits[ti].nm; cand++)     {
+        struct frontend_sym_MethodSig * m = (&ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[cand]);
         int ok;
         if (((!m->name) || (strcmp(m->name, name) != 0)))         {
             continue;

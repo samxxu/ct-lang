@@ -66,6 +66,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -379,8 +388,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_mark_owned(void *self, int n,
         }
         vi = ct_frontend_sym_sym_scope_find_var(_self->sym, name);
         if (vi >= 0)         {
-            int sbase = ((_self->sym->nscope > 0) ? ct_frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)) : 0);
-            for (i = (_self->sym->nvar - 1); i >= sbase; i--)             {
+            int sbase = ((ct_frontend_sym_sym_scope_of(_self->sym)->nscope > 0) ? ct_frontend_sym_sym_scope_at(_self->sym, (ct_frontend_sym_sym_scope_of(_self->sym)->nscope - 1)) : 0);
+            for (i = (ct_frontend_sym_sym_scope_of(_self->sym)->nvar - 1); i >= sbase; i--)             {
                 if (((i == vi) || (strcmp(ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name, name) != 0)))                 {
                     continue;
                 }
@@ -433,7 +442,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     const char * ret;
     const char * rt;
     size_t bl;
-    if (((si < 0) || (si >= _self->sym->nstructs)))     {
+    if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))     {
         return 0;
     }
     if (((e < 0) || ((*ct_runtime_arena_arena_node(_self->arena, e)).kind != N_CALL)))     {
@@ -441,7 +450,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     }
     fi = ct_frontend_sym_sym_fn_find(_self->sym, (*ct_runtime_arena_arena_node(_self->arena, e)).text2);
     if (fi < 0)     {
-        for (i = 0; i < _self->sym->nfunc; i++)         {
+        for (i = 0; i < ct_frontend_sym_sym_fns_of(_self->sym)->nfunc; i++)         {
             if (strcmp(ct_frontend_sym_sym_fn_at(_self->sym, i)->name, (*ct_runtime_arena_arena_node(_self->arena, e)).text2) == 0)             {
                 fi = i;
                 break;
@@ -648,7 +657,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
             ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->own_line = (*ct_runtime_arena_arena_node(_self->arena, n)).line;
         }
     }
-    for (i = 0; i < _self->sym->nvar; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_scope_of(_self->sym)->nvar; i++)     {
         if (i == vi)         {
             continue;
         }
@@ -711,7 +720,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
         else         {
         }
     }
-    for (i = 0; i < _self->sym->nvar; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_scope_of(_self->sym)->nvar; i++)     {
         if (ct_frontend_sym_sym_scope_var_at(_self->sym, i)->borrowed)         {
             continue;
         }
@@ -740,7 +749,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_return(void *self, int r
     struct semantics_Memory *_self = self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->sym->nvar; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_scope_of(_self->sym)->nvar; i++)     {
         int pos = 0;
         if (ct_frontend_sym_sym_scope_var_at(_self->sym, i)->autodrop)         {
             if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_frontend_sym_sym_scope_var_at(_self->sym, i)->name)))             {

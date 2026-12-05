@@ -160,15 +160,15 @@ impl ExprInstantiate for ct_ExprInstantiate {
         int i, k, ni, fi, suffix, taken, seq;
 
         seq = 1;
-        for (i = 0; i < self->e->sym->nginsts; i++) {
-            if (self->e->sym->ginsts[i].owner != self->e->cur_unit) continue;
-            if (self->e->sym->ginsts[i].func == gfi
-                && strcmp(self->e->sym->ginsts[i].targ, targ) == 0)
+        for (i = 0; i < frontend::sym::sym_fns_of(self->e->sym)->nginsts; i++) {
+            if (frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].owner != self->e->cur_unit) continue;
+            if (frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].func == gfi
+                && strcmp(frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].targ, targ) == 0)
                 return i;
             seq++;
         }
-        if (frontend::sym::sym_fn_ensure_inst_capacity(self->e->sym, self->e->sym->nginsts + 1) != 0) return -1;
-        if (frontend::sym::sym_fn_ensure_capacity(self->e->sym, self->e->sym->nfunc + 1) != 0)
+        if (frontend::sym::sym_fn_ensure_inst_capacity(self->e->sym, frontend::sym::sym_fns_of(self->e->sym)->nginsts + 1) != 0) return -1;
+        if (frontend::sym::sym_fn_ensure_capacity(self->e->sym, frontend::sym::sym_fns_of(self->e->sym)->nfunc + 1) != 0)
             return self->e->sup->fail(tool::sh::ct_scratch_fmt(
                 "too many functions (limit %d, whole program)", CAP_LIMIT));
         tmpl = frontend::sym::sym_fn_at(self->e->sym, gfi);
@@ -185,14 +185,14 @@ impl ExprInstantiate for ct_ExprInstantiate {
             if (!cname) return self->e->sup->fail("out of memory");
             fi = frontend::sym::sym_fn_find(self->e->sym, cname);
             taken = (fi >= 0);
-            for (i = 0; taken && i < self->e->sym->nginsts; i++)
-                if (self->e->sym->ginsts[i].row == fi
-                    && self->e->sym->ginsts[i].owner != self->e->cur_unit)
+            for (i = 0; taken && i < frontend::sym::sym_fns_of(self->e->sym)->nginsts; i++)
+                if (frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].row == fi
+                    && frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].owner != self->e->cur_unit)
                     taken = 0;
         }
         if (taken) return self->e->sup->fail("cannot name a generic instance uniquely");
-        ni = self->e->sym->nfunc;
-        self->e->sym->nfunc++;
+        ni = frontend::sym::sym_fns_of(self->e->sym)->nfunc;
+        frontend::sym::sym_fns_of(self->e->sym)->nfunc++;
         /* S8b R5: the row clone copies the scalars and deep-copies the
            parameter rows into the instance's own block, so the substitution
            below cannot write into the template's rows. `tmpl` stays valid:
@@ -223,16 +223,16 @@ impl ExprInstantiate for ct_ExprInstantiate {
                 return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
         }
         inst->nparams = tmpl->nparams;
-        i = self->e->sym->nginsts;
-        self->e->sym->ginsts[i].func = gfi;
-        self->e->sym->ginsts[i].row = ni;
-        self->e->sym->ginsts[i].owner = self->e->cur_unit;
-        self->e->sym->ginsts[i].targ = runtime::text::ct_intern(targ);
-        if (!self->e->sym->ginsts[i].targ) return self->e->sup->fail("out of memory");
-        self->e->sym->ginsts[i].cname = inst->cname;
-        self->e->sym->ginsts[i].line = srcpos.line;
-        self->e->sym->ginsts[i].col = srcpos.col;
-        self->e->sym->nginsts++;
+        i = frontend::sym::sym_fns_of(self->e->sym)->nginsts;
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].func = gfi;
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].row = ni;
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].owner = self->e->cur_unit;
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].targ = runtime::text::ct_intern(targ);
+        if (!frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].targ) return self->e->sup->fail("out of memory");
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].cname = inst->cname;
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].line = srcpos.line;
+        frontend::sym::sym_fns_of(self->e->sym)->ginsts[i].col = srcpos.col;
+        frontend::sym::sym_fns_of(self->e->sym)->nginsts++;
         return i;
     }
 
@@ -381,8 +381,8 @@ impl ExprInstantiate for ct_ExprInstantiate {
         if (!tps || container_tmpl < 0) return 0;
         if (self->e->sup->iface_ref_type_text(ctype, &tr, &ip)) {
             ti = frontend::sym::sym_adt_find_trait(self->e->sym, tr);
-            if (ti >= 0 && self->e->sym->traits[ti].path[0]
-                && strcmp(self->e->sym->traits[ti].path, tps[container_tmpl].path) != 0)
+            if (ti >= 0 && frontend::sym::sym_adt_of(self->e->sym)->traits[ti].path[0]
+                && strcmp(frontend::sym::sym_adt_of(self->e->sym)->traits[ti].path, tps[container_tmpl].path) != 0)
                 return 1;
             return 0;
         }

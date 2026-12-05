@@ -1467,10 +1467,10 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             }
         }
         1 if a >= 0 && b >= 0 => {
-            np = self->sym->traits[a].m[b].nparams;
+            np = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].nparams;
             for (k = 0; k < np && k < 16; k++) {
-                fts[k] = self->sym->traits[a].m[b].type_at(k);
-                anns[k] = self->sym->traits[a].m[b].ann_at(k);
+                fts[k] = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].type_at(k);
+                anns[k] = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].ann_at(k);
             }
         }
         2 => {
@@ -1496,7 +1496,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
     if (!bind_conv_on() || call < 0 || args <= 0 || np <= 0) return args;
     ret = "";
     if (kind == 0) ret = frontend::sym::sym_fn_at(self->sym, a)->ret;
-    else if (kind == 1) ret = self->sym->traits[a].m[b].ret;
+    else if (kind == 1) ret = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].ret;
     else if (retin) ret = retin;
     prev = -1;
     cur = args;
@@ -1686,10 +1686,10 @@ static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, 
             anns[k] = (int)(unsigned char)frontend::sym::sym_fn_pann(self->sym, a, k);
         }
     } else if (kind == 1 && a >= 0 && b >= 0) {
-        np = self->sym->traits[a].m[b].nparams;
+        np = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].nparams;
         for (k = 0; k < np && k < 16; k++) {
-            fts[k] = self->sym->traits[a].m[b].type_at(k);
-            anns[k] = self->sym->traits[a].m[b].ann_at(k);
+            fts[k] = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].type_at(k);
+            anns[k] = frontend::sym::sym_adt_of(self->sym)->traits[a].m[b].ann_at(k);
         }
     } else if (kind == 2) {
         for (pi = a; pi > 0 && np < 16; pi = (*runtime::arena::arena_node(self->arena, pi)).next) {
@@ -1989,7 +1989,7 @@ static int cast_target_verdict(struct Expr *self, const char *t)
                 return 0;
         ti = frontend::sym::sym_type_find(self->sym, core);
         if (ti >= 0) {
-            kind = self->sym->types[ti].kind;
+            kind = frontend::sym::sym_types_of(self->sym)->types[ti].kind;
             /* 4 = function-pointer typedef, 5 = enum tag */
             if (kind == 4 || kind == 5) return 0;
             /* 1 = struct tag, 3 = trait iface, 6 = union tag, 7 = ADT */
@@ -3365,7 +3365,7 @@ impl ExprOps for Expr {
            body would change control flow; a file-scope `?` has no
            function to return from. `ret_type` (not `cur_func`) is the
            test: a trait default body is a function too (PH-44 §3.3). */
-        if (self->slices.types->try_ban > 0 || !self->sym->ret_type[0]
+        if (self->slices.types->try_ban > 0 || !frontend::sym::sym_ctx_of(self->sym)->ret_type[0]
             || self->slices.closure->into_node >= 0)
             return tool::diag::ct_sem_error(runtime::text::pos_new(qline, qcol),
                 "'?' is not allowed here", semantics::mem_path(self->sup->mem));
@@ -3573,7 +3573,7 @@ impl ExprOps for Expr {
                 st = frontend::sym::sym_adt_find_trait(self->sym, tq);
                 tool::sh::ct_text_free(&tq, &tqcap);
             }
-            if (st >= 0 && self->sym->traits[st].is_static) {
+            if (st >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[st].is_static) {
                 qpath[0] = 0;
                 for (i = 0; i < nseg - 1; i++) {
                     if (i > 0 && tool::sh::ct_text_cat(&qpath, &qcap, "::") != 0) {
@@ -3585,7 +3585,7 @@ impl ExprOps for Expr {
                         goto done;
                     }
                 }
-                name = self->sym->traits[st].name;
+                name = frontend::sym::sym_adt_of(self->sym)->traits[st].name;
                 *form = 3;
                 rc = 0;
                 goto done;
@@ -3631,10 +3631,10 @@ impl ExprOps for Expr {
                     st = frontend::sym::sym_adt_find_trait(self->sym, tq);
                     tool::sh::ct_text_free(&tq, &tqcap);
                 }
-                if (st >= 0 && self->sym->traits[st].is_static) {
+                if (st >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[st].is_static) {
                     int mi2, okm = 0;
-                    for (mi2 = 0; mi2 < self->sym->traits[st].nm; mi2++)
-                        if (strcmp(self->sym->traits[st].m[mi2].name, seg[nseg - 1]) == 0)
+                    for (mi2 = 0; mi2 < frontend::sym::sym_adt_of(self->sym)->traits[st].nm; mi2++)
+                        if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[st].m[mi2].name, seg[nseg - 1]) == 0)
                             okm = 1;
                     if (okm) {
                         qpath[0] = 0;
@@ -3648,7 +3648,7 @@ impl ExprOps for Expr {
                                 goto done;
                             }
                         }
-                        name = self->sym->traits[st].name;
+                        name = frontend::sym::sym_adt_of(self->sym)->traits[st].name;
                         cname = seg[nseg - 1];
                         *form = 5;
                         rc = 0;
@@ -3723,7 +3723,7 @@ impl ExprOps for Expr {
                 /* A static trait has no iface to box, so `Trait::host` is always the
                    wrong shape; name the form that works at the site. */
                 int st = frontend::sym::sym_adt_find_trait(self->sym, tn);
-                if (st >= 0 && self->sym->traits[st].is_static) {
+                if (st >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[st].is_static) {
                     if (tool::sh::ct_text_reset(&cand, &ccap, 160) != 0) {
                         rc = self->sup->fail("out of memory");
                         goto done;
@@ -4271,7 +4271,7 @@ static int pp_struct_static(struct Expr *self, int id_line, int id_col)
             if (frontend::sym::sym_adt_find_struct(self->sym, sqn2) >= 0)
                 sres2 = sqn2;
             else if (frontend::sym::sym_type_find(self->sym, sqn2) >= 0
-                     || self->sym->find_type_alias(sqn2) >= 0
+                     || frontend::sym::sym_alias_find(self->sym, sqn2) >= 0
                      || frontend::sym::sym_adt_find_trait(self->sym, sqn2) >= 0)
                 sres2_is_type = 1;
         }
@@ -4476,9 +4476,9 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
             int ti3, mi3;
             ti3 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (ti3 >= 0) {
-                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
-                    if (strcmp(self->sym->traits[ti3].m[mi3].name, mname) == 0) break;
-                if (mi3 < self->sym->traits[ti3].nm) {
+                for (mi3 = 0; mi3 < frontend::sym::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, mname) == 0) break;
+                if (mi3 < frontend::sym::sym_adt_of(self->sym)->traits[ti3].nm) {
                     if (self->slices.closure->map_closure_check(runtime::text::pos_new(id_line, id_col), args,
                                                 ti3, mi3) != 0)
                         return -1;
@@ -4529,9 +4529,9 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
             int ti3, mi3;
             ti3 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (ti3 >= 0) {
-                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
-                    if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
-                if (mi3 < self->sym->traits[ti3].nm) {
+                for (mi3 = 0; mi3 < frontend::sym::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0) break;
+                if (mi3 < frontend::sym::sym_adt_of(self->sym)->traits[ti3].nm) {
                     if (self->slices.closure->map_closure_check(runtime::text::pos_new(id_line, id_col), args,
                                                 ti3, mi3) != 0)
                         return -1;
@@ -4600,13 +4600,13 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
             int ti3, mi3;
             ti3 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
             if (ti3 >= 0) {
-                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
-                    if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
-                if (mi3 < self->sym->traits[ti3].nm) {
-                    if (!(self->sym->traits[ti3].m[mi3].variadic
-                          && got >= self->sym->traits[ti3].m[mi3].nparams)
+                for (mi3 = 0; mi3 < frontend::sym::sym_adt_of(self->sym)->traits[ti3].nm; mi3++)
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0) break;
+                if (mi3 < frontend::sym::sym_adt_of(self->sym)->traits[ti3].nm) {
+                    if (!(frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].variadic
+                          && got >= frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams)
                         && self->slices.call_check->arity_check(runtime::text::pos_new(id_line, id_col), qc, got,
-                                             self->sym->traits[ti3].m[mi3].nparams) != 0)
+                                             frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams) != 0)
                         return -1;
                     /* 25.1: the receiver stays apart, so the
                        remaining actuals are compared with the
@@ -4629,7 +4629,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
                        the same literal / top-level-const rule
                        applies. */
                     if (self->slices.call_check->recv_mut_check(args, rtype,
-                                             self->sym->traits[ti3].m[mi3].is_mut,
+                                             frontend::sym::sym_adt_of(self->sym)->traits[ti3].m[mi3].is_mut,
                                              runtime::text::pos_new(id_line, id_col), qc) != 0)
                         return -1;
                 }
@@ -4686,7 +4686,7 @@ static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char
             etn = frontend::sym::sym_type_resolve_text(self->sym, qv);
             if (etn
                 && (eti = frontend::sym::sym_type_find(self->sym, etn)) >= 0
-                && self->sym->types[eti].kind == 5) {
+                && frontend::sym::sym_types_of(self->sym)->types[eti].kind == 5) {
                 return self->sup->fail(runtime::text::ct_internf(
                          "'%s' has no member '%s'",
                          qv, (*runtime::arena::arena_node(self->arena, n)).text2));
@@ -4864,7 +4864,7 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
         if (!(*runtime::arena::arena_node(self->arena, n)).text3) return self->sup->fail("out of memory");
         (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(helper);
         if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
-        self->sym->atomic_used = 1;
+        frontend::sym::sym_fns_of(self->sym)->atomic_used = 1;
         return n;
     }
     return -2;
@@ -4911,7 +4911,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         int ar = pp_atomic(self, n, args, id_line, id_col);
         if (ar != -2) return ar;
     }
-    self->sym->errmsg = "";
+    frontend::sym::sym_scope_of(self->sym)->errmsg = "";
     if (qc[0]) fi = frontend::sym::sym_fn_find(self->sym, qc);
     else fi = frontend::sym::sym_fn_resolve(self->sym, (*runtime::arena::arena_node(self->arena, n)).text2);
     if (fi < 0) {
@@ -5276,7 +5276,7 @@ static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
                                         || frontend::sym::sym_type_find(self->sym, gtp) >= 0
                                         || frontend::sym::sym_adt_find_struct(self->sym, gtp) >= 0
                                         || frontend::sym::sym_adt_find_trait(self->sym, gtp) >= 0
-                                        || self->sym->find_type_alias(gtp) >= 0)
+                                        || frontend::sym::sym_alias_find(self->sym, gtp) >= 0)
                                         ghint = 1;
                                 }
                             }
@@ -5463,7 +5463,7 @@ static int pp_ident(struct Expr *self)
             self->sup->lex_next();
             gi = self->slices.instantiate->generic_instance(gfi, targ, runtime::text::pos_new(id_line, id_col));
             if (gi < 0) return -1;
-            (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(self->sym->ginsts[gi].cname);
+            (*runtime::arena::arena_node(self->arena, n)).text2 = runtime::text::ct_intern(frontend::sym::sym_fns_of(self->sym)->ginsts[gi].cname);
             if (!(*runtime::arena::arena_node(self->arena, n)).text2) return self->sup->fail("out of memory");
         }
     }
@@ -6155,14 +6155,14 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        the emitter runs. Inside a trait's default body the
        adopting struct is unknown, so a call on `self` names the
        enclosing trait directly. */
-    if (self->sym->trait_default[0]
+    if (frontend::sym::sym_ctx_of(self->sym)->trait_default[0]
         && (*runtime::arena::arena_node(self->arena, n)).kind == N_VAR
         && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "self") == 0) {
         /* a forward sibling call (`a` calling a later `b`) is
            legal, so the trait name is recorded without looking
            the method up; the cycle check runs after the whole
            trait has been parsed. */
-        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(self->sym->trait_default);
+        (*runtime::arena::arena_node(self->arena, m)).text = runtime::text::ct_intern(frontend::sym::sym_ctx_of(self->sym)->trait_default);
         if (!(*runtime::arena::arena_node(self->arena, m)).text) return self->sup->fail("out of memory");
     } else if (self->sup->expr_type_text(n, &rtype) == 0) {
         size_t il;
@@ -6232,20 +6232,20 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
         int t = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, m)).text);
         if (t >= 0) {
             int mi;
-            for (mi = 0; mi < self->sym->traits[t].nm; mi++)
-                if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) break;
+            for (mi = 0; mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm; mi++)
+                if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].name, fname) == 0) break;
             /* LANG-32 S3 / D-035 D3.5: a dynamic variadic method's
                tail is unchecked; D035-8 refuses a closure there,
                D035-W1 announces the tail once per callee. A
                `.m.ct` static recipe keeps its own L25 rules. */
-            if (mi < self->sym->traits[t].nm
-                && !self->sym->traits[t].is_static
-                && self->sym->traits[t].m[mi].variadic) {
+            if (mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm
+                && !frontend::sym::sym_adt_of(self->sym)->traits[t].is_static
+                && frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].variadic) {
                 int vgot = arg_count(self->arena, args)
                            + self->slices.closure->closure_arg_count(args);
-                if (vgot > self->sym->traits[t].m[mi].nparams) {
+                if (vgot > frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].nparams) {
                     if (vararg_closure_tail(self, args,
-                            self->sym->traits[t].m[mi].nparams,
+                            frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].nparams,
                             runtime::text::pos_new(mline, mcol)) != 0)
                         return -1;
                     vararg_warn(self, fname);
@@ -6253,7 +6253,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             }
             /* a static recipe must still agree on the count: the
                surplus is only legal when the recipe forwards it */
-            if (mi < self->sym->traits[t].nm
+            if (mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm
                 && self->slices.call_check->map_arity(runtime::text::pos_new(mline, mcol), (*runtime::arena::arena_node(self->arena, m)).text,
                                    fname, arg_count(self->arena, args)
                                          + self->slices.closure->closure_arg_count(args)) != 0)
@@ -6263,9 +6263,9 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                its own expansion and is exempt. */
             {
                 int ca;
-                int pair_ok = (mi < self->sym->traits[t].nm
-                               && self->sym->traits[t].m[mi].nparams == 2
-                               && strstr(self->sym->traits[t].m[mi].type_at(1), "void *"));
+                int pair_ok = (mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm
+                               && frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].nparams == 2
+                               && strstr(frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].type_at(1), "void *"));
                 for (ca = args; ca >= 0; ca = (*runtime::arena::arena_node(self->arena, ca)).next) {
                     int is_cl = 0, clnode = -1;
                     if ((*runtime::arena::arena_node(self->arena, ca)).kind == N_CLOSURE) {
@@ -6277,10 +6277,10 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                     }
                     if (!is_cl) continue;
                     if (clnode >= 0 && pair_ok
-                        && mi < self->sym->traits[t].nm) {
+                        && mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm) {
                         if (closure_match(self,
                                 (int)(*runtime::arena::arena_node(self->arena, clnode)).num,
-                                self->sym->traits[t].m[mi].type_at(0), 1, 1) != 0)
+                                frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].type_at(0), 1, 1) != 0)
                             return -1;
                         continue;
                     }
@@ -6292,8 +6292,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             }
             /* LANG-26 / D-020 §6.1: a trait method's convertible
                `out` actual gets the same temporary + write-back. */
-            if (!self->sym->traits[t].is_static
-                && mi < self->sym->traits[t].nm
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[t].is_static
+                && mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm
                 && self->slices.closure->closure_arg_count(args) == 0) {
                 int na = bind_outconv_rewrite(self, m, args, 1, t, mi,
                                               "", runtime::text::pos_new(mline, mcol), (const char *)0);
@@ -6305,8 +6305,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                method, same rules as a function call. LANG-40 runs
                the view binding first so a `Str` formal accepts a
                `String` place / string literal. */
-            if (!self->sym->traits[t].is_static
-                && mi < self->sym->traits[t].nm) {
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[t].is_static
+                && mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm) {
                 if (args > 0) {
                     int na = strview_rewrite(self, args, 1, t, mi,
                                              runtime::text::pos_new(mline, mcol));
@@ -6319,14 +6319,14 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
             }
             /* Phase 78 S2b: a trait method's ref/out actuals obey
                the same place/owning rules as a free function. */
-            if (!self->sym->traits[t].is_static
-                && mi < self->sym->traits[t].nm) {
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[t].is_static
+                && mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm) {
                 int ma = args;
                 int mai = 0;
-                while (ma > 0 && mai < self->sym->traits[t].m[mi].nparams) {
+                while (ma > 0 && mai < frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].nparams) {
                     if (check_refout_arg(self, ma,
-                            self->sym->traits[t].m[mi].ann_at(mai),
-                            self->sym->traits[t].m[mi].type_at(mai)) != 0)
+                            frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].ann_at(mai),
+                            frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].type_at(mai)) != 0)
                         return -1;
                     ma = (*runtime::arena::arena_node(self->arena, ma)).next;
                     mai++;
@@ -6342,8 +6342,8 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
     int args = *args_in;
     int bt, bmi = -1, bi2, bgot;
     bt = frontend::sym::sym_adt_find_trait(self->sym, self->slices.type_parse->in_generic_bound);
-    for (bi2 = 0; bt >= 0 && bi2 < self->sym->traits[bt].nm; bi2++)
-        if (strcmp(self->sym->traits[bt].m[bi2].name, fname) == 0) {
+    for (bi2 = 0; bt >= 0 && bi2 < frontend::sym::sym_adt_of(self->sym)->traits[bt].nm; bi2++)
+        if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bi2].name, fname) == 0) {
             bmi = bi2;
             break;
         }
@@ -6357,17 +6357,17 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
     /* LANG-32 S3 / D-035 D3.5: a bounded trait method
        follows the dynamic-trait rule (`self` is also
        the receiver here). */
-    if (self->sym->traits[bt].m[bmi].variadic
-        && bgot >= self->sym->traits[bt].m[bmi].nparams) {
-        if (bgot > self->sym->traits[bt].m[bmi].nparams) {
+    if (frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].variadic
+        && bgot >= frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].nparams) {
+        if (bgot > frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].nparams) {
             if (vararg_closure_tail(self, args,
-                    self->sym->traits[bt].m[bmi].nparams,
+                    frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].nparams,
                     runtime::text::pos_new(mline, mcol)) != 0)
                 return -1;
             vararg_warn(self, fname);
         }
     } else if (self->slices.call_check->arity_check(runtime::text::pos_new(mline, mcol), fname, bgot,
-                          self->sym->traits[bt].m[bmi].nparams) != 0) {
+                          frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].nparams) != 0) {
         return -1;
     }
     /* LANG-26 / D-020 §6.1: the constrained call is
@@ -6396,10 +6396,10 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
     {
         int ba = args;
         int bai = 0;
-        while (ba > 0 && bai < self->sym->traits[bt].m[bmi].nparams) {
+        while (ba > 0 && bai < frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].nparams) {
             if (check_refout_arg(self, ba,
-                    self->sym->traits[bt].m[bmi].ann_at(bai),
-                    self->sym->traits[bt].m[bmi].type_at(bai)) != 0)
+                    frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].ann_at(bai),
+                    frontend::sym::sym_adt_of(self->sym)->traits[bt].m[bmi].type_at(bai)) != 0)
                 return -1;
             ba = (*runtime::arena::arena_node(self->arena, ba)).next;
             bai++;
@@ -6638,8 +6638,8 @@ static int pf_call_trait(struct Expr *self, int m, const char *fname, const char
         int t = frontend::sym::sym_adt_find_trait(self->sym, trname);
         int mi, ok = 0;
         if (t >= 0) {
-            for (mi = 0; mi < self->sym->traits[t].nm; mi++)
-                if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) ok = 1;
+            for (mi = 0; mi < frontend::sym::sym_adt_of(self->sym)->traits[t].nm; mi++)
+                if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[t].m[mi].name, fname) == 0) ok = 1;
         }
         if (ok) {
             (*runtime::arena::arena_node(self->arena, m)).aux = piface ? 4 : 3;
@@ -6827,10 +6827,10 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                     tt = frontend::sym::sym_adt_find_trait(self->sym, hm[mi2].trait);
                     tm = -1;
                     if (tt >= 0) {
-                        for (tm = 0; tm < self->sym->traits[tt].nm; tm++)
-                            if (strcmp(self->sym->traits[tt].m[tm].name,
+                        for (tm = 0; tm < frontend::sym::sym_adt_of(self->sym)->traits[tt].nm; tm++)
+                            if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[tt].m[tm].name,
                                        fname) == 0) break;
-                        if (tm >= self->sym->traits[tt].nm) tm = -1;
+                        if (tm >= frontend::sym::sym_adt_of(self->sym)->traits[tt].nm) tm = -1;
                     }
                     if (tt >= 0 && tm >= 0 && pt < 0) {
                         pt = tt;
@@ -6841,7 +6841,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                     if (!arity_ok) continue;
                     afits = 1;
                     if (tt >= 0 && tm >= 0) {
-                        if (self->sym->traits[tt].m[tm].is_mut)
+                        if (frontend::sym::sym_adt_of(self->sym)->traits[tt].m[tm].is_mut)
                             mut_any++;
                         else mut_plain++;
                     }

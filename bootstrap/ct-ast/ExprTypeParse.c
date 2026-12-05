@@ -154,6 +154,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -525,7 +534,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
                     if (qti < 0)                     {
                         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "unknown qualified type name");
                     }
-                    int _ct_match31 __attribute__((unused)) = (_self->e->sym->types[qti].kind);
+                    int _ct_match31 __attribute__((unused)) = (ct_frontend_sym_sym_types_of(_self->e->sym)->types[qti].kind);
                     if (1 && (_ct_match31 == 1))                     {
                         if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "struct") != 0)                         {
                             return (-1);
@@ -551,7 +560,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
                     if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), rname) != 0)                     {
                         return (-1);
                     }
-                    _self->e->sup->__frontend_parse_supportops_vptr->add_type(_self->e->sup, rname, _self->e->sym->types[qti].kind);
+                    _self->e->sup->__frontend_parse_supportops_vptr->add_type(_self->e->sup, rname, ct_frontend_sym_sym_types_of(_self->e->sym)->types[qti].kind);
                     continue;
                 }
             }
@@ -629,9 +638,9 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
                     return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, ct_runtime_text_ct_internf("generic struct '%.*s' needs type arguments in a type position", ct_frontend_lex_lex_tokstr_len(_self->e->lex), ct_frontend_lex_lex_tokstr_ptr(_self->e->lex)));
                 }
             }
-            if (_self->e->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex)) >= 0)             {
+            if (ct_frontend_sym_sym_alias_find(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex)) >= 0)             {
                 const char * etext;
-                if (_self->e->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex), (&etext)) != 0)                 {
+                if (ct_frontend_sym_sym_alias_expand_text(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex), (&etext)) != 0)                 {
                     return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, ct_frontend_sym_sym_scope_last_error(_self->e->sym));
                 }
                 if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), etext) != 0)                 {
@@ -655,7 +664,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
                 {
                     char apath[1024];
                     int aline = 0;
-                    if (_self->e->sym->__frontend_sym_typealiasops_vptr->find_global_type_alias(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex), apath, sizeof(apath), (&aline)) == 0)                     {
+                    if (ct_frontend_sym_sym_alias_find_global(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex), apath, sizeof(apath), (&aline)) == 0)                     {
                         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, ct_runtime_text_ct_internf("type alias '%s' is declared in %s:%d but this unit does not import it", ct_frontend_lex_lex_tok_cstr(_self->e->lex), apath, aline));
                     }
                 }
@@ -682,7 +691,7 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
                 }
                 break;
             }
-            int _ct_match32 __attribute__((unused)) = (_self->e->sym->types[ti].kind);
+            int _ct_match32 __attribute__((unused)) = (ct_frontend_sym_sym_types_of(_self->e->sym)->types[ti].kind);
             if (1 && (_ct_match32 == 1))             {
                 if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
@@ -722,10 +731,10 @@ static int ct_frontend_parse_ct_ExprTypeParse_frontend_parse_ExprTypeParse_parse
             else if (1 && (_ct_match32 == 3))             {
                 int sti = ct_frontend_sym_sym_adt_find_trait(_self->e->sym, rname);
                 _self->e->slices.type_parse->saw_trait = 1;
-                if (((sti >= 0) && _self->e->sym->traits[sti].is_static))                 {
+                if (((sti >= 0) && ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[sti].is_static))                 {
                     return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "a static trait has no interface value");
                 }
-                if (((sti >= 0) && (_self->e->sym->traits[sti].ntparams > 0)))                 {
+                if (((sti >= 0) && (ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[sti].ntparams > 0)))                 {
                     if (_self->e->slices.optional->__frontend_parse_exprtraitinst_vptr->parse_trait_inst_type(_self->e->slices.optional, out, cap) != 0)                     {
                         return (-1);
                     }

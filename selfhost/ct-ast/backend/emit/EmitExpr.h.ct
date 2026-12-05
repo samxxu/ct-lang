@@ -388,7 +388,7 @@ impl EmitExpr for Emitter {
         /* Phase 78 fix SH-96: `self` is already the receiver pointer in the
            emitted C (`_self`), so `self.bump(self)` must pass `_self`, not
            `&_self` (which would be `S **`). */
-        if (k == N_VAR && self->sym->self_mode
+        if (k == N_VAR && frontend::sym::sym_ctx_of(self->sym)->self_mode
             && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "self") == 0)
             return self->emit_expr(n);
         fputs("&", self->out);
@@ -1638,7 +1638,7 @@ pub int em_expr_box(struct Emitter *self, int n, int nk)
        address of the local `_self` slot (`&_self`), which dies with
        the method frame. `&self` names the object itself, so it is
        the same pointer. */
-    if (self->sym->self_mode && !(a & 4) && src >= 0) {
+    if (frontend::sym::sym_ctx_of(self->sym)->self_mode && !(a & 4) && src >= 0) {
         int inner = src;
         if ((*runtime::arena::arena_node(self->arena, inner)).kind == N_ADDR
             && (*runtime::arena::arena_node(self->arena, inner)).a >= 0)
@@ -1808,7 +1808,7 @@ pub int em_expr_call(struct Emitter *self, int n, int nk)
         } else if (fi >= 0 && ai < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
             if (self->emit_value_for(frontend::sym::sym_fn_ptype(self->sym, fi, ai), c) != 0)
                 return -1;
-        } else if (self->sym->self_mode && ai == 1
+        } else if (frontend::sym::sym_ctx_of(self->sym)->self_mode && ai == 1
                    && (*runtime::arena::arena_node(self->arena, n)).aux == 0
                    && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "va_start") == 0
                    && (*runtime::arena::arena_node(self->arena, c)).kind == N_VAR
@@ -2200,8 +2200,8 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             const char *q1, *q2, *m1, *m2;
             int t1 = (*self->maps)[cand].b[bind].ti;
             int t2 = (*self->maps)[cand2].b[bind2].ti;
-            q1 = self->sym->traits[t1].name;
-            q2 = self->sym->traits[t2].name;
+            q1 = frontend::sym::sym_adt_of(self->sym)->traits[t1].name;
+            q2 = frontend::sym::sym_adt_of(self->sym)->traits[t2].name;
             m1 = tool::sh::ct_scratch_fmt("%s::%s", q1, (*runtime::arena::arena_node(self->arena, n)).text2);
             m2 = tool::sh::ct_scratch_fmt("%s::%s", q2, (*runtime::arena::arena_node(self->arena, n)).text2);
             /* The hint leads: the two map paths are the part that may be
@@ -2252,7 +2252,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
            pointer (`_self`), so a method call on it must not take the
            address of the local slot (`&_self` would be `T **`). */
         if ((*runtime::arena::arena_node(self->arena, n)).aux == 7
-            && !(self->sym->self_mode
+            && !(frontend::sym::sym_ctx_of(self->sym)->self_mode
                  && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
                  && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0))
             fputs("&", self->out);
@@ -2261,8 +2261,8 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             int bt2 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
             int bm2 = -1, ai = 0, j;
             if (bt2 >= 0)
-                for (j = 0; j < self->sym->traits[bt2].nm; j++)
-                    if (strcmp(self->sym->traits[bt2].m[j].name,
+                for (j = 0; j < frontend::sym::sym_adt_of(self->sym)->traits[bt2].nm; j++)
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[j].name,
                                (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                         bm2 = j;
                         break;
@@ -2270,13 +2270,13 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             c2 = (*runtime::arena::arena_node(self->arena, n)).b;
             while (c2 >= 0) {
                 fputs(", ", self->out);
-                if (bm2 >= 0 && ai < self->sym->traits[bt2].m[bm2].nparams
-                    && (self->sym->traits[bt2].m[bm2].ann_at(ai) == 2
-                        || self->sym->traits[bt2].m[bm2].ann_at(ai) == 3)) {
+                if (bm2 >= 0 && ai < frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams
+                    && (frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].ann_at(ai) == 2
+                        || frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].ann_at(ai) == 3)) {
                     if (self->emit_ref_arg(c2) != 0) return -1;
-                } else if (bm2 >= 0 && ai < self->sym->traits[bt2].m[bm2].nparams) {
+                } else if (bm2 >= 0 && ai < frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams) {
                     if (self->emit_value_for(
-                            self->sym->traits[bt2].m[bm2].type_at(ai), c2) != 0)
+                            frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].type_at(ai), c2) != 0)
                         return -1;
                 } else if (self->emit_expr(c2) != 0) {
                     return -1;
@@ -2329,7 +2329,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                     (*runtime::arena::arena_node(self->arena, n)).suffix ? (*runtime::arena::arena_node(self->arena, n)).suffix : ""));
         }
         if ((*runtime::arena::arena_node(self->arena, n)).aux == 9
-            && !(self->sym->self_mode
+            && !(frontend::sym::sym_ctx_of(self->sym)->self_mode
                  && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
                  && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0))
             fputs("&", self->out);
@@ -2471,9 +2471,9 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             if (!slot) return self->fail("out of memory");
         } else if ((*runtime::arena::arena_node(self->arena, n)).aux == 3 || (*runtime::arena::arena_node(self->arena, n)).aux == 4) {
             ti_e = frontend::sym::sym_adt_find_trait(self->sym, tname);
-            for (i_e = 0; ti_e >= 0 && i_e < self->sym->traits[ti_e].nm; i_e++)
-                if (self->sym->traits[ti_e].m[i_e].name
-                    && strcmp(self->sym->traits[ti_e].m[i_e].name,
+            for (i_e = 0; ti_e >= 0 && i_e < frontend::sym::sym_adt_of(self->sym)->traits[ti_e].nm; i_e++)
+                if (frontend::sym::sym_adt_of(self->sym)->traits[ti_e].m[i_e].name
+                    && strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti_e].m[i_e].name,
                               (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                     mi_e = i_e;
                     break;
@@ -2566,7 +2566,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
     mm2 = -1;
     ai2 = 0;
     if (tm2 >= 0)
-        for (i = 0; i < self->sym->traits[tm2].nm; i++) {
+        for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->traits[tm2].nm; i++) {
             const char *sl = frontend::parse::ct_trait_slot_text(tm2, i);
             if (sl && strcmp(sl, slot) == 0) {
                 mm2 = i;
@@ -2586,13 +2586,13 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 cv2 = closure_var_lookup(self, (*runtime::arena::arena_node(self->arena, c2)).text2);
             if (cv2 >= 0) {
                 fprintf(self->out, "_ct_cl_tramp_%d, &_ct_cl_env_v_%d", cv2, cv2);
-            } else if (mm2 >= 0 && ai2 < self->sym->traits[tm2].m[mm2].nparams
-                       && (self->sym->traits[tm2].m[mm2].ann_at(ai2) == 2
-                           || self->sym->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
+            } else if (mm2 >= 0 && ai2 < frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].nparams
+                       && (frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].ann_at(ai2) == 2
+                           || frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
                 if (self->emit_ref_arg(c2) != 0) return -1;
-            } else if (mm2 >= 0 && ai2 < self->sym->traits[tm2].m[mm2].nparams) {
+            } else if (mm2 >= 0 && ai2 < frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].nparams) {
                 if (self->emit_value_for(
-                        self->sym->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
+                        frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
                     return -1;
             } else if (self->emit_expr(c2) != 0) {
                 return -1;
@@ -2615,7 +2615,7 @@ pub int em_expr_member(struct Emitter *self, int n, int nk)
     /* P34 S5a: inside an inherent impl method `self` is a struct value
        in the source but a pointer (`_self`) in the emitted C, so the
        first member access on `self` spells `->`; deeper links keep `.`. */
-    int self_arrow = self->sym->self_mode && a >= 0
+    int self_arrow = frontend::sym::sym_ctx_of(self->sym)->self_mode && a >= 0
                      && (*runtime::arena::arena_node(self->arena, a)).kind == N_VAR
                      && strcmp((*runtime::arena::arena_node(self->arena, a)).text2, "self") == 0;
     if (self->emit_expr(a) != 0) return -1;
@@ -3220,14 +3220,14 @@ pub int em_expr_var(struct Emitter *self, int n, int nk)
        environment (Phase 21 S3) */
     ci = self->closure_ci;
     if (ci > 0) {
-        struct Closure *cc = &self->sym->closures[ci - 1];
+        struct Closure *cc = &frontend::sym::sym_scope_of(self->sym)->closures[ci - 1];
         for (k = 0; k < cc->ncap; k++)
             if (strcmp(cc->cap_name[k], (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
                 fprintf(self->out, "_ct_cl_e->%s", (*runtime::arena::arena_node(self->arena, n)).text2);
                 return 0;
             }
     }
-    if (self->sym->self_mode && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "self") == 0) {
+    if (frontend::sym::sym_ctx_of(self->sym)->self_mode && strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "self") == 0) {
         fputs("_self", self->out);
     } else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2
                || (*runtime::arena::arena_node(self->arena, n)).aux == 3) {
@@ -4253,7 +4253,7 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
         int lfi = frontend::sym::sym_fn_find(self->sym,
                                              (*runtime::arena::arena_node(self->arena, n)).text2);
         if ((self->user_node_start >= 0 && n < self->user_node_start)
-            || (lfi >= 0 && lfi < self->sym->nfunc_base))
+            || (lfi >= 0 && lfi < frontend::sym::sym_fns_of(self->sym)->nfunc_base))
             fputs("/*@ct-lib*/\n", self->out);
     }
 
@@ -4490,7 +4490,7 @@ pub int em_node_match(struct Emitter *self, int n, int ind, int nk)
     k = self->ntmp;
     self->ntmp++;
     ptr = (*runtime::arena::arena_node(self->arena, n)).aux & 1;
-    self_deref = self->sym->self_mode
+    self_deref = frontend::sym::sym_ctx_of(self->sym)->self_mode
         && (*runtime::arena::arena_node(self->arena, n)).a >= 0
         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
         && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2,
@@ -4942,7 +4942,7 @@ pub int emit_closure_fn(struct Emitter *self, int n)
 
 pub int emit_closure_values(struct Emitter *self, int ci)
 {
-    struct Closure *c = &self->sym->closures[ci];
+    struct Closure *c = &frontend::sym::sym_scope_of(self->sym)->closures[ci];
     int k, j;
 
     if (c->ncap == 0) {
@@ -4952,7 +4952,7 @@ pub int emit_closure_values(struct Emitter *self, int ci)
     for (k = 0; k < c->ncap; k++) {
         if (k > 0) fputs(", ", self->out);
         if (self->closure_ci > 0) {
-            struct Closure *oc = &self->sym->closures[self->closure_ci - 1];
+            struct Closure *oc = &frontend::sym::sym_scope_of(self->sym)->closures[self->closure_ci - 1];
             int found = 0;
             for (j = 0; j < oc->ncap; j++)
                 if (strcmp(oc->cap_name[j], c->cap_name[k]) == 0) found = 1;
@@ -4962,7 +4962,7 @@ pub int emit_closure_values(struct Emitter *self, int ci)
             }
         }
         /* `self` has no C spelling of its own in an impl body */
-        if (self->sym->self_mode && strcmp(c->cap_name[k], "self") == 0)
+        if (frontend::sym::sym_ctx_of(self->sym)->self_mode && strcmp(c->cap_name[k], "self") == 0)
             fputs("_self", self->out);
         else
             fputs(c->cap_name[k], self->out);
@@ -5381,8 +5381,8 @@ pub const char *map_param_type_text(struct Emitter *e, struct MapTable *m,
     int k;
     if (m->type_host && i == 0) return m->host_type;
     k = m->type_host ? i - 1 : i;
-    if (k < 0 || k >= e->sym->traits[b->ti].m[b->mi].nparams) return (const char *)0;
-    return e->sym->traits[b->ti].m[b->mi].type_at(k);
+    if (k < 0 || k >= frontend::sym::sym_adt_of(e->sym)->traits[b->ti].m[b->mi].nparams) return (const char *)0;
+    return frontend::sym::sym_adt_of(e->sym)->traits[b->ti].m[b->mi].type_at(k);
 }
 
 pub int map_subst_arg(struct Emitter *e, const char *s, struct MapTable *m, struct MapBind *b, int *actual, int *half)
@@ -5760,7 +5760,7 @@ pub int match_expr_emit_at(struct Emitter *self, int n, int ind,
         fprintf(self->out, "struct %s%s_ct_match%d = (", adts[tagi].full,
                 ptr ? " *" : " ", k);
     }
-    self_deref = self->sym->self_mode
+    self_deref = frontend::sym::sym_ctx_of(self->sym)->self_mode
         && (*runtime::arena::arena_node(self->arena, n)).a >= 0
         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
         && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0;

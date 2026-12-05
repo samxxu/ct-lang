@@ -393,7 +393,7 @@ impl ExprTraitInst for ct_ExprOptional {
         }
         if (!tname) return self->e->sup->fail("out of memory");
         sti = frontend::sym::sym_adt_find_trait(self->e->sym, tname);
-        if (sti < 0 || self->e->sym->traits[sti].ntparams == 0)
+        if (sti < 0 || frontend::sym::sym_adt_of(self->e->sym)->traits[sti].ntparams == 0)
             return self->e->sup->fail("internal: generic trait row vanished");
         self->e->sup->lex_next();
         if (frontend::lex::lex_tok(self->e->lex) != T_PUNCT || !frontend::lex::lex_tok_is(self->e->lex, "<")) {
@@ -488,7 +488,7 @@ impl ExprTraitInst for ct_ExprOptional {
         if (ni < 0) return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
         canon = trait_inst_spell(tname, nargs, carg);
         if (!canon) return self->e->sup->fail("out of memory");
-        iface = runtime::text::ct_internf("%s_iface", self->e->sym->traits[ni].name);
+        iface = runtime::text::ct_internf("%s_iface", frontend::sym::sym_adt_of(self->e->sym)->traits[ni].name);
         if (!iface) return self->e->sup->fail("out of memory");
         self->e->slices.type_parse->inst_canon = canon;
         self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", iface);

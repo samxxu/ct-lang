@@ -1451,7 +1451,7 @@ static int ct_shell_plan_add_inprots(struct Module *self, int prog, int unit)
             if (!adts || adi < 0 || adi >= nadts) continue;
             if (!adts[adi].is_pub) continue;
         } else {
-            if (si < 0 || si >= self->sym->nstructs) continue;
+            if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) continue;
             if (!ct_decl_is_pub(self, N_STRUCT, frontend::sym::sym_adt_struct_at(self->sym, si)->name))
                 continue;
         }
@@ -1471,7 +1471,7 @@ static int ct_shell_plan_add_protos(struct Module *self, int unit)
 
     if (unit < 0) {
         lo = 0;
-        hi = self->sym->nfunc;
+        hi = frontend::sym::sym_fns_of(self->sym)->nfunc;
     } else {
         lo = self->program.unit_table.units[unit].fn_start;
         hi = self->program.unit_table.units[unit].fn_end;
@@ -1501,7 +1501,7 @@ static int ct_vtable_exported(struct Module *self, int si, const char *tname)
 
     if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
     t = frontend::sym::sym_adt_find_trait(self->sym, tname);
-    if (t < 0 || !self->sym->traits[t].is_pub) return 0;
+    if (t < 0 || !frontend::sym::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
     return ct_decl_is_pub(self, N_STRUCT, frontend::sym::sym_adt_struct_at(self->sym, si)->name);
 }
 
@@ -1510,7 +1510,7 @@ static int ct_map_vtable_exported(struct Module *self, int i)
     int t;
 
     t = frontend::sym::sym_adt_find_trait(self->sym, self->p->tables.maps[i].trait);
-    if (t < 0 || !self->sym->traits[t].is_pub) return 0;
+    if (t < 0 || !frontend::sym::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
     /* a namespace host has no object to be private: `pub trait` is the whole
        contract (SH-20) */
     if (self->p->tables.maps[i].ns_host) return 1;
@@ -1526,9 +1526,9 @@ static int ct_adoption_default_only(struct Module *self, int si, const char *tna
     ti = frontend::sym::sym_adt_find_trait(self->sym, tname);
     if (ti < 0) return 0;
     if (backend::emit::impl_exists_anywhere(self->arena, si, tname)) return 0;
-    if (self->sym->traits[ti].nm == 0) return 0;
-    for (mi = 0; mi < self->sym->traits[ti].nm; mi++)
-        if (self->sym->traits[ti].m[mi].body < 0) return 0;
+    if (frontend::sym::sym_adt_of(self->sym)->traits[ti].nm == 0) return 0;
+    for (mi = 0; mi < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; mi++)
+        if (frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].body < 0) return 0;
     return 1;
 }
 
@@ -1578,24 +1578,24 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
 
     /* forward declarations: every non-template struct row of the run (every
        product prints them, so the row is per unit) */
-    for (i = 0; i < self->sym->nstructs; i++) {
+    for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->nstructs; i++) {
         int ti;
         if (frontend::sym::sym_adt_struct_at(self->sym, i)->is_template) continue;
         ti = frontend::sym::sym_type_find(self->sym, frontend::sym::sym_adt_struct_at(self->sym, i)->name);
         if (ti < 0) continue;
-        if (self->sym->types[ti].kind != 1 && self->sym->types[ti].kind != 6)
+        if (frontend::sym::sym_types_of(self->sym)->types[ti].kind != 1 && frontend::sym::sym_types_of(self->sym)->types[ti].kind != 6)
             continue;
         if (backend::lir::lmod_plan_shell_add_stage(
                 LPS_STRUCTFWD, unit, i,
-                self->sym->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
+                frontend::sym::sym_types_of(self->sym)->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
             return 1;
     }
     /* trait vtables: compile mode prints all; a unit's `.c` the private ones
        and its `.h` the `pub` ones */
     if (unit < 0) {
-        for (i = 0; i < self->sym->ntraits; i++) {
-            if (self->sym->traits[i].is_static
-                || self->sym->traits[i].ntparams > 0) continue;
+        for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->ntraits; i++) {
+            if (frontend::sym::sym_adt_of(self->sym)->traits[i].is_static
+                || frontend::sym::sym_adt_of(self->sym)->traits[i].ntparams > 0) continue;
             if (backend::lir::lmod_plan_shell_add_stage(
                     LPS_TRAITDECL, unit, i, 0, 0, 0) != 0)
                 return 1;
@@ -1604,13 +1604,13 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
         trs = self->program.unit_table.units[unit].tr_start;
         tre = self->program.unit_table.units[unit].tr_end;
         for (i = trs; i < tre; i++) {
-            if (self->sym->traits[i].is_static
-                || self->sym->traits[i].ntparams > 0) continue;
-            if (!self->sym->traits[i].is_pub)
+            if (frontend::sym::sym_adt_of(self->sym)->traits[i].is_static
+                || frontend::sym::sym_adt_of(self->sym)->traits[i].ntparams > 0) continue;
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[i].is_pub)
                 if (backend::lir::lmod_plan_shell_add_stage(
                         LPS_TRAITDECL, unit, i, 2, 0, 0) != 0)
                     return 1;
-            if (is_header && self->sym->traits[i].is_pub)
+            if (is_header && frontend::sym::sym_adt_of(self->sym)->traits[i].is_pub)
                 if (backend::lir::lmod_plan_shell_add_stage(
                         LPS_TRAITDECL, unit, i, 1, 1, 0) != 0)
                     return 1;
@@ -1648,7 +1648,7 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
     }
     /* `Drop` / `Handback` prototypes: the static/export split is a module
        decision (PH-48 D48-2) */
-    for (si = 0; si < self->sym->nstructs; si++) {
+    for (si = 0; si < frontend::sym::sym_adt_of(self->sym)->nstructs; si++) {
         int owner, legacy, kind;
         if (!frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop
             || frontend::sym::sym_adt_struct_at(self->sym, si)->is_template) continue;
@@ -1684,7 +1684,7 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
                                                     kind, 0, 0) != 0)
             return 1;
     }
-    for (si = 0; si < self->sym->nstructs; si++)
+    for (si = 0; si < frontend::sym::sym_adt_of(self->sym)->nstructs; si++)
         if (frontend::sym::sym_adt_struct_at(self->sym, si)->has_handback_impl)
             if (backend::lir::lmod_plan_shell_add_stage(LPS_HANDBAK, unit, si,
                                                         0, 0, 0) != 0)
@@ -1760,9 +1760,9 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
                 LPS_MAPDEF, unit, i, ct_map_vtable_exported(self, i), 0, 0) != 0)
             return 1;
     }
-    for (i = 0; i < self->sym->nginsts; i++) {
-        if (unit >= 0 && self->sym->ginsts[i].owner != unit) continue;
-        if (frontend::sym::sym_fn_at(self->sym, self->sym->ginsts[i].func)->body < 0) continue;
+    for (i = 0; i < frontend::sym::sym_fns_of(self->sym)->nginsts; i++) {
+        if (unit >= 0 && frontend::sym::sym_fns_of(self->sym)->ginsts[i].owner != unit) continue;
+        if (frontend::sym::sym_fn_at(self->sym, frontend::sym::sym_fns_of(self->sym)->ginsts[i].func)->body < 0) continue;
         if (backend::lir::lmod_plan_shell_add_stage(LPS_GINIT, unit, i, 0, 0,
                                                     0) != 0)
             return 1;
@@ -1897,7 +1897,7 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
        whose real body this unit emits) is a lifetime decision. */
     {
         int si;
-        for (si = 0; si < self->sym->nstructs; si++) {
+        for (si = 0; si < frontend::sym::sym_adt_of(self->sym)->nstructs; si++) {
             int has_body = 0;
             if (!frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) continue;
             if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template) continue;
@@ -1956,24 +1956,24 @@ static int ct_map_plan_build(struct Module *self, int prog, int u)
         cle = self->program.unit_table.units[u].call_end;
     } else {
         trs = 0;
-        tre = self->sym->ntraits;
+        tre = frontend::sym::sym_adt_of(self->sym)->ntraits;
         fns = 0;
-        fne = self->sym->nfunc;
+        fne = frontend::sym::sym_fns_of(self->sym)->nfunc;
         cls = 0;
         cle = self->p->tables.ncalls;
     }
     /* traits, with their method rows */
     for (i = trs; i < tre; i++) {
         parent = backend::lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_TRAIT, u, -1, self->sym->traits[i].line,
-                            0, 0, self->sym->traits[i].name,
-                            self->sym->traits[i].name, 0, 0, 0) != 0)
+        if (ct_map_plan_add(LMP_TRAIT, u, -1, frontend::sym::sym_adt_of(self->sym)->traits[i].line,
+                            0, 0, frontend::sym::sym_adt_of(self->sym)->traits[i].name,
+                            frontend::sym::sym_adt_of(self->sym)->traits[i].name, 0, 0, 0) != 0)
             return 1;
-        for (m = 0; m < self->sym->traits[i].nm; m++)
+        for (m = 0; m < frontend::sym::sym_adt_of(self->sym)->traits[i].nm; m++)
             if (ct_map_plan_add(LMP_TRAIT_M, u, parent, 0,
-                                self->sym->traits[i].m[m].nparams, 0,
-                                self->sym->traits[i].m[m].name,
-                                self->sym->traits[i].m[m].ret, 0, 0, 0) != 0)
+                                frontend::sym::sym_adt_of(self->sym)->traits[i].m[m].nparams, 0,
+                                frontend::sym::sym_adt_of(self->sym)->traits[i].m[m].name,
+                                frontend::sym::sym_adt_of(self->sym)->traits[i].m[m].ret, 0, 0, 0) != 0)
                 return 1;
     }
     /* structs, with the traits each one uses */
@@ -2167,7 +2167,7 @@ static int ct_model_plan_build(struct Module *self, int prog)
                 return 1;
         }
     }
-    for (i = 0; i < self->sym->nfunc; i++) {
+    for (i = 0; i < frontend::sym::sym_fns_of(self->sym)->nfunc; i++) {
         if (strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "str_", 4) == 0
             || strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "vec_", 4) == 0
             || strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "map_", 4) == 0
@@ -2237,7 +2237,7 @@ static int cycle_is_builtin_Box(struct Module *m, const char *name)
     ti = ins[inst].tmpl_row;
     tps = frontend::sym::ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
-    return ti < m->sym->builtin_tmpl_hi
+    return ti < frontend::sym::sym_adt_of(m->sym)->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 
@@ -2799,7 +2799,7 @@ impl ModuleOps for Module {
         self->p->state.scan_only = 1;
         self->path = from;
         semantics::mem_set_path(self->mem, self->path);
-        self->sym->path = semantics::mem_path(self->mem);
+        frontend::sym::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
         backend::emit::ct_emit_set_path(self->path);
         frontend::lex::lex_set_pos(self->lex, 0);
         frontend::lex::lex_set_bol(self->lex, 1);
@@ -3294,25 +3294,25 @@ impl ModuleOps for Module {
         frontend::lex::lex_set_lstart(self->lex, 0);
         frontend::lex::lex_set_tokline(self->lex, 1);
         frontend::lex::lex_set_tok(self->lex, 0);
-        self->sym->nvar = 0;
-        self->sym->nscope = 0;
+        frontend::sym::sym_scope_of(self->sym)->nvar = 0;
+        frontend::sym::sym_scope_of(self->sym)->nscope = 0;
         /* the bare-name table for exported types is rebuilt from this unit's
            direct dependencies below */
-        self->sym->ntb = 0;
+        frontend::sym::sym_bares_of(self->sym)->ntb = 0;
         semantics::mem_set_nowner(self->mem, 0);
         semantics::mem_set_leak_active(self->mem, 0);
         semantics::mem_set_leak_frame(self->mem, -1);
         semantics::mem_set_leak_impl(self->mem, 0);
         semantics::mem_set_ret_owned(self->mem, 0);
-        self->sym->ns = "";
-        self->sym->ns_src = "";
-        self->sym->nalias = 0;
-        self->sym->ntalias = 0;
-        self->sym->ntachain = 0;
-        self->sym->alias_decl = 0;
+        frontend::sym::sym_scope_of(self->sym)->ns = "";
+        frontend::sym::sym_scope_of(self->sym)->ns_src = "";
+        frontend::sym::sym_imports_of(self->sym)->nalias = 0;
+        frontend::sym::sym_aliases_of(self->sym)->ntalias = 0;
+        frontend::sym::sym_aliases_of(self->sym)->ntachain = 0;
+        frontend::sym::sym_aliases_of(self->sym)->alias_decl = 0;
         self->p->tables.ns_decl = "";
-        self->sym->self_mode = 0;
-        self->sym->ret_type = "";
+        frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
+        frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
         self->p->cur_func = "";
         self->p->nparams = 0;
         /* 2a.2: an imported unit's `pub` global is declared `extern` in that
@@ -3434,8 +3434,8 @@ impl ModuleOps for Module {
                 const char *full;
                 const char *bare;
                 size_t pl;
-                if (!self->sym->traits[gn].is_pub) continue;
-                full = self->sym->traits[gn].name;
+                if (!frontend::sym::sym_adt_of(self->sym)->traits[gn].is_pub) continue;
+                full = frontend::sym::sym_adt_of(self->sym)->traits[gn].name;
                 bare = full;
                 pl = strlen(self->program.unit_table.units[dn].nsprefix);
                 if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
@@ -3452,14 +3452,14 @@ impl ModuleOps for Module {
         self->p->state.scan_only = 0;
         self->path = path;
         semantics::mem_set_path(self->mem, self->path);
-        self->sym->path = semantics::mem_path(self->mem);
+        frontend::sym::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
         backend::emit::ct_emit_set_path(self->path);
-        self->program.unit_table.units[u].fn_start = self->sym->nfunc;
-        self->program.unit_table.units[u].tr_start = self->sym->ntraits;
+        self->program.unit_table.units[u].fn_start = frontend::sym::sym_fns_of(self->sym)->nfunc;
+        self->program.unit_table.units[u].tr_start = frontend::sym::sym_adt_of(self->sym)->ntraits;
         self->program.unit_table.units[u].call_start = self->p->tables.ncalls;
         self->p->cur_unit = u;
-        self->sym->cur_unit = u;            /* SEC-22: stamp the cname rows */
-        self->sym->cur_unit_is_hdr = self->program.unit_table.units[u].is_hdr;
+        frontend::sym::sym_scope_of(self->sym)->cur_unit = u;            /* SEC-22: stamp the cname rows */
+        frontend::sym::sym_scope_of(self->sym)->cur_unit_is_hdr = self->program.unit_table.units[u].is_hdr;
         /* dependencies were parsed recursively and overwrote the flag */
         self->p->unit_is_map = self->program.unit_table.units[u].is_map;
         self->p->state.unit_is_hdr = self->program.unit_table.units[u].is_hdr;
@@ -3499,16 +3499,16 @@ impl ModuleOps for Module {
         if (self->program.unit_table.units[u].prog < 0) return -1;
         /* Every local alias now exists: rewrite the exported targets in terms of
            the underlying spelling so an importer never depends on a private one. */
-        if (self->sym->resolve_exported_type_aliases(u) != 0)
+        if (frontend::sym::sym_alias_resolve_exported(self->sym, u) != 0)
             return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-        self->program.unit_table.units[u].fn_end = self->sym->nfunc;
-        self->program.unit_table.units[u].tr_end = self->sym->ntraits;
+        self->program.unit_table.units[u].fn_end = frontend::sym::sym_fns_of(self->sym)->nfunc;
+        self->program.unit_table.units[u].tr_end = frontend::sym::sym_adt_of(self->sym)->ntraits;
         self->program.unit_table.units[u].call_end = self->p->tables.ncalls;
         self->program.unit_table.units[u].ns = runtime::text::ct_intern(self->p->tables.ns_decl);
         if (!self->program.unit_table.units[u].ns) return self->fail("out of memory");
-        /* `sym->ns` is the mangled prefix the unit's parser used for its
+        /* `frontend::sym::sym_scope_of(sym)->ns` is the mangled prefix the unit's parser used for its
            exported names; its globals need the same prefix here. */
-        self->program.unit_table.units[u].nsprefix = runtime::text::ct_intern(self->sym->ns);
+        self->program.unit_table.units[u].nsprefix = runtime::text::ct_intern(frontend::sym::sym_scope_of(self->sym)->ns);
         if (!self->program.unit_table.units[u].nsprefix) return self->fail("out of memory");
         /* S1a-0 C1: drop this unit's import rows; the caller (or the next
            top-level load) starts from the slice base again, so the parser's
@@ -3566,18 +3566,18 @@ impl ModuleOps for Module {
         int i;
         (void)self;
 
-        for (i = 0; i < self->sym->ngtalias; i++) {
-            int owner = self->sym->gtaliases[i].owner;
+        for (i = 0; i < frontend::sym::sym_aliases_of(self->sym)->ngtalias; i++) {
+            int owner = frontend::sym::sym_aliases_of(self->sym)->gtaliases[i].owner;
             if (owner < 0 || owner == u) continue;
-            if (!self->sym->gtaliases[i].is_pub) continue;
+            if (!frontend::sym::sym_aliases_of(self->sym)->gtaliases[i].is_pub) continue;
             struct UnitGraph g;
             g.units = self->program.unit_table.units;
             g.n = self->program.unit_table.nunits;
             if (!unitgraph_reaches(&g, u, owner)) continue;
-            if (self->sym->add_visible_type_alias(self->sym->gtaliases[i].name,
-                                                  self->sym->gtaliases[i].target,
-                                                  self->sym->gtaliases[i].path,
-                                                  self->sym->gtaliases[i].line,
+            if (frontend::sym::sym_alias_add_visible(self->sym, frontend::sym::sym_aliases_of(self->sym)->gtaliases[i].name,
+                                                  frontend::sym::sym_aliases_of(self->sym)->gtaliases[i].target,
+                                                  frontend::sym::sym_aliases_of(self->sym)->gtaliases[i].path,
+                                                  frontend::sym::sym_aliases_of(self->sym)->gtaliases[i].line,
                                                   owner) != 0)
                 return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         }
@@ -3665,7 +3665,7 @@ impl ModuleOps for Module {
                 && strcmp(prev2, "type") == 0
                 && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
                     || prev[0] == '_')) {
-                if (self->sym->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
+                if (frontend::sym::sym_alias_add_forward(self->sym, prev, path, prev2_line, owner) != 0)
                     return self->fail(frontend::sym::sym_scope_last_error(self->sym));
             }
             prev2 = prev;
@@ -3723,7 +3723,7 @@ impl ModuleOps for Module {
     {
         struct StructDef *sd;
         int u;
-        if (si < 0 || si >= self->sym->nstructs) return 2;
+        if (si < 0 || si >= frontend::sym::sym_adt_of(self->sym)->nstructs) return 2;
         sd = frontend::sym::sym_adt_struct_at(self->sym, si);
         if (!sd || sd->is_template) return 2;
         u = sd->owner;
@@ -3756,7 +3756,7 @@ impl ModuleOps for Module {
         int si, u, n, found, line;
         const char *name;
 
-        for (si = 0; si < self->sym->nstructs; si++) {
+        for (si = 0; si < frontend::sym::sym_adt_of(self->sym)->nstructs; si++) {
             if (!frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) continue;
             if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template || frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst) continue;
             if (!frontend::sym::sym_adt_struct_at(self->sym, si)->is_pub) continue;
@@ -4688,37 +4688,37 @@ impl ModuleOps for Module {
         /* SEC-22: the C-name registry spans the whole run (every unit is
            parsed even on a cache hit; the cache only skips emission). */
         frontend::sym::sym_scope_cname_reset(self->sym);
-        self->sym->cur_unit = 0;
-        self->sym->cur_unit_is_hdr = self->p ? self->p->state.unit_is_hdr : 0;
-        self->sym->ns_src = "";
-        self->sym->nfunc = 0;
-        self->sym->nvar = 0;
-        self->sym->nscope = 0;
+        frontend::sym::sym_scope_of(self->sym)->cur_unit = 0;
+        frontend::sym::sym_scope_of(self->sym)->cur_unit_is_hdr = self->p ? self->p->state.unit_is_hdr : 0;
+        frontend::sym::sym_scope_of(self->sym)->ns_src = "";
+        frontend::sym::sym_fns_of(self->sym)->nfunc = 0;
+        frontend::sym::sym_scope_of(self->sym)->nvar = 0;
+        frontend::sym::sym_scope_of(self->sym)->nscope = 0;
         semantics::mem_set_nowner(self->mem, 0);
         semantics::mem_set_leak_active(self->mem, 0);
         semantics::mem_set_leak_frame(self->mem, -1);
         semantics::mem_set_leak_impl(self->mem, 0);
         semantics::mem_set_ret_owned(self->mem, 0);
-        self->sym->ntype = 0;
+        frontend::sym::sym_types_of(self->sym)->ntype = 0;
         /* F11 / SEC-08: type and struct rows are reused per unit, so their
            name indexes are dropped with them. */
         frontend::sym::sym_type_index_drop(self->sym);
         frontend::sym::sym_adt_index_drop(self->sym);
-        self->sym->ntraits = 0;
-        self->sym->nstructs = 0;
-        self->sym->nstruct_inst = 0;
-        self->sym->ntb = 0;
+        frontend::sym::sym_adt_of(self->sym)->ntraits = 0;
+        frontend::sym::sym_adt_of(self->sym)->nstructs = 0;
+        frontend::sym::sym_adt_of(self->sym)->nstruct_inst = 0;
+        frontend::sym::sym_bares_of(self->sym)->ntb = 0;
         self->p->tables.nrels = 0;
         self->p->state.scan_only = 0;
         self->p->nparams = 0;
-        self->sym->self_mode = 0;
-        self->sym->ret_type = "";
-        self->sym->ns = "";
-        self->sym->ns_src = "";
-        self->sym->nalias = 0;
-        self->sym->ntalias = 0;
-        self->sym->ntachain = 0;
-        self->sym->alias_decl = 0;
+        frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
+        frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
+        frontend::sym::sym_scope_of(self->sym)->ns = "";
+        frontend::sym::sym_scope_of(self->sym)->ns_src = "";
+        frontend::sym::sym_imports_of(self->sym)->nalias = 0;
+        frontend::sym::sym_aliases_of(self->sym)->ntalias = 0;
+        frontend::sym::sym_aliases_of(self->sym)->ntachain = 0;
+        frontend::sym::sym_aliases_of(self->sym)->alias_decl = 0;
         self->p->tables.ns_decl = "";
         frontend::lex::lex_set_line(self->lex, 1);
         frontend::lex::lex_set_tokline(self->lex, 1);
@@ -4778,7 +4778,7 @@ impl ModuleOps for Module {
            per-unit lookup fall through to the built-in rows for the layer's
            own cross-file references (`String.h.ct` names `Map`); the real
            boundary is written once the loop below finishes. */
-        self->sym->builtin_tmpl_hi = CAP_LIMIT;
+        frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi = CAP_LIMIT;
         builtin_layer_init(&self->builtins);
         /* SH-125 F2: the layer's provenance, not its directory name. Only the
            loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
@@ -4853,7 +4853,7 @@ impl ModuleOps for Module {
         {
             int btn;
             frontend::sym::ct_tmpls(&btn);
-            self->sym->builtin_tmpl_hi = btn;
+            frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
         }
         return 0;
     }
@@ -4862,7 +4862,7 @@ impl ModuleOps for Module {
     {
         /* P36 S4a2: the built-in layer's functions do not count against the
            user program's `MAX_FUNCS` budget. */
-        self->sym->nfunc_base = self->sym->nfunc;
+        frontend::sym::sym_fns_of(self->sym)->nfunc_base = frontend::sym::sym_fns_of(self->sym)->nfunc;
 
             for (r->i = 0; r->i < r->ninput; r->i++) {
                 int lu = self->load_unit(r->inputs[r->i]);
@@ -5015,7 +5015,7 @@ impl ModuleOps for Module {
                        gnu99/c11 choice; lift the default c99 only when an
                        atomic builtin was actually lowered. */
                     cstd = self->opts.std_flag ? self->opts.std_flag : "-std=c99";
-                    if (self->sym->atomic_used && strcmp(cstd, "-std=c99") == 0)
+                    if (frontend::sym::sym_fns_of(self->sym)->atomic_used && strcmp(cstd, "-std=c99") == 0)
                         cstd = "-std=c11";
                     src = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir, self->program.unit_table.units[r->u].base);
                     obj = tool::sh::ct_scratch_fmt("%s/%s.o", self->program.outdir, self->program.unit_table.units[r->u].base);
@@ -5994,7 +5994,7 @@ cmd_too_long:
         int adj_cap = 0, adj_n = 0, next = 0, rc = 0;
         int *grown;
 
-        nrows = self->sym->nstructs;
+        nrows = frontend::sym::sym_adt_of(self->sym)->nstructs;
         /* SH-128 FR-13: the row table follows the program. `nstructs` already
            counts every declared struct row, so the two row tables are exact;
            they are the only allocation for a program with no `Box<X>` edge. */
@@ -6342,10 +6342,10 @@ static int mod_emit_unit(struct Module *m, int u)
     }
     const char *why;
     /* a diagnostic raised while emitting this unit must name this unit: the
-       error store reads `mem->path`, the capacity messages `sym->path` */
+       error store reads `mem->path`, the capacity messages `frontend::sym::sym_scope_of(sym)->path` */
     m->path = m->program.unit_table.units[u].path;
     semantics::mem_set_path(m->mem, m->path);
-    m->sym->path = semantics::mem_path(m->mem);
+    frontend::sym::sym_scope_of(m->sym)->path = semantics::mem_path(m->mem);
     backend::emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
     if (backend::emit::ct_emit_unit(u) != 0) {
         why = backend::emit::ct_emit_last_error();

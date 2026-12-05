@@ -363,12 +363,12 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
     }
     si = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
     if (si < 0) return (const char *)0;
-    for (i = 0; i < self->sym->traits[si].nm; i++) {
-        if (strcmp(self->sym->traits[si].m[i].name,
+    for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->traits[si].nm; i++) {
+        if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[si].m[i].name,
                    (*runtime::arena::arena_node(self->arena, n)).text2) != 0) continue;
-        if (!self->sym->traits[si].m[i].ret[0]
-            || strcmp(self->sym->traits[si].m[i].ret, "void") == 0) return (const char *)0;
-        return self->slices.static_type->ctype_expand_text(self->sym->traits[si].m[i].ret, 0);
+        if (!frontend::sym::sym_adt_of(self->sym)->traits[si].m[i].ret[0]
+            || strcmp(frontend::sym::sym_adt_of(self->sym)->traits[si].m[i].ret, "void") == 0) return (const char *)0;
+        return self->slices.static_type->ctype_expand_text(frontend::sym::sym_adt_of(self->sym)->traits[si].m[i].ret, 0);
     }
     return (const char *)0;
     /* PH-79 fix SH-100: the element spelling travels on the node, so the
@@ -850,7 +850,7 @@ impl ExprStaticType for ct_ExprStaticType {
             if (strcmp(frontend::sym::sym_adt_struct_field_at(self->e->sym, s, fi)->name, field) != 0) continue;
             if (strstr(frontend::sym::sym_adt_struct_field_at(self->e->sym, s, fi)->type, "(*")) return 1;
             ti = frontend::sym::sym_type_find(self->e->sym, frontend::sym::sym_adt_struct_field_at(self->e->sym, s, fi)->type);
-            return (ti >= 0 && self->e->sym->types[ti].kind == 4);
+            return (ti >= 0 && frontend::sym::sym_types_of(self->e->sym)->types[ti].kind == 4);
         }
         return 0;
     }

@@ -148,6 +148,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -510,11 +519,11 @@ int ct_frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr * self, con
             if (((*self->maps)[i].b[j].nparams - (*self->maps)[i].b[j].recv) != 0)             {
                 continue;
             }
-            if ((((ti < 0) || (mi < 0)) || (mi >= self->sym->traits[ti].nm)))             {
+            if ((((ti < 0) || (mi < 0)) || (mi >= ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].nm)))             {
                 continue;
             }
             if ((!hit))             {
-                hit = self->sym->traits[ti].m[mi].ret;
+                hit = ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].ret;
             }
             seen++;
         }

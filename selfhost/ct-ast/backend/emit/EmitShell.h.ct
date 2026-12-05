@@ -749,7 +749,7 @@ pub int emit_generic_defs(struct Emitter *self, int u)
         if (backend::lir::lmod_plan_row_kind(r) != LPS_GINIT) continue;
         if (backend::lir::lmod_plan_row_unit(r) != u) continue;
         i = backend::lir::lmod_plan_row_node(r);
-        t = frontend::sym::sym_fn_at(self->sym, self->sym->ginsts[i].func)->body;
+        t = frontend::sym::sym_fn_at(self->sym, frontend::sym::sym_fns_of(self->sym)->ginsts[i].func)->body;
         if (t < 0) continue;
         self->gtparam = frontend::sym::ct_text_rows_reserve(self->gtparam, self->gtcap,
                                                             1, &self->gtcap);
@@ -759,10 +759,10 @@ pub int emit_generic_defs(struct Emitter *self, int u)
             return self->fail("out of memory");
         /* S1a-0 C2p-6: `Func.tparam` / `GenericInst.targ` are pool texts, so
            the row is a reference and the whole 2000-byte argument survives. */
-        self->gtparam[0] = frontend::sym::sym_fn_at(self->sym, self->sym->ginsts[i].func)->tparam;
-        self->gtarg[0] = self->sym->ginsts[i].targ;
+        self->gtparam[0] = frontend::sym::sym_fn_at(self->sym, frontend::sym::sym_fns_of(self->sym)->ginsts[i].func)->tparam;
+        self->gtarg[0] = frontend::sym::sym_fns_of(self->sym)->ginsts[i].targ;
         self->gtntparam = 1;
-        self->gtname = runtime::text::ct_intern(self->sym->ginsts[i].cname);
+        self->gtname = runtime::text::ct_intern(frontend::sym::sym_fns_of(self->sym)->ginsts[i].cname);
         if (!self->gtname) return self->fail("out of memory");
         if (self->emit_node(t, 0) != 0) {
             self->gtntparam = 0;
@@ -1024,7 +1024,7 @@ pub int emit_unit_body(struct Emitter *self, int u)
             fprintf(self->out, "%s\n", t);
         }
     }
-    if (self->sym->atomic_used) {
+    if (frontend::sym::sym_fns_of(self->sym)->atomic_used) {
         fputs(
 "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
 "#define _Atomic(T) T\n"
@@ -1315,7 +1315,7 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
        for the body; the same list is released before the closing brace. */
     semantics::sb_push_params(own_host(), (*runtime::arena::arena_node(self->arena, m)).a, 0);
     semantics::sb_retain_params(own_host(), 1);
-    self->sym->self_mode = statik ? 0 : 1;
+    frontend::sym::sym_ctx_of(self->sym)->self_mode = statik ? 0 : 1;
     body = (*runtime::arena::arena_node(self->arena, m)).b;
     for (k = (*runtime::arena::arena_node(self->arena, m)).a; k > 0; k = (*runtime::arena::arena_node(self->arena, k)).next)
         if (!self->node_mentions(body, (*runtime::arena::arena_node(self->arena, k)).text2))
@@ -1338,12 +1338,12 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
     for (k = (*runtime::arena::arena_node(self->arena, body)).a; k >= 0; k = (*runtime::arena::arena_node(self->arena, k)).next) {
         last = k;
         if (self->emit_node(k, 1) != 0) {
-            self->sym->self_mode = 0;
+            frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
             return -1;
         }
     }
     sb_end_body(self, 1, last);
-    self->sym->self_mode = 0;
+    frontend::sym::sym_ctx_of(self->sym)->self_mode = 0;
     fputs("}\n\n", self->out);
     return 0;
 }

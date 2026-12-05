@@ -139,7 +139,7 @@ static int mem2_param_node(struct Arena *ar, int params, int idx)
 static int mem2_fn_params(struct Arena *ar, struct Symbols *sym, int fi)
 {
     int body;
-    if (fi < 0 || fi >= sym->nfunc) return -1;
+    if (fi < 0 || fi >= frontend::sym::sym_fns_of(sym)->nfunc) return -1;
     body = frontend::sym::sym_fn_at(sym, fi)->body;
     if (body < 0 || body >= runtime::arena::arena_nnode(ar)) return -1;
     if ((*runtime::arena::arena_node(ar, body)).kind != 3) return -1;

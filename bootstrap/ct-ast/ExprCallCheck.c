@@ -152,6 +152,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -379,16 +388,16 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprCallCheck_frontend_p
     if (ti < 0)     {
         return 0;
     }
-    for (mi = 0; mi < _self->e->sym->traits[ti].nm; mi++)     {
-        if (strcmp(_self->e->sym->traits[ti].m[mi].name, method) == 0)         {
+    for (mi = 0; mi < ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm; mi++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[mi].name, method) == 0)         {
             break;
         }
     }
-    if (mi >= _self->e->sym->traits[ti].nm)     {
+    if (mi >= ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm)     {
         return 0;
     }
-    want = _self->e->sym->traits[ti].m[mi].nparams;
-    if ((_self->e->sym->traits[ti].m[mi].variadic && (got >= want)))     {
+    want = ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[mi].nparams;
+    if ((ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[mi].variadic && (got >= want)))     {
         return 0;
     }
     return _self->e->slices.call_check->__frontend_parse_exprcallcheck_vptr->arity_check(_self->e->slices.call_check, srcpos, method, got, want);
@@ -543,7 +552,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
         np = ct_frontend_sym_sym_fn_at(self->sym, fi)->nparams;
     }
     else     {
-        np = self->sym->traits[ti].m[mi].nparams;
+        np = ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].nparams;
     }
     cur = args;
     k = 0;
@@ -553,7 +562,7 @@ int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, i
             ft = ct_frontend_sym_sym_fn_ptype(self->sym, fi, k);
         }
         else         {
-            ft = ct_frontend_sym_MethodSig_type_at(&self->sym->traits[ti].m[mi], k);
+            ft = ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi], k);
         }
         if (((fi >= 0) && ct_frontend_sym_sym_fn_pdim(self->sym, fi, k)[0]))         {
             skip = 1;

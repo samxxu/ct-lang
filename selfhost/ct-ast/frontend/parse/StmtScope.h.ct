@@ -28,7 +28,7 @@ pub int var_scope(struct Symbols *sym, int vi)
 {
     int s;
 
-    for (s = sym->nscope - 1; s >= 0; s--)
+    for (s = frontend::sym::sym_scope_of(sym)->nscope - 1; s >= 0; s--)
         if (frontend::sym::sym_scope_at(sym, s) <= vi) return s;
     return -1;
 }

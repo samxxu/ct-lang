@@ -168,6 +168,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -1804,7 +1813,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *sel
             }
             qline = ct_frontend_lex_lex_tokline(_self->lex);
             qcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-            if ((((_self->slices.types->try_ban > 0) || (!_self->sym->ret_type[0])) || (_self->slices.closure->into_node >= 0)))             {
+            if ((((_self->slices.types->try_ban > 0) || (!ct_frontend_sym_sym_ctx_of(_self->sym)->ret_type[0])) || (_self->slices.closure->into_node >= 0)))             {
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(qline, qcol), "'?' is not allowed here", ct_semantics_mem_path(_self->sup->mem));
             }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -2004,7 +2013,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *s
             st = ct_frontend_sym_sym_adt_find_trait(_self->sym, tq);
             ct_tool_sh_ct_text_free((&tq), (&tqcap));
         }
-        if (((st >= 0) && _self->sym->traits[st].is_static))         {
+        if (((st >= 0) && ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].is_static))         {
             qpath[0] = 0;
             for (i = 0; i < (nseg - 1); i++)             {
                 if (((i > 0) && (ct_tool_sh_ct_text_cat((&qpath), (&qcap), "::") != 0)))                 {
@@ -2016,7 +2025,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *s
                     goto done;
                 }
             }
-            name = _self->sym->traits[st].name;
+            name = ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].name;
             (*form) = 3;
             rc = 0;
             goto done;
@@ -2057,11 +2066,11 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *s
                     ct_tool_sh_ct_text_free((&tq), (&tqcap));
                 }
             }
-            if (((st >= 0) && _self->sym->traits[st].is_static))             {
+            if (((st >= 0) && ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].is_static))             {
                 int mi2;
                 int okm = 0;
-                for (mi2 = 0; mi2 < _self->sym->traits[st].nm; mi2++)                 {
-                    if (strcmp(_self->sym->traits[st].m[mi2].name, seg[(nseg - 1)]) == 0)                     {
+                for (mi2 = 0; mi2 < ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].nm; mi2++)                 {
+                    if (strcmp(ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].m[mi2].name, seg[(nseg - 1)]) == 0)                     {
                         okm = 1;
                     }
                 }
@@ -2077,7 +2086,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *s
                             goto done;
                         }
                     }
-                    name = _self->sym->traits[st].name;
+                    name = ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].name;
                     cname = seg[(nseg - 1)];
                     (*form) = 5;
                     rc = 0;
@@ -2148,7 +2157,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *s
         const char * tn = ct_frontend_sym_sym_type_resolve_text(_self->sym, seg[0]);
         if ((((nseg >= 2) && tn) && (ct_frontend_sym_sym_adt_find_trait(_self->sym, tn) >= 0)))         {
             int st = ct_frontend_sym_sym_adt_find_trait(_self->sym, tn);
-            if (((st >= 0) && _self->sym->traits[st].is_static))             {
+            if (((st >= 0) && ct_frontend_sym_sym_adt_of(_self->sym)->traits[st].is_static))             {
                 if (ct_tool_sh_ct_text_reset((&cand), (&ccap), 160) != 0)                 {
                     rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     goto done;
@@ -3551,10 +3560,10 @@ static __attribute__((unused)) int ct_bind_outconv_rewrite(struct frontend_parse
         if (((a >= 0) && (b >= 0))) {
             _ct_matched34 = 1;
                         {
-                np = self->sym->traits[a].m[b].nparams;
+                np = ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b].nparams;
                 for (k = 0; ((k < np) && (k < 16)); k++)                 {
-                    fts[k] = ct_frontend_sym_MethodSig_type_at(&self->sym->traits[a].m[b], k);
-                    anns[k] = ct_frontend_sym_MethodSig_ann_at(&self->sym->traits[a].m[b], k);
+                    fts[k] = ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b], k);
+                    anns[k] = ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b], k);
                 }
             }
         }
@@ -3591,7 +3600,7 @@ static __attribute__((unused)) int ct_bind_outconv_rewrite(struct frontend_parse
     }
     else     {
         if (kind == 1)         {
-            ret = self->sym->traits[a].m[b].ret;
+            ret = ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b].ret;
         }
         else         {
             if (retin)             {
@@ -3802,10 +3811,10 @@ static __attribute__((unused)) int ct_strview_rewrite(struct frontend_parse_Expr
     }
     else     {
         if ((((kind == 1) && (a >= 0)) && (b >= 0)))         {
-            np = self->sym->traits[a].m[b].nparams;
+            np = ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b].nparams;
             for (k = 0; ((k < np) && (k < 16)); k++)             {
-                fts[k] = ct_frontend_sym_MethodSig_type_at(&self->sym->traits[a].m[b], k);
-                anns[k] = ct_frontend_sym_MethodSig_ann_at(&self->sym->traits[a].m[b], k);
+                fts[k] = ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b], k);
+                anns[k] = ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[a].m[b], k);
             }
         }
         else         {
@@ -4101,7 +4110,7 @@ static __attribute__((unused)) int ct_cast_target_verdict(struct frontend_parse_
         }
         ti = ct_frontend_sym_sym_type_find(self->sym, core);
         if (ti >= 0)         {
-            kind = self->sym->types[ti].kind;
+            kind = ct_frontend_sym_sym_types_of(self->sym)->types[ti].kind;
             if (((kind == 4) || (kind == 5)))             {
                 return 0;
             }
@@ -4591,7 +4600,7 @@ static __attribute__((unused)) int ct_pp_struct_static(struct frontend_parse_Exp
                 sres2 = sqn2;
             }
             else             {
-                if ((((ct_frontend_sym_sym_type_find(self->sym, sqn2) >= 0) || (self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(self->sym, sqn2) >= 0)) || (ct_frontend_sym_sym_adt_find_trait(self->sym, sqn2) >= 0)))                 {
+                if ((((ct_frontend_sym_sym_type_find(self->sym, sqn2) >= 0) || (ct_frontend_sym_sym_alias_find(self->sym, sqn2) >= 0)) || (ct_frontend_sym_sym_adt_find_trait(self->sym, sqn2) >= 0)))                 {
                     sres2_is_type = 1;
                 }
             }
@@ -4844,12 +4853,12 @@ static __attribute__((unused)) int ct_pp_qual(struct frontend_parse_Expr * self,
             int mi3;
             ti3 = ct_frontend_sym_sym_adt_find_trait(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
             if (ti3 >= 0)             {
-                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)                 {
-                    if (strcmp(self->sym->traits[ti3].m[mi3].name, mname) == 0)                     {
+                for (mi3 = 0; mi3 < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].nm; mi3++)                 {
+                    if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].name, mname) == 0)                     {
                         break;
                     }
                 }
-                if (mi3 < self->sym->traits[ti3].nm)                 {
+                if (mi3 < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].nm)                 {
                     if (self->slices.closure->__frontend_parse_exprclosure_vptr->map_closure_check(self->slices.closure, ct_runtime_text_pos_new(id_line, id_col), args, ti3, mi3) != 0)                     {
                         return (-1);
                     }
@@ -4902,12 +4911,12 @@ static __attribute__((unused)) int ct_pp_qual(struct frontend_parse_Expr * self,
             int mi3;
             ti3 = ct_frontend_sym_sym_adt_find_trait(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
             if (ti3 >= 0)             {
-                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)                 {
-                    if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0)                     {
+                for (mi3 = 0; mi3 < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].nm; mi3++)                 {
+                    if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0)                     {
                         break;
                     }
                 }
-                if (mi3 < self->sym->traits[ti3].nm)                 {
+                if (mi3 < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].nm)                 {
                     if (self->slices.closure->__frontend_parse_exprclosure_vptr->map_closure_check(self->slices.closure, ct_runtime_text_pos_new(id_line, id_col), args, ti3, mi3) != 0)                     {
                         return (-1);
                     }
@@ -4979,13 +4988,13 @@ static __attribute__((unused)) int ct_pp_qual(struct frontend_parse_Expr * self,
             int mi3;
             ti3 = ct_frontend_sym_sym_adt_find_trait(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
             if (ti3 >= 0)             {
-                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)                 {
-                    if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0)                     {
+                for (mi3 = 0; mi3 < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].nm; mi3++)                 {
+                    if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].name, qc) == 0)                     {
                         break;
                     }
                 }
-                if (mi3 < self->sym->traits[ti3].nm)                 {
-                    if (((!(self->sym->traits[ti3].m[mi3].variadic && (got >= self->sym->traits[ti3].m[mi3].nparams))) && (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->arity_check(self->slices.call_check, ct_runtime_text_pos_new(id_line, id_col), qc, got, self->sym->traits[ti3].m[mi3].nparams) != 0)))                     {
+                if (mi3 < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].nm)                 {
+                    if (((!(ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].variadic && (got >= ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams))) && (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->arity_check(self->slices.call_check, ct_runtime_text_pos_new(id_line, id_col), qc, got, ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].nparams) != 0)))                     {
                         return (-1);
                     }
                     if (self->slices.closure->__frontend_parse_exprclosure_vptr->map_closure_check(self->slices.closure, ct_runtime_text_pos_new(id_line, id_col), rest, ti3, mi3) != 0)                     {
@@ -5002,7 +5011,7 @@ static __attribute__((unused)) int ct_pp_qual(struct frontend_parse_Expr * self,
                     if (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->argtype_check_static(self->slices.call_check, ct_runtime_text_pos_new(id_line, id_col), qc, rest, ti3, mi3) != 0)                     {
                         return (-1);
                     }
-                    if (self->slices.call_check->__frontend_parse_exprrecvmut_vptr->recv_mut_check(self->slices.call_check, args, rtype, self->sym->traits[ti3].m[mi3].is_mut, ct_runtime_text_pos_new(id_line, id_col), qc) != 0)                     {
+                    if (self->slices.call_check->__frontend_parse_exprrecvmut_vptr->recv_mut_check(self->slices.call_check, args, rtype, ct_frontend_sym_sym_adt_of(self->sym)->traits[ti3].m[mi3].is_mut, ct_runtime_text_pos_new(id_line, id_col), qc) != 0)                     {
                         return (-1);
                     }
                 }
@@ -5072,7 +5081,7 @@ static __attribute__((unused)) int ct_pp_qual(struct frontend_parse_Expr * self,
             const char * etn;
             int eti;
             etn = ct_frontend_sym_sym_type_resolve_text(self->sym, qv);
-            if (((etn && ((eti = ct_frontend_sym_sym_type_find(self->sym, etn)) >= 0)) && (self->sym->types[eti].kind == 5)))             {
+            if (((etn && ((eti = ct_frontend_sym_sym_type_find(self->sym, etn)) >= 0)) && (ct_frontend_sym_sym_types_of(self->sym)->types[eti].kind == 5)))             {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, ct_runtime_text_ct_internf("'%s' has no member '%s'", qv, (*ct_runtime_arena_arena_node(self->arena, n)).text2));
             }
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "no variable of that name in that namespace"" (qualified type names are not supported;"" use the bare name or an alias import)");
@@ -5289,7 +5298,7 @@ static __attribute__((unused)) int ct_pp_atomic(struct frontend_parse_Expr * sel
         if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2))         {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
-        self->sym->atomic_used = 1;
+        ct_frontend_sym_sym_fns_of(self->sym)->atomic_used = 1;
         return n;
     }
     return (-2);
@@ -5327,7 +5336,7 @@ static __attribute__((unused)) int ct_pp_call(struct frontend_parse_Expr * self,
             return ar;
         }
     }
-    self->sym->errmsg = "";
+    ct_frontend_sym_sym_scope_of(self->sym)->errmsg = "";
     if (qc[0])     {
         fi = ct_frontend_sym_sym_fn_find(self->sym, qc);
     }
@@ -5652,7 +5661,7 @@ static __attribute__((unused)) int ct_pp_name_value(struct frontend_parse_Expr *
                                     if ((!gtp))                                     {
                                         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
                                     }
-                                    if ((((((((((((((((((gtp1 > gtp0) && ((gtp1 - gtp0) == (int)(strlen(gtp)))) && (strncmp((gsrc + gtp0), gtp, (size_t)((gtp1 - gtp0))) == 0)) || (strcmp(gtp, "void") == 0)) || (strcmp(gtp, "char") == 0)) || (strcmp(gtp, "short") == 0)) || (strcmp(gtp, "int") == 0)) || (strcmp(gtp, "long") == 0)) || (strcmp(gtp, "float") == 0)) || (strcmp(gtp, "double") == 0)) || (strcmp(gtp, "signed") == 0)) || (strcmp(gtp, "unsigned") == 0)) || (strcmp(gtp, "_Bool") == 0)) || (ct_frontend_sym_sym_type_find(self->sym, gtp) >= 0)) || (ct_frontend_sym_sym_adt_find_struct(self->sym, gtp) >= 0)) || (ct_frontend_sym_sym_adt_find_trait(self->sym, gtp) >= 0)) || (self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(self->sym, gtp) >= 0)))                                     {
+                                    if ((((((((((((((((((gtp1 > gtp0) && ((gtp1 - gtp0) == (int)(strlen(gtp)))) && (strncmp((gsrc + gtp0), gtp, (size_t)((gtp1 - gtp0))) == 0)) || (strcmp(gtp, "void") == 0)) || (strcmp(gtp, "char") == 0)) || (strcmp(gtp, "short") == 0)) || (strcmp(gtp, "int") == 0)) || (strcmp(gtp, "long") == 0)) || (strcmp(gtp, "float") == 0)) || (strcmp(gtp, "double") == 0)) || (strcmp(gtp, "signed") == 0)) || (strcmp(gtp, "unsigned") == 0)) || (strcmp(gtp, "_Bool") == 0)) || (ct_frontend_sym_sym_type_find(self->sym, gtp) >= 0)) || (ct_frontend_sym_sym_adt_find_struct(self->sym, gtp) >= 0)) || (ct_frontend_sym_sym_adt_find_trait(self->sym, gtp) >= 0)) || (ct_frontend_sym_sym_alias_find(self->sym, gtp) >= 0)))                                     {
                                         ghint = 1;
                                     }
                                 }
@@ -5828,7 +5837,7 @@ static __attribute__((unused)) int ct_pp_ident(struct frontend_parse_Expr * self
             if (gi < 0)             {
                 return (-1);
             }
-            (*ct_runtime_arena_arena_node(self->arena, n)).text2 = ct_runtime_text_ct_intern(self->sym->ginsts[gi].cname);
+            (*ct_runtime_arena_arena_node(self->arena, n)).text2 = ct_runtime_text_ct_intern(ct_frontend_sym_sym_fns_of(self->sym)->ginsts[gi].cname);
             if ((!(*ct_runtime_arena_arena_node(self->arena, n)).text2))             {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
             }
@@ -6498,8 +6507,8 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
     if ((!(*ct_runtime_arena_arena_node(self->arena, m)).text2))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    if (((self->sym->trait_default[0] && ((*ct_runtime_arena_arena_node(self->arena, n)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "self") == 0)))     {
-        (*ct_runtime_arena_arena_node(self->arena, m)).text = ct_runtime_text_ct_intern(self->sym->trait_default);
+    if (((ct_frontend_sym_sym_ctx_of(self->sym)->trait_default[0] && ((*ct_runtime_arena_arena_node(self->arena, n)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "self") == 0)))     {
+        (*ct_runtime_arena_arena_node(self->arena, m)).text = ct_runtime_text_ct_intern(ct_frontend_sym_sym_ctx_of(self->sym)->trait_default);
         if ((!(*ct_runtime_arena_arena_node(self->arena, m)).text))         {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
@@ -6564,26 +6573,26 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
         int t = ct_frontend_sym_sym_adt_find_trait(self->sym, (*ct_runtime_arena_arena_node(self->arena, m)).text);
         if (t >= 0)         {
             int mi;
-            for (mi = 0; mi < self->sym->traits[t].nm; mi++)             {
-                if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0)                 {
+            for (mi = 0; mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm; mi++)             {
+                if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].name, fname) == 0)                 {
                     break;
                 }
             }
-            if ((((mi < self->sym->traits[t].nm) && (!self->sym->traits[t].is_static)) && self->sym->traits[t].m[mi].variadic))             {
+            if ((((mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm) && (!ct_frontend_sym_sym_adt_of(self->sym)->traits[t].is_static)) && ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].variadic))             {
                 int vgot = (ct_frontend_parse_arg_count(self->arena, args) + self->slices.closure->__frontend_parse_exprclosure_vptr->closure_arg_count(self->slices.closure, args));
-                if (vgot > self->sym->traits[t].m[mi].nparams)                 {
-                    if (ct_vararg_closure_tail(self, args, self->sym->traits[t].m[mi].nparams, ct_runtime_text_pos_new(mline, mcol)) != 0)                     {
+                if (vgot > ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].nparams)                 {
+                    if (ct_vararg_closure_tail(self, args, ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].nparams, ct_runtime_text_pos_new(mline, mcol)) != 0)                     {
                         return (-1);
                     }
                     ct_vararg_warn(self, fname);
                 }
             }
-            if (((mi < self->sym->traits[t].nm) && (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->map_arity(self->slices.call_check, ct_runtime_text_pos_new(mline, mcol), (*ct_runtime_arena_arena_node(self->arena, m)).text, fname, (ct_frontend_parse_arg_count(self->arena, args) + self->slices.closure->__frontend_parse_exprclosure_vptr->closure_arg_count(self->slices.closure, args))) != 0)))             {
+            if (((mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm) && (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->map_arity(self->slices.call_check, ct_runtime_text_pos_new(mline, mcol), (*ct_runtime_arena_arena_node(self->arena, m)).text, fname, (ct_frontend_parse_arg_count(self->arena, args) + self->slices.closure->__frontend_parse_exprclosure_vptr->closure_arg_count(self->slices.closure, args))) != 0)))             {
                 return (-1);
             }
             {
                 int ca;
-                int pair_ok = (((mi < self->sym->traits[t].nm) && (self->sym->traits[t].m[mi].nparams == 2)) && strstr(ct_frontend_sym_MethodSig_type_at(&self->sym->traits[t].m[mi], 1), "void *"));
+                int pair_ok = (((mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm) && (ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].nparams == 2)) && strstr(ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi], 1), "void *"));
                 for (ca = args; ca >= 0; ca = (*ct_runtime_arena_arena_node(self->arena, ca)).next)                 {
                     int is_cl = 0;
                     int clnode = (-1);
@@ -6602,8 +6611,8 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
                     if ((!is_cl))                     {
                         continue;
                     }
-                    if ((((clnode >= 0) && pair_ok) && (mi < self->sym->traits[t].nm)))                     {
-                        if (ct_frontend_parse_closure_match(self, (int)((*ct_runtime_arena_arena_node(self->arena, clnode)).num), ct_frontend_sym_MethodSig_type_at(&self->sym->traits[t].m[mi], 0), 1, 1) != 0)                         {
+                    if ((((clnode >= 0) && pair_ok) && (mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm)))                     {
+                        if (ct_frontend_parse_closure_match(self, (int)((*ct_runtime_arena_arena_node(self->arena, clnode)).num), ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi], 0), 1, 1) != 0)                         {
                             return (-1);
                         }
                         continue;
@@ -6613,7 +6622,7 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
                     }
                 }
             }
-            if ((((!self->sym->traits[t].is_static) && (mi < self->sym->traits[t].nm)) && (self->slices.closure->__frontend_parse_exprclosure_vptr->closure_arg_count(self->slices.closure, args) == 0)))             {
+            if ((((!ct_frontend_sym_sym_adt_of(self->sym)->traits[t].is_static) && (mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm)) && (self->slices.closure->__frontend_parse_exprclosure_vptr->closure_arg_count(self->slices.closure, args) == 0)))             {
                 int na = ct_bind_outconv_rewrite(self, m, args, 1, t, mi, "", ct_runtime_text_pos_new(mline, mcol), (const char *)(0));
                 if (na < 0)                 {
                     return (-1);
@@ -6621,7 +6630,7 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
                 args = na;
                 (*ct_runtime_arena_arena_node(self->arena, m)).b = ((args == 0) ? (-1) : args);
             }
-            if (((!self->sym->traits[t].is_static) && (mi < self->sym->traits[t].nm)))             {
+            if (((!ct_frontend_sym_sym_adt_of(self->sym)->traits[t].is_static) && (mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm)))             {
                 if (args > 0)                 {
                     int na = ct_strview_rewrite(self, args, 1, t, mi, ct_runtime_text_pos_new(mline, mcol));
                     if (na < 0)                     {
@@ -6634,11 +6643,11 @@ static __attribute__((unused)) int ct_pf_member_call(struct frontend_parse_Expr 
                     return (-1);
                 }
             }
-            if (((!self->sym->traits[t].is_static) && (mi < self->sym->traits[t].nm)))             {
+            if (((!ct_frontend_sym_sym_adt_of(self->sym)->traits[t].is_static) && (mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm)))             {
                 int ma = args;
                 int mai = 0;
-                while (((ma > 0) && (mai < self->sym->traits[t].m[mi].nparams)))                 {
-                    if (ct_check_refout_arg(self, ma, ct_frontend_sym_MethodSig_ann_at(&self->sym->traits[t].m[mi], mai), ct_frontend_sym_MethodSig_type_at(&self->sym->traits[t].m[mi], mai)) != 0)                     {
+                while (((ma > 0) && (mai < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].nparams)))                 {
+                    if (ct_check_refout_arg(self, ma, ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi], mai), ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi], mai)) != 0)                     {
                         return (-1);
                     }
                     ma = (*ct_runtime_arena_arena_node(self->arena, ma)).next;
@@ -6657,8 +6666,8 @@ static __attribute__((unused)) int ct_pf_call_generic(struct frontend_parse_Expr
     int bi2;
     int bgot;
     bt = ct_frontend_sym_sym_adt_find_trait(self->sym, self->slices.type_parse->in_generic_bound);
-    for (bi2 = 0; ((bt >= 0) && (bi2 < self->sym->traits[bt].nm)); bi2++)     {
-        if (strcmp(self->sym->traits[bt].m[bi2].name, fname) == 0)         {
+    for (bi2 = 0; ((bt >= 0) && (bi2 < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].nm)); bi2++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bi2].name, fname) == 0)         {
             bmi = bi2;
             break;
         }
@@ -6667,16 +6676,16 @@ static __attribute__((unused)) int ct_pf_call_generic(struct frontend_parse_Expr
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, mcol), ct_tool_sh_ct_scratch_fmt("trait '%s' has no method '%s'", self->slices.type_parse->in_generic_bound, fname), ct_semantics_mem_path(self->sup->mem));
     }
     bgot = (ct_frontend_parse_arg_count(self->arena, args) + self->slices.closure->__frontend_parse_exprclosure_vptr->closure_arg_count(self->slices.closure, args));
-    if ((self->sym->traits[bt].m[bmi].variadic && (bgot >= self->sym->traits[bt].m[bmi].nparams)))     {
-        if (bgot > self->sym->traits[bt].m[bmi].nparams)         {
-            if (ct_vararg_closure_tail(self, args, self->sym->traits[bt].m[bmi].nparams, ct_runtime_text_pos_new(mline, mcol)) != 0)             {
+    if ((ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi].variadic && (bgot >= ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi].nparams)))     {
+        if (bgot > ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi].nparams)         {
+            if (ct_vararg_closure_tail(self, args, ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi].nparams, ct_runtime_text_pos_new(mline, mcol)) != 0)             {
                 return (-1);
             }
             ct_vararg_warn(self, fname);
         }
     }
     else     {
-        if (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->arity_check(self->slices.call_check, ct_runtime_text_pos_new(mline, mcol), fname, bgot, self->sym->traits[bt].m[bmi].nparams) != 0)         {
+        if (self->slices.call_check->__frontend_parse_exprcallcheck_vptr->arity_check(self->slices.call_check, ct_runtime_text_pos_new(mline, mcol), fname, bgot, ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi].nparams) != 0)         {
             return (-1);
         }
     }
@@ -6702,8 +6711,8 @@ static __attribute__((unused)) int ct_pf_call_generic(struct frontend_parse_Expr
     {
         int ba = args;
         int bai = 0;
-        while (((ba > 0) && (bai < self->sym->traits[bt].m[bmi].nparams)))         {
-            if (ct_check_refout_arg(self, ba, ct_frontend_sym_MethodSig_ann_at(&self->sym->traits[bt].m[bmi], bai), ct_frontend_sym_MethodSig_type_at(&self->sym->traits[bt].m[bmi], bai)) != 0)             {
+        while (((ba > 0) && (bai < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi].nparams)))         {
+            if (ct_check_refout_arg(self, ba, ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi], bai), ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt].m[bmi], bai)) != 0)             {
                 return (-1);
             }
             ba = (*ct_runtime_arena_arena_node(self->arena, ba)).next;
@@ -6856,8 +6865,8 @@ static __attribute__((unused)) int ct_pf_call_trait(struct frontend_parse_Expr *
         int mi;
         int ok = 0;
         if (t >= 0)         {
-            for (mi = 0; mi < self->sym->traits[t].nm; mi++)             {
-                if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0)                 {
+            for (mi = 0; mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[t].nm; mi++)             {
+                if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[t].m[mi].name, fname) == 0)                 {
                     ok = 1;
                 }
             }
@@ -7019,12 +7028,12 @@ static __attribute__((unused)) int ct_pf_call_static(struct frontend_parse_Expr 
                     tt = ct_frontend_sym_sym_adt_find_trait(self->sym, hm[mi2].trait);
                     tm = (-1);
                     if (tt >= 0)                     {
-                        for (tm = 0; tm < self->sym->traits[tt].nm; tm++)                         {
-                            if (strcmp(self->sym->traits[tt].m[tm].name, fname) == 0)                             {
+                        for (tm = 0; tm < ct_frontend_sym_sym_adt_of(self->sym)->traits[tt].nm; tm++)                         {
+                            if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[tt].m[tm].name, fname) == 0)                             {
                                 break;
                             }
                         }
-                        if (tm >= self->sym->traits[tt].nm)                         {
+                        if (tm >= ct_frontend_sym_sym_adt_of(self->sym)->traits[tt].nm)                         {
                             tm = (-1);
                         }
                     }
@@ -7038,7 +7047,7 @@ static __attribute__((unused)) int ct_pf_call_static(struct frontend_parse_Expr 
                     }
                     afits = 1;
                     if (((tt >= 0) && (tm >= 0)))                     {
-                        if (self->sym->traits[tt].m[tm].is_mut)                         {
+                        if (ct_frontend_sym_sym_adt_of(self->sym)->traits[tt].m[tm].is_mut)                         {
                             mut_any++;
                         }
                         else                         {

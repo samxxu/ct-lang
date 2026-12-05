@@ -147,6 +147,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -573,7 +582,7 @@ static __attribute__((unused)) const char * ct_frontend_parse_ct_ExprTypes_front
     if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->e->sym->builtin_tmpl_hi)))     {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_frontend_sym_sym_adt_of(_self->e->sym)->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
     return buf;
@@ -597,7 +606,7 @@ static __attribute__((unused)) const char * ct_frontend_parse_ct_ExprTypes_front
     if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->e->sym->builtin_tmpl_hi)))     {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_frontend_sym_sym_adt_of(_self->e->sym)->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
     if (err)     {
@@ -616,7 +625,7 @@ const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_ct_ExprTypes_frontend
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:124 */
 int ct_frontend_parse_closure_match(struct frontend_parse_Expr * self, int ci, const char * host, int skip_env, int set_ret) {
-    struct frontend_sym_Closure * c = (&self->sym->closures[ci]);
+    struct frontend_sym_Closure * c = (&ct_frontend_sym_sym_scope_of(self->sym)->closures[ci]);
     const char * ret;
     const char * plist;
     const char * item;
@@ -1411,12 +1420,12 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ck_type_t
                     ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' needs a Result operand", ct_semantics_mem_path(self->e->sup->mem));
                     return (const char *)(0);
                 }
-                if ((!self->e->sym->ret_type[0]))                 {
+                if ((!ct_frontend_sym_sym_ctx_of(self->e->sym)->ret_type[0]))                 {
                     ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "'?' is not allowed here", ct_semantics_mem_path(self->e->sup->mem));
                     return (const char *)(0);
                 }
-                if (strcmp(self->e->sym->ret_type, "void") != 0)                 {
-                    rtag = self->e->slices.types->__frontend_parse_exprtry_vptr->result_tag_text(self->e->slices.types, self->e->sym->ret_type);
+                if (strcmp(ct_frontend_sym_sym_ctx_of(self->e->sym)->ret_type, "void") != 0)                 {
+                    rtag = self->e->slices.types->__frontend_parse_exprtry_vptr->result_tag_text(self->e->slices.types, ct_frontend_sym_sym_ctx_of(self->e->sym)->ret_type);
                     if ((!rtag))                     {
                         ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "postfix '?' needs a function returning Result", ct_semantics_mem_path(self->e->sup->mem));
                         return (const char *)(0);

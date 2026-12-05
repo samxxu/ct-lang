@@ -232,8 +232,8 @@ pub int bind_conv_maps_text(struct Expr *self, const char *stype, const char *me
                skips only the binding the built-in layer shadows. */
             if ((*self->maps)[i].b[j].shadowed) continue;
             if ((*self->maps)[i].b[j].nparams - (*self->maps)[i].b[j].recv != 0) continue;
-            if (ti < 0 || mi < 0 || mi >= self->sym->traits[ti].nm) continue;
-            if (!hit) hit = self->sym->traits[ti].m[mi].ret;
+            if (ti < 0 || mi < 0 || mi >= frontend::sym::sym_adt_of(self->sym)->traits[ti].nm) continue;
+            if (!hit) hit = frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].ret;
             seen++;
         }
     }

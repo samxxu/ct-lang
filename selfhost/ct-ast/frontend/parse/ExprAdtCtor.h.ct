@@ -364,7 +364,7 @@ impl ExprNew for ct_ExprAdtCtor {
             res = 1;
         } else if (frontend::sym::ct_tmpl_find(frontend::lex::lex_tok_cstr(self->e->lex), self->e->cur_unit) >= 0) {
             res = 1;
-        } else if (self->e->sym->find_type_alias(frontend::lex::lex_tok_cstr(self->e->lex)) >= 0) {
+        } else if (frontend::sym::sym_alias_find(self->e->sym, frontend::lex::lex_tok_cstr(self->e->lex)) >= 0) {
             res = 1;
         } else {
             const char *rn = frontend::sym::sym_type_resolve_text(self->e->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex), frontend::lex::lex_tokstr_len(self->e->lex)));

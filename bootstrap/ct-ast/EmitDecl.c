@@ -102,6 +102,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -408,30 +417,30 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
             continue;
         }
         t = ct_backend_lir_lmod_plan_row_node(r);
-        if (((t < 0) || (t >= _self->sym->ntraits)))         {
+        if (((t < 0) || (t >= ct_frontend_sym_sym_adt_of(_self->sym)->ntraits)))         {
             continue;
         }
-        fprintf(_self->out, "struct %s_vtbl {\n", _self->sym->traits[t].name);
-        for (m = 0; m < _self->sym->traits[t].nm; m++)         {
+        fprintf(_self->out, "struct %s_vtbl {\n", ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].name);
+        for (m = 0; m < ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].nm; m++)         {
             const char * fslot = ct_frontend_parse_ct_trait_slot_text(t, m);
             if ((!fslot))             {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
             }
-            fprintf(_self->out, "    %s (*%s)(void *", _self->sym->traits[t].m[m].ret, fslot);
-            for (k = 0; k < _self->sym->traits[t].m[m].nparams; k++)             {
-                int ann = ct_frontend_sym_MethodSig_ann_at(&_self->sym->traits[t].m[m], k);
-                fprintf(_self->out, ", %s", ct_frontend_sym_MethodSig_type_at(&_self->sym->traits[t].m[m], k));
+            fprintf(_self->out, "    %s (*%s)(void *", ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].m[m].ret, fslot);
+            for (k = 0; k < ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].m[m].nparams; k++)             {
+                int ann = ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].m[m], k);
+                fprintf(_self->out, ", %s", ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].m[m], k));
                 if (((ann == 2) || (ann == 3)))                 {
                     fputs(" *", _self->out);
                 }
             }
-            if (_self->sym->traits[t].m[m].variadic)             {
+            if (ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].m[m].variadic)             {
                 fputs(", ...", _self->out);
             }
             fputs(");\n", _self->out);
         }
         fputs("};\n", _self->out);
-        fprintf(_self->out, "struct %s_iface {\n    void *self;\n    const struct %s_vtbl *vt;\n};\n\n", _self->sym->traits[t].name, _self->sym->traits[t].name);
+        fprintf(_self->out, "struct %s_iface {\n    void *self;\n    const struct %s_vtbl *vt;\n};\n\n", ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].name, ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].name);
     }
     return 0;
 }
@@ -460,7 +469,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
             struct program_MapBind * b;
             struct frontend_sym_MethodSig * sig;
             b = (&(*_self->maps)[i].b[j]);
-            sig = (&_self->sym->traits[b->ti].m[b->mi]);
+            sig = (&ct_frontend_sym_sym_adt_of(_self->sym)->traits[b->ti].m[b->mi]);
             if (b->direct)             {
                 continue;
             }
@@ -546,7 +555,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
         }
         else         {
             const char * tname = ct_backend_lir_lmod_plan_row_text(r);
-            if (((node < 0) || (node >= _self->sym->nstructs)))             {
+            if (((node < 0) || (node >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))             {
                 continue;
             }
             fprintf(_self->out, "extern const struct %s_vtbl %s;\n", tname, ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(_self->sym, node)->name, tname, "_vtable"));
@@ -568,7 +577,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
         return 0;
     }
     t = ct_frontend_sym_sym_adt_find_trait(_self->sym, tname);
-    if (((t < 0) || (!_self->sym->traits[t].is_pub)))     {
+    if (((t < 0) || (!ct_frontend_sym_sym_adt_of(_self->sym)->traits[t].is_pub)))     {
         return 0;
     }
     return _self->__backend_emit_emitdecl_vptr->decl_is_pub(_self, N_STRUCT, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
@@ -598,7 +607,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
     if (_self->cur_unit < 0)     {
         return 1;
     }
-    if (((si < 0) || (si >= _self->sym->nstructs)))     {
+    if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))     {
         return 1;
     }
     if ((!ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop))     {
@@ -1030,8 +1039,8 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
         si = (*ct_runtime_arena_arena_node(_self->arena, n)).aux;
         tname = (*ct_runtime_arena_arena_node(_self->arena, n)).text2;
         ti = (-1);
-        for (k = 0; k < _self->sym->ntraits; k++)         {
-            if (strcmp(_self->sym->traits[k].name, tname) == 0)             {
+        for (k = 0; k < ct_frontend_sym_sym_adt_of(_self->sym)->ntraits; k++)         {
+            if (strcmp(ct_frontend_sym_sym_adt_of(_self->sym)->traits[k].name, tname) == 0)             {
                 ti = k;
             }
         }
@@ -1096,7 +1105,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
             }
             ct_semantics_sb_push_params(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(_self->arena, m)).a, 0);
             ct_semantics_sb_retain_params(ct_backend_emit_own_host(), 1);
-            _self->sym->self_mode = 1;
+            ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 1;
             _self->cur_ret = ct_runtime_text_ct_intern(mret);
             if ((!_self->cur_ret))             {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
@@ -1119,7 +1128,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                     int new_ntmp = _self->ntmp;
                     int hr = (*body_hook)(key, _self->out, 1, _self->ntmp, (&new_ntmp), 1);
                     if (hr < 0)                     {
-                        _self->sym->self_mode = 0;
+                        ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
                         return (-1);
                     }
                     if (hr > 0)                     {
@@ -1132,7 +1141,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                     while (k >= 0)                     {
                         last = k;
                         if (_self->__backend_emit_emitexpr_vptr->emit_node(_self, k, 1) != 0)                         {
-                            _self->sym->self_mode = 0;
+                            ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
                             return (-1);
                         }
                         k = (*ct_runtime_arena_arena_node(_self->arena, k)).next;
@@ -1140,15 +1149,15 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                 }
                 ct_backend_emit_sb_end_body(_self, 1, last);
             }
-            _self->sym->self_mode = 0;
+            ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
             fputs("}\n\n", _self->out);
         }
         if (ti >= 0)         {
-            for (dm = 0; dm < _self->sym->traits[ti].nm; dm++)             {
-                if (_self->sym->traits[ti].m[dm].body < 0)                 {
+            for (dm = 0; dm < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; dm++)             {
+                if (ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[dm].body < 0)                 {
                     continue;
                 }
-                if (ct_backend_emit_impl_writes(_self->arena, n, _self->sym->traits[ti].m[dm].name))                 {
+                if (ct_backend_emit_impl_writes(_self->arena, n, ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[dm].name))                 {
                     continue;
                 }
                 if (ct_backend_emit_emit_default_method(_self, si, sname, ti, dm, n) != 0)                 {
@@ -1176,11 +1185,11 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                 u++;
             }
             if (ti >= 0)             {
-                for (dm = 0; dm < _self->sym->traits[ti].nm; dm++)                 {
-                    if (_self->sym->traits[ti].m[dm].body < 0)                     {
+                for (dm = 0; dm < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; dm++)                 {
+                    if (ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[dm].body < 0)                     {
                         continue;
                     }
-                    if (ct_backend_emit_impl_writes(_self->arena, n, _self->sym->traits[ti].m[dm].name))                     {
+                    if (ct_backend_emit_impl_writes(_self->arena, n, ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[dm].name))                     {
                         continue;
                     }
                     const char * dsl = ct_frontend_parse_ct_trait_slot_text(ti, dm);
@@ -1291,7 +1300,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
             }
             ct_semantics_sb_push_params(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(_self->arena, m)).a, 0);
             ct_semantics_sb_retain_params(ct_backend_emit_own_host(), 1);
-            _self->sym->self_mode = (is_static ? 0 : 1);
+            ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = (is_static ? 0 : 1);
             _self->cur_ret = ct_runtime_text_ct_intern(mret);
             if ((!_self->cur_ret))             {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
@@ -1314,7 +1323,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                     int new_ntmp = _self->ntmp;
                     int hr = (*body_hook)(key, _self->out, 1, _self->ntmp, (&new_ntmp), 1);
                     if (hr < 0)                     {
-                        _self->sym->self_mode = 0;
+                        ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
                         return (-1);
                     }
                     if (hr > 0)                     {
@@ -1327,7 +1336,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                     while (k >= 0)                     {
                         last = k;
                         if (_self->__backend_emit_emitexpr_vptr->emit_node(_self, k, 1) != 0)                         {
-                            _self->sym->self_mode = 0;
+                            ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
                             return (-1);
                         }
                         k = (*ct_runtime_arena_arena_node(_self->arena, k)).next;
@@ -1335,7 +1344,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
                 }
                 ct_backend_emit_sb_end_body(_self, 1, last);
             }
-            _self->sym->self_mode = 0;
+            ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
             fputs("}\n\n", _self->out);
         }
     }
@@ -1369,24 +1378,24 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
             if (ct_backend_emit_impl_exists_anywhere(_self->arena, si, tname))             {
                 continue;
             }
-            if (_self->sym->traits[ti].nm == 0)             {
+            if (ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm == 0)             {
                 continue;
             }
-            for (dm = 0; dm < _self->sym->traits[ti].nm; dm++)             {
-                if (_self->sym->traits[ti].m[dm].body < 0)                 {
+            for (dm = 0; dm < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; dm++)             {
+                if (ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[dm].body < 0)                 {
                     const char * emsg;
-                    emsg = ct_tool_sh_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", _self->sym->traits[ti].m[dm].name, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+                    emsg = ct_tool_sh_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[dm].name, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                     return _self->__backend_emit_emitops_vptr->fail_from(_self, n, emsg);
                 }
             }
             type_index = ct_frontend_sym_sym_type_find(_self->sym, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
-            if (((type_index >= 0) && (_self->sym->types[type_index].kind == 1)))             {
+            if (((type_index >= 0) && (ct_frontend_sym_sym_types_of(_self->sym)->types[type_index].kind == 1)))             {
                 stype = ct_tool_sh_ct_scratch_fmt("struct %s", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
             }
             else             {
                 stype = ct_tool_sh_ct_scratch_dup(ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
             }
-            for (dm = 0; dm < _self->sym->traits[ti].nm; dm++)             {
+            for (dm = 0; dm < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; dm++)             {
                 if (ct_backend_emit_emit_default_method(_self, si, stype, ti, dm, n) != 0)                 {
                     return (-1);
                 }
@@ -1397,7 +1406,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
             else             {
                 fprintf(_self->out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n", tname, ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, "_vtable"));
             }
-            for (dm = 0; dm < _self->sym->traits[ti].nm; dm++)             {
+            for (dm = 0; dm < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; dm++)             {
                 const char * asl = ct_frontend_parse_ct_trait_slot_text(ti, dm);
                 if ((!asl))                 {
                     return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
@@ -1412,7 +1421,7 @@ static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl
     }
     {
         int si;
-        for (si = 0; si < _self->sym->nstructs; si++)         {
+        for (si = 0; si < ct_frontend_sym_sym_adt_of(_self->sym)->nstructs; si++)         {
             int has = 0;
             int fi;
             int used = 0;
@@ -2052,8 +2061,8 @@ int ct_backend_emit_emit_closures(struct backend_emit_Emitter * self, const char
     const char * save_ret;
     wrote = 0;
     for (pass = 0; pass < 3; pass++)     {
-        for (ci = 0; ci < self->sym->nclosure; ci++)         {
-            struct frontend_sym_Closure * c = (&self->sym->closures[ci]);
+        for (ci = 0; ci < ct_frontend_sym_sym_scope_of(self->sym)->nclosure; ci++)         {
+            struct frontend_sym_Closure * c = (&ct_frontend_sym_sym_scope_of(self->sym)->closures[ci]);
             if ((!c->ret[0]))             {
                 continue;
             }
@@ -2158,10 +2167,10 @@ int ct_backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si,
     const char * uname;
     const char * fld;
     const char * msg;
-    sig = (&e->sym->traits[ti].m[mi]);
+    sig = (&ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].m[mi]);
     fld = ct_backend_emit_default_missing_field_text(e->arena, sig->body, e->sym, si);
     if (fld)     {
-        msg = ct_tool_sh_ct_scratch_fmt("trait %s::%s (declared at %s:%d) cannot be expanded for struct %s: no field '%s'", e->sym->traits[ti].name, sig->name, e->sym->traits[ti].path, sig->line, ct_frontend_sym_sym_adt_struct_at(e->sym, si)->name, fld);
+        msg = ct_tool_sh_ct_scratch_fmt("trait %s::%s (declared at %s:%d) cannot be expanded for struct %s: no field '%s'", ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].name, sig->name, ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].path, sig->line, ct_frontend_sym_sym_adt_struct_at(e->sym, si)->name, fld);
         return e->__backend_emit_emitops_vptr->fail_from(e, at, msg);
     }
     {
@@ -2170,7 +2179,7 @@ int ct_backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si,
             return e->__backend_emit_emitops_vptr->fail(e, "out of memory");
         }
         fprintf(e->out, "static %s ", sig->ret);
-        fprintf(e->out, "%s(void *self", ct_backend_emit_ct_export_join3(ct_frontend_sym_sym_adt_struct_at(e->sym, si)->name, e->sym->traits[ti].name, dslot));
+        fprintf(e->out, "%s(void *self", ct_backend_emit_ct_export_join3(ct_frontend_sym_sym_adt_struct_at(e->sym, si)->name, ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].name, dslot));
     }
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*ct_runtime_arena_arena_node(e->arena, p)).next)     {
@@ -2216,7 +2225,7 @@ int ct_backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si,
     }
     ct_semantics_sb_push_params(ct_backend_emit_own_host(), sig->pnode, 1);
     ct_semantics_sb_retain_params(ct_backend_emit_own_host(), 1);
-    e->sym->self_mode = 1;
+    ct_frontend_sym_sym_ctx_of(e->sym)->self_mode = 1;
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*ct_runtime_arena_arena_node(e->arena, p)).next)     {
         if ((*ct_runtime_arena_arena_node(e->arena, p)).text2[0])         {
@@ -2242,13 +2251,13 @@ int ct_backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si,
     while (k >= 0)     {
         last = k;
         if (e->__backend_emit_emitexpr_vptr->emit_node(e, k, 1) != 0)         {
-            e->sym->self_mode = 0;
+            ct_frontend_sym_sym_ctx_of(e->sym)->self_mode = 0;
             return (-1);
         }
         k = (*ct_runtime_arena_arena_node(e->arena, k)).next;
     }
     ct_backend_emit_sb_end_body(e, 1, last);
-    e->sym->self_mode = 0;
+    ct_frontend_sym_sym_ctx_of(e->sym)->self_mode = 0;
     fputs("}\n\n", e->out);
     return 0;
 }
@@ -2727,7 +2736,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_emit_inherent_prot
         tagp = adts[adi].full;
     }
     else     {
-        if (((si < 0) || (si >= self->sym->nstructs)))         {
+        if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(self->sym)->nstructs)))         {
             return 0;
         }
         tagp = ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name;

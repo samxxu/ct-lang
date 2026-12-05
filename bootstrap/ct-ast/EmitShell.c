@@ -126,6 +126,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -1062,7 +1071,7 @@ int ct_backend_emit_emit_generic_defs(struct backend_emit_Emitter * self, int u)
             continue;
         }
         i = ct_backend_lir_lmod_plan_row_node(r);
-        t = ct_frontend_sym_sym_fn_at(self->sym, self->sym->ginsts[i].func)->body;
+        t = ct_frontend_sym_sym_fn_at(self->sym, ct_frontend_sym_sym_fns_of(self->sym)->ginsts[i].func)->body;
         if (t < 0)         {
             continue;
         }
@@ -1071,10 +1080,10 @@ int ct_backend_emit_emit_generic_defs(struct backend_emit_Emitter * self, int u)
         if (((((!self->gtparam) || (self->gtcap < 1)) || (!self->gtarg)) || (self->gtacap < 1)))         {
             return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
         }
-        self->gtparam[0] = ct_frontend_sym_sym_fn_at(self->sym, self->sym->ginsts[i].func)->tparam;
-        self->gtarg[0] = self->sym->ginsts[i].targ;
+        self->gtparam[0] = ct_frontend_sym_sym_fn_at(self->sym, ct_frontend_sym_sym_fns_of(self->sym)->ginsts[i].func)->tparam;
+        self->gtarg[0] = ct_frontend_sym_sym_fns_of(self->sym)->ginsts[i].targ;
         self->gtntparam = 1;
-        self->gtname = ct_runtime_text_ct_intern(self->sym->ginsts[i].cname);
+        self->gtname = ct_runtime_text_ct_intern(ct_frontend_sym_sym_fns_of(self->sym)->ginsts[i].cname);
         if ((!self->gtname))         {
             return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
         }
@@ -1336,7 +1345,7 @@ int ct_backend_emit_emit_unit_body(struct backend_emit_Emitter * self, int u) {
             fprintf(self->out, "%s\n", t);
         }
     }
-    if (self->sym->atomic_used)     {
+    if (ct_frontend_sym_sym_fns_of(self->sym)->atomic_used)     {
         fputs("/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n""#define _Atomic(T) T\n""static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n""    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n""    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n""    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n""    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n""    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n""    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n""    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n""    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n""    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n""                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n""    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n""    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n""}\n""static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n""    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n""                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n""}\n", self->out);
     }
     if ((backend_emit_g_slice_used && (*backend_emit_g_slice_used)))     {
@@ -1618,7 +1627,7 @@ static __attribute__((unused)) int ct_impl_emit_method_inner(struct backend_emit
     }
     ct_semantics_sb_push_params(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, m)).a, 0);
     ct_semantics_sb_retain_params(ct_backend_emit_own_host(), 1);
-    self->sym->self_mode = (statik ? 0 : 1);
+    ct_frontend_sym_sym_ctx_of(self->sym)->self_mode = (statik ? 0 : 1);
     body = (*ct_runtime_arena_arena_node(self->arena, m)).b;
     for (k = (*ct_runtime_arena_arena_node(self->arena, m)).a; k > 0; k = (*ct_runtime_arena_arena_node(self->arena, k)).next)     {
         if ((!self->__backend_emit_emitdecl_vptr->node_mentions(self, body, (*ct_runtime_arena_arena_node(self->arena, k)).text2)))         {
@@ -1633,12 +1642,12 @@ static __attribute__((unused)) int ct_impl_emit_method_inner(struct backend_emit
     for (k = (*ct_runtime_arena_arena_node(self->arena, body)).a; k >= 0; k = (*ct_runtime_arena_arena_node(self->arena, k)).next)     {
         last = k;
         if (self->__backend_emit_emitexpr_vptr->emit_node(self, k, 1) != 0)         {
-            self->sym->self_mode = 0;
+            ct_frontend_sym_sym_ctx_of(self->sym)->self_mode = 0;
             return (-1);
         }
     }
     ct_backend_emit_sb_end_body(self, 1, last);
-    self->sym->self_mode = 0;
+    ct_frontend_sym_sym_ctx_of(self->sym)->self_mode = 0;
     fputs("}\n\n", self->out);
     return 0;
 }

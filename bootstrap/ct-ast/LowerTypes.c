@@ -86,6 +86,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -793,8 +802,8 @@ int ct_backend_lir_lw_method_param_ref(struct backend_lir_LowerSession * w, stru
         tn[((tl < (int)(sizeof(tn))) ? tl : ((int)(sizeof(tn)) - 1))] = 0;
         ti = ct_frontend_sym_sym_adt_find_trait(sym, tn);
         if (ti >= 0)         {
-            for (mi = 0; mi < sym->traits[ti].nm; mi++)             {
-                struct frontend_sym_MethodSig * ms = (&sym->traits[ti].m[mi]);
+            for (mi = 0; mi < ct_frontend_sym_sym_adt_of(sym)->traits[ti].nm; mi++)             {
+                struct frontend_sym_MethodSig * ms = (&ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[mi]);
                 const char * sl = ct_frontend_parse_ct_trait_slot_text(ti, mi);
                 if ((((!sl) || (!t->text)) || (strcmp(sl, t->text) != 0)))                 {
                     continue;

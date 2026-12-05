@@ -143,6 +143,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -453,7 +462,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
         }
         if (bare)         {
             const char * ex;
-            if (_self->e->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->e->sym, t, (&ex)) == 0)             {
+            if (ct_frontend_sym_sym_alias_expand_text(_self->e->sym, t, (&ex)) == 0)             {
                 t = ex;
             }
         }
@@ -635,7 +644,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
                 bare = 0;
             }
         }
-        if (((bare && (_self->e->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->e->sym, elem, (&ex)) == 0)) && strchr(ex, '[')))         {
+        if (((bare && (ct_frontend_sym_sym_alias_expand_text(_self->e->sym, elem, (&ex)) == 0)) && strchr(ex, '[')))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->e->sym, vi)->name), ct_semantics_mem_path(_self->e->mem));
         }
         if ((_self->e->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->e->sup, elem, (&tr), (&ip)) && (!ip)))         {

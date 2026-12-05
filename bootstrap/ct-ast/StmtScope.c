@@ -57,6 +57,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -260,7 +269,7 @@ int ct_frontend_parse_outlives(struct frontend_sym_Symbols *, int, int);
 /* selfhost/ct-ast/frontend/parse/StmtScope.h.ct:27 */
 int ct_frontend_parse_var_scope(struct frontend_sym_Symbols * sym, int vi) {
     int s;
-    for (s = (sym->nscope - 1); s >= 0; s--)     {
+    for (s = (ct_frontend_sym_sym_scope_of(sym)->nscope - 1); s >= 0; s--)     {
         if (ct_frontend_sym_sym_scope_at(sym, s) <= vi)         {
             return s;
         }

@@ -593,7 +593,7 @@ static const char *tb_trait_canon(struct TBuilder *tb, const char *name)
     if (!name || !name[0]) return name;
     ti = frontend::sym::sym_adt_find_trait(tb->ctx.sym, name);
     if (ti < 0) return name;
-    return tb->ctx.sym->traits[ti].name;
+    return frontend::sym::sym_adt_of(tb->ctx.sym)->traits[ti].name;
 }
 
 /* A trait method's return type, or 0. */
@@ -607,7 +607,7 @@ static const char *tb_trait_ret(struct TBuilder *tb, const char *trait, const ch
     sym = tb->ctx.sym;
     ti = frontend::sym::sym_adt_find_trait(sym, trait);
     if (ti < 0) return (const char *)0;
-    for (mi = 0; mi < sym->traits[ti].nm; mi++) {
+    for (mi = 0; mi < frontend::sym::sym_adt_of(sym)->traits[ti].nm; mi++) {
         /* D-034 (I2): the parser records the chosen slot, which for a
            duplicate name carries its key suffix; a unique name is the bare
            method spelling, exactly as before. */
@@ -615,7 +615,7 @@ static const char *tb_trait_ret(struct TBuilder *tb, const char *trait, const ch
         if (!sl) continue;
         if (strcmp(sl, method) != 0) continue;
         if (slot) *slot = mi;
-        return sym->traits[ti].m[mi].ret;
+        return frontend::sym::sym_adt_of(sym)->traits[ti].m[mi].ret;
     }
     return (const char *)0;
 }
@@ -779,8 +779,8 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
             int ci;
             const char *params;
             ci = (int)(*runtime::arena::arena_node(ar, n)).num;
-            if (ci < 0 || ci >= sym->nclosure) break;
-            c = &sym->closures[ci];
+            if (ci < 0 || ci >= frontend::sym::sym_scope_of(sym)->nclosure) break;
+            c = &frontend::sym::sym_scope_of(sym)->closures[ci];
             params = "";
             {
                 int pi;
@@ -1508,8 +1508,8 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
             int ci = (int)(*runtime::arena::arena_node(ar, n)).num;
             char buf[2048];
             int bn = 0, q;
-            if (ci >= 0 && ci < csym->nclosure) {
-                cl = &csym->closures[ci];
+            if (ci >= 0 && ci < frontend::sym::sym_scope_of(csym)->nclosure) {
+                cl = &frontend::sym::sym_scope_of(csym)->closures[ci];
                 if (cl->ncap == 0) {
                     buf[bn++] = '0';
                 } else {
@@ -2361,7 +2361,7 @@ static int tb_trait(struct TBuilder *tb, int ti)
 
     sym = tb->ctx.sym;
     m = tb->m;
-    tr = &sym->traits[ti];
+    tr = &frontend::sym::sym_adt_of(sym)->traits[ti];
     decl = tmod_new_decl(m, TD_TRAIT, tr->name, tb->file, runtime::text::pos_new(tr->line, 0), tb->unit);
     if (decl < 0) return -1;
     for (mi = 0; mi < tr->nm; mi++) {
@@ -2384,7 +2384,7 @@ static int tb_ensure_trait(struct TBuilder *tb, const char *name)
 
     ti = frontend::sym::sym_adt_find_trait(tb->ctx.sym, name);
     if (ti < 0) return 0;
-    decl = tb_find_decl(tb->m, TD_TRAIT, tb->ctx.sym->traits[ti].name);
+    decl = tb_find_decl(tb->m, TD_TRAIT, frontend::sym::sym_adt_of(tb->ctx.sym)->traits[ti].name);
     if (decl > 0) return decl;
     return tb_trait(tb, ti);
 }
@@ -2438,7 +2438,7 @@ static int tb_impl(struct TBuilder *tb, int n)
     si = (*runtime::arena::arena_node(ar, n)).aux;
     trait = (*runtime::arena::arena_node(ar, n)).text2;
     recv = (*runtime::arena::arena_node(ar, n)).text;
-    if ((!recv || !recv[0]) && si >= 0 && si < sym->nstructs)
+    if ((!recv || !recv[0]) && si >= 0 && si < frontend::sym::sym_adt_of(sym)->nstructs)
         recv = runtime::text::ct_internf("struct %s", frontend::sym::sym_adt_struct_at(sym, si)->name);
     if (!recv) recv = "";
     decl = tmod_new_decl(m, TD_IMPL, runtime::text::ct_internf("impl %s for %s",
@@ -2471,7 +2471,7 @@ static int tb_impl(struct TBuilder *tb, int n)
            the same method on one struct, so the TIR key alone is ambiguous.
            `cname` is the exact seam key the emitter can pass back. */
         if (impl_tmpl) m->decls[mdecl - 1].is_template = 1;
-        if (si >= 0 && si < sym->nstructs) {
+        if (si >= 0 && si < frontend::sym::sym_adt_of(sym)->nstructs) {
             /* D-034 (I2): a trait may declare the same method name twice (two
                indexed `get`s); the slot spelling then carries its key suffix,
                so the seam key must be the slot the emitter writes. A unique
@@ -2577,10 +2577,10 @@ static int tb_instances(struct TBuilder *tb)
 
     sym = tb->ctx.sym;
     m = tb->m;
-    for (i = 0; i < sym->nginsts; i++) {
+    for (i = 0; i < frontend::sym::sym_fns_of(sym)->nginsts; i++) {
         struct GenericInst *g;
-        g = &sym->ginsts[i];
-        if (g->func < 0 || g->func >= sym->nfunc) continue;
+        g = &frontend::sym::sym_fns_of(sym)->ginsts[i];
+        if (g->func < 0 || g->func >= frontend::sym::sym_fns_of(sym)->nfunc) continue;
         tmpl = tb_find_decl(m, TD_FUNC, frontend::sym::sym_fn_at(sym, g->func)->name);
         if (tmpl <= 0) tmpl = tb_find_decl(m, TD_FUNC, frontend::sym::sym_fn_at(sym, g->func)->cname);
         if (tmpl <= 0) continue;
@@ -2662,7 +2662,7 @@ static int tb_record_structs(struct TBuilder *tb)
     int i, j, srow;
 
     sym = tb->ctx.sym;
-    for (i = 0; i < sym->nstructs; i++) {
+    for (i = 0; i < frontend::sym::sym_adt_of(sym)->nstructs; i++) {
         sd = frontend::sym::sym_adt_struct_at(sym, i);
         if (!sd->name || !sd->name[0]) continue;
         if (tmod_find_struct(tb->m, sd->name) > 0) continue;

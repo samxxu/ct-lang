@@ -63,6 +63,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -348,7 +357,7 @@ int ct_backend_emit_map_param_index(struct program_MapBind * b, const char * nam
 }
 /* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:107 */
 void ct_backend_emit_trait_qual_name(struct frontend_sym_Symbols * sym, int ti, char * out, int cap) {
-    snprintf(out, (size_t)(cap), "%s", sym->traits[ti].name);
+    snprintf(out, (size_t)(cap), "%s", ct_frontend_sym_sym_adt_of(sym)->traits[ti].name);
 }
 /* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:112 */
 int ct_backend_emit_inst_is_builtin_Box(const char * name) {
@@ -379,7 +388,7 @@ int ct_backend_emit_inst_is_builtin_Box(const char * name) {
         return 0;
     }
     sym = ct_frontend_sym_symbols_get();
-    return ((((sym != 0) && (ti < sym->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return ((((sym != 0) && (ti < ct_frontend_sym_sym_adt_of(sym)->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 /* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:137 */
 int ct_backend_emit_emit_impl_score(struct frontend_sym_StructImpl * im, int ki) {

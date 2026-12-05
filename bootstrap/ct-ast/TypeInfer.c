@@ -89,6 +89,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -427,7 +436,7 @@ int ct_frontend_type_tc_expr_type(struct frontend_type_TypeCheck * self, int n, 
     if (ct_tc_template_carrier(self, n))     {
         if (((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 16) == 0)         {
             (*ct_runtime_arena_arena_node(self->arena, n)).sflags |= 16;
-            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, (*ct_runtime_arena_arena_node(self->arena, n)).num), "a template print is a statement and does not produce a value", self->sym->path);
+            ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(self->arena, n)).line, (*ct_runtime_arena_arena_node(self->arena, n)).num), "a template print is a statement and does not produce a value", ct_frontend_sym_sym_scope_of(self->sym)->path);
         }
         return ct_frontend_type_tc_fail(self, "a template print is a statement and does not produce a value");
     }
@@ -853,7 +862,7 @@ int ct_frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, 
     (void)(self);
     {
         int st = ct_frontend_sym_sym_adt_find_trait(self->sym, trait);
-        if (((st >= 0) && self->sym->traits[st].is_static))         {
+        if (((st >= 0) && ct_frontend_sym_sym_adt_of(self->sym)->traits[st].is_static))         {
             return ct_frontend_type_tc_fail(self, "a static trait has no interface value");
         }
     }
@@ -1671,7 +1680,7 @@ static __attribute__((unused)) int ct_tc_expr_adtctor(struct frontend_type_TypeC
 static __attribute__((unused)) int ct_tc_expr_var(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int i;
     const char * why;
-    self->sym->errmsg = "";
+    ct_frontend_sym_sym_scope_of(self->sym)->errmsg = "";
     i = ct_frontend_sym_sym_scope_var_type(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text2, out, cap);
     if (i < 0)     {
         why = ct_frontend_sym_sym_scope_last_error(self->sym);
@@ -1726,9 +1735,9 @@ static __attribute__((unused)) int ct_tc_expr_mcall(struct frontend_type_TypeChe
         if (ti < 0)         {
             return (-1);
         }
-        for (mi = 0; mi < self->sym->traits[ti].nm; mi++)         {
-            if (strcmp(self->sym->traits[ti].m[mi].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
-                if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[ti].m[mi].ret) >= cap)                 {
+        for (mi = 0; mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].nm; mi++)         {
+            if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
+                if (snprintf(out, (size_t)(cap), "%s", ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap)                 {
                     return (-1);
                 }
                 return 0;
@@ -1781,7 +1790,7 @@ static __attribute__((unused)) int ct_tc_expr_mcall(struct frontend_type_TypeChe
                     if (((!(*ct_runtime_arena_arena_node(self->arena, n)).text3[0]) && (*self->maps)[i].b[j].shadowed))                     {
                         break;
                     }
-                    if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[(*self->maps)[i].b[j].ti].m[(*self->maps)[i].b[j].mi].ret) >= cap)                     {
+                    if (snprintf(out, (size_t)(cap), "%s", ct_frontend_sym_sym_adt_of(self->sym)->traits[(*self->maps)[i].b[j].ti].m[(*self->maps)[i].b[j].mi].ret) >= cap)                     {
                         return (-1);
                     }
                     return 0;
@@ -1796,9 +1805,9 @@ static __attribute__((unused)) int ct_tc_expr_mcall(struct frontend_type_TypeChe
         if (ti < 0)         {
             return (-1);
         }
-        for (mi = 0; mi < self->sym->traits[ti].nm; mi++)         {
-            if (strcmp(self->sym->traits[ti].m[mi].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
-                if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[ti].m[mi].ret) >= cap)                 {
+        for (mi = 0; mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].nm; mi++)         {
+            if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
+                if (snprintf(out, (size_t)(cap), "%s", ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].ret) >= cap)                 {
                     return (-1);
                 }
                 return 0;

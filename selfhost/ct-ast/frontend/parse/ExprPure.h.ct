@@ -163,7 +163,7 @@ pub int expr_is_builtin_Box_type(const char *type)
        the predicate about `Box` itself: other layer templates are built-in too
        but are not this handle. */
     sym = frontend::sym::symbols_get();
-    return sym != 0 && ti < sym->builtin_tmpl_hi
+    return sym != 0 && ti < frontend::sym::sym_adt_of(sym)->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 

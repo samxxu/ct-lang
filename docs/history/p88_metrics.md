@@ -8,7 +8,12 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1657 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=133016 io_cap=2048
+     emitted_before=49115 emitted_after=134055 io_cap=2048
+     (R4-1 `Symbols` 拆分后复测：60 字段拆成 `Scope` + 9 个 ≤15 字段的
+      表记录，`struct Symbols` 不透明（9 字段），跨单元改走 9 个
+      `sym_*_of` 入口与 9 个 `sym_alias_*` 入口；发射 C 133016 -> 134055
+      （+1039），用户语料、25 goldens、自举两轮与 seed 两轮不变，切片
+      清单仍为 76)
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)

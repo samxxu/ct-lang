@@ -964,7 +964,7 @@ impl EmitOps for Emitter {
            parser/lowering built an AST the emitter's contract does not cover. */
         if (self->invariant_check(prog) != 0) return -1;
         /* compile mode is one file: the parser's prefix is this file's */
-        self->gprefix = self->sym->ns;
+        self->gprefix = frontend::sym::sym_scope_of(self->sym)->ns;
         {
             int nr = backend::lir::lmod_plan_row_count(), r;
             for (r = 0; r < nr; r++) {
@@ -983,7 +983,7 @@ impl EmitOps for Emitter {
             fprintf(self->out, "extern void *%s(__SIZE_TYPE__);\n", self->alloc_m);
             fprintf(self->out, "extern void %s(void *);\n", self->alloc_f);
         }
-        if (self->sym->atomic_used) {
+        if (frontend::sym::sym_fns_of(self->sym)->atomic_used) {
         fputs(
 "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
 "#define _Atomic(T) T\n"
@@ -1150,7 +1150,7 @@ impl EmitOps for Emitter {
         return 0;
     }
 
-    /* One prototype line for `self->sym->fn_at(i)`. */
+    /* One prototype line for `frontend::sym::sym_fn_at(self->sym, i)`. */
 
     /* PH-48 D48-2: 1 when unit `u` declares a concrete `impl Drop for S` at its
        top level. Concrete impls are AST nodes (they have no `ct_impls` row), so

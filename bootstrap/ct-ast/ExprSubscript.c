@@ -151,6 +151,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -435,8 +444,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     ti = ct_frontend_sym_sym_adt_find_trait(_self->e->sym, trname);
     label = (trname ? trname : "");
     if (ti >= 0)     {
-        for (j = 0; j < _self->e->sym->traits[ti].nm; j++)         {
-            struct frontend_sym_MethodSig * m = (&_self->e->sym->traits[ti].m[j]);
+        for (j = 0; j < ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm; j++)         {
+            struct frontend_sym_MethodSig * m = (&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[j]);
             if ((((!m->is_index) || (!m->name)) || (strcmp(m->name, name) != 0)))             {
                 continue;
             }
@@ -473,8 +482,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
     if ((!ak))     {
         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
     }
-    for (j = 0; j < _self->e->sym->traits[ti].nm; j++)     {
-        struct frontend_sym_MethodSig * m = (&_self->e->sym->traits[ti].m[j]);
+    for (j = 0; j < ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm; j++)     {
+        struct frontend_sym_MethodSig * m = (&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[j]);
         const char * pk;
         if ((((!m->is_index) || (!m->name)) || (strcmp(m->name, name) != 0)))         {
             continue;
@@ -496,8 +505,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         if (ct_tool_sh_ct_text_init((&buf), (&cap), 64) != 0)         {
             return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
         }
-        for (j = 0; j < _self->e->sym->traits[ti].nm; j++)         {
-            struct frontend_sym_MethodSig * m = (&_self->e->sym->traits[ti].m[j]);
+        for (j = 0; j < ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].nm; j++)         {
+            struct frontend_sym_MethodSig * m = (&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[j]);
             if ((((!m->is_index) || (!m->name)) || (strcmp(m->name, name) != 0)))             {
                 continue;
             }
@@ -530,7 +539,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprSubscript_frontend_p
         return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (nmatch > 1)     {
-        msg = ct_tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, ct_frontend_sym_MethodSig_type_at(&_self->e->sym->traits[ti].m[match], 0));
+        msg = ct_tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].m[match], 0));
         return ct_tool_diag_ct_sem_error(srcpos, msg, ct_semantics_mem_path(_self->e->sup->mem));
     }
     if (((call_node >= 0) && (call_node < ct_runtime_arena_arena_nnode(_self->e->arena))))     {
@@ -1245,7 +1254,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ckf_is_adt(struct 
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
     ti = ct_frontend_sym_sym_type_find(self->sym, base);
-    if (((ti >= 0) && (self->sym->types[ti].kind == 7)))     {
+    if (((ti >= 0) && (ct_frontend_sym_sym_types_of(self->sym)->types[ti].kind == 7)))     {
         return 1;
     }
     ii = ct_frontend_sym_ct_inst_find(base);

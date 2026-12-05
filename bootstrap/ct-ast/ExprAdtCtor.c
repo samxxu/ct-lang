@@ -74,6 +74,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -660,7 +669,7 @@ static int ct_frontend_parse_ct_ExprAdtCtor_frontend_parse_ExprNew_new_ahead(voi
                             res = 1;
                         }
                         else                         {
-                            if (_self->e->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex)) >= 0)                             {
+                            if (ct_frontend_sym_sym_alias_find(_self->e->sym, ct_frontend_lex_lex_tok_cstr(_self->e->lex)) >= 0)                             {
                                 res = 1;
                             }
                             else                             {

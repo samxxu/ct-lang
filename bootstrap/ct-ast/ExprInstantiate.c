@@ -154,6 +154,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -370,19 +379,19 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
     int taken;
     int seq;
     seq = 1;
-    for (i = 0; i < _self->e->sym->nginsts; i++)     {
-        if (_self->e->sym->ginsts[i].owner != _self->e->cur_unit)         {
+    for (i = 0; i < ct_frontend_sym_sym_fns_of(_self->e->sym)->nginsts; i++)     {
+        if (ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].owner != _self->e->cur_unit)         {
             continue;
         }
-        if (((_self->e->sym->ginsts[i].func == gfi) && (strcmp(_self->e->sym->ginsts[i].targ, targ) == 0)))         {
+        if (((ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].func == gfi) && (strcmp(ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].targ, targ) == 0)))         {
             return i;
         }
         seq++;
     }
-    if (ct_frontend_sym_sym_fn_ensure_inst_capacity(_self->e->sym, (_self->e->sym->nginsts + 1)) != 0)     {
+    if (ct_frontend_sym_sym_fn_ensure_inst_capacity(_self->e->sym, (ct_frontend_sym_sym_fns_of(_self->e->sym)->nginsts + 1)) != 0)     {
         return (-1);
     }
-    if (ct_frontend_sym_sym_fn_ensure_capacity(_self->e->sym, (_self->e->sym->nfunc + 1)) != 0)     {
+    if (ct_frontend_sym_sym_fn_ensure_capacity(_self->e->sym, (ct_frontend_sym_sym_fns_of(_self->e->sym)->nfunc + 1)) != 0)     {
         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, ct_tool_sh_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
     }
     tmpl = ct_frontend_sym_sym_fn_at(_self->e->sym, gfi);
@@ -402,8 +411,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
         }
         fi = ct_frontend_sym_sym_fn_find(_self->e->sym, cname);
         taken = (fi >= 0);
-        for (i = 0; (taken && (i < _self->e->sym->nginsts)); i++)         {
-            if (((_self->e->sym->ginsts[i].row == fi) && (_self->e->sym->ginsts[i].owner != _self->e->cur_unit)))             {
+        for (i = 0; (taken && (i < ct_frontend_sym_sym_fns_of(_self->e->sym)->nginsts)); i++)         {
+            if (((ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].row == fi) && (ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].owner != _self->e->cur_unit)))             {
                 taken = 0;
             }
         }
@@ -411,8 +420,8 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
     if (taken)     {
         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "cannot name a generic instance uniquely");
     }
-    ni = _self->e->sym->nfunc;
-    _self->e->sym->nfunc++;
+    ni = ct_frontend_sym_sym_fns_of(_self->e->sym)->nfunc;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->nfunc++;
     if (ct_frontend_sym_sym_fn_copy_row(_self->e->sym, ni, gfi) != 0)     {
         return (-1);
     }
@@ -444,18 +453,18 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
         }
     }
     inst->nparams = tmpl->nparams;
-    i = _self->e->sym->nginsts;
-    _self->e->sym->ginsts[i].func = gfi;
-    _self->e->sym->ginsts[i].row = ni;
-    _self->e->sym->ginsts[i].owner = _self->e->cur_unit;
-    _self->e->sym->ginsts[i].targ = ct_runtime_text_ct_intern(targ);
-    if ((!_self->e->sym->ginsts[i].targ))     {
+    i = ct_frontend_sym_sym_fns_of(_self->e->sym)->nginsts;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].func = gfi;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].row = ni;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].owner = _self->e->cur_unit;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].targ = ct_runtime_text_ct_intern(targ);
+    if ((!ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].targ))     {
         return _self->e->sup->__frontend_parse_supportops_vptr->fail(_self->e->sup, "out of memory");
     }
-    _self->e->sym->ginsts[i].cname = inst->cname;
-    _self->e->sym->ginsts[i].line = srcpos.line;
-    _self->e->sym->ginsts[i].col = srcpos.col;
-    _self->e->sym->nginsts++;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].cname = inst->cname;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].line = srcpos.line;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->ginsts[i].col = srcpos.col;
+    ct_frontend_sym_sym_fns_of(_self->e->sym)->nginsts++;
     return i;
 }
 
@@ -665,7 +674,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprInstantiate_frontend
     }
     if (_self->e->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->e->sup, ctype, (&tr), (&ip)))     {
         ti = ct_frontend_sym_sym_adt_find_trait(_self->e->sym, tr);
-        if ((((ti >= 0) && _self->e->sym->traits[ti].path[0]) && (strcmp(_self->e->sym->traits[ti].path, tps[container_tmpl].path) != 0)))         {
+        if ((((ti >= 0) && ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].path[0]) && (strcmp(ct_frontend_sym_sym_adt_of(_self->e->sym)->traits[ti].path, tps[container_tmpl].path) != 0)))         {
             return 1;
         }
         return 0;

@@ -66,6 +66,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -456,7 +465,7 @@ int ct_frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, co
     }
     vptr = 0;
     if (ok)     {
-        self->sym->errmsg = "";
+        ct_frontend_sym_sym_scope_of(self->sym)->errmsg = "";
         vtype = ct_frontend_sym_sym_scope_var_type_text(self->sym, vname);
         if ((!vtype))         {
             ok = 0;
@@ -774,7 +783,7 @@ int ct_frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self
         fn_hits = 0;
         fn_bad = 0;
         fn_cn = "";
-        for (fi = 0; fi < self->sym->nfunc; fi++)         {
+        for (fi = 0; fi < ct_frontend_sym_sym_fns_of(self->sym)->nfunc; fi++)         {
             if (strcmp(ct_frontend_sym_sym_fn_at(self->sym, fi)->name, id) != 0)             {
                 continue;
             }

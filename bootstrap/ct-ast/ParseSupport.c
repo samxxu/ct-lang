@@ -86,6 +86,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -578,7 +587,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_var_scope_index(void *self, int vi) {
     struct frontend_parse_ParseSupport *_self = self;
     int i;
-    for (i = (_self->sym->nscope - 1); i >= 0; i--)     {
+    for (i = (ct_frontend_sym_sym_scope_of(_self->sym)->nscope - 1); i >= 0; i--)     {
         if (ct_frontend_sym_sym_scope_at(_self->sym, i) <= vi)         {
             return i;
         }
@@ -939,13 +948,13 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 /* selfhost/ct-ast/frontend/parse/ParseSupport.h.ct:869 */
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_push_scope(void *self) {
     struct frontend_parse_ParseSupport *_self = self;
-    if (_self->mem->__semantics_memoryops_vptr->own_reserve(_self->mem, (_self->sym->nscope + 1)) != 0)     {
+    if (_self->mem->__semantics_memoryops_vptr->own_reserve(_self->mem, (ct_frontend_sym_sym_scope_of(_self->sym)->nscope + 1)) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "too many nested scopes");
     }
     if (ct_frontend_sym_sym_scope_push(_self->sym) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    ct_semantics_mem_set_own_base(_self->mem, (_self->sym->nscope - 1), ct_semantics_mem_nowner(_self->mem));
+    ct_semantics_mem_set_own_base(_self->mem, (ct_frontend_sym_sym_scope_of(_self->sym)->nscope - 1), ct_semantics_mem_nowner(_self->mem));
     return 0;
 }
 
@@ -955,7 +964,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if (ct_frontend_sym_sym_scope_pop(_self->sym) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    ct_semantics_mem_set_nowner(_self->mem, ct_semantics_mem_own_base(_self->mem, _self->sym->nscope));
+    ct_semantics_mem_set_nowner(_self->mem, ct_semantics_mem_own_base(_self->mem, ct_frontend_sym_sym_scope_of(_self->sym)->nscope));
     return 0;
 }
 
@@ -972,7 +981,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_var_type(void *self, const char * name, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = self;
     const char * why;
-    _self->sym->errmsg = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->errmsg = "";
     if (ct_frontend_sym_sym_scope_var_type(_self->sym, name, out, (int)(cap)) != 0)     {
         why = ct_frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0])         {
@@ -999,8 +1008,8 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     }
     i = (-1);
     cname = (const char *)(0);
-    if ((_self->sym->ns && _self->sym->ns[0]))     {
-        cname = ct_runtime_text_ct_intern_join(_self->sym->ns, name);
+    if ((ct_frontend_sym_sym_scope_of(_self->sym)->ns && ct_frontend_sym_sym_scope_of(_self->sym)->ns[0]))     {
+        cname = ct_runtime_text_ct_intern_join(ct_frontend_sym_sym_scope_of(_self->sym)->ns, name);
         if ((!cname))         {
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
         }
@@ -1015,11 +1024,11 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     }
     fresh = 0;
     if (i < 0)     {
-        if (ct_frontend_sym_sym_fn_ensure_capacity(_self->sym, (_self->sym->nfunc + 1)) != 0)         {
+        if (ct_frontend_sym_sym_fn_ensure_capacity(_self->sym, (ct_frontend_sym_sym_fns_of(_self->sym)->nfunc + 1)) != 0)         {
             return _self->__frontend_parse_supportops_vptr->fail(_self, ct_tool_sh_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
         }
-        i = _self->sym->nfunc;
-        _self->sym->nfunc++;
+        i = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
+        ct_frontend_sym_sym_fns_of(_self->sym)->nfunc++;
         fresh = 1;
     }
     fn = ct_frontend_sym_sym_fn_at(_self->sym, i);
@@ -1049,7 +1058,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
         fn->is_pub = 1;
     }
     fn->is_extern = is_extern;
-    if ((!((pub_now && _self->sym->ns) && _self->sym->ns[0])))     {
+    if ((!((pub_now && ct_frontend_sym_sym_scope_of(_self->sym)->ns) && ct_frontend_sym_sym_scope_of(_self->sym)->ns[0])))     {
         cname = ct_runtime_text_ct_intern(name);
         if ((!cname))         {
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
@@ -1197,7 +1206,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if ((!strncmp(name, "__ct_", 5)))     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
-    _self->sym->errmsg = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->errmsg = "";
     i = ct_frontend_sym_sym_adt_add_struct(_self->sym, name);
     if (i < 0)     {
         why = ct_frontend_sym_sym_scope_last_error(_self->sym);
@@ -1227,7 +1236,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
     struct frontend_parse_ParseSupport *_self = self;
     const char * why;
-    _self->sym->errmsg = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->errmsg = "";
     if (ct_frontend_sym_sym_adt_method_trait(_self->sym, stype, method, tout, (int)(tcap)) != 0)     {
         why = ct_frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0])         {
@@ -1248,7 +1257,7 @@ static __attribute__((unused)) const char * ct_frontend_parse_ParseSupport_front
 static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     struct frontend_parse_ParseSupport *_self = self;
     const char * why;
-    _self->sym->errmsg = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->errmsg = "";
     if (ct_frontend_sym_sym_adt_method_trait_amb(_self->sym, stype, method, first, other, (int)(ocap)) != 0)     {
         why = ct_frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0])         {
@@ -1882,10 +1891,10 @@ static __attribute__((unused)) __attribute__((unused)) int ct_opaque_value_type(
         if ((!ct_frontend_sym_ct_struct_mixed_vis(self->sym, si)))         {
             return 0;
         }
-        if (tps[tmpl].owner != self->sym->cur_unit)         {
+        if (tps[tmpl].owner != ct_frontend_sym_sym_scope_of(self->sym)->cur_unit)         {
             return 1;
         }
-        if ((!self->sym->cur_unit_is_hdr))         {
+        if ((!ct_frontend_sym_sym_scope_of(self->sym)->cur_unit_is_hdr))         {
             return 0;
         }
         (*name) = ins[jj].name;
@@ -1902,11 +1911,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_opaque_value_type(
     if (((!sd) || (!sd->is_pub)))     {
         return 0;
     }
-    if (sd->owner != self->sym->cur_unit)     {
+    if (sd->owner != ct_frontend_sym_sym_scope_of(self->sym)->cur_unit)     {
         (*name) = sd->name;
         return 1;
     }
-    if ((!self->sym->cur_unit_is_hdr))     {
+    if ((!ct_frontend_sym_sym_scope_of(self->sym)->cur_unit_is_hdr))     {
         return 0;
     }
     (*name) = sd->name;

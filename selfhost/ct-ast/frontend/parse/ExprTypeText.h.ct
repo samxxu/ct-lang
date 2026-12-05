@@ -593,13 +593,13 @@ static int trait_slot_dup(int ti, int mi)
     const char *name;
     int j;
 
-    if (!sym || ti < 0 || ti >= sym->ntraits) return 0;
-    if (mi < 0 || mi >= sym->traits[ti].nm) return 0;
-    name = sym->traits[ti].m[mi].name;
+    if (!sym || ti < 0 || ti >= frontend::sym::sym_adt_of(sym)->ntraits) return 0;
+    if (mi < 0 || mi >= frontend::sym::sym_adt_of(sym)->traits[ti].nm) return 0;
+    name = frontend::sym::sym_adt_of(sym)->traits[ti].m[mi].name;
     if (!name) return 0;
-    for (j = 0; j < sym->traits[ti].nm; j++) {
+    for (j = 0; j < frontend::sym::sym_adt_of(sym)->traits[ti].nm; j++) {
         if (j == mi) continue;
-        if (sym->traits[ti].m[j].name && strcmp(sym->traits[ti].m[j].name, name) == 0)
+        if (frontend::sym::sym_adt_of(sym)->traits[ti].m[j].name && strcmp(frontend::sym::sym_adt_of(sym)->traits[ti].m[j].name, name) == 0)
             return 1;
     }
     return 0;
@@ -615,7 +615,7 @@ const char *ct_trait_slot_suffix(int ti, int mi)
     const char *out;
 
     if (!trait_slot_dup(ti, mi)) return "";
-    m = &sym->traits[ti].m[mi];
+    m = &frontend::sym::sym_adt_of(sym)->traits[ti].m[mi];
     if (tool::sh::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
     for (k = 0; k < m->nparams; k++) {
         const char *ek = ct_overload_key_text(m->type_at(k));
@@ -636,12 +636,12 @@ const char *ct_trait_slot_text(int ti, int mi)
     struct Symbols *sym = frontend::sym::symbols_get();
     const char *suf;
 
-    if (!sym || ti < 0 || ti >= sym->ntraits) return "";
-    if (mi < 0 || mi >= sym->traits[ti].nm) return "";
+    if (!sym || ti < 0 || ti >= frontend::sym::sym_adt_of(sym)->ntraits) return "";
+    if (mi < 0 || mi >= frontend::sym::sym_adt_of(sym)->traits[ti].nm) return "";
     suf = ct_trait_slot_suffix(ti, mi);
     if (!suf) return (const char *)0;
-    if (!suf[0]) return sym->traits[ti].m[mi].name;
-    return runtime::text::ct_internf("%s%s", sym->traits[ti].m[mi].name, suf);
+    if (!suf[0]) return frontend::sym::sym_adt_of(sym)->traits[ti].m[mi].name;
+    return runtime::text::ct_internf("%s%s", frontend::sym::sym_adt_of(sym)->traits[ti].m[mi].name, suf);
 }
 
 /* The slot the impl method node `mnode` fills: name + the parameter type keys
@@ -655,7 +655,7 @@ const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
     int first = -1, pick = -1, cand, k, np = 0, pk;
     const char *txt[64];
 
-    if (!sym || !ar || ti < 0 || ti >= sym->ntraits) return "";
+    if (!sym || !ar || ti < 0 || ti >= frontend::sym::sym_adt_of(sym)->ntraits) return "";
     if (mnode < 0 || mnode >= runtime::arena::arena_nnode(ar)) return "";
     name = (*runtime::arena::arena_node(ar, mnode)).text2;
     if (!name) return "";
@@ -667,8 +667,8 @@ const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
         if (!txt[np]) return (const char *)0;
         np++;
     }
-    for (cand = 0; cand < sym->traits[ti].nm; cand++) {
-        struct MethodSig *m = &sym->traits[ti].m[cand];
+    for (cand = 0; cand < frontend::sym::sym_adt_of(sym)->traits[ti].nm; cand++) {
+        struct MethodSig *m = &frontend::sym::sym_adt_of(sym)->traits[ti].m[cand];
         int ok;
         if (!m->name || strcmp(m->name, name) != 0) continue;
         if (first < 0) first = cand;

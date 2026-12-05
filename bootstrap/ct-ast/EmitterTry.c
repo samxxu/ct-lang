@@ -63,6 +63,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -300,7 +309,7 @@ static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_resul
     if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi)))     {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
     return ct_runtime_text_ct_intern(buf);
@@ -319,7 +328,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(vo
     if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return 0;
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi)))     {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi)))     {
         return 0;
     }
     if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap)     {

@@ -850,7 +850,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                         /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
                            7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
                            arms; the keyword is the only per-kind effect. */
-                        match (self->e->sym->types[qti].kind) {
+                        match (frontend::sym::sym_types_of(self->e->sym)->types[qti].kind) {
                             1 => {
                                 if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
                             }
@@ -867,7 +867,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                             _ => { }
                         }
                         if (self->e->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-                        self->e->sup->add_type(rname, self->e->sym->types[qti].kind);
+                        self->e->sup->add_type(rname, frontend::sym::sym_types_of(self->e->sym)->types[qti].kind);
                         continue;
                     }
                 }
@@ -946,9 +946,9 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 /* A visible type alias expands before any name resolution: the
                    alias is a compile-time synonym, so the type spelling (and
                    therefore the host key) is the underlying one. */
-                if (self->e->sym->find_type_alias(frontend::lex::lex_tok_cstr(self->e->lex)) >= 0) {
+                if (frontend::sym::sym_alias_find(self->e->sym, frontend::lex::lex_tok_cstr(self->e->lex)) >= 0) {
                     const char *etext;
-                    if (self->e->sym->expand_type_alias_text(frontend::lex::lex_tok_cstr(self->e->lex), &etext) != 0)
+                    if (frontend::sym::sym_alias_expand_text(self->e->sym, frontend::lex::lex_tok_cstr(self->e->lex), &etext) != 0)
                         return self->e->sup->fail(frontend::sym::sym_scope_last_error(self->e->sym));
                     if (self->e->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
                     self->e->sup->lex_next();
@@ -976,7 +976,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                     {
                         char apath[1024];
                         int aline = 0;
-                        if (self->e->sym->find_global_type_alias(frontend::lex::lex_tok_cstr(self->e->lex), apath,
+                        if (frontend::sym::sym_alias_find_global(self->e->sym, frontend::lex::lex_tok_cstr(self->e->lex), apath,
                                                               sizeof apath, &aline) == 0) {
                             return self->e->sup->fail(runtime::text::ct_internf(
                                      "type alias '%s' is declared in %s:%d but this unit does not import it",
@@ -1024,7 +1024,7 @@ impl ExprTypeParse for ct_ExprTypeParse {
                    6 union, 7 ADT. S8B-REM-1 R8 / D4: same subject, five arms.
                    The 1/5/6/7 arms fall through to the shared tail below; the
                    trait arm writes its iface and continues. */
-                match (self->e->sym->types[ti].kind) {
+                match (frontend::sym::sym_types_of(self->e->sym)->types[ti].kind) {
                     1 => {
                         if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
                         self->e->slices.type_parse->last_bare_tag = runtime::text::ct_internf("struct %s", rname);
@@ -1050,9 +1050,9 @@ impl ExprTypeParse for ct_ExprTypeParse {
                     3 => {
                         int sti = frontend::sym::sym_adt_find_trait(self->e->sym, rname);
                         self->e->slices.type_parse->saw_trait = 1;
-                        if (sti >= 0 && self->e->sym->traits[sti].is_static)
+                        if (sti >= 0 && frontend::sym::sym_adt_of(self->e->sym)->traits[sti].is_static)
                             return self->e->sup->fail("a static trait has no interface value");
-                        if (sti >= 0 && self->e->sym->traits[sti].ntparams > 0) {
+                        if (sti >= 0 && frontend::sym::sym_adt_of(self->e->sym)->traits[sti].ntparams > 0) {
                             if (self->e->slices.optional->parse_trait_inst_type(out, cap) != 0) return -1;
                             n = (int)strlen(out);
                             continue;

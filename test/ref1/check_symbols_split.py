@@ -28,6 +28,11 @@ CAP = 15
 SYMBOLS = "Symbols"
 TABLES = ["Scope", "ParseCtx", "TypeTable", "BareTable", "AliasTable",
           "ImportAliasTable", "AdtTable", "FnRegistry", "CNameTable"]
+# The composition links `Symbols` keeps after the split: link field -> record.
+LINKS = {"scope": "Scope", "ctx": "ParseCtx", "types": "TypeTable",
+         "bares": "BareTable", "aliases": "AliasTable",
+         "imports": "ImportAliasTable", "adt": "AdtTable",
+         "fns": "FnRegistry", "cnames": "CNameTable"}
 
 ORIGINAL_FIELDS = [
     "ftab", "nfunc", "atomic_used", "nfunc_base", "ginsts", "nginsts",
@@ -101,8 +106,24 @@ def main():
         if len(sym_fields) > CAP:
             fails.append("%s has %d fields (cap %d)"
                          % (SYMBOLS, len(sym_fields), CAP))
+        # The split is a composition, not a rename: every link must point at
+        # its record, or `Symbols` is still carrying the fields itself.
+        for link, tname in LINKS.items():
+            if link not in sym_fields:
+                fails.append("%s has no `%s` link to %s"
+                             % (SYMBOLS, link, tname))
+                continue
+            pat = re.compile(r"\bstruct\s+%s\s+%s\b"
+                             % (re.escape(tname), re.escape(link)))
+            if not pat.search(sym_unit.code):
+                fails.append("%s.%s is not a `struct %s`"
+                             % (SYMBOLS, link, tname))
+        extra_links = [n for n in sym_fields if n not in LINKS]
+        if extra_links:
+            fails.append("%s keeps non-link fields: %s"
+                         % (SYMBOLS, " ".join(extra_links)))
 
-    have = list(sym_fields or [])
+    have = []
     for name in TABLES:
         unit, fields = find_struct(units, name)
         if unit is None:

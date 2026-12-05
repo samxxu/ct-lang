@@ -307,6 +307,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -805,7 +814,7 @@ static __attribute__((unused)) const char * ct_tb_trait_canon(struct backend_tir
     if (ti < 0)     {
         return name;
     }
-    return tb->ctx.sym->traits[ti].name;
+    return ct_frontend_sym_sym_adt_of(tb->ctx.sym)->traits[ti].name;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:600 */
 static __attribute__((unused)) const char * ct_tb_trait_ret(struct backend_tir_TBuilder * tb, const char * trait, const char * method, int * slot) {
@@ -823,7 +832,7 @@ static __attribute__((unused)) const char * ct_tb_trait_ret(struct backend_tir_T
     if (ti < 0)     {
         return (const char *)(0);
     }
-    for (mi = 0; mi < sym->traits[ti].nm; mi++)     {
+    for (mi = 0; mi < ct_frontend_sym_sym_adt_of(sym)->traits[ti].nm; mi++)     {
         const char * sl = ct_frontend_parse_ct_trait_slot_text(ti, mi);
         if ((!sl))         {
             continue;
@@ -834,7 +843,7 @@ static __attribute__((unused)) const char * ct_tb_trait_ret(struct backend_tir_T
         if (slot)         {
             (*slot) = mi;
         }
-        return sym->traits[ti].m[mi].ret;
+        return ct_frontend_sym_sym_adt_of(sym)->traits[ti].m[mi].ret;
     }
     return (const char *)(0);
 }
@@ -1078,10 +1087,10 @@ static __attribute__((unused)) int ct_tb_type_of(struct backend_tir_TBuilder * t
                 int ci;
                 const char * params;
                 ci = (int)((*ct_runtime_arena_arena_node(ar, n)).num);
-                if (((ci < 0) || (ci >= sym->nclosure)))                 {
+                if (((ci < 0) || (ci >= ct_frontend_sym_sym_scope_of(sym)->nclosure)))                 {
                     break;
                 }
-                c = (&sym->closures[ci]);
+                c = (&ct_frontend_sym_sym_scope_of(sym)->closures[ci]);
                 params = "";
                 {
                     int pi;
@@ -1906,8 +1915,8 @@ static __attribute__((unused)) int ct_tb_expr(struct backend_tir_TBuilder * tb, 
                 char buf[2048];
                 int bn = 0;
                 int q;
-                if (((ci >= 0) && (ci < csym->nclosure)))                 {
-                    cl = (&csym->closures[ci]);
+                if (((ci >= 0) && (ci < ct_frontend_sym_sym_scope_of(csym)->nclosure)))                 {
+                    cl = (&ct_frontend_sym_sym_scope_of(csym)->closures[ci]);
                     if (cl->ncap == 0)                     {
                         buf[bn++] = '0';
                     }
@@ -2920,7 +2929,7 @@ static __attribute__((unused)) int ct_tb_trait(struct backend_tir_TBuilder * tb,
     int mi;
     sym = tb->ctx.sym;
     m = tb->m;
-    tr = (&sym->traits[ti]);
+    tr = (&ct_frontend_sym_sym_adt_of(sym)->traits[ti]);
     decl = ct_backend_tir_tmod_new_decl(m, TD_TRAIT, tr->name, tb->file, ct_runtime_text_pos_new(tr->line, 0), tb->unit);
     if (decl < 0)     {
         return (-1);
@@ -2945,7 +2954,7 @@ static __attribute__((unused)) int ct_tb_ensure_trait(struct backend_tir_TBuilde
     if (ti < 0)     {
         return 0;
     }
-    decl = ct_tb_find_decl(tb->m, TD_TRAIT, tb->ctx.sym->traits[ti].name);
+    decl = ct_tb_find_decl(tb->m, TD_TRAIT, ct_frontend_sym_sym_adt_of(tb->ctx.sym)->traits[ti].name);
     if (decl > 0)     {
         return decl;
     }
@@ -3017,7 +3026,7 @@ static __attribute__((unused)) int ct_tb_impl(struct backend_tir_TBuilder * tb, 
     si = (*ct_runtime_arena_arena_node(ar, n)).aux;
     trait = (*ct_runtime_arena_arena_node(ar, n)).text2;
     recv = (*ct_runtime_arena_arena_node(ar, n)).text;
-    if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < sym->nstructs)))     {
+    if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < ct_frontend_sym_sym_adt_of(sym)->nstructs)))     {
         recv = ct_runtime_text_ct_internf("struct %s", ct_frontend_sym_sym_adt_struct_at(sym, si)->name);
     }
     if ((!recv))     {
@@ -3063,7 +3072,7 @@ static __attribute__((unused)) int ct_tb_impl(struct backend_tir_TBuilder * tb, 
         if (impl_tmpl)         {
             m->decls[(mdecl - 1)].is_template = 1;
         }
-        if (((si >= 0) && (si < sym->nstructs)))         {
+        if (((si >= 0) && (si < ct_frontend_sym_sym_adt_of(sym)->nstructs)))         {
             const char * msuf = ((trait && trait[0]) ? "" : ct_tb_overload_suffix(tb, n, c));
             const char * mname2 = ((*ct_runtime_arena_arena_node(ar, c)).text2 ? (*ct_runtime_arena_arena_node(ar, c)).text2 : "");
             if ((trait && trait[0]))             {
@@ -3192,10 +3201,10 @@ static __attribute__((unused)) int ct_tb_instances(struct backend_tir_TBuilder *
     int args[16];
     sym = tb->ctx.sym;
     m = tb->m;
-    for (i = 0; i < sym->nginsts; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_fns_of(sym)->nginsts; i++)     {
         struct frontend_sym_GenericInst * g;
-        g = (&sym->ginsts[i]);
-        if (((g->func < 0) || (g->func >= sym->nfunc)))         {
+        g = (&ct_frontend_sym_sym_fns_of(sym)->ginsts[i]);
+        if (((g->func < 0) || (g->func >= ct_frontend_sym_sym_fns_of(sym)->nfunc)))         {
             continue;
         }
         tmpl = ct_tb_find_decl(m, TD_FUNC, ct_frontend_sym_sym_fn_at(sym, g->func)->name);
@@ -3295,7 +3304,7 @@ static __attribute__((unused)) int ct_tb_record_structs(struct backend_tir_TBuil
     int j;
     int srow;
     sym = tb->ctx.sym;
-    for (i = 0; i < sym->nstructs; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_adt_of(sym)->nstructs; i++)     {
         sd = ct_frontend_sym_sym_adt_struct_at(sym, i);
         if (((!sd->name) || (!sd->name[0])))         {
             continue;

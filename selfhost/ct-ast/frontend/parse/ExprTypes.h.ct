@@ -123,7 +123,7 @@ pub struct ExprTypes {
 
 pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env, int set_ret)
 {
-    struct Closure *c = &self->sym->closures[ci];
+    struct Closure *c = &frontend::sym::sym_scope_of(self->sym)->closures[ci];
     const char *ret;
     const char *plist;
     const char *item;
@@ -693,13 +693,13 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                                          semantics::mem_path(self->e->sup->mem));
                 return (const char *)0;
             }
-            if (!self->e->sym->ret_type[0]) {
+            if (!frontend::sym::sym_ctx_of(self->e->sym)->ret_type[0]) {
                 tool::diag::ct_sem_error(runtime::text::pos_new(line, col), "'?' is not allowed here",
                                          semantics::mem_path(self->e->sup->mem));
                 return (const char *)0;
             }
-            if (strcmp(self->e->sym->ret_type, "void") != 0) {
-                rtag = self->e->slices.types->result_tag_text(self->e->sym->ret_type);
+            if (strcmp(frontend::sym::sym_ctx_of(self->e->sym)->ret_type, "void") != 0) {
+                rtag = self->e->slices.types->result_tag_text(frontend::sym::sym_ctx_of(self->e->sym)->ret_type);
                 if (!rtag) {
                     tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                         "postfix '?' needs a function returning Result",
@@ -1145,7 +1145,7 @@ impl ExprTry for ct_ExprTypes {
            user `enum Result<T, E>` shadowing it has a tag+union layout, so it
            is not a `?` operand and the emitter reports its own diagnostic. */
         if (ins[inst].tmpl_row < 0
-            || ins[inst].tmpl_row >= self->e->sym->builtin_tmpl_hi)
+            || ins[inst].tmpl_row >= frontend::sym::sym_adt_of(self->e->sym)->builtin_tmpl_hi)
             return (const char *)0;
         return buf;
     }
@@ -1171,7 +1171,7 @@ impl ExprTry for ct_ExprTypes {
         if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2)
             return (const char *)0;
         if (ins[inst].tmpl_row < 0
-            || ins[inst].tmpl_row >= self->e->sym->builtin_tmpl_hi)
+            || ins[inst].tmpl_row >= frontend::sym::sym_adt_of(self->e->sym)->builtin_tmpl_hi)
             return (const char *)0;
         if (err) *err = ins[inst].carg[1];
         return ins[inst].ctype[0];

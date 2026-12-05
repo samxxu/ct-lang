@@ -74,6 +74,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -378,11 +387,11 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             savepath = _self->m->path;
             _self->m->path = cand;
             ct_semantics_mem_set_path(_self->mem, cand);
-            _self->sym->path = cand;
+            ct_frontend_sym_sym_scope_of(_self->sym)->path = cand;
             if (_self->m->__build_moduleops_vptr->read_file(_self->m, cand) != 0)             {
                 _self->m->path = savepath;
                 ct_semantics_mem_set_path(_self->mem, savepath);
-                _self->sym->path = savepath;
+                ct_frontend_sym_sym_scope_of(_self->sym)->path = savepath;
                 return (-1);
             }
             {
@@ -512,13 +521,13 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             ct_frontend_lex_lex_set_tokstart(_self->lex, 0);
             _self->p->state.unit_is_hdr = 1;
             _self->p->unit_is_map = 0;
-            _self->sym->cur_unit_is_hdr = 1;
+            ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = 1;
             ct_semantics_mem_set_in_builtin_layer(_self->mem, 1);
             prog = ct_frontend_parse_ct_parse_program();
             ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
             _self->m->path = savepath;
             ct_semantics_mem_set_path(_self->mem, savepath);
-            _self->sym->path = savepath;
+            ct_frontend_sym_sym_scope_of(_self->sym)->path = savepath;
             if (prog < 0)             {
                 fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
                 ct_frontend_parse_ct_parse_report();
@@ -1034,7 +1043,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     ct_frontend_parse_ct_parse_set_json(_self->m->opts.diag_json, 0, _self->m->opts.diag_codes);
     ct_tool_diag_ct_diag_set_codes(_self->m->opts.diag_codes);
     ct_semantics_mem_set_path(_self->mem, _self->m->path);
-    _self->sym->path = ct_semantics_mem_path(_self->mem);
+    ct_frontend_sym_sym_scope_of(_self->sym)->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->m->path);
     ct_frontend_lex_lex_set_pos(_self->lex, 0);
     ct_frontend_lex_lex_set_bol(_self->lex, 1);
@@ -1046,33 +1055,33 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     ct_tool_diag_ct_diag_set_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
     ct_runtime_arena_arena_reset(_self->arena);
     ct_frontend_sym_sym_scope_cname_reset(_self->sym);
-    _self->sym->cur_unit = 0;
-    _self->sym->cur_unit_is_hdr = 0;
-    _self->sym->ns_src = "";
-    _self->sym->nfunc = 0;
-    _self->sym->nvar = 0;
-    _self->sym->nscope = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
+    ct_frontend_sym_sym_fns_of(_self->sym)->nfunc = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->nvar = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->nscope = 0;
     ct_semantics_mem_set_nowner(_self->mem, 0);
     ct_semantics_mem_set_leak_active(_self->mem, 0);
     ct_semantics_mem_set_leak_frame(_self->mem, (-1));
     ct_semantics_mem_set_leak_impl(_self->mem, 0);
     ct_semantics_mem_set_ret_owned(_self->mem, 0);
-    _self->sym->ntype = 0;
+    ct_frontend_sym_sym_types_of(_self->sym)->ntype = 0;
     ct_frontend_sym_sym_type_index_drop(_self->sym);
     ct_frontend_sym_sym_adt_index_drop(_self->sym);
-    _self->sym->ntraits = 0;
-    _self->sym->nstructs = 0;
-    _self->sym->nstruct_inst = 0;
-    _self->sym->ntb = 0;
-    _self->sym->nalias = 0;
-    _self->sym->ntalias = 0;
-    _self->sym->ntachain = 0;
-    _self->sym->alias_decl = 0;
-    _self->sym->self_mode = 0;
+    ct_frontend_sym_sym_adt_of(_self->sym)->ntraits = 0;
+    ct_frontend_sym_sym_adt_of(_self->sym)->nstructs = 0;
+    ct_frontend_sym_sym_adt_of(_self->sym)->nstruct_inst = 0;
+    ct_frontend_sym_sym_bares_of(_self->sym)->ntb = 0;
+    ct_frontend_sym_sym_imports_of(_self->sym)->nalias = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->ntalias = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->ntachain = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->alias_decl = 0;
+    ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
     _self->p->nparams = 0;
     _self->p->tables.ncalls = 0;
     _self->p->cur_func = "";
-    _self->sym->builtin_tmpl_hi = 65536;
+    ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi = 65536;
     stdprog = _self->__tool_driver_driverops_vptr->load_builtin(_self, in);
     if (stdprog == (-2))     {
         ct_frontend_parse_ct_parse_report();
@@ -1081,9 +1090,9 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     {
         int btn;
         ct_frontend_sym_ct_tmpls((&btn));
-        _self->sym->builtin_tmpl_hi = btn;
+        ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi = btn;
     }
-    _self->sym->nfunc_base = _self->sym->nfunc;
+    ct_frontend_sym_sym_fns_of(_self->sym)->nfunc_base = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
     io_from = _self->m->__build_moduleops_vptr->io_call_count(_self->m);
     if (stdprog >= 0)     {
         FILE * vs = fopen("vendor/std", "r");
@@ -1094,14 +1103,14 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
             }
         }
     }
-    _self->sym->ns = "";
-    _self->sym->ns_src = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
     _self->p->tables.ns_decl = "";
     {
         size_t pl = strlen(in);
         _self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
         _self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
-        _self->sym->cur_unit_is_hdr = _self->p->state.unit_is_hdr;
+        ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = _self->p->state.unit_is_hdr;
         _self->p->state.c_strict = (((!_self->p->unit_is_map) && _self->m->__build_moduleops_vptr->c_boundary_for(_self->m, in)) ? 1 : 0);
         {
             const char * b = in;
@@ -1142,7 +1151,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     }
     {
         ct_backend_emit_ct_emit_set_user_node_start(ct_runtime_arena_arena_nnode(_self->arena));
-        fn_start = _self->sym->nfunc;
+        fn_start = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
         prog = ct_frontend_parse_ct_parse_program();
         if (((prog >= 0) && _self->m->opts.freestanding))         {
             const char * iofn = _self->m->__build_moduleops_vptr->io_first_name(_self->m, io_from);
@@ -1195,7 +1204,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         return 1;
     }
     {
-        if (ct_frontend_parse_mem2_finish_unit(_self->arena, _self->sym, fn_start, _self->sym->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
+        if (ct_frontend_parse_mem2_finish_unit(_self->arena, _self->sym, fn_start, ct_frontend_sym_sym_fns_of(_self->sym)->nfunc, 1, _self->m->opts.types_level, in) != 0)         {
             if (ct_tool_diag_ct_diag_nsem())             {
                 fprintf(stderr, "ctc: %d error(s) generated\n", ct_tool_diag_ct_diag_nsem());
             }

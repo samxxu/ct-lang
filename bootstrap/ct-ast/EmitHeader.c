@@ -105,6 +105,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -310,7 +319,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self
     struct backend_emit_Emitter *_self = self;
     int k;
     (void)(_self);
-    if (((((_self->cur_unit < 0) && _self->self_trim) && (i >= 0)) && (i < _self->sym->nfunc_base)))     {
+    if (((((_self->cur_unit < 0) && _self->self_trim) && (i >= 0)) && (i < ct_frontend_sym_sym_fns_of(_self->sym)->nfunc_base)))     {
         fputs("/*@ct-lib*/\n", _self->out);
     }
     if (ct_frontend_sym_sym_fn_at(_self->sym, i)->ntparams > 0)     {
@@ -364,7 +373,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
         kind = ct_backend_lir_lmod_plan_row_kind(r);
         si = ct_backend_lir_lmod_plan_row_node(r);
         if (kind == LPS_VTBLFWD)         {
-            if (((si < 0) || (si >= _self->sym->nstructs)))             {
+            if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))             {
                 continue;
             }
             tname = ct_backend_lir_lmod_plan_row_text(r);
@@ -377,7 +386,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
         }
         else         {
             if (kind == LPS_DROPPROTO)             {
-                if (((si < 0) || (si >= _self->sym->nstructs)))                 {
+                if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))                 {
                     continue;
                 }
                 if (((_self->cur_unit < 0) && _self->self_trim))                 {
@@ -397,7 +406,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
             }
             else             {
                 if (kind == LPS_HANDBAK)                 {
-                    if (((si < 0) || (si >= _self->sym->nstructs)))                     {
+                    if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))                     {
                         continue;
                     }
                     fprintf(_self->out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
@@ -405,7 +414,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
             }
         }
     }
-    if (_self->sym->nstructs)     {
+    if (ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)     {
         fputs("\n", _self->out);
     }
     return 0;
@@ -427,7 +436,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void 
             continue;
         }
         si = ct_backend_lir_lmod_plan_row_node(r);
-        if (((si < 0) || (si >= _self->sym->nstructs)))         {
+        if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))         {
             continue;
         }
         if (ct_backend_lir_lmod_plan_row_aux(r))         {
@@ -1155,11 +1164,11 @@ int ct_backend_emit_adoption_default_only(struct backend_emit_Emitter * e, int s
     if (ct_backend_emit_impl_exists_anywhere(e->arena, si, tname))     {
         return 0;
     }
-    if (e->sym->traits[ti].nm == 0)     {
+    if (ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].nm == 0)     {
         return 0;
     }
-    for (mi = 0; mi < e->sym->traits[ti].nm; mi++)     {
-        if (e->sym->traits[ti].m[mi].body < 0)         {
+    for (mi = 0; mi < ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].nm; mi++)     {
+        if (ct_frontend_sym_sym_adt_of(e->sym)->traits[ti].m[mi].body < 0)         {
             return 0;
         }
     }

@@ -304,8 +304,8 @@ static int opaque_value_type(struct ParseSupport *self, const char *type,
         si = frontend::sym::sym_adt_find_struct(self->sym, ins[jj].name);
         if (si < 0) return 0;
         if (!frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
-        if (tps[tmpl].owner != self->sym->cur_unit) return 1;
-        if (!self->sym->cur_unit_is_hdr) return 0;
+        if (tps[tmpl].owner != frontend::sym::sym_scope_of(self->sym)->cur_unit) return 1;
+        if (!frontend::sym::sym_scope_of(self->sym)->cur_unit_is_hdr) return 0;
         *name = ins[jj].name;
         return 1;
     }
@@ -314,11 +314,11 @@ static int opaque_value_type(struct ParseSupport *self, const char *type,
     if (!frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
     sd = frontend::sym::sym_adt_struct_at(self->sym, si);
     if (!sd || !sd->is_pub) return 0;
-    if (sd->owner != self->sym->cur_unit) {
+    if (sd->owner != frontend::sym::sym_scope_of(self->sym)->cur_unit) {
         *name = sd->name;
         return 1;
     }
-    if (!self->sym->cur_unit_is_hdr) return 0;
+    if (!frontend::sym::sym_scope_of(self->sym)->cur_unit_is_hdr) return 0;
     *name = sd->name;
     return 1;
 }
@@ -546,7 +546,7 @@ impl SupportOps for ParseSupport {
     int var_scope_index(int vi)
     {
         int i;
-        for (i = self->sym->nscope - 1; i >= 0; i--)
+        for (i = frontend::sym::sym_scope_of(self->sym)->nscope - 1; i >= 0; i--)
             if (frontend::sym::sym_scope_at(self->sym, i) <= vi) return i;
         return -1;
     }
@@ -877,17 +877,17 @@ impl SupportOps for ParseSupport {
     {
         /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
            symbol stack unchanged and the parser's error path never writes. */
-        if (self->mem->own_reserve(self->sym->nscope + 1) != 0)
+        if (self->mem->own_reserve(frontend::sym::sym_scope_of(self->sym)->nscope + 1) != 0)
             return self->fail("too many nested scopes");
         if (frontend::sym::sym_scope_push(self->sym) != 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-        semantics::mem_set_own_base(self->mem, self->sym->nscope - 1, semantics::mem_nowner(self->mem));
+        semantics::mem_set_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope - 1, semantics::mem_nowner(self->mem));
         return 0;
     }
 
     int pop_scope(void)
     {
         if (frontend::sym::sym_scope_pop(self->sym) != 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-        semantics::mem_set_nowner(self->mem, semantics::mem_own_base(self->mem, self->sym->nscope));
+        semantics::mem_set_nowner(self->mem, semantics::mem_own_base(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope));
         return 0;
     }
 
@@ -901,7 +901,7 @@ impl SupportOps for ParseSupport {
     int var_type(const char *name, char *out, int cap)
     {
         const char *why;
-        self->sym->errmsg = "";
+        frontend::sym::sym_scope_of(self->sym)->errmsg = "";
         if (frontend::sym::sym_scope_var_type(self->sym, name, out, (int)cap) != 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
@@ -930,8 +930,8 @@ impl SupportOps for ParseSupport {
            same C name -- so a prefixed row is found from either line. */
         i = -1;
         cname = (const char *)0;
-        if (self->sym->ns && self->sym->ns[0]) {
-            cname = runtime::text::ct_intern_join(self->sym->ns, name);
+        if (frontend::sym::sym_scope_of(self->sym)->ns && frontend::sym::sym_scope_of(self->sym)->ns[0]) {
+            cname = runtime::text::ct_intern_join(frontend::sym::sym_scope_of(self->sym)->ns, name);
             if (!cname) return self->fail("out of memory");
             i = frontend::sym::sym_fn_find(self->sym, cname);
         }
@@ -940,11 +940,11 @@ impl SupportOps for ParseSupport {
         if (i >= 0 && frontend::sym::sym_fn_at(self->sym, i)->is_pub) pub_now = 1;
         fresh = 0;
         if (i < 0) {
-            if (frontend::sym::sym_fn_ensure_capacity(self->sym, self->sym->nfunc + 1) != 0)
+            if (frontend::sym::sym_fn_ensure_capacity(self->sym, frontend::sym::sym_fns_of(self->sym)->nfunc + 1) != 0)
                 return self->fail(tool::sh::ct_scratch_fmt(
                     "too many functions (limit %d, whole program)", CAP_LIMIT));
-            i = self->sym->nfunc;
-            self->sym->nfunc++;
+            i = frontend::sym::sym_fns_of(self->sym)->nfunc;
+            frontend::sym::sym_fns_of(self->sym)->nfunc++;
             fresh = 1;
         }
         /* S8b R5: the row is fetched once. Every later grow in this function
@@ -968,7 +968,7 @@ impl SupportOps for ParseSupport {
         }
         if (pub_now) fn->is_pub = 1;
         fn->is_extern = is_extern;
-        if (!(pub_now && self->sym->ns && self->sym->ns[0])) {
+        if (!(pub_now && frontend::sym::sym_scope_of(self->sym)->ns && frontend::sym::sym_scope_of(self->sym)->ns[0])) {
             /* A static helper keeps its plain name even inside a namespace.
                SH-131 prefixes the *emitted* C spelling (ct_export_name); the
                lookup key stays the source spelling so resolve_func keeps
@@ -1109,7 +1109,7 @@ impl SupportOps for ParseSupport {
         int i;
         if (!strncmp(name, "__ct_", 5))
             return self->fail("identifier '__ct_' is reserved for the compiler");
-        self->sym->errmsg = "";
+        frontend::sym::sym_scope_of(self->sym)->errmsg = "";
         i = frontend::sym::sym_adt_add_struct(self->sym, name);
         if (i < 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
@@ -1132,7 +1132,7 @@ impl SupportOps for ParseSupport {
     int method_trait(const char *stype, const char *method, char *tout, int tcap)
     {
         const char *why;
-        self->sym->errmsg = "";
+        frontend::sym::sym_scope_of(self->sym)->errmsg = "";
         if (frontend::sym::sym_adt_method_trait(self->sym, stype, method, tout, (int)tcap) != 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
@@ -1153,7 +1153,7 @@ impl SupportOps for ParseSupport {
                          char *other, int ocap)
     {
         const char *why;
-        self->sym->errmsg = "";
+        frontend::sym::sym_scope_of(self->sym)->errmsg = "";
         if (frontend::sym::sym_adt_method_trait_amb(self->sym, stype, method, first, other, (int)ocap) != 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);

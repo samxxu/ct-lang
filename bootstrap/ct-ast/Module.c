@@ -176,6 +176,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -576,7 +585,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_imports(
     _self->p->state.scan_only = 1;
     _self->path = from;
     ct_semantics_mem_set_path(_self->mem, _self->path);
-    _self->sym->path = ct_semantics_mem_path(_self->mem);
+    ct_frontend_sym_sym_scope_of(_self->sym)->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->path);
     ct_frontend_lex_lex_set_pos(_self->lex, 0);
     ct_frontend_lex_lex_set_bol(_self->lex, 1);
@@ -1063,23 +1072,23 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     ct_frontend_lex_lex_set_lstart(_self->lex, 0);
     ct_frontend_lex_lex_set_tokline(_self->lex, 1);
     ct_frontend_lex_lex_set_tok(_self->lex, 0);
-    _self->sym->nvar = 0;
-    _self->sym->nscope = 0;
-    _self->sym->ntb = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->nvar = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->nscope = 0;
+    ct_frontend_sym_sym_bares_of(_self->sym)->ntb = 0;
     ct_semantics_mem_set_nowner(_self->mem, 0);
     ct_semantics_mem_set_leak_active(_self->mem, 0);
     ct_semantics_mem_set_leak_frame(_self->mem, (-1));
     ct_semantics_mem_set_leak_impl(_self->mem, 0);
     ct_semantics_mem_set_ret_owned(_self->mem, 0);
-    _self->sym->ns = "";
-    _self->sym->ns_src = "";
-    _self->sym->nalias = 0;
-    _self->sym->ntalias = 0;
-    _self->sym->ntachain = 0;
-    _self->sym->alias_decl = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
+    ct_frontend_sym_sym_imports_of(_self->sym)->nalias = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->ntalias = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->ntachain = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->alias_decl = 0;
     _self->p->tables.ns_decl = "";
-    _self->sym->self_mode = 0;
-    _self->sym->ret_type = "";
+    ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
+    ct_frontend_sym_sym_ctx_of(_self->sym)->ret_type = "";
     _self->p->cur_func = "";
     _self->p->nparams = 0;
     for (i = 0; i < _self->program.unit_table.units[u].ndep; i++)     {
@@ -1199,10 +1208,10 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
             const char * full;
             const char * bare;
             size_t pl;
-            if ((!_self->sym->traits[gn].is_pub))             {
+            if ((!ct_frontend_sym_sym_adt_of(_self->sym)->traits[gn].is_pub))             {
                 continue;
             }
-            full = _self->sym->traits[gn].name;
+            full = ct_frontend_sym_sym_adt_of(_self->sym)->traits[gn].name;
             bare = full;
             pl = strlen(_self->program.unit_table.units[dn].nsprefix);
             if (((pl > 0) && (strncmp(full, _self->program.unit_table.units[dn].nsprefix, pl) == 0)))             {
@@ -1217,14 +1226,14 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     _self->p->state.scan_only = 0;
     _self->path = path;
     ct_semantics_mem_set_path(_self->mem, _self->path);
-    _self->sym->path = ct_semantics_mem_path(_self->mem);
+    ct_frontend_sym_sym_scope_of(_self->sym)->path = ct_semantics_mem_path(_self->mem);
     ct_backend_emit_ct_emit_set_path(_self->path);
-    _self->program.unit_table.units[u].fn_start = _self->sym->nfunc;
-    _self->program.unit_table.units[u].tr_start = _self->sym->ntraits;
+    _self->program.unit_table.units[u].fn_start = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
+    _self->program.unit_table.units[u].tr_start = ct_frontend_sym_sym_adt_of(_self->sym)->ntraits;
     _self->program.unit_table.units[u].call_start = _self->p->tables.ncalls;
     _self->p->cur_unit = u;
-    _self->sym->cur_unit = u;
-    _self->sym->cur_unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
+    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit = u;
+    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
     _self->p->unit_is_map = _self->program.unit_table.units[u].is_map;
     _self->p->state.unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
     _self->p->state.c_strict = (((!_self->program.unit_table.units[u].is_map) && _self->__build_moduleops_vptr->c_boundary_for(_self, _self->program.unit_table.units[u].path)) ? 1 : 0);
@@ -1260,17 +1269,17 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     if (_self->program.unit_table.units[u].prog < 0)     {
         return (-1);
     }
-    if (_self->sym->__frontend_sym_typealiasops_vptr->resolve_exported_type_aliases(_self->sym, u) != 0)     {
+    if (ct_frontend_sym_sym_alias_resolve_exported(_self->sym, u) != 0)     {
         return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    _self->program.unit_table.units[u].fn_end = _self->sym->nfunc;
-    _self->program.unit_table.units[u].tr_end = _self->sym->ntraits;
+    _self->program.unit_table.units[u].fn_end = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
+    _self->program.unit_table.units[u].tr_end = ct_frontend_sym_sym_adt_of(_self->sym)->ntraits;
     _self->program.unit_table.units[u].call_end = _self->p->tables.ncalls;
     _self->program.unit_table.units[u].ns = ct_runtime_text_ct_intern(_self->p->tables.ns_decl);
     if ((!_self->program.unit_table.units[u].ns))     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
-    _self->program.unit_table.units[u].nsprefix = ct_runtime_text_ct_intern(_self->sym->ns);
+    _self->program.unit_table.units[u].nsprefix = ct_runtime_text_ct_intern(ct_frontend_sym_sym_scope_of(_self->sym)->ns);
     if ((!_self->program.unit_table.units[u].nsprefix))     {
         return _self->__build_moduleops_vptr->fail(_self, "out of memory");
     }
@@ -1332,12 +1341,12 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_register_visi
     struct build_Module *_self = self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->sym->ngtalias; i++)     {
-        int owner = _self->sym->gtaliases[i].owner;
+    for (i = 0; i < ct_frontend_sym_sym_aliases_of(_self->sym)->ngtalias; i++)     {
+        int owner = ct_frontend_sym_sym_aliases_of(_self->sym)->gtaliases[i].owner;
         if (((owner < 0) || (owner == u)))         {
             continue;
         }
-        if ((!_self->sym->gtaliases[i].is_pub))         {
+        if ((!ct_frontend_sym_sym_aliases_of(_self->sym)->gtaliases[i].is_pub))         {
             continue;
         }
         struct build_UnitGraph g;
@@ -1346,7 +1355,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_register_visi
         if ((!ct_build_unitgraph_reaches((&g), u, owner)))         {
             continue;
         }
-        if (_self->sym->__frontend_sym_typealiasops_vptr->add_visible_type_alias(_self->sym, _self->sym->gtaliases[i].name, _self->sym->gtaliases[i].target, _self->sym->gtaliases[i].path, _self->sym->gtaliases[i].line, owner) != 0)         {
+        if (ct_frontend_sym_sym_alias_add_visible(_self->sym, ct_frontend_sym_sym_aliases_of(_self->sym)->gtaliases[i].name, ct_frontend_sym_sym_aliases_of(_self->sym)->gtaliases[i].target, ct_frontend_sym_sym_aliases_of(_self->sym)->gtaliases[i].path, ct_frontend_sym_sym_aliases_of(_self->sym)->gtaliases[i].line, owner) != 0)         {
             return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
         }
     }
@@ -1436,7 +1445,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_scan_forward_
             }
         }
         if ((((((depth == 0) && (ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(_self->lex, "=")) && (strcmp(prev2, "type") == 0)) && ((((prev[0] >= 'a') && (prev[0] <= 'z')) || ((prev[0] >= 'A') && (prev[0] <= 'Z'))) || (prev[0] == '_'))))         {
-            if (_self->sym->__frontend_sym_typealiasops_vptr->add_forward_type_alias(_self->sym, prev, path, prev2_line, owner) != 0)             {
+            if (ct_frontend_sym_sym_alias_add_forward(_self->sym, prev, path, prev2_line, owner) != 0)             {
                 return _self->__build_moduleops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
             }
         }
@@ -1488,7 +1497,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_struct_header
     struct build_Module *_self = self;
     struct frontend_sym_StructDef * sd;
     int u;
-    if (((si < 0) || (si >= _self->sym->nstructs)))     {
+    if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(_self->sym)->nstructs)))     {
         return 2;
     }
     sd = ct_frontend_sym_sym_adt_struct_at(_self->sym, si);
@@ -1516,7 +1525,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_check_drop_vi
     int found;
     int line;
     const char * name;
-    for (si = 0; si < _self->sym->nstructs; si++)     {
+    for (si = 0; si < ct_frontend_sym_sym_adt_of(_self->sym)->nstructs; si++)     {
         if ((!ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop))         {
             continue;
         }
@@ -2600,35 +2609,35 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     _self->program.unit_table.nunits = 0;
     ct_runtime_arena_arena_reset(_self->arena);
     ct_frontend_sym_sym_scope_cname_reset(_self->sym);
-    _self->sym->cur_unit = 0;
-    _self->sym->cur_unit_is_hdr = (_self->p ? _self->p->state.unit_is_hdr : 0);
-    _self->sym->ns_src = "";
-    _self->sym->nfunc = 0;
-    _self->sym->nvar = 0;
-    _self->sym->nscope = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->cur_unit_is_hdr = (_self->p ? _self->p->state.unit_is_hdr : 0);
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
+    ct_frontend_sym_sym_fns_of(_self->sym)->nfunc = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->nvar = 0;
+    ct_frontend_sym_sym_scope_of(_self->sym)->nscope = 0;
     ct_semantics_mem_set_nowner(_self->mem, 0);
     ct_semantics_mem_set_leak_active(_self->mem, 0);
     ct_semantics_mem_set_leak_frame(_self->mem, (-1));
     ct_semantics_mem_set_leak_impl(_self->mem, 0);
     ct_semantics_mem_set_ret_owned(_self->mem, 0);
-    _self->sym->ntype = 0;
+    ct_frontend_sym_sym_types_of(_self->sym)->ntype = 0;
     ct_frontend_sym_sym_type_index_drop(_self->sym);
     ct_frontend_sym_sym_adt_index_drop(_self->sym);
-    _self->sym->ntraits = 0;
-    _self->sym->nstructs = 0;
-    _self->sym->nstruct_inst = 0;
-    _self->sym->ntb = 0;
+    ct_frontend_sym_sym_adt_of(_self->sym)->ntraits = 0;
+    ct_frontend_sym_sym_adt_of(_self->sym)->nstructs = 0;
+    ct_frontend_sym_sym_adt_of(_self->sym)->nstruct_inst = 0;
+    ct_frontend_sym_sym_bares_of(_self->sym)->ntb = 0;
     _self->p->tables.nrels = 0;
     _self->p->state.scan_only = 0;
     _self->p->nparams = 0;
-    _self->sym->self_mode = 0;
-    _self->sym->ret_type = "";
-    _self->sym->ns = "";
-    _self->sym->ns_src = "";
-    _self->sym->nalias = 0;
-    _self->sym->ntalias = 0;
-    _self->sym->ntachain = 0;
-    _self->sym->alias_decl = 0;
+    ct_frontend_sym_sym_ctx_of(_self->sym)->self_mode = 0;
+    ct_frontend_sym_sym_ctx_of(_self->sym)->ret_type = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns = "";
+    ct_frontend_sym_sym_scope_of(_self->sym)->ns_src = "";
+    ct_frontend_sym_sym_imports_of(_self->sym)->nalias = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->ntalias = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->ntachain = 0;
+    ct_frontend_sym_sym_aliases_of(_self->sym)->alias_decl = 0;
     _self->p->tables.ns_decl = "";
     ct_frontend_lex_lex_set_line(_self->lex, 1);
     ct_frontend_lex_lex_set_tokline(_self->lex, 1);
@@ -2663,7 +2672,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
 /* selfhost/ct-ast/build/Module.h.ct:4764 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_builtin(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
-    _self->sym->builtin_tmpl_hi = CAP_LIMIT;
+    ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi = CAP_LIMIT;
     ct_build_builtin_layer_init((&_self->builtins));
     ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
     _self->program.computed_live = 0;
@@ -2736,7 +2745,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
     {
         int btn;
         ct_frontend_sym_ct_tmpls((&btn));
-        _self->sym->builtin_tmpl_hi = btn;
+        ct_frontend_sym_sym_adt_of(_self->sym)->builtin_tmpl_hi = btn;
     }
     return 0;
 }
@@ -2744,7 +2753,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
 /* selfhost/ct-ast/build/Module.h.ct:4861 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_inputs(void *self, struct build_BuildRun * r) {
     struct build_Module *_self = self;
-    _self->sym->nfunc_base = _self->sym->nfunc;
+    ct_frontend_sym_sym_fns_of(_self->sym)->nfunc_base = ct_frontend_sym_sym_fns_of(_self->sym)->nfunc;
     for (r->i = 0; r->i < r->ninput; r->i++)     {
         int lu = _self->__build_moduleops_vptr->load_unit(_self, r->inputs[r->i]);
         if (r->i == 0)         {
@@ -2909,7 +2918,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_lib(void *
                 continue;
             }
             cstd = (_self->opts.std_flag ? _self->opts.std_flag : "-std=c99");
-            if ((_self->sym->atomic_used && (strcmp(cstd, "-std=c99") == 0)))             {
+            if ((ct_frontend_sym_sym_fns_of(_self->sym)->atomic_used && (strcmp(cstd, "-std=c99") == 0)))             {
                 cstd = "-std=c11";
             }
             src = ct_tool_sh_ct_scratch_fmt("%s/%s.c", _self->program.outdir, _self->program.unit_table.units[r->u].base);
@@ -3968,7 +3977,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_cycle_check(v
     int next = 0;
     int rc = 0;
     int * grown;
-    nrows = _self->sym->nstructs;
+    nrows = ct_frontend_sym_sym_adt_of(_self->sym)->nstructs;
     if (nrows > 0)     {
         start = (int *)(calloc((size_t)(nrows), sizeof(int)));
         len = (int *)(calloc((size_t)(nrows), sizeof(int)));
@@ -5580,7 +5589,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inp
             }
         }
         else         {
-            if (((si < 0) || (si >= self->sym->nstructs)))             {
+            if (((si < 0) || (si >= ct_frontend_sym_sym_adt_of(self->sym)->nstructs)))             {
                 continue;
             }
             if ((!ct_decl_is_pub(self, N_STRUCT, ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name)))             {
@@ -5600,7 +5609,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
     int hi;
     if (unit < 0)     {
         lo = 0;
-        hi = self->sym->nfunc;
+        hi = ct_frontend_sym_sym_fns_of(self->sym)->nfunc;
     }
     else     {
         lo = self->program.unit_table.units[unit].fn_start;
@@ -5625,7 +5634,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_vtable_exported(st
         return 0;
     }
     t = ct_frontend_sym_sym_adt_find_trait(self->sym, tname);
-    if (((t < 0) || (!self->sym->traits[t].is_pub)))     {
+    if (((t < 0) || (!ct_frontend_sym_sym_adt_of(self->sym)->traits[t].is_pub)))     {
         return 0;
     }
     return ct_decl_is_pub(self, N_STRUCT, ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name);
@@ -5634,7 +5643,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_vtable_exported(st
 static __attribute__((unused)) __attribute__((unused)) int ct_map_vtable_exported(struct build_Module * self, int i) {
     int t;
     t = ct_frontend_sym_sym_adt_find_trait(self->sym, self->p->tables.maps[i].trait);
-    if (((t < 0) || (!self->sym->traits[t].is_pub)))     {
+    if (((t < 0) || (!ct_frontend_sym_sym_adt_of(self->sym)->traits[t].is_pub)))     {
         return 0;
     }
     if (self->p->tables.maps[i].ns_host)     {
@@ -5653,11 +5662,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adoption_default_o
     if (ct_backend_emit_impl_exists_anywhere(self->arena, si, tname))     {
         return 0;
     }
-    if (self->sym->traits[ti].nm == 0)     {
+    if (ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].nm == 0)     {
         return 0;
     }
-    for (mi = 0; mi < self->sym->traits[ti].nm; mi++)     {
-        if (self->sym->traits[ti].m[mi].body < 0)         {
+    for (mi = 0; mi < ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].nm; mi++)     {
+        if (ct_frontend_sym_sym_adt_of(self->sym)->traits[ti].m[mi].body < 0)         {
             return 0;
         }
     }
@@ -5708,7 +5717,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
     int trs;
     int tre;
     const char * tname;
-    for (i = 0; i < self->sym->nstructs; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_adt_of(self->sym)->nstructs; i++)     {
         int ti;
         if (ct_frontend_sym_sym_adt_struct_at(self->sym, i)->is_template)         {
             continue;
@@ -5717,16 +5726,16 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
         if (ti < 0)         {
             continue;
         }
-        if (((self->sym->types[ti].kind != 1) && (self->sym->types[ti].kind != 6)))         {
+        if (((ct_frontend_sym_sym_types_of(self->sym)->types[ti].kind != 1) && (ct_frontend_sym_sym_types_of(self->sym)->types[ti].kind != 6)))         {
             continue;
         }
-        if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_STRUCTFWD, unit, i, ((self->sym->types[ti].kind == 6) ? 1 : 0), 0, 0) != 0)         {
+        if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_STRUCTFWD, unit, i, ((ct_frontend_sym_sym_types_of(self->sym)->types[ti].kind == 6) ? 1 : 0), 0, 0) != 0)         {
             return 1;
         }
     }
     if (unit < 0)     {
-        for (i = 0; i < self->sym->ntraits; i++)         {
-            if ((self->sym->traits[i].is_static || (self->sym->traits[i].ntparams > 0)))             {
+        for (i = 0; i < ct_frontend_sym_sym_adt_of(self->sym)->ntraits; i++)         {
+            if ((ct_frontend_sym_sym_adt_of(self->sym)->traits[i].is_static || (ct_frontend_sym_sym_adt_of(self->sym)->traits[i].ntparams > 0)))             {
                 continue;
             }
             if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_TRAITDECL, unit, i, 0, 0, 0) != 0)             {
@@ -5738,15 +5747,15 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
         trs = self->program.unit_table.units[unit].tr_start;
         tre = self->program.unit_table.units[unit].tr_end;
         for (i = trs; i < tre; i++)         {
-            if ((self->sym->traits[i].is_static || (self->sym->traits[i].ntparams > 0)))             {
+            if ((ct_frontend_sym_sym_adt_of(self->sym)->traits[i].is_static || (ct_frontend_sym_sym_adt_of(self->sym)->traits[i].ntparams > 0)))             {
                 continue;
             }
-            if ((!self->sym->traits[i].is_pub))             {
+            if ((!ct_frontend_sym_sym_adt_of(self->sym)->traits[i].is_pub))             {
                 if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_TRAITDECL, unit, i, 2, 0, 0) != 0)                 {
                     return 1;
                 }
             }
-            if ((is_header && self->sym->traits[i].is_pub))             {
+            if ((is_header && ct_frontend_sym_sym_adt_of(self->sym)->traits[i].is_pub))             {
                 if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_TRAITDECL, unit, i, 1, 1, 0) != 0)                 {
                     return 1;
                 }
@@ -5790,7 +5799,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             }
         }
     }
-    for (si = 0; si < self->sym->nstructs; si++)     {
+    for (si = 0; si < ct_frontend_sym_sym_adt_of(self->sym)->nstructs; si++)     {
         int owner;
         int legacy;
         int kind;
@@ -5827,7 +5836,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             return 1;
         }
     }
-    for (si = 0; si < self->sym->nstructs; si++)     {
+    for (si = 0; si < ct_frontend_sym_sym_adt_of(self->sym)->nstructs; si++)     {
         if (ct_frontend_sym_sym_adt_struct_at(self->sym, si)->has_handback_impl)         {
             if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_HANDBAK, unit, si, 0, 0, 0) != 0)             {
                 return 1;
@@ -5925,11 +5934,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_sur
             return 1;
         }
     }
-    for (i = 0; i < self->sym->nginsts; i++)     {
-        if (((unit >= 0) && (self->sym->ginsts[i].owner != unit)))         {
+    for (i = 0; i < ct_frontend_sym_sym_fns_of(self->sym)->nginsts; i++)     {
+        if (((unit >= 0) && (ct_frontend_sym_sym_fns_of(self->sym)->ginsts[i].owner != unit)))         {
             continue;
         }
-        if (ct_frontend_sym_sym_fn_at(self->sym, self->sym->ginsts[i].func)->body < 0)         {
+        if (ct_frontend_sym_sym_fn_at(self->sym, ct_frontend_sym_sym_fns_of(self->sym)->ginsts[i].func)->body < 0)         {
             continue;
         }
         if (ct_backend_lir_lmod_plan_shell_add_stage(LPS_GINIT, unit, i, 0, 0, 0) != 0)         {
@@ -6071,7 +6080,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
     }
     {
         int si;
-        for (si = 0; si < self->sym->nstructs; si++)         {
+        for (si = 0; si < ct_frontend_sym_sym_adt_of(self->sym)->nstructs; si++)         {
             int has_body = 0;
             if ((!ct_frontend_sym_sym_adt_struct_at(self->sym, si)->uses_drop))             {
                 continue;
@@ -6141,19 +6150,19 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(str
     }
     else     {
         trs = 0;
-        tre = self->sym->ntraits;
+        tre = ct_frontend_sym_sym_adt_of(self->sym)->ntraits;
         fns = 0;
-        fne = self->sym->nfunc;
+        fne = ct_frontend_sym_sym_fns_of(self->sym)->nfunc;
         cls = 0;
         cle = self->p->tables.ncalls;
     }
     for (i = trs; i < tre; i++)     {
         parent = ct_backend_lir_lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_TRAIT, u, (-1), self->sym->traits[i].line, 0, 0, self->sym->traits[i].name, self->sym->traits[i].name, 0, 0, 0) != 0)         {
+        if (ct_map_plan_add(LMP_TRAIT, u, (-1), ct_frontend_sym_sym_adt_of(self->sym)->traits[i].line, 0, 0, ct_frontend_sym_sym_adt_of(self->sym)->traits[i].name, ct_frontend_sym_sym_adt_of(self->sym)->traits[i].name, 0, 0, 0) != 0)         {
             return 1;
         }
-        for (m = 0; m < self->sym->traits[i].nm; m++)         {
-            if (ct_map_plan_add(LMP_TRAIT_M, u, parent, 0, self->sym->traits[i].m[m].nparams, 0, self->sym->traits[i].m[m].name, self->sym->traits[i].m[m].ret, 0, 0, 0) != 0)             {
+        for (m = 0; m < ct_frontend_sym_sym_adt_of(self->sym)->traits[i].nm; m++)         {
+            if (ct_map_plan_add(LMP_TRAIT_M, u, parent, 0, ct_frontend_sym_sym_adt_of(self->sym)->traits[i].m[m].nparams, 0, ct_frontend_sym_sym_adt_of(self->sym)->traits[i].m[m].name, ct_frontend_sym_sym_adt_of(self->sym)->traits[i].m[m].ret, 0, 0, 0) != 0)             {
                 return 1;
             }
         }
@@ -6361,7 +6370,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
             }
         }
     }
-    for (i = 0; i < self->sym->nfunc; i++)     {
+    for (i = 0; i < ct_frontend_sym_sym_fns_of(self->sym)->nfunc; i++)     {
         if ((((((strncmp(ct_frontend_sym_sym_fn_at(self->sym, i)->name, "str_", 4) == 0) || (strncmp(ct_frontend_sym_sym_fn_at(self->sym, i)->name, "vec_", 4) == 0)) || (strncmp(ct_frontend_sym_sym_fn_at(self->sym, i)->name, "map_", 4) == 0)) || (strncmp(ct_frontend_sym_sym_fn_at(self->sym, i)->name, "option_", 7) == 0)) || (strncmp(ct_frontend_sym_sym_fn_at(self->sym, i)->name, "result_", 7) == 0)))         {
             continue;
         }
@@ -6415,7 +6424,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_cycle_is_builtin_B
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    return (((ti < m->sym->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return (((ti < ct_frontend_sym_sym_adt_of(m->sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 /* selfhost/ct-ast/build/Module.h.ct:2244 */
 static __attribute__((unused)) __attribute__((unused)) int ct_cycle_Box_target(struct build_Module * m, int si, int fi) {
@@ -7108,7 +7117,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_mod_emit_unit(stru
     const char * why;
     m->path = m->program.unit_table.units[u].path;
     ct_semantics_mem_set_path(m->mem, m->path);
-    m->sym->path = ct_semantics_mem_path(m->mem);
+    ct_frontend_sym_sym_scope_of(m->sym)->path = ct_semantics_mem_path(m->mem);
     ct_backend_emit_ct_emit_bind_io_mask(ct_mod_io_header_mask(m, u));
     if (ct_backend_emit_ct_emit_unit(u) != 0)     {
         why = ct_backend_emit_ct_emit_last_error();

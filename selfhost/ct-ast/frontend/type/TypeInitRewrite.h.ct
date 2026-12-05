@@ -169,7 +169,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* ... of a struct that implements the trait, with matching indirection */
         vptr = 0;
         if (ok) {
-            self->sym->errmsg = "";
+            frontend::sym::sym_scope_of(self->sym)->errmsg = "";
             vtype = frontend::sym::sym_scope_var_type_text(self->sym, vname);
             if (!vtype) ok = 0;
         }
@@ -446,7 +446,7 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
             fn_hits = 0;
             fn_bad = 0;
             fn_cn = "";
-            for (fi = 0; fi < self->sym->nfunc; fi++) {
+            for (fi = 0; fi < frontend::sym::sym_fns_of(self->sym)->nfunc; fi++) {
                 if (strcmp(frontend::sym::sym_fn_at(self->sym, fi)->name, id) != 0) continue;
                 if (fn_hits == 0)
                     fn_cn = frontend::sym::sym_fn_at(self->sym, fi)->cname;

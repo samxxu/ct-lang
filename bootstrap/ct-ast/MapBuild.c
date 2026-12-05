@@ -75,6 +75,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -922,7 +931,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
             }
             inst = hostpath;
             icn = hostcn;
-            if ((is_static && (strcmp(_self->sym->traits[ti].ns, icn) != 0)))             {
+            if ((is_static && (strcmp(ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].ns, icn) != 0)))             {
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_semantics_mem_path(_self->sup->mem));
             }
         }
@@ -1041,8 +1050,8 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         mi = (-1);
-        for (k = 0; k < _self->sym->traits[ti].nm; k++)         {
-            if (strcmp(_self->sym->traits[ti].m[k].name, b->method) == 0)             {
+        for (k = 0; k < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; k++)         {
+            if (strcmp(ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[k].name, b->method) == 0)             {
                 mi = k;
                 break;
             }
@@ -1093,17 +1102,17 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
         if ((type_host && (np == 0)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a type host needs at least one binding parameter");
         }
-        want = (_self->sym->traits[ti].m[mi].nparams + (type_host ? 1 : 0));
+        want = (ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[mi].nparams + (type_host ? 1 : 0));
         if (np != want)         {
             if (type_host)             {
-                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("a type host binding has %d parameters but method '%s' takes %d", np, b->method, _self->sym->traits[ti].m[mi].nparams));
+                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("a type host binding has %d parameters but method '%s' takes %d", np, b->method, ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[mi].nparams));
             }
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("map binding for '%s' takes %d parameter(s), the trait declares %d", b->method, np, _self->sym->traits[ti].m[mi].nparams));
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("map binding for '%s' takes %d parameter(s), the trait declares %d", b->method, np, ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[mi].nparams));
         }
-        if ((b->variadic && (!_self->sym->traits[ti].m[mi].variadic)))         {
+        if ((b->variadic && (!ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[mi].variadic)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "this binding forwards '...' but the trait method is not variadic");
         }
-        if (((!b->variadic) && _self->sym->traits[ti].m[mi].variadic))         {
+        if (((!b->variadic) && ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[mi].variadic))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a variadic trait method must forward '...' in its binding");
         }
         if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "->"))))         {
@@ -1181,16 +1190,16 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
             }
         }
     }
-    for (k = 0; k < _self->sym->traits[ti].nm; k++)     {
+    for (k = 0; k < ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].nm; k++)     {
         bound = 0;
         for (i = 0; i < m->nb; i++)         {
-            if (strcmp(m->b[i].method, _self->sym->traits[ti].m[k].name) == 0)             {
+            if (strcmp(m->b[i].method, ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[k].name) == 0)             {
                 bound = 1;
                 break;
             }
         }
         if ((!bound))         {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("trait method '%s' is not bound by the map", _self->sym->traits[ti].m[k].name));
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_frontend_sym_sym_adt_of(_self->sym)->traits[ti].m[k].name));
         }
     }
     (*_self->nmaps)++;

@@ -153,6 +153,15 @@ struct frontend_sym_TypeRow;
 struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
+struct frontend_sym_Scope;
+struct frontend_sym_ParseCtx;
+struct frontend_sym_TypeTable;
+struct frontend_sym_BareTable;
+struct frontend_sym_AliasTable;
+struct frontend_sym_ImportAliasTable;
+struct frontend_sym_AdtTable;
+struct frontend_sym_FnRegistry;
+struct frontend_sym_CNameTable;
 struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
@@ -818,7 +827,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
             return 1;
         }
         ti = ct_frontend_sym_sym_type_find(_self->e->sym, ct_frontend_sym_sym_adt_struct_field_at(_self->e->sym, s, fi)->type);
-        return ((ti >= 0) && (_self->e->sym->types[ti].kind == 4));
+        return ((ti >= 0) && (ct_frontend_sym_sym_types_of(_self->e->sym)->types[ti].kind == 4));
     }
     return 0;
 }
@@ -1556,14 +1565,14 @@ const char * ct_frontend_parse_ctype_mcall(struct frontend_parse_Expr * self, in
     if (si < 0)     {
         return (const char *)(0);
     }
-    for (i = 0; i < self->sym->traits[si].nm; i++)     {
-        if (strcmp(self->sym->traits[si].m[i].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) != 0)         {
+    for (i = 0; i < ct_frontend_sym_sym_adt_of(self->sym)->traits[si].nm; i++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[si].m[i].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) != 0)         {
             continue;
         }
-        if (((!self->sym->traits[si].m[i].ret[0]) || (strcmp(self->sym->traits[si].m[i].ret, "void") == 0)))         {
+        if (((!ct_frontend_sym_sym_adt_of(self->sym)->traits[si].m[i].ret[0]) || (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[si].m[i].ret, "void") == 0)))         {
             return (const char *)(0);
         }
-        return self->slices.static_type->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self->slices.static_type, self->sym->traits[si].m[i].ret, 0);
+        return self->slices.static_type->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self->slices.static_type, ct_frontend_sym_sym_adt_of(self->sym)->traits[si].m[i].ret, 0);
     }
     return (const char *)(0);
 }

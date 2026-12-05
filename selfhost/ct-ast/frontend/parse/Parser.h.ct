@@ -363,7 +363,7 @@ static const char *trait_sig_text(struct Parser *self, int ti, int mi)
     const char *ret;
     const char *out;
 
-    m = &self->sym->traits[ti].m[mi];
+    m = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi];
     ret = (m->ret && m->ret[0]) ? m->ret : "void";
     if (tool::sh::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
     if (tool::sh::ct_text_printf(&buf, &cap, strchr(ret, '*') ? "%s%s(" : "%s %s(",
@@ -393,7 +393,7 @@ static int trait_method_params_match(struct Parser *self, int ti, int mi,
     int k, pk;
     const char *ik;
 
-    m = &self->sym->traits[ti].m[mi];
+    m = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi];
     if (m->nparams != nimpl) return 0;
     for (k = params, pk = 0; k > 0;
          k = (*runtime::arena::arena_node(self->arena, k)).next, pk++) {
@@ -434,10 +434,10 @@ static int trait_method_dup(struct Parser *self, int ti, int mi,
     const char *mname;
 
     if (self->unit_is_map) return 0;
-    mname = self->sym->traits[ti].m[mi].name;
+    mname = frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].name;
     for (j = 0; j < mi; j++) {
-        struct MethodSig *mprev = &self->sym->traits[ti].m[j];
-        struct MethodSig *mcur = &self->sym->traits[ti].m[mi];
+        struct MethodSig *mprev = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[j];
+        struct MethodSig *mcur = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi];
         if (strcmp(mprev->name, mname) != 0) continue;
         if (mprev->nparams != mcur->nparams) continue;
         same = 1;
@@ -456,7 +456,7 @@ static int trait_method_dup(struct Parser *self, int ti, int mi,
         {
             const char *msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' declares duplicate method '%s' with the same parameter types",
-                self->sym->traits[ti].name, mname);
+                frontend::sym::sym_adt_of(self->sym)->traits[ti].name, mname);
             return tool::diag::ct_sem_error(srcpos, msg, semantics::mem_path(self->mem));
         }
     }
@@ -472,8 +472,8 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
 
     if (self->unit_is_map) return 0;
     if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "index"))) return 0;
-    m = &self->sym->traits[ti].m[mi];
-    tname = self->sym->traits[ti].name;
+    m = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi];
+    tname = frontend::sym::sym_adt_of(self->sym)->traits[ti].name;
     mname = m->name;
     decl = m->type_at(0);
     mkline = frontend::lex::lex_tokline(self->lex);
@@ -503,7 +503,7 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
         if (!key) return self->sup->fail("out of memory");
         for (j = 0; j < mi; j++) {
             const char *pk;
-            prev = &self->sym->traits[ti].m[j];
+            prev = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[j];
             if (!prev->is_index || prev->nparams != want || !prev->has_params()) continue;
             if (strcmp(prev->name, m->name) != 0) continue;
             pk = frontend::type::type_key_text(prev->type_at(0));
@@ -533,7 +533,7 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     (void)self;
 
     if (self->sup->push_scope() != 0) return -1;
-    sig = &self->sym->traits[ti].m[mi];
+    sig = &frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi];
     pi = 0;
     for (p = sig->pnode; p >= 0;
          p = (*runtime::arena::arena_node(self->arena, p)).next, pi++) {
@@ -584,26 +584,26 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
         self->sup->pop_scope();
         return -1;
     }
-    save_trait = self->sym->trait_default;
-    save_ret = self->sym->ret_type;
-    self->sym->ret_type = ret;
-    self->sym->trait_default = self->sym->traits[ti].name;
+    save_trait = frontend::sym::sym_ctx_of(self->sym)->trait_default;
+    save_ret = frontend::sym::sym_ctx_of(self->sym)->ret_type;
+    frontend::sym::sym_ctx_of(self->sym)->ret_type = ret;
+    frontend::sym::sym_ctx_of(self->sym)->trait_default = frontend::sym::sym_adt_of(self->sym)->traits[ti].name;
     semantics::mem_set_leak_active(self->mem, 1);
-    semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+    semantics::mem_set_leak_frame(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope + 1);
     semantics::mem_set_leak_impl(self->mem, 1);
     self->st->slices.control->func_begin();
     body = self->st->parse_block();
     semantics::mem_set_leak_active(self->mem, 0);
     semantics::mem_set_leak_frame(self->mem, -1);
     semantics::mem_set_leak_impl(self->mem, 0);
-    self->sym->ret_type = save_ret;
-    self->sym->trait_default = save_trait;
+    frontend::sym::sym_ctx_of(self->sym)->ret_type = save_ret;
+    frontend::sym::sym_ctx_of(self->sym)->trait_default = save_trait;
     self->sup->pop_scope();
     if (body < 0) return -1;
-    if (self->out_check_body(body, self->sym->traits[ti].m[mi].pnode,
-                             self->sym->traits[ti].m[mi].line) != 0) return -1;
+    if (self->out_check_body(body, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].pnode,
+                             frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].line) != 0) return -1;
     if (self->st->slices.control->func_end() != 0) return -1;
-    self->sym->traits[ti].m[mi].body = body;
+    frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].body = body;
     return 0;
 }
 
@@ -617,9 +617,9 @@ static void trait_default_edges(struct Arena *arena, int n, struct Symbols *sym,
 
     for (; n >= 0; n = (*runtime::arena::arena_node(arena, n)).next) {
         if ((*runtime::arena::arena_node(arena, n)).kind == N_MCALL
-            && strcmp((*runtime::arena::arena_node(arena, n)).text, sym->traits[ti].name) == 0) {
-            for (mi = 0; mi < sym->traits[ti].nm; mi++)
-                if (strcmp(sym->traits[ti].m[mi].name, (*runtime::arena::arena_node(arena, n)).text2) == 0) {
+            && strcmp((*runtime::arena::arena_node(arena, n)).text, frontend::sym::sym_adt_of(sym)->traits[ti].name) == 0) {
+            for (mi = 0; mi < frontend::sym::sym_adt_of(sym)->traits[ti].nm; mi++)
+                if (strcmp(frontend::sym::sym_adt_of(sym)->traits[ti].m[mi].name, (*runtime::arena::arena_node(arena, n)).text2) == 0) {
                     edge[from * stride + mi] = 1;
                     break;
                 }
@@ -819,26 +819,26 @@ impl ParseDeclOps for ct_ParseDecl {
         self->p->sup->lex_next();
         if (!(frontend::lex::lex_tok(self->p->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->p->lex, "=")))
             return self->p->sup->fail("expected '=' in a type alias declaration");
-        if (self->p->sym->begin_type_alias(name, semantics::mem_path(self->p->mem), line, is_pub,
+        if (frontend::sym::sym_alias_begin(self->p->sym, name, semantics::mem_path(self->p->mem), line, is_pub,
                                         self->p->cur_unit) != 0)
             return self->p->sup->fail(frontend::sym::sym_scope_last_error(self->p->sym));
         self->p->sup->lex_next();                       /* consume `=` */
-        self->p->sym->alias_decl++;
+        frontend::sym::sym_aliases_of(self->p->sym)->alias_decl++;
         self->p->ex->slices.type_parse->saw_atomic = 0;
         if (self->p->ex->slices.type_parse->parse_type_text(&target) != 0) {
-            self->p->sym->alias_decl--;
-            self->p->sym->abort_type_alias();
+            frontend::sym::sym_aliases_of(self->p->sym)->alias_decl--;
+            frontend::sym::sym_alias_abort(self->p->sym);
             return -1;
         }
         if (self->p->ex->slices.type_parse->saw_atomic) {
-            self->p->sym->alias_decl--;
-            self->p->sym->abort_type_alias();
+            frontend::sym::sym_aliases_of(self->p->sym)->alias_decl--;
+            frontend::sym::sym_alias_abort(self->p->sym);
             return tool::diag::ct_sem_error(runtime::text::pos_new(line, col),
                 "an atomic value cannot be a typedef target", semantics::mem_path(self->p->mem));
         }
-        self->p->sym->alias_decl--;
+        frontend::sym::sym_aliases_of(self->p->sym)->alias_decl--;
         if (self->p->ex->slices.type_parse->saw_trait) {
-            self->p->sym->abort_type_alias();
+            frontend::sym::sym_alias_abort(self->p->sym);
             {
                 char msg[512];
                 snprintf(msg, sizeof msg, "type alias '%s' cannot name a trait", name);
@@ -846,14 +846,14 @@ impl ParseDeclOps for ct_ParseDecl {
             }
         }
         if (!target[0]) {
-            self->p->sym->abort_type_alias();
+            frontend::sym::sym_alias_abort(self->p->sym);
             return self->p->sup->fail("expected a type after '=' in a type alias declaration");
         }
         if (self->p->sup->expect(";") != 0) {
-            self->p->sym->abort_type_alias();
+            frontend::sym::sym_alias_abort(self->p->sym);
             return -1;
         }
-        if (self->p->sym->finish_type_alias(target) != 0)
+        if (frontend::sym::sym_alias_finish(self->p->sym, target) != 0)
             return self->p->sup->fail(frontend::sym::sym_scope_last_error(self->p->sym));
         return NO_NODE;
     }
@@ -1383,7 +1383,7 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             break;
         }
-        if (!self->p->sym->ns || !self->p->sym->ns[0]) {
+        if (!frontend::sym::sym_scope_of(self->p->sym)->ns || !frontend::sym::sym_scope_of(self->p->sym)->ns[0]) {
             self->p->tables.ns_decl = runtime::text::ct_intern(path);
             if (!self->p->tables.ns_decl) { rc = self->p->sup->fail("out of memory"); goto done; }
         }
@@ -1404,17 +1404,17 @@ impl ParseDeclOps for ct_ParseDecl {
         if (semantics::mem_in_builtin_layer(self->p->mem))
             goto done;
         if (prefix && prefix[0]) {
-            const char *joined = runtime::text::ct_intern_join(self->p->sym->ns, prefix);
+            const char *joined = runtime::text::ct_intern_join(frontend::sym::sym_scope_of(self->p->sym)->ns, prefix);
             if (!joined) { rc = self->p->sup->fail("out of memory"); goto done; }
-            self->p->sym->ns = joined;
+            frontend::sym::sym_scope_of(self->p->sym)->ns = joined;
             /* SEC-22: keep the source spelling beside the C prefix, so a
                collision message names `a::b::c` and not `a_b_c`. */
-            if (self->p->sym->ns_src && self->p->sym->ns_src[0])
-                self->p->sym->ns_src =
-                    runtime::text::ct_internf("%s::%s", self->p->sym->ns_src, path);
+            if (frontend::sym::sym_scope_of(self->p->sym)->ns_src && frontend::sym::sym_scope_of(self->p->sym)->ns_src[0])
+                frontend::sym::sym_scope_of(self->p->sym)->ns_src =
+                    runtime::text::ct_internf("%s::%s", frontend::sym::sym_scope_of(self->p->sym)->ns_src, path);
             else
-                self->p->sym->ns_src = runtime::text::ct_intern(path);
-            if (!self->p->sym->ns_src) { rc = self->p->sup->fail("out of memory"); goto done; }
+                frontend::sym::sym_scope_of(self->p->sym)->ns_src = runtime::text::ct_intern(path);
+            if (!frontend::sym::sym_scope_of(self->p->sym)->ns_src) { rc = self->p->sup->fail("out of memory"); goto done; }
         }
     done:
         free(path);
@@ -1497,16 +1497,16 @@ static int check_generic_bounds(struct Parser *self)
     char msg[512];
 
     base = tool::diag::ct_diag_nsem();
-    for (i = 0; i < self->sym->nginsts; i++) {
-        int f = self->sym->ginsts[i].func;
+    for (i = 0; i < frontend::sym::sym_fns_of(self->sym)->nginsts; i++) {
+        int f = frontend::sym::sym_fns_of(self->sym)->ginsts[i].func;
         const char *targ;
         const char *tbase;
         size_t tl;
         int ok;
-        if (self->sym->ginsts[i].checked) continue;
-        self->sym->ginsts[i].checked = 1;
+        if (frontend::sym::sym_fns_of(self->sym)->ginsts[i].checked) continue;
+        frontend::sym::sym_fns_of(self->sym)->ginsts[i].checked = 1;
         if (!frontend::sym::sym_fn_at(self->sym, f)->bound[0]) continue;
-        targ = self->sym->ginsts[i].targ ? self->sym->ginsts[i].targ : "";
+        targ = frontend::sym::sym_fns_of(self->sym)->ginsts[i].targ ? frontend::sym::sym_fns_of(self->sym)->ginsts[i].targ : "";
         tl = strlen(targ);
         while (tl > 0 && (targ[tl - 1] == ' ' || targ[tl - 1] == '*')) tl--;
         targ = runtime::text::ct_intern_len(targ, (int)tl);
@@ -1518,8 +1518,8 @@ static int check_generic_bounds(struct Parser *self)
         if (si < 0) {
             snprintf(msg, sizeof msg,
                      "type argument '%s' cannot satisfy trait '%s' (not a struct)",
-                     self->sym->ginsts[i].targ, frontend::sym::sym_fn_at(self->sym, f)->bound);
-            tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col),
+                     frontend::sym::sym_fns_of(self->sym)->ginsts[i].targ, frontend::sym::sym_fn_at(self->sym, f)->bound);
+            tool::diag::ct_sem_error(runtime::text::pos_new(frontend::sym::sym_fns_of(self->sym)->ginsts[i].line, frontend::sym::sym_fns_of(self->sym)->ginsts[i].col),
                                      msg, semantics::mem_path(self->mem));
             continue;
         }
@@ -1531,7 +1531,7 @@ static int check_generic_bounds(struct Parser *self)
             snprintf(msg, sizeof msg,
                      "type argument '%s' does not implement trait '%s'",
                      frontend::sym::sym_adt_struct_at(self->sym, si)->name, frontend::sym::sym_fn_at(self->sym, f)->bound);
-            tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->ginsts[i].line, self->sym->ginsts[i].col),
+            tool::diag::ct_sem_error(runtime::text::pos_new(frontend::sym::sym_fns_of(self->sym)->ginsts[i].line, frontend::sym::sym_fns_of(self->sym)->ginsts[i].col),
                                      msg, semantics::mem_path(self->mem));
         }
     }
@@ -1609,18 +1609,18 @@ static int check_trait_bounds(struct Parser *self)
     const char *tbase;
 
     base = tool::diag::ct_diag_nsem();
-    for (i = 0; i < self->sym->ntraits; i++) {
-        if (self->sym->traits[i].tmpl < 0) continue;
-        if (self->sym->traits[i].owner != self->cur_unit) continue;
-        ti = self->sym->traits[i].tmpl;
-        for (k = 0; k < self->sym->traits[i].nargs; k++) {
+    for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->ntraits; i++) {
+        if (frontend::sym::sym_adt_of(self->sym)->traits[i].tmpl < 0) continue;
+        if (frontend::sym::sym_adt_of(self->sym)->traits[i].owner != self->cur_unit) continue;
+        ti = frontend::sym::sym_adt_of(self->sym)->traits[i].tmpl;
+        for (k = 0; k < frontend::sym::sym_adt_of(self->sym)->traits[i].nargs; k++) {
             const char *arg;
-            if (!self->sym->traits[ti].bound[k][0]) continue;
-            arg = self->sym->traits[i].carg[k];
-            if (frontend::sym::sym_adt_find_trait(self->sym, self->sym->traits[ti].bound[k]) < 0) {
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[k][0]) continue;
+            arg = frontend::sym::sym_adt_of(self->sym)->traits[i].carg[k];
+            if (frontend::sym::sym_adt_find_trait(self->sym, frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
-                         self->sym->traits[ti].bound[k]);
-                tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->traits[i].line, 1), msg, semantics::mem_path(self->mem));
+                         frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[k]);
+                tool::diag::ct_sem_error(runtime::text::pos_new(frontend::sym::sym_adt_of(self->sym)->traits[i].line, 1), msg, semantics::mem_path(self->mem));
                 continue;
             }
             tbase = struct_name_text(arg);
@@ -1628,18 +1628,18 @@ static int check_trait_bounds(struct Parser *self)
             si = frontend::sym::sym_adt_find_struct(self->sym, tbase);
             ok = 0;
             if (si >= 0) {
-                ok = impl_declares(self, si, self->sym->traits[ti].bound[k]);
+                ok = impl_declares(self, si, frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[k]);
                 for (k2 = 0; !ok && k2 < frontend::sym::sym_adt_struct_at(self->sym, si)->nuse; k2++)
                     if (strcmp(frontend::sym::sym_adt_struct_at(self->sym, si)->use[k2],
-                               self->sym->traits[ti].bound[k]) == 0)
+                               frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[k]) == 0)
                         ok = 1;
             }
             if (!ok) {
                 snprintf(msg, sizeof msg,
                          "'%s' does not satisfy the bound '%s' of '%s'",
-                         tbase, self->sym->traits[ti].bound[k],
-                         self->sym->traits[ti].name);
-                tool::diag::ct_sem_error(runtime::text::pos_new(self->sym->traits[i].line, 1), msg, semantics::mem_path(self->mem));
+                         tbase, frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[k],
+                         frontend::sym::sym_adt_of(self->sym)->traits[ti].name);
+                tool::diag::ct_sem_error(runtime::text::pos_new(frontend::sym::sym_adt_of(self->sym)->traits[i].line, 1), msg, semantics::mem_path(self->mem));
             }
         }
     }
@@ -1947,7 +1947,7 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
     if (self->sup->expect(">") != 0) return -1;
     ti = frontend::sym::sym_adt_trait_inst(self->sym, tname, nargs, arg, ctype, self->cur_unit);
     if (ti < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-    if (snprintf(tname, (size_t)cap, "%s", self->sym->traits[ti].name) >= cap)
+    if (snprintf(tname, (size_t)cap, "%s", frontend::sym::sym_adt_of(self->sym)->traits[ti].name) >= cap)
         return self->sup->fail("type name is too long");
     return ti;
 }
@@ -2057,13 +2057,13 @@ static int ped_early_tmpl(struct Parser *self, const char *name, const char *qna
        name is still a hard conflict. */
     tbx_e = frontend::sym::ct_tmpl_find(name, self->cur_unit);
     tps_e = frontend::sym::ct_tmpls(&tn_e);
-    shadowable_e = tbx_e >= 0 && tbx_e < self->sym->builtin_tmpl_hi
+    shadowable_e = tbx_e >= 0 && tbx_e < frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi
                    && (strcmp(name, "Option") == 0
                        || strcmp(name, "Result") == 0);
     if (tbx_e >= 0
         && (!tps_e
             || (tps_e[tbx_e].owner == self->cur_unit
-                && tbx_e >= self->sym->builtin_tmpl_hi)
+                && tbx_e >= frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi)
             || !shadowable_e))
         return tool::diag::ct_sem_error(runtime::text::pos_new(ltline, ltcol),
             tool::sh::ct_scratch_fmt(
@@ -2217,7 +2217,7 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
        `pub` functions follow; `extern` is exempt because the symbol belongs to
        the C library and keeps its own spelling. `gns` is the underscore form a
        qualified reference matches (`a_b`). */
-    if (is_extern || !self->sym->ns || !self->sym->ns[0]) {
+    if (is_extern || !frontend::sym::sym_scope_of(self->sym)->ns || !frontend::sym::sym_scope_of(self->sym)->ns[0]) {
         cname = runtime::text::ct_intern(name);
         gns = "";
     } else {
@@ -2226,10 +2226,10 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
            longer than 159 bytes, and a qualified reference could then no
            longer match it. */
         size_t nl;
-        cname = runtime::text::ct_intern_join(self->sym->ns, name);
+        cname = runtime::text::ct_intern_join(frontend::sym::sym_scope_of(self->sym)->ns, name);
         if (!cname) return self->sup->fail("out of memory");
-        nl = strlen(self->sym->ns);
-        gns = runtime::text::ct_intern_len(self->sym->ns, (int)nl - 1);
+        nl = strlen(frontend::sym::sym_scope_of(self->sym)->ns);
+        gns = runtime::text::ct_intern_len(frontend::sym::sym_scope_of(self->sym)->ns, (int)nl - 1);
         if (!gns) return self->sup->fail("out of memory");
     }
     if (!cname) return self->sup->fail("out of memory");
@@ -2880,7 +2880,7 @@ impl ParseOps for Parser {
                 /* L28-3: a `.m.ct` static trait has no vtable slot, and the two
                    built-in traits have no vtable at all; a bound would emit a
                    symbol nobody defines. */
-                if ((bi >= 0 && self->sym->traits[bi].is_static)
+                if ((bi >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[bi].is_static)
                     || strcmp(bound, "Drop") == 0 || strcmp(bound, "Handback") == 0)
                     return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                         tool::sh::ct_scratch_fmt(
@@ -2999,12 +2999,12 @@ impl ParseOps for Parser {
             self->sup->pop_scope();
             return NO_NODE;
         }
-        self->sym->ret_type = ret;
+        frontend::sym::sym_ctx_of(self->sym)->ret_type = ret;
         self->cur_func = name;
         /* the body is the leak analysis window; its own scope is the frame a
            deeper return counts as conditional against */
         semantics::mem_set_leak_active(self->mem, 1);
-        semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+        semantics::mem_set_leak_frame(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope + 1);
         semantics::mem_set_leak_impl(self->mem, 0);
         semantics::mem_set_ret_owned(self->mem, 0);
         self->st->slices.control->func_begin();
@@ -3032,7 +3032,7 @@ impl ParseOps for Parser {
         semantics::mem_set_leak_active(self->mem, 0);
         semantics::mem_set_leak_frame(self->mem, -1);
         self->cur_func = "";
-        self->sym->ret_type = "";
+        frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
         if (b < 0) {
             self->sup->pop_scope();
             return -1;
@@ -3929,7 +3929,7 @@ impl ParseOps for Parser {
                        by name for the built-ins, whether or not the user has
                        declared a same-named trait. */
                     bi = frontend::sym::sym_adt_find_trait(self->sym, raw);
-                    if ((bi >= 0 && self->sym->traits[bi].is_static)
+                    if ((bi >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(bline, bcol),
                             tool::sh::ct_scratch_fmt(
@@ -4139,11 +4139,11 @@ impl ParseOps for Parser {
             if (!qname) return self->sup->fail("out of memory");
             if (self->sup->claim_type_name(name, qname, 1) != 0) return -1;
             ti = frontend::sym::sym_type_find(self->sym, qname);
-            if (ti >= 0 && self->sym->types[ti].kind == 5)
+            if (ti >= 0 && frontend::sym::sym_types_of(self->sym)->types[ti].kind == 5)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate enum '%s'", name),
                     semantics::mem_path(self->mem));
-            if (ti >= 0 && self->sym->types[ti].kind == 7)
+            if (ti >= 0 && frontend::sym::sym_types_of(self->sym)->types[ti].kind == 7)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     tool::sh::ct_scratch_fmt("duplicate ADT '%s'", name),
                     semantics::mem_path(self->mem));
@@ -4180,7 +4180,7 @@ impl ParseOps for Parser {
                     if (!raw) return self->sup->fail("out of memory");
                     self->sup->lex_next();
                     bi = frontend::sym::sym_adt_find_trait(self->sym, raw);
-                    if ((bi >= 0 && self->sym->traits[bi].is_static)
+                    if ((bi >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
                         return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                             tool::sh::ct_scratch_fmt(
@@ -4332,8 +4332,8 @@ impl ParseOps for Parser {
             /* the pre-scan and the real member list must agree; if they ever
                do not, the parsed form wins and the table follows it */
             ti = frontend::sym::sym_type_find(self->sym, qname);
-            if (ti >= 0 && self->sym->types[ti].kind != (is_adt ? 7 : 5))
-                self->sym->types[ti].kind = is_adt ? 7 : 5;
+            if (ti >= 0 && frontend::sym::sym_types_of(self->sym)->types[ti].kind != (is_adt ? 7 : 5))
+                frontend::sym::sym_types_of(self->sym)->types[ti].kind = is_adt ? 7 : 5;
         }
         if (is_adt) {
             if (has_value)
@@ -4417,13 +4417,13 @@ impl ParseOps for Parser {
                     int tn_l;
                     struct StructTmpl *tps_l = frontend::sym::ct_tmpls(&tn_l);
                     int shadowable_l = tbx_l >= 0
-                        && tbx_l < self->sym->builtin_tmpl_hi
+                        && tbx_l < frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi
                         && (strcmp(name, "Option") == 0
                             || strcmp(name, "Result") == 0);
                     if (tbx_l >= 0
                         && (!tps_l
                             || (tps_l[tbx_l].owner == self->cur_unit
-                                && tbx_l >= self->sym->builtin_tmpl_hi)
+                                && tbx_l >= frontend::sym::sym_adt_of(self->sym)->builtin_tmpl_hi)
                             || !shadowable_l))
                         return tool::diag::ct_sem_error(runtime::text::pos_new(tline, tcol),
                             tool::sh::ct_scratch_fmt(
@@ -4454,9 +4454,9 @@ impl ParseOps for Parser {
         }
         /* the constants are matched against a namespace path without the
            trailing separator, like every other global */
-        nl = (self->sym->ns && self->sym->ns[0]) ? strlen(self->sym->ns) : 0;
+        nl = (frontend::sym::sym_scope_of(self->sym)->ns && frontend::sym::sym_scope_of(self->sym)->ns[0]) ? strlen(frontend::sym::sym_scope_of(self->sym)->ns) : 0;
         if (nl > 0) nl--;
-        nsbuf = runtime::text::ct_intern_len(self->sym->ns ? self->sym->ns : "",
+        nsbuf = runtime::text::ct_intern_len(frontend::sym::sym_scope_of(self->sym)->ns ? frontend::sym::sym_scope_of(self->sym)->ns : "",
                                              (int)nl);
         if (!nsbuf) return self->sup->fail("out of memory");
         tail = -1;
@@ -4713,7 +4713,7 @@ impl ParseOps for Parser {
             tname = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)));
             if (!tname) return self->sup->fail("out of memory");
             uti = frontend::sym::sym_adt_find_trait(self->sym, tname);
-            if (uti >= 0 && self->sym->traits[uti].is_static)
+            if (uti >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[uti].is_static)
                 return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                     "a static trait cannot be adopted", semantics::mem_path(self->mem));
             self->sup->lex_next();
@@ -4801,8 +4801,8 @@ impl ParseOps for Parser {
                     semantics::mem_path(self->mem));
             }
         }
-        save_ntraits = self->sym->ntraits;
-        save_ntype = self->sym->ntype;
+        save_ntraits = frontend::sym::sym_adt_of(self->sym)->ntraits;
+        save_ntype = frontend::sym::sym_types_of(self->sym)->ntype;
         save_nnode = runtime::arena::arena_nnode(self->arena);
         qname = self->sup->ns_decl_text(name);
         if (!qname) return self->sup->fail("out of memory");
@@ -4827,39 +4827,39 @@ impl ParseOps for Parser {
                 semantics::mem_path(self->mem));
         ti = self->sup->add_trait(qname);
         if (ti < 0) return -1;
-        self->sym->traits[ti].is_pub = is_pub;
-        self->sym->traits[ti].is_static = self->unit_is_map;
-        self->sym->traits[ti].line = trait_line;
-        self->sym->traits[ti].path = runtime::text::ct_intern(semantics::mem_path(self->mem));
-        if (!self->sym->traits[ti].path) return self->sup->fail("out of memory");
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].is_pub = is_pub;
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].is_static = self->unit_is_map;
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].line = trait_line;
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].path = runtime::text::ct_intern(semantics::mem_path(self->mem));
+        if (!frontend::sym::sym_adt_of(self->sym)->traits[ti].path) return self->sup->fail("out of memory");
         {
             const char *nsbuf;
             size_t nl;
-            nl = (self->sym->ns && self->sym->ns[0]) ? strlen(self->sym->ns) : 0;
-            if (nl > 0 && self->sym->ns[nl - 1] == '_') nl--;
-            nsbuf = runtime::text::ct_intern_len(self->sym->ns ? self->sym->ns : "",
+            nl = (frontend::sym::sym_scope_of(self->sym)->ns && frontend::sym::sym_scope_of(self->sym)->ns[0]) ? strlen(frontend::sym::sym_scope_of(self->sym)->ns) : 0;
+            if (nl > 0 && frontend::sym::sym_scope_of(self->sym)->ns[nl - 1] == '_') nl--;
+            nsbuf = runtime::text::ct_intern_len(frontend::sym::sym_scope_of(self->sym)->ns ? frontend::sym::sym_scope_of(self->sym)->ns : "",
                                                  (int)nl);
             if (!nsbuf) return self->sup->fail("out of memory");
-            self->sym->traits[ti].ns = nsbuf;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].ns = nsbuf;
         }
-        self->sym->traits[ti].ntparams = ntp;
-        self->sym->traits[ti].tparam =
-            frontend::sym::ct_rows_reserve(self->sym->traits[ti].tparam,
-                self->sym->traits[ti].tcap, ntp, &self->sym->traits[ti].tcap);
-        self->sym->traits[ti].bound =
-            frontend::sym::ct_rows_reserve(self->sym->traits[ti].bound,
-                self->sym->traits[ti].bcap, ntp, &self->sym->traits[ti].bcap);
-        if (ntp > 0 && (!self->sym->traits[ti].tparam
-                        || !self->sym->traits[ti].bound
-                        || self->sym->traits[ti].tcap < ntp
-                        || self->sym->traits[ti].bcap < ntp))
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].ntparams = ntp;
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].tparam =
+            frontend::sym::ct_rows_reserve(frontend::sym::sym_adt_of(self->sym)->traits[ti].tparam,
+                frontend::sym::sym_adt_of(self->sym)->traits[ti].tcap, ntp, &frontend::sym::sym_adt_of(self->sym)->traits[ti].tcap);
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].bound =
+            frontend::sym::ct_rows_reserve(frontend::sym::sym_adt_of(self->sym)->traits[ti].bound,
+                frontend::sym::sym_adt_of(self->sym)->traits[ti].bcap, ntp, &frontend::sym::sym_adt_of(self->sym)->traits[ti].bcap);
+        if (ntp > 0 && (!frontend::sym::sym_adt_of(self->sym)->traits[ti].tparam
+                        || !frontend::sym::sym_adt_of(self->sym)->traits[ti].bound
+                        || frontend::sym::sym_adt_of(self->sym)->traits[ti].tcap < ntp
+                        || frontend::sym::sym_adt_of(self->sym)->traits[ti].bcap < ntp))
             return self->sup->fail("out of memory");
         for (pi = 0; pi < ntp; pi++) {
-            snprintf(self->sym->traits[ti].tparam[pi], MAX_TEXT, "%s", tparam[pi]);
-            snprintf(self->sym->traits[ti].bound[pi], MAX_TEXT, "%s", tbound[pi]);
+            snprintf(frontend::sym::sym_adt_of(self->sym)->traits[ti].tparam[pi], MAX_TEXT, "%s", tparam[pi]);
+            snprintf(frontend::sym::sym_adt_of(self->sym)->traits[ti].bound[pi], MAX_TEXT, "%s", tbound[pi]);
         }
-        self->sym->traits[ti].tmpl = -1;
-        self->sym->traits[ti].owner = self->cur_unit;
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].tmpl = -1;
+        frontend::sym::sym_adt_of(self->sym)->traits[ti].owner = self->cur_unit;
         if (self->sup->add_type(qname, 3) != 0) return -1;   /* trait = iface type */
         if (self->sup->expect("{") != 0) return -1;
         while (frontend::lex::lex_tok(self->lex) != T_EOF && !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "}"))) {
@@ -4899,20 +4899,20 @@ impl ParseOps for Parser {
             mname_col = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             /* S1a-0 C1: the method block grows on demand; only the OOM valve
                (CAP_LIMIT) can stop it now. */
-            if (frontend::sym::sym_adt_ensure_trait_capacity(self->sym, ti, self->sym->traits[ti].nm + 1) != 0)
+            if (frontend::sym::sym_adt_ensure_trait_capacity(self->sym, ti, frontend::sym::sym_adt_of(self->sym)->traits[ti].nm + 1) != 0)
                 return -1;
-            mi = self->sym->traits[ti].nm;
-            self->sym->traits[ti].m[mi].name = runtime::text::ct_intern_len(
+            mi = frontend::sym::sym_adt_of(self->sym)->traits[ti].nm;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].name = runtime::text::ct_intern_len(
                 frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex));
-            if (!self->sym->traits[ti].m[mi].name)
+            if (!frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].name)
                 return self->sup->fail("out of memory");
-            self->sym->traits[ti].m[mi].ret = ret;
-            self->sym->traits[ti].m[mi].nparams = 0;
-            self->sym->traits[ti].m[mi].body = -1;
-            self->sym->traits[ti].m[mi].pnode = -1;
-            self->sym->traits[ti].m[mi].line = mline;
-            self->sym->traits[ti].m[mi].is_mut = 0;
-            self->sym->traits[ti].m[mi].is_index = 0;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].ret = ret;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].nparams = 0;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].body = -1;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].pnode = -1;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].line = mline;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 0;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].is_index = 0;
             pfirst = -1;
             ptail = -1;
             self->sup->lex_next();
@@ -4941,7 +4941,7 @@ impl ParseOps for Parser {
                             return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                                 "receiver mutability is only valid on a .m.ct trait method",
                                 semantics::mem_path(self->mem));
-                        self->sym->traits[ti].m[mi].is_mut = 1;
+                        frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 1;
                         self->sup->lex_next();
                     }
                     if (trait_index_marker(self, ti, mi, mname_line,
@@ -4960,7 +4960,7 @@ impl ParseOps for Parser {
                     } else if (self->sup->expect(";") != 0) {
                         return -1;
                     }
-                    self->sym->traits[ti].nm++;
+                    frontend::sym::sym_adt_of(self->sym)->traits[ti].nm++;
                     continue;
                 }
                 frontend::lex::lex_set_tok(self->lex, save_tok);
@@ -4972,7 +4972,7 @@ impl ParseOps for Parser {
                 frontend::lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); frontend::lex::lex_set_tokstr_len(self->lex, save_text_len);
             }
             np = 0;
-            self->sym->traits[ti].m[mi].variadic = 0;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].variadic = 0;
             if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
                 for (;;) {
                     /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
@@ -4980,7 +4980,7 @@ impl ParseOps for Parser {
                        as `ret (*)(void *, <named...>, ...)`. Both spell the
                        tail as `...`; the flag is the one MethodSig field. */
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "...")) {
-                        self->sym->traits[ti].m[mi].variadic = 1;
+                        frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].variadic = 1;
                         self->sup->lex_next();
                         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")))
                             return self->sup->fail("'...' must be the last parameter");
@@ -5053,7 +5053,7 @@ impl ParseOps for Parser {
                         return -1;
                     {
                         int ann = seen_ref ? 2 : (seen_out ? 3 : 0);
-                        self->sym->traits[ti].m[mi].set_param(np, ptype, ann);
+                        frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].set_param(np, ptype, ann);
                     }
                     np++;
                     if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ",")) {
@@ -5070,11 +5070,11 @@ impl ParseOps for Parser {
                     return tool::diag::ct_sem_error(runtime::text::pos_new(frontend::lex::lex_tokline(self->lex), frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1),
                         "receiver mutability is only valid on a .m.ct trait method",
                         semantics::mem_path(self->mem));
-                self->sym->traits[ti].m[mi].is_mut = 1;
+                frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 1;
                 self->sup->lex_next();
             }
-            self->sym->traits[ti].m[mi].nparams = np;
-            self->sym->traits[ti].m[mi].pnode = pfirst;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].nparams = np;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[mi].pnode = pfirst;
             if (trait_index_marker(self, ti, mi, mname_line, mname_col) != 0)
                 return -1;
             if (trait_method_dup(self, ti, mi, runtime::text::pos_new(mname_line, mname_col)) != 0)
@@ -5093,7 +5093,7 @@ impl ParseOps for Parser {
             } else if (self->sup->expect(";") != 0) {
                 return -1;
             }
-            self->sym->traits[ti].nm++;
+            frontend::sym::sym_adt_of(self->sym)->traits[ti].nm++;
         }
         if (self->sup->expect("}") != 0) return -1;
         /* D-6: a cycle of default bodies has no non-default method to break it
@@ -5101,16 +5101,16 @@ impl ParseOps for Parser {
            the diagnostic belongs. S1a-0 C1: the adjacency matrix is sized by
            the trait's final method count (the old fixed 64x64 stack block was
            the MAX_METHODS cap); it is zeroed and released here. */
-        stride = self->sym->traits[ti].nm;
+        stride = frontend::sym::sym_adt_of(self->sym)->traits[ti].nm;
         dcycle = 0;
         if (stride > 0) {
             size_t cells = (size_t)stride * (size_t)stride;
             edge = (char *)calloc(cells, 1);
             if (!edge) return self->sup->fail("out of memory");
             for (dm = 0; dm < stride; dm++)
-                if (self->sym->traits[ti].m[dm].body >= 0)
+                if (frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].body >= 0)
                     trait_default_edges(self->arena,
-                                        (*runtime::arena::arena_node(self->arena, self->sym->traits[ti].m[dm].body)).a,
+                                        (*runtime::arena::arena_node(self->arena, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[dm].body)).a,
                                         self->sym, ti, dm, edge, stride);
             for (dk = 0; dk < stride; dk++)
                 for (di = 0; di < stride; di++)
@@ -5129,8 +5129,8 @@ impl ParseOps for Parser {
         /* LANG-23: the built-in declaration is visible in lib/core but creates
            no dispatch row and no type entry. */
         if (discard) {
-            self->sym->ntraits = save_ntraits;
-            self->sym->ntype = save_ntype;
+            frontend::sym::sym_adt_of(self->sym)->ntraits = save_ntraits;
+            frontend::sym::sym_types_of(self->sym)->ntype = save_ntype;
             /* no node from a discarded declaration may survive: literal ids
                and instance tags are arena indices, so a stray N_PARAM would
                shift every later unit's generated C. */
@@ -5179,7 +5179,7 @@ impl ParseOps for Parser {
             rtrait = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait) return -1;
             ti = frontend::sym::sym_adt_find_trait(self->sym, rtrait);
-            if (ti < 0 || self->sym->traits[ti].ntparams == 0)
+            if (ti < 0 || frontend::sym::sym_adt_of(self->sym)->traits[ti].ntparams == 0)
                 return self->parse_impl_inst(tname, 0);
             {
                 char *rb = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
@@ -5201,7 +5201,7 @@ impl ParseOps for Parser {
         }
         /* A static trait has no iface and no vtable: it is bound by a `map`,
            never implemented. */
-        if (ti >= 0 && self->sym->traits[ti].is_static) {
+        if (ti >= 0 && frontend::sym::sym_adt_of(self->sym)->traits[ti].is_static) {
             if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1),
                     "a static trait cannot be implemented", semantics::mem_path(self->mem)) != 0) return -1;
             if (self->sup->skip_body() != 0) return -1;
@@ -5235,7 +5235,7 @@ impl ParseOps for Parser {
             return NO_NODE;
         }
         type_index = frontend::sym::sym_type_find(self->sym, rstruct);
-        if (type_index >= 0 && self->sym->types[type_index].kind == 1) {
+        if (type_index >= 0 && frontend::sym::sym_types_of(self->sym)->types[type_index].kind == 1) {
             stype = runtime::text::ct_internf("struct %s", rstruct);
             if (!stype) return self->sup->fail("out of memory");
         } else {
@@ -5334,9 +5334,9 @@ impl ParseOps for Parser {
                    matching signature always wins over the first name match. A
                    unique name resolves exactly as before. */
                 int first = -1, pick = -1, cand;
-                tm_i = self->sym->traits[ti].nm;
-                for (cand = 0; cand < self->sym->traits[ti].nm; cand++) {
-                    if (strcmp(self->sym->traits[ti].m[cand].name, mname) != 0)
+                tm_i = frontend::sym::sym_adt_of(self->sym)->traits[ti].nm;
+                for (cand = 0; cand < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; cand++) {
+                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti].m[cand].name, mname) != 0)
                         continue;
                     if (first < 0) first = cand;
                     if (pick < 0
@@ -5350,8 +5350,8 @@ impl ParseOps for Parser {
                function-pointer type, so the trait and the impl must agree.
                A missing/mismatched pair would otherwise fill one slot with the
                other shape. */
-            if (ti >= 0 && tm_i < self->sym->traits[ti].nm
-                && (meth_variadic ? 1 : 0) != self->sym->traits[ti].m[tm_i].variadic) {
+            if (ti >= 0 && tm_i < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm
+                && (meth_variadic ? 1 : 0) != frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].variadic) {
                 self->sup->pop_scope();
                 return tool::diag::ct_sem_error(runtime::text::pos_new(mline, mcol),
                     tool::sh::ct_scratch_fmt(
@@ -5359,21 +5359,21 @@ impl ParseOps for Parser {
                         mname),
                     semantics::mem_path(self->mem));
             }
-            if (ti >= 0 && tm_i < self->sym->traits[ti].nm) {
+            if (ti >= 0 && tm_i < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm) {
                 const char *wmsg;
-                if (ret[0] && strcmp(ret, self->sym->traits[ti].m[tm_i].ret) != 0) {
+                if (ret[0] && strcmp(ret, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret) != 0) {
                     wmsg = runtime::text::ct_internf(
                              "return type '%s' does not match the trait's '%s'",
-                             ret, self->sym->traits[ti].m[tm_i].ret);
+                             ret, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret);
                     if (!wmsg) return self->sup->fail("out of memory");
                     if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0) {
                         self->sup->pop_scope();
                         return -1;
                     }
-                } else if (nimpl != self->sym->traits[ti].m[tm_i].nparams) {
+                } else if (nimpl != frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams) {
                     wmsg = runtime::text::ct_internf(
                              "takes %d parameter(s), the trait declares %d",
-                             nimpl, self->sym->traits[ti].m[tm_i].nparams);
+                             nimpl, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams);
                     if (!wmsg) return self->sup->fail("out of memory");
                     if (tool::diag::ct_sig_warn(runtime::text::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0) {
                         self->sup->pop_scope();
@@ -5388,7 +5388,7 @@ impl ParseOps for Parser {
                        stays unknown; the first mismatching position is enough. */
                     int pk = 0;
                     for (k2 = params; k2 > 0; k2 = (*runtime::arena::arena_node(self->arena, k2)).next) {
-                        const char *ft = self->sym->traits[ti].m[tm_i].type_at(pk);
+                        const char *ft = frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].type_at(pk);
                         if (!strchr(ft, '[') && !(*runtime::arena::arena_node(self->arena, k2)).text3[0]
                             && self->ex->slices.closure->decl_type_compat(ft, (*runtime::arena::arena_node(self->arena, k2)).text) == 1) {
                             wmsg = runtime::text::ct_internf(
@@ -5411,13 +5411,13 @@ impl ParseOps for Parser {
                    compile as an incompatible function pointer and misread the
                    arguments, so this one is a hard error rather than the
                    forgiving signature warning above. */
-                if (tm_i < self->sym->traits[ti].nm) {
+                if (tm_i < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm) {
                     int pk2 = 0;
                     for (k2 = params; k2 > 0
-                         && pk2 < self->sym->traits[ti].m[tm_i].nparams;
+                         && pk2 < frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams;
                          k2 = (*runtime::arena::arena_node(self->arena, k2)).next, pk2++) {
                         int impl_ann = (*runtime::arena::arena_node(self->arena, k2)).aux;
-                        int trait_ann = self->sym->traits[ti].m[tm_i].ann_at(pk2);
+                        int trait_ann = frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].ann_at(pk2);
                         if (impl_ann != trait_ann) {
                             char amsg[MAX_TEXT + 96];
                             snprintf(amsg, sizeof amsg,
@@ -5429,14 +5429,14 @@ impl ParseOps for Parser {
                     }
                 }
             }
-            self->sym->ret_type = ret;
+            frontend::sym::sym_ctx_of(self->sym)->ret_type = ret;
             self->cur_func = runtime::text::ct_internf("%s_%s_%s",
                      frontend::sym::sym_adt_struct_at(self->sym, si)->name, rtrait, mname);
             if (!self->cur_func) return self->sup->fail("out of memory");
             /* the method body tracks leaks too; a method symbol is not in the
                function table, so nothing feeds `ret_owned` back to callers */
             semantics::mem_set_leak_active(self->mem, 1);
-            semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+            semantics::mem_set_leak_frame(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope + 1);
             semantics::mem_set_leak_impl(self->mem, 1);
             self->st->slices.control->func_begin();
             body = self->st->parse_block();
@@ -5444,7 +5444,7 @@ impl ParseOps for Parser {
             semantics::mem_set_leak_frame(self->mem, -1);
             semantics::mem_set_leak_impl(self->mem, 0);
             self->cur_func = "";
-            self->sym->ret_type = "";
+            frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
             if (body < 0) {
                 self->sup->pop_scope();
                 return -1;
@@ -5474,8 +5474,8 @@ impl ParseOps for Parser {
             /* The emitted function takes the trait's return type (L2 does the
                same), so a mismatching impl still yields C that compiles; the
                map keeps the impl's written type in `text`. */
-            if (ti >= 0 && tm_i < self->sym->traits[ti].nm) {
-                    (*runtime::arena::arena_node(self->arena, mnode)).text3 = runtime::text::ct_intern(self->sym->traits[ti].m[tm_i].ret);
+            if (ti >= 0 && tm_i < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm) {
+                    (*runtime::arena::arena_node(self->arena, mnode)).text3 = runtime::text::ct_intern(frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret);
                     if (!(*runtime::arena::arena_node(self->arena, mnode)).text3) return self->sup->fail("out of memory");
             }
             (*runtime::arena::arena_node(self->arena, mnode)).a = params;
@@ -5487,7 +5487,7 @@ impl ParseOps for Parser {
                and the emitters need the row to spell a duplicate name's vtable
                slot. -1 keeps the "no trait row" case explicit. */
             (*runtime::arena::arena_node(self->arena, mnode)).d = (ti >= 0
-                                           && tm_i < self->sym->traits[ti].nm)
+                                           && tm_i < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm)
                                           ? tm_i : -1;
             /* D-035 D3.4: the definition emitter reads the tail from this
                free `sflags` bit (`1`); the trait row owns the slot type. */
@@ -5504,11 +5504,11 @@ impl ParseOps for Parser {
            the impl's `{` -- the position and the wording L2 uses. The error
            counter makes `parse_program` drop the unit, so no C is emitted. */
         if (ti >= 0) {
-            for (tm_i = 0; tm_i < self->sym->traits[ti].nm; tm_i++) {
-                if (self->sym->traits[ti].m[tm_i].body >= 0) continue;
+            for (tm_i = 0; tm_i < frontend::sym::sym_adt_of(self->sym)->traits[ti].nm; tm_i++) {
+                if (frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].body >= 0) continue;
                 found = 0;
                 for (k2 = (*runtime::arena::arena_node(self->arena, node)).a; k2 >= 0; k2 = (*runtime::arena::arena_node(self->arena, k2)).next)
-                    if (strcmp((*runtime::arena::arena_node(self->arena, k2)).text2, self->sym->traits[ti].m[tm_i].name) == 0) {
+                    if (strcmp((*runtime::arena::arena_node(self->arena, k2)).text2, frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].name) == 0) {
                         found = 1;
                         break;
                     }
@@ -5518,7 +5518,7 @@ impl ParseOps for Parser {
                     tool::diag::ct_sem_error(runtime::text::pos_new(brace_line, brace_col),
                         tool::sh::ct_scratch_fmt(
                             "trait method '%s' is not implemented for struct '%s'",
-                            self->sym->traits[ti].m[tm_i].name, sname),
+                            frontend::sym::sym_adt_of(self->sym)->traits[ti].m[tm_i].name, sname),
                         semantics::mem_path(self->mem));
                 }
             }
@@ -5570,7 +5570,7 @@ impl ParseOps for Parser {
             type_is_pub = adts[adt].is_pub;
         } else {
             type_index = frontend::sym::sym_type_find(self->sym, rname);
-            if (type_index >= 0 && self->sym->types[type_index].kind == 1) {
+            if (type_index >= 0 && frontend::sym::sym_types_of(self->sym)->types[type_index].kind == 1) {
                 stype = runtime::text::ct_internf("struct %s", rname);
                 if (!stype) return self->sup->fail("out of memory");
             } else {
@@ -5666,11 +5666,11 @@ impl ParseOps for Parser {
                 }
                 free(pa);
             }
-            self->sym->ret_type = ret;
+            frontend::sym::sym_ctx_of(self->sym)->ret_type = ret;
             self->cur_func = runtime::text::ct_internf("%s_%s", rname, mname);
             if (!self->cur_func) return self->sup->fail("out of memory");
             semantics::mem_set_leak_active(self->mem, 1);
-            semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+            semantics::mem_set_leak_frame(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope + 1);
             semantics::mem_set_leak_impl(self->mem, 1);
             self->st->slices.control->func_begin();
             body = self->st->parse_block();
@@ -5678,7 +5678,7 @@ impl ParseOps for Parser {
             semantics::mem_set_leak_frame(self->mem, -1);
             semantics::mem_set_leak_impl(self->mem, 0);
             self->cur_func = "";
-            self->sym->ret_type = "";
+            frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
             if (body < 0) {
                 self->sup->pop_scope();
                 return -1;
@@ -6032,11 +6032,11 @@ impl ParseOps for Parser {
                 }
                 free(pa);
             }
-            self->sym->ret_type = ret;
+            frontend::sym::sym_ctx_of(self->sym)->ret_type = ret;
             self->cur_func = runtime::text::ct_internf("%s_%s", tmpl, mname);
             if (!self->cur_func) return self->sup->fail("out of memory");
             semantics::mem_set_leak_active(self->mem, 1);
-            semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+            semantics::mem_set_leak_frame(self->mem, frontend::sym::sym_scope_of(self->sym)->nscope + 1);
             semantics::mem_set_leak_impl(self->mem, 1);
             self->st->slices.control->func_begin();
             body = self->st->parse_block();
@@ -6044,7 +6044,7 @@ impl ParseOps for Parser {
             semantics::mem_set_leak_frame(self->mem, -1);
             semantics::mem_set_leak_impl(self->mem, 0);
             self->cur_func = "";
-            self->sym->ret_type = "";
+            frontend::sym::sym_ctx_of(self->sym)->ret_type = "";
             if (body < 0) {
                 self->sup->pop_scope();
                 return -1;

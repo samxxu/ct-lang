@@ -106,7 +106,7 @@ pub int map_param_index(struct MapBind *b, const char *name)
 
 pub void trait_qual_name(struct Symbols *sym, int ti, char *out, int cap)
 {
-    snprintf(out, (size_t)cap, "%s", sym->traits[ti].name);
+    snprintf(out, (size_t)cap, "%s", frontend::sym::sym_adt_of(sym)->traits[ti].name);
 }
 
 pub int inst_is_builtin_Box(const char *name)
@@ -130,7 +130,7 @@ pub int inst_is_builtin_Box(const char *name)
        spelling, says whether this is the built-in Box template; the name check
        keeps the predicate about `Box` and not every built-in template. */
     sym = frontend::sym::symbols_get();
-    return sym != 0 && ti < sym->builtin_tmpl_hi
+    return sym != 0 && ti < frontend::sym::sym_adt_of(sym)->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 
