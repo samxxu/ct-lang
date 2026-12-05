@@ -19,7 +19,7 @@ root=$(cd -- "$here/../.." && pwd)
 armcc=${ARMCC:-arm-none-eabi-gcc}
 qemu=${QEMU:-qemu-system-arm}
 nm=${ARMNM:-arm-none-eabi-nm}
-qemu_timeout=${QEMU_TIMEOUT:-60}
+qemu_timeout=${QEMU_TIMEOUT:-0}
 
 # QEMU's memfd/shared-memory allocation on macOS needs TMPDIR; the script's
 # mktemp default is not enough because it does not export the value to QEMU.
@@ -75,12 +75,22 @@ if [ -n "$undef" ]; then
     exit 1
 fi
 
-timeout "$qemu_timeout" "$qemu" -M lm3s6965evb -display none -monitor none -serial stdio \
-    -semihosting-config enable=on,target=native -kernel "$work/fw.elf" \
-    >"$work/out.txt" 2>"$work/qemu.err"
+# QEMU_TIMEOUT=0 (default) runs QEMU directly. On some macOS terminals the
+# external `timeout` wrapper makes QEMU exit 1 before boot with an empty stderr;
+# the harness's own CI timeout still bounds a genuinely hung image. Set
+# QEMU_TIMEOUT=<seconds> to opt into the local watchdog explicitly.
+if [ "$qemu_timeout" -gt 0 ] 2>/dev/null; then
+    timeout "$qemu_timeout" "$qemu" -M lm3s6965evb -display none -monitor none -serial stdio \
+        -semihosting-config enable=on,target=native -kernel "$work/fw.elf" \
+        >"$work/out.txt" 2>"$work/qemu.err"
+else
+    "$qemu" -M lm3s6965evb -display none -monitor none -serial stdio \
+        -semihosting-config enable=on,target=native -kernel "$work/fw.elf" \
+        >"$work/out.txt" 2>"$work/qemu.err"
+fi
 rc=$?
 if [ "$rc" -ne 0 ]; then
-    echo "FAIL: qemu exited $rc (timeout=${qemu_timeout}s; 124 = timeout: the image hung)" >&2
+    echo "FAIL: qemu exited $rc (QEMU_TIMEOUT=${qemu_timeout}s; 124 = timeout: the image hung)" >&2
     sed 's/^/  /' "$work/qemu.err" | head -20 >&2
     # Keep the evidence on failure; a subsequent run starts from a fresh mktemp.
     trap - EXIT HUP INT TERM
