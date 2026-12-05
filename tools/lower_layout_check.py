@@ -152,7 +152,7 @@ LOWER_STMT_PRIVATE = [
 ]
 LOWER_STMT_ALL = LOWER_STMT_PUB + LOWER_STMT_PRIVATE
 
-OWNERSHIP = os.path.join("selfhost", "ct-ast", "backend", "emit",
+OWNERSHIP = os.path.join("selfhost", "ct-ast", "semantics",
                          "OwnershipPlanner.h.ct")
 OWNERSHIP_PUB = [
     "sb_begin", "sb_clear", "sb_reset", "adt_base_type_text", "adt_own_kind",
@@ -646,9 +646,9 @@ def own_errors(root):
         path = os.path.join(root, rel)
         if not os.path.isfile(path):
             continue
-        if not re.search(r"import\s+backend::emit::OwnershipPlanner\s*;",
+        if not re.search(r"import\s+semantics::OwnershipPlanner\s*;",
                          read(path)):
-            errs.append("own: %s must import `backend::emit::OwnershipPlanner`"
+            errs.append("own: %s must import `semantics::OwnershipPlanner`"
                         % rel)
     return errs
 
@@ -1082,7 +1082,7 @@ def emit_fixture_files():
             stubs.append(
                 "pub const char *sb_life_prefix_text(struct Emitter *self,"
                 " const char *type)\n{\n    (void)self;\n"
-                "    if (sb_life_prefix_base(type)) return type;\n"
+                "    if (sb_life_prefix_base(self, type)) return type;\n"
                 "    return 0;\n}\n")
             continue
         if fn == "sb_scalar_text":
@@ -1126,12 +1126,12 @@ def emit_fixture_files():
                 "pub int own_move_index(struct OwnershipPlanner *op)\n"
                 "{\n    return op->ret_move;\n}\n")
     own = (state + decision + tables + "\n".join(stubs))
-    emit_expr = ("import backend::emit::OwnershipPlanner;\n\n"
+    emit_expr = ("import semantics::OwnershipPlanner;\n\n"
                  "pub struct EmitExpr {\n    int unused;\n}\n\n"
                  "pub int em_node_if(struct Emitter *self)\n{\n"
                  "    (void)self;\n    return sb_begin(self, \"\", \"\");\n}\n")
-    importer = "import backend::emit::OwnershipPlanner;\n"
-    return {"selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct": own,
+    importer = "import semantics::OwnershipPlanner;\n"
+    return {"selfhost/ct-ast/semantics/OwnershipPlanner.h.ct": own,
             "selfhost/ct-ast/backend/emit/EmitExpr.h.ct": emit_expr,
             "selfhost/ct-ast/backend/emit/EmitShell.h.ct": importer,
             "selfhost/ct-ast/backend/emit/EmitDecl.h.ct": importer,
@@ -1291,7 +1291,7 @@ def selftest():
 
     expect_own("a clean ownership planner is green", None, False)
     expect_own("a missing planner unit is red",
-               drop_file("selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct"),
+               drop_file("selfhost/ct-ast/semantics/OwnershipPlanner.h.ct"),
                True)
     expect_own("a state left in EmitExpr is red",
                mutate_file("selfhost/ct-ast/backend/emit/EmitExpr.h.ct",
@@ -1300,7 +1300,7 @@ def selftest():
                            "pub struct EmitExpr {"), True)
     expect_own("an uninstalled planner import is red",
                mutate_file("selfhost/ct-ast/backend/emit/EmitShell.h.ct",
-                           "import backend::emit::OwnershipPlanner;\n", ""),
+                           "import semantics::OwnershipPlanner;\n", ""),
                True)
 
     def expect_own_s10(name, make, want_errors):
@@ -1316,21 +1316,21 @@ def selftest():
 
     expect_own_s10("a clean planner S10 is green", None, False)
     expect_own_s10("a dropped scalar row block is red",
-                   mutate_file("selfhost/ct-ast/backend/emit/"
+                   mutate_file("selfhost/ct-ast/semantics/"
                                "OwnershipPlanner.h.ct",
                                "g_scalar_types[]", "x"), True)
     expect_own_s10("a re-inlined lifecycle prefix is red",
-                   mutate_file("selfhost/ct-ast/backend/emit/"
+                   mutate_file("selfhost/ct-ast/semantics/"
                                "OwnershipPlanner.h.ct",
-                               "if (sb_life_prefix_base(type))",
+                               "if (sb_life_prefix_base(self, type))",
                                "if (strncmp(type, \"Vec_\", 4) == 0)"), True)
     expect_own_s10("a re-added fixed StrRetain array is red",
-                   mutate_file("selfhost/ct-ast/backend/emit/"
+                   mutate_file("selfhost/ct-ast/semantics/"
                                "OwnershipPlanner.h.ct",
                                "Vec<struct sb_live_row> live;",
                                "const char *name[256];"), True)
     expect_own_s10("a missing own_decide is red",
-                   mutate_file("selfhost/ct-ast/backend/emit/"
+                   mutate_file("selfhost/ct-ast/semantics/"
                                "OwnershipPlanner.h.ct",
                                "pub int own_decide(", "pub int own_gone("),
                    True)
