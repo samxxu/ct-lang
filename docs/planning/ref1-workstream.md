@@ -141,4 +141,5 @@
 - 2026-12-05：W5 整改轮：**W5「P4 交付」（记录式）**——[D-047](../decisions/D-047.md) 把 R5-4 后移 W6 的 R6-4a（R6-4 前结清），W5 的 R5-4 豁免；T-7 映射由 J-12 接受（父子 3/3、红树 3/3 rc=1）；E5-6 口径按「本波触及对象」，`--all` 字面余 25 个存量归 W6（基线 29 − W5 结清 4）；单批回滚 3/3（[回滚演练](ref1-w5-rollback.md)）；VERIFY/EDITOR/REQ 按证据记录。不写「W5 收口」，用户/自然人补签待。
 - 2026-12-04：W0 五项治理物落盘；本工作流只记录 W0 已收口（2026-12-04），W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
+- 2026-12-06：W6 继续（worktree `wt-ref1w6c`，基线 `f95d90c32`）：R6-types 类型口径审计——`kind=row` 按 `types.tsv` 豁免、`--limits` 只约束 value/session/host，超限 49→13；**108 与 284 的口径冲突落 [D-048](../decisions/D-048.md)（proposed，REQ/EDITOR 待裁定）**。R6-cycle 断环：`Verifier` 按 TIR/LIR checkpoint 拆为 `backend/verify/Verifier.h.ct`（tir）与 `backend/lir/LirExpect.h.ct`（lir），8 条环 pin 撤除，`--check --recursive` **1→0 cycle**（109 单元）；D-049 proposed。**G1 交付仍未达成**（`--tree` 红：19 个 module.toml / 旧目录仍在；284 类型；13 项类型超限；21 个函数 >250；R6-2c 与 14 目录迁移未做）。版本仍 1.3.1，不写「收口」，见 [W6c 报告](ref1-w6c-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
