@@ -542,6 +542,14 @@ section_r62() {
         python3 test/ref1/check_r6_2_methods.py
 }
 
+section_r6dod() {
+    echo "== R6 DoD: four-class direct reads = 0 (E5-7 terminal) =="
+    # J-1 §3 terminal expectation: no `self->lex->`, `->arena->nodes[`,
+    # `->sup->` or `->sym->` consumer remains. The count is code-only lines.
+    run "direct_read_check --expect 0" \
+        python3 tools/direct_read_check.py --check --expect 0
+}
+
 section_r64a() {
     echo "== R6-4a single return-place decision + two adapters =="
     run "W6 ownership single-decision fixture" \
@@ -589,6 +597,7 @@ run_section() {
         R5-3) section_r53 ;;
         R6-1) section_r61 ;;
         R6-2) section_r62 ;;
+        R6-DOD) section_r6dod ;;
         R6-4a) section_r64a ;;
         all)
             section_r11
@@ -619,10 +628,11 @@ run_section() {
             section_r53
             section_r61
             section_r62
+            section_r6dod
             section_r64a
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-4a]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-DOD|R6-4a]\n' "$0" >&2
             exit 2
             ;;
     esac
