@@ -138,6 +138,8 @@ tir	TExprKind	row
 tir	TGraph	row
 tir	TModule	row
 tir	TModuleTypes	row
+tir	TirFiles	row
+tir	TirStats	row
 tir	TStmtKind	row
 tir	ct_layers	row
 tir	ct_lneed	row

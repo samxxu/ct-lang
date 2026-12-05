@@ -138,7 +138,7 @@ static void vfail(struct TModule *m, int file, struct Pos srcpos,
     const char *path;
 
     path = "?";
-    if (file > 0 && file <= m->nfiles) path = m->files[file - 1];
+    if (file > 0 && file <= backend::tir::tmod_files(m)->nfiles) path = backend::tir::tmod_files(m)->files[file - 1];
     if (!g_verifier_quiet)
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     g_verifier.errors++;
@@ -345,7 +345,7 @@ static void lfail(struct LModule *l, int file, struct Pos srcpos,
     (void)l;
     m = backend::tir::tmod_get();
     path = "?";
-    if (m && file > 0 && file <= m->nfiles) path = m->files[file - 1];
+    if (m && file > 0 && file <= backend::tir::tmod_files(m)->nfiles) path = backend::tir::tmod_files(m)->files[file - 1];
     if (!g_lir_quiet)
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
     g_lir_errors++;

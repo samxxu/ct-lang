@@ -14,7 +14,7 @@ selfhost/ct-ast/frontend/parse/StmtCore.h.ct	2
 selfhost/ct-ast/frontend/parse/StmtMatch.h.ct	4
 selfhost/ct-ast/runtime/arena/Arena.h.ct	5
 selfhost/ct-ast/backend/tir/TBuilder.h.ct	2
-selfhost/ct-ast/backend/tir/TModuleTypes.h.ct	4
+selfhost/ct-ast/backend/tir/TModuleTypes.h.ct	6
 selfhost/ct-ast/backend/lir/LModule.h.ct	4
 selfhost/ct-ast/backend/lir/LModuleTypes.h.ct	5
 selfhost/ct-ast/backend/lir/Lower.h.ct	1
@@ -31,3 +31,4 @@ selfhost/ct-ast/tool/pkg/PkgLock.h.ct	3
 selfhost/ct-ast/tool/pkg/PkgMeta.h.ct	3
 selfhost/ct-ast/tool/pkg/PkgStore.h.ct	3
 selfhost/ct-ast/tool/pkg/PkgText.h.ct	3
+selfhost/ct-ast/backend/tir/TModule.h.ct	3

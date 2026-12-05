@@ -181,6 +181,8 @@ struct backend_tir_ct_tinst;
 struct backend_tir_ct_tmember;
 struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
+struct backend_tir_TirStats;
+struct backend_tir_TirFiles;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;

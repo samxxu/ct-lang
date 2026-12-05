@@ -647,7 +647,7 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
                              tb->in_template || tmod_spelling_free(sp));
         }
         if (hint > 0) return hint;
-        tb->m->stat_void_expr++;
+        backend::tir::tmod_stats(tb->m)->stat_void_expr++;
         return tmod_type_void(tb->m);
     }
     /* The type pass answers the shapes whose type it can recover from the
@@ -823,15 +823,15 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
         /* a raw code fragment: its type comes from the declaration/member
            context when there is one, otherwise it is explicitly opaque */
         if (hint > 0) return hint;
-        tb->m->stat_raw_expr++;
+        backend::tir::tmod_stats(tb->m)->stat_raw_expr++;
         return tmod_type_void(tb->m);
     }
-    tb->m->stat_fallback_type++;
+    backend::tir::tmod_stats(tb->m)->stat_fallback_type++;
     if (getenv("CT_TIR_DEBUG"))
         fprintf(stderr, "tir-debug: no type for node kind %d line %d\n",
                 k, tb_line(tb, n));
     if (hint > 0) return hint;
-    tb->m->stat_void_expr++;
+    backend::tir::tmod_stats(tb->m)->stat_void_expr++;
     return tmod_type_void(tb->m);
 }
 
@@ -992,7 +992,7 @@ static int tb_set_target(struct TModule *m, int eid, int kind, int a, int b,
     m->exprs[eid - 1].target_a = a;
     m->exprs[eid - 1].target_b = b;
     m->exprs[eid - 1].target_key = pooled;
-    if (kind == RT_NONE) m->stat_unknown_target++;
+    if (kind == RT_NONE) backend::tir::tmod_stats(m)->stat_unknown_target++;
     return 0;
 }
 

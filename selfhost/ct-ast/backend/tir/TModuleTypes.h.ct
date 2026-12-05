@@ -342,6 +342,31 @@ pub struct ct_tmark {
     int ngraph;
 }
 
+/* R4-2a: the coverage counters the report reads. `TModule` reaches them
+   through `tmod_stats`, so a consumer never owns the report arithmetic. */
+pub struct TirStats {
+    /* Coverage counters for the report. */
+    int stat_fallback_type;
+    int stat_unknown_target;
+    int stat_void_expr;
+    int stat_raw_expr;
+    /* Report totals accumulated across units of one run. */
+    long stat_units_seen;
+    long stat_exprs_seen;
+    long stat_stmts_seen;
+    long stat_scopes_seen;
+    long stat_cleanups_seen;
+    double stat_ms;
+}
+
+/* R4-2a: the source-file table. A span names a file id; `files` is the only
+   place the path is kept, and `tmod_file` is the only writer. */
+pub struct TirFiles {
+    const char **files;
+    int nfiles;
+    int fcap;
+}
+
 pub struct TModule {
     struct ct_tunit *units;
     int nunits;
@@ -382,20 +407,7 @@ pub struct TModule {
     struct ct_troot *roots;
     int nroots;
     int rcap;
-    const char **files;
-    int nfiles;
-    int fcap;
+    struct TirFiles files;
     struct TGraph graph;
-    /* Coverage counters for the report. */
-    int stat_fallback_type;
-    int stat_unknown_target;
-    int stat_void_expr;
-    int stat_raw_expr;
-    /* Report totals accumulated across units of one run. */
-    long stat_units_seen;
-    long stat_exprs_seen;
-    long stat_stmts_seen;
-    long stat_scopes_seen;
-    long stat_cleanups_seen;
-    double stat_ms;
+    struct TirStats stats;
 }

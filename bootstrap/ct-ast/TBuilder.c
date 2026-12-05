@@ -420,6 +420,8 @@ struct backend_tir_ct_tinst;
 struct backend_tir_ct_tmember;
 struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
+struct backend_tir_TirStats;
+struct backend_tir_TirFiles;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -879,7 +881,7 @@ static __attribute__((unused)) int ct_tb_type_of(struct backend_tir_TBuilder * t
         if (hint > 0)         {
             return hint;
         }
-        tb->m->stat_void_expr++;
+        ct_backend_tir_tmod_stats(tb->m)->stat_void_expr++;
         return ct_backend_tir_tmod_type_void(tb->m);
     }
     s = "";
@@ -1151,17 +1153,17 @@ static __attribute__((unused)) int ct_tb_type_of(struct backend_tir_TBuilder * t
         if (hint > 0)         {
             return hint;
         }
-        tb->m->stat_raw_expr++;
+        ct_backend_tir_tmod_stats(tb->m)->stat_raw_expr++;
         return ct_backend_tir_tmod_type_void(tb->m);
     }
-    tb->m->stat_fallback_type++;
+    ct_backend_tir_tmod_stats(tb->m)->stat_fallback_type++;
     if (getenv("CT_TIR_DEBUG"))     {
         fprintf(stderr, "tir-debug: no type for node kind %d line %d\n", k, ct_tb_line(tb, n));
     }
     if (hint > 0)     {
         return hint;
     }
-    tb->m->stat_void_expr++;
+    ct_backend_tir_tmod_stats(tb->m)->stat_void_expr++;
     return ct_backend_tir_tmod_type_void(tb->m);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:838 */
@@ -1378,7 +1380,7 @@ static __attribute__((unused)) int ct_tb_set_target(struct backend_tir_TModule *
     m->exprs[(eid - 1)].target_b = b;
     m->exprs[(eid - 1)].target_key = pooled;
     if (kind == RT_NONE)     {
-        m->stat_unknown_target++;
+        ct_backend_tir_tmod_stats(m)->stat_unknown_target++;
     }
     return 0;
 }

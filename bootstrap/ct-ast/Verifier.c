@@ -233,6 +233,8 @@ struct backend_tir_ct_tinst;
 struct backend_tir_ct_tmember;
 struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
+struct backend_tir_TirStats;
+struct backend_tir_TirFiles;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -374,8 +376,8 @@ void ct_backend_verify_ct_lir_verify_set_quiet(int quiet) {
 static __attribute__((unused)) void ct_vfail(struct backend_tir_TModule * m, int file, struct runtime_text_Pos srcpos, const char * code, const char * msg) {
     const char * path;
     path = "?";
-    if (((file > 0) && (file <= m->nfiles)))     {
-        path = m->files[(file - 1)];
+    if (((file > 0) && (file <= ct_backend_tir_tmod_files(m)->nfiles)))     {
+        path = ct_backend_tir_tmod_files(m)->files[(file - 1)];
     }
     if ((!backend_verify_g_verifier_quiet))     {
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);
@@ -549,8 +551,8 @@ static __attribute__((unused)) void ct_lfail(struct backend_lir_LModule * l, int
     (void)(l);
     m = ct_backend_tir_tmod_get();
     path = "?";
-    if (((m && (file > 0)) && (file <= m->nfiles)))     {
-        path = m->files[(file - 1)];
+    if (((m && (file > 0)) && (file <= ct_backend_tir_tmod_files(m)->nfiles)))     {
+        path = ct_backend_tir_tmod_files(m)->files[(file - 1)];
     }
     if ((!backend_verify_g_lir_quiet))     {
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, srcpos.line, srcpos.col, msg, code);

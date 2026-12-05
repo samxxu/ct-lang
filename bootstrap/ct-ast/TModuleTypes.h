@@ -173,6 +173,8 @@ struct backend_tir_ct_tinst;
 struct backend_tir_ct_tmember;
 struct backend_tir_ct_troot;
 struct backend_tir_ct_tmark;
+struct backend_tir_TirStats;
+struct backend_tir_TirFiles;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
@@ -480,6 +482,23 @@ struct backend_tir_ct_tmark {
     int nroots;
     int ngraph;
 };
+struct backend_tir_TirStats {
+    int stat_fallback_type;
+    int stat_unknown_target;
+    int stat_void_expr;
+    int stat_raw_expr;
+    long stat_units_seen;
+    long stat_exprs_seen;
+    long stat_stmts_seen;
+    long stat_scopes_seen;
+    long stat_cleanups_seen;
+    double stat_ms;
+};
+struct backend_tir_TirFiles {
+    const char * * files;
+    int nfiles;
+    int fcap;
+};
 struct backend_tir_TModule {
     struct backend_tir_ct_tunit * units;
     int nunits;
@@ -520,20 +539,9 @@ struct backend_tir_TModule {
     struct backend_tir_ct_troot * roots;
     int nroots;
     int rcap;
-    const char * * files;
-    int nfiles;
-    int fcap;
+    struct backend_tir_TirFiles files;
     struct backend_tir_TGraph graph;
-    int stat_fallback_type;
-    int stat_unknown_target;
-    int stat_void_expr;
-    int stat_raw_expr;
-    long stat_units_seen;
-    long stat_exprs_seen;
-    long stat_stmts_seen;
-    long stat_scopes_seen;
-    long stat_cleanups_seen;
-    double stat_ms;
+    struct backend_tir_TirStats stats;
 };
 
 #endif

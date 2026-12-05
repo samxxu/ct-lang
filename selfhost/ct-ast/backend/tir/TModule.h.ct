@@ -56,6 +56,8 @@ import backend::tir::TModuleTypes::ct_tmember as ct_tmember;
 import backend::tir::TModuleTypes::ct_troot as ct_troot;
 import backend::tir::TModuleTypes::ct_tmark as ct_tmark;
 import backend::tir::TModuleTypes::TModule as TModule;
+import backend::tir::TModuleTypes::TirStats as TirStats;
+import backend::tir::TModuleTypes::TirFiles as TirFiles;
 import runtime::text::Pos;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
@@ -326,6 +328,8 @@ static int tir_type_kind(const char *s, int free_param)
 }
 
 pub struct TModule *tmod_get(void);
+pub struct TirStats *tmod_stats(struct TModule *self);
+pub struct TirFiles *tmod_files(struct TModule *self);
 pub void tmod_mark(struct TModule *self, struct ct_tmark *out);
 pub int tmod_file(struct TModule *self, const char *path);
 pub int tmod_type(struct TModule *self, const char *spelling, int in_template);
@@ -379,6 +383,19 @@ pub struct TModule *tmod_get(void)
     return &g_tir;
 }
 
+/* R4-2a: the two records `TModule` composes. Consumers ask for the record and
+   read its fields there; the top-level `TModule` no longer owns the report
+   counters or the file table. */
+pub struct TirStats *tmod_stats(struct TModule *self)
+{
+    return &self->stats;
+}
+
+pub struct TirFiles *tmod_files(struct TModule *self)
+{
+    return &self->files;
+}
+
 pub void tmod_mark(struct TModule *self, struct ct_tmark *out)
 {
     if (!out) return;
@@ -403,15 +420,15 @@ pub int tmod_file(struct TModule *self, const char *path)
     const char *pooled;
 
     if (!path) path = "";
-    for (i = 0; i < self->nfiles; i++)
-        if (strcmp(self->files[i], path) == 0) return i + 1;
-    if (tir_reserve((void **)&self->files, &self->fcap, self->nfiles + 1,
-                    (int)sizeof(*self->files)) != 0) return -1;
+    for (i = 0; i < self->files.nfiles; i++)
+        if (strcmp(self->files.files[i], path) == 0) return i + 1;
+    if (tir_reserve((void **)&self->files.files, &self->files.fcap, self->files.nfiles + 1,
+                    (int)sizeof(*self->files.files)) != 0) return -1;
     pooled = runtime::text::ct_intern(path);
     if (!pooled) return -1;
-    self->files[self->nfiles] = pooled;
-    self->nfiles++;
-    return self->nfiles;
+    self->files.files[self->files.nfiles] = pooled;
+    self->files.nfiles++;
+    return self->files.nfiles;
 }
 
 /* Intern one type spelling. Same normalized key means same TypeId, so a type
@@ -992,9 +1009,9 @@ pub void tmod_report(struct TModule *self, const char *unit, double ms)
             case RT_NONE: tun++; break;
         }
     }
-    self->stat_ms += ms;
-    self->stat_units_seen += 1;
-    self->stat_exprs_seen += self->nexprs;
+    self->stats.stat_ms += ms;
+    self->stats.stat_units_seen += 1;
+    self->stats.stat_exprs_seen += self->nexprs;
     fprintf(stderr,
             "tir: unit=%s units=%d decls=%d types=%d exprs=%d stmts=%d scopes=%d"
             " vars=%d cleanups=%d insts=%d members=%d roots=%d graph=%d/%d"
@@ -1004,6 +1021,6 @@ pub void tmod_report(struct TModule *self, const char *unit, double ms)
             self->nexprs, self->nstmts, self->nscopes, self->nvars,
             self->ncleanups, self->ninsts, self->nmembers, self->nroots,
             self->graph.nnodes, self->graph.nedges, td, ti, tv, tx, tr, tc, tb,
-            tvar, tun, self->stat_fallback_type, self->stat_raw_expr,
-            self->stat_unknown_target, ms);
+            tvar, tun, self->stats.stat_fallback_type, self->stats.stat_raw_expr,
+            self->stats.stat_unknown_target, ms);
 }
