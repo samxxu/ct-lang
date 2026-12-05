@@ -1006,7 +1006,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     }
     mysrc = (char *)(ct_frontend_lex_lex_src(_self->lex));
     mysrclen = ct_frontend_lex_lex_srclen(_self->lex);
-    if (((_self->mem->in_builtin_layer && _self->program.unit_table.units[u].is_hdr) && (!_self->program.unit_table.units[u].has_shim)))     {
+    if (((ct_semantics_mem_in_builtin_layer(_self->mem) && _self->program.unit_table.units[u].is_hdr) && (!_self->program.unit_table.units[u].has_shim)))     {
         char * needle = ct_tool_sh_ct_scratch_fmt("#include \"%s.shim.h\"", _self->program.unit_table.units[u].base);
         if (strstr(mysrc, needle) != 0)         {
             char * dir;
@@ -1061,11 +1061,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_load_unit(voi
     _self->sym->nvar = 0;
     _self->sym->nscope = 0;
     _self->sym->ntb = 0;
-    _self->mem->nowner = 0;
-    _self->mem->leak_active = 0;
-    _self->mem->leak_frame = (-1);
-    _self->mem->leak_impl = 0;
-    _self->mem->ret_owned = 0;
+    ct_semantics_mem_set_nowner(_self->mem, 0);
+    ct_semantics_mem_set_leak_active(_self->mem, 0);
+    ct_semantics_mem_set_leak_frame(_self->mem, (-1));
+    ct_semantics_mem_set_leak_impl(_self->mem, 0);
+    ct_semantics_mem_set_ret_owned(_self->mem, 0);
     _self->sym->ns = "";
     _self->sym->ns_src = "";
     _self->sym->nalias = 0;
@@ -2601,11 +2601,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_prepare(vo
     _self->sym->nfunc = 0;
     _self->sym->nvar = 0;
     _self->sym->nscope = 0;
-    _self->mem->nowner = 0;
-    _self->mem->leak_active = 0;
-    _self->mem->leak_frame = (-1);
-    _self->mem->leak_impl = 0;
-    _self->mem->ret_owned = 0;
+    ct_semantics_mem_set_nowner(_self->mem, 0);
+    ct_semantics_mem_set_leak_active(_self->mem, 0);
+    ct_semantics_mem_set_leak_frame(_self->mem, (-1));
+    ct_semantics_mem_set_leak_impl(_self->mem, 0);
+    ct_semantics_mem_set_ret_owned(_self->mem, 0);
     _self->sym->ntype = 0;
     ct_frontend_sym_sym_type_index_drop(_self->sym);
     ct_frontend_sym_sym_adt_index_drop(_self->sym);
@@ -2660,11 +2660,11 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
     struct build_Module *_self = self;
     _self->sym->builtin_tmpl_hi = CAP_LIMIT;
     ct_build_builtin_layer_init((&_self->builtins));
-    _self->mem->in_builtin_layer = 0;
+    ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
     _self->program.computed_live = 0;
     _self->program.tgraph_done = 0;
     ct_backend_emit_ct_emit_clear_builtins();
-    _self->mem->in_builtin_layer = 1;
+    ct_semantics_mem_set_in_builtin_layer(_self->mem, 1);
     {
         char * bpath;
         int bi;
@@ -2727,7 +2727,7 @@ static __attribute__((unused)) int ct_build_Module_build_ModuleOps_br_load_built
             }
         }
     }
-    _self->mem->in_builtin_layer = 0;
+    ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
     {
         int btn;
         ct_frontend_sym_ct_tmpls((&btn));

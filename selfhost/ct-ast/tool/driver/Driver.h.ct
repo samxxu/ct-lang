@@ -388,9 +388,9 @@ impl DriverOps for Driver {
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
-                self->mem->in_builtin_layer = 1;
+                semantics::mem_set_in_builtin_layer(self->mem, 1);
                 prog = frontend::parse::ct_parse_program();
-                self->mem->in_builtin_layer = 0;
+                semantics::mem_set_in_builtin_layer(self->mem, 0);
                 self->m->path = savepath;
                 semantics::mem_set_path(self->mem, savepath);
                 self->sym->path = savepath;
@@ -965,11 +965,11 @@ impl DriverOps for Driver {
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
         self->sym->nscope = 0;
-        self->mem->nowner = 0;
-        self->mem->leak_active = 0;
-        self->mem->leak_frame = -1;
-        self->mem->leak_impl = 0;
-        self->mem->ret_owned = 0;
+        semantics::mem_set_nowner(self->mem, 0);
+        semantics::mem_set_leak_active(self->mem, 0);
+        semantics::mem_set_leak_frame(self->mem, -1);
+        semantics::mem_set_leak_impl(self->mem, 0);
+        semantics::mem_set_ret_owned(self->mem, 0);
         self->sym->ntype = 0;
         frontend::sym::sym_type_index_drop(self->sym);
         frontend::sym::sym_adt_index_drop(self->sym);

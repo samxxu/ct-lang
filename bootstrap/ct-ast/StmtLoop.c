@@ -476,7 +476,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_loop(void
         }
     }
     _self->e->slices.loop->loop_depth = (_self->e->slices.loop->loop_depth + 1);
-    if (ct_frontend_parse_jump_push(_self->e, _self->e->mem->nowner, _self->e->mem->nowner) != 0)     {
+    if (ct_frontend_parse_jump_push(_self->e, ct_semantics_mem_nowner(_self->e->mem), ct_semantics_mem_nowner(_self->e->mem)) != 0)     {
         _self->e->slices.loop->loop_depth = (_self->e->slices.loop->loop_depth - 1);
         _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
         return (-1);
@@ -661,7 +661,7 @@ static int ct_frontend_parse_ct_StmtLoop_frontend_parse_StmtLoop_parse_foreach(v
         }
     }
     _self->e->slices.loop->foreach_depth = (_self->e->slices.loop->foreach_depth + 1);
-    if (ct_frontend_parse_jump_push(_self->e, _self->e->mem->nowner, _self->e->mem->nowner) != 0)     {
+    if (ct_frontend_parse_jump_push(_self->e, ct_semantics_mem_nowner(_self->e->mem), ct_semantics_mem_nowner(_self->e->mem)) != 0)     {
         _self->e->slices.loop->foreach_depth = (_self->e->slices.loop->foreach_depth - 1);
         _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
         return (-1);

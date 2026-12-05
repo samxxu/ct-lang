@@ -588,14 +588,14 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     save_ret = self->sym->ret_type;
     self->sym->ret_type = ret;
     self->sym->trait_default = self->sym->traits[ti].name;
-    self->mem->leak_active = 1;
-    self->mem->leak_frame = self->sym->nscope + 1;
-    self->mem->leak_impl = 1;
+    semantics::mem_set_leak_active(self->mem, 1);
+    semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+    semantics::mem_set_leak_impl(self->mem, 1);
     self->st->slices.control->func_begin();
     body = self->st->parse_block();
-    self->mem->leak_active = 0;
-    self->mem->leak_frame = -1;
-    self->mem->leak_impl = 0;
+    semantics::mem_set_leak_active(self->mem, 0);
+    semantics::mem_set_leak_frame(self->mem, -1);
+    semantics::mem_set_leak_impl(self->mem, 0);
     self->sym->ret_type = save_ret;
     self->sym->trait_default = save_trait;
     self->sup->pop_scope();
@@ -1401,7 +1401,7 @@ impl ParseDeclOps for ct_ParseDecl {
            this MINOR (no ABI churn); `core::` is an alias of the root spelling.
            SH-125 F2: the layer is the files `find_builtin` loaded, not a path
            spelling, so a copy under any directory name keeps this rule. */
-        if (self->p->mem->in_builtin_layer)
+        if (semantics::mem_in_builtin_layer(self->p->mem))
             goto done;
         if (prefix && prefix[0]) {
             const char *joined = runtime::text::ct_intern_join(self->p->sym->ns, prefix);
@@ -3003,10 +3003,10 @@ impl ParseOps for Parser {
         self->cur_func = name;
         /* the body is the leak analysis window; its own scope is the frame a
            deeper return counts as conditional against */
-        self->mem->leak_active = 1;
-        self->mem->leak_frame = self->sym->nscope + 1;
-        self->mem->leak_impl = 0;
-        self->mem->ret_owned = 0;
+        semantics::mem_set_leak_active(self->mem, 1);
+        semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+        semantics::mem_set_leak_impl(self->mem, 0);
+        semantics::mem_set_ret_owned(self->mem, 0);
         self->st->slices.control->func_begin();
         /* Phase 26: a generic call inside the template body has no instance
            yet, so the body may not contain one (L26-5). The expression layer
@@ -3029,8 +3029,8 @@ impl ParseOps for Parser {
             self->ex->slices.instantiate->in_generic_ntparam = 0;
         }
         if (is_generic) self->ex->slices.type_parse->in_generic_bound = "";
-        self->mem->leak_active = 0;
-        self->mem->leak_frame = -1;
+        semantics::mem_set_leak_active(self->mem, 0);
+        semantics::mem_set_leak_frame(self->mem, -1);
         self->cur_func = "";
         self->sym->ret_type = "";
         if (b < 0) {
@@ -3057,7 +3057,7 @@ impl ParseOps for Parser {
             return -1;
         }
         if (attr >= 0) frontend::sym::sym_fn_at(self->sym, fi)->attr = attr;
-        frontend::sym::sym_fn_at(self->sym, fi)->ret_owned = self->mem->ret_owned;
+        frontend::sym::sym_fn_at(self->sym, fi)->ret_owned = semantics::mem_ret_owned(self->mem);
         frontend::sym::sym_fn_at(self->sym, fi)->variadic = self->variadic;
         frontend::sym::sym_fn_at(self->sym, fi)->line = func_line;
         if (is_generic) {
@@ -3882,7 +3882,7 @@ impl ParseOps for Parser {
             /* Phase 29 §2.5: the three container names belong to the built-in
                layer, so a user unit may not declare them again (L29-7).
                SH-125 F2: provenance decides, not the directory name. */
-            if (!self->mem->in_builtin_layer
+            if (!semantics::mem_in_builtin_layer(self->mem)
                 && (strcmp(name, "Vec") == 0 || strcmp(name, "Map") == 0
                     || strcmp(name, "MapEntry") == 0)) {
                 char msg[MAX_TEXT * 2];
@@ -5435,14 +5435,14 @@ impl ParseOps for Parser {
             if (!self->cur_func) return self->sup->fail("out of memory");
             /* the method body tracks leaks too; a method symbol is not in the
                function table, so nothing feeds `ret_owned` back to callers */
-            self->mem->leak_active = 1;
-            self->mem->leak_frame = self->sym->nscope + 1;
-            self->mem->leak_impl = 1;
+            semantics::mem_set_leak_active(self->mem, 1);
+            semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+            semantics::mem_set_leak_impl(self->mem, 1);
             self->st->slices.control->func_begin();
             body = self->st->parse_block();
-            self->mem->leak_active = 0;
-            self->mem->leak_frame = -1;
-            self->mem->leak_impl = 0;
+            semantics::mem_set_leak_active(self->mem, 0);
+            semantics::mem_set_leak_frame(self->mem, -1);
+            semantics::mem_set_leak_impl(self->mem, 0);
             self->cur_func = "";
             self->sym->ret_type = "";
             if (body < 0) {
@@ -5669,14 +5669,14 @@ impl ParseOps for Parser {
             self->sym->ret_type = ret;
             self->cur_func = runtime::text::ct_internf("%s_%s", rname, mname);
             if (!self->cur_func) return self->sup->fail("out of memory");
-            self->mem->leak_active = 1;
-            self->mem->leak_frame = self->sym->nscope + 1;
-            self->mem->leak_impl = 1;
+            semantics::mem_set_leak_active(self->mem, 1);
+            semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+            semantics::mem_set_leak_impl(self->mem, 1);
             self->st->slices.control->func_begin();
             body = self->st->parse_block();
-            self->mem->leak_active = 0;
-            self->mem->leak_frame = -1;
-            self->mem->leak_impl = 0;
+            semantics::mem_set_leak_active(self->mem, 0);
+            semantics::mem_set_leak_frame(self->mem, -1);
+            semantics::mem_set_leak_impl(self->mem, 0);
             self->cur_func = "";
             self->sym->ret_type = "";
             if (body < 0) {
@@ -6035,14 +6035,14 @@ impl ParseOps for Parser {
             self->sym->ret_type = ret;
             self->cur_func = runtime::text::ct_internf("%s_%s", tmpl, mname);
             if (!self->cur_func) return self->sup->fail("out of memory");
-            self->mem->leak_active = 1;
-            self->mem->leak_frame = self->sym->nscope + 1;
-            self->mem->leak_impl = 1;
+            semantics::mem_set_leak_active(self->mem, 1);
+            semantics::mem_set_leak_frame(self->mem, self->sym->nscope + 1);
+            semantics::mem_set_leak_impl(self->mem, 1);
             self->st->slices.control->func_begin();
             body = self->st->parse_block();
-            self->mem->leak_active = 0;
-            self->mem->leak_frame = -1;
-            self->mem->leak_impl = 0;
+            semantics::mem_set_leak_active(self->mem, 0);
+            semantics::mem_set_leak_frame(self->mem, -1);
+            semantics::mem_set_leak_impl(self->mem, 0);
             self->cur_func = "";
             self->sym->ret_type = "";
             if (body < 0) {

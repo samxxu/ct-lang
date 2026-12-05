@@ -303,5 +303,29 @@ struct semantics_Memory {
 struct semantics_Memory * ct_semantics_memory_get(void);
 const char * ct_semantics_mem_path(struct semantics_Memory *);
 void ct_semantics_mem_set_path(struct semantics_Memory *, const char *);
+void * ct_semantics_mem_arena(struct semantics_Memory *);
+void ct_semantics_mem_set_arena(struct semantics_Memory *, struct runtime_arena_Arena *);
+void * ct_semantics_mem_sym(struct semantics_Memory *);
+void ct_semantics_mem_set_sym(struct semantics_Memory *, struct frontend_sym_Symbols *);
+int ct_semantics_mem_in_builtin_layer(struct semantics_Memory *);
+void ct_semantics_mem_set_in_builtin_layer(struct semantics_Memory *, int);
+int ct_semantics_mem_own_decl(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_decl(struct semantics_Memory *, int, int);
+int ct_semantics_mem_nowner(struct semantics_Memory *);
+void ct_semantics_mem_set_nowner(struct semantics_Memory *, int);
+int ct_semantics_mem_own_kind(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_kind(struct semantics_Memory *, int, int);
+int ct_semantics_mem_own_var(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_var(struct semantics_Memory *, int, int);
+int ct_semantics_mem_own_base(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_base(struct semantics_Memory *, int, int);
+int ct_semantics_mem_leak_active(struct semantics_Memory *);
+void ct_semantics_mem_set_leak_active(struct semantics_Memory *, int);
+int ct_semantics_mem_leak_frame(struct semantics_Memory *);
+void ct_semantics_mem_set_leak_frame(struct semantics_Memory *, int);
+int ct_semantics_mem_leak_impl(struct semantics_Memory *);
+void ct_semantics_mem_set_leak_impl(struct semantics_Memory *, int);
+int ct_semantics_mem_ret_owned(struct semantics_Memory *);
+void ct_semantics_mem_set_ret_owned(struct semantics_Memory *, int);
 
 #endif

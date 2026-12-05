@@ -508,9 +508,9 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             _self->p->state.unit_is_hdr = 1;
             _self->p->unit_is_map = 0;
             _self->sym->cur_unit_is_hdr = 1;
-            _self->mem->in_builtin_layer = 1;
+            ct_semantics_mem_set_in_builtin_layer(_self->mem, 1);
             prog = ct_frontend_parse_ct_parse_program();
-            _self->mem->in_builtin_layer = 0;
+            ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
             _self->m->path = savepath;
             ct_semantics_mem_set_path(_self->mem, savepath);
             _self->sym->path = savepath;
@@ -1047,11 +1047,11 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     _self->sym->nfunc = 0;
     _self->sym->nvar = 0;
     _self->sym->nscope = 0;
-    _self->mem->nowner = 0;
-    _self->mem->leak_active = 0;
-    _self->mem->leak_frame = (-1);
-    _self->mem->leak_impl = 0;
-    _self->mem->ret_owned = 0;
+    ct_semantics_mem_set_nowner(_self->mem, 0);
+    ct_semantics_mem_set_leak_active(_self->mem, 0);
+    ct_semantics_mem_set_leak_frame(_self->mem, (-1));
+    ct_semantics_mem_set_leak_impl(_self->mem, 0);
+    ct_semantics_mem_set_ret_owned(_self->mem, 0);
     _self->sym->ntype = 0;
     ct_frontend_sym_sym_type_index_drop(_self->sym);
     ct_frontend_sym_sym_adt_index_drop(_self->sym);

@@ -411,7 +411,7 @@ static int retire_before_return(struct Stmt *self, int ret, int permanent)
 {
     int blk, tail, d;
 
-    if (self->mem->nowner <= 0) return ret;
+    if (semantics::mem_nowner(self->mem) <= 0) return ret;
     /* `autodrop_append` links into a container; the block is scratch and only
        its head is kept, which is then moved onto the return */
     blk = self->sup->new_node(N_BLOCK);
@@ -420,8 +420,8 @@ static int retire_before_return(struct Stmt *self, int ret, int permanent)
     if (autodrop_append(self, blk, 0, &tail) != 0) return -1;
     if (tail < 0) return ret;
     (*runtime::arena::arena_node(self->arena, ret)).b = (*runtime::arena::arena_node(self->arena, blk)).a;
-    for (d = 0; d < self->mem->nowner; d++) {
-        int vi = self->mem->own_var[d];
+    for (d = 0; d < semantics::mem_nowner(self->mem); d++) {
+        int vi = semantics::mem_own_var(self->mem, d);
         if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop) continue;
         frontend::sym::sym_scope_var_at(self->sym, vi)->owned = 0;
         if (permanent) frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop = 0;
@@ -439,7 +439,7 @@ static int retire_before_jump(struct Stmt *self, int jump, int base)
 {
     int blk, tail;
 
-    if (self->mem->nowner <= base) return jump;
+    if (semantics::mem_nowner(self->mem) <= base) return jump;
     /* the block is scratch; only its head is moved onto the jump */
     blk = self->sup->new_node(N_BLOCK);
     if (blk < 0) return -1;
@@ -750,11 +750,11 @@ static int mark_borrow(struct Stmt *self, int n, struct Pos srcpos)
         }
         /* the pools live in Memory, whose cap is 4096; the guard keeps the two
            arrays in step instead of running past the second one */
-        if (self->mem->nowner >= 4096) return self->mem->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
-        self->mem->own_decl[self->mem->nowner] = d;
-        self->mem->own_kind[self->mem->nowner] = 1;
-        self->mem->own_var[self->mem->nowner] = vi;
-        self->mem->nowner++;
+        if (semantics::mem_nowner(self->mem) >= 4096) return self->mem->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
+        semantics::mem_set_own_decl(self->mem, semantics::mem_nowner(self->mem), d);
+        semantics::mem_set_own_kind(self->mem, semantics::mem_nowner(self->mem), 1);
+        semantics::mem_set_own_var(self->mem, semantics::mem_nowner(self->mem), vi);
+        semantics::mem_set_nowner(self->mem, semantics::mem_nowner(self->mem) + 1);
         d = (*runtime::arena::arena_node(self->arena, d)).next;
     }
     return 0;
@@ -1808,7 +1808,7 @@ impl StmtOps for Stmt {
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
         self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
-        base = self->mem->own_base[self->sym->nscope - 1];
+        base = semantics::mem_own_base(self->mem, self->sym->nscope - 1);
         blk = self->sup->new_node(N_BLOCK);
         if (blk < 0) {
             self->sup->pop_scope();
@@ -1927,7 +1927,7 @@ impl StmtOps for Stmt {
            reverse order, just before the closing brace (L2's line rewrite does
            the same). A brace that shares its line with code cannot host the
            deletes, so that layout is rejected. */
-        if (self->mem->nowner > base) {
+        if (semantics::mem_nowner(self->mem) > base) {
             int p, at_start;
             at_start = 1;
             for (p = frontend::lex::lex_lstart(self->lex); p < frontend::lex::lex_tokstart(self->lex); p++)
@@ -1948,7 +1948,7 @@ impl StmtOps for Stmt {
         }
         /* a scope that closes with a still-owned heap object leaks it (L2
            reports it at the same point, keeping the warning order) */
-        if (self->mem->leak_active && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1), self->sym->nvar) != 0) {
+        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1), self->sym->nvar) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -2208,7 +2208,7 @@ impl StmtOps for Stmt {
             if (frontend::lex::lex_src(self->lex)[rp] != ' ' && frontend::lex::lex_src(self->lex)[rp] != '\t' && frontend::lex::lex_src(self->lex)[rp] != '\r') at_start = 0;
         /* a return nested in a block (or written mid-line) may be skipped
            at run time, so it only warns about what it leaves behind */
-        cond = !at_start || self->sym->nscope > self->mem->leak_frame;
+        cond = !at_start || self->sym->nscope > semantics::mem_leak_frame(self->mem);
         s = self->sup->new_node(N_RET);
         if (s < 0) return -1;
         self->sup->lex_next();
@@ -2241,11 +2241,11 @@ impl StmtOps for Stmt {
                     return -1;
             }
             /* a bare `return;` leaves every owned object behind */
-            if (self->mem->leak_active && borrow_escape(self, -1, rline) != 0)
+            if (semantics::mem_leak_active(self->mem) && borrow_escape(self, -1, rline) != 0)
                 return -1;
-            if (self->mem->leak_active && self->sup->leak_return(-1, cond, rline) != 0)
+            if (semantics::mem_leak_active(self->mem) && self->sup->leak_return(-1, cond, rline) != 0)
                 return -1;
-            if (self->mem->leak_active) {
+            if (semantics::mem_leak_active(self->mem)) {
                 s = retire_before_return(self, s, !cond);
                 if (s < 0) return -1;
             }
@@ -2411,11 +2411,11 @@ impl StmtOps for Stmt {
             && frontend::sym::ct_is_string_value_type(self->sym->ret_type)
             && frontend::parse::expr_borrow_root(self->ex, e))
             (*runtime::arena::arena_node(self->arena, s)).sflags |= 2;
-        if (self->mem->leak_active && borrow_escape(self, e, rline) != 0)
+        if (semantics::mem_leak_active(self->mem) && borrow_escape(self, e, rline) != 0)
             return -1;
-        if (self->mem->leak_active && self->sup->leak_return(e, cond, rline) != 0)
+        if (semantics::mem_leak_active(self->mem) && self->sup->leak_return(e, cond, rline) != 0)
             return -1;
-        if (self->mem->leak_active && return_reads_autodrop(self, e)) {
+        if (semantics::mem_leak_active(self->mem) && return_reads_autodrop(self, e)) {
             (*runtime::arena::arena_node(self->arena, s)).aux = 1;
             (*runtime::arena::arena_node(self->arena, s)).text = runtime::text::ct_intern(self->sym->ret_type);
             if (!(*runtime::arena::arena_node(self->arena, s)).text) return self->sup->fail("out of memory");
@@ -2423,7 +2423,7 @@ impl StmtOps for Stmt {
         if (self->sup->expect(";") != 0) return -1;
         /* SH-33: release what is still owned before the value leaves, so
            the release is on the taken path instead of after the `return` */
-        if (self->mem->leak_active) {
+        if (semantics::mem_leak_active(self->mem)) {
             s = retire_before_return(self, s, !cond);
             if (s < 0) return -1;
         }
@@ -2466,7 +2466,7 @@ impl StmtOps for Stmt {
             }
         }
         /* the object is released: it can neither leak nor auto-drop */
-        if (self->mem->leak_active && self->sup->leak_delete(e) != 0) return -1;
+        if (semantics::mem_leak_active(self->mem) && self->sup->leak_delete(e) != 0) return -1;
         /* resolve the pointee's struct now (the variable may leave scope
            before the delete is emitted) and remember it only when it uses
            Drop; otherwise the emitter stays on the plain `free` path */
@@ -2609,7 +2609,7 @@ impl StmtOps for Stmt {
         if (c < 0) return -1;
         if (self->sup->expect(")") != 0) return -1;
         (*runtime::arena::arena_node(self->arena, s)).a = c;
-        if (jump_push(self, self->mem->nowner, self->mem->nowner) != 0) return -1;
+        if (jump_push(self, semantics::mem_nowner(self->mem), semantics::mem_nowner(self->mem)) != 0) return -1;
         e = self->parse_branch();
         jump_pop(self, 1);
         if (e < 0) return -1;
@@ -2629,7 +2629,7 @@ impl StmtOps for Stmt {
         /* `break` leaves the loop, so the initialiser's object goes with it;
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
-        for_base = self->mem->own_base[self->sym->nscope - 1];
+        for_base = semantics::mem_own_base(self->mem, self->sym->nscope - 1);
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ";")) {
             (*runtime::arena::arena_node(self->arena, s)).a = -1;
         } else if (frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "static")) {
@@ -2709,7 +2709,7 @@ impl StmtOps for Stmt {
             self->sup->pop_scope();
             return -1;
         }
-        if (jump_push(self, for_base, self->mem->nowner) != 0) {
+        if (jump_push(self, for_base, semantics::mem_nowner(self->mem)) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -2753,7 +2753,7 @@ impl StmtOps for Stmt {
         s = self->sup->new_node(N_DOWHILE);
         if (s < 0) return -1;
         self->sup->lex_next();
-        if (jump_push(self, self->mem->nowner, self->mem->nowner) != 0) return -1;
+        if (jump_push(self, semantics::mem_nowner(self->mem), semantics::mem_nowner(self->mem)) != 0) return -1;
         e = self->parse_branch();
         jump_pop(self, 1);
         if (e < 0) return -1;
@@ -2923,7 +2923,7 @@ impl StmtOps for Stmt {
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
         self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
-        base = self->mem->own_base[self->sym->nscope - 1];
+        base = semantics::mem_own_base(self->mem, self->sym->nscope - 1);
         s = self->parse_stmt();
         if (s < 0) {
             self->sup->pop_scope();
@@ -2942,11 +2942,11 @@ impl StmtOps for Stmt {
         }
         /* a braceless branch is still a scope: its `own` has to be released, or
            it leaks with no warning (`parse_block` does the same before its `}`) */
-        if (self->mem->nowner > base && autodrop_append(self, b, base, &tail) != 0) {
+        if (semantics::mem_nowner(self->mem) > base && autodrop_append(self, b, base, &tail) != 0) {
             self->sup->pop_scope();
             return -1;
         }
-        if (self->mem->leak_active && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1), self->sym->nvar) != 0) {
+        if (semantics::mem_leak_active(self->mem) && self->sup->leak_scope(frontend::sym::sym_scope_at(self->sym, self->sym->nscope - 1), self->sym->nvar) != 0) {
             self->sup->pop_scope();
             return -1;
         }
@@ -3312,7 +3312,7 @@ impl StmtOps for Stmt {
                 return -1;
             /* a static local is deliberately not tracked: it outlives the scope,
                so neither a leak warning nor AutoDrop applies (D-4) */
-            if (!self->static_decl && self->mem->leak_active && self->sup->leak_decl(n) != 0) return -1;
+            if (!self->static_decl && semantics::mem_leak_active(self->mem) && self->sup->leak_decl(n) != 0) return -1;
             if (head < 0) head = n;
             else (*runtime::arena::arena_node(self->arena, tail)).next = n;
             tail = n;
@@ -3484,7 +3484,7 @@ impl StmtOps for Stmt {
             }
             if (check_closure_assign(self, n, scol) != 0) return -1;
             if (check_borrow_store(self, n) != 0) return -1;
-            if (self->mem->leak_active && self->sup->leak_assign(n) != 0) return -1;
+            if (semantics::mem_leak_active(self->mem) && self->sup->leak_assign(n) != 0) return -1;
         } else if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "=")) {
             int k, ip;
             int rline, rcol;
@@ -3704,7 +3704,7 @@ impl StmtOps for Stmt {
             (*runtime::arena::arena_node(self->arena, n)).b = rhs;
             if (check_closure_assign(self, n, scol) != 0) return -1;
             if (check_borrow_store(self, n) != 0) return -1;
-            if (self->mem->leak_active && self->sup->leak_assign(n) != 0) return -1;
+            if (semantics::mem_leak_active(self->mem) && self->sup->leak_assign(n) != 0) return -1;
             /* Phase 31 S23a (L31-14): rebinding a container local takes the
                provenance of the source -- a borrowed view stays borrowed, an
                owning value (`from`, `retain`, `pop`, a call) clears the bit. */

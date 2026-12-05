@@ -86,8 +86,8 @@ int main(int argc, char **argv)
     sym = frontend::sym::symbols_get();
     /* the memory analysis (backend::mem) reads both through the driver */
     mem = semantics::memory_get();
-    mem->arena = arena;
-    mem->sym = sym;
+    semantics::mem_set_arena(mem, arena);
+    semantics::mem_set_sym(mem, sym);
     /* static typing and boxing (frontend::type) read the same tables */
     ty = frontend::type::type_get();
     ty->arena = arena;

@@ -880,14 +880,14 @@ impl SupportOps for ParseSupport {
         if (self->mem->own_reserve(self->sym->nscope + 1) != 0)
             return self->fail("too many nested scopes");
         if (frontend::sym::sym_scope_push(self->sym) != 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-        self->mem->own_base[self->sym->nscope - 1] = self->mem->nowner;
+        semantics::mem_set_own_base(self->mem, self->sym->nscope - 1, semantics::mem_nowner(self->mem));
         return 0;
     }
 
     int pop_scope(void)
     {
         if (frontend::sym::sym_scope_pop(self->sym) != 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
-        self->mem->nowner = self->mem->own_base[self->sym->nscope];
+        semantics::mem_set_nowner(self->mem, semantics::mem_own_base(self->mem, self->sym->nscope));
         return 0;
     }
 

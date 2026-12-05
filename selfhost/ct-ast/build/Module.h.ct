@@ -3224,7 +3224,7 @@ impl ModuleOps for Module {
            it. The shim auto-detection above treats a missing file as "no
            shim", which is right for a user unit but wrong for a layer member:
            the generated C would fail later, in cc, with no source position. */
-        if (self->mem->in_builtin_layer && self->program.unit_table.units[u].is_hdr
+        if (semantics::mem_in_builtin_layer(self->mem) && self->program.unit_table.units[u].is_hdr
             && !self->program.unit_table.units[u].has_shim) {
             char *needle = tool::sh::ct_scratch_fmt(
                 "#include \"%s.shim.h\"", self->program.unit_table.units[u].base);
@@ -3299,11 +3299,11 @@ impl ModuleOps for Module {
         /* the bare-name table for exported types is rebuilt from this unit's
            direct dependencies below */
         self->sym->ntb = 0;
-        self->mem->nowner = 0;
-        self->mem->leak_active = 0;
-        self->mem->leak_frame = -1;
-        self->mem->leak_impl = 0;
-        self->mem->ret_owned = 0;
+        semantics::mem_set_nowner(self->mem, 0);
+        semantics::mem_set_leak_active(self->mem, 0);
+        semantics::mem_set_leak_frame(self->mem, -1);
+        semantics::mem_set_leak_impl(self->mem, 0);
+        semantics::mem_set_ret_owned(self->mem, 0);
         self->sym->ns = "";
         self->sym->ns_src = "";
         self->sym->nalias = 0;
@@ -4694,11 +4694,11 @@ impl ModuleOps for Module {
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
         self->sym->nscope = 0;
-        self->mem->nowner = 0;
-        self->mem->leak_active = 0;
-        self->mem->leak_frame = -1;
-        self->mem->leak_impl = 0;
-        self->mem->ret_owned = 0;
+        semantics::mem_set_nowner(self->mem, 0);
+        semantics::mem_set_leak_active(self->mem, 0);
+        semantics::mem_set_leak_frame(self->mem, -1);
+        semantics::mem_set_leak_impl(self->mem, 0);
+        semantics::mem_set_ret_owned(self->mem, 0);
         self->sym->ntype = 0;
         /* F11 / SEC-08: type and struct rows are reused per unit, so their
            name indexes are dropped with them. */
@@ -4783,11 +4783,11 @@ impl ModuleOps for Module {
         /* SH-125 F2: the layer's provenance, not its directory name. Only the
            loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
            the repo default decide) raises this flag. */
-        self->mem->in_builtin_layer = 0;
+        semantics::mem_set_in_builtin_layer(self->mem, 0);
         self->program.computed_live = 0;
         self->program.tgraph_done = 0;
         backend::emit::ct_emit_clear_builtins();
-        self->mem->in_builtin_layer = 1;
+        semantics::mem_set_in_builtin_layer(self->mem, 1);
         {
             char *bpath;
             int bi;
@@ -4845,7 +4845,7 @@ impl ModuleOps for Module {
         }
         /* SH-125 F2: the layer is loaded; the inputs that follow are ordinary
            units again, whatever their paths look like. */
-        self->mem->in_builtin_layer = 0;
+        semantics::mem_set_in_builtin_layer(self->mem, 0);
 
         /* v1-PH-2 S6b: every template row created so far belongs to the
            built-in layer. A user unit's `enum Option<T>` may shadow only these

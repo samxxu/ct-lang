@@ -397,7 +397,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
-        if (jump_push(self->e, self->e->mem->nowner, self->e->mem->nowner) != 0) {
+        if (jump_push(self->e, semantics::mem_nowner(self->e->mem), semantics::mem_nowner(self->e->mem)) != 0) {
             self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
             self->e->sup->pop_scope();
             return -1;
@@ -618,7 +618,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
-        if (jump_push(self->e, self->e->mem->nowner, self->e->mem->nowner) != 0) {
+        if (jump_push(self->e, semantics::mem_nowner(self->e->mem), semantics::mem_nowner(self->e->mem)) != 0) {
             self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
             self->e->sup->pop_scope();
             return -1;

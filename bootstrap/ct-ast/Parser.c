@@ -1182,7 +1182,7 @@ static int ct_frontend_parse_ct_ParseDecl_frontend_parse_ParseDeclOps_parse_name
         goto done;
     }
     _self->p->sup->__frontend_parse_supportops_vptr->lex_next(_self->p->sup);
-    if (_self->p->mem->in_builtin_layer)     {
+    if (ct_semantics_mem_in_builtin_layer(_self->p->mem))     {
         goto done;
     }
     if ((prefix && prefix[0]))     {
@@ -1787,10 +1787,10 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
     }
     _self->sym->ret_type = ret;
     _self->cur_func = name;
-    _self->mem->leak_active = 1;
-    _self->mem->leak_frame = (_self->sym->nscope + 1);
-    _self->mem->leak_impl = 0;
-    _self->mem->ret_owned = 0;
+    ct_semantics_mem_set_leak_active(_self->mem, 1);
+    ct_semantics_mem_set_leak_frame(_self->mem, (_self->sym->nscope + 1));
+    ct_semantics_mem_set_leak_impl(_self->mem, 0);
+    ct_semantics_mem_set_ret_owned(_self->mem, 0);
     _self->st->slices.control->__frontend_parse_stmtcontrol_vptr->func_begin(_self->st->slices.control);
     if (is_generic)     {
         _self->ex->slices.instantiate->in_generic = 1;
@@ -1818,8 +1818,8 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
     if (is_generic)     {
         _self->ex->slices.type_parse->in_generic_bound = "";
     }
-    _self->mem->leak_active = 0;
-    _self->mem->leak_frame = (-1);
+    ct_semantics_mem_set_leak_active(_self->mem, 0);
+    ct_semantics_mem_set_leak_frame(_self->mem, (-1));
     _self->cur_func = "";
     _self->sym->ret_type = "";
     if (b < 0)     {
@@ -1842,7 +1842,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
     if (attr >= 0)     {
         ct_frontend_sym_sym_fn_at(_self->sym, fi)->attr = attr;
     }
-    ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned = _self->mem->ret_owned;
+    ct_frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned = ct_semantics_mem_ret_owned(_self->mem);
     ct_frontend_sym_sym_fn_at(_self->sym, fi)->variadic = _self->variadic;
     ct_frontend_sym_sym_fn_at(_self->sym, fi)->line = func_line;
     if (is_generic)     {
@@ -2823,7 +2823,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
         if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 1) != 0)         {
             return (-1);
         }
-        if (((!_self->mem->in_builtin_layer) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
+        if (((!ct_semantics_mem_in_builtin_layer(_self->mem)) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0))))         {
             char msg[MAX_TEXT * 2];
             snprintf(msg, sizeof(msg), "'%s' is a built-in type and cannot be redeclared", name);
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(struct_line, 1), msg, ct_semantics_mem_path(_self->mem));
@@ -4507,14 +4507,14 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
         if ((!_self->cur_func))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        _self->mem->leak_active = 1;
-        _self->mem->leak_frame = (_self->sym->nscope + 1);
-        _self->mem->leak_impl = 1;
+        ct_semantics_mem_set_leak_active(_self->mem, 1);
+        ct_semantics_mem_set_leak_frame(_self->mem, (_self->sym->nscope + 1));
+        ct_semantics_mem_set_leak_impl(_self->mem, 1);
         _self->st->slices.control->__frontend_parse_stmtcontrol_vptr->func_begin(_self->st->slices.control);
         body = _self->st->__frontend_parse_stmtops_vptr->parse_block(_self->st);
-        _self->mem->leak_active = 0;
-        _self->mem->leak_frame = (-1);
-        _self->mem->leak_impl = 0;
+        ct_semantics_mem_set_leak_active(_self->mem, 0);
+        ct_semantics_mem_set_leak_frame(_self->mem, (-1));
+        ct_semantics_mem_set_leak_impl(_self->mem, 0);
         _self->cur_func = "";
         _self->sym->ret_type = "";
         if (body < 0)         {
@@ -4747,14 +4747,14 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(
         if ((!_self->cur_func))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        _self->mem->leak_active = 1;
-        _self->mem->leak_frame = (_self->sym->nscope + 1);
-        _self->mem->leak_impl = 1;
+        ct_semantics_mem_set_leak_active(_self->mem, 1);
+        ct_semantics_mem_set_leak_frame(_self->mem, (_self->sym->nscope + 1));
+        ct_semantics_mem_set_leak_impl(_self->mem, 1);
         _self->st->slices.control->__frontend_parse_stmtcontrol_vptr->func_begin(_self->st->slices.control);
         body = _self->st->__frontend_parse_stmtops_vptr->parse_block(_self->st);
-        _self->mem->leak_active = 0;
-        _self->mem->leak_frame = (-1);
-        _self->mem->leak_impl = 0;
+        ct_semantics_mem_set_leak_active(_self->mem, 0);
+        ct_semantics_mem_set_leak_frame(_self->mem, (-1));
+        ct_semantics_mem_set_leak_impl(_self->mem, 0);
         _self->cur_func = "";
         _self->sym->ret_type = "";
         if (body < 0)         {
@@ -5128,14 +5128,14 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
         if ((!_self->cur_func))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        _self->mem->leak_active = 1;
-        _self->mem->leak_frame = (_self->sym->nscope + 1);
-        _self->mem->leak_impl = 1;
+        ct_semantics_mem_set_leak_active(_self->mem, 1);
+        ct_semantics_mem_set_leak_frame(_self->mem, (_self->sym->nscope + 1));
+        ct_semantics_mem_set_leak_impl(_self->mem, 1);
         _self->st->slices.control->__frontend_parse_stmtcontrol_vptr->func_begin(_self->st->slices.control);
         body = _self->st->__frontend_parse_stmtops_vptr->parse_block(_self->st);
-        _self->mem->leak_active = 0;
-        _self->mem->leak_frame = (-1);
-        _self->mem->leak_impl = 0;
+        ct_semantics_mem_set_leak_active(_self->mem, 0);
+        ct_semantics_mem_set_leak_frame(_self->mem, (-1));
+        ct_semantics_mem_set_leak_impl(_self->mem, 0);
         _self->cur_func = "";
         _self->sym->ret_type = "";
         if (body < 0)         {
@@ -5541,14 +5541,14 @@ static __attribute__((unused)) int ct_parse_trait_body(struct frontend_parse_Par
     save_ret = self->sym->ret_type;
     self->sym->ret_type = ret;
     self->sym->trait_default = self->sym->traits[ti].name;
-    self->mem->leak_active = 1;
-    self->mem->leak_frame = (self->sym->nscope + 1);
-    self->mem->leak_impl = 1;
+    ct_semantics_mem_set_leak_active(self->mem, 1);
+    ct_semantics_mem_set_leak_frame(self->mem, (self->sym->nscope + 1));
+    ct_semantics_mem_set_leak_impl(self->mem, 1);
     self->st->slices.control->__frontend_parse_stmtcontrol_vptr->func_begin(self->st->slices.control);
     body = self->st->__frontend_parse_stmtops_vptr->parse_block(self->st);
-    self->mem->leak_active = 0;
-    self->mem->leak_frame = (-1);
-    self->mem->leak_impl = 0;
+    ct_semantics_mem_set_leak_active(self->mem, 0);
+    ct_semantics_mem_set_leak_frame(self->mem, (-1));
+    ct_semantics_mem_set_leak_impl(self->mem, 0);
     self->sym->ret_type = save_ret;
     self->sym->trait_default = save_trait;
     self->sup->__frontend_parse_supportops_vptr->pop_scope(self->sup);

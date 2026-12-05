@@ -362,7 +362,7 @@ static int ct_frontend_parse_ct_StmtSwitch_frontend_parse_StmtSwitch_parse_switc
         _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
         return (-1);
     }
-    if (ct_frontend_parse_jump_push(_self->e, _self->e->mem->own_base[(_self->e->sym->nscope - 1)], (-1)) != 0)     {
+    if (ct_frontend_parse_jump_push(_self->e, ct_semantics_mem_own_base(_self->e->mem, (_self->e->sym->nscope - 1)), (-1)) != 0)     {
         _self->e->sup->__frontend_parse_supportops_vptr->pop_scope(_self->e->sup);
         return (-1);
     }

@@ -262,6 +262,30 @@ const struct semantics_MemoryOps_vtbl ct_semantics_Memory_semantics_MemoryOps_vt
 struct semantics_Memory * ct_semantics_memory_get(void);
 const char * ct_semantics_mem_path(struct semantics_Memory *);
 void ct_semantics_mem_set_path(struct semantics_Memory *, const char *);
+void * ct_semantics_mem_arena(struct semantics_Memory *);
+void ct_semantics_mem_set_arena(struct semantics_Memory *, struct runtime_arena_Arena *);
+void * ct_semantics_mem_sym(struct semantics_Memory *);
+void ct_semantics_mem_set_sym(struct semantics_Memory *, struct frontend_sym_Symbols *);
+int ct_semantics_mem_in_builtin_layer(struct semantics_Memory *);
+void ct_semantics_mem_set_in_builtin_layer(struct semantics_Memory *, int);
+int ct_semantics_mem_own_decl(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_decl(struct semantics_Memory *, int, int);
+int ct_semantics_mem_nowner(struct semantics_Memory *);
+void ct_semantics_mem_set_nowner(struct semantics_Memory *, int);
+int ct_semantics_mem_own_kind(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_kind(struct semantics_Memory *, int, int);
+int ct_semantics_mem_own_var(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_var(struct semantics_Memory *, int, int);
+int ct_semantics_mem_own_base(struct semantics_Memory *, int);
+void ct_semantics_mem_set_own_base(struct semantics_Memory *, int, int);
+int ct_semantics_mem_leak_active(struct semantics_Memory *);
+void ct_semantics_mem_set_leak_active(struct semantics_Memory *, int);
+int ct_semantics_mem_leak_frame(struct semantics_Memory *);
+void ct_semantics_mem_set_leak_frame(struct semantics_Memory *, int);
+int ct_semantics_mem_leak_impl(struct semantics_Memory *);
+void ct_semantics_mem_set_leak_impl(struct semantics_Memory *, int);
+int ct_semantics_mem_ret_owned(struct semantics_Memory *);
+void ct_semantics_mem_set_ret_owned(struct semantics_Memory *, int);
 static struct semantics_Memory semantics_g_memory = { .__semantics_memoryops_vptr = &ct_semantics_Memory_semantics_MemoryOps_vtable };
 /* selfhost/ct-ast/semantics/Memory.h.ct:100 */
 static int ct_semantics_Memory_semantics_MemoryOps_own_reserve(void *self, int n) {
@@ -840,4 +864,100 @@ const char * ct_semantics_mem_path(struct semantics_Memory * self) {
 /* selfhost/ct-ast/semantics/Memory.h.ct:564 */
 void ct_semantics_mem_set_path(struct semantics_Memory * self, const char * path) {
     self->path = path;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:601 */
+void * ct_semantics_mem_arena(struct semantics_Memory * self) {
+    return self->arena;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:606 */
+void ct_semantics_mem_set_arena(struct semantics_Memory * self, struct runtime_arena_Arena * arena) {
+    self->arena = arena;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:611 */
+void * ct_semantics_mem_sym(struct semantics_Memory * self) {
+    return self->sym;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:616 */
+void ct_semantics_mem_set_sym(struct semantics_Memory * self, struct frontend_sym_Symbols * sym) {
+    self->sym = sym;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:621 */
+int ct_semantics_mem_in_builtin_layer(struct semantics_Memory * self) {
+    return self->in_builtin_layer;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:626 */
+void ct_semantics_mem_set_in_builtin_layer(struct semantics_Memory * self, int v) {
+    self->in_builtin_layer = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:631 */
+int ct_semantics_mem_own_decl(struct semantics_Memory * self, int i) {
+    return self->own_decl[i];
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:636 */
+void ct_semantics_mem_set_own_decl(struct semantics_Memory * self, int i, int v) {
+    self->own_decl[i] = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:641 */
+int ct_semantics_mem_nowner(struct semantics_Memory * self) {
+    return self->nowner;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:646 */
+void ct_semantics_mem_set_nowner(struct semantics_Memory * self, int v) {
+    self->nowner = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:651 */
+int ct_semantics_mem_own_kind(struct semantics_Memory * self, int i) {
+    return self->own_kind[i];
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:656 */
+void ct_semantics_mem_set_own_kind(struct semantics_Memory * self, int i, int v) {
+    self->own_kind[i] = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:661 */
+int ct_semantics_mem_own_var(struct semantics_Memory * self, int i) {
+    return self->own_var[i];
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:666 */
+void ct_semantics_mem_set_own_var(struct semantics_Memory * self, int i, int v) {
+    self->own_var[i] = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:671 */
+int ct_semantics_mem_own_base(struct semantics_Memory * self, int i) {
+    return self->own_base[i];
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:676 */
+void ct_semantics_mem_set_own_base(struct semantics_Memory * self, int i, int v) {
+    self->own_base[i] = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:681 */
+int ct_semantics_mem_leak_active(struct semantics_Memory * self) {
+    return self->leak_active;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:686 */
+void ct_semantics_mem_set_leak_active(struct semantics_Memory * self, int v) {
+    self->leak_active = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:691 */
+int ct_semantics_mem_leak_frame(struct semantics_Memory * self) {
+    return self->leak_frame;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:696 */
+void ct_semantics_mem_set_leak_frame(struct semantics_Memory * self, int v) {
+    self->leak_frame = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:701 */
+int ct_semantics_mem_leak_impl(struct semantics_Memory * self) {
+    return self->leak_impl;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:706 */
+void ct_semantics_mem_set_leak_impl(struct semantics_Memory * self, int v) {
+    self->leak_impl = v;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:711 */
+int ct_semantics_mem_ret_owned(struct semantics_Memory * self) {
+    return self->ret_owned;
+}
+/* selfhost/ct-ast/semantics/Memory.h.ct:716 */
+void ct_semantics_mem_set_ret_owned(struct semantics_Memory * self, int v) {
+    self->ret_owned = v;
 }

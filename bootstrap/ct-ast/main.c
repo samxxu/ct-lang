@@ -304,8 +304,8 @@ int main(int argc, char * * argv) {
     cache->version = CTC_VERSION;
     sym = ct_frontend_sym_symbols_get();
     mem = ct_semantics_memory_get();
-    mem->arena = arena;
-    mem->sym = sym;
+    ct_semantics_mem_set_arena(mem, arena);
+    ct_semantics_mem_set_sym(mem, sym);
     ty = ct_frontend_type_type_get();
     ty->arena = arena;
     ty->sym = sym;

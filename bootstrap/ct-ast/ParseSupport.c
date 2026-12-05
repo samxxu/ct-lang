@@ -940,7 +940,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if (ct_frontend_sym_sym_scope_push(_self->sym) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    _self->mem->own_base[(_self->sym->nscope - 1)] = _self->mem->nowner;
+    ct_semantics_mem_set_own_base(_self->mem, (_self->sym->nscope - 1), ct_semantics_mem_nowner(_self->mem));
     return 0;
 }
 
@@ -950,7 +950,7 @@ static __attribute__((unused)) int ct_frontend_parse_ParseSupport_frontend_parse
     if (ct_frontend_sym_sym_scope_pop(_self->sym) != 0)     {
         return _self->__frontend_parse_supportops_vptr->fail(_self, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    _self->mem->nowner = _self->mem->own_base[_self->sym->nscope];
+    ct_semantics_mem_set_nowner(_self->mem, ct_semantics_mem_own_base(_self->mem, _self->sym->nscope));
     return 0;
 }
 

@@ -586,7 +586,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
     _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
     _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
     _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
-    base = _self->mem->own_base[(_self->sym->nscope - 1)];
+    base = ct_semantics_mem_own_base(_self->mem, (_self->sym->nscope - 1));
     blk = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BLOCK);
     if (blk < 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
@@ -688,7 +688,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->mem->nowner > base)     {
+    if (ct_semantics_mem_nowner(_self->mem) > base)     {
         int p;
         int at_start;
         at_start = 1;
@@ -710,7 +710,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self)
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, ct_frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0)))     {
+    if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, ct_frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0)))     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -1003,7 +1003,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             at_start = 0;
         }
     }
-    cond = ((!at_start) || (_self->sym->nscope > _self->mem->leak_frame));
+    cond = ((!at_start) || (_self->sym->nscope > ct_semantics_mem_leak_frame(_self->mem)));
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_RET);
     if (s < 0)     {
         return (-1);
@@ -1030,13 +1030,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
                 return (-1);
             }
         }
-        if ((_self->mem->leak_active && (ct_borrow_escape(_self, (-1), rline) != 0)))         {
+        if ((ct_semantics_mem_leak_active(_self->mem) && (ct_borrow_escape(_self, (-1), rline) != 0)))         {
             return (-1);
         }
-        if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_return(_self->sup, (-1), cond, rline) != 0)))         {
+        if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_return(_self->sup, (-1), cond, rline) != 0)))         {
             return (-1);
         }
-        if (_self->mem->leak_active)         {
+        if (ct_semantics_mem_leak_active(_self->mem))         {
             s = ct_retire_before_return(_self, s, (!cond));
             if (s < 0)             {
                 return (-1);
@@ -1185,13 +1185,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     if ((((e >= 0) && ct_frontend_sym_ct_is_string_value_type(_self->sym->ret_type)) && ct_frontend_parse_expr_borrow_root(_self->ex, e)))     {
         (*ct_runtime_arena_arena_node(_self->arena, s)).sflags |= 2;
     }
-    if ((_self->mem->leak_active && (ct_borrow_escape(_self, e, rline) != 0)))     {
+    if ((ct_semantics_mem_leak_active(_self->mem) && (ct_borrow_escape(_self, e, rline) != 0)))     {
         return (-1);
     }
-    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_return(_self->sup, e, cond, rline) != 0)))     {
+    if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_return(_self->sup, e, cond, rline) != 0)))     {
         return (-1);
     }
-    if ((_self->mem->leak_active && ct_return_reads_autodrop(_self, e)))     {
+    if ((ct_semantics_mem_leak_active(_self->mem) && ct_return_reads_autodrop(_self, e)))     {
         (*ct_runtime_arena_arena_node(_self->arena, s)).aux = 1;
         (*ct_runtime_arena_arena_node(_self->arena, s)).text = ct_runtime_text_ct_intern(_self->sym->ret_type);
         if ((!(*ct_runtime_arena_arena_node(_self->arena, s)).text))         {
@@ -1201,7 +1201,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
     }
-    if (_self->mem->leak_active)     {
+    if (ct_semantics_mem_leak_active(_self->mem))     {
         s = ct_retire_before_return(_self, s, (!cond));
         if (s < 0)         {
             return (-1);
@@ -1258,7 +1258,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_delete(void *self) {
             }
         }
     }
-    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_delete(_self->sup, e) != 0)))     {
+    if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_delete(_self->sup, e) != 0)))     {
         return (-1);
     }
     {
@@ -1456,7 +1456,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_while(void *self) {
         return (-1);
     }
     (*ct_runtime_arena_arena_node(_self->arena, s)).a = c;
-    if (ct_frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0)     {
+    if (ct_frontend_parse_jump_push(_self, ct_semantics_mem_nowner(_self->mem), ct_semantics_mem_nowner(_self->mem)) != 0)     {
         return (-1);
     }
     e = _self->__frontend_parse_stmtops_vptr->parse_branch(_self);
@@ -1486,7 +1486,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_for(void *self) {
     if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)     {
         return (-1);
     }
-    for_base = _self->mem->own_base[(_self->sym->nscope - 1)];
+    for_base = ct_semantics_mem_own_base(_self->mem, (_self->sym->nscope - 1));
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ";")))     {
         (*ct_runtime_arena_arena_node(_self->arena, s)).a = (-1);
     }
@@ -1571,7 +1571,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_for(void *self) {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (ct_frontend_parse_jump_push(_self, for_base, _self->mem->nowner) != 0)     {
+    if (ct_frontend_parse_jump_push(_self, for_base, ct_semantics_mem_nowner(_self->mem)) != 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -1632,7 +1632,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_do(void *self) {
         return (-1);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (ct_frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0)     {
+    if (ct_frontend_parse_jump_push(_self, ct_semantics_mem_nowner(_self->mem), ct_semantics_mem_nowner(_self->mem)) != 0)     {
         return (-1);
     }
     e = _self->__frontend_parse_stmtops_vptr->parse_branch(_self);
@@ -1861,7 +1861,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self
     _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
     _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
     _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
-    base = _self->mem->own_base[(_self->sym->nscope - 1)];
+    base = ct_semantics_mem_own_base(_self->mem, (_self->sym->nscope - 1));
     s = _self->__frontend_parse_stmtops_vptr->parse_stmt(_self);
     if (s < 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
@@ -1878,11 +1878,11 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (((_self->mem->nowner > base) && (ct_frontend_parse_autodrop_append(_self, b, base, (&tail)) != 0)))     {
+    if (((ct_semantics_mem_nowner(_self->mem) > base) && (ct_frontend_parse_autodrop_append(_self, b, base, (&tail)) != 0)))     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, ct_frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0)))     {
+    if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, ct_frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0)))     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -2171,7 +2171,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
         if (ct_pdn_bind_local(_self, n, name, typebuf, dline, dcol, iline, icol) != 0)         {
             return (-1);
         }
-        if ((((!_self->static_decl) && _self->mem->leak_active) && (_self->sup->__frontend_parse_supportops_vptr->leak_decl(_self->sup, n) != 0)))         {
+        if ((((!_self->static_decl) && ct_semantics_mem_leak_active(_self->mem)) && (_self->sup->__frontend_parse_supportops_vptr->leak_decl(_self->sup, n) != 0)))         {
             return (-1);
         }
         if (head < 0)         {
@@ -2397,7 +2397,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
         if (ct_check_borrow_store(_self, n) != 0)         {
             return (-1);
         }
-        if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_assign(_self->sup, n) != 0)))         {
+        if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_assign(_self->sup, n) != 0)))         {
             return (-1);
         }
     }
@@ -2609,7 +2609,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(vo
                         if (ct_check_borrow_store(_self, n) != 0)                         {
                             return (-1);
                         }
-                        if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_assign(_self->sup, n) != 0)))                         {
+                        if ((ct_semantics_mem_leak_active(_self->mem) && (_self->sup->__frontend_parse_supportops_vptr->leak_assign(_self->sup, n) != 0)))                         {
                             return (-1);
                         }
                         if (k == N_VAR)                         {
@@ -2986,7 +2986,7 @@ static __attribute__((unused)) int ct_retire_before_return(struct frontend_parse
     int blk;
     int tail;
     int d;
-    if (self->mem->nowner <= 0)     {
+    if (ct_semantics_mem_nowner(self->mem) <= 0)     {
         return ret;
     }
     blk = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_BLOCK);
@@ -3001,8 +3001,8 @@ static __attribute__((unused)) int ct_retire_before_return(struct frontend_parse
         return ret;
     }
     (*ct_runtime_arena_arena_node(self->arena, ret)).b = (*ct_runtime_arena_arena_node(self->arena, blk)).a;
-    for (d = 0; d < self->mem->nowner; d++)     {
-        int vi = self->mem->own_var[d];
+    for (d = 0; d < ct_semantics_mem_nowner(self->mem); d++)     {
+        int vi = ct_semantics_mem_own_var(self->mem, d);
         if (((vi < 0) || (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop)))         {
             continue;
         }
@@ -3017,7 +3017,7 @@ static __attribute__((unused)) int ct_retire_before_return(struct frontend_parse
 static __attribute__((unused)) int ct_retire_before_jump(struct frontend_parse_Stmt * self, int jump, int base) {
     int blk;
     int tail;
-    if (self->mem->nowner <= base)     {
+    if (ct_semantics_mem_nowner(self->mem) <= base)     {
         return jump;
     }
     blk = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_BLOCK);
@@ -3310,13 +3310,13 @@ static __attribute__((unused)) int ct_mark_borrow(struct frontend_parse_Stmt * s
             ct_frontend_sym_sym_scope_var_at(self->sym, vi)->owned = 0;
             ct_frontend_sym_sym_scope_var_at(self->sym, vi)->own_line = srcpos.line;
         }
-        if (self->mem->nowner >= 4096)         {
+        if (ct_semantics_mem_nowner(self->mem) >= 4096)         {
             return self->mem->__semantics_memoryops_vptr->fail(self->mem, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
         }
-        self->mem->own_decl[self->mem->nowner] = d;
-        self->mem->own_kind[self->mem->nowner] = 1;
-        self->mem->own_var[self->mem->nowner] = vi;
-        self->mem->nowner++;
+        ct_semantics_mem_set_own_decl(self->mem, ct_semantics_mem_nowner(self->mem), d);
+        ct_semantics_mem_set_own_kind(self->mem, ct_semantics_mem_nowner(self->mem), 1);
+        ct_semantics_mem_set_own_var(self->mem, ct_semantics_mem_nowner(self->mem), vi);
+        ct_semantics_mem_set_nowner(self->mem, (ct_semantics_mem_nowner(self->mem) + 1));
         d = (*ct_runtime_arena_arena_node(self->arena, d)).next;
     }
     return 0;

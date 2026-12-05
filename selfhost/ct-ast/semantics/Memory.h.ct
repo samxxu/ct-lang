@@ -565,3 +565,155 @@ void mem_set_path(struct Memory *self, const char *path)
 {
     self->path = path;
 }
+
+/* R3-4 second slice: the rest of the analysis state. The decision pass owns
+   every field; a consumer reads or writes it through these entries, so the
+   storage can grow or move without touching the parser or the build driver.
+   The pairs are getter/setter for one row; an array row takes its index. */
+/* The arena / symbol tables are opaque here: the unit-name rule keeps a unit
+   to one main type, and these two rows are handles a consumer passes on, never
+   dereferences. The setters keep their spelling. */
+pub void *mem_arena(struct Memory *self);
+pub void mem_set_arena(struct Memory *self, struct Arena *arena);
+pub void *mem_sym(struct Memory *self);
+pub void mem_set_sym(struct Memory *self, struct Symbols *sym);
+pub int mem_in_builtin_layer(struct Memory *self);
+pub void mem_set_in_builtin_layer(struct Memory *self, int v);
+pub int mem_own_decl(struct Memory *self, int i);
+pub void mem_set_own_decl(struct Memory *self, int i, int v);
+pub int mem_nowner(struct Memory *self);
+pub void mem_set_nowner(struct Memory *self, int v);
+pub int mem_own_kind(struct Memory *self, int i);
+pub void mem_set_own_kind(struct Memory *self, int i, int v);
+pub int mem_own_var(struct Memory *self, int i);
+pub void mem_set_own_var(struct Memory *self, int i, int v);
+pub int mem_own_base(struct Memory *self, int i);
+pub void mem_set_own_base(struct Memory *self, int i, int v);
+pub int mem_leak_active(struct Memory *self);
+pub void mem_set_leak_active(struct Memory *self, int v);
+pub int mem_leak_frame(struct Memory *self);
+pub void mem_set_leak_frame(struct Memory *self, int v);
+pub int mem_leak_impl(struct Memory *self);
+pub void mem_set_leak_impl(struct Memory *self, int v);
+pub int mem_ret_owned(struct Memory *self);
+pub void mem_set_ret_owned(struct Memory *self, int v);
+
+void *mem_arena(struct Memory *self)
+{
+    return self->arena;
+}
+
+void mem_set_arena(struct Memory *self, struct Arena *arena)
+{
+    self->arena = arena;
+}
+
+void *mem_sym(struct Memory *self)
+{
+    return self->sym;
+}
+
+void mem_set_sym(struct Memory *self, struct Symbols *sym)
+{
+    self->sym = sym;
+}
+
+int mem_in_builtin_layer(struct Memory *self)
+{
+    return self->in_builtin_layer;
+}
+
+void mem_set_in_builtin_layer(struct Memory *self, int v)
+{
+    self->in_builtin_layer = v;
+}
+
+int mem_own_decl(struct Memory *self, int i)
+{
+    return self->own_decl[i];
+}
+
+void mem_set_own_decl(struct Memory *self, int i, int v)
+{
+    self->own_decl[i] = v;
+}
+
+int mem_nowner(struct Memory *self)
+{
+    return self->nowner;
+}
+
+void mem_set_nowner(struct Memory *self, int v)
+{
+    self->nowner = v;
+}
+
+int mem_own_kind(struct Memory *self, int i)
+{
+    return self->own_kind[i];
+}
+
+void mem_set_own_kind(struct Memory *self, int i, int v)
+{
+    self->own_kind[i] = v;
+}
+
+int mem_own_var(struct Memory *self, int i)
+{
+    return self->own_var[i];
+}
+
+void mem_set_own_var(struct Memory *self, int i, int v)
+{
+    self->own_var[i] = v;
+}
+
+int mem_own_base(struct Memory *self, int i)
+{
+    return self->own_base[i];
+}
+
+void mem_set_own_base(struct Memory *self, int i, int v)
+{
+    self->own_base[i] = v;
+}
+
+int mem_leak_active(struct Memory *self)
+{
+    return self->leak_active;
+}
+
+void mem_set_leak_active(struct Memory *self, int v)
+{
+    self->leak_active = v;
+}
+
+int mem_leak_frame(struct Memory *self)
+{
+    return self->leak_frame;
+}
+
+void mem_set_leak_frame(struct Memory *self, int v)
+{
+    self->leak_frame = v;
+}
+
+int mem_leak_impl(struct Memory *self)
+{
+    return self->leak_impl;
+}
+
+void mem_set_leak_impl(struct Memory *self, int v)
+{
+    self->leak_impl = v;
+}
+
+int mem_ret_owned(struct Memory *self)
+{
+    return self->ret_owned;
+}
+
+void mem_set_ret_owned(struct Memory *self, int v)
+{
+    self->ret_owned = v;
+}

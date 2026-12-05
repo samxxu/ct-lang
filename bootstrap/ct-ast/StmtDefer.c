@@ -329,8 +329,8 @@ static int ct_frontend_parse_ct_StmtDefer_frontend_parse_StmtDeferOps_errdefer_o
     for (; n >= 0; n = (*ct_runtime_arena_arena_node(_self->e->arena, n)).next)     {
         if ((*ct_runtime_arena_arena_node(_self->e->arena, n)).kind == N_VAR)         {
             int vi = ct_frontend_sym_sym_scope_find_var(_self->e->sym, (*ct_runtime_arena_arena_node(_self->e->arena, n)).text2);
-            for (d = 0; ((vi >= 0) && (d < _self->e->mem->nowner)); d++)             {
-                if (_self->e->mem->own_var[d] == vi)                 {
+            for (d = 0; ((vi >= 0) && (d < ct_semantics_mem_nowner(_self->e->mem))); d++)             {
+                if (ct_semantics_mem_own_var(_self->e->mem, d) == vi)                 {
                     return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new((*ct_runtime_arena_arena_node(_self->e->arena, n)).line, 1), "an own object cannot be rolled back by errdefer", ct_semantics_mem_path(_self->e->mem));
                 }
             }
@@ -711,14 +711,14 @@ const struct frontend_parse_StmtDeferOps_vtbl ct_frontend_parse_ct_StmtDefer_fro
 /* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:51 */
 int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk, int base, int * tail) {
     int d;
-    for (d = (self->mem->nowner - 1); d >= base; d--)     {
+    for (d = (ct_semantics_mem_nowner(self->mem) - 1); d >= base; d--)     {
         int del;
         int v;
         int vi;
         const char * name;
         const char * tp;
         size_t bl;
-        vi = self->mem->own_var[d];
+        vi = ct_semantics_mem_own_var(self->mem, d);
         if (((vi >= 0) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop)))         {
             continue;
         }
@@ -727,12 +727,12 @@ int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk
         if (((del < 0) || (v < 0)))         {
             return (-1);
         }
-        (*ct_runtime_arena_arena_node(self->arena, del)).aux = self->mem->own_kind[d];
-        (*ct_runtime_arena_arena_node(self->arena, del)).line = (*ct_runtime_arena_arena_node(self->arena, self->mem->own_decl[d])).line;
-        name = (*ct_runtime_arena_arena_node(self->arena, self->mem->own_decl[d])).text2;
+        (*ct_runtime_arena_arena_node(self->arena, del)).aux = ct_semantics_mem_own_kind(self->mem, d);
+        (*ct_runtime_arena_arena_node(self->arena, del)).line = (*ct_runtime_arena_arena_node(self->arena, ct_semantics_mem_own_decl(self->mem, d))).line;
+        name = (*ct_runtime_arena_arena_node(self->arena, ct_semantics_mem_own_decl(self->mem, d))).text2;
         if (((vi >= 0) && (ct_frontend_sym_sym_scope_find_var(self->sym, name) != vi)))         {
-            (*ct_runtime_arena_arena_node(self->arena, self->mem->own_decl[d])).aux = 2;
-            (*ct_runtime_arena_arena_node(self->arena, v)).text2 = ct_runtime_text_ct_internf("_ct_own_%d", self->mem->own_decl[d]);
+            (*ct_runtime_arena_arena_node(self->arena, ct_semantics_mem_own_decl(self->mem, d))).aux = 2;
+            (*ct_runtime_arena_arena_node(self->arena, v)).text2 = ct_runtime_text_ct_internf("_ct_own_%d", ct_semantics_mem_own_decl(self->mem, d));
             if ((!(*ct_runtime_arena_arena_node(self->arena, v)).text2))             {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
             }
@@ -744,7 +744,7 @@ int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk
             }
         }
         (*ct_runtime_arena_arena_node(self->arena, del)).a = v;
-        tp = (*ct_runtime_arena_arena_node(self->arena, self->mem->own_decl[d])).text;
+        tp = (*ct_runtime_arena_arena_node(self->arena, ct_semantics_mem_own_decl(self->mem, d))).text;
         if (strncmp(tp, "struct ", 7) == 0)         {
             tp += 7;
         }
