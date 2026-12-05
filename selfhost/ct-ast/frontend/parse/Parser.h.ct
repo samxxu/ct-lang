@@ -2084,6 +2084,62 @@ static int ped_early_tmpl(struct Parser *self, const char *name, const char *qna
     return 0;
 }
 
+/* R3-2: the Phase 34 S4 inherent-impl dispatch. Returns 0 when the block is
+   not inherent (the caller continues on the trait path), 1 when `*node_out`
+   holds the result (a node or -1), so the caller can return it unchanged. */
+static int pim_inherent(struct Parser *self, const char *tname, int impl_line,
+                        int *node_out)
+{
+    const char *rinh;
+    int si_inh;
+
+    *node_out = NO_NODE;
+    if (frontend::lex::lex_tok(self->lex) != T_PUNCT
+        || !frontend::lex::lex_tok_is(self->lex, "{")) return 0;
+    rinh = frontend::sym::sym_type_resolve_text(self->sym, tname);
+    if (!rinh) { *node_out = -1; return 1; }
+    si_inh = frontend::sym::sym_adt_find_struct(self->sym, rinh);
+    if (si_inh >= 0) {
+        *node_out = self->parse_impl_inherent(rinh, si_inh, impl_line);
+        return 1;
+    }
+    /* LANG-29 S3 / B2: an enum ADT is a nominal type too, so `impl N { … }`
+       writes inherent methods without a trait. The struct row index is
+       negative for an ADT (see parse_impl_inherent); `-2 - adt` keeps template
+       impls (-1) distinct. */
+    {
+        int adi_inh = frontend::sym::ct_adt_find(rinh);
+        if (adi_inh < 0) adi_inh = frontend::sym::ct_adt_find(tname);
+        if (adi_inh >= 0) {
+            *node_out = self->parse_impl_inherent(rinh, -2 - adi_inh, impl_line);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* R3-2: refuse a second impl of the same (struct, trait) before its body is
+   read: the vtable and methods would be emitted twice. Returns 0 to continue,
+   1 when the duplicate body was skipped and the caller returns NO_NODE. */
+static int pim_dup_check(struct Parser *self, const char *rtrait, const char *tname,
+                         const char *sname, int si, int impl_line)
+{
+    int dup_i;
+
+    for (dup_i = 0; dup_i < runtime::arena::arena_nnode(self->arena); dup_i++)
+        if ((*runtime::arena::arena_node(self->arena, dup_i)).kind == N_IMPL && (*runtime::arena::arena_node(self->arena, dup_i)).aux == si
+            && strcmp((*runtime::arena::arena_node(self->arena, dup_i)).text2, rtrait) == 0) {
+            const char *dmsg = runtime::text::ct_internf(
+                     "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
+                     tname, sname, (*runtime::arena::arena_node(self->arena, dup_i)).text3, (*runtime::arena::arena_node(self->arena, dup_i)).line);
+            if (!dmsg) return self->sup->fail("out of memory");
+            if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1), dmsg, semantics::mem_path(self->mem)) != 0) return -1;
+            if (self->sup->skip_body() != 0) return -1;
+            return 1;
+        }
+    return 0;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -4918,7 +4974,7 @@ impl ParseOps for Parser {
     int parse_impl(int is_pub)
     {
         int ti, si, node, mnode, params, body, tail, impl_line;
-        int mline, mcol, nimpl, tm_i, k2, brace_line, brace_col, found, dup_i;
+        int mline, mcol, nimpl, tm_i, k2, brace_line, brace_col, found;
         int meth_variadic;
         const char *tname;
         const char *sname;
@@ -4970,28 +5026,9 @@ impl ParseOps for Parser {
             if (!rtrait) return -1;
             ti = frontend::sym::sym_adt_find_trait(self->sym, rtrait);
         }
-        /* Phase 34 S4: `impl Counter { … }` writes inherent methods on a
-           non-generic struct. Only a `{` that follows a known struct takes
-           this path; anything else keeps the trait-impl wording below. */
-        if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")) {
-            const char *rinh;
-            int si_inh;
-
-            rinh = frontend::sym::sym_type_resolve_text(self->sym, tname);
-            if (!rinh) return -1;
-            si_inh = frontend::sym::sym_adt_find_struct(self->sym, rinh);
-            if (si_inh >= 0) return self->parse_impl_inherent(rinh, si_inh, impl_line);
-            /* LANG-29 S3 / B2: an enum ADT is a nominal type too, so
-               `impl N { … }` writes inherent methods without a trait. The
-               struct row index is negative for an ADT (see
-               `parse_impl_inherent`); `-2 - adt` keeps template impls (-1)
-               distinct. */
-            {
-                int adi_inh = frontend::sym::ct_adt_find(rinh);
-                if (adi_inh < 0) adi_inh = frontend::sym::ct_adt_find(tname);
-                if (adi_inh >= 0)
-                    return self->parse_impl_inherent(rinh, -2 - adi_inh, impl_line);
-            }
+        {
+            int inh;
+            if (pim_inherent(self, tname, impl_line, &inh) != 0) return inh;
         }
         /* A static trait has no iface and no vtable: it is bound by a `map`,
            never implemented. */
@@ -5035,20 +5072,11 @@ impl ParseOps for Parser {
         } else {
             stype = rstruct;
         }
-        /* A second impl of the same (struct, trait) would emit the vtable and the
-           methods twice; with external linkage that is a duplicate symbol, so the
-           duplicate is refused and the first definition is named by its unit. */
-        for (dup_i = 0; dup_i < runtime::arena::arena_nnode(self->arena); dup_i++)
-            if ((*runtime::arena::arena_node(self->arena, dup_i)).kind == N_IMPL && (*runtime::arena::arena_node(self->arena, dup_i)).aux == si
-                && strcmp((*runtime::arena::arena_node(self->arena, dup_i)).text2, rtrait) == 0) {
-                const char *dmsg = runtime::text::ct_internf(
-                         "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
-                         tname, sname, (*runtime::arena::arena_node(self->arena, dup_i)).text3, (*runtime::arena::arena_node(self->arena, dup_i)).line);
-                if (!dmsg) return self->sup->fail("out of memory");
-                if (tool::diag::ct_sem_error(runtime::text::pos_new(impl_line, 1), dmsg, semantics::mem_path(self->mem)) != 0) return -1;
-                if (self->sup->skip_body() != 0) return -1;
-                return NO_NODE;
-            }
+        {
+            int dup = pim_dup_check(self, rtrait, tname, sname, si, impl_line);
+            if (dup < 0) return -1;
+            if (dup) return NO_NODE;
+        }
         /* the borrow declaration needs to know that this unit wrote the handback
            body: `use Handback` alone would hand back to nothing */
         if (strcmp(rtrait, "Handback") == 0) frontend::sym::sym_adt_struct_at(self->sym, si)->has_handback_impl = 1;
