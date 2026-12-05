@@ -396,7 +396,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *sel
         };
     (void)(_self);
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")))     {
-        return _self->ex->__frontend_parse_exprtypeparse_vptr->functor_type_ahead(_self->ex);
+        return _self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->functor_type_ahead(_self->ex->slices.type_parse);
     }
     if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)     {
         return 0;
@@ -423,7 +423,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *sel
         save_text_ptr = ct_frontend_lex_lex_tokstr_ptr(_self->lex);
         save_text_len = ct_frontend_lex_lex_tokstr_len(_self->lex);
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        look = ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ((_self->ex->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->ex, ct_frontend_lex_lex_tok_cstr(_self->lex)) || ct_frontend_lex_lex_tok_is(_self->lex, "_Atomic")) || ct_frontend_lex_lex_tok_is(_self->lex, "own")));
+        look = ((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ((_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->ex->slices.type_parse, ct_frontend_lex_lex_tok_cstr(_self->lex)) || ct_frontend_lex_lex_tok_is(_self->lex, "_Atomic")) || ct_frontend_lex_lex_tok_is(_self->lex, "own")));
         ct_frontend_lex_lex_set_tok(_self->lex, save_tok);
         ct_frontend_lex_lex_set_toknum(_self->lex, save_num);
         ct_frontend_lex_lex_set_tokfloat(_self->lex, save_float);
@@ -487,7 +487,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *sel
             }
         }
     }
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->ex, ct_frontend_lex_lex_tok_cstr(_self->lex)))     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->ex->slices.type_parse, ct_frontend_lex_lex_tok_cstr(_self->lex)))     {
         return 1;
     }
     rn = ct_frontend_sym_sym_type_resolve_text(_self->sym, ct_runtime_text_ct_intern_len(ct_frontend_lex_lex_tokstr_ptr(_self->lex), ct_frontend_lex_lex_tokstr_len(_self->lex)));
@@ -1749,7 +1749,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_alignas(void *self) 
     }
     np = 0;
     dpx[0] = 0;
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->type_append(_self->ex, dpx, TEXT_LIMIT, (&np), "_Alignas") != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->ex->slices.type_parse, dpx, TEXT_LIMIT, (&np), "_Alignas") != 0)     {
         free(dpx);
         return (-1);
     }
@@ -1766,13 +1766,13 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_ps_alignas(void *self) 
         }
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_NUM) && (!ct_frontend_lex_lex_tokfloat(_self->lex))))         {
             snprintf(nbuf, sizeof(nbuf), "%ld", ct_frontend_lex_lex_toknum(_self->lex));
-            if (_self->ex->__frontend_parse_exprtypeparse_vptr->type_append(_self->ex, dpx, TEXT_LIMIT, (&np), nbuf) != 0)             {
+            if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->ex->slices.type_parse, dpx, TEXT_LIMIT, (&np), nbuf) != 0)             {
                 free(dpx);
                 return (-1);
             }
         }
         else         {
-            if (_self->ex->__frontend_parse_exprtypeparse_vptr->type_append(_self->ex, dpx, TEXT_LIMIT, (&np), ct_frontend_lex_lex_tok_cstr(_self->lex)) != 0)             {
+            if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->ex->slices.type_parse, dpx, TEXT_LIMIT, (&np), ct_frontend_lex_lex_tok_cstr(_self->lex)) != 0)             {
                 free(dpx);
                 return (-1);
             }
@@ -1917,7 +1917,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *s
     dline = ct_frontend_lex_lex_tokline(_self->lex);
     iline = dline;
     icol = dcol;
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&parsed)) != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&parsed)) != 0)     {
         return (-1);
     }
     typebuf = parsed;

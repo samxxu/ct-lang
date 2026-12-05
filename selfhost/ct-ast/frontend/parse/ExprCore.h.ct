@@ -509,7 +509,8 @@ pub struct ct_ExprTypeParse {
        operand written without parentheses (`sizeof T`) takes one type name and
        stops before `*`, which belongs to the surrounding multiplication. */
     int  type_no_ptr;
-}
+} use ExprTypeParse;
+
 
 pub struct ct_ExprInstantiate {
     struct Expr *e;
@@ -707,4 +708,4 @@ pub struct Expr {
     /* R3-1: the nine family hosts. `Expr` holds the composition pointer,
        so the field count stays at the W3 cap (20 fields). */
     struct ct_ExprSlices slices;
-} use ExprOps, ExprBinding, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprRecvMut, ExprCallCheck, ExprClosure, ExprInstantiate, ExprTypeParse;
+} use ExprOps, ExprBinding, ExprTypes, ExprTraitInst, ExprSubscript, ExprOptional, ExprTry, ExprNew, ExprAdt, ExprRecvMut, ExprCallCheck, ExprClosure, ExprInstantiate;

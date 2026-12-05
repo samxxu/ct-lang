@@ -730,7 +730,7 @@ impl ExprStaticType for ct_ExprStaticType {
             } else
             /* resolve first: an imported name is a type even though the table
                only holds its mangled spelling */
-            if (self->e->is_type_word(frontend::lex::lex_tok_cstr(self->e->lex))) {
+            if (self->e->slices.type_parse->is_type_word(frontend::lex::lex_tok_cstr(self->e->lex))) {
                 res = 1;
             } else if ((rtn = frontend::sym::sym_type_resolve_text(self->e->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->e->lex), frontend::lex::lex_tokstr_len(self->e->lex)))) != 0
                        && frontend::sym::sym_type_find(self->e->sym, rtn) >= 0) {

@@ -531,7 +531,7 @@ impl ExprClosure for Expr {
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")"))) {
             for (;;) {
                 const char *pname_t;
-                if (self->parse_type_text(&typebuf) != 0) return -1;
+                if (self->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
                 if (self->slices.type_parse->fnptr_state) {
                     if (!self->slices.type_parse->fnptr_name[0])
                         return self->sup->fail("expected a parameter name");

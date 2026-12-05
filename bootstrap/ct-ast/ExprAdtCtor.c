@@ -347,7 +347,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *se
     int nadts;
     tline = ct_frontend_lex_lex_tokline(_self->lex);
     tcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-    if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tb)) != 0)     {
+    if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&tb)) != 0)     {
         return (-1);
     }
     rn = tb;

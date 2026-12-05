@@ -796,7 +796,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
     if (gpat)     {
         int nadts2;
         struct frontend_sym_Adt * adts2;
-        if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&gtb)) != 0)         {
+        if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&gtb)) != 0)         {
             return (-1);
         }
         adt_override = ct_frontend_sym_ct_adt_from_type(gtb);

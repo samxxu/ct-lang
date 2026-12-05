@@ -1043,7 +1043,7 @@ impl StmtMatch for Stmt {
         if (gpat) {
             int nadts2;
             struct Adt *adts2;
-            if (self->ex->parse_type_text(&gtb) != 0) return -1;
+            if (self->ex->slices.type_parse->parse_type_text(&gtb) != 0) return -1;
             adt_override = frontend::sym::ct_adt_from_type(gtb);
             if (adt_override < 0) {
                 const char *lt = strchr(gtb, '<');

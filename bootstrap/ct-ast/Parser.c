@@ -504,7 +504,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_type_alias
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     _self->sym->alias_decl++;
     _self->ex->slices.type_parse->saw_atomic = 0;
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&target)) != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&target)) != 0)     {
         _self->sym->alias_decl--;
         _self->sym->__frontend_sym_typealiasops_vptr->abort_type_alias(_self->sym);
         return (-1);
@@ -1528,7 +1528,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
     func_line = ct_frontend_lex_lex_tokline(_self->lex);
     func_col = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
     _self->ex->slices.type_parse->saw_atomic = 0;
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ret)) != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)     {
         return (-1);
     }
     ret_slice = 0;
@@ -2273,7 +2273,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *s
                 }
             }
         }
-        if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&parsed)) != 0)         {
+        if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&parsed)) != 0)         {
             return (-1);
         }
         typebuf = parsed;
@@ -2674,7 +2674,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void
             fpub = 1;
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         }
-        if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&typebuf)) != 0)         {
+        if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&typebuf)) != 0)         {
             return (-1);
         }
         _self->field_pub = fpub;
@@ -3295,7 +3295,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
                 const char * fname;
                 fline = ct_frontend_lex_lex_tokline(_self->lex);
                 fcol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
-                if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ftype)) != 0)                 {
+                if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ftype)) != 0)                 {
                     return (-1);
                 }
                 if (ct_frontend_lex_lex_tok(_self->lex) != T_ID)                 {
@@ -3775,7 +3775,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *
         return t;
     }
     _self->ex->slices.type_parse->saw_atomic = 0;
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&typebuf)) != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&typebuf)) != 0)     {
         return (-1);
     }
     if (_self->ex->slices.type_parse->saw_atomic)     {
@@ -4076,7 +4076,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker goes after the parameter list and before ';'", _self->mem->path);
         }
         _self->sup->map_sig = _self->unit_is_map;
-        rty = _self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ret));
+        rty = _self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret));
         _self->sup->map_sig = 0;
         if (rty != 0)         {
             return (-1);
@@ -4204,7 +4204,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
                     }
                 }
                 _self->sup->map_sig = _self->unit_is_map;
-                rty = _self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ptype));
+                rty = _self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ptype));
                 _self->sup->map_sig = 0;
                 if (rty != 0)                 {
                     return (-1);
@@ -4549,7 +4549,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
         if (((ct_frontend_lex_lex_tok(_self->lex) == T_ID) && ct_frontend_lex_lex_tok_is(_self->lex, "index")))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(ct_frontend_lex_lex_tokline(_self->lex), ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1)), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
         }
-        if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ret)) != 0)         {
+        if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
         }
         if (_self->ex->slices.type_parse->fnptr_state)         {
@@ -4860,7 +4860,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(
         if ((is_pub && ((!_self->unit_is_hdr) || (!type_is_pub))))         {
             return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), ((adt >= 0) ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), _self->mem->path);
         }
-        if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ret)) != 0)         {
+        if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
         }
         if (_self->ex->slices.type_parse->fnptr_state)         {
@@ -5372,7 +5372,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
                 return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(mline, 1), (is_adt_t ? "a pub method needs a pub ADT in a .h.ct unit" : "a pub method needs a pub struct in a .h.ct unit"), _self->mem->path);
             }
         }
-        if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&ret)) != 0)         {
+        if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&ret)) != 0)         {
             return (-1);
         }
         if (_self->ex->slices.type_parse->fnptr_state)         {
@@ -6527,7 +6527,7 @@ static __attribute__((unused)) int ct_parse_trait_inst_args(struct frontend_pars
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a generic trait has too many type arguments");
         }
         self->ex->slices.type_parse->inst_canon = "";
-        if (self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->ex, (&abuf)) != 0)         {
+        if (self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->ex->slices.type_parse, (&abuf)) != 0)         {
             return (-1);
         }
         if (ct_frontend_sym_ct_type_canon(((self->ex->slices.type_parse->inst_canon && self->ex->slices.type_parse->inst_canon[0]) ? self->ex->slices.type_parse->inst_canon : abuf), arg[nargs], MAX_TEXT) != 0)         {

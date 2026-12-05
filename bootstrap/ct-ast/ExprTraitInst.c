@@ -377,7 +377,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
             _self->slices.type_parse->type_depth--;
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "generic type arguments nest deeper than 4");
         }
-        if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&abuf)) != 0)         {
+        if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&abuf)) != 0)         {
             _self->slices.type_parse->type_depth--;
             return (-1);
         }
@@ -473,10 +473,10 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->slices.type_parse->saw_trait = 1;
-    if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)     {
+    if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)     {
         return (-1);
     }
-    if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), iface) != 0)     {
+    if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), iface) != 0)     {
         return (-1);
     }
     return 0;

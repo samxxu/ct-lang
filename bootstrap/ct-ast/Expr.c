@@ -456,8 +456,7 @@ static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_ex
         .__frontend_parse_exprrecvmut_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable,
         .__frontend_parse_exprcallcheck_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable,
         .__frontend_parse_exprclosure_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable,
-        .__frontend_parse_exprinstantiate_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable,
-        .__frontend_parse_exprtypeparse_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable };
+        .__frontend_parse_exprinstantiate_vptr = &ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable };
 /* selfhost/ct-ast/frontend/parse/Expr.h.ct:2064 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self, int tn) {
     struct frontend_parse_Expr *_self = self;
@@ -1446,7 +1445,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         if ((((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "(")) && _self->slices.static_type->__frontend_parse_exprstatictype_vptr->next_is_type_name(_self->slices.static_type)))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0)             {
+            if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&tbuf)) != 0)             {
                 return (-1);
             }
             if (_self->sup->__frontend_parse_supportops_vptr->opaque_value_check(_self->sup, tbuf, ct_runtime_text_pos_new(sline, scol)) != 0)             {
@@ -1465,7 +1464,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         }
         if (_self->slices.static_type->__frontend_parse_exprstatictype_vptr->tok_is_type_name(_self->slices.static_type))         {
             _self->slices.type_parse->type_no_ptr = 1;
-            rc = _self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf));
+            rc = _self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&tbuf));
             _self->slices.type_parse->type_no_ptr = 0;
             if (rc != 0)             {
                 return (-1);
@@ -1506,7 +1505,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self)
         cline = ct_frontend_lex_lex_tokline(_self->lex);
         ccol = ((ct_frontend_lex_lex_tokstart(_self->lex) - ct_frontend_lex_lex_lstart(_self->lex)) + 1);
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0)         {
+        if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&tbuf)) != 0)         {
             return (-1);
         }
         if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)         {
@@ -4339,7 +4338,7 @@ static __attribute__((unused)) int ct_pp_offsetof(struct frontend_parse_Expr * s
     if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, "(") != 0)     {
         return (-1);
     }
-    if (self->__frontend_parse_exprtypeparse_vptr->parse_type_text(self, (&tbuf)) != 0)     {
+    if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->slices.type_parse, (&tbuf)) != 0)     {
         return (-1);
     }
     if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ",") != 0)     {
@@ -4429,7 +4428,7 @@ static __attribute__((unused)) int ct_pp_va_arg(struct frontend_parse_Expr * sel
     if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ",") != 0)     {
         return (-1);
     }
-    if (self->__frontend_parse_exprtypeparse_vptr->parse_type_text(self, (&tbuf)) != 0)     {
+    if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->slices.type_parse, (&tbuf)) != 0)     {
         return (-1);
     }
     if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ")") != 0)     {
@@ -4486,7 +4485,7 @@ static __attribute__((unused)) int ct_pp_tmpl_static(struct frontend_parse_Expr 
         const char * ibase;
         const char * sm;
         int mn;
-        if (self->__frontend_parse_exprtypeparse_vptr->parse_inst_type_text(self, (&ibase)) != 0)         {
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_inst_type_text(self->slices.type_parse, (&ibase)) != 0)         {
             return (-1);
         }
         if ((!((ct_frontend_lex_lex_tok(self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(self->lex, "::"))))         {
@@ -5812,7 +5811,7 @@ static __attribute__((unused)) int ct_pp_ident(struct frontend_parse_Expr * self
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "recursive generic calls are not supported");
             }
             self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
-            if (self->__frontend_parse_exprtypeparse_vptr->parse_type_text(self, (&targ)) != 0)             {
+            if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->slices.type_parse, (&targ)) != 0)             {
                 return (-1);
             }
             if (((self->slices.type_parse->fnptr_state || (strcmp(targ, "void") == 0)) || (strcmp(targ, ct_frontend_sym_sym_fn_at(self->sym, gfi)->tparam) == 0)))             {
@@ -6362,7 +6361,7 @@ static __attribute__((unused)) int ct_pf_member(struct frontend_parse_Expr * sel
     if (((((strcmp(fname, "as") == 0) || (strcmp(fname, "to") == 0)) && (ct_frontend_lex_lex_tok(self->lex) == T_PUNCT)) && ct_frontend_lex_lex_tok_is(self->lex, "<")))     {
         const char * targ;
         self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
-        if (self->__frontend_parse_exprtypeparse_vptr->parse_type_text(self, (&targ)) != 0)         {
+        if (self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(self->slices.type_parse, (&targ)) != 0)         {
             return (-1);
         }
         if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ">") != 0)         {

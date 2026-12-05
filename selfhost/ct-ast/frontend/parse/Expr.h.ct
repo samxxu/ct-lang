@@ -3025,7 +3025,7 @@ impl ExprOps for Expr {
             if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "(")
                 && self->slices.static_type->next_is_type_name()) {
                 self->sup->lex_next();
-                if (self->parse_type_text(&tbuf) != 0) return -1;
+                if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
                 /* LANG-51 / D-037: `sizeof(Vis)` on an opaque exported type is
                    a by-value use (the layout is not in the header). */
                 if (self->sup->opaque_value_check(tbuf, runtime::text::pos_new(sline, scol)) != 0) return -1;
@@ -3043,7 +3043,7 @@ impl ExprOps for Expr {
                to the surrounding multiplication. */
             if (self->slices.static_type->tok_is_type_name()) {
                 self->slices.type_parse->type_no_ptr = 1;
-                rc = self->parse_type_text(&tbuf);
+                rc = self->slices.type_parse->parse_type_text(&tbuf);
                 self->slices.type_parse->type_no_ptr = 0;
                 if (rc != 0) return -1;
                 if (self->sup->opaque_value_check(tbuf, runtime::text::pos_new(sline, scol)) != 0) return -1;
@@ -3079,7 +3079,7 @@ impl ExprOps for Expr {
             cline = frontend::lex::lex_tokline(self->lex);
             ccol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
             self->sup->lex_next();
-            if (self->parse_type_text(&tbuf) != 0) return -1;
+            if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
             if (self->sup->expect(")") != 0) return -1;
             /* `(type){ … }` is a compound literal: the braces are captured like
                a declaration initialiser, and the emitter adds the vptr items a
@@ -4060,7 +4060,7 @@ static int pp_offsetof(struct Expr *self)
     int si, fi, known;
     self->sup->lex_next();
     if (self->sup->expect("(") != 0) return -1;
-    if (self->parse_type_text(&tbuf) != 0) return -1;
+    if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
     if (self->sup->expect(",") != 0) return -1;
     if (frontend::lex::lex_tok(self->lex) != T_ID) return self->sup->fail("expected a field name");
     fname = runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex),
@@ -4122,7 +4122,7 @@ static int pp_va_arg(struct Expr *self)
     ap = self->parse_expr();
     if (ap < 0) return -1;
     if (self->sup->expect(",") != 0) return -1;
-    if (self->parse_type_text(&tbuf) != 0) return -1;
+    if (self->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
     if (self->sup->expect(")") != 0) return -1;
     n = self->sup->new_node(N_VAARG);
     if (n < 0) return -1;
@@ -4165,7 +4165,7 @@ static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
         const char *ibase;
         const char *sm;
         int mn;
-        if (self->parse_inst_type_text(&ibase) != 0) return -1;
+        if (self->slices.type_parse->parse_inst_type_text(&ibase) != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "::")))
             return self->sup->fail("expected '::' after the instance type");
         self->sup->lex_next();
@@ -5452,7 +5452,7 @@ static int pp_ident(struct Expr *self)
             if (self->slices.instantiate->in_generic)
                 return self->sup->fail("recursive generic calls are not supported");
             self->sup->lex_next();
-            if (self->parse_type_text(&targ) != 0) return -1;
+            if (self->slices.type_parse->parse_type_text(&targ) != 0) return -1;
             if (self->slices.type_parse->fnptr_state || strcmp(targ, "void") == 0
                 || strcmp(targ, frontend::sym::sym_fn_at(self->sym, gfi)->tparam) == 0) {
                 return self->sup->fail(runtime::text::ct_internf(
@@ -6010,7 +6010,7 @@ static int pf_member(struct Expr *self, int n)
         && frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "<")) {
         const char *targ;
         self->sup->lex_next();
-        if (self->parse_type_text(&targ) != 0) return -1;
+        if (self->slices.type_parse->parse_type_text(&targ) != 0) return -1;
         if (self->sup->expect(">") != 0) return -1;
         if (self->sup->expect("(") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ")")))

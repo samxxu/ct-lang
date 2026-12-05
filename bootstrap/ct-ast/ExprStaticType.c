@@ -646,7 +646,7 @@ static __attribute__((unused)) int ct_frontend_parse_ct_ExprStaticType_frontend_
                     }
                 }
                 else                 {
-                    if (_self->e->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->e, ct_frontend_lex_lex_tok_cstr(_self->e->lex)))                     {
+                    if (_self->e->slices.type_parse->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->e->slices.type_parse, ct_frontend_lex_lex_tok_cstr(_self->e->lex)))                     {
                         res = 1;
                     }
                     else                     {

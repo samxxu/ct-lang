@@ -106,7 +106,7 @@ impl ExprAdt for Expr {
         tcol = frontend::lex::lex_tokstart(self->lex) - frontend::lex::lex_lstart(self->lex) + 1;
         /* The type reader consumes `Opt<int>` (registering the instance) or
            leaves a symbolic `Opt<T>` alone inside a generic impl body. */
-        if (self->parse_type_text(&tb) != 0) return -1;
+        if (self->slices.type_parse->parse_type_text(&tb) != 0) return -1;
         rn = tb;
         if (!(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, ".")))
             return self->sup->fail("expected '.' after an ADT type name");

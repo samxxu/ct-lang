@@ -615,7 +615,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void 
     if ((!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, ")"))))     {
         for (; ; )         {
             const char * pname_t;
-            if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&typebuf)) != 0)             {
+            if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&typebuf)) != 0)             {
                 return (-1);
             }
             if (_self->slices.type_parse->fnptr_state)             {

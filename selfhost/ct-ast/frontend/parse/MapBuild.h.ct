@@ -671,14 +671,14 @@ impl MapBuildOps for MapBuild {
         if (frontend::lex::lex_tok(self->lex) == T_EOF
             || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a source type after 'binding'");
-        if (self->ex->parse_type_text(&src) != 0) return -1;
+        if (self->ex->slices.type_parse->parse_type_text(&src) != 0) return -1;
         if (!src[0] || !(frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "->")))
             return self->sup->fail("expected '->' after a map binding's source type");
         self->sup->lex_next();
         if (frontend::lex::lex_tok(self->lex) == T_EOF
             || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "{")))
             return self->sup->fail("expected a target type after '->'");
-        if (self->ex->parse_type_text(&dst) != 0) return -1;
+        if (self->ex->slices.type_parse->parse_type_text(&dst) != 0) return -1;
         if (!dst[0]) return self->sup->fail("expected a target type after '->'");
         if (self->sup->expect("{") != 0) return -1;
         if (!(frontend::lex::lex_tok(self->lex) == T_ID && frontend::lex::lex_tok_is(self->lex, "from")))
@@ -906,7 +906,7 @@ impl MapBuildOps for MapBuild {
                signature or a declaration, so a type alias expands and the key
                is computed on the underlying spelling. The pool-text reader
                keeps a 2000-byte type whole (S1a-0 C2p-6). */
-            if (self->ex->parse_type_text(&host_type) != 0) return -1;
+            if (self->ex->slices.type_parse->parse_type_text(&host_type) != 0) return -1;
             if (!host_type[0]
                 || (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "[")))
                 return self->sup->fail("expected a type after 'for type'");

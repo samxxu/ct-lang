@@ -1609,7 +1609,7 @@ impl StmtOps for Stmt {
            expression. The raw-source lookahead tells it from a parenthesised
            expression and from a closure literal. */
         if (frontend::lex::lex_tok(self->lex) == T_PUNCT && frontend::lex::lex_tok_is(self->lex, "("))
-            return self->ex->functor_type_ahead();
+            return self->ex->slices.type_parse->functor_type_ahead();
         if (frontend::lex::lex_tok(self->lex) != T_ID) return 0;
         /* P-7.2 / LANG-24: `Box<T> name` (and its deprecated `box<T>` alias)
            is a declaration shape; a bare `Box box;` stays an ordinary
@@ -1637,7 +1637,7 @@ impl StmtOps for Stmt {
             save_text_ptr = frontend::lex::lex_tokstr_ptr(self->lex); save_text_len = frontend::lex::lex_tokstr_len(self->lex);
             self->sup->lex_next();
             look = frontend::lex::lex_tok(self->lex) == T_ID
-                   && (self->ex->is_type_word(frontend::lex::lex_tok_cstr(self->lex))
+                   && (self->ex->slices.type_parse->is_type_word(frontend::lex::lex_tok_cstr(self->lex))
                        || frontend::lex::lex_tok_is(self->lex, "_Atomic")
                        || frontend::lex::lex_tok_is(self->lex, "own"));
             frontend::lex::lex_set_tok(self->lex, save_tok);
@@ -1704,7 +1704,7 @@ impl StmtOps for Stmt {
                     && frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
             }
         }
-        if (self->ex->is_type_word(frontend::lex::lex_tok_cstr(self->lex))) return 1;
+        if (self->ex->slices.type_parse->is_type_word(frontend::lex::lex_tok_cstr(self->lex))) return 1;
         rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(frontend::lex::lex_tokstr_ptr(self->lex), frontend::lex::lex_tokstr_len(self->lex)));
         if (!rn) return 0;
         if (frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
@@ -2818,7 +2818,7 @@ impl StmtOps for Stmt {
         if (!dpx) return self->sup->fail("out of memory");
         np = 0;
         dpx[0] = 0;
-        if (self->ex->type_append(dpx, TEXT_LIMIT, &np, "_Alignas") != 0) {
+        if (self->ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, "_Alignas") != 0) {
             free(dpx);
             return -1;
         }
@@ -2835,11 +2835,11 @@ impl StmtOps for Stmt {
             }
             if (frontend::lex::lex_tok(self->lex) == T_NUM && !frontend::lex::lex_tokfloat(self->lex)) {
                 snprintf(nbuf, sizeof nbuf, "%ld", frontend::lex::lex_toknum(self->lex));
-                if (self->ex->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
+                if (self->ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
                     free(dpx);
                     return -1;
                 }
-            } else if (self->ex->type_append(dpx, TEXT_LIMIT, &np,
+            } else if (self->ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np,
                                             frontend::lex::lex_tok_cstr(self->lex)) != 0) {
                 /* S1a-0 C2p-6: the token's own C string is passed straight
                    through (never stored), so its growable buffer is not
@@ -3058,7 +3058,7 @@ impl StmtOps for Stmt {
            name is not cut at the old 160-byte caller row. The mutable steps
            below (star suffix, slice erasure) re-intern instead of writing into
            a fixed block. */
-        if (self->ex->parse_type_text(&parsed) != 0) return -1;
+        if (self->ex->slices.type_parse->parse_type_text(&parsed) != 0) return -1;
         typebuf = parsed;
         /* P-7.2: `T[] name` declares a slice local. The `[]` sits between the
            element type and the name, so it is consumed here; the C storage is

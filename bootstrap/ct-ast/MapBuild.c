@@ -616,7 +616,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a source type after 'binding'");
     }
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&src)) != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&src)) != 0)     {
         return (-1);
     }
     if (((!src[0]) || (!((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "->")))))     {
@@ -626,7 +626,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a target type after '->'");
     }
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&dst)) != 0)     {
+    if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&dst)) != 0)     {
         return (-1);
     }
     if ((!dst[0]))     {
@@ -923,7 +923,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
                 if (((ct_frontend_lex_lex_tok(_self->lex) == T_EOF) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{"))))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a type after 'for type'");
                 }
-                if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&host_type)) != 0)                 {
+                if (_self->ex->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&host_type)) != 0)                 {
                     return (-1);
                 }
                 if (((!host_type[0]) || ((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "["))))                 {

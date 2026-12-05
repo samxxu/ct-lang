@@ -374,7 +374,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
                 res = 1;
             }
             else             {
-                if (_self->__frontend_parse_exprtypeparse_vptr->is_type_word(_self, ct_frontend_lex_lex_tok_cstr(_self->lex)))                 {
+                if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->slices.type_parse, ct_frontend_lex_lex_tok_cstr(_self->lex)))                 {
                     res = 1;
                 }
                 else                 {
@@ -437,7 +437,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *se
     if (((ct_frontend_lex_lex_tok(_self->lex) == T_PUNCT) && ct_frontend_lex_lex_tok_is(_self->lex, "{")))     {
         return ct_tool_diag_ct_sem_error(ct_runtime_text_pos_new(nline, ncol), "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'", _self->sup->mem->path);
     }
-    if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0)     {
+    if (_self->slices.type_parse->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->slices.type_parse, (&tbuf)) != 0)     {
         return (-1);
     }
     if (strncmp(tbuf, "struct ", 7) != 0)     {
