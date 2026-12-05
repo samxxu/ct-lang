@@ -362,6 +362,15 @@ section_r31() {
         python3 tools/module_check.py --limits --fields 20 --type Expr
 }
 
+section_r31m() {
+    echo "== R3-1m Expr methods: one host per expression family =="
+    # W3 caps methods at 25 as well (roadmap §3 R3-1). The fixture grows one
+    # family per slice: the trait leaves `Expr`, lands on its `ct_Expr*` host,
+    # and every host stays <= 25 methods.
+    run "Expr method fixture (families on hosts)" \
+        python3 test/ref1/check_expr_methods.py
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -376,6 +385,7 @@ run_section() {
         R2-7) section_r27 ;;
         R2-8) section_r28 ;;
         R3-1) section_r31 ;;
+        R3-1m) section_r31m ;;
         R3-2) section_r32 ;;
         all)
             section_r11
@@ -391,9 +401,10 @@ run_section() {
             section_r28
             section_r32
             section_r31
+            section_r31m
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-2]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2]\n' "$0" >&2
             exit 2
             ;;
     esac
