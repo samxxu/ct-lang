@@ -417,10 +417,12 @@ static __attribute__((unused)) int ct_pdn_bind_local(struct grammar_Stmt *, int,
 static __attribute__((unused)) int ct_pdn_brace_init(struct grammar_Stmt *, int, const char *);
 static __attribute__((unused)) int ct_pdn_slice_init(struct grammar_Stmt *, const char *, const char *, int, int);
 static __attribute__((unused)) int ct_pes_matseq(struct grammar_Stmt *, long, int);
+static __attribute__((unused)) int ct_pd_slice_head(struct grammar_Stmt *, const char * *, int *, int *, int *, int *, const char * *);
+static __attribute__((unused)) int ct_pd_register_var(struct grammar_Stmt *, const char *, int, const char *, int);
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *, void *);
 struct grammar_Stmt * ct_grammar_stmt_get(void);
 static struct grammar_Stmt grammar_g_stmt = { .__grammar_stmtops_vptr = &ct_grammar_Stmt_grammar_StmtOps_vtable };
-/* selfhost/ct-ast/grammar/Stmt.h.ct:1605 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:1656 */
 static int ct_grammar_Stmt_grammar_StmtOps_is_decl_start(void *self) {
     struct grammar_Stmt *_self = self;
     const char * rn;
@@ -587,7 +589,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_is_decl_start(void *self) {
     return look;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:1767 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:1818 */
 static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
     struct grammar_Stmt *_self = self;
     int blk;
@@ -774,7 +776,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
     return blk;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:1964 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2015 */
 static int ct_grammar_Stmt_grammar_StmtOps_parse_stmt(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -891,7 +893,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_stmt(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2091 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2142 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_static_assert(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -931,7 +933,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_static_assert(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2116 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2167 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_errdefer(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -979,7 +981,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_errdefer(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2153 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2204 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_defer(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1023,7 +1025,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_defer(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2189 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2240 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_return(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1270,7 +1272,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_return(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2437 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2488 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_delete(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1335,7 +1337,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_delete(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2486 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2537 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_break(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1384,7 +1386,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_break(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2524 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2575 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_continue(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1430,7 +1432,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_continue(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2559 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2610 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_if(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1472,7 +1474,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_if(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2588 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2639 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_while(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1510,7 +1512,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_while(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2611 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2662 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_for(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1628,7 +1630,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_for(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2718 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2769 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_switch(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1664,7 +1666,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_switch(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2741 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2792 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_do(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1708,7 +1710,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_do(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2768 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2819 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_borrow(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1731,7 +1733,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_borrow(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2784 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2835 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_own(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1756,7 +1758,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_own(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2800 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2851 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_attribute(void *self) {
     struct grammar_Stmt *_self = self;
     int a;
@@ -1779,7 +1781,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_attribute(void *self) {
     return r;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2816 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2867 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_alignas(void *self) {
     struct grammar_Stmt *_self = self;
     int r;
@@ -1853,7 +1855,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_alignas(void *self) {
     return r;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2883 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2934 */
 static int ct_grammar_Stmt_grammar_StmtOps_ps_static(void *self) {
     struct grammar_Stmt *_self = self;
     int s;
@@ -1879,7 +1881,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_ps_static(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:2900 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:2951 */
 static int ct_grammar_Stmt_grammar_StmtOps_parse_branch(void *self) {
     struct grammar_Stmt *_self = self;
     int b;
@@ -1934,7 +1936,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_branch(void *self) {
     return b;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:3045 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:3096 */
 static int ct_grammar_Stmt_grammar_StmtOps_parse_decl_node(void *self) {
     struct grammar_Stmt *_self = self;
     int n;
@@ -1968,23 +1970,8 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_decl_node(void *self) {
         return (-1);
     }
     typebuf = parsed;
-    is_slice = 0;
-    slice_const = 0;
-    slice_line = ct_lex_lex_tokline(_self->lex);
-    slice_col = ((ct_lex_lex_tokstart(_self->lex) - ct_lex_lex_lstart(_self->lex)) + 1);
-    if (ct_grammar_ps_slice_brackets_ahead(_self->sup, (&slice_line), (&slice_col)))     {
-        ct_grammar_ps_lex_next(_self->sup);
-        if (ct_grammar_ps_expect(_self->sup, "]") != 0)         {
-            return (-1);
-        }
-        is_slice = 1;
-        ct_grammar_ps_note_slice(_self->sup);
-        slice_elem = typebuf;
-        if (strncmp(slice_elem, "const ", 6) == 0)         {
-            slice_const = 1;
-            slice_elem += 6;
-        }
-        typebuf = "struct _ct_slice";
+    if (ct_pd_slice_head(_self, (&typebuf), (&is_slice), (&slice_const), (&slice_line), (&slice_col), (&slice_elem)) != 0)     {
+        return (-1);
     }
     head = (-1);
     tail = (-1);
@@ -2067,23 +2054,8 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_decl_node(void *self) {
         if (ct_grammar_ps_declare_var(_self->sup, name, typebuf) != 0)         {
             return (-1);
         }
-        if (is_slice)         {
-            int svi0 = ct_symbols_sym_scope_find_var(_self->sym, name);
-            if (svi0 >= 0)             {
-                ct_symbols_sym_scope_var_at(_self->sym, svi0)->is_slice = 1;
-                ct_symbols_sym_scope_var_at(_self->sym, svi0)->slice_elem = ct_source_ct_intern(slice_elem);
-                if ((!ct_symbols_sym_scope_var_at(_self->sym, svi0)->slice_elem))                 {
-                    return ct_grammar_ps_fail(_self->sup, "out of memory");
-                }
-                ct_symbols_sym_scope_var_at(_self->sym, svi0)->slice_const = slice_const;
-            }
-        }
-        if (_self->static_decl)         {
-            int vi = ct_symbols_sym_scope_find_var(_self->sym, name);
-            if (vi >= 0)             {
-                ct_symbols_sym_scope_var_at(_self->sym, vi)->is_static = 1;
-                ct_symbols_sym_scope_var_at(_self->sym, vi)->initialized = 1;
-            }
+        if (ct_pd_register_var(_self, name, is_slice, slice_elem, slice_const) != 0)         {
+            return (-1);
         }
         if ((ct_grammar_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_state && ct_grammar_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_dims[0]))         {
             (*ct_ast_arena_node(_self->arena, n)).text3 = ct_source_ct_intern(ct_grammar_expr_type_spelling(_self->ex->slices.type_parse)->fnptr_dims);
@@ -2236,7 +2208,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_decl_node(void *self) {
     return head;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:3323 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:3344 */
 static int ct_grammar_Stmt_grammar_StmtOps_string_raw_write_check(void *self, int e) {
     struct grammar_Stmt *_self = self;
     int b;
@@ -2304,7 +2276,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_string_raw_write_check(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:3373 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:3394 */
 static int ct_grammar_Stmt_grammar_StmtOps_parse_expr_stmt_node(void *self) {
     struct grammar_Stmt *_self = self;
     int e;
@@ -2711,7 +2683,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_expr_stmt_node(void *self) {
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Stmt.h.ct:3769 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:3790 */
 static int ct_grammar_Stmt_grammar_StmtOps_closure_global_init(void *self, int e, const char * name, struct source_Pos srcpos) {
     struct grammar_Stmt *_self = self;
     if (((e < 0) || ((*ct_ast_arena_node(_self->arena, e)).kind != N_CLOSURE)))     {
@@ -4166,7 +4138,51 @@ static __attribute__((unused)) int ct_pes_matseq(struct grammar_Stmt * self, lon
     (*ct_ast_arena_node(self->arena, mw)).num = (*ct_ast_arena_node(self->arena, e)).num;
     return mw;
 }
-/* selfhost/ct-ast/grammar/Stmt.h.ct:3784 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:1603 */
+static __attribute__((unused)) int ct_pd_slice_head(struct grammar_Stmt * self, const char * * typebuf, int * is_slice, int * slice_const, int * slice_line, int * slice_col, const char * * slice_elem) {
+    (*is_slice) = 0;
+    (*slice_const) = 0;
+    (*slice_line) = ct_lex_lex_tokline(self->lex);
+    (*slice_col) = ((ct_lex_lex_tokstart(self->lex) - ct_lex_lex_lstart(self->lex)) + 1);
+    if (ct_grammar_ps_slice_brackets_ahead(self->sup, slice_line, slice_col))     {
+        ct_grammar_ps_lex_next(self->sup);
+        if (ct_grammar_ps_expect(self->sup, "]") != 0)         {
+            return (-1);
+        }
+        (*is_slice) = 1;
+        ct_grammar_ps_note_slice(self->sup);
+        (*slice_elem) = (*typebuf);
+        if (strncmp((*slice_elem), "const ", 6) == 0)         {
+            (*slice_const) = 1;
+            (*slice_elem) += 6;
+        }
+        (*typebuf) = "struct _ct_slice";
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/Stmt.h.ct:1627 */
+static __attribute__((unused)) int ct_pd_register_var(struct grammar_Stmt * self, const char * name, int is_slice, const char * slice_elem, int slice_const) {
+    if (is_slice)     {
+        int svi0 = ct_symbols_sym_scope_find_var(self->sym, name);
+        if (svi0 >= 0)         {
+            ct_symbols_sym_scope_var_at(self->sym, svi0)->is_slice = 1;
+            ct_symbols_sym_scope_var_at(self->sym, svi0)->slice_elem = ct_source_ct_intern(slice_elem);
+            if ((!ct_symbols_sym_scope_var_at(self->sym, svi0)->slice_elem))             {
+                return ct_grammar_ps_fail(self->sup, "out of memory");
+            }
+            ct_symbols_sym_scope_var_at(self->sym, svi0)->slice_const = slice_const;
+        }
+    }
+    if (self->static_decl)     {
+        int vi = ct_symbols_sym_scope_find_var(self->sym, name);
+        if (vi >= 0)         {
+            ct_symbols_sym_scope_var_at(self->sym, vi)->is_static = 1;
+            ct_symbols_sym_scope_var_at(self->sym, vi)->initialized = 1;
+        }
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/Stmt.h.ct:3805 */
 void ct_grammar_ct_stmt_bind(void * arena, void * lex, void * sym, void * mem, void * sup, void * ex) {
     grammar_g_stmt.arena = (struct ast_Arena *)(arena);
     grammar_g_stmt.lex = (struct lex_Lexer *)(lex);
@@ -4187,7 +4203,7 @@ void ct_grammar_ct_stmt_bind(void * arena, void * lex, void * sym, void * mem, v
     grammar_g_stmt.slices.defer = ct_grammar_stmt_defer_host();
     grammar_g_stmt.slices.defer->e = (&grammar_g_stmt);
 }
-/* selfhost/ct-ast/grammar/Stmt.h.ct:3809 */
+/* selfhost/ct-ast/grammar/Stmt.h.ct:3830 */
 struct grammar_Stmt * ct_grammar_stmt_get(void) {
     return (&grammar_g_stmt);
 }

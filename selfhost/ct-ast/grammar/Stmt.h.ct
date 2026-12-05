@@ -1597,6 +1597,57 @@ static int pes_matseq(struct Stmt *self, long ms, int e)
     return mw;
 }
 
+/* P-7.2: `T[] name` declares a slice local. The `[]` sits between the element
+   type and the name, so it is consumed here; the C storage is the erased
+   `struct _ct_slice` and the element spelling lives in the symbol row. */
+static int pd_slice_head(struct Stmt *self, const char **typebuf, int *is_slice, int *slice_const, int *slice_line, int *slice_col, const char **slice_elem)
+{
+        *is_slice = 0;
+        *slice_const = 0;
+        *slice_line = lex::lex_tokline(self->lex);
+        *slice_col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+        if (ps_slice_brackets_ahead(self->sup, slice_line, slice_col)) {
+            ps_lex_next(self->sup);
+            if (ps_expect(self->sup, "]") != 0) return -1;
+            *is_slice = 1;
+            ps_note_slice(self->sup);
+            *slice_elem = *typebuf;
+            if (strncmp(*slice_elem, "const ", 6) == 0) {
+                *slice_const = 1;
+                *slice_elem += 6;
+            }
+            *typebuf = "struct _ct_slice";
+        }
+    return 0;
+}
+
+/* S1a-0 C2p-6: the slice/static flags are stamped on the symbol row after the
+   declaration is registered (`slice_elem` is a pool text, so a 2000-byte
+   element is not cut). */
+static int pd_register_var(struct Stmt *self, const char *name, int is_slice, const char *slice_elem, int slice_const)
+{
+            if (is_slice) {
+                int svi0 = symbols::sym_scope_find_var(self->sym, name);
+                if (svi0 >= 0) {
+                    symbols::sym_scope_var_at(self->sym, svi0)->is_slice = 1;
+                    symbols::sym_scope_var_at(self->sym, svi0)->slice_elem =
+                        source::ct_intern(slice_elem);
+                    if (!symbols::sym_scope_var_at(self->sym, svi0)->slice_elem)
+                        return ps_fail(self->sup, "out of memory");
+                    symbols::sym_scope_var_at(self->sym, svi0)->slice_const = slice_const;
+                }
+            }
+            if (self->static_decl) {
+                int vi = symbols::sym_scope_find_var(self->sym, name);
+                if (vi >= 0) {
+                    symbols::sym_scope_var_at(self->sym, vi)->is_static = 1;
+                    /* static storage is zero-initialised before `main` */
+                    symbols::sym_scope_var_at(self->sym, vi)->initialized = 1;
+                }
+            }
+    return 0;
+}
+
 impl StmtOps for Stmt {
 
     /* Does the current token start a declaration? A short name has to be
@@ -3077,22 +3128,9 @@ impl StmtOps for Stmt {
            element type and the name, so it is consumed here; the C storage is
            the erased `struct _ct_slice` and the element spelling lives in
            the symbol row. */
-        is_slice = 0;
-        slice_const = 0;
-        slice_line = lex::lex_tokline(self->lex);
-        slice_col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-        if (ps_slice_brackets_ahead(self->sup, &slice_line, &slice_col)) {
-            ps_lex_next(self->sup);
-            if (ps_expect(self->sup, "]") != 0) return -1;
-            is_slice = 1;
-            ps_note_slice(self->sup);
-            slice_elem = typebuf;
-            if (strncmp(slice_elem, "const ", 6) == 0) {
-                slice_const = 1;
-                slice_elem += 6;
-            }
-            typebuf = "struct _ct_slice";
-        }
+        if (pd_slice_head(self, &typebuf, &is_slice, &slice_const,
+                          &slice_line, &slice_col, &slice_elem) != 0)
+            return -1;
         head = -1;
         tail = -1;
         base_stars = 0;
@@ -3160,25 +3198,8 @@ impl StmtOps for Stmt {
             (*ast::arena_node(self->arena, n)).text2 = source::ct_intern(name);
             if (!(*ast::arena_node(self->arena, n)).text2) return ps_fail(self->sup, "out of memory");
             if (ps_declare_var(self->sup, name, typebuf) != 0) return -1;
-            if (is_slice) {
-                int svi0 = symbols::sym_scope_find_var(self->sym, name);
-                if (svi0 >= 0) {
-                    symbols::sym_scope_var_at(self->sym, svi0)->is_slice = 1;
-                    symbols::sym_scope_var_at(self->sym, svi0)->slice_elem =
-                        source::ct_intern(slice_elem);
-                    if (!symbols::sym_scope_var_at(self->sym, svi0)->slice_elem)
-                        return ps_fail(self->sup, "out of memory");
-                    symbols::sym_scope_var_at(self->sym, svi0)->slice_const = slice_const;
-                }
-            }
-            if (self->static_decl) {
-                int vi = symbols::sym_scope_find_var(self->sym, name);
-                if (vi >= 0) {
-                    symbols::sym_scope_var_at(self->sym, vi)->is_static = 1;
-                    /* static storage is zero-initialised before `main` */
-                    symbols::sym_scope_var_at(self->sym, vi)->initialized = 1;
-                }
-            }
+            if (pd_register_var(self, name, is_slice, slice_elem, slice_const) != 0)
+                return -1;
             /* `int (*tbl[2])(int)`: the dimensions came with the declarator, and
                `parse_array_dims` only appends what follows the name (D-5) */
             if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->ex->slices.type_parse)->fnptr_dims[0]) {
