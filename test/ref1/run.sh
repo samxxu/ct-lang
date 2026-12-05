@@ -455,6 +455,17 @@ section_r41() {
         python3 tools/module_check.py --opaque --leaves Symbols
 }
 
+section_r43() {
+    echo "== R4-3 Diag: the error state is a session (two instances) =="
+    # R4-3 (roadmap §3 W4): `Diag` stops being an implicit singleton receiver.
+    # The static fixture pins the explicit-session entries; the behaviour
+    # fixture records into two sessions and asserts the counters do not cross.
+    run "Diag session fixture (explicit session entries)" \
+        python3 test/ref1/check_diag_session.py
+    run "Diag two-session behaviour" \
+        sh test/ref1/w4_diag_two_run.sh
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -475,6 +486,7 @@ run_section() {
         R3-3m) section_r33m ;;
         R3-4) section_r34 ;;
         R4-1) section_r41 ;;
+        R4-3) section_r43 ;;
         all)
             section_r11
             section_r12
@@ -494,9 +506,10 @@ run_section() {
             section_r33m
             section_r34
             section_r41
+            section_r43
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-3]\n' "$0" >&2
             exit 2
             ;;
     esac

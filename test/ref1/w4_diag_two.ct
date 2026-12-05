@@ -1,0 +1,56 @@
+/* REF-1 W4 R4-3 fixture: the diagnostic error state is a session.
+
+   R4-3 (roadmap §3 W4) turns `Diag`'s error state into an explicit session so
+   two of them can coexist: recording into one must not move the other's
+   counters, and resetting one must leave the other alone. The default session
+   (`ct_*` wrappers) stays untouched by a session call.
+
+   The session handle is opaque: only `diag_session_*` reads or writes it. */
+import tool::diag::Diag;
+import runtime::text::Pos;
+
+static int one(void)
+{
+    struct Diag *a;
+    struct Diag *b;
+    struct Pos p;
+    int bad = 0;
+
+    a = tool::diag::diag_session_new();
+    b = tool::diag::diag_session_new();
+    if (!a || !b) {
+        printf("w4_diag: session allocation failed\n");
+        return 1;
+    }
+    if (a == b) {
+        printf("w4_diag: the two sessions alias\n");
+        return 1;
+    }
+    p = runtime::text::pos_new(1, 1);
+    /* two errors in A, one in B; the fixture's stderr is not compared */
+    tool::diag::diag_session_sem_error(a, p, "first", "a.ct");
+    tool::diag::diag_session_sem_error(a, p, "second", "a.ct");
+    tool::diag::diag_session_sem_error(b, p, "only", "b.ct");
+    if (tool::diag::diag_session_nsem(a) != 2) bad++;
+    if (tool::diag::diag_session_nsem(b) != 1) bad++;
+    /* the default (ct_*) session is not a third alias of a or b */
+    if (tool::diag::ct_nsem() != 0) bad++;
+    /* resetting A clears A only */
+    tool::diag::diag_session_reset(a);
+    if (tool::diag::diag_session_nsem(a) != 0) bad++;
+    if (tool::diag::diag_session_nsem(b) != 1) bad++;
+    /* a warning recorded in B is B's, not A's */
+    tool::diag::diag_session_sem_error(b, p, "third", "b.ct");
+    if (tool::diag::diag_session_nsem(b) != 2) bad++;
+    if (tool::diag::diag_session_nsem(a) != 0) bad++;
+    tool::diag::diag_session_free(a);
+    tool::diag::diag_session_free(b);
+    return bad;
+}
+
+int main(void)
+{
+    int bad = one();
+    if (bad) printf("w4_diag: %d assertion(s) failed\n", bad);
+    return bad;
+}
