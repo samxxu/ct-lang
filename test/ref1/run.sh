@@ -536,7 +536,7 @@ section_r61() {
 }
 
 section_r62() {
-    echo "== R6-2 build orchestration: Module function cap =="
+    echo "== R6-2/W6 function cap: build + emit_impls =="
     run "build/Module giant-function split fixture" \
         python3 test/ref1/check_r6_2_fn.py
     run "Module facade method cap fixture" \
