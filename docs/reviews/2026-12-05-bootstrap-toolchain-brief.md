@@ -272,7 +272,7 @@ podman run --rm --platform linux/arm64 \
     apt-get update
     apt-get install -y gcc valgrind
     cp -R /src /tmp/ct && cd /tmp/ct
-    cc -std=c99 -g -O0 -fsanitize=address \
+    cc -std=c99 -D_DEFAULT_SOURCE -g -O0 -fsanitize=address \
        -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o /tmp/ct-asan
     ASAN_OPTIONS=detect_leaks=1 /tmp/ct-asan -v
   '
@@ -288,3 +288,52 @@ bash test/fuzz/run.sh
 ```
 
 两者都在后台运行；完成后会把结果补进主报告。
+
+
+## 9. QEMU 命令里的 `...` 是什么
+
+**`...` 是占位符，不是命令的一部分。** 你直接复制带 `...` 的整行，shell 会把 `...` 当成额外参数，QEMU 因此失败。
+
+`-M` 只是选机器；它不代表固件/内核已经就绪。当前仓库里**真正跑通**的是 Cortex-M3 `lm3s6965evb`，完整命令在：
+
+```sh
+# 仓库内最稳的跑法（自动生成 C、链接 startup/board、跑 QEMU）
+CT_C_BOUNDARY=allow bash test/baremetal-qemu/run.sh ./.temp/bootstrap-review/ct-base
+```
+
+它等价于：
+
+```sh
+# 1) 生成 freestanding C
+CT_C_BOUNDARY=allow ./.temp/bootstrap-review/ct-base build   --freestanding --emit-c test/baremetal-qemu/prog.ct   -o .temp/bootstrap-review/embedded/qemu-c
+
+# 2) 链接 Cortex-M3 镜像
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -nostdlib -O1   -Wall -Wextra -I test/baremetal-qemu -T test/baremetal-qemu/link.ld   test/baremetal-qemu/startup.c test/baremetal-qemu/board.c   .temp/bootstrap-review/embedded/qemu-c/prog.c   -o .temp/bootstrap-review/embedded/qemu.elf
+
+# 3) 运行
+qemu-system-arm -M lm3s6965evb -display none -monitor none -serial stdio   -semihosting-config enable=on,target=native   -kernel .temp/bootstrap-review/embedded/qemu.elf
+```
+
+其他机器：
+
+- `qemu-system-arm -M b-l475e-iot01a` 只是选 STM32L4 Discovery 模型；需要**为它的内存布局**构建镜像（linker/startup 不同），当前仓库没有对应夹具，不能直接拿 Cortex-M3 的 `qemu.elf` 跑；
+- `microbit` 是 nRF51 模型，需要 micro:bit 固件/loader 约定；
+- `mps2-an385/an386` 是 MPS2 模型，也需要对应 linker/startup。
+
+所以正确说法是：**这些 machine 模型都在，但不是“装个包就能跑”；每一块板要有匹配的 startup/linker/外设。** 没有 `...`，也没有“通用一条命令”。
+
+## 10. Linux 容器构建的两个 warning
+
+你贴的 Ubuntu 构建日志里还有：
+
+```text
+lstat implicit declaration
+snprintf '%s' may be truncated
+```
+
+它们来自 bootstrap C，不是 QEMU：
+
+- `lstat`：`-std=c99` 下 glibc 不暴露声明；构建时加 `-D_DEFAULT_SOURCE`（或 `-D_POSIX_C_SOURCE=200809L`，或 `-std=gnu99`）；
+- `snprintf`：`StmtMatch.h.ct:988` 的 `char lit[64]` 接收最长 159 字节的 `cview`，会截断诊断文本；不是越界，但应放大缓冲或显式截断。
+
+这两条已写入主报告 P2-8/P2-9。

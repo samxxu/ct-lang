@@ -172,6 +172,23 @@ fuzz: OK (2964 runs, seed 20261102, no crash / timeout / unbounded output)
 - 覆盖 LANG-53、SH-126/SH-127、P31/P36、self-hosting 等段落；
 - 这不改变 P1 代码路径结论；测试通过证明现有用例未覆盖这些错误路径。
 
+### 2.8 Linux 容器构建（Ubuntu）
+
+在 Ubuntu 24.04 容器内用 `cc -std=c99` 重新构建 bootstrap 时，二进制可生成，但出现与 macOS 不同的 warning：
+
+```text
+selfhost/ct-ast/tool/pkg/PkgStore.h.ct:671:13: warning: implicit declaration of function 'lstat'
+selfhost/ct-ast/tool/sh/Sh.h.ct:571:11: warning: implicit declaration of function 'lstat'
+selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:679:40: warning: '%s' directive output may be truncated
+```
+
+对应源码：
+
+- `PkgStore.h.ct:402/445`、`Sh.h.ct:348` 调用 `lstat`，但 `-std=c99` 下 glibc 不暴露声明；需要 `-D_DEFAULT_SOURCE` / `-D_POSIX_C_SOURCE=200809L`，或显式 `-std=gnu99`；
+- `StmtMatch.h.ct:988` 的 `char lit[64]` 接收可达 159 字节的 `cview`，`snprintf` 会截断诊断文本；不是越界，但 P2 可诊断性问题。
+
+这说明 **macOS 的 `-Wall -Wextra` 干净不等于 Linux 干净**；Linux 容器构建应作为独立门禁。
+
 ## 3. P1 发现（已确认代码路径）
 
 ### P1-1 `Driver::load_builtin` 错误返回漏 `insrc`
@@ -225,6 +242,8 @@ fuzz: OK (2964 runs, seed 20261102, no crash / timeout / unbounded output)
 | P2-5 | 大函数 | 11 个 >500 行，最大 991 行；`LowerExpr` 348 分支 | 见 selfhost 大文件报告；先拆边界，不按行数硬切 |
 | P2-6 | `clang-tidy` reserved identifier | 生成代码大量 `__...` 标识符（144 条），C 标准保留给实现 | 统一生成前缀/`#define` 规避；不能只靠关闭 checker |
 | P2-7 | `clang-tidy` ArrayBound/Malloc/NullArg | 7/5/13 条高信号候选，未逐条复现 | 下一轮定向跑最小输入；未复现前不升 P0 |
+| P2-8 | `PkgStore.h.ct:402/445`、`Sh.h.ct:348` | Linux `-std=c99` 下 `lstat` 隐式声明（glibc 需要 `_DEFAULT_SOURCE`/`_POSIX_C_SOURCE`）；macOS 构建未暴露 | 加特性宏或 `-std=gnu99`；这是构建可移植性债，不应长期留 warning |
+| P2-9 | `StmtMatch.h.ct:988` / 生成 `StmtMatch.c:720` | `snprintf(lit, 64, "'%s'", cview)` 可能把 159 字节的视图截断；诊断文本可能不完整 | 用 `msgbuf`/放大缓冲或截断后显式 `…`；不是内存越界，但影响可诊断性 |
 
 ## 5. 运行质量
 
@@ -285,7 +304,7 @@ QEMU 最大静态栈帧 8 B（`prog.ct`/`main` 等）；Renode 同样 8 B。两�
 - 无 `cppcheck`/`clang-tidy`/`scan-build`/`valgrind`/`perf`；静态分析以 `clang --analyze` 为主；
 - fuzz 与 `check-ast` 全量均已跑完；ASan/UBSan 只跑代表样例；
 - 人工深读按风险抽样，不是逐行读 15.5 万行；P0 需要定向输入复现，当前没有；
-- 没有运行 Windows/MSVC/32 位/大端/非 Apple clang 的验证。
+- 没有运行 Windows/MSVC/32 位/大端/非 Apple clang 的验证；Linux 容器构建只用于复现 warning，未作为正式产物。
 
 ## 9. 最终结论
 
