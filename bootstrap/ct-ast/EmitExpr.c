@@ -493,6 +493,14 @@ int ct_backend_emit_match_extended(struct backend_emit_Emitter *, int);
 const char * ct_backend_emit_path_base_ptr(const char *);
 const char * ct_backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
 static __attribute__((unused)) int ct_em_cast_target_non_scalar(const char *);
+static __attribute__((unused)) void ct_em_mc_own_args(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_aux5(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_aux12(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_aux6(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_aux7(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_aux9(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_aux11(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_em_mc_tail(struct backend_emit_Emitter *, int);
 static __attribute__((unused)) int ct_emit_decl_chain(struct backend_emit_Emitter *, int, int);
 static int backend_emit_g_oc_bypass_node = (-1);
 int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
@@ -2922,7 +2930,7 @@ int ct_backend_emit_em_expr_into_self(struct backend_emit_Emitter * self, int n,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1947 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1957 */
 int ct_backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     int c;
@@ -2931,40 +2939,477 @@ int ct_backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int
         fputs((*ct_runtime_arena_arena_node(self->arena, n)).text3, self->out);
         return 0;
     }
-    {
-        int a0;
-        if (((((*ct_runtime_arena_arena_node(self->arena, n)).text2 && ((strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "release") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "drop") == 0))) && ((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0)) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)))         {
-            ct_semantics_sb_own_clear_name(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2);
-        }
-        if ((((*ct_runtime_arena_arena_node(self->arena, n)).text2 && (((strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "set") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "set_ok") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "set_err") == 0))) && ((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0)))         {
-            const char * rt = ct_semantics_sb_expr_type_text(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, n)).a);
-            if ((rt && ct_semantics_sb_payload_autodrop_type(ct_backend_emit_own_host(), rt)))             {
-                for (a0 = (*ct_runtime_arena_arena_node(self->arena, n)).b; a0 >= 0; a0 = (*ct_runtime_arena_arena_node(self->arena, a0)).next)                 {
-                    if ((*ct_runtime_arena_arena_node(self->arena, a0)).kind == N_VAR)                     {
-                        ct_semantics_sb_own_clear_name(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, a0)).text2);
-                    }
-                }
-            }
-        }
-        {
-            int keep_owner = 0;
-            const char * mname = (*ct_runtime_arena_arena_node(self->arena, n)).text2;
-            if ((mname && (((strcmp(mname, "push") == 0) || (strcmp(mname, "set") == 0)) || (strcmp(mname, "put") == 0))))             {
-                const char * rt = ct_semantics_sb_expr_type_text(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, n)).a);
-                if (((!rt) && (((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 10))))                 {
-                    rt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
-                }
-                if ((rt && (((strstr(rt, "Vec_") || strstr(rt, "Map_")) || (strncmp(rt, "Vec<", 4) == 0)) || (strncmp(rt, "Map<", 4) == 0))))                 {
-                    keep_owner = 1;
-                }
-            }
-            if ((!keep_owner))             {
-                for (a0 = (*ct_runtime_arena_arena_node(self->arena, n)).b; a0 >= 0; a0 = (*ct_runtime_arena_arena_node(self->arena, a0)).next)                 {
-                    ct_semantics_sb_autodrop_arg(ct_backend_emit_own_host(), a0);
+    ct_em_mc_own_args(self, n);
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 5)     {
+        return ct_em_mc_aux5(self, n);
+    }
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 12)     {
+        return ct_em_mc_aux12(self, n);
+    }
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 6)     {
+        return ct_em_mc_aux6(self, n);
+    }
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 7) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 8)))     {
+        return ct_em_mc_aux7(self, n);
+    }
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 10)))     {
+        return ct_em_mc_aux9(self, n);
+    }
+    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 11)     {
+        return ct_em_mc_aux11(self, n);
+    }
+    if (((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] && (n != self->raw_call)))     {
+        fputs((*ct_runtime_arena_arena_node(self->arena, n)).text3, self->out);
+        return 0;
+    }
+    return ct_em_mc_tail(self, n);
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1985 */
+static __attribute__((unused)) void ct_em_mc_own_args(struct backend_emit_Emitter * self, int n) {
+    int a0;
+    if (((((*ct_runtime_arena_arena_node(self->arena, n)).text2 && ((strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "release") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "drop") == 0))) && ((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0)) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)))     {
+        ct_semantics_sb_own_clear_name(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2);
+    }
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).text2 && (((strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "set") == 0) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "set_ok") == 0)) || (strcmp((*ct_runtime_arena_arena_node(self->arena, n)).text2, "set_err") == 0))) && ((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0)))     {
+        const char * rt = ct_semantics_sb_expr_type_text(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, n)).a);
+        if ((rt && ct_semantics_sb_payload_autodrop_type(ct_backend_emit_own_host(), rt)))         {
+            for (a0 = (*ct_runtime_arena_arena_node(self->arena, n)).b; a0 >= 0; a0 = (*ct_runtime_arena_arena_node(self->arena, a0)).next)             {
+                if ((*ct_runtime_arena_arena_node(self->arena, a0)).kind == N_VAR)                 {
+                    ct_semantics_sb_own_clear_name(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, a0)).text2);
                 }
             }
         }
     }
+    {
+        int keep_owner = 0;
+        const char * mname = (*ct_runtime_arena_arena_node(self->arena, n)).text2;
+        if ((mname && (((strcmp(mname, "push") == 0) || (strcmp(mname, "set") == 0)) || (strcmp(mname, "put") == 0))))         {
+            const char * rt = ct_semantics_sb_expr_type_text(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, n)).a);
+            if (((!rt) && (((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 10))))             {
+                rt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
+            }
+            if ((rt && (((strstr(rt, "Vec_") || strstr(rt, "Map_")) || (strncmp(rt, "Vec<", 4) == 0)) || (strncmp(rt, "Map<", 4) == 0))))             {
+                keep_owner = 1;
+            }
+        }
+        if ((!keep_owner))         {
+            for (a0 = (*ct_runtime_arena_arena_node(self->arena, n)).b; a0 >= 0; a0 = (*ct_runtime_arena_arena_node(self->arena, a0)).next)             {
+                ct_semantics_sb_autodrop_arg(ct_backend_emit_own_host(), a0);
+            }
+        }
+    }
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2045 */
+static __attribute__((unused)) int ct_em_mc_aux5(struct backend_emit_Emitter * self, int n) {
+    int mi;
+    int bj;
+    int found = (-1);
+    int bind = (-1);
+    for (mi = 0; mi < (*self->nmaps); mi++)     {
+        if (((!(*self->maps)[mi].is_static) || (*self->maps)[mi].type_host))         {
+            continue;
+        }
+        if ((!ct_backend_emit_map_visible(self, mi)))         {
+            continue;
+        }
+        if (strcmp((*self->maps)[mi].trait, (*ct_runtime_arena_arena_node(self->arena, n)).text) != 0)         {
+            continue;
+        }
+        if (strcmp((*self->maps)[mi].inst, (*ct_runtime_arena_arena_node(self->arena, n)).text3) != 0)         {
+            continue;
+        }
+        for (bj = 0; bj < (*self->maps)[mi].nb; bj++)         {
+            if (strcmp((*self->maps)[mi].b[bj].method, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
+                found = mi;
+                bind = bj;
+                break;
+            }
+        }
+        if (found >= 0)         {
+            break;
+        }
+    }
+    if (found < 0)     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no map binds trait '%s' to namespace '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text3));
+    }
+    return ct_backend_emit_emit_recipe(self, (&(*self->maps)[found]), (&(*self->maps)[found].b[bind]), (-1), (*ct_runtime_arena_arena_node(self->arena, n)).b, n);
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2070 */
+static __attribute__((unused)) int ct_em_mc_aux12(struct backend_emit_Emitter * self, int n) {
+    const char * rt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
+    const char * tg = (*ct_runtime_arena_arena_node(self->arena, n)).text4;
+    const char * rk;
+    const char * tk;
+    const char * hk;
+    const char * dk;
+    int mi;
+    int cand = (-1);
+    int cand2 = (-1);
+    if (((((!rt) || (!rt[0])) || (!tg)) || (!tg[0])))     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "a map binding conversion lost its pair");
+    }
+    rk = ct_backend_emit_map_bind_key_text(rt);
+    tk = ct_backend_emit_map_bind_key_text(tg);
+    if (((!rk) || (!tk)))     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
+    }
+    for (mi = 0; mi < (*self->nmaps); mi++)     {
+        if ((!(*self->maps)[mi].is_binding))         {
+            continue;
+        }
+        if ((!ct_backend_emit_map_visible(self, mi)))         {
+            continue;
+        }
+        hk = ct_backend_emit_map_bind_key_text((*self->maps)[mi].host_type);
+        if ((!hk))         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
+        }
+        if (strcmp(hk, rk) != 0)         {
+            continue;
+        }
+        dk = ct_backend_emit_map_bind_key_text((*self->maps)[mi].bind_dst);
+        if ((!dk))         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
+        }
+        if (strcmp(dk, tk) != 0)         {
+            continue;
+        }
+        if (cand < 0)         {
+            cand = mi;
+        }
+        else         {
+            if (cand2 < 0)             {
+                cand2 = mi;
+            }
+        }
+    }
+    if (cand < 0)     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; import a mapping unit with ""a 'map binding' for this pair, import a mapping trait that ""declares 'as', or add an inherent 'as' method", rt, tg));
+    }
+    if (cand2 >= 0)     {
+        const char * p1 = ct_backend_emit_path_base_ptr((*self->maps)[cand].path);
+        const char * p2 = ct_backend_emit_path_base_ptr((*self->maps)[cand2].path);
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair", rt, tg, p1, p2));
+    }
+    return ct_backend_emit_emit_recipe(self, (&(*self->maps)[cand]), (&(*self->maps)[cand].b[0]), (*ct_runtime_arena_arena_node(self->arena, n)).a, (-1), n);
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2117 */
+static __attribute__((unused)) int ct_em_mc_aux6(struct backend_emit_Emitter * self, int n) {
+    const char * rt;
+    const char * rk;
+    const char * tk;
+    int r;
+    int mi;
+    int bj;
+    int cand = (-1);
+    int cand2 = (-1);
+    int bind = (-1);
+    int bind2 = (-1);
+    r = (*ct_runtime_arena_arena_node(self->arena, n)).a;
+    rt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
+    if ((((r < 0) || (!rt)) || (!rt[0])))     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "cannot infer the receiver type for a type-host map");
+    }
+    rk = ct_frontend_type_type_key_text(rt);
+    if ((!rk))     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
+    }
+    for (mi = 0; mi < (*self->nmaps); mi++)     {
+        if ((*self->maps)[mi].is_binding)         {
+            continue;
+        }
+        if (((!(*self->maps)[mi].is_static) || (!(*self->maps)[mi].type_host)))         {
+            continue;
+        }
+        if ((!ct_backend_emit_map_visible(self, mi)))         {
+            continue;
+        }
+        if (((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] && (strcmp((*self->maps)[mi].trait, (*ct_runtime_arena_arena_node(self->arena, n)).text3) != 0)))         {
+            continue;
+        }
+        tk = ct_frontend_type_type_key_text((*self->maps)[mi].host_type);
+        if ((!tk))         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
+        }
+        if (strcmp(tk, rk) != 0)         {
+            continue;
+        }
+        for (bj = 0; bj < (*self->maps)[mi].nb; bj++)         {
+            if (strcmp((*self->maps)[mi].b[bj].method, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)             {
+                if (((!(*ct_runtime_arena_arena_node(self->arena, n)).text3[0]) && (*self->maps)[mi].b[bj].shadowed))                 {
+                    break;
+                }
+                if (cand < 0)                 {
+                    cand = mi;
+                    bind = bj;
+                }
+                else                 {
+                    if (cand2 < 0)                     {
+                        cand2 = mi;
+                        bind2 = bj;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    if (cand < 0)     {
+        if (((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 4) != 0)         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method", rt, (*ct_runtime_arena_arena_node(self->arena, n)).text4, (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text2));
+        }
+        if (((self->freestanding && (*self->freestanding)) && (strcmp(rk, "char*") == 0)))         {
+            if (((((r >= 0) && ((*ct_runtime_arena_arena_node(self->arena, r)).kind == N_STR)) && ((*ct_runtime_arena_arena_node(self->arena, r)).aux == 0)) && (ct_runtime_arena_arena_str_at(self->arena, (int)((*ct_runtime_arena_arena_node(self->arena, r)).num))[0] != '\'')))             {
+                return self->__backend_emit_emitops_vptr->fail_from_col(self, r, (*ct_runtime_arena_arena_node(self->arena, r)).attr, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
+            }
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded", (*ct_runtime_arena_arena_node(self->arena, n)).text2));
+        }
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no method '%s' for type '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text2, rt));
+    }
+    if (cand2 >= 0)     {
+        if ((*self->maps)[cand].is_builtin)         {
+            cand2 = (-1);
+        }
+        else         {
+            if ((*self->maps)[cand2].is_builtin)             {
+                cand = cand2;
+                bind = bind2;
+                cand2 = (-1);
+            }
+        }
+    }
+    if (cand2 >= 0)     {
+        const char * q1;
+        const char * q2;
+        const char * m1;
+        const char * m2;
+        int t1 = (*self->maps)[cand].b[bind].ti;
+        int t2 = (*self->maps)[cand2].b[bind2].ti;
+        q1 = ct_frontend_sym_sym_adt_of(self->sym)->traits[t1].name;
+        q2 = ct_frontend_sym_sym_adt_of(self->sym)->traits[t2].name;
+        m1 = ct_tool_sh_ct_scratch_fmt("%s::%s", q1, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
+        m2 = ct_tool_sh_ct_scratch_fmt("%s::%s", q2, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"" '%s' and '%s'", m1, m2, (*ct_runtime_arena_arena_node(self->arena, n)).text2, rt, (*self->maps)[cand].path, (*self->maps)[cand2].path));
+    }
+    return ct_backend_emit_emit_recipe(self, (&(*self->maps)[cand]), (&(*self->maps)[cand].b[bind]), r, (*ct_runtime_arena_arena_node(self->arena, n)).b, n);
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2235 */
+static __attribute__((unused)) int ct_em_mc_aux7(struct backend_emit_Emitter * self, int n) {
+    int c2;
+    const char * base;
+    const char * tg;
+    size_t tl;
+    int si;
+    if (((self->gtntparam <= 0) || (!self->gtarg[0])))     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "a constrained call needs an instance");
+    }
+    tg = self->gtarg[0];
+    tl = strlen(tg);
+    while (((tl > 0) && ((tg[(tl - 1)] == ' ') || (tg[(tl - 1)] == '*'))))     {
+        tl--;
+    }
+    if (((tl > 7) && (strncmp(tg, "struct ", 7) == 0)))     {
+        base = ct_runtime_text_ct_intern_len((tg + 7), ((int)(tl) - 7));
+    }
+    else     {
+        if (((tl > 6) && (strncmp(tg, "union ", 6) == 0)))         {
+            base = ct_runtime_text_ct_intern_len((tg + 6), ((int)(tl) - 6));
+        }
+        else         {
+            base = ct_runtime_text_ct_intern_len(tg, (int)(tl));
+        }
+    }
+    if ((!base))     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
+    }
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
+    if (si < 0)     {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("type argument '%s' cannot satisfy trait '%s' (not a struct)", self->gtarg[0], (*ct_runtime_arena_arena_node(self->arena, n)).text));
+    }
+    fprintf(self->out, "%s.%s(", ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text, "_vtable"), (*ct_runtime_arena_arena_node(self->arena, n)).text2);
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 7) && (!((ct_frontend_sym_sym_ctx_of(self->sym)->self_mode && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2, "self") == 0)))))     {
+        fputs("&", self->out);
+    }
+    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)     {
+        return (-1);
+    }
+    {
+        int bt2 = ct_frontend_sym_sym_adt_find_trait(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text);
+        int bm2 = (-1);
+        int ai = 0;
+        int j;
+        if (bt2 >= 0)         {
+            for (j = 0; j < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].nm; j++)             {
+                if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[j].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)                 {
+                    bm2 = j;
+                    break;
+                }
+            }
+        }
+        c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b;
+        while (c2 >= 0)         {
+            fputs(", ", self->out);
+            if ((((bm2 >= 0) && (ai < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams)) && ((ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2], ai) == 2) || (ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2], ai) == 3))))             {
+                if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0)                 {
+                    return (-1);
+                }
+            }
+            else             {
+                if (((bm2 >= 0) && (ai < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams)))                 {
+                    if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2], ai), c2) != 0)                     {
+                        return (-1);
+                    }
+                }
+                else                 {
+                    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c2) != 0)                     {
+                        return (-1);
+                    }
+                }
+            }
+            ai++;
+            c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next;
+        }
+    }
+    fputs(")", self->out);
+    return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2307 */
+static __attribute__((unused)) int ct_em_mc_aux9(struct backend_emit_Emitter * self, int n) {
+    int c2;
+    const char * base;
+    int si;
+    if (((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] && (n != self->raw_call)))     {
+        fputs((*ct_runtime_arena_arena_node(self->arena, n)).text3, self->out);
+        return 0;
+    }
+    base = (*ct_runtime_arena_arena_node(self->arena, n)).text;
+    if (strncmp(base, "struct ", 7) == 0)     {
+        base += 7;
+    }
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
+    if (si < 0)     {
+        int adi = ct_frontend_sym_ct_adt_from_type((*ct_runtime_arena_arena_node(self->arena, n)).text);
+        struct frontend_sym_Adt * adts;
+        int nadts;
+        if (adi < 0)         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_runtime_text_ct_internf("no method '%s' for type '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text));
+        }
+        adts = ct_frontend_sym_ct_adts((&nadts));
+        if (((!adts) || (adi >= nadts)))         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, "the ADT row is missing");
+        }
+        fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(adts[adi].full, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ((*ct_runtime_arena_arena_node(self->arena, n)).suffix ? (*ct_runtime_arena_arena_node(self->arena, n)).suffix : "")));
+    }
+    else     {
+        fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ((*ct_runtime_arena_arena_node(self->arena, n)).suffix ? (*ct_runtime_arena_arena_node(self->arena, n)).suffix : "")));
+    }
+    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) && (!((ct_frontend_sym_sym_ctx_of(self->sym)->self_mode && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2, "self") == 0)))))     {
+        fputs("&", self->out);
+    }
+    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)     {
+        return (-1);
+    }
+    {
+        int * pann = 0;
+        int pai = 0;
+        int has;
+        int nargs = 0;
+        for (c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b; c2 >= 0; c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next)         {
+            nargs++;
+        }
+        if (nargs > 0)         {
+            pann = (int *)(calloc((size_t)(nargs), sizeof((*pann))));
+            if ((!pann))             {
+                return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+            }
+        }
+        has = ct_frontend_sym_sym_adt_find_meth_ann(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text2, pann, nargs);
+        c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b;
+        while (c2 >= 0)         {
+            fputs(", ", self->out);
+            if (((has == 0) && ((pann[pai] == 2) || (pann[pai] == 3))))             {
+                if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0)                 {
+                    return (-1);
+                }
+            }
+            else             {
+                if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c2) != 0)                 {
+                    return (-1);
+                }
+            }
+            pai++;
+            c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next;
+        }
+        free(pann);
+    }
+    fputs(")", self->out);
+    return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2381 */
+static __attribute__((unused)) int ct_em_mc_aux11(struct backend_emit_Emitter * self, int n) {
+    int c2;
+    const char * base;
+    int si;
+    base = (*ct_runtime_arena_arena_node(self->arena, n)).text;
+    if (strncmp(base, "struct ", 7) == 0)     {
+        base += 7;
+    }
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
+    if (si < 0)     {
+        int adi = ct_frontend_sym_ct_adt_from_type((*ct_runtime_arena_arena_node(self->arena, n)).text);
+        struct frontend_sym_Adt * adts;
+        int nadts;
+        if (adi < 0)         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_runtime_text_ct_internf("no static method '%s' for type '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text));
+        }
+        adts = ct_frontend_sym_ct_adts((&nadts));
+        if (((!adts) || (adi >= nadts)))         {
+            return self->__backend_emit_emitops_vptr->fail_from(self, n, "the ADT row is missing");
+        }
+        fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(adts[adi].full, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ""));
+    }
+    else     {
+        fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ""));
+    }
+    {
+        int * pann = 0;
+        int pai = 0;
+        int has;
+        int nargs = 0;
+        for (c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b; c2 >= 0; c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next)         {
+            nargs++;
+        }
+        if (nargs > 0)         {
+            pann = (int *)(calloc((size_t)(nargs), sizeof((*pann))));
+            if ((!pann))             {
+                return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+            }
+        }
+        has = ct_frontend_sym_sym_adt_find_meth_ann(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text2, pann, nargs);
+        c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b;
+        while (c2 >= 0)         {
+            if (c2 != (*ct_runtime_arena_arena_node(self->arena, n)).b)             {
+                fputs(", ", self->out);
+            }
+            if (((has == 0) && ((pann[pai] == 2) || (pann[pai] == 3))))             {
+                if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0)                 {
+                    return (-1);
+                }
+            }
+            else             {
+                if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c2) != 0)                 {
+                    return (-1);
+                }
+            }
+            pai++;
+            c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next;
+        }
+        free(pann);
+    }
+    fputs(")", self->out);
+    return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2436 */
+static __attribute__((unused)) int ct_em_mc_tail(struct backend_emit_Emitter * self, int n) {
     const char * tname;
     const char * low;
     const char * slot;
@@ -2974,406 +3419,6 @@ int ct_backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int
     int tm2;
     int mm2;
     int ai2;
-    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 5)     {
-        int mi;
-        int bj;
-        int found = (-1);
-        int bind = (-1);
-        for (mi = 0; mi < (*self->nmaps); mi++)         {
-            if (((!(*self->maps)[mi].is_static) || (*self->maps)[mi].type_host))             {
-                continue;
-            }
-            if ((!ct_backend_emit_map_visible(self, mi)))             {
-                continue;
-            }
-            if (strcmp((*self->maps)[mi].trait, (*ct_runtime_arena_arena_node(self->arena, n)).text) != 0)             {
-                continue;
-            }
-            if (strcmp((*self->maps)[mi].inst, (*ct_runtime_arena_arena_node(self->arena, n)).text3) != 0)             {
-                continue;
-            }
-            for (bj = 0; bj < (*self->maps)[mi].nb; bj++)             {
-                if (strcmp((*self->maps)[mi].b[bj].method, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)                 {
-                    found = mi;
-                    bind = bj;
-                    break;
-                }
-            }
-            if (found >= 0)             {
-                break;
-            }
-        }
-        if (found < 0)         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no map binds trait '%s' to namespace '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text3));
-        }
-        return ct_backend_emit_emit_recipe(self, (&(*self->maps)[found]), (&(*self->maps)[found].b[bind]), (-1), (*ct_runtime_arena_arena_node(self->arena, n)).b, n);
-    }
-    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 12)     {
-        const char * rt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
-        const char * tg = (*ct_runtime_arena_arena_node(self->arena, n)).text4;
-        const char * rk;
-        const char * tk;
-        const char * hk;
-        const char * dk;
-        int mi;
-        int cand = (-1);
-        int cand2 = (-1);
-        if (((((!rt) || (!rt[0])) || (!tg)) || (!tg[0])))         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, "a map binding conversion lost its pair");
-        }
-        rk = ct_backend_emit_map_bind_key_text(rt);
-        tk = ct_backend_emit_map_bind_key_text(tg);
-        if (((!rk) || (!tk)))         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
-        }
-        for (mi = 0; mi < (*self->nmaps); mi++)         {
-            if ((!(*self->maps)[mi].is_binding))             {
-                continue;
-            }
-            if ((!ct_backend_emit_map_visible(self, mi)))             {
-                continue;
-            }
-            hk = ct_backend_emit_map_bind_key_text((*self->maps)[mi].host_type);
-            if ((!hk))             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
-            }
-            if (strcmp(hk, rk) != 0)             {
-                continue;
-            }
-            dk = ct_backend_emit_map_bind_key_text((*self->maps)[mi].bind_dst);
-            if ((!dk))             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
-            }
-            if (strcmp(dk, tk) != 0)             {
-                continue;
-            }
-            if (cand < 0)             {
-                cand = mi;
-            }
-            else             {
-                if (cand2 < 0)                 {
-                    cand2 = mi;
-                }
-            }
-        }
-        if (cand < 0)         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; import a mapping unit with ""a 'map binding' for this pair, import a mapping trait that ""declares 'as', or add an inherent 'as' method", rt, tg));
-        }
-        if (cand2 >= 0)         {
-            const char * p1 = ct_backend_emit_path_base_ptr((*self->maps)[cand].path);
-            const char * p2 = ct_backend_emit_path_base_ptr((*self->maps)[cand2].path);
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair", rt, tg, p1, p2));
-        }
-        return ct_backend_emit_emit_recipe(self, (&(*self->maps)[cand]), (&(*self->maps)[cand].b[0]), (*ct_runtime_arena_arena_node(self->arena, n)).a, (-1), n);
-    }
-    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 6)     {
-        const char * rt;
-        const char * rk;
-        const char * tk;
-        int r;
-        int mi;
-        int bj;
-        int cand = (-1);
-        int cand2 = (-1);
-        int bind = (-1);
-        int bind2 = (-1);
-        r = (*ct_runtime_arena_arena_node(self->arena, n)).a;
-        rt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
-        if ((((r < 0) || (!rt)) || (!rt[0])))         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, "cannot infer the receiver type for a type-host map");
-        }
-        rk = ct_frontend_type_type_key_text(rt);
-        if ((!rk))         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
-        }
-        for (mi = 0; mi < (*self->nmaps); mi++)         {
-            if ((*self->maps)[mi].is_binding)             {
-                continue;
-            }
-            if (((!(*self->maps)[mi].is_static) || (!(*self->maps)[mi].type_host)))             {
-                continue;
-            }
-            if ((!ct_backend_emit_map_visible(self, mi)))             {
-                continue;
-            }
-            if (((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] && (strcmp((*self->maps)[mi].trait, (*ct_runtime_arena_arena_node(self->arena, n)).text3) != 0)))             {
-                continue;
-            }
-            tk = ct_frontend_type_type_key_text((*self->maps)[mi].host_type);
-            if ((!tk))             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
-            }
-            if (strcmp(tk, rk) != 0)             {
-                continue;
-            }
-            for (bj = 0; bj < (*self->maps)[mi].nb; bj++)             {
-                if (strcmp((*self->maps)[mi].b[bj].method, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)                 {
-                    if (((!(*ct_runtime_arena_arena_node(self->arena, n)).text3[0]) && (*self->maps)[mi].b[bj].shadowed))                     {
-                        break;
-                    }
-                    if (cand < 0)                     {
-                        cand = mi;
-                        bind = bj;
-                    }
-                    else                     {
-                        if (cand2 < 0)                         {
-                            cand2 = mi;
-                            bind2 = bj;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-        if (cand < 0)         {
-            if (((*ct_runtime_arena_arena_node(self->arena, n)).sflags & 4) != 0)             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method", rt, (*ct_runtime_arena_arena_node(self->arena, n)).text4, (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text2));
-            }
-            if (((self->freestanding && (*self->freestanding)) && (strcmp(rk, "char*") == 0)))             {
-                if (((((r >= 0) && ((*ct_runtime_arena_arena_node(self->arena, r)).kind == N_STR)) && ((*ct_runtime_arena_arena_node(self->arena, r)).aux == 0)) && (ct_runtime_arena_arena_str_at(self->arena, (int)((*ct_runtime_arena_arena_node(self->arena, r)).num))[0] != '\'')))                 {
-                    return self->__backend_emit_emitops_vptr->fail_from_col(self, r, (*ct_runtime_arena_arena_node(self->arena, r)).attr, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
-                }
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded", (*ct_runtime_arena_arena_node(self->arena, n)).text2));
-            }
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("no method '%s' for type '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text2, rt));
-        }
-        if (cand2 >= 0)         {
-            if ((*self->maps)[cand].is_builtin)             {
-                cand2 = (-1);
-            }
-            else             {
-                if ((*self->maps)[cand2].is_builtin)                 {
-                    cand = cand2;
-                    bind = bind2;
-                    cand2 = (-1);
-                }
-            }
-        }
-        if (cand2 >= 0)         {
-            const char * q1;
-            const char * q2;
-            const char * m1;
-            const char * m2;
-            int t1 = (*self->maps)[cand].b[bind].ti;
-            int t2 = (*self->maps)[cand2].b[bind2].ti;
-            q1 = ct_frontend_sym_sym_adt_of(self->sym)->traits[t1].name;
-            q2 = ct_frontend_sym_sym_adt_of(self->sym)->traits[t2].name;
-            m1 = ct_tool_sh_ct_scratch_fmt("%s::%s", q1, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
-            m2 = ct_tool_sh_ct_scratch_fmt("%s::%s", q2, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"" '%s' and '%s'", m1, m2, (*ct_runtime_arena_arena_node(self->arena, n)).text2, rt, (*self->maps)[cand].path, (*self->maps)[cand2].path));
-        }
-        return ct_backend_emit_emit_recipe(self, (&(*self->maps)[cand]), (&(*self->maps)[cand].b[bind]), r, (*ct_runtime_arena_arena_node(self->arena, n)).b, n);
-    }
-    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 7) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 8)))     {
-        const char * base;
-        const char * tg;
-        size_t tl;
-        int si;
-        if (((self->gtntparam <= 0) || (!self->gtarg[0])))         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, "a constrained call needs an instance");
-        }
-        tg = self->gtarg[0];
-        tl = strlen(tg);
-        while (((tl > 0) && ((tg[(tl - 1)] == ' ') || (tg[(tl - 1)] == '*'))))         {
-            tl--;
-        }
-        if (((tl > 7) && (strncmp(tg, "struct ", 7) == 0)))         {
-            base = ct_runtime_text_ct_intern_len((tg + 7), ((int)(tl) - 7));
-        }
-        else         {
-            if (((tl > 6) && (strncmp(tg, "union ", 6) == 0)))             {
-                base = ct_runtime_text_ct_intern_len((tg + 6), ((int)(tl) - 6));
-            }
-            else             {
-                base = ct_runtime_text_ct_intern_len(tg, (int)(tl));
-            }
-        }
-        if ((!base))         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, "out of memory");
-        }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
-        if (si < 0)         {
-            return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_tool_sh_ct_scratch_fmt("type argument '%s' cannot satisfy trait '%s' (not a struct)", self->gtarg[0], (*ct_runtime_arena_arena_node(self->arena, n)).text));
-        }
-        fprintf(self->out, "%s.%s(", ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text, "_vtable"), (*ct_runtime_arena_arena_node(self->arena, n)).text2);
-        if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 7) && (!((ct_frontend_sym_sym_ctx_of(self->sym)->self_mode && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2, "self") == 0)))))         {
-            fputs("&", self->out);
-        }
-        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)         {
-            return (-1);
-        }
-        {
-            int bt2 = ct_frontend_sym_sym_adt_find_trait(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text);
-            int bm2 = (-1);
-            int ai = 0;
-            int j;
-            if (bt2 >= 0)             {
-                for (j = 0; j < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].nm; j++)                 {
-                    if (strcmp(ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[j].name, (*ct_runtime_arena_arena_node(self->arena, n)).text2) == 0)                     {
-                        bm2 = j;
-                        break;
-                    }
-                }
-            }
-            c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b;
-            while (c2 >= 0)             {
-                fputs(", ", self->out);
-                if ((((bm2 >= 0) && (ai < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams)) && ((ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2], ai) == 2) || (ct_frontend_sym_MethodSig_ann_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2], ai) == 3))))                 {
-                    if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0)                     {
-                        return (-1);
-                    }
-                }
-                else                 {
-                    if (((bm2 >= 0) && (ai < ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams)))                     {
-                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(self->sym)->traits[bt2].m[bm2], ai), c2) != 0)                         {
-                            return (-1);
-                        }
-                    }
-                    else                     {
-                        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c2) != 0)                         {
-                            return (-1);
-                        }
-                    }
-                }
-                ai++;
-                c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next;
-            }
-        }
-        fputs(")", self->out);
-        return 0;
-    }
-    if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) || ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 10)))     {
-        const char * base;
-        int si;
-        if (((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] && (n != self->raw_call)))         {
-            fputs((*ct_runtime_arena_arena_node(self->arena, n)).text3, self->out);
-            return 0;
-        }
-        base = (*ct_runtime_arena_arena_node(self->arena, n)).text;
-        if (strncmp(base, "struct ", 7) == 0)         {
-            base += 7;
-        }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
-        if (si < 0)         {
-            int adi = ct_frontend_sym_ct_adt_from_type((*ct_runtime_arena_arena_node(self->arena, n)).text);
-            struct frontend_sym_Adt * adts;
-            int nadts;
-            if (adi < 0)             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_runtime_text_ct_internf("no method '%s' for type '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text));
-            }
-            adts = ct_frontend_sym_ct_adts((&nadts));
-            if (((!adts) || (adi >= nadts)))             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, "the ADT row is missing");
-            }
-            fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(adts[adi].full, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ((*ct_runtime_arena_arena_node(self->arena, n)).suffix ? (*ct_runtime_arena_arena_node(self->arena, n)).suffix : "")));
-        }
-        else         {
-            fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ((*ct_runtime_arena_arena_node(self->arena, n)).suffix ? (*ct_runtime_arena_arena_node(self->arena, n)).suffix : "")));
-        }
-        if ((((*ct_runtime_arena_arena_node(self->arena, n)).aux == 9) && (!((ct_frontend_sym_sym_ctx_of(self->sym)->self_mode && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).text2, "self") == 0)))))         {
-            fputs("&", self->out);
-        }
-        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)         {
-            return (-1);
-        }
-        {
-            int * pann = 0;
-            int pai = 0;
-            int has;
-            int nargs = 0;
-            for (c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b; c2 >= 0; c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next)             {
-                nargs++;
-            }
-            if (nargs > 0)             {
-                pann = (int *)(calloc((size_t)(nargs), sizeof((*pann))));
-                if ((!pann))                 {
-                    return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
-                }
-            }
-            has = ct_frontend_sym_sym_adt_find_meth_ann(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text2, pann, nargs);
-            c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b;
-            while (c2 >= 0)             {
-                fputs(", ", self->out);
-                if (((has == 0) && ((pann[pai] == 2) || (pann[pai] == 3))))                 {
-                    if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0)                     {
-                        return (-1);
-                    }
-                }
-                else                 {
-                    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c2) != 0)                     {
-                        return (-1);
-                    }
-                }
-                pai++;
-                c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next;
-            }
-            free(pann);
-        }
-        fputs(")", self->out);
-        return 0;
-    }
-    if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == 11)     {
-        const char * base;
-        int si;
-        base = (*ct_runtime_arena_arena_node(self->arena, n)).text;
-        if (strncmp(base, "struct ", 7) == 0)         {
-            base += 7;
-        }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
-        if (si < 0)         {
-            int adi = ct_frontend_sym_ct_adt_from_type((*ct_runtime_arena_arena_node(self->arena, n)).text);
-            struct frontend_sym_Adt * adts;
-            int nadts;
-            if (adi < 0)             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, ct_runtime_text_ct_internf("no static method '%s' for type '%s'", (*ct_runtime_arena_arena_node(self->arena, n)).text2, (*ct_runtime_arena_arena_node(self->arena, n)).text));
-            }
-            adts = ct_frontend_sym_ct_adts((&nadts));
-            if (((!adts) || (adi >= nadts)))             {
-                return self->__backend_emit_emitops_vptr->fail_from(self, n, "the ADT row is missing");
-            }
-            fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(adts[adi].full, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ""));
-        }
-        else         {
-            fprintf(self->out, "%s(", ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name, (*ct_runtime_arena_arena_node(self->arena, n)).text2, ""));
-        }
-        {
-            int * pann = 0;
-            int pai = 0;
-            int has;
-            int nargs = 0;
-            for (c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b; c2 >= 0; c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next)             {
-                nargs++;
-            }
-            if (nargs > 0)             {
-                pann = (int *)(calloc((size_t)(nargs), sizeof((*pann))));
-                if ((!pann))                 {
-                    return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
-                }
-            }
-            has = ct_frontend_sym_sym_adt_find_meth_ann(self->sym, (*ct_runtime_arena_arena_node(self->arena, n)).text, (*ct_runtime_arena_arena_node(self->arena, n)).text2, pann, nargs);
-            c2 = (*ct_runtime_arena_arena_node(self->arena, n)).b;
-            while (c2 >= 0)             {
-                if (c2 != (*ct_runtime_arena_arena_node(self->arena, n)).b)                 {
-                    fputs(", ", self->out);
-                }
-                if (((has == 0) && ((pann[pai] == 2) || (pann[pai] == 3))))                 {
-                    if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0)                     {
-                        return (-1);
-                    }
-                }
-                else                 {
-                    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c2) != 0)                     {
-                        return (-1);
-                    }
-                }
-                pai++;
-                c2 = (*ct_runtime_arena_arena_node(self->arena, c2)).next;
-            }
-            free(pann);
-        }
-        fputs(")", self->out);
-        return 0;
-    }
     if (((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] && (n != self->raw_call)))     {
         fputs((*ct_runtime_arena_arena_node(self->arena, n)).text3, self->out);
         return 0;
@@ -3612,7 +3657,7 @@ int ct_backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2609 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2631 */
 int ct_backend_emit_em_expr_member(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     int a = (*ct_runtime_arena_arena_node(self->arena, n)).a;
@@ -3623,7 +3668,7 @@ int ct_backend_emit_em_expr_member(struct backend_emit_Emitter * self, int n, in
     fprintf(self->out, "%s%s", (self_arrow ? "->" : "."), (*ct_runtime_arena_arena_node(self->arena, n)).text2);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2628 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2650 */
 int ct_backend_emit_em_expr_newobj(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if ((!self->cur_ret[0]))     {
@@ -3636,13 +3681,13 @@ int ct_backend_emit_em_expr_newobj(struct backend_emit_Emitter * self, int n, in
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2653 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2675 */
 int ct_backend_emit_em_expr_num(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     fprintf(self->out, "%ld%s", (*ct_runtime_arena_arena_node(self->arena, n)).num, (*ct_runtime_arena_arena_node(self->arena, n)).text);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2664 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2686 */
 int ct_backend_emit_em_expr_offsetof(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * ot = (*ct_runtime_arena_arena_node(self->arena, n)).text;
@@ -3654,7 +3699,7 @@ int ct_backend_emit_em_expr_offsetof(struct backend_emit_Emitter * self, int n, 
     fprintf(self->out, "offsetof(%s, %s)", ot, (*ct_runtime_arena_arena_node(self->arena, n)).text2);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2680 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2702 */
 int ct_backend_emit_em_expr_opt(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     int use_temp = ((*ct_runtime_arena_arena_node(self->arena, n)).text3[0] != 0);
@@ -3721,7 +3766,7 @@ int ct_backend_emit_em_expr_opt(struct backend_emit_Emitter * self, int n, int n
     fputs(" : 0)", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2720 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2742 */
 int ct_backend_emit_em_expr_post(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if (self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)     {
@@ -3730,13 +3775,13 @@ int ct_backend_emit_em_expr_post(struct backend_emit_Emitter * self, int n, int 
     fputs((((*ct_runtime_arena_arena_node(self->arena, n)).aux == P_INC) ? "++" : "--"), self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2731 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2753 */
 int ct_backend_emit_em_expr_pre(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     fputs((((*ct_runtime_arena_arena_node(self->arena, n)).aux == P_INC) ? "++" : "--"), self->out);
     return self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2741 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2763 */
 int ct_backend_emit_em_expr_raw(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     {
@@ -3745,7 +3790,7 @@ int ct_backend_emit_em_expr_raw(struct backend_emit_Emitter * self, int n, int n
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2758 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2780 */
 int ct_backend_emit_em_expr_sizeof(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if (((*ct_runtime_arena_arena_node(self->arena, n)).aux && ((*ct_runtime_arena_arena_node(self->arena, n)).a < 0)))     {
@@ -3768,7 +3813,7 @@ int ct_backend_emit_em_expr_sizeof(struct backend_emit_Emitter * self, int n, in
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2783 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2805 */
 int ct_backend_emit_em_expr_slice_get(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * et = (*ct_runtime_arena_arena_node(self->arena, n)).text;
@@ -3787,7 +3832,7 @@ int ct_backend_emit_em_expr_slice_get(struct backend_emit_Emitter * self, int n,
     fputs(")))", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2802 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2824 */
 int ct_backend_emit_em_expr_slice_index(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * et = (*ct_runtime_arena_arena_node(self->arena, n)).text;
@@ -3806,7 +3851,7 @@ int ct_backend_emit_em_expr_slice_index(struct backend_emit_Emitter * self, int 
     fputs(")))", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2821 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2843 */
 int ct_backend_emit_em_expr_slice_range(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * et = (*ct_runtime_arena_arena_node(self->arena, n)).text;
@@ -3882,7 +3927,7 @@ int ct_backend_emit_em_expr_slice_range(struct backend_emit_Emitter * self, int 
     fprintf(self->out, ", sizeof(%s), \"%s:%d\")", et, self->path, (*ct_runtime_arena_arena_node(self->arena, n)).line);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2878 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2900 */
 int ct_backend_emit_em_expr_str(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * lit = ct_runtime_arena_arena_str_at(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).num);
@@ -3897,7 +3942,7 @@ int ct_backend_emit_em_expr_str(struct backend_emit_Emitter * self, int n, int n
     fputs(lit, self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2907 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2929 */
 int ct_backend_emit_em_expr_tern(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     fputs("(", self->out);
@@ -3915,7 +3960,7 @@ int ct_backend_emit_em_expr_tern(struct backend_emit_Emitter * self, int n, int 
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2923 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:2945 */
 int ct_backend_emit_em_expr_try(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * opty;
@@ -4055,7 +4100,7 @@ int ct_backend_emit_em_expr_try(struct backend_emit_Emitter * self, int n, int n
     fputs("})", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3058 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3080 */
 int ct_backend_emit_em_try_stmts(struct backend_emit_Emitter * self, int n, int ind, char * out, int cap) {
     const char * opty;
     const char * otag;
@@ -4189,7 +4234,7 @@ int ct_backend_emit_em_try_stmts(struct backend_emit_Emitter * self, int n, int 
     snprintf(out, (size_t)(cap), "_ct_v%d", q);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3173 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3195 */
 int ct_backend_emit_em_expr_unary(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if ((*ct_runtime_arena_arena_node(self->arena, n)).aux == U_NEG)     {
@@ -4209,7 +4254,7 @@ int ct_backend_emit_em_expr_unary(struct backend_emit_Emitter * self, int n, int
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3187 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3209 */
 int ct_backend_emit_em_expr_vaarg(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     const char * vt = (*ct_runtime_arena_arena_node(self->arena, n)).text;
@@ -4225,7 +4270,7 @@ int ct_backend_emit_em_expr_vaarg(struct backend_emit_Emitter * self, int n, int
     fprintf(self->out, ", %s)", vt);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3205 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3227 */
 int ct_backend_emit_em_expr_var(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     int ci;
@@ -4267,7 +4312,7 @@ int ct_backend_emit_em_expr_var(struct backend_emit_Emitter * self, int n, int n
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3257 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3279 */
 int ct_backend_emit_em_field_field_union(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c;
@@ -4284,7 +4329,7 @@ int ct_backend_emit_em_field_field_union(struct backend_emit_Emitter * self, int
     fputs("}", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3276 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3298 */
 int ct_backend_emit_em_field_fields(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(ind);
     (void)(nk);
@@ -4321,7 +4366,7 @@ int ct_backend_emit_em_field_fields(struct backend_emit_Emitter * self, int n, i
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3312 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3334 */
 int ct_backend_emit_em_inline_assign(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if (ct_semantics_sb_struct_assign_check(ct_backend_emit_own_host(), n) != 0)     {
@@ -4382,7 +4427,7 @@ int ct_backend_emit_em_inline_assign(struct backend_emit_Emitter * self, int n, 
     fputs(aop, self->out);
     return self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).b);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3336 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3358 */
 int ct_backend_emit_em_inline_bin_comma(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     fputs("(", self->out);
@@ -4396,7 +4441,7 @@ int ct_backend_emit_em_inline_bin_comma(struct backend_emit_Emitter * self, int 
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3350 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3372 */
 int ct_backend_emit_em_inline_decl_field(struct backend_emit_Emitter * self, int n, int nk) {
     if (((nk == N_DECL) && (ct_semantics_sb_struct_decl_check(ct_backend_emit_own_host(), n) != 0)))     {
         return (-1);
@@ -4471,7 +4516,7 @@ int ct_backend_emit_em_inline_decl_field(struct backend_emit_Emitter * self, int
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3427 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3449 */
 int ct_backend_emit_em_inline_decls(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     int c = (*ct_runtime_arena_arena_node(self->arena, n)).a;
@@ -4528,7 +4573,7 @@ int ct_backend_emit_em_inline_decls(struct backend_emit_Emitter * self, int n, i
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3475 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3497 */
 int ct_backend_emit_em_inline_expr(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if ((((*ct_runtime_arena_arena_node(self->arena, n)).a >= 0) && ((*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).kind == N_TRY)))     {
@@ -4536,7 +4581,7 @@ int ct_backend_emit_em_inline_expr(struct backend_emit_Emitter * self, int n, in
     }
     return self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3489 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3511 */
 int ct_backend_emit_em_inline_field_bitfield(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     fputs((*ct_runtime_arena_arena_node(self->arena, n)).text, self->out);
@@ -4552,7 +4597,7 @@ int ct_backend_emit_em_inline_field_bitfield(struct backend_emit_Emitter * self,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3504 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3526 */
 int ct_backend_emit_em_inline_post(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     if (self->__backend_emit_emitexpr_vptr->emit_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a) != 0)     {
@@ -4561,7 +4606,7 @@ int ct_backend_emit_em_inline_post(struct backend_emit_Emitter * self, int n, in
     fputs((((*ct_runtime_arena_arena_node(self->arena, n)).aux == P_INC) ? "++" : "--"), self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3515 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3537 */
 int ct_backend_emit_em_inline_try(struct backend_emit_Emitter * self, int n, int nk) {
     (void)(nk);
     int save;
@@ -4572,7 +4617,7 @@ int ct_backend_emit_em_inline_try(struct backend_emit_Emitter * self, int n, int
     self->try_discard = save;
     return r;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3529 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3551 */
 int ct_backend_emit_em_node_block(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c;
@@ -4611,7 +4656,7 @@ int ct_backend_emit_em_node_block(struct backend_emit_Emitter * self, int n, int
     fputs("}\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3572 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3594 */
 int ct_backend_emit_em_node_break(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int r;
@@ -4627,7 +4672,7 @@ int ct_backend_emit_em_node_break(struct backend_emit_Emitter * self, int n, int
     fputs("break;\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3591 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3613 */
 int ct_backend_emit_em_node_case(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c;
@@ -4665,7 +4710,7 @@ int ct_backend_emit_em_node_case(struct backend_emit_Emitter * self, int n, int 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3632 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3654 */
 int ct_backend_emit_em_node_cont(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int r;
@@ -4681,7 +4726,7 @@ int ct_backend_emit_em_node_cont(struct backend_emit_Emitter * self, int n, int 
     fputs("continue;\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3647 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3669 */
 int ct_backend_emit_em_node_decl(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     const char * tp = (*ct_runtime_arena_arena_node(self->arena, n)).text;
@@ -4780,7 +4825,7 @@ int ct_backend_emit_em_node_decl(struct backend_emit_Emitter * self, int n, int 
     }
     return 2;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3749 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3771 */
 static __attribute__((unused)) int ct_emit_decl_chain(struct backend_emit_Emitter * self, int n, int ind) {
     int q;
     if ((*ct_runtime_arena_arena_node(self->arena, n)).kind != N_DECL)     {
@@ -4793,7 +4838,7 @@ static __attribute__((unused)) int ct_emit_decl_chain(struct backend_emit_Emitte
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3760 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3782 */
 int ct_backend_emit_em_node_decls(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c = (*ct_runtime_arena_arena_node(self->arena, n)).a;
@@ -4849,7 +4894,7 @@ int ct_backend_emit_em_node_decls(struct backend_emit_Emitter * self, int n, int
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3820 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3842 */
 int ct_backend_emit_em_node_defer(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(self);
     (void)(n);
@@ -4857,7 +4902,7 @@ int ct_backend_emit_em_node_defer(struct backend_emit_Emitter * self, int n, int
     (void)(nk);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3831 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3853 */
 int ct_backend_emit_em_node_defer_run(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     if ((*ct_runtime_arena_arena_node(self->arena, n)).aux >= 3)     {
@@ -4865,7 +4910,7 @@ int ct_backend_emit_em_node_defer_run(struct backend_emit_Emitter * self, int n,
     }
     return self->__backend_emit_emitexpr_vptr->emit_node(self, (*ct_runtime_arena_arena_node(self->arena, n)).a, ind);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3842 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3864 */
 int ct_backend_emit_em_node_delete(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int si;
@@ -4953,7 +4998,7 @@ int ct_backend_emit_em_node_delete(struct backend_emit_Emitter * self, int n, in
     fputs("}\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3931 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3953 */
 int ct_backend_emit_em_node_dowhile(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int b;
@@ -4984,7 +5029,7 @@ int ct_backend_emit_em_node_dowhile(struct backend_emit_Emitter * self, int n, i
     fputs(");\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3960 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3982 */
 int ct_backend_emit_em_node_empty(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(self);
     (void)(n);
@@ -4992,12 +5037,12 @@ int ct_backend_emit_em_node_empty(struct backend_emit_Emitter * self, int n, int
     (void)(nk);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3971 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3993 */
 int ct_backend_emit_em_node_expr_matseq(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     return self->__backend_emit_emitexpr_vptr->emit_node(self, (*ct_runtime_arena_arena_node(self->arena, n)).a, ind);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:3982 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4004 */
 int ct_backend_emit_em_hoist_matches(struct backend_emit_Emitter * self, int n, int ind) {
     int a;
     if (n < 0)     {
@@ -5031,7 +5076,7 @@ int ct_backend_emit_em_hoist_matches(struct backend_emit_Emitter * self, int n, 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4015 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4037 */
 int ct_backend_emit_em_node_expression_statement(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     {
         int sh;
@@ -5093,7 +5138,7 @@ int ct_backend_emit_em_node_expression_statement(struct backend_emit_Emitter * s
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4072 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4094 */
 int ct_backend_emit_em_node_for(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int init = (*ct_runtime_arena_arena_node(self->arena, n)).a;
@@ -5158,7 +5203,7 @@ int ct_backend_emit_em_node_for(struct backend_emit_Emitter * self, int n, int i
         return r;
     }
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4128 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4150 */
 int ct_backend_emit_em_node_foreach(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c;
@@ -5257,7 +5302,7 @@ int ct_backend_emit_em_node_foreach(struct backend_emit_Emitter * self, int n, i
     fputs("}\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4233 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4255 */
 int ct_backend_emit_em_node_func(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c;
@@ -5374,14 +5419,14 @@ int ct_backend_emit_em_node_func(struct backend_emit_Emitter * self, int n, int 
     ct_semantics_sb_push_params(ct_backend_emit_own_host(), (*ct_runtime_arena_arena_node(self->arena, n)).a, 0);
     return self->__backend_emit_emitexpr_vptr->emit_node(self, (*ct_runtime_arena_arena_node(self->arena, n)).b, ind);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4376 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4398 */
 int ct_backend_emit_em_node_goto(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
     fprintf(self->out, "goto %s;\n", (*ct_runtime_arena_arena_node(self->arena, n)).text2);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4387 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4409 */
 int ct_backend_emit_em_node_if(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     struct semantics_FldSnap pre;
@@ -5421,7 +5466,7 @@ int ct_backend_emit_em_node_if(struct backend_emit_Emitter * self, int n, int in
     ct_semantics_sb_field_if_merge(ct_backend_emit_own_host(), (&pre), (&thn), (&els));
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4422 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4444 */
 int ct_backend_emit_em_node_label(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c;
@@ -5437,7 +5482,7 @@ int ct_backend_emit_em_node_label(struct backend_emit_Emitter * self, int n, int
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4442 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4464 */
 int ct_backend_emit_em_node_loop(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int k;
@@ -5469,7 +5514,7 @@ int ct_backend_emit_em_node_loop(struct backend_emit_Emitter * self, int n, int 
         return r;
     }
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4473 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4495 */
 int ct_backend_emit_em_node_match(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int k;
@@ -5584,7 +5629,7 @@ int ct_backend_emit_em_node_match(struct backend_emit_Emitter * self, int n, int
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4568 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4590 */
 int ct_backend_emit_em_node_matseq(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int ms;
@@ -5615,7 +5660,7 @@ int ct_backend_emit_em_node_matseq(struct backend_emit_Emitter * self, int n, in
     fputs("}\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4600 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4622 */
 int ct_backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     if (ct_semantics_sb_struct_return_check(ct_backend_emit_own_host(), n) != 0)     {
@@ -5780,7 +5825,7 @@ int ct_backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int i
     fputs(";\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4799 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4821 */
 int ct_backend_emit_em_node_sassert(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     static int sassert_n = 0;
     int k;
@@ -5798,7 +5843,7 @@ int ct_backend_emit_em_node_sassert(struct backend_emit_Emitter * self, int n, i
     fputs("\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4821 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4843 */
 int ct_backend_emit_em_node_switch(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     if (self->__backend_emit_emithoist_vptr->hoist_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a, ind) != 0)     {
@@ -5817,7 +5862,7 @@ int ct_backend_emit_em_node_switch(struct backend_emit_Emitter * self, int n, in
         return r;
     }
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4840 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4862 */
 int ct_backend_emit_em_node_while(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     if (self->__backend_emit_emithoist_vptr->hoist_expr(self, (*ct_runtime_arena_arena_node(self->arena, n)).a, ind) != 0)     {
@@ -5836,7 +5881,7 @@ int ct_backend_emit_em_node_while(struct backend_emit_Emitter * self, int n, int
         return r;
     }
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4858 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4880 */
 int ct_backend_emit_emit_arm_conds(struct backend_emit_Emitter * self, int arm, int k, int * ncond) {
     const char * enc;
     const char * p;
@@ -5883,7 +5928,7 @@ int ct_backend_emit_emit_arm_conds(struct backend_emit_Emitter * self, int arm, 
     fputs(")", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4897 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4919 */
 int ct_backend_emit_emit_closure_arg(struct backend_emit_Emitter * self, int n) {
     if (ct_backend_emit_emit_closure_fn(self, n) != 0)     {
         return (-1);
@@ -5891,7 +5936,7 @@ int ct_backend_emit_emit_closure_arg(struct backend_emit_Emitter * self, int n) 
     fputs(", ", self->out);
     return ct_backend_emit_emit_closure_env(self, n);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4904 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4926 */
 int ct_backend_emit_emit_closure_decl(struct backend_emit_Emitter * self, int n) {
     int ci = (*ct_runtime_arena_arena_node(self->arena, (*ct_runtime_arena_arena_node(self->arena, n)).a)).num;
     fprintf(self->out, "struct _ct_cl_env_%d __attribute__((unused)) _ct_cl_env_v_%d = { ", ci, ci);
@@ -5910,7 +5955,7 @@ int ct_backend_emit_emit_closure_decl(struct backend_emit_Emitter * self, int n)
     self->nclvar++;
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4924 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4946 */
 int ct_backend_emit_emit_closure_env(struct backend_emit_Emitter * self, int n) {
     int ci = (*ct_runtime_arena_arena_node(self->arena, n)).num;
     fprintf(self->out, "&(struct _ct_cl_env_%d){ ", ci);
@@ -5920,13 +5965,13 @@ int ct_backend_emit_emit_closure_env(struct backend_emit_Emitter * self, int n) 
     fputs(" }", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4934 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4956 */
 int ct_backend_emit_emit_closure_fn(struct backend_emit_Emitter * self, int n) {
     int ci = (*ct_runtime_arena_arena_node(self->arena, n)).num;
     fprintf(self->out, "_ct_cl_tramp_%d", ci);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4942 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4964 */
 int ct_backend_emit_emit_closure_values(struct backend_emit_Emitter * self, int ci) {
     struct frontend_sym_Closure * c = (&ct_frontend_sym_sym_scope_of(self->sym)->closures[ci]);
     int k;
@@ -5961,7 +6006,7 @@ int ct_backend_emit_emit_closure_values(struct backend_emit_Emitter * self, int 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4972 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4994 */
 int ct_backend_emit_emit_cond_row(struct backend_emit_Emitter * self, int arm, const char * p, const char * end, int k, int leading_and, int * ncond) {
     const char * eq;
     const char * semi;
@@ -5992,7 +6037,7 @@ int ct_backend_emit_emit_cond_row(struct backend_emit_Emitter * self, int arm, c
     (*ncond)++;
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:4999 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5021 */
 int ct_backend_emit_emit_cond_rows(struct backend_emit_Emitter * self, int arm, const char * p, const char * end, int k, int * ncond) {
     int first = 1;
     if (p >= end)     {
@@ -6013,7 +6058,7 @@ int ct_backend_emit_emit_cond_rows(struct backend_emit_Emitter * self, int arm, 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5017 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5039 */
 int ct_backend_emit_emit_find_group(const char * enc, int gi, const char * * start, const char * * end) {
     const char * p;
     int i;
@@ -6032,7 +6077,7 @@ int ct_backend_emit_emit_find_group(const char * enc, int gi, const char * * sta
         p = (bar + 1);
     }
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5037 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5059 */
 int ct_backend_emit_emit_match_arm(struct backend_emit_Emitter * self, int arm, int ind, int k, int ptr) {
     int b;
     int i;
@@ -6089,7 +6134,7 @@ int ct_backend_emit_emit_match_arm(struct backend_emit_Emitter * self, int arm, 
     }
     return r;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5081 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5103 */
 int ct_backend_emit_emit_match_arm_ext(struct backend_emit_Emitter * self, int arm, int ind, int k, int set_matched) {
     int guard;
     int b;
@@ -6138,7 +6183,7 @@ int ct_backend_emit_emit_match_arm_ext(struct backend_emit_Emitter * self, int a
     fputs("}\n", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5121 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5143 */
 int ct_backend_emit_emit_recipe(struct backend_emit_Emitter * e, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at) {
     int n;
     int rc;
@@ -6157,7 +6202,7 @@ int ct_backend_emit_emit_recipe(struct backend_emit_Emitter * e, struct program_
     free(half);
     return rc;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5141 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5163 */
 int ct_backend_emit_emit_recipe_impl(struct backend_emit_Emitter * e, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at, int * actual, int * half) {
     const char * arg;
     char msg[512];
@@ -6320,7 +6365,7 @@ int ct_backend_emit_emit_recipe_impl(struct backend_emit_Emitter * e, struct pro
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5261 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5283 */
 int ct_backend_emit_ensure_reach(struct backend_emit_Emitter * self, int need) {
     int cap;
     char * grown;
@@ -6346,13 +6391,13 @@ int ct_backend_emit_ensure_reach(struct backend_emit_Emitter * self, int need) {
     self->reachcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5278 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5300 */
 int ct_backend_emit_fail_unknown_statement(struct backend_emit_Emitter * self, int nk) {
     char msg[MAX_TEXT];
     snprintf(msg, sizeof(msg), "unknown statement node (kind %d)", nk);
     return self->__backend_emit_emitops_vptr->fail(self, msg);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5286 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5308 */
 int ct_backend_emit_map_actual_slots(struct backend_emit_Emitter * e, int n) {
     if (n < 0)     {
         return 1;
@@ -6365,7 +6410,7 @@ int ct_backend_emit_map_actual_slots(struct backend_emit_Emitter * e, int n) {
     }
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5295 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5317 */
 int ct_backend_emit_map_actual_span(struct backend_emit_Emitter * e, int recv, int args, int type_host, int idx, int * half) {
     int n = args;
     int slot = 0;
@@ -6390,7 +6435,7 @@ int ct_backend_emit_map_actual_span(struct backend_emit_Emitter * e, int recv, i
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5319 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5341 */
 const char * ct_backend_emit_map_copy_brackets(struct backend_emit_Emitter * e, const char * s) {
     int depth = 0;
     do {
@@ -6425,7 +6470,7 @@ const char * ct_backend_emit_map_copy_brackets(struct backend_emit_Emitter * e, 
     } while (((depth > 0) && (*s)));
     return s;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5348 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5370 */
 int ct_backend_emit_map_emit_actual(struct backend_emit_Emitter * e, int n, int half) {
     int cv;
     if (half == 0)     {
@@ -6461,7 +6506,7 @@ int ct_backend_emit_map_emit_actual(struct backend_emit_Emitter * e, int n, int 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5377 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5399 */
 const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter * e, struct program_MapTable * m, struct program_MapBind * b, int i) {
     int k;
     if ((m->type_host && (i == 0)))     {
@@ -6473,7 +6518,7 @@ const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter * e
     }
     return ct_frontend_sym_MethodSig_type_at(&ct_frontend_sym_sym_adt_of(e->sym)->traits[b->ti].m[b->mi], k);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5387 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5409 */
 int ct_backend_emit_map_subst_arg(struct backend_emit_Emitter * e, const char * s, struct program_MapTable * m, struct program_MapBind * b, int * actual, int * half) {
     const char * tok;
     const char * tp;
@@ -6657,7 +6702,7 @@ int ct_backend_emit_map_subst_arg(struct backend_emit_Emitter * e, const char * 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5528 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5550 */
 int ct_backend_emit_map_visible(struct backend_emit_Emitter * e, int i) {
     char * reach;
     int u;
@@ -6699,7 +6744,7 @@ int ct_backend_emit_map_visible(struct backend_emit_Emitter * e, int i) {
     }
     return ((((*e->maps)[i].unit >= 0) && ((*e->maps)[i].unit < (*e->nunits))) && reach[(*e->maps)[i].unit]);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5560 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5582 */
 int ct_backend_emit_match_bind_emit(struct backend_emit_Emitter * self, int arm, int ind, int k) {
     int i;
     for (i = (*ct_runtime_arena_arena_node(self->arena, arm)).a; i >= 0; i = (*ct_runtime_arena_arena_node(self->arena, i)).next)     {
@@ -6709,7 +6754,7 @@ int ct_backend_emit_match_bind_emit(struct backend_emit_Emitter * self, int arm,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5571 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5593 */
 int ct_backend_emit_match_bind_one(struct backend_emit_Emitter * self, int arm, int bind, int ind, int k) {
     int decl;
     int raw;
@@ -6726,7 +6771,7 @@ int ct_backend_emit_match_bind_one(struct backend_emit_Emitter * self, int arm, 
     }
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5584 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5606 */
 int ct_backend_emit_match_bind_text(struct backend_emit_Emitter * self, int arm, int bind, int k) {
     const char * path;
     const char * enc;
@@ -6855,7 +6900,7 @@ int ct_backend_emit_match_bind_text(struct backend_emit_Emitter * self, int arm,
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5710 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5732 */
 int ct_backend_emit_match_expr_emit(struct backend_emit_Emitter * self, int n) {
     if ((*ct_runtime_arena_arena_node(self->arena, n)).text3[0])     {
         fputs((*ct_runtime_arena_arena_node(self->arena, n)).text3, self->out);
@@ -6863,7 +6908,7 @@ int ct_backend_emit_match_expr_emit(struct backend_emit_Emitter * self, int n) {
     }
     return ct_backend_emit_match_expr_emit_at(self, n, (-1), (char *)(0), 0);
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5723 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5745 */
 int ct_backend_emit_match_expr_emit_at(struct backend_emit_Emitter * self, int n, int ind, char * out, int cap) {
     int k;
     int arm;
@@ -7039,7 +7084,7 @@ int ct_backend_emit_match_expr_emit_at(struct backend_emit_Emitter * self, int n
     fputs("})", self->out);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5862 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5884 */
 int ct_backend_emit_match_extended(struct backend_emit_Emitter * self, int n) {
     int arm;
     for (arm = (*ct_runtime_arena_arena_node(self->arena, n)).b; arm >= 0; arm = (*ct_runtime_arena_arena_node(self->arena, arm)).next)     {
@@ -7049,7 +7094,7 @@ int ct_backend_emit_match_extended(struct backend_emit_Emitter * self, int n) {
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5872 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5894 */
 const char * ct_backend_emit_path_base_ptr(const char * p) {
     const char * b = p;
     const char * q;
@@ -7060,7 +7105,7 @@ const char * ct_backend_emit_path_base_ptr(const char * p) {
     }
     return b;
 }
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5989 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:6011 */
 const char * ct_backend_emit_emit_overload_suffix(struct backend_emit_Emitter * self, int impl_node, int m) {
     char * buf = 0;
     int cap = 0;

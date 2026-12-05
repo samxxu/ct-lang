@@ -1944,6 +1944,16 @@ pub int em_expr_into_self(struct Emitter *self, int n, int nk)
 }
 
 /* PH-88: one node kind; the dispatcher read `kind` once. */
+
+static void em_mc_own_args(struct Emitter *self, int n);
+static int em_mc_aux5(struct Emitter *self, int n);
+static int em_mc_aux12(struct Emitter *self, int n);
+static int em_mc_aux6(struct Emitter *self, int n);
+static int em_mc_aux7(struct Emitter *self, int n);
+static int em_mc_aux9(struct Emitter *self, int n);
+static int em_mc_aux11(struct Emitter *self, int n);
+static int em_mc_tail(struct Emitter *self, int n);
+
 pub int em_expr_mcall(struct Emitter *self, int n, int nk)
 {
     (void)nk;
@@ -1957,653 +1967,665 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
         return 0;
     }
 
-    /* LANG-43/44: an explicit `release` / `drop` ends the handle here, so the
-       scope exit must not repeat it (a container's second release aborts); a
-       by-value receiver argument is handed to the callee. The receiver itself
-       is not a by-value actual (the callee takes its address). */
-    {
-        int a0;
-        if ((*runtime::arena::arena_node(self->arena, n)).text2
-            && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "release") == 0
-                || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "drop") == 0)
-            && (*runtime::arena::arena_node(self->arena, n)).a >= 0
-            && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR)
-            /* CQ-4 (SH-132): clear the owning row even when it is not an
-               auto-drop row. A `match` binding owns its payload but is
-               released by `sb_release_from` at the block tail, and the
-               automatic release must not repeat the explicit one. */
-            semantics::sb_own_clear_name(own_host(),
-                (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
-        /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
-           argument's reference over (the payload moves); clear the caller's
-           owning row so the scope exit does not free it under the payload. */
-        if ((*runtime::arena::arena_node(self->arena, n)).text2
-            && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set") == 0
-                || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set_ok") == 0
-                || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set_err") == 0)
-            && (*runtime::arena::arena_node(self->arena, n)).a >= 0) {
-            const char *rt = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
-            if (rt && semantics::sb_payload_autodrop_type(own_host(), rt)) {
-                for (a0 = (*runtime::arena::arena_node(self->arena, n)).b; a0 >= 0;
-                     a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
-                    if ((*runtime::arena::arena_node(self->arena, a0)).kind == N_VAR)
-                        semantics::sb_own_clear_name(own_host(),
-                            (*runtime::arena::arena_node(self->arena, a0)).text2);
-            }
-        }
-        /* LANG-51 F3: a container's push/set/put is not a handoff -- the
-           element glue retains the argument, so the caller still owns its
-           handle and the scope release must run. Clearing it leaked the
-           `Vec<V>` transfer (`h.nested.push(inner)`). */
-        {
-            int keep_owner = 0;
-            const char *mname = (*runtime::arena::arena_node(self->arena, n)).text2;
-            if (mname && (strcmp(mname, "push") == 0
-                          || strcmp(mname, "set") == 0
-                          || strcmp(mname, "put") == 0)) {
-                const char *rt = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
-                /* A field receiver (`h->nested`) has no planner row; the
-                   parser recorded the resolved receiver base on the node
-                   (`pf_call_inherent` sets `text = ibase`, aux 9/10). */
-                if (!rt && ((*runtime::arena::arena_node(self->arena, n)).aux == 9
-                            || (*runtime::arena::arena_node(self->arena, n)).aux == 10))
-                    rt = (*runtime::arena::arena_node(self->arena, n)).text;
-                if (rt && (strstr(rt, "Vec_") || strstr(rt, "Map_")
-                           || strncmp(rt, "Vec<", 4) == 0
-                           || strncmp(rt, "Map<", 4) == 0))
-                    keep_owner = 1;
-            }
-            if (!keep_owner)
-                for (a0 = (*runtime::arena::arena_node(self->arena, n)).b; a0 >= 0;
-                     a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
-                    semantics::sb_autodrop_arg(own_host(), a0);
-        }
-    }
+    em_mc_own_args(self, n);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 5) return em_mc_aux5(self, n);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 12) return em_mc_aux12(self, n);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 6) return em_mc_aux6(self, n);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 7 || (*runtime::arena::arena_node(self->arena, n)).aux == 8) return em_mc_aux7(self, n);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10) return em_mc_aux9(self, n);
+    if ((*runtime::arena::arena_node(self->arena, n)).aux == 11) return em_mc_aux11(self, n);
 
-
-    const char *tname;
-    const char *low;
-    const char *slot;
-    int i, c2, rk, tm2, mm2, ai2;
-    /* Static mapping calls: no iface, no vtable, the recipe is expanded
-       at the call site (spec §6.1 / §6.2). */
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 5) {
-        int mi, bj, found = -1, bind = -1;
-        for (mi = 0; mi < (*self->nmaps); mi++) {
-            if (!(*self->maps)[mi].is_static || (*self->maps)[mi].type_host) continue;
-            if (!map_visible(self, mi)) continue;
-            if (strcmp((*self->maps)[mi].trait, (*runtime::arena::arena_node(self->arena, n)).text) != 0) continue;
-            if (strcmp((*self->maps)[mi].inst, (*runtime::arena::arena_node(self->arena, n)).text3) != 0) continue;
-            for (bj = 0; bj < (*self->maps)[mi].nb; bj++)
-                if (strcmp((*self->maps)[mi].b[bj].method, (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
-                    found = mi;
-                    bind = bj;
-                    break;
-                }
-            if (found >= 0) break;
-        }
-        if (found < 0) {
-            return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                "no map binds trait '%s' to namespace '%s'",
-                (*runtime::arena::arena_node(self->arena, n)).text, (*runtime::arena::arena_node(self->arena, n)).text3));
-        }
-        return emit_recipe(self, &(*self->maps)[found], &(*self->maps)[found].b[bind],
-                           -1, (*runtime::arena::arena_node(self->arena, n)).b, n);
-    }
-    /* LANG-29 S4 / B4: a binding-site conversion served by a `map binding`.
-       Only the pair matters; the recipe is expanded exactly like a static
-       type-host map, so the generated C is the hand-written call. Two visible
-       bindings for the same pair are a hard error that names both units. */
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 12) {
-        /* S1a-0 C2p-4: the pair is read as the pool texts the parser stored,
-           so a 2000-byte host type is not cut by a MAX_TEXT copy before the
-           key is computed (both sides then truncate identically). */
-        const char *rt = (*runtime::arena::arena_node(self->arena, n)).text;
-        const char *tg = (*runtime::arena::arena_node(self->arena, n)).text4;
-        const char *rk;
-        const char *tk;
-        const char *hk;
-        const char *dk;
-        int mi, cand = -1, cand2 = -1;
-
-        if (!rt || !rt[0] || !tg || !tg[0])
-            return self->fail_from(n, "a map binding conversion lost its pair");
-        rk = map_bind_key_text(rt);
-        tk = map_bind_key_text(tg);
-        if (!rk || !tk) return self->fail_from(n, "out of memory");
-        for (mi = 0; mi < (*self->nmaps); mi++) {
-            if (!(*self->maps)[mi].is_binding) continue;
-            if (!map_visible(self, mi)) continue;
-            hk = map_bind_key_text((*self->maps)[mi].host_type);
-            if (!hk) return self->fail_from(n, "out of memory");
-            if (strcmp(hk, rk) != 0) continue;
-            dk = map_bind_key_text((*self->maps)[mi].bind_dst);
-            if (!dk) return self->fail_from(n, "out of memory");
-            if (strcmp(dk, tk) != 0) continue;
-            if (cand < 0) cand = mi;
-            else if (cand2 < 0) cand2 = mi;
-        }
-        if (cand < 0) {
-            return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                "no conversion from '%s' to '%s'; import a mapping unit with "
-                "a 'map binding' for this pair, import a mapping trait that "
-                "declares 'as', or add an inherent 'as' method", rt, tg));
-        }
-        if (cand2 >= 0) {
-            const char *p1 = path_base_ptr((*self->maps)[cand].path);
-            const char *p2 = path_base_ptr((*self->maps)[cand2].path);
-            return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                "ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair",
-                rt, tg, p1, p2));
-        }
-        return emit_recipe(self, &(*self->maps)[cand], &(*self->maps)[cand].b[0],
-                           (*runtime::arena::arena_node(self->arena, n)).a, -1, n);
-    }
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 6) {
-        const char *rt;
-        const char *rk;
-        const char *tk;
-        int r, mi, bj, cand = -1, cand2 = -1, bind = -1, bind2 = -1;
-        r = (*runtime::arena::arena_node(self->arena, n)).a;
-        rt = (*runtime::arena::arena_node(self->arena, n)).text;
-        if (r < 0 || !rt || !rt[0])
-            return self->fail_from(n, "cannot infer the receiver type for a type-host map");
-        /* the host key is the one the parser's arity pre-check and
-           the type pass compare with, so a spelling cannot expand here
-           and be missed there */
-        rk = frontend::type::type_key_text(rt);
-        if (!rk) return self->fail_from(n, "out of memory");
-        for (mi = 0; mi < (*self->nmaps); mi++) {
-            if ((*self->maps)[mi].is_binding) continue;
-            if (!(*self->maps)[mi].is_static || !(*self->maps)[mi].type_host) continue;
-            if (!map_visible(self, mi)) continue;
-            /* P20-01: a qualified call names the trait, so only its map
-               is a candidate even when the host type has others. */
-            if ((*runtime::arena::arena_node(self->arena, n)).text3[0]
-                && strcmp((*self->maps)[mi].trait, (*runtime::arena::arena_node(self->arena, n)).text3) != 0)
-                continue;
-            tk = frontend::type::type_key_text((*self->maps)[mi].host_type);
-            if (!tk) return self->fail_from(n, "out of memory");
-            if (strcmp(tk, rk) != 0) continue;
-            for (bj = 0; bj < (*self->maps)[mi].nb; bj++)
-                if (strcmp((*self->maps)[mi].b[bj].method, (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
-                    /* D-036 D4.6: an unqualified call never selects a binding
-                       the built-in layer shadows; the qualified spelling
-                       (`text3` names the trait) still selects it (D4.4). A
-                       package-only method on the same row stays selectable
-                       (D4.5). */
-                    if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]
-                        && (*self->maps)[mi].b[bj].shadowed)
-                        break;
-                    if (cand < 0) {
-                        cand = mi;
-                        bind = bj;
-                    } else if (cand2 < 0) {
-                        cand2 = mi;
-                        bind2 = bj;
-                    }
-                    break;
-                }
-        }
-        if (cand < 0) {
-            /* LANG-26: a binding-site conversion whose mapping unit is not in
-               this unit's import closure is not "an unknown method"; the
-               source wrote no method at all. Name the missing import. */
-            if (((*runtime::arena::arena_node(self->arena, n)).sflags & 4) != 0) {
-                return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                    "no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method",
-                    rt, (*runtime::arena::arena_node(self->arena, n)).text4,
-                    (*runtime::arena::arena_node(self->arena, n)).text2, (*runtime::arena::arena_node(self->arena, n)).text2));
-            }
-            /* D-036 D7.3 / D036-6: in a freestanding build the layer that
-               would have supplied the `char *` method is not loaded, and the
-               source deserves that fact rather than the generic miss. A user
-               mapping that does provide the method was found above.
-               LANG-32 R2 (D-035 D1.2 / D6.2): a *string literal* receiver
-               has one more candidate than `char *` -- the compile-time `Str`
-               view -- and in a freestanding build that view does not exist
-               either, so the second D035-6 line names it. */
-            if (self->freestanding && *self->freestanding
-                && strcmp(rk, "char*") == 0) {
-                if (r >= 0 && (*runtime::arena::arena_node(self->arena, r)).kind == N_STR
-                    && (*runtime::arena::arena_node(self->arena, r)).aux == 0
-                    && runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, r)).num)[0] != '\'') {
-                    /* REV F8: an N_STR keeps its source column in `attr`
-                       (`num` is the pool offset), so the second D035-6 line
-                       points at the literal's `"`, matching D035-5. */
-                    return self->fail_from_col(r, (*runtime::arena::arena_node(self->arena, r)).attr,
-                        "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
-                }
-                return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                    "'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded",
-                    (*runtime::arena::arena_node(self->arena, n)).text2));
-            }
-            return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                "no method '%s' for type '%s'",
-                (*runtime::arena::arena_node(self->arena, n)).text2, rt));
-        }
-        /* D-036 D4.1: the built-in layer is the single authority. When a
-           package also binds the same host and method, the layer's candidate
-           wins and no ambiguity is reported (the load-time D036-4 warning is
-           the whole notice). The qualified form (`Trait::m(recv, ...)`) still
-           selects one trait above, so the package binding stays usable. */
-        if (cand2 >= 0) {
-            if ((*self->maps)[cand].is_builtin) {
-                cand2 = -1;
-            } else if ((*self->maps)[cand2].is_builtin) {
-                cand = cand2;
-                bind = bind2;
-                cand2 = -1;
-            }
-        }
-        if (cand2 >= 0) {
-            const char *q1, *q2, *m1, *m2;
-            int t1 = (*self->maps)[cand].b[bind].ti;
-            int t2 = (*self->maps)[cand2].b[bind2].ti;
-            q1 = frontend::sym::sym_adt_of(self->sym)->traits[t1].name;
-            q2 = frontend::sym::sym_adt_of(self->sym)->traits[t2].name;
-            m1 = tool::sh::ct_scratch_fmt("%s::%s", q1, (*runtime::arena::arena_node(self->arena, n)).text2);
-            m2 = tool::sh::ct_scratch_fmt("%s::%s", q2, (*runtime::arena::arena_node(self->arena, n)).text2);
-            /* The hint leads: the two map paths are the part that may be
-               long, so the whole message is built in a growable block. */
-            return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                "use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"
-                " '%s' and '%s'",
-                m1, m2, (*runtime::arena::arena_node(self->arena, n)).text2, rt,
-                (*self->maps)[cand].path, (*self->maps)[cand2].path));
-        }
-        return emit_recipe(self, &(*self->maps)[cand], &(*self->maps)[cand].b[bind],
-                           r, (*runtime::arena::arena_node(self->arena, n)).b, n);
-    }
-    /* Phase 28 (D28-3): a call on the type parameter inside a bounded
-       template body. The instance's type argument names the struct and
-       the recorded trait names the vtable, so the slot call is a plain
-       C call -- no vptr read, no boxing, no layout change. */
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 7 || (*runtime::arena::arena_node(self->arena, n)).aux == 8) {
-        const char *base;
-        const char *tg;
-        size_t tl;
-        int si;
-        if (self->gtntparam <= 0 || !self->gtarg[0])
-            return self->fail_from(n, "a constrained call needs an instance");
-        /* S1a-0 C2p-6: `gtarg` is a pool text, so the base name is a slice of
-           it rather than a copy through a 160-byte row. */
-        tg = self->gtarg[0];
-        tl = strlen(tg);
-        while (tl > 0 && (tg[tl - 1] == ' ' || tg[tl - 1] == '*')) tl--;
-        if (tl > 7 && strncmp(tg, "struct ", 7) == 0)
-            base = runtime::text::ct_intern_len(tg + 7, (int)tl - 7);
-        else if (tl > 6 && strncmp(tg, "union ", 6) == 0)
-            base = runtime::text::ct_intern_len(tg + 6, (int)tl - 6);
-        else
-            base = runtime::text::ct_intern_len(tg, (int)tl);
-        if (!base) return self->fail_from(n, "out of memory");
-        si = frontend::sym::sym_adt_find_struct(self->sym, base);
-        if (si < 0) {
-            return self->fail_from(n, tool::sh::ct_scratch_fmt(
-                "type argument '%s' cannot satisfy trait '%s' (not a struct)",
-                self->gtarg[0], (*runtime::arena::arena_node(self->arena, n)).text));
-        }
-        fprintf(self->out, "%s.%s(", ct_export_join(
-                    frontend::sym::sym_adt_struct_at(self->sym, si)->name,
-                    (*runtime::arena::arena_node(self->arena, n)).text, "_vtable"),
-                (*runtime::arena::arena_node(self->arena, n)).text2);
-        /* SH-98: inside an impl body `self` is already the receiver
-           pointer (`_self`), so a method call on it must not take the
-           address of the local slot (`&_self` would be `T **`). */
-        if ((*runtime::arena::arena_node(self->arena, n)).aux == 7
-            && !(frontend::sym::sym_ctx_of(self->sym)->self_mode
-                 && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
-                 && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0))
-            fputs("&", self->out);
-        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-        {
-            int bt2 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
-            int bm2 = -1, ai = 0, j;
-            if (bt2 >= 0)
-                for (j = 0; j < frontend::sym::sym_adt_of(self->sym)->traits[bt2].nm; j++)
-                    if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[j].name,
-                               (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
-                        bm2 = j;
-                        break;
-                    }
-            c2 = (*runtime::arena::arena_node(self->arena, n)).b;
-            while (c2 >= 0) {
-                fputs(", ", self->out);
-                if (bm2 >= 0 && ai < frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams
-                    && (frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].ann_at(ai) == 2
-                        || frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].ann_at(ai) == 3)) {
-                    if (self->emit_ref_arg(c2) != 0) return -1;
-                } else if (bm2 >= 0 && ai < frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams) {
-                    if (self->emit_value_for(
-                            frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].type_at(ai), c2) != 0)
-                        return -1;
-                } else if (self->emit_expr(c2) != 0) {
-                    return -1;
-                }
-                ai++;
-                c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
-            }
-        }
-        fputs(")", self->out);
-        return 0;
-    }
-    /* Phase 29: an inherent method of an instantiated struct. There is
-       no vtable at all -- the receiver's concrete type names the
-       monomorphised function (`<Inst>_<method>`), so the call is a plain
-       C call. `.` passes the address, `->` passes the pointer. */
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 9 || (*runtime::arena::arena_node(self->arena, n)).aux == 10) {
-        const char *base;
-        int si;
-        /* Phase 31 O3: a chained subscript's inner `get` was named by
-           `emit_hoists`, so every later emission prints the temporary
-           instead of the call. */
-        if ((*runtime::arena::arena_node(self->arena, n)).text3[0] && n != self->raw_call) {
-            fputs((*runtime::arena::arena_node(self->arena, n)).text3, self->out);
-            return 0;
-        }
-        base = (*runtime::arena::arena_node(self->arena, n)).text;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        si = frontend::sym::sym_adt_find_struct(self->sym, base);
-        if (si < 0) {
-            /* LANG-29 S3 / B2: an enum ADT is not in the struct table, but its
-               inherent methods are named by the ADT's C tag (`<tag>_<method>`). */
-            int adi = frontend::sym::ct_adt_from_type((*runtime::arena::arena_node(self->arena, n)).text);
-            struct Adt *adts;
-            int nadts;
-            if (adi < 0) {
-                return self->fail_from(n, runtime::text::ct_internf(
-                         "no method '%s' for type '%s'",
-                         (*runtime::arena::arena_node(self->arena, n)).text2, (*runtime::arena::arena_node(self->arena, n)).text));
-            }
-            adts = frontend::sym::ct_adts(&nadts);
-            if (!adts || adi >= nadts)
-                return self->fail_from(n, "the ADT row is missing");
-            fprintf(self->out, "%s(", ct_export_join(adts[adi].full,
-                    (*runtime::arena::arena_node(self->arena, n)).text2,
-                    (*runtime::arena::arena_node(self->arena, n)).suffix ? (*runtime::arena::arena_node(self->arena, n)).suffix : ""));
-        } else {
-            fprintf(self->out, "%s(", ct_export_join(
-                    frontend::sym::sym_adt_struct_at(self->sym, si)->name,
-                    (*runtime::arena::arena_node(self->arena, n)).text2,
-                    (*runtime::arena::arena_node(self->arena, n)).suffix ? (*runtime::arena::arena_node(self->arena, n)).suffix : ""));
-        }
-        if ((*runtime::arena::arena_node(self->arena, n)).aux == 9
-            && !(frontend::sym::sym_ctx_of(self->sym)->self_mode
-                 && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
-                 && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0))
-            fputs("&", self->out);
-        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-        {
-            int *pann = 0, pai = 0, has, nargs = 0;
-            /* S1a-0 C1: a method may carry more than 16 parameters now, so
-               the annotation buffer is sized by the actual argument count. */
-            for (c2 = (*runtime::arena::arena_node(self->arena, n)).b; c2 >= 0; c2 = (*runtime::arena::arena_node(self->arena, c2)).next)
-                nargs++;
-            if (nargs > 0) {
-                pann = (int *)calloc((size_t)nargs, sizeof(*pann));
-                if (!pann) return self->fail("out of memory");
-            }
-            has = frontend::sym::sym_adt_find_meth_ann(self->sym, (*runtime::arena::arena_node(self->arena, n)).text,
-                                           (*runtime::arena::arena_node(self->arena, n)).text2,
-                                           pann, nargs);
-            c2 = (*runtime::arena::arena_node(self->arena, n)).b;
-            while (c2 >= 0) {
-                fputs(", ", self->out);
-                if (has == 0 && (pann[pai] == 2 || pann[pai] == 3)) {
-                    if (self->emit_ref_arg(c2) != 0) return -1;
-                } else if (self->emit_expr(c2) != 0) {
-                    return -1;
-                }
-                pai++;
-                c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
-            }
-            free(pann);
-        }
-        fputs(")", self->out);
-        return 0;
-    }
-    /* P29-2: a static inherent method (`Vec<int>::from(...)`) -- no
-       receiver, so the call is `<Inst>_<method>(<args>)` and the first
-       argument is an ordinary one, not `self`. */
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 11) {
-        const char *base;
-        int si;
-        base = (*runtime::arena::arena_node(self->arena, n)).text;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        si = frontend::sym::sym_adt_find_struct(self->sym, base);
-        if (si < 0) {
-            int adi = frontend::sym::ct_adt_from_type((*runtime::arena::arena_node(self->arena, n)).text);
-            struct Adt *adts;
-            int nadts;
-            if (adi < 0) {
-                return self->fail_from(n, runtime::text::ct_internf(
-                         "no static method '%s' for type '%s'",
-                         (*runtime::arena::arena_node(self->arena, n)).text2, (*runtime::arena::arena_node(self->arena, n)).text));
-            }
-            adts = frontend::sym::ct_adts(&nadts);
-            if (!adts || adi >= nadts)
-                return self->fail_from(n, "the ADT row is missing");
-            fprintf(self->out, "%s(", ct_export_join(adts[adi].full,
-                    (*runtime::arena::arena_node(self->arena, n)).text2, ""));
-        } else {
-            fprintf(self->out, "%s(", ct_export_join(
-                    frontend::sym::sym_adt_struct_at(self->sym, si)->name,
-                    (*runtime::arena::arena_node(self->arena, n)).text2, ""));
-        }
-        {
-            int *pann = 0, pai = 0, has, nargs = 0;
-            for (c2 = (*runtime::arena::arena_node(self->arena, n)).b; c2 >= 0; c2 = (*runtime::arena::arena_node(self->arena, c2)).next)
-                nargs++;
-            if (nargs > 0) {
-                pann = (int *)calloc((size_t)nargs, sizeof(*pann));
-                if (!pann) return self->fail("out of memory");
-            }
-            has = frontend::sym::sym_adt_find_meth_ann(self->sym, (*runtime::arena::arena_node(self->arena, n)).text,
-                                           (*runtime::arena::arena_node(self->arena, n)).text2,
-                                           pann, nargs);
-            c2 = (*runtime::arena::arena_node(self->arena, n)).b;
-            while (c2 >= 0) {
-                if (c2 != (*runtime::arena::arena_node(self->arena, n)).b) fputs(", ", self->out);
-                if (has == 0 && (pann[pai] == 2 || pann[pai] == 3)) {
-                    if (self->emit_ref_arg(c2) != 0) return -1;
-                } else if (self->emit_expr(c2) != 0) {
-                    return -1;
-                }
-                pai++;
-                c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
-            }
-            free(pann);
-        }
-        fputs(")", self->out);
-        return 0;
-    }
-    /* Phase 31 O3: a materialised method receiver (trait dispatch)
-       prints its temporary instead of the call. */
     if ((*runtime::arena::arena_node(self->arena, n)).text3[0] && n != self->raw_call) {
         fputs((*runtime::arena::arena_node(self->arena, n)).text3, self->out);
         return 0;
     }
-    if ((*runtime::arena::arena_node(self->arena, n)).a < 0) return self->fail_from(n, "method call without a receiver");
-    rk = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind;
-    /* SH-110: a method-call result the hoist pass named (`text3`) is already a
-       temporary, so it is a stable receiver like a variable. An unmaterialised
-       N_MCALL (array / function-pointer result, static-map recipe, or a
-       position the hoist pass cannot move) keeps the old refusal. */
-    if (rk == N_MCALL && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text3[0])
-        rk = N_VAR;
-    if (rk != N_VAR && rk != N_INDEX && rk != N_CALL
-        && rk != N_MEMBER && rk != N_ARROW && rk != N_INTO_SELF
-        && rk != N_INTO)
-        return self->fail_from(n, "method receiver must be a variable, an element, a call or a field chain");
-    /* battle p38-1 B′: a runtime guard needs a stable receiver; a
-       side-effectful receiver would guard one value and call another. */
-    if (self->runtime_checks && *self->runtime_checks
-        && self->expr_unstable((*runtime::arena::arena_node(self->arena, n)).a))
-        return self->fail_from(n,
-            "runtime checks need a stable receiver; bind it to a local first");
-    if (!(*runtime::arena::arena_node(self->arena, n)).text[0])
-        return self->fail_from(n, "cannot resolve the method trait (unknown receiver type)");
-    tname = (*runtime::arena::arena_node(self->arena, n)).text;
-    {
-        size_t tl = strlen(tname);
-        char *tmp = tool::sh::ct_scratch_alloc((int)tl + 1);
-        for (i = 0; i < (int)tl; i++) {
-            char c = tname[i];
-            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
-            tmp[i] = c;
+    return em_mc_tail(self, n);
+}
+
+static void em_mc_own_args(struct Emitter *self, int n)
+{
+    int a0;
+    if ((*runtime::arena::arena_node(self->arena, n)).text2
+        && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "release") == 0
+            || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "drop") == 0)
+        && (*runtime::arena::arena_node(self->arena, n)).a >= 0
+        && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR)
+        /* CQ-4 (SH-132): clear the owning row even when it is not an
+           auto-drop row. A `match` binding owns its payload but is
+           released by `sb_release_from` at the block tail, and the
+           automatic release must not repeat the explicit one. */
+        semantics::sb_own_clear_name(own_host(),
+            (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2);
+    /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
+       argument's reference over (the payload moves); clear the caller's
+       owning row so the scope exit does not free it under the payload. */
+    if ((*runtime::arena::arena_node(self->arena, n)).text2
+        && (strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set") == 0
+            || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set_ok") == 0
+            || strcmp((*runtime::arena::arena_node(self->arena, n)).text2, "set_err") == 0)
+        && (*runtime::arena::arena_node(self->arena, n)).a >= 0) {
+        const char *rt = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
+        if (rt && semantics::sb_payload_autodrop_type(own_host(), rt)) {
+            for (a0 = (*runtime::arena::arena_node(self->arena, n)).b; a0 >= 0;
+                 a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
+                if ((*runtime::arena::arena_node(self->arena, a0)).kind == N_VAR)
+                    semantics::sb_own_clear_name(own_host(),
+                        (*runtime::arena::arena_node(self->arena, a0)).text2);
         }
-        tmp[i] = 0;
-        low = tmp;
     }
-    /* D-034 (I2): the vtable slot spelling. A unique name is the bare method
-       identifier (byte-identical to every pre-D-034 product); a trait that
-       declares the name twice -- two indexed `get`s with different key types --
-       spells each slot with its key suffix. The subscript parser recorded the
-       chosen suffix on the node; an explicit `o.get(k)` keeps the first
-       same-named slot, which is the D-028 resolution rule. */
+    /* LANG-51 F3: a container's push/set/put is not a handoff -- the
+       element glue retains the argument, so the caller still owns its
+       handle and the scope release must run. Clearing it leaked the
+       `Vec<V>` transfer (`h.nested.push(inner)`). */
     {
-        int ti_e = -1, mi_e = -1, i_e;
-        slot = (*runtime::arena::arena_node(self->arena, n)).text2;
-        if ((*runtime::arena::arena_node(self->arena, n)).suffix && (*runtime::arena::arena_node(self->arena, n)).suffix[0]) {
-            slot = runtime::text::ct_internf("%s%s", slot,
-                                             (*runtime::arena::arena_node(self->arena, n)).suffix);
-            if (!slot) return self->fail("out of memory");
-        } else if ((*runtime::arena::arena_node(self->arena, n)).aux == 3 || (*runtime::arena::arena_node(self->arena, n)).aux == 4) {
-            ti_e = frontend::sym::sym_adt_find_trait(self->sym, tname);
-            for (i_e = 0; ti_e >= 0 && i_e < frontend::sym::sym_adt_of(self->sym)->traits[ti_e].nm; i_e++)
-                if (frontend::sym::sym_adt_of(self->sym)->traits[ti_e].m[i_e].name
-                    && strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti_e].m[i_e].name,
-                              (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
-                    mi_e = i_e;
-                    break;
-                }
-            if (mi_e >= 0) {
-                slot = frontend::parse::ct_trait_slot_text(ti_e, mi_e);
-                if (!slot) return self->fail("out of memory");
+        int keep_owner = 0;
+        const char *mname = (*runtime::arena::arena_node(self->arena, n)).text2;
+        if (mname && (strcmp(mname, "push") == 0
+                      || strcmp(mname, "set") == 0
+                      || strcmp(mname, "put") == 0)) {
+            const char *rt = semantics::sb_expr_type_text(own_host(), (*runtime::arena::arena_node(self->arena, n)).a);
+            /* A field receiver (`h->nested`) has no planner row; the
+               parser recorded the resolved receiver base on the node
+               (`pf_call_inherent` sets `text = ibase`, aux 9/10). */
+            if (!rt && ((*runtime::arena::arena_node(self->arena, n)).aux == 9
+                        || (*runtime::arena::arena_node(self->arena, n)).aux == 10))
+                rt = (*runtime::arena::arena_node(self->arena, n)).text;
+            if (rt && (strstr(rt, "Vec_") || strstr(rt, "Map_")
+                       || strncmp(rt, "Vec<", 4) == 0
+                       || strncmp(rt, "Map<", 4) == 0))
+                keep_owner = 1;
+        }
+        if (!keep_owner)
+            for (a0 = (*runtime::arena::arena_node(self->arena, n)).b; a0 >= 0;
+                 a0 = (*runtime::arena::arena_node(self->arena, a0)).next)
+                semantics::sb_autodrop_arg(own_host(), a0);
+    }
+}
+
+static int em_mc_aux5(struct Emitter *self, int n)
+{
+int mi, bj, found = -1, bind = -1;
+for (mi = 0; mi < (*self->nmaps); mi++) {
+    if (!(*self->maps)[mi].is_static || (*self->maps)[mi].type_host) continue;
+    if (!map_visible(self, mi)) continue;
+    if (strcmp((*self->maps)[mi].trait, (*runtime::arena::arena_node(self->arena, n)).text) != 0) continue;
+    if (strcmp((*self->maps)[mi].inst, (*runtime::arena::arena_node(self->arena, n)).text3) != 0) continue;
+    for (bj = 0; bj < (*self->maps)[mi].nb; bj++)
+        if (strcmp((*self->maps)[mi].b[bj].method, (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
+            found = mi;
+            bind = bj;
+            break;
+        }
+    if (found >= 0) break;
+}
+if (found < 0) {
+    return self->fail_from(n, tool::sh::ct_scratch_fmt(
+        "no map binds trait '%s' to namespace '%s'",
+        (*runtime::arena::arena_node(self->arena, n)).text, (*runtime::arena::arena_node(self->arena, n)).text3));
+}
+return emit_recipe(self, &(*self->maps)[found], &(*self->maps)[found].b[bind],
+                   -1, (*runtime::arena::arena_node(self->arena, n)).b, n);
+}
+
+static int em_mc_aux12(struct Emitter *self, int n)
+{
+/* S1a-0 C2p-4: the pair is read as the pool texts the parser stored,
+   so a 2000-byte host type is not cut by a MAX_TEXT copy before the
+   key is computed (both sides then truncate identically). */
+const char *rt = (*runtime::arena::arena_node(self->arena, n)).text;
+const char *tg = (*runtime::arena::arena_node(self->arena, n)).text4;
+const char *rk;
+const char *tk;
+const char *hk;
+const char *dk;
+int mi, cand = -1, cand2 = -1;
+
+if (!rt || !rt[0] || !tg || !tg[0])
+    return self->fail_from(n, "a map binding conversion lost its pair");
+rk = map_bind_key_text(rt);
+tk = map_bind_key_text(tg);
+if (!rk || !tk) return self->fail_from(n, "out of memory");
+for (mi = 0; mi < (*self->nmaps); mi++) {
+    if (!(*self->maps)[mi].is_binding) continue;
+    if (!map_visible(self, mi)) continue;
+    hk = map_bind_key_text((*self->maps)[mi].host_type);
+    if (!hk) return self->fail_from(n, "out of memory");
+    if (strcmp(hk, rk) != 0) continue;
+    dk = map_bind_key_text((*self->maps)[mi].bind_dst);
+    if (!dk) return self->fail_from(n, "out of memory");
+    if (strcmp(dk, tk) != 0) continue;
+    if (cand < 0) cand = mi;
+    else if (cand2 < 0) cand2 = mi;
+}
+if (cand < 0) {
+    return self->fail_from(n, tool::sh::ct_scratch_fmt(
+        "no conversion from '%s' to '%s'; import a mapping unit with "
+        "a 'map binding' for this pair, import a mapping trait that "
+        "declares 'as', or add an inherent 'as' method", rt, tg));
+}
+if (cand2 >= 0) {
+    const char *p1 = path_base_ptr((*self->maps)[cand].path);
+    const char *p2 = path_base_ptr((*self->maps)[cand2].path);
+    return self->fail_from(n, tool::sh::ct_scratch_fmt(
+        "ambiguous map binding for '%s' -> '%s': %s and %s; exactly one imported binding may serve a pair",
+        rt, tg, p1, p2));
+}
+return emit_recipe(self, &(*self->maps)[cand], &(*self->maps)[cand].b[0],
+                   (*runtime::arena::arena_node(self->arena, n)).a, -1, n);
+}
+
+static int em_mc_aux6(struct Emitter *self, int n)
+{
+const char *rt;
+const char *rk;
+const char *tk;
+int r, mi, bj, cand = -1, cand2 = -1, bind = -1, bind2 = -1;
+r = (*runtime::arena::arena_node(self->arena, n)).a;
+rt = (*runtime::arena::arena_node(self->arena, n)).text;
+if (r < 0 || !rt || !rt[0])
+    return self->fail_from(n, "cannot infer the receiver type for a type-host map");
+/* the host key is the one the parser's arity pre-check and
+   the type pass compare with, so a spelling cannot expand here
+   and be missed there */
+rk = frontend::type::type_key_text(rt);
+if (!rk) return self->fail_from(n, "out of memory");
+for (mi = 0; mi < (*self->nmaps); mi++) {
+    if ((*self->maps)[mi].is_binding) continue;
+    if (!(*self->maps)[mi].is_static || !(*self->maps)[mi].type_host) continue;
+    if (!map_visible(self, mi)) continue;
+    /* P20-01: a qualified call names the trait, so only its map
+       is a candidate even when the host type has others. */
+    if ((*runtime::arena::arena_node(self->arena, n)).text3[0]
+        && strcmp((*self->maps)[mi].trait, (*runtime::arena::arena_node(self->arena, n)).text3) != 0)
+        continue;
+    tk = frontend::type::type_key_text((*self->maps)[mi].host_type);
+    if (!tk) return self->fail_from(n, "out of memory");
+    if (strcmp(tk, rk) != 0) continue;
+    for (bj = 0; bj < (*self->maps)[mi].nb; bj++)
+        if (strcmp((*self->maps)[mi].b[bj].method, (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
+            /* D-036 D4.6: an unqualified call never selects a binding
+               the built-in layer shadows; the qualified spelling
+               (`text3` names the trait) still selects it (D4.4). A
+               package-only method on the same row stays selectable
+               (D4.5). */
+            if (!(*runtime::arena::arena_node(self->arena, n)).text3[0]
+                && (*self->maps)[mi].b[bj].shadowed)
+                break;
+            if (cand < 0) {
+                cand = mi;
+                bind = bj;
+            } else if (cand2 < 0) {
+                cand2 = mi;
+                bind2 = bj;
             }
+            break;
         }
-        if (!slot) return self->fail("out of memory");
+}
+if (cand < 0) {
+    /* LANG-26: a binding-site conversion whose mapping unit is not in
+       this unit's import closure is not "an unknown method"; the
+       source wrote no method at all. Name the missing import. */
+    if (((*runtime::arena::arena_node(self->arena, n)).sflags & 4) != 0) {
+        return self->fail_from(n, tool::sh::ct_scratch_fmt(
+            "no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method",
+            rt, (*runtime::arena::arena_node(self->arena, n)).text4,
+            (*runtime::arena::arena_node(self->arena, n)).text2, (*runtime::arena::arena_node(self->arena, n)).text2));
     }
-    if ((*runtime::arena::arena_node(self->arena, n)).aux == 4) {
-        if (self->runtime_checks && *self->runtime_checks) {
-            fputs("((struct ", self->out);
-            fputs(tname, self->out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, ")->vt, __FILE__, %d, \"", (*runtime::arena::arena_node(self->arena, n)).line);
-            fputs(slot, self->out);
-            fputs("\"))->", self->out);
-            fputs(slot, self->out);
-            fputs("((", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fputs(")->self", self->out);
-        } else {
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, "->vt->%s(", slot);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fputs("->self", self->out);
+    /* D-036 D7.3 / D036-6: in a freestanding build the layer that
+       would have supplied the `char *` method is not loaded, and the
+       source deserves that fact rather than the generic miss. A user
+       mapping that does provide the method was found above.
+       LANG-32 R2 (D-035 D1.2 / D6.2): a *string literal* receiver
+       has one more candidate than `char *` -- the compile-time `Str`
+       view -- and in a freestanding build that view does not exist
+       either, so the second D035-6 line names it. */
+    if (self->freestanding && *self->freestanding
+        && strcmp(rk, "char*") == 0) {
+        if (r >= 0 && (*runtime::arena::arena_node(self->arena, r)).kind == N_STR
+            && (*runtime::arena::arena_node(self->arena, r)).aux == 0
+            && runtime::arena::arena_str_at(self->arena, (int)(*runtime::arena::arena_node(self->arena, r)).num)[0] != '\'') {
+            /* REV F8: an N_STR keeps its source column in `attr`
+               (`num` is the pool offset), so the second D035-6 line
+               points at the literal's `"`, matching D035-5. */
+            return self->fail_from_col(r, (*runtime::arena::arena_node(self->arena, r)).attr,
+                "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
         }
-    } else if ((*runtime::arena::arena_node(self->arena, n)).aux == 3) {
-        if (self->runtime_checks && *self->runtime_checks) {
-            fputs("((struct ", self->out);
-            fputs(tname, self->out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, ").vt, __FILE__, %d, \"", (*runtime::arena::arena_node(self->arena, n)).line);
-            fputs(slot, self->out);
-            fputs("\"))->", self->out);
-            fputs(slot, self->out);
-            fputs("((", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fputs(").self", self->out);
-        } else {
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, ".vt->%s(", slot);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fputs(".self", self->out);
-        }
-    } else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) {
-        if (self->runtime_checks && *self->runtime_checks) {
-            fputs("((struct ", self->out);
-            fputs(tname, self->out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, ")->__%s_vptr, __FILE__, %d, \"", low, (*runtime::arena::arena_node(self->arena, n)).line);
-            fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
-            fputs("\"))->", self->out);
-            fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
-            fputs("((", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fputs(")", self->out);
-        } else {
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, "->__%s_vptr->%s(", low, (*runtime::arena::arena_node(self->arena, n)).text2);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-        }
-    } else {
-        if (self->runtime_checks && *self->runtime_checks) {
-            fputs("((struct ", self->out);
-            fputs(tname, self->out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, ").__%s_vptr, __FILE__, %d, \"", low, (*runtime::arena::arena_node(self->arena, n)).line);
-            fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
-            fputs("\"))->", self->out);
-            fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
-            fputs("(&(", self->out);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fputs(")", self->out);
-        } else {
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-            fprintf(self->out, ".__%s_vptr->%s(&", low, (*runtime::arena::arena_node(self->arena, n)).text2);
-            if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
-        }
+        return self->fail_from(n, tool::sh::ct_scratch_fmt(
+            "'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded",
+            (*runtime::arena::arena_node(self->arena, n)).text2));
     }
-    /* Phase 78 S2b: resolve the trait method's ref/out annotations
-       once; the call site takes the address of each such actual. */
-    tm2 = frontend::sym::sym_adt_find_trait(self->sym, tname);
-    mm2 = -1;
-    ai2 = 0;
-    if (tm2 >= 0)
-        for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->traits[tm2].nm; i++) {
-            const char *sl = frontend::parse::ct_trait_slot_text(tm2, i);
-            if (sl && strcmp(sl, slot) == 0) {
-                mm2 = i;
+    return self->fail_from(n, tool::sh::ct_scratch_fmt(
+        "no method '%s' for type '%s'",
+        (*runtime::arena::arena_node(self->arena, n)).text2, rt));
+}
+/* D-036 D4.1: the built-in layer is the single authority. When a
+   package also binds the same host and method, the layer's candidate
+   wins and no ambiguity is reported (the load-time D036-4 warning is
+   the whole notice). The qualified form (`Trait::m(recv, ...)`) still
+   selects one trait above, so the package binding stays usable. */
+if (cand2 >= 0) {
+    if ((*self->maps)[cand].is_builtin) {
+        cand2 = -1;
+    } else if ((*self->maps)[cand2].is_builtin) {
+        cand = cand2;
+        bind = bind2;
+        cand2 = -1;
+    }
+}
+if (cand2 >= 0) {
+    const char *q1, *q2, *m1, *m2;
+    int t1 = (*self->maps)[cand].b[bind].ti;
+    int t2 = (*self->maps)[cand2].b[bind2].ti;
+    q1 = frontend::sym::sym_adt_of(self->sym)->traits[t1].name;
+    q2 = frontend::sym::sym_adt_of(self->sym)->traits[t2].name;
+    m1 = tool::sh::ct_scratch_fmt("%s::%s", q1, (*runtime::arena::arena_node(self->arena, n)).text2);
+    m2 = tool::sh::ct_scratch_fmt("%s::%s", q2, (*runtime::arena::arena_node(self->arena, n)).text2);
+    /* The hint leads: the two map paths are the part that may be
+       long, so the whole message is built in a growable block. */
+    return self->fail_from(n, tool::sh::ct_scratch_fmt(
+        "use '%s' or '%s'; ambiguous type-host map for method '%s' on type '%s':"
+        " '%s' and '%s'",
+        m1, m2, (*runtime::arena::arena_node(self->arena, n)).text2, rt,
+        (*self->maps)[cand].path, (*self->maps)[cand2].path));
+}
+return emit_recipe(self, &(*self->maps)[cand], &(*self->maps)[cand].b[bind],
+                   r, (*runtime::arena::arena_node(self->arena, n)).b, n);
+}
+
+static int em_mc_aux7(struct Emitter *self, int n)
+{
+    int c2;
+const char *base;
+const char *tg;
+size_t tl;
+int si;
+if (self->gtntparam <= 0 || !self->gtarg[0])
+    return self->fail_from(n, "a constrained call needs an instance");
+/* S1a-0 C2p-6: `gtarg` is a pool text, so the base name is a slice of
+   it rather than a copy through a 160-byte row. */
+tg = self->gtarg[0];
+tl = strlen(tg);
+while (tl > 0 && (tg[tl - 1] == ' ' || tg[tl - 1] == '*')) tl--;
+if (tl > 7 && strncmp(tg, "struct ", 7) == 0)
+    base = runtime::text::ct_intern_len(tg + 7, (int)tl - 7);
+else if (tl > 6 && strncmp(tg, "union ", 6) == 0)
+    base = runtime::text::ct_intern_len(tg + 6, (int)tl - 6);
+else
+    base = runtime::text::ct_intern_len(tg, (int)tl);
+if (!base) return self->fail_from(n, "out of memory");
+si = frontend::sym::sym_adt_find_struct(self->sym, base);
+if (si < 0) {
+    return self->fail_from(n, tool::sh::ct_scratch_fmt(
+        "type argument '%s' cannot satisfy trait '%s' (not a struct)",
+        self->gtarg[0], (*runtime::arena::arena_node(self->arena, n)).text));
+}
+fprintf(self->out, "%s.%s(", ct_export_join(
+            frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+            (*runtime::arena::arena_node(self->arena, n)).text, "_vtable"),
+        (*runtime::arena::arena_node(self->arena, n)).text2);
+/* SH-98: inside an impl body `self` is already the receiver
+   pointer (`_self`), so a method call on it must not take the
+   address of the local slot (`&_self` would be `T **`). */
+if ((*runtime::arena::arena_node(self->arena, n)).aux == 7
+    && !(frontend::sym::sym_ctx_of(self->sym)->self_mode
+         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
+         && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0))
+    fputs("&", self->out);
+if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+{
+    int bt2 = frontend::sym::sym_adt_find_trait(self->sym, (*runtime::arena::arena_node(self->arena, n)).text);
+    int bm2 = -1, ai = 0, j;
+    if (bt2 >= 0)
+        for (j = 0; j < frontend::sym::sym_adt_of(self->sym)->traits[bt2].nm; j++)
+            if (strcmp(frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[j].name,
+                       (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
+                bm2 = j;
                 break;
             }
-        }
     c2 = (*runtime::arena::arena_node(self->arena, n)).b;
     while (c2 >= 0) {
-        int cv2 = -1;
         fputs(", ", self->out);
-        /* SH-65: a pair-form method (`f(env, x), env`) takes the
-           closure as two C arguments, exactly like a free call. */
-        if ((*runtime::arena::arena_node(self->arena, c2)).kind == N_CLOSURE) {
-            if (emit_closure_arg(self, c2) != 0) return -1;
-        } else {
-            if ((*runtime::arena::arena_node(self->arena, c2)).kind == N_VAR)
-                cv2 = closure_var_lookup(self, (*runtime::arena::arena_node(self->arena, c2)).text2);
-            if (cv2 >= 0) {
-                fprintf(self->out, "_ct_cl_tramp_%d, &_ct_cl_env_v_%d", cv2, cv2);
-            } else if (mm2 >= 0 && ai2 < frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].nparams
-                       && (frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].ann_at(ai2) == 2
-                           || frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
-                if (self->emit_ref_arg(c2) != 0) return -1;
-            } else if (mm2 >= 0 && ai2 < frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].nparams) {
-                if (self->emit_value_for(
-                        frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
-                    return -1;
-            } else if (self->emit_expr(c2) != 0) {
+        if (bm2 >= 0 && ai < frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams
+            && (frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].ann_at(ai) == 2
+                || frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].ann_at(ai) == 3)) {
+            if (self->emit_ref_arg(c2) != 0) return -1;
+        } else if (bm2 >= 0 && ai < frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].nparams) {
+            if (self->emit_value_for(
+                    frontend::sym::sym_adt_of(self->sym)->traits[bt2].m[bm2].type_at(ai), c2) != 0)
                 return -1;
-            }
+        } else if (self->emit_expr(c2) != 0) {
+            return -1;
         }
-        ai2++;
+        ai++;
         c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
     }
-    fputs(")", self->out);
+}
+fputs(")", self->out);
+return 0;
+}
+
+static int em_mc_aux9(struct Emitter *self, int n)
+{
+    int c2;
+const char *base;
+int si;
+/* Phase 31 O3: a chained subscript's inner `get` was named by
+   `emit_hoists`, so every later emission prints the temporary
+   instead of the call. */
+if ((*runtime::arena::arena_node(self->arena, n)).text3[0] && n != self->raw_call) {
+    fputs((*runtime::arena::arena_node(self->arena, n)).text3, self->out);
     return 0;
 }
+base = (*runtime::arena::arena_node(self->arena, n)).text;
+if (strncmp(base, "struct ", 7) == 0) base += 7;
+si = frontend::sym::sym_adt_find_struct(self->sym, base);
+if (si < 0) {
+    /* LANG-29 S3 / B2: an enum ADT is not in the struct table, but its
+       inherent methods are named by the ADT's C tag (`<tag>_<method>`). */
+    int adi = frontend::sym::ct_adt_from_type((*runtime::arena::arena_node(self->arena, n)).text);
+    struct Adt *adts;
+    int nadts;
+    if (adi < 0) {
+        return self->fail_from(n, runtime::text::ct_internf(
+                 "no method '%s' for type '%s'",
+                 (*runtime::arena::arena_node(self->arena, n)).text2, (*runtime::arena::arena_node(self->arena, n)).text));
+    }
+    adts = frontend::sym::ct_adts(&nadts);
+    if (!adts || adi >= nadts)
+        return self->fail_from(n, "the ADT row is missing");
+    fprintf(self->out, "%s(", ct_export_join(adts[adi].full,
+            (*runtime::arena::arena_node(self->arena, n)).text2,
+            (*runtime::arena::arena_node(self->arena, n)).suffix ? (*runtime::arena::arena_node(self->arena, n)).suffix : ""));
+} else {
+    fprintf(self->out, "%s(", ct_export_join(
+            frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+            (*runtime::arena::arena_node(self->arena, n)).text2,
+            (*runtime::arena::arena_node(self->arena, n)).suffix ? (*runtime::arena::arena_node(self->arena, n)).suffix : ""));
+}
+if ((*runtime::arena::arena_node(self->arena, n)).aux == 9
+    && !(frontend::sym::sym_ctx_of(self->sym)->self_mode
+         && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind == N_VAR
+         && strcmp((*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text2, "self") == 0))
+    fputs("&", self->out);
+if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+{
+    int *pann = 0, pai = 0, has, nargs = 0;
+    /* S1a-0 C1: a method may carry more than 16 parameters now, so
+       the annotation buffer is sized by the actual argument count. */
+    for (c2 = (*runtime::arena::arena_node(self->arena, n)).b; c2 >= 0; c2 = (*runtime::arena::arena_node(self->arena, c2)).next)
+        nargs++;
+    if (nargs > 0) {
+        pann = (int *)calloc((size_t)nargs, sizeof(*pann));
+        if (!pann) return self->fail("out of memory");
+    }
+    has = frontend::sym::sym_adt_find_meth_ann(self->sym, (*runtime::arena::arena_node(self->arena, n)).text,
+                                   (*runtime::arena::arena_node(self->arena, n)).text2,
+                                   pann, nargs);
+    c2 = (*runtime::arena::arena_node(self->arena, n)).b;
+    while (c2 >= 0) {
+        fputs(", ", self->out);
+        if (has == 0 && (pann[pai] == 2 || pann[pai] == 3)) {
+            if (self->emit_ref_arg(c2) != 0) return -1;
+        } else if (self->emit_expr(c2) != 0) {
+            return -1;
+        }
+        pai++;
+        c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
+    }
+    free(pann);
+}
+fputs(")", self->out);
+return 0;
+}
+
+static int em_mc_aux11(struct Emitter *self, int n)
+{
+    int c2;
+const char *base;
+int si;
+base = (*runtime::arena::arena_node(self->arena, n)).text;
+if (strncmp(base, "struct ", 7) == 0) base += 7;
+si = frontend::sym::sym_adt_find_struct(self->sym, base);
+if (si < 0) {
+    int adi = frontend::sym::ct_adt_from_type((*runtime::arena::arena_node(self->arena, n)).text);
+    struct Adt *adts;
+    int nadts;
+    if (adi < 0) {
+        return self->fail_from(n, runtime::text::ct_internf(
+                 "no static method '%s' for type '%s'",
+                 (*runtime::arena::arena_node(self->arena, n)).text2, (*runtime::arena::arena_node(self->arena, n)).text));
+    }
+    adts = frontend::sym::ct_adts(&nadts);
+    if (!adts || adi >= nadts)
+        return self->fail_from(n, "the ADT row is missing");
+    fprintf(self->out, "%s(", ct_export_join(adts[adi].full,
+            (*runtime::arena::arena_node(self->arena, n)).text2, ""));
+} else {
+    fprintf(self->out, "%s(", ct_export_join(
+            frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+            (*runtime::arena::arena_node(self->arena, n)).text2, ""));
+}
+{
+    int *pann = 0, pai = 0, has, nargs = 0;
+    for (c2 = (*runtime::arena::arena_node(self->arena, n)).b; c2 >= 0; c2 = (*runtime::arena::arena_node(self->arena, c2)).next)
+        nargs++;
+    if (nargs > 0) {
+        pann = (int *)calloc((size_t)nargs, sizeof(*pann));
+        if (!pann) return self->fail("out of memory");
+    }
+    has = frontend::sym::sym_adt_find_meth_ann(self->sym, (*runtime::arena::arena_node(self->arena, n)).text,
+                                   (*runtime::arena::arena_node(self->arena, n)).text2,
+                                   pann, nargs);
+    c2 = (*runtime::arena::arena_node(self->arena, n)).b;
+    while (c2 >= 0) {
+        if (c2 != (*runtime::arena::arena_node(self->arena, n)).b) fputs(", ", self->out);
+        if (has == 0 && (pann[pai] == 2 || pann[pai] == 3)) {
+            if (self->emit_ref_arg(c2) != 0) return -1;
+        } else if (self->emit_expr(c2) != 0) {
+            return -1;
+        }
+        pai++;
+        c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
+    }
+    free(pann);
+}
+fputs(")", self->out);
+return 0;
+}
+
+static int em_mc_tail(struct Emitter *self, int n)
+{
+    const char *tname;
+    const char *low;
+    const char *slot;
+    int i, c2, rk, tm2, mm2, ai2;
+/* Phase 31 O3: a materialised method receiver (trait dispatch)
+   prints its temporary instead of the call. */
+if ((*runtime::arena::arena_node(self->arena, n)).text3[0] && n != self->raw_call) {
+    fputs((*runtime::arena::arena_node(self->arena, n)).text3, self->out);
+    return 0;
+}
+if ((*runtime::arena::arena_node(self->arena, n)).a < 0) return self->fail_from(n, "method call without a receiver");
+rk = (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).kind;
+/* SH-110: a method-call result the hoist pass named (`text3`) is already a
+   temporary, so it is a stable receiver like a variable. An unmaterialised
+   N_MCALL (array / function-pointer result, static-map recipe, or a
+   position the hoist pass cannot move) keeps the old refusal. */
+if (rk == N_MCALL && (*runtime::arena::arena_node(self->arena, (*runtime::arena::arena_node(self->arena, n)).a)).text3[0])
+    rk = N_VAR;
+if (rk != N_VAR && rk != N_INDEX && rk != N_CALL
+    && rk != N_MEMBER && rk != N_ARROW && rk != N_INTO_SELF
+    && rk != N_INTO)
+    return self->fail_from(n, "method receiver must be a variable, an element, a call or a field chain");
+/* battle p38-1 B′: a runtime guard needs a stable receiver; a
+   side-effectful receiver would guard one value and call another. */
+if (self->runtime_checks && *self->runtime_checks
+    && self->expr_unstable((*runtime::arena::arena_node(self->arena, n)).a))
+    return self->fail_from(n,
+        "runtime checks need a stable receiver; bind it to a local first");
+if (!(*runtime::arena::arena_node(self->arena, n)).text[0])
+    return self->fail_from(n, "cannot resolve the method trait (unknown receiver type)");
+tname = (*runtime::arena::arena_node(self->arena, n)).text;
+{
+    size_t tl = strlen(tname);
+    char *tmp = tool::sh::ct_scratch_alloc((int)tl + 1);
+    for (i = 0; i < (int)tl; i++) {
+        char c = tname[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        tmp[i] = c;
+    }
+    tmp[i] = 0;
+    low = tmp;
+}
+/* D-034 (I2): the vtable slot spelling. A unique name is the bare method
+   identifier (byte-identical to every pre-D-034 product); a trait that
+   declares the name twice -- two indexed `get`s with different key types --
+   spells each slot with its key suffix. The subscript parser recorded the
+   chosen suffix on the node; an explicit `o.get(k)` keeps the first
+   same-named slot, which is the D-028 resolution rule. */
+{
+    int ti_e = -1, mi_e = -1, i_e;
+    slot = (*runtime::arena::arena_node(self->arena, n)).text2;
+    if ((*runtime::arena::arena_node(self->arena, n)).suffix && (*runtime::arena::arena_node(self->arena, n)).suffix[0]) {
+        slot = runtime::text::ct_internf("%s%s", slot,
+                                         (*runtime::arena::arena_node(self->arena, n)).suffix);
+        if (!slot) return self->fail("out of memory");
+    } else if ((*runtime::arena::arena_node(self->arena, n)).aux == 3 || (*runtime::arena::arena_node(self->arena, n)).aux == 4) {
+        ti_e = frontend::sym::sym_adt_find_trait(self->sym, tname);
+        for (i_e = 0; ti_e >= 0 && i_e < frontend::sym::sym_adt_of(self->sym)->traits[ti_e].nm; i_e++)
+            if (frontend::sym::sym_adt_of(self->sym)->traits[ti_e].m[i_e].name
+                && strcmp(frontend::sym::sym_adt_of(self->sym)->traits[ti_e].m[i_e].name,
+                          (*runtime::arena::arena_node(self->arena, n)).text2) == 0) {
+                mi_e = i_e;
+                break;
+            }
+        if (mi_e >= 0) {
+            slot = frontend::parse::ct_trait_slot_text(ti_e, mi_e);
+            if (!slot) return self->fail("out of memory");
+        }
+    }
+    if (!slot) return self->fail("out of memory");
+}
+if ((*runtime::arena::arena_node(self->arena, n)).aux == 4) {
+    if (self->runtime_checks && *self->runtime_checks) {
+        fputs("((struct ", self->out);
+        fputs(tname, self->out);
+        fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, ")->vt, __FILE__, %d, \"", (*runtime::arena::arena_node(self->arena, n)).line);
+        fputs(slot, self->out);
+        fputs("\"))->", self->out);
+        fputs(slot, self->out);
+        fputs("((", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fputs(")->self", self->out);
+    } else {
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, "->vt->%s(", slot);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fputs("->self", self->out);
+    }
+} else if ((*runtime::arena::arena_node(self->arena, n)).aux == 3) {
+    if (self->runtime_checks && *self->runtime_checks) {
+        fputs("((struct ", self->out);
+        fputs(tname, self->out);
+        fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, ").vt, __FILE__, %d, \"", (*runtime::arena::arena_node(self->arena, n)).line);
+        fputs(slot, self->out);
+        fputs("\"))->", self->out);
+        fputs(slot, self->out);
+        fputs("((", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fputs(").self", self->out);
+    } else {
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, ".vt->%s(", slot);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fputs(".self", self->out);
+    }
+} else if ((*runtime::arena::arena_node(self->arena, n)).aux == 2) {
+    if (self->runtime_checks && *self->runtime_checks) {
+        fputs("((struct ", self->out);
+        fputs(tname, self->out);
+        fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, ")->__%s_vptr, __FILE__, %d, \"", low, (*runtime::arena::arena_node(self->arena, n)).line);
+        fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
+        fputs("\"))->", self->out);
+        fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
+        fputs("((", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fputs(")", self->out);
+    } else {
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, "->__%s_vptr->%s(", low, (*runtime::arena::arena_node(self->arena, n)).text2);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+    }
+} else {
+    if (self->runtime_checks && *self->runtime_checks) {
+        fputs("((struct ", self->out);
+        fputs(tname, self->out);
+        fputs("_vtbl *)_ct_vt_guard((void *)(", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, ").__%s_vptr, __FILE__, %d, \"", low, (*runtime::arena::arena_node(self->arena, n)).line);
+        fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
+        fputs("\"))->", self->out);
+        fputs((*runtime::arena::arena_node(self->arena, n)).text2, self->out);
+        fputs("(&(", self->out);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fputs(")", self->out);
+    } else {
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+        fprintf(self->out, ".__%s_vptr->%s(&", low, (*runtime::arena::arena_node(self->arena, n)).text2);
+        if (self->emit_expr((*runtime::arena::arena_node(self->arena, n)).a) != 0) return -1;
+    }
+}
+/* Phase 78 S2b: resolve the trait method's ref/out annotations
+   once; the call site takes the address of each such actual. */
+tm2 = frontend::sym::sym_adt_find_trait(self->sym, tname);
+mm2 = -1;
+ai2 = 0;
+if (tm2 >= 0)
+    for (i = 0; i < frontend::sym::sym_adt_of(self->sym)->traits[tm2].nm; i++) {
+        const char *sl = frontend::parse::ct_trait_slot_text(tm2, i);
+        if (sl && strcmp(sl, slot) == 0) {
+            mm2 = i;
+            break;
+        }
+    }
+c2 = (*runtime::arena::arena_node(self->arena, n)).b;
+while (c2 >= 0) {
+    int cv2 = -1;
+    fputs(", ", self->out);
+    /* SH-65: a pair-form method (`f(env, x), env`) takes the
+       closure as two C arguments, exactly like a free call. */
+    if ((*runtime::arena::arena_node(self->arena, c2)).kind == N_CLOSURE) {
+        if (emit_closure_arg(self, c2) != 0) return -1;
+    } else {
+        if ((*runtime::arena::arena_node(self->arena, c2)).kind == N_VAR)
+            cv2 = closure_var_lookup(self, (*runtime::arena::arena_node(self->arena, c2)).text2);
+        if (cv2 >= 0) {
+            fprintf(self->out, "_ct_cl_tramp_%d, &_ct_cl_env_v_%d", cv2, cv2);
+        } else if (mm2 >= 0 && ai2 < frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].nparams
+                   && (frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].ann_at(ai2) == 2
+                       || frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].ann_at(ai2) == 3)) {
+            if (self->emit_ref_arg(c2) != 0) return -1;
+        } else if (mm2 >= 0 && ai2 < frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].nparams) {
+            if (self->emit_value_for(
+                    frontend::sym::sym_adt_of(self->sym)->traits[tm2].m[mm2].type_at(ai2), c2) != 0)
+                return -1;
+        } else if (self->emit_expr(c2) != 0) {
+            return -1;
+        }
+    }
+    ai2++;
+    c2 = (*runtime::arena::arena_node(self->arena, c2)).next;
+}
+fputs(")", self->out);
+return 0;
+}
+
 
 /* PH-88: one node kind; the dispatcher read `kind` once. */
 pub int em_expr_member(struct Emitter *self, int n, int nk)
