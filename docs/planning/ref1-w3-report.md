@@ -1,7 +1,8 @@
 # REF-1 W3（P2）收口报告：语义边界与巨型类型拆分
 
-> 中文 · 性质：**DEV 起草的 W3 收口证据，未签**。红证由 VERIFY 认定、范围由
-> EDITOR 签、独立复核由 REVIEW 做；本文件不代替任何签字。
+> 中文 · 性质：**DEV 起草的 W3 收口证据；REVIEW 2026-12-05 已独立复核
+> （E5-4 通过，P2 交付不签，见 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md)）；VERIFY/EDITOR/REQ 未签**。
+> 红证由 VERIFY 认定、范围由 EDITOR 签、独立复核由 REVIEW 做；本文件不代替任何签字。
 > REF-1 归 `v1-PH-3` 第三阶段维护工作流；版本保持 **`1.3.1`**；本波
 > **不 bump、不 tag、不 push**。
 > 基线：W3 第三轮（R3-2）`a56dd6ba2`；R3-4 第二片开工前 HEAD `065cb4aaa`。
@@ -10,11 +11,11 @@
 > 边界：[D-038](../decisions/D-038.md)（生成 C 逐字节只作 P0/P1 安全网，
 > 诊断逐字是硬判据）。
 
-## 0 结论（未签）
+## 0 结论（REVIEW 已复核；VERIFY/EDITOR/REQ 未签）
 
 W3（P2）的五个实现任务 R3-1…R3-5 在代码层面全部完成；R3-6 只交证据草稿，
-**没有** VERIFY/EDITOR/REVIEW 签字，因此本报告只写「W3 收口证据」，
-不写「P2 交付」「重构完成」：
+**没有** VERIFY/EDITOR/REQ 签字；REVIEW 2026-12-05 已独立复核（E5-4 通过，
+P2 交付不签，见 §11），因此本报告只写「W3 收口证据」，不写「P2 交付」「重构完成」：
 
 - **R3-1 完成**：`Expr` 70 字段 / 103 方法 → **16 字段 / 18 方法**；
   9 个 `ct_Expr*` 表达式族宿主，单宿主字段最多 15、方法最多 22。
@@ -30,7 +31,7 @@ W3（P2）的五个实现任务 R3-1…R3-5 在代码层面全部完成；R3-6 �
   迁入 `semantics/`，`struct Emitter` 依赖改为注入的 `ct_OwnHost`，
   `semantics` 对 `backend::emit|lir` 的 import 仍为 **0**。
 - **R3-5 保持**：J-7 三件套 3/3（**342** 诊断逐字、`--types` 58、emit goldens 4/4）。
-- **R3-6**：本报告是证据草稿，签收栏留空。
+- **R3-6**：REVIEW 已复核（E5-4 通过；P2 交付不签，见 §11）；VERIFY/EDITOR/REQ 与用户补签未齐。
 
 ## 1 任务状态（路线 §3 W3）
 
@@ -41,7 +42,7 @@ W3（P2）的五个实现任务 R3-1…R3-5 在代码层面全部完成；R3-6 �
 | R3-3 | `Stmt` 按语句类拆，≤20 字段、≤25 方法 | **完成**（6 宿主） | `R3-3`、`R3-3m` |
 | R3-4 | `semantics` 切片 + `Memory`/`chk_*`/`OwnershipPlanner` 入口化 | **完成**（两片） | §3、§4.2；`R3-4` |
 | R3-5 | J-7 三件套：342 诊断逐字、`--types`、生成 C | **保持基线**（3/3 绿） | §5；`sh test/ref1/j7_baseline.sh` |
-| R3-6 | P2 证据与签收 | **证据草稿；未签** | 本文件 |
+| R3-6 | P2 证据与签收 | **REVIEW 已复核；VERIFY/EDITOR/REQ 未签** | 本文件 §11；[REV 报告](../reviews/2026-12-05-ref1-w3-rev.md) |
 
 ## 2 提交链（W3）
 
@@ -53,11 +54,15 @@ R3-4 第二片（本轮，基线 `065cb4aaa`）：
 
 | 片 | 红提交 | 绿提交 |
 | --- | --- | --- |
-| Memory 其余字段 | `d31fe02c4` | `d80714f0c` |
-| `chk_*` 判断面 | `848c7f3b4` | `15aca00d8` |
-| `OwnershipPlanner` 迁移 | `320aaa01d` | `9dd9d1061` |
+| Memory 其余字段 | `40b640063` | `eda34ef3b` |
+| `chk_*` 判断面 | `9f6a50e8e` | `80f46946c` |
+| `OwnershipPlanner` 迁移 | `691f4edb9` | `88683e814` |
 | 文档死链 / p88 重钉 | —（docs/p88 红） | `7365e3d8f` |
 | 门禁夹具重钉 | —（gate 8 红） | `198eeb194`（lower_layout/dogfood）、`8062e28c8`（p88helpers）、`b83dc680c`（b4_layout） |
+
+> **REVIEW 更正（2026-12-05）**：本表原引 `d31fe02c4`/`d80714f0c`、
+> `848c7f3b4`/`15aca00d8`、`320aaa01d`/`9dd9d1061` 属并行分支、不是 HEAD 祖先；
+> 本分支实际红/绿对如上。红证按实际对复跑仍 fail，见 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md) §5.2。
 
 > 本分支 R3-2 的实际红/绿对（上一版报告引用的 `74493940e` 等属并行分支，
 > 已按本分支重列）：Parser 字段 `b80afb50c`/`f0c40ffd7`、Parser 方法
@@ -76,15 +81,15 @@ R3-4 第二片（本轮，基线 `065cb4aaa`）：
 
 | 片 | baseline | 命令 | 原始输出（节选） | 退出码 |
 | --- | --- | --- | --- | --- |
-| Memory 其余字段 | `065cb4aaa` | `python3 test/ref1/check_semantics_slice.py` | `25` 条断言失败，末行 `111 direct mem-><field> reads remain`；24 个 `mem_*` 入口未声明 | 1 |
-| `chk_*` 判断面 | `d80714f0c` | 同上 | `17` 条失败：`71 direct ->chk_* calls remain`、`33 direct ->chk_line/col/arg field reads remain`、`0 semantics::chk_* entry calls` | 1 |
-| `OwnershipPlanner` | `15aca00d8` | 同上 | `8` 条失败：`backend/emit/OwnershipPlanner.h.ct still exists`、`0 semantics::sb_* calls from the emitter`、`ct_OwnHost`/`sb_assign`/`own_decide` 未声明 | 1 |
+| Memory 其余字段 | `f70f87667` | `python3 test/ref1/check_semantics_slice.py` | `25` 条断言失败，末行 `111 direct mem-><field> reads remain`；24 个 `mem_*` 入口未声明 | 1 |
+| `chk_*` 判断面 | `eda34ef3b` | 同上 | `17` 条失败：`71 direct ->chk_* calls remain`、`33 direct ->chk_line/col/arg field reads remain`、`0 semantics::chk_* entry calls` | 1 |
+| `OwnershipPlanner` | `80f46946c` | 同上 | `8` 条失败：`backend/emit/OwnershipPlanner.h.ct still exists`、`0 semantics::sb_* calls from the emitter`、`ct_OwnHost`/`sb_assign`/`own_decide` 未声明 | 1 |
 
 复跑命令（示例，红 C）：
 
 ```console
-$ mkdir -p /tmp/redC && git archive 15aca00d8 | tar -x -C /tmp/redC
-$ git show 320aaa01d:test/ref1/check_semantics_slice.py \
+$ mkdir -p /tmp/redC && git archive 80f46946c | tar -x -C /tmp/redC
+$ git show 691f4edb9:test/ref1/check_semantics_slice.py \
     > /tmp/redC/test/ref1/check_semantics_slice.py
 $ (cd /tmp/redC && python3 test/ref1/check_semantics_slice.py); echo $?
 check_semantics_slice: FAIL: backend/emit/OwnershipPlanner.h.ct still exists
@@ -92,10 +97,11 @@ check_semantics_slice: FAIL: only 0 semantics::sb_* calls from the emitter (expe
 1
 ```
 
-> **已知证据缺口（未签项）**：本分支 rebase 后，R3-2 的十个 `test(...) 红`
-> 提交正文里的 `baseline:` 字段指向并行分支的旧 sha（`git merge-base
-> --is-ancestor` 不成立）；实际 parent 见 §2。R3-4 第二片三对红/绿按
-> `git log --format='%h %p'` 逐对成立（红是绿的父提交）。
+> **已知证据缺口（未签项）**：本分支 rebase 后，31 个 `test(...) 红` 提交中
+> 28 个正文 `baseline:` 指向并行分支的旧 sha（`git merge-base --is-ancestor`
+> 不成立）；`b80afb50c`（`a56dd6ba2`）与 `40b640063`（`065cb4aaa`）是祖先但
+> 不是父提交；仅 `6e4404ac1` 的 baseline 是父提交。红/绿父子与红证复跑仍
+> 31/31 成立（实际对见 §2 与 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md) §5.2）。
 
 ## 4 实现细节
 
@@ -233,8 +239,8 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 
 ### 9.2 未完成 / 不签项
 
-1. **R3-6 签收**：VERIFY 复跑红证/J-7、EDITOR 签范围、REVIEW 独立复核，
-   三项均未做；本报告不写「P2 交付」。
+1. **R3-6 签收**：REVIEW 已独立复核（2026-12-05，E5-4 通过、P2 交付不签，见 §11）；
+   VERIFY 复跑红证/J-7、EDITOR 签范围仍待签；本报告不写「P2 交付」。
 2. **342 vs 345**：REQ/REV 裁定（D-038 不静默重钉）。
 3. **R3-2 红证 baseline 字段**：本分支 rebase 后的已知缺口，见 §3；
    建议 VERIFY 用实际 parent 复算或在签收记录里注明。
@@ -247,12 +253,28 @@ selftest 拼写重钉；`dogfood_baseline.json` 按 §S11 做「纯域转移」�
 | 项 | sha |
 | --- | --- |
 | W3 第三轮基线（R3-2 开工） | `a56dd6ba2` |
-| R3-4 第二片基线 | `065cb4aaa` |
+| R3-4 第二片基线 | `065cb4aaa`（docs 后实际父提交 `f70f87667`） |
 | R3-4 第一片（前两轮）红 / 绿 | `31f9319b6` / `34d51f667` |
-| Memory 字段 红 / 绿 | `d31fe02c4` / `d80714f0c` |
-| `chk_*` 红 / 绿 | `848c7f3b4` / `15aca00d8` |
-| OwnershipPlanner 红 / 绿 | `320aaa01d` / `9dd9d1061` |
+| Memory 字段 红 / 绿 | `40b640063` / `eda34ef3b` |
+| `chk_*` 红 / 绿 | `9f6a50e8e` / `80f46946c` |
+| OwnershipPlanner 红 / 绿 | `691f4edb9` / `88683e814` |
 | 文档 / p88 重钉 | `7365e3d8f` |
 | 门禁夹具重钉（lower_layout / dogfood） | `198eeb194` |
 | 门禁夹具重钉（p88helpers） | `8062e28c8` |
 | 门禁夹具重钉（b4_layout） | `b83dc680c` |
+
+## 11 REVIEW 复核（2026-12-05）
+
+> 席位：REV（J-7 诊断逐字/golden）兼 REVIEW（W3 独立复核）；单会话 `self-review`，
+> 用户补签待。复核树 HEAD `3e0ae885c`；只写报告/治理，不改源码/版本/seed/tag。
+> 完整命令与证据见 [REV 报告](../reviews/2026-12-05-ref1-w3-rev.md)。
+
+- **E5-4 通过**：`Expr` 16/18、`Stmt` 15/25、`Parser` 20/23；W3 >400 = 0；
+  `semantics` 对 `backend::emit|lir` import = 0；J-7 3/3（342 诊断逐字、`--types` 58、
+  goldens 4/4）；REF-1 81/0；check-all 10 道、seed 104+106、sanitizer 711。
+- **P2 交付不签**：D4.4 范围（`81aa71037..HEAD` 命中 8 个 `backend/emit` 文件）、
+  `ct_OwnHost` 26 字段 vs `module_check` 20 上限（row 口径未在 module.toml 落地）、
+  T-7 baseline 30/31 非父提交（28 非祖先 + 2 祖先非父）；VERIFY/EDITOR/REQ 未签。详见 REV §7。
+- **342 裁定**：manifest 自 `v1.3.1` 起 342 行未变，342 为准；345/343 是陈旧文字。
+- **报告更正**：§2/§3/§10 的 R3-4 第二片 sha 已按本分支实际红/绿对改写；
+  §3 的「已知证据缺口」从 R3-2 十处扩大到 31 个红提交中的 30 处（28 非祖先 + 2 祖先非父）。
