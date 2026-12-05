@@ -1582,6 +1582,23 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
     return e;
 }
 
+/* R3-2: the PH-76 marker on an expression statement. `a.m()$x.n()` becomes
+   `{ x = a.m(); x.n(); }`; a block keeps a single statement where the grammar
+   expects one. The caller has already consumed the marker state. */
+static int pes_matseq(struct Stmt *self, long ms, int e)
+{
+    int mw;
+
+    if ((ms & 0x1FFFFFL) == 0) return e;
+    mw = self->sup->new_node(N_MATSEQ);
+    if (mw < 0) return -1;
+    (*runtime::arena::arena_node(self->arena, mw)).a = (int)((ms & 0x1FFFFFL) - 1);
+    (*runtime::arena::arena_node(self->arena, mw)).b = e;
+    (*runtime::arena::arena_node(self->arena, mw)).line = (*runtime::arena::arena_node(self->arena, e)).line;
+    (*runtime::arena::arena_node(self->arena, mw)).num = (*runtime::arena::arena_node(self->arena, e)).num;
+    return mw;
+}
+
 impl StmtOps for Stmt {
 
     /* Does the current token start a declaration? A short name has to be
@@ -3385,17 +3402,8 @@ impl StmtOps for Stmt {
             long ms = self->ex->slices.closure->mat_state;
             self->ex->slices.closure->mat_state = 0;
             if (e < 0) return -1;
-            if ((ms & 0x1FFFFFL) != 0) {
-                /* PH-76: `a.m()$x.n()` becomes `{ x = a.m(); x.n(); }`. A block
-                   keeps a single statement where the grammar expects one. */
-                int mw = self->sup->new_node(N_MATSEQ);
-                if (mw < 0) return -1;
-                (*runtime::arena::arena_node(self->arena, mw)).a = (int)((ms & 0x1FFFFFL) - 1);
-                (*runtime::arena::arena_node(self->arena, mw)).b = e;
-                (*runtime::arena::arena_node(self->arena, mw)).line = (*runtime::arena::arena_node(self->arena, e)).line;
-                (*runtime::arena::arena_node(self->arena, mw)).num = (*runtime::arena::arena_node(self->arena, e)).num;
-                e = mw;
-            }
+            e = pes_matseq(self, ms, e);
+            if (e < 0) return -1;
         }
         /* LANG-32 S2 (D-035 D2.7): a template literal is a complete expression
            statement. The expression layer leaves a marked `N_BLOCK` carrier
