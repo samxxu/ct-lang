@@ -698,6 +698,113 @@ static int raw_text_node(struct Parser *self)
     return n;
 }
 
+/* A `.m.ct` unit is a mapping-only unit: its whitelist is `pub trait`, `map`
+   and `_Static_assert`; everything else is refused here so the message names
+   what the unit is not allowed to carry. */
+static int top_decl_map_guard(struct ct_ParseDecl *self)
+{
+            int dline, dcol, dn, dk;
+            dline = lex::lex_tokline(self->p->lex);
+            dcol = lex::lex_tokstart(self->p->lex) - lex::lex_lstart(self->p->lex) + 1;
+            if (lex::lex_tok(self->p->lex) == T_ID && lex::lex_tok_is(self->p->lex, "impl"))
+                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                    "a .m.ct unit cannot contain an impl", semantics::mem_path(self->p->mem));
+            if (lex::lex_tok(self->p->lex) == T_ID
+                && (lex::lex_tok_is(self->p->lex, "typedef")
+                    || lex::lex_tok_is(self->p->lex, "struct")
+                    || lex::lex_tok_is(self->p->lex, "union")
+                    || lex::lex_tok_is(self->p->lex, "enum")))
+                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                    "a .m.ct unit cannot declare a type", semantics::mem_path(self->p->mem));
+            if (lex::lex_tok(self->p->lex) == T_ID
+                && (lex::lex_tok_is(self->p->lex, "static")
+                    || lex::lex_tok_is(self->p->lex, "inline")))
+                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                    "a .m.ct unit cannot declare a function", semantics::mem_path(self->p->mem));
+            if (lex::lex_tok(self->p->lex) == T_ID
+                && (lex::lex_tok_is(self->p->lex, "extern")
+                    || lex::lex_tok_is(self->p->lex, "own")
+                    || lex::lex_tok_is(self->p->lex, "__attribute__")
+                    || lex::lex_tok_is(self->p->lex, "_Alignas")))
+                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                    "a .m.ct unit cannot declare a global variable", semantics::mem_path(self->p->mem));
+            dn = self->p->parse_func(0, 0, 0);
+            /* NO_NODE is a prototype: its row lives in the function table. It
+               is negative, so it must be handled before the generic error test. */
+            if (dn < 0 && dn != NO_NODE) return -1;
+            dk = (dn == NO_NODE) ? -1 : (*ast::arena_node(self->p->arena, dn)).kind;
+            if (dn == NO_NODE)
+                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                    "a .m.ct unit cannot declare a function", semantics::mem_path(self->p->mem));
+            if (dk == N_FUNC)
+                return diag::ct_sem_error(source::pos_new(dline, dcol),
+                    "a .m.ct unit cannot define a function", semantics::mem_path(self->p->mem));
+            return diag::ct_sem_error(source::pos_new(dline, dcol),
+                "a .m.ct unit cannot declare a global variable", semantics::mem_path(self->p->mem));
+        }
+
+/* PH-49 L49-3: a return-position `own` stays rejected, but the message names
+   the supported form. A `(` before the first `=` / `;` is a function declarator
+   (`own struct P *make(void) {`); a file-scope variable has `=` or `;` first.
+   The lookahead restores the lexer exactly, so the old message still covers
+   file-scope variables (`own P *global = malloc(...)`). */
+static int top_decl_own_guard(struct ct_ParseDecl *self)
+{
+
+            /* PH-49 L49-3: a return-position `own` stays rejected, but the
+               message names the supported form. A `(` before the first `=` / `;`
+               is a function declarator (`own struct P *make(void) {`); a
+               file-scope variable has `=` or `;` first. The lookahead restores
+               the lexer exactly, so the old message still covers file-scope
+               variables (`own P *global = malloc(...)`). */
+            const char *save_text_ptr; int save_text_len;
+            int save_tok, save_float, save_line, save_tokline, save_start;
+            int save_lstart, save_bol, save_pos, look;
+            long save_num;
+            save_tok = lex::lex_tok(self->p->lex);
+            save_num = lex::lex_toknum(self->p->lex);
+            save_float = lex::lex_tokfloat(self->p->lex);
+            save_line = lex::lex_line(self->p->lex);
+            save_tokline = lex::lex_tokline(self->p->lex);
+            save_start = lex::lex_tokstart(self->p->lex);
+            save_lstart = lex::lex_lstart(self->p->lex);
+            save_bol = lex::lex_bol(self->p->lex);
+            save_pos = lex::lex_pos(self->p->lex);
+            save_text_ptr = lex::lex_tokstr_ptr(self->p->lex); save_text_len = lex::lex_tokstr_len(self->p->lex);
+            ps_lex_next(self->p->sup);
+            look = 0;
+            while (lex::lex_tok(self->p->lex) != T_EOF) {
+                if (lex::lex_tok(self->p->lex) == T_PUNCT
+                    && (lex::lex_tok_is(self->p->lex, ";")
+                        || lex::lex_tok_is(self->p->lex, "{")
+                        || lex::lex_tok_is(self->p->lex, "=")))
+                    break;
+                if (lex::lex_tok(self->p->lex) == T_PUNCT
+                    && lex::lex_tok_is(self->p->lex, "(")) {
+                    look = 1;
+                    break;
+                }
+                ps_lex_next(self->p->sup);
+            }
+            lex::lex_set_tok(self->p->lex, save_tok);
+            lex::lex_set_toknum(self->p->lex, save_num);
+            lex::lex_set_tokfloat(self->p->lex, save_float);
+            lex::lex_set_line(self->p->lex, save_line);
+            lex::lex_set_tokline(self->p->lex, save_tokline);
+            lex::lex_set_tokstart(self->p->lex, save_start);
+            lex::lex_set_lstart(self->p->lex, save_lstart);
+            lex::lex_set_bol(self->p->lex, save_bol);
+            lex::lex_set_pos(self->p->lex, save_pos);
+            lex::lex_set_tokstr_ptr(self->p->lex, save_text_ptr); lex::lex_set_tokstr_len(self->p->lex, save_text_len);
+            if (look)
+                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->p->lex), 1),
+                    "'own' in a return type is not supported;"
+                    " mark the call site instead: 'own struct <T> *p = factory();'",
+                    semantics::mem_path(self->p->mem));
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->p->lex), 1),
+                "'own' is only allowed inside a function body", semantics::mem_path(self->p->mem));
+        }
+
 impl ParseDeclOps for ct_ParseDecl {
     int struct_def_ahead(void)
     {
@@ -1074,44 +1181,8 @@ impl ParseDeclOps for ct_ParseDecl {
                     || (lex::lex_tok_is(self->p->lex, "type") && self->type_alias_ahead())
                     || lex::lex_tok_is(self->p->lex, "_Static_assert")
                     || lex::lex_tok_is(self->p->lex, "static_assert")))) {
-            int dline, dcol, dn, dk;
-            dline = lex::lex_tokline(self->p->lex);
-            dcol = lex::lex_tokstart(self->p->lex) - lex::lex_lstart(self->p->lex) + 1;
-            if (lex::lex_tok(self->p->lex) == T_ID && lex::lex_tok_is(self->p->lex, "impl"))
-                return diag::ct_sem_error(source::pos_new(dline, dcol),
-                    "a .m.ct unit cannot contain an impl", semantics::mem_path(self->p->mem));
-            if (lex::lex_tok(self->p->lex) == T_ID
-                && (lex::lex_tok_is(self->p->lex, "typedef")
-                    || lex::lex_tok_is(self->p->lex, "struct")
-                    || lex::lex_tok_is(self->p->lex, "union")
-                    || lex::lex_tok_is(self->p->lex, "enum")))
-                return diag::ct_sem_error(source::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a type", semantics::mem_path(self->p->mem));
-            if (lex::lex_tok(self->p->lex) == T_ID
-                && (lex::lex_tok_is(self->p->lex, "static")
-                    || lex::lex_tok_is(self->p->lex, "inline")))
-                return diag::ct_sem_error(source::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a function", semantics::mem_path(self->p->mem));
-            if (lex::lex_tok(self->p->lex) == T_ID
-                && (lex::lex_tok_is(self->p->lex, "extern")
-                    || lex::lex_tok_is(self->p->lex, "own")
-                    || lex::lex_tok_is(self->p->lex, "__attribute__")
-                    || lex::lex_tok_is(self->p->lex, "_Alignas")))
-                return diag::ct_sem_error(source::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a global variable", semantics::mem_path(self->p->mem));
-            dn = self->p->parse_func(0, 0, 0);
-            /* NO_NODE is a prototype: its row lives in the function table. It
-               is negative, so it must be handled before the generic error test. */
-            if (dn < 0 && dn != NO_NODE) return -1;
-            dk = (dn == NO_NODE) ? -1 : (*ast::arena_node(self->p->arena, dn)).kind;
-            if (dn == NO_NODE)
-                return diag::ct_sem_error(source::pos_new(dline, dcol),
-                    "a .m.ct unit cannot declare a function", semantics::mem_path(self->p->mem));
-            if (dk == N_FUNC)
-                return diag::ct_sem_error(source::pos_new(dline, dcol),
-                    "a .m.ct unit cannot define a function", semantics::mem_path(self->p->mem));
-            return diag::ct_sem_error(source::pos_new(dline, dcol),
-                "a .m.ct unit cannot declare a global variable", semantics::mem_path(self->p->mem));
+
+            return top_decl_map_guard(self);
         }
         /* A leading `__attribute__((…))` and a leading `_Alignas(…)` are both
            declaration prefixes: the attribute is held for `parse_func`, the
@@ -1191,60 +1262,8 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             return r;
         }
-        if (lex::lex_tok(self->p->lex) == T_ID && lex::lex_tok_is(self->p->lex, "own")) {
-            /* PH-49 L49-3: a return-position `own` stays rejected, but the
-               message names the supported form. A `(` before the first `=` / `;`
-               is a function declarator (`own struct P *make(void) {`); a
-               file-scope variable has `=` or `;` first. The lookahead restores
-               the lexer exactly, so the old message still covers file-scope
-               variables (`own P *global = malloc(...)`). */
-            const char *save_text_ptr; int save_text_len;
-            int save_tok, save_float, save_line, save_tokline, save_start;
-            int save_lstart, save_bol, save_pos, look;
-            long save_num;
-            save_tok = lex::lex_tok(self->p->lex);
-            save_num = lex::lex_toknum(self->p->lex);
-            save_float = lex::lex_tokfloat(self->p->lex);
-            save_line = lex::lex_line(self->p->lex);
-            save_tokline = lex::lex_tokline(self->p->lex);
-            save_start = lex::lex_tokstart(self->p->lex);
-            save_lstart = lex::lex_lstart(self->p->lex);
-            save_bol = lex::lex_bol(self->p->lex);
-            save_pos = lex::lex_pos(self->p->lex);
-            save_text_ptr = lex::lex_tokstr_ptr(self->p->lex); save_text_len = lex::lex_tokstr_len(self->p->lex);
-            ps_lex_next(self->p->sup);
-            look = 0;
-            while (lex::lex_tok(self->p->lex) != T_EOF) {
-                if (lex::lex_tok(self->p->lex) == T_PUNCT
-                    && (lex::lex_tok_is(self->p->lex, ";")
-                        || lex::lex_tok_is(self->p->lex, "{")
-                        || lex::lex_tok_is(self->p->lex, "=")))
-                    break;
-                if (lex::lex_tok(self->p->lex) == T_PUNCT
-                    && lex::lex_tok_is(self->p->lex, "(")) {
-                    look = 1;
-                    break;
-                }
-                ps_lex_next(self->p->sup);
-            }
-            lex::lex_set_tok(self->p->lex, save_tok);
-            lex::lex_set_toknum(self->p->lex, save_num);
-            lex::lex_set_tokfloat(self->p->lex, save_float);
-            lex::lex_set_line(self->p->lex, save_line);
-            lex::lex_set_tokline(self->p->lex, save_tokline);
-            lex::lex_set_tokstart(self->p->lex, save_start);
-            lex::lex_set_lstart(self->p->lex, save_lstart);
-            lex::lex_set_bol(self->p->lex, save_bol);
-            lex::lex_set_pos(self->p->lex, save_pos);
-            lex::lex_set_tokstr_ptr(self->p->lex, save_text_ptr); lex::lex_set_tokstr_len(self->p->lex, save_text_len);
-            if (look)
-                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->p->lex), 1),
-                    "'own' in a return type is not supported;"
-                    " mark the call site instead: 'own struct <T> *p = factory();'",
-                    semantics::mem_path(self->p->mem));
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->p->lex), 1),
-                "'own' is only allowed inside a function body", semantics::mem_path(self->p->mem));
-        }
+        if (lex::lex_tok(self->p->lex) == T_ID && lex::lex_tok_is(self->p->lex, "own"))
+            return top_decl_own_guard(self);
         /* `borrow` at file scope has no exit to hand the pointer back at, and
            passing it through as a type name emits C the C compiler rejects
            (SH-34) */
