@@ -391,6 +391,8 @@ section_r33m() {
     # the trait leaves `Stmt`, lands on its `ct_Stmt*` host, each host <= 25.
     run "Stmt method fixture (families on hosts)" \
         python3 test/ref1/check_stmt_methods.py
+    run "Stmt <=25 methods" \
+        python3 tools/module_check.py --limits --methods 25 --type Stmt
 }
 
 run_section() {

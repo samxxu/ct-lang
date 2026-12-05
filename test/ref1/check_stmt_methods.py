@@ -35,7 +35,7 @@ FAMILIES = [
     ("ct_StmtLoop", ["StmtLoop"]),
     ("ct_StmtMatch", ["StmtMatch"]),
 ]
-CHECK_STMT_CAP = False
+CHECK_STMT_CAP = True
 
 
 def impl_targets(units, trait):
