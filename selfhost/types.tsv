@@ -27,6 +27,8 @@ source	Span	row
 lex	Lexer	host
 lex	TokView	row
 lex	TokenStream	session
+lex	ct_LexCursor	row
+lex	ct_LexToken	row
 lex	ct_TsSnap	row
 ast	Arena	session
 ast	ArgTemp	row

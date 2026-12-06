@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "lex"
 owns = ["Lexer.h.ct", "TokenStream.h.ct"]
-types = ["Lexer", "TokenStream", "TokView", "ct_TsSnap"]
+types = ["Lexer", "TokenStream", "TokView", "ct_LexCursor", "ct_LexToken", "ct_TsSnap"]
 exports = ["LexOps", "Lexer", "TokenStream", "TokView"]
 deps = ["source"]
