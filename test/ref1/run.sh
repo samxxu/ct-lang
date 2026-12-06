@@ -576,6 +576,13 @@ section_r62c() {
     # build-side units (deleting a line without moving the code is the fake).
     run "program core / Module edge fixture" \
         python3 test/ref1/check_program_core.py
+    echo "== R6-2c/S6: build deps == 4 =="
+    # S6 finishes the cut: source reaches the build units through
+    # program/BuildApi, ParseBoundary moves to semantics, and build deps are
+    # exactly program/semantics/emit/lir. The fixture rejects a deleted deps
+    # line by checking every build unit's imports and the moved owner.
+    run "build deps == 4 / unit imports" \
+        python3 test/ref1/check_build_deps.py
 }
 
 section_r6fn() {

@@ -177,10 +177,6 @@ def main():
             fails.append("Module does not import semantics::BuildChecks")
         if not re.search(r"import\s+semantics::DiagApi", module):
             fails.append("Module does not import semantics::DiagApi")
-        if re.search(r'^deps\s*=\s*\[', read(BUILD_TOML), re.M) and \
-                not re.search(r'"symbols"', read(BUILD_TOML)):
-            fails.append("build/module.toml already dropped deps: the "
-                         "remaining build units are S6's work, not S5's")
         # The moved bodies may not stay behind under their old names.
         for body in ("cycle_is_builtin_Box", "cycle_Box_target", "cycle_emit",
                      "module_tag_forward_ptrs"):

@@ -24,7 +24,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "ParseUnit.h.ct")
-BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "ParseBoundary.h.ct")
+BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "semantics", "ParseBoundary.h.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
 
 # S1 removes the parse half; the emit-planning half is S3/S5 debt. Current
@@ -89,7 +89,7 @@ def count(text, pattern):
 def main():
     fails = []
     for path, label in ((ENTRY, "grammar/ParseUnit.h.ct"),
-                        (BOUNDARY, "build/ParseBoundary.h.ct"),
+                        (BOUNDARY, "semantics/ParseBoundary.h.ct"),
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):
             fails.append("%s is missing" % label)
