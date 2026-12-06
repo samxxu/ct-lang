@@ -30,6 +30,7 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
+import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
 import ast::Arena;
@@ -245,7 +246,7 @@ pub int emit_trait_decls(struct Emitter *self)
             if (t < 0 || t >= symbols::sym_adt_of(self->env.sym)->ntraits) continue;
             fprintf(self->env.out, "struct %s_vtbl {\n", symbols::sym_adt_of(self->env.sym)->traits[t].name);
             for (m = 0; m < symbols::sym_adt_of(self->env.sym)->traits[t].nm; m++) {
-                const char *fslot = grammar::ct_trait_slot_text(t, m);
+                const char *fslot = semantics::ct_trait_slot_text(t, m);
                 if (!fslot) return self->fail("out of memory");
                 fprintf(self->env.out, "    %s (*%s)(void *", symbols::sym_adt_of(self->env.sym)->traits[t].m[m].ret,
                         fslot);
@@ -613,7 +614,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
                declares the name twice spells it with its key suffix; the
                closure key above stays the parser's plain spelling. */
             mslot = ti >= 0
-                    ? grammar::ct_trait_impl_slot_text(ti, self->env.arena, m)
+                    ? semantics::ct_trait_impl_slot_text(ti, self->env.arena, m)
                     : (*ast::arena_node(self->env.arena, m)).text2;
             if (!mslot) return self->fail("out of memory");
             if (emit_closures(self, owner, (*ast::arena_node(self->env.arena, m)).line) != 0) return -1;
@@ -753,7 +754,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
             u = 0;
             for (m = (*ast::arena_node(self->env.arena, n)).a; m >= 0; m = (*ast::arena_node(self->env.arena, m)).next) {
                 const char *vsl = ti >= 0
-                    ? grammar::ct_trait_impl_slot_text(ti, self->env.arena, m)
+                    ? semantics::ct_trait_impl_slot_text(ti, self->env.arena, m)
                     : (*ast::arena_node(self->env.arena, m)).text2;
                 if (!vsl) return self->fail("out of memory");
                 if (u > 0) fputs(",\n", self->env.out);
@@ -767,7 +768,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
                 for (dm = 0; dm < symbols::sym_adt_of(self->env.sym)->traits[ti].nm; dm++) {
                     if (symbols::sym_adt_of(self->env.sym)->traits[ti].m[dm].body < 0) continue;
                     if (impl_writes(self->env.arena, n, symbols::sym_adt_of(self->env.sym)->traits[ti].m[dm].name)) continue;
-                    const char *dsl = grammar::ct_trait_slot_text(ti, dm);
+                    const char *dsl = semantics::ct_trait_slot_text(ti, dm);
                     if (!dsl) return self->fail("out of memory");
                     if (u > 0) fputs(",\n", self->env.out);
                     fprintf(self->env.out, "    .%s = %s", dsl,
@@ -988,7 +989,7 @@ pub int emit_impls(struct Emitter *self, int prog)
                             tname, ct_export_join(symbols::sym_adt_struct_at(self->env.sym, si)->name,
                                                   tname, "_vtable"));
                 for (dm = 0; dm < symbols::sym_adt_of(self->env.sym)->traits[ti].nm; dm++) {
-                    const char *asl = grammar::ct_trait_slot_text(ti, dm);
+                    const char *asl = semantics::ct_trait_slot_text(ti, dm);
                     if (!asl) return self->fail("out of memory");
                     if (dm > 0) fputs(",\n", self->env.out);
                     fprintf(self->env.out, "    .%s = %s", asl,
@@ -1658,7 +1659,7 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
         return e->fail_from(at, msg);
     }
     {
-        const char *dslot = grammar::ct_trait_slot_text(ti, mi);
+        const char *dslot = semantics::ct_trait_slot_text(ti, mi);
         if (!dslot) return e->fail("out of memory");
         fprintf(e->env.out, "static %s ", sig->ret);
         fprintf(e->env.out, "%s(void *self",

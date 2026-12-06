@@ -21,8 +21,8 @@
 #include <string.h>
 
 import source::Intern;
-import grammar::ExprTypeText;
 import symbols::Symbols;
+import semantics::TraitSlot;
 import tir::TModule;
 import tir::TModuleTypes::ct_tstruct as ct_tstruct;
 import tir::TModuleTypes::ct_tadt as ct_tadt;
@@ -469,7 +469,7 @@ pub int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
                 struct MethodSig *ms = &symbols::sym_adt_of(sym)->traits[ti].m[mi];
                 /* D-034 (I2): a duplicate trait name spells its slot with a
                    key suffix; a unique name is the bare method. */
-                const char *sl = grammar::ct_trait_slot_text(ti, mi);
+                const char *sl = semantics::ct_trait_slot_text(ti, mi);
                 if (!sl || !t->text || strcmp(sl, t->text) != 0) continue;
                 if (idx >= ms->nparams) return 0;
                 return ms->ann_at(idx) == 2 || ms->ann_at(idx) == 3;

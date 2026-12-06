@@ -144,6 +144,7 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
+import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
 import ast::Arena;
@@ -3434,7 +3435,7 @@ tname = (*ast::arena_node(self->env.arena, n)).text;
                 break;
             }
         if (mi_e >= 0) {
-            slot = grammar::ct_trait_slot_text(ti_e, mi_e);
+            slot = semantics::ct_trait_slot_text(ti_e, mi_e);
             if (!slot) return self->fail("out of memory");
         }
     }
@@ -3522,7 +3523,7 @@ mm2 = -1;
 ai2 = 0;
 if (tm2 >= 0)
     for (i = 0; i < symbols::sym_adt_of(self->env.sym)->traits[tm2].nm; i++) {
-        const char *sl = grammar::ct_trait_slot_text(tm2, i);
+        const char *sl = semantics::ct_trait_slot_text(tm2, i);
         if (sl && strcmp(sl, slot) == 0) {
             mm2 = i;
             break;
@@ -6950,16 +6951,16 @@ pub const char *emit_overload_suffix(struct Emitter *self, int impl_node, int m)
     const char *out;
 
     if (impl_node < 0 || m < 0 || m >= ast::arena_nnode(self->env.arena)) return "";
-    n = grammar::ct_overload_count(impl_node, (*ast::arena_node(self->env.arena, m)).text2);
+    n = semantics::ct_overload_count(impl_node, (*ast::arena_node(self->env.arena, m)).text2);
     if (n <= 1) return "";
-    pos = grammar::ct_overload_pos(impl_node, m);
+    pos = semantics::ct_overload_pos(impl_node, m);
     if (pos <= 0) return "";
     if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
     for (p = (*ast::arena_node(self->env.arena, m)).a; p > 0; p = (*ast::arena_node(self->env.arena, p)).next) {
         const char *ty = semantics::emit_gsub_type_text(own_host(), (*ast::arena_node(self->env.arena, p)).text);
         const char *ek;
         if (!ty) ty = (*ast::arena_node(self->env.arena, p)).text;
-        ek = grammar::ct_overload_key_text(ty);
+        ek = semantics::ct_overload_key_text(ty);
         if (!ek) goto fail;
         if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
         if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;

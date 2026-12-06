@@ -35,6 +35,7 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
+import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
 import ast::Arena;
@@ -1230,7 +1231,7 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
         const char *tslot = (*ast::arena_node(self->env.arena, m)).text2;
         int ti_e = symbols::sym_adt_find_trait(self->env.sym, tname);
         if (ti_e >= 0) {
-            const char *sl = grammar::ct_trait_impl_slot_text(
+            const char *sl = semantics::ct_trait_impl_slot_text(
                                  ti_e, self->env.arena, m);
             if (!sl) return self->fail("out of memory");
             tslot = sl;
@@ -1396,7 +1397,7 @@ pub int impl_emit_one(struct Emitter *self, int ki, int ii)
                 int ti_e = symbols::sym_adt_find_trait(self->env.sym, cuse);
                 const char *vsl = (*ast::arena_node(self->env.arena, m)).text2;
                 if (ti_e >= 0) {
-                    const char *sl = grammar::ct_trait_impl_slot_text(
+                    const char *sl = semantics::ct_trait_impl_slot_text(
                                          ti_e, self->env.arena, m);
                     if (!sl) return self->fail("out of memory");
                     vsl = sl;

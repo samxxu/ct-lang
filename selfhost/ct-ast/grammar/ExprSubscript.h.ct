@@ -20,6 +20,7 @@ import program::MapTable;
 import semantics::Memory;
 import grammar::ParseSupport;
 import symbols::Symbols;
+import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::Closure as Closure;
 import symbols::Symbols::StructTmpl as StructTmpl;
@@ -761,7 +762,7 @@ impl ExprSubscript for ct_ExprSubscript {
             return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
         if (call_node >= 0 && call_node < ast::arena_nnode(self->e->wire.arena)) {
-            const char *suf = ct_trait_slot_suffix(ti, match);
+            const char *suf = semantics::ct_trait_slot_suffix(ti, match);
             if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
             (*ast::arena_node(self->e->wire.arena, call_node)).suffix = suf;
         }
@@ -818,14 +819,14 @@ oom:
         const char *out;
 
         if (node < 0 || m < 0 || m >= ast::arena_nnode(self->e->wire.arena)) return "";
-        n = ct_overload_count(node, (*ast::arena_node(self->e->wire.arena, m)).text2);
+        n = semantics::ct_overload_count(node, (*ast::arena_node(self->e->wire.arena, m)).text2);
         if (n <= 1) return "";
-        pos = ct_overload_pos(node, m);
+        pos = semantics::ct_overload_pos(node, m);
         if (pos <= 0) return "";
         if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
         for (pi = 0; pi < ci_param_count(self->e, m); pi++) {
             const char *pt = ci_param_type(self->e, bty, m, row, pi);
-            const char *ek = ct_overload_key_text(pt);
+            const char *ek = semantics::ct_overload_key_text(pt);
             if (!ek) goto fail;
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;

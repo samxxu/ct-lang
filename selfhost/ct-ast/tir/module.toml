@@ -3,4 +3,4 @@ module = "tir"
 owns = ["TBuilder.h.ct", "TGraph.h.ct", "TModule.h.ct", "TModuleTypes.h.ct", "Verifier.h.ct"]
 types = ["BuildContext", "TBuilder", "TExprKind", "TGraph", "TModule", "TModuleTypes", "TirAdt", "TirBody", "TirFiles", "TirPools", "TirStats", "TStmtKind", "ct_layers", "ct_lneed", "ct_tadt", "ct_tadtfield", "ct_tadvariant", "ct_tcleanup", "ct_tdecl", "ct_tedge", "ct_texpr", "ct_tfieldinfo", "ct_tinst", "ct_tmark", "ct_tmember", "ct_tnode", "ct_troot", "ct_tscope", "ct_tspan", "ct_tstmt", "ct_tstruct", "ct_ttype", "ct_tunit", "ct_tvar", "Verifier"]
 exports = ["BuildContext", "TBuilder", "TExprKind", "TGraph", "TModule", "TModuleTypes", "TirAdt", "TirBody", "TirFiles", "TirPools", "TirStats", "TStmtKind", "ct_layers", "ct_lneed", "ct_tadt", "ct_tadtfield", "ct_tadvariant", "ct_tcleanup", "ct_tdecl", "ct_tedge", "ct_texpr", "ct_tfieldinfo", "ct_tinst", "ct_tmark", "ct_tmember", "ct_tnode", "ct_troot", "ct_tscope", "ct_tspan", "ct_tstmt", "ct_tstruct", "ct_ttype", "ct_tunit", "ct_tvar", "Verifier"]
-deps = ["ast", "grammar", "program", "semantics", "source", "symbols"]
+deps = ["ast", "program", "semantics", "source", "symbols"]
