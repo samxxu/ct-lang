@@ -363,8 +363,6 @@ struct build_ModuleOps_vtbl {
     int (*fail_emit)(void *, const char *);
     int (*read_file)(void *, const char *);
     int (*load_unit)(void *, const char *);
-    int (*find_builtin)(void *, const char *, const char *, char * *);
-    int (*is_builtin_unit)(void *, int);
     int (*setup_builtin_live)(void *);
     int (*build_main)(void *, int, char * *);
     int (*emit_program)(void *, int);
@@ -410,6 +408,8 @@ struct build_Module {
     const struct build_ModuleOps_vtbl *__build_moduleops_vptr;
 };
 int ct_build_module_path_dir(struct build_Module *, const char *, char * *);
+int ct_build_module_find_builtin(struct build_Module *, const char *, const char *, char * *);
+int ct_build_module_is_builtin_unit(struct build_Module *, int);
 int ct_build_module_scan_forward_type_aliases(struct build_Module *, const char *, int);
 int ct_build_module_c_boundary_for(struct build_Module *, const char *);
 int ct_build_module_leaks_for(struct build_Module *, const char *);

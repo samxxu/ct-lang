@@ -173,11 +173,9 @@ pub trait ModuleOps {
     int  fail_emit(const char *msg);
     int  read_file(const char *path);
     int  load_unit(const char *path);
-    /* Phase 29 E29-5: locate the built-in container layer for `ct build`, with
-       the same five probes the compile-mode driver uses. `base` names the file
-       inside the layer (`Vec.h.ct`, `Option.h.ct`, `Result.h.ct`). */
-    int  find_builtin(const char *in, const char *base, char **out);
-    int  is_builtin_unit(int u);
+    /* D-045/--exports: the built-in lookup and the unit test are free
+       functions, not facade methods, so the Module facade stays <= 10
+       methods. */
     /* LANG-51: set the built-in layer's live row (graph answer + the forced
        closure for type-only instance uses). Shared by the normal build and
        `--lib`, which plans its products before `br_emit`. */
@@ -237,6 +235,8 @@ static int br_opt_one(struct Module *self, struct BuildRun *r, int argc, char **
 /* R6-2: the Module facade's stage helpers (W6 method cap). */
 static int module_base_name(struct Module *self, const char *path, char *out, int cap, int *is_hdr, int *is_map);
 pub int module_path_dir(struct Module *self, const char *path, char **out);
+pub int module_find_builtin(struct Module *self, const char *in, const char *base, char **out);
+pub int module_is_builtin_unit(struct Module *self, int u);
 static int module_resolve_import(struct Module *self, const char *from, const char *rel, char **out, int *is_hdr, int *is_map, int line);
 pub int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner);
 static int module_assign_layout_owners(struct Module *self);
@@ -825,134 +825,9 @@ impl ModuleOps for Module {
        and the compatibility warnings live here (compile mode calls it too). 0 when found, -1 when
        this installation has none, -2 on a hard error (a bogus CT_CORE_DIR). A
        program that never uses a container still builds without the layer. */
-    int find_builtin(const char *in, const char *base, char **out)
-    {
-        char *cand;
-        char *alt = (char *)0;
-        char *msg;
-        const char *env_core;
-        const char *env_std;
-        const char *slash;
-        struct stat st;
-        FILE *probe;
-
-        *out = (char *)0;
-        env_core = getenv("CT_CORE_DIR");
-        env_std = getenv("CT_STD_DIR");
-        /* 1/2: CT_CORE_DIR is authoritative; a missing directory is a hard
-           error, never a silent fallback to the working tree. */
-        if (env_core && env_core[0]) {
-            int ok;
-            ok = stat(env_core, &st);
-            if (ok == 0) ok = S_ISDIR(st.st_mode); else ok = 0;
-            if (!ok) {
-                msg = program::prog_fmt(
-                    "CT_CORE_DIR points to a missing directory: %s", env_core);
-                self->fail(msg);
-                return -2;
-            }
-            if (env_std && env_std[0] && strcmp(env_core, env_std) != 0
-                && !g_module_legacy_env_warned) {
-                g_module_legacy_env_warned = 1;
-                fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
-            }
-            cand = program::prog_fmt("%s/%s", env_core, base);
-            if (strcmp(cand, in) == 0) return -1;
-            probe = fopen(cand, "r");
-            if (!probe) return -1;
-            fclose(probe);
-            pkgroot_note_builtin(cand, base);
-            *out = cand;
-            return 0;
-        }
-        /* 3: the legacy key still works during the one-MINOR window. */
-        if (env_std && env_std[0]) {
-            if (!g_module_legacy_env_warned) {
-                g_module_legacy_env_warned = 1;
-                fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
-            }
-            if (stat(env_std, &st) == 0 && S_ISDIR(st.st_mode)) {
-                cand = program::prog_fmt("%s/%s", env_std, base);
-                if (strcmp(cand, in) != 0) {
-                    probe = fopen(cand, "r");
-                    if (probe) {
-                        fclose(probe);
-                        pkgroot_note_builtin(cand, base);
-                        *out = cand;
-                        return 0;
-                    }
-                }
-            }
-        }
-        /* 5: ./lib/core, the input's sibling ../lib/core, then the old
-           ./lib/std / sibling spellings (the old hit never resolves silently; DOC-87 迁移回退). */
-        if (stat("lib/core", &st) == 0 && S_ISDIR(st.st_mode)) {
-            cand = program::prog_fmt("lib/core/%s", base);
-            if (strcmp(cand, in) != 0) {
-                probe = fopen(cand, "r");
-                if (probe) {
-                    fclose(probe);
-                    pkgroot_note_builtin(cand, base);
-                    *out = cand;
-                    return 0;
-                }
-            }
-        }
-        slash = strrchr(in, '/');
-        if (slash) {
-            alt = program::prog_fmt("%.*s", (int)(slash - in), in);
-            cand = program::prog_fmt("%s/../lib/core/%s", alt, base);
-            if (strcmp(cand, in) != 0) {
-                probe = fopen(cand, "r");
-                if (probe) {
-                    fclose(probe);
-                    pkgroot_note_builtin(cand, base);
-                    *out = cand;
-                    return 0;
-                }
-            }
-        }
-        if (stat("lib/std", &st) == 0 && S_ISDIR(st.st_mode)) { /* DOC-87 迁移回退 */
-            cand = program::prog_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
-            if (strcmp(cand, in) != 0) {
-                probe = fopen(cand, "r");
-                if (probe) {
-                    fclose(probe);
-                    if (!g_module_legacy_path_warned) {
-                        g_module_legacy_path_warned = 1;
-                        fprintf(stderr, "ctc: warning: lib/std is deprecated; use lib/core (DOC-87)\n"); /* DOC-87 迁移回退 */
-                    }
-                    pkgroot_note_builtin(cand, base);
-                    *out = cand;
-                    return 0;
-                }
-            }
-        }
-        if (slash) {
-            cand = program::prog_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
-            if (strcmp(cand, in) != 0) {
-                probe = fopen(cand, "r");
-                if (probe) {
-                    fclose(probe);
-                    if (!g_module_legacy_path_warned) {
-                        g_module_legacy_path_warned = 1;
-                        fprintf(stderr, "ctc: warning: lib/std is deprecated; use lib/core (DOC-87)\n"); /* DOC-87 迁移回退 */
-                    }
-                    pkgroot_note_builtin(cand, base);
-                    *out = cand;
-                    return 0;
-                }
-            }
-        }
-        return -1;
-    }
 
     /* P34 S9a: the built-in files are pre-parsed source, not imports, so the
        dependency graph never lists them and each must be re-emitted every run. */
-    int is_builtin_unit(int u)
-    {
-        return builtin_layer_slot(&self->builtins, u) >= 0;
-    }
 
     /* Parse the import closure depth first, so a unit's declarations are in the
        shared tables before its importers are parsed. Returns the unit index. */
@@ -1371,6 +1246,133 @@ impl ModuleOps for Module {
         }
         return 0;
     }
+}
+
+pub int module_find_builtin(struct Module *self, const char *in, const char *base, char **out)
+{
+    char *cand;
+    char *alt = (char *)0;
+    char *msg;
+    const char *env_core;
+    const char *env_std;
+    const char *slash;
+    struct stat st;
+    FILE *probe;
+
+    *out = (char *)0;
+    env_core = getenv("CT_CORE_DIR");
+    env_std = getenv("CT_STD_DIR");
+    /* 1/2: CT_CORE_DIR is authoritative; a missing directory is a hard
+       error, never a silent fallback to the working tree. */
+    if (env_core && env_core[0]) {
+        int ok;
+        ok = stat(env_core, &st);
+        if (ok == 0) ok = S_ISDIR(st.st_mode); else ok = 0;
+        if (!ok) {
+            msg = program::prog_fmt(
+                "CT_CORE_DIR points to a missing directory: %s", env_core);
+            self->fail(msg);
+            return -2;
+        }
+        if (env_std && env_std[0] && strcmp(env_core, env_std) != 0
+            && !g_module_legacy_env_warned) {
+            g_module_legacy_env_warned = 1;
+            fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
+        }
+        cand = program::prog_fmt("%s/%s", env_core, base);
+        if (strcmp(cand, in) == 0) return -1;
+        probe = fopen(cand, "r");
+        if (!probe) return -1;
+        fclose(probe);
+        pkgroot_note_builtin(cand, base);
+        *out = cand;
+        return 0;
+    }
+    /* 3: the legacy key still works during the one-MINOR window. */
+    if (env_std && env_std[0]) {
+        if (!g_module_legacy_env_warned) {
+            g_module_legacy_env_warned = 1;
+            fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
+        }
+        if (stat(env_std, &st) == 0 && S_ISDIR(st.st_mode)) {
+            cand = program::prog_fmt("%s/%s", env_std, base);
+            if (strcmp(cand, in) != 0) {
+                probe = fopen(cand, "r");
+                if (probe) {
+                    fclose(probe);
+                    pkgroot_note_builtin(cand, base);
+                    *out = cand;
+                    return 0;
+                }
+            }
+        }
+    }
+    /* 5: ./lib/core, the input's sibling ../lib/core, then the old
+       ./lib/std / sibling spellings (the old hit never resolves silently; DOC-87 迁移回退). */
+    if (stat("lib/core", &st) == 0 && S_ISDIR(st.st_mode)) {
+        cand = program::prog_fmt("lib/core/%s", base);
+        if (strcmp(cand, in) != 0) {
+            probe = fopen(cand, "r");
+            if (probe) {
+                fclose(probe);
+                pkgroot_note_builtin(cand, base);
+                *out = cand;
+                return 0;
+            }
+        }
+    }
+    slash = strrchr(in, '/');
+    if (slash) {
+        alt = program::prog_fmt("%.*s", (int)(slash - in), in);
+        cand = program::prog_fmt("%s/../lib/core/%s", alt, base);
+        if (strcmp(cand, in) != 0) {
+            probe = fopen(cand, "r");
+            if (probe) {
+                fclose(probe);
+                pkgroot_note_builtin(cand, base);
+                *out = cand;
+                return 0;
+            }
+        }
+    }
+    if (stat("lib/std", &st) == 0 && S_ISDIR(st.st_mode)) { /* DOC-87 迁移回退 */
+        cand = program::prog_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
+        if (strcmp(cand, in) != 0) {
+            probe = fopen(cand, "r");
+            if (probe) {
+                fclose(probe);
+                if (!g_module_legacy_path_warned) {
+                    g_module_legacy_path_warned = 1;
+                    fprintf(stderr, "ctc: warning: lib/std is deprecated; use lib/core (DOC-87)\n"); /* DOC-87 迁移回退 */
+                }
+                pkgroot_note_builtin(cand, base);
+                *out = cand;
+                return 0;
+            }
+        }
+    }
+    if (slash) {
+        cand = program::prog_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
+        if (strcmp(cand, in) != 0) {
+            probe = fopen(cand, "r");
+            if (probe) {
+                fclose(probe);
+                if (!g_module_legacy_path_warned) {
+                    g_module_legacy_path_warned = 1;
+                    fprintf(stderr, "ctc: warning: lib/std is deprecated; use lib/core (DOC-87)\n"); /* DOC-87 迁移回退 */
+                }
+                pkgroot_note_builtin(cand, base);
+                *out = cand;
+                return 0;
+            }
+        }
+    }
+    return -1;
+}
+
+pub int module_is_builtin_unit(struct Module *self, int u)
+{
+    return builtin_layer_slot(&self->builtins, u) >= 0;
 }
 
 const char *module_io_first_name(struct Module *self, int from)
@@ -2165,7 +2167,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                 continue;
             base = builtin_layer_file(bi);
             {
-                int br = self->find_builtin(r->inputs[0], base, &bpath);
+                int br = module_find_builtin(self, r->inputs[0], base, &bpath);
                 if (br == -2) { r->rc = semantics::parse_boundary_report(); return 1; }
                 if (br != 0) continue;
             }
@@ -2602,7 +2604,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
            consumers, not only on its own source. Its key cannot see that
            set, so it is re-emitted every run: a new `Vec<char *>` in an
            unrelated unit must not meet a cached header. */
-        if (self->is_builtin_unit(r->u)) r->dirty[r->u] = 1;
+        if (module_is_builtin_unit(self, r->u)) r->dirty[r->u] = 1;
     }
     /* D-036 D3.4: the layer's mapping unit is one row for the whole build.
        Its "used" flag is the union of its consumers, so liveness, the
@@ -3217,7 +3219,7 @@ static int module_br_copy_shim(struct Module *self, int u, int keep_dead_builtin
     /* A dead built-in unit has no `.c`/`.h` in the product, so its shim is
        not part of the product either -- unless a built-in mapping's
        prologue names it. */
-    if (self->is_builtin_unit(u) && !keep_dead_builtin) {
+    if (module_is_builtin_unit(self, u) && !keep_dead_builtin) {
         int bs = mod_builtin_slot(self, u);
         int live = self->program.computed_live ? builtin_layer_live(&self->builtins, bs)
                                        : mod_builtin_live_for(self, u);
@@ -3745,7 +3747,7 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
    loader's orchestration body. */
 static void mod_lu_shadow_warn(struct Module *self, int u)
 {
-    if (self->program.unit_table.units[u].is_map && !self->is_builtin_unit(u)) {
+    if (self->program.unit_table.units[u].is_map && !module_is_builtin_unit(self, u)) {
         int mi, bi, mj, bj, moved = 0;
         for (mi = 0; mi < semantics::parse_boundary_map_count(); mi++) {
             struct MapTable *pm;
@@ -3878,7 +3880,7 @@ static int mod_builtin_live_for(struct Module *m, int u)
     int slot, i, rc;
     (void)m;
 
-    if (!m->is_builtin_unit(u)) return 1;
+    if (!module_is_builtin_unit(m, u)) return 1;
     slot = mod_builtin_slot(m, u);
     if (slot < 0) return 1;
     /* D-036 D3.4: the layer's mapping unit has no import edge, so the

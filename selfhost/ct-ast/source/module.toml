@@ -2,5 +2,5 @@
 module = "source"
 owns = ["Intern.h.ct", "LineIndex.h.ct", "Pos.h.ct", "Sh.h.ct", "SourceFile.h.ct", "Span.h.ct"]
 types = ["Intern", "LineIndex", "Pos", "SourceFile", "Span", "Sh"]
-exports = ["Intern", "LineIndex", "Pos", "SourceFile", "Span", "Sh"]
+exports = ["SourceFile", "Pos", "Span"]
 deps = []

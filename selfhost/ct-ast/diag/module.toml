@@ -2,5 +2,5 @@
 module = "diag"
 owns = ["Diag.h.ct", "DiagRegistry.h.ct"]
 types = ["Diag", "DiagCodeRow", "DiagRegistry", "DiagWarnCodeRow", "Warn"]
-exports = ["DiagRegistry"]
+exports = ["DiagRegistry", "Diag"]
 deps = ["source"]

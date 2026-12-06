@@ -923,33 +923,76 @@ def check_types(root, expect):
 
 
 def check_exports(root, cap, facade_cap):
+    """J-1 §2.3: the narrow module face, not the count of `pub` types.
+
+    `module.toml exports` declares the face.  An entry is either a facade
+    type/trait (its public methods are the facade) or a `prefix_*` family of
+    `pub` functions.  The first non-family entry is the module's main facade;
+    its method surface must stay <= facade_cap.  A family is one entry no
+    matter how many functions share the prefix -- that is the "narrow pub
+    function family" the spec names.
+    """
     units = scan_units(root)
     configs = discover_modules(root)
-    per_module = {}
-    facade = {}
+    cfg_by_dir = {d: cfg for d, cfg in configs.items()}
+    mod_units = {}
     for u in units:
-        d = u.dir
-        cfg = configs.get(d, {})
-        mod = cfg.get("module", d)
-        for line in u.code.splitlines():
-            if re.match(r"^pub\s+(struct|union|enum|trait)\s+[A-Za-z_]", line):
-                per_module[mod] = per_module.get(mod, 0) + 1
-    for u in units:
-        for name, _ in declared_types(u):
-            facade[name] = max(facade.get(name, 0),
-                               method_count(units, name, u))
+        cfg = cfg_by_dir.get(u.dir, {})
+        mod = cfg.get("module", u.dir)
+        mod_units.setdefault(mod, []).append(u)
     errors = []
-    for mod, n in sorted(per_module.items()):
-        if n > cap:
-            errors.append("module %s exposes %d types (cap %d)" % (mod, n, cap))
-    for name, n in sorted(facade.items()):
-        cfg_mod = None
-        for d, cfg in configs.items():
-            if cfg.get("module") == name:
-                cfg_mod = d
-        if cfg_mod and n > facade_cap:
-            errors.append("%s facade has %d methods (cap %d)"
-                          % (name, n, facade_cap))
+    for mod in sorted(mod_units):
+        cfg = None
+        for d, c in configs.items():
+            if c.get("module", d) == mod:
+                cfg = c
+                break
+        if cfg is None:
+            continue
+        exports = cfg.get("exports")
+        if exports is None:
+            errors.append("module %s has no exports declaration" % mod)
+            continue
+        if len(exports) > cap:
+            errors.append("module %s exports %d entries (cap %d)"
+                          % (mod, len(exports), cap))
+        names = set(cfg.get("types", []))
+        traits = set()
+        funcs = set()
+        for u in mod_units[mod]:
+            for name, _ in declared_types(u):
+                names.add(name)
+            for line in u.code.splitlines():
+                tm = TRAIT_RE.match(line)
+                if tm:
+                    traits.add(tm.group(2))
+                fm = re.match(r"^pub\s+[A-Za-z_][^;{}]*?\b([A-Za-z_]\w*)\s*\(",
+                              line)
+                if fm:
+                    funcs.add(fm.group(1))
+        main = None
+        for entry in exports:
+            if entry.endswith("*"):
+                prefix = entry[:-1]
+                if not any(f.startswith(prefix) for f in funcs):
+                    errors.append("module %s export family %s names no pub "
+                                  "function" % (mod, entry))
+                continue
+            if main is None:
+                main = entry
+            if entry not in names and entry not in traits:
+                errors.append("module %s export %s is not a declared type or "
+                              "trait" % (mod, entry))
+        if main is not None:
+            if main in traits:
+                n = 0
+                for u in mod_units[mod]:
+                    n = max(n, trait_methods(u, main))
+            else:
+                n = leaf_method_count(units, main)
+            if n > facade_cap:
+                errors.append("module %s facade %s methods %d > %d"
+                              % (mod, main, n, facade_cap))
     return errors
 
 

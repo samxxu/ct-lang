@@ -2,5 +2,5 @@
 module = "build"
 owns = ["BuiltinLayer.h.ct", "Cache.h.ct", "CcCommand.h.ct", "Module.h.ct", "ModuleBoundary.h.ct", "RuntimeAmalgam.h.ct", "UnitGraph.h.ct", "CheckBoundary.h.ct", "EmitBoundary.h.ct", "LowerBoundary.h.ct"]
 types = ["BuiltinLayer", "Cache", "BuildRun", "CcCommand", "CcOptions", "Module", "ModuleBoundary", "RuntimeAmalgam", "UnitGraph", "CheckBoundary", "EmitBoundary", "LowerBoundary", "ct_amal_buf", "ct_amal_item", "ct_amal_list", "ct_amal_merge", "ct_tr_item", "ct_tr_names"]
-exports = ["BuiltinLayer", "Cache", "CacheOps", "CheckBoundary", "EmitBoundary", "LowerBoundary", "BuildRun", "CcCommand", "CcOptions", "Module", "ModuleBoundary", "ModuleOps", "RuntimeAmalgam", "UnitGraph"]
+exports = ["Module", "Cache", "BuildRun"]
 deps = ["program", "semantics", "emit", "lir"]

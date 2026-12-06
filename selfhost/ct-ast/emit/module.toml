@@ -2,5 +2,5 @@
 module = "emit"
 owns = ["EmitDecl.h.ct", "EmitEntry.h.ct", "EmitHeader.h.ct", "EmitInvariant.h.ct", "EmitShell.h.ct", "EmitWriters.h.ct", "Emitter.h.ct", "EmitterCore.h.ct", "EmitterMapText.h.ct", "EmitterQuery.h.ct", "EmitterText.h.ct", "EmitterTry.h.ct", "Init.h.ct", "LirPrint.h.ct"]
 types = ["EmitBuf", "EmitDecl", "EmitHeader", "EmitInvariant", "EmitShell", "EmitWriters", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "Init", "LirPrint", "EmitEnv", "EmitUnitView", "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch", "EmitHoistScratch", "EmitIntoScratch", "EmitFail", "EmitGeneric", "EmitClosure", "EmitMapScratch", "EmitEntry", "ct_EmitCtx"]
-exports = ["EmitBuf", "EmitDecl", "EmitHeader", "EmitInvariant", "EmitShell", "EmitWriters", "Emitter", "EmitterMapText", "EmitterQuery", "EmitterText", "EmitterTry", "Init", "LirPrint", "EmitEnv", "EmitUnitView", "EmitModes", "EmitAlloc", "EmitAbi", "EmitParseScratch", "EmitHoistScratch", "EmitIntoScratch", "EmitFail", "EmitGeneric", "EmitClosure", "EmitMapScratch", "EmitEntry", "EmitOps", "EmitterTryOps", "InitOps", "LModulePlan"]
+exports = ["EmitEntry", "Emitter", "Init"]
 deps = ["ast", "grammar", "lex", "lir", "program", "semantics", "source", "symbols", "tir"]

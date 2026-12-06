@@ -2,5 +2,5 @@
 module = "symbols"
 owns = ["Limits.h.ct", "Symbols.h.ct", "SymbolsTypeText.h.ct"]
 types = ["Adt", "AdtField", "AdtTable", "AdtVariant", "AliasRow", "AliasTable", "BareTable", "BareTypeRow", "CNameRow", "CNameTable", "Closure", "Field", "FieldSet", "Fn", "FnParam", "FnParamSet", "FnRegistry", "FnTable", "GenericInst", "ImportAliasTable", "Limits", "MethAnn", "MethParam", "MethParamSet", "MethodSig", "ParseCtx", "Scope", "ScopeStack", "StructDef", "StructImpl", "StructInst", "StructTable", "StructTmpl", "Symbols", "SymbolsTypeText", "Trait", "TypeAlias", "TypeRow", "TypeTable", "Var", "VarTable"]
-exports = ["Adt", "AdtField", "AdtVariant", "AliasRow", "BareTypeRow", "CNameRow", "Closure", "Field", "Fn", "GenericInst", "Limits", "MethAnn", "MethodSig", "StructDef", "StructImpl", "StructInst", "StructTmpl", "Symbols", "SymbolsTypeText", "Trait", "TypeAlias", "TypeAliasOps", "TypeRow", "Var"]
+exports = ["Symbols", "SymbolsTypeText"]
 deps = ["source"]

@@ -2,5 +2,5 @@
 module = "ast"
 owns = ["Arena.h.ct", "NodeRef.h.ct"]
 types = ["Arena", "ArgTemp", "Node", "NodeKind", "NodeRef", "OutConv"]
-exports = ["Arena", "ArenaOps", "ArgTemp", "Node", "NodeKind", "NodeRef", "OutConv"]
+exports = ["Arena", "NodeRef"]
 deps = ["source"]

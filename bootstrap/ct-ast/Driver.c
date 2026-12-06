@@ -464,7 +464,7 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             continue;
         }
         prog = (-1);
-        rr = _self->m->__build_moduleops_vptr->find_builtin(_self->m, in, base, (&cand));
+        rr = ct_build_module_find_builtin(_self->m, in, base, (&cand));
         if (rr == (-2))         {
             return (-2);
         }

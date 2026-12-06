@@ -253,7 +253,7 @@ impl DriverOps for Driver {
             base = g_layer_files[bi];
             if (insrc && !layer_wanted(insrc, bi)) continue;
             prog = -1;
-            rr = self->m->find_builtin(in, base, &cand);
+            rr = build::module_find_builtin(self->m, in, base, &cand);
             if (rr == -2) return -2;
             if (rr == 0) {
                 savepath = self->m->path;
