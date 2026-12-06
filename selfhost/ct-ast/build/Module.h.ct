@@ -26,7 +26,6 @@
 
 import tir::TBuilder;
 import tir::TGraph;
-import lir::Lower;
 import tir::Verifier;
 import program::Unit;
 import build::UnitGraph;
@@ -49,6 +48,7 @@ import build::ModuleBoundary;
 import build::ParseBoundary;
 import build::CheckBoundary;
 import build::EmitBoundary;
+import build::LowerBoundary;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
@@ -2186,8 +2186,8 @@ static int module_lib_scan(struct Module *self, int root_u)
     }
     /* S8 emitter contract: the export set is plan data; the ABI writer
        renders it instead of re-deriving it from the symbol table. */
-    lir::lmod_plan_set_abi(self->opts.lib_root, self->opts.abi_exports,
-                                    self->opts.abi_n);
+    lower_boundary_plan_set_abi(self->opts.lib_root, self->opts.abi_exports,
+                                self->opts.abi_n);
     if (diag::ct_diag_nwarn() > 0
         && diag::ct_diag_emit(self->opts.diag_json, 1) != 0) return 1;
     return 0;
@@ -2544,12 +2544,12 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
        bodies from LIR by default. `--ir=off` and `CT_LIR=0` keep the AST
        path as the oracle; compile mode stays AST by default until the
        remaining shapes in the S8 diff list are closed. */
-    if (!self->opts.check_mode) lir::ct_lir_default_build();
-    if (self->opts.runtime_checks) lir::ct_lir_disable_bodies();
+    if (!self->opts.check_mode) lower_boundary_default_build();
+    if (self->opts.runtime_checks) lower_boundary_disable_bodies();
     /* `--freestanding` / `--alloc` rewrite malloc/free/realloc/calloc at
        emit time (`sync_alloc`); the lowerer has no such mapping. */
     if (self->opts.freestanding || self->opts.alloc_map[0])
-        lir::ct_lir_disable_bodies();
+        lower_boundary_disable_bodies();
     return 0;
 }
 
@@ -2720,7 +2720,7 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
                    `.c` is opened; a second shadow build would duplicate
                    every row. Map units have no LIR body, so they keep
                    the shadow. */
-                if (lir::ct_lir_on() && !self->program.unit_table.units[r->u].is_map)
+                if (lower_boundary_on() && !self->program.unit_table.units[r->u].is_map)
                     continue;
                 if (tir::ct_tir_shadow_unit((void *)&self->program.unit_table.units[r->u], r->u) != 0)
                     { r->rc = 1; return 1; }
@@ -2747,8 +2747,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                the semantic graph here (`ct_inst_dead_layer` falls back to
                `builtin_live_for`), so a dead layer's eagerly-created
                instances do not leak methods into the archive. */
-            lir::lmod_plan_shell_reset();
-            lir::lmod_spell_reset();
+            lower_boundary_plan_reset();
             for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
                 if (self->program.unit_table.units[r->u].is_map) continue;
                 if (emit_boundary_plan_program(self->program.unit_table.units[r->u].prog, r->u,
@@ -3062,8 +3061,8 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
     mod_emit_bind(self);
     /* S8 emitter contract: the liveness decision is TGraph's; the emitter
        receives it as LModule plan metadata, never as a module table. */
-    lir::lmod_plan_set_live(builtin_layer_lives(&self->builtins),
-                                     builtin_layer_count(&self->builtins));
+    lower_boundary_plan_set_live(builtin_layer_lives(&self->builtins),
+                                 builtin_layer_count(&self->builtins));
     {
         int bi, nb = 0;
         int bu[9];
@@ -3077,7 +3076,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
             bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
             nb++;
         }
-        lir::lmod_plan_set_builtin_headers(bu, bh, nb);
+        lower_boundary_plan_set_builtin_headers(bu, bh, nb);
     }
     emit_boundary_bind_plan();
     /* LANG-53 S3: bind the user-unit trim for an `--emit-c` product. It
@@ -3086,8 +3085,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
     emit_boundary_set_user_trim(!self->opts.lib_mode);
     /* S8 emitter contract: the shell plan is built once, after every unit
        and the symbol table are final. The shell writers only render it. */
-    lir::lmod_plan_shell_reset();
-    lir::lmod_spell_reset();
+    lower_boundary_plan_reset();
     for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
         if (self->program.unit_table.units[r->u].is_map) continue;
         if (emit_boundary_plan_program(self->program.unit_table.units[r->u].prog, r->u,
@@ -3104,9 +3102,9 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         /* S1b-S2b: build and verify this unit's LIR before its `.c` is
            opened, then let the body seam print what the lowerer covered.
            A verifier failure removes the (still absent) product. */
-        if (lir::ct_lir_on() && lir::ct_lir_emit_on()) {
+        if (lower_boundary_on() && lower_boundary_emit_on()) {
             int verr = tir::ct_verifier_errors();
-            if (lir::ct_lir_build_unit((void *)&self->program.unit_table.units[r->u], r->u,
+            if (lower_boundary_build_unit((void *)&self->program.unit_table.units[r->u], r->u,
                     emit_boundary_ntmp()) != 0) {
                 /* S8: the TIR/LIR verifier and the emitter still own
                    different diagnostics. A program the AST path rejects
@@ -3118,7 +3116,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
                    verifier fatal (test/ir's negatives). */
                 if (tir::ct_verifier_errors() > verr
                     && !getenv("CT_LIR_STRICT")) {
-                    lir::ct_lir_set_switch(0);
+                    lower_boundary_set_switch(0);
                 } else {
                     outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
                                                     self->program.unit_table.units[r->u].base);
@@ -3137,7 +3135,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
             remove(outc);
             { r->rc = parse_boundary_report(); return 1; }
         }
-        lir::ct_lir_report_printed();
+        lower_boundary_report_printed();
         if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) {
             /* symmetric with the `.c` above: a half-written `.h` looks like
                a real artefact, so drop it too */
@@ -3927,15 +3925,15 @@ static int br_opt_switch(struct Module *self, struct BuildRun *r, char **argv)
     if (strncmp(argv[r->i], "--ir=", 5) == 0) {
         const char *v = argv[r->i] + 5;
         if (strcmp(v, "on") == 0) {
-            lir::ct_lir_set_switch(1);
+            lower_boundary_set_switch(1);
             return 0;
         }
         if (strcmp(v, "shadow") == 0) {
-            lir::ct_lir_set_switch(2);
+            lower_boundary_set_switch(2);
             return 0;
         }
         if (strcmp(v, "off") == 0) {
-            lir::ct_lir_set_switch(0);
+            lower_boundary_set_switch(0);
             return 0;
         }
         fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);

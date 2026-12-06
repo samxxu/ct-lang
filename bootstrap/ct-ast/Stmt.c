@@ -309,40 +309,6 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TBuilder;
-struct lir_ct_hoist_ref;
-struct lir_ct_hoist_slot;
-struct lir_ct_into_slot;
-struct lir_ct_own_local;
-struct lir_ct_param_own;
-struct lir_ct_closure_binding;
-struct lir_ct_hoist_ref_table;
-struct Vec_lir__ct__hoist__ref;
-struct lir_ct_hoist_slot_table;
-struct Vec_lir__ct__hoist__slot;
-struct lir_ct_into_table;
-struct Vec_lir__ct__into__slot;
-struct lir_ct_own_table;
-struct Vec_lir__ct__own__local;
-struct lir_ct_param_table;
-struct Vec_lir__ct__param__own;
-struct lir_ct_closure_table;
-struct Vec_lir__ct__closure__binding;
-struct lir_LowerCursor;
-struct lir_LowerLoops;
-struct lir_LowerFlags;
-struct lir_LowerWalk;
-struct lir_LowerTables;
-struct lir_LowerSession;
-struct lir_LowerHooks;
-struct lir_LowerTypes;
-struct lir_ct_lw_container_prefix;
-struct lir_ct_lw_own_type;
-struct lir_CleanupPlanner;
-struct lir_LowerExpr;
-struct lir_ct_cond_text;
-struct lir_LowerStmt;
-struct lir_LirExpect;
-struct lir_LowerConfig;
 struct build_UnitGraph;
 struct build_BuiltinLayer;
 struct build_RunOptions;
@@ -396,10 +362,46 @@ struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
 struct build_CheckBoundary;
+struct lir_ct_hoist_ref;
+struct lir_ct_hoist_slot;
+struct lir_ct_into_slot;
+struct lir_ct_own_local;
+struct lir_ct_param_own;
+struct lir_ct_closure_binding;
+struct lir_ct_hoist_ref_table;
+struct Vec_lir__ct__hoist__ref;
+struct lir_ct_hoist_slot_table;
+struct Vec_lir__ct__hoist__slot;
+struct lir_ct_into_table;
+struct Vec_lir__ct__into__slot;
+struct lir_ct_own_table;
+struct Vec_lir__ct__own__local;
+struct lir_ct_param_table;
+struct Vec_lir__ct__param__own;
+struct lir_ct_closure_table;
+struct Vec_lir__ct__closure__binding;
+struct lir_LowerCursor;
+struct lir_LowerLoops;
+struct lir_LowerFlags;
+struct lir_LowerWalk;
+struct lir_LowerTables;
+struct lir_LowerSession;
+struct lir_LowerHooks;
+struct lir_LowerTypes;
+struct lir_ct_lw_container_prefix;
+struct lir_ct_lw_own_type;
+struct lir_CleanupPlanner;
+struct lir_LowerExpr;
+struct lir_ct_cond_text;
+struct lir_LowerStmt;
+struct lir_LirExpect;
+struct lir_LowerConfig;
 struct emit_LirPrint;
 struct emit_EmitEntry;
 struct emit_ct_EmitCtx;
 struct build_EmitBoundary;
+struct lir_LowerEntry;
+struct build_LowerBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct semantics_ParseEntry;
@@ -3105,8 +3107,8 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct grammar_Stmt * self,
     }
     sroot = 0;
     ek = (*ct_ast_arena_node(self->wire.arena, e)).kind;
-    struct ast_NodeKind _ct_match82 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
-    if (_ct_match82.tag == 10)     {
+    struct ast_NodeKind _ct_match44 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
+    if (_ct_match44.tag == 10)     {
         svi = ct_symbols_sym_scope_find_var(self->wire.sym, (*ct_ast_arena_node(self->wire.arena, e)).text2);
         if (svi < 0)         {
             return ct_grammar_ps_fail(self->wire.sup, "slice initializer is not a declared value");
@@ -3150,14 +3152,14 @@ static __attribute__((unused)) int ct_pdn_slice_init(struct grammar_Stmt * self,
             }
         }
     }
-    else if (_ct_match82.tag == 7)     {
+    else if (_ct_match44.tag == 7)     {
         const char * rt = "";
         if (((ct_grammar_ps_expr_type_text(self->wire.sup, e, (&rt)) != 0) || (strcmp(rt, "struct _ct_slice") != 0)))         {
             return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "a slice can only be initialized from an array, a slice or a slice-returning call", ct_grammar_ps_path());
         }
         sroot = 0;
     }
-    else if (_ct_match82.tag == 75)     {
+    else if (_ct_match44.tag == 75)     {
         if (strcmp((*ct_ast_arena_node(self->wire.arena, e)).text, slice_elem) != 0)         {
             return ct_diag_ct_sem_error(ct_source_pos_new(dline, dcol), "subslice element type does not match the declaration", ct_grammar_ps_path());
         }
@@ -3736,11 +3738,11 @@ int ct_grammar_stmt_ps_return(struct grammar_Stmt * self) {
             }
         }
         ek = (*ct_ast_arena_node(self->wire.arena, e)).kind;
-        struct ast_NodeKind _ct_match83 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
-        int _ct_matched83 __attribute__((unused)) = 0;
-        if (!_ct_matched83 && (_ct_match83.tag == 10)) {
+        struct ast_NodeKind _ct_match45 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = ek });
+        int _ct_matched45 __attribute__((unused)) = 0;
+        if (!_ct_matched45 && (_ct_match45.tag == 10)) {
             if ((((lvi >= 0) && ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_slice) && ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->slice_escape)) {
-                _ct_matched83 = 1;
+                _ct_matched45 = 1;
                                 {
                     if (ct_diag_ct_slice_warn(ct_source_pos_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_grammar_ps_path()) != 0)                     {
                         return (-1);
@@ -3748,9 +3750,9 @@ int ct_grammar_stmt_ps_return(struct grammar_Stmt * self) {
                 }
             }
         }
-        if (!_ct_matched83 && (_ct_match83.tag == 10)) {
+        if (!_ct_matched45 && (_ct_match45.tag == 10)) {
             if ((((((((lvi >= 0) && ct_symbols_sym_ctx_of(self->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_sym_ctx_of(self->wire.sym)->ret_type, "struct _ct_slice") == 0)) && ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_array) && (!ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_fnparam)) && (!ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_global)) && (!ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_static))) {
-                _ct_matched83 = 1;
+                _ct_matched45 = 1;
                                 {
                     if (ct_diag_ct_slice_warn(ct_source_pos_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_grammar_ps_path()) != 0)                     {
                         return (-1);
@@ -3758,9 +3760,9 @@ int ct_grammar_stmt_ps_return(struct grammar_Stmt * self) {
                 }
             }
         }
-        if (!_ct_matched83 && (_ct_match83.tag == 75)) {
+        if (!_ct_matched45 && (_ct_match45.tag == 75)) {
             if (((((lvi >= 0) && ((*ct_ast_arena_node(self->wire.arena, e)).aux == 1)) && (!ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_global)) && (!ct_symbols_sym_scope_var_at(self->wire.sym, lvi)->is_static))) {
-                _ct_matched83 = 1;
+                _ct_matched45 = 1;
                                 {
                     if (ct_diag_ct_slice_warn(ct_source_pos_new(eline, ecol), "slice escape: 'return' hands back a subslice of a local array", ct_grammar_ps_path()) != 0)                     {
                         return (-1);
@@ -3768,8 +3770,8 @@ int ct_grammar_stmt_ps_return(struct grammar_Stmt * self) {
                 }
             }
         }
-        if (!_ct_matched83 && (1)) {
-            _ct_matched83 = 1;
+        if (!_ct_matched45 && (1)) {
+            _ct_matched45 = 1;
                         {
             }
         }

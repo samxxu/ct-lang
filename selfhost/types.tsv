@@ -216,6 +216,7 @@ tir	ct_ttype	row
 tir	ct_tunit	row
 tir	ct_tvar	row
 lir	CleanupPlanner	row
+lir	LowerEntry	row
 lir	LMapRow	row
 lir	LModule	row
 lir	LModulePlan	row
@@ -298,6 +299,7 @@ build	BuildRun	row
 build	BuiltinLayer	row
 build	CheckBoundary	row
 build	EmitBoundary	row
+build	LowerBoundary	row
 build	Cache	value
 build	CcCommand	row
 build	CcOptions	row

@@ -1,0 +1,102 @@
+/*
+ * LowerEntry.h.ct - R6-2c S4: the lir-owned lower session entry.
+ *
+ * `build/Module` used to drive the lowerer directly: it imported `lir::Lower`,
+ * flipped the switch, chose the build default, built and verified one unit's
+ * LIR slice, set the plan metadata (ABI exports, liveness, built-in headers)
+ * and reset the plan.  This unit owns that session now.  Every public function
+ * takes or returns plain data (int / `void *` unit row / string rows), so
+ * `build` can call it through `build/LowerBoundary.h.ct` without naming a lir
+ * unit.
+ *
+ * The lowerer's own units stay where they were; this entry only narrows the
+ * build-facing seam.  The plan metadata is still the LModule plan the emitter
+ * binds (S3's EmitEntry reads it directly, which is an emit-side consumer of
+ * lir and not a build edge).
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import lir::Lower;
+import lir::LModule;
+
+namespace lir;
+
+/* A unit file is named after its main type. */
+pub struct LowerEntry {
+    int unused;
+}
+
+/* -- the lower switch ---------------------------------------------------- */
+
+pub int ct_lower_entry_on(void);
+int ct_lower_entry_on(void)
+{
+    return ct_lir_on();
+}
+
+pub int ct_lower_entry_emit_on(void);
+int ct_lower_entry_emit_on(void)
+{
+    return ct_lir_emit_on();
+}
+
+pub void ct_lower_entry_set_switch(int mode);
+void ct_lower_entry_set_switch(int mode)
+{
+    ct_lir_set_switch(mode);
+}
+
+/* The build default: bodies from LIR, unless a mode disables them. */
+pub void ct_lower_entry_default_build(void);
+void ct_lower_entry_default_build(void)
+{
+    ct_lir_default_build();
+}
+
+pub void ct_lower_entry_disable_bodies(void);
+void ct_lower_entry_disable_bodies(void)
+{
+    ct_lir_disable_bodies();
+}
+
+/* Build and verify one unit's LIR slice; `up` is the Unit row. */
+pub int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base);
+int ct_lower_entry_build_unit(void *up, int mod_unit, int tmp_base)
+{
+    return ct_lir_build_unit(up, mod_unit, tmp_base);
+}
+
+pub void ct_lower_entry_report_printed(void);
+void ct_lower_entry_report_printed(void)
+{
+    ct_lir_report_printed();
+}
+
+/* -- the LModule plan metadata the build supplies ------------------------ */
+
+pub void ct_lower_entry_plan_reset(void);
+void ct_lower_entry_plan_reset(void)
+{
+    lmod_plan_shell_reset();
+    lmod_spell_reset();
+}
+
+pub void ct_lower_entry_plan_set_live(int *live, int n);
+void ct_lower_entry_plan_set_live(int *live, int n)
+{
+    lmod_plan_set_live(live, n);
+}
+
+pub void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n);
+void ct_lower_entry_plan_set_builtin_headers(int *bunit, const char **bhead, int n)
+{
+    lmod_plan_set_builtin_headers(bunit, bhead, n);
+}
+
+pub void ct_lower_entry_plan_set_abi(int root, int *exports, int n);
+void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
+{
+    lmod_plan_set_abi(root, exports, n);
+}
