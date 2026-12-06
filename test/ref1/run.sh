@@ -572,6 +572,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse_match_expr pme_
     run "tc_maybe_box <=250 (tc_mb_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 tc_maybe_box tc_mb_
+    run "parse_enum_def <=250 (ped_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_enum_def ped_
 }
 
 section_r6cycle() {
