@@ -71,8 +71,8 @@ check-emit-size: FAIL (27 passed, 10 failed)   # exit 1
   `ct_amalgam_trim_runtime`（[`L2072`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2072)）、
   `ct_amalgam_trim_vtables`（[`L2130`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2130)）、
   `ct_amalgam_trim_single`（[`L2158`](../../selfhost/ct-ast/build/RuntimeAmalgam.h.ct#L2158)）。
-- 只由 `Module::br_amalgam` 调用（[`Module.h.ct:5524`](../../selfhost/ct-ast/build/Module.h.ct#L5524) 起）：
-  `--emit-c` 写完合并产物后裁剪；`--lib` 在 `br_lib` 返回（[`Module.h.ct:5032`](../../selfhost/ct-ast/build/Module.h.ct#L5032)），
+- 只由 `Module::br_amalgam` 调用（[`Module.h.ct:5524`](../../selfhost/ct-ast/build/Module.h.ct) 起）：
+  `--emit-c` 写完合并产物后裁剪；`--lib` 在 `br_lib` 返回（[`Module.h.ct:5032`](../../selfhost/ct-ast/build/Module.h.ct)），
   普通 `ct build` 走另一条路径，compile 模式不进入。
 - 保守根：类型/前向声明/预处理行恒保留；用户文本、raw 文本与已保留项中的标识符都成为根；
   名字无法唯一解析时“宁多勿少”。
@@ -133,15 +133,15 @@ DEV 在 §7 声明：keep-set 落在“发射产物顶层项”的名字闭包�
 `--emit-c` 不是稳定 C ABI、声明面会缩小、用户 vtable 未派发槽可能为 `NULL`（§5 的要求）。
 
 ## 4 SH-135：默认 `ct build` 内置层裁剪
-- 实现：`ModuleOps.br_trim_builtin`（[`Module.h.ct:5671`](../../selfhost/ct-ast/build/Module.h.ct#L5671)），
-  `br_emit` 在单元发射与缓存 stamp 之后调用（[`Module.h.ct:5453`](../../selfhost/ct-ast/build/Module.h.ct#L5453)）；
+- 实现：`ModuleOps.br_trim_builtin`（[`Module.h.ct:5671`](../../selfhost/ct-ast/build/Module.h.ct)），
+  `br_emit` 在单元发射与缓存 stamp 之后调用（[`Module.h.ct:5453`](../../selfhost/ct-ast/build/Module.h.ct)）；
   多单元不动点复用 SH-133 的 `ct_amalgam_trim_units`。
 - 红证（基线 `69a11cc8e`，用基线 seed 构建）：`sh135-default-trim: FAIL (16 passed, 4 failed)`，
   失败项正是 8+2 个死定义、4 条死原型与“删 `println` 后内置 `.c` 不变”。
 - 绿证：`sh135-default-trim: OK (20 checks)`。覆盖 A1 定义+原型、A2 运行、A3 原地重建
   双向（删/加 `println` 均与 clean 构建逐字节一致）、用户单元完整（未调用的 `pub` 仍在）、
   A5 `--lib` 全量、A7 两 outdir 逐字节。
-- 缓存：内置单元每次强制 dirty（[`Module.h.ct:5331`](../../selfhost/ct-ast/build/Module.h.ct#L5331)），
+- 缓存：内置单元每次强制 dirty（[`Module.h.ct:5331`](../../selfhost/ct-ast/build/Module.h.ct)），
   keep-set 不进 `cache_key`；实测增量与 clean 一致，缓存复用未把旧死代码/缺函数带回。
 - 体积：`hello_str` 默认构建 `String.c` 393→83、`Str.c` 290→32（与 DEV 证据一致）；
   未调用的 `pub` 用户函数完整保留。

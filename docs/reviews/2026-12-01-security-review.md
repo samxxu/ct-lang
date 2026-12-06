@@ -80,7 +80,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 位置 | [`PkgInstall.h.ct:1048-1054`](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L1048-L1054) 只把整串做一个 shell token 引用；[`Module.h.ct:4635`](../../selfhost/ct-ast/build/Module.h.ct#L4635) 用 `ct_cmd_raw` 原样拼进 `cc` 行 |
+| 位置 | [`PkgInstall.h.ct:1048-1054`](../../selfhost/ct-ast/pkg/PkgInstall.h.ct#L1048-L1054) 只把整串做一个 shell token 引用；[`Module.h.ct:4635`](../../selfhost/ct-ast/build/Module.h.ct) 用 `ct_cmd_raw` 原样拼进 `cc` 行 |
 | 触发 | 恶意包 `ct.pkg` 写 `cflags = -O1 ; touch /tmp/ctsec/w3/pwn_pkg; #`，`ct install` 输出 `ct build --cflags '-O1 ; touch …; #'`，用户照做 |
 | 证据 | `/tmp/ctsec/w3/pwn_pkg` 被创建（0 字节） |
 | 影响 | 恶意包作者控制 `ct.pkg` 即可在消费者机器执行命令；`ct install` 把不可信元数据渲染成可执行命令 |
@@ -139,7 +139,7 @@
 | SEC-09 | [`EmitShell.h.ct:1056-1057`](../../selfhost/ct-ast/emit/EmitShell.h.ct#L1056-L1057) | 目录名含 `*/` → 生成 C 首行注释被闭合，注入的函数编译后运行输出 `7` | 绕过 strict 向产物注入 C；CI 执行产物时可升 S1 | 路径转义（注释禁 `*/`）或只写 basename |
 | SEC-10 | [`PkgMeta.h.ct:773-773`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L773-L773) | `copy_tree` 用 `stat` 跟随链接；包内 `leak -> ~/.ssh/id_rsa` 被复制进 0644 的 store | 包外任意可读文件被复制进 store | 改用 `lstat`，拒绝绝对/`..` 链接目标 |
 | SEC-12 | [`PkgMeta.h.ct:369-369`](../../selfhost/ct-ast/pkg/PkgMeta.h.ct#L369-L369) | `ct index verify` 对含 `--upload-pack` 的行返回 `OK (1 rows)` | 索引可携带注入载荷并通过校验 | `index_row_check` 同样校验 git-url |
-| SEC-13 | [`Module.h.ct:4576-4623`](../../selfhost/ct-ast/build/Module.h.ct#L4576-L4623) | `--emit-c` 打印 `cc … out/a b.c`（路径未引用） | 复制建议命令时参数/命令注入 | 打印行统一走 `ct_text_quote` |
+| SEC-13 | [`Module.h.ct:4576-4623`](../../selfhost/ct-ast/build/Module.h.ct) | `--emit-c` 打印 `cc … out/a b.c`（路径未引用） | 复制建议命令时参数/命令注入 | 打印行统一走 `ct_text_quote` |
 | SEC-14 | [`install.sh:143-169`](../../install.sh#L143-L169) | prefix 中预置 `ct -> victim`，安装后 victim 被启动器内容覆盖（`exit=0`） | 本地任意文件写（内容为启动器）；root + 攻击者可控 prefix 时升 S1 | 写前 `test ! -L`，或写临时名后原子替换 |
 | SEC-17 | [`String.h.ct:43-46`](../../lib/core/String.h.ct#L43-L46)、[`Vec.h.ct:52-61`](../../lib/core/Vec.h.ct#L52-L61) | `String s = { .ptr = buf, .len = 4 }; s.release();` 被接受；REV 独立重跑 `/tmp/ctsec/w2/agg.ct`：ASAN `stack-buffer-underflow ... String_release`，读 `buf` 起始前 8 字节 | 无 `unsafe` 即可伪造句柄头，造成越界读写/错误释放 | 聚合初始化套用成员访问的句柄字段守护；句柄类型禁止命名字段聚合，保留 `Vec` 元素列表字面量 |
 

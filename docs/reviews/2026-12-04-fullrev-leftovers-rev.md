@@ -28,10 +28,10 @@
 ## 2 SH-128 P0：大输入回归与环覆盖
 
 ### 2.1 代码核对
-[Module.h.ct:5334](../../selfhost/ct-ast/build/Module.h.ct#L5334) 起，`cycle_check` 已删除
+[Module.h.ct:5334](../../selfhost/ct-ast/build/Module.h.ct) 起，`cycle_check` 已删除
 `g_cycle_adj[256][64]` / `g_cycle_nout[256]`：
 
-- `start[]` / `len[]` 按 `nstructs` `calloc`（[5347–5358](../../selfhost/ct-ast/build/Module.h.ct#L5347-L5358)），行数无窗口；
+- `start[]` / `len[]` 按 `nstructs` `calloc`（[5347–5358](../../selfhost/ct-ast/build/Module.h.ct)），行数无窗口；
 - 边池按首个边惰性分配、`realloc` 倍增（256 起），每 struct 仍最多 64 条不同 `Box<X>` 边；
 - 行表 / 边池分配失败均走 `ct_cycle_limit_warn` 并返回非零，不静默；
 - 三行环检测只读合法下标：`cycle_Box_target` 对 `ti` 做 `defined` / 非模板 / 非实例过滤
@@ -157,8 +157,8 @@ Linux 在拿到 `compiler=gcc` 基线前不能转硬，卡片 §7.3 已写明顺
 | 2 | `$top` 链接 | fixed | [install.sh:244–247](../../install.sh#L244-L247) 一次 `pwd -P`；G10 symlink `$top` rc=0 |
 | 3 | 跨进程/预编译库 common symbol | accepted | SEC-22 §残余仍在；`test/ast/p_sec22.sh`、`p_sec19a.sh` 入库且在 gate 8 中 |
 | 4 | `PATH` 继承 | accepted | `install.sh` 按调用者 `PATH`；`Module.h.ct:4602/4649/4678/5136` 的 `system()` 在位 |
-| 5 | post-link 注入 | accepted | `install.sh` 临时名 + `mv -f`、拒绝预置链接；`br_ar_objects`（约 [5196](../../selfhost/ct-ast/build/Module.h.ct#L5196)）只收本次显式对象名 |
-| 6 | `build.sh` 回退 | accepted | `ar rcsD` → `ZERO_AR_DATE=1 ar rcs` 回退（[4610–4687](../../selfhost/ct-ast/build/Module.h.ct#L4610-L4687)）；只影响时间戳 |
+| 5 | post-link 注入 | accepted | `install.sh` 临时名 + `mv -f`、拒绝预置链接；`br_ar_objects`（约 [5196](../../selfhost/ct-ast/build/Module.h.ct)）只收本次显式对象名 |
+| 6 | `build.sh` 回退 | accepted | `ar rcsD` → `ZERO_AR_DATE=1 ar rcs` 回退（[4610–4687](../../selfhost/ct-ast/build/Module.h.ct)）；只影响时间戳 |
 | 7 | `ld -r` 前缀 | closed | `grep -rn '"ld\|ld -r' selfhost/ct-ast/` 只命中 `ldiv_t` / `ldflags`；`ct build` 停在 `.o` + `ar` |
 | 8 | root 安装写穿 | accepted | 前缀校验（约 [212–235](../../install.sh#L212-L235)）+ `$top` 解析 + 预置链接拒绝 + `cd -P`；SEC-14 严重度 S2 在位 |
 

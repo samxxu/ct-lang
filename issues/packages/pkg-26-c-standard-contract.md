@@ -6,7 +6,7 @@
 | 定性 | **需求缺口 + 检测缺口**（不是单个包的实现错误） |
 | 严重度 | Medium |
 | 锚点 | `3ea2d5e85`（本仓源码，`ct v1.3.1`）；提出方在 `ct v1.3.0` / macOS arm64 实测 |
-| 文件 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L5016-L5021)（C 标准选择）、[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L665-L677)（`--std`）、[PkgMeta.h.ct](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L120-L129)（清单键）、[PkgInstall.h.ct](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L1114-L1118)（`ct install` 输出） |
+| 文件 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct)（C 标准选择）、[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L665-L677)（`--std`）、[PkgMeta.h.ct](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L120-L129)（清单键）、[PkgInstall.h.ct](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L1114-L1118)（`ct install` 输出） |
 | 状态 | **verified** |
 | 提案 | P-001（2026-12-05，std 项目会话；外部交接材料，不回写本仓） |
 | 窗口 | A（检测）可进 patch；B（包侧 guard）即时；C（清单键 + 传播）需等 build 消费包元数据与锁字段定案，待所有者排期 |
@@ -21,7 +21,7 @@
 
 ## 根因
 
-1. **自动升 C11 的检测只覆盖 Ct 原子单元。** [Module.h.ct:5016-5021](../../selfhost/ct-ast/build/Module.h.ct#L5016-L5021) 只在 `self->sym->atomic_used` 为真且用户未显式选标准时把 `-std=c99` 抬到 `-std=c11`；而 `atomic_used` 只由 parser 接受 `ct_atomic_*` 调用时置位（[Emitter.h.ct:541](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L541)）。包内 `.shim.h` 里的 `_Atomic` 不会触发它。规格对“存在原子单元时用 c11”的承诺（[language-spec.md §4.59](../../docs/language-spec.md#459-atomic-原子修饰符与-ct_atomic_phase-41仅-ct-ast)）在这个场景没有兑现。
+1. **自动升 C11 的检测只覆盖 Ct 原子单元。** [Module.h.ct:5016-5021](../../selfhost/ct-ast/build/Module.h.ct) 只在 `self->sym->atomic_used` 为真且用户未显式选标准时把 `-std=c99` 抬到 `-std=c11`；而 `atomic_used` 只由 parser 接受 `ct_atomic_*` 调用时置位（[Emitter.h.ct:541](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L541)）。包内 `.shim.h` 里的 `_Atomic` 不会触发它。规格对“存在原子单元时用 c11”的承诺（[language-spec.md §4.59](../../docs/language-spec.md#459-atomic-原子修饰符与-ct_atomic_phase-41仅-ct-ast)）在这个场景没有兑现。
 2. **`ct build` 不消费包元数据。** `pkg_read_meta` 只被 `PkgInstall` 调用（[PkgInstall.h.ct:356](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L356) / `:592` / `:1006`），`ct build` 只读 `self->opts.std_flag`。因此即使清单新增标准键，`ct build` 也不会看见；`cflags` 同理。PKG-7 修的是 `ct build` 读 lock 的 `-I`，不包含 cflags/标准。
 3. **清单没有 C 标准键。** 已知键集合只有 `cflags` / `ldflags` / `requires` 等（[PkgMeta.h.ct:685-697](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L685-L697)）；写入 `c-std` 今天会得到 `has unknown key` 警告（PKG-3 已修，不是静默），但不改变任何命令。
 

@@ -24,7 +24,7 @@
 
 内置单元的产物内容现在取决于**整个程序**的 keep-set，而不再只取决于单元自身。现有的缓存规则刚好支持这一点：
 
-- [Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct#L5295)：`if (self->is_builtin_unit(r->u)) r->dirty[r->u] = 1;`——内置单元每次都强制重发，注释写明其内容依赖消费者；
+- [Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct)：`if (self->is_builtin_unit(r->u)) r->dirty[r->u] = 1;`——内置单元每次都强制重发，注释写明其内容依赖消费者；
 - 因此内置层裁剪**不需要**改缓存键：入口变化后下一次构建会重新生成内置 `.c`；
 - **用户单元**若将来也裁，单元素 `.c` 会依赖全程序图，必须把 keep-set 摘要（mode + 可达 decl id 集合）纳入 `cache_key_of`，否则会复用旧的死代码/缺函数产物。本卡**不做**用户单元裁剪，先把这条写死。
 

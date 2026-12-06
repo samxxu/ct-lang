@@ -1,13 +1,15 @@
 # R6-2c 独立立项方案：build 依赖收口到 program/semantics/emit/lir
 
-> **状态：S1、S2 已交付（DEV，2026-12-06，版本 `1.3.2`）；S3–S6 未开工，R6-2c 未收口。**
+> **状态：S1、S2、S3、S4 已交付（DEV，2026-12-06，版本 `1.3.2`）；S5–S6 未开工，R6-2c 未收口。**
 > R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案。
 > S1 已把 parse 会话移入 `grammar/ParseUnit.h.ct`，`build/Module.h.ct` 不再
 > 命名 `lex::`/`grammar::`；S2 把语义会话边移入 `semantics/CheckEntry.h.ct`
-> 并经 `build/CheckBoundary.h.ct` 适配，`Module` 不再 import/命名
-> `semantics::`、不持 `TypeCheck`/`Memory`。`symbols::` 仍余 226 处
-> （shell/emit 规划，归 S3/S5）。版本保持 **1.3.2**，REF-1 归 `v1-PH-3`，
-> 不涉及 1.4.0/1.5.0。
+> 并经 `build/CheckBoundary.h.ct` 适配；S3 把 shell/map/model 规划与发射边
+> 移入 `emit/EmitEntry.h.ct`（经 `build/EmitBoundary.h.ct`），`Module`
+> 不再 import/命名 `emit::`；S4 把 lower 会话移入 `lir/LowerEntry.h.ct`
+> （经 `build/LowerBoundary.h.ct`），`Module` 不再命名 `lir::`。
+> `symbols::` 余 77 行（build 的 cache/cycle/layout/`--lib` ABI 面，归 S5）。
+> 版本保持 **1.3.2**，REF-1 归 `v1-PH-3`，不涉及 1.4.0/1.5.0。
 
 ## 1 现状（基线 `18eef2940`）
 
@@ -194,3 +196,105 @@ pkg 166、security 10、sanitizer 711、J-7 3/3、check-semantics 24、docs
   shell/map/model 规划外移）；
 - S4 `lir/LowerEntry.h.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
   并删 ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。
+
+## 7 S3 交付记录（2026-12-06）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `489b336b8`（S2 交付，v1.3.2） |
+| 红证提交 | `b8316cb42` `test(ref1): R6-2c S3 emit entry 红`（只加夹具；父提交 = 基线） |
+| 实现提交 | `679bc23e7` `feat(build): R6-2c S3 发射规划移入 EmitEntry` |
+| 入口 | `emit/EmitEntry.h.ct`（2,333 行）：计划上下文 `ct_EmitCtx`（program/sym/arena/层 unit/live/emit_layout/abi）+ 约 1,814 行 shell/map/model 规划体 + `ct_emit_entry_*` 发射面 |
+| 适配层 | `build/EmitBoundary.h.ct`（209 行）：Module 唯一可见的 emit 边，绑定一次后只传纯数据 |
+| 结构夹具 | `test/ref1/check_emit_entry.py`：默认 `emit:: <= 0`、`lir:: <= 20`（S4 再降 0）、`symbols:: <= 84` |
+| 版本 | 1.3.2 不动；未 push、未 tag；seed 用 `gen-seed.sh` 重新生成 |
+
+**S3 边界与偏差**
+
+- 搬的是 **build 的 shell/map/model 规划**（`ct_shell_plan_add_*`、
+  `ct_map_plan_*`、`ct_model_plan_*`、`ct_spell_plan_*`、层头/布局/ABI 判定），
+  不是发射器本体：`ct_emit_*` 与 writer 仍留在 `emit/` 原单元，入口只把它们
+  接起来。公开面只有 `Program` / `int` / `const char *`，没有 emit 会话指针。
+- 入口经 `grammar::ParseUnit` 读 map/call/io/elem 表、经
+  `semantics::ct_check_entry_*` 做类型查询，因此没有新增 `emit -> build` 边；
+  `module_check --check --recursive` 仍是 117 单元、0 环。
+- Module 仍需要的 7 个规划谓词（`unit_needs_layer`、`unit_dead_builtin`、
+  `inst_layout_owner` 等）改为入口调用，避免把符号表/层状态留在 build。
+- `symbols::` 233→81 次出现（226→77 行）：搬走的约 150 处随 shell/map/model
+  规划进入 emit；剩余 77 行是 build 的 Box 直接环、forward tag、layout owner
+  与 `--lib` ABI 扫描，属 S5 的 cache/cycle 面，未用删 deps 或空壳入口掩盖。
+- `EmitEntry` 仍直接读 LModule plan：它是 emit 侧的 plan 消费者，不是 build 边；
+  S4 只收 build 的 lower 会话，不把 emit 的 plan 读取算进 S4。
+- `build/module.toml` 的 deps 仍是 11（未删行造假）；deps 4 是 S6 的终局判据。
+
+**S3 验收（`679bc23e7` 树）**
+
+```console
+$ python3 test/ref1/check_emit_entry.py
+check_emit_entry: the emit entry owns shell/map/model; Module has no emit edge and its lir/symbols tails are pinned
+
+$ sh test/ref1/run.sh R6-2c
+  ok    parse entry / Module edge fixture
+  ok    check entry / Module semantics edge fixture
+  ok    emit entry / Module edge fixture
+test/ref1: 3 passed, 0 failed
+
+$ grep -c 'symbols::' selfhost/ct-ast/build/Module.h.ct
+77
+$ grep -c 'lir::' selfhost/ct-ast/build/Module.h.ct
+19
+```
+
+全量门禁：check-all 10 道、check-ast 1845、seed 两轮（114 `.c` + 116 `.h`）、
+goldens 25/25 · 4/4、pkg 166、security 10、sanitizer 711、REF-1 145/0、
+J-7 3/3、IR 87、check-semantics 24、docs 全绿（2026-12-06 复跑）。
+
+## 8 S4 交付记录（2026-12-06）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `679bc23e7`（S3 交付，v1.3.2） |
+| 红证提交 | `da2f6f60b` `test(ref1): R6-2c S4 lower entry 红`（只改夹具；父提交 = 基线；`lir::` 上限 20→0） |
+| 实现提交 | `562449f17` `feat(build): R6-2c S4 lower 会话移入 LowerEntry` |
+| 入口 | `lir/LowerEntry.h.ct`（102 行）：lower 开关、单单元 build+verify、report，以及 LModule plan 元数据（reset/live/builtin_headers/abi） |
+| 适配层 | `build/LowerBoundary.h.ct`（90 行）：Module 唯一可见的 lower 边 |
+| 结构夹具 | `test/ref1/check_emit_entry.py`：`lir:: <= 0`，并断言 LowerEntry/LowerBoundary 的存在与纯数据面 |
+| 版本 | 1.3.2 不动；未 push、未 tag；seed 用 `gen-seed.sh` 重新生成 |
+
+**S4 边界与偏差**
+
+- Module 的 19 行 `lir::` 直连（`ct_lir_on`/`emit_on`/`build_unit`/
+  `set_switch`/`report_printed`/`default_build`/`disable_bodies`、
+  `lmod_plan_shell_reset`/`spell_reset`/`set_live`/`set_builtin_headers`/
+  `set_abi`）全部改为 `lower_boundary_*`；`import lir::Lower` 删除。
+- `LowerEntry` 公开面只有 `int` / `void *`（Unit 行）/ `const char **`（层头
+  字符串），没有 lir 会话类型；`Module` 不再命名 `Lower` 或 `LModule`。
+- 发射侧仍由 S3 的 `EmitEntry` 读 LModule plan；S4 不把这条 emit→lir 边
+  算成 build 边，也不改 LIR 的打印/降级行为。
+- `symbols::` 保持 77 行（S3 的 build 面），未借 S4 再动；S5 收。
+- `build/module.toml` deps 仍 11；没有删 deps 造假。
+
+**S4 验收（`562449f17` 树）**
+
+```console
+$ python3 test/ref1/check_emit_entry.py
+check_emit_entry: the emit entry owns shell/map/model and the lower entry owns the lir session; Module has neither edge; its symbols:: tail is pinned
+
+$ sh test/ref1/run.sh R6-2c
+  ok    parse entry / Module edge fixture
+  ok    check entry / Module semantics edge fixture
+  ok    emit entry / Module edge fixture
+test/ref1: 3 passed, 0 failed
+
+$ python3 tools/module_check.py --check --recursive
+module_check: 119 unit(s), 14 module declaration(s), 62 observed dep edge(s), 0 cycle(s)
+$ python3 tools/module_check.py --types
+module_check: types.tsv: 320 row(s), all declared, no empty shell
+```
+
+全量门禁：check-all 10 道、check-ast 1845、seed 两轮（116 `.c` + 118 `.h`）、
+goldens 25/25 · 4/4、pkg 166、security 10、sanitizer 711、REF-1 145/0、
+J-7 3/3、IR 87、check-semantics 24、docs 全绿（2026-12-06 复跑）。
+
+**未完成（按片停）**：S5 `program` 吸收 UnitTable/ImportTable/RunOptions 并删
+ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。S5/S6 未开工，R6-2c 未收口。

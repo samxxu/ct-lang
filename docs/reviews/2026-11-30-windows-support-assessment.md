@@ -61,13 +61,13 @@ Windows 不是“改几个路径分隔符”就能支持的项目。当前有三
 
 ### 1.3 `system()` + 单引号：最硬的 CLI 阻塞
 
-[`Module.h.ct:4620-4623`](../../selfhost/ct-ast/build/Module.h.ct#L4620-L4623) 明确写：
+[`Module.h.ct:4620-4623`](../../selfhost/ct-ast/build/Module.h.ct) 明确写：
 
 > 每个路径都用单引号包起来；`--cflags` / `--ldflags` 原样透传。
 
 然后：
 
-- [`Module.h.ct:4683`](../../selfhost/ct-ast/build/Module.h.ct#L4683) `st = system(cmd);`
+- [`Module.h.ct:4683`](../../selfhost/ct-ast/build/Module.h.ct) `st = system(cmd);`
 - `ccpath` 默认取 `$CC` 或 `cc`（`Module.h.ct:4623-4625`）；
 - `-std=c99`、`-I`、`-fvisibility=hidden`、`-o` 都是 POSIX 形态；
 - `--lib` 还调用 `ar rcsD` / `ar rcs`（`Module.h.ct:4208-4245`）。

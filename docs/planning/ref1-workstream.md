@@ -243,4 +243,23 @@
   goldens 25/25·4/4、pkg 166、security 10、sanitizer 711、
   J-7 3/3、check-semantics 24、REF-1 144/0、docs 绿。S3–S6 未开工，**R6-2c 未收口**；
   deps 仍 11，无假依赖。见 [S2 记录](ref1-r6-2c-project.md#6-s2-交付记录2026-12-06)。
+- 2026-12-06：R6-2c **S3 交付**（worktree `wt-r6s3`，基线 `489b336b8`，版本 `1.3.2`）：
+  shell/map/model 规划与发射边移入 `emit/EmitEntry.h.ct`（计划上下文 +
+  约 1,814 行规划体 + `ct_emit_entry_*` 发射面），`build/EmitBoundary.h.ct`
+  是唯一适配层；`Module.h.ct` 6,398 → 4,580 行，`emit::` 47→0、`Emitter` 0、
+  `symbols::` 233→81 次（226→77 行），`lir::` 80→19 行（S4 再归零）。
+  红 `b8316cb42` → 实现 `679bc23e7`。check-all 10 道、check-ast 1845、
+  seed 两轮（114 `.c` + 116 `.h`）、goldens 25/25·4/4、pkg 166、security 10、
+  sanitizer 711、REF-1 145/0、J-7 3/3、IR 87、check-semantics 24、docs 绿。
+  S4–S6 未开工，**R6-2c 未收口**；deps 仍 11，无假依赖。
+  见 [S3 记录](ref1-r6-2c-project.md#7-s3-交付记录2026-12-06)。
+- 2026-12-06：R6-2c **S4 交付**（worktree `wt-r6s3`，基线 `679bc23e7`，版本 `1.3.2`）：
+  lower 会话边移入 `lir/LowerEntry.h.ct`（lower 开关 / 单单元 build+verify /
+  LModule plan 元数据），`build/LowerBoundary.h.ct` 是唯一适配层；
+  `Module.h.ct` 4,580 → 4,578 行，`lir::` 20→0（19 行直连 → 16 次边界调用）。
+  红 `da2f6f60b` → 实现 `562449f17`。check-all 10 道、check-ast 1845、
+  seed 两轮（116 `.c` + 118 `.h`）、goldens 25/25·4/4、pkg 166、security 10、
+  sanitizer 711、REF-1 145/0、J-7 3/3、IR 87、check-semantics 24、docs 绿。
+  S5–S6 未开工，**R6-2c 未收口**；deps 仍 11，无假依赖。
+  见 [S4 记录](ref1-r6-2c-project.md#8-s4-交付记录2026-12-06)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。

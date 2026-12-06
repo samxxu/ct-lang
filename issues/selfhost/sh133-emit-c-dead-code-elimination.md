@@ -40,7 +40,7 @@
 - 发射器整单元全量输出：[EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L628-L752) 对每个 `impl` 方法无条件打印；私有方法只加 `__attribute__((unused))`（[EmitShell.h.ct](../../selfhost/ct-ast/emit/EmitShell.h.ct#L1276-L1278)），不是不生成。
 - vtable 整表生成：[EmitDecl.h.ct](../../selfhost/ct-ast/emit/EmitDecl.h.ct#L774-L798)；无派发时也只是 `static const ... __attribute__((unused))`。
 - `single` 是纯文本合并：[RuntimeAmalgam.h.ct](../../selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct#L1-L31)，不做可达性裁剪。
-- 已有的单元级裁剪入口：[Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct#L5314-L5338)（`setup_builtin_live` + `lmod_plan_set_live`）；本卡在其上增加 decl 粒度。
+- 已有的单元级裁剪入口：[Module.h.ct](../../selfhost/ct-ast/frontend/module/Module.h.ct)（`setup_builtin_live` + `lmod_plan_set_live`）；本卡在其上增加 decl 粒度。
 
 ## 3 处置
 
