@@ -153,4 +153,12 @@
   namespace、1,148 条旧 import/限定引用重写，`--tree` 绿）；`pkg_index_refresh` 450→≤250。
   **G1 交付仍未达成**：R6-2c 未开工、函数 >250 余 20 个、13 条类型超限未拆；版本仍 1.3.1，
   见 [W6d 报告](ref1-w6d-report.md)。
+- 2026-12-06：W6e（worktree `wt-ref1w6e`，基线 `00a62ebc0`）：R6-fn 第一批——11 个
+  >250 函数逐函数红→绿降到 ≤250（`pp_qual`/`pp_call`/`template_expand`/`parse_foreach`/
+  `top_decl`/`tb_stmt`/`lw_stmt_decl`/`parse_decl_node`/`parse_match`/`parse_match_expr`/
+  `tc_maybe_box`）；check-all 10 道、check-ast 1845、seed 两轮、goldens 25/25·4/4、
+  pkg 165、security 10、sanitizer 711、REF-1 129、J-7 3/3、docs 全绿。**G1 交付仍未达成**：
+  R6-2c 未开工（build deps 仍 11；`Module` 6,581 行对 10 个其它模块均有活引用）、函数
+  >250 余 9 个、13 条类型超限未拆、反向 import 未处理；版本仍 1.3.1，见
+  [W6e 报告](ref1-w6e-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
