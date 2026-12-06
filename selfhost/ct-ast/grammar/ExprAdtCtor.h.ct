@@ -70,12 +70,12 @@ impl ExprAdt for ct_ExprAdtCtor {
         int i, depth;
         (void)self->e;
 
-        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
-        if (symbols::sym_scope_find_var(self->e->sym, lex::lex_tok_cstr(self->e->lex)) >= 0) return 0;
-        rn = symbols::sym_type_resolve_text(self->e->sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex), lex::lex_tokstr_len(self->e->lex)));
+        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
+        if (symbols::sym_scope_find_var(self->e->wire.sym, lex::lex_tok_cstr(self->e->wire.lex)) >= 0) return 0;
+        rn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex), lex::lex_tokstr_len(self->e->wire.lex)));
         if (!rn) return 0;
         if (symbols::ct_adt_from_type(rn) < 0) return 0;
-        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + lex::lex_tokstr_len(self->e->lex);
+        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + lex::lex_tokstr_len(self->e->wire.lex);
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
         /* v1-PH-2 S6: `Opt<int>.Some(...)` / `Opt<T>.Some(...)` -- skip the
            type-argument list before looking for the variant. The scan is raw
@@ -122,22 +122,22 @@ impl ExprAdt for ct_ExprAdtCtor {
         struct Adt *adts;
         int nadts;
 
-        tline = lex::lex_tokline(self->e->lex);
-        tcol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        tline = lex::lex_tokline(self->e->wire.lex);
+        tcol = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
         /* The type reader consumes `Opt<int>` (registering the instance) or
            leaves a symbolic `Opt<T>` alone inside a generic impl body. */
         if (self->e->slices.type_parse->parse_type_text(&tb) != 0) return -1;
         rn = tb;
-        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".")))
-            return ps_fail(self->e->sup, "expected '.' after an ADT type name");
-        ps_lex_next(self->e->sup);
-        if (lex::lex_tok(self->e->lex) != T_ID) return ps_fail(self->e->sup, "expected a variant name after '.'");
-        vline = lex::lex_tokline(self->e->lex);
-        vcol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
-        vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
-                                             lex::lex_tokstr_len(self->e->lex));
-        if (!vname) return ps_fail(self->e->sup, "out of memory");
-        ps_lex_next(self->e->sup);
+        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ".")))
+            return ps_fail(self->e->wire.sup, "expected '.' after an ADT type name");
+        ps_lex_next(self->e->wire.sup);
+        if (lex::lex_tok(self->e->wire.lex) != T_ID) return ps_fail(self->e->wire.sup, "expected a variant name after '.'");
+        vline = lex::lex_tokline(self->e->wire.lex);
+        vcol = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
+                                             lex::lex_tokstr_len(self->e->wire.lex));
+        if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
+        ps_lex_next(self->e->wire.sup);
         adt = symbols::ct_adt_from_type(rn);
         if (adt < 0) {
             /* a symbolic template spelling (`Opt<T>`) has no instance row yet;
@@ -145,28 +145,28 @@ impl ExprAdt for ct_ExprAdtCtor {
             const char *lt = strchr(rn, '<');
             if (lt) {
                 rn = source::ct_intern_len(rn, (int)(lt - rn));
-                if (!rn) return ps_fail(self->e->sup, "out of memory");
+                if (!rn) return ps_fail(self->e->wire.sup, "out of memory");
                 adt = symbols::ct_adt_find(rn);
             }
         }
         if (adt < 0) {
             return diag::ct_sem_error(source::pos_new(tline, tcol),
                 source::ct_scratch_fmt("'%s' is not an ADT", rn),
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
         v = symbols::ct_adt_variant(adt, vname);
         if (v < 0) {
             adts = symbols::ct_adts(&nadts);
             return diag::ct_sem_error(source::pos_new(vline, vcol), source::ct_scratch_fmt(
                 "unknown variant '%s' of ADT '%s'", vname, adts[adt].name),
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
-        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "("))) {
+        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "("))) {
             adts = symbols::ct_adts(&nadts);
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
                 source::ct_scratch_fmt("expected '(' after '%s.%s'",
                                          adts[adt].name, vname),
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
         args = self->e->parse_args();
         if (args < 0) return -1;
@@ -174,12 +174,12 @@ impl ExprAdt for ct_ExprAdtCtor {
         adts = symbols::ct_adts(&nadts);
         nfields = adts[adt].variants[v].nfields;
         nargs = 0;
-        for (a = args; a > 0; a = (*ast::arena_node(self->e->arena, a)).next) nargs++;
+        for (a = args; a > 0; a = (*ast::arena_node(self->e->wire.arena, a)).next) nargs++;
         if (nargs != nfields) {
             return diag::ct_sem_error(source::pos_new(tline, tcol), source::ct_scratch_fmt(
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
         /* LANG-48 (D-020 §6.1 extension): an ADT payload is an owning binding
            site, exactly like a declaration initialiser. A string literal
@@ -192,7 +192,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             int cur = args;
             k = 0;
             while (cur > 0 && k < nfields) {
-                int nx = (*ast::arena_node(self->e->arena, cur)).next;
+                int nx = (*ast::arena_node(self->e->wire.arena, cur)).next;
                 const char *ft = adts[adt].variants[v].fields[k].type;
                 int aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap)
                             ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
@@ -204,9 +204,9 @@ impl ExprAdt for ct_ExprAdtCtor {
                     na = self->e->slices.call_check->binding_convert(cur, ft, source::pos_new(aline, acol));
                     if (na < 0) return -1;
                     if (na != cur) {
-                        (*ast::arena_node(self->e->arena, na)).next = nx;
+                        (*ast::arena_node(self->e->wire.arena, na)).next = nx;
                         if (cprev < 0) args = na;
-                        else (*ast::arena_node(self->e->arena, cprev)).next = na;
+                        else (*ast::arena_node(self->e->wire.arena, cprev)).next = na;
                         cur = na;
                     }
                 }
@@ -216,7 +216,7 @@ impl ExprAdt for ct_ExprAdtCtor {
             }
         }
         k = 0;
-        for (a = args; a > 0; a = (*ast::arena_node(self->e->arena, a)).next, k++) {
+        for (a = args; a > 0; a = (*ast::arena_node(self->e->wire.arena, a)).next, k++) {
             const char *aty;
             const char *fb;
             const char *ab;
@@ -226,7 +226,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                non-immortal borrowed `Str` view would outlive its owner. */
             aline = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_line[expr_call_site(self->e->slices.call_check)->arg_base + k] : tline;
             acol = (expr_call_site(self->e->slices.call_check)->arg_base + k < expr_call_site(self->e->slices.call_check)->argcap) ? expr_call_site(self->e->slices.call_check)->arg_col[expr_call_site(self->e->slices.call_check)->arg_base + k] : tcol;
-            if (ps_str_store_warn(self->e->sup, a, adts[adt].variants[v].fields[k].type,
+            if (ps_str_store_warn(self->e->wire.sup, a, adts[adt].variants[v].fields[k].type,
                                           source::pos_new(aline, acol)) != 0)
                 return -1;
             az = 0;
@@ -236,8 +236,8 @@ impl ExprAdt for ct_ExprAdtCtor {
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
             if (rc == 2) {
                 int fs, as;
-                fs = symbols::sym_adt_find_struct(self->e->sym, fb + 6);
-                as = symbols::sym_adt_find_struct(self->e->sym, ab + 6);
+                fs = symbols::sym_adt_find_struct(self->e->wire.sym, fb + 6);
+                as = symbols::sym_adt_find_struct(self->e->wire.sym, ab + 6);
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;
@@ -246,20 +246,20 @@ impl ExprAdt for ct_ExprAdtCtor {
             return diag::ct_sem_error(source::pos_new(aline, acol), source::ct_scratch_fmt(
                 "argument %d of '%s.%s': expected '%s', got '%s'",
                 k + 1, adts[adt].name, vname,
-                adts[adt].variants[v].fields[k].type, aty), semantics::mem_path(ps_mem(self->e->sup)));
+                adts[adt].variants[v].fields[k].type, aty), semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
-        n = ps_new_node(self->e->sup, N_ADTCTOR);
+        n = ps_new_node(self->e->wire.sup, N_ADTCTOR);
         if (n < 0) return -1;
-        (*ast::arena_node(self->e->arena, n)).text = source::ct_intern(
+        (*ast::arena_node(self->e->wire.arena, n)).text = source::ct_intern(
             adts[adt].is_template ? tb : adts[adt].full);
-        if (!(*ast::arena_node(self->e->arena, n)).text) return ps_fail(self->e->sup, "out of memory");
-        (*ast::arena_node(self->e->arena, n)).text2 = source::ct_intern(adts[adt].variants[v].cname);
-        if (!(*ast::arena_node(self->e->arena, n)).text2) return ps_fail(self->e->sup, "out of memory");
-        (*ast::arena_node(self->e->arena, n)).text3 = source::ct_intern(adts[adt].variants[v].name);
-        if (!(*ast::arena_node(self->e->arena, n)).text3) return ps_fail(self->e->sup, "out of memory");
-        (*ast::arena_node(self->e->arena, n)).num = v;
-        (*ast::arena_node(self->e->arena, n)).line = tline;
-        (*ast::arena_node(self->e->arena, n)).a = args;
+        if (!(*ast::arena_node(self->e->wire.arena, n)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, n)).text2 = source::ct_intern(adts[adt].variants[v].cname);
+        if (!(*ast::arena_node(self->e->wire.arena, n)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, n)).text3 = source::ct_intern(adts[adt].variants[v].name);
+        if (!(*ast::arena_node(self->e->wire.arena, n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, n)).num = v;
+        (*ast::arena_node(self->e->wire.arena, n)).line = tline;
+        (*ast::arena_node(self->e->wire.arena, n)).a = args;
         return n;
     }
 }
@@ -281,7 +281,7 @@ impl ExprNew for ct_ExprAdtCtor {
         int stars, pn, mn, in_layer;
         (void)arrow;
 
-        if (ps_expr_type_text(self->e->sup, recv, &ty) != 0) return 0;
+        if (ps_expr_type_text(self->e->wire.sup, recv, &ty) != 0) return 0;
         p = ty;
         while (*p == ' ' || *p == '\t') p++;
         bl = strlen(p);
@@ -299,27 +299,27 @@ impl ExprNew for ct_ExprAdtCtor {
         if (!expr_is_builtin_Box_type(p)) return 0;
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
-        in_layer = ps_mem(self->e->sup)->in_layer_file("Vec.h.ct");
+        in_layer = ps_mem(self->e->wire.sup)->in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return diag::ct_sem_error(srcpos,
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
-        pn = ps_new_node(self->e->sup, stars > 0 ? N_ARROW : N_MEMBER);
+        pn = ps_new_node(self->e->wire.sup, stars > 0 ? N_ARROW : N_MEMBER);
         if (pn < 0) return -1;
-        (*ast::arena_node(self->e->arena, pn)).a = recv;
-        (*ast::arena_node(self->e->arena, pn)).text2 = source::ct_internf("ptr");
-        if (!(*ast::arena_node(self->e->arena, pn)).text2) return ps_fail(self->e->sup, "out of memory");
-        (*ast::arena_node(self->e->arena, pn)).text = trimmed;
-        if (!(*ast::arena_node(self->e->arena, pn)).text) return ps_fail(self->e->sup, "out of memory");
-        mn = ps_new_node(self->e->sup, N_ARROW);
+        (*ast::arena_node(self->e->wire.arena, pn)).a = recv;
+        (*ast::arena_node(self->e->wire.arena, pn)).text2 = source::ct_internf("ptr");
+        if (!(*ast::arena_node(self->e->wire.arena, pn)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, pn)).text = trimmed;
+        if (!(*ast::arena_node(self->e->wire.arena, pn)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        mn = ps_new_node(self->e->wire.sup, N_ARROW);
         if (mn < 0) return -1;
-        (*ast::arena_node(self->e->arena, mn)).a = pn;
-        (*ast::arena_node(self->e->arena, mn)).text2 = source::ct_intern(fname);
-        if (!(*ast::arena_node(self->e->arena, mn)).text2) return ps_fail(self->e->sup, "out of memory");
-        (*ast::arena_node(self->e->arena, mn)).line = srcpos.line;
-        (*ast::arena_node(self->e->arena, mn)).num = srcpos.col;
+        (*ast::arena_node(self->e->wire.arena, mn)).a = pn;
+        (*ast::arena_node(self->e->wire.arena, mn)).text2 = source::ct_intern(fname);
+        if (!(*ast::arena_node(self->e->wire.arena, mn)).text2) return ps_fail(self->e->wire.sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, mn)).line = srcpos.line;
+        (*ast::arena_node(self->e->wire.arena, mn)).num = srcpos.col;
         *out = mn;
         return 1;
     }
@@ -337,49 +337,49 @@ impl ExprNew for ct_ExprAdtCtor {
         const char *save_text_ptr; int save_text_len;
         (void)self->e;
 
-        if (!(lex::lex_tok(self->e->lex) == T_ID && lex::lex_tok_is(self->e->lex, "new")))
+        if (!(lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "new")))
             return 0;
-        save_tok = lex::lex_tok(self->e->lex);
-        save_num = lex::lex_toknum(self->e->lex);
-        save_line = lex::lex_tokline(self->e->lex);
-        save_pos = lex::lex_pos(self->e->lex);
-        save_srcline = lex::lex_line(self->e->lex);
-        save_bol = lex::lex_bol(self->e->lex);
-        save_start = lex::lex_tokstart(self->e->lex);
-        save_lstart = lex::lex_lstart(self->e->lex);
-        save_text_ptr = lex::lex_tokstr_ptr(self->e->lex); save_text_len = lex::lex_tokstr_len(self->e->lex);
-        ps_lex_next(self->e->sup);
+        save_tok = lex::lex_tok(self->e->wire.lex);
+        save_num = lex::lex_toknum(self->e->wire.lex);
+        save_line = lex::lex_tokline(self->e->wire.lex);
+        save_pos = lex::lex_pos(self->e->wire.lex);
+        save_srcline = lex::lex_line(self->e->wire.lex);
+        save_bol = lex::lex_bol(self->e->wire.lex);
+        save_start = lex::lex_tokstart(self->e->wire.lex);
+        save_lstart = lex::lex_lstart(self->e->wire.lex);
+        save_text_ptr = lex::lex_tokstr_ptr(self->e->wire.lex); save_text_len = lex::lex_tokstr_len(self->e->wire.lex);
+        ps_lex_next(self->e->wire.sup);
         res = 0;
-        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
+        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{")) {
             res = 1;                        /* malformed, but still `new` */
-        } else if (lex::lex_tok(self->e->lex) != T_ID) {
+        } else if (lex::lex_tok(self->e->wire.lex) != T_ID) {
             res = 0;
-        } else if (lex::lex_tok_is(self->e->lex, "struct")
-                   || lex::lex_tok_is(self->e->lex, "union")
-                   || lex::lex_tok_is(self->e->lex, "enum")) {
+        } else if (lex::lex_tok_is(self->e->wire.lex, "struct")
+                   || lex::lex_tok_is(self->e->wire.lex, "union")
+                   || lex::lex_tok_is(self->e->wire.lex, "enum")) {
             res = 1;
-        } else if (self->e->slices.type_parse->is_type_word(lex::lex_tok_cstr(self->e->lex))) {
+        } else if (self->e->slices.type_parse->is_type_word(lex::lex_tok_cstr(self->e->wire.lex))) {
             res = 1;
-        } else if (lex::lex_tok_is(self->e->lex, "Box") || lex::lex_tok_is(self->e->lex, "box")) {
+        } else if (lex::lex_tok_is(self->e->wire.lex, "Box") || lex::lex_tok_is(self->e->wire.lex, "box")) {
             res = 1;
-        } else if (symbols::ct_tmpl_find(lex::lex_tok_cstr(self->e->lex), self->e->cur_unit) >= 0) {
+        } else if (symbols::ct_tmpl_find(lex::lex_tok_cstr(self->e->wire.lex), self->e->modes.cur_unit) >= 0) {
             res = 1;
-        } else if (symbols::sym_alias_find(self->e->sym, lex::lex_tok_cstr(self->e->lex)) >= 0) {
+        } else if (symbols::sym_alias_find(self->e->wire.sym, lex::lex_tok_cstr(self->e->wire.lex)) >= 0) {
             res = 1;
         } else {
-            const char *rn = symbols::sym_type_resolve_text(self->e->sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex), lex::lex_tokstr_len(self->e->lex)));
-            if (rn && symbols::sym_type_find(self->e->sym, rn) >= 0)
+            const char *rn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex), lex::lex_tokstr_len(self->e->wire.lex)));
+            if (rn && symbols::sym_type_find(self->e->wire.sym, rn) >= 0)
                 res = 1;
         }
-        lex::lex_set_tok(self->e->lex, save_tok);
-        lex::lex_set_toknum(self->e->lex, save_num);
-        lex::lex_set_tokline(self->e->lex, save_line);
-        lex::lex_set_pos(self->e->lex, save_pos);
-        lex::lex_set_line(self->e->lex, save_srcline);
-        lex::lex_set_bol(self->e->lex, save_bol);
-        lex::lex_set_tokstart(self->e->lex, save_start);
-        lex::lex_set_lstart(self->e->lex, save_lstart);
-        lex::lex_set_tokstr_ptr(self->e->lex, save_text_ptr); lex::lex_set_tokstr_len(self->e->lex, save_text_len);
+        lex::lex_set_tok(self->e->wire.lex, save_tok);
+        lex::lex_set_toknum(self->e->wire.lex, save_num);
+        lex::lex_set_tokline(self->e->wire.lex, save_line);
+        lex::lex_set_pos(self->e->wire.lex, save_pos);
+        lex::lex_set_line(self->e->wire.lex, save_srcline);
+        lex::lex_set_bol(self->e->wire.lex, save_bol);
+        lex::lex_set_tokstart(self->e->wire.lex, save_start);
+        lex::lex_set_lstart(self->e->wire.lex, save_lstart);
+        lex::lex_set_tokstr_ptr(self->e->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->e->wire.lex, save_text_len);
         return res;
     }
 
@@ -398,71 +398,71 @@ impl ExprNew for ct_ExprAdtCtor {
         const char *enc;
         int nline, ncol, off, k, si;
 
-        nline = lex::lex_tokline(self->e->lex);
-        ncol = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        nline = lex::lex_tokline(self->e->wire.lex);
+        ncol = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
         if (self->e->slices.types->static_init)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body",
-                semantics::mem_path(ps_mem(self->e->sup)));
-        ps_lex_next(self->e->sup);              /* new */
-        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{"))
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
+        ps_lex_next(self->e->wire.sup);              /* new */
+        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{"))
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'",
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         if (self->e->slices.type_parse->parse_type_text(&tbuf) != 0) return -1;
         if (strncmp(tbuf, "struct ", 7) != 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed",
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         base = tbuf + 7;
         if (strchr(base, '*') || strchr(base, '[') || strchr(base, '<'))
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
-                semantics::mem_path(ps_mem(self->e->sup)));
-        si = symbols::sym_adt_find_struct(self->e->sym, base);
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
+        si = symbols::sym_adt_find_struct(self->e->wire.sym, base);
         if (si < 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named struct type declared in this program",
-                semantics::mem_path(ps_mem(self->e->sup)));
-        if (symbols::sym_adt_struct_at(self->e->sym, si)->is_template || symbols::sym_adt_struct_at(self->e->sym, si)->is_inst)
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
+        if (symbols::sym_adt_struct_at(self->e->wire.sym, si)->is_template || symbols::sym_adt_struct_at(self->e->wire.sym, si)->is_inst)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "MapEntry_", 9) == 0
             || strncmp(base, "Option_", 7) == 0 || strncmp(base, "Result_", 7) == 0
             || strncmp(base, "U16String", 9) == 0 || strncmp(base, "U16Str", 6) == 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
             return diag::ct_sem_error(source::pos_new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
-                semantics::mem_path(ps_mem(self->e->sup)));
-        if (symbols::ct_tmpl_find("Box", self->e->cur_unit) < 0)
-            return ps_fail(self->e->sup,
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
+        if (symbols::ct_tmpl_find("Box", self->e->modes.cur_unit) < 0)
+            return ps_fail(self->e->wire.sup,
                 "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
-        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{"))) {
+        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{"))) {
             const char *nmsg = source::ct_internf(
                      "'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
-            if (!nmsg) return ps_fail(self->e->sup, "out of memory");
-            return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, semantics::mem_path(ps_mem(self->e->sup)));
+            if (!nmsg) return ps_fail(self->e->wire.sup, "out of memory");
+            return diag::ct_sem_error(source::pos_new(nline, ncol), nmsg, semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
         {
             /* SH-115: the payload is the template's brace initializer, so the
                same literal-item judgement applies (`new P { .x = "s" }`). */
-            int bl = lex::lex_tokline(self->e->lex);
-            int bc = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
-            if (ps_init_raw(self->e->sup, &raw) != 0) return -1;
-            if (ps_raw_method_call(self->e->sup, raw))
+            int bl = lex::lex_tokline(self->e->wire.lex);
+            int bc = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+            if (ps_init_raw(self->e->wire.sup, &raw) != 0) return -1;
+            if (ps_raw_method_call(self->e->wire.sup, raw))
                 return diag::ct_sem_error(source::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
-                    semantics::mem_path(ps_mem(self->e->sup)));
+                    semantics::mem_path(ps_mem(self->e->wire.sup)));
             if (semantics::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;
-        if (ps_rewrite_init_text(self->e->sup, tbuf, raw, &fixed, &fixedcap) != 0) {
+        if (ps_rewrite_init_text(self->e->wire.sup, tbuf, raw, &fixed, &fixedcap) != 0) {
             free(fixed);
             return -1;
         }
@@ -483,33 +483,33 @@ impl ExprNew for ct_ExprAdtCtor {
            spelling, so the node keeps both the Box instance and the payload */
         {
             int n, r;
-            n = ps_new_node(self->e->sup, N_NEWOBJ);
+            n = ps_new_node(self->e->wire.sup, N_NEWOBJ);
             if (n < 0) {
                 free(fixed);
                 return -1;
             }
-            r = ps_new_node(self->e->sup, N_RAW);
+            r = ps_new_node(self->e->wire.sup, N_RAW);
             if (r < 0) {
                 free(fixed);
                 return -1;
             }
-            off = ast::arena_str_begin(self->e->arena);
+            off = ast::arena_str_begin(self->e->wire.arena);
             for (k = 0; fixed[k]; k++)
-                if (ast::arena_str_put(self->e->arena, fixed[k]) != 0) {
+                if (ast::arena_str_put(self->e->wire.arena, fixed[k]) != 0) {
                     free(fixed);
-                    return ps_fail(self->e->sup, "initializer is too long");
+                    return ps_fail(self->e->wire.sup, "initializer is too long");
                 }
-            ast::arena_str_end(self->e->arena);
+            ast::arena_str_end(self->e->wire.arena);
             free(fixed);
-            (*ast::arena_node(self->e->arena, r)).num = off;
-            (*ast::arena_node(self->e->arena, r)).aux = 1;
-            (*ast::arena_node(self->e->arena, n)).a = r;
-            (*ast::arena_node(self->e->arena, n)).text = tbuf;
-            (*ast::arena_node(self->e->arena, n)).text2 = enc;
-            (*ast::arena_node(self->e->arena, n)).text3 = source::ct_internf("struct %s", enc);
-            if (!(*ast::arena_node(self->e->arena, n)).text3) return ps_fail(self->e->sup, "out of memory");
-            (*ast::arena_node(self->e->arena, n)).line = nline;
-            (*ast::arena_node(self->e->arena, n)).num = ncol;
+            (*ast::arena_node(self->e->wire.arena, r)).num = off;
+            (*ast::arena_node(self->e->wire.arena, r)).aux = 1;
+            (*ast::arena_node(self->e->wire.arena, n)).a = r;
+            (*ast::arena_node(self->e->wire.arena, n)).text = tbuf;
+            (*ast::arena_node(self->e->wire.arena, n)).text2 = enc;
+            (*ast::arena_node(self->e->wire.arena, n)).text3 = source::ct_internf("struct %s", enc);
+            if (!(*ast::arena_node(self->e->wire.arena, n)).text3) return ps_fail(self->e->wire.sup, "out of memory");
+            (*ast::arena_node(self->e->wire.arena, n)).line = nline;
+            (*ast::arena_node(self->e->wire.arena, n)).num = ncol;
             return n;
         }
     }

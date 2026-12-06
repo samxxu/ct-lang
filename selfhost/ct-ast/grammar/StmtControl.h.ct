@@ -167,7 +167,7 @@ impl StmtControl for ct_StmtControl {
 
     int missing_return_check(int body, const char *ret, int line)
     {
-        if (!self->e->ex->check_mode || *self->e->ex->check_mode != 2) return 0;
+        if (!self->e->ex->modes.check_mode || *self->e->ex->modes.check_mode != 2) return 0;
         if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
         if (self->e->slices.control->body_has_jump(body)) return 0;
         return diag::ct_sem_error(source::pos_new(line, 0),

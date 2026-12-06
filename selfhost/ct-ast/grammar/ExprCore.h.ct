@@ -52,19 +52,12 @@ pub trait ExprOps {
 
     int  into_member_check(int base, const char *fname, struct Pos srcpos);
 
-    int  parse_bitor(void);
 
-    int  parse_bxor(void);
 
-    int  parse_bitand(void);
 
-    int  parse_shift(void);
 
-    int  parse_cmp(void);
 
-    int  parse_add(void);
 
-    int  parse_mul(void);
 
     int  parse_unary(void);
 
@@ -566,11 +559,17 @@ pub struct ct_ExprSlices {
     struct ct_ExprTypes *types;
 };
 
-pub struct Expr {
+/* R6-types (D-050): the former 16-field flat host splits into three real
+   records plus the two grammar records that already existed. The fields and
+   their readers are unchanged; only the path gained one segment. */
+pub struct ct_ExprWire {
     struct Arena *arena;
     struct Lexer *lex;
     struct Symbols *sym;
     struct ParseSupport *sup;
+}
+
+pub struct ct_ExprTables {
     /* S1a-0 C2o: a pointer to the parser's current-function slot (a pool text),
        so a long function name is not cut at 160 bytes. */
     const char **cur_func;
@@ -587,6 +586,9 @@ pub struct Expr {
        object holds the parser's slot and dereferences it at every read. */
     struct MapTable **maps;
     int *nmaps;
+}
+
+pub struct ct_ExprModes {
     /* Phase 31 L31-2: points at the driver's `ct build` flag, copied from the
        parser when a unit starts. A single-file compile sees every definition,
        so the cross-unit element guard only applies when this is 1. */
@@ -601,6 +603,12 @@ pub struct Expr {
     /* Phase 29: the unit being parsed, copied from the parser when a unit
        starts, so an instance records who created it. */
     int  cur_unit;
+}
+
+pub struct Expr {
+    struct ct_ExprWire wire;
+    struct ct_ExprTables tables;
+    struct ct_ExprModes modes;
     /* F10 / SEC-07: the precedence-chain recursion state. `parse_expr` enters
        and leaves the chain through `expr_prec`, so a pathological input
        (`((((...1...))))`) ends in a diagnostic instead of a stack overflow.

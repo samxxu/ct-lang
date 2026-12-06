@@ -264,7 +264,7 @@ impl StmtUninit for ct_StmtUninit {
     {
         int i;
 
-        if (!self->e->ex->check_mode || *self->e->ex->check_mode != 2) return 0;
+        if (!self->e->ex->modes.check_mode || *self->e->ex->modes.check_mode != 2) return 0;
         if (body < 0) return 0;
         self->e->slices.uninit->u_scan(body);
         for (i = 0; i < self->e->slices.uninit->nu; i++) {

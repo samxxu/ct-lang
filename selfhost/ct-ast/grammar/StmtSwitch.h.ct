@@ -262,7 +262,7 @@ impl StmtSwitch for ct_StmtSwitch {
                 s = self->e->slices.switch_->parse_label();
                 /* PH-70-R3: duplicate `case` values/overlapping ranges are an
                    error under `ct check` (only foldable constants are judged). */
-                if (s >= 0 && self->e->ex->check_mode && *self->e->ex->check_mode == 2
+                if (s >= 0 && self->e->ex->modes.check_mode && *self->e->ex->modes.check_mode == 2
                     && (*ast::arena_node(self->e->arena, s)).aux == 0) {
                     long lo = 0;
                     long hi = 0;

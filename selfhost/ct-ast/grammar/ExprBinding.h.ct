@@ -131,7 +131,7 @@ pub int bind_conv_struct_like(struct Expr *self, const char *t)
         || strncmp(p, "enum ", 5) == 0)
         return 1;
     if (strstr(t, "_iface") != 0) return 1;
-    return symbols::sym_adt_find_struct(self->sym, t) >= 0;
+    return symbols::sym_adt_find_struct(self->wire.sym, t) >= 0;
 }
 
 /* S1a-0 C2p-9: the pool-text form. `bind_conv_ibase` used to copy the
@@ -155,7 +155,7 @@ pub const char *bind_conv_ibase_text(struct Expr *self, const char *stype, int *
     base = source::ct_intern_len(b, (int)n);
     if (!base) return (const char *)0;
     if (strncmp(base, "struct ", 7) != 0 && strncmp(base, "union ", 6) != 0) {
-        if (symbols::sym_adt_find_struct(self->sym, base) < 0) return (const char *)0;
+        if (symbols::sym_adt_find_struct(self->wire.sym, base) < 0) return (const char *)0;
         base = source::ct_internf("struct %s", base);
         if (!base) return (const char *)0;
     }
@@ -188,11 +188,11 @@ pub int bind_conv_inherent_text(struct Expr *self, const char *stype, const char
     np = 0;
     {
         int pi;
-        for (pi = (*ast::arena_node(self->arena, m)).a; pi > 0; pi = (*ast::arena_node(self->arena, pi)).next) np++;
+        for (pi = (*ast::arena_node(self->wire.arena, m)).a; pi > 0; pi = (*ast::arena_node(self->wire.arena, pi)).next) np++;
     }
     if (np != 0) return -3;
-    pooled = semantics::tc_inst_method_ret_text(ps_ty(self->sup), ibase, method);
-    if (!pooled) pooled = (*ast::arena_node(self->arena, m)).text;
+    pooled = semantics::tc_inst_method_ret_text(ps_ty(self->wire.sup), ibase, method);
+    if (!pooled) pooled = (*ast::arena_node(self->wire.arena, m)).text;
     if (!pooled) return -1;
     if (ret) *ret = pooled;
     return m;
@@ -218,22 +218,22 @@ pub int bind_conv_maps_text(struct Expr *self, const char *stype, const char *me
     if (ret) *ret = "";
     sk = bind_conv_key_text(stype);
     if (!sk) return -1;
-    for (i = 0; i < *self->nmaps; i++) {
-        if ((*self->maps)[i].is_binding) continue;
-        if (!(*self->maps)[i].is_static || !(*self->maps)[i].type_host) continue;
-        hk = bind_conv_key_text((*self->maps)[i].host_type);
+    for (i = 0; i < *self->tables.nmaps; i++) {
+        if ((*self->tables.maps)[i].is_binding) continue;
+        if (!(*self->tables.maps)[i].is_static || !(*self->tables.maps)[i].type_host) continue;
+        hk = bind_conv_key_text((*self->tables.maps)[i].host_type);
         if (!hk) return -1;
         if (strcmp(hk, sk) != 0) continue;
-        for (j = 0; j < (*self->maps)[i].nb; j++) {
-            int ti = (*self->maps)[i].b[j].ti;
-            int mi = (*self->maps)[i].b[j].mi;
-            if (strcmp((*self->maps)[i].b[j].method, method) != 0) continue;
+        for (j = 0; j < (*self->tables.maps)[i].nb; j++) {
+            int ti = (*self->tables.maps)[i].b[j].ti;
+            int mi = (*self->tables.maps)[i].b[j].mi;
+            if (strcmp((*self->tables.maps)[i].b[j].method, method) != 0) continue;
             /* D-036 D4.6: a conversion site has no qualified spelling, so it
                skips only the binding the built-in layer shadows. */
-            if ((*self->maps)[i].b[j].shadowed) continue;
-            if ((*self->maps)[i].b[j].nparams - (*self->maps)[i].b[j].recv != 0) continue;
-            if (ti < 0 || mi < 0 || mi >= symbols::sym_adt_of(self->sym)->traits[ti].nm) continue;
-            if (!hit) hit = symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret;
+            if ((*self->tables.maps)[i].b[j].shadowed) continue;
+            if ((*self->tables.maps)[i].b[j].nparams - (*self->tables.maps)[i].b[j].recv != 0) continue;
+            if (ti < 0 || mi < 0 || mi >= symbols::sym_adt_of(self->wire.sym)->traits[ti].nm) continue;
+            if (!hit) hit = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].ret;
             seen++;
         }
     }
@@ -262,12 +262,12 @@ pub int bind_conv_binding(struct Expr *self, const char *stype, const char *targ
     sk = bind_conv_key_text(stype);
     tk = bind_conv_key_text(target);
     if (!sk || !tk) return -1;
-    for (i = 0; i < *self->nmaps; i++) {
-        if (!(*self->maps)[i].is_binding) continue;
-        hk = bind_conv_key_text((*self->maps)[i].host_type);
+    for (i = 0; i < *self->tables.nmaps; i++) {
+        if (!(*self->tables.maps)[i].is_binding) continue;
+        hk = bind_conv_key_text((*self->tables.maps)[i].host_type);
         if (!hk) return -1;
         if (strcmp(hk, sk) != 0) continue;
-        dk = bind_conv_key_text((*self->maps)[i].bind_dst);
+        dk = bind_conv_key_text((*self->tables.maps)[i].bind_dst);
         if (!dk) return -1;
         if (strcmp(dk, tk) != 0) continue;
         seen++;
@@ -278,18 +278,18 @@ pub int bind_conv_binding(struct Expr *self, const char *stype, const char *targ
 pub int bind_conv_call_binding(struct Expr *self, int recv, const char *stype,
                                   const char *target, struct Pos srcpos)
 {
-    int n = ps_new_node(self->sup, N_MCALL);
+    int n = ps_new_node(self->wire.sup, N_MCALL);
     if (n < 0) return -1;
-    (*ast::arena_node(self->arena, n)).aux = 12;
-    (*ast::arena_node(self->arena, n)).text = source::ct_intern(stype);
-    if (!(*ast::arena_node(self->arena, n)).text) return ps_fail(self->sup, "out of memory");
-    (*ast::arena_node(self->arena, n)).text4 = source::ct_intern(target);
-    if (!(*ast::arena_node(self->arena, n)).text4) return ps_fail(self->sup, "out of memory");
-    (*ast::arena_node(self->arena, n)).sflags = (*ast::arena_node(self->arena, n)).sflags | 4;
-    (*ast::arena_node(self->arena, n)).a = recv;
-    (*ast::arena_node(self->arena, n)).b = -1;
-    (*ast::arena_node(self->arena, n)).line = srcpos.line;
-    (*ast::arena_node(self->arena, n)).num = srcpos.col;
+    (*ast::arena_node(self->wire.arena, n)).aux = 12;
+    (*ast::arena_node(self->wire.arena, n)).text = source::ct_intern(stype);
+    if (!(*ast::arena_node(self->wire.arena, n)).text) return ps_fail(self->wire.sup, "out of memory");
+    (*ast::arena_node(self->wire.arena, n)).text4 = source::ct_intern(target);
+    if (!(*ast::arena_node(self->wire.arena, n)).text4) return ps_fail(self->wire.sup, "out of memory");
+    (*ast::arena_node(self->wire.arena, n)).sflags = (*ast::arena_node(self->wire.arena, n)).sflags | 4;
+    (*ast::arena_node(self->wire.arena, n)).a = recv;
+    (*ast::arena_node(self->wire.arena, n)).b = -1;
+    (*ast::arena_node(self->wire.arena, n)).line = srcpos.line;
+    (*ast::arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
 
@@ -313,43 +313,43 @@ pub int bind_conv_call(struct Expr *self, int recv, const char *stype, const cha
     if ((ibase = bind_conv_ibase_text(self, stype, &ptr)) != (const char *)0) {
         /* an inherent method wins over a mapping trait (D-020 lookup order) */
         if (bind_conv_inherent_text(self, stype, method, &ret, &ptr) >= 0) {
-            n = ps_new_node(self->sup, N_MCALL);
+            n = ps_new_node(self->wire.sup, N_MCALL);
             if (n < 0) return -1;
-            (*ast::arena_node(self->arena, n)).aux = ptr ? 10 : 9;
+            (*ast::arena_node(self->wire.arena, n)).aux = ptr ? 10 : 9;
             if (ptr) {
                 size_t tl = strlen(stype);
                 while (tl > 0 && (stype[tl - 1] == '*' || stype[tl - 1] == ' ')) tl = tl - 1;
-                (*ast::arena_node(self->arena, n)).text = source::ct_intern_len(stype, (int)tl);
+                (*ast::arena_node(self->wire.arena, n)).text = source::ct_intern_len(stype, (int)tl);
             } else {
-                (*ast::arena_node(self->arena, n)).text = source::ct_intern(stype);
+                (*ast::arena_node(self->wire.arena, n)).text = source::ct_intern(stype);
             }
-            if (!(*ast::arena_node(self->arena, n)).text) return ps_fail(self->sup, "out of memory");
-            (*ast::arena_node(self->arena, n)).text2 = source::ct_intern(method);
-            if (!(*ast::arena_node(self->arena, n)).text2) return ps_fail(self->sup, "out of memory");
-            (*ast::arena_node(self->arena, n)).text4 = source::ct_intern(target);
-            if (!(*ast::arena_node(self->arena, n)).text4) return ps_fail(self->sup, "out of memory");
-            (*ast::arena_node(self->arena, n)).sflags |= 4;
-            (*ast::arena_node(self->arena, n)).a = recv;
-            (*ast::arena_node(self->arena, n)).b = -1;
-            (*ast::arena_node(self->arena, n)).line = srcpos.line;
-            (*ast::arena_node(self->arena, n)).num = srcpos.col;
+            if (!(*ast::arena_node(self->wire.arena, n)).text) return ps_fail(self->wire.sup, "out of memory");
+            (*ast::arena_node(self->wire.arena, n)).text2 = source::ct_intern(method);
+            if (!(*ast::arena_node(self->wire.arena, n)).text2) return ps_fail(self->wire.sup, "out of memory");
+            (*ast::arena_node(self->wire.arena, n)).text4 = source::ct_intern(target);
+            if (!(*ast::arena_node(self->wire.arena, n)).text4) return ps_fail(self->wire.sup, "out of memory");
+            (*ast::arena_node(self->wire.arena, n)).sflags |= 4;
+            (*ast::arena_node(self->wire.arena, n)).a = recv;
+            (*ast::arena_node(self->wire.arena, n)).b = -1;
+            (*ast::arena_node(self->wire.arena, n)).line = srcpos.line;
+            (*ast::arena_node(self->wire.arena, n)).num = srcpos.col;
             return n;
         }
     }
-    n = ps_new_node(self->sup, N_MCALL);
+    n = ps_new_node(self->wire.sup, N_MCALL);
     if (n < 0) return -1;
-    (*ast::arena_node(self->arena, n)).aux = 6;
-    (*ast::arena_node(self->arena, n)).text = source::ct_intern(stype);
-    if (!(*ast::arena_node(self->arena, n)).text) return ps_fail(self->sup, "out of memory");
-    (*ast::arena_node(self->arena, n)).text2 = source::ct_intern(method);
-    if (!(*ast::arena_node(self->arena, n)).text2) return ps_fail(self->sup, "out of memory");
-    (*ast::arena_node(self->arena, n)).text4 = source::ct_intern(target);
-    if (!(*ast::arena_node(self->arena, n)).text4) return ps_fail(self->sup, "out of memory");
-    (*ast::arena_node(self->arena, n)).sflags |= 4;
-    (*ast::arena_node(self->arena, n)).a = recv;
-    (*ast::arena_node(self->arena, n)).b = -1;
-    (*ast::arena_node(self->arena, n)).line = srcpos.line;
-    (*ast::arena_node(self->arena, n)).num = srcpos.col;
+    (*ast::arena_node(self->wire.arena, n)).aux = 6;
+    (*ast::arena_node(self->wire.arena, n)).text = source::ct_intern(stype);
+    if (!(*ast::arena_node(self->wire.arena, n)).text) return ps_fail(self->wire.sup, "out of memory");
+    (*ast::arena_node(self->wire.arena, n)).text2 = source::ct_intern(method);
+    if (!(*ast::arena_node(self->wire.arena, n)).text2) return ps_fail(self->wire.sup, "out of memory");
+    (*ast::arena_node(self->wire.arena, n)).text4 = source::ct_intern(target);
+    if (!(*ast::arena_node(self->wire.arena, n)).text4) return ps_fail(self->wire.sup, "out of memory");
+    (*ast::arena_node(self->wire.arena, n)).sflags |= 4;
+    (*ast::arena_node(self->wire.arena, n)).a = recv;
+    (*ast::arena_node(self->wire.arena, n)).b = -1;
+    (*ast::arena_node(self->wire.arena, n)).line = srcpos.line;
+    (*ast::arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
 
@@ -369,15 +369,15 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
     if (expr < 0 || !target || !target[0]) return expr;
     if (strcmp(target, "void") == 0) return expr;
     if (strchr(target, '*')) return expr;
-    if (ps_expr_type_text(self->sup, expr, &st) != 0 || !st[0]) return expr;
+    if (ps_expr_type_text(self->wire.sup, expr, &st) != 0 || !st[0]) return expr;
     if (strchr(st, '*')) return expr;
     sk = bind_conv_key_text(st);
     tk = bind_conv_key_text(target);
     if (!sk || !tk) return expr;
     if (strcmp(sk, tk) == 0) return expr;
     /* an interface target is filled by the boxing pass, not by a conversion */
-    if (ps_iface_ref_type_text(self->sup, target, &tr, &ip)
-        && symbols::sym_adt_find_trait(self->sym, tr) >= 0)
+    if (ps_iface_ref_type_text(self->wire.sup, target, &tr, &ip)
+        && symbols::sym_adt_find_trait(self->wire.sym, tr) >= 0)
         return expr;
     mm = bind_conv_inherent_text(self, st, "as", &ret, &ptr);
     if (mm >= 0) {
@@ -389,14 +389,14 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
-            semantics::mem_path(ps_mem(self->sup)));
+            semantics::mem_path(ps_mem(self->wire.sup)));
     }
     if (mm == -2)
         return diag::ct_sem_error(srcpos,
-            "method is private to its unit", semantics::mem_path(ps_mem(self->sup)));
+            "method is private to its unit", semantics::mem_path(ps_mem(self->wire.sup)));
     if (mm == -3)
         return diag::ct_sem_error(srcpos,
-            "an 'as' conversion takes no arguments", semantics::mem_path(ps_mem(self->sup)));
+            "an 'as' conversion takes no arguments", semantics::mem_path(ps_mem(self->wire.sup)));
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
@@ -410,8 +410,8 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
        leave the expression alone. In compile mode an aggregate-to-aggregate
        binding has no C conversion at all; name the missing conversion instead
        of emitting C that `cc` will reject. */
-    if (self->types_mode && *self->types_mode
-        && !(self->build_mode && *self->build_mode)) return expr;
+    if (self->modes.types_mode && *self->modes.types_mode
+        && !(self->modes.build_mode && *self->modes.build_mode)) return expr;
     /* The owning-string and container types have their own binding
        diagnostics (escape, copy/move, element type). A conversion error here
        would preempt them, so those families keep the existing behaviour. */
@@ -428,7 +428,7 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
                  "import a mapping trait that declares 'as', or import a mapping unit "
                  "with a 'map binding' for this pair",
                  st, target, st),
-            semantics::mem_path(ps_mem(self->sup)));
+            semantics::mem_path(ps_mem(self->wire.sup)));
     }
     return expr;
 }

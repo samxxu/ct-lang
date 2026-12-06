@@ -3658,10 +3658,10 @@ impl ParseOps for Parser {
         if (prog < 0) return -1;
         base = diag::ct_diag_nsem();
         self->state.seen_decl = 0;
-        self->ex->cur_unit = self->cur_unit;
-        self->ex->build_mode = self->state.build_mode;
-        self->ex->types_mode = &self->state.types_mode;
-        self->ex->check_mode = self->state.check_mode;
+        self->ex->modes.cur_unit = self->cur_unit;
+        self->ex->modes.build_mode = self->state.build_mode;
+        self->ex->modes.types_mode = &self->state.types_mode;
+        self->ex->modes.check_mode = self->state.check_mode;
         expr_call_site(self->ex->slices.call_check)->narg_pos = 0;
         expr_call_site(self->ex->slices.call_check)->arg_base = 0;
         /* SH-60 / D-60-2: the per-unit signature evidence starts empty; the

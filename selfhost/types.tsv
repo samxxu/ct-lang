@@ -38,6 +38,9 @@ ast	NodeRef	row
 ast	OutConv	row
 grammar	CallSite	row
 grammar	Expr	host
+grammar	ct_ExprModes	row
+grammar	ct_ExprTables	row
+grammar	ct_ExprWire	row
 grammar	PrecedenceChain	row
 grammar	ExprAdtCtor	row
 grammar	ExprBinding	row

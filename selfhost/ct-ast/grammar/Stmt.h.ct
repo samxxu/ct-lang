@@ -1782,7 +1782,7 @@ static int pes_plain_assign(struct Stmt *self, int e, int scol)
        branch carries an `into` block's `.field = expr`, whose type
        `expr_type` derives from the receiver record. S7 adds the
        compile default path through the assignment class gate. */
-    if (((self->ex->types_mode && *self->ex->types_mode)
+    if (((self->ex->modes.types_mode && *self->ex->modes.types_mode)
          || diag::ct_type_class_assign()) && tt[0]) {
         int is_zero = 0;
         const char *out = semantics::chk_type_text(rhs, &is_zero);
@@ -2153,7 +2153,7 @@ impl StmtOps for Stmt {
             }
             /* PH-70-R3: a statement after return/break/continue cannot execute;
                labels and empty statements are exempt (`goto` targets are legal). */
-            if (prev_jump && self->ex->check_mode && *self->ex->check_mode == 2
+            if (prev_jump && self->ex->modes.check_mode && *self->ex->modes.check_mode == 2
                 && !(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ";"))
                 && !self->slices.switch_->label_ahead())
                 return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
@@ -2480,7 +2480,7 @@ impl StmtOps for Stmt {
             /* Phase 32 S5 (L32-4): a value-returning function may not
                `return;`. The position is the `return` keyword. S7 adds the
                compile default path through the return class gate. */
-            if (((self->ex->types_mode && *self->ex->types_mode)
+            if (((self->ex->modes.types_mode && *self->ex->modes.types_mode)
                  || diag::ct_type_class_return())
                 && self->ex->slices.closure->ncl_stack == 0
                 && symbols::sym_ctx_of(self->sym)->ret_type[0]
@@ -2602,7 +2602,7 @@ impl StmtOps for Stmt {
            channel (7), so `ct compile` also refuses to write bad C; the
            ordinary return keeps the opt-in warning path. */
         if (self->ex->slices.closure->ncl_stack == 0 && symbols::sym_ctx_of(self->sym)->ret_type[0]
-            && (is_err || (self->ex->types_mode && *self->ex->types_mode)
+            && (is_err || (self->ex->modes.types_mode && *self->ex->modes.types_mode)
                 || diag::ct_type_class_return())) {
             if (strcmp(symbols::sym_ctx_of(self->sym)->ret_type, "void") == 0) {
                 if (diag::ct_type_class_warn(source::pos_new(eline, ecol), "",
@@ -2705,7 +2705,7 @@ impl StmtOps for Stmt {
         /* a borrowed pointer belongs to the lender: freeing it here would
            double-free a pool slot (stage one refuses the spelling) */
         if (check_borrow_delete(self, e) != 0) return -1;
-        if (self->ex->check_mode && *self->ex->check_mode) {
+        if (self->ex->modes.check_mode && *self->ex->modes.check_mode) {
             char dn[160];
             if (self->slices.uninit->del_base(e, dn, sizeof dn) == 0) {
                 int dt = self->slices.uninit->del_take(dn);
@@ -2768,7 +2768,7 @@ impl StmtOps for Stmt {
                 return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), bcol),
                     "err: break is not allowed in a switch", semantics::mem_path(self->mem));
         }
-        if (!is_err && self->ex->check_mode && *self->ex->check_mode == 2
+        if (!is_err && self->ex->modes.check_mode && *self->ex->modes.check_mode == 2
             && self->nbreak == 0)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), bcol),
                 "break is only allowed in a loop or switch", semantics::mem_path(self->mem));
@@ -2803,7 +2803,7 @@ impl StmtOps for Stmt {
                 return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), ccol),
                     "err: break/continue is only allowed in a loop", semantics::mem_path(self->mem));
         }
-        if (!is_err && self->ex->check_mode && *self->ex->check_mode == 2
+        if (!is_err && self->ex->modes.check_mode && *self->ex->modes.check_mode == 2
             && self->ncont == 0)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), ccol),
                 "continue is only allowed in a loop", semantics::mem_path(self->mem));
@@ -3503,7 +3503,7 @@ impl StmtOps for Stmt {
                        start. `--types` keeps its opt-in; v1-PH-2 S7 also
                        enables it on the compile default path through the
                        assignment class gate. */
-                    if ((self->ex->types_mode && *self->ex->types_mode)
+                    if ((self->ex->modes.types_mode && *self->ex->modes.types_mode)
                         || diag::ct_type_class_assign()) {
                         int is_zero = 0;
                         const char *out = semantics::chk_type_text(e, &is_zero);

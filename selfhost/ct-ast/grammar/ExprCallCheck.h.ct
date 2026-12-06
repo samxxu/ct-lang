@@ -138,33 +138,33 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
     int cur, k, np, skip, r;
 
     if (out) *out = "";
-    if (fi >= 0) np = symbols::sym_fn_at(self->sym, fi)->nparams;
-    else np = symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams;
+    if (fi >= 0) np = symbols::sym_fn_at(self->wire.sym, fi)->nparams;
+    else np = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].nparams;
     cur = args;
     k = 0;
     while (cur > 0 && k < np) {
         skip = 0;
-        if (fi >= 0) ft = symbols::sym_fn_ptype(self->sym, fi, k);
-        else ft = symbols::sym_adt_of(self->sym)->traits[ti].m[mi].type_at(k);
+        if (fi >= 0) ft = symbols::sym_fn_ptype(self->wire.sym, fi, k);
+        else ft = symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].type_at(k);
         /* an array parameter is a pointer in disguise: the dims sit in
            `pdim` (a function) or ride in the spelling (a trait method) */
-        if (fi >= 0 && (symbols::sym_fn_pdim(self->sym, fi, k))[0]) skip = 1;
+        if (fi >= 0 && (symbols::sym_fn_pdim(self->wire.sym, fi, k))[0]) skip = 1;
         if (!skip && strchr(ft, '[')) skip = 1;
         if (!skip) {
             const char *itr = "";
             int iip = 0;
-            if (ps_iface_ref_type_text(self->sup, ft, &itr, &iip)) skip = 1;
+            if (ps_iface_ref_type_text(self->wire.sup, ft, &itr, &iip)) skip = 1;
         }
-        if (!skip && (*ast::arena_node(self->arena, cur)).kind == N_CAST) skip = 1;
+        if (!skip && (*ast::arena_node(self->wire.arena, cur)).kind == N_CAST) skip = 1;
         /* a closure actual fills `(fn, env)`: its own type is not a value
            type, and it consumes two formals (see the tail of the loop) */
         if (!skip && self->slices.closure->arg_is_closure(cur)) skip = 1;
         /* `0` is a null pointer constant: C accepts it wherever a pointer
            is expected, so a derived `int` is not a mismatch. */
-        if (!skip && (*ast::arena_node(self->arena, cur)).kind == N_NUM
-            && (*ast::arena_node(self->arena, cur)).num == 0
+        if (!skip && (*ast::arena_node(self->wire.arena, cur)).kind == N_NUM
+            && (*ast::arena_node(self->wire.arena, cur)).num == 0
             && strchr(ft, '*')) skip = 1;
-        if (!skip && ps_expr_ctype_text(self->sup, cur, &at) != 0) skip = 1;
+        if (!skip && ps_expr_ctype_text(self->wire.sup, cur, &at) != 0) skip = 1;
         if (!skip && strchr(at, '[')) skip = 1;   /* a decayed array */
         if (!skip) {
             int fdp = 0, adp = 0;
@@ -176,8 +176,8 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
             for (q = at; *q; q++) if (*q == '*') adp++;
             r = arg_class_text(ft, at, &fb, &ab);
             if (r == 2) {
-                int fs = symbols::sym_adt_find_struct(self->sym, fb + 6);
-                int as = symbols::sym_adt_find_struct(self->sym, ab + 6);
+                int fs = symbols::sym_adt_find_struct(self->wire.sym, fb + 6);
+                int as = symbols::sym_adt_find_struct(self->wire.sym, ab + 6);
                 r = (fs < 0 || as < 0) ? -1 : ((fs != as) ? 2 : 0);
             }
             if (r == 2) {
@@ -201,7 +201,7 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
         }
         if (self->slices.closure->arg_is_closure(cur)) k += 2;
         else k++;
-        cur = (*ast::arena_node(self->arena, cur)).next;
+        cur = (*ast::arena_node(self->wire.arena, cur)).next;
     }
     return 0;
 }
@@ -226,22 +226,22 @@ impl ExprCallCheck for ct_ExprCallCheck {
     int arity_check(struct Pos srcpos, const char *callee, int got, int want)
     {
         if (got == want) return 0;
-        if (ps_arity_warn(self->e->sup, srcpos, callee,
+        if (ps_arity_warn(self->e->wire.sup, srcpos, callee,
                 source::ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)
-            return ps_fail(self->e->sup, "too many warnings");
+            return ps_fail(self->e->wire.sup, "too many warnings");
         return 0;
     }
 
     int map_arity(struct Pos srcpos, const char *trait, const char *method, int got)
     {
         int ti, mi, want;
-        ti = symbols::sym_adt_find_trait(self->e->sym, trait);
+        ti = symbols::sym_adt_find_trait(self->e->wire.sym, trait);
         if (ti < 0) return 0;
-        for (mi = 0; mi < symbols::sym_adt_of(self->e->sym)->traits[ti].nm; mi++)
-            if (strcmp(symbols::sym_adt_of(self->e->sym)->traits[ti].m[mi].name, method) == 0) break;
-        if (mi >= symbols::sym_adt_of(self->e->sym)->traits[ti].nm) return 0;
-        want = symbols::sym_adt_of(self->e->sym)->traits[ti].m[mi].nparams;
-        if (symbols::sym_adt_of(self->e->sym)->traits[ti].m[mi].variadic && got >= want) return 0;
+        for (mi = 0; mi < symbols::sym_adt_of(self->e->wire.sym)->traits[ti].nm; mi++)
+            if (strcmp(symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[mi].name, method) == 0) break;
+        if (mi >= symbols::sym_adt_of(self->e->wire.sym)->traits[ti].nm) return 0;
+        want = symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[mi].nparams;
+        if (symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[mi].variadic && got >= want) return 0;
         return self->e->slices.call_check->arity_check(srcpos, method, got, want);
     }
 
@@ -267,11 +267,11 @@ impl ExprCallCheck for ct_ExprCallCheck {
                compiler (which is not run with -Werror) build a bad call. */
             return diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
-                semantics::mem_path(ps_mem(self->e->sup)));
+                semantics::mem_path(ps_mem(self->e->wire.sup)));
         }
         if (r == 1) {
-            if (ps_type_warn(self->e->sup, srcpos, callee, msg) != 0)
-                return ps_fail(self->e->sup, "too many warnings");
+            if (ps_type_warn(self->e->wire.sup, srcpos, callee, msg) != 0)
+                return ps_fail(self->e->wire.sup, "too many warnings");
         }
         return 0;
     }
@@ -286,36 +286,36 @@ impl ExprCallCheck for ct_ExprCallCheck {
            the generated call and cc will not necessarily reject it. */
         return diag::ct_sem_error(srcpos,
             source::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
-            semantics::mem_path(ps_mem(self->e->sup)));
+            semantics::mem_path(ps_mem(self->e->wire.sup)));
     }
 
     int record_call(const char *callee, int line)
     {
         (void)self->e;
-        if (!self->e->cur_func || !(*self->e->cur_func)[0]) return 0;
-        if (*self->e->ncalls >= *self->e->callcap) {
+        if (!self->e->tables.cur_func || !(*self->e->tables.cur_func)[0]) return 0;
+        if (*self->e->tables.ncalls >= *self->e->tables.callcap) {
             int cap;
             struct Call *grown;
-            if (*self->e->ncalls >= CAP_LIMIT) return ps_fail(self->e->sup, "out of memory");
-            cap = *self->e->callcap > 0 ? *self->e->callcap : MAX_CALLS;
-            while (cap <= *self->e->ncalls && cap < CAP_LIMIT) cap *= 2;
+            if (*self->e->tables.ncalls >= CAP_LIMIT) return ps_fail(self->e->wire.sup, "out of memory");
+            cap = *self->e->tables.callcap > 0 ? *self->e->tables.callcap : MAX_CALLS;
+            while (cap <= *self->e->tables.ncalls && cap < CAP_LIMIT) cap *= 2;
             if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            grown = (struct Call *)realloc(*self->e->calls, (size_t)cap * sizeof(*grown));
-            if (!grown) return ps_fail(self->e->sup, "out of memory");
-            memset(grown + *self->e->callcap, 0,
-                   (size_t)(cap - *self->e->callcap) * sizeof(*grown));
-            *self->e->calls = grown;
-            *self->e->callcap = cap;
+            grown = (struct Call *)realloc(*self->e->tables.calls, (size_t)cap * sizeof(*grown));
+            if (!grown) return ps_fail(self->e->wire.sup, "out of memory");
+            memset(grown + *self->e->tables.callcap, 0,
+                   (size_t)(cap - *self->e->tables.callcap) * sizeof(*grown));
+            *self->e->tables.calls = grown;
+            *self->e->tables.callcap = cap;
         }
-        (*self->e->calls)[*self->e->ncalls].caller =
-            source::ct_intern(*self->e->cur_func);
-        if (!(*self->e->calls)[*self->e->ncalls].caller)
-            return ps_fail(self->e->sup, "out of memory");
-        (*self->e->calls)[*self->e->ncalls].callee = source::ct_intern(callee);
-        if (!(*self->e->calls)[*self->e->ncalls].callee)
-            return ps_fail(self->e->sup, "out of memory");
-        (*self->e->calls)[*self->e->ncalls].line = line;
-        (*self->e->ncalls)++;
+        (*self->e->tables.calls)[*self->e->tables.ncalls].caller =
+            source::ct_intern(*self->e->tables.cur_func);
+        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].caller)
+            return ps_fail(self->e->wire.sup, "out of memory");
+        (*self->e->tables.calls)[*self->e->tables.ncalls].callee = source::ct_intern(callee);
+        if (!(*self->e->tables.calls)[*self->e->tables.ncalls].callee)
+            return ps_fail(self->e->wire.sup, "out of memory");
+        (*self->e->tables.calls)[*self->e->tables.ncalls].line = line;
+        (*self->e->tables.ncalls)++;
         return 0;
     }
 }
@@ -331,20 +331,20 @@ impl ExprRecvMut for ct_ExprCallCheck {
 
         if (!is_mut) return 0;
         why = 0;
-        k = (recv >= 0) ? (*ast::arena_node(self->e->arena, recv)).kind : -1;
+        k = (recv >= 0) ? (*ast::arena_node(self->e->wire.arena, recv)).kind : -1;
         if (k == N_STR || k == N_NUM || k == N_FNUM) why = 1;
         t = rtype ? rtype : "";
         while (*t == ' ' || *t == '\t') t++;
         if (!why && strncmp(t, "const ", 6) == 0) why = 2;
         if (!why && k == N_VAR) {
-            vi = symbols::sym_scope_find_var(self->e->sym, (*ast::arena_node(self->e->arena, recv)).text2);
-            if (vi >= 0 && strncmp(symbols::sym_scope_var_at(self->e->sym, vi)->type, "const ", 6) == 0) why = 2;
+            vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, recv)).text2);
+            if (vi >= 0 && strncmp(symbols::sym_scope_var_at(self->e->wire.sym, vi)->type, "const ", 6) == 0) why = 2;
         }
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
-        if (diag::ct_recv_warn(srcpos, method, msg, semantics::mem_path(ps_mem(self->e->sup))) != 0)
-            return ps_fail(self->e->sup, "too many warnings");
+        if (diag::ct_recv_warn(srcpos, method, msg, semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+            return ps_fail(self->e->wire.sup, "too many warnings");
         return 0;
     }
 }

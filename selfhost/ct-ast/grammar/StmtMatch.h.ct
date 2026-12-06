@@ -2067,7 +2067,7 @@ impl StmtMatch for ct_StmtMatch {
                     free(covered);
                     return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
                 }
-            } else if (self->e->ex->types_mode && *self->e->ex->types_mode
+            } else if (self->e->ex->modes.types_mode && *self->e->ex->modes.types_mode
                        && ncov == adts[adt].nvariants) {
                 snprintf(msg, sizeof msg,
                          "match covers every variant of '%s'; the wildcard arm is unnecessary",
@@ -2359,7 +2359,7 @@ impl StmtMatch for ct_StmtMatch {
                              adts[adt].name, adts[adt].variants[i].name);
                 return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
             }
-        } else if (self->e->ex->types_mode && *self->e->ex->types_mode && ncov == adts[adt].nvariants) {
+        } else if (self->e->ex->modes.types_mode && *self->e->ex->modes.types_mode && ncov == adts[adt].nvariants) {
             snprintf(msg, sizeof msg,
                      "match covers every variant of '%s'; the wildcard arm is unnecessary",
                      adts[adt].name);
