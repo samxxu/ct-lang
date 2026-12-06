@@ -454,5 +454,35 @@ else
     fi
 fi
 
+
+# ---- S7: LANG-54 slice/compare map to the existing C base ----------------
+build_real "$work/s7" 'int main(void)
+{
+    char buf[32];
+    char *s = "hello";
+    if (s.slice(1, 3, buf, 32) != 0) return 1;
+    if (buf[0] != 101 || buf[1] != 108 || buf[2] != 0) return 2;
+    if (s.slice(4, 2, buf, 32) != -1) return 3;
+    if (s.slice(0, 9, buf, 32) != -1) return 4;
+    if ("abc".compare("abd") != -1) return 5;
+    if ("abc".compare("abc") != 0) return 6;
+    if ("abd".compare("abc") != 1) return 7;
+    return 0;
+}'
+if [ $? -ne 0 ]; then
+    bad "S7 LANG-54 build" "$(head -3 "$work/s7/stderr" | tr '\n' ' ')"
+elif ! "$cc" -std=c99 -I "$real" -I "$work/s7/out" "$work/s7/out/main.c" \
+        -o "$work/s7/a.out" 2>"$work/s7/cc.err"; then
+    bad "S7 LANG-54 cc" "$(head -3 "$work/s7/cc.err" | tr '\n' ' ')"
+else
+    "$work/s7/a.out"; rc=$?
+    if [ "$rc" -eq 0 ] && has "$work/s7/out/main.c" 'ct_str_slice_copy(' \
+            && has "$work/s7/out/main.c" 'ct_str_compare_cstr('; then
+        ok "S7: LANG-54 slice/compare map to ct_str_slice_copy/ct_str_compare_cstr"
+    else
+        bad "S7 LANG-54 run" "exit $rc or wrong C mapping"
+    fi
+fi
+
 [ "$fail" -eq 0 ] && echo "lang33_charstr: OK"
 exit "$fail"

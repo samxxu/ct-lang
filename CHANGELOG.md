@@ -2,6 +2,14 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.3（2026-12-06）
+
+> patch：LANG-54 core `CharStr` 的 `slice` / `compare` 映射修复。
+
+- `slice(...)` → `ct_str_slice_copy(...)`；`compare(...)` → `ct_str_compare_cstr(...)`，与 `Str.shim.h` 实际函数名一致。
+- `lang33_charstr.sh` 新增 S7：slice 三例（`"el"`、反向 -1、越界 -1）、compare 三态（-1/0/1）；原始 repro rc=0。
+- 不改 `Str`/`String` 行为、不重命名 C 函数、不 bump 1.4；只从 `v1.3.2` 切本 patch。
+
 ## v1.3.2（2026-12-06）
 
 > patch：phase 3 内的三个真实缺陷修复。
