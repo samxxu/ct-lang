@@ -584,6 +584,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse_trait ptr_
     run "pat_parse_atom <=250 (ppa_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 pat_parse_atom ppa_
+    run "parse_expr_stmt_node <=250 (pes_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_expr_stmt_node pes_
 }
 
 section_r6cycle() {
