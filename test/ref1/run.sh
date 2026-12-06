@@ -588,6 +588,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse_expr_stmt_node pes_
     run "MapBuild.parse <=250 (mapb_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 parse mapb_
+    run "parse_impl_inst <=250 (pii_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_impl_inst pii_
 }
 
 section_r6cycle() {
