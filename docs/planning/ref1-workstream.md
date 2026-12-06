@@ -178,4 +178,17 @@
   check-ast 1845/0/6、seed 两轮（107 .c + 109 .h）、goldens 25/25·4/4、pkg 165、
   security 10、sanitizer 711、REF-1 141、J-7 3/3、docs 全绿。**G1 交付仍未达成**；
   版本仍 1.3.1，见 [W6g 报告](ref1-w6g-report.md)。
+- 2026-12-06：W7（worktree `wt-ref1w6h`，基线 `15e8f1926`）：**R6-revdep**
+  把 `grammar → semantics` 从“未登记的 55 条”变成“可复核的 31 条”：删 19 条死
+  import、把 5 个单元的 `type_key_text` 改走 `symbols::type_key_text_low`（其中 4
+  个删掉 `TypeCheck` import，`Parser` 因 `ct_parse_bind` 的 cast 保留）、删
+  `ExprBinding` 多余的 `TypeCheck`；净减 24 条（五类 55→31，含 `TraitSlot` 的
+  总数 56→32）。新增 `tools/ref1-revdep-whitelist.tsv` +
+  `tools/layering_check.py` 的白名单/stale 判定 + `test/ref1/check_revdep.py`
+  夹具；`grammar → semantics` 进入 `FORBIDDEN`，新反向 import 与 stale 行都红。
+  [D-051](../decisions/D-051.md)（proposed）记录 31 条为“显式承认、只降不升”的债，
+  拆除计划 R6-revdep-2（`mem_path` 纯数据入口）与 R6-invert-checker。**R6-2c 未开工**：
+  `build` deps 仍 11，`Module.h.ct` 6,581 行对 7 个非目标模块有 1,024 处限定引用，
+  不改 deps 造假。**E5-7 反向 import 项仍红，G1 交付仍未达成**；版本仍 1.3.1，
+  见 [W7 报告](ref1-w7-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
