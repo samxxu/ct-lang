@@ -12,7 +12,7 @@
 | --- | --- |
 | 工作树 | `/Users/samxx/dsh-ws/ct-lang/.temp/wt-ref1w6g`，分支 `issue/ref1w6g` |
 | 基线 | `f69d112ef`（W6f HEAD） |
-| 本轮 HEAD | 见 §8（文档提交前的源码+seed HEAD） |
+| 本轮 HEAD | 产品/seed `47a693c6d`；W6g 文档为 `git log` 末笔 |
 | 版本 | **1.3.1 不动** |
 | 时点 | 2026-12-06 |
 | 席位 | DEV（实现/红证）；D-050 的 REQ/EDITOR 记录式签收在文档内 |
@@ -247,3 +247,6 @@ seed 提交只由 `gen-seed.sh` 生成，回滚时最后回滚。
 | `d9cfb7802` / `1a78995e0` | R6-revdep 红 / 绿（2 条边下沉） |
 | `47a693c6d` | R6-revdep 后重新生成 seed |
 | `1ac0593c9` | Parser/Expr/Stmt split fixture 同步 |
+| `29b221712` | R6-revdep 后按域重钉 dogfood baseline（总量不变） |
+| `e835a9d2f` | R6-types 全局 ≤12/12 断言 |
+| `dac15d726` | W6g 报告、工作流记录与 types.tsv 计数 |
