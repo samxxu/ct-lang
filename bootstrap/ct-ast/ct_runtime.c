@@ -23,28 +23,21 @@ struct source_Pos;
 struct symbols_TypeAlias;
 struct symbols_FnParam;
 struct symbols_FnParamSet;
-struct Vec_symbols__FnParam;
 struct symbols_Fn;
 struct symbols_FnTable;
-struct Vec_symbols__Fn;
 struct symbols_Var;
 struct symbols_VarTable;
-struct Vec_symbols__Var;
 struct symbols_ScopeStack;
-struct Vec_int;
 struct symbols_Closure;
 struct symbols_MethAnn;
 struct symbols_MethParam;
 struct symbols_MethParamSet;
-struct Vec_symbols__MethParam;
 struct symbols_MethodSig;
 struct symbols_Trait;
 struct symbols_Field;
 struct symbols_FieldSet;
-struct Vec_symbols__Field;
 struct symbols_StructDef;
 struct symbols_StructTable;
-struct Vec_symbols__StructDef;
 struct symbols_Symbols;
 struct symbols_GenericInst;
 struct symbols_StructTmpl;
@@ -302,6 +295,7 @@ struct lir_LowerTypes;
 struct lir_ct_lw_container_prefix;
 struct lir_ct_lw_own_type;
 struct lir_CleanupPlanner;
+struct Vec_int;
 struct lir_LowerExpr;
 struct lir_ct_cond_text;
 struct lir_LowerStmt;
@@ -499,60 +493,6 @@ int ct_Vec_int_get(void *self, int i) {
     return d[i];
 }
 
-int * ct_Vec_int_at(void *self, int i) {
-    struct Vec_int *_self = self;
-    int * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
-        return 0;
-    }
-    d = _self->h->data;
-    return (&d[i]);
-}
-void ct_Vec_int_set(void *self, int i, int v) {
-    struct Vec_int *_self = self;
-    int * d;
-    void * raw;
-    int nc;
-    if (i < 0)     {
-        abort();
-    }
-    if (i > 1073741823)     {
-        abort();
-    }
-    if (_self->h == 0)     {
-        _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0)         {
-            abort();
-        }
-        _self->h->refs = 1;
-        _self->h->len = 0;
-        _self->h->cap = 0;
-        _self->h->data = 0;
-    }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
-        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
-    }
-    if (i >= _self->h->cap)     {
-        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i)         {
-            nc = (nc * 2);
-        }
-        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0)         {
-            abort();
-        }
-        _self->h->data = raw;
-        _self->h->cap = nc;
-    }
-    d = _self->h->data;
-    if (i >= _self->h->len)     {
-        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
-        _self->h->len = (i + 1);
-    }
-    Vec_int__elem_retain((&v));
-    Vec_int__elem_release((&d[i]));
-    d[i] = v;
-}
 int ct_Vec_int_push(void *self, int v) {
     struct Vec_int *_self = self;
     int * d;

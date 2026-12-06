@@ -69,6 +69,13 @@ static unsigned type_index_hash(const char *s)
 #define MAX_METH_ANN 256
 
 namespace symbols;
+
+/* D-045: the six per-type row blocks are raw arrays.  The generic `Vec`
+   instances they used to instantiate were published into this unit's header
+   (66 functions) even though every table is private storage, so the vectors
+   are replaced by the typed blocks below; the helpers keep the old
+   at/len/push/clear semantics. */
+static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initial);
 /* A compile-time synonym for a type spelling. It never reaches the generated C;
    `target` is the canonical spelling the type parser would have emitted for the
    alias. `forward` marks a declaration found by the pre-scan but not parsed yet;
@@ -128,8 +135,12 @@ struct FnParam {
    (only `struct Fn` sees it). The rows grow through `Vec`, whose buffer is
    owned by the handle, so a moved `struct Fn` row moves the handle alone. */
 struct FnParamSet {
-    Vec<struct FnParam> rows;
+    struct FnParam *rows;
+    int nrows;
+    int cap;
 }
+static struct FnParam *fnparam_rows_at(struct FnParamSet *t, int i);
+static int fnparam_rows_push(struct FnParamSet *t, struct FnParam v);
 
 pub struct Fn {
     /* S1a-0 C2n-1: the row's spellings are interned texts owned by
@@ -178,8 +189,12 @@ pub struct Fn {
    published in the generated header, so its field is a pointer to this
    record and the `Vec` itself stays in this unit's `.c`. */
 struct FnTable {
-    Vec<struct Fn> rows;
+    struct Fn *rows;
+    int nrows;
+    int cap;
 }
+static struct Fn *fn_rows_at(struct FnTable *t, int i);
+static int fn_rows_push(struct FnTable *t, struct Fn v);
 
 pub struct Var {
     const char *name;
@@ -267,16 +282,24 @@ pub struct Var {
    (its spellings are interned texts the row borrows), so moving the block
    moves rows and invalidates no caller. */
 struct VarTable {
-    Vec<struct Var> rows;
+    struct Var *rows;
+    int nrows;
+    int cap;
 }
+static struct Var *var_rows_at(struct VarTable *t, int i);
+static int var_rows_push(struct VarTable *t, struct Var v);
 
 /* S8b R6: the scope stack. A row remembers `nvar` at `push_scope`, so
    `pop_scope` restores the outer variable count. It is an opaque pointer for
    the same reason as `VarTable`; `Vec<int>` keeps the stack growing past the
    old MAX_SCOPE instead of a fixed inline array running out. */
 struct ScopeStack {
-    Vec<int> rows;
+    int *rows;
+    int nrows;
+    int cap;
 }
+static int *scope_rows_at(struct ScopeStack *t, int i);
+static int scope_rows_push(struct ScopeStack *t, int v);
 
 /* One non-escaping closure literal. The parser fills this table; the emitter
    reads it in S3. Parameter and capture lists are copied by value because the
@@ -334,8 +357,12 @@ struct MethParam {
    buffer is owned by the handle, so a moved `MethodSig` row moves the handle
    alone and a reused row keeps its buffer. */
 struct MethParamSet {
-    Vec<struct MethParam> rows;
+    struct MethParam *rows;
+    int nrows;
+    int cap;
 }
+static struct MethParam *methparam_rows_at(struct MethParamSet *t, int i);
+static int methparam_rows_push(struct MethParamSet *t, struct MethParam v);
 
 pub struct MethodSig {
     const char *name;
@@ -379,7 +406,7 @@ impl MethodSig {
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return "";
-        p = self->pset->rows.at(k);
+        p = methparam_rows_at(self->pset, k);
         return p ? p->type : "";
     }
 
@@ -387,7 +414,7 @@ impl MethodSig {
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return 0;
-        p = self->pset->rows.at(k);
+        p = methparam_rows_at(self->pset, k);
         return p ? (int)(unsigned char)p->ann : 0;
     }
 
@@ -408,7 +435,7 @@ impl MethodSig {
     {
         struct MethParam *p;
         if (!self->pset || k < 0) return;
-        p = self->pset->rows.at(k);
+        p = methparam_rows_at(self->pset, k);
         if (!p) return;
         p->type = type;
         p->ann = (char)ann;
@@ -473,8 +500,12 @@ pub struct Field {
    `Vec`, whose buffer is owned by this handle, so a moved struct row moves the
    handle alone and a reused row keeps its buffer. */
 struct FieldSet {
-    Vec<struct Field> rows;
+    struct Field *rows;
+    int nrows;
+    int cap;
 }
+static struct Field *field_rows_at(struct FieldSet *t, int i);
+static int field_rows_push(struct FieldSet *t, struct Field v);
 
 pub struct StructDef {
     const char *name;
@@ -525,7 +556,7 @@ impl StructDef {
     pub struct Field *field_at(int i)
     {
         if (!self->fset || i < 0) return (struct Field *)0;
-        return self->fset->rows.at(i);
+        return field_rows_at(self->fset, i);
     }
 }
 
@@ -536,7 +567,119 @@ impl StructDef {
    instance half, not an index), so the row order every existing reader sees
    is unchanged. */
 struct StructTable {
-    Vec<struct StructDef> rows;
+    struct StructDef *rows;
+    int nrows;
+    int cap;
+}
+static struct StructDef *struct_rows_at(struct StructTable *t, int i);
+static int struct_rows_push(struct StructTable *t, struct StructDef v);
+
+/* D-045: the typed row blocks, one `at` and one zeroing `push` per record.
+   `sym_rows_ensure` grows geometrically and zero-fills the new tail, so push
+   only assigns the one row the caller handed in. */
+static struct FnParam *fnparam_rows_at(struct FnParamSet *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (struct FnParam *)0;
+    return &t->rows[i];
+}
+
+static int fnparam_rows_push(struct FnParamSet *t, struct FnParam v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
+}
+
+static struct Fn *fn_rows_at(struct FnTable *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (struct Fn *)0;
+    return &t->rows[i];
+}
+
+static int fn_rows_push(struct FnTable *t, struct Fn v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
+}
+
+static struct Var *var_rows_at(struct VarTable *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (struct Var *)0;
+    return &t->rows[i];
+}
+
+static int var_rows_push(struct VarTable *t, struct Var v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
+}
+
+static int *scope_rows_at(struct ScopeStack *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (int *)0;
+    return &t->rows[i];
+}
+
+static int scope_rows_push(struct ScopeStack *t, int v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
+}
+
+static struct MethParam *methparam_rows_at(struct MethParamSet *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (struct MethParam *)0;
+    return &t->rows[i];
+}
+
+static int methparam_rows_push(struct MethParamSet *t, struct MethParam v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
+}
+
+static struct Field *field_rows_at(struct FieldSet *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (struct Field *)0;
+    return &t->rows[i];
+}
+
+static int field_rows_push(struct FieldSet *t, struct Field v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
+}
+
+static struct StructDef *struct_rows_at(struct StructTable *t, int i)
+{
+    if (!t || i < 0 || i >= t->nrows) return (struct StructDef *)0;
+    return &t->rows[i];
+}
+
+static int struct_rows_push(struct StructTable *t, struct StructDef v)
+{
+    if (!t) return 0;
+    if (sym_rows_ensure((void **)&t->rows, &t->cap, t->nrows + 1,
+                        (int)sizeof(*t->rows), 8) != 0) return 0;
+    t->rows[t->nrows++] = v;
+    return 1;
 }
 
 /* R4-1b: forward declaration so every record's `struct Symbols *owner`
@@ -844,7 +987,7 @@ impl StructTmpl {
     pub struct Field *field_at(int i)
     {
         if (!self->fset || i < 0) return (struct Field *)0;
-        return self->fset->rows.at(i);
+        return field_rows_at(self->fset, i);
     }
 }
 
@@ -1450,7 +1593,7 @@ static struct FnParam *sym_fn_param_row(struct Symbols *self, int fi, int k)
     struct Fn *r;
     r = self->fns.fn_at(fi);
     if (!r || !r->pset) return (struct FnParam *)0;
-    return r->pset->rows.at(k);
+    return fnparam_rows_at(r->pset, k);
 }
 
 
@@ -1560,9 +1703,9 @@ impl ScopeCoreOps for Scope {
             self->owner->scope.vtab = (struct VarTable *)calloc(1, sizeof(struct VarTable));
             if (!self->owner->scope.vtab) return self->owner->cnames.fail("out of memory");
         }
-        while (self->owner->scope.vtab->rows.len() < need) {
+        while (self->owner->scope.vtab->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (self->owner->scope.vtab->rows.push(z) == 0) return self->owner->cnames.fail("out of memory");
+            if (var_rows_push(self->owner->scope.vtab, z) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }
@@ -1574,8 +1717,8 @@ impl ScopeCoreOps for Scope {
             self->owner->scope.sstack = (struct ScopeStack *)calloc(1, sizeof(struct ScopeStack));
             if (!self->owner->scope.sstack) return self->owner->cnames.fail("out of memory");
         }
-        while (self->owner->scope.sstack->rows.len() < need) {
-            if (self->owner->scope.sstack->rows.push(0) == 0) return self->owner->cnames.fail("out of memory");
+        while (self->owner->scope.sstack->nrows < need) {
+            if (scope_rows_push(self->owner->scope.sstack, 0) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }
@@ -1601,7 +1744,7 @@ impl ScopeCoreOps for Scope {
     {
         (void)self;
         if (self->ensure_scope_capacity(self->owner->scope.nscope + 1) != 0) return -1;
-        self->owner->scope.sstack->rows.set(self->owner->scope.nscope, self->owner->scope.nvar);
+        self->owner->scope.sstack->rows[self->owner->scope.nscope] = self->owner->scope.nvar;
         self->owner->scope.nscope++;
         return 0;
     }
@@ -1617,7 +1760,7 @@ impl ScopeCoreOps for Scope {
     struct Var *var_at(int i)
     {
         if (!self->owner->scope.vtab || i < 0) return (struct Var *)0;
-        return self->owner->scope.vtab->rows.at(i);
+        return var_rows_at(self->owner->scope.vtab, i);
     }
     /* S8b R6: the scope-stack reader. 0 for a slot with no row, the value the
        zeroed block answered before the table became a `Vec`. */
@@ -1625,7 +1768,7 @@ impl ScopeCoreOps for Scope {
     {
         int *p;
         if (!self->owner->scope.sstack || i < 0) return 0;
-        p = self->owner->scope.sstack->rows.at(i);
+        p = scope_rows_at(self->owner->scope.sstack, i);
         return p ? *p : 0;
     }
     int closure_new(const char *owner)
@@ -2281,9 +2424,9 @@ impl TraitOps for AliasTable {
             if (!set) return self->owner->cnames.fail("out of memory");
             self->owner->adt.traits[ti].m[mi].pset = set;
         }
-        while (set->rows.len() < need) {
+        while (set->nrows < need) {
             memset(&p, 0, sizeof(p));
-            if (set->rows.push(p) == 0) return self->owner->cnames.fail("out of memory");
+            if (methparam_rows_push(set, p) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }
@@ -2302,9 +2445,9 @@ impl TraitOps for AliasTable {
             t[ti].fset = (struct FieldSet *)calloc(1, sizeof(struct FieldSet));
             if (!t[ti].fset) return self->owner->cnames.fail("out of memory");
         }
-        while (t[ti].fset->rows.len() < need) {
+        while (t[ti].fset->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (t[ti].fset->rows.push(z) == 0) return self->owner->cnames.fail("out of memory");
+            if (field_rows_push(t[ti].fset, z) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }
@@ -2388,7 +2531,7 @@ impl TraitOps for AliasTable {
                block, because the substitution below rewrites them (the S8b R5
                `fn_copy_row` shape). A reused instance row keeps its buffer. */
             keep = self->owner->adt.traits[ni].m[mi].pset;
-            if (keep) keep->rows.clear();
+            if (keep) keep->nrows = 0;
             self->owner->adt.traits[ni].m[mi] = self->owner->adt.traits[ti].m[mi];
             self->owner->adt.traits[ni].m[mi].pset = keep;
             if (self->owner->adt.traits[ti].m[mi].nparams > 0) {
@@ -2803,7 +2946,7 @@ impl StructOps for AdtTable {
     struct StructDef *struct_at(int i)
     {
         if (!self->owner->adt.stab || i < 0) return (struct StructDef *)0;
-        return self->owner->adt.stab->rows.at(i);
+        return struct_rows_at(self->owner->adt.stab, i);
     }
     /* S8b R7: the field row of struct `si`, the reader for a call site that
        has an index but no `StructDef *` local. 0 for an index with no row. */
@@ -2813,7 +2956,7 @@ impl StructOps for AdtTable {
         if (si < 0 || si >= self->owner->adt.nstructs) return (struct Field *)0;
         r = self->struct_at(si);
         if (!r || !r->fset) return (struct Field *)0;
-        return r->fset->rows.at(fi);
+        return field_rows_at(r->fset, fi);
     }
     /* S8b R7: the per-unit struct table is one `Vec` row block behind `stab`,
        holding plain declaration rows and instance rows in insertion order. A
@@ -2830,9 +2973,9 @@ impl StructOps for AdtTable {
             self->owner->adt.stab = (struct StructTable *)calloc(1, sizeof(struct StructTable));
             if (!self->owner->adt.stab) return self->owner->cnames.fail("out of memory");
         }
-        while (self->owner->adt.stab->rows.len() < need) {
+        while (self->owner->adt.stab->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (self->owner->adt.stab->rows.push(z) == 0) return self->owner->cnames.fail("out of memory");
+            if (struct_rows_push(self->owner->adt.stab, z) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }
@@ -2852,9 +2995,9 @@ impl StructOps for AdtTable {
             r->fset = (struct FieldSet *)calloc(1, sizeof(struct FieldSet));
             if (!r->fset) return self->owner->cnames.fail("out of memory");
         }
-        while (r->fset->rows.len() < need) {
+        while (r->fset->nrows < need) {
             memset(&z, 0, sizeof(z));
-            if (r->fset->rows.push(z) == 0) return self->owner->cnames.fail("out of memory");
+            if (field_rows_push(r->fset, z) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }
@@ -2932,11 +3075,11 @@ impl FnOps for FnRegistry {
             self->owner->fns.ftab = (struct FnTable *)calloc(1, sizeof(struct FnTable));
             if (!self->owner->fns.ftab) return -1;
         }
-        while (self->owner->fns.ftab->rows.len() < need) {
+        while (self->owner->fns.ftab->nrows < need) {
             memset(&z, 0, sizeof(z));
             z.body = -1;            /* Phase 26: no definition node yet */
             z.attr = -1;            /* no GNU attribute yet */
-            if (self->owner->fns.ftab->rows.push(z) == 0) return -1;
+            if (fn_rows_push(self->owner->fns.ftab, z) == 0) return -1;
         }
         return 0;
     }
@@ -2944,7 +3087,7 @@ impl FnOps for FnRegistry {
     struct Fn *fn_at(int i)
     {
         if (!self->owner->fns.ftab || i < 0) return (struct Fn *)0;
-        return self->owner->fns.ftab->rows.at(i);
+        return fn_rows_at(self->owner->fns.ftab, i);
     }
     /* S8b R5: the three parameter columns. Each answers the zero value the
        old parallel rows answered for a missing position ("" / 0). */
@@ -2975,7 +3118,7 @@ impl FnOps for FnRegistry {
         if (self->ensure_fn_param_capacity(fi, k + 1) != 0) return -1;
         r = self->fn_at(fi);
         if (!r || !r->pset) return self->owner->cnames.fail("function table out of range");
-        p = r->pset->rows.at(k);
+        p = fnparam_rows_at(r->pset, k);
         if (!p) return self->owner->cnames.fail("function table out of range");
         p->type = type;
         p->dim = dim;
@@ -2995,7 +3138,7 @@ impl FnOps for FnRegistry {
         d = self->fn_at(dst);
         if (!s || !d) return self->owner->cnames.fail("function table out of range");
         keep = d->pset;
-        if (keep) keep->rows.clear();
+        if (keep) keep->nrows = 0;
         memcpy(d, s, sizeof(*d));
         d->pset = keep;
         d->nparams = 0;
@@ -3018,9 +3161,9 @@ impl FnOps for FnRegistry {
             r->pset = (struct FnParamSet *)calloc(1, sizeof(struct FnParamSet));
             if (!r->pset) return self->owner->cnames.fail("out of memory");
         }
-        while (r->pset->rows.len() < need) {
+        while (r->pset->nrows < need) {
             memset(&p, 0, sizeof(p));
-            if (r->pset->rows.push(p) == 0) return self->owner->cnames.fail("out of memory");
+            if (fnparam_rows_push(r->pset, p) == 0) return self->owner->cnames.fail("out of memory");
         }
         return 0;
     }

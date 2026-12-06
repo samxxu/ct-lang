@@ -722,8 +722,14 @@ def selftest():
              "        realloc(0, 1);\n        if (sym_rows_ensure((void **)&self->types.types,")
 
     def s10_no_helper(root):
-        edit(os.path.join(root, SYMBOLS),
-             "static int sym_rows_ensure(", "static int sym_rows_ensure_off(")
+        # D-045: the grower now carries a forward declaration too, so rename
+        # every occurrence; renaming only the first left the definition in
+        # place and the negative stayed green.
+        path = os.path.join(root, SYMBOLS)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text.replace("sym_rows_ensure(", "sym_rows_ensure_off("))
 
     def s10_no_route(root):
         edit(os.path.join(root, SYMBOLS),

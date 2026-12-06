@@ -176,8 +176,8 @@
     "match": 0,
     "snprintf": 25,
     "switch": 0,
-    "vec": 26,
-    "vec_op": 28
+    "vec": 19,
+    "vec_op": 0
   },
   "tir": {
     "array_field": 3,
