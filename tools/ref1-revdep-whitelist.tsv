@@ -20,18 +20,11 @@ grammar/Expr.h.ct	semantics::TypeInfer	tc_inst_method_ret_text (3-arg) while par
 grammar/ExprAdtCtor.h.ct	semantics::Memory	mem_path for the ADT-constructor diagnostics; in_layer_file provenance	R6-revdep-2 path-data
 grammar/ExprBinding.h.ct	semantics::Memory	mem_path for the binding diagnostics	R6-revdep-2 path-data
 grammar/ExprBinding.h.ct	semantics::TypeInfer	tc_inst_method_ret_text (3-arg) while parsing a binding	R6-invert-checker
-grammar/ExprCallCheck.h.ct	semantics::Memory	mem_path for the call-shape diagnostics	R6-revdep-2 path-data
-grammar/ExprClosure.h.ct	semantics::Memory	mem_path for the closure diagnostics	R6-revdep-2 path-data
 grammar/ExprCore.h.ct	semantics::TypeChk	load-order edge: TypeChk must load before ExprAdtCtor calls semantics::chk_type_text; this unit has no textual use	keep - make load order explicit
-grammar/ExprInstantiate.h.ct	semantics::Memory	mem_path for the instantiation diagnostics	R6-revdep-2 path-data
-grammar/ExprOptional.h.ct	semantics::Memory	mem_path for the optional-chain diagnostics	R6-revdep-2 path-data
-grammar/ExprStaticType.h.ct	semantics::Memory	mem_path and in_layer_file provenance	R6-revdep-2 path-data
 grammar/ExprSubscript.h.ct	semantics::Memory	mem_path for the subscript diagnostics	R6-revdep-2 path-data
 grammar/ExprSubscript.h.ct	semantics::TraitSlot	ct_overload_count/pos/key_text and ct_trait_slot_suffix (W6g sink)	R6-invert-checker
-grammar/ExprTypeParse.h.ct	semantics::Memory	mem_path for the type-grammar diagnostics	R6-revdep-2 path-data
 grammar/ExprTypes.h.ct	semantics::Memory	mem_path for the type diagnostics	R6-revdep-2 path-data
 grammar/ExprTypes.h.ct	semantics::TypeChk	chk_bind / chk_pos_* validate a type spelling during the parse	R6-invert-checker
-grammar/MapBuild.h.ct	semantics::Memory	mem_path for the map diagnostics	R6-revdep-2 path-data
 grammar/ParseSupport.h.ct	semantics::Memory	the ownership ledger and the diagnostic path are parse-time state	keep - parse-time ownership ledger
 grammar/ParseSupport.h.ct	semantics::TypeCheck	tc_expr_* / tc_is_iface_* / tc_last_error / tc_maybe_box while parsing	R6-invert-checker
 grammar/ParseSupport.h.ct	semantics::TypeInfer	tc_expr_ctype_text / tc_expr_type_text while parsing	R6-invert-checker
@@ -39,10 +32,8 @@ grammar/ParseSupport.h.ct	semantics::TypeInitRewrite	tc_rewrite_init_text for th
 grammar/Parser.h.ct	semantics::Memory	mem_path, leak frame/own state and in_layer_file while parsing	keep - parse-time ownership ledger
 grammar/Parser.h.ct	semantics::TypeCheck	ct_parse_bind casts the driver void* to struct TypeCheck *	R6-revdep-2 path-data
 grammar/Stmt.h.ct	semantics::Memory	mem_path plus the own/leak ledger during statement parsing	keep - parse-time ownership ledger
-grammar/StmtControl.h.ct	semantics::Memory	mem_path for the control-flow diagnostics	R6-revdep-2 path-data
 grammar/StmtCore.h.ct	semantics::Memory	`struct Memory *mem` collaborator pointer (opaque here)	R6-revdep-2 path-data
 grammar/StmtDefer.h.ct	semantics::Memory	mem_path plus the defer own/leak ledger	keep - parse-time ownership ledger
 grammar/StmtLoop.h.ct	semantics::Memory	mem_path and mem_nowner while parsing a loop	keep - parse-time ownership ledger
 grammar/StmtMatch.h.ct	semantics::Memory	mem_path and chk_type_text while parsing a match	R6-revdep-2 path-data
 grammar/StmtSwitch.h.ct	semantics::Memory	mem_path and mem_own_base while parsing a switch	keep - parse-time ownership ledger
-grammar/StmtUninit.h.ct	semantics::Memory	mem_path for the uninitialized-read diagnostic	R6-revdep-2 path-data

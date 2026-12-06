@@ -161,6 +161,23 @@ pub struct Memory * ps_mem(struct ParseSupport *self)
     return self->wire.mem;
 }
 
+/* R6-revdep-2: the unit path is pure data, not a field of the memory session.
+   The driver sets the same spelling it gives `semantics::mem_set_path`; every
+   diagnostic read in the grammar goes through this one accessor. */
+static const char *g_unit_path = "";
+
+pub const char *ps_path(void);
+const char *ps_path(void)
+{
+    return g_unit_path;
+}
+
+pub void ps_set_path(const char *path);
+void ps_set_path(const char *path)
+{
+    g_unit_path = path ? path : "";
+}
+
 pub void ps_set_builtin_map_used(struct ParseSupport *self, int v)
 {
     self->flags.builtin_map_used = v;
@@ -607,7 +624,7 @@ pub int ps_opaque_value_check(struct ParseSupport *self, const char *type, struc
         source::ct_scratch_fmt(
             "opaque type '%s' cannot be used by value; use a pointer (D-037)",
             name && name[0] ? name : "?"),
-        self->wire.mem ? semantics::mem_path(self->wire.mem) : "");
+        self->wire.mem ? ps_path() : "");
 }
 
 pub int ps_decl_name_check(struct ParseSupport *self, const char *name)
@@ -625,7 +642,7 @@ pub int ps_decl_name_check(struct ParseSupport *self, const char *name)
                 source::ct_internf(
                     "declaration name '%s' is reserved for the C implementation",
                     name),
-                self->wire.mem ? semantics::mem_path(self->wire.mem) : "") != 0)
+                self->wire.mem ? ps_path() : "") != 0)
             return ps_fail(self, "too many warnings");
     }
     return 0;
@@ -637,7 +654,7 @@ pub int ps_claim_type_name(struct ParseSupport *self, const char *name, const ch
     if (!qname || !qname[0]) return 0;
     src = symbols::sym_scope_cname_src(self->wire.sym, name);
     if (!src) return ps_fail(self, "out of memory");
-    if (symbols::sym_scope_cname_claim(self->wire.sym, qname, src, self->wire.mem ? semantics::mem_path(self->wire.mem) : "",
+    if (symbols::sym_scope_cname_claim(self->wire.sym, qname, src, self->wire.mem ? ps_path() : "",
                                self->wire.lex ? lex::lex_tokline(self->wire.lex) : 0, space, 1) != 0)
         return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
     return 0;
@@ -649,7 +666,7 @@ pub int ps_claim_value_name(struct ParseSupport *self, const char *name, const c
     if (!cname || !cname[0]) return 0;
     src = symbols::sym_scope_cname_src(self->wire.sym, name);
     if (!src) return ps_fail(self, "out of memory");
-    if (symbols::sym_scope_cname_claim(self->wire.sym, cname, src, self->wire.mem ? semantics::mem_path(self->wire.mem) : "",
+    if (symbols::sym_scope_cname_claim(self->wire.sym, cname, src, self->wire.mem ? ps_path() : "",
                                self->wire.lex ? lex::lex_tokline(self->wire.lex) : 0, 0,
                                is_static ? 1 : 0) != 0)
         return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
@@ -776,7 +793,7 @@ pub int ps_str_store_warn(struct ParseSupport *self, int e, const char *type, st
     snprintf(msg, sizeof msg,
              "storing a non-immortal '%s' view; the owner must outlive the container",
              hk == 4 ? "U16Str" : "Str");
-    return diag::ct_str_warn(srcpos, msg, semantics::mem_path(self->wire.mem));
+    return diag::ct_str_warn(srcpos, msg, ps_path());
 }
 
 pub int ps_allow_escape_marker(struct ParseSupport *self, int line)
@@ -903,14 +920,14 @@ pub int ps_iface_escape_warn(struct ParseSupport *self, int lhs, int lhs_kind, i
     if (cls == 2)
         return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
             "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
-            name), semantics::mem_path(self->wire.mem));
+            name), ps_path());
     if (cls == 3)
         return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
             "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
-            name), semantics::mem_path(self->wire.mem));
+            name), ps_path());
     return diag::ct_iface_warn(srcpos, source::ct_scratch_fmt(
         "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
-        name), semantics::mem_path(self->wire.mem));
+        name), ps_path());
 }
 
 pub int ps_slice_brackets_ahead(struct ParseSupport *self, int *line, int *col)
@@ -978,7 +995,7 @@ pub int ps_fail(struct ParseSupport *self, const char *msg)
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
         self->diag.errfile[0] = 0;
-        if (semantics::mem_path(self->wire.mem)) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", semantics::mem_path(self->wire.mem));
+        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
         self->diag.errline = lex::lex_tokline(self->wire.lex);
         self->diag.errcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
         /* at EOF the cursor's start is not on the line it reports */
@@ -998,7 +1015,7 @@ pub int ps_fail_at(struct ParseSupport *self, int line, const char *msg)
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
         self->diag.errfile[0] = 0;
-        if (semantics::mem_path(self->wire.mem)) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", semantics::mem_path(self->wire.mem));
+        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
         self->diag.errline = line;
         self->diag.errcol = 1;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
@@ -1017,7 +1034,7 @@ pub int ps_fail_at_col(struct ParseSupport *self, struct Pos srcpos, const char 
         if (!recorded) return -1;
         self->diag.errmsg = recorded;
         self->diag.errfile[0] = 0;
-        if (semantics::mem_path(self->wire.mem)) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", semantics::mem_path(self->wire.mem));
+        if (ps_path()) snprintf(self->diag.errfile, sizeof self->diag.errfile, "%s", ps_path());
         self->diag.errline = srcpos.line;
         self->diag.errcol = srcpos.col;
         snprintf(self->diag.errcode, sizeof self->diag.errcode, "%s",
@@ -1213,7 +1230,7 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
        merge below would keep a single row. */
     if (!is_extern
         && symbols::sym_scope_cname_claim(self->wire.sym, cname, symbols::sym_scope_cname_src(self->wire.sym, name),
-                                  self->wire.mem ? semantics::mem_path(self->wire.mem) : "", line, 0,
+                                  self->wire.mem ? ps_path() : "", line, 0,
                                   is_static ? 1 : 0) != 0)
         return ps_fail(self, symbols::sym_scope_last_error(self->wire.sym));
     fn->cname = cname;
@@ -1388,17 +1405,17 @@ pub int ps_method_trait_amb(struct ParseSupport *self, const char *stype, const 
 
 pub int ps_arity_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
 {
-    return diag::ct_arity_warn(srcpos, callee, msg, semantics::mem_path(self->wire.mem));
+    return diag::ct_arity_warn(srcpos, callee, msg, ps_path());
 }
 
 pub int ps_type_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
 {
-    return diag::ct_type_warn(srcpos, callee, msg, semantics::mem_path(self->wire.mem));
+    return diag::ct_type_warn(srcpos, callee, msg, ps_path());
 }
 
 pub int ps_amb_warn(struct ParseSupport *self, struct Pos srcpos, const char *method, const char *msg)
 {
-    return diag::ct_amb_warn(srcpos, method, msg, semantics::mem_path(self->wire.mem));
+    return diag::ct_amb_warn(srcpos, method, msg, ps_path());
 }
 
 pub const char * ps_ns_decl_text(struct ParseSupport *self, const char *name)
@@ -1495,7 +1512,7 @@ pub int ps_maybe_box(struct ParseSupport *self, int n, const char *trait, int ad
                  trait);
         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->wire.arena, n)).line, (*ast::arena_node(self->wire.arena, n)).num > 0
                                             ? (*ast::arena_node(self->wire.arena, n)).num : 1),
-                                        msg, semantics::mem_path(self->wire.mem));
+                                        msg, ps_path());
     }
     self->wire.ty->errmsg = "";
     bnode = semantics::tc_maybe_box(self->wire.ty, n, trait, addr);

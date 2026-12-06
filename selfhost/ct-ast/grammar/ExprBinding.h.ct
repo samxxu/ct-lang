@@ -388,14 +388,14 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
             source::ct_scratch_fmt(
                  "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                  st, target, ret),
-            semantics::mem_path(ps_mem(self->wire.sup)));
+            ps_path());
     }
     if (mm == -2)
         return diag::ct_sem_error(srcpos,
-            "method is private to its unit", semantics::mem_path(ps_mem(self->wire.sup)));
+            "method is private to its unit", ps_path());
     if (mm == -3)
         return diag::ct_sem_error(srcpos,
-            "an 'as' conversion takes no arguments", semantics::mem_path(ps_mem(self->wire.sup)));
+            "an 'as' conversion takes no arguments", ps_path());
     /* D-021 §4 lookup order: inherent `as`, then a `map binding`, then an
        imported `map trait`. The binding is keyed by the pair, so it is asked
        before the method table. */
@@ -427,7 +427,7 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, struct P
                  "import a mapping trait that declares 'as', or import a mapping unit "
                  "with a 'map binding' for this pair",
                  st, target, st),
-            semantics::mem_path(ps_mem(self->wire.sup)));
+            ps_path());
     }
     return expr;
 }

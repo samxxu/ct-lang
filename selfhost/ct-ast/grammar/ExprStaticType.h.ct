@@ -17,7 +17,6 @@ import symbols::SymbolsTypeText;
 import lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import semantics::Memory;
 import grammar::ParseSupport;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
@@ -629,7 +628,7 @@ impl ExprStaticType for ct_ExprStaticType {
                 warned = 1;
                 if (diag::ct_slice_warn(source::pos_new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
-                        semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+                        ps_path()) != 0)
                     return -1;
             }
         }
@@ -1082,21 +1081,21 @@ impl ExprStaticType for ct_ExprStaticType {
         if (k == 1)
             return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
                                             "a Vec subscript is read-only; use set(i, v)",
-                                            semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                            ps_path());
         if (k == 3)
             return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                            ps_path());
         /* D-034 D7 (stage two): only the plain `=` statement writes through
            the indexed `set`; `+=` / `++` / `--` keep the L52-6 wording that the
            inherent protocol already uses. */
         if (k == 4)
             return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
                                             "a custom subscript supports only '='; use set(k, v)",
-                                            semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                            ps_path());
         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
                                         "a Map subscript is read-only; use put(k, v)",
-                                        semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                        ps_path());
     }
 
     /* Phase 31 O3 (L31-5): a subscript names a value, so it has no address. */
@@ -1113,10 +1112,10 @@ impl ExprStaticType for ct_ExprStaticType {
         if (k == 3 || k == 4)
             return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
                                             "cannot take the address of a custom subscript; bind it to a local first",
-                                            semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                            ps_path());
         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, at)).line, (*ast::arena_node(self->e->wire.arena, at)).num),
                                         "cannot take the address of a container subscript; bind it to a local first",
-                                        semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                        ps_path());
     }
 
     int brace_arg_ok(const char *formal, const char *actual)
@@ -1231,7 +1230,7 @@ impl ExprStaticType for ct_ExprStaticType {
             return diag::ct_sem_error(srcpos,
                 source::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
-                    formal, actual), semantics::mem_path(ps_mem(self->e->wire.sup)));
+                    formal, actual), ps_path());
         fk = symbols::type_key_text_low(fret);
         ak = symbols::type_key_text_low(aret);
         if (!fk || !ak) return 0;
@@ -1239,7 +1238,7 @@ impl ExprStaticType for ct_ExprStaticType {
             return diag::ct_sem_error(srcpos,
                 source::ct_internf(
                     "function pointer type mismatch: expected '%s', got '%s': return type differs",
-                    formal, actual), semantics::mem_path(ps_mem(self->e->wire.sup)));
+                    formal, actual), ps_path());
         return 0;
     }
 }

@@ -22,7 +22,6 @@ import lex::Lexer;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
-import semantics::Memory;
 import grammar::ParseSupport;
 import grammar::Expr;
 import diag::Diag;
@@ -277,7 +276,7 @@ impl StmtUninit for ct_StmtUninit {
                 if (strcmp(self->e->slices.uninit->u_addr[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
             if (defd) continue;
             return diag::ct_sem_error(source::pos_new(line, 0),
-                "read of uninitialized variable", semantics::mem_path(self->e->wire.mem));
+                "read of uninitialized variable", ps_path());
         }
         return 0;
     }

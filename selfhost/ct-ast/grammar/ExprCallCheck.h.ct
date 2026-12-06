@@ -17,7 +17,6 @@ import symbols::SymbolsTypeText;
 import lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import semantics::Memory;
 import grammar::ParseSupport;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
@@ -266,7 +265,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
                compiler (which is not run with -Werror) build a bad call. */
             return diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
-                semantics::mem_path(ps_mem(self->e->wire.sup)));
+                ps_path());
         }
         if (r == 1) {
             if (ps_type_warn(self->e->wire.sup, srcpos, callee, msg) != 0)
@@ -285,7 +284,7 @@ impl ExprCallCheck for ct_ExprCallCheck {
            the generated call and cc will not necessarily reject it. */
         return diag::ct_sem_error(srcpos,
             source::ct_scratch_fmt("type mismatch: '%s' %s", callee, msg),
-            semantics::mem_path(ps_mem(self->e->wire.sup)));
+            ps_path());
     }
 
     int record_call(const char *callee, int line)
@@ -342,7 +341,7 @@ impl ExprRecvMut for ct_ExprCallCheck {
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",
                  method, why == 1 ? "a literal" : "a top-level const value");
-        if (diag::ct_recv_warn(srcpos, method, msg, semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+        if (diag::ct_recv_warn(srcpos, method, msg, ps_path()) != 0)
             return ps_fail(self->e->wire.sup, "too many warnings");
         return 0;
     }

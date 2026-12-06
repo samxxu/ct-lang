@@ -403,7 +403,7 @@ static int ck_brace_init(struct ct_ExprTypes *self, const char *type, const char
         if (!only_zero)
             return diag::ct_sem_error(srcpos,
                 "a handle cannot be initialized by a brace list; use its constructor or `{0}`",
-                semantics::mem_path(ps_mem(self->e->wire.sup)));
+                ps_path());
     }
     pos = 0;
     i = 1;
@@ -676,25 +676,25 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
             opty = self->e->slices.static_type->static_ctype_text((*ast::arena_node(self->e->wire.arena, n)).a, &ad, 0);
             if (!opty || ad != 0) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' needs a Result operand",
-                                         semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                         ps_path());
                 return (const char *)0;
             }
             otag = self->e->slices.types->result_tag_text(opty);
             if (!otag) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' needs a Result operand",
-                                         semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                         ps_path());
                 return (const char *)0;
             }
             oi = symbols::ct_inst_find(otag);
             oval = self->e->slices.types->result_cols_text(oi, &oerr);
             if (!oval) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' needs a Result operand",
-                                         semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                         ps_path());
                 return (const char *)0;
             }
             if (!symbols::sym_ctx_of(self->e->wire.sym)->ret_type[0]) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' is not allowed here",
-                                         semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                         ps_path());
                 return (const char *)0;
             }
             if (strcmp(symbols::sym_ctx_of(self->e->wire.sym)->ret_type, "void") != 0) {
@@ -702,7 +702,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                 if (!rtag) {
                     diag::ct_sem_error(source::pos_new(line, col),
                         "postfix '?' needs a function returning Result",
-                        semantics::mem_path(ps_mem(self->e->wire.sup)));
+                        ps_path());
                     return (const char *)0;
                 }
                 oi = symbols::ct_inst_find(rtag);
@@ -710,13 +710,13 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                 if (!rval) {
                     diag::ct_sem_error(source::pos_new(line, col),
                         "postfix '?' needs a function returning Result",
-                        semantics::mem_path(ps_mem(self->e->wire.sup)));
+                        ps_path());
                     return (const char *)0;
                 }
                 if (strcmp(oerr, rerr) != 0) {
                     diag::ct_sem_error(source::pos_new(line, col), source::ct_scratch_fmt(
                         "'?': expected error type '%s', got '%s'", rerr, oerr),
-                        semantics::mem_path(ps_mem(self->e->wire.sup)));
+                        ps_path());
                     return (const char *)0;
                 }
             }
@@ -804,13 +804,13 @@ static int ck_assignable(struct ct_ExprTypes *self, const char *formal, const ch
        assignment, so it does not downgrade under `--check-level=warn`. */
     if (diag == 7 || diag == 8)
         return diag::ct_sem_error(source::pos_new(semantics::chk_pos_line(&self->e->slices.static_type->pos), semantics::chk_pos_col(&self->e->slices.static_type->pos)), msg,
-                                        semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                        ps_path());
     /* S7 REQ-TYPE-1: on the compile default path a §4.53 class finding is
        a hard error (level 2) or the explicit `warn` downgrade; with no
        class level it is the same `record_type_warn` call as before, so
        `ct build` and `ct check --types` are unchanged. */
     return diag::ct_type_class_warn(source::pos_new(semantics::chk_pos_line(&self->e->slices.static_type->pos), semantics::chk_pos_col(&self->e->slices.static_type->pos)), "", msg,
-                                          semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                          ps_path());
 }
 
 /* Phase 32 S7: bind, substitute, judge. The impl block is found the same
@@ -890,7 +890,7 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
             if (!symbols::ct_is_container_type(ibase))
                 return diag::ct_sem_error(source::pos_new(semantics::chk_pos_line(&self->e->slices.static_type->pos), semantics::chk_pos_col(&self->e->slices.static_type->pos)),
                     "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
-                    semantics::mem_path(ps_mem(self->e->wire.sup)));
+                    ps_path());
         }
         }
     }
@@ -1026,7 +1026,7 @@ impl ExprTypes for ct_ExprTypes {
                     "cannot convert '%s' to '%s': use cstr() at the C boundary",
                     hb, type);
                 return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, e)).line, (*ast::arena_node(self->e->wire.arena, e)).num), msg,
-                                                semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                                ps_path());
             }
         }
         if (e < 0 || (*ast::arena_node(self->e->wire.arena, e)).kind != N_STR) return 0;
@@ -1051,7 +1051,7 @@ impl ExprTypes for ct_ExprTypes {
         if (strcmp(base, "U16String") == 0 || strcmp(base, "U16Str") == 0) {
             diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, e)).line, 1),
                 "a UTF-16 string literal is not implicit; use U16String.from_utf8()",
-                semantics::mem_path(ps_mem(self->e->wire.sup)));
+                ps_path());
             return -1;
         }
         return 0;

@@ -17,7 +17,6 @@ import symbols::SymbolsTypeText;
 import lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import semantics::Memory;
 import grammar::ParseSupport;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
@@ -686,7 +685,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     if (strcmp((*ast::arena_node(self->e->wire.arena, m)).text2, fname) == 0) {
                         if ((*ast::arena_node(self->e->wire.arena, m)).d != 1
                             && strcmp((*ast::arena_node(self->e->wire.arena, im[ii].node)).text3,
-                                      semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+                                      ps_path()) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -713,7 +712,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                 if (strcmp((*ast::arena_node(self->e->wire.arena, m)).text2, fname) == 0) {
                     if ((*ast::arena_node(self->e->wire.arena, m)).d != 1
                         && strcmp((*ast::arena_node(self->e->wire.arena, ni)).text3,
-                                  semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+                                  ps_path()) != 0)
                         return -2;
                     return m;
                 }
@@ -744,7 +743,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                         && strcmp((*ast::arena_node(self->e->wire.arena, m)).text2, fname) == 0) {
                         if ((*ast::arena_node(self->e->wire.arena, m)).d != 1
                             && strcmp((*ast::arena_node(self->e->wire.arena, im[ii].node)).text3,
-                                      semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+                                      ps_path()) != 0)
                             return -2;
                         if (score > bestscore) {
                             bestscore = score;
@@ -771,7 +770,7 @@ impl ExprInstantiate for ct_ExprInstantiate {
                     && strcmp((*ast::arena_node(self->e->wire.arena, m)).text2, fname) == 0) {
                     if ((*ast::arena_node(self->e->wire.arena, m)).d != 1
                         && strcmp((*ast::arena_node(self->e->wire.arena, ni)).text3,
-                                  semantics::mem_path(ps_mem(self->e->wire.sup))) != 0)
+                                  ps_path()) != 0)
                         return -2;
                     return m;
                 }

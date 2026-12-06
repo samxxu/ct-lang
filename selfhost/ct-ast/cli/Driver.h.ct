@@ -259,10 +259,12 @@ impl DriverOps for Driver {
                 savepath = self->m->path;
                 self->m->path = cand;
                 semantics::mem_set_path(self->mem, cand);
+                grammar::ct_parse_set_path(cand);
                 symbols::sym_scope_of(self->sym)->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
                     semantics::mem_set_path(self->mem, savepath);
+                    grammar::ct_parse_set_path(savepath);
                     symbols::sym_scope_of(self->sym)->path = savepath;
                     return -1;
                 }
@@ -414,6 +416,7 @@ impl DriverOps for Driver {
                 semantics::mem_set_in_builtin_layer(self->mem, 0);
                 self->m->path = savepath;
                 semantics::mem_set_path(self->mem, savepath);
+                grammar::ct_parse_set_path(savepath);
                 symbols::sym_scope_of(self->sym)->path = savepath;
                 if (prog < 0) {
                     fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
@@ -1067,6 +1070,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         grammar::ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
         diag::ct_diag_set_codes(self->m->opts.diag_codes);
         semantics::mem_set_path(self->mem, self->m->path);
+        grammar::ct_parse_set_path(self->m->path);
         symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
         emit::ct_emit_set_path(self->m->path);
         lex::lex_set_pos(self->lex, 0);

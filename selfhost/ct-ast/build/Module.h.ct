@@ -3023,6 +3023,7 @@ impl ModuleOps for Module {
         self->p->state.scan_only = 0;
         self->path = path;
         semantics::mem_set_path(self->mem, self->path);
+        grammar::ct_parse_set_path(self->path);
         symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
         emit::ct_emit_set_path(self->path);
         self->program.unit_table.units[u].fn_start = symbols::sym_fns_of(self->sym)->nfunc;
@@ -3425,6 +3426,7 @@ static int module_scan_imports(struct Module *self, const char *from)
     self->p->state.scan_only = 1;
     self->path = from;
     semantics::mem_set_path(self->mem, self->path);
+    grammar::ct_parse_set_path(self->path);
     symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
     emit::ct_emit_set_path(self->path);
     lex::lex_set_pos(self->lex, 0);
@@ -6456,6 +6458,7 @@ static int mod_emit_unit(struct Module *m, int u)
        error store reads `mem->path`, the capacity messages `symbols::sym_scope_of(sym)->path` */
     m->path = m->program.unit_table.units[u].path;
     semantics::mem_set_path(m->mem, m->path);
+    grammar::ct_parse_set_path(m->path);
     symbols::sym_scope_of(m->sym)->path = semantics::mem_path(m->mem);
     emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
     if (emit::ct_emit_unit(u) != 0) {

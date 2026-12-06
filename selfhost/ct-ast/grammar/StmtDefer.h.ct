@@ -163,7 +163,7 @@ impl StmtDeferOps for ct_StmtDefer {
                     if (semantics::mem_own_var(self->e->wire.mem, d) == vi)
                         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, n)).line, 1),
                             "an own object cannot be rolled back by errdefer",
-                            semantics::mem_path(self->e->wire.mem));
+                            ps_path());
             }
             if (self->e->slices.defer->errdefer_own_refs((*ast::arena_node(self->e->wire.arena, n)).a) != 0) return -1;
             if (self->e->slices.defer->errdefer_own_refs((*ast::arena_node(self->e->wire.arena, n)).b) != 0) return -1;
@@ -187,14 +187,14 @@ impl StmtDeferOps for ct_StmtDefer {
             if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_DECL
                 && strcmp((*ast::arena_node(self->e->wire.arena, n)).text2, name) == 0)
                 return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, n)).line, 1),
-                    "a trailing block cannot shadow the '$' name", semantics::mem_path(self->e->wire.mem));
+                    "a trailing block cannot shadow the '$' name", ps_path());
             if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_ASSIGN
                 && (*ast::arena_node(self->e->wire.arena, n)).a >= 0
                 && (*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, n)).a)).kind == N_VAR
                 && strcmp((*ast::arena_node(self->e->wire.arena, (*ast::arena_node(self->e->wire.arena, n)).a)).text2, "$") == 0)
                 return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, n)).line, 1),
                     "'$' is read-only and only valid in the trailing block",
-                    semantics::mem_path(self->e->wire.mem));
+                    ps_path());
             if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->wire.arena, n)).a, name) != 0) return -1;
             if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->wire.arena, n)).b, name) != 0) return -1;
             if (self->e->slices.defer->trailing_alias((*ast::arena_node(self->e->wire.arena, n)).c, name) != 0) return -1;
@@ -213,21 +213,21 @@ impl StmtDeferOps for ct_StmtDefer {
         if (self->e->slices.defer->in_defer || self->e->slices.defer->in_errdefer)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
                 is_err ? "an errdefer block cannot transfer control"
-                       : "a defer block cannot transfer control", semantics::mem_path(self->e->wire.mem));
+                       : "a defer block cannot transfer control", ps_path());
         if (self->e->slices.switch_->switch_depth > 0)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
                 is_err ? "errdefer is not allowed here"
-                       : "defer is not allowed inside a switch", semantics::mem_path(self->e->wire.mem));
+                       : "defer is not allowed inside a switch", ps_path());
         {
-            size_t pl = strlen(semantics::mem_path(self->e->wire.mem));
-            if (pl >= 5 && strcmp(semantics::mem_path(self->e->wire.mem) + pl - 5, ".h.ct") == 0)
+            size_t pl = strlen(ps_path());
+            if (pl >= 5 && strcmp(ps_path() + pl - 5, ".h.ct") == 0)
                 return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
                     is_err ? "errdefer is not allowed here"
-                           : "defer is not allowed in a .h.ct unit", semantics::mem_path(self->e->wire.mem));
+                           : "defer is not allowed in a .h.ct unit", ps_path());
         }
         if ((*ast::arena_node(self->e->wire.arena, decl)).kind == N_DECLS)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
-                "a trailing defer needs a single declaration", semantics::mem_path(self->e->wire.mem));
+                "a trailing defer needs a single declaration", ps_path());
         d = ps_new_node(self->e->wire.sup, N_DEFER);
         if (d < 0) return -1;
         (*ast::arena_node(self->e->wire.arena, d)).line = lex::lex_tokline(self->e->wire.lex);

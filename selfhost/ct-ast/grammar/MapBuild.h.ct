@@ -19,7 +19,6 @@
 #include <stdio.h>
 #include <string.h>
 
-import semantics::Memory;
 import lex::Lexer;
 import program::MapTable::MapBind as MapBind;
 import program::MapTable;
@@ -478,7 +477,7 @@ if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "instance")) {
     if (is_static && strcmp(symbols::sym_adt_of(self->sym)->traits[ti].ns, icn) != 0)
         return diag::ct_sem_error(source::pos_new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
-            semantics::mem_path(ps_mem(self->sup)));
+            ps_path());
 } else if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "type")) {
     /* `map trait T for type <ctype>`: the first binding parameter is the
        receiver, matched against the call site's static type. Only a
@@ -859,7 +858,7 @@ impl MapBuildOps for MapBuild {
         m->is_builtin = 0;
         m->shadowed = 0;
         m->used = 0;
-        m->path = source::ct_intern(semantics::mem_path(ps_mem(self->sup)));
+        m->path = source::ct_intern(ps_path());
         if (!m->path) return ps_fail(self->sup, "out of memory");
         m->line = srcpos.line;
         m->unit = unit;
@@ -901,7 +900,7 @@ impl MapBuildOps for MapBuild {
                 source::ct_scratch_fmt(
                      "duplicate map binding for '%s' -> '%s' (first at %s:%d)",
                      src, dst, (*self->maps)[k].path, (*self->maps)[k].line),
-                semantics::mem_path(ps_mem(self->sup)));
+                ps_path());
         }
         (*self->nmaps)++;
         return NO_NODE;
@@ -992,7 +991,7 @@ impl MapBuildOps for MapBuild {
                     source::ct_scratch_fmt(
                          "duplicate map of trait '%s' for instance '%s' (first at %s:%d)",
                          tname, inst, (*self->maps)[k2].path, (*self->maps)[k2].line),
-                    semantics::mem_path(ps_mem(self->sup)));
+                    ps_path());
                 if (ps_skip_body(self->sup) != 0) return -1;
                 return NO_NODE;
             }
@@ -1017,7 +1016,7 @@ impl MapBuildOps for MapBuild {
         m->used = 0;
         m->host_type = source::ct_intern(host_type);
         if (!m->host_type) return ps_fail(self->sup, "out of memory");
-        m->path = source::ct_intern(semantics::mem_path(ps_mem(self->sup)));
+        m->path = source::ct_intern(ps_path());
         if (!m->path) return ps_fail(self->sup, "out of memory");
         m->nb = 0;
         m->line = line;

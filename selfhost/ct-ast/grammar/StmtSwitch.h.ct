@@ -276,7 +276,7 @@ impl StmtSwitch for ct_StmtSwitch {
                                 if (lo <= case_hi[ci] && hi >= case_lo[ci])
                                     return diag::ct_sem_error(
                                         source::pos_new(lab_line, lab_col),
-                                        "duplicate case value", semantics::mem_path(self->e->wire.mem));
+                                        "duplicate case value", ps_path());
                             if (ncase < 64) {
                                 case_lo[ncase] = lo;
                                 case_hi[ncase] = hi;
@@ -490,10 +490,10 @@ impl StmtSwitch for ct_StmtSwitch {
 
         if (self->e->slices.defer->in_errdefer)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
-                "an errdefer block cannot transfer control", semantics::mem_path(self->e->wire.mem));
+                "an errdefer block cannot transfer control", ps_path());
         if (self->e->slices.defer->in_defer)
             return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
-                "a defer block cannot transfer control", semantics::mem_path(self->e->wire.mem));
+                "a defer block cannot transfer control", ps_path());
         s = ps_new_node(self->e->wire.sup, N_GOTO);
         if (s < 0) return -1;
         ps_lex_next(self->e->wire.sup);

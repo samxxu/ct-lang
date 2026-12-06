@@ -198,7 +198,7 @@ static int ci_is_private(struct Expr *self, int m, int inode)
     if ((*ast::arena_node(self->wire.arena, m)).d == 1) return 0;
     owner = (*ast::arena_node(self->wire.arena, inode)).text3;
     if (!owner || !owner[0]) return 1;
-    return strcmp(owner, semantics::mem_path(ps_mem(self->wire.sup))) != 0;
+    return strcmp(owner, ps_path()) != 0;
 }
 
 /* The same-name inherent candidates of `bty`, in declaration order. A generic
@@ -420,7 +420,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
                            int idx_node, struct Pos srcpos)
 {
     const char *label, *msg, *cands, *actual;
-    const char *path = semantics::mem_path(ps_mem(self->wire.sup));
+    const char *path = ps_path();
     int zero = 0;
 
     label = self->slices.subscript->custom_index_label_text(bty);
@@ -688,7 +688,7 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = source::ct_scratch_fmt(
                     "trait '%s' declares no indexed get; 'o[k]' is not available",
                     label);
-            return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
+            return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         /* The existing L52-4 arity wording, with the interface as its type. */
         if (nfit == 0) {
@@ -700,14 +700,14 @@ impl ExprSubscript for ct_ExprSubscript {
                 msg = source::ct_scratch_fmt(
                     "type '%s' has no subscript: 'get' must take 1 parameter",
                     label);
-            return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
+            return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         actual = idx_node >= 0 ? semantics::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
                 label);
-            return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
+            return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         ak = symbols::type_key_text_low(actual);
         if (!ak) return ps_fail(self->e->wire.sup, "out of memory");
@@ -750,7 +750,7 @@ impl ExprSubscript for ct_ExprSubscript {
                     "trait '%s' has no indexed '%s' matching key type '%s': candidates are %s",
                     label, name, actual, cands);
             }
-            return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
+            return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         if (nmatch > 1) {
             /* The declaration-side D034-5 check makes this unreachable for a
@@ -758,7 +758,7 @@ impl ExprSubscript for ct_ExprSubscript {
             msg = source::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
                 label, name, symbols::sym_adt_of(self->e->wire.sym)->traits[ti].m[match].type_at(0));
-            return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
+            return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         if (call_node >= 0 && call_node < ast::arena_nnode(self->e->wire.arena)) {
             const char *suf = semantics::ct_trait_slot_suffix(ti, match);
@@ -908,7 +908,7 @@ fail:
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",
                     label, fname, actual, fname);
                 return diag::ct_sem_error(srcpos, msg,
-                                                semantics::mem_path(ps_mem(self->e->wire.sup)));
+                                                ps_path());
             }
             m = ps_new_node(self->e->wire.sup, N_MEMBER);
             if (m < 0) return -1;
@@ -934,7 +934,7 @@ fail:
             msg = source::ct_scratch_fmt(
                 "type '%s' has no field '%s'", label, fname);
         }
-        return diag::ct_sem_error(srcpos, msg, semantics::mem_path(ps_mem(self->e->wire.sup)));
+        return diag::ct_sem_error(srcpos, msg, ps_path());
     }
 
 }
