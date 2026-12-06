@@ -90,8 +90,8 @@ struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_OutConv;
-struct ast_ArgTemp;
+struct ast_ct_OutConv;
+struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
@@ -331,8 +331,8 @@ int ct_ast_calltemps_nargtemp(void);
 void ct_ast_calltemps_set_nargtemp(int);
 int ct_ast_calltemps_noutconv(void);
 void ct_ast_calltemps_set_noutconv(int);
-struct ast_ArgTemp * ct_ast_calltemps_argtemp_at(int);
-struct ast_OutConv * ct_ast_calltemps_outconv_at(int);
+struct ast_ct_ArgTemp * ct_ast_calltemps_argtemp_at(int);
+struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int);
 void ct_ast_calltemps_reset(void);
 static struct ast_CallTemps ast_g_calltemps;
 
@@ -353,16 +353,16 @@ void ct_ast_calltemps_set_noutconv(int v) {
     ast_g_calltemps.noutconv = v;
 }
 /* selfhost/ct-ast/ast/CallTemps.h.ct:88 */
-struct ast_ArgTemp * ct_ast_calltemps_argtemp_at(int i) {
+struct ast_ct_ArgTemp * ct_ast_calltemps_argtemp_at(int i) {
     if (((i < 0) || (i >= 512)))     {
-        return (struct ast_ArgTemp *)(0);
+        return (struct ast_ct_ArgTemp *)(0);
     }
     return (&ast_g_calltemps.argtemp[i]);
 }
 /* selfhost/ct-ast/ast/CallTemps.h.ct:94 */
-struct ast_OutConv * ct_ast_calltemps_outconv_at(int i) {
+struct ast_ct_OutConv * ct_ast_calltemps_outconv_at(int i) {
     if (((i < 0) || (i >= 32)))     {
-        return (struct ast_OutConv *)(0);
+        return (struct ast_ct_OutConv *)(0);
     }
     return (&ast_g_calltemps.outconv[i]);
 }

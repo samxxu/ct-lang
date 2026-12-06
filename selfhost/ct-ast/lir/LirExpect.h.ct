@@ -15,7 +15,7 @@
 import source::Pos;
 import ast::Arena;
 import ast::CallTemps;
-import ast::Arena::ArgTemp as ArgTemp;
+import ast::Arena::ct_ArgTemp as ct_ArgTemp;
 
 import tir::TModule;
 import tir::TModuleTypes::TModule as TModule;
@@ -713,7 +713,7 @@ static int lver_argtemp(void)
         }
     }
     for (i = 0; i < ast::calltemps_nargtemp(); i++) {
-        struct ArgTemp *a = ast::calltemps_argtemp_at( i);
+        struct ct_ArgTemp *a = ast::calltemps_argtemp_at( i);
         const char *nm;
         if (a->call <= 0 || a->call >= ast::arena_nnode(ar)
             || ((*ast::arena_node(ar, a->call)).kind != N_CALL

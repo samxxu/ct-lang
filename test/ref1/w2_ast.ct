@@ -3,6 +3,7 @@
    index+kind value view. Two nodes are allocated and both views are checked. */
 import ast::Arena;
 import ast::NodeRef;
+import ast::CallTemps;
 
 static int one(void)
 {
@@ -11,7 +12,8 @@ static int one(void)
     int m;
     int bad = 0;
 
-    ast::arena_reset(a);
+    ast::arena_truncate(a, 0);
+    ast::calltemps_reset();
     n = ast::arena_alloc(a, 1, 7);
     m = ast::arena_alloc(a, 2, 8);
     if (n < 0 || m < 0) return 1;
@@ -25,7 +27,8 @@ static int one(void)
     if (ast::arena_node(a, -1) != 0) bad++;
     if (ast::arena_node(a, 1 << 20) != 0) bad++;
     if (ast::noderef_kind(ast::noderef_new(a, 1 << 20)) != -1) bad++;
-    ast::arena_reset(a);
+    ast::arena_truncate(a, 0);
+    ast::calltemps_reset();
     return bad;
 }
 

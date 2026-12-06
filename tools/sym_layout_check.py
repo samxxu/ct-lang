@@ -263,6 +263,39 @@ ADT = [
 GROUPS = {"type": TYPE, "fn": FN, "scope": SCOPE, "adt": ADT}
 ENABLED = {"type", "fn", "scope", "adt"}
 
+# D-045: these entries had zero external call sites.  They are storage/lookup
+# helpers (`ensure_*` growers, index builders, the two cname registries, the
+# `fail` recorder and one `target_of` text form) that only the unit itself
+# reaches; keeping them `pub` put 24 dead functions in the generated header.
+# They stay as `static` entry shims so the implementation route is still
+# checked, but no `pub` prototype is expected.
+INTERNAL = {
+    "sym_adt_ensure_meth_ann_capacity",
+    "sym_adt_ensure_meth_ann_param_capacity",
+    "sym_adt_ensure_struct_capacity",
+    "sym_adt_ensure_trait_table_capacity",
+    "sym_adt_index_build",
+    "sym_adt_index_put",
+    "sym_fn_ensure_param_capacity",
+    "sym_scope_cname_index_put",
+    "sym_scope_cname_reindex",
+    "sym_scope_ensure_closure_capacity",
+    "sym_scope_ensure_cname_capacity",
+    "sym_scope_ensure_scope_capacity",
+    "sym_scope_ensure_var_capacity",
+    "sym_scope_fail",
+    "sym_scope_grow",
+    "sym_scope_var_cname",
+    "sym_type_ensure_alias_capacity",
+    "sym_type_ensure_bare_capacity",
+    "sym_type_ensure_capacity",
+    "sym_type_ensure_global_alias_capacity",
+    "sym_type_ensure_type_alias_capacity",
+    "sym_type_index_build",
+    "sym_type_index_put",
+    "sym_type_target_of",
+}
+
 # The parse layer keeps one facade per symbol-table role; these names may be
 # called through `sup->...`, and the facade body must use the entry.
 FACADE = {"add_type", "ns_decl_name", "ns_decl_text", "resolve_type",
@@ -406,9 +439,12 @@ def check_group(root, group, records, external):
     for rec in records:
         method, entry, ret, params, args = rec
         gap = "" if ret.endswith("*") else " "
-        proto = norm("pub %s%s%s(%s);" % (ret, gap, entry, params))
+        want_pub = entry not in INTERNAL
+        proto = norm("%s %s%s%s(%s);"
+                     % ("pub" if want_pub else "static", ret, gap, entry,
+                        params))
         got = [line.strip() for line in code.splitlines()
-               if line.strip().startswith("pub ")
+               if line.strip().startswith("pub " if want_pub else "static ")
                and re.search(r"\b%s\s*\(" % re.escape(entry), line)]
         got = [line for line in got if norm(line) == proto]
         if len(got) != 1:

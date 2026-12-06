@@ -157,8 +157,8 @@ struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
-struct ast_OutConv;
-struct ast_ArgTemp;
+struct ast_ct_OutConv;
+struct ast_ct_ArgTemp;
 struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
@@ -1111,7 +1111,7 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
         }
     }
     for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
-        struct ast_ArgTemp * a = ct_ast_calltemps_argtemp_at(i);
+        struct ast_ct_ArgTemp * a = ct_ast_calltemps_argtemp_at(i);
         const char * nm;
         if ((((a->call <= 0) || (a->call >= ct_ast_arena_nnode(ar))) || (((*ct_ast_arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_arena_node(ar, a->call)).kind != N_MCALL))))         {
             ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");

@@ -35,7 +35,7 @@ RECORDS = ["TypeSpelling", "CallSite", "PrecedenceChain"]
 # R6-types (D-050): the core host fields live in three real records.
 CORE = ["ct_ExprWire", "ct_ExprTables", "ct_ExprModes"]
 ORIGINAL_FIELDS = [
-    "arena", "lex", "sym", "sup", "cur_func", "calls", "ncalls", "callcap",
+    "arena", "lex", "stream", "sym", "sup", "cur_func", "calls", "ncalls", "callcap",
     "io_names", "io_owner", "io_known", "io_line", "nio", "fnptr_name",
     "call_line", "call_col", "fnptr_dims", "fnptr_state", "functor_depth",
     "depth", "saw_atomic", "saw_trait", "decl_prefix", "fnval_ok", "in_generic",

@@ -177,7 +177,7 @@
 - 内嵌 `\0` 之后的源码被静默丢弃（[`Lexer.h.ct:216`](../../selfhost/ct-ast/lex/Lexer.h.ct#L216)；[`Module.h.ct:1964-1966`](../../selfhost/ct-ast/build/Module.h.ct#L1964-L1966) 载入整段但扫描停在首个 NUL），
   未闭合块注释到 EOF 被当作正常源码（[`Lexer.h.ct:223-237`](../../selfhost/ct-ast/lex/Lexer.h.ct#L223-L237)），
   超范围整型字面量静默饱和为 `LONG_MAX`。三者都应报错。
-- 字符串池固定 256KB 且跨 unit 不回收，较大合法程序被拒（[`Arena.h.ct:262-342`](../../selfhost/ct-ast/ast/Arena.h.ct#L262-L342)）；
+- 字符串池固定 256KB 且跨 unit 不回收，较大合法程序被拒（[`StrPool.h.ct:1-65`](../../selfhost/ct-ast/ast/StrPool.h.ct#L1-L65)）；
   达配额却报 `out of memory`，误导排障。
 
 ### 7.2 代码生成健壮性

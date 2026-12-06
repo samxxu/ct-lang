@@ -32,12 +32,12 @@ lex	ct_LexToken	row
 lex	ct_LexView	row
 lex	ct_TsSnap	row
 ast	Arena	session
-ast	ArgTemp	row
+ast	ct_ArgTemp	row
 ast	CallTemps	row
 ast	Node	row
 ast	NodeKind	row
 ast	NodeRef	row
-ast	OutConv	row
+ast	ct_OutConv	row
 ast	StrPool	row
 grammar	CallSite	row
 grammar	Expr	host
