@@ -1,0 +1,9 @@
+/* PKG-26 fixture: a user unit with a C11 object and no `ct_atomic_*` call.
+   The generated `main.c` carries `_Atomic(int) g_count;`. */
+atomic int g_count;
+
+int main(void)
+{
+    printf("%d\n", g_count);
+    return 0;
+}

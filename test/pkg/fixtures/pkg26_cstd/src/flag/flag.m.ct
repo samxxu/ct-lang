@@ -1,0 +1,14 @@
+/* PKG-26 fixture: a mapping whose C shim needs C11 (`_Atomic` in the shim
+   header). Nothing in the Ct source calls `ct_atomic_*`, so the old
+   `atomic_used` switch cannot see this requirement. */
+#include <stddef.h>
+
+namespace flag;
+
+pub trait Flag {
+    int bump();
+}
+
+map trait Flag for type int * {
+    bump(p) -> ct_bump(p);
+}

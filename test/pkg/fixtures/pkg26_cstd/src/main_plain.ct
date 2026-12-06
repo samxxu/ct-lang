@@ -1,0 +1,9 @@
+import plain::plain;
+
+int main(void)
+{
+    int x = 21;
+    int *p = &x;
+    printf("%d\n", p.twice());
+    return 0;
+}

@@ -1718,6 +1718,18 @@ else
 fi
 
 echo
+echo "== PKG-26: C standard follows the C11 constructs in generated/consumed C =="
+# A1 lifts the implicit -std=c99 to -std=c11 for a shim header, a package
+# .shim.c, a user unit, a generated public header and the other C11 forms;
+# A2 turns an explicit --std=c99/gnu99 conflict into a named diagnostic; A6
+# keeps a C99-only package byte-for-byte on its old command.
+if CT_AST="$work/ct-ast" bash "$root/test/pkg/pkg26_cstd.sh"; then
+    ok "PKG-26 C standard detection (A1/A2/A6)"
+else
+    bad "PKG-26 C standard detection" "the pkg26-cstd probe failed"
+fi
+
+echo
 echo "== S1a-0 C1: package-manager dependency rows (MAX_PKG_DEPS) =="
 # The probe declares 20 local dependencies in one manifest and round-trips the
 # 21 resulting rows through get/verify/build/install.

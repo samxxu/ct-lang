@@ -1,0 +1,13 @@
+/* PKG-26 fixture: a C99-only package. Its command and products must stay
+   exactly what they are today (`-std=c99`). */
+#include <stddef.h>
+
+namespace plain;
+
+pub trait Plain {
+    int twice();
+}
+
+map trait Plain for type int * {
+    twice(p) -> ct_twice(*p);
+}

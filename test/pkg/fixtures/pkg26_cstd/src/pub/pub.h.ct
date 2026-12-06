@@ -1,0 +1,6 @@
+/* PKG-26 fixture: the public header itself needs C11. The generated
+   `pub.h` carries `extern _Atomic(int) pub_g_pub;`, so every unit that
+   imports this header must be compiled as C11. */
+namespace pub;
+
+pub atomic int g_pub;

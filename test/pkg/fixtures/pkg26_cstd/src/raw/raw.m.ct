@@ -1,0 +1,13 @@
+/* PKG-26 fixture: the C11 construct lives in the package's raw `.shim.c`,
+   which `ct build` compiles straight from the package tree. */
+#include <stddef.h>
+
+namespace raw;
+
+pub trait Raw {
+    int bump();
+}
+
+map trait Raw for type int * {
+    bump(p) -> raw_bump(p);
+}

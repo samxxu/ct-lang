@@ -1,0 +1,9 @@
+import forms::forms;
+
+int main(void)
+{
+    int x = 2;
+    int *p = &x;
+    printf("%d\n", p.pick());
+    return 0;
+}

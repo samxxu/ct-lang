@@ -1,0 +1,13 @@
+/* PKG-26 fixture: the other C11 forms (`_Static_assert`, `_Alignas`,
+   `_Generic`) in a shim header. The detector must not stop at `_Atomic`. */
+#include <stddef.h>
+
+namespace forms;
+
+pub trait Forms {
+    int pick();
+}
+
+map trait Forms for type int * {
+    pick(p) -> ct_pick(*p);
+}

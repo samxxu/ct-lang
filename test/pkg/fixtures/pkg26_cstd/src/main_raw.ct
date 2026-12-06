@@ -1,0 +1,10 @@
+import raw::raw;
+
+int main(void)
+{
+    int x = 1;
+    int *p = &x;
+    printf("%d\n", p.bump());
+    printf("%d\n", x);
+    return 0;
+}

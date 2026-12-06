@@ -1,0 +1,7 @@
+import pub::pub;
+
+int main(void)
+{
+    printf("%d\n", g_pub);
+    return 0;
+}
