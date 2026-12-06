@@ -983,7 +983,6 @@ static int pm_arm_cover(struct Stmt *self, int adt, int guarded, int arm_catch, 
                                  "duplicate match arm for variant '%s.%s'",
                                  adts[adt].name, adts[adt].variants[v].name);
                         ps_pop_scope(self->sup);
-                        free(covered);
                         return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
                                                         msg, semantics::mem_path(self->mem));
                     }
