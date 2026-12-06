@@ -23,7 +23,7 @@
 | W3 | P2 | 语义边界 + **巨型类型拆分主战场** | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；J-7 三件套 | 「P2 交付」；本波类型 ≤20 字段/≤25 方法；函数 ≤400 | W2 |
 | W4 | P3 | 符号、影子 IR、诊断 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 「P3 交付」；本波类型 ≤15 字段；函数 ≤300 | W3 |
 | W5 | P4 | LIR / 发射 + **巨型函数拆分主战场** | `lw_expr_body` 910、`em_expr_mcall` 663 拆分；`Emitter` 拆分；`g_lir_out` 归零 | 「P4 交付」；本波类型 ≤12 字段/≤15 方法；函数 ≤250 | W4 |
-| W6 | P5 | 构建/CLI/包与收口 | `Driver::run` 868 拆分；`build` 只做编排；全量 DoD | 「G1 交付」；类型 ≤12/12；函数 ≤250 | W5 |
+| W6 | P5 | 构建/CLI/包与收口 | `Driver::run` 868 拆分；`build` 只做编排；全量 DoD | 「G1 交付」（记录式 2026-12-06）；类型 ≤12/12；函数 ≤250；R6-2c 转 P5 后续 | W5 |
 
 > W3 与 W5 是颗粒度的两个主战场：W3 拆类型，W5 拆函数体。W1/W2/W4/W6 不允许把难题往后推。
 
@@ -138,14 +138,25 @@
 | ID | 任务 | 产出 | 前置 | 验收 | 席位 |
 | --- | --- | --- | --- | --- | --- |
 | R6-1 | **先拆** `Driver::run` 868 为 `Command` + 子命令 | 命令类型 | R5-5 | ≤250 行 | DEV |
-| R6-2 | `build` 只做编排；`Module` 收口 | 编排层 | R6-1 | 依赖只到 program/semantics/emit/lir | DEV |
+| R6-2 | `build` 只做编排；`Module` 收口 | 编排层 | R6-1 | 依赖只到 program/semantics/emit/lir；**未做，转 R6-2c 独立立项** | DEV |
 | R6-3 | `pkg` 证据化增量（不新增子模块） | 包模块 | R6-1 | co-change <0.4 才增 | DEV |
 | R6-4a | **先做** R5-4 后移：`OwnershipAnalyzer` 单 owner（[D-047](../decisions/D-047.md)） | 统一 return-place 决策 + 两个表示适配器 | R6-3 | D-047 §4 A1–A6；1,477/1,511 与 87 语料不变 | DEV |
-| R6-4 | 全量 DoD 复跑与 G1 判定 | DoD 报告 | R6-4a/R6-2/R6-3 | 「G1 交付」；类型 ≤12/12；函数 ≤250 | VERIFY / EDITOR / REQ |
+| R6-4 | 全量 DoD 复跑与 G1 判定（G1 已由 2026-12-06 REV 按 D-040 D2 判定；P5 交付待 R6-2c） | DoD 报告 | R6-4a/R6-3；R6-2 转 R6-2c 独立立项 | 「G1 交付」；类型 ≤12/12；函数 ≤250 | VERIFY / EDITOR / REQ |
 | R6-5 | 文件大小评估（改造后，不作为本阶段门禁） | 评估报告 | R6-4 | 另行裁定 | REQ |
 
 > R6-4a 由 [D-047](../decisions/D-047.md) 授权（R5-4 从 W5 后移），**排在 R6-4 之前**：
 > R6-4a 未结清，R6-4 不得写「G1 交付」。W6 重排任务不改变该位置约束。
+
+> **W6/G1 判定（2026-12-06，记录式）**：**G1 交付成立**——按
+> [D-040](../decisions/D-040.md) D2 的四项结构判据（14 目录 + 每模块
+> `module.toml` + 无反向 import + 旧目录消失），E5-7 命令列六项与
+> `check_revdep --expect 0 --no-whitelist` 全部 rc=0。**R6-2 的 `build` deps 4
+> 不属于 G1 必要条件**，是 P5 后续，转 [R6-2c 独立立项](ref1-r6-2c-project.md)；
+> R6-2c 未做，因此只签「G1 交付」，不签「P5 交付」、不声称收口。
+> `--exports`/`--two-instance` 不在 E5-7 命令列，登记为 G1 后债。路线原把
+> R6-2 列为 R6-4 的前置；本判定把 **G1 定义**与 **P5 任务**分开：R6-4 的
+> **P5 交付**仍等 R6-2c，**G1 判定**不因 R6-2c 延后。见
+> [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)。
 
 ## 4 每波退出判据
 
