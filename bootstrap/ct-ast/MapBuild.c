@@ -321,10 +321,12 @@ static __attribute__((unused)) int ct_mapb_all_caps(const char *);
 static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind *, const char *);
 static __attribute__((unused)) int ct_check_static_call(struct grammar_MapBuild *, struct program_MapTable *, struct program_MapBind *);
 static __attribute__((unused)) char * ct_mapb_capture(struct grammar_MapBuild *, int *);
+static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild *, int, int *, int *, const char * *, const char * *, const char * *, const char * *, const char * *, int, int, int *);
+static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild *, struct program_MapTable *, int);
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct grammar_MapBuild * ct_grammar_mapbuild_get(void);
 static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable };
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:400 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:543 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct grammar_MapBuild *_self = self;
     char * arg;
@@ -552,7 +554,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:567 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:710 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
     char * o = ct_source_ct_scratch_alloc(TEXT_LIMIT);
@@ -650,7 +652,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:651 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:794 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_parse_binding(void *self, struct source_Pos srcpos, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * src;
@@ -813,7 +815,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse_binding(void *self, str
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:763 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:906 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * tname;
@@ -835,8 +837,6 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
     int np;
     int k;
     int i;
-    int j;
-    int bound;
     int col;
     int k2;
     int j2;
@@ -889,107 +889,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
         return ct_grammar_ps_fail(_self->sup, "expected 'for'");
     }
     ct_grammar_ps_lex_next(_self->sup);
-    ns_host = 0;
-    if (((ct_lex_lex_tok(_self->lex) == T_ID) && ct_lex_lex_tok_is(_self->lex, "instance")))     {
-        if (is_static)         {
-            return ct_grammar_ps_fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
-        }
-        ct_grammar_ps_lex_next(_self->sup);
-        if (ct_lex_lex_tok(_self->lex) != T_ID)         {
-            return ct_grammar_ps_fail(_self->sup, "expected an instance name");
-        }
-        for (; ; )         {
-            inst = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->lex), ct_lex_lex_tokstr_len(_self->lex));
-            if ((!inst))             {
-                return ct_grammar_ps_fail(_self->sup, "out of memory");
-            }
-            ct_grammar_ps_lex_next(_self->sup);
-            if (((ct_lex_lex_tok(_self->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->lex, "::")))             {
-                ct_grammar_ps_lex_next(_self->sup);
-                if (ct_lex_lex_tok(_self->lex) != T_ID)                 {
-                    return ct_grammar_ps_fail(_self->sup, "expected a name after '::'");
-                }
-                continue;
-            }
-            break;
-        }
-        k = ct_symbols_sym_scope_find_var(_self->sym, inst);
-        if (k < 0)         {
-            return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
-        }
-        icn = ct_symbols_sym_scope_var_at(_self->sym, k)->cname;
-    }
-    else     {
-        if (((ct_lex_lex_tok(_self->lex) == T_ID) && ct_lex_lex_tok_is(_self->lex, "namespace")))         {
-            ct_grammar_ps_lex_next(_self->sup);
-            if (ct_lex_lex_tok(_self->lex) != T_ID)             {
-                return ct_grammar_ps_fail(_self->sup, "expected a namespace name");
-            }
-            ns_host = 1;
-            for (; ; )             {
-                const char * seg = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->lex), ct_lex_lex_tokstr_len(_self->lex));
-                if ((!seg))                 {
-                    return ct_grammar_ps_fail(_self->sup, "out of memory");
-                }
-                if (hostpath[0])                 {
-                    hostpath = ct_source_ct_intern_join(hostpath, "::");
-                    if ((!hostpath))                     {
-                        return ct_grammar_ps_fail(_self->sup, "out of memory");
-                    }
-                    hostcn = ct_source_ct_intern_join(hostcn, "_");
-                    if ((!hostcn))                     {
-                        return ct_grammar_ps_fail(_self->sup, "out of memory");
-                    }
-                }
-                hostpath = ct_source_ct_intern_join(hostpath, seg);
-                if ((!hostpath))                 {
-                    return ct_grammar_ps_fail(_self->sup, "out of memory");
-                }
-                hostcn = ct_source_ct_intern_join(hostcn, seg);
-                if ((!hostcn))                 {
-                    return ct_grammar_ps_fail(_self->sup, "out of memory");
-                }
-                ct_grammar_ps_lex_next(_self->sup);
-                if (((ct_lex_lex_tok(_self->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->lex, "::")))                 {
-                    ct_grammar_ps_lex_next(_self->sup);
-                    if (ct_lex_lex_tok(_self->lex) != T_ID)                     {
-                        return ct_grammar_ps_fail(_self->sup, "expected a name after '::'");
-                    }
-                    continue;
-                }
-                break;
-            }
-            inst = hostpath;
-            icn = hostcn;
-            if ((is_static && (strcmp(ct_symbols_sym_adt_of(_self->sym)->traits[ti].ns, icn) != 0)))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_semantics_mem_path(ct_grammar_ps_mem(_self->sup)));
-            }
-        }
-        else         {
-            if (((ct_lex_lex_tok(_self->lex) == T_ID) && ct_lex_lex_tok_is(_self->lex, "type")))             {
-                if ((!is_static))                 {
-                    return ct_grammar_ps_fail(_self->sup, "a type host is only allowed in a .m.ct unit");
-                }
-                type_host = 1;
-                is_static = 1;
-                ns_host = 0;
-                ct_grammar_ps_lex_next(_self->sup);
-                if (((ct_lex_lex_tok(_self->lex) == T_EOF) || ((ct_lex_lex_tok(_self->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->lex, "{"))))                 {
-                    return ct_grammar_ps_fail(_self->sup, "expected a type after 'for type'");
-                }
-                if (_self->ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->ex->slices.type_parse, (&host_type)) != 0)                 {
-                    return (-1);
-                }
-                if (((!host_type[0]) || ((ct_lex_lex_tok(_self->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->lex, "["))))                 {
-                    return ct_grammar_ps_fail(_self->sup, "expected a type after 'for type'");
-                }
-                inst = host_type;
-                icn = host_type;
-            }
-            else             {
-                return ct_grammar_ps_fail(_self->sup, "expected 'instance', 'namespace' or 'type'");
-            }
-        }
+    if (ct_mapb_host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), line, col, (&type_host)) != 0)     {
+        return (-1);
     }
     if (is_static)     {
         prefix = "";
@@ -1213,24 +1114,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
     if (ct_grammar_ps_expect(_self->sup, "}") != 0)     {
         return (-1);
     }
-    for (i = 0; i < m->nb; i++)     {
-        for (j = (i + 1); j < m->nb; j++)         {
-            if (strcmp(m->b[i].method, m->b[j].method) == 0)             {
-                return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("duplicate binding for method '%s'", m->b[i].method));
-            }
-        }
-    }
-    for (k = 0; k < ct_symbols_sym_adt_of(_self->sym)->traits[ti].nm; k++)     {
-        bound = 0;
-        for (i = 0; i < m->nb; i++)         {
-            if (strcmp(m->b[i].method, ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[k].name) == 0)             {
-                bound = 1;
-                break;
-            }
-        }
-        if ((!bound))         {
-            return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[k].name));
-        }
+    if (ct_mapb_cover(_self, m, ti) != 0)     {
+        return (-1);
     }
     (*_self->nmaps)++;
     return NO_NODE;
@@ -1668,7 +1553,158 @@ static __attribute__((unused)) char * ct_mapb_capture(struct grammar_MapBuild * 
     (*endpos) = i;
     return buf;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1133 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:400 */
+static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, int ti, int * is_static_p, int * ns_host_p, const char * * inst_p, const char * * icn_p, const char * * hostpath_p, const char * * hostcn_p, const char * * host_type_p, int line, int col, int * type_host_out) {
+    int is_static = (*is_static_p);
+    int type_host = 0;
+    int ns_host = 0;
+    int k;
+    const char * inst = (*inst_p);
+    const char * icn = (*icn_p);
+    const char * hostpath = (*hostpath_p);
+    const char * hostcn = (*hostcn_p);
+    const char * host_type = (*host_type_p);
+    (void)(host_type);
+    ns_host = 0;
+    if (((ct_lex_lex_tok(self->lex) == T_ID) && ct_lex_lex_tok_is(self->lex, "instance")))     {
+        if (is_static)         {
+            return ct_grammar_ps_fail(self->sup, "a .m.ct unit cannot bind a trait to an instance");
+        }
+        ct_grammar_ps_lex_next(self->sup);
+        if (ct_lex_lex_tok(self->lex) != T_ID)         {
+            return ct_grammar_ps_fail(self->sup, "expected an instance name");
+        }
+        for (; ; )         {
+            inst = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(self->lex), ct_lex_lex_tokstr_len(self->lex));
+            if ((!inst))             {
+                return ct_grammar_ps_fail(self->sup, "out of memory");
+            }
+            ct_grammar_ps_lex_next(self->sup);
+            if (((ct_lex_lex_tok(self->lex) == T_PUNCT) && ct_lex_lex_tok_is(self->lex, "::")))             {
+                ct_grammar_ps_lex_next(self->sup);
+                if (ct_lex_lex_tok(self->lex) != T_ID)                 {
+                    return ct_grammar_ps_fail(self->sup, "expected a name after '::'");
+                }
+                continue;
+            }
+            break;
+        }
+        k = ct_symbols_sym_scope_find_var(self->sym, inst);
+        if (k < 0)         {
+            return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
+        }
+        icn = ct_symbols_sym_scope_var_at(self->sym, k)->cname;
+    }
+    else     {
+        if (((ct_lex_lex_tok(self->lex) == T_ID) && ct_lex_lex_tok_is(self->lex, "namespace")))         {
+            ct_grammar_ps_lex_next(self->sup);
+            if (ct_lex_lex_tok(self->lex) != T_ID)             {
+                return ct_grammar_ps_fail(self->sup, "expected a namespace name");
+            }
+            ns_host = 1;
+            for (; ; )             {
+                const char * seg = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(self->lex), ct_lex_lex_tokstr_len(self->lex));
+                if ((!seg))                 {
+                    return ct_grammar_ps_fail(self->sup, "out of memory");
+                }
+                if (hostpath[0])                 {
+                    hostpath = ct_source_ct_intern_join(hostpath, "::");
+                    if ((!hostpath))                     {
+                        return ct_grammar_ps_fail(self->sup, "out of memory");
+                    }
+                    hostcn = ct_source_ct_intern_join(hostcn, "_");
+                    if ((!hostcn))                     {
+                        return ct_grammar_ps_fail(self->sup, "out of memory");
+                    }
+                }
+                hostpath = ct_source_ct_intern_join(hostpath, seg);
+                if ((!hostpath))                 {
+                    return ct_grammar_ps_fail(self->sup, "out of memory");
+                }
+                hostcn = ct_source_ct_intern_join(hostcn, seg);
+                if ((!hostcn))                 {
+                    return ct_grammar_ps_fail(self->sup, "out of memory");
+                }
+                ct_grammar_ps_lex_next(self->sup);
+                if (((ct_lex_lex_tok(self->lex) == T_PUNCT) && ct_lex_lex_tok_is(self->lex, "::")))                 {
+                    ct_grammar_ps_lex_next(self->sup);
+                    if (ct_lex_lex_tok(self->lex) != T_ID)                     {
+                        return ct_grammar_ps_fail(self->sup, "expected a name after '::'");
+                    }
+                    continue;
+                }
+                break;
+            }
+            inst = hostpath;
+            icn = hostcn;
+            if ((is_static && (strcmp(ct_symbols_sym_adt_of(self->sym)->traits[ti].ns, icn) != 0)))             {
+                return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_semantics_mem_path(ct_grammar_ps_mem(self->sup)));
+            }
+        }
+        else         {
+            if (((ct_lex_lex_tok(self->lex) == T_ID) && ct_lex_lex_tok_is(self->lex, "type")))             {
+                if ((!is_static))                 {
+                    return ct_grammar_ps_fail(self->sup, "a type host is only allowed in a .m.ct unit");
+                }
+                type_host = 1;
+                is_static = 1;
+                ns_host = 0;
+                ct_grammar_ps_lex_next(self->sup);
+                if (((ct_lex_lex_tok(self->lex) == T_EOF) || ((ct_lex_lex_tok(self->lex) == T_PUNCT) && ct_lex_lex_tok_is(self->lex, "{"))))                 {
+                    return ct_grammar_ps_fail(self->sup, "expected a type after 'for type'");
+                }
+                if (self->ex->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(self->ex->slices.type_parse, (&host_type)) != 0)                 {
+                    return (-1);
+                }
+                if (((!host_type[0]) || ((ct_lex_lex_tok(self->lex) == T_PUNCT) && ct_lex_lex_tok_is(self->lex, "["))))                 {
+                    return ct_grammar_ps_fail(self->sup, "expected a type after 'for type'");
+                }
+                inst = host_type;
+                icn = host_type;
+            }
+            else             {
+                return ct_grammar_ps_fail(self->sup, "expected 'instance', 'namespace' or 'type'");
+            }
+        }
+    }
+    (*is_static_p) = is_static;
+    (*ns_host_p) = ns_host;
+    (*inst_p) = inst;
+    (*icn_p) = icn;
+    (*hostpath_p) = hostpath;
+    (*hostcn_p) = hostcn;
+    (*host_type_p) = host_type;
+    (*type_host_out) = type_host;
+    return 0;
+}
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:516 */
+static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild * self, struct program_MapTable * m, int ti) {
+    int i;
+    int j;
+    int k;
+    int bound;
+    for (i = 0; i < m->nb; i++)     {
+        for (j = (i + 1); j < m->nb; j++)         {
+            if (strcmp(m->b[i].method, m->b[j].method) == 0)             {
+                return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("duplicate binding for method '%s'", m->b[i].method));
+            }
+        }
+    }
+    for (k = 0; k < ct_symbols_sym_adt_of(self->sym)->traits[ti].nm; k++)     {
+        bound = 0;
+        for (i = 0; i < m->nb; i++)         {
+            if (strcmp(m->b[i].method, ct_symbols_sym_adt_of(self->sym)->traits[ti].m[k].name) == 0)             {
+                bound = 1;
+                break;
+            }
+        }
+        if ((!bound))         {
+            return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_symbols_sym_adt_of(self->sym)->traits[ti].m[k].name));
+        }
+    }
+    return 0;
+}
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1164 */
 void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     grammar_g_mapbuild.lex = (struct lex_Lexer *)(lex);
     grammar_g_mapbuild.sup = (struct grammar_ParseSupport *)(sup);
@@ -1679,7 +1715,7 @@ void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps
     grammar_g_mapbuild.mapcap = mapcap;
     grammar_g_mapbuild.unit_is_map = unit_is_map;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1146 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1177 */
 struct grammar_MapBuild * ct_grammar_mapbuild_get(void) {
     return (&grammar_g_mapbuild);
 }
