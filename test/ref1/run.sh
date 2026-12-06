@@ -580,6 +580,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse_func pfun_
     run "parse_type <=250 (tp_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 parse_type tp_
+    run "parse_trait <=250 (ptr_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_trait ptr_
 }
 
 section_r6cycle() {
