@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=139191 io_cap=4096
+     emitted_before=49115 emitted_after=139192 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -35,7 +35,7 @@
      (R6-fn W6 终端函数 ≤250 第一批后复测：`pp_qual`/`pp_call`/
       `template_expand`/`parse_foreach`/`top_decl`/`tb_stmt`/
       `lw_stmt_decl`/`parse_decl_node`/`parse_match`/`parse_match_expr`/
-      `tc_maybe_box` 拆出 helper，发射 C 138948 -> 139191（+243：helper
+      `tc_maybe_box` 拆出 helper，发射 C 138948 -> 139192（+244：helper
       定义与调用行）；79 用户语料、25 goldens、自举两轮与 seed 两轮不变，
       切片清单仍为 76；`p88helpers` 的三处 NodeKind 穷举 match 随
       `tc_maybe_box` 拆到 `tc_mb_*`，inventory 仍为 3)

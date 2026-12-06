@@ -2072,7 +2072,7 @@ static int pp_into_self(struct Expr *self);
 /* LANG-37: the first literal becomes the alloc's bytes (an empty template or
    one starting with a placeholder starts empty); every later segment is an
    append. */
-static int tmpl_expand_fmt_finish(struct Expr *self, int blk, int line, int col)
+static int tmpl_expand_fmt_finish(struct Expr *self, int blk, struct Pos srcpos)
 {
     int first = (*ast::arena_node(self->arena, blk)).a;
     int lit0;
@@ -2081,11 +2081,11 @@ static int tmpl_expand_fmt_finish(struct Expr *self, int blk, int line, int col)
         (*ast::arena_node(self->arena, blk)).a = (*ast::arena_node(self->arena, first)).next;
         (*ast::arena_node(self->arena, first)).next = -1;
     } else {
-        lit0 = tmpl_str_node(self, "", 0, source::pos_new(line, col));
+        lit0 = tmpl_str_node(self, "", 0, srcpos);
         if (lit0 < 0) return -1;
     }
     {
-        int alloc = tmpl_alloc_call(self, lit0, source::pos_new(line, col));
+        int alloc = tmpl_alloc_call(self, lit0, srcpos);
         if (alloc < 0) return -1;
         (*ast::arena_node(self->arena, blk)).b = alloc;
     }
@@ -2329,7 +2329,7 @@ impl ExprOps for Expr {
                 err = 1;
         }
         if (!err && fmt) {
-            if (tmpl_expand_fmt_finish(self, blk, line, col) != 0) err = 1;
+            if (tmpl_expand_fmt_finish(self, blk, source::pos_new(line, col)) != 0) err = 1;
         }
         if (!err && !fmt && strcmp(method, "println") == 0) {
             /* LANG-32 F1: `println` appends the kernel's newline bit, not a

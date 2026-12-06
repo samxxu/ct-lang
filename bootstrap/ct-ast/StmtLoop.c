@@ -10,6 +10,7 @@
 #include "Expr.h"
 #include "Diag.h"
 #include "Sh.h"
+#include "Pos.h"
 #include "StmtRangeText.h"
 #include "StmtRangeScan.h"
 #include "StmtScope.h"
@@ -387,21 +388,21 @@ int ct_grammar_range_element_bad_text(struct grammar_Stmt *, const char *, const
 int ct_grammar_range_element_bad(struct grammar_Stmt *, const char *, const char *, char *, int);
 int ct_grammar_kw_paren_ahead(struct grammar_Stmt *, const char *);
 struct grammar_ct_StmtLoop * ct_grammar_stmt_loop_host(void);
-static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_Stmt *, int, int, int, int, const char * *);
+static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_Stmt *, int, int, struct source_Pos, const char * *);
 static struct grammar_ct_StmtLoop grammar_g_stmt_loop = { .__grammar_stmtloop_vptr = &ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtable };
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:295 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:296 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_loop_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     return ct_grammar_kw_paren_ahead(_self->e, "loop");
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:301 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:302 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_foreach_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     return ct_grammar_kw_paren_ahead(_self->e, "foreach");
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:306 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:307 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int s;
@@ -540,7 +541,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_loop(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:462 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:463 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int s;
@@ -620,7 +621,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
         }
     }
     if (((aux == 1) || (aux == 2)))     {
-        if (ct_pf_foreach_container_elem(_self->e, aux, inst, line, col, (&elem)) != 0)         {
+        if (ct_pf_foreach_container_elem(_self->e, aux, inst, ct_source_pos_new(line, col), (&elem)) != 0)         {
             return (-1);
         }
     }
@@ -742,7 +743,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_foreach(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:692 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:693 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) {
     struct grammar_ct_StmtLoop *_self = self;
     int sp;
@@ -821,7 +822,7 @@ static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_range_init_ahead(void *self) 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:746 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:747 */
 static int ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct grammar_ct_StmtLoop *_self = self;
     long start;
@@ -927,7 +928,7 @@ const struct grammar_StmtLoop_vtbl ct_grammar_ct_StmtLoop_grammar_StmtLoop_vtabl
     .parse_range_init = ct_grammar_ct_StmtLoop_grammar_StmtLoop_parse_range_init
 };
 
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:115 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:116 */
 int ct_grammar_jump_push(struct grammar_Stmt * self, int brk, int cont) {
     if (((self->nbreak >= 256) || ((cont >= 0) && (self->ncont >= 256))))     {
         return ct_grammar_ps_fail(self->sup, "loops are nested too deeply");
@@ -944,7 +945,7 @@ int ct_grammar_jump_push(struct grammar_Stmt * self, int brk, int cont) {
     self->ncont = (self->ncont + 1);
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:130 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:131 */
 void ct_grammar_jump_pop(struct grammar_Stmt * self, int with_cont) {
     if (self->nbreak > 0)     {
         self->nbreak = (self->nbreak - 1);
@@ -953,7 +954,7 @@ void ct_grammar_jump_pop(struct grammar_Stmt * self, int with_cont) {
         self->ncont = (self->ncont - 1);
     }
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:136 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:137 */
 int ct_grammar_range_bound(struct grammar_Stmt * self, long * out) {
     const char * spell;
     int neg = 0;
@@ -983,7 +984,7 @@ int ct_grammar_range_bound(struct grammar_Stmt * self, long * out) {
     (*out) = (neg ? (-v) : v);
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:170 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:171 */
 int ct_grammar_range_element_bad_text(struct grammar_Stmt * self, const char * type, const char * dims, const char * * why) {
     const char * tr;
     const char * first;
@@ -1020,14 +1021,14 @@ int ct_grammar_range_element_bad_text(struct grammar_Stmt * self, const char * t
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:198 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:199 */
 int ct_grammar_range_element_bad(struct grammar_Stmt * self, const char * type, const char * dims, char * why, int cap) {
     const char * w = "";
     int r = ct_grammar_range_element_bad_text(self, type, dims, (&w));
     snprintf(why, (size_t)(cap), "%s", w);
     return r;
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:206 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:207 */
 int ct_grammar_kw_paren_ahead(struct grammar_Stmt * self, const char * kw) {
     int sp;
     int sbol;
@@ -1073,12 +1074,12 @@ int ct_grammar_kw_paren_ahead(struct grammar_Stmt * self, const char * kw) {
     ct_lex_lex_set_tokstr_len(self->lex, stext_len);
     return r;
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:245 */
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:246 */
 struct grammar_ct_StmtLoop * ct_grammar_stmt_loop_host(void) {
     return (&grammar_g_stmt_loop);
 }
-/* selfhost/ct-ast/grammar/StmtLoop.h.ct:255 */
-static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_Stmt * self, int aux, int inst, int line, int col, const char * * elem_out) {
+/* selfhost/ct-ast/grammar/StmtLoop.h.ct:256 */
+static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_Stmt * self, int aux, int inst, struct source_Pos srcpos, const char * * elem_out) {
     int nargs;
     int nd;
     int kk;
@@ -1092,7 +1093,7 @@ static __attribute__((unused)) int ct_pf_foreach_container_elem(struct grammar_S
             mt = ct_symbols_ct_inst_find(tag);
         }
         if (((mt >= 0) && (strcmp(ct_symbols_ct_insts((&nd))[mt].tmpl, "MapEntry") == 0)))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(line, col), ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), ct_semantics_mem_path(self->mem));
+            return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), ct_semantics_mem_path(self->mem));
         }
     }
     if (aux == 2)     {

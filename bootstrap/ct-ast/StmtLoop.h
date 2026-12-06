@@ -19,6 +19,7 @@
 #include "Expr.h"
 #include "Diag.h"
 #include "Sh.h"
+#include "Pos.h"
 #include "StmtRangeText.h"
 #include "StmtRangeScan.h"
 #include "StmtScope.h"

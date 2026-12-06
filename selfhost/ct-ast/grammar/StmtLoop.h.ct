@@ -26,6 +26,7 @@ import grammar::ParseSupport;
 import grammar::Expr;
 import diag::Diag;
 import source::Sh;
+import source::Pos;
 import grammar::StmtRangeText;
 import grammar::StmtRangeScan;
 import grammar::StmtScope;
@@ -253,7 +254,7 @@ struct ct_StmtLoop *stmt_loop_host(void)
    matching `MapEntry` instance, registered here so the C spelling exists even
    when the user never wrote `MapEntry<...>` themselves. */
 static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
-                                     int line, int col, const char **elem_out)
+                                     struct Pos srcpos, const char **elem_out)
 {
     int nargs, nd, kk;
     const char *enc;
@@ -273,7 +274,7 @@ static int pf_foreach_container_elem(struct Stmt *self, int aux, int inst,
         }
         if (mt >= 0
             && strcmp(symbols::ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
-            return diag::ct_sem_error(source::pos_new(line, col),
+            return diag::ct_sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
                      ins[inst].ctype[kk]), semantics::mem_path(self->mem));
@@ -530,7 +531,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         if (aux == 1 || aux == 2) {
-            if (pf_foreach_container_elem(self->e, aux, inst, line, col, &elem) != 0) return -1;
+            if (pf_foreach_container_elem(self->e, aux, inst, source::pos_new(line, col), &elem) != 0) return -1;
         }
         if (aux == 0) {
         /* `int a[]` as a parameter is `int *a` in C; `sizeof` would answer the

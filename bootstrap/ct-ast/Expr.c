@@ -498,7 +498,7 @@ static __attribute__((unused)) int ct_pp_atomic(struct grammar_Expr *, int, int,
 static __attribute__((unused)) int ct_pp_name_value(struct grammar_Expr *, int, int, int);
 static __attribute__((unused)) int ct_pp_paren(struct grammar_Expr *);
 static __attribute__((unused)) int ct_pp_into_self(struct grammar_Expr *);
-static __attribute__((unused)) int ct_tmpl_expand_fmt_finish(struct grammar_Expr *, int, int, int);
+static __attribute__((unused)) int ct_tmpl_expand_fmt_finish(struct grammar_Expr *, int, struct source_Pos);
 void ct_grammar_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 struct grammar_Expr * ct_grammar_expr_get(void);
 static const char * grammar_g_vararg_warned[64];
@@ -775,7 +775,7 @@ static int ct_grammar_Expr_grammar_ExprOps_template_expand(void *self, int tn) {
         }
     }
     if (((!err) && fmt))     {
-        if (ct_tmpl_expand_fmt_finish(_self, blk, line, col) != 0)         {
+        if (ct_tmpl_expand_fmt_finish(_self, blk, ct_source_pos_new(line, col)) != 0)         {
             err = 1;
         }
     }
@@ -4154,7 +4154,7 @@ static __attribute__((unused)) int ct_cast_target_verdict(struct grammar_Expr * 
     return 2;
 }
 /* selfhost/ct-ast/grammar/Expr.h.ct:2069 */
-static __attribute__((unused)) int ct_tmpl_expand_fmt_finish(struct grammar_Expr * self, int blk, int line, int col) {
+static __attribute__((unused)) int ct_tmpl_expand_fmt_finish(struct grammar_Expr * self, int blk, struct source_Pos srcpos) {
     int first = (*ct_ast_arena_node(self->arena, blk)).a;
     int lit0;
     if (((first >= 0) && ((*ct_ast_arena_node(self->arena, first)).aux == TMPL_FMT_LIT)))     {
@@ -4163,13 +4163,13 @@ static __attribute__((unused)) int ct_tmpl_expand_fmt_finish(struct grammar_Expr
         (*ct_ast_arena_node(self->arena, first)).next = (-1);
     }
     else     {
-        lit0 = ct_tmpl_str_node(self, "", 0, ct_source_pos_new(line, col));
+        lit0 = ct_tmpl_str_node(self, "", 0, srcpos);
         if (lit0 < 0)         {
             return (-1);
         }
     }
     {
-        int alloc = ct_tmpl_alloc_call(self, lit0, ct_source_pos_new(line, col));
+        int alloc = ct_tmpl_alloc_call(self, lit0, srcpos);
         if (alloc < 0)         {
             return (-1);
         }
