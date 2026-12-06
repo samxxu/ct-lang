@@ -3909,11 +3909,11 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
             return self->fail_from(n, "'?' needs a Result operand");
         opty = tb;
     }
-    otag = self->try_result_tag(opty);
+    otag = emit_try_result_tag(self, opty);
     oval = source::ct_scratch_alloc(TEXT_LIMIT);
     oerr = source::ct_scratch_alloc(TEXT_LIMIT);
     if (!otag
-        || !self->try_result_cols(symbols::ct_inst_find(otag),
+        || !emit_try_result_cols(self, symbols::ct_inst_find(otag),
                                   oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
         return self->fail_from(n, "'?' needs a Result operand");
     if (!self->fails.cur_ret[0])
@@ -3930,11 +3930,11 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
             ety = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
     }
     if (strcmp(self->fails.cur_ret, "void") != 0) {
-        rtag = self->try_result_tag(self->fails.cur_ret);
+        rtag = emit_try_result_tag(self, self->fails.cur_ret);
         rval = source::ct_scratch_alloc(TEXT_LIMIT);
         rerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!rtag
-            || !self->try_result_cols(symbols::ct_inst_find(rtag),
+            || !emit_try_result_cols(self, symbols::ct_inst_find(rtag),
                                       rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
             return self->fail_from(n,
                 "postfix '?' needs a function returning Result");
@@ -4036,11 +4036,11 @@ pub int em_try_stmts(struct Emitter *self, int n, int ind,
             return self->fail_from(n, "'?' needs a Result operand");
         opty = tb;
     }
-    otag = self->try_result_tag(opty);
+    otag = emit_try_result_tag(self, opty);
     oval = source::ct_scratch_alloc(TEXT_LIMIT);
     oerr = source::ct_scratch_alloc(TEXT_LIMIT);
     if (!otag
-        || !self->try_result_cols(symbols::ct_inst_find(otag),
+        || !emit_try_result_cols(self, symbols::ct_inst_find(otag),
                                   oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
         return self->fail_from(n, "'?' needs a Result operand");
     if (!self->fails.cur_ret[0])
@@ -4055,11 +4055,11 @@ pub int em_try_stmts(struct Emitter *self, int n, int ind,
             ety = symbols::sym_adt_struct_field_at(self->env.sym, si, fi)->type;
     }
     if (strcmp(self->fails.cur_ret, "void") != 0) {
-        rtag = self->try_result_tag(self->fails.cur_ret);
+        rtag = emit_try_result_tag(self, self->fails.cur_ret);
         rval = source::ct_scratch_alloc(TEXT_LIMIT);
         rerr = source::ct_scratch_alloc(TEXT_LIMIT);
         if (!rtag
-            || !self->try_result_cols(symbols::ct_inst_find(rtag),
+            || !emit_try_result_cols(self, symbols::ct_inst_find(rtag),
                                       rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
             return self->fail_from(n,
                 "postfix '?' needs a function returning Result");

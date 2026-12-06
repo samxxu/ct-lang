@@ -143,10 +143,6 @@ pub trait EmitterTryOps {
     /* Phase 44: the `Result<T, E>` instance behind a C type spelling and its
        payload types, so a postfix `?` can name the operand, compare the error
        parameter and spell the outer `<Inst>_err(...)` call. */
-    /* S1a-0 C2n-3: the tag is a type spelling (pool text), so the caller passes
-       no 160-byte row; NULL means "not a Result value" or OOM. */
-    const char *try_result_tag(const char *ctype);
-    int  try_result_cols(int inst, char *val, int vcap, char *err, int ecap);
     /* Phase 44: the failure cleanup the parser captured for the `?` node `n`
        (defer / errdefer bodies and `own` releases), or -1. */
     int  try_cleanup(int n);
@@ -155,6 +151,13 @@ pub trait EmitterTryOps {
        0 even when the type owns nothing (a scalar or a pointer). */
     int  try_release_payload(const char *ctype, const char *tmp, const char *field);
 }
+
+/* R6-types (D-050): the two Result query helpers do not dispatch on the
+   emitter, so they leave the vtable surface and become free functions. The
+   method count drops 14 -> 12; every caller already has `self`. */
+pub const char *emit_try_result_tag(struct Emitter *self, const char *ctype);
+pub int  emit_try_result_cols(struct Emitter *self, int inst, char *val,
+                              int vcap, char *err, int ecap);
 
 /* The driver points the collaborators, the module tables, the options and the
    output sink at one run's state. The emission scratch (hoisted temporaries)
