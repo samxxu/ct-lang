@@ -166,6 +166,19 @@
 > 调用点迁移债，singleton host 的真双实例构造也未成立；D-040 D1 参考数按 D1.3
 > 只记录。见 [R6-2d 报告](../reviews/2026-12-07-ref1-full-rev.md)。
 
+### W9–W12 G1 后尾波（2026-12-07 排期；维护工作流，不新增 phase）
+
+> 归属 [D-045](../decisions/D-045.md) §4：`--externals` 的 Symbols 112→10 与 singleton host
+> 真双实例。内部重构，不增加语言特性、不改 ABI；继续 REF-1，不 bump。issues 修复可并行插入，
+> 不预留 1.3.3/1.3.4；收口时取下一个可用 patch（建议 1.3.4）。
+
+| ID | 任务 | 产出 | 前置 | 验收 | 席位 |
+| --- | --- | --- | --- | --- | --- |
+| W9 | 替代 SH-126 B3 的设计 ADR：表句柄/会话取代逐方法 `pub` 入口 | ADR + 基线 + 回滚边界 | G1 交付 | ADR accepted；`sym_layout_check` 新口径 | ARCH / EDITOR |
+| W10 | 22 个全局 ADT/模板/实例 registry → host/session；真双实例 | host/session 设计 + 夹具 | W9 | 两实例可并存；`--two-instance` 真构造；单实例回归不变 | DEV / VERIFY |
+| W11 | 74 个角色入口按表迁移；2,014 处调用点 / 43 单元 | 表句柄/会话迁移 | W10 | 每表红/绿、可单独 revert；Symbols 外部函数 ≤10 | DEV / VERIFY |
+| W12 | 6 个记录方法 + 10 个表访问器内部化；工具/夹具/D-045/J-1 收口；全量 DoD | 收口报告 | W11 | `--externals` 6/5/10；check-all/seed 两轮/goldens/J-7/REF-1/pkg/sanitizer 全绿 | VERIFY / EDITOR / REQ |
+
 ## 4 每波退出判据
 
 | Wave | 必须同时成立 |
@@ -177,6 +190,10 @@
 | W4 | `Symbols` ≤15 字段、对外 ≤10 方法；`TBuilder`/`TModule` ≤15 字段；本波函数 ≤300 |
 | W5 | `g_lir_out` = 0；`Emitter`/`Lower` ≤12 字段；三个巨函数 ≤250；本波类型 ≤12/≤15 |
 | W6 | 全量 DoD 绿；G1 交付；类型 ≤12/12；函数 ≤250；命名按判决 §3 |
+| W9 | 替代 SH-126 B3 的 ADR accepted；基线、回滚边界、工具新口径在案 |
+| W10 | 22 个全局 registry 由 host/session 持有；真双实例可并存；单实例回归不变 |
+| W11 | 74 个角色入口迁移完成；2,014 处调用点清零；`--externals` Symbols ≤10 |
+| W12 | 6 个记录方法 + 10 个访问器内部化；全量门禁绿；只写「G1 交付 + R6-2c 完成」，收口后才写「重构完成」 |
 
 > **W5 的 E5-6 口径（2026-12-05）**：`fn_size --all --max 250` 是 §2.2 与 D-040 §4 的
 > **W6 终局**；W5 判「本波触及对象」（三个巨函数 + 打印器切片 + 本波类型）。基线

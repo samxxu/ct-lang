@@ -1,6 +1,6 @@
-# REF-1 — selfhost 重构 W0–W6（维护工作流，不占 phase、不 bump）
+# REF-1 — selfhost 重构 W0–W6 + W9–W12（维护工作流，不占 phase、不 bump）
 
-> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W5 的 R5-4 由 [D-047](../decisions/D-047.md) 后移 W6（R6-4a，R6-4 前结清）。W6 判「G1 交付」（记录式，2026-12-06）；**R6-2c（build deps 11→4）的 S1–S6 已交付（2026-12-07）**，签「G1 交付 + R6-2c 完成」；**仍不签「P5 交付」、不声称收口或「重构完成」**。D-047/用户补签待。**
+> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W5 的 R5-4 由 [D-047](../decisions/D-047.md) 后移 W6（R6-4a，R6-4 前结清）。W6 判「G1 交付」（记录式，2026-12-06）；**R6-2c（build deps 11→4）的 S1–S6 已交付（2026-12-07）**，签「G1 交付 + R6-2c 完成」；**G1 后尾波 W9–W12 已排期（2026-12-07）**：D-045 生成头 Symbols 112→10 + 真双实例，维护工作流、不新增 phase、不 bump，收口按下一个可用 patch（建议 1.3.4）；issues 修复可并行插入，不阻塞尾波。**仍不签「P5 交付」、不声称收口或「重构完成」**。D-047/用户补签待。**
 > **REF-1 是维护工作流，不占 phase、不 bump 版本；当前版本保持 `1.3.2`。**
 > **性质**：REF-1 是 selfhost 重构（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（工作流口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
@@ -12,10 +12,10 @@
 | --- | --- |
 | 编号 | `REF-1`（无 phase 号、不占 MINOR） |
 | 目标 | 按 [REF-1 方案](selfhost-refactor-plan.md) 完成 14 个一级模块、真实类型清单（无空壳）、叶子不透明、颗粒度棘轮与四类直读归零；W6 判「G1 交付」 |
-| 范围 | W0 治理 → W1 P0 → W2 P1 → W3 P2 → W4 P3 → W5 P4 → W6 P5；对应方案 P0–P5 |
+| 范围 | W0 治理 → W1 P0 → W2 P1 → W3 P2 → W4 P3 → W5 P4 → W6 P5 → W9–W12 G1 后尾波；对应方案 P0–P5 与 D-045 §4 |
 | 非目标 | 不新增用户语法/语言特性；不改 `--lib` 契约面；不做完整 IR/优化器；不重开 SH-134；不做宿主不透明化；本阶段不设文件大小门禁 |
 | 交付物 | 14 模块与 `module.toml`、`types.tsv`（真实清单，总数记录）、`source/lex/ast` 四类型与三入口、`semantics` 独立、`Symbols` 拆分、`emit`/`lir` 归位、`build`/`cli` 收口、三套 J-1 脚本、J-5/J-7 证据、全量 DoD 报告 |
-| 任务清单 | §2（S0–S6 波门；波内任务见[路线 §3](selfhost-refactor-roadmap.md)） |
+| 任务清单 | §2（S0–S6 波门 + §2.1 W9–W12 尾波；波内任务见[路线 §3](selfhost-refactor-roadmap.md)） |
 | 退出判据 | E5-1…E5-7（§3） |
 | 版本 | **不 bump**；保持 `1.3.2`；归 `v1-PH-3` 第三阶段维护工作流，不新增 phase/版本 |
 | 已知风险 | R5-1…R5-5（§7） |
@@ -47,6 +47,25 @@
 | S5 | W5 P4 | `lw_expr_body`/`em_expr_mcall` 拆分；`Emitter`/`Lower` 拆分；`g_lir_out` 归零 | 直读 ≤3,000；goldens；E5-6 | M | 红证按 R5-*；**W5「P4 交付」（记录式，2026-12-05）；R5-4 后移 W6（D-047）** |
 | S6 | W6 P5 | `Driver::run` 拆分；`build` 只做编排；全量 DoD；G1 判定 | 直读 = 0；类型 ≤12/12；函数 ≤250；E5-7 | M | 红证按 R6-*；**G1 交付（记录式，2026-12-06）；R6-2c S1–S6 交付（2026-12-07），deps 4** |
 
+### 2.1 G1 后尾波 W9–W12（2026-12-07 排期，不新增 phase）
+
+> 归属：[D-045](../decisions/D-045.md) §4 的生成头外部函数与 singleton host 真双实例。
+> 这是**内部重构/维护**，不增加语言特性、不改 ABI、不改用户可见行为，因此不新开 phase；
+> 继续用 REF-1 工作流，**不 bump 版本**。收口时按下一个可用 patch 发布（建议 1.3.4；
+> 若期间 issues 修复先用掉 1.3.4，则顺延）。
+
+| 波 | 交付 | 验收 | 席位 |
+| --- | --- | --- | --- |
+| W9 | 替代 SH-126 B3 的设计 ADR：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界与基线 | ADR accepted；`sym_layout_check` 新口径；基线计数在案 | ARCH / EDITOR |
+| W10 | 22 个全局 ADT/模板/实例 registry → host/session；真双实例构造 | 两实例可并存；`--two-instance` 真构造；单实例回归不变 | DEV / VERIFY |
+| W11 | 74 个角色入口按表迁移（scope/type/fn/adt/alias…），2,014 处调用点 / 43 单元 | 每表红/绿、可单独 revert；`--externals` Symbols ≤10 | DEV / VERIFY |
+| W12 | 6 个记录方法 + 10 个表访问器内部化；工具/夹具/D-045/J-1 收口；全量 DoD | `check-all`、`check-seed` 两轮、goldens、J-7、REF-1、pkg、sanitizer 全绿 | VERIFY / EDITOR / REQ |
+
+- **并行规则**：issues 修复可随时插入；只有同一文件在同一时刻一个写者。issues 修复不改变
+  W9–W12 的判据，也不要求尾波让出版本号；1.3.3/1.3.4 不预留给尾波。
+- **完成口径**：W12 全绿前只写「G1 交付 + R6-2c 完成」，不写「重构完成」；E5-8 是尾波判据，
+  不回溯改变已交付的 G1 判定。
+
 ## 3 退出判据
 
 | ID | 断言 | 验收命令/证据 |
@@ -58,6 +77,7 @@
 | E5-5 | W4「P3 交付」：`Symbols` ≤15 字段且对外 ≤10 方法；`TBuilder`/`TModule` ≤15 字段；本波函数 ≤300 | `module_check.py --opaque --leaves Symbols`；`--max 5500`；`check-seed` 两轮 |
 | E5-6 | W5「P4 交付」：`g_lir_out` = 0；`Emitter`/`Lower` ≤12 字段；三个巨函数 ≤250；本波类型 ≤12/15 | `grep -rn 'g_lir_out' selfhost/ct-ast \| wc -l` = 0；`fn_size.py --all --max 250`；`--max 3000` |
 | E5-7 | W6「P5 交付 + G1 交付」：全量 DoD 绿；14 模块/真实类型清单（无空壳）；类型 ≤12/12；函数 ≤250；直读 = 0；命名只写「G1 交付」 | `module_check.py --check --recursive` + `--types`（清单真实、无空壳） + `--limits --fields 12 --methods 12`；`direct_read_check.py --check --expect 0`；`check-all.sh`；`check-seed.sh` 两轮 |
+| E5-8 | G1 后尾波 W9–W12：生成头外部函数 `Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10；singleton host 真双实例；工具/夹具口径同步 | `module_check.py --externals --leaves Lexer,Arena,Symbols`；`--two-instance` 真构造；`check-all` / `check-seed` 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 |
 
 ### 3.1 判据对照（每条至少两处引用）
 
@@ -70,6 +90,7 @@
 | E5-5 | W4 | §2 S4 + `check-seed` | VERIFY / EDITOR |
 | E5-6 | W5 | §2 S5 + `g_lir_out` | VERIFY / REVIEW |
 | E5-7 | W6 | §2 S6 + §6 G1 | VERIFY / EDITOR / REQ |
+| E5-8 | W9–W12 | §2.1 + 路线 W9–W12 | VERIFY / EDITOR / REQ |
 
 > 一条任务只对应一条退出判据（T-5）；任一判据未过不得开下一波。
 
@@ -140,6 +161,8 @@
 - 2026-12-07：R6-2d 完成 `--opaque` 方法计数、ArenaOps 8→5、`--exports` 语义与
   `--two-instance`；版本仍 **1.3.2**；生成头外部函数与 singleton 双实例债如实保留，
   仍不写「重构完成」。
+- 2026-12-07：G1 后尾波 W9–W12 排期；仍不 bump，收口时取下一个可用 patch（建议 1.3.4）；
+  issues 修复与尾波并行，不预留版本号。
 
 ## 6 G1 判定点澄清（R0-5）
 
