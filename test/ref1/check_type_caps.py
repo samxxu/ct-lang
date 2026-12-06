@@ -30,6 +30,7 @@ PINNED = [
     ("Expr", 12, 12),
     ("Stmt", 12, 12),
     ("Parser", 12, 12),
+    ("ParseSupport", 12, 12),
 ]
 
 KINDS = None
