@@ -19,12 +19,12 @@ S4 completes the same inversion for the lowerer: `lir/LowerEntry.h.ct` owns
 the `Lower`/LModule plan session and `build/LowerBoundary.h.ct` is Module's
 only face, so `Module` names no `lir::` unit either.
 
-Ratchet: the default ceilings are the S3 delivery (emit 0, lir 20, symbols
+Ratchet: the default ceilings are the S4 delivery (emit 0, lir 0, symbols
 84 -- the 226 baseline references that belonged to shell/map/model planning
-moved into the entry). S4 tightens `lir` to 0; the remaining `symbols::` rows
-are build's cache / cycle / layout surface owned by S5. A staged slice may
-pass `--emit-ceiling N` / `--lir-ceiling N` / `--symbols-ceiling N`, but the
-fixture must never accept more references than the tree has today.
+moved into the entry). The remaining `symbols::` rows are build's cache /
+cycle / layout surface owned by S5. A staged slice may pass `--emit-ceiling
+N` / `--lir-ceiling N` / `--symbols-ceiling N`, but the fixture must never
+accept more references than the tree has today.
 
 Usage: python3 test/ref1/check_emit_entry.py
        python3 test/ref1/check_emit_entry.py --emit-ceiling N \
@@ -40,10 +40,13 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "emit", "EmitEntry.h.ct")
 BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "EmitBoundary.h.ct")
 MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
+LOWER_ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "lir", "LowerEntry.h.ct")
+LOWER_BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build",
+                              "LowerBoundary.h.ct")
 
-# The S3 delivery targets.  `lir` is 20 at S3; S4 lowers it to 0.
+# The S4 delivery targets.  S3 pinned lir at 20; S4 lowers it to 0.
 EMIT_CEILING = 0
-LIR_CEILING = 20
+LIR_CEILING = 0
 SYMBOLS_CEILING = 84
 
 ENTRY_POINTS = [
@@ -105,6 +108,32 @@ BOUNDARY_POINTS = [
     "emit_boundary_ntmp",
     "emit_boundary_set_user_trim",
     "emit_boundary_set_lir_body_hook",
+]
+LOWER_ENTRY_POINTS = [
+    "ct_lower_entry_on",
+    "ct_lower_entry_emit_on",
+    "ct_lower_entry_set_switch",
+    "ct_lower_entry_default_build",
+    "ct_lower_entry_disable_bodies",
+    "ct_lower_entry_build_unit",
+    "ct_lower_entry_report_printed",
+    "ct_lower_entry_plan_reset",
+    "ct_lower_entry_plan_set_live",
+    "ct_lower_entry_plan_set_builtin_headers",
+    "ct_lower_entry_plan_set_abi",
+]
+LOWER_BOUNDARY_POINTS = [
+    "lower_boundary_on",
+    "lower_boundary_emit_on",
+    "lower_boundary_set_switch",
+    "lower_boundary_default_build",
+    "lower_boundary_disable_bodies",
+    "lower_boundary_build_unit",
+    "lower_boundary_report_printed",
+    "lower_boundary_plan_reset",
+    "lower_boundary_plan_set_live",
+    "lower_boundary_plan_set_builtin_headers",
+    "lower_boundary_plan_set_abi",
 ]
 # The planning bodies that must no longer be defined in Module.
 MOVED_BODIES = [
@@ -180,6 +209,8 @@ def main(argv):
     fails = []
     for path, label in ((ENTRY, "emit/EmitEntry.h.ct"),
                         (BOUNDARY, "build/EmitBoundary.h.ct"),
+                        (LOWER_ENTRY, "lir/LowerEntry.h.ct"),
+                        (LOWER_BOUNDARY, "build/LowerBoundary.h.ct"),
                         (MODULE, "build/Module.h.ct")):
         if not os.path.isfile(path):
             fails.append("%s is missing" % label)
@@ -222,6 +253,31 @@ def main(argv):
         if re.search(r"\bimport\s+build::Module\b|\bstruct\s+Module\b", boundary):
             fails.append("EmitBoundary may not take a `Module` (pure-data edge)")
 
+    if os.path.isfile(LOWER_ENTRY):
+        lower = read(LOWER_ENTRY)
+        if not re.search(r"\bpub\s+struct\s+LowerEntry\b", lower):
+            fails.append("LowerEntry has no public struct LowerEntry")
+        for fn in LOWER_ENTRY_POINTS:
+            if not re.search(r"\b%s\s*\(" % fn, lower):
+                fails.append("LowerEntry has no %s()" % fn)
+        for imp in ("import lir::Lower", "import lir::LModule"):
+            if imp not in lower:
+                fails.append("LowerEntry is missing `%s`" % imp)
+        if re.search(r"\bimport\s+build::|\bstruct\s+Module\b", lower):
+            fails.append("LowerEntry depends on build (must be a leaf entry)")
+
+    if os.path.isfile(LOWER_BOUNDARY):
+        lb = read(LOWER_BOUNDARY)
+        if not re.search(r"\bpub\s+struct\s+LowerBoundary\b", lb):
+            fails.append("LowerBoundary has no public struct LowerBoundary")
+        for fn in LOWER_BOUNDARY_POINTS:
+            if not re.search(r"\b%s\s*\(" % fn, lb):
+                fails.append("LowerBoundary has no %s()" % fn)
+        if "import lir::LowerEntry" not in lb:
+            fails.append("LowerBoundary does not import lir::LowerEntry")
+        if re.search(r"\bimport\s+build::Module\b|\bstruct\s+Module\b", lb):
+            fails.append("LowerBoundary may not take a `Module` (pure-data edge)")
+
     if os.path.isfile(MODULE):
         module = read(MODULE)
         n_emit = count(module, r"\bemit::")
@@ -236,8 +292,14 @@ def main(argv):
         if n_lir > lir_ceiling:
             fails.append("Module has %d lir:: references (ceiling %d); "
                          "the S4 lower edge regressed" % (n_lir, lir_ceiling))
-        if re.search(r"^\s*import\s+lir::", module, re.M) and lir_ceiling == 0:
+        if re.search(r"^\s*import\s+lir::", module, re.M):
             fails.append("Module still imports a lir:: unit")
+        if "lower_boundary_" not in module:
+            fails.append("Module does not call the lower boundary (dead entry?)")
+        for fn in ("ct_lir_on", "ct_lir_emit_on", "ct_lir_build_unit",
+                   "lmod_plan_shell_reset", "lmod_spell_reset"):
+            if re.search(r"\b%s\s*\(" % fn, module):
+                fails.append("Module still calls %s() directly" % fn)
         n_sym = count(module, r"\bsymbols::")
         if n_sym > symbols_ceiling:
             fails.append("Module has %d symbols:: references (ceiling %d); "
@@ -257,8 +319,9 @@ def main(argv):
         for f in fails:
             print("check_emit_entry: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("check_emit_entry: the emit entry owns shell/map/model; Module has "
-          "no emit edge and its lir/symbols tails are pinned")
+    print("check_emit_entry: the emit entry owns shell/map/model and the lower "
+          "entry owns the lir session; Module has neither edge; its symbols:: "
+          "tail is pinned")
     return 0
 
 
