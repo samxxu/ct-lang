@@ -726,14 +726,17 @@ static int cmd_parse_head(struct Driver *self, int argc, char **argv, struct Com
                 const char *v = argv[i] + 6;
                 if (strcmp(v, "c99") == 0) {
                     self->m->opts.std_flag = "-std=c99";
+                    self->m->opts.std_explicit = 1;
                     continue;
                 }
                 if (strcmp(v, "gnu99") == 0) {
                     self->m->opts.std_flag = "-std=gnu99";
+                    self->m->opts.std_explicit = 1;
                     continue;
                 }
                 if (strcmp(v, "c11") == 0) {
                     self->m->opts.std_flag = "-std=c11";
+                    self->m->opts.std_explicit = 1;
                     continue;
                 }
                 fprintf(stderr, "ctc: unknown C standard '%s'\n", v);

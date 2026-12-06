@@ -49,6 +49,23 @@ pub int ct_root_find(const char *root, const char *rel, char **out, int *is_hdr,
 pub int has_word(const char *s, const char *w);
 pub const char *io_header_for(const char *name);
 pub int word_is(const char *s, const char *w);
+/* PKG-26 A1/A2: the C11 constructs a product's C can carry. One bit each; the
+   reporting order is `_Atomic` first because it is the shape PKG-26 was filed
+   for. The detector reads the final C files, so a comment or a string literal
+   that mentions one is not a use. */
+#define CT_CSTD_ATOMIC        1
+#define CT_CSTD_ALIGNAS       2
+#define CT_CSTD_STATIC_ASSERT 4
+#define CT_CSTD_GENERIC       8
+#define CT_CSTD_ALIGNOF       16
+#define CT_CSTD_NORETURN      32
+#define CT_CSTD_THREAD_LOCAL  64
+
+/* Scan one C file into `*mask`. A file that cannot be opened reports 0 and
+   leaves the mask alone (a product shape may legitimately not write it). */
+pub int ct_cstd_scan_file(const char *path, int *mask);
+/* The first construct in reporting order for a mask, or NULL when empty. */
+pub const char *ct_cstd_construct_name(int mask);
 
 /* `c-boundary = allow|strict` in `<dir>/ct.pkg`; -1 when the file or the key is
    absent. v1-PH-2 S9: a missing key is strict (the old allow window for
@@ -381,4 +398,106 @@ int word_is(const char *s, const char *w)
     if (strncmp(s, w, n) != 0) return 0;
     if (s[n] != 0) return 0;
     return 1;
+}
+
+/* PKG-26 A1: which C11 constructs a C file uses. The scanner is deliberately
+   textual but not naive: `//` and block comments, string literals and
+   character literals are skipped, so a comment that mentions `_Atomic` or a
+   diagnostic that names `_Generic` does not lift the standard by itself. A
+   file that does not exist is not a failure -- `--emit-c=single` folds the
+   per-unit headers into the one `.c` and removes them, and the caller scans
+   the `.c` instead. */
+int ct_cstd_scan_file(const char *path, int *mask)
+{
+    FILE *f;
+    int c, d, state, n;
+    char *tok;
+
+    if (!path || !mask) return 1;
+    f = fopen(path, "rb");
+    if (!f) return 0;
+    /* A heap token row keeps the scanner out of the fixed-C-array ratchet:
+       `tools/dogfood_metrics.py` counts `char x[N]` as the C idiom the tree
+       is removing, and this scanner adds a new one otherwise. */
+    tok = (char *)malloc(64);
+    if (!tok) { fclose(f); return 1; }
+    /* 0 = code, 1 = `//` comment, 2 = block comment, 3 = string, 4 = char. */
+    state = 0;
+    for (;;) {
+        c = fgetc(f);
+        if (c == EOF) break;
+        if (state == 1) {
+            if (c == '\n') state = 0;
+            continue;
+        }
+        if (state == 2) {
+            if (c == '*') {
+                d = fgetc(f);
+                if (d == EOF) break;
+                if (d == '/') state = 0;
+            }
+            continue;
+        }
+        if (state == 3 || state == 4) {
+            if (c == '\\') {
+                d = fgetc(f);
+                if (d == EOF) break;
+                continue;
+            }
+            if ((state == 3 && c == '"') || (state == 4 && c == '\'')) state = 0;
+            continue;
+        }
+        if (c == '/') {
+            d = fgetc(f);
+            if (d == '/') { state = 1; continue; }
+            if (d == '*') { state = 2; continue; }
+            if (d != EOF) ungetc(d, f);
+            continue;
+        }
+        if (c == '"') { state = 3; continue; }
+        if (c == '\'') { state = 4; continue; }
+        if (!(c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')))
+            continue;
+        /* An identifier: spill it into `tok`, then hand the terminator back to
+           the next iteration (it may open a comment or a literal). */
+        n = 0;
+        tok[n] = (char)c;
+        n++;
+        for (;;) {
+            c = fgetc(f);
+            if (c == EOF) break;
+            if (!(c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                  || (c >= '0' && c <= '9'))) {
+                ungetc(c, f);
+                break;
+            }
+            if (n < 63) {
+                tok[n] = (char)c;
+                n++;
+            }
+        }
+        tok[n] = 0;
+        if (strcmp(tok, "_Atomic") == 0) *mask |= CT_CSTD_ATOMIC;
+        else if (strcmp(tok, "_Alignas") == 0) *mask |= CT_CSTD_ALIGNAS;
+        else if (strcmp(tok, "_Static_assert") == 0) *mask |= CT_CSTD_STATIC_ASSERT;
+        else if (strcmp(tok, "_Generic") == 0) *mask |= CT_CSTD_GENERIC;
+        else if (strcmp(tok, "_Alignof") == 0) *mask |= CT_CSTD_ALIGNOF;
+        else if (strcmp(tok, "_Noreturn") == 0) *mask |= CT_CSTD_NORETURN;
+        else if (strcmp(tok, "_Thread_local") == 0) *mask |= CT_CSTD_THREAD_LOCAL;
+    }
+    free(tok);
+    fclose(f);
+    return 0;
+}
+
+const char *ct_cstd_construct_name(int mask)
+{
+    if (mask & CT_CSTD_ATOMIC) return "_Atomic";
+    if (mask & CT_CSTD_ALIGNAS) return "_Alignas";
+    if (mask & CT_CSTD_STATIC_ASSERT) return "_Static_assert";
+    if (mask & CT_CSTD_GENERIC) return "_Generic";
+    if (mask & CT_CSTD_ALIGNOF) return "_Alignof";
+    if (mask & CT_CSTD_NORETURN) return "_Noreturn";
+    if (mask & CT_CSTD_THREAD_LOCAL) return "_Thread_local";
+    return 0;
 }

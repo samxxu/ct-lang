@@ -326,6 +326,7 @@ struct build_RunOptions {
     int check_mode;
     int types_level;
     const char * std_flag;
+    int std_explicit;
     const char * version;
     int emit_c;
     int emit_layout;

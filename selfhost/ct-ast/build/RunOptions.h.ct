@@ -38,6 +38,11 @@ pub struct RunOptions {
        default, so only an explicit 0 keeps the build path silent. */
     int  types_level;
     const char *std_flag;       /* --std=c99 | --std=gnu99 */
+    /* PKG-26 A1/A2: 1 only when `--std` was given on the command line. The
+       default also spells `-std=c99`, so the build cannot tell "no choice"
+       from "c99 chosen" by the value alone; the implicit default may be lifted
+       to `-std=c11` for a C11 product, an explicit one may not. */
+    int  std_explicit;
     const char *version;        /* CTC_VERSION, bound by the driver */
     /* Phase 17.6: the one-step build. `emit_c` keeps the old emit-only shape
        (`.c` / `.h` into `outdir`, nothing run); otherwise the C goes to

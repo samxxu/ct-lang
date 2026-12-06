@@ -21,6 +21,13 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "ModuleBoundary.shim.h"
+#define CT_CSTD_ATOMIC        1
+#define CT_CSTD_ALIGNAS       2
+#define CT_CSTD_STATIC_ASSERT 4
+#define CT_CSTD_GENERIC       8
+#define CT_CSTD_ALIGNOF       16
+#define CT_CSTD_NORETURN      32
+#define CT_CSTD_THREAD_LOCAL  64
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -344,8 +351,10 @@ int ct_build_ct_root_find(const char *, const char *, char * *, int *, int *, ch
 int ct_build_has_word(const char *, const char *);
 const char * ct_build_io_header_for(const char *);
 int ct_build_word_is(const char *, const char *);
+int ct_build_ct_cstd_scan_file(const char *, int *);
+const char * ct_build_ct_cstd_construct_name(int);
 
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:56 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:73 */
 int ct_build_c_manifest_boundary(const char * dir) {
     char * p;
     char line[512];
@@ -401,7 +410,7 @@ int ct_build_c_manifest_boundary(const char * dir) {
     fclose(f);
     return r;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:96 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:113 */
 int ct_build_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
     if (((!val) || (!val[0])))     {
         return 0;
@@ -414,7 +423,7 @@ int ct_build_ct_append_flags(char * * buf, int * cap, int init, const char * val
     }
     return ct_source_ct_text_cat(buf, cap, val);
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:107 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:124 */
 int ct_build_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     if (((!frag) || (!frag[0])))     {
         return 0;
@@ -424,14 +433,14 @@ int ct_build_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     }
     return ct_source_ct_text_cat(cmd, cap, frag);
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:118 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:135 */
 int ct_build_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
     if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_source_ct_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
     return ct_source_ct_text_quote(cmd, cap, tok);
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:132 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:149 */
 int ct_build_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     const char * p;
     const char * start;
@@ -469,7 +478,7 @@ int ct_build_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     }
     return 0;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:163 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:180 */
 int ct_build_ct_ensure_dir(const char * path) {
     struct stat st;
     if (stat(path, (&st)) == 0)     {
@@ -477,7 +486,7 @@ int ct_build_ct_ensure_dir(const char * path) {
     }
     return ((mkdir(path, 493) == 0) ? 0 : (-1));
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:175 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:192 */
 int ct_build_ct_norm_path(const char * in, char * * out) {
     char buf[4096];
     if (realpath(in, buf))     {
@@ -488,7 +497,7 @@ int ct_build_ct_norm_path(const char * in, char * * out) {
     }
     return 0;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:189 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:206 */
 int ct_build_ct_pkg_key(const char * root, const char * key, const char * * out) {
     char * path;
     char * buf;
@@ -557,7 +566,7 @@ int ct_build_ct_pkg_key(const char * root, const char * key, const char * * out)
     }
     return found;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:252 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:269 */
 int ct_build_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
@@ -574,7 +583,7 @@ int ct_build_ct_rel_cands(const char * root, const char * rel, char * * first, c
     (*fallback) = ct_source_ct_scratch_dup(rel);
     return 2;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:273 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:290 */
 int ct_build_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
     char * flat;
     char * doubled;
@@ -641,7 +650,7 @@ int ct_build_ct_root_find(const char * root, const char * rel, char * * out, int
     }
     return 0;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:333 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:350 */
 int ct_build_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
@@ -662,7 +671,7 @@ int ct_build_has_word(const char * s, const char * w) {
     }
     return 0;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:357 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:374 */
 const char * ct_build_io_header_for(const char * name) {
     static const char * const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
@@ -685,7 +694,7 @@ const char * ct_build_io_header_for(const char * name) {
     }
     return 0;
 }
-/* selfhost/ct-ast/build/ModuleBoundary.h.ct:372 */
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:389 */
 int ct_build_word_is(const char * s, const char * w) {
     size_t n = strlen(w);
     if (strncmp(s, w, n) != 0)     {
@@ -695,4 +704,168 @@ int ct_build_word_is(const char * s, const char * w) {
         return 0;
     }
     return 1;
+}
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:404 */
+int ct_build_ct_cstd_scan_file(const char * path, int * mask) {
+    FILE * f;
+    int c;
+    int d;
+    int state;
+    int n;
+    char * tok;
+    if (((!path) || (!mask)))     {
+        return 1;
+    }
+    f = fopen(path, "rb");
+    if ((!f))     {
+        return 0;
+    }
+    tok = (char *)(malloc(64));
+    if ((!tok))     {
+        fclose(f);
+        return 1;
+    }
+    state = 0;
+    for (; ; )     {
+        c = fgetc(f);
+        if (c == EOF)         {
+            break;
+        }
+        if (state == 1)         {
+            if (c == '\n')             {
+                state = 0;
+            }
+            continue;
+        }
+        if (state == 2)         {
+            if (c == '*')             {
+                d = fgetc(f);
+                if (d == EOF)                 {
+                    break;
+                }
+                if (d == '/')                 {
+                    state = 0;
+                }
+            }
+            continue;
+        }
+        if (((state == 3) || (state == 4)))         {
+            if (c == '\\')             {
+                d = fgetc(f);
+                if (d == EOF)                 {
+                    break;
+                }
+                continue;
+            }
+            if ((((state == 3) && (c == '"')) || ((state == 4) && (c == '\''))))             {
+                state = 0;
+            }
+            continue;
+        }
+        if (c == '/')         {
+            d = fgetc(f);
+            if (d == '/')             {
+                state = 1;
+                continue;
+            }
+            if (d == '*')             {
+                state = 2;
+                continue;
+            }
+            if (d != EOF)             {
+                ungetc(d, f);
+            }
+            continue;
+        }
+        if (c == '"')         {
+            state = 3;
+            continue;
+        }
+        if (c == '\'')         {
+            state = 4;
+            continue;
+        }
+        if ((!(((c == '_') || ((c >= 'A') && (c <= 'Z'))) || ((c >= 'a') && (c <= 'z')))))         {
+            continue;
+        }
+        n = 0;
+        tok[n] = (char)(c);
+        n++;
+        for (; ; )         {
+            c = fgetc(f);
+            if (c == EOF)             {
+                break;
+            }
+            if ((!((((c == '_') || ((c >= 'A') && (c <= 'Z'))) || ((c >= 'a') && (c <= 'z'))) || ((c >= '0') && (c <= '9')))))             {
+                ungetc(c, f);
+                break;
+            }
+            if (n < 63)             {
+                tok[n] = (char)(c);
+                n++;
+            }
+        }
+        tok[n] = 0;
+        if (strcmp(tok, "_Atomic") == 0)         {
+            (*mask) |= CT_CSTD_ATOMIC;
+        }
+        else         {
+            if (strcmp(tok, "_Alignas") == 0)             {
+                (*mask) |= CT_CSTD_ALIGNAS;
+            }
+            else             {
+                if (strcmp(tok, "_Static_assert") == 0)                 {
+                    (*mask) |= CT_CSTD_STATIC_ASSERT;
+                }
+                else                 {
+                    if (strcmp(tok, "_Generic") == 0)                     {
+                        (*mask) |= CT_CSTD_GENERIC;
+                    }
+                    else                     {
+                        if (strcmp(tok, "_Alignof") == 0)                         {
+                            (*mask) |= CT_CSTD_ALIGNOF;
+                        }
+                        else                         {
+                            if (strcmp(tok, "_Noreturn") == 0)                             {
+                                (*mask) |= CT_CSTD_NORETURN;
+                            }
+                            else                             {
+                                if (strcmp(tok, "_Thread_local") == 0)                                 {
+                                    (*mask) |= CT_CSTD_THREAD_LOCAL;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    free(tok);
+    fclose(f);
+    return 0;
+}
+/* selfhost/ct-ast/build/ModuleBoundary.h.ct:487 */
+const char * ct_build_ct_cstd_construct_name(int mask) {
+    if ((mask & CT_CSTD_ATOMIC))     {
+        return "_Atomic";
+    }
+    if ((mask & CT_CSTD_ALIGNAS))     {
+        return "_Alignas";
+    }
+    if ((mask & CT_CSTD_STATIC_ASSERT))     {
+        return "_Static_assert";
+    }
+    if ((mask & CT_CSTD_GENERIC))     {
+        return "_Generic";
+    }
+    if ((mask & CT_CSTD_ALIGNOF))     {
+        return "_Alignof";
+    }
+    if ((mask & CT_CSTD_NORETURN))     {
+        return "_Noreturn";
+    }
+    if ((mask & CT_CSTD_THREAD_LOCAL))     {
+        return "_Thread_local";
+    }
+    return 0;
 }

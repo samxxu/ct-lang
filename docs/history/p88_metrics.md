@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=142826 io_cap=4096
+     emitted_before=49115 emitted_after=143108 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -558,6 +558,10 @@
       丢弃无同 TU 定义的 static 函数原型，`const_key_fold` 的不透明导出类型
       检查 +8 行；发射 C 127515 -> 127603（+88，仅编译器自身源码；用户语料、
       25 goldens 与 seed 两轮不变，切片清单仍为 76)
+     (PKG-26 A1/A2 后复测：`build/ModuleBoundary.h.ct` 增加 C11 构造扫描器
+      （+113 行），`build/Module.h.ct` 增加默认标准判定与调用（+90 行）；
+      发射 C 142826 -> 143108（+282，仅编译器自身源码）；79 用户语料、
+      25 goldens、自举与 seed 两轮不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单

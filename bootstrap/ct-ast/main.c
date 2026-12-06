@@ -383,6 +383,7 @@ int main(int argc, char * * argv) {
     m->opts.prog = "ct-ast";
     m->opts.line_force = (-1);
     m->opts.std_flag = "-std=c99";
+    m->opts.std_explicit = 0;
     m->opts.version = CTC_VERSION;
     p = ct_grammar_parse_get();
     ct_grammar_ct_parse_bind(arena, lex, sym, (&m->program.build_mode), (&m->opts.check_mode));

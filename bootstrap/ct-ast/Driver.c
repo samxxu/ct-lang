@@ -911,14 +911,17 @@ static __attribute__((unused)) int ct_cmd_parse_head(struct cli_Driver * self, i
             const char * v = (argv[i] + 6);
             if (strcmp(v, "c99") == 0)             {
                 self->m->opts.std_flag = "-std=c99";
+                self->m->opts.std_explicit = 1;
                 continue;
             }
             if (strcmp(v, "gnu99") == 0)             {
                 self->m->opts.std_flag = "-std=gnu99";
+                self->m->opts.std_explicit = 1;
                 continue;
             }
             if (strcmp(v, "c11") == 0)             {
                 self->m->opts.std_flag = "-std=c11";
+                self->m->opts.std_explicit = 1;
                 continue;
             }
             fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
@@ -1052,7 +1055,7 @@ static __attribute__((unused)) int ct_cmd_parse_head(struct cli_Driver * self, i
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:862 */
+/* selfhost/ct-ast/cli/Driver.h.ct:865 */
 static __attribute__((unused)) int ct_cmd_parse_tail_arg(struct cli_Driver * self, int argc, char * * argv, struct cli_Command * cmd, int * pi, int * handled) {
     int i;
     i = (*pi);
@@ -1184,7 +1187,7 @@ static __attribute__((unused)) int ct_cmd_parse_tail_arg(struct cli_Driver * sel
     return 0;
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1006 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1009 */
 static __attribute__((unused)) int ct_cmd_resolve_input(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     char * out;
@@ -1214,7 +1217,7 @@ static __attribute__((unused)) int ct_cmd_resolve_input(struct cli_Driver * self
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1048 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1051 */
 static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     int prog;
@@ -1420,7 +1423,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     cmd->io_from = io_from;
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1287 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1290 */
 static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     char * out;
@@ -1519,7 +1522,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1431 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1434 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
@@ -1529,7 +1532,7 @@ void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, voi
     cli_g_driver.p = (struct grammar_Parser *)(p);
     cli_g_driver.version = version;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1443 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1446 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
     return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
 }

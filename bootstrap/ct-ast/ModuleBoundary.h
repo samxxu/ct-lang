@@ -351,5 +351,7 @@ int ct_build_ct_root_find(const char *, const char *, char * *, int *, int *, ch
 int ct_build_has_word(const char *, const char *);
 const char * ct_build_io_header_for(const char *);
 int ct_build_word_is(const char *, const char *);
+int ct_build_ct_cstd_scan_file(const char *, int *);
+const char * ct_build_ct_cstd_construct_name(int);
 
 #endif

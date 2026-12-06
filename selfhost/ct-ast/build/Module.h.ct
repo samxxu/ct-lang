@@ -294,6 +294,7 @@ static int module_br_file_ok(struct Module *self, const char *path);
 static int module_br_amalgam(struct Module *self, struct BuildRun *r);
 static int module_br_trim_builtin(struct Module *self);
 static int module_br_finish(struct Module *self, struct BuildRun *r);
+static int module_br_cstd(struct Module *self, struct CcOptions *o);
 static int module_br_copy_shim(struct Module *self, int u, int keep_dead_builtin);
 static int module_br_ar_objects(struct Module *self, char **cmd, int *cap);
 pub int module_c_boundary_for(struct Module *self, const char *path);
@@ -5408,6 +5409,84 @@ static int module_br_trim_builtin(struct Module *self)
     return 0;
 }
 
+/* PKG-26 A1/A2: decide the product's C standard from the C it will compile.
+   The list is the same set the cc line names -- generated `.c`, package
+   `.shim.c`, shim headers, generated public headers and (for `--emit-c=multi`)
+   the merged runtime header -- so a C11 construct in any of them is seen. The
+   first construct found is the reported one, in a fixed order. An implicit
+   `-std=c99` is lifted to `-std=c11`; an explicit choice is never overridden,
+   so a C99/gnu99 that conflicts with the product is a named error. `--lib`
+   returns before this point and is deliberately unchanged (its ABI surface is
+   a separate contract). */
+static
+int module_br_cstd(struct Module *self, struct CcOptions *o)
+{
+    int i, u, mask, any;
+    const char *where, *what;
+
+    mask = 0;
+    any = 0;
+    where = (const char *)0;
+    for (i = 0; i < o->nsrcs && !any; i++) {
+        int m = 0;
+        ct_cstd_scan_file(o->srcs[i], &m);
+        if (m) { mask = m; where = o->srcs[i]; any = 1; }
+    }
+    for (i = 0; i < o->nshims && !any; i++) {
+        int m = 0;
+        ct_cstd_scan_file(o->shims[i], &m);
+        if (m) { mask = m; where = o->shims[i]; any = 1; }
+    }
+    for (u = 0; u < self->program.unit_table.nunits && !any; u++) {
+        int m = 0;
+        if (!self->program.unit_table.units[u].has_shim
+            || !self->program.unit_table.units[u].shim_h) continue;
+        /* A fully shadowed mapping publishes no shim, so its source never
+           reaches the product. */
+        if (ct_unit_shadow_skip(self, u)) continue;
+        ct_cstd_scan_file(self->program.unit_table.units[u].shim_h, &m);
+        if (m) { mask = m; where = self->program.unit_table.units[u].shim_h; any = 1; }
+    }
+    for (u = 0; u < self->program.unit_table.nunits && !any; u++) {
+        int m = 0;
+        int bs;
+        const char *hb;
+        char *hp;
+        if (!self->program.unit_table.units[u].is_hdr) continue;
+        /* A dead built-in layer has no header in the product. */
+        bs = mod_builtin_slot(self, u);
+        if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
+        hb = strcmp(self->program.unit_table.units[u].base, "String") == 0
+             ? "String_" : self->program.unit_table.units[u].base;
+        hp = source::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
+        ct_cstd_scan_file(hp, &m);
+        if (m) { mask = m; where = hp; any = 1; }
+    }
+    /* `--emit-c=multi` folds the built-in layer headers into one runtime
+       header; the single-file shape folds them into the one `.c` above. */
+    if (!any && self->opts.emit_c && self->opts.emit_layout != 2) {
+        int m = 0;
+        char *hp = source::ct_scratch_fmt("%s/ct_runtime.h", self->program.outdir);
+        ct_cstd_scan_file(hp, &m);
+        if (m) { mask = m; where = hp; any = 1; }
+    }
+    if (!any) return 0;
+    what = ct_cstd_construct_name(mask);
+    if (self->opts.std_explicit) {
+        const char *sf = self->opts.std_flag ? self->opts.std_flag : "-std=c99";
+        if (strcmp(sf, "-std=c11") == 0) return 0;
+        fprintf(stderr, "ctc: %s: C11 construct '%s' requires C11, but %s was given explicitly; use --std=c11 or drop --std\n",
+                where ? where : "<product>", what ? what : "C11", sf);
+        return 1;
+    }
+    if (!self->opts.std_flag || strcmp(self->opts.std_flag, "-std=c99") == 0) {
+        self->opts.std_flag = "-std=c11";
+        /* `module_cc_options` already copied the old value into the line. */
+        o->std_flag = "-std=c11";
+    }
+    return 0;
+}
+
 static
 int module_br_finish(struct Module *self, struct BuildRun *r)
 {
@@ -5427,6 +5506,10 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
             struct CcOptions o;
             int rc;
             if (module_cc_options(self, &o, 1) != 0) return 1;
+            if (module_br_cstd(self, &o) != 0) {
+                module_cc_options_free(self, &o);
+                return 1;
+            }
             rc = cc_compose(&o, &r->cmd, &r->cmdcap);
             module_cc_options_free(self, &o);
             if (rc == 2) {
@@ -5448,6 +5531,10 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
         struct CcOptions o;
         int rc;
         if (module_cc_options(self, &o, 0) != 0) return 1;
+        if (module_br_cstd(self, &o) != 0) {
+            module_cc_options_free(self, &o);
+            return 1;
+        }
         r->ccpath = o.cc;
         rc = cc_compose(&o, &r->cmd, &r->cmdcap);
         module_cc_options_free(self, &o);
@@ -5900,14 +5987,17 @@ static int br_opt_arg(struct Module *self, struct BuildRun *r, int argc, char **
         const char *v = argv[r->i] + 6;
         if (strcmp(v, "c99") == 0) {
             self->opts.std_flag = "-std=c99";
+            self->opts.std_explicit = 1;
             return 0;
         }
         if (strcmp(v, "gnu99") == 0) {
             self->opts.std_flag = "-std=gnu99";
+            self->opts.std_explicit = 1;
             return 0;
         }
         if (strcmp(v, "c11") == 0) {
             self->opts.std_flag = "-std=c11";
+            self->opts.std_explicit = 1;
             return 0;
         }
         fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
