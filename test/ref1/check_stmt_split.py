@@ -25,6 +25,8 @@ import module_check as mc  # noqa: E402
 
 CAP = 20
 SLICES = "ct_StmtSlices"
+# R6-types (D-050): the core host fields live in three real records.
+CORE = ["ct_StmtWire", "ct_StmtJump", "ct_StmtDecl"]
 HOSTS = ["ct_StmtUninit", "ct_StmtControl", "ct_StmtSwitch", "ct_StmtLoop",
          "ct_StmtMatch", "ct_StmtDefer"]
 ORIGINAL_FIELDS = [
@@ -86,7 +88,7 @@ def main():
     fails = []
 
     names = {}
-    for t in ["Stmt"] + HOSTS + [SLICES]:
+    for t in ["Stmt"] + HOSTS + CORE + [SLICES]:
         f = declared(units, t)
         if f is None:
             fails.append("%s is not declared in the tree" % t)
@@ -98,6 +100,9 @@ def main():
     if names.get("Stmt") is not None and SLICES in names:
         if "slices" not in names["Stmt"]:
             fails.append("Stmt has no `slices` field after the split")
+        for part in ("wire", "jump", "decl"):
+            if part not in names["Stmt"]:
+                fails.append("Stmt has no `%s` record after R6-types" % part)
         slice_text = None
         for u in units:
             if mc.struct_info(u, SLICES)[0] is not None:
@@ -113,8 +118,9 @@ def main():
                                  % (SLICES, host, host))
 
     have = []
-    for t in ["Stmt"] + HOSTS:
-        have.extend([n for n in names.get(t, []) if n not in ("e", "slices")])
+    for t in ["Stmt"] + HOSTS + CORE:
+        have.extend([n for n in names.get(t, [])
+                     if n not in ("e", "slices", "wire", "jump", "decl")])
     dup = sorted({n for n in have if have.count(n) > 1})
     if dup:
         fails.append("fields declared more than once: %s" % " ".join(dup))

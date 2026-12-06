@@ -25,7 +25,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 import module_check as mc  # noqa: E402
 
 CAP = 20
-PARTS = ["ct_ParseTables", "ct_ParseState"]
+PARTS = ["ct_ParseTables", "ct_ParseState", "ct_ParserWire",
+         "ct_ParserScratch"]
 ORIGINAL_FIELDS = [
     "arena", "lex", "sym", "mem", "build_mode", "check_mode", "types_mode",
     "rels", "nrels", "relcap", "calls", "ncalls", "callcap", "maps", "nmaps",
@@ -87,7 +88,7 @@ def main():
             fails.append("%s has %d fields (cap %d)" % (t, len(f), CAP))
 
     if names.get("Parser") is not None:
-        for part in ("tables", "state"):
+        for part in ("tables", "state", "wire", "scratch"):
             if part not in names["Parser"]:
                 fails.append("Parser has no `%s` record after the split" % part)
 
@@ -97,7 +98,7 @@ def main():
     have = []
     for t in ["Parser"] + PARTS:
         have.extend([n for n in names.get(t, [])
-                     if n not in ("tables", "state", "decl")])
+                     if n not in ("tables", "state", "decl", "wire", "scratch")])
     dup = sorted({n for n in have if have.count(n) > 1})
     if dup:
         fails.append("fields declared more than once: %s" % " ".join(dup))

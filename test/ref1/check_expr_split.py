@@ -32,6 +32,8 @@ HOSTS = ["ct_ExprStaticType", "ct_ExprTypeParse", "ct_ExprInstantiate",
 # R4-4: the type-spelling / call-site / precedence state moved from the two
 # hosts into three grammar records; the leaves are still one-per-tree.
 RECORDS = ["TypeSpelling", "CallSite", "PrecedenceChain"]
+# R6-types (D-050): the core host fields live in three real records.
+CORE = ["ct_ExprWire", "ct_ExprTables", "ct_ExprModes"]
 ORIGINAL_FIELDS = [
     "arena", "lex", "sym", "sup", "cur_func", "calls", "ncalls", "callcap",
     "io_names", "io_owner", "io_known", "io_line", "nio", "fnptr_name",
@@ -97,7 +99,7 @@ def main():
     fails = []
 
     names = {}
-    for t in ["Expr"] + HOSTS + RECORDS + [SLICES]:
+    for t in ["Expr"] + HOSTS + RECORDS + CORE + [SLICES]:
         f = declared(units, t)
         if f is None:
             fails.append("%s is not declared in the tree" % t)
@@ -109,6 +111,9 @@ def main():
     if names.get("Expr") is not None and SLICES in names:
         if "slices" not in names["Expr"]:
             fails.append("Expr has no `slices` field after the split")
+        for part in ("wire", "tables", "modes"):
+            if part not in names["Expr"]:
+                fails.append("Expr has no `%s` record after R6-types" % part)
         # The slice record points at every host; a host left out has no home.
         slice_text = None
         for u in units:
@@ -135,11 +140,12 @@ def main():
     pos_ok = ("pos" in names.get("ct_ExprStaticType", [])
               and set(field_names_for(units, "ct_ChkPos")) >= {"line", "col", "arg"})
     have = []
-    for t in ["Expr"] + HOSTS + RECORDS:
+    for t in ["Expr"] + HOSTS + RECORDS + CORE:
         # `max` is the precedence-chain cap, a new field of the record, not a
         # baseline leaf.
         have.extend([n for n in names.get(t, [])
-                     if n not in ("e", "slices", "max", "prec", "spelling", "site")])
+                     if n not in ("e", "slices", "max", "prec", "spelling", "site",
+                          "wire", "tables", "modes")])
     if pos_ok:
         have = [n for n in have if n != "pos"]
         expected = [n for n in ORIGINAL_FIELDS if n not in moved]
