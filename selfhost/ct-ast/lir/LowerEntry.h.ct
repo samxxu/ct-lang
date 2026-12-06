@@ -18,6 +18,12 @@
  */
 #include <stdio.h>
 
+import ast::Arena;
+import program::Unit;
+import symbols::Symbols;
+import tir::TBuilder;
+import tir::TGraph;
+import tir::Verifier;
 import lir::Lower;
 import lir::LModule;
 
@@ -99,4 +105,39 @@ pub void ct_lower_entry_plan_set_abi(int root, int *exports, int n);
 void ct_lower_entry_plan_set_abi(int root, int *exports, int n)
 {
     lmod_plan_set_abi(root, exports, n);
+}
+
+/* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
+/* The build's TIR shadow / verifier calls used to import `tir::` from build.
+   lir already depends on tir, so the seam lives here and Module calls it
+   through build/LowerBoundary.h.ct; no tir unit is a build dependency. */
+
+pub int ct_lower_entry_tir_shadow_on(void);
+int ct_lower_entry_tir_shadow_on(void)
+{
+    return tir::ct_tir_shadow_on();
+}
+
+pub int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit);
+int ct_lower_entry_tir_shadow_unit(void *up, int mod_unit)
+{
+    return tir::ct_tir_shadow_unit(up, mod_unit);
+}
+
+pub int ct_lower_entry_verifier_errors(void);
+int ct_lower_entry_verifier_errors(void)
+{
+    return tir::ct_verifier_errors();
+}
+
+pub int ct_lower_entry_tgraph_builtin_live(void *units, int nunits,
+                                           int *bunit, int nbuiltin,
+                                           void *arena, void *sym, int *live);
+int ct_lower_entry_tgraph_builtin_live(void *units, int nunits,
+                                       int *bunit, int nbuiltin,
+                                       void *arena, void *sym, int *live)
+{
+    return tir::tgraph_builtin_live((struct Unit *)units, nunits, bunit,
+                                   nbuiltin, (struct Arena *)arena,
+                                   (struct Symbols *)sym, live);
 }

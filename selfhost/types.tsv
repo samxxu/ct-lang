@@ -293,6 +293,10 @@ program	ImportTable	row
 program	MapBind	row
 program	MapTable	row
 program	Program	row
+semantics	BuildChecks	row
+semantics	DiagApi	row
+program	BuildApi	row
+program	BuildCtx	row
 program	Unit	row
 program	UnitTable	row
 build	BuildRun	row
@@ -306,7 +310,7 @@ build	CcOptions	row
 build	Module	host
 build	ModuleBoundary	row
 build	ParseBoundary	row
-build	RunOptions	row
+program	RunOptions	row
 build	RuntimeAmalgam	row
 build	UnitGraph	row
 build	ct_amal_buf	row

@@ -1,0 +1,118 @@
+/*
+ * DiagApi.h.ct - R6-2c S5: the diagnostic adapters `build` calls.
+ *
+ * `build/Module` used to construct diagnostics through `diag::` directly.
+ * The diagnostic store and its `struct Pos` constructor need `diag`/`source`;
+ * `program` is a low layer on the module map and may not import `diag`, so
+ * the adapters live here in `semantics` (which already owns the semantic
+ * diagnostics) and `build` reaches them through its `semantics` dep.
+ *
+ * Every adapter takes a `struct Pos` built by `program::prog_pos`, so the
+ * coordinate pair never appears in a signature (the R4-1 Pos gate) and
+ * `build` still names no `source` unit.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import diag::Diag;
+import source::Pos;
+import source::Sh;
+
+namespace semantics;
+
+/* A unit file is named after its main type. */
+pub struct DiagApi {
+    int unused;
+}
+
+pub int diagapi_sem_error(struct Pos pos, const char *msg, const char *path);
+int diagapi_sem_error(struct Pos pos, const char *msg, const char *path)
+{
+    return diag::ct_sem_error(pos, msg, path);
+}
+
+pub int diagapi_sem_note(struct Pos pos, const char *msg, const char *path);
+int diagapi_sem_note(struct Pos pos, const char *msg, const char *path)
+{
+    return diag::ct_sem_note(pos, msg, path);
+}
+
+pub int diagapi_type_warn(struct Pos pos, const char *callee,
+                          const char *msg, const char *path);
+int diagapi_type_warn(struct Pos pos, const char *callee,
+                      const char *msg, const char *path)
+{
+    return diag::ct_type_warn(pos, callee, msg, path);
+}
+
+pub int diagapi_cycle_warn(struct Pos pos, const char *msg,
+                           const char *path);
+int diagapi_cycle_warn(struct Pos pos, const char *msg, const char *path)
+{
+    return diag::ct_cycle_warn(pos, msg, path);
+}
+
+pub int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
+                                 const char *path);
+int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
+                             const char *path)
+{
+    return diag::ct_cycle_limit_warn(pos, msg, path);
+}
+
+pub int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
+                                const char *path);
+int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
+                            const char *path)
+{
+    return diag::ct_std_shadow_warn(pos, msg, path);
+}
+
+pub int diagapi_emit(int json, int to_stderr);
+int diagapi_emit(int json, int to_stderr)
+{
+    return diag::ct_diag_emit(json, to_stderr);
+}
+
+pub int diagapi_nsem(void);
+int diagapi_nsem(void)
+{
+    return diag::ct_diag_nsem();
+}
+
+pub int diagapi_nwarn(void);
+int diagapi_nwarn(void)
+{
+    return diag::ct_diag_nwarn();
+}
+
+pub int diagapi_leaks_failed(void);
+int diagapi_leaks_failed(void)
+{
+    return diag::ct_diag_leaks_failed();
+}
+
+pub void diagapi_set_codes(int on);
+void diagapi_set_codes(int on)
+{
+    diag::ct_diag_set_codes(on);
+}
+
+pub void diagapi_set_leaks_error(int on);
+void diagapi_set_leaks_error(int on)
+{
+    diag::ct_diag_set_leaks_error(on);
+}
+
+pub void diagapi_set_strict(int on);
+void diagapi_set_strict(int on)
+{
+    diag::ct_diag_set_strict(on);
+}
+
+pub void diagapi_set_types_level(int on);
+void diagapi_set_types_level(int on)
+{
+    diag::ct_diag_set_types_level(on);
+}

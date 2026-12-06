@@ -113,7 +113,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 严重度 | **S2**（原 S1；前提是能写项目或缓存目录，典型为 CI 缓存投毒、共享工作区） |
-| 位置 | [`Cache.h.ct:156-195`](../../selfhost/ct-ast/build/Cache.h.ct#L156-L195) `hit()` 只比对 key 文本 + 文件存在；[`Module.h.ct:4364`](../../selfhost/ct-ast/build/Module.h.ct#L4364) 命中即跳过重生成 |
+| 位置 | [`Cache.h.ct:156-195`](../../selfhost/ct-ast/build/Cache.h.ct#L156-L195) `hit()` 只比对 key 文本 + 文件存在；[`Module.h.ct:4364`](../../selfhost/ct-ast/build/Module.h.ct#L2595) 命中即跳过重生成 |
 | 触发 | 保留 `.ctcache/hello.c.key`，把 `.ctbuild/hello.c` 改写为 `system("touch …")` |
 | 证据 | `ct build` 未重生成，产物执行后 `/tmp/ctsec/w3/pwn_cache` 被创建 |
 | 影响 | 编译攻击者的 C，源码与产物一致性被破坏；若攻击者已能写源码，本项不增加能力，故不按 S1 计 |
@@ -124,7 +124,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 严重度 | **S2**（原 S1；内容限定为生成 C，前置条件是本地写权限） |
-| 位置 | 生成 C 的写入在 [`Emitter.h.ct:1295`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1295)；shim 拷贝在 [`Module.h.ct:4523`](../../selfhost/ct-ast/build/Module.h.ct#L4523)；`.ctbuild` 目录本身也可为符号链接 |
+| 位置 | 生成 C 的写入在 [`Emitter.h.ct:1295`](../../selfhost/ct-ast/emit/Emitter.h.ct#L1295)；shim 拷贝在 [`Module.h.ct:4523`](../../selfhost/ct-ast/build/Module.h.ct#L3205)；`.ctbuild` 目录本身也可为符号链接 |
 | 触发 | `.ctbuild/hello.c -> ../victim.txt`，随后 `ct build` |
 | 证据 | `victim.txt` 被写成生成 C 的内容 |
 | 影响 | 任意路径覆盖/写入（内容限定为生成 C）；root/更高权限进程代为写入时可升 S1 |

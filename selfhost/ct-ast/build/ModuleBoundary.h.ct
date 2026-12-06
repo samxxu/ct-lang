@@ -20,7 +20,6 @@ import grammar::Parser;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import ast::Arena;
-import build::Cache;
 import diag::Diag;
 import source::Sh;
 

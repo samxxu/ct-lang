@@ -17,7 +17,7 @@
 | 编号 | 级别 | 发现 | 证据 |
 | --- | --- | --- | --- |
 | F-01 | P1 | 尺寸门禁是“点名式”棘轮，只锁 5 个函数与 5 组前缀；101 个 >120 行函数不在门禁内，树内最大函数 909 行反而无约束 | [fn_size.py](../../tools/fn_size.py#L43-L61)、§2.2 |
-| F-02 | P1 | `Driver::run` 835 行，把子命令分派、运行期初始化、单文件编译、输出收尾串成一个函数；`Module::build_main` 的 32 行阶段法是现成正例 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct#L420-L1254)、[Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L4373-L4404) |
+| F-02 | P1 | `Driver::run` 835 行，把子命令分派、运行期初始化、单文件编译、输出收尾串成一个函数；`Module::build_main` 的 32 行阶段法是现成正例 | [Driver.h.ct](../../selfhost/ct-ast/cli/Driver.h.ct#L420-L1254)、[Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L1159-L1165) |
 | F-03 | P1 | `lw_expr_body` 909 行、305 个决策点，是 `TExprKind` 的巨型 `match`；可按 kind 切片，模式与发射器的 `em_*` 完全一致 | [LowerExpr.h.ct](../../selfhost/ct-ast/lir/LowerExpr.h.ct#L528-L1436) |
 | F-04 | P1 | `Lower.h.ct` 仍留 `lw_pw_expr`（647）/`lw_pw_stmt`（541），与已拆出的 `LowerExpr`/`LowerStmt` 单元职责重叠 | [Lower.h.ct](../../selfhost/ct-ast/lir/Lower.h.ct) |
 | F-05 | P1 | `SymbolOps` 70、`SupportOps` 66、`ModuleOps` 57 个方法，均混合 4–6 类职责；`MAX_METHODS=64` 现在只是初始容量，不再构成硬顶 | §4.1、§4.3 |
@@ -295,7 +295,7 @@ fn_size: 14 br_* helpers, all within 400 lines
 | --- | --- | --- |
 | 穷尽标签分派（静态 visitor 的替代） | `emit_node`/`emit_expr`/`emit_field`/`emit_inline` 对 `NodeKind` 的 `match`（[EmitExpr.h.ct:450-809](../../selfhost/ct-ast/emit/EmitWriters.h.ct)） | **保留**。判别式只读一次，未知 kind 显式失败，新增 kind 是可见空洞；§4.74/§4.75 已把它写成内部约束 |
 | 判别 + 切片 | `em_expr_*`/`em_node_*`/`em_decl_*` 自由函数（233 处调用） | **保留并推广**。用自由函数而非 trait 方法，避开了 vtable 与 MAX_METHODS 噪声 |
-| 模板方法 | `Module::build_main` 的 `br_options → prepare → load_builtin → load_inputs → lib → cache → emit → finish`（[Module.h.ct:4373-4404](../../selfhost/ct-ast/build/Module.h.ct#L4373-L4404)） | **保留**。32 行的阶段序列是 `Driver::run` 的现成正例 |
+| 模板方法 | `Module::build_main` 的 `br_options → prepare → load_builtin → load_inputs → lib → cache → emit → finish`（[Module.h.ct:4373-4404](../../selfhost/ct-ast/build/Module.h.ct#L1159-L1165)） | **保留**。32 行的阶段序列是 `Driver::run` 的现成正例 |
 | 策略 / 回调缝 | `st_hook`（[ExprCore.h.ct:612](../../selfhost/ct-ast/grammar/ExprCore.h.ct#L612)）、`LowerSession` 的 `cb_expr`/`cb_block_stmt`/`cb_match_arm`（[LowerSession.h.ct:148](../../selfhost/ct-ast/lir/LowerSession.h.ct#L148)）、`g_body_hook`（[EmitExpr.h.ct:164](../../selfhost/ct-ast/emit/EmitWriters.h.ct)） | **保留**。它们是为了打断 import 环，用函数指针是正确取舍；但 op 码目前是裸整数 |
 | 构建器 / 运行上下文 | `TBuilder`、`BuildRun`、`LModulePlan`、`CcOptions` | **保留**。状态与阶段已经分开 |
 | 门面 + 自由函数入口族 | `sym_type_*`/`sym_fn_*`/`sym_scope_*`/`sym_adt_*`，1,616 处调用，`sym_layout` 报 4 组已收窄、0 处直调 | **保留并推广**。这是拆 `SymbolOps`/`SupportOps` 的最低风险路径 |

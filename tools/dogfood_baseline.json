@@ -12,15 +12,15 @@
     "vec_op": 0
   },
   "build": {
-    "array_field": 14,
+    "array_field": 12,
     "errdefer": 0,
-    "fixed_buf": 11,
+    "fixed_buf": 10,
     "global_state": 0,
-    "intern": 6,
+    "intern": 1,
     "match": 0,
     "snprintf": 10,
     "switch": 0,
-    "vec": 3,
+    "vec": 2,
     "vec_op": 0
   },
   "cli": {
@@ -120,11 +120,11 @@
     "vec_op": 18
   },
   "program": {
-    "array_field": 1,
+    "array_field": 3,
     "errdefer": 0,
-    "fixed_buf": 0,
+    "fixed_buf": 1,
     "global_state": 0,
-    "intern": 0,
+    "intern": 2,
     "match": 0,
     "snprintf": 0,
     "switch": 0,
@@ -152,7 +152,7 @@
     "match": 9,
     "snprintf": 30,
     "switch": 1,
-    "vec": 6,
+    "vec": 7,
     "vec_op": 17
   },
   "source": {

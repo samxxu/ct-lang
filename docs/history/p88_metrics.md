@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=149097 io_cap=4096
+     emitted_before=49115 emitted_after=151261 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -596,6 +596,14 @@
       （19 行 `lir::` 直连改为 16 次边界调用），两个新单元使编译器自身发射 C
       148097 -> 149097（+1,000 行）；79 用户语料、25 goldens、seed 两轮与
       J-7 不变，切片清单仍为 76)
+     (R6-2c S5 把 Module 的 arena/symbol 协作者收进
+      `program/BuildCtx.h.ct`（不透明 void*），source 适配收进
+      `program/BuildApi.h.ct`，符号表/AST/诊断体收进
+      `semantics/BuildChecks.h.ct` 与 `semantics/DiagApi.h.ct`；
+      `Module.h.ct` 4,578 -> 4,048 行，三个新单元使编译器自身发射 C
+      149097 -> 151261（+2,164 行，含全局 fwd 列表）；79 用户语料、
+      25 goldens、J-7 不变，seed 两轮留待 S6 重新生成后复测，切片清单
+      仍为 76)
      -->
 
 ## 1 切片清单

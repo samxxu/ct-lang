@@ -24,26 +24,19 @@
 
 #include "Module.shim.h"
 
-import tir::TBuilder;
-import tir::TGraph;
-import tir::Verifier;
 import program::Unit;
 import build::UnitGraph;
 import build::BuiltinLayer;
-import build::RunOptions;
+import program::RunOptions;
 import program::Program;
 import build::RuntimeAmalgam;
 import build::CcCommand;
 import program::MapTable;
-import symbols::Symbols;
-import symbols::Symbols::Adt as Adt;
-import symbols::Symbols::StructTmpl as StructTmpl;
-import symbols::Symbols::StructInst as StructInst;
-import ast::Arena;
-import source::Intern;
 import build::Cache;
-import diag::Diag;
-import source::Sh;
+import program::BuildCtx;
+import program::BuildApi;
+import semantics::BuildChecks;
+import semantics::DiagApi;
 import build::ModuleBoundary;
 import build::ParseBoundary;
 import build::CheckBoundary;
@@ -206,19 +199,17 @@ pub trait ModuleOps {
    R1-1 moved the 56 fields here into Program/UnitTable/ImportTable and
    RunOptions so no type is over the W1 40-field ceiling. */
 pub struct Module {
-    /* Collaborators the methods reach through; the driver wires them once.
-       S2: the type/memory session no longer lives here; the build's
-       check entry owns it (semantics/CheckEntry.h.ct, bound through
-       build/CheckBoundary.h.ct). */
-    struct Arena *arena;
-    struct Symbols *sym;
-    struct Cache *cache;
     /* Output state for one run: the source path the banner and diagnostics
        report. The driver re-points it for each unit in build mode. */
     const char *path;
     /* The program model and the invocation options. */
     struct Program program;
     struct RunOptions opts;
+    /* S5: the arena and the symbol table left the facade for
+       `program.BuildCtx` (opaque rows); the cache and the built-in layer stay
+       build concerns and keep their typed fields. */
+    struct Cache *cache;
+    struct BuildCtx ctx;
     /* The built-in layer slots stay with the build orchestration: they are
        loaded by `Module`, not part of the program model `emit`/`parse` read. */
     struct BuiltinLayer builtins;
@@ -257,6 +248,20 @@ static int module_check_ns_dir(struct Module *self, int u);
 static unsigned long module_keep_digest(struct Module *self);
 static int module_cache_key_of(struct Module *self, int u, char **out);
 static int module_lib_scan(struct Module *self, int root_u);
+int module_lib_scan(struct Module *self, int root_u)
+{
+    if (semantics::build_checks_lib_scan(&self->program, &self->opts,
+                               self->ctx.sym, self->ctx.arena,
+                               builtin_layer_units(&self->builtins),
+                               builtin_layer_count(&self->builtins),
+                               root_u) != 0)
+        return 1;
+    /* S8 emitter contract: the export set is plan data; the ABI writer
+       renders it instead of re-deriving it from the symbol table. */
+    lower_boundary_plan_set_abi(self->opts.lib_root, self->opts.abi_exports,
+                                self->opts.abi_n);
+    return 0;
+}
 static int module_src_wants_Box(struct Module *self, const char *path);
 static int module_inputs_want_Box(struct Module *self, const char **ins, int n);
 static int module_cc_options(struct Module *self, struct CcOptions *o, int emit_only);
@@ -292,7 +297,7 @@ static void mod_lu_shadow_warn(struct Module *self, int u);
    keeps no emit unit import and no plan context of its own. */
 static void mod_emit_bind(struct Module *self)
 {
-    emit_boundary_bind(&self->program, self->sym, self->arena,
+    emit_boundary_bind(&self->program, self->ctx.sym, self->ctx.arena,
                        builtin_layer_units(&self->builtins),
                        builtin_layer_lives(&self->builtins),
                        builtin_layer_count(&self->builtins),
@@ -354,133 +359,7 @@ static int ct_unit_shadow_skip(struct Module *m, int u)
     return any && !live && !used;
 }
 
-/* PH-82: the Box-field graph the direct-cycle warning walks.
-   SH-128 FR-13: the graph used to live in fixed `g_cycle_adj[256][64]` arrays,
-   so a program with more than 256 struct rows was only partly analysed; v1.2.6
-   made that truncation loud, and `ct check` then rejected legal large inputs
-   (perf-sec08's 12.5k rows). The edge pool and the per-row segment table are
-   now sized from the program instead: the pool grows geometrically and each
-   row still records at most `CYCLE_DEGREE` outgoing edges, with the excess
-   reported. Nothing is allocated until the first edge is found, so a program
-   with no `Box<X>` field costs only the two row tables. */
-#define CYCLE_DEGREE 64
 
-/* The unit that declared `si`, so a finding (and a suppression point) names the
-   right file after the build walked every unit; `path` is the fallback for a
-   compile-mode row whose owner index is not in `units[]`. */
-static const char *cycle_file(struct Module *m, int si)
-{
-    int o = symbols::sym_adt_struct_at(m->sym, si)->owner;
-
-    if (o >= 0 && o < m->program.unit_table.nunits && m->program.unit_table.units[o].path && m->program.unit_table.units[o].path[0])
-        return m->program.unit_table.units[o].path;
-    return m->path;
-}
-
-/* One `Box<X>` edge: the field's spelling is `struct Box_<enc>`, and the
-   instance's `ptr` payload slot names the target (`struct T *`). Anything the
-   payload slot cannot name -- a typedef alias, a generic instance, a forward
-   declaration -- is not an edge: D-012 keeps typedef/container/generic
-   indirection out of the graph instead of guessing through it. */
-/* LANG-24: only the built-in `Box.h.ct` template is a cycle edge.
-   A project-owned `struct Box<T>` (the historical fixtures) shares the
-   `Box_` prefix but is an ordinary struct. SH-125 F2: the template row's
-   provenance is `builtin_tmpl_hi` (rows below it were created while the layer
-   was parsed), not the spelling of the layer's directory. */
-static int cycle_is_builtin_Box(struct Module *m, const char *name)
-{
-    int inst, ti, tn;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-    const char *b = name;
-
-    if (!m || !m->sym) return 0;
-    if (!b || !b[0]) return 0;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    inst = symbols::ct_inst_find(b);
-    if (inst < 0) return 0;
-    ins = symbols::ct_insts(&tn);
-    if (!ins) return 0;
-    ti = ins[inst].tmpl_row;
-    tps = symbols::ct_tmpls(&tn);
-    if (ti < 0 || !tps) return 0;
-    return ti < symbols::sym_adt_of(m->sym)->builtin_tmpl_hi
-        && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
-}
-
-static int cycle_Box_target(struct Module *m, int si, int fi)
-{
-    const char *t;
-    const char *ptype;
-    int bx, pi, n, ti;
-
-    t = symbols::sym_adt_struct_field_at(m->sym, si, fi)->type;
-    if (strncmp(t, "struct Box_", 11) == 0) t += 7;
-    else if (strncmp(t, "Box_", 4) != 0) return -1;
-    if (!cycle_is_builtin_Box(m, t)) return -1;
-    bx = symbols::sym_adt_find_struct(m->sym, t);
-    if (bx < 0 || !symbols::sym_adt_struct_at(m->sym, bx)->is_inst) return -1;
-    for (pi = 0; pi < symbols::sym_adt_struct_at(m->sym, bx)->nfields; pi++)
-        if (strcmp(symbols::sym_adt_struct_field_at(m->sym, bx, pi)->name, "ptr") == 0) break;
-    if (pi >= symbols::sym_adt_struct_at(m->sym, bx)->nfields) return -1;
-    /* S1a-0 C2p-11: the payload type is already a pool text; trim it as a
-       view instead of cutting it into a 160-byte row. */
-    t = symbols::sym_adt_struct_field_at(m->sym, bx, pi)->type;
-    n = (int)strlen(t);
-    while (n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t')) n--;
-    if (n == 0 || t[n - 1] != '*') return -1;
-    n--;
-    while (n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t')) n--;
-    ptype = source::ct_intern_len(t, n);
-    if (!ptype) return -1;
-    t = ptype;
-    if (strncmp(t, "struct ", 7) == 0) t += 7;
-    else if (strncmp(t, "union ", 6) == 0) t += 6;
-    ti = symbols::sym_adt_find_struct(m->sym, t);
-    if (ti < 0) return -1;
-    if (!symbols::sym_adt_struct_at(m->sym, ti)->defined) return -1;
-    if (symbols::sym_adt_struct_at(m->sym, ti)->is_template || symbols::sym_adt_struct_at(m->sym, ti)->is_inst) return -1;
-    return ti;
-}
-
-/* Report one cycle once; `b`/`c` are -1 for a self loop / a two-edge cycle.
-   The wording says "may leak ... unless the cycle is broken by hand", never
-   "will leak" (D-012). A participant whose declaration line carries the
-   ct: allow-cycle marker suppresses the finding; `ct check` still names the
-   suppression point so the exemption is auditable. */
-static int cycle_emit(struct Module *m, int a, int b, int c)
-{
-    const char *chain;
-    const char *msg;
-    const char *file;
-    int nodes[3], n, i, mark;
-
-    nodes[0] = a;
-    n = 1;
-    if (b >= 0) nodes[n++] = b;
-    if (c >= 0) nodes[n++] = c;
-    chain = "";
-    for (i = 0; i < n; i++)
-        chain = source::ct_scratch_fmt("%s%s%s", chain, i ? " -> " : "",
-                                          symbols::sym_adt_struct_at(m->sym, nodes[i])->name);
-    chain = source::ct_scratch_fmt("%s -> %s", chain,
-                                     symbols::sym_adt_struct_at(m->sym, a)->name);
-    mark = -1;
-    for (i = 0; i < n; i++)
-        if (symbols::sym_adt_struct_at(m->sym, nodes[i])->allow_cycle) { mark = nodes[i]; break; }
-    if (mark >= 0) {
-        if (!m->opts.check_mode) return 0;
-        msg = source::ct_scratch_fmt(
-            "reference cycle suppressed by 'ct: allow-cycle': %s", chain);
-        return diag::ct_sem_note(source::pos_new(symbols::sym_adt_struct_at(m->sym, mark)->line, symbols::sym_adt_struct_at(m->sym, mark)->col), msg,
-                                       cycle_file(m, mark));
-    }
-    msg = source::ct_scratch_fmt(
-        "potential reference cycle: %s; instances may leak unless the cycle is broken by hand",
-        chain);
-    file = cycle_file(m, a);
-    return diag::ct_cycle_warn(source::pos_new(symbols::sym_adt_struct_at(m->sym, a)->line, symbols::sym_adt_struct_at(m->sym, a)->col), msg, file);
-}
 
 /* DOC-87 Stage 1: the built-in layer directory and its environment key were
    renamed (`lib/std` -> `lib/core`, `CT_STD_DIR` -> `CT_CORE_DIR`; DOC-87 迁移).
@@ -581,7 +460,7 @@ static void pkgroot_note_builtin(const char *cand, const char *base)
     bl = strlen(base);
     if (cl <= bl + 1) return;
     if (cand[cl - bl - 1] != '/') return;
-    g_pkgroot_builtin = source::ct_scratch_fmt("%.*s",
+    g_pkgroot_builtin = program::prog_fmt("%.*s",
                                                  (int)(cl - bl - 1), cand);
 }
 
@@ -611,7 +490,7 @@ static int pkgroot_manifest_at(const char *dir)
     FILE *f;
 
     if (dir == 0 || dir[0] == 0) return 0;
-    p = source::ct_scratch_fmt("%s/ct.pkg", dir);
+    p = program::prog_fmt("%s/ct.pkg", dir);
     f = fopen(p, "rb");
     if (!f) return 0;
     fclose(f);
@@ -625,8 +504,8 @@ static char *pkgroot_parent(const char *dir)
     if (dir == 0 || strcmp(dir, "/") == 0) return (char *)0;
     slash = strrchr(dir, '/');
     if (slash == 0) return (char *)0;
-    if (slash == dir) return source::ct_scratch_dup("/");
-    return source::ct_scratch_fmt("%.*s", (int)(slash - dir), dir);
+    if (slash == dir) return program::prog_dup("/");
+    return program::prog_fmt("%.*s", (int)(slash - dir), dir);
 }
 
 static const char *pkgroot_cwd(void)
@@ -635,7 +514,7 @@ static const char *pkgroot_cwd(void)
 
     if (g_pkgroot_cwd == 0) {
         if (getcwd(buf, sizeof buf) == 0) return (const char *)0;
-        g_pkgroot_cwd = source::ct_scratch_dup(buf);
+        g_pkgroot_cwd = program::prog_dup(buf);
     }
     return g_pkgroot_cwd;
 }
@@ -682,7 +561,7 @@ static int pkgroot_for(const char **incdirs, int ninc, const char *path,
     slash = strrchr(path, '/');
     if (slash == 0) dir = ".";
     else if (slash == path) dir = "/";
-    else dir = source::ct_scratch_fmt("%.*s", (int)(slash - path), path);
+    else dir = program::prog_fmt("%.*s", (int)(slash - path), path);
     ct_norm_path(dir, &ndir);
     root = 0;
     best = 0;
@@ -765,8 +644,7 @@ static int src_validate(const char *b, int n, const char *path)
         unsigned char c = (unsigned char)b[i];
 
         if (c == 0)
-            return diag::ct_sem_error(source::pos_new(line, col),
-                "the source contains an embedded NUL byte", path);
+            return semantics::diagapi_sem_error(program::prog_pos(line, col), "the source contains an embedded NUL byte", path);
         if (block) {
             if (c == '*' && i + 1 < n && b[i + 1] == '/') {
                 i++;
@@ -792,11 +670,9 @@ static int src_validate(const char *b, int n, const char *path)
                 continue;
             }
             if (c == '\n')
-                return diag::ct_sem_error(source::pos_new(line, col),
-                    "a string or character literal contains a bare newline; use '\\n'", path);
+                return semantics::diagapi_sem_error(program::prog_pos(line, col), "a string or character literal contains a bare newline; use '\\n'", path);
             if (c == '?' && i + 1 < n && b[i + 1] == '?')
-                return diag::ct_sem_error(source::pos_new(line, col),
-                    "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+                return semantics::diagapi_sem_error(program::prog_pos(line, col), "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
             if (c == q) { str = 0; chr = 0; col++; continue; }
             col++;
             continue;
@@ -828,11 +704,9 @@ static int src_validate(const char *b, int n, const char *path)
         col++;
     }
     if (block)
-        return diag::ct_sem_error(source::pos_new(blk_line, blk_col),
-            "an unterminated block comment reaches the end of the file", path);
+        return semantics::diagapi_sem_error(program::prog_pos(blk_line, blk_col), "an unterminated block comment reaches the end of the file", path);
     if (str || chr)
-        return diag::ct_sem_error(source::pos_new(lit_line, lit_col),
-            "an unterminated string or character literal reaches the end of the file", path);
+        return semantics::diagapi_sem_error(program::prog_pos(lit_line, lit_col), "an unterminated string or character literal reaches the end of the file", path);
     return 0;
 }
 
@@ -872,7 +746,7 @@ impl ModuleOps for Module {
         (void)self;
         line = emit_boundary_error_line();
         col = emit_boundary_error_col();
-        if (line > 0) return parse_boundary_fail_at_col(source::pos_new(line, col), msg);
+        if (line > 0) return parse_boundary_fail_at_col(program::prog_pos(line, col), msg);
         return parse_boundary_fail_driver(msg);
     }
 
@@ -972,7 +846,7 @@ impl ModuleOps for Module {
             ok = stat(env_core, &st);
             if (ok == 0) ok = S_ISDIR(st.st_mode); else ok = 0;
             if (!ok) {
-                msg = source::ct_scratch_fmt(
+                msg = program::prog_fmt(
                     "CT_CORE_DIR points to a missing directory: %s", env_core);
                 self->fail(msg);
                 return -2;
@@ -982,7 +856,7 @@ impl ModuleOps for Module {
                 g_module_legacy_env_warned = 1;
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
-            cand = source::ct_scratch_fmt("%s/%s", env_core, base);
+            cand = program::prog_fmt("%s/%s", env_core, base);
             if (strcmp(cand, in) == 0) return -1;
             probe = fopen(cand, "r");
             if (!probe) return -1;
@@ -998,7 +872,7 @@ impl ModuleOps for Module {
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
             if (stat(env_std, &st) == 0 && S_ISDIR(st.st_mode)) {
-                cand = source::ct_scratch_fmt("%s/%s", env_std, base);
+                cand = program::prog_fmt("%s/%s", env_std, base);
                 if (strcmp(cand, in) != 0) {
                     probe = fopen(cand, "r");
                     if (probe) {
@@ -1013,7 +887,7 @@ impl ModuleOps for Module {
         /* 5: ./lib/core, the input's sibling ../lib/core, then the old
            ./lib/std / sibling spellings (the old hit never resolves silently; DOC-87 迁移回退). */
         if (stat("lib/core", &st) == 0 && S_ISDIR(st.st_mode)) {
-            cand = source::ct_scratch_fmt("lib/core/%s", base);
+            cand = program::prog_fmt("lib/core/%s", base);
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1026,8 +900,8 @@ impl ModuleOps for Module {
         }
         slash = strrchr(in, '/');
         if (slash) {
-            alt = source::ct_scratch_fmt("%.*s", (int)(slash - in), in);
-            cand = source::ct_scratch_fmt("%s/../lib/core/%s", alt, base);
+            alt = program::prog_fmt("%.*s", (int)(slash - in), in);
+            cand = program::prog_fmt("%s/../lib/core/%s", alt, base);
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1039,7 +913,7 @@ impl ModuleOps for Module {
             }
         }
         if (stat("lib/std", &st) == 0 && S_ISDIR(st.st_mode)) { /* DOC-87 迁移回退 */
-            cand = source::ct_scratch_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
+            cand = program::prog_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1055,7 +929,7 @@ impl ModuleOps for Module {
             }
         }
         if (slash) {
-            cand = source::ct_scratch_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
+            cand = program::prog_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
             if (strcmp(cand, in) != 0) {
                 probe = fopen(cand, "r");
                 if (probe) {
@@ -1105,16 +979,14 @@ impl ModuleOps for Module {
            the generated C would fail later, in cc, with no source position. */
         if (check_boundary_in_builtin_layer() && self->program.unit_table.units[u].is_hdr
             && !self->program.unit_table.units[u].has_shim) {
-            char *needle = source::ct_scratch_fmt(
+            char *needle = program::prog_fmt(
                 "#include \"%s.shim.h\"", self->program.unit_table.units[u].base);
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
                 if (module_path_dir(self, path, &dir) != 0) return -1;
-                return diag::ct_sem_error(source::pos_new(1, 1),
-                    source::ct_scratch_fmt(
+                return semantics::diagapi_sem_error(program::prog_pos(1, 1), program::prog_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
-                        path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base),
-                    path);
+                        path, self->program.unit_table.units[u].base, dir, self->program.unit_table.units[u].base), path);
             }
         }
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
@@ -1150,10 +1022,10 @@ impl ModuleOps for Module {
                instead of walking into the crash. */
             if (self->program.unit_table.units[d].prog < 0) {
                 char *cmsg;
-                cmsg = source::ct_scratch_fmt(
+                cmsg = program::prog_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return diag::ct_sem_error(source::pos_new(parse_boundary_import_line(rb, i), 1), cmsg, path);
+                return semantics::diagapi_sem_error(program::prog_pos(parse_boundary_import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -1549,12 +1421,12 @@ int module_path_dir(struct Module *self, const char *path, char **out)
     *out = (char *)0;
     slash = strrchr(path, '/');
     if (!slash) {
-        *out = source::ct_scratch_dup(".");
+        *out = program::prog_dup(".");
         return 0;
     }
     n = (size_t)(slash - path);
     if (n == 0) n = 1;   /* "/x" -> "/" */
-    *out = source::ct_scratch_fmt("%.*s", (int)n, path);
+    *out = program::prog_fmt("%.*s", (int)n, path);
     return 0;
 }
 
@@ -1585,15 +1457,15 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
         root = (r < 0) ? dir : self->program.imports.incdirs[r];
         st = ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
         if (st < 0) {
-            if (line > 0) return diag::ct_sem_error(source::pos_new(line, 1), msg, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), msg, from);
             return self->fail(msg);
         }
         if (st == 0) continue;
         if (!hit) {
             hit = 1;
             first_local = (r < 0);
-            first = source::ct_scratch_dup(cand);
-            firstroot = source::ct_scratch_dup(root);
+            first = program::prog_dup(cand);
+            firstroot = program::prog_dup(root);
             *is_hdr = cand_hdr;
             *is_map = cand_map;
             continue;
@@ -1611,10 +1483,10 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
         ct_norm_path(firstroot, &nfirstroot);
         if (strcmp(nroot, nfirstroot) == 0) continue;
         if (first_local) continue;
-        msg = source::ct_scratch_fmt(
+        msg = program::prog_fmt(
             "unit '%s' exists in two import roots: '%s' and '%s'",
             rel, first, cand);
-        if (line > 0) return diag::ct_sem_error(source::pos_new(line, 1), msg, from);
+        if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), msg, from);
         return self->fail(msg);
     }
     if (hit) {
@@ -1635,16 +1507,16 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
         char *bmsg = (char *)0;
         int bhdr = 0, bmap = 0, bst, bi;
         if (self->opts.freestanding) {
-            bmsg = source::ct_scratch_fmt(
+            bmsg = program::prog_fmt(
                 "import '%s' is not available in a freestanding build: the built-in layer is not loaded",
                 rel);
-            if (line > 0) return diag::ct_sem_error(source::pos_new(line, 1), bmsg, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), bmsg, from);
             return self->fail(bmsg);
         }
         broot = builtin_provenance_root();
         bst = ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
         if (bst < 0) {
-            if (line > 0) return diag::ct_sem_error(source::pos_new(line, 1), bmsg, from);
+            if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), bmsg, from);
             return self->fail(bmsg);
         }
         if (bst > 0 && (bhdr || bmap)) {
@@ -1661,10 +1533,10 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
                 }
             }
         }
-        bmsg = source::ct_scratch_fmt(
+        bmsg = program::prog_fmt(
             "cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)",
             rel, sub, broot);
-        if (line > 0) return diag::ct_sem_error(source::pos_new(line, 1), bmsg, from);
+        if (line > 0) return semantics::diagapi_sem_error(program::prog_pos(line, 1), bmsg, from);
         return self->fail(bmsg);
     }
     for (r = -1; r < self->program.imports.ninc; r++) {
@@ -1677,18 +1549,18 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
             const char *c;
             if (ci == 0) c = flat;
             else c = doubled;
-            cand = source::ct_scratch_fmt("%s/%s.ct", root, c);
+            cand = program::prog_fmt("%s/%s.ct", root, c);
             f = fopen(cand, "rb");
             if (f) {
                 fclose(f);
-                cand = source::ct_scratch_fmt(
+                cand = program::prog_fmt(
                     "only a .h.ct unit can be imported: rename '%s.ct' to '%s.h.ct'",
                     rel, rel);
                 return self->fail(cand);
             }
         }
     }
-    cand = source::ct_scratch_fmt("cannot resolve import '%s'", rel);
+    cand = program::prog_fmt("cannot resolve import '%s'", rel);
     return self->fail(cand);
 }
 
@@ -1698,225 +1570,52 @@ int module_scan_forward_type_aliases(struct Module *self, const char *path, int 
     return parse_boundary_forward_aliases(path, owner);
 }
 
-/* LANG-51: resolve the bare base of a forward-referenced type spelling. A
-   type written above its struct keeps the source text (`B`), while the row is
-   declared under the unit's namespace (`lib_B`). With every unit loaded, the
-   exact name wins; otherwise a unique namespace join is accepted, so the
-   spelling does not depend on which unit happened to create the instance. */
-static int ct_forward_struct_row(struct Module *self, const char *base)
-{
-    int si, u, hit = -1;
-    const char *qn;
-
-    if (!base || !base[0]) return -1;
-    si = symbols::sym_adt_find_struct(self->sym, base);
-    if (si >= 0) return si;
-    for (u = 0; u < self->program.unit_table.nunits; u++) {
-        const char *pfx = self->program.unit_table.units[u].nsprefix;
-        if (!pfx || !pfx[0]) continue;
-        qn = source::ct_intern_join(pfx, base);
-        if (!qn) continue;
-        si = symbols::sym_adt_find_struct(self->sym, qn);
-        if (si < 0) continue;
-        if (hit >= 0 && hit != si) return -1;   /* two namespaces match */
-        hit = si;
-    }
-    return hit;
-}
-
-/* LANG-51 / D-037: a pointer actual argument only needs the element's tag, so
-   a forward reference (`Vec<B *>` above `struct B`) is legal C once the tag is
-   in scope. The row kept the bare source spelling (`B *`), which cc rejects
-   (`unknown type name 'B'`); rewrite it to the resolved tag spelling
-   (`struct lib_B *`) now that every unit has been parsed. Only a bare
-   identifier followed by `*` is touched: a tagged, array, function-pointer or
-   by-value spelling stays exactly as it was. */
-static const char *ct_forward_ptr_tag(struct Module *self, const char *type)
-{
-    const char *p, *b, *rest, *name;
-    char *base;
-    int n, si, ti;
-
-    if (!type || !type[0]) return type;
-    p = type;
-    while (*p == ' ' || *p == '\t') p++;
-    if (strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
-        || strncmp(p, "enum ", 5) == 0)
-        return type;
-    if (!strchr(p, '*')) return type;
-    b = p;
-    while ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')
-           || (*b >= '0' && *b <= '9') || *b == '_') b++;
-    if (b == p) return type;
-    rest = b;
-    while (*rest == ' ' || *rest == '\t') rest++;
-    if (*rest != '*') return type;
-    n = (int)(b - p);
-    base = source::ct_scratch_alloc(n + 1);
-    if (!base) return type;
-    memcpy(base, p, (size_t)n);
-    base[n] = 0;
-    base = (char *)source::ct_intern(base);
-    if (!base) return type;
-    si = ct_forward_struct_row(self, base);
-    if (si < 0) return type;
-    name = symbols::sym_adt_struct_at(self->sym, si)->name;
-    ti = symbols::sym_type_find(self->sym, name);
-    if (ti < 0 || symbols::sym_types_of(self->sym)->types[ti].kind != 1)
-        return type;                    /* union / enum rows keep their keyword */
-    return source::ct_scratch_fmt("struct %s %s", name, rest);
-}
-
-/* LANG-51: apply the tag spelling to every C slot a forward pointer argument
-   reached: the instance's own argument rows (element helpers / method
-   signatures) and the concrete struct / ADT fields substituted from them
-   (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
-static int module_tag_forward_ptrs(struct Module *self)
-{
-    int n, i, k, nadt;
-    struct StructInst *ins = symbols::ct_insts(&n);
-    struct Adt *adts = symbols::ct_adts(&nadt);
-
-    for (i = 0; ins && i < n; i++) {
-        int si;
-        for (k = 0; k < ins[i].nargs; k++) {
-            const char *t = ins[i].ctype[k];
-            const char *r = ct_forward_ptr_tag(self, t);
-            if (r && r != t) ins[i].ctype[k] = (char *)r;
-        }
-        si = symbols::sym_adt_find_struct(self->sym, ins[i].name);
-        if (si >= 0 && symbols::sym_adt_struct_at(self->sym, si)->is_inst) {
-            int fi, nf = symbols::sym_adt_struct_at(self->sym, si)->nfields;
-            for (fi = 0; fi < nf; fi++) {
-                struct Field *f = symbols::sym_adt_struct_field_at(self->sym, si, fi);
-                const char *r;
-                if (!f || !f->type) continue;
-                r = ct_forward_ptr_tag(self, f->type);
-                if (r && r != f->type) f->type = r;
-            }
-        }
-    }
-    for (i = 0; adts && i < nadt; i++) {
-        int v, fi;
-        if (adts[i].tmpl < 0) continue;         /* not a concrete instance */
-        for (v = 0; v < adts[i].nvariants; v++)
-            for (fi = 0; fi < adts[i].variants[v].nfields; fi++) {
-                const char *r;
-                const char *ft = adts[i].variants[v].fields[fi].type;
-                if (!ft) continue;
-                r = ct_forward_ptr_tag(self, ft);
-                if (r && r != ft) adts[i].variants[v].fields[fi].type = r;
-            }
-    }
-    return 0;
-}
-
-static int module_assign_layout_owners(struct Module *self)
+/* R6-2c S5: the forward-type / layout / drop-visibility bodies read the
+   symbol table and the AST arena, so they live in `semantics.BuildChecks` now.
+   Module keeps the emit-boundary call for the layout owner and passes the
+   program model + rows. */
+static int module_assign_layout_owners(struct Module *self);
+int module_assign_layout_owners(struct Module *self)
 {
     int n, i;
-    struct StructInst *ins;
+
     mod_emit_bind(self);
-    if (module_tag_forward_ptrs(self) != 0) return 1;
-    ins = symbols::ct_insts(&n);
-    if (!ins) return 0;
+    if (semantics::build_checks_tag_forward_ptrs(&self->program, self->ctx.sym) != 0) return 1;
+    n = semantics::build_checks_inst_count(self->ctx.sym);
     for (i = 0; i < n; i++)
-        ins[i].layout_owner = emit_boundary_inst_layout_owner(i);
+        semantics::build_checks_layout_owner_set(self->ctx.sym, i,
+                                       emit_boundary_inst_layout_owner(i));
     return 0;
 }
 
-static
 int module_inst_layout_owner(struct Module *self, int ii)
 {
-    int n;
-    struct StructInst *ins = symbols::ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return -1;
-    if (ins[ii].layout_owner >= 0) return ins[ii].layout_owner;
+    int n, v;
+
+    n = semantics::build_checks_inst_count(self->ctx.sym);
+    if (ii < 0 || ii >= n) return -1;
+    v = semantics::build_checks_layout_owner(self->ctx.sym, ii);
+    if (v >= 0) return v;
     mod_emit_bind(self);
-    return emit_boundary_inst_layout_owner(ii);
+    v = emit_boundary_inst_layout_owner(ii);
+    semantics::build_checks_layout_owner_set(self->ctx.sym, ii, v);
+    return v;
 }
 
-static
-/* 1 = complete layout, 0 = opaque tag, 2 = not an exported type. */
 int module_struct_header_form(struct Module *self, int si)
 {
-    struct StructDef *sd;
-    int u;
-    if (si < 0 || si >= symbols::sym_adt_of(self->sym)->nstructs) return 2;
-    sd = symbols::sym_adt_struct_at(self->sym, si);
-    if (!sd || sd->is_template) return 2;
-    u = sd->owner;
-    if (!sd->is_pub || u < 0 || u >= self->program.unit_table.nunits || !self->program.unit_table.units[u].is_hdr)
-        return 2;
-    if (symbols::ct_struct_mixed_vis(self->sym, si)) return 0;
-    return 1;
+    return semantics::build_checks_struct_header_form(&self->program, self->ctx.sym, si);
 }
 
-static
 int module_inst_header_form(struct Module *self, int ii)
 {
-    int n, tn, tmpl, si;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
-    if (!ins || !tps || ii < 0 || ii >= n) return 2;
-    tmpl = ins[ii].tmpl_row;
-    if (tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 2;
-    if (tps[tmpl].owner < 0 || tps[tmpl].owner >= self->program.unit_table.nunits
-        || !self->program.unit_table.units[tps[tmpl].owner].is_hdr) return 2;
-    si = symbols::sym_adt_find_struct(self->sym, ins[ii].name);
-    if (si < 0) return 2;
-    if (symbols::ct_struct_mixed_vis(self->sym, si)) return 0;
-    return 1;
+    return semantics::build_checks_inst_header_form(&self->program, self->ctx.sym, ii);
 }
 
-static
 int module_check_drop_visibility(struct Module *self)
 {
-    int si, u, n, found, line;
-    const char *name;
-
-    for (si = 0; si < symbols::sym_adt_of(self->sym)->nstructs; si++) {
-        if (!symbols::sym_adt_struct_at(self->sym, si)->uses_drop) continue;
-        if (symbols::sym_adt_struct_at(self->sym, si)->is_template || symbols::sym_adt_struct_at(self->sym, si)->is_inst) continue;
-        if (!symbols::sym_adt_struct_at(self->sym, si)->is_pub) continue;
-        u = symbols::sym_adt_struct_at(self->sym, si)->owner;
-        if (u < 0 || u >= self->program.unit_table.nunits) continue;
-        if (!self->program.unit_table.units[u].is_hdr) continue;
-        if (!symbols::sym_adt_struct_at(self->sym, si)->has_drop_impl) continue;
-        found = 0;
-        for (n = (*ast::arena_node(self->arena, self->program.unit_table.units[u].prog)).a; n >= 0;
-             n = (*ast::arena_node(self->arena, n)).next)
-            if ((*ast::arena_node(self->arena, n)).kind == N_IMPL
-                && (*ast::arena_node(self->arena, n)).aux == si
-                && strcmp((*ast::arena_node(self->arena, n)).text2, "Drop") == 0) {
-                found = 1;
-                break;
-            }
-        if (found) continue;
-        name = symbols::sym_adt_struct_at(self->sym, si)->name;
-        line = 1;
-        for (n = (*ast::arena_node(self->arena, self->program.unit_table.units[u].prog)).a; n >= 0;
-             n = (*ast::arena_node(self->arena, n)).next)
-            if ((*ast::arena_node(self->arena, n)).kind == N_STRUCT
-                && strcmp((*ast::arena_node(self->arena, n)).text2, name) == 0) {
-                line = (*ast::arena_node(self->arena, n)).line;
-                break;
-            }
-        {
-            const char *shown = name;
-            size_t pl = strlen(self->program.unit_table.units[u].nsprefix);
-            if (pl > 0 && strncmp(name, self->program.unit_table.units[u].nsprefix, pl) == 0)
-                shown = name + pl;
-            return diag::ct_sem_error(source::pos_new(line, 1),
-                     source::ct_scratch_fmt(
-                         "Drop body for 'struct %s' is not visible through its header;"
-                         " move 'impl Drop for %s' into the unit that declares the struct",
-                         shown, shown),
-                     self->program.unit_table.units[u].path);
-        }
-    }
-    return 0;
+    return semantics::build_checks_check_drop_visibility(&self->program, self->ctx.sym,
+                                              self->ctx.arena);
 }
 
 static int module_check_ns_dir(struct Module *self, int u)
@@ -1941,7 +1640,7 @@ static int module_check_ns_dir(struct Module *self, int u)
     k = strlen(rest);
     while (k > 0 && rest[k - 1] != '/') k--;
     if (k > 0) k--;                    /* drop the slash before the basename */
-    dir = source::ct_scratch_fmt("%.*s", (int)k, rest);
+    dir = program::prog_fmt("%.*s", (int)k, rest);
 
     /* S1a-0 C2p-11: compare the namespace with the directory in place
        (`::` counts as `/`), so a long namespace needs no fixed row. */
@@ -1958,7 +1657,7 @@ static int module_check_ns_dir(struct Module *self, int u)
         wi++;
     }
     if (self->program.unit_table.units[u].ns[ni] || dir[wi] != 0) {
-        msg = source::ct_scratch_fmt(
+        msg = program::prog_fmt(
             "namespace '%s' does not match the directory '%s'",
             self->program.unit_table.units[u].ns, dir);
         return self->fail(msg);
@@ -2063,135 +1762,7 @@ static int module_cache_key_of(struct Module *self, int u, char **out)
     return 0;
 }
 
-static int module_lib_scan(struct Module *self, int root_u)
-{
-    int u, fi, gi, count, nonroot, bad;
-    const char *root_path;
-    const char *msg;
 
-    if (root_u < 0 || root_u >= self->program.unit_table.nunits) {
-        fprintf(stderr, "%s: no exported functions in '<input>'\n", self->opts.prog);
-        return 1;
-    }
-    root_path = self->program.unit_table.units[root_u].path;
-    self->opts.lib_root = root_u;
-    self->opts.abi_n = 0;
-    if (!self->program.unit_table.units[root_u].is_hdr) {
-        fprintf(stderr, "%s: no exported functions in '%s'\n", self->opts.prog, root_path);
-        return 1;
-    }
-    /* L39-3 / L39-5 / L39-4: things that make the archive uncontrollable. */
-    for (u = 0; u < self->program.unit_table.nunits; u++) {
-        if (self->program.unit_table.units[u].is_map && self->program.unit_table.units[u].has_shim) {
-            msg = source::ct_scratch_fmt(
-                "a --lib build cannot include the C shim of '%s'",
-                self->program.unit_table.units[u].path);
-            return diag::ct_sem_error(source::pos_new(1, 1), msg, root_path);
-        }
-        for (fi = self->program.unit_table.units[u].fn_start; fi < self->program.unit_table.units[u].fn_end; fi++) {
-            if (strcmp(symbols::sym_fn_at(self->sym, fi)->name, "main") == 0
-                && symbols::sym_fn_at(self->sym, fi)->body >= 0) {
-                return diag::ct_sem_error(source::pos_new(symbols::sym_fn_at(self->sym, fi)->line, 1),
-                    "a --lib build cannot contain 'main'", self->program.unit_table.units[u].path);
-            }
-        }
-        for (gi = (*ast::arena_node(self->arena, self->program.unit_table.units[u].prog)).a; gi >= 0;
-             gi = (*ast::arena_node(self->arena, gi)).next) {
-            if ((*ast::arena_node(self->arena, gi)).kind != N_GLOBAL
-                || (*ast::arena_node(self->arena, gi)).d != 1) continue;
-            msg = source::ct_scratch_fmt(
-                "'%s' cannot be exported: pub globals are not supported",
-                (*ast::arena_node(self->arena, gi)).text2);
-            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, gi)).line, 1),
-                                            msg, self->program.unit_table.units[u].path);
-        }
-    }
-    count = 0;
-    nonroot = 0;
-    for (u = 0; u < self->program.unit_table.nunits; u++) {
-        if (self->is_builtin_unit(u)) continue;
-        for (fi = self->program.unit_table.units[u].fn_start; fi < self->program.unit_table.units[u].fn_end; fi++) {
-            int k, is_root_candidate;
-            if (!symbols::sym_fn_at(self->sym, fi)->is_pub) continue;
-            is_root_candidate = (u == root_u && symbols::sym_fn_at(self->sym, fi)->body >= 0);
-            if (!is_root_candidate) {
-                nonroot++;
-                continue;
-            }
-            count++;
-            if (symbols::sym_fn_at(self->sym, fi)->ntparams > 0) {
-                msg = source::ct_scratch_fmt(
-                    "'%s' not exported: generic template has no external symbol",
-                    symbols::sym_fn_at(self->sym, fi)->name);
-                if (diag::ct_type_warn(source::pos_new(symbols::sym_fn_at(self->sym, fi)->line, 1), "", msg, root_path) != 0)
-                    return 1;
-                continue;
-            }
-            bad = 0;
-            msg = source::ct_scratch_fmt("'%s' cannot be exported: ",
-                                           symbols::sym_fn_at(self->sym, fi)->name);
-            {
-                /* S1a-0 C1: a function may carry more than 16 parameters,
-                   so walk the return type and every parameter directly
-                   instead of copying them into a 17-row stack buffer. */
-                for (k = -1; k < symbols::sym_fn_at(self->sym, fi)->nparams; k++) {
-                    const char *tp = k < 0 ? symbols::sym_fn_at(self->sym, fi)->ret
-                                           : symbols::sym_fn_ptype(self->sym, fi, k);
-                    const char *base = tp;
-                    if (strncmp(base, "struct ", 7) == 0) base += 7;
-                    else if (strncmp(base, "union ", 6) == 0) base += 6;
-                    if (strstr(tp, "own ")) {
-                        msg = source::ct_scratch_fmt("%sown", msg);
-                        bad = 1;
-                        break;
-                    }
-                    if (strstr(tp, "_iface") || symbols::sym_adt_find_trait(self->sym, base) >= 0) {
-                        msg = source::ct_scratch_fmt("%strait value", msg);
-                        bad = 1;
-                        break;
-                    }
-                    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
-                        || strncmp(base, "Option_", 7) == 0
-                        || strncmp(base, "Result_", 7) == 0
-                        || (strncmp(base, "Str", 3) == 0
-                            && (base[3] == 0 || base[3] == ' '
-                                || base[3] == '*' || base[3] == '['))) {
-                        msg = source::ct_scratch_fmt("%sstd type", msg);
-                        bad = 1;
-                        break;
-                    }
-                    if ((strncmp(tp, "struct ", 7) == 0
-                         || strncmp(tp, "union ", 6) == 0)
-                        && strchr(tp, '*') == 0) {
-                        msg = source::ct_scratch_fmt("%sby-value struct", msg);
-                        bad = 1;
-                        break;
-                    }
-                }
-            }
-            if (bad)
-                return diag::ct_sem_error(source::pos_new(symbols::sym_fn_at(self->sym, fi)->line, 1), msg, root_path);
-            if (self->opts.abi_n < 256) self->opts.abi_exports[self->opts.abi_n++] = fi;
-        }
-    }
-    if (count == 0) {
-        msg = source::ct_scratch_fmt("no exported functions in '%s'", root_path);
-        return diag::ct_sem_error(source::pos_new(1, 1), msg, root_path);
-    }
-    if (nonroot > 0) {
-        msg = source::ct_scratch_fmt(
-            "%d pub function(s) are not part of the ABI surface (imported or extern)",
-            nonroot);
-        if (diag::ct_type_warn(source::pos_new(1, 1), "", msg, root_path) != 0) return 1;
-    }
-    /* S8 emitter contract: the export set is plan data; the ABI writer
-       renders it instead of re-deriving it from the symbol table. */
-    lower_boundary_plan_set_abi(self->opts.lib_root, self->opts.abi_exports,
-                                self->opts.abi_n);
-    if (diag::ct_diag_nwarn() > 0
-        && diag::ct_diag_emit(self->opts.diag_json, 1) != 0) return 1;
-    return 0;
-}
 
 static int module_src_wants_Box(struct Module *self, const char *path)
 {
@@ -2327,7 +1898,7 @@ static int module_cc_options(struct Module *self, struct CcOptions *o, int emit_
     if (self->opts.emit_c && self->opts.emit_layout == 2) {
         char *one;
         if (self->opts.model_unit < 0 || self->opts.model_unit >= self->program.unit_table.nunits) return 1;
-        one = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
+        one = program::prog_fmt("%s/%s.c", self->program.outdir,
                                        self->program.unit_table.units[self->opts.model_unit].base);
         if (!one) return 1;
         o->srcs[o->nsrcs++] = one;
@@ -2339,14 +1910,14 @@ static int module_cc_options(struct Module *self, struct CcOptions *o, int emit_
             bs = mod_builtin_slot(self, u);
             if (self->opts.emit_c && bs >= 0) continue;
             if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
-            src = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
+            src = program::prog_fmt("%s/%s.c", self->program.outdir,
                                            self->program.unit_table.units[u].base);
             if (!src) return 1;
             o->srcs[o->nsrcs++] = src;
         }
         if (self->opts.emit_c) {
             char *rt;
-            rt = source::ct_scratch_fmt("%s/ct_runtime.c", self->program.outdir);
+            rt = program::prog_fmt("%s/ct_runtime.c", self->program.outdir);
             if (!rt) return 1;
             o->srcs[o->nsrcs++] = rt;
         }
@@ -2474,7 +2045,7 @@ int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **
         self->opts.exe = r->oarg ? r->oarg : "a.out";
         r->outdir = self->opts.outdir_opt ? self->opts.outdir_opt : ".ctbuild";
     }
-    self->program.outdir = source::ct_scratch_dup(r->outdir);
+    self->program.outdir = program::prog_dup(r->outdir);
     if (!self->opts.emit_c && ct_ensure_dir(self->program.outdir) != 0) {
         fprintf(stderr, "ctc: cannot create '%s'%s\n", self->program.outdir,
                 self->opts.diag_codes ? " [E-DRIVER-004]" : "");
@@ -2493,8 +2064,8 @@ int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **
         char *nmsg;
         char *nfile;
         if (ct_pkg_ns_clash(self, &nmsg, &nfile)) {
-            diag::ct_sem_error(source::pos_new(1, 1), nmsg, nfile);
-            fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_diag_nsem());
+            semantics::diagapi_sem_error(program::prog_pos(1, 1), nmsg, nfile);
+            fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
             { r->rc = 1; return 1; }
         }
     }
@@ -2505,7 +2076,7 @@ static
 int module_br_prepare(struct Module *self, struct BuildRun *r)
 {
     self->program.unit_table.nunits = 0;
-    ast::arena_reset(self->arena);
+    semantics::build_checks_arena_reset(self->ctx.arena);
     /* SEC-22: the C-name registry spans the whole run (every unit is
        parsed even on a cache hit; the cache only skips emission). The parse
        entry owns the symbol/parser/lexer reset; the memory ledger reset stays
@@ -2521,24 +2092,24 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
     }
     /* PH-69-R1: `ct check` routed through the build graph keeps check
        severity (all findings are errors), not build's signature-only 2. */
-    diag::ct_diag_set_strict(self->opts.check_mode ? 1 : 2);
+    semantics::diagapi_set_strict(self->opts.check_mode ? 1 : 2);
     /* PH-85 S85d: the B checker on the build path. SH-115 made `warn` and
        v1-PH-1 S3 makes `error` the CLI default, so `types_mode` is 1 for
        an ordinary build; an explicit `--check-level=off` leaves it 0 and
        the build is byte-for-byte what it was before PH-85. `warn` /
        `error` pick how a finding is treated. */
-    diag::ct_diag_set_types_level(self->opts.types_level);
+    semantics::diagapi_set_types_level(self->opts.types_level);
     if (self->opts.types_level > 0) parse_boundary_set_types_mode(1);
     /* PH-82: one package per run, so the build's first input decides the
        leak policy for every unit in it (D-012's "本包"). */
-    diag::ct_diag_set_leaks_error(module_leaks_for(self, r->ninput > 0 ? r->inputs[0] : ""));
+    semantics::diagapi_set_leaks_error(module_leaks_for(self, r->ninput > 0 ? r->inputs[0] : ""));
     self->opts.diag_emitted = 0;
     parse_boundary_clear_error();
     /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
        the document on stderr (stdout carries the cc line), check on stdout. */
     parse_boundary_set_json(self->opts.diag_json, self->opts.check_mode ? 0 : 1,
                                        self->opts.diag_codes);
-    diag::ct_diag_set_codes(self->opts.diag_codes);
+    semantics::diagapi_set_codes(self->opts.diag_codes);
     self->program.build_mode = 1;
     /* v1-PH-2 S8: the self-hosting build (this path) prints function
        bodies from LIR by default. `--ir=off` and `CT_LIR=0` keep the AST
@@ -2619,8 +2190,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                 FILE *vs = fopen("vendor/std", "r");
                 if (vs) {
                     fclose(vs);
-                    if (diag::ct_std_shadow_warn(source::pos_new(1, 1),
-                            "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
+                    if (semantics::diagapi_std_shadow_warn(program::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                             "vendor/std") != 0) {
                         self->fail("too many warnings");
                         { r->rc = parse_boundary_report(); return 1; }
@@ -2631,8 +2201,8 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
         /* PH-85 S85d: `--check-level=error` counts its findings in
            `nsem` without aborting the parse (a warning-shaped kernel stays
            on its path), so stop here -- before any product is written. */
-        if (diag::ct_diag_nsem()) {
-            fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_diag_nsem());
+        if (semantics::diagapi_nsem()) {
+            fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
             { r->rc = 1; return 1; }
         }
     }
@@ -2660,7 +2230,7 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
             int lu = self->load_unit(r->inputs[r->i]);
             if (r->i == 0) r->root_u = lu;
             if (lu < 0) {
-                if (diag::ct_diag_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_diag_nsem());
+                if (semantics::diagapi_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
                 else parse_boundary_report();
                 { r->rc = 1; return 1; }
             }
@@ -2682,8 +2252,8 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
         /* `leaks = error` fails the run here, before any `.c`/`.h`/archive
            is written, and covers `--lib` too (that branch returns before
            the later diagnostics flush). */
-        if (diag::ct_diag_leaks_failed()) {
-            diag::ct_diag_emit(self->opts.diag_json, 1);
+        if (semantics::diagapi_leaks_failed()) {
+            semantics::diagapi_emit(self->opts.diag_json, 1);
             { r->rc = 1; return 1; }
         }
         /* REQ-MEM-2 S7-c: the intra-unit write summary. The per-definition
@@ -2702,9 +2272,9 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
                 if (is_builtin) continue;
                 if (parse_boundary_mem2_finish(&self->program, r->u,
                         self->opts.check_mode, self->opts.types_level) != 0) {
-                    if (diag::ct_diag_nsem())
+                    if (semantics::diagapi_nsem())
                         fprintf(stderr, "ctc: %d error(s) generated\n",
-                                diag::ct_diag_nsem());
+                                semantics::diagapi_nsem());
                     else parse_boundary_report();
                     { r->rc = 1; return 1; }
                 }
@@ -2713,7 +2283,7 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
         /* S1b-S1: the TIR shadow (CT_TIR=1). Every unit is built and
            V1-V4 verified before the first product is opened, so a failure
            writes no `.c`/`.h`. The default path is untouched. */
-        if (tir::ct_tir_shadow_on()) {
+        if (lower_boundary_tir_shadow_on()) {
             for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
                 /* S8: with LIR on (the build default), the LIR entry
                    builds and verifies the unit's TIR slice before its
@@ -2722,7 +2292,7 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
                    the shadow. */
                 if (lower_boundary_on() && !self->program.unit_table.units[r->u].is_map)
                     continue;
-                if (tir::ct_tir_shadow_unit((void *)&self->program.unit_table.units[r->u], r->u) != 0)
+                if (lower_boundary_tir_shadow_unit((void *)&self->program.unit_table.units[r->u], r->u) != 0)
                     { r->rc = 1; return 1; }
             }
         }
@@ -2758,13 +2328,13 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
             /* the export set is filled by the scan: refresh the bound ABI */
             mod_emit_bind(self);
             if (emit_boundary_plan_abi() != 0) { r->rc = 1; return 1; }
-            self->program.outdir = source::ct_scratch_dup(od);
+            self->program.outdir = program::prog_dup(od);
             if (ct_ensure_dir(self->program.outdir) != 0) {
                 fprintf(stderr, "ctc: cannot create '%s'%s\n", self->program.outdir,
                 self->opts.diag_codes ? " [E-DRIVER-004]" : "");
                 { r->rc = 1; return 1; }
             }
-            hp = source::ct_scratch_fmt("%s/%s.abi.h", self->program.outdir,
+            hp = program::prog_fmt("%s/%s.abi.h", self->program.outdir,
                                           self->program.unit_table.units[r->root_u].base);
             self->opts.abi_mode = 1;
             if (emit_boundary_header(hp) != 0) { r->rc = 1; return 1; }
@@ -2810,10 +2380,10 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                 cstd = self->opts.std_flag ? self->opts.std_flag : "-std=c99";
                 if (parse_boundary_atomic_used() && strcmp(cstd, "-std=c99") == 0)
                     cstd = "-std=c11";
-                src = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, self->program.unit_table.units[r->u].base);
-                obj = source::ct_scratch_fmt("%s/%s.o", self->program.outdir, self->program.unit_table.units[r->u].base);
+                src = program::prog_fmt("%s/%s.c", self->program.outdir, self->program.unit_table.units[r->u].base);
+                obj = program::prog_fmt("%s/%s.o", self->program.outdir, self->program.unit_table.units[r->u].base);
                 if (!ccp || !ccp[0]) ccp = "cc";
-                if (source::ct_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                if (program::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                 if (ct_cmd_token(&cmd, &cmdcap, ccp) != 0
                     || ct_cmd_token(&cmd, &cmdcap,
                                     cstd) != 0
@@ -2821,7 +2391,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                     || ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                     || ct_cmd_token(&cmd, &cmdcap, self->program.outdir) != 0) {
                     fprintf(stderr, "ctc: the cc command line is too long\n");
-                    source::ct_text_free(&cmd, &cmdcap);
+                    program::prog_text_free(&cmd, &cmdcap);
                     { r->rc = 1; return 1; }
                 }
                 {
@@ -2835,7 +2405,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                             || ct_cmd_token(&cmd, &cmdcap,
                                             self->program.unit_table.units[kk].shim_dir) != 0) {
                             fprintf(stderr, "ctc: the cc command line is too long\n");
-                            source::ct_text_free(&cmd, &cmdcap);
+                            program::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                     }
@@ -2845,13 +2415,13 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                     || ct_cmd_token(&cmd, &cmdcap, "-o") != 0
                     || ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
                     fprintf(stderr, "ctc: the cc command line is too long\n");
-                    source::ct_text_free(&cmd, &cmdcap);
+                    program::prog_text_free(&cmd, &cmdcap);
                     { r->rc = 1; return 1; }
                 }
                 printf("%s\n", cmd);
                 fflush(stdout);
                 st2 = system(cmd);
-                source::ct_text_free(&cmd, &cmdcap);
+                program::prog_text_free(&cmd, &cmdcap);
                 if (st2 < 0) {
                     fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                     { r->rc = 1; return 1; }
@@ -2870,21 +2440,21 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                 cmd = 0;
                 cmdcap = 0;
                 if (!arp || !arp[0]) arp = "ar";
-                if (r->oarg) archive = source::ct_scratch_dup(r->oarg);
-                else archive = source::ct_scratch_fmt("%s/lib%s.a",
+                if (r->oarg) archive = program::prog_dup(r->oarg);
+                else archive = program::prog_fmt("%s/lib%s.a",
                                                         self->program.outdir,
                                                         self->program.unit_table.units[r->root_u].base);
                 remove(archive);
-                if (source::ct_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
+                if (program::prog_text_init(&cmd, &cmdcap, MAX_CMD) != 0) { r->rc = 1; return 1; }
                 if (ct_cmd_token(&cmd, &cmdcap, arp) != 0
                     || ct_cmd_token(&cmd, &cmdcap, "rcsD") != 0
                     || ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                     fprintf(stderr, "ctc: the ar command line is too long\n");
-                    source::ct_text_free(&cmd, &cmdcap);
+                    program::prog_text_free(&cmd, &cmdcap);
                     { r->rc = 1; return 1; }
                 }
                 if (module_br_ar_objects(self, &cmd, &cmdcap) != 0) {
-                    source::ct_text_free(&cmd, &cmdcap);
+                    program::prog_text_free(&cmd, &cmdcap);
                     { r->rc = 1; return 1; }
                 }
                 {
@@ -2892,27 +2462,27 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                     int qcap;
                     qcmd = 0;
                     qcap = 0;
-                    if (source::ct_text_printf(&qcmd, &qcap, "%s 2>/dev/null", cmd) != 0) {
-                        source::ct_text_free(&qcmd, &qcap);
-                        source::ct_text_free(&cmd, &cmdcap);
+                    if (program::prog_text_printf(&qcmd, &qcap, "%s 2>/dev/null", cmd) != 0) {
+                        program::prog_text_free(&qcmd, &qcap);
+                        program::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     st2 = system(qcmd);
-                    source::ct_text_free(&qcmd, &qcap);
+                    program::prog_text_free(&qcmd, &qcap);
                 }
                 if (st2 < 0 || br_status_code(st2) != 0) {
                     /* fallback: non-deterministic ar, fixed timestamp via
                        the shell's environment assignment (C99 has no setenv) */
-                    source::ct_text_reset(&cmd, &cmdcap, MAX_CMD);
+                    program::prog_text_reset(&cmd, &cmdcap, MAX_CMD);
                     if (ct_cmd_token(&cmd, &cmdcap, arp) != 0
                         || ct_cmd_token(&cmd, &cmdcap, "rcs") != 0
                         || ct_cmd_token(&cmd, &cmdcap, archive) != 0) {
                         fprintf(stderr, "ctc: the ar command line is too long\n");
-                        source::ct_text_free(&cmd, &cmdcap);
+                        program::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     if (module_br_ar_objects(self, &cmd, &cmdcap) != 0) {
-                        source::ct_text_free(&cmd, &cmdcap);
+                        program::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     {
@@ -2920,29 +2490,29 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                         int envcap;
                         envcmd = 0;
                         envcap = 0;
-                        if (source::ct_text_printf(&envcmd, &envcap,
+                        if (program::prog_text_printf(&envcmd, &envcap,
                                                      "ZERO_AR_DATE=1 %s", cmd) != 0) {
-                            source::ct_text_free(&envcmd, &envcap);
-                            source::ct_text_free(&cmd, &cmdcap);
+                            program::prog_text_free(&envcmd, &envcap);
+                            program::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
                         st2 = system(envcmd);
-                        source::ct_text_free(&envcmd, &envcap);
+                        program::prog_text_free(&envcmd, &envcap);
                     }
                     if (st2 < 0) {
-                        source::ct_text_free(&cmd, &cmdcap);
+                        program::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     code2 = br_status_code(st2);
                     if (code2 != 0) {
                         fprintf(stderr, "ctc: ar failed\n");
-                        source::ct_text_free(&cmd, &cmdcap);
+                        program::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
                     printf("%s\n", cmd);
                     fflush(stdout);
                 }
-                source::ct_text_free(&cmd, &cmdcap);
+                program::prog_text_free(&cmd, &cmdcap);
             }
             { r->rc = 0; return 1; }
         }
@@ -2959,8 +2529,8 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
     }
     /* Phase 37 O1: a signature mismatch is a hard error in build; fail
        before the cache/emit walk so no `.c` or `.h` is left behind. */
-    if (diag::ct_diag_nwarn() > 0) {
-        if (diag::ct_diag_emit(self->opts.diag_json, 1) != 0) { r->rc = 1; return 1; }
+    if (semantics::diagapi_nwarn() > 0) {
+        if (semantics::diagapi_emit(self->opts.diag_json, 1) != 0) { r->rc = 1; return 1; }
         self->opts.diag_emitted = 1;
     }
     /* A shim header is found by base name, so two mapping units with the
@@ -3018,7 +2588,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
             free(key);
             continue;
         }
-        outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
+        outc = program::prog_fmt("%s/%s.c", self->program.outdir,
                                         self->program.unit_table.units[r->u].base);
         key = (char *)0;
         if (!self->program.have_map && module_cache_key_of(self, r->u, &key) == 0
@@ -3103,7 +2673,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
            opened, then let the body seam print what the lowerer covered.
            A verifier failure removes the (still absent) product. */
         if (lower_boundary_on() && lower_boundary_emit_on()) {
-            int verr = tir::ct_verifier_errors();
+            int verr = lower_boundary_verifier_errors();
             if (lower_boundary_build_unit((void *)&self->program.unit_table.units[r->u], r->u,
                     emit_boundary_ntmp()) != 0) {
                 /* S8: the TIR/LIR verifier and the emitter still own
@@ -3114,11 +2684,11 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
                    the AST oracle for the rest of the run instead of
                    replacing the diagnostic. `CT_LIR_STRICT=1` keeps the
                    verifier fatal (test/ir's negatives). */
-                if (tir::ct_verifier_errors() > verr
+                if (lower_boundary_verifier_errors() > verr
                     && !getenv("CT_LIR_STRICT")) {
                     lower_boundary_set_switch(0);
                 } else {
-                    outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
+                    outc = program::prog_fmt("%s/%s.c", self->program.outdir,
                                                     self->program.unit_table.units[r->u].base);
                     remove(outc);
                     { r->rc = parse_boundary_report(); return 1; }
@@ -3130,7 +2700,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         if (mod_emit_unit(self, r->u) != 0) {
             /* the `.c` was already opened, so a failure leaves half a file;
                a failed unit must not leave an artefact behind */
-            outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
+            outc = program::prog_fmt("%s/%s.c", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
             remove(outc);
             { r->rc = parse_boundary_report(); return 1; }
@@ -3139,7 +2709,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) {
             /* symmetric with the `.c` above: a half-written `.h` looks like
                a real artefact, so drop it too */
-            outc = source::ct_scratch_fmt("%s/%s.h", self->program.outdir,
+            outc = program::prog_fmt("%s/%s.h", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
             remove(outc);
             { r->rc = parse_boundary_report(); return 1; }
@@ -3149,7 +2719,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
            run the moment the product exists; a cache hit skips this block
            with the rest of the emission, so the cached `.c` is already the
            final, trimmed bytes and its digest matches the key file. */
-        outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
+        outc = program::prog_fmt("%s/%s.c", self->program.outdir,
                                         self->program.unit_table.units[r->u].base);
         if (!self->opts.emit_c && mod_builtin_slot(self, r->u) < 0
             && module_br_file_ok(self, outc)
@@ -3278,9 +2848,9 @@ static int module_br_amalgam(struct Module *self, struct BuildRun *r)
         bs = mod_builtin_slot(self, u);
         base = self->program.unit_table.units[u].base;
         hb = strcmp(base, "String") == 0 ? "String_" : base;
-        cpath = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
-        hpath = source::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
-        drop[ndrop++] = source::ct_scratch_fmt("%s.h", hb);
+        cpath = program::prog_fmt("%s/%s.c", self->program.outdir, base);
+        hpath = program::prog_fmt("%s/%s.h", self->program.outdir, hb);
+        drop[ndrop++] = program::prog_fmt("%s.h", hb);
         if (bs >= 0) {
             live = builtin_layer_live(&self->builtins, bs);
             if (!live) continue;
@@ -3296,11 +2866,11 @@ static int module_br_amalgam(struct Module *self, struct BuildRun *r)
         }
     }
     entry = self->program.unit_table.units[self->opts.model_unit].base;
-    entrypath = source::ct_stable_path(self->program.unit_table.units[self->opts.model_unit].path);
+    entrypath = program::prog_stable_path(self->program.unit_table.units[self->opts.model_unit].path);
     rc = 0;
     if (single) {
-        outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, entry);
-        banner = source::ct_scratch_fmt(
+        outc = program::prog_fmt("%s/%s.c", self->program.outdir, entry);
+        banner = program::prog_fmt(
             "/* Generated by ct v%s from %s -- single-file --emit-c product; the user code\n"
             "   comes first and the lib/core runtime follows at the end. */",
             self->opts.version, entrypath);
@@ -3315,22 +2885,22 @@ static int module_br_amalgam(struct Module *self, struct BuildRun *r)
                 if (self->program.unit_table.units[u].is_map) continue;
                 base = self->program.unit_table.units[u].base;
                 hb = strcmp(base, "String") == 0 ? "String_" : base;
-                cpath = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
-                hpath = source::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
+                cpath = program::prog_fmt("%s/%s.c", self->program.outdir, base);
+                hpath = program::prog_fmt("%s/%s.h", self->program.outdir, hb);
                 if (strcmp(cpath, outc) != 0) remove(cpath);
                 if (strcmp(hpath, outc) != 0) remove(hpath);
             }
         }
     } else {
-        outc = source::ct_scratch_fmt("%s/ct_runtime.c", self->program.outdir);
-        outh = source::ct_scratch_fmt("%s/ct_runtime.h", self->program.outdir);
-        banner = source::ct_scratch_fmt(
+        outc = program::prog_fmt("%s/ct_runtime.c", self->program.outdir);
+        outh = program::prog_fmt("%s/ct_runtime.h", self->program.outdir);
+        banner = program::prog_fmt(
             "/* Generated by ct v%s -- ct_runtime.c: the lib/core units this product\n"
             "   reaches, merged into one translation unit. Do not edit. */\n"
             "#include \"ct_runtime.h\"", self->opts.version);
         rc = ct_amalgam_source(outc, banner, rtc, nrtc, drop, ndrop);
         if (rc == 0) {
-            hbanner = source::ct_scratch_fmt(
+            hbanner = program::prog_fmt(
                 "/* Generated by ct v%s -- ct_runtime.h: the lib/core surface this\n"
                 "   product reaches. Do not edit. */", self->opts.version);
             rc = ct_amalgam_header(outh, hbanner, rth, nrth, drop, ndrop);
@@ -3343,8 +2913,8 @@ static int module_br_amalgam(struct Module *self, struct BuildRun *r)
                 if (mod_builtin_slot(self, u) < 0) continue;
                 base = self->program.unit_table.units[u].base;
                 hb = strcmp(base, "String") == 0 ? "String_" : base;
-                cpath = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
-                hpath = source::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
+                cpath = program::prog_fmt("%s/%s.c", self->program.outdir, base);
+                hpath = program::prog_fmt("%s/%s.h", self->program.outdir, hb);
                 remove(cpath);
                 remove(hpath);
             }
@@ -3401,7 +2971,7 @@ static int module_br_amalgam(struct Module *self, struct BuildRun *r)
             if (mod_builtin_slot(self, u) >= 0) continue;
             if (!r->dirty[u]) continue;
             base = self->program.unit_table.units[u].base;
-            cpath = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
+            cpath = program::prog_fmt("%s/%s.c", self->program.outdir, base);
             if (!module_br_file_ok(self, cpath)) continue;
             key = (char *)0;
             if (module_cache_key_of(self, u, &key) == 0)
@@ -3448,8 +3018,8 @@ static int module_br_trim_builtin(struct Module *self)
         if (self->program.unit_table.units[u].is_map) continue;
         base = self->program.unit_table.units[u].base;
         hb = strcmp(base, "String") == 0 ? "String_" : base;
-        cpath = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, base);
-        hpath = source::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
+        cpath = program::prog_fmt("%s/%s.c", self->program.outdir, base);
+        hpath = program::prog_fmt("%s/%s.h", self->program.outdir, hb);
         bs = mod_builtin_slot(self, u);
         if (bs >= 0) {
             /* a dead layer unit has no product to trim */
@@ -3529,7 +3099,7 @@ int module_br_cstd(struct Module *self, struct CcOptions *o)
         if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
         hb = strcmp(self->program.unit_table.units[u].base, "String") == 0
              ? "String_" : self->program.unit_table.units[u].base;
-        hp = source::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
+        hp = program::prog_fmt("%s/%s.h", self->program.outdir, hb);
         ct_cstd_scan_file(hp, &m);
         if (m) { mask = m; where = hp; any = 1; }
     }
@@ -3537,7 +3107,7 @@ int module_br_cstd(struct Module *self, struct CcOptions *o)
        header; the single-file shape folds them into the one `.c` above. */
     if (!any && self->opts.emit_c && self->opts.emit_layout != 2) {
         int m = 0;
-        char *hp = source::ct_scratch_fmt("%s/ct_runtime.h", self->program.outdir);
+        char *hp = program::prog_fmt("%s/ct_runtime.h", self->program.outdir);
         ct_cstd_scan_file(hp, &m);
         if (m) { mask = m; where = hp; any = 1; }
     }
@@ -3561,7 +3131,7 @@ int module_br_cstd(struct Module *self, struct CcOptions *o)
 static
 int module_br_finish(struct Module *self, struct BuildRun *r)
 {
-    if (!self->opts.diag_emitted && diag::ct_diag_emit(self->opts.diag_json, 1) != 0) return 1;
+    if (!self->opts.diag_emitted && semantics::diagapi_emit(self->opts.diag_json, 1) != 0) return 1;
     if (self->opts.emit_c) {
         /* PH-69-R1: `ct check` reuses this path only for the unit graph;
            the suggested cc line is not part of check output. */
@@ -3584,13 +3154,13 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
             rc = cc_compose(&o, &r->cmd, &r->cmdcap);
             module_cc_options_free(self, &o);
             if (rc == 2) {
-                source::ct_text_free(&r->cmd, &r->cmdcap);
+                program::prog_text_free(&r->cmd, &r->cmdcap);
                 return 2;
             }
             if (rc != 0) goto cmd_too_long;
         }
         printf("%s\n", r->cmd);
-        source::ct_text_free(&r->cmd, &r->cmdcap);
+        program::prog_text_free(&r->cmd, &r->cmdcap);
         return 0;
     }
     /* The default form (D17-9): compose the line from the same value
@@ -3610,7 +3180,7 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
         rc = cc_compose(&o, &r->cmd, &r->cmdcap);
         module_cc_options_free(self, &o);
         if (rc == 2) {
-            source::ct_text_free(&r->cmd, &r->cmdcap);
+            program::prog_text_free(&r->cmd, &r->cmdcap);
             return 2;
         }
         if (rc != 0) goto cmd_too_long;
@@ -3618,7 +3188,7 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
     printf("%s\n", r->cmd);
     fflush(stdout);
     r->st = system(r->cmd);
-    source::ct_text_free(&r->cmd, &r->cmdcap);
+    program::prog_text_free(&r->cmd, &r->cmdcap);
     if (r->st < 0) {
         fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return 1;
@@ -3627,7 +3197,7 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
     if (r->code == 127) fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
     return r->code;
 cmd_too_long:
-    source::ct_text_free(&r->cmd, &r->cmdcap);
+    program::prog_text_free(&r->cmd, &r->cmdcap);
     fprintf(stderr, "ctc: the cc command line is too long\n");
     return 1;
 }
@@ -3655,7 +3225,7 @@ static int module_br_copy_shim(struct Module *self, int u, int keep_dead_builtin
     }
     sf = fopen(self->program.unit_table.units[u].shim_h, "rb");
     if (!sf) return 0;              /* discovery already stat()ed it */
-    dst = source::ct_scratch_fmt("%s/%s.shim.h", self->program.outdir,
+    dst = program::prog_fmt("%s/%s.shim.h", self->program.outdir,
                                    self->program.unit_table.units[u].base);
     df = fopen(dst, "wb");
     if (!df) {
@@ -3683,7 +3253,7 @@ static int module_br_ar_objects(struct Module *self, char **cmd, int *cap)
         char *obj;
         if (self->program.unit_table.units[u].is_map) continue;
         if (emit_boundary_unit_dead_builtin(u)) continue;
-        obj = source::ct_scratch_fmt("%s/%s.o", self->program.outdir,
+        obj = program::prog_fmt("%s/%s.o", self->program.outdir,
                                        self->program.unit_table.units[u].base);
         if (ct_cmd_token(cmd, cap, obj) != 0) {
             fprintf(stderr, "ctc: the ar command line is too long\n");
@@ -3730,107 +3300,8 @@ int module_leaks_for(struct Module *self, const char *path)
 
 int module_cycle_check(struct Module *self)
 {
-    int nrows, i, fi, a, b, c, j, k, n, dropped;
-    int *adj = 0;
-    int *start = 0;
-    int *len = 0;
-    int adj_cap = 0, adj_n = 0, next = 0, rc = 0;
-    int *grown;
-
-    nrows = symbols::sym_adt_of(self->sym)->nstructs;
-    /* SH-128 FR-13: the row table follows the program. `nstructs` already
-       counts every declared struct row, so the two row tables are exact;
-       they are the only allocation for a program with no `Box<X>` edge. */
-    if (nrows > 0) {
-        start = (int *)calloc((size_t)nrows, sizeof(int));
-        len = (int *)calloc((size_t)nrows, sizeof(int));
-        if (!start || !len) {
-            free(start);
-            free(len);
-            diag::ct_cycle_limit_warn(source::pos_new(1, 1),
-                "out of memory while allocating the direct-cycle graph; the analysis is incomplete",
-                self->path);
-            return 1;
-        }
-    }
-    for (i = 0; i < nrows && rc == 0; i++) {
-        start[i] = adj_n;
-        len[i] = 0;
-        if (!symbols::sym_adt_struct_at(self->sym, i)->defined) continue;
-        if (symbols::sym_adt_struct_at(self->sym, i)->is_template) continue;
-        if (symbols::sym_adt_struct_at(self->sym, i)->is_inst) continue;
-        dropped = 0;
-        for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, i)->nfields; fi++) {
-            k = cycle_Box_target(self, i, fi);
-            if (k < 0) continue;
-            for (j = 0; j < len[i]; j++)
-                if (adj[start[i] + j] == k) break;
-            if (j < len[i]) continue;
-            if (len[i] >= CYCLE_DEGREE) {
-                /* SH-128 FR-13: the excess edge is dropped, so say so;
-                   once per row, not once per dropped edge. */
-                if (!dropped) {
-                    const char *dmsg = source::ct_scratch_fmt(
-                        "the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported",
-                        CYCLE_DEGREE, symbols::sym_adt_struct_at(self->sym, i)->name);
-                    int dline = symbols::sym_adt_struct_at(self->sym, i)->line;
-                    int dcol = symbols::sym_adt_struct_at(self->sym, i)->col;
-                    if (dline < 1) dline = 1;
-                    if (dcol < 1) dcol = 1;
-                    if (diag::ct_cycle_limit_warn(source::pos_new(dline, dcol), dmsg,
-                                                        cycle_file(self, i)) != 0)
-                        rc = 1;
-                    dropped = 1;
-                }
-                if (rc != 0) break;
-                continue;
-            }
-            if (adj_n == adj_cap) {
-                next = adj_cap > 0 ? adj_cap * 2 : 256;
-                grown = (int *)realloc(adj, (size_t)next * sizeof(int));
-                if (!grown) {
-                    diag::ct_cycle_limit_warn(source::pos_new(1, 1),
-                        "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported",
-                        self->path);
-                    rc = 1;
-                    break;
-                }
-                adj = grown;
-                adj_cap = next;
-            }
-            adj[adj_n++] = k;
-            len[i]++;
-        }
-    }
-    for (a = 0; a < nrows && rc == 0; a++) {
-        if (!symbols::sym_adt_struct_at(self->sym, a)->defined) continue;
-        if (symbols::sym_adt_struct_at(self->sym, a)->is_template) continue;
-        if (symbols::sym_adt_struct_at(self->sym, a)->is_inst) continue;
-        for (j = 0; j < len[a]; j++) {
-            b = adj[start[a] + j];
-            if (b == a) {
-                if (cycle_emit(self, a, -1, -1) != 0) { rc = 1; break; }
-                continue;
-            }
-            for (k = 0; k < len[b]; k++) {
-                c = adj[start[b] + k];
-                if (c == a) {
-                    if (a < b && cycle_emit(self, a, b, -1) != 0) { rc = 1; break; }
-                    continue;
-                }
-                if (c == b) continue;
-                for (n = 0; n < len[c]; n++)
-                    if (adj[start[c] + n] == a) break;
-                if (n < len[c] && a < b && a < c
-                    && cycle_emit(self, a, b, c) != 0) { rc = 1; break; }
-            }
-            if (rc != 0) break;
-        }
-    }
-    free(adj);
-    free(start);
-    free(len);
-    return rc;
+    return semantics::build_checks_cycle_check(&self->program, self->ctx.sym,
+                                     &self->opts, self->path);
 }
 
 int module_io_header_mask_tail(struct Module *self, int from)
@@ -4091,7 +3562,7 @@ static int br_opt_arg(struct Module *self, struct BuildRun *r, int argc, char **
             { r->rc = 1; return -1; }
         }
         r->i++;
-        self->program.map_path = source::ct_scratch_dup(argv[r->i]);
+        self->program.map_path = program::prog_dup(argv[r->i]);
         self->program.have_map = 1;
         return 0;
     }
@@ -4101,7 +3572,7 @@ static int br_opt_arg(struct Module *self, struct BuildRun *r, int argc, char **
             { r->rc = 1; return -1; }
         }
         r->i++;
-        self->program.model_path = source::ct_scratch_dup(argv[r->i]);
+        self->program.model_path = program::prog_dup(argv[r->i]);
         self->program.have_model = 1;
         return 0;
     }
@@ -4166,7 +3637,7 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
     if (mod_ensure_unit_capacity(self, self->program.unit_table.nunits + 1) != 0) return -1;
     u = self->program.unit_table.nunits;
     self->program.unit_table.nunits++;
-    self->program.unit_table.units[u].path = source::ct_scratch_dup(path);
+    self->program.unit_table.units[u].path = program::prog_dup(path);
     self->program.unit_table.units[u].ndep = 0;
     self->program.unit_table.units[u].prog = -1;
     self->program.unit_table.units[u].node_start = 0;
@@ -4176,17 +3647,17 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
     self->program.unit_table.units[u].has_stmt_expr = 0;
     self->program.unit_table.units[u].has_anon_typedef = 0;
     self->program.unit_table.units[u].digest = 0;
-    self->program.unit_table.units[u].ns = source::ct_intern("");
+    self->program.unit_table.units[u].ns = program::prog_intern("");
     if (!self->program.unit_table.units[u].ns) return self->fail("out of memory");
-    self->program.unit_table.units[u].nsprefix = source::ct_intern("");
+    self->program.unit_table.units[u].nsprefix = program::prog_intern("");
     if (!self->program.unit_table.units[u].nsprefix) return self->fail("out of memory");
     {
         /* S1a-0 C2p-11: the base is a file-name component, but a deep path
            still reaches this row; give the extractor the formal bound. */
-        char *basebuf = source::ct_scratch_alloc(1024);
+        char *basebuf = program::prog_alloc(1024);
         if (module_base_name(self, path, basebuf, 1024, &is_hdr, &is_map) != 0)
             return -1;
-        self->program.unit_table.units[u].base = source::ct_intern(basebuf);
+        self->program.unit_table.units[u].base = program::prog_intern(basebuf);
         if (!self->program.unit_table.units[u].base) return self->fail("out of memory");
     }
     self->program.unit_table.units[u].is_hdr = is_hdr;
@@ -4204,7 +3675,7 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
                 const char *p2 = strrchr(path, '/');
                 if (p1) p1++; else p1 = self->program.unit_table.units[k].path;
                 if (p2) p2++; else p2 = path;
-                self->fail(source::ct_scratch_fmt(
+                self->fail(program::prog_fmt(
                     "units '%s' and '%s' both emit '%s.c'; rename one",
                     p1, p2, self->program.unit_table.units[u].base));
                 return -1;
@@ -4231,28 +3702,28 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
         /* The diagnostic names the file the user has to add, so it holds a
            path; `sem_error` prints the message directly (no 160-byte cap). */
         if (module_path_dir(self, path, &dir) != 0) return -1;
-        h = source::ct_scratch_fmt("%s/%s.shim.h", dir, self->program.unit_table.units[u].base);
-        c = source::ct_scratch_fmt("%s/%s.shim.c", dir, self->program.unit_table.units[u].base);
+        h = program::prog_fmt("%s/%s.shim.h", dir, self->program.unit_table.units[u].base);
+        c = program::prog_fmt("%s/%s.shim.c", dir, self->program.unit_table.units[u].base);
         if (stat(h, &st) == 0) {
             if (!S_ISREG(st.st_mode) || access(h, R_OK) != 0) {
-                msg = source::ct_scratch_fmt(
+                msg = program::prog_fmt(
                     "a shim header is not a readable file: %s", h);
-                return diag::ct_sem_error(source::pos_new(1, 1), msg, path);
+                return semantics::diagapi_sem_error(program::prog_pos(1, 1), msg, path);
             }
             self->program.unit_table.units[u].shim_h = h;
         }
         if (stat(c, &st) == 0) {
             if (!S_ISREG(st.st_mode)) {
-                msg = source::ct_scratch_fmt(
+                msg = program::prog_fmt(
                     "a shim source is not a regular file: %s", c);
-                return diag::ct_sem_error(source::pos_new(1, 1), msg, path);
+                return semantics::diagapi_sem_error(program::prog_pos(1, 1), msg, path);
             }
             self->program.unit_table.units[u].shim_c = c;
         }
         if (is_map && self->program.unit_table.units[u].shim_c && !self->program.unit_table.units[u].shim_h) {
-            msg = source::ct_scratch_fmt(
+            msg = program::prog_fmt(
                 "a shim source needs a matching .shim.h: %s", h);
-            return diag::ct_sem_error(source::pos_new(1, 1), msg, path);
+            return semantics::diagapi_sem_error(program::prog_pos(1, 1), msg, path);
         }
         if (self->program.unit_table.units[u].shim_h) {
             self->program.unit_table.units[u].has_shim = 1;
@@ -4415,11 +3886,11 @@ static int mod_builtin_live_for(struct Module *m, int u)
        resolved one of its bindings". */
     if (m->program.unit_table.units[u].is_map) return m->program.unit_table.units[u].builtin_map_used;
     if (!m->program.tgraph_done) {
-        rc = tir::tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
+        rc = lower_boundary_tgraph_builtin_live(m->program.unit_table.units, m->program.unit_table.nunits,
                                                builtin_layer_units(&m->builtins),
                                                builtin_layer_count(&m->builtins),
-                                               m->arena,
-                                               m->sym, m->program.tgraph_live);
+                                               m->ctx.arena,
+                                               m->ctx.sym, m->program.tgraph_live);
         if (rc != 0) {
             /* a caller outside the module layer has no node ranges: keep
                the conservative answer (nothing pruned) */
@@ -4453,7 +3924,7 @@ static int mod_emit_unit(struct Module *m, int u)
     }
     const char *why;
     /* a diagnostic raised while emitting this unit must name this unit: the
-       error store reads `mem->path`, the capacity messages `symbols::sym_scope_of(sym)->path` */
+       error store reads `mem->path`, the capacity messages the symbol table scope path */
     m->path = m->program.unit_table.units[u].path;
     check_boundary_set_path(m->path);
     parse_boundary_set_path(m->path);
@@ -4489,10 +3960,10 @@ static int ct_pkg_ns_clash(struct Module *m, char **msg, char **file)
                clash with itself. */
             ct_norm_path(m->program.imports.incdirs[j], &nother);
             if (strcmp(nroot, nother) == 0) continue;
-            *msg = source::ct_scratch_fmt(
+            *msg = program::prog_fmt(
                 "package namespace '%s' is declared by two import roots: '%s' and '%s'",
                 ns, m->program.imports.incdirs[j], m->program.imports.incdirs[i]);
-            *file = source::ct_scratch_fmt("%s/ct.pkg", m->program.imports.incdirs[i]);
+            *file = program::prog_fmt("%s/ct.pkg", m->program.imports.incdirs[i]);
             return 1;
         }
     }
@@ -4547,8 +4018,7 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
        composition root and are ignored here. */
     (void)lex;
     (void)p;
-    g_module.arena = (struct Arena *)arena;
-    g_module.sym = (struct Symbols *)sym;
+    program::build_ctx_bind(&g_module.ctx, arena, sym);
     g_module.cache = (struct Cache *)cache;
     /* S2: the type/memory session is owned by the check entry, not by
        the module facade; the historical void* pair is forwarded once. */

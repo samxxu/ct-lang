@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "program"
-owns = ["ImportTable.h.ct", "MapTable.h.ct", "Program.h.ct", "Unit.h.ct", "UnitTable.h.ct"]
-types = ["Call", "ImportTable", "MapBind", "MapTable", "Program", "Unit", "UnitTable"]
-exports = ["Call", "ImportTable", "MapBind", "MapTable", "Program", "Unit", "UnitTable"]
-deps = []
+owns = ["BuildApi.h.ct", "BuildCtx.h.ct", "ImportTable.h.ct", "MapTable.h.ct", "Program.h.ct", "RunOptions.h.ct", "Unit.h.ct", "UnitTable.h.ct"]
+types = ["BuildApi", "BuildCtx", "Call", "ImportTable", "MapBind", "MapTable", "Program", "RunOptions", "Unit", "UnitTable"]
+exports = ["BuildApi", "BuildCtx", "Call", "ImportTable", "MapBind", "MapTable", "Program", "RunOptions", "Unit", "UnitTable"]
+deps = ["source"]

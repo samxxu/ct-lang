@@ -11,7 +11,7 @@ They decide what the driver builds and how the emitter prints it; the
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 
-namespace build;
+namespace program;
 
 /* One invocation's run options.  They decide what the driver builds and how
    the emitter prints it; they are written by `tool/driver/Driver.h.ct` and

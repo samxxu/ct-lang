@@ -88,3 +88,34 @@ void lower_boundary_plan_set_abi(int root, int *exports, int n)
 {
     lir::ct_lower_entry_plan_set_abi(root, exports, n);
 }
+
+/* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
+
+pub int lower_boundary_tir_shadow_on(void);
+int lower_boundary_tir_shadow_on(void)
+{
+    return lir::ct_lower_entry_tir_shadow_on();
+}
+
+pub int lower_boundary_tir_shadow_unit(void *up, int mod_unit);
+int lower_boundary_tir_shadow_unit(void *up, int mod_unit)
+{
+    return lir::ct_lower_entry_tir_shadow_unit(up, mod_unit);
+}
+
+pub int lower_boundary_verifier_errors(void);
+int lower_boundary_verifier_errors(void)
+{
+    return lir::ct_lower_entry_verifier_errors();
+}
+
+pub int lower_boundary_tgraph_builtin_live(void *units, int nunits,
+                                           int *bunit, int nbuiltin,
+                                           void *arena, void *sym, int *live);
+int lower_boundary_tgraph_builtin_live(void *units, int nunits,
+                                       int *bunit, int nbuiltin,
+                                       void *arena, void *sym, int *live)
+{
+    return lir::ct_lower_entry_tgraph_builtin_live(units, nunits, bunit,
+                                                  nbuiltin, arena, sym, live);
+}

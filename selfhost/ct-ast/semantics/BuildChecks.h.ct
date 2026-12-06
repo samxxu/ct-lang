@@ -1,0 +1,668 @@
+/*
+ * BuildChecks.h.ct - R6-2c S5: the semantics-owned build core.
+ *
+ * `build/Module` used to implement the cycle graph, the forward-type tag
+ * rewrite, the layout-owner assignment, the drop-visibility check and the
+ * `--lib` ABI scan itself.  Those bodies read the symbol table and the AST
+ * arena, so they were the reason `build` imported `symbols::`, `ast::`,
+ * `source::` and `diag::`.  S5 moves them here: `semantics` already owns
+ * those deps on the module map, and `program` is a low layer that may not
+ * import `ast`/`symbols`/`diag`.  Module keeps the orchestration (when to
+ * call, what to do with the answer) and the emit/lower boundary calls.
+ *
+ * The arena and symbol rows arrive as opaque `void *` (the rows themselves
+ * stay program-owned through BuildCtx); the casts are local to this unit.
+ * The signatures never take a `Module`: build is the only orchestration.
+ *
+ * Renamed from the S5 draft `program/ProgramCore.h.ct`: the layering gate
+ * (program may import only source) forbids the dereference here.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+import ast::Arena;
+import diag::Diag;
+import source::Intern;
+import source::Sh;
+import symbols::Symbols;
+import semantics::DiagApi;
+import symbols::Symbols::Adt as Adt;
+import symbols::Symbols::StructInst as StructInst;
+import symbols::Symbols::StructTmpl as StructTmpl;
+import program::BuildApi;
+import program::Program;
+import program::RunOptions;
+import program::Unit;
+
+namespace semantics;
+
+/* A unit file is named after its main type. */
+pub struct BuildChecks {
+    int unused;
+}
+
+/* Macros do not cross a unit boundary. */
+#define CYCLE_DEGREE 64
+#define N_STRUCT  20
+#define N_GLOBAL  22
+#define N_IMPL    33
+
+/* PH-82: the Box-field graph the direct-cycle warning walks.
+   SH-128 FR-13: the graph used to live in fixed `g_cycle_adj[256][64]` arrays,
+   so a program with more than 256 struct rows was only partly analysed; v1.2.6
+   made that truncation loud, and `ct check` then rejected legal large inputs
+   (perf-sec08's 12.5k rows). The edge pool and the per-row segment table are
+   now sized from the program instead: the pool grows geometrically and each
+   row still records at most `CYCLE_DEGREE` outgoing edges, with the excess
+   reported. Nothing is allocated until the first edge is found, so a program
+   with no `Box<X>` field costs only the two row tables. */
+#define CYCLE_DEGREE 64
+
+/* The unit that declared `si`, so a finding (and a suppression point) names the
+   right file after the build walked every unit; `path` is the fallback for a
+   compile-mode row whose owner index is not in `units[]`. */
+static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, const char *path, int si)
+{
+    int o = symbols::sym_adt_struct_at(sym, si)->owner;
+
+    if (o >= 0 && o < prog->unit_table.nunits && prog->unit_table.units[o].path && prog->unit_table.units[o].path[0])
+        return prog->unit_table.units[o].path;
+    return path;
+}
+
+/* One `Box<X>` edge: the field's spelling is `struct Box_<enc>`, and the
+   instance's `ptr` payload slot names the target (`struct T *`). Anything the
+   payload slot cannot name -- a typedef alias, a generic instance, a forward
+   declaration -- is not an edge: D-012 keeps typedef/container/generic
+   indirection out of the graph instead of guessing through it. */
+/* LANG-24: only the built-in `Box.h.ct` template is a cycle edge.
+   A project-owned `struct Box<T>` (the historical fixtures) shares the
+   `Box_` prefix but is an ordinary struct. SH-125 F2: the template row's
+   provenance is `builtin_tmpl_hi` (rows below it were created while the layer
+   was parsed), not the spelling of the layer's directory. */
+static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
+{
+    int inst, ti, tn;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    const char *b = name;
+
+    if (!sym) return 0;
+    if (!b || !b[0]) return 0;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    inst = symbols::ct_inst_find(b);
+    if (inst < 0) return 0;
+    ins = symbols::ct_insts(&tn);
+    if (!ins) return 0;
+    ti = ins[inst].tmpl_row;
+    tps = symbols::ct_tmpls(&tn);
+    if (ti < 0 || !tps) return 0;
+    return ti < symbols::sym_adt_of(sym)->builtin_tmpl_hi
+        && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
+}
+
+static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
+{
+    const char *t;
+    const char *ptype;
+    int bx, pi, n, ti;
+
+    t = symbols::sym_adt_struct_field_at(sym, si, fi)->type;
+    if (strncmp(t, "struct Box_", 11) == 0) t += 7;
+    else if (strncmp(t, "Box_", 4) != 0) return -1;
+    if (!bc_cycle_is_builtin_Box(sym, t)) return -1;
+    bx = symbols::sym_adt_find_struct(sym, t);
+    if (bx < 0 || !symbols::sym_adt_struct_at(sym, bx)->is_inst) return -1;
+    for (pi = 0; pi < symbols::sym_adt_struct_at(sym, bx)->nfields; pi++)
+        if (strcmp(symbols::sym_adt_struct_field_at(sym, bx, pi)->name, "ptr") == 0) break;
+    if (pi >= symbols::sym_adt_struct_at(sym, bx)->nfields) return -1;
+    /* S1a-0 C2p-11: the payload type is already a pool text; trim it as a
+       view instead of cutting it into a 160-byte row. */
+    t = symbols::sym_adt_struct_field_at(sym, bx, pi)->type;
+    n = (int)strlen(t);
+    while (n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t')) n--;
+    if (n == 0 || t[n - 1] != '*') return -1;
+    n--;
+    while (n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t')) n--;
+    ptype = program::prog_intern_len(t, n);
+    if (!ptype) return -1;
+    t = ptype;
+    if (strncmp(t, "struct ", 7) == 0) t += 7;
+    else if (strncmp(t, "union ", 6) == 0) t += 6;
+    ti = symbols::sym_adt_find_struct(sym, t);
+    if (ti < 0) return -1;
+    if (!symbols::sym_adt_struct_at(sym, ti)->defined) return -1;
+    if (symbols::sym_adt_struct_at(sym, ti)->is_template || symbols::sym_adt_struct_at(sym, ti)->is_inst) return -1;
+    return ti;
+}
+
+/* Report one cycle once; `b`/`c` are -1 for a self loop / a two-edge cycle.
+   The wording says "may leak ... unless the cycle is broken by hand", never
+   "will leak" (D-012). A participant whose declaration line carries the
+   ct: allow-cycle marker suppresses the finding; `ct check` still names the
+   suppression point so the exemption is auditable. */
+static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
+                           struct RunOptions *opts, const char *path,
+                           int a, int b, int c)
+{
+    const char *chain;
+    const char *msg;
+    const char *file;
+    int nodes[3], n, i, mark;
+
+    nodes[0] = a;
+    n = 1;
+    if (b >= 0) nodes[n++] = b;
+    if (c >= 0) nodes[n++] = c;
+    chain = "";
+    for (i = 0; i < n; i++)
+        chain = program::prog_fmt("%s%s%s", chain, i ? " -> " : "",
+                                          symbols::sym_adt_struct_at(sym, nodes[i])->name);
+    chain = program::prog_fmt("%s -> %s", chain,
+                                     symbols::sym_adt_struct_at(sym, a)->name);
+    mark = -1;
+    for (i = 0; i < n; i++)
+        if (symbols::sym_adt_struct_at(sym, nodes[i])->allow_cycle) { mark = nodes[i]; break; }
+    if (mark >= 0) {
+        if (!opts->check_mode) return 0;
+        msg = program::prog_fmt(
+            "reference cycle suppressed by 'ct: allow-cycle': %s", chain);
+        return diagapi_sem_note(program::prog_pos(symbols::sym_adt_struct_at(sym, mark)->line, symbols::sym_adt_struct_at(sym, mark)->col), msg,
+                                       bc_cycle_file(prog, sym, path, mark));
+    }
+    msg = program::prog_fmt(
+        "potential reference cycle: %s; instances may leak unless the cycle is broken by hand",
+        chain);
+    file = bc_cycle_file(prog, sym, path, a);
+    return diagapi_cycle_warn(program::prog_pos(symbols::sym_adt_struct_at(sym, a)->line, symbols::sym_adt_struct_at(sym, a)->col), msg, file);
+}
+
+
+/* LANG-51: resolve the bare base of a forward-referenced type spelling. A
+   type written above its struct keeps the source text (`B`), while the row is
+   declared under the unit's namespace (`lib_B`). With every unit loaded, the
+   exact name wins; otherwise a unique namespace join is accepted, so the
+   spelling does not depend on which unit happened to create the instance. */
+static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, const char *base)
+{
+    int si, u, hit = -1;
+    const char *qn;
+
+    if (!base || !base[0]) return -1;
+    si = symbols::sym_adt_find_struct(sym, base);
+    if (si >= 0) return si;
+    for (u = 0; u < prog->unit_table.nunits; u++) {
+        const char *pfx = prog->unit_table.units[u].nsprefix;
+        if (!pfx || !pfx[0]) continue;
+        qn = program::prog_intern_join(pfx, base);
+        if (!qn) continue;
+        si = symbols::sym_adt_find_struct(sym, qn);
+        if (si < 0) continue;
+        if (hit >= 0 && hit != si) return -1;   /* two namespaces match */
+        hit = si;
+    }
+    return hit;
+}
+
+/* LANG-51 / D-037: a pointer actual argument only needs the element's tag, so
+   a forward reference (`Vec<B *>` above `struct B`) is legal C once the tag is
+   in scope. The row kept the bare source spelling (`B *`), which cc rejects
+   (`unknown type name 'B'`); rewrite it to the resolved tag spelling
+   (`struct lib_B *`) now that every unit has been parsed. Only a bare
+   identifier followed by `*` is touched: a tagged, array, function-pointer or
+   by-value spelling stays exactly as it was. */
+static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym, const char *type)
+{
+    const char *p, *b, *rest, *name;
+    char *base;
+    int n, si, ti;
+
+    if (!type || !type[0]) return type;
+    p = type;
+    while (*p == ' ' || *p == '\t') p++;
+    if (strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
+        || strncmp(p, "enum ", 5) == 0)
+        return type;
+    if (!strchr(p, '*')) return type;
+    b = p;
+    while ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')
+           || (*b >= '0' && *b <= '9') || *b == '_') b++;
+    if (b == p) return type;
+    rest = b;
+    while (*rest == ' ' || *rest == '\t') rest++;
+    if (*rest != '*') return type;
+    n = (int)(b - p);
+    base = program::prog_alloc(n + 1);
+    if (!base) return type;
+    memcpy(base, p, (size_t)n);
+    base[n] = 0;
+    base = (char *)program::prog_intern(base);
+    if (!base) return type;
+    si = bc_forward_struct_row(prog, sym, base);
+    if (si < 0) return type;
+    name = symbols::sym_adt_struct_at(sym, si)->name;
+    ti = symbols::sym_type_find(sym, name);
+    if (ti < 0 || symbols::sym_types_of(sym)->types[ti].kind != 1)
+        return type;                    /* union / enum rows keep their keyword */
+    return program::prog_fmt("struct %s %s", name, rest);
+}
+
+/* LANG-51: apply the tag spelling to every C slot a forward pointer argument
+   reached: the instance's own argument rows (element helpers / method
+   signatures) and the concrete struct / ADT fields substituted from them
+   (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
+pub int build_checks_tag_forward_ptrs(struct Program *prog, void *symp);
+int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int n, i, k, nadt;
+    struct StructInst *ins = symbols::ct_insts(&n);
+    struct Adt *adts = symbols::ct_adts(&nadt);
+
+    for (i = 0; ins && i < n; i++) {
+        int si;
+        for (k = 0; k < ins[i].nargs; k++) {
+            const char *t = ins[i].ctype[k];
+            const char *r = bc_forward_ptr_tag(prog, sym, t);
+            if (r && r != t) ins[i].ctype[k] = (char *)r;
+        }
+        si = symbols::sym_adt_find_struct(sym, ins[i].name);
+        if (si >= 0 && symbols::sym_adt_struct_at(sym, si)->is_inst) {
+            int fi, nf = symbols::sym_adt_struct_at(sym, si)->nfields;
+            for (fi = 0; fi < nf; fi++) {
+                struct Field *f = symbols::sym_adt_struct_field_at(sym, si, fi);
+                const char *r;
+                if (!f || !f->type) continue;
+                r = bc_forward_ptr_tag(prog, sym, f->type);
+                if (r && r != f->type) f->type = r;
+            }
+        }
+    }
+    for (i = 0; adts && i < nadt; i++) {
+        int v, fi;
+        if (adts[i].tmpl < 0) continue;         /* not a concrete instance */
+        for (v = 0; v < adts[i].nvariants; v++)
+            for (fi = 0; fi < adts[i].variants[v].nfields; fi++) {
+                const char *r;
+                const char *ft = adts[i].variants[v].fields[fi].type;
+                if (!ft) continue;
+                r = bc_forward_ptr_tag(prog, sym, ft);
+                if (r && r != ft) adts[i].variants[v].fields[fi].type = r;
+            }
+    }
+    return 0;
+}
+
+pub int build_checks_inst_count(void *symp);
+int build_checks_inst_count(void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int n;
+    struct StructInst *ins = symbols::ct_insts(&n);
+    if (!ins) return 0;
+    return n;
+}
+
+pub int build_checks_layout_owner(void *symp, int ii);
+int build_checks_layout_owner(void *symp, int ii)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int n;
+    struct StructInst *ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return -1;
+    return ins[ii].layout_owner;
+}
+
+pub void build_checks_layout_owner_set(void *symp, int ii, int owner);
+void build_checks_layout_owner_set(void *symp, int ii, int owner)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int n;
+    struct StructInst *ins = symbols::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return;
+    ins[ii].layout_owner = owner;
+}
+
+pub int build_checks_struct_header_form(struct Program *prog, void *symp, int si);
+int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct StructDef *sd;
+    int u;
+    if (si < 0 || si >= symbols::sym_adt_of(sym)->nstructs) return 2;
+    sd = symbols::sym_adt_struct_at(sym, si);
+    if (!sd || sd->is_template) return 2;
+    u = sd->owner;
+    if (!sd->is_pub || u < 0 || u >= prog->unit_table.nunits || !prog->unit_table.units[u].is_hdr)
+        return 2;
+    if (symbols::ct_struct_mixed_vis(sym, si)) return 0;
+    return 1;
+}
+
+pub int build_checks_inst_header_form(struct Program *prog, void *symp, int ii);
+int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int n, tn, tmpl, si;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    ins = symbols::ct_insts(&n);
+    tps = symbols::ct_tmpls(&tn);
+    if (!ins || !tps || ii < 0 || ii >= n) return 2;
+    tmpl = ins[ii].tmpl_row;
+    if (tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 2;
+    if (tps[tmpl].owner < 0 || tps[tmpl].owner >= prog->unit_table.nunits
+        || !prog->unit_table.units[tps[tmpl].owner].is_hdr) return 2;
+    si = symbols::sym_adt_find_struct(sym, ins[ii].name);
+    if (si < 0) return 2;
+    if (symbols::ct_struct_mixed_vis(sym, si)) return 0;
+    return 1;
+}
+
+pub int build_checks_check_drop_visibility(struct Program *prog, void *symp,
+                                   void *arenap);
+int build_checks_check_drop_visibility(struct Program *prog, void *symp,
+                                       void *arenap)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct Arena *arena = (struct Arena *)arenap;
+    int si, u, n, found, line;
+    const char *name;
+
+    for (si = 0; si < symbols::sym_adt_of(sym)->nstructs; si++) {
+        if (!symbols::sym_adt_struct_at(sym, si)->uses_drop) continue;
+        if (symbols::sym_adt_struct_at(sym, si)->is_template || symbols::sym_adt_struct_at(sym, si)->is_inst) continue;
+        if (!symbols::sym_adt_struct_at(sym, si)->is_pub) continue;
+        u = symbols::sym_adt_struct_at(sym, si)->owner;
+        if (u < 0 || u >= prog->unit_table.nunits) continue;
+        if (!prog->unit_table.units[u].is_hdr) continue;
+        if (!symbols::sym_adt_struct_at(sym, si)->has_drop_impl) continue;
+        found = 0;
+        for (n = (*ast::arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0;
+             n = (*ast::arena_node(arena, n)).next)
+            if ((*ast::arena_node(arena, n)).kind == N_IMPL
+                && (*ast::arena_node(arena, n)).aux == si
+                && strcmp((*ast::arena_node(arena, n)).text2, "Drop") == 0) {
+                found = 1;
+                break;
+            }
+        if (found) continue;
+        name = symbols::sym_adt_struct_at(sym, si)->name;
+        line = 1;
+        for (n = (*ast::arena_node(arena, prog->unit_table.units[u].prog)).a; n >= 0;
+             n = (*ast::arena_node(arena, n)).next)
+            if ((*ast::arena_node(arena, n)).kind == N_STRUCT
+                && strcmp((*ast::arena_node(arena, n)).text2, name) == 0) {
+                line = (*ast::arena_node(arena, n)).line;
+                break;
+            }
+        {
+            const char *shown = name;
+            size_t pl = strlen(prog->unit_table.units[u].nsprefix);
+            if (pl > 0 && strncmp(name, prog->unit_table.units[u].nsprefix, pl) == 0)
+                shown = name + pl;
+            return diagapi_sem_error(program::prog_pos(line, 1), program::prog_fmt(
+                         "Drop body for 'struct %s' is not visible through its header;"
+                         " move 'impl Drop for %s' into the unit that declares the struct",
+                         shown, shown), prog->unit_table.units[u].path);
+        }
+    }
+    return 0;
+}
+
+/* The built-in layer's slot rows are a `build` type; this entry only needs
+   the membership question, so Module passes the unit rows as data. */
+static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
+{
+    int i;
+
+    for (i = 0; i < nbuiltin; i++)
+        if (bunit && bunit[i] == u) return 1;
+    return 0;
+}
+
+pub int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
+                      void *symp, void *arenap,
+                      int *bunit, int nbuiltin, int root_u);
+int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
+                          void *symp, void *arenap,
+                          int *bunit, int nbuiltin, int root_u)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct Arena *arena = (struct Arena *)arenap;
+    int u, fi, gi, count, nonroot, bad;
+    const char *root_path;
+    const char *msg;
+
+    if (root_u < 0 || root_u >= prog->unit_table.nunits) {
+        fprintf(stderr, "%s: no exported functions in '<input>'\n", opts->prog);
+        return 1;
+    }
+    root_path = prog->unit_table.units[root_u].path;
+    opts->lib_root = root_u;
+    opts->abi_n = 0;
+    if (!prog->unit_table.units[root_u].is_hdr) {
+        fprintf(stderr, "%s: no exported functions in '%s'\n", opts->prog, root_path);
+        return 1;
+    }
+    /* L39-3 / L39-5 / L39-4: things that make the archive uncontrollable. */
+    for (u = 0; u < prog->unit_table.nunits; u++) {
+        if (prog->unit_table.units[u].is_map && prog->unit_table.units[u].has_shim) {
+            msg = program::prog_fmt(
+                "a --lib build cannot include the C shim of '%s'",
+                prog->unit_table.units[u].path);
+            return diagapi_sem_error(program::prog_pos(1, 1), msg, root_path);
+        }
+        for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
+            if (strcmp(symbols::sym_fn_at(sym, fi)->name, "main") == 0
+                && symbols::sym_fn_at(sym, fi)->body >= 0) {
+                return diagapi_sem_error(program::prog_pos(symbols::sym_fn_at(sym, fi)->line, 1), "a --lib build cannot contain 'main'", prog->unit_table.units[u].path);
+            }
+        }
+        for (gi = (*ast::arena_node(arena, prog->unit_table.units[u].prog)).a; gi >= 0;
+             gi = (*ast::arena_node(arena, gi)).next) {
+            if ((*ast::arena_node(arena, gi)).kind != N_GLOBAL
+                || (*ast::arena_node(arena, gi)).d != 1) continue;
+            msg = program::prog_fmt(
+                "'%s' cannot be exported: pub globals are not supported",
+                (*ast::arena_node(arena, gi)).text2);
+            return diagapi_sem_error(program::prog_pos((*ast::arena_node(arena, gi)).line, 1), msg, prog->unit_table.units[u].path);
+        }
+    }
+    count = 0;
+    nonroot = 0;
+    for (u = 0; u < prog->unit_table.nunits; u++) {
+        if (bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
+        for (fi = prog->unit_table.units[u].fn_start; fi < prog->unit_table.units[u].fn_end; fi++) {
+            int k, is_root_candidate;
+            if (!symbols::sym_fn_at(sym, fi)->is_pub) continue;
+            is_root_candidate = (u == root_u && symbols::sym_fn_at(sym, fi)->body >= 0);
+            if (!is_root_candidate) {
+                nonroot++;
+                continue;
+            }
+            count++;
+            if (symbols::sym_fn_at(sym, fi)->ntparams > 0) {
+                msg = program::prog_fmt(
+                    "'%s' not exported: generic template has no external symbol",
+                    symbols::sym_fn_at(sym, fi)->name);
+                if (diagapi_type_warn(program::prog_pos(symbols::sym_fn_at(sym, fi)->line, 1), "", msg, root_path) != 0)
+                    return 1;
+                continue;
+            }
+            bad = 0;
+            msg = program::prog_fmt("'%s' cannot be exported: ",
+                                           symbols::sym_fn_at(sym, fi)->name);
+            {
+                /* S1a-0 C1: a function may carry more than 16 parameters,
+                   so walk the return type and every parameter directly
+                   instead of copying them into a 17-row stack buffer. */
+                for (k = -1; k < symbols::sym_fn_at(sym, fi)->nparams; k++) {
+                    const char *tp = k < 0 ? symbols::sym_fn_at(sym, fi)->ret
+                                           : symbols::sym_fn_ptype(sym, fi, k);
+                    const char *base = tp;
+                    if (strncmp(base, "struct ", 7) == 0) base += 7;
+                    else if (strncmp(base, "union ", 6) == 0) base += 6;
+                    if (strstr(tp, "own ")) {
+                        msg = program::prog_fmt("%sown", msg);
+                        bad = 1;
+                        break;
+                    }
+                    if (strstr(tp, "_iface") || symbols::sym_adt_find_trait(sym, base) >= 0) {
+                        msg = program::prog_fmt("%strait value", msg);
+                        bad = 1;
+                        break;
+                    }
+                    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+                        || strncmp(base, "Option_", 7) == 0
+                        || strncmp(base, "Result_", 7) == 0
+                        || (strncmp(base, "Str", 3) == 0
+                            && (base[3] == 0 || base[3] == ' '
+                                || base[3] == '*' || base[3] == '['))) {
+                        msg = program::prog_fmt("%sstd type", msg);
+                        bad = 1;
+                        break;
+                    }
+                    if ((strncmp(tp, "struct ", 7) == 0
+                         || strncmp(tp, "union ", 6) == 0)
+                        && strchr(tp, '*') == 0) {
+                        msg = program::prog_fmt("%sby-value struct", msg);
+                        bad = 1;
+                        break;
+                    }
+                }
+            }
+            if (bad)
+                return diagapi_sem_error(program::prog_pos(symbols::sym_fn_at(sym, fi)->line, 1), msg, root_path);
+            if (opts->abi_n < 256) opts->abi_exports[opts->abi_n++] = fi;
+        }
+    }
+    if (count == 0) {
+        msg = program::prog_fmt("no exported functions in '%s'", root_path);
+        return diagapi_sem_error(program::prog_pos(1, 1), msg, root_path);
+    }
+    if (nonroot > 0) {
+        msg = program::prog_fmt(
+            "%d pub function(s) are not part of the ABI surface (imported or extern)",
+            nonroot);
+        if (diagapi_type_warn(program::prog_pos(1, 1), "", msg, root_path) != 0) return 1;
+    }
+    if (diagapi_nwarn() > 0
+        && diagapi_emit(opts->diag_json, 1) != 0) return 1;
+    return 0;
+}
+
+pub int build_checks_cycle_check(struct Program *prog, void *symp,
+                         struct RunOptions *opts, const char *path);
+int build_checks_cycle_check(struct Program *prog, void *symp,
+                             struct RunOptions *opts, const char *path)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int nrows, i, fi, a, b, c, j, k, n, dropped;
+    int *adj = 0;
+    int *start = 0;
+    int *len = 0;
+    int adj_cap = 0, adj_n = 0, next = 0, rc = 0;
+    int *grown;
+
+    nrows = symbols::sym_adt_of(sym)->nstructs;
+    /* SH-128 FR-13: the row table follows the program. `nstructs` already
+       counts every declared struct row, so the two row tables are exact;
+       they are the only allocation for a program with no `Box<X>` edge. */
+    if (nrows > 0) {
+        start = (int *)calloc((size_t)nrows, sizeof(int));
+        len = (int *)calloc((size_t)nrows, sizeof(int));
+        if (!start || !len) {
+            free(start);
+            free(len);
+            diagapi_cycle_limit_warn(program::prog_pos(1, 1), "out of memory while allocating the direct-cycle graph; the analysis is incomplete", path);
+            return 1;
+        }
+    }
+    for (i = 0; i < nrows && rc == 0; i++) {
+        start[i] = adj_n;
+        len[i] = 0;
+        if (!symbols::sym_adt_struct_at(sym, i)->defined) continue;
+        if (symbols::sym_adt_struct_at(sym, i)->is_template) continue;
+        if (symbols::sym_adt_struct_at(sym, i)->is_inst) continue;
+        dropped = 0;
+        for (fi = 0; fi < symbols::sym_adt_struct_at(sym, i)->nfields; fi++) {
+            k = bc_cycle_Box_target(sym, i, fi);
+            if (k < 0) continue;
+            for (j = 0; j < len[i]; j++)
+                if (adj[start[i] + j] == k) break;
+            if (j < len[i]) continue;
+            if (len[i] >= CYCLE_DEGREE) {
+                /* SH-128 FR-13: the excess edge is dropped, so say so;
+                   once per row, not once per dropped edge. */
+                if (!dropped) {
+                    const char *dmsg = program::prog_fmt(
+                        "the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported",
+                        CYCLE_DEGREE, symbols::sym_adt_struct_at(sym, i)->name);
+                    int dline = symbols::sym_adt_struct_at(sym, i)->line;
+                    int dcol = symbols::sym_adt_struct_at(sym, i)->col;
+                    if (dline < 1) dline = 1;
+                    if (dcol < 1) dcol = 1;
+                    if (diagapi_cycle_limit_warn(program::prog_pos(dline, dcol), dmsg, bc_cycle_file(prog, sym, path, i)) != 0)
+                        rc = 1;
+                    dropped = 1;
+                }
+                if (rc != 0) break;
+                continue;
+            }
+            if (adj_n == adj_cap) {
+                next = adj_cap > 0 ? adj_cap * 2 : 256;
+                grown = (int *)realloc(adj, (size_t)next * sizeof(int));
+                if (!grown) {
+                    diagapi_cycle_limit_warn(program::prog_pos(1, 1), "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported", path);
+                    rc = 1;
+                    break;
+                }
+                adj = grown;
+                adj_cap = next;
+            }
+            adj[adj_n++] = k;
+            len[i]++;
+        }
+    }
+    for (a = 0; a < nrows && rc == 0; a++) {
+        if (!symbols::sym_adt_struct_at(sym, a)->defined) continue;
+        if (symbols::sym_adt_struct_at(sym, a)->is_template) continue;
+        if (symbols::sym_adt_struct_at(sym, a)->is_inst) continue;
+        for (j = 0; j < len[a]; j++) {
+            b = adj[start[a] + j];
+            if (b == a) {
+                if (bc_cycle_emit(sym, prog, opts, path, a, -1, -1) != 0) { rc = 1; break; }
+                continue;
+            }
+            for (k = 0; k < len[b]; k++) {
+                c = adj[start[b] + k];
+                if (c == a) {
+                    if (a < b && bc_cycle_emit(sym, prog, opts, path, a, b, -1) != 0) { rc = 1; break; }
+                    continue;
+                }
+                if (c == b) continue;
+                for (n = 0; n < len[c]; n++)
+                    if (adj[start[c] + n] == a) break;
+                if (n < len[c] && a < b && a < c
+                    && bc_cycle_emit(sym, prog, opts, path, a, b, c) != 0) { rc = 1; break; }
+            }
+            if (rc != 0) break;
+        }
+    }
+    free(adj);
+    free(start);
+    free(len);
+    return rc;
+}
+
+/* The per-unit arena reset `module_br_prepare` used to call through
+   `ast::arena_reset`; the arena is program-owned but opaque there. */
+pub void build_checks_arena_reset(void *arenap);
+void build_checks_arena_reset(void *arenap)
+{
+    if (arenap) ast::arena_reset((struct Arena *)arenap);
+}

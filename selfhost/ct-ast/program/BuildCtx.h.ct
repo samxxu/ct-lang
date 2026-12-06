@@ -1,0 +1,33 @@
+/*
+ * BuildCtx.h.ct - R6-2c S5: the build collaborators held by `program`.
+ *
+ * `build/Module` used to keep the AST arena and the symbol table as typed
+ * fields; naming those types is what kept `ast::` and `symbols::` imports in
+ * build.  S5 moves the two rows here as opaque `void *`: `program` is a low
+ * layer on the module map (it may import `source` only), so nobody in this
+ * slice dereferences them -- `semantics/BuildChecks.h.ct` and
+ * `semantics/DiagApi.h.ct` own the symbol/AST/diag edges.
+ *
+ * The cache and the built-in layer stay `build` concerns (module map §3:
+ * build = cache / cc / built-in layer), so they remain fields on `Module`.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+namespace program;
+
+/* The two opaque collaborators one build run reaches through. */
+pub struct BuildCtx {
+    void *arena;
+    void *sym;
+}
+
+/* The composition root wires them once; the historical `ct_module_bind` ABI
+   is all `void *`. */
+pub void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym);
+void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym)
+{
+    ctx->arena = arena;
+    ctx->sym = sym;
+}

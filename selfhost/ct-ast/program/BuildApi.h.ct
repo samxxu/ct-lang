@@ -1,0 +1,152 @@
+/*
+ * BuildApi.h.ct - R6-2c S5: the program-owned pure-data helpers `build` uses.
+ *
+ * Before S5, `build/Module` reached into `source::`, `diag::` and `ast::`
+ * directly: scratch formatting, path interning, and the text builder.
+ * Those calls are not build orchestration, but they are part of the
+ * `program` slice's dependency surface (it may import `source`).  The
+ * diagnostic constructors and the arena reset need `diag`/`ast`, which
+ * `program` may not import, so they live in `semantics` (DiagApi /
+ * BuildChecks).
+ * This unit is the adapters Module calls now, so `build` imports no
+ * `source`/`diag`/`ast` unit and `build/module.toml` can lose the deps in S6.
+ *
+ * Every adapter takes plain data (strings / ints), never a session type in
+ * its public signature that build would have to name.  The formatting
+ * wrappers allocate from the same run-scoped pool as their `source::`
+ * originals, so ownership and lifetime do not change.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
+
+import source::Intern;
+import source::Pos;
+import source::Sh;
+
+namespace program;
+
+/* A unit file is named after its main type. */
+pub struct BuildApi {
+    int unused;
+}
+
+/* -- run-scoped text ----------------------------------------------------- */
+
+pub char *prog_fmt(const char *fmt, ...);
+char *prog_fmt(const char *fmt, ...)
+{
+    va_list ap;
+    char *buf;
+    int n;
+
+    va_start(ap, fmt);
+    n = vsnprintf(0, 0, fmt, ap);
+    va_end(ap);
+    if (n < 0) return source::ct_scratch_dup("");
+    buf = source::ct_scratch_alloc(n + 1);
+    if (!buf) return source::ct_scratch_dup("");
+    va_start(ap, fmt);
+    vsnprintf(buf, (size_t)n + 1, fmt, ap);
+    va_end(ap);
+    return buf;
+}
+
+pub char *prog_dup(const char *s);
+char *prog_dup(const char *s)
+{
+    return source::ct_scratch_dup(s);
+}
+
+pub char *prog_alloc(int size);
+char *prog_alloc(int size)
+{
+    return source::ct_scratch_alloc(size);
+}
+
+/* A source position, built from the two coordinates Module has.  `program`
+   may import `source`, `build` may not; the caller only passes the value on
+   to a semantics diagnostic. */
+pub struct Pos prog_pos(int ln, int cl);
+struct Pos prog_pos(int ln, int cl)
+{
+    return source::pos_new(ln, cl);
+}
+
+/* -- interned / stable text ---------------------------------------------- */
+
+pub const char *prog_intern(const char *s);
+const char *prog_intern(const char *s)
+{
+    return source::ct_intern(s);
+}
+
+pub const char *prog_intern_len(const char *s, int n);
+const char *prog_intern_len(const char *s, int n)
+{
+    return source::ct_intern_len(s, n);
+}
+
+pub const char *prog_intern_join(const char *a, const char *b);
+const char *prog_intern_join(const char *a, const char *b)
+{
+    return source::ct_intern_join(a, b);
+}
+
+pub const char *prog_stable_path(const char *path);
+const char *prog_stable_path(const char *path)
+{
+    return source::ct_stable_path(path);
+}
+
+/* -- the `char **` + capacity builder ------------------------------------ */
+
+pub int prog_text_init(char **buf, int *cap, int init);
+int prog_text_init(char **buf, int *cap, int init)
+{
+    return source::ct_text_init(buf, cap, init);
+}
+
+pub int prog_text_reset(char **buf, int *cap, int init);
+int prog_text_reset(char **buf, int *cap, int init)
+{
+    return source::ct_text_reset(buf, cap, init);
+}
+
+pub void prog_text_free(char **buf, int *cap);
+void prog_text_free(char **buf, int *cap)
+{
+    source::ct_text_free(buf, cap);
+}
+
+/* `source::ct_text_printf` cannot be forwarded (it owns its `va_list`), so
+   the adapter formats a temporary block and appends it through the same
+   builder.  The block is not a scratch-pool block: `prog_text_free` frees it
+   through `ct_text_free`, and the pool must not free it a second time. */
+pub int prog_text_printf(char **buf, int *cap, const char *fmt, ...);
+int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
+{
+    va_list ap;
+    char *tmp;
+    int n, rc;
+
+    va_start(ap, fmt);
+    n = vsnprintf(0, 0, fmt, ap);
+    va_end(ap);
+    if (n < 0) return -1;
+    tmp = (char *)malloc((size_t)n + 1);
+    if (!tmp) return -1;
+    va_start(ap, fmt);
+    vsnprintf(tmp, (size_t)n + 1, fmt, ap);
+    va_end(ap);
+    if (*buf == 0 && source::ct_text_init(buf, cap, n + 1) != 0) {
+        free(tmp);
+        return -1;
+    }
+    rc = source::ct_text_cat(buf, cap, tmp);
+    free(tmp);
+    return rc;
+}
