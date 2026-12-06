@@ -1155,6 +1155,27 @@ def selftest():
             fails.append("pub leaf: expected red")
         if any("Arena" in e for e in errors):
             fails.append("private leaf: expected green")
+    # 5b. opaque method count (D-045): the leaf's trait surface is counted,
+    # not only the field visibility.  A leaf over its cap is red; one at the
+    # cap is green; the count reads the closing `} use XOps;` line.
+    def leaf_tree(nmethods):
+        methods = "".join("    void m%d(void);\n" % i for i in range(nmethods))
+        text = ("namespace source;\npub trait LexOps {\n" + methods + "}\n"
+                "struct Lexer {\n    int a;\n} use LexOps;\n")
+        return {"source": {"module": "source", "units": {"Lexer.h.ct": text},
+                           "types": ["Lexer"]}}
+
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=leaf_tree(7))
+        errors = check_opaque(root, ["Lexer"], {"Lexer": 6})
+        if not any("Lexer" in e and "methods 7 > 6" in e for e in errors):
+            fails.append("opaque method cap: expected red")
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=leaf_tree(6))
+        errors = check_opaque(root, ["Lexer"], {"Lexer": 6})
+        if any("Lexer" in e for e in errors):
+            fails.append("opaque method cap: expected green, got %s"
+                         % [e for e in errors if "Lexer" in e][0])
     # 6. exports cap.
     with tempfile.TemporaryDirectory() as root:
         spec = {"grammar": {"module": "grammar", "units": {
