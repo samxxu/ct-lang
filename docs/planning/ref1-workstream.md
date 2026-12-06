@@ -161,4 +161,10 @@
   R6-2c 未开工（build deps 仍 11；`Module` 6,581 行对 10 个其它模块均有活引用）、函数
   >250 余 9 个、13 条类型超限未拆、反向 import 未处理；版本仍 1.3.1，见
   [W6e 报告](ref1-w6e-report.md)。
+- 2026-12-06：W6f（worktree `wt-ref1w6f`，基线 `18eef2940`）：R6-fn 收口——余下 9 个
+  >250 函数逐函数红→绿降到 ≤250，`fn_size --all --max 250` 全树 **0** 个超限
+  （2,086 函数）；`test/ref1` 21 passed（新增 9 条 T-7 夹具）、seed 重新生成并两轮逐字节。
+  **G1 交付仍未达成**：13 条类型超限 / 8 类型未拆、反向 import（grammar→semantics 55、
+  lir/tir→grammar 2）未处理、R6-2c 未开工（build deps 仍 11，独立方案见
+  [R6-2c 立项方案](ref1-r6-2c-project.md)）；版本仍 1.3.1，见 [W6f 报告](ref1-w6f-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
