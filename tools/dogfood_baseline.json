@@ -60,11 +60,11 @@
     "vec_op": 6
   },
   "grammar": {
-    "array_field": 67,
+    "array_field": 65,
     "errdefer": 27,
-    "fixed_buf": 39,
+    "fixed_buf": 37,
     "global_state": 0,
-    "intern": 536,
+    "intern": 533,
     "match": 20,
     "snprintf": 135,
     "switch": 4,
@@ -144,11 +144,11 @@
     "vec_op": 0
   },
   "semantics": {
-    "array_field": 5,
+    "array_field": 7,
     "errdefer": 0,
-    "fixed_buf": 1,
+    "fixed_buf": 3,
     "global_state": 0,
-    "intern": 36,
+    "intern": 39,
     "match": 9,
     "snprintf": 30,
     "switch": 1,
