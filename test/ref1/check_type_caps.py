@@ -27,6 +27,7 @@ PINNED = [
     ("Lexer", 12, 12),
     ("Emitter", 12, 12),
     ("Memory", 12, 12),
+    ("Expr", 12, 12),
 ]
 
 KINDS = None
