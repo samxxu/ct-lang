@@ -218,5 +218,172 @@ else
         "$(diff -r -q "$work/fmt-off" "$work/fmt-on" 2>&1 | head -n 2 | tr '\n' ' ')"
 fi
 
+
+# --- A3: `.format()` / owning argument temporaries in conditional positions -
+# The same actions appear in `?:` value branches, in `if` / `while` / `for`
+# conditions and inside `&&` / `||`. They must expand to ordinary C99
+# statements too. The probe lines pin the evaluation count: the right operand
+# of `&&` / `||` and the unselected `?:` arm still must not run.
+cat >"$work/fmt_cond.ct" <<'CT'
+String pick(int a) {
+    int k = 2;
+    return a ? "p={k}".format() : "q={k}".format();
+}
+
+int main(void) {
+    int k = 1;
+    int a = 1;
+    int b = 0;
+    String s = a ? "s={k}".format() : "t={k}".format();
+    printf("%d\n", s.len());
+    if ("if={k}".format().len() > 0) { printf("if\n"); }
+    int i = 0;
+    while (i < 2 && "w={k}".format().len() > 0) { i = i + 1; }
+    printf("i=%d\n", i);
+    int j = 0;
+    for (; j < 2 && "f={k}".format().len() > 0; j = j + 1) { }
+    printf("j=%d\n", j);
+    if (a && "and={k}".format().len() > 0) { printf("and\n"); }
+    if (b || "or={k}".format().len() > 0) { printf("or\n"); }
+    int r = b ? "x={k}".format().len() : "y={k}".format().len();
+    printf("r=%d\n", r);
+    int n = (a ? "n1={k}".format().len() : 0)
+          + (b ? 0 : "n2={k}".format().len());
+    printf("n=%d\n", n);
+    String p = pick(0);
+    printf("p=%d\n", p.len());
+    s.release();
+    p.release();
+    return 0;
+}
+CT
+cat >"$work/fmt_cond.exp" <<'OUT'
+3
+if
+i=2
+j=2
+and
+or
+r=3
+n=8
+p=3
+OUT
+cat >"$work/argtemp_cond.ct" <<'CT'
+int probe(int x) {
+    printf("probe%d\n", x);
+    return x;
+}
+
+int take(String s) {
+    int n = s.len();
+    s.release();
+    return n;
+}
+
+int main(void) {
+    int k = 1;
+    int a = 1;
+    int b = 0;
+    if (take("a={k}".format()) > 0) { printf("if\n"); }
+    int i = 0;
+    while (i < 2 && take("b={k}".format()) > 0) { i = i + 1; }
+    printf("i=%d\n", i);
+    int j = 0;
+    for (; j < 2 && take("c={k}".format()) > 0; j = j + 1) { }
+    printf("j=%d\n", j);
+    if (a && take("d={k}".format()) > 0) { printf("and\n"); }
+    if (b || take("e={k}".format()) > 0) { printf("or\n"); }
+    int r = b ? take("x={k}".format()) : take("y={k}".format());
+    printf("r=%d\n", r);
+    int n = (a ? take("m={k}".format()) : 0)
+          + (b ? 0 : take("n={k}".format()));
+    printf("n=%d\n", n);
+    if (0 && probe(take("p={k}".format()))) { printf("bad\n"); }
+    if (1 || probe(take("q={k}".format()))) { printf("or-short\n"); }
+    int t = a ? probe(take("t={k}".format())) : probe(take("u={k}".format()));
+    printf("t=%d\n", t);
+    return 0;
+}
+CT
+cat >"$work/argtemp_cond.exp" <<'OUT'
+if
+i=2
+j=2
+and
+or
+r=3
+n=6
+or-short
+probe3
+t=3
+OUT
+for condname in fmt_cond argtemp_cond; do
+    for irmode in off on; do
+        cdir="$work/$condname-$irmode"
+        mkdir -p "$cdir"
+        if ! TMPDIR="$work" "$CT" build --c-boundary=allow "--ir=$irmode" --emit-c --no-line \
+                "$work/$condname.ct" -o "$cdir" >"$work/$condname-$irmode.log" 2>&1; then
+            bad "$condname emit --ir=$irmode" "$(tail -n 2 "$work/$condname-$irmode.log" | tr '\n' ' ')"
+            continue
+        fi
+        if grep -q '({' "$cdir/$condname.c"; then
+            bad "$condname statement expression --ir=$irmode"
+        else
+            ok "$condname emits no statement expression --ir=$irmode"
+        fi
+        if cc -std=c99 -pedantic-errors -I "$cdir" -c "$cdir/$condname.c" \
+                -o "$work/$condname-$irmode.o" >"$work/$condname-$irmode.cc" 2>&1; then
+            ok "$condname compiles under c99-pedantic --ir=$irmode"
+        else
+            bad "$condname c99-pedantic --ir=$irmode" \
+                "$(head -n 2 "$work/$condname-$irmode.cc" | tr '\n' ' ')"
+        fi
+        if cc -std=c99 -pedantic-errors -I "$cdir" "$cdir/$condname.c" "$cdir/ct_runtime.c" \
+                -o "$work/$condname-$irmode.bin" >"$work/$condname-$irmode.link" 2>&1 &&
+           "$work/$condname-$irmode.bin" >"$work/$condname-$irmode.out" 2>&1 &&
+           cmp -s "$work/$condname-$irmode.out" "$work/$condname.exp"; then
+            ok "$condname runs like the expected output --ir=$irmode"
+        else
+            bad "$condname run --ir=$irmode" \
+                "$(head -n 2 "$work/$condname-$irmode.link" 2>/dev/null | tr '\n' ' ') $(cat "$work/$condname-$irmode.out" 2>/dev/null | tr '\n' ' ')"
+        fi
+    done
+    if diff -r -q "$work/$condname-off" "$work/$condname-on" >/dev/null 2>&1; then
+        ok "$condname AST and LIR C identical"
+    else
+        bad "$condname AST/LIR parity" \
+            "$(diff -r -q "$work/$condname-off" "$work/$condname-on" 2>&1 | head -n 2 | tr '\n' ' ')"
+    fi
+done
+
+# The shapes that have no safe statement position get one fixed C99 diagnostic
+# (E-LOWER-003) and no product, never a GNU statement expression.
+cat >"$work/fmt_cond_neg.ct" <<'CT'
+int main(void) {
+    int k = 1;
+    int i = 0;
+    do {
+        i = i + 1;
+    } while (i < 2 && "x={k}".format().len() > 0);
+    return i;
+}
+CT
+negdir="$work/fmt-cond-neg"
+mkdir -p "$negdir"
+if TMPDIR="$work" "$CT" build --diag-codes --c-boundary=allow --emit-c \
+        "$work/fmt_cond_neg.ct" -o "$negdir" >"$work/fmt-cond-neg.log" 2>&1; then
+    bad "conditional extreme emits a product"
+elif grep -q 'E-LOWER-003' "$work/fmt-cond-neg.log" &&
+     grep -q 'cannot lift a conditional expression' "$work/fmt-cond-neg.log"; then
+    ok "conditional extreme gets the fixed E-LOWER-003 diagnostic"
+else
+    bad "conditional extreme diagnostic" "$(tail -n 2 "$work/fmt-cond-neg.log" | tr '\n' ' ')"
+fi
+if [ ! -f "$negdir/fmt_cond_neg.c" ]; then
+    ok "conditional extreme writes no C product"
+else
+    bad "conditional extreme product" "$negdir/fmt_cond_neg.c exists"
+fi
+
 printf '\nsh131-portability: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
