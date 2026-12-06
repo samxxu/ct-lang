@@ -607,6 +607,252 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     return 0;
 }
 
+/* R6-fn: one trait method signature: return type, name, parameters,
+   ref/out/borrow markers, the postfix `mut` / `index`, and an optional
+   default body. Appends the row and bumps the trait's method count. */
+static int ptr_method(struct Parser *self, int ti, int ntp)
+{
+    int mi, np, pfirst, ptail, mline;
+    int seen_borrow, seen_ref, seen_out, bline;
+    int mname_line, mname_col, rty;
+    const char *ret;
+    const char *ptype;
+    const char *pname;
+
+    mline = lex::lex_tokline(self->lex);
+    /* D-60-1: receiver mutability is postfix (`int f() mut;`). Refuse
+       the prefix spelling with the placement instead of reading `mut`
+       as an opaque return type and turning `int` into the method
+       name. */
+    if (self->unit_is_map && lex::lex_tok(self->lex) == T_ID
+        && lex::lex_tok_is(self->lex, "mut"))
+        return diag::ct_sem_error(source::pos_new(mline, lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+            "receiver mutability is written after the parameter list: 'int f() mut;'",
+            semantics::mem_path(self->mem));
+    /* D-034 D2 / D7: `index` is the postfix marker, never a prefix.
+       Read the same position rule as `mut`: refuse the prefix spelling
+       (and a marker left after a `;`) at the token, before the return
+       type is parsed, so `index int get(…)` is one placed diagnostic
+       instead of "expected a method name". A dynamic trait only; a
+       `.m.ct` static trait does not recognise the marker. */
+    if (!self->unit_is_map && lex::lex_tok(self->lex) == T_ID
+        && lex::lex_tok_is(self->lex, "index"))
+        return diag::ct_sem_error(source::pos_new(mline, lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+            "the 'index' marker goes after the parameter list and before ';'",
+            semantics::mem_path(self->mem));
+    /* SH-60 / D-60-2: a `.m.ct` signature is the one place where an
+       unknown bare type name is an error instead of an opaque C
+       spelling -- the recipe cannot verify it and there is no C
+       header in the unit to correct it. */
+    ps_set_map_sig(self->sup, self->unit_is_map);
+    rty = self->ex->slices.type_parse->parse_type_text(&ret);
+    ps_set_map_sig(self->sup, 0);
+    if (rty != 0) return -1;
+    if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state)
+        return ps_fail(self->sup, "a trait method cannot return a function pointer");
+    if (lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a method name");
+    mname_line = lex::lex_tokline(self->lex);
+    mname_col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+    /* S1a-0 C1: the method block grows on demand; only the OOM valve
+       (CAP_LIMIT) can stop it now. */
+    if (symbols::sym_adt_ensure_trait_capacity(self->sym, ti, symbols::sym_adt_of(self->sym)->traits[ti].nm + 1) != 0)
+        return -1;
+    mi = symbols::sym_adt_of(self->sym)->traits[ti].nm;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name = source::ct_intern_len(
+        lex::lex_tokstr_ptr(self->lex), lex::lex_tokstr_len(self->lex));
+    if (!symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name)
+        return ps_fail(self->sup, "out of memory");
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret = ret;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams = 0;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].body = -1;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].pnode = -1;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].line = mline;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 0;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_index = 0;
+    pfirst = -1;
+    ptail = -1;
+    ps_lex_next(self->sup);
+    if (ps_expect(self->sup, "(") != 0) return -1;
+    if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "void")) {
+        /* `(void)` is C's empty parameter list, but `void *p` is a
+           parameter like any other: look one token ahead before taking
+           the shortcut. */
+        int save_tok, save_line, save_srcline, save_bol;
+        long save_num;
+        size_t save_pos;
+        const char *save_text_ptr; int save_text_len;
+        save_tok = lex::lex_tok(self->lex);
+        save_num = lex::lex_toknum(self->lex);
+        save_line = lex::lex_tokline(self->lex);
+        save_pos = lex::lex_pos(self->lex);
+        save_srcline = lex::lex_line(self->lex);
+        save_bol = lex::lex_bol(self->lex);
+        save_text_ptr = lex::lex_tokstr_ptr(self->lex); save_text_len = lex::lex_tokstr_len(self->lex);
+        ps_lex_next(self->sup);
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")")) {
+            ps_lex_next(self->sup);
+            /* D-60-1: the postfix `mut` sits between `)` and `;`. */
+            if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "mut")) {
+                if (!self->unit_is_map)
+                    return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+                        "receiver mutability is only valid on a .m.ct trait method",
+                        semantics::mem_path(self->mem));
+                symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 1;
+                ps_lex_next(self->sup);
+            }
+            if (trait_index_marker(self, ti, mi, mname_line,
+                                   mname_col) != 0)
+                return -1;
+            if (trait_method_dup(self, ti, mi, source::pos_new(mname_line, mname_col)) != 0)
+                return -1;
+            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")) {
+                if (self->unit_is_map)
+                    return diag::ct_sem_error(source::pos_new(mline, 1),
+                        "a .m.ct trait cannot carry a default body", semantics::mem_path(self->mem));
+                if (ntp > 0)
+                    return diag::ct_sem_error(source::pos_new(mline, 1),
+                        "a generic trait cannot carry a default method body", semantics::mem_path(self->mem));
+                if (parse_trait_body(self, ti, mi, ret) != 0) return -1;
+            } else if (ps_expect(self->sup, ";") != 0) {
+                return -1;
+            }
+            symbols::sym_adt_of(self->sym)->traits[ti].nm++;
+            return 0;
+        }
+        lex::lex_set_tok(self->lex, save_tok);
+        lex::lex_set_toknum(self->lex, save_num);
+        lex::lex_set_tokline(self->lex, save_line);
+        lex::lex_set_pos(self->lex, save_pos);
+        lex::lex_set_line(self->lex, save_srcline);
+        lex::lex_set_bol(self->lex, save_bol);
+        lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); lex::lex_set_tokstr_len(self->lex, save_text_len);
+    }
+    np = 0;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].variadic = 0;
+    if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")"))) {
+        for (;;) {
+            /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
+               the tail, and a dynamic trait's vtable slot carries it
+               as `ret (*)(void *, <named...>, ...)`. Both spell the
+               tail as `...`; the flag is the one MethodSig field. */
+            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "...")) {
+                symbols::sym_adt_of(self->sym)->traits[ti].m[mi].variadic = 1;
+                ps_lex_next(self->sup);
+                if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")")))
+                    return ps_fail(self->sup, "'...' must be the last parameter");
+                break;
+            }
+            /* a `borrow` annotation is not part of the vtable
+               signature: it only marks the parameter in `vars[]` when
+               the default body declares it (parse_trait_body) */
+            seen_borrow = 0;
+            seen_ref = 0;
+            seen_out = 0;
+            bline = lex::lex_tokline(self->lex);
+            if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "borrow")) {
+                seen_borrow = 1;
+                ps_lex_next(self->sup);
+            } else if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "ref")) {
+                seen_ref = 1;
+                ps_lex_next(self->sup);
+            } else if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "out")) {
+                seen_out = 1;
+                ps_lex_next(self->sup);
+            }
+            ps_set_map_sig(self->sup, self->unit_is_map);
+            rty = self->ex->slices.type_parse->parse_type_text(&ptype);
+            ps_set_map_sig(self->sup, 0);
+            if (rty != 0) return -1;
+            pname = "";
+            if (lex::lex_tok(self->lex) == T_ID) {
+                pname = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                                     lex::lex_tokstr_len(self->lex));
+                if (!pname) return ps_fail(self->sup, "out of memory");
+                ps_lex_next(self->sup);
+            }
+            /* a parameter may be an array (`char a[][N]`): the dims
+               belong in the vtable signature too, or the impl's type
+               would not match it. The N_PARAM node keeps the base
+               type, the name and the dims apart, which is what a
+               default body's definition needs. */
+            {
+                int sp;
+                sp = ps_new_node(self->sup, N_PARAM);
+                if (sp < 0) return -1;
+                (*ast::arena_node(self->arena, sp)).text = ptype;
+                (*ast::arena_node(self->arena, sp)).text2 = pname;
+                if (self->ex->slices.static_type->parse_array_dims(sp) != 0) return -1;
+                if ((*ast::arena_node(self->arena, sp)).text3[0]) {
+                    ptype = source::ct_intern_join(
+                        ptype, (*ast::arena_node(self->arena, sp)).text3);
+                    if (!ptype) return ps_fail(self->sup, "out of memory");
+                }
+                /* `aux` carries the annotation to the default body,
+                   which is where the parameter becomes a variable:
+                   1 = borrow, 2 = ref, 3 = out. `line` keeps the
+                   position for its diagnostic */
+                (*ast::arena_node(self->arena, sp)).aux = seen_borrow ? 1
+                                            : (seen_ref ? 2 : (seen_out ? 3 : 0));
+                if (seen_borrow || seen_ref || seen_out)
+                    (*ast::arena_node(self->arena, sp)).line = bline;
+                if ((seen_ref || seen_out)
+                    && ((*ast::arena_node(self->arena, sp)).text3[0] || expr_type_spelling(self->ex->slices.type_parse)->fnptr_state))
+                    return ps_fail(self->sup,
+                        "ref/out parameters cannot be arrays or function pointers");
+                if ((seen_ref || seen_out) && seen_borrow)
+                    return ps_fail(self->sup, "a parameter cannot be both 'borrow' and ref/out");
+                if (pfirst < 0) pfirst = sp;
+                else (*ast::arena_node(self->arena, ptail)).next = sp;
+                ptail = sp;
+            }
+            if (symbols::sym_adt_ensure_meth_param_capacity(self->sym, ti, mi, np + 1) != 0)
+                return -1;
+            {
+                int ann = seen_ref ? 2 : (seen_out ? 3 : 0);
+                symbols::sym_adt_of(self->sym)->traits[ti].m[mi].set_param(np, ptype, ann);
+            }
+            np++;
+            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ",")) {
+                ps_lex_next(self->sup);
+                continue;
+            }
+            break;
+        }
+    }
+    if (ps_expect(self->sup, ")") != 0) return -1;
+    /* D-60-1: the postfix `mut` sits between `)` and the body / `;`. */
+    if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "mut")) {
+        if (!self->unit_is_map)
+            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+                "receiver mutability is only valid on a .m.ct trait method",
+                semantics::mem_path(self->mem));
+        symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 1;
+        ps_lex_next(self->sup);
+    }
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams = np;
+    symbols::sym_adt_of(self->sym)->traits[ti].m[mi].pnode = pfirst;
+    if (trait_index_marker(self, ti, mi, mname_line, mname_col) != 0)
+        return -1;
+    if (trait_method_dup(self, ti, mi, source::pos_new(mname_line, mname_col)) != 0)
+        return -1;
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")) {
+        if (self->unit_is_map)
+            return diag::ct_sem_error(source::pos_new(mline, 1),
+                "a .m.ct trait cannot carry a default body", semantics::mem_path(self->mem));
+        /* L35-3: a default body is expanded once per adopting struct,
+           so its `T` would need per-impl monomorphisation -- out of
+           scope for a parameterised trait. */
+        if (ntp > 0)
+            return diag::ct_sem_error(source::pos_new(mline, 1),
+                "a generic trait cannot carry a default method body", semantics::mem_path(self->mem));
+        if (parse_trait_body(self, ti, mi, ret) != 0) return -1;
+    } else if (ps_expect(self->sup, ";") != 0) {
+        return -1;
+    }
+    symbols::sym_adt_of(self->sym)->traits[ti].nm++;
+    return 0;
+}
+
 /* Record one edge per `self->m(...)` in a default body: a cycle among default
    bodies would recurse forever at run time (D-6). Only calls the parser tagged
    with this trait (`N_MCALL.text`) count, which is exactly the sibling set. */
@@ -5058,19 +5304,13 @@ impl ParseOps for Parser {
        expands once per adopting struct. */
     int parse_trait(int is_pub)
     {
-        int ti, mi, np, trait_line, mline, pfirst, ptail, dm, di, dj, dk, dcycle;
-        int seen_borrow, seen_ref, seen_out, bline;
-        int mname_line, mname_col;
-        int rty;
+        int ti, trait_line, dm, di, dj, dk, dcycle;
         int ntp, pi, discard, save_ntraits, save_ntype, save_nnode, stride;
         char **tparam = 0;
         char **tbound = 0;
         int tcap = 0, bcap = 0;
         const char *name;
         const char *qname;
-        const char *ret;
-        const char *ptype;
-        const char *pname;
         char *edge;
         (void)self;
 
@@ -5164,237 +5404,10 @@ impl ParseOps for Parser {
         if (ps_add_type(self->sup, qname, 3) != 0) return -1;   /* trait = iface type */
         if (ps_expect(self->sup, "{") != 0) return -1;
         while (lex::lex_tok(self->lex) != T_EOF && !(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "}"))) {
-            mline = lex::lex_tokline(self->lex);
-            /* D-60-1: receiver mutability is postfix (`int f() mut;`). Refuse
-               the prefix spelling with the placement instead of reading `mut`
-               as an opaque return type and turning `int` into the method
-               name. */
-            if (self->unit_is_map && lex::lex_tok(self->lex) == T_ID
-                && lex::lex_tok_is(self->lex, "mut"))
-                return diag::ct_sem_error(source::pos_new(mline, lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                    "receiver mutability is written after the parameter list: 'int f() mut;'",
-                    semantics::mem_path(self->mem));
-            /* D-034 D2 / D7: `index` is the postfix marker, never a prefix.
-               Read the same position rule as `mut`: refuse the prefix spelling
-               (and a marker left after a `;`) at the token, before the return
-               type is parsed, so `index int get(…)` is one placed diagnostic
-               instead of "expected a method name". A dynamic trait only; a
-               `.m.ct` static trait does not recognise the marker. */
-            if (!self->unit_is_map && lex::lex_tok(self->lex) == T_ID
-                && lex::lex_tok_is(self->lex, "index"))
-                return diag::ct_sem_error(source::pos_new(mline, lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                    "the 'index' marker goes after the parameter list and before ';'",
-                    semantics::mem_path(self->mem));
-            /* SH-60 / D-60-2: a `.m.ct` signature is the one place where an
-               unknown bare type name is an error instead of an opaque C
-               spelling -- the recipe cannot verify it and there is no C
-               header in the unit to correct it. */
-            ps_set_map_sig(self->sup, self->unit_is_map);
-            rty = self->ex->slices.type_parse->parse_type_text(&ret);
-            ps_set_map_sig(self->sup, 0);
-            if (rty != 0) return -1;
-            if (expr_type_spelling(self->ex->slices.type_parse)->fnptr_state)
-                return ps_fail(self->sup, "a trait method cannot return a function pointer");
-            if (lex::lex_tok(self->lex) != T_ID) return ps_fail(self->sup, "expected a method name");
-            mname_line = lex::lex_tokline(self->lex);
-            mname_col = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-            /* S1a-0 C1: the method block grows on demand; only the OOM valve
-               (CAP_LIMIT) can stop it now. */
             if (symbols::sym_adt_ensure_trait_capacity(self->sym, ti, symbols::sym_adt_of(self->sym)->traits[ti].nm + 1) != 0)
                 return -1;
-            mi = symbols::sym_adt_of(self->sym)->traits[ti].nm;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name = source::ct_intern_len(
-                lex::lex_tokstr_ptr(self->lex), lex::lex_tokstr_len(self->lex));
-            if (!symbols::sym_adt_of(self->sym)->traits[ti].m[mi].name)
-                return ps_fail(self->sup, "out of memory");
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].ret = ret;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams = 0;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].body = -1;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].pnode = -1;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].line = mline;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 0;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_index = 0;
-            pfirst = -1;
-            ptail = -1;
-            ps_lex_next(self->sup);
-            if (ps_expect(self->sup, "(") != 0) return -1;
-            if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "void")) {
-                /* `(void)` is C's empty parameter list, but `void *p` is a
-                   parameter like any other: look one token ahead before taking
-                   the shortcut. */
-                int save_tok, save_line, save_srcline, save_bol;
-                long save_num;
-                size_t save_pos;
-                const char *save_text_ptr; int save_text_len;
-                save_tok = lex::lex_tok(self->lex);
-                save_num = lex::lex_toknum(self->lex);
-                save_line = lex::lex_tokline(self->lex);
-                save_pos = lex::lex_pos(self->lex);
-                save_srcline = lex::lex_line(self->lex);
-                save_bol = lex::lex_bol(self->lex);
-                save_text_ptr = lex::lex_tokstr_ptr(self->lex); save_text_len = lex::lex_tokstr_len(self->lex);
-                ps_lex_next(self->sup);
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")")) {
-                    ps_lex_next(self->sup);
-                    /* D-60-1: the postfix `mut` sits between `)` and `;`. */
-                    if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "mut")) {
-                        if (!self->unit_is_map)
-                            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                                "receiver mutability is only valid on a .m.ct trait method",
-                                semantics::mem_path(self->mem));
-                        symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 1;
-                        ps_lex_next(self->sup);
-                    }
-                    if (trait_index_marker(self, ti, mi, mname_line,
-                                           mname_col) != 0)
-                        return -1;
-                    if (trait_method_dup(self, ti, mi, source::pos_new(mname_line, mname_col)) != 0)
-                        return -1;
-                    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")) {
-                        if (self->unit_is_map)
-                            return diag::ct_sem_error(source::pos_new(mline, 1),
-                                "a .m.ct trait cannot carry a default body", semantics::mem_path(self->mem));
-                        if (ntp > 0)
-                            return diag::ct_sem_error(source::pos_new(mline, 1),
-                                "a generic trait cannot carry a default method body", semantics::mem_path(self->mem));
-                        if (parse_trait_body(self, ti, mi, ret) != 0) return -1;
-                    } else if (ps_expect(self->sup, ";") != 0) {
-                        return -1;
-                    }
-                    symbols::sym_adt_of(self->sym)->traits[ti].nm++;
-                    continue;
-                }
-                lex::lex_set_tok(self->lex, save_tok);
-                lex::lex_set_toknum(self->lex, save_num);
-                lex::lex_set_tokline(self->lex, save_line);
-                lex::lex_set_pos(self->lex, save_pos);
-                lex::lex_set_line(self->lex, save_srcline);
-                lex::lex_set_bol(self->lex, save_bol);
-                lex::lex_set_tokstr_ptr(self->lex, save_text_ptr); lex::lex_set_tokstr_len(self->lex, save_text_len);
-            }
-            np = 0;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].variadic = 0;
-            if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")"))) {
-                for (;;) {
-                    /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
-                       the tail, and a dynamic trait's vtable slot carries it
-                       as `ret (*)(void *, <named...>, ...)`. Both spell the
-                       tail as `...`; the flag is the one MethodSig field. */
-                    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "...")) {
-                        symbols::sym_adt_of(self->sym)->traits[ti].m[mi].variadic = 1;
-                        ps_lex_next(self->sup);
-                        if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")")))
-                            return ps_fail(self->sup, "'...' must be the last parameter");
-                        break;
-                    }
-                    /* a `borrow` annotation is not part of the vtable
-                       signature: it only marks the parameter in `vars[]` when
-                       the default body declares it (parse_trait_body) */
-                    seen_borrow = 0;
-                    seen_ref = 0;
-                    seen_out = 0;
-                    bline = lex::lex_tokline(self->lex);
-                    if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "borrow")) {
-                        seen_borrow = 1;
-                        ps_lex_next(self->sup);
-                    } else if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "ref")) {
-                        seen_ref = 1;
-                        ps_lex_next(self->sup);
-                    } else if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "out")) {
-                        seen_out = 1;
-                        ps_lex_next(self->sup);
-                    }
-                    ps_set_map_sig(self->sup, self->unit_is_map);
-                    rty = self->ex->slices.type_parse->parse_type_text(&ptype);
-                    ps_set_map_sig(self->sup, 0);
-                    if (rty != 0) return -1;
-                    pname = "";
-                    if (lex::lex_tok(self->lex) == T_ID) {
-                        pname = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                             lex::lex_tokstr_len(self->lex));
-                        if (!pname) return ps_fail(self->sup, "out of memory");
-                        ps_lex_next(self->sup);
-                    }
-                    /* a parameter may be an array (`char a[][N]`): the dims
-                       belong in the vtable signature too, or the impl's type
-                       would not match it. The N_PARAM node keeps the base
-                       type, the name and the dims apart, which is what a
-                       default body's definition needs. */
-                    {
-                        int sp;
-                        sp = ps_new_node(self->sup, N_PARAM);
-                        if (sp < 0) return -1;
-                        (*ast::arena_node(self->arena, sp)).text = ptype;
-                        (*ast::arena_node(self->arena, sp)).text2 = pname;
-                        if (self->ex->slices.static_type->parse_array_dims(sp) != 0) return -1;
-                        if ((*ast::arena_node(self->arena, sp)).text3[0]) {
-                            ptype = source::ct_intern_join(
-                                ptype, (*ast::arena_node(self->arena, sp)).text3);
-                            if (!ptype) return ps_fail(self->sup, "out of memory");
-                        }
-                        /* `aux` carries the annotation to the default body,
-                           which is where the parameter becomes a variable:
-                           1 = borrow, 2 = ref, 3 = out. `line` keeps the
-                           position for its diagnostic */
-                        (*ast::arena_node(self->arena, sp)).aux = seen_borrow ? 1
-                                                    : (seen_ref ? 2 : (seen_out ? 3 : 0));
-                        if (seen_borrow || seen_ref || seen_out)
-                            (*ast::arena_node(self->arena, sp)).line = bline;
-                        if ((seen_ref || seen_out)
-                            && ((*ast::arena_node(self->arena, sp)).text3[0] || expr_type_spelling(self->ex->slices.type_parse)->fnptr_state))
-                            return ps_fail(self->sup,
-                                "ref/out parameters cannot be arrays or function pointers");
-                        if ((seen_ref || seen_out) && seen_borrow)
-                            return ps_fail(self->sup, "a parameter cannot be both 'borrow' and ref/out");
-                        if (pfirst < 0) pfirst = sp;
-                        else (*ast::arena_node(self->arena, ptail)).next = sp;
-                        ptail = sp;
-                    }
-                    if (symbols::sym_adt_ensure_meth_param_capacity(self->sym, ti, mi, np + 1) != 0)
-                        return -1;
-                    {
-                        int ann = seen_ref ? 2 : (seen_out ? 3 : 0);
-                        symbols::sym_adt_of(self->sym)->traits[ti].m[mi].set_param(np, ptype, ann);
-                    }
-                    np++;
-                    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ",")) {
-                        ps_lex_next(self->sup);
-                        continue;
-                    }
-                    break;
-                }
-            }
-            if (ps_expect(self->sup, ")") != 0) return -1;
-            /* D-60-1: the postfix `mut` sits between `)` and the body / `;`. */
-            if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "mut")) {
-                if (!self->unit_is_map)
-                    return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                        "receiver mutability is only valid on a .m.ct trait method",
-                        semantics::mem_path(self->mem));
-                symbols::sym_adt_of(self->sym)->traits[ti].m[mi].is_mut = 1;
-                ps_lex_next(self->sup);
-            }
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].nparams = np;
-            symbols::sym_adt_of(self->sym)->traits[ti].m[mi].pnode = pfirst;
-            if (trait_index_marker(self, ti, mi, mname_line, mname_col) != 0)
-                return -1;
-            if (trait_method_dup(self, ti, mi, source::pos_new(mname_line, mname_col)) != 0)
-                return -1;
-            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")) {
-                if (self->unit_is_map)
-                    return diag::ct_sem_error(source::pos_new(mline, 1),
-                        "a .m.ct trait cannot carry a default body", semantics::mem_path(self->mem));
-                /* L35-3: a default body is expanded once per adopting struct,
-                   so its `T` would need per-impl monomorphisation -- out of
-                   scope for a parameterised trait. */
-                if (ntp > 0)
-                    return diag::ct_sem_error(source::pos_new(mline, 1),
-                        "a generic trait cannot carry a default method body", semantics::mem_path(self->mem));
-                if (parse_trait_body(self, ti, mi, ret) != 0) return -1;
-            } else if (ps_expect(self->sup, ";") != 0) {
-                return -1;
-            }
-            symbols::sym_adt_of(self->sym)->traits[ti].nm++;
+            if (ptr_method(self, ti, ntp) != 0) return -1;
+            continue;
         }
         if (ps_expect(self->sup, "}") != 0) return -1;
         /* D-6: a cycle of default bodies has no non-default method to break it
