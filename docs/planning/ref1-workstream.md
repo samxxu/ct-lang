@@ -167,4 +167,15 @@
   **G1 交付仍未达成**：13 条类型超限 / 8 类型未拆、反向 import（grammar→semantics 55、
   lir/tir→grammar 2）未处理、R6-2c 未开工（build deps 仍 11，独立方案见
   [R6-2c 立项方案](ref1-r6-2c-project.md)）；版本仍 1.3.1，见 [W6f 报告](ref1-w6f-report.md)。
+- 2026-12-06：W6g（worktree `wt-ref1w6g`，基线 `f69d112ef`）：**D-050**（REQ/EDITOR
+  记录式）把 E5-7 类型门禁改为「真实清单 + 无空壳 + 行为类型 ≤12/12」，撤掉 108 与
+  284 只降不升两个总数硬门（108 只留作 `.ct` 单元容量口径）；**R6-types** 把 13 条/
+  8 类型（TokenStream/Lexer/Emitter/Memory/Expr/Stmt/Parser/ParseSupport）拆到
+  `--limits --fields 12 --methods 12` 零违规，`types.tsv` 284→301（新增记录全部有真实
+  消费者）；**R6-revdep（部分）** 把 trait-slot/overload 拼写下沉到
+  `semantics/TraitSlot.h.ct`，`lir/tir → grammar` 2→0，`grammar → semantics` 55 条
+  仍是独立债；**R6-2c 未开工**，`build` deps 仍 11，无假依赖。门禁：check-all 10 道、
+  check-ast 1845/0/6、seed 两轮（107 .c + 109 .h）、goldens 25/25·4/4、pkg 165、
+  security 10、sanitizer 711、REF-1 141、J-7 3/3、docs 全绿。**G1 交付仍未达成**；
+  版本仍 1.3.1，见 [W6g 报告](ref1-w6g-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。

@@ -5,8 +5,8 @@
 # (mutual inclusion).  kind=row means the type declares no methods (pure
 # data/record); behaviour types are value (<=5 fields, <=5 methods), session
 # (<=10 fields, <=12 methods), host (the remaining stateful/facade objects).
-# Current count: 284 rows (268 row / 10 host / 5 session / 1 value) at
-# 2026-12-06.  This count is *recorded, not gated*: [D-050](../../docs/decisions/D-050.md)
+# Current count: 301 rows (285 row / 10 host / 5 session / 1 value) at
+# 2026-12-06 (D-050/R6-types; the total is recorded, not gated).  This count is *recorded, not gated*: [D-050](../../docs/decisions/D-050.md)
 # replaces the stale E5-7 "108 types" (D-040 D1's 108-109 is the .ct *unit*
 # count, and the module map's "~108 type nodes" is a design estimate) and the
 # D-048 B 284 "only down" pin.  A real split of a <=12-field/<=12-method
