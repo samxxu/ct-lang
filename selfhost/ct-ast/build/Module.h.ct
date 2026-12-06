@@ -3713,10 +3713,125 @@ int module_scan_forward_type_aliases(struct Module *self, const char *path, int 
     return 0;
 }
 
+/* LANG-51: resolve the bare base of a forward-referenced type spelling. A
+   type written above its struct keeps the source text (`B`), while the row is
+   declared under the unit's namespace (`lib_B`). With every unit loaded, the
+   exact name wins; otherwise a unique namespace join is accepted, so the
+   spelling does not depend on which unit happened to create the instance. */
+static int ct_forward_struct_row(struct Module *self, const char *base)
+{
+    int si, u, hit = -1;
+    const char *qn;
+
+    if (!base || !base[0]) return -1;
+    si = symbols::sym_adt_find_struct(self->sym, base);
+    if (si >= 0) return si;
+    for (u = 0; u < self->program.unit_table.nunits; u++) {
+        const char *pfx = self->program.unit_table.units[u].nsprefix;
+        if (!pfx || !pfx[0]) continue;
+        qn = source::ct_intern_join(pfx, base);
+        if (!qn) continue;
+        si = symbols::sym_adt_find_struct(self->sym, qn);
+        if (si < 0) continue;
+        if (hit >= 0 && hit != si) return -1;   /* two namespaces match */
+        hit = si;
+    }
+    return hit;
+}
+
+/* LANG-51 / D-037: a pointer actual argument only needs the element's tag, so
+   a forward reference (`Vec<B *>` above `struct B`) is legal C once the tag is
+   in scope. The row kept the bare source spelling (`B *`), which cc rejects
+   (`unknown type name 'B'`); rewrite it to the resolved tag spelling
+   (`struct lib_B *`) now that every unit has been parsed. Only a bare
+   identifier followed by `*` is touched: a tagged, array, function-pointer or
+   by-value spelling stays exactly as it was. */
+static const char *ct_forward_ptr_tag(struct Module *self, const char *type)
+{
+    const char *p, *b, *rest, *name;
+    char *base;
+    int n, si, ti;
+
+    if (!type || !type[0]) return type;
+    p = type;
+    while (*p == ' ' || *p == '\t') p++;
+    if (strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
+        || strncmp(p, "enum ", 5) == 0)
+        return type;
+    if (!strchr(p, '*')) return type;
+    b = p;
+    while ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')
+           || (*b >= '0' && *b <= '9') || *b == '_') b++;
+    if (b == p) return type;
+    rest = b;
+    while (*rest == ' ' || *rest == '\t') rest++;
+    if (*rest != '*') return type;
+    n = (int)(b - p);
+    base = source::ct_scratch_alloc(n + 1);
+    if (!base) return type;
+    memcpy(base, p, (size_t)n);
+    base[n] = 0;
+    base = (char *)source::ct_intern(base);
+    if (!base) return type;
+    si = ct_forward_struct_row(self, base);
+    if (si < 0) return type;
+    name = symbols::sym_adt_struct_at(self->sym, si)->name;
+    ti = symbols::sym_type_find(self->sym, name);
+    if (ti < 0 || symbols::sym_types_of(self->sym)->types[ti].kind != 1)
+        return type;                    /* union / enum rows keep their keyword */
+    return source::ct_scratch_fmt("struct %s %s", name, rest);
+}
+
+/* LANG-51: apply the tag spelling to every C slot a forward pointer argument
+   reached: the instance's own argument rows (element helpers / method
+   signatures) and the concrete struct / ADT fields substituted from them
+   (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
+static int module_tag_forward_ptrs(struct Module *self)
+{
+    int n, i, k, nadt;
+    struct StructInst *ins = symbols::ct_insts(&n);
+    struct Adt *adts = symbols::ct_adts(&nadt);
+
+    for (i = 0; ins && i < n; i++) {
+        int si;
+        for (k = 0; k < ins[i].nargs; k++) {
+            const char *t = ins[i].ctype[k];
+            const char *r = ct_forward_ptr_tag(self, t);
+            if (r && r != t) ins[i].ctype[k] = (char *)r;
+        }
+        si = symbols::sym_adt_find_struct(self->sym, ins[i].name);
+        if (si >= 0 && symbols::sym_adt_struct_at(self->sym, si)->is_inst) {
+            int fi, nf = symbols::sym_adt_struct_at(self->sym, si)->nfields;
+            for (fi = 0; fi < nf; fi++) {
+                struct Field *f = symbols::sym_adt_struct_field_at(self->sym, si, fi);
+                const char *r;
+                if (!f || !f->type) continue;
+                r = ct_forward_ptr_tag(self, f->type);
+                if (r && r != f->type) f->type = r;
+            }
+        }
+    }
+    for (i = 0; adts && i < nadt; i++) {
+        int v, fi;
+        if (adts[i].tmpl < 0) continue;         /* not a concrete instance */
+        for (v = 0; v < adts[i].nvariants; v++)
+            for (fi = 0; fi < adts[i].variants[v].nfields; fi++) {
+                const char *r;
+                const char *ft = adts[i].variants[v].fields[fi].type;
+                if (!ft) continue;
+                r = ct_forward_ptr_tag(self, ft);
+                if (r && r != ft) adts[i].variants[v].fields[fi].type = r;
+            }
+    }
+    return 0;
+}
+
 static int module_assign_layout_owners(struct Module *self)
 {
     int n, i;
-    struct StructInst *ins = symbols::ct_insts(&n);
+    struct StructInst *ins;
+    if (module_tag_forward_ptrs(self) != 0) return 1;
+    ins = symbols::ct_insts(&n);
     if (!ins) return 0;
     for (i = 0; i < n; i++)
         ins[i].layout_owner = ct_inst_layout_owner_rec(self, i, 0);
