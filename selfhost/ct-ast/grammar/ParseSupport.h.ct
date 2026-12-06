@@ -19,6 +19,7 @@ import lex::Lexer;
 import lex::TokenStream;
 import symbols::Symbols;
 import ast::Arena;
+import ast::StrPool;
 import source::Intern;
 import diag::Diag;
 import source::Sh;
@@ -1662,7 +1663,7 @@ pub int ps_add_func(struct ParseSupport *self, const char *name, const char *ret
            so the prototype and the definition spell it the same way */
         if ((*ast::arena_node(self->wire.arena, p)).attr >= 0) {
             pdm = source::ct_internf("%s %s", pdm,
-                      ast::arena_str_at(self->wire.arena, (*ast::arena_node(self->wire.arena, p)).attr));
+                      ast::strpool_at( (*ast::arena_node(self->wire.arena, p)).attr));
             if (!pdm) return ps_fail(self, "out of memory");
         }
         if (symbols::sym_fn_set_param(self->wire.sym, i, k, pty, pdm, ann) != 0)
@@ -1682,7 +1683,7 @@ pub int ps_attr_pool(struct ParseSupport *self, int *out)
 
     *out = -1;
     if (!(lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "__attribute__"))) return 0;
-    *out = ast::arena_str_begin(self->wire.arena);
+    *out = ast::strpool_begin();
     got = 0;
     first = 1;
     prev = "";
@@ -1717,10 +1718,10 @@ pub int ps_attr_pool(struct ParseSupport *self, int *out)
                              || (cc >= '0' && cc <= '9') || cc == '_'))
                     sep = 1;
             }
-            if (sep && ast::arena_str_put(self->wire.arena, ' ') != 0)
+            if (sep && ast::strpool_put( ' ') != 0)
                 return ps_fail(self, "__attribute__ is too long");
             for (k = 0; tbuf[k]; k++)
-                if (ast::arena_str_put(self->wire.arena, tbuf[k]) != 0)
+                if (ast::strpool_put( tbuf[k]) != 0)
                     return ps_fail(self, "__attribute__ is too long");
             first = 0;
             prev = tbuf;
@@ -1735,7 +1736,7 @@ pub int ps_attr_pool(struct ParseSupport *self, int *out)
             ps_lex_next(self);
         }
     }
-    ast::arena_str_end(self->wire.arena);
+    ast::strpool_end();
     return got;
 }
 

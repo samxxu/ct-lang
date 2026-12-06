@@ -34,6 +34,8 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import ast::Arena;
+import ast::StrPool;
+import ast::CallTemps;
 import ast::Arena::NodeKind as NodeKind;
 import ast::Arena::Node as Node;
 import diag::Diag;
@@ -623,7 +625,7 @@ static int r2_plain_literal(struct Expr *self, int n)
 {
     if (n < 0 || (*ast::arena_node(self->wire.arena, n)).kind != N_STR) return 0;
     if ((*ast::arena_node(self->wire.arena, n)).aux != 0) return 0;
-    if (ast::arena_str_at(self->wire.arena, (int)(*ast::arena_node(self->wire.arena, n)).num)[0] == '\'') return 0;
+    if (ast::strpool_at( (int)(*ast::arena_node(self->wire.arena, n)).num)[0] == '\'') return 0;
     return 1;
 }
 
@@ -782,7 +784,7 @@ static int tmpl_bad(struct Expr *self, struct Pos srcpos, const char *detail)
    it to one escaped-content buffer, so the scan sees the source bytes once. */
 static char *tmpl_flat_text(struct Expr *self, int lit)
 {
-    const char *raw = ast::arena_str_at(self->wire.arena, (int)(*ast::arena_node(self->wire.arena, lit)).num);
+    const char *raw = ast::strpool_at( (int)(*ast::arena_node(self->wire.arena, lit)).num);
     char *buf;
     int n, k;
     size_t len = strlen(raw);
@@ -821,12 +823,12 @@ static int tmpl_str_node(struct Expr *self, const char *seg, int aux,
     int n, k, off;
 
     if (!seg) return -1;
-    off = ast::arena_str_begin(self->wire.arena);
-    if (ast::arena_str_put(self->wire.arena, '"') != 0) return -1;
+    off = ast::strpool_begin();
+    if (ast::strpool_put( '"') != 0) return -1;
     for (k = 0; seg[k]; k++)
-        if (ast::arena_str_put(self->wire.arena, (unsigned char)seg[k]) != 0) return -1;
-    if (ast::arena_str_put(self->wire.arena, '"') != 0) return -1;
-    ast::arena_str_end(self->wire.arena);
+        if (ast::strpool_put( (unsigned char)seg[k]) != 0) return -1;
+    if (ast::strpool_put( '"') != 0) return -1;
+    ast::strpool_end();
     n = ps_new_node(self->wire.sup, N_STR);
     if (n < 0) return -1;
     (*ast::arena_node(self->wire.arena, n)).num = off;
@@ -1411,10 +1413,10 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     const char *name;
     int t, vi, seq;
 
-    if (ast::arena_nargtemp(self->wire.arena) >= 512) return -1;
+    if (ast::calltemps_nargtemp() >= 512) return -1;
     cty = argtemp_c_type(self, ft);
     if (!cty) return ps_fail(self->wire.sup, "out of memory");
-    seq = ast::arena_nargtemp(self->wire.arena);
+    seq = ast::calltemps_nargtemp();
     for (;;) {
         name = source::ct_internf("_ct_argtmp%d", seq);
         if (!name) return ps_fail(self->wire.sup, "out of memory");
@@ -1430,15 +1432,15 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     if (symbols::sym_scope_declare_var(self->wire.sym, name, ft) != 0) return -1;
     vi = symbols::sym_scope_find_var(self->wire.sym, name);
     if (vi >= 0) symbols::sym_scope_var_at(self->wire.sym, vi)->initialized = 1;
-    ast::arena_argtemp_at(self->wire.arena, ast::arena_nargtemp(self->wire.arena))->call = call;
-    ast::arena_argtemp_at(self->wire.arena, ast::arena_nargtemp(self->wire.arena))->actual = cur;
-    ast::arena_argtemp_at(self->wire.arena, ast::arena_nargtemp(self->wire.arena))->temp = t;
-    ast::arena_argtemp_at(self->wire.arena, ast::arena_nargtemp(self->wire.arena))->type = cty;
-    ast::arena_argtemp_at(self->wire.arena, ast::arena_nargtemp(self->wire.arena))->ret =
+    ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->call = call;
+    ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->actual = cur;
+    ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->temp = t;
+    ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->type = cty;
+    ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->ret =
         ret ? source::ct_intern(ret) : source::ct_intern("void");
-    if (!ast::arena_argtemp_at(self->wire.arena, ast::arena_nargtemp(self->wire.arena))->ret)
+    if (!ast::calltemps_argtemp_at( ast::calltemps_nargtemp())->ret)
         return ps_fail(self->wire.sup, "out of memory");
-    ast::arena_set_nargtemp(self->wire.arena, ast::arena_nargtemp(self->wire.arena) + 1);
+    ast::calltemps_set_nargtemp( ast::calltemps_nargtemp() + 1);
     return t;
 }
 
@@ -1541,11 +1543,11 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (check_refout_arg(self, cur, ann, ft) != 0) return -1;
             fwd = bind_conv_explicit(self, cur, ft, srcpos);
             if (fwd < 0) return -1;
-            if (ast::arena_noutconv(self->wire.arena) >= 32)
+            if (ast::calltemps_noutconv() >= 32)
                 return ps_fail(self->wire.sup, "too many 'out' conversion temporaries in one unit");
             /* a user-visible name is avoided; `_ct_` is reserved for user
                declarations, so the compiler's own temp uses `_ct_outconvN` */
-            seq = ast::arena_noutconv(self->wire.arena);
+            seq = ast::calltemps_noutconv();
             for (;;) {
                 name = source::ct_internf("_ct_outconv%d", seq);
                 if (!name) return ps_fail(self->wire.sup, "out of memory");
@@ -1571,18 +1573,18 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             (*ast::arena_node(self->wire.arena, wb)).b = rev;
             (*ast::arena_node(self->wire.arena, wb)).line = srcpos.line;
             (*ast::arena_node(self->wire.arena, wb)).num = srcpos.col;
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->call = call;
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->actual = cur;
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->temp = t;
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->fwd = fwd;
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->writeback = wb;
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->formal = source::ct_intern(ft);
-            if (!ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->formal)
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->call = call;
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->actual = cur;
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->temp = t;
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->fwd = fwd;
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->writeback = wb;
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->formal = source::ct_intern(ft);
+            if (!ast::calltemps_outconv_at( ast::calltemps_noutconv())->formal)
                 return ps_fail(self->wire.sup, "out of memory");
-            ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->ret = source::ct_intern(ret);
-            if (!ast::arena_outconv_at(self->wire.arena, ast::arena_noutconv(self->wire.arena))->ret)
+            ast::calltemps_outconv_at( ast::calltemps_noutconv())->ret = source::ct_intern(ret);
+            if (!ast::calltemps_outconv_at( ast::calltemps_noutconv())->ret)
                 return ps_fail(self->wire.sup, "out of memory");
-            ast::arena_set_noutconv(self->wire.arena, ast::arena_noutconv(self->wire.arena) + 1);
+            ast::calltemps_set_noutconv( ast::calltemps_noutconv() + 1);
             if (prev < 0) args = t;
             else (*ast::arena_node(self->wire.arena, prev)).next = t;
             (*ast::arena_node(self->wire.arena, t)).next = nxt;
@@ -2976,11 +2978,11 @@ impl ExprOps for Expr {
                     /* REV F10: the `{` source column for the template scan. */
                     (*ast::arena_node(self->wire.arena, rn)).attr = bc;
                 }
-                off = ast::arena_str_begin(self->wire.arena);
+                off = ast::strpool_begin();
                 for (k = 0; raw[k]; k++)
-                    if (ast::arena_str_put(self->wire.arena, raw[k]) != 0)
+                    if (ast::strpool_put( raw[k]) != 0)
                         return ps_fail(self->wire.sup, "initializer is too long");
-                ast::arena_str_end(self->wire.arena);
+                ast::strpool_end();
                 (*ast::arena_node(self->wire.arena, rn)).num = off;
                 (*ast::arena_node(self->wire.arena, rn)).aux = 1;
                 cn = ps_new_node(self->wire.sup, N_COMPOUND);
@@ -3797,9 +3799,9 @@ static int pp_generic(struct Expr *self)
     int off, depth, k, prev_tag;
     n = ps_new_node(self->wire.sup, N_RAW);
     if (n < 0) return -1;
-    off = ast::arena_str_begin(self->wire.arena);
+    off = ast::strpool_begin();
     for (k = 0; gname[k]; k++)
-        if (ast::arena_str_put(self->wire.arena, gname[k]) != 0)
+        if (ast::strpool_put( gname[k]) != 0)
             return ps_fail(self->wire.sup, "string pool is full");
     ps_lex_next(self->wire.sup);
     if (lex::ts_peek(&self->wire.stream) != T_PUNCT || !lex::ts_tok_is(&self->wire.stream, "("))
@@ -3810,7 +3812,7 @@ static int pp_generic(struct Expr *self)
         const char *tbuf;
         int m;
         if (lex::ts_peek(&self->wire.stream) == T_EOF) return ps_fail(self->wire.sup, "unterminated _Generic");
-        if (ast::arena_str_put(self->wire.arena, ' ') != 0)
+        if (ast::strpool_put( ' ') != 0)
             return ps_fail(self->wire.sup, "string pool is full");
         /* an integer token keeps its value, not its spelling */
         if (lex::ts_peek(&self->wire.stream) == T_NUM && !lex::ts_tokfloat(&self->wire.stream))
@@ -3828,7 +3830,7 @@ static int pp_generic(struct Expr *self)
         prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
                    || strcmp(tbuf, "enum") == 0;
         for (m = 0; tbuf[m]; m++)
-            if (ast::arena_str_put(self->wire.arena, tbuf[m]) != 0)
+            if (ast::strpool_put( tbuf[m]) != 0)
                 return ps_fail(self->wire.sup, "string pool is full");
         if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "(")) depth++;
         if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ")")) {
@@ -3840,7 +3842,7 @@ static int pp_generic(struct Expr *self)
         }
         ps_lex_next(self->wire.sup);
     }
-    ast::arena_str_end(self->wire.arena);
+    ast::strpool_end();
     (*ast::arena_node(self->wire.arena, n)).num = off;
     (*ast::arena_node(self->wire.arena, n)).aux = 1;
     return n;
@@ -3890,7 +3892,7 @@ static int pp_number(struct Expr *self)
 static int pp_string(struct Expr *self)
 {
     int n;
-    int off = ast::arena_str_begin(self->wire.arena);
+    int off = ast::strpool_begin();
     /* LANG-32 S2: the node's `num` is the string-pool offset, so the
        source column the template diagnostics point at rides in `attr`
        (a slot no string-literal reader uses). */
@@ -3904,13 +3906,13 @@ static int pp_string(struct Expr *self)
         if (lex::ts_trunc(&self->wire.stream))
             return ps_fail(self->wire.sup, "string literal exceeds 65536 bytes; split it");
         while (m < lex::ts_text_len(&self->wire.stream)) {
-            if (ast::arena_str_put(self->wire.arena, (unsigned char)lex::ts_text_ptr(&self->wire.stream)[m]) != 0)
+            if (ast::strpool_put( (unsigned char)lex::ts_text_ptr(&self->wire.stream)[m]) != 0)
                 return ps_fail(self->wire.sup, "string pool is full");
             m++;
         }
         ps_lex_next(self->wire.sup);
     }
-    ast::arena_str_end(self->wire.arena);
+    ast::strpool_end();
     (*ast::arena_node(self->wire.arena, n)).num = off;
     (*ast::arena_node(self->wire.arena, n)).attr = col0;
     return n;

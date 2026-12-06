@@ -14,6 +14,7 @@
 
 import source::Pos;
 import ast::Arena;
+import ast::CallTemps;
 import ast::Arena::ArgTemp as ArgTemp;
 
 import tir::TModule;
@@ -705,14 +706,14 @@ static int lver_argtemp(void)
        so the check itself is proven to be able to fail (G5). */
     {
         const char *fault = getenv("CT_ARGTEMP_FAULT");
-        if (fault && fault[0] && ast::arena_nargtemp(ar) > 0) {
+        if (fault && fault[0] && ast::calltemps_nargtemp() > 0) {
             lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
                   "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ast::arena_nargtemp(ar); i++) {
-        struct ArgTemp *a = ast::arena_argtemp_at(ar, i);
+    for (i = 0; i < ast::calltemps_nargtemp(); i++) {
+        struct ArgTemp *a = ast::calltemps_argtemp_at( i);
         const char *nm;
         if (a->call <= 0 || a->call >= ast::arena_nnode(ar)
             || ((*ast::arena_node(ar, a->call)).kind != N_CALL
@@ -740,9 +741,9 @@ static int lver_argtemp(void)
             continue;
         }
         for (j = 0; j < i; j++)
-            if (ast::arena_argtemp_at(ar, j)->temp > 0 && ast::arena_argtemp_at(ar, j)->temp < ast::arena_nnode(ar)
-                && (*ast::arena_node(ar, ast::arena_argtemp_at(ar, j)->temp)).text2
-                && strcmp((*ast::arena_node(ar, ast::arena_argtemp_at(ar, j)->temp)).text2, nm) == 0) {
+            if (ast::calltemps_argtemp_at( j)->temp > 0 && ast::calltemps_argtemp_at( j)->temp < ast::arena_nnode(ar)
+                && (*ast::arena_node(ar, ast::calltemps_argtemp_at( j)->temp)).text2
+                && strcmp((*ast::arena_node(ar, ast::calltemps_argtemp_at( j)->temp)).text2, nm) == 0) {
                 lfail(0, 0, source::pos_new(0, 0), "E-IR-105",
                       "two argument temporaries share one name");
                 break;

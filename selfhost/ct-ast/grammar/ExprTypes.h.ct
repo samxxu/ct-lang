@@ -27,6 +27,7 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import ast::Arena;
+import ast::StrPool;
 import ast::Arena::NodeKind as NodeKind;
 import ast::Arena::Node as Node;
 import diag::Diag;
@@ -542,7 +543,7 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                already bound to String/Str answers that type. */
             if ((*ast::arena_node(self->e->wire.arena, n)).aux == 1) return "String";
             if ((*ast::arena_node(self->e->wire.arena, n)).aux == 2) return "Str";
-            return ast::arena_str_at(self->e->wire.arena, (int)(*ast::arena_node(self->e->wire.arena, n)).num)[0] == '\''
+            return ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, n)).num)[0] == '\''
                    ? "int" : "char *";
             }
             NodeKind.NK_VAR() => { return chk_type_static_text(self->e, n); }
@@ -1030,7 +1031,7 @@ impl ExprTypes for ct_ExprTypes {
             }
         }
         if (e < 0 || (*ast::arena_node(self->e->wire.arena, e)).kind != N_STR) return 0;
-        if (ast::arena_str_at(self->e->wire.arena, (int)(*ast::arena_node(self->e->wire.arena, e)).num)[0] == '\'')
+        if (ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, e)).num)[0] == '\'')
             return 0;                          /* a character literal */
         p = type;
         while (*p == ' ' || *p == '\t') p++;

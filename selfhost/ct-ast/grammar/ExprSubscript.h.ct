@@ -26,6 +26,7 @@ import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols::MethodSig as MethodSig;
 import ast::Arena;
+import ast::StrPool;
 import ast::Arena::NodeKind as NodeKind;
 import ast::Arena::Node as Node;
 import diag::Diag;
@@ -856,7 +857,7 @@ fail:
         if (writable) return 0;                 /* write / increment: D-028 owns it */
         if (idx < 0 || idx >= ast::arena_nnode(self->e->wire.arena)) return 0;
         if ((*ast::arena_node(self->e->wire.arena, idx)).kind != N_STR) return 0;
-        lit = ast::arena_str_at(self->e->wire.arena, (int)(*ast::arena_node(self->e->wire.arena, idx)).num);
+        lit = ast::strpool_at( (int)(*ast::arena_node(self->e->wire.arena, idx)).num);
         if (!lit || lit[0] != '"') return 0;    /* a char literal is not a key */
         n = strlen(lit);
         if (n < 3 || lit[n - 1] != '"') return 0;

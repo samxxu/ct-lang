@@ -21,6 +21,7 @@
 import symbols::SymbolsTypeText;
 
 import ast::Arena;
+import ast::StrPool;
 import source::Intern;
 import ast::Arena::Node as Node;
 import lex::Lexer;
@@ -383,11 +384,11 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
     (*ast::arena_node(self->wire.arena, n)).b = first;
     e = ps_new_node(self->wire.sup, N_RAW);
     if (e < 0) return -1;
-    off = ast::arena_str_begin(self->wire.arena);
+    off = ast::strpool_begin();
     for (k = 0; "{ 0 }"[k]; k++)
-        if (ast::arena_str_put(self->wire.arena, "{ 0 }"[k]) != 0)
+        if (ast::strpool_put( "{ 0 }"[k]) != 0)
             return ps_fail(self->wire.sup, "initializer is too long");
-    ast::arena_str_end(self->wire.arena);
+    ast::strpool_end();
     (*ast::arena_node(self->wire.arena, e)).num = off;
     (*ast::arena_node(self->wire.arena, e)).aux = 1;
     (*ast::arena_node(self->wire.arena, e)).attr = bc;
@@ -1008,7 +1009,7 @@ static int map_decode_str_text(struct Stmt *self, int n, const char **out)
     if (n < 0) return 0;
     if ((*ast::arena_node(self->wire.arena, n)).kind != N_STR) return 0;
     if (source::ct_text_init(&buf, &cap, 32) != 0) return 0;
-    s = ast::arena_str_at(self->wire.arena, (*ast::arena_node(self->wire.arena, n)).num);
+    s = ast::strpool_at( (*ast::arena_node(self->wire.arena, n)).num);
     while (s[i]) {
         int c;
         if (s[i] != '"') { i++; continue; }
@@ -1460,13 +1461,13 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                         free(fixed);
                         return -1;
                     }
-                    off = ast::arena_str_begin(self->wire.arena);
+                    off = ast::strpool_begin();
                     for (k = 0; fixed[k]; k++)
-                        if (ast::arena_str_put(self->wire.arena, fixed[k]) != 0) {
+                        if (ast::strpool_put( fixed[k]) != 0) {
                             free(fixed);
                             return ps_fail(self->wire.sup, "initializer is too long");
                         }
-                    ast::arena_str_end(self->wire.arena);
+                    ast::strpool_end();
                     free(fixed);
                     (*ast::arena_node(self->wire.arena, e)).num = off;
                     (*ast::arena_node(self->wire.arena, e)).aux = 1;
@@ -1526,11 +1527,11 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
                                 if (!raw2) return ps_fail(self->wire.sup, "out of memory");
                                 e = ps_new_node(self->wire.sup, N_RAW);
                                 if (e < 0) return -1;
-                                off2 = ast::arena_str_begin(self->wire.arena);
+                                off2 = ast::strpool_begin();
                                 for (k2 = 0; raw2[k2]; k2++)
-                                    if (ast::arena_str_put(self->wire.arena, raw2[k2]) != 0)
+                                    if (ast::strpool_put( raw2[k2]) != 0)
                                         return ps_fail(self->wire.sup, "initializer is too long");
-                                ast::arena_str_end(self->wire.arena);
+                                ast::strpool_end();
                                 (*ast::arena_node(self->wire.arena, e)).num = off2;
                                 (*ast::arena_node(self->wire.arena, e)).aux = 1;
                                 sroot = !symbols::sym_scope_var_at(self->wire.sym, svi)->is_global

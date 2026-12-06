@@ -24,6 +24,7 @@
 #include <string.h>
 
 import ast::Arena;
+import ast::CallTemps;
 import diag::Diag;
 import source::Intern;
 import source::Sh;
@@ -663,9 +664,12 @@ int build_checks_cycle_check(struct Program *prog, void *symp,
 }
 
 /* The per-unit arena reset `module_br_prepare` used to call through
-   `ast::arena_reset`; the arena is program-owned but opaque there. */
+   `ast::arena_truncate`; the arena is program-owned but opaque there. */
 pub void build_checks_arena_reset(void *arenap);
 void build_checks_arena_reset(void *arenap)
 {
-    if (arenap) ast::arena_reset((struct Arena *)arenap);
+    if (arenap) {
+        ast::arena_truncate((struct Arena *)arenap, 0);
+        ast::calltemps_reset();
+    }
 }

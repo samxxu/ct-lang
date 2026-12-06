@@ -38,6 +38,7 @@ import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
 import ast::Arena;
+import ast::StrPool;
 import source::Intern;
 import diag::Diag;
 import source::Sh;
@@ -939,11 +940,11 @@ static int raw_text_node(struct Parser *self)
     len = end - ls;
     if (len > TEXT_LIMIT)
         return ps_fail_at(self->wire.sup, line, "raw block exceeds 65536 bytes");
-    off = ast::arena_str_begin(self->wire.arena);
+    off = ast::strpool_begin();
     for (i = 0; i < len; i++)
-        if (ast::arena_str_put(self->wire.arena, (int)src[ls + i]) != 0)
+        if (ast::strpool_put( (int)src[ls + i]) != 0)
             return ps_fail_at(self->wire.sup, line, "raw block exceeds the literal pool");
-    ast::arena_str_end(self->wire.arena);
+    ast::strpool_end();
     n = ps_new_node(self->wire.sup, N_RAW_TEXT);
     if (n < 0) return -1;
     (*ast::arena_node(self->wire.arena, n)).line = line;
@@ -1977,7 +1978,7 @@ static int tmpl_raw_scan(struct Parser *self, int n)
     int sqc[TMPL_RAW_GROUP_MAX];
 
     if (n < 0 || (*ast::arena_node(self->wire.arena, n)).kind != N_RAW) return 0;
-    raw = (*ast::arena_node(self->wire.arena, n)).aux ? ast::arena_str_at(self->wire.arena, (int)(*ast::arena_node(self->wire.arena, n)).num)
+    raw = (*ast::arena_node(self->wire.arena, n)).aux ? ast::strpool_at( (int)(*ast::arena_node(self->wire.arena, n)).num)
                                     : (*ast::arena_node(self->wire.arena, n)).text;
     if (!raw || !raw[0]) return 0;
     line = (*ast::arena_node(self->wire.arena, n)).line;
@@ -3179,13 +3180,13 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
                 free(fixed);
                 return -1;
             }
-            off = ast::arena_str_begin(self->wire.arena);
+            off = ast::strpool_begin();
             for (k = 0; fixed[k]; k++)
-                if (ast::arena_str_put(self->wire.arena, fixed[k]) != 0) {
+                if (ast::strpool_put( fixed[k]) != 0) {
                     free(fixed);
                     return ps_fail(self->wire.sup, "initializer is too long");
                 }
-            ast::arena_str_end(self->wire.arena);
+            ast::strpool_end();
             free(fixed);
             (*ast::arena_node(self->wire.arena, e)).num = off;
             (*ast::arena_node(self->wire.arena, e)).aux = 1;
@@ -5162,7 +5163,7 @@ impl ParseOps for Parser {
             /* no node from a discarded declaration may survive: literal ids
                and instance tags are arena indices, so a stray N_PARAM would
                shift every later unit's generated C. */
-            ast::arena_set_nnode(self->wire.arena, save_nnode);
+            ast::arena_truncate(self->wire.arena, save_nnode);
         }
         return NO_NODE;
     }

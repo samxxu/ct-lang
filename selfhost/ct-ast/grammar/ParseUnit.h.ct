@@ -25,6 +25,7 @@
 #include <string.h>
 
 import ast::Arena;
+import ast::CallTemps;
 import grammar::Expr;
 import grammar::ParseSupport;
 import grammar::Mem2Writes;
@@ -600,8 +601,8 @@ int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Pro
     (void)path;
     un = &out_program->unit_table.units[opts->unit];
     un->node_start = ast::arena_nnode(g_pe_arena);
-    oc0 = ast::arena_noutconv(g_pe_arena);
-    at0 = ast::arena_nargtemp(g_pe_arena);
+    oc0 = ast::calltemps_noutconv();
+    at0 = ast::calltemps_nargtemp();
     /* D-036 D3.2: the activation flag belongs to this unit's parse. */
     ps_set_builtin_map_used(g_pe_sup, 0);
     ps_set_has_stmt_expr(g_pe_sup, 0);
@@ -611,8 +612,8 @@ int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Pro
     un->builtin_map_used = ps_builtin_map_used(g_pe_sup);
     un->has_stmt_expr = ps_has_stmt_expr(g_pe_sup);
     un->has_agginit = ps_has_agginit(g_pe_sup);
-    un->has_outconv = ast::arena_noutconv(g_pe_arena) > oc0 ? 1 : 0;
-    un->has_argtemp = ast::arena_nargtemp(g_pe_arena) > at0 ? 1 : 0;
+    un->has_outconv = ast::calltemps_noutconv() > oc0 ? 1 : 0;
+    un->has_argtemp = ast::calltemps_nargtemp() > at0 ? 1 : 0;
     for (nn = un->node_start; nn < ast::arena_nnode(g_pe_arena); nn++)
         if ((*ast::arena_node(g_pe_arena, nn)).kind == N_STRUCT
             && (*ast::arena_node(g_pe_arena, nn)).aux != 0

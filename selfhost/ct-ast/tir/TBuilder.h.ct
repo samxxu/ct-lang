@@ -35,6 +35,7 @@
 
 import source::Intern;
 import ast::Arena;
+import ast::StrPool;
 import program::Unit;
 import symbols::Symbols;
 import semantics::TraitSlot;
@@ -1388,7 +1389,7 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
             tir::tmod_pools(m)->exprs[eid - 1].op = 2;   /* floating literal */
             break;
         case N_STR:
-            tir::tmod_pools(m)->exprs[eid - 1].text = ast::arena_str_at(ar, (*ast::arena_node(ar, n)).num);
+            tir::tmod_pools(m)->exprs[eid - 1].text = ast::strpool_at( (*ast::arena_node(ar, n)).num);
             /* 0 plain, 1 bound to `String`, 2 bound to `Str` (PH-80); the
                node index names the static block a `String` literal uses. */
             tir::tmod_pools(m)->exprs[eid - 1].op = (*ast::arena_node(ar, n)).aux;
@@ -1423,7 +1424,7 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
             /* a raw spelling is either inline (`text`) or pooled (`aux` names
                `num`); the lowering copies the C the emitter would print */
             tir::tmod_pools(m)->exprs[eid - 1].text = (*ast::arena_node(ar, n)).aux
-                ? source::ct_intern(ast::arena_str_at(ar, (int)(*ast::arena_node(ar, n)).num))
+                ? source::ct_intern(ast::strpool_at( (int)(*ast::arena_node(ar, n)).num))
                 : source::ct_intern((*ast::arena_node(ar, n)).text);
             break;
         case N_OFFSETOF:
@@ -1620,7 +1621,7 @@ static int tb_declare(struct TBuilder *tb, int n, int is_param, int is_self)
     tir::tmod_body(m)->vars[vid - 1].has_attr = (*ast::arena_node(ar, n)).attr >= 0 ? 1 : 0;
     tir::tmod_body(m)->vars[vid - 1].attr = (*ast::arena_node(ar, n)).attr >= 0
                                ? source::ct_intern(
-                                     ast::arena_str_at(ar, (*ast::arena_node(ar, n)).attr))
+                                     ast::strpool_at( (*ast::arena_node(ar, n)).attr))
                                : "";
     if (tb->func_decl > 0 && tb->scope > 0)
         tir::tmod_body(m)->vars[vid - 1].decl_stmt = 0;

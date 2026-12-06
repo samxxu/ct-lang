@@ -87,9 +87,8 @@ struct source_Span;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
-struct ast_OutConv;
-struct ast_ArgTemp;
 struct ast_Arena;
+struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
@@ -107,6 +106,9 @@ struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_OutConv;
+struct ast_ArgTemp;
+struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
 struct grammar_TypeChk;
@@ -341,10 +343,6 @@ struct cli_Command;
 struct cli_Driver;
 struct ast_ArenaOps_vtbl {
     int (*alloc)(void *, int, int);
-    int (*str_begin)(void *);
-    int (*str_put)(void *, int);
-    const char * (*str_at)(void *, int);
-    void (*reset)(void *);
 };
 struct ast_ArenaOps_iface {
     void *self;
@@ -374,37 +372,10 @@ struct ast_Node {
     const char * suffix;
     int sflags;
 };
-struct ast_OutConv {
-    int call;
-    int actual;
-    int temp;
-    int fwd;
-    int writeback;
-    const char * formal;
-    const char * ret;
-};
-struct ast_ArgTemp {
-    int call;
-    int actual;
-    int temp;
-    const char * type;
-    const char * ret;
-};
 struct ast_Arena * ct_ast_arena_get(void);
 struct ast_Node * ct_ast_arena_node(struct ast_Arena *, int);
 int ct_ast_arena_nnode(struct ast_Arena *);
-void ct_ast_arena_set_nnode(struct ast_Arena *, int);
-int ct_ast_arena_nargtemp(struct ast_Arena *);
-void ct_ast_arena_set_nargtemp(struct ast_Arena *, int);
-int ct_ast_arena_noutconv(struct ast_Arena *);
-void ct_ast_arena_set_noutconv(struct ast_Arena *, int);
-struct ast_ArgTemp * ct_ast_arena_argtemp_at(struct ast_Arena *, int);
-struct ast_OutConv * ct_ast_arena_outconv_at(struct ast_Arena *, int);
+void ct_ast_arena_truncate(struct ast_Arena *, int);
 int ct_ast_arena_alloc(struct ast_Arena *, int, int);
-void ct_ast_arena_reset(struct ast_Arena *);
-const char * ct_ast_arena_str_at(struct ast_Arena *, int);
-int ct_ast_arena_str_begin(struct ast_Arena *);
-int ct_ast_arena_str_put(struct ast_Arena *, int);
-void ct_ast_arena_str_end(struct ast_Arena *);
 
 #endif

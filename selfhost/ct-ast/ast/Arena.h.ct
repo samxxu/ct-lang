@@ -158,72 +158,24 @@ pub struct Node {
 }
 
 pub trait ArenaOps {
-    /* D-045: the leaf keeps five semantic entries.  The two pool growers and
-       the `str_end` commit are storage details of this unit, not entries a
-       consumer needs; they are static helpers below.  `alloc` / the string
-       builder (`str_begin`, `str_put`, `str_at`) / `reset` stay. */
+    /* D-045: `Arena` keeps the node pool.  The literal pool moved to
+       `StrPool`, the call-rewrite tables to `CallTemps`, and the per-unit
+       reset is the free `arena_truncate`; one method keeps the vtable row
+       that `alloc` already needed. */
     int  alloc(int kind, int line);
-    int  str_begin(void);
-    int  str_put(int c);
-    const char *str_at(int off);
-    void reset(void);
 }
 
-/* LANG-26 / D-020 §6.1: one `out` actual whose formal type and actual type
-   convert to each other. The parser records the two explicit conversion calls
-   and the write-back assignment here; the emitter splices them around the call
-   as one GNU statement expression, so the temporary lives exactly across the
-   call and no parser/AST shape change is needed. `ret` empty means the callee
-   returns void. */
-pub struct OutConv {
-    int  call;       /* the N_CALL / N_MCALL node carrying the actual */
-    int  actual;     /* the caller's place (conversion receiver, write target) */
-    int  temp;       /* the `Formal temp` N_VAR between the two conversions */
-    int  fwd;        /* actual -> formal conversion call */
-    int  writeback;  /* `actual = temp -> actual` assignment node */
-    /* S1a-0 C2n-2: these two spellings are per-unit text, so they live in the
-       intern pool like the node rows (the old `char[160]` rows could cut a
-       long formal type). */
-    const char *formal;/* C spelling of the formal's base type */
-    const char *ret;   /* C spelling of the callee's result ('void' or empty) */
-}
-/* LANG-41 (D34-8 档1): a by-value owning formal (`String` / `U16String` /
-   an owning ADT) whose actual is a *pure expression temporary*. The parser
-   replaces that actual with a formal-typed N_VAR and records the original
-   expression here; the emitter splices `tmp = expr; call(tmp); release(tmp)`
-   as one GNU statement expression, so the caller's temporary is released
-   after the call and a named variable / field / global actual is never
-   touched (the "漏放优于错放" direction: an unrecorded shape keeps today's
-   leak, it is never released twice). */
-pub struct ArgTemp {
-    int  call;       /* the N_CALL / N_MCALL node carrying the actual */
-    int  actual;     /* the caller's original expression (the initialiser) */
-    int  temp;       /* the formal-typed N_VAR put into the argument chain */
-    const char *type;/* C spelling of the temporary's (formal's) type */
-    const char *ret; /* C spelling of the callee's result ('void' or empty) */
-}
 /* R2-5: not exported -- consumers hold `struct Arena *` and reach it only
    through arena_node / arena_* (D-037: the header carries the tag). */
 struct Arena {
-    /* The two pools are calloc'd on first use (SH-42): as inline arrays in a
-       file-scope `static` instance they put ~69 MB of zeroes into __DATA and
-       shipped an 88 MB compiler. The lengths stay literal -- the generated
-       header carries no macros -- and `alloc` / `str_put` still bound against
-       MAX_NODES / 262144, so the capacity semantics are unchanged. */
+    /* The node pool is calloc'd on first use (SH-42): as an inline array in a
+       file-scope `static` instance it put ~69 MB of zeroes into __DATA and
+       shipped an 88 MB compiler.  The length stays a literal -- the generated
+       header carries no macros -- and `alloc` still bounds against MAX_NODES,
+       so the capacity semantics are unchanged. */
     struct Node *nodes;
     int  nnode;
     int  nodecap;
-    char *strpool;
-    int  nstrpool;
-    /* LANG-26: at most 32 converted `out` actuals per unit; a call with more is
-       a hard error rather than a silent drop. */
-    struct OutConv outconv[32];
-    int  noutconv;
-    /* LANG-41: per-unit argument temporaries. The table is a starting capacity,
-       not a language limit: past it the rewrite is skipped (a leak, never a
-       wrong release). */
-    struct ArgTemp argtemp[512];
-    int  nargtemp;
 } use ArenaOps;
 
 pub struct Arena *arena_get(void);
@@ -272,20 +224,6 @@ static int arena_grow_nodes(struct Arena *self)
     return 0;
 }
 
-static int arena_grow_strpool(struct Arena *self)
-{
-    if (self->strpool) return 0;
-    self->strpool = calloc(262144, 1);
-    return self->strpool ? 0 : -1;
-}
-
-static void arena_str_end_impl(struct Arena *self)
-{
-    if (arena_grow_strpool(self) != 0) return;
-    self->strpool[self->nstrpool] = 0;
-    self->nstrpool++;
-}
-
 /* A fresh node with every child slot cleared and every text row on the
    interned empty string. The rows are pointers now: `text3` used to be
    left uninitialised (the parser wrote it before the emitter read it), but
@@ -321,40 +259,7 @@ impl ArenaOps for Arena {
         return n;
     }
 
-    /* Literals are copied into a pool, not kept in `Node.text`: adjacent
-       literals join into one C string and easily exceed the 160-byte field.
-       `str_begin` marks the literal's start, `str_put` appends a byte and
-       `str_end` terminates it, keeping the NUL for good. */
-    int str_begin(void)
-    {
-        return self->nstrpool;
-    }
 
-    int str_put(int c)
-    {
-        if (self->nstrpool + 2 >= 262144) return -1;   /* room for this byte and the NUL */
-        if (arena_grow_strpool(self) != 0) return -1;
-        self->strpool[self->nstrpool] = (char)c;
-        self->nstrpool++;
-        return 0;
-    }
-
-
-    const char *str_at(int off)
-    {
-        if (!self->strpool) return "";
-        return self->strpool + off;
-    }
-
-    /* Drop the nodes a previous unit used. The literal pool is *not* wound back:
-       old nodes keep their offsets, and new literals simply append after them,
-       which is what the compiler did when the pool was a file-scope array. */
-    void reset(void)
-    {
-        self->nnode = 0;
-        self->noutconv = 0;
-        self->nargtemp = 0;
-    }
 }
 
 struct Node *arena_node(struct Arena *a, int i)
@@ -372,35 +277,16 @@ struct Node *arena_node(struct Arena *a, int i)
  * change (and, with `struct Arena` no longer exported, does) without editing a
  * consumer. `str_*` keep the ArenaOps protocol; these are the free wrappers.
  * ------------------------------------------------------------------------- */
+/* D-045: the node count (the "len" entry) and the per-unit truncate.  The
+   old `arena_reset` (nnode = 0) and `arena_set_nnode` (one rollback) are the
+   same operation with different targets, so one entry serves both. */
 pub int arena_nnode(struct Arena *a);
-pub void arena_set_nnode(struct Arena *a, int v);
-pub int arena_nargtemp(struct Arena *a);
-pub void arena_set_nargtemp(struct Arena *a, int v);
-pub int arena_noutconv(struct Arena *a);
-pub void arena_set_noutconv(struct Arena *a, int v);
-pub struct ArgTemp *arena_argtemp_at(struct Arena *a, int i);
-pub struct OutConv *arena_outconv_at(struct Arena *a, int i);
+pub void arena_truncate(struct Arena *a, int nnode);
 pub int arena_alloc(struct Arena *a, int kind, int line);
-pub void arena_reset(struct Arena *a);
-pub const char *arena_str_at(struct Arena *a, int off);
-pub int arena_str_begin(struct Arena *a);
-pub int arena_str_put(struct Arena *a, int c);
-pub void arena_str_end(struct Arena *a);
 
 pub int arena_nnode(struct Arena *a) { return a->nnode; }
-pub void arena_set_nnode(struct Arena *a, int v) { a->nnode = v; }
-pub int arena_nargtemp(struct Arena *a) { return a->nargtemp; }
-pub void arena_set_nargtemp(struct Arena *a, int v) { a->nargtemp = v; }
-pub int arena_noutconv(struct Arena *a) { return a->noutconv; }
-pub void arena_set_noutconv(struct Arena *a, int v) { a->noutconv = v; }
-pub struct ArgTemp *arena_argtemp_at(struct Arena *a, int i) { return &a->argtemp[i]; }
-pub struct OutConv *arena_outconv_at(struct Arena *a, int i) { return &a->outconv[i]; }
+pub void arena_truncate(struct Arena *a, int nnode) { a->nnode = nnode; }
 pub int arena_alloc(struct Arena *a, int kind, int line) { return a->alloc(kind, line); }
-pub void arena_reset(struct Arena *a) { a->reset(); }
-pub const char *arena_str_at(struct Arena *a, int off) { return a->str_at(off); }
-pub int arena_str_begin(struct Arena *a) { return a->str_begin(); }
-pub int arena_str_put(struct Arena *a, int c) { return a->str_put(c); }
-pub void arena_str_end(struct Arena *a) { arena_str_end_impl(a); }
 
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. It starts all-zero

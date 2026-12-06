@@ -26,6 +26,7 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import ast::Arena;
+import ast::StrPool;
 import ast::Arena::NodeKind as NodeKind;
 import semantics::TypeCheck;
 
@@ -1125,7 +1126,7 @@ static int tc_expr_str(struct TypeCheck *self, int n, char *out, int cap)
             const char *t;
             if ((*ast::arena_node(self->arena, n)).aux == 1) t = "String";
             else if ((*ast::arena_node(self->arena, n)).aux == 2) t = "Str";
-            else t = ast::arena_str_at(self->arena, (int)(*ast::arena_node(self->arena, n)).num)[0] == '\''
+            else t = ast::strpool_at( (int)(*ast::arena_node(self->arena, n)).num)[0] == '\''
                      ? "int" : "char *";
             if (snprintf(out, (size_t)cap, "%s", t) >= cap) return -1;
             return 0;

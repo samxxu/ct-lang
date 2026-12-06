@@ -3,6 +3,7 @@
 #include "LirExpect.h"
 #include "Pos.h"
 #include "Arena.h"
+#include "CallTemps.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "LModule.h"
@@ -144,9 +145,8 @@ struct source_Span;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
-struct ast_OutConv;
-struct ast_ArgTemp;
 struct ast_Arena;
+struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
@@ -164,6 +164,9 @@ struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_OutConv;
+struct ast_ArgTemp;
+struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
 struct grammar_TypeChk;
@@ -422,11 +425,11 @@ int ct_lir_ct_lir_verify(struct lir_LModule *);
 static int lir_g_lir_errors;
 static int lir_g_lir_quiet;
 
-/* selfhost/ct-ast/lir/LirExpect.h.ct:110 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:111 */
 void ct_lir_ct_lir_verify_set_quiet(int quiet) {
     lir_g_lir_quiet = (quiet ? 1 : 0);
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:115 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:116 */
 static __attribute__((unused)) void ct_lfail(struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     struct tir_TModule * m;
     const char * path;
@@ -441,21 +444,21 @@ static __attribute__((unused)) void ct_lfail(struct lir_LModule * l, int file, s
     }
     lir_g_lir_errors++;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:130 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:131 */
 static __attribute__((unused)) int ct_lver_scope_kind(struct lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes)))     {
         return 0;
     }
     return l->scopes[(scope - 1)].kind;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:136 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:137 */
 static __attribute__((unused)) int ct_lver_scope_parent(struct lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes)))     {
         return 0;
     }
     return l->scopes[(scope - 1)].parent;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:142 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:143 */
 static __attribute__((unused)) int ct_lver_active(struct lir_ct_lcleanup * c, struct source_Pos srcpos, int all) {
     if (all)     {
         return 1;
@@ -468,7 +471,7 @@ static __attribute__((unused)) int ct_lver_active(struct lir_ct_lcleanup * c, st
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:150 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:151 */
 static __attribute__((unused)) int ct_lver_chain(struct lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout) {
     int n = 0;
     while (scope > 0)     {
@@ -491,7 +494,7 @@ static __attribute__((unused)) int ct_lver_chain(struct lir_LModule * l, int sco
     (*nout) = n;
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:175 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:176 */
 static __attribute__((unused)) int ct_lver_expect(struct lir_LModule * l, int * chain, int nchain, int edge, int all, struct source_Pos srcpos, struct lir_LirExpect * out, int * nout) {
     int n = 0;
     int ci;
@@ -538,7 +541,7 @@ static __attribute__((unused)) int ct_lver_expect(struct lir_LModule * l, int * 
     (*nout) = n;
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:211 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:212 */
 static __attribute__((unused)) int ct_lver_cmp(struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos) {
     int i;
     int j = 0;
@@ -568,7 +571,7 @@ static __attribute__((unused)) int ct_lver_cmp(struct lir_LModule * l, struct li
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:247 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:248 */
 static __attribute__((unused)) int ct_lver_v7_set(struct lir_LModule * l, int * ids, int nids, int error_edge, int file, struct source_Pos srcpos) {
     int i;
     int j;
@@ -598,7 +601,7 @@ static __attribute__((unused)) int ct_lver_v7_set(struct lir_LModule * l, int * 
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:276 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:277 */
 static __attribute__((unused)) int ct_lver_declared(struct lir_LModule * l, struct lir_ct_lfunc * f, const char * name) {
     int i;
     int j;
@@ -629,7 +632,7 @@ static __attribute__((unused)) int ct_lver_declared(struct lir_LModule * l, stru
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:301 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:302 */
 static __attribute__((unused)) const char * ct_lver_drop_object(struct lir_LModule * l, struct lir_ct_lstmt * s) {
     struct lir_ct_lexpr * e;
     if (((s->expr <= 0) || (s->expr > l->nexprs)))     {
@@ -641,7 +644,7 @@ static __attribute__((unused)) const char * ct_lver_drop_object(struct lir_LModu
     }
     return (e->text ? e->text : "");
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:313 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:314 */
 static __attribute__((unused)) int ct_lver_v8_set(struct lir_LModule * l, struct lir_ct_lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos) {
     int i;
     int j;
@@ -671,7 +674,7 @@ static __attribute__((unused)) int ct_lver_v8_set(struct lir_LModule * l, struct
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:345 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:346 */
 static __attribute__((unused)) int ct_lver_tmp_prefix_ok(const char * nm) {
     const char * p;
     if ((!nm))     {
@@ -743,7 +746,7 @@ static __attribute__((unused)) int ct_lver_tmp_prefix_ok(const char * nm) {
     }
     return 1;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:372 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:373 */
 static __attribute__((unused)) int ct_lver_temp_func(struct lir_LModule * l, int block) {
     int i;
     int j;
@@ -760,7 +763,7 @@ static __attribute__((unused)) int ct_lver_temp_func(struct lir_LModule * l, int
     }
     return (-1);
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:385 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:386 */
 static __attribute__((unused)) int ct_lver_v5(struct lir_LModule * l) {
     int i;
     int j;
@@ -809,11 +812,11 @@ static __attribute__((unused)) int ct_lver_v5(struct lir_LModule * l) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:438 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:439 */
 static __attribute__((unused)) int ct_lver_loop_kind(int kind) {
     return (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:443 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:444 */
 static __attribute__((unused)) int ct_lver_v9(struct lir_LModule * l) {
     int i;
     int j;
@@ -865,7 +868,7 @@ static __attribute__((unused)) int ct_lver_v9(struct lir_LModule * l) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:499 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:500 */
 static __attribute__((unused)) int ct_lver_v10(struct lir_LModule * l) {
     int i;
     for (i = 0; i < l->nrawcs; i++)     {
@@ -884,7 +887,7 @@ static __attribute__((unused)) int ct_lver_v10(struct lir_LModule * l) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:526 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:527 */
 static __attribute__((unused)) void ct_lver_fault(struct lir_LModule * l, const char * key) {
     int i;
     int j;
@@ -1036,7 +1039,7 @@ static __attribute__((unused)) void ct_lver_fault(struct lir_LModule * l, const 
         return;
     }
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:630 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:631 */
 static __attribute__((unused)) void ct_lver_block(struct lir_LModule * l, struct lir_ct_lfunc * f, int bid) {
     struct lir_ct_lblock * b;
     struct lir_LirExpect exp[LEXP_MAX];
@@ -1098,7 +1101,7 @@ static __attribute__((unused)) void ct_lver_block(struct lir_LModule * l, struct
         }
     }
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:698 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:699 */
 static __attribute__((unused)) int ct_lver_argtemp(void) {
     struct ast_Arena * ar = ct_ast_arena_get();
     int i;
@@ -1108,13 +1111,13 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
     }
     {
         const char * fault = getenv("CT_ARGTEMP_FAULT");
-        if (((fault && fault[0]) && (ct_ast_arena_nargtemp(ar) > 0)))         {
+        if (((fault && fault[0]) && (ct_ast_calltemps_nargtemp() > 0)))         {
             ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "an argument temporary has no type or result spelling");
             return 0;
         }
     }
-    for (i = 0; i < ct_ast_arena_nargtemp(ar); i++)     {
-        struct ast_ArgTemp * a = ct_ast_arena_argtemp_at(ar, i);
+    for (i = 0; i < ct_ast_calltemps_nargtemp(); i++)     {
+        struct ast_ArgTemp * a = ct_ast_calltemps_argtemp_at(i);
         const char * nm;
         if ((((a->call <= 0) || (a->call >= ct_ast_arena_nnode(ar))) || (((*ct_ast_arena_node(ar, a->call)).kind != N_CALL) && ((*ct_ast_arena_node(ar, a->call)).kind != N_MCALL))))         {
             ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "an argument temporary does not name a call node");
@@ -1134,7 +1137,7 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ct_ast_arena_argtemp_at(ar, j)->temp > 0) && (ct_ast_arena_argtemp_at(ar, j)->temp < ct_ast_arena_nnode(ar))) && (*ct_ast_arena_node(ar, ct_ast_arena_argtemp_at(ar, j)->temp)).text2) && (strcmp((*ct_ast_arena_node(ar, ct_ast_arena_argtemp_at(ar, j)->temp)).text2, nm) == 0)))             {
+            if (((((ct_ast_calltemps_argtemp_at(j)->temp > 0) && (ct_ast_calltemps_argtemp_at(j)->temp < ct_ast_arena_nnode(ar))) && (*ct_ast_arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)).text2) && (strcmp((*ct_ast_arena_node(ar, ct_ast_calltemps_argtemp_at(j)->temp)).text2, nm) == 0)))             {
                 ct_lfail(0, 0, ct_source_pos_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }
@@ -1142,7 +1145,7 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
     }
     return 0;
 }
-/* selfhost/ct-ast/lir/LirExpect.h.ct:755 */
+/* selfhost/ct-ast/lir/LirExpect.h.ct:756 */
 int ct_lir_ct_lir_verify(struct lir_LModule * l) {
     const char * fault;
     int i;

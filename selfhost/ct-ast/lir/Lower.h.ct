@@ -45,6 +45,7 @@
 
 import source::Intern;
 import ast::Arena;
+import ast::CallTemps;
 import program::Unit;
 import tir::TModule;
 import tir::TModuleTypes::ct_tmark as ct_tmark;
@@ -1107,8 +1108,8 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
         ct_lir_set_switch(0);
         return 0;
     }
-    if (ast::arena_noutconv(ast::arena_get()) > 0
-        || ast::arena_nargtemp(ast::arena_get()) > 0) w->flags.no_bodies = 1;
+    if (ast::calltemps_noutconv() > 0
+        || ast::calltemps_nargtemp() > 0) w->flags.no_bodies = 1;
     if (lw_tables_have_long_text(w, &mark)) {
         if (getenv("CT_LIR_DEBUG"))
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",

@@ -1,0 +1,65 @@
+/*
+ * StrPool.h.ct - the literal/string byte pool, split out of Arena (D-045).
+ *
+ * `Arena` is an opaque leaf with a five-entry generated header.  The literal
+ * pool is a real storage type of its own: it appends bytes, commits a NUL, and
+ * answers an offset.  Keeping it in Arena made four `arena_str_*` functions
+ * part of the leaf's header for no design reason, so the pool moves here and
+ * its own header carries the builder.  The pool is program-lifetime and is
+ * never wound back; old node offsets stay valid, exactly as before.
+ */
+#include <stdlib.h>
+
+namespace ast;
+
+pub struct StrPool {
+    char *pool;
+    int  len;
+    int  cap;
+}
+
+pub struct StrPool *strpool_get(void);
+pub int  strpool_begin(void);
+pub int  strpool_put(int c);
+pub void strpool_end(void);
+pub const char *strpool_at(int off);
+
+/* The one process-lifetime pool, matching the old `Arena` field's lifetime. */
+static struct StrPool g_strpool;
+
+pub struct StrPool *strpool_get(void)
+{
+    return &g_strpool;
+}
+
+/* The literal's start offset; the caller appends bytes and ends with a NUL. */
+pub int strpool_begin(void)
+{
+    return g_strpool.len;
+}
+
+pub int strpool_put(int c)
+{
+    if (!g_strpool.pool) {
+        g_strpool.cap = 262144;
+        g_strpool.pool = calloc((size_t)g_strpool.cap, 1);
+        if (!g_strpool.pool) return -1;
+    }
+    if (g_strpool.len + 2 >= g_strpool.cap) return -1;
+    g_strpool.pool[g_strpool.len] = (char)c;
+    g_strpool.len++;
+    return 0;
+}
+
+pub void strpool_end(void)
+{
+    if (!g_strpool.pool) return;
+    g_strpool.pool[g_strpool.len] = 0;
+    g_strpool.len++;
+}
+
+pub const char *strpool_at(int off)
+{
+    if (!g_strpool.pool) return "";
+    return g_strpool.pool + off;
+}

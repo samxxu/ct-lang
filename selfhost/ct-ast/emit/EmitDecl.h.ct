@@ -34,6 +34,7 @@ import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
 import ast::Arena;
+import ast::StrPool;
 import source::Intern;
 import emit::EmitterText;
 import emit::EmitterQuery;
@@ -150,7 +151,7 @@ pub int unit_init_needed(struct Emitter *e, int n)
     if (a >= 0 && (*ast::arena_node(e->env.arena, a)).kind == N_RAW && (*ast::arena_node(e->env.arena, n)).text3[0]
         && e->gen.init->type_has_vptr((*ast::arena_node(e->env.arena, n)).text)
         && !e->gen.init->type_needs_nested_init((*ast::arena_node(e->env.arena, n)).text)) {
-        lit = (*ast::arena_node(e->env.arena, a)).aux ? ast::arena_str_at(e->env.arena, (int)(*ast::arena_node(e->env.arena, a)).num)
+        lit = (*ast::arena_node(e->env.arena, a)).aux ? ast::strpool_at( (int)(*ast::arena_node(e->env.arena, a)).num)
                                      : (*ast::arena_node(e->env.arena, a)).text;
         if (init_has_elem_groups(lit)) return 0;
     }
@@ -203,7 +204,7 @@ pub int emit_global_decl(struct Emitter *self, int n)
         if (emit_type_name_dims(self, (*ast::arena_node(self->env.arena, n)).text, cn,
                                       (*ast::arena_node(self->env.arena, n)).text3) != 0) return -1;
         if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-            fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+            fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
         return 0;
     }
 
@@ -1251,7 +1252,7 @@ pub int em_decl_enum(struct Emitter *self, int n, int ind, int with_semi, int nk
        between the body and the alias, the one position clang and GCC
        both honour for `packed` / `aligned` on the type */
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     if ((*ast::arena_node(self->env.arena, n)).aux) fprintf(self->env.out, " %s", (*ast::arena_node(self->env.arena, n)).text2);
     fputs(";\n", self->env.out);
     return 0;
@@ -1375,7 +1376,7 @@ pub int em_decl_struct(struct Emitter *self, int n, int ind, int with_semi, int 
        between the body and the alias, the one position clang and GCC
        both honour for `packed` / `aligned` on the type */
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     if ((*ast::arena_node(self->env.arena, n)).aux) fprintf(self->env.out, " %s", (*ast::arena_node(self->env.arena, n)).text2);
     fputs(";\n", self->env.out);
     return 0;
@@ -1393,7 +1394,7 @@ pub int em_decl_typedef(struct Emitter *self, int n, int ind, int with_semi, int
     if (emit_type_name_dims(self, (*ast::arena_node(self->env.arena, n)).text, (*ast::arena_node(self->env.arena, n)).text2,
                                   (*ast::arena_node(self->env.arena, n)).text3) != 0) return -1;
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     fputs(";\n", self->env.out);
     return 0;
 }
@@ -1429,7 +1430,7 @@ pub int em_decl_union(struct Emitter *self, int n, int ind, int with_semi, int n
        between the body and the alias, the one position clang and GCC
        both honour for `packed` / `aligned` on the type */
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     if ((*ast::arena_node(self->env.arena, n)).aux) fprintf(self->env.out, " %s", (*ast::arena_node(self->env.arena, n)).text2);
     fputs(";\n", self->env.out);
     return 0;
@@ -1515,7 +1516,7 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     fputs("}", self->env.out);
     if (is_typedef) fprintf(self->env.out, " %s", alias);
     if (n >= 0 && (*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     fputs(";\n", self->env.out);
     /* E84-5: the ABI promises exactly two facts about the layout, and both are
        assertable without naming a platform number. SH-131: the C99 negative

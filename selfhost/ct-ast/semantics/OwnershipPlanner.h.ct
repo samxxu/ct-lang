@@ -34,6 +34,7 @@ import semantics::TypeCheck;
 import semantics::TypeInfer;
 import source::Sh;
 import ast::Arena;
+import ast::StrPool;
 
 namespace semantics;
 
@@ -1080,7 +1081,7 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
                && (sb_is_place(self, init)
                    || (ik == N_RAW
                        && self->text_place_p((*ast::arena_node(self->arena, init)).aux
-                              ? ast::arena_str_at(self->arena, (int)(*ast::arena_node(self->arena, init)).num)
+                              ? ast::strpool_at( (int)(*ast::arena_node(self->arena, init)).num)
                               : (*ast::arena_node(self->arena, init)).text)));
         fputs(" = ", (*self->out));
         if (wrap) fprintf((*self->out), "%s_retain(&", self->export_name(pfx));
@@ -1672,7 +1673,7 @@ pub int sb_push_params(struct ct_OwnHost *self, int first, int anon)
 pub const char *sb_raw_text(struct ct_OwnHost *self, int n)
 {
     if (n < 0 || (*ast::arena_node(self->arena, n)).kind != N_RAW) return 0;
-    if ((*ast::arena_node(self->arena, n)).aux) return ast::arena_str_at(self->arena, (int)(*ast::arena_node(self->arena, n)).num);
+    if ((*ast::arena_node(self->arena, n)).aux) return ast::strpool_at( (int)(*ast::arena_node(self->arena, n)).num);
     return (*ast::arena_node(self->arena, n)).text;
 }
 pub int sb_release_from(struct ct_OwnHost *self, int base, int skip, int ind)
@@ -1702,7 +1703,7 @@ pub int sb_ret_mentions(struct ct_OwnHost *self, int expr, const char *name)
     r = expr;
     if ((*ast::arena_node(self->arena, r)).kind == N_COMPOUND) r = (*ast::arena_node(self->arena, r)).a;
     if (r >= 0 && (*ast::arena_node(self->arena, r)).kind == N_RAW) {
-        const char *txt = ast::arena_str_at(self->arena, (int)(*ast::arena_node(self->arena, r)).num);
+        const char *txt = ast::strpool_at( (int)(*ast::arena_node(self->arena, r)).num);
         if (txt && self->text_has_word(txt, name)) return 1;
     }
     return 0;

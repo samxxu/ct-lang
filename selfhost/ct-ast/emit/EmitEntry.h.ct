@@ -39,6 +39,7 @@ import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols::StructDef as StructDef;
 import symbols::Symbols::Field as Field;
 import ast::Arena;
+import ast::StrPool;
 import source::Intern;
 import source::Sh;
 import grammar::ParseUnit;
@@ -1498,7 +1499,7 @@ static int ct_unit_init_needed(struct ct_EmitCtx *self, int n)
     if (k >= 0 && (*ast::arena_node(a, k)).kind == N_RAW && (*ast::arena_node(a, n)).text3[0]
         && init->type_has_vptr((*ast::arena_node(a, n)).text)
         && !init->type_needs_nested_init((*ast::arena_node(a, n)).text)) {
-        lit = (*ast::arena_node(a, k)).aux ? ast::arena_str_at(a, (int)(*ast::arena_node(a, k)).num)
+        lit = (*ast::arena_node(a, k)).aux ? ast::strpool_at( (int)(*ast::arena_node(a, k)).num)
                               : (*ast::arena_node(a, k)).text;
         if (init_has_elem_groups(lit)) return 0;
     }

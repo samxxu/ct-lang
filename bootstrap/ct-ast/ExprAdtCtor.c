@@ -9,6 +9,7 @@
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "Arena.h"
+#include "StrPool.h"
 #include "Diag.h"
 #include "Sh.h"
 #include "Pos.h"
@@ -99,9 +100,8 @@ struct source_Span;
 struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct ast_Node;
-struct ast_OutConv;
-struct ast_ArgTemp;
 struct ast_Arena;
+struct ast_StrPool;
 struct diag_DiagRegistry;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
@@ -119,6 +119,9 @@ struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
+struct ast_OutConv;
+struct ast_ArgTemp;
+struct ast_CallTemps;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
 struct grammar_TypeChk;
@@ -357,7 +360,7 @@ const struct grammar_ExprNew_vtbl ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_vtab
 struct grammar_ct_ExprAdtCtor * ct_grammar_expr_adt_ctor_host(void);
 static struct grammar_ct_ExprAdtCtor grammar_g_expr_adt_ctor = { .__grammar_expradt_vptr = &ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_vtable,
         .__grammar_exprnew_vptr = &ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_vtable };
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:67 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:68 */
 static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_adt_ctor_ahead(void *self) {
     struct grammar_ct_ExprAdtCtor *_self = self;
     const char * p;
@@ -428,7 +431,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_adt_ctor_ahead(void *self) 
     return ((*p) == '(');
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:117 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:118 */
 static int ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor(void *self) {
     struct grammar_ct_ExprAdtCtor *_self = self;
     int tline;
@@ -610,7 +613,7 @@ const struct grammar_ExprAdt_vtbl ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_vtab
     .parse_adt_ctor = ct_grammar_ct_ExprAdtCtor_grammar_ExprAdt_parse_adt_ctor
 };
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:276 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:277 */
 static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, struct source_Pos srcpos, int * out) {
     struct grammar_ct_ExprAdtCtor *_self = self;
     const char * ty = "";
@@ -687,7 +690,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:333 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:334 */
 static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
     struct grammar_ct_ExprAdtCtor *_self = self;
     int save_tok;
@@ -769,7 +772,7 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
     return res;
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:392 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:393 */
 static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
     struct grammar_ct_ExprAdtCtor *_self = self;
     const char * tbuf;
@@ -867,14 +870,14 @@ static int ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) 
             free(fixed);
             return (-1);
         }
-        off = ct_ast_arena_str_begin(_self->e->wire.arena);
+        off = ct_ast_strpool_begin();
         for (k = 0; fixed[k]; k++)         {
-            if (ct_ast_arena_str_put(_self->e->wire.arena, fixed[k]) != 0)             {
+            if (ct_ast_strpool_put(fixed[k]) != 0)             {
                 free(fixed);
                 return ct_grammar_ps_fail(_self->e->wire.sup, "initializer is too long");
             }
         }
-        ct_ast_arena_str_end(_self->e->wire.arena);
+        ct_ast_strpool_end();
         free(fixed);
         (*ct_ast_arena_node(_self->e->wire.arena, r)).num = off;
         (*ct_ast_arena_node(_self->e->wire.arena, r)).aux = 1;
@@ -897,7 +900,7 @@ const struct grammar_ExprNew_vtbl ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_vtab
     .parse_new_expr = ct_grammar_ct_ExprAdtCtor_grammar_ExprNew_parse_new_expr
 };
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:50 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:51 */
 struct grammar_ct_ExprAdtCtor * ct_grammar_expr_adt_ctor_host(void) {
     return (&grammar_g_expr_adt_ctor);
 }

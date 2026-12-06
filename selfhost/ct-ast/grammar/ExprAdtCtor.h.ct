@@ -22,6 +22,7 @@ import grammar::ParseSupport;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import ast::Arena;
+import ast::StrPool;
 import ast::Arena::Node as Node;
 import diag::Diag;
 import source::Sh;
@@ -494,13 +495,13 @@ impl ExprNew for ct_ExprAdtCtor {
                 free(fixed);
                 return -1;
             }
-            off = ast::arena_str_begin(self->e->wire.arena);
+            off = ast::strpool_begin();
             for (k = 0; fixed[k]; k++)
-                if (ast::arena_str_put(self->e->wire.arena, fixed[k]) != 0) {
+                if (ast::strpool_put( fixed[k]) != 0) {
                     free(fixed);
                     return ps_fail(self->e->wire.sup, "initializer is too long");
                 }
-            ast::arena_str_end(self->e->wire.arena);
+            ast::strpool_end();
             free(fixed);
             (*ast::arena_node(self->e->wire.arena, r)).num = off;
             (*ast::arena_node(self->e->wire.arena, r)).aux = 1;

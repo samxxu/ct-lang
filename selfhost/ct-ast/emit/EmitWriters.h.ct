@@ -153,6 +153,8 @@ import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
 import semantics::TypeInitRewrite;
 import ast::Arena;
+import ast::StrPool;
+import ast::CallTemps;
 import source::Intern;
 import emit::EmitterMapText;
 import source::Sh;
@@ -457,9 +459,9 @@ static int hoist_stmt_scan(struct Emitter *self, int n)
         /* The parser replaced each owning actual with `_ct_argtmpN`, so the
            original expression is only reachable through the side table. A
            nested format / argument temporary must be emitted first. */
-        for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
-            if (ast::arena_argtemp_at(self->env.arena, i)->call == n
-                && hoist_stmt_scan(self, ast::arena_argtemp_at(self->env.arena, i)->actual) != 0)
+        for (i = 0; i < ast::calltemps_nargtemp(); i++)
+            if (ast::calltemps_argtemp_at( i)->call == n
+                && hoist_stmt_scan(self, ast::calltemps_argtemp_at( i)->actual) != 0)
                 return -1;
         (*ast::arena_node(self->env.arena, n)).sflags |= 32;
         if (!(*ast::arena_node(self->env.arena, n)).text3[0]) {
@@ -544,9 +546,9 @@ pub int cond_has_hoist(struct Emitter *self, int n)
             return 0;
         if ((k == N_CALL || k == N_MCALL)
             && ((*ast::arena_node(self->env.arena, n)).sflags & 32) == 0) {
-            for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
-                if (ast::arena_argtemp_at(self->env.arena, i)->call == n
-                    && cond_has_hoist(self, ast::arena_argtemp_at(self->env.arena, i)->actual))
+            for (i = 0; i < ast::calltemps_nargtemp(); i++)
+                if (ast::calltemps_argtemp_at( i)->call == n
+                    && cond_has_hoist(self, ast::calltemps_argtemp_at( i)->actual))
                     return 1;
         }
         if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a)) return 1;
@@ -601,10 +603,10 @@ static int lower_conditionals(struct Emitter *self, int n, int ind)
             /* An owning actual lives in the side table, not in the argument
                chain (the chain holds `_ct_argtmpN`), so its conditional must
                be lowered there, before the argument temporary is emitted. */
-            for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
-                if (ast::arena_argtemp_at(self->env.arena, i)->call == n
+            for (i = 0; i < ast::calltemps_nargtemp(); i++)
+                if (ast::calltemps_argtemp_at( i)->call == n
                     && lower_conditionals(self,
-                           ast::arena_argtemp_at(self->env.arena, i)->actual, ind) != 0)
+                           ast::calltemps_argtemp_at( i)->actual, ind) != 0)
                     return -1;
         }
         for (a = 0; a < 4; a++) {
@@ -1416,7 +1418,7 @@ pub int emit_raw_init(struct Emitter *self, int raw, const char *type, const cha
            offset in `num`. An `N_RAW` naming a macro or a function keeps its
            spelling in `text` as before. */
         t = (*ast::arena_node(self->env.arena, raw)).aux
-                ? ast::arena_str_at(self->env.arena, (int)(*ast::arena_node(self->env.arena, raw)).num)
+                ? ast::strpool_at( (int)(*ast::arena_node(self->env.arena, raw)).num)
                 : (*ast::arena_node(self->env.arena, raw)).text;
         len = (int)strlen(t);
         base = self->gen.init->strip_quals(type);
@@ -1861,10 +1863,10 @@ pub int emit_expr(struct Emitter *self, int n)
 
         /* LANG-26: a call with a converted `out` actual is one statement
            expression; the bypass flag keeps the inner call from re-entering. */
-        if (n != g_oc_bypass_node && ast::arena_noutconv(self->env.arena) > 0) {
+        if (n != g_oc_bypass_node && ast::calltemps_noutconv() > 0) {
             int oi;
-            for (oi = 0; oi < ast::arena_noutconv(self->env.arena); oi++)
-                if (ast::arena_outconv_at(self->env.arena, oi)->call == n)
+            for (oi = 0; oi < ast::calltemps_noutconv(); oi++)
+                if (ast::calltemps_outconv_at( oi)->call == n)
                     return emit_outconv(self, n);
         }
         /* LANG-41: a call with an owning argument temporary is the same
@@ -1872,10 +1874,10 @@ pub int emit_expr(struct Emitter *self, int n)
            write-back. */
         if (n != g_oc_bypass_node
             && ((*ast::arena_node(self->env.arena, n)).sflags & 32) == 0
-            && ast::arena_nargtemp(self->env.arena) > 0) {
+            && ast::calltemps_nargtemp() > 0) {
             int oi;
-            for (oi = 0; oi < ast::arena_nargtemp(self->env.arena); oi++)
-                if (ast::arena_argtemp_at(self->env.arena, oi)->call == n)
+            for (oi = 0; oi < ast::calltemps_nargtemp(); oi++)
+                if (ast::calltemps_argtemp_at( oi)->call == n)
                     return emit_argtemp(self, n);
         }
         nk = (*ast::arena_node(self->env.arena, n)).kind;
@@ -2432,19 +2434,19 @@ pub int emit_outconv(struct Emitter *self, int n)
         const char *rt;
 
         ret = "";
-        for (i = 0; i < ast::arena_noutconv(self->env.arena); i++)
-            if (ast::arena_outconv_at(self->env.arena, i)->call == n && !ret[0]) {
-                ret = ast::arena_outconv_at(self->env.arena, i)->ret;
+        for (i = 0; i < ast::calltemps_noutconv(); i++)
+            if (ast::calltemps_outconv_at( i)->call == n && !ret[0]) {
+                ret = ast::calltemps_outconv_at( i)->ret;
                 if (!ret) ret = "";
             }
         /* the temporary declarations and the forward conversions run first, in
            argument order; the call sees `&temp` for each converted actual */
         fputs("({ ", self->env.out);
-        for (i = 0; i < ast::arena_noutconv(self->env.arena); i++) {
-            if (ast::arena_outconv_at(self->env.arena, i)->call != n) continue;
-            fprintf(self->env.out, "%s %s = ", ast::arena_outconv_at(self->env.arena, i)->formal,
-                    (*ast::arena_node(self->env.arena, ast::arena_outconv_at(self->env.arena, i)->temp)).text2);
-            if (emit_expr(self, ast::arena_outconv_at(self->env.arena, i)->fwd) != 0) return -1;
+        for (i = 0; i < ast::calltemps_noutconv(); i++) {
+            if (ast::calltemps_outconv_at( i)->call != n) continue;
+            fprintf(self->env.out, "%s %s = ", ast::calltemps_outconv_at( i)->formal,
+                    (*ast::arena_node(self->env.arena, ast::calltemps_outconv_at( i)->temp)).text2);
+            if (emit_expr(self, ast::calltemps_outconv_at( i)->fwd) != 0) return -1;
             fputs("; ", self->env.out);
         }
         /* LANG-41: the owning argument temporaries of the same call. */
@@ -2474,9 +2476,9 @@ pub int emit_outconv(struct Emitter *self, int n)
         fputs("; ", self->env.out);
         /* every converted actual is written back after the call, on every
            return path: the L1 rule already guarantees the callee assigned it */
-        for (i = 0; i < ast::arena_noutconv(self->env.arena); i++) {
-            if (ast::arena_outconv_at(self->env.arena, i)->call != n) continue;
-            if (emit_expr(self, ast::arena_outconv_at(self->env.arena, i)->writeback) != 0) return -1;
+        for (i = 0; i < ast::calltemps_noutconv(); i++) {
+            if (ast::calltemps_outconv_at( i)->call != n) continue;
+            if (emit_expr(self, ast::calltemps_outconv_at( i)->writeback) != 0) return -1;
             fputs("; ", self->env.out);
         }
         /* LANG-41: release the caller's temporary copies after the call. The
@@ -2493,12 +2495,12 @@ pub int emit_outconv(struct Emitter *self, int n)
 pub int emit_argtemp_decls(struct Emitter *self, int n)
     {
         int i;
-        for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++) {
-            if (ast::arena_argtemp_at(self->env.arena, i)->call != n) continue;
+        for (i = 0; i < ast::calltemps_nargtemp(); i++) {
+            if (ast::calltemps_argtemp_at( i)->call != n) continue;
             fprintf(self->env.out, "%s %s = ",
-                    ast::arena_argtemp_at(self->env.arena, i)->type,
-                    (*ast::arena_node(self->env.arena, ast::arena_argtemp_at(self->env.arena, i)->temp)).text2);
-            if (emit_expr(self, ast::arena_argtemp_at(self->env.arena, i)->actual) != 0) return -1;
+                    ast::calltemps_argtemp_at( i)->type,
+                    (*ast::arena_node(self->env.arena, ast::calltemps_argtemp_at( i)->temp)).text2);
+            if (emit_expr(self, ast::calltemps_argtemp_at( i)->actual) != 0) return -1;
             fputs("; ", self->env.out);
         }
         return 0;
@@ -2509,13 +2511,13 @@ pub int emit_argtemp_decls(struct Emitter *self, int n)
 pub int emit_argtemp_releases(struct Emitter *self, int n)
     {
         int i;
-        for (i = ast::arena_nargtemp(self->env.arena) - 1; i >= 0; i--) {
+        for (i = ast::calltemps_nargtemp() - 1; i >= 0; i--) {
             const char *pfx;
             const char *name;
-            if (ast::arena_argtemp_at(self->env.arena, i)->call != n) continue;
-            pfx = semantics::sb_life_prefix_text(own_host(), ast::arena_argtemp_at(self->env.arena, i)->type);
+            if (ast::calltemps_argtemp_at( i)->call != n) continue;
+            pfx = semantics::sb_life_prefix_text(own_host(), ast::calltemps_argtemp_at( i)->type);
             if (!pfx) continue;
-            name = (*ast::arena_node(self->env.arena, ast::arena_argtemp_at(self->env.arena, i)->temp)).text2;
+            name = (*ast::arena_node(self->env.arena, ast::calltemps_argtemp_at( i)->temp)).text2;
             if (sb_life_needs_handle_guard(pfx))
                 fprintf(self->env.out, "if (%s.h != 0) (void)%s_release(&%s); ",
                         name, ct_export_name(pfx), name);
@@ -2533,9 +2535,9 @@ pub int emit_argtemp(struct Emitter *self, int n)
         const char *ret;
 
         ret = "";
-        for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
-            if (ast::arena_argtemp_at(self->env.arena, i)->call == n && !ret[0]) {
-                ret = ast::arena_argtemp_at(self->env.arena, i)->ret;
+        for (i = 0; i < ast::calltemps_nargtemp(); i++)
+            if (ast::calltemps_argtemp_at( i)->call == n && !ret[0]) {
+                ret = ast::calltemps_argtemp_at( i)->ret;
                 if (!ret) ret = "";
             }
         fputs("({ ", self->env.out);
@@ -2572,8 +2574,9 @@ pub int emit_argtemp(struct Emitter *self, int n)
 pub int argtemp_index(struct Emitter *self, int n)
     {
         int i;
-        for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
-            if (ast::arena_argtemp_at(self->env.arena, i)->call == n) return i;
+        (void)self;
+        for (i = 0; i < ast::calltemps_nargtemp(); i++)
+            if (ast::calltemps_argtemp_at( i)->call == n) return i;
         return -1;
     }
 
@@ -2586,9 +2589,9 @@ pub int emit_argtemp_stmts(struct Emitter *self, int n, int ind)
         const char *ret, *rt;
 
         ret = "";
-        for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
-            if (ast::arena_argtemp_at(self->env.arena, i)->call == n) {
-                ret = ast::arena_argtemp_at(self->env.arena, i)->ret;
+        for (i = 0; i < ast::calltemps_nargtemp(); i++)
+            if (ast::calltemps_argtemp_at( i)->call == n) {
+                ret = ast::calltemps_argtemp_at( i)->ret;
                 if (!ret) ret = "";
                 break;
             }
@@ -2597,13 +2600,13 @@ pub int emit_argtemp_stmts(struct Emitter *self, int n, int ind)
            (-Wunused-variable in the generated C). The caller marks the root
            with sflags bit 64. */
         discard = ((*ast::arena_node(self->env.arena, n)).sflags & 64) != 0;
-        for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++) {
-            if (ast::arena_argtemp_at(self->env.arena, i)->call != n) continue;
+        for (i = 0; i < ast::calltemps_nargtemp(); i++) {
+            if (ast::calltemps_argtemp_at( i)->call != n) continue;
             emit_indent(self, ind);
             fprintf(self->env.out, "%s %s = ",
-                    ast::arena_argtemp_at(self->env.arena, i)->type,
-                    (*ast::arena_node(self->env.arena, ast::arena_argtemp_at(self->env.arena, i)->temp)).text2);
-            if (emit_expr(self, ast::arena_argtemp_at(self->env.arena, i)->actual) != 0) return -1;
+                    ast::calltemps_argtemp_at( i)->type,
+                    (*ast::arena_node(self->env.arena, ast::calltemps_argtemp_at( i)->temp)).text2);
+            if (emit_expr(self, ast::calltemps_argtemp_at( i)->actual) != 0) return -1;
             fputs(";\n", self->env.out);
         }
         emit_indent(self, ind);
@@ -2626,13 +2629,13 @@ pub int emit_argtemp_stmts(struct Emitter *self, int n, int ind)
         g_oc_bypass_node = save_bypass;
         self->fails.raw_call = save_raw;
         fputs(";\n", self->env.out);
-        for (i = ast::arena_nargtemp(self->env.arena) - 1; i >= 0; i--) {
+        for (i = ast::calltemps_nargtemp() - 1; i >= 0; i--) {
             const char *pfx;
             const char *name;
-            if (ast::arena_argtemp_at(self->env.arena, i)->call != n) continue;
-            pfx = semantics::sb_life_prefix_text(own_host(), ast::arena_argtemp_at(self->env.arena, i)->type);
+            if (ast::calltemps_argtemp_at( i)->call != n) continue;
+            pfx = semantics::sb_life_prefix_text(own_host(), ast::calltemps_argtemp_at( i)->type);
             if (!pfx) continue;
-            name = (*ast::arena_node(self->env.arena, ast::arena_argtemp_at(self->env.arena, i)->temp)).text2;
+            name = (*ast::arena_node(self->env.arena, ast::calltemps_argtemp_at( i)->temp)).text2;
             emit_indent(self, ind);
             if (sb_life_needs_handle_guard(pfx))
                 fprintf(self->env.out, "if (%s.h != 0) (void)%s_release(&%s);\n",
@@ -3593,7 +3596,7 @@ if (cand < 0) {
         && strcmp(rk, "char*") == 0) {
         if (r >= 0 && (*ast::arena_node(self->env.arena, r)).kind == N_STR
             && (*ast::arena_node(self->env.arena, r)).aux == 0
-            && ast::arena_str_at(self->env.arena, (int)(*ast::arena_node(self->env.arena, r)).num)[0] != '\'') {
+            && ast::strpool_at( (int)(*ast::arena_node(self->env.arena, r)).num)[0] != '\'') {
             /* REV F8: an N_STR keeps its source column in `attr`
                (`num` is the pool offset), so the second D035-6 line
                points at the literal's `"`, matching D035-5. */
@@ -4179,7 +4182,7 @@ pub int em_expr_raw(struct Emitter *self, int n, int nk)
        captured function name is prefixed like its definition (SH-131). */
     {
         const char *rt = (*ast::arena_node(self->env.arena, n)).aux
-                             ? ast::arena_str_at(self->env.arena, (int)(*ast::arena_node(self->env.arena, n)).num)
+                             ? ast::strpool_at( (int)(*ast::arena_node(self->env.arena, n)).num)
                              : (*ast::arena_node(self->env.arena, n)).text;
         emit_raw_c_text(self, rt, (int)strlen(rt));
     }
@@ -4313,7 +4316,7 @@ pub int em_expr_str(struct Emitter *self, int n, int nk)
     (void)nk;
 
 
-    const char *lit = ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).num);
+    const char *lit = ast::strpool_at( (*ast::arena_node(self->env.arena, n)).num);
     /* PH-80: a literal bound to String / Str becomes the matching
        handle. The String form names the static block above; the Str
        form is a borrowed view over the C literal itself. */
@@ -4741,7 +4744,7 @@ pub int em_field_fields(struct Emitter *self, int n, int ind, int nk)
         }
         /* the attribute follows the width for a bit-field, else the dims */
         if ((*ast::arena_node(self->env.arena, c)).attr >= 0)
-            fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, c)).attr));
+            fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, c)).attr));
     }
     return 0;
 }
@@ -4809,7 +4812,7 @@ pub int em_inline_decl_field(struct Emitter *self, int n, int nk)
     if (nk == N_DECL && (*ast::arena_node(self->env.arena, n)).aux == 3)
         fputs(" __attribute__((unused))", self->env.out);
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     if (nk == N_DECL) {
         int iv = (*ast::arena_node(self->env.arena, n)).a;
         if (iv >= 0) {
@@ -4934,7 +4937,7 @@ pub int em_inline_field_bitfield(struct Emitter *self, int n, int nk)
     fputs(" : ", self->env.out);
     if (emit_expr(self, (*ast::arena_node(self->env.arena, n)).a) != 0) return -1;
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     return 0;
 }
 
@@ -5851,7 +5854,7 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
                                                  (*ast::arena_node(self->env.arena, c)).text3) != 0)
                 return -1;
             if ((*ast::arena_node(self->env.arena, c)).attr >= 0)
-                fprintf(self->env.out, " %s", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, c)).attr));
+                fprintf(self->env.out, " %s", ast::strpool_at( (*ast::arena_node(self->env.arena, c)).attr));
             first = 0;
             c = (*ast::arena_node(self->env.arena, c)).next;
         }
@@ -5860,7 +5863,7 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     }
     /* a GNU attribute rides between the parameter list and the body */
     if ((*ast::arena_node(self->env.arena, n)).attr >= 0)
-        fprintf(self->env.out, "%s ", ast::arena_str_at(self->env.arena, (*ast::arena_node(self->env.arena, n)).attr));
+        fprintf(self->env.out, "%s ", ast::strpool_at( (*ast::arena_node(self->env.arena, n)).attr));
     /* S1b-S2b: an active instance (`gtname`) is generated C that the lowerer
        does not model, so only a plain source function may use the body seam.
        The hook is consulted before any body state is pushed; a body it does
