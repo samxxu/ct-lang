@@ -668,6 +668,21 @@ section_r6types() {
         python3 test/ref1/check_type_caps.py
 }
 
+section_r6revdep() {
+    echo "== R6-revdep: lir/tir must not import grammar (slot-text sink) =="
+    # The trait-slot / overload text helpers are a symbol-table concern, so
+    # they sink to `symbols::TraitSlot`. lir/tir may then drop the grammar
+    # edge; grammar -> semantics (55) stays a separate debt (D-049 §4).
+    n=$(grep -rlE '^import grammar::' selfhost/ct-ast/lir selfhost/ct-ast/tir \
+        --include='*.ct' 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$n" -eq 0 ]; then
+        ok "lir/tir import grammar = 0"
+    else
+        bad "lir/tir import grammar = 0" \
+            "$(grep -rlE '^import grammar::' selfhost/ct-ast/lir selfhost/ct-ast/tir --include='*.ct' | tr '\n' ' ')"
+    fi
+}
+
 section_r64a() {
     echo "== R6-4a single return-place decision + two adapters =="
     run "W6 ownership single-decision fixture" \
@@ -721,6 +736,7 @@ run_section() {
         R6-DOD) section_r6dod ;;
         R6-4a) section_r64a ;;
         R6-types) section_r6types ;;
+        R6-revdep) section_r6revdep ;;
         all)
             section_r11
             section_r12
@@ -756,9 +772,10 @@ run_section() {
             section_r6dod
             section_r64a
             section_r6types
+            section_r6revdep
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep]\n' "$0" >&2
             exit 2
             ;;
     esac
