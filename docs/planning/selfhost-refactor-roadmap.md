@@ -143,6 +143,7 @@
 | R6-4a | **先做** R5-4 后移：`OwnershipAnalyzer` 单 owner（[D-047](../decisions/D-047.md)） | 统一 return-place 决策 + 两个表示适配器 | R6-3 | D-047 §4 A1–A6；1,477/1,511 与 87 语料不变 | DEV |
 | R6-4 | 全量 DoD 复跑与 G1 判定（G1 已由 2026-12-06 REV 按 D-040 D2 判定；P5 交付待 R6-2c） | DoD 报告 | R6-4a/R6-3；R6-2 转 R6-2c 独立立项 | 「G1 交付」；类型 ≤12/12；函数 ≤250 | VERIFY / EDITOR / REQ |
 | R6-5 | 文件大小评估（改造后，不作为本阶段门禁） | 评估报告 | R6-4 | 另行裁定 | REQ |
+| R6-2d | full DoD 尾项：`--opaque` 方法计数 / ArenaOps 8→5、`--exports` facade 口径、`--two-instance` 与夹具 | 工具 + 14 份 module.toml + 25 份夹具 | R6-2c | 三命令 rc=0；check-all/seed/REF-1/J-7 绿；生成头外部函数与 singleton 双实例债保留 | DEV |
 
 > R6-4a 由 [D-047](../decisions/D-047.md) 授权（R5-4 从 W5 后移），**排在 R6-4 之前**：
 > R6-4a 未结清，R6-4 不得写「G1 交付」。W6 重排任务不改变该位置约束。
@@ -157,6 +158,13 @@
 > R6-2 列为 R6-4 的前置；本判定把 **G1 定义**与 **P5 任务**分开：R6-4 的
 > **P5 交付**仍等 R6-2c，**G1 判定**不因 R6-2c 延后。见
 > [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)。
+
+> **R6-2d（2026-12-07，DEV 交付）**：`--opaque` 计 impl + trait 方法
+> （`Lexer` 6/6、`Arena` 5/5、`Symbols` 9/10）；`--exports` 读窄 `exports`
+> （facade/函数族，≤3，首 facade 方法 ≤10）；`--two-instance` + 25 份夹具。
+> **仍不写「重构完成」**：D-045 §4 的生成头外部函数（43/16/202）是 W3 规模
+> 调用点迁移债，singleton host 的真双实例构造也未成立；D-040 D1 参考数按 D1.3
+> 只记录。见 [R6-2d 报告](../reviews/2026-12-07-ref1-full-rev.md)。
 
 ## 4 每波退出判据
 

@@ -221,3 +221,17 @@ $ sh test/ref1/run.sh R6-DOD
   （rc=1）、§2.2 的 `--two-instance`（未实现）、D-045 的叶子方法计数、
   D-040 D1 的单元/代码行/单单元参考数（123 / 92,375 / 35 个 >800）仍未纳入或未达参考。
   见 [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)。
+
+## 11 2026-12-07 后记：R6-2d full DoD 尾项
+
+> 追加记录，不修改上文时点结论；§10 的 `--exports`（rc=1）与 `--two-instance`
+> （未实现）已由本节取代。
+
+- 工作树 `wt-ref1full`（分支 `issue/ref1full`，基线 `62f83bd9a`）；版本 **1.3.2 不动**。
+- **S1–S3 三片先红后绿**：`678db8874`→`fe341e6de`（opaque 方法计数 + ArenaOps 8→5）、
+  `2e4351dae`→`e5e521864`（`--exports` facade 口径 + 14 份 module.toml 收窄 +
+  Module 12→10）、`044919b00`→`d9fec7a2b`（`--two-instance` + 25 份夹具）。
+- **三命令**：`--opaque` 6/6·5/5·9/10、`--exports` rc=0、`--two-instance` 25/25，均 rc=0。
+- **判定**：R6-2d 完成；**仍不写「重构完成」**——D-045 的生成头外部函数
+  （43/16/202）与 singleton host 的真双实例构造仍是设计债；D1 参考数按 D1.3 只记录。
+  见 [R6-2d 报告](../reviews/2026-12-07-ref1-full-rev.md)。

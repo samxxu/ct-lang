@@ -51,7 +51,7 @@ python3 tools/module_check.py --selftest
 
 可选 `--root R` / `--json` / `--module <name>`，默认根为当前目录。
 
-> `--two-instance` 是 **W6/G1 目标**，当前尚未实现；W2 的双实例证据在
+> `--two-instance` 与 `--exports` 已在 R6-2d（2026-12-07）实现；W2 的双实例证据仍在
 > `test/ref1/w2_*.ct`（`sh test/ref1/run.sh`），见 §2.3 的 W2 注。
 
 ### 2.2 `--check --recursive` 判据
@@ -83,19 +83,24 @@ python3 tools/module_check.py --selftest
 > `kind=row` 按 [D-048](../decisions/D-048.md) §5 豁免。**不设 108 硬门，也不把 284 当
 > 「只降不升」棘轮**：把超限类型拆成真实子记录会让行数增加，这是允许的；为凑数合并/预造
 > 空壳才是失败。清单文件为 `selfhost/types.tsv`。
-| `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具，构造两个实例并断言一条不变量；`row` 类型免。**W6/G1 目标；命令尚未实现**（W2 的双实例由 `test/ref1/w2_*.ct` 覆盖，见下方 W2 注） | 夹具齐全 |
+| `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具：`TWO-INSTANCE: <Type>` 标记、两个实例/句柄声明（或构造调用）、一条不变量断言；`row` 类型免 | 夹具齐全 |
 | `--limits` | 行为类型字段/方法数 ≤ 阈值；`kind=row` 免字段限制，方法仍受限；超限报 `path:line type: field 13 > 12` | 12/12 |
-| `--exports` | 每模块对外入口 ≤3（facade 方法或窄 `pub` 函数族）；主类型 facade 方法 ≤10 | 3 / 10 |
-| `--opaque` | 指定叶子的字段可见性 = 0，生成头不出现字段定义；对外方法 `Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10 | 叶子清单 |
+| `--exports` | 读 `module.toml exports`：条目是 facade 类型/trait、单个 `pub` 方法或 `prefix_*` 窄 `pub` 函数族，每模块 ≤3；第一条类型 facade 的方法 ≤10 | 3 / 10 |
+| `--opaque` | 指定叶子的字段可见性 = 0，生成头不出现字段定义；方法面（impl + `use` trait 原型）`Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10 | 叶子清单 |
 
-> **W2 注（2026-12-05，D-045）**：`--opaque` 的“对外方法 ≤6/≤5”是 **G1 完整形态**；W2/P1 的机械判据只判
-> 字段可见性 = 0（生成头只有 tag），不判方法计数。当前 `module_check --opaque` 只实现字段部分，
-> 因此“`--opaque` 绿”不能被解释成“6/5 已达成”。方法计数在 G1 前补齐并附负例；W2 报告只写
-> “不透明已落地，计数是 G1 债”。见 [D-045](../decisions/D-045.md)。
+> **W2 注（2026-12-05，D-045；2026-12-07 更新）**：`--opaque` 的“对外方法 ≤6/≤5”是
+> **G1 完整形态**；W2/P1 的机械判据只判字段可见性 = 0（生成头只有 tag）。R6-2d 已把
+> `--opaque` 补成“impl 方法 + `} use <Trait>;` 原型”的计数（负例在 `--selftest`），
+> `ArenaOps` 收到 5 个方法；`Lexer` 6/6、`Symbols` 9/10。**生成头外部函数**
+> （`Lexer` 43 / `Arena` 16 / `Symbols` 202）仍是 D-045 §4 的 W3 规模调用点迁移债，
+> 不因 `--opaque` 绿而写成“6/5 全部达成”。见 [D-045](../decisions/D-045.md)。
 >
-> **W2 注（双实例）**：`--two-instance` 是 **W6/G1 目标**，当前命令不存在；W2 本轮把新增的
-> `Pos`/`Span`/`LineIndex`/`SourceFile`/`NodeRef`/`TokenStream` 双实例断言放在
-> `test/ref1/w2_*.ct`（`sh test/ref1/run.sh` 覆盖）。不把“命令未实现”写成 W2 红。
+> **W2 注（双实例）**：R6-2d 实现了 `--two-instance`：25 个 value/session/host 类型
+> 全部有夹具，检查标记、两个实例/句柄声明与不变量断言。singleton host（`lexer_get` /
+> `arena_get` / `symbols_get` 等）的夹具只能取同一 process handle 的两个指针，**真正的
+> 双实例构造仍是设计债**；`TokenStream`/`Diag` 夹具是真双会话。W2 的
+> `Pos`/`Span`/`LineIndex`/`SourceFile`/`NodeRef`/`TokenStream` 断言仍在
+> `test/ref1/w2_*.ct`（`sh test/ref1/run.sh` 覆盖）。
 
 ### 2.4 负例（`--selftest` 必须可跑）
 
@@ -107,6 +112,8 @@ python3 tools/module_check.py --selftest
 | 4 | 行为类型 13 字段、row 类型 13 字段 | 前者红、后者绿 |
 | 5 | 模块 4 个对外入口；主类型 facade 11 方法 | 红 |
 | 6 | `Lexer` 有 1 个 `pub` 字段；生成头含字段 | 红 |
+| 7 | 行为类型缺双实例夹具 / 只有一次构造 / 无断言 | 红 |
+| 8 | 叶子 `use` 的 trait 有 7 个方法（cap 6） | 红 |
 
 ### 2.5 现状（W0 基线）
 
@@ -319,8 +326,10 @@ python3 tools/fn_size.py --check && python3 tools/fn_size.py --selftest
 
 ## 7 未决与前置
 
-- `module_check.py` / `direct_read_check.py` 尚未实现；`fn_size.py` 的 `--all`/`--prefix`/`--json`
-  尚未实现。W1 开工前由 R1-5 实现并附红证；未实现前本 spec 只是验收契约。
+- `module_check.py` / `direct_read_check.py` / `fn_size.py --all --prefix --json` 已由 R1-5 实现；
+  R6-2d（2026-12-07）补齐 `--opaque` 方法计数、`--exports` 的 facade/函数族口径与
+  `--two-instance`。`--two-instance` 的 singleton host 仍只能取两个句柄，真双实例构造是
+  设计债，见 §2.3 的 W2 注。
 - `types.tsv` 与 14 个 `module.toml` 是 W1 的交付物，不由本 spec 预造。
 - 代码行 86,477 是发布树口径；D1 的 86,422 已过时，J-4 重钉后由 VERIFY 复算并在 W1 报告里贴原值。
-- REF-1 归 `v1-PH-3` 第三阶段，版本保持 1.3.1；不涉及 1.4.0/1.5.0，见 [REF-1 工作流](ref1-workstream.md)。
+- REF-1 归 `v1-PH-3` 第三阶段，版本保持 1.3.2；不涉及 1.4.0/1.5.0，见 [REF-1 工作流](ref1-workstream.md)。
