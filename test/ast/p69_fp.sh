@@ -17,6 +17,7 @@ for f in $(cd "$root" && find test/ast -name '*.ct' | sort); do
     case "$f" in
         */errors/*|*/check_errors/*|*/p48_errors/*|*/p40_return_err/*) continue ;;
         */p52_private/consumer.ct) continue ;;
+        */two_instance/*) continue ;;
     esac
     n=$((n+1))
     out=$work/out

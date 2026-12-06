@@ -585,6 +585,21 @@ section_r62c() {
         python3 test/ref1/check_build_deps.py
 }
 
+section_r62d() {
+    echo "== R6-2d: full DoD residuals (opaque methods / exports / two-instance) =="
+    # D-045: the opaque leaves count their method surface, not only field
+    # visibility.  J-1 §2.3: exports is the declared narrow face (facade type
+    # or `prefix_*` pub-function family), and every value/session/host type
+    # carries a two-instance fixture.
+    run "opaque methods Lexer/Arena/Symbols" \
+        python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
+    run "exports narrow face <=3" \
+        python3 tools/module_check.py --exports --max 3
+    run "two-instance fixtures present" \
+        python3 tools/module_check.py --two-instance
+    run "module_check selftest" python3 tools/module_check.py --selftest
+}
+
 section_r6fn() {
     echo "== R6-fn: W6 terminal function cap <=250 =="
     # E5-7's terminal cap. The highest-value debts are pinned one by one so a
@@ -790,6 +805,7 @@ run_section() {
         R6-types) section_r6types ;;
         R6-revdep) section_r6revdep ;;
         R6-2c) section_r62c ;;
+        R6-2d) section_r62d ;;
         all)
             section_r11
             section_r12
@@ -827,9 +843,10 @@ run_section() {
             section_r6types
             section_r6revdep
             section_r62c
+            section_r62d
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c|R6-2d]\n' "$0" >&2
             exit 2
             ;;
     esac
