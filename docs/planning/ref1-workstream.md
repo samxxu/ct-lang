@@ -224,4 +224,13 @@
   `--exports`/`--two-instance` 不在 E5-7 命令列，登记为 G1 后债。版本仍
   1.3.1，不 bump/tag/push；用户/自然人补签待。见
   [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)。
+- 2026-12-06：R6-2c **S1 交付**（worktree `wt-r6s1`，基线 `f6c3c331f`，版本 `1.3.2`）：
+  parse 会话移入 `grammar/ParseUnit.h.ct`（内部持 Lexer/Parser/ParseSupport/
+  Symbols/Arena，`parse_unit(path, opts, out_program)` 只回 `Program` 纯数据），
+  `build/ParseBoundary.h.ct` 是唯一适配层；`Module.h.ct` 6,789 → 6,380 行，
+  `lex::` 107→0、`grammar::` 58→0、`symbols::` 315→226。红 `f99062763` →
+  实现 `34080d786`。check-all 10 道、check-ast 1845、seed 两轮（110 `.c` +
+  112 `.h`）、goldens 25/25·4/4、pkg 165、security 10、sanitizer 711、
+  REF-1 143/0、J-7 3/3、docs 绿。S2–S6 未开工，**R6-2c 未收口**；
+  deps 仍 11，无假依赖。见 [S1 记录](ref1-r6-2c-project.md#5-s1-交付记录2026-12-06)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。

@@ -1,8 +1,10 @@
 # R6-2c 独立立项方案：build 依赖收口到 program/semantics/emit/lir
 
-> **状态：proposed（DEV 起草，2026-12-06）。不是已批准任务，不改 deps、不改代码。**
-> R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案，
-> 避免在 W6f 内做半成品依赖倒置。版本仍 **1.3.1**，REF-1 归 `v1-PH-3`。
+> **状态：S1 已交付（DEV，2026-12-06，版本 `1.3.2`）；S2–S6 未开工，R6-2c 未收口。**
+> R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案。
+> S1 已把 parse 会话移入 `grammar/ParseUnit.h.ct`，`build/Module.h.ct` 不再
+> 命名 `lex::`/`grammar::`；`symbols::` 仍余 226 处（shell/emit 规划，归 S3/S5）。
+> 版本保持 **1.3.2**，REF-1 归 `v1-PH-3`，不涉及 1.4.0/1.5.0。
 
 ## 1 现状（基线 `18eef2940`）
 
@@ -64,3 +66,52 @@ $ bash selfhost/check-seed.sh
 
 W6f **不动 `build/module.toml` 与 `Module.h.ct`**：没有半成品、没有伪造 deps。
 本方案交 REQ/ARCH 决定是否立项（REF-2 或 REF-1 W7），并补 D-040 的 phase 归属。
+
+## 5 S1 交付记录（2026-12-06）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `f6c3c331f`（v1.3.2） |
+| 红证提交 | `f99062763` `test(ref1): R6-2c S1 parse entry 红`（只加夹具；父提交 = 基线） |
+| 实现提交 | `34080d786` `feat(grammar): R6-2c S1 parse 会话移入 ParseUnit` |
+| 入口 | `grammar/ParseUnit.h.ct`：`parse_unit(path, opts, out_program)`；内部持有 Lexer/Parser/ParseSupport/Symbols/Arena |
+| 适配层 | `build/ParseBoundary.h.ct`：Module 只拿 `program` 记录、诊断、I/O 注册表与 map/call 纯数据 |
+| 结构夹具 | `test/ref1/check_parse_entry.py`（`sh test/ref1/run.sh R6-2c`） |
+| 版本 | 1.3.2 不动；未 push、未 tag、未手改 bootstrap |
+
+**S1 边界与偏差**
+
+- 文件名用 `ParseUnit` 而非方案写的 `ParseEntry`：`semantics/ParseEntry.h.ct`
+  已占用同一 basename，扁平发射目录的两个 `ParseEntry.c` 会互相覆盖
+  （实测 cc 行重复）。入口语义不变，仍为纯数据 `parse_unit`。
+- 可达性仍归 build 的 `UnitGraph`：入口接受 `reaches` 回调，
+  `Module` 通过 `mod_visible_alias_reaches()` 调用 `unitgraph_reaches()`，
+  b3 的 S10 委托判据保持绿。
+- `Module` 仍持 `Symbols`/`Arena`/`TypeCheck`/`Memory`/`Cache`：shell/map/model
+  规划、cycle 检查与 `br_*` 阶段在 S3/S5 才会整体外移；S1 没有用删 deps
+  或假入口掩盖这段余量（结构夹具把 `symbols::` 钉在 ≤250，实测 226）。
+
+**S1 验收（`34080d786` 树）**
+
+```console
+$ sh test/ref1/run.sh R6-2c
+  ok    parse entry / Module edge fixture
+test/ref1: 1 passed, 0 failed
+
+$ grep -c 'lex::\|grammar::' selfhost/ct-ast/build/Module.h.ct
+0
+$ grep -c 'symbols::' selfhost/ct-ast/build/Module.h.ct
+226
+```
+
+全量门禁：check-all 10 道、check-ast 1845、seed 两轮（110 `.c` + 112 `.h`）、
+goldens 25/25 · 4/4、pkg 165、security 10、sanitizer 711、REF-1 143/0、
+J-7 3/3、docs 全绿（2026-12-06 复跑）。
+
+**未完成（按片停）**
+
+- S2 `semantics/CheckEntry.h.ct`（`Module` 不持 `TypeCheck`/`Memory`）；
+- S3 `emit/EmitEntry.h.ct`（`Module` 不持 `Emitter`，剩余 `symbols::` 随
+  shell/map/model 规划外移）；
+- S4 `lir/LowerEntry.h.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
+  并删 ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。
