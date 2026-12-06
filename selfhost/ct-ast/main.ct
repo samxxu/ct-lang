@@ -94,6 +94,7 @@ int main(int argc, char **argv)
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;
+    ty->stream = lex::token_stream(lex);
     /* the module driver (program) owns the unit table and the run
        options; seed the options the struct does not zero-init: `prog` (the entry
        name `-v` and the usage lines print) and the version (the banner and the

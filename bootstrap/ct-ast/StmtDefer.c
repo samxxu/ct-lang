@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "StmtDefer.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "ParseSupport.h"
 #include "StmtCore.h"
 #include "Symbols.h"
@@ -83,6 +84,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -351,61 +353,61 @@ const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDefer
 int ct_grammar_autodrop_append(struct grammar_Stmt *, int, int, int *);
 struct grammar_ct_StmtDefer * ct_grammar_stmt_defer_host(void);
 static struct grammar_ct_StmtDefer grammar_g_stmt_defer = { .__grammar_stmtdeferops_vptr = &ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_vtable };
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:114 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:115 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
     (void)(_self->e);
-    if (ct_lex_lex_tok(_self->e->wire.lex) != T_ID)     {
+    if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_lex_tok_is(_self->e->wire.lex, "defer")))     {
+    if ((!ct_lex_ts_tok_is((&_self->e->wire.stream), "defer")))     {
         return 0;
     }
-    p = ((ct_lex_lex_src(_self->e->wire.lex) + ct_lex_lex_tokstart(_self->e->wire.lex)) + 5);
+    p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 5);
     while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\r')) || ((*p) == '\n')))     {
         p++;
     }
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:128 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:129 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_err_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
     (void)(_self->e);
-    if (ct_lex_lex_tok(_self->e->wire.lex) != T_ID)     {
+    if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_lex_tok_is(_self->e->wire.lex, "err")))     {
+    if ((!ct_lex_ts_tok_is((&_self->e->wire.stream), "err")))     {
         return 0;
     }
-    p = ((ct_lex_lex_src(_self->e->wire.lex) + ct_lex_lex_tokstart(_self->e->wire.lex)) + 3);
+    p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 3);
     while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\r')) || ((*p) == '\n')))     {
         p++;
     }
     return (((*p) == ':') && (p[1] != ':'));
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:141 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:142 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_ahead(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     const char * p;
     (void)(_self->e);
-    if (ct_lex_lex_tok(_self->e->wire.lex) != T_ID)     {
+    if (ct_lex_ts_peek((&_self->e->wire.stream)) != T_ID)     {
         return 0;
     }
-    if ((!ct_lex_lex_tok_is(_self->e->wire.lex, "errdefer")))     {
+    if ((!ct_lex_ts_tok_is((&_self->e->wire.stream), "errdefer")))     {
         return 0;
     }
-    p = ((ct_lex_lex_src(_self->e->wire.lex) + ct_lex_lex_tokstart(_self->e->wire.lex)) + 8);
+    p = ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 8);
     while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\r')) || ((*p) == '\n')))     {
         p++;
     }
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:155 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:156 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *self, int n) {
     struct grammar_ct_StmtDefer *_self = self;
     int d;
@@ -434,7 +436,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:177 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:178 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *self, int n, const char * name) {
     struct grammar_ct_StmtDefer *_self = self;
     for (; n >= 0; n = (*ct_ast_arena_node(_self->e->wire.arena, n)).next)     {
@@ -466,7 +468,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:207 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:208 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(void *self, int decl) {
     struct grammar_ct_StmtDefer *_self = self;
     int d;
@@ -479,25 +481,25 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(voi
         return 0;
     }
     if ((_self->e->slices.defer->in_defer || _self->e->slices.defer->in_errdefer))     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->wire.lex), ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), (is_err ? "an errdefer block cannot transfer control" : "a defer block cannot transfer control"), ct_grammar_ps_path());
     }
     if (_self->e->slices.switch_->switch_depth > 0)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->wire.lex), ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed inside a switch"), ct_grammar_ps_path());
     }
     {
         size_t pl = strlen(ct_grammar_ps_path());
         if (((pl >= 5) && (strcmp(((ct_grammar_ps_path() + pl) - 5), ".h.ct") == 0)))         {
-            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->wire.lex), ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_ps_path());
+            return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_ps_path());
         }
     }
     if ((*ct_ast_arena_node(_self->e->wire.arena, decl)).kind == N_DECLS)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->wire.lex), ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1)), "a trailing defer needs a single declaration", ct_grammar_ps_path());
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&_self->e->wire.stream)), ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1)), "a trailing defer needs a single declaration", ct_grammar_ps_path());
     }
     d = ct_grammar_ps_new_node(_self->e->wire.sup, N_DEFER);
     if (d < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->wire.arena, d)).line = ct_lex_lex_tokline(_self->e->wire.lex);
+    (*ct_ast_arena_node(_self->e->wire.arena, d)).line = ct_lex_ts_line((&_self->e->wire.stream));
     (*ct_ast_arena_node(_self->e->wire.arena, d)).aux = (is_err ? 1 : 0);
     ct_grammar_ps_lex_next(_self->e->wire.sup);
     {
@@ -559,7 +561,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(voi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:293 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:294 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     int i;
@@ -574,7 +576,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void 
     return n;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:303 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:304 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *self) {
     struct grammar_ct_StmtDefer *_self = self;
     int b;
@@ -604,7 +606,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:319 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:320 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int node) {
     struct grammar_ct_StmtDefer *_self = self;
     int b;
@@ -626,7 +628,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:333 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:334 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *self, int body, int line) {
     struct grammar_ct_StmtDefer *_self = self;
     int r;
@@ -640,7 +642,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_run_node(void *sel
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:344 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:345 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, int node, int base, int on_error) {
     struct grammar_ct_StmtDefer *_self = self;
     int i;
@@ -686,7 +688,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:378 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:379 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int n) {
     struct grammar_ct_StmtDefer *_self = self;
     int blk;
@@ -718,7 +720,7 @@ static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:406 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:407 */
 static int ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_flush_block(void *self, int blk, int * tail) {
     struct grammar_ct_StmtDefer *_self = self;
     int i;
@@ -791,7 +793,7 @@ const struct grammar_StmtDeferOps_vtbl ct_grammar_ct_StmtDefer_grammar_StmtDefer
     .defer_flush_block = ct_grammar_ct_StmtDefer_grammar_StmtDeferOps_defer_flush_block
 };
 
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:50 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:51 */
 int ct_grammar_autodrop_append(struct grammar_Stmt * self, int blk, int base, int * tail) {
     int d;
     for (d = (ct_grammar_ps_mem_nowner() - 1); d >= base; d--)     {
@@ -849,7 +851,7 @@ int ct_grammar_autodrop_append(struct grammar_Stmt * self, int blk, int base, in
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtDefer.h.ct:106 */
+/* selfhost/ct-ast/grammar/StmtDefer.h.ct:107 */
 struct grammar_ct_StmtDefer * ct_grammar_stmt_defer_host(void) {
     return (&grammar_g_stmt_defer);
 }

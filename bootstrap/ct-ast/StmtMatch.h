@@ -13,6 +13,7 @@
 #include "SymbolsTypeText.h"
 #include "Arena.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "Symbols.h"
 #include "ParseSupport.h"
 #include "Expr.h"
@@ -90,6 +91,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;

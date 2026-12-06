@@ -24,6 +24,7 @@ import ast::Arena;
 import source::Intern;
 import ast::Arena::Node as Node;
 import lex::Lexer;
+import lex::TokenStream;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
@@ -194,8 +195,8 @@ static int agg_lookahead_has_method(struct Stmt *self)
     const char *p;
     const char *end;
 
-    if (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{"))) return 0;
-    p = lex::lex_tokstr_ptr(self->wire.lex);
+    if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{"))) return 0;
+    p = lex::ts_text_ptr(&self->wire.stream);
     end = agg_span_end(p);
     return ps_raw_method_call_n(self->wire.sup, p, (int)(end - p));
 }
@@ -268,8 +269,8 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
     count = 0;
     first = -1;
     tail = -1;
-    bl = lex::lex_tokline(self->wire.lex);
-    bc = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    bl = lex::ts_line(&self->wire.stream);
+    bc = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     ps_lex_next(self->wire.sup);              /* `{` */
     for (;;) {
         int eline;
@@ -281,23 +282,23 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         int m;
         int a;
 
-        if (lex::lex_tok(self->wire.lex) == T_EOF)
+        if (lex::ts_peek(&self->wire.stream) == T_EOF)
             return ps_fail(self->wire.sup, "unterminated aggregate initializer");
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "}")) break;
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT
-            && (lex::lex_tok_is(self->wire.lex, "{") || lex::lex_tok_is(self->wire.lex, ".")
-                || lex::lex_tok_is(self->wire.lex, "[")))
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}")) break;
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT
+            && (lex::ts_tok_is(&self->wire.stream, "{") || lex::ts_tok_is(&self->wire.stream, ".")
+                || lex::ts_tok_is(&self->wire.stream, "[")))
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "aggregate initializer with a method call is not supported yet "
                 "in this form; use a flat positional list on an automatic local, "
                 "or assign each field after `{0}`",
                 ps_path());
         if (count >= symbols::sym_adt_struct_at(self->wire.sym, si)->nfields)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "too many items in the aggregate initializer",
                 ps_path());
-        eline = lex::lex_tokline(self->wire.lex);
-        ecol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+        eline = lex::ts_line(&self->wire.stream);
+        ecol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         e = self->wire.ex->parse_expr();
         if (e < 0) return -1;
         if ((*ast::arena_node(self->wire.arena, e)).kind == N_OPT
@@ -363,7 +364,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         if (tail >= 0) (*ast::arena_node(self->wire.arena, tail)).next = a;
         tail = a;
         count++;
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ",")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")) {
             ps_lex_next(self->wire.sup);
             continue;
         }
@@ -643,28 +644,28 @@ static int borrow_decl_ahead(struct Stmt *self)
     int save_lstart, save_bol, save_pos, look;
     long save_num;
 
-    save_tok = lex::lex_tok(self->wire.lex);
-    save_num = lex::lex_toknum(self->wire.lex);
-    save_float = lex::lex_tokfloat(self->wire.lex);
-    save_line = lex::lex_line(self->wire.lex);
-    save_tokline = lex::lex_tokline(self->wire.lex);
-    save_start = lex::lex_tokstart(self->wire.lex);
-    save_lstart = lex::lex_lstart(self->wire.lex);
-    save_bol = lex::lex_bol(self->wire.lex);
-    save_pos = lex::lex_pos(self->wire.lex);
-    save_text_ptr = lex::lex_tokstr_ptr(self->wire.lex); save_text_len = lex::lex_tokstr_len(self->wire.lex);
+    save_tok = lex::ts_peek(&self->wire.stream);
+    save_num = lex::ts_toknum(&self->wire.stream);
+    save_float = lex::ts_tokfloat(&self->wire.stream);
+    save_line = lex::ts_cur_line(&self->wire.stream);
+    save_tokline = lex::ts_line(&self->wire.stream);
+    save_start = lex::ts_tokstart(&self->wire.stream);
+    save_lstart = lex::ts_lstart(&self->wire.stream);
+    save_bol = lex::ts_bol(&self->wire.stream);
+    save_pos = lex::ts_pos(&self->wire.stream);
+    save_text_ptr = lex::ts_text_ptr(&self->wire.stream); save_text_len = lex::ts_text_len(&self->wire.stream);
     ps_lex_next(self->wire.sup);
     look = self->is_decl_start();
-    lex::lex_set_tok(self->wire.lex, save_tok);
-    lex::lex_set_toknum(self->wire.lex, save_num);
-    lex::lex_set_tokfloat(self->wire.lex, save_float);
-    lex::lex_set_line(self->wire.lex, save_line);
-    lex::lex_set_tokline(self->wire.lex, save_tokline);
-    lex::lex_set_tokstart(self->wire.lex, save_start);
-    lex::lex_set_lstart(self->wire.lex, save_lstart);
-    lex::lex_set_bol(self->wire.lex, save_bol);
-    lex::lex_set_pos(self->wire.lex, save_pos);
-    lex::lex_set_tokstr_ptr(self->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->wire.lex, save_text_len);
+    lex::ts_set_tok(&self->wire.stream, save_tok);
+    lex::ts_set_toknum(&self->wire.stream, save_num);
+    lex::ts_set_tokfloat(&self->wire.stream, save_float);
+    lex::ts_set_line(&self->wire.stream, save_line);
+    lex::ts_set_tokline(&self->wire.stream, save_tokline);
+    lex::ts_set_tokstart(&self->wire.stream, save_start);
+    lex::ts_set_lstart(&self->wire.stream, save_lstart);
+    lex::ts_set_bol(&self->wire.stream, save_bol);
+    lex::ts_set_pos(&self->wire.stream, save_pos);
+    lex::ts_set_tokstr_ptr(&self->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->wire.stream, save_text_len);
     return look;
 }
 
@@ -797,7 +798,7 @@ static int str_escape_op(struct Stmt *self, int op, int e, const char *name, int
     int k, vi;
 
     if (op == 4) {
-        const char *p = lex::lex_src(self->wire.lex);
+        const char *p = lex::ts_src(&self->wire.stream);
         const char *end;
         const char *m;
         int ln = 1;
@@ -919,26 +920,26 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
 {
     int e, head, tail, count, line, col;
 
-    line = lex::lex_tokline(self->wire.lex);
-    col = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    line = lex::ts_line(&self->wire.stream);
+    col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     head = -1;
     tail = -1;
     count = 0;
     ps_lex_next(self->wire.sup);              /* `{` */
-    while (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "}"))) {
+    while (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
         int el, eline, ecol;
         const char *ety = "";
         const char *tr;
         int ip = 0;
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{"))
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{"))
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
                 ps_path());
         if (count >= 1024)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "too many initializer elements (limit 1024)", ps_path());
-        eline = lex::lex_tokline(self->wire.lex);
-        ecol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+        eline = lex::ts_line(&self->wire.stream);
+        ecol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         el = self->wire.ex->parse_expr();
         if (el < 0) return -1;
         if (ps_iface_ref_type_text(self->wire.sup, elem, &tr, &ip)) {
@@ -966,7 +967,7 @@ static int parse_vec_brace_init(struct Stmt *self, const char *elem, const char 
         else (*ast::arena_node(self->wire.arena, tail)).next = el;
         tail = el;
         count++;
-        if (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ",")))
+        if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")))
             break;
         ps_lex_next(self->wire.sup);
     }
@@ -1135,23 +1136,23 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
     int e, head, tail, count, line, col;
     int keys[1024];
 
-    line = lex::lex_tokline(self->wire.lex);
-    col = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    line = lex::ts_line(&self->wire.stream);
+    col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     head = -1;
     tail = -1;
     count = 0;
     ps_lex_next(self->wire.sup);              /* `{` */
-    while (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "}"))) {
+    while (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
         int it, k, v, kline, kcol, vline, vcol;
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{"))
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{"))
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
                 ps_path());
         if (count >= 1024)
             return diag::ct_sem_error(source::pos_new(line, col),
                 "too many initializer items (limit 1024)", ps_path());
-        kline = lex::lex_tokline(self->wire.lex);
-        kcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+        kline = lex::ts_line(&self->wire.stream);
+        kcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         k = self->wire.ex->parse_expr();
         if (k < 0) return -1;
         {
@@ -1178,12 +1179,12 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         }
         if (count < 1024) keys[count] = k;
         if (ps_expect(self->wire.sup, ":") != 0) return -1;
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{"))
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{"))
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "a brace list cannot appear inside another brace initializer; build the inner container first",
                 ps_path());
-        vline = lex::lex_tokline(self->wire.lex);
-        vcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+        vline = lex::ts_line(&self->wire.stream);
+        vcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         v = self->wire.ex->parse_expr();
         if (v < 0) return -1;
         {
@@ -1211,7 +1212,7 @@ static int parse_map_brace_init(struct Stmt *self, const char *entry, const char
         else (*ast::arena_node(self->wire.arena, tail)).next = it;
         tail = it;
         count++;
-        if (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ",")))
+        if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")))
             break;
         ps_lex_next(self->wire.sup);
     }
@@ -1404,7 +1405,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                            initialization, so it is refused with the global
                            text (L31-10). */
                         if (self->decl.static_decl)
-                            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+                            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                                 "a Vec brace initializer is only supported in a local declaration",
                                 ps_path());
                         e = parse_vec_brace_init(self, elemtype, iname);
@@ -1417,7 +1418,7 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                            static initialization (the global refusal lands in
                            its own slice). */
                         if (self->decl.static_decl)
-                            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+                            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                                 "a Map brace initializer is only supported in a local declaration",
                                 ps_path());
                         e = parse_map_brace_init(self, entrytype, mapname,
@@ -1441,8 +1442,8 @@ static int pdn_brace_init(struct Stmt *self, int n, const char *typebuf)
                         /* SH-115: the raw list is still source text, but a
                            literal item's type is decidable; judge those before
                            the interface-field rewrite moves the bytes. */
-                        int bl = lex::lex_tokline(self->wire.lex);
-                        int bc = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+                        int bl = lex::ts_line(&self->wire.stream);
+                        int bc = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
                         if (ps_init_raw(self->wire.sup, &raw) != 0) return -1;
                         if (ps_raw_method_call(self->wire.sup, raw))
                             return diag::ct_sem_error(source::pos_new(bl, bc),
@@ -1488,9 +1489,9 @@ static int pdn_slice_init(struct Stmt *self, const char *name, const char *slice
                     int svi, off2, k2, sroot, ek;
                     const char *raw2;
                     const char *cname2;
-                    if (lex::lex_tok(self->wire.lex) == T_PUNCT
-                        && lex::lex_tok_is(self->wire.lex, "{"))
-                        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+                    if (lex::ts_peek(&self->wire.stream) == T_PUNCT
+                        && lex::ts_tok_is(&self->wire.stream, "{"))
+                        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                             "a slice 'T[]' has no initializer list; initialize it from an array or another slice",
                             ps_path());
                     e = self->wire.ex->parse_expr();
@@ -1604,8 +1605,8 @@ static int pd_slice_head(struct Stmt *self, const char **typebuf, int *is_slice,
 {
         *is_slice = 0;
         *slice_const = 0;
-        *slice_line = lex::lex_tokline(self->wire.lex);
-        *slice_col = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+        *slice_line = lex::ts_line(&self->wire.stream);
+        *slice_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         if (ps_slice_brackets_ahead(self->wire.sup, slice_line, slice_col)) {
             ps_lex_next(self->wire.sup);
             if (ps_expect(self->wire.sup, "]") != 0) return -1;
@@ -1653,7 +1654,7 @@ static int pes_compound(struct Stmt *self, int e, int scol)
 {
     int n, rhs;
     int op = 0, k2;
-    char oc = lex::lex_tok_first(self->wire.lex);
+    char oc = lex::ts_tok_first(&self->wire.stream);
     k2 = (*ast::arena_node(self->wire.arena, e)).kind;
     if (k2 == N_SLICE_INDEX && (*ast::arena_node(self->wire.arena, e)).aux == 1)
         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->wire.arena, e)).line, (*ast::arena_node(self->wire.arena, e)).num),
@@ -1733,17 +1734,17 @@ static int pes_plain_assign(struct Stmt *self, int e, int scol)
        assignment to a `Vec` gets the dedicated text (L31-11) instead of
        the generic "expected an expression" the primary parser gives.
        `tt` is filled by the query above, so the target type is known. */
-    if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")
+    if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")
         && (strncmp(tt, "struct Vec_", 11) == 0 || strncmp(tt, "Vec_", 4) == 0))
         return ps_fail(self->wire.sup,
             "a brace list is not an expression; use Vec<T>::from or push");
-    if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")
+    if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")
         && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
         return ps_fail(self->wire.sup,
             "a brace list is not an expression; use Map<K, V>::from or put");
     self->wire.ex->slices.closure->into_ok = 1;
-    rline = lex::lex_tokline(self->wire.lex);
-    rcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    rline = lex::ts_line(&self->wire.stream);
+    rcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     rhs = self->wire.ex->parse_expr();
     self->wire.ex->slices.closure->into_ok = 0;
     expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 0;
@@ -1894,60 +1895,60 @@ impl StmtOps for Stmt {
         /* D-029: `(int, int) => int f = add;` opens with a type, not with an
            expression. The raw-source lookahead tells it from a parenthesised
            expression and from a closure literal. */
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "("))
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "("))
             return self->wire.ex->slices.type_parse->functor_type_ahead();
-        if (lex::lex_tok(self->wire.lex) != T_ID) return 0;
+        if (lex::ts_peek(&self->wire.stream) != T_ID) return 0;
         /* P-7.2 / LANG-24: `Box<T> name` (and its deprecated `box<T>` alias)
            is a declaration shape; a bare `Box box;` stays an ordinary
            declaration once `Box` resolves as a user type. */
-        if (lex::lex_tok_is(self->wire.lex, "box")
-            || (lex::lex_tok_is(self->wire.lex, "Box")
+        if (lex::ts_tok_is(&self->wire.stream, "box")
+            || (lex::ts_tok_is(&self->wire.stream, "Box")
                 && symbols::ct_tmpl_find("Box", -1) >= 0))
             return self->wire.ex->slices.static_type->tok_is_type_name();
         /* an alignment or atomic specifier may open a block-scope declaration */
-        if (lex::lex_tok_is(self->wire.lex, "_Alignas")) return 1;
-        if (lex::lex_tok_is(self->wire.lex, "_Atomic")) return 1;
-        if (lex::lex_tok_is(self->wire.lex, "atomic")) {
+        if (lex::ts_tok_is(&self->wire.stream, "_Alignas")) return 1;
+        if (lex::ts_tok_is(&self->wire.stream, "_Atomic")) return 1;
+        if (lex::ts_tok_is(&self->wire.stream, "atomic")) {
             /* Phase 41: `atomic` is contextual. Peek one token; a supported
                or unsupported type word makes this a declaration so parse_type
                can emit L41-1. `atomic;` / `atomic = 1` stay expressions. */
-            save_tok = lex::lex_tok(self->wire.lex);
-            save_num = lex::lex_toknum(self->wire.lex);
-            save_float = lex::lex_tokfloat(self->wire.lex);
-            save_line = lex::lex_line(self->wire.lex);
-            save_tokline = lex::lex_tokline(self->wire.lex);
-            save_start = lex::lex_tokstart(self->wire.lex);
-            save_lstart = lex::lex_lstart(self->wire.lex);
-            save_bol = lex::lex_bol(self->wire.lex);
-            save_pos = lex::lex_pos(self->wire.lex);
-            save_text_ptr = lex::lex_tokstr_ptr(self->wire.lex); save_text_len = lex::lex_tokstr_len(self->wire.lex);
+            save_tok = lex::ts_peek(&self->wire.stream);
+            save_num = lex::ts_toknum(&self->wire.stream);
+            save_float = lex::ts_tokfloat(&self->wire.stream);
+            save_line = lex::ts_cur_line(&self->wire.stream);
+            save_tokline = lex::ts_line(&self->wire.stream);
+            save_start = lex::ts_tokstart(&self->wire.stream);
+            save_lstart = lex::ts_lstart(&self->wire.stream);
+            save_bol = lex::ts_bol(&self->wire.stream);
+            save_pos = lex::ts_pos(&self->wire.stream);
+            save_text_ptr = lex::ts_text_ptr(&self->wire.stream); save_text_len = lex::ts_text_len(&self->wire.stream);
             ps_lex_next(self->wire.sup);
-            look = lex::lex_tok(self->wire.lex) == T_ID
-                   && (self->wire.ex->slices.type_parse->is_type_word(lex::lex_tok_cstr(self->wire.lex))
-                       || lex::lex_tok_is(self->wire.lex, "_Atomic")
-                       || lex::lex_tok_is(self->wire.lex, "own"));
-            lex::lex_set_tok(self->wire.lex, save_tok);
-            lex::lex_set_toknum(self->wire.lex, save_num);
-            lex::lex_set_tokfloat(self->wire.lex, save_float);
-            lex::lex_set_line(self->wire.lex, save_line);
-            lex::lex_set_tokline(self->wire.lex, save_tokline);
-            lex::lex_set_tokstart(self->wire.lex, save_start);
-            lex::lex_set_lstart(self->wire.lex, save_lstart);
-            lex::lex_set_bol(self->wire.lex, save_bol);
-            lex::lex_set_pos(self->wire.lex, save_pos);
-            lex::lex_set_tokstr_ptr(self->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->wire.lex, save_text_len);
+            look = lex::ts_peek(&self->wire.stream) == T_ID
+                   && (self->wire.ex->slices.type_parse->is_type_word(lex::ts_tok_cstr(&self->wire.stream))
+                       || lex::ts_tok_is(&self->wire.stream, "_Atomic")
+                       || lex::ts_tok_is(&self->wire.stream, "own"));
+            lex::ts_set_tok(&self->wire.stream, save_tok);
+            lex::ts_set_toknum(&self->wire.stream, save_num);
+            lex::ts_set_tokfloat(&self->wire.stream, save_float);
+            lex::ts_set_line(&self->wire.stream, save_line);
+            lex::ts_set_tokline(&self->wire.stream, save_tokline);
+            lex::ts_set_tokstart(&self->wire.stream, save_start);
+            lex::ts_set_lstart(&self->wire.stream, save_lstart);
+            lex::ts_set_bol(&self->wire.stream, save_bol);
+            lex::ts_set_pos(&self->wire.stream, save_pos);
+            lex::ts_set_tokstr_ptr(&self->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->wire.stream, save_text_len);
             return look;
         }
         /* PH-57: a qualified type (`net::Conn`) starts a declaration even
            though the first segment alone is not a type name. */
         {
-            const char *p = lex::lex_src(self->wire.lex) + lex::lex_tokstart(self->wire.lex)
-                            + lex::lex_tokstr_len(self->wire.lex);
+            const char *p = lex::ts_src(&self->wire.stream) + lex::ts_tokstart(&self->wire.stream)
+                            + lex::ts_text_len(&self->wire.stream);
             const char *qn;
             while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
             if (p[0] == ':' && p[1] == ':') {
-                qn = source::ct_intern_len(lex::lex_tokstr_ptr(self->wire.lex),
-                                                  lex::lex_tokstr_len(self->wire.lex));
+                qn = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
+                                                  lex::ts_text_len(&self->wire.stream));
                 if (!qn) return 0;
                 while (p[0] == ':' && p[1] == ':') {
                     int qs;
@@ -1990,43 +1991,43 @@ impl StmtOps for Stmt {
                     && symbols::sym_type_find(self->wire.sym, rn) >= 0) return 1;
             }
         }
-        if (self->wire.ex->slices.type_parse->is_type_word(lex::lex_tok_cstr(self->wire.lex))) return 1;
-        rn = symbols::sym_type_resolve_text(self->wire.sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->wire.lex), lex::lex_tokstr_len(self->wire.lex)));
+        if (self->wire.ex->slices.type_parse->is_type_word(lex::ts_tok_cstr(&self->wire.stream))) return 1;
+        rn = symbols::sym_type_resolve_text(self->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream)));
         if (!rn) return 0;
         if (symbols::sym_type_find(self->wire.sym, rn) >= 0) return 1;
         for (i = 0; kw[i]; i++)
-            if (lex::lex_tok_is(self->wire.lex, kw[i])) return 0;
+            if (lex::ts_tok_is(&self->wire.stream, kw[i])) return 0;
         /* A type name this unit never saw -- a typedef from a header, such as
            `time_t`. It is a type rather than an operand when the next token is
            the declarator's name, directly (`time_t now`) or behind some stars
            (`time_t *t`); a name that already resolves to a variable or a
            function is an operand, which keeps `a * b;` an expression. */
-        if (symbols::sym_scope_find_var(self->wire.sym, lex::lex_tok_cstr(self->wire.lex)) >= 0) return 0;
-        if (symbols::sym_fn_find(self->wire.sym, lex::lex_tok_cstr(self->wire.lex)) >= 0) return 0;
-        save_tok = lex::lex_tok(self->wire.lex);
-        save_num = lex::lex_toknum(self->wire.lex);
-        save_float = lex::lex_tokfloat(self->wire.lex);
-        save_line = lex::lex_line(self->wire.lex);
-        save_tokline = lex::lex_tokline(self->wire.lex);
-        save_start = lex::lex_tokstart(self->wire.lex);
-        save_lstart = lex::lex_lstart(self->wire.lex);
-        save_bol = lex::lex_bol(self->wire.lex);
-        save_pos = lex::lex_pos(self->wire.lex);
-        save_text_ptr = lex::lex_tokstr_ptr(self->wire.lex); save_text_len = lex::lex_tokstr_len(self->wire.lex);
+        if (symbols::sym_scope_find_var(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream)) >= 0) return 0;
+        if (symbols::sym_fn_find(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream)) >= 0) return 0;
+        save_tok = lex::ts_peek(&self->wire.stream);
+        save_num = lex::ts_toknum(&self->wire.stream);
+        save_float = lex::ts_tokfloat(&self->wire.stream);
+        save_line = lex::ts_cur_line(&self->wire.stream);
+        save_tokline = lex::ts_line(&self->wire.stream);
+        save_start = lex::ts_tokstart(&self->wire.stream);
+        save_lstart = lex::ts_lstart(&self->wire.stream);
+        save_bol = lex::ts_bol(&self->wire.stream);
+        save_pos = lex::ts_pos(&self->wire.stream);
+        save_text_ptr = lex::ts_text_ptr(&self->wire.stream); save_text_len = lex::ts_text_len(&self->wire.stream);
         ps_lex_next(self->wire.sup);
-        while (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "*"))
+        while (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "*"))
             ps_lex_next(self->wire.sup);
-        look = (lex::lex_tok(self->wire.lex) == T_ID);
-        lex::lex_set_tok(self->wire.lex, save_tok);
-        lex::lex_set_toknum(self->wire.lex, save_num);
-        lex::lex_set_tokfloat(self->wire.lex, save_float);
-        lex::lex_set_line(self->wire.lex, save_line);
-        lex::lex_set_tokline(self->wire.lex, save_tokline);
-        lex::lex_set_tokstart(self->wire.lex, save_start);
-        lex::lex_set_lstart(self->wire.lex, save_lstart);
-        lex::lex_set_bol(self->wire.lex, save_bol);
-        lex::lex_set_pos(self->wire.lex, save_pos);
-        lex::lex_set_tokstr_ptr(self->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->wire.lex, save_text_len);
+        look = (lex::ts_peek(&self->wire.stream) == T_ID);
+        lex::ts_set_tok(&self->wire.stream, save_tok);
+        lex::ts_set_toknum(&self->wire.stream, save_num);
+        lex::ts_set_tokfloat(&self->wire.stream, save_float);
+        lex::ts_set_line(&self->wire.stream, save_line);
+        lex::ts_set_tokline(&self->wire.stream, save_tokline);
+        lex::ts_set_tokstart(&self->wire.stream, save_start);
+        lex::ts_set_lstart(&self->wire.stream, save_lstart);
+        lex::ts_set_bol(&self->wire.stream, save_bol);
+        lex::ts_set_pos(&self->wire.stream, save_pos);
+        lex::ts_set_tokstr_ptr(&self->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->wire.stream, save_text_len);
         return look;
     }
 
@@ -2086,7 +2087,7 @@ impl StmtOps for Stmt {
         tail = -1;
         {
         int prev_jump = 0;
-        while (lex::lex_tok(self->wire.lex) != T_EOF && !(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "}"))) {
+        while (lex::ts_peek(&self->wire.stream) != T_EOF && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
             /* LANG-29 S4 / B5: `yield <expr>;` is the normal exit of an
                expression-match arm. It is a contextual keyword: only the
                direct block of an arm reads it, so `yield` stays an ordinary
@@ -2094,11 +2095,11 @@ impl StmtOps for Stmt {
                nothing may follow the yield inside the same block (the value
                would be dead code the type rule could not account for). */
             if (self->slices.match->in_match_arm && self->slices.match->yield_depth > 0
-                && lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "yield")) {
+                && lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "yield")) {
                 int dep, yl, yc, ye;
                 dep = self->slices.match->yield_depth - 1;
-                yl = lex::lex_tokline(self->wire.lex);
-                yc = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+                yl = lex::ts_line(&self->wire.stream);
+                yc = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
                 if (self->slices.match->yield_count[dep] > 0) {
                     ps_pop_scope(self->wire.sup);
                     self->slices.match->in_match_arm = save_in_match_arm;
@@ -2152,10 +2153,10 @@ impl StmtOps for Stmt {
                         return ps_fail(self->wire.sup, "out of memory");
                     }
                 }
-                if (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "}"))) {
-                    int el = lex::lex_tokline(self->wire.lex);
-                    int ec = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
-                    int again = lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "yield");
+                if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "}"))) {
+                    int el = lex::ts_line(&self->wire.stream);
+                    int ec = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+                    int again = lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "yield");
                     ps_pop_scope(self->wire.sup);
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
@@ -2171,9 +2172,9 @@ impl StmtOps for Stmt {
             /* PH-70-R3: a statement after return/break/continue cannot execute;
                labels and empty statements are exempt (`goto` targets are legal). */
             if (prev_jump && self->wire.ex->modes.check_mode && *self->wire.ex->modes.check_mode == 2
-                && !(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ";"))
+                && !(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ";"))
                 && !self->slices.switch_->label_ahead())
-                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                     "unreachable code after a jump", ps_path());
             s = self->parse_stmt();
             if (s < 0) {
@@ -2199,11 +2200,11 @@ impl StmtOps for Stmt {
         if (ps_mem_nowner() > base) {
             int p, at_start;
             at_start = 1;
-            for (p = lex::lex_lstart(self->wire.lex); p < lex::lex_tokstart(self->wire.lex); p++)
-                if (lex::lex_src(self->wire.lex)[p] != ' ' && lex::lex_src(self->wire.lex)[p] != '\t' && lex::lex_src(self->wire.lex)[p] != '\r') at_start = 0;
+            for (p = lex::ts_lstart(&self->wire.stream); p < lex::ts_tokstart(&self->wire.stream); p++)
+                if (lex::ts_src(&self->wire.stream)[p] != ' ' && lex::ts_src(&self->wire.stream)[p] != '\t' && lex::ts_src(&self->wire.stream)[p] != '\r') at_start = 0;
             if (!at_start) {
                 ps_pop_scope(self->wire.sup);
-                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), 1),
+                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), 1),
                     "auto-drop requires the closing '}' at the start of a line", ps_path());
             }
             if (autodrop_append(self, blk, base, &tail) != 0) {
@@ -2245,9 +2246,9 @@ impl StmtOps for Stmt {
         /* LANG-29 S4 / B5: `yield` is contextual — an arm block consumes it
            before this point. Anywhere else it is named here instead of
            becoming an "undeclared variable" from the expression layer. */
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "yield")
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "yield")
             && !(self->slices.match->in_match_arm && self->slices.match->yield_depth > 0))
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "'yield' is only allowed as the last statement of an expression-match arm",
                 ps_path());
 
@@ -2258,9 +2259,9 @@ impl StmtOps for Stmt {
            mistake is reported here instead of by the C compiler. It is accepted
            at file scope too: `top_decl` routes the keyword back into this
            branch, which keeps the construct in one place. */
-        if (lex::lex_tok(self->wire.lex) == T_ID
-            && (lex::lex_tok_is(self->wire.lex, "_Static_assert")
-                || lex::lex_tok_is(self->wire.lex, "static_assert")))
+        if (lex::ts_peek(&self->wire.stream) == T_ID
+            && (lex::ts_tok_is(&self->wire.stream, "_Static_assert")
+                || lex::ts_tok_is(&self->wire.stream, "static_assert")))
             return stmt_ps_static_assert(self);
         /* Phase 40 R2: errdefer is a conditional defer. It shares the single
            block stack; the on_error marker is on the N_DEFER node. */
@@ -2273,69 +2274,69 @@ impl StmtOps for Stmt {
             return stmt_ps_defer(self);
         /* `;` is a statement of its own (C's empty statement): it keeps
            `for (...) ;` and `case 1: ;` on the ordinary path and emits nothing */
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "$")
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "$")
             && !self->wire.ex->slices.types->dollar_ok && self->wire.ex->slices.closure->into_node < 0)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "'$' is read-only and only valid in the trailing block",
                 ps_path());
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ";")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ";")) {
             ps_lex_next(self->wire.sup);
             s = ps_new_node(self->wire.sup, N_EMPTY);
             if (s < 0) return -1;
             return s;
         }
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")) return self->parse_block();
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "return"))
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")) return self->parse_block();
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "return"))
             return stmt_ps_return(self);
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "delete"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "delete"))
             return stmt_ps_delete(self);
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "break"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "break"))
             return stmt_ps_break(self);
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "continue"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "continue"))
             return stmt_ps_continue(self);
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "goto")) return self->slices.switch_->parse_goto();
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "if"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "goto")) return self->slices.switch_->parse_goto();
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "if"))
             return self->ps_if();
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "while"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "while"))
             return self->ps_while();
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "for"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "for"))
             return self->ps_for();
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "switch"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "switch"))
             return self->ps_switch();
         /* Phase 84: `match (subject) { … }` is a statement. A plain `match(x);`
            call has no brace block after the `)`, so the expression path keeps
            it and `match` stays usable as an ordinary name. */
         if (self->slices.match->match_ahead()) return self->slices.match->parse_match();
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "do"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "do"))
             return stmt_ps_do(self);
         /* `parse_switch_body` consumes every label of its own body, so a label
            seen here sits outside a switch (or in a block nested inside one).
            Named here so the message says why, instead of the undeclared-variable
            report the expression path would produce (D-8). */
-        if (lex::lex_tok(self->wire.lex) == T_ID
-            && (lex::lex_tok_is(self->wire.lex, "case") || lex::lex_tok_is(self->wire.lex, "default")))
+        if (lex::ts_peek(&self->wire.stream) == T_ID
+            && (lex::ts_tok_is(&self->wire.stream, "case") || lex::ts_tok_is(&self->wire.stream, "default")))
             return ps_fail(self->wire.sup, "a case label is only allowed inside a switch");
         /* `borrow Conn *c = …` declares a borrowed pointer whose handback runs
            at scope exit; `borrow(x);` is a call to a function of that name, so
            the next token decides (see `borrow_decl_ahead`) */
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "borrow")
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "borrow")
             && borrow_decl_ahead(self))
             return stmt_ps_borrow(self);
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "own"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "own"))
             return stmt_ps_own(self);
         /* Declaration prefixes: a GNU attribute and `_Alignas(…)` may precede
            the storage class. The attribute is held for `parse_decl_node`, the
            alignment spelling is prepended to the type; either form is legal
            before `static` (`__attribute__((unused)) static int x;`). */
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "__attribute__"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "__attribute__"))
             return stmt_ps_attribute(self);
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "_Alignas"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "_Alignas"))
             return stmt_ps_alignas(self);
         /* `static <type> name …;` -- a function-local object with static storage
            duration. The declaration itself is the ordinary one; only the
            keyword and the leak bookkeeping differ (a static object is not the
            scope's to release, and `own` would mean the opposite of static). */
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "static"))
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "static"))
             return stmt_ps_static(self);
         /* `loop(<count>) { … }` is a contextual keyword (D22-4): only in
            statement position and only when `(` follows. The branch sits before
@@ -2357,7 +2358,7 @@ impl StmtOps for Stmt {
         s = self->parse_expr_stmt_node();
         if (s < 0) return -1;
         if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead())
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                 "a trailing defer needs a single declaration", ps_path());
         if (ps_expect(self->wire.sup, ";") != 0) return -1;
         return s;
@@ -2391,7 +2392,7 @@ impl StmtOps for Stmt {
         e = self->parse_branch();
         if (e < 0) return -1;
         (*ast::arena_node(self->wire.arena, s)).b = e;
-        if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "else")) {
+        if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "else")) {
             ps_lex_next(self->wire.sup);
             e = self->parse_branch();
             if (e < 0) return -1;
@@ -2436,9 +2437,9 @@ impl StmtOps for Stmt {
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
         for_base = ps_mem_own_base(symbols::sym_scope_of(self->wire.sym)->nscope - 1);
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ";")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ";")) {
             (*ast::arena_node(self->wire.arena, s)).a = -1;
-        } else if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "static")) {
+        } else if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "static")) {
             /* `for (static int i = 0; …)`: the initialiser runs once and `i`
                keeps its value across calls (D-3 of batch 10 for the marker) */
             ps_lex_next(self->wire.sup);
@@ -2466,7 +2467,7 @@ impl StmtOps for Stmt {
             }
             if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
                 ps_pop_scope(self->wire.sup);
-                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                     "a trailing defer needs a single declaration", ps_path());
             }
             (*ast::arena_node(self->wire.arena, s)).a = e;
@@ -2482,7 +2483,7 @@ impl StmtOps for Stmt {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ";")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ";")) {
             (*ast::arena_node(self->wire.arena, s)).b = -1;
         } else {
             self->wire.ex->slices.types->assign_ok = 1;
@@ -2501,7 +2502,7 @@ impl StmtOps for Stmt {
             ps_pop_scope(self->wire.sup);
             return -1;
         }
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ")")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ")")) {
             (*ast::arena_node(self->wire.arena, s)).c = -1;
         } else {
             e = self->parse_expr_stmt_node();
@@ -2545,7 +2546,7 @@ impl StmtOps for Stmt {
         if (e < 0) return -1;
         (*ast::arena_node(self->wire.arena, s)).a = e;
         if (ps_expect(self->wire.sup, ")") != 0) return -1;
-        if (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")))
+        if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")))
             return ps_fail(self->wire.sup, "expected a block after switch (...)");
         e = self->slices.switch_->parse_switch_body();
         if (e < 0) return -1;
@@ -2564,7 +2565,7 @@ impl StmtOps for Stmt {
         int b, s, base, tail;
         (void)self;
 
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")) return self->parse_block();
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")) return self->parse_block();
         if (ps_push_scope(self->wire.sup) != 0) return -1;
         if (self->slices.defer->ndefer_blocks >= 256) {
             ps_pop_scope(self->wire.sup);
@@ -2720,8 +2721,8 @@ impl StmtOps for Stmt {
            the line; clear the slot before parsing so it cannot leak */
         ap = self->decl.decl_attr ? self->decl.decl_attr - 1 : -1;
         self->decl.decl_attr = 0;
-        dcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
-        dline = lex::lex_tokline(self->wire.lex);
+        dcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
+        dline = lex::ts_line(&self->wire.stream);
         iline = dline;
         icol = dcol;
         /* S1a-0 C2p-3: the type spelling is a pool text, so a 2000-byte struct
@@ -2756,7 +2757,7 @@ impl StmtOps for Stmt {
                 if (!name) return ps_fail(self->wire.sup, "out of memory");
                 first_decl = 0;
             } else {
-            while (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "*")) {
+            while (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "*")) {
                 stars++;
                 ps_lex_next(self->wire.sup);
             }
@@ -2781,12 +2782,12 @@ impl StmtOps for Stmt {
                 typebuf = source::ct_internf("%s *", typebuf);
                 if (!typebuf) return ps_fail(self->wire.sup, "out of memory");
             }
-            if (lex::lex_tok(self->wire.lex) != T_ID) return ps_fail(self->wire.sup, "expected a variable name");
+            if (lex::ts_peek(&self->wire.stream) != T_ID) return ps_fail(self->wire.sup, "expected a variable name");
             /* LANG-51 / D-037: a by-value local of an opaque exported type is
                a Ct error, in the definition unit too. */
-            if (ps_opaque_value_check(self->wire.sup, typebuf, source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1)) != 0) return -1;
-            name = source::ct_intern_len(lex::lex_tokstr_ptr(self->wire.lex),
-                                                lex::lex_tokstr_len(self->wire.lex));
+            if (ps_opaque_value_check(self->wire.sup, typebuf, source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1)) != 0) return -1;
+            name = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream),
+                                                lex::ts_text_len(&self->wire.stream));
             if (!name) return ps_fail(self->wire.sup, "out of memory");
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             ps_lex_next(self->wire.sup);
@@ -2813,8 +2814,8 @@ impl StmtOps for Stmt {
                     if (!(*ast::arena_node(self->wire.arena, n)).text3) return ps_fail(self->wire.sup, "out of memory");
             }
             {
-                int dim_line = lex::lex_tokline(self->wire.lex);
-                int dim_col = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+                int dim_line = lex::ts_line(&self->wire.stream);
+                int dim_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
                 if (self->wire.ex->slices.static_type->parse_array_dims(n) != 0) return -1;
                 /* Phase 24 L24-10: `$` has no meaning in a dimension, with or
                    without a range initialiser (`int a[$] = 5;` included). Every
@@ -2850,7 +2851,7 @@ impl StmtOps for Stmt {
                         return ps_fail(self->wire.sup, "out of memory");
                 }
             }
-            if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "=")) {
+            if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "=")) {
                 /* Phase 78 S2a: a local with an initialiser holds a value, so
                    an owning value may be passed as an `out` actual later. */
                 int dvi = symbols::sym_scope_find_var(self->wire.sym, name);
@@ -2859,8 +2860,8 @@ impl StmtOps for Stmt {
                 if (is_slice) {
                     e = pdn_slice_init(self, name, slice_elem, dline, dcol);
                     if (e < 0) return -1;
-                } else if (lex::lex_tok(self->wire.lex) == T_PUNCT
-                           && lex::lex_tok_is(self->wire.lex, "{")) {
+                } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT
+                           && lex::ts_tok_is(&self->wire.stream, "{")) {
                     e = pdn_brace_init(self, n, typebuf);
                     if (e < 0) return -1;
                 } else if (self->slices.loop->range_init_ahead()) {
@@ -2872,8 +2873,8 @@ impl StmtOps for Stmt {
                     /* `int (*p)(int) = strcmp;` may name a C library function */
                     if (strstr(typebuf, "(*")) expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 1;
                     self->wire.ex->slices.closure->into_ok = 1;
-                    eline = lex::lex_tokline(self->wire.lex);
-                    ecol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+                    eline = lex::ts_line(&self->wire.stream);
+                    ecol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
                     iline = eline;
                     icol = ecol;
                     {
@@ -3008,7 +3009,7 @@ impl StmtOps for Stmt {
         int scol;
         (void)self;
 
-        scol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+        scol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         self->wire.ex->slices.closure->into_ok = 1;
         /* A statement's own assignment is the statement layer's job (it owns
            the AutoDrop/leak bookkeeping); a value-position assignment is only
@@ -3057,15 +3058,15 @@ impl StmtOps for Stmt {
                 ps_path());
             return -1;
         }
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && (lex::lex_tok_is(self->wire.lex, "+=") || lex::lex_tok_is(self->wire.lex, "-=")
-                                 || lex::lex_tok_is(self->wire.lex, "*=") || lex::lex_tok_is(self->wire.lex, "/=")
-                                 || lex::lex_tok_is(self->wire.lex, "%=") || lex::lex_tok_is(self->wire.lex, "&=")
-                                 || lex::lex_tok_is(self->wire.lex, "|=") || lex::lex_tok_is(self->wire.lex, "^=")
-                                 || lex::lex_tok_is(self->wire.lex, "<<=") || lex::lex_tok_is(self->wire.lex, ">>="))) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && (lex::ts_tok_is(&self->wire.stream, "+=") || lex::ts_tok_is(&self->wire.stream, "-=")
+                                 || lex::ts_tok_is(&self->wire.stream, "*=") || lex::ts_tok_is(&self->wire.stream, "/=")
+                                 || lex::ts_tok_is(&self->wire.stream, "%=") || lex::ts_tok_is(&self->wire.stream, "&=")
+                                 || lex::ts_tok_is(&self->wire.stream, "|=") || lex::ts_tok_is(&self->wire.stream, "^=")
+                                 || lex::ts_tok_is(&self->wire.stream, "<<=") || lex::ts_tok_is(&self->wire.stream, ">>="))) {
             n = pes_compound(self, e, scol);
             if (n < 0) return -1;
 
-        } else if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "=")) {
+        } else if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "=")) {
             /* PH-53 L53-6: `p?.b = 1` / `p?[i] = x`. */
             if (self->wire.ex->slices.optional->opt_lvalue_check(e, source::pos_new((*ast::arena_node(self->wire.arena, e)).line, (*ast::arena_node(self->wire.arena, e)).num)) != 0)
                 return -1;
@@ -3192,7 +3193,7 @@ impl StmtOps for Stmt {
            arguments are comma-separated by the same token. Each operand is
            itself parsed by this function, so `a, b, c` nests to the right --
            the evaluation is left to right either way, which is all `,` says. */
-        while (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ",")) {
+        while (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ",")) {
             ps_lex_next(self->wire.sup);
             rhs = self->parse_expr_stmt_node();
             if (rhs < 0) return -1;
@@ -3230,6 +3231,7 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
 {
     g_stmt.wire.arena = (struct Arena *)arena;
     g_stmt.wire.lex = (struct Lexer *)lex;
+    g_stmt.wire.stream = lex::token_stream((struct Lexer *)lex);
     g_stmt.wire.sym = (struct Symbols *)sym;
     g_stmt.wire.sup = (struct ParseSupport *)sup;
     g_stmt.wire.ex = (struct Expr *)ex;
@@ -3263,9 +3265,9 @@ pub int stmt_ps_static_assert(struct Stmt *self)
         return ps_fail(self->wire.sup, "a static assertion needs a constant condition");
     (*ast::arena_node(self->wire.arena, s)).a = cnd;
     if (ps_accept(self->wire.sup, ",")) {
-        if (lex::lex_tok(self->wire.lex) != T_STR)
+        if (lex::ts_peek(&self->wire.stream) != T_STR)
             return ps_fail(self->wire.sup, "a static assertion message must be a string literal");
-        (*ast::arena_node(self->wire.arena, s)).text = source::ct_intern_len(lex::lex_tokstr_ptr(self->wire.lex), lex::lex_tokstr_len(self->wire.lex));
+        (*ast::arena_node(self->wire.arena, s)).text = source::ct_intern_len(lex::ts_text_ptr(&self->wire.stream), lex::ts_text_len(&self->wire.stream));
         if (!(*ast::arena_node(self->wire.arena, s)).text) return ps_fail(self->wire.sup, "out of memory");
         ps_lex_next(self->wire.sup);
     }
@@ -3277,8 +3279,8 @@ pub int stmt_ps_static_assert(struct Stmt *self)
 pub int stmt_ps_errdefer(struct Stmt *self)
 {
         int s;
-    int eline = lex::lex_tokline(self->wire.lex);
-    int ecol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    int eline = lex::ts_line(&self->wire.stream);
+    int ecol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     int body;
     if (self->slices.defer->in_defer || self->slices.defer->in_errdefer)
         return diag::ct_sem_error(source::pos_new(eline, ecol),
@@ -3314,8 +3316,8 @@ pub int stmt_ps_errdefer(struct Stmt *self)
 pub int stmt_ps_defer(struct Stmt *self)
 {
         int s;
-    int dline = lex::lex_tokline(self->wire.lex);
-    int dcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    int dline = lex::ts_line(&self->wire.stream);
+    int dcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     int body;
     if (self->slices.defer->in_errdefer)
         return diag::ct_sem_error(source::pos_new(dline, dcol),
@@ -3350,7 +3352,7 @@ pub int stmt_ps_defer(struct Stmt *self)
 pub int stmt_ps_return(struct Stmt *self)
 {
         int s, e;
-    int rline = lex::lex_tokline(self->wire.lex), rcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1, at_start = 1, rp, cond;
+    int rline = lex::ts_line(&self->wire.stream), rcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1, at_start = 1, rp, cond;
     int eline = 0, ecol = 0, is_err = 0;
     if (self->slices.defer->in_errdefer)
         return diag::ct_sem_error(source::pos_new(rline, rcol),
@@ -3358,8 +3360,8 @@ pub int stmt_ps_return(struct Stmt *self)
     if (self->slices.defer->in_defer)
         return diag::ct_sem_error(source::pos_new(rline, rcol),
             "a defer block cannot transfer control", ps_path());
-    for (rp = lex::lex_lstart(self->wire.lex); rp < lex::lex_tokstart(self->wire.lex); rp++)
-        if (lex::lex_src(self->wire.lex)[rp] != ' ' && lex::lex_src(self->wire.lex)[rp] != '\t' && lex::lex_src(self->wire.lex)[rp] != '\r') at_start = 0;
+    for (rp = lex::ts_lstart(&self->wire.stream); rp < lex::ts_tokstart(&self->wire.stream); rp++)
+        if (lex::ts_src(&self->wire.stream)[rp] != ' ' && lex::ts_src(&self->wire.stream)[rp] != '\t' && lex::ts_src(&self->wire.stream)[rp] != '\r') at_start = 0;
     /* a return nested in a block (or written mid-line) may be skipped
        at run time, so it only warns about what it leaves behind */
     cond = !at_start || symbols::sym_scope_of(self->wire.sym)->nscope > ps_mem_leak_frame();
@@ -3373,7 +3375,7 @@ pub int stmt_ps_return(struct Stmt *self)
         ps_lex_next(self->wire.sup);
         if (ps_expect(self->wire.sup, ":")) return -1;
     }
-    if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ";")) {
+    if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ";")) {
         ps_lex_next(self->wire.sup);
         if (is_err && symbols::sym_ctx_of(self->wire.sym)->ret_type[0]
             && strcmp(symbols::sym_ctx_of(self->wire.sym)->ret_type, "void") != 0)
@@ -3414,8 +3416,8 @@ pub int stmt_ps_return(struct Stmt *self)
         return diag::ct_sem_error(source::pos_new(rline, rcol),
             "a void function cannot return a value", ps_path());
     self->wire.ex->slices.closure->into_ok = 1;
-    eline = lex::lex_tokline(self->wire.lex);
-    ecol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    eline = lex::ts_line(&self->wire.stream);
+    ecol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     e = self->wire.ex->parse_expr();
     self->wire.ex->slices.closure->into_ok = 0;
     if (e < 0) return -1;
@@ -3613,7 +3615,7 @@ pub int stmt_ps_delete(struct Stmt *self)
             int dt = self->slices.uninit->del_take(dn);
             if (dt < 0) return -1;
             if (dt > 0)
-                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
                     "double delete of an owned object", ps_path());
         }
     }
@@ -3647,12 +3649,12 @@ pub int stmt_ps_delete(struct Stmt *self)
 pub int stmt_ps_break(struct Stmt *self)
 {
         int s;
-    int bcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1, is_err = 0;
+    int bcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1, is_err = 0;
     if (self->slices.defer->in_errdefer)
-        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), bcol),
+        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), bcol),
             "an errdefer block cannot transfer control", ps_path());
     if (self->slices.defer->in_defer)
-        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), bcol),
+        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), bcol),
             "a defer block cannot transfer control", ps_path());
     s = ps_new_node(self->wire.sup, N_BREAK);
     if (s < 0) return -1;
@@ -3664,15 +3666,15 @@ pub int stmt_ps_break(struct Stmt *self)
         ps_lex_next(self->wire.sup);
         if (ps_expect(self->wire.sup, ":")) return -1;
         if (self->jump.nbreak == 0)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), bcol),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), bcol),
                 "err: break/continue is only allowed in a loop", ps_path());
         if (self->jump.break_is_switch[self->jump.nbreak - 1])
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), bcol),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), bcol),
                 "err: break is not allowed in a switch", ps_path());
     }
     if (!is_err && self->wire.ex->modes.check_mode && *self->wire.ex->modes.check_mode == 2
         && self->jump.nbreak == 0)
-        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), bcol),
+        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), bcol),
             "break is only allowed in a loop or switch", ps_path());
     if (ps_expect(self->wire.sup, ";") != 0) return -1;
     if (self->jump.nbreak > 0
@@ -3685,12 +3687,12 @@ pub int stmt_ps_break(struct Stmt *self)
 pub int stmt_ps_continue(struct Stmt *self)
 {
         int s;
-    int ccol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1, is_err = 0;
+    int ccol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1, is_err = 0;
     if (self->slices.defer->in_errdefer)
-        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), ccol),
+        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), ccol),
             "an errdefer block cannot transfer control", ps_path());
     if (self->slices.defer->in_defer)
-        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), ccol),
+        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), ccol),
             "a defer block cannot transfer control", ps_path());
     s = ps_new_node(self->wire.sup, N_CONT);
     if (s < 0) return -1;
@@ -3702,12 +3704,12 @@ pub int stmt_ps_continue(struct Stmt *self)
         ps_lex_next(self->wire.sup);
         if (ps_expect(self->wire.sup, ":")) return -1;
         if (self->jump.ncont == 0)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), ccol),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), ccol),
                 "err: break/continue is only allowed in a loop", ps_path());
     }
     if (!is_err && self->wire.ex->modes.check_mode && *self->wire.ex->modes.check_mode == 2
         && self->jump.ncont == 0)
-        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->wire.lex), ccol),
+        return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->wire.stream), ccol),
             "continue is only allowed in a loop", ps_path());
     if (ps_expect(self->wire.sup, ";") != 0) return -1;
     if (self->jump.ncont > 0
@@ -3728,7 +3730,7 @@ pub int stmt_ps_do(struct Stmt *self)
     jump_pop(self, 1);
     if (e < 0) return -1;
     (*ast::arena_node(self->wire.arena, s)).b = e;
-    if (!(lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "while")))
+    if (!(lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "while")))
         return ps_fail(self->wire.sup, "a do statement must be followed by while (...)");
     ps_lex_next(self->wire.sup);
     if (ps_expect(self->wire.sup, "(") != 0) return -1;
@@ -3747,8 +3749,8 @@ pub int stmt_ps_do(struct Stmt *self)
 pub int stmt_ps_borrow(struct Stmt *self)
 {
         int s;
-    int bline = lex::lex_tokline(self->wire.lex);
-    int bcol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+    int bline = lex::ts_line(&self->wire.stream);
+    int bcol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
     if (self->slices.switch_->switch_depth > 0)
         return diag::ct_sem_error(source::pos_new(bline, bcol),
                                "'borrow' is not supported inside a switch", ps_path());
@@ -3763,9 +3765,9 @@ pub int stmt_ps_borrow(struct Stmt *self)
 pub int stmt_ps_own(struct Stmt *self)
 {
         int s;
-    int own_line = lex::lex_tokline(self->wire.lex);
+    int own_line = lex::ts_line(&self->wire.stream);
     if (self->slices.defer->in_errdefer)
-        return diag::ct_sem_error(source::pos_new(own_line, lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1),
+        return diag::ct_sem_error(source::pos_new(own_line, lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1),
             "an own object cannot be rolled back by errdefer", ps_path());
     if (self->slices.switch_->switch_depth > 0) return ps_fail(self->wire.sup, "own is not supported inside a switch");
     ps_lex_next(self->wire.sup);
@@ -3783,7 +3785,7 @@ pub int stmt_ps_attribute(struct Stmt *self)
     if (a < 0) return -1;
     if (self->decl.decl_attr)
         return ps_fail(self->wire.sup, "duplicate __attribute__ on one declaration");
-    if (!(lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "static"))
+    if (!(lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "static"))
         && !self->is_decl_start())
         return ps_fail(self->wire.sup, "an attribute must prefix a declaration");
     self->decl.decl_attr = a + 1;
@@ -3810,32 +3812,32 @@ pub int stmt_ps_alignas(struct Stmt *self)
         return -1;
     }
     ps_lex_next(self->wire.sup);
-    if (!(lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "("))) {
+    if (!(lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "("))) {
         free(dpx);
         return ps_fail(self->wire.sup, "expected '(' after _Alignas");
     }
     depth = 0;
     for (;;) {
-        if (lex::lex_tok(self->wire.lex) == T_EOF) {
+        if (lex::ts_peek(&self->wire.stream) == T_EOF) {
             free(dpx);
             return ps_fail(self->wire.sup, "unterminated _Alignas");
         }
-        if (lex::lex_tok(self->wire.lex) == T_NUM && !lex::lex_tokfloat(self->wire.lex)) {
-            snprintf(nbuf, sizeof nbuf, "%ld", lex::lex_toknum(self->wire.lex));
+        if (lex::ts_peek(&self->wire.stream) == T_NUM && !lex::ts_tokfloat(&self->wire.stream)) {
+            snprintf(nbuf, sizeof nbuf, "%ld", lex::ts_toknum(&self->wire.stream));
             if (self->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
                 free(dpx);
                 return -1;
             }
         } else if (self->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np,
-                                        lex::lex_tok_cstr(self->wire.lex)) != 0) {
+                                        lex::ts_tok_cstr(&self->wire.stream)) != 0) {
             /* S1a-0 C2p-6: the token's own C string is passed straight
                through (never stored), so its growable buffer is not
                aliased by a local. */
             free(dpx);
             return -1;
         }
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "(")) depth++;
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, ")")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "(")) depth++;
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, ")")) {
             depth--;
             if (depth == 0) {
                 ps_lex_next(self->wire.sup);
@@ -3863,9 +3865,9 @@ pub int stmt_ps_static(struct Stmt *self)
 {
         int s;
     ps_lex_next(self->wire.sup);
-    if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "own"))
+    if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "own"))
         return ps_fail(self->wire.sup, "a static local cannot be 'own'");
-    if (lex::lex_tok(self->wire.lex) == T_ID && lex::lex_tok_is(self->wire.lex, "borrow"))
+    if (lex::ts_peek(&self->wire.stream) == T_ID && lex::ts_tok_is(&self->wire.stream, "borrow"))
         return ps_fail(self->wire.sup, "a static local cannot be 'borrow'");
     if (!self->is_decl_start()) return ps_fail(self->wire.sup, "expected a declaration after 'static'");
     self->decl.static_decl = 1;

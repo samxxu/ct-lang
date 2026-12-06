@@ -4,6 +4,7 @@
 #include "SymbolsTypeText.h"
 #include "Intern.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "Symbols.h"
 #include "Arena.h"
@@ -72,6 +73,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -359,19 +361,19 @@ int ct_semantics_tc_fail(struct semantics_TypeCheck *, const char *);
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck *);
 static struct semantics_TypeCheck semantics_g_type;
 
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:75 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:77 */
 const char * ct_semantics_type_key_text(const char * in) {
     return ct_symbols_type_key_text_low(in);
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:80 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:82 */
 int ct_semantics_tc_new_node(struct semantics_TypeCheck * self, int kind) {
-    int n = ct_ast_arena_alloc(self->arena, kind, ct_lex_lex_tokline(self->lex));
+    int n = ct_ast_arena_alloc(self->arena, kind, ct_lex_ts_line((&self->stream)));
     if (n < 0)     {
         return ct_semantics_tc_fail(self, "too many AST nodes");
     }
     return n;
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:88 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:90 */
 int ct_semantics_tc_fail(struct semantics_TypeCheck * self, const char * msg) {
     (void)(self);
     if (((!self->errmsg) || (!self->errmsg[0])))     {
@@ -379,12 +381,12 @@ int ct_semantics_tc_fail(struct semantics_TypeCheck * self, const char * msg) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:97 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:99 */
 const char * ct_semantics_tc_last_error(struct semantics_TypeCheck * self) {
     (void)(self);
     return (self->errmsg ? self->errmsg : "");
 }
-/* selfhost/ct-ast/semantics/TypeCheck.h.ct:106 */
+/* selfhost/ct-ast/semantics/TypeCheck.h.ct:108 */
 struct semantics_TypeCheck * ct_semantics_type_get(void) {
     return (&semantics_g_type);
 }

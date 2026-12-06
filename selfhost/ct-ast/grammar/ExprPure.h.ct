@@ -14,6 +14,7 @@
 #include <string.h>
 
 import lex::Lexer;
+import lex::TokenStream;
 import symbols::Symbols;
 import symbols::SymbolsTypeText;
 import symbols::Symbols::Closure as Closure;
@@ -34,7 +35,7 @@ pub struct ExprPure {
 }
 
 pub int arg_count(struct Arena *a, int first);
-pub int slice_range_ahead(struct Lexer *lex);
+pub int slice_range_ahead(struct TokenStream *ts);
 pub int is_range_index(struct Arena *a, int n);
 pub int closure_capture_index(struct Closure *c, const char *name);
 pub void bind_conv_key(const char *in, char *out, int cap);
@@ -58,26 +59,26 @@ pub int arg_count(struct Arena *a, int first)
     return c;
 }
 
-pub int slice_range_ahead(struct Lexer *lex)
+pub int slice_range_ahead(struct TokenStream *ts)
 {
-    int p = lex::lex_tokstart(lex) + 1;
+    int p = lex::ts_tokstart(ts) + 1;
     int depth = 0;
-    while (lex::lex_src(lex)[p]) {
-        char c = lex::lex_src(lex)[p];
+    while (lex::ts_src(ts)[p]) {
+        char c = lex::ts_src(ts)[p];
         if (c == '"' || c == '\'') {
             char q = c;
             p++;
-            while (lex::lex_src(lex)[p] && lex::lex_src(lex)[p] != q) {
-                if (lex::lex_src(lex)[p] == '\\' && lex::lex_src(lex)[p + 1]) p++;
+            while (lex::ts_src(ts)[p] && lex::ts_src(ts)[p] != q) {
+                if (lex::ts_src(ts)[p] == '\\' && lex::ts_src(ts)[p + 1]) p++;
                 p++;
             }
-            if (lex::lex_src(lex)[p]) p++;
-        } else if (c == '/' && lex::lex_src(lex)[p + 1] == '*') {
+            if (lex::ts_src(ts)[p]) p++;
+        } else if (c == '/' && lex::ts_src(ts)[p + 1] == '*') {
             p += 2;
-            while (lex::lex_src(lex)[p] && !(lex::lex_src(lex)[p] == '*' && lex::lex_src(lex)[p + 1] == '/')) p++;
-            if (lex::lex_src(lex)[p]) p += 2;
-        } else if (c == '/' && lex::lex_src(lex)[p + 1] == '/') {
-            while (lex::lex_src(lex)[p] && lex::lex_src(lex)[p] != '\n') p++;
+            while (lex::ts_src(ts)[p] && !(lex::ts_src(ts)[p] == '*' && lex::ts_src(ts)[p + 1] == '/')) p++;
+            if (lex::ts_src(ts)[p]) p += 2;
+        } else if (c == '/' && lex::ts_src(ts)[p + 1] == '/') {
+            while (lex::ts_src(ts)[p] && lex::ts_src(ts)[p] != '\n') p++;
         } else if (c == '(' || c == '[' || c == '{') {
             depth++;
             p++;
@@ -88,7 +89,7 @@ pub int slice_range_ahead(struct Lexer *lex)
             if (depth == 0) return 0;
             depth--;
             p++;
-        } else if (c == '.' && lex::lex_src(lex)[p + 1] == '.' && depth == 0) {
+        } else if (c == '.' && lex::ts_src(ts)[p + 1] == '.' && depth == 0) {
             return 1;
         } else {
             p++;

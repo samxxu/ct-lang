@@ -8,6 +8,7 @@
 #include "SymbolsTypeText.h"
 #include "Intern.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "Symbols.h"
 #include "Arena.h"
@@ -76,6 +77,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -343,6 +345,7 @@ struct semantics_TypeCheck {
     struct ast_Arena * arena;
     struct symbols_Symbols * sym;
     struct lex_Lexer * lex;
+    struct lex_TokenStream stream;
     struct program_MapTable * * maps;
     int * nmaps;
     const char * errmsg;

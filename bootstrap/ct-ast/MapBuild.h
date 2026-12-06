@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "Expr.h"
 #include "ParseSupport.h"
@@ -82,6 +83,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -360,6 +362,7 @@ extern const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuil
 
 struct grammar_MapBuild {
     struct lex_Lexer * lex;
+    struct lex_TokenStream stream;
     struct grammar_ParseSupport * sup;
     struct symbols_Symbols * sym;
     struct grammar_Expr * ex;

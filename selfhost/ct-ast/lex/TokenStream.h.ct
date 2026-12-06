@@ -5,7 +5,7 @@
  * host pointer (`self->lex->next()`, `self->lex->tok`, ...) and each
  * backtracking site re-spelled the save/restore of six cursor fields. A
  * TokenStream is a small value that names the cursor (not the lexer's
- * storage) and offers the five operations a parser actually performs:
+ * storage) and offers the operations a parser actually performs:
  *
  *   peek    the current token kind, without advancing;
  *   next    advance to the next token;
@@ -26,6 +26,12 @@
  * `span` turns the current token into the `source` Span (start inclusive,
  * end one past the last byte, same line), so a diagnostic no longer
  * recomputes `tokstart - lstart + 1` by hand.
+ *
+ * D-045: this unit is the lexer's session.  Every token/cursor read goes
+ * through the six-entry `Lexer` face (`lex_view` / `lex_patch` / `lex_peek` /
+ * `lex_next` / `lex_init` / `lexer_get`); the 36 field accessors that W2
+ * introduced are gone.  A consumer that needs a byte-level scan still gets
+ * `ts_src` / `ts_pos` / `ts_skip_byte`, but never a `Lexer` field.
  *
  * Free functions, one value type: the stream carries no per-instance virtual
  * behaviour, and a value without a vtable can be copied into a local `mark`.
@@ -69,6 +75,11 @@ pub struct TokenStream {
     struct Lexer *lex;
     int marked;
     struct ct_TsSnap snap;
+    /* The C-boundary scratch buffer, moved here from the lexer in D-045: the
+       token view is bytes, so a C string is the session's conversion, not the
+       leaf's state. */
+    char *cbuf;
+    int cbufcap;
 }
 
 pub struct TokenStream token_stream(struct Lexer *l);
@@ -84,6 +95,54 @@ pub int  ts_col(struct TokenStream *ts);
 pub int  ts_trunc(struct TokenStream *ts);
 pub void ts_clear_trunc(struct TokenStream *ts);
 pub void ts_set_tok(struct TokenStream *ts, int kind);
+
+/* D-045: the token/cursor reads the grammar used to spell as `lex_*`. */
+pub long ts_toknum(struct TokenStream *ts);
+pub int  ts_tokfloat(struct TokenStream *ts);
+pub int  ts_tokovf(struct TokenStream *ts);
+pub int  ts_tokstart(struct TokenStream *ts);
+pub int  ts_lstart(struct TokenStream *ts);
+pub int  ts_bol(struct TokenStream *ts);
+pub int  ts_cur_line(struct TokenStream *ts);
+pub const char *ts_src(struct TokenStream *ts);
+pub int  ts_srclen(struct TokenStream *ts);
+pub int  ts_pos(struct TokenStream *ts);
+pub const char *ts_text_ptr(struct TokenStream *ts);
+pub int  ts_text_len(struct TokenStream *ts);
+pub const char *ts_suffix_ptr(struct TokenStream *ts);
+pub int  ts_suffix_len(struct TokenStream *ts);
+pub struct TokView ts_tokstr(struct TokenStream *ts);
+pub int  ts_tok_prefix(struct TokenStream *ts, const char *s);
+pub int  ts_tok_copy(struct TokenStream *ts, char *out, int cap);
+pub const char *ts_tok_cstr(struct TokenStream *ts);
+pub int  ts_tok_first(struct TokenStream *ts);
+
+/* The session's snapshot/restore and the raw-scan operations.  `save`/`load`
+   replace a hand-written group of fifteen setters; `reset_cursor` is the
+   "start from byte zero" state the import scanner and driver need. */
+/* One-field setters the parser's lookahead/rewind code still spells; the
+   session owns the state, so a field write stays inside this unit. */
+pub void ts_set_pos(struct TokenStream *ts, int v);
+pub void ts_set_line(struct TokenStream *ts, int v);
+pub void ts_set_bol(struct TokenStream *ts, int v);
+pub void ts_set_tokstart(struct TokenStream *ts, int v);
+pub void ts_set_lstart(struct TokenStream *ts, int v);
+pub void ts_set_tokline(struct TokenStream *ts, int v);
+pub void ts_set_toknum(struct TokenStream *ts, long v);
+pub void ts_set_tokfloat(struct TokenStream *ts, int v);
+pub void ts_set_toktrunc(struct TokenStream *ts, int v);
+pub void ts_set_tokovf(struct TokenStream *ts, int v);
+pub void ts_set_tokstr_ptr(struct TokenStream *ts, const char *v);
+pub void ts_set_tokstr_len(struct TokenStream *ts, int v);
+pub void ts_set_toksuffix_ptr(struct TokenStream *ts, const char *v);
+pub void ts_set_toksuffix_len(struct TokenStream *ts, int v);
+pub void ts_set_src(struct TokenStream *ts, const char *v);
+pub void ts_set_srclen(struct TokenStream *ts, int v);
+pub void ts_save(struct TokenStream *ts, struct ct_LexView *out);
+pub void ts_load(struct TokenStream *ts, const struct ct_LexView *in);
+pub void ts_reset_cursor(struct TokenStream *ts);
+pub void ts_skip_byte(struct TokenStream *ts);
+pub void ts_rebind_source(struct TokenStream *ts, const char *src, int len);
 
 pub struct TokenStream token_stream(struct Lexer *l)
 {
@@ -105,6 +164,8 @@ pub struct TokenStream token_stream(struct Lexer *l)
     ts.snap.text_len = 0;
     ts.snap.suffix_ptr = 0;
     ts.snap.suffix_len = 0;
+    ts.cbuf = 0;
+    ts.cbufcap = 0;
     return ts;
 }
 
@@ -116,30 +177,30 @@ pub void ts_next(struct TokenStream *ts)
 pub int ts_peek(struct TokenStream *ts)
 {
     if (!ts || !ts->lex) return 0;   /* T_EOF */
-    return lex::lex_tok(ts->lex);
+    return lex::lex_peek(ts->lex);
 }
 
 pub void ts_mark(struct TokenStream *ts)
 {
-    struct Lexer *l;
+    const struct ct_LexView *v;
 
     if (!ts || !ts->lex) return;
-    l = ts->lex;
-    ts->snap.pos = lex::lex_pos(l);
-    ts->snap.line = lex::lex_line(l);
-    ts->snap.bol = lex::lex_bol(l);
-    ts->snap.tokstart = lex::lex_tokstart(l);
-    ts->snap.lstart = lex::lex_lstart(l);
-    ts->snap.tokline = lex::lex_tokline(l);
-    ts->snap.tok = lex::lex_tok(l);
-    ts->snap.toknum = lex::lex_toknum(l);
-    ts->snap.tokfloat = lex::lex_tokfloat(l);
-    ts->snap.toktrunc = lex::lex_toktrunc(l);
-    ts->snap.tokovf = lex::lex_tokovf(l);
-    ts->snap.text_ptr = lex::lex_tokstr_ptr(l);
-    ts->snap.text_len = lex::lex_tokstr_len(l);
-    ts->snap.suffix_ptr = lex::lex_toksuffix_ptr(l);
-    ts->snap.suffix_len = lex::lex_toksuffix_len(l);
+    v = lex::lex_view(ts->lex);
+    ts->snap.pos = v->pos;
+    ts->snap.line = v->line;
+    ts->snap.bol = v->bol;
+    ts->snap.tokstart = v->tokstart;
+    ts->snap.lstart = v->lstart;
+    ts->snap.tokline = v->tokline;
+    ts->snap.tok = v->tok;
+    ts->snap.toknum = v->toknum;
+    ts->snap.tokfloat = v->tokfloat;
+    ts->snap.toktrunc = v->toktrunc;
+    ts->snap.tokovf = v->tokovf;
+    ts->snap.text_ptr = v->text_ptr;
+    ts->snap.text_len = v->text_len;
+    ts->snap.suffix_ptr = v->suffix_ptr;
+    ts->snap.suffix_len = v->suffix_len;
     ts->marked = 1;
 }
 
@@ -147,33 +208,41 @@ pub void ts_mark(struct TokenStream *ts)
    back to it), 0 when there was no mark (the cursor is untouched). */
 pub int ts_reset(struct TokenStream *ts)
 {
-    struct Lexer *l;
+    struct ct_LexView v;
 
     if (!ts || !ts->lex) return 0;
     if (!ts->marked) return 0;
-    l = ts->lex;
-    lex::lex_set_pos(l, ts->snap.pos);
-    lex::lex_set_line(l, ts->snap.line);
-    lex::lex_set_bol(l, ts->snap.bol);
-    lex::lex_set_tokstart(l, ts->snap.tokstart);
-    lex::lex_set_lstart(l, ts->snap.lstart);
-    lex::lex_set_tokline(l, ts->snap.tokline);
-    lex::lex_set_tok(l, ts->snap.tok);
-    lex::lex_set_toknum(l, ts->snap.toknum);
-    lex::lex_set_tokfloat(l, ts->snap.tokfloat);
-    lex::lex_set_toktrunc(l, ts->snap.toktrunc);
-    lex::lex_set_tokovf(l, ts->snap.tokovf);
-    lex::lex_set_tokstr_ptr(l, ts->snap.text_ptr);
-    lex::lex_set_tokstr_len(l, ts->snap.text_len);
-    lex::lex_set_toksuffix_ptr(l, ts->snap.suffix_ptr);
-    lex::lex_set_toksuffix_len(l, ts->snap.suffix_len);
+    v = *lex::lex_view(ts->lex);
+    v.pos = ts->snap.pos;
+    v.line = ts->snap.line;
+    v.bol = ts->snap.bol;
+    v.tokstart = ts->snap.tokstart;
+    v.lstart = ts->snap.lstart;
+    v.tokline = ts->snap.tokline;
+    v.tok = ts->snap.tok;
+    v.toknum = ts->snap.toknum;
+    v.tokfloat = ts->snap.tokfloat;
+    v.toktrunc = ts->snap.toktrunc;
+    v.tokovf = ts->snap.tokovf;
+    v.text_ptr = ts->snap.text_ptr;
+    v.text_len = ts->snap.text_len;
+    v.suffix_ptr = ts->snap.suffix_ptr;
+    v.suffix_len = ts->snap.suffix_len;
+    lex::lex_patch(ts->lex, &v);
     return 1;
 }
 
 pub int ts_tok_is(struct TokenStream *ts, const char *s)
 {
-    if (!ts || !ts->lex) return 0;
-    return lex::lex_tok_is(ts->lex, s);
+    const struct ct_LexView *v;
+    int n;
+
+    if (!ts || !ts->lex || !s) return 0;
+    v = lex::lex_view(ts->lex);
+    n = (int)strlen(s);
+    if (v->text_len != n) return 0;
+    if (n == 0) return 1;
+    return memcmp(v->text_ptr, s, (size_t)n) == 0;
 }
 
 /* Advance only on a match: 1 when the token was the wanted kind and text and
@@ -197,22 +266,21 @@ pub int ts_expect(struct TokenStream *ts, int kind, const char *text)
    would underline a prefix and stop one TEXT_LIMIT short of the real end. */
 pub void ts_span(struct TokenStream *ts, struct Span *out)
 {
+    const struct ct_LexView *v;
     int line = 1;
     int col = 1;
     int len = 0;
-    int real;
 
     if (!out) return;
     if (ts && ts->lex) {
-        line = lex::lex_tokline(ts->lex);
-        col = lex::lex_tokstart(ts->lex)
-            - lex::lex_lstart(ts->lex) + 1;
+        v = lex::lex_view(ts->lex);
+        line = v->tokline;
+        col = v->tokstart - v->lstart + 1;
         if (col < 1) col = 1;
-        len = lex::lex_tokstr_len(ts->lex);
+        len = v->text_len;
         if (len < 0) len = 0;
-        if (lex::lex_toktrunc(ts->lex)) {
-            real = lex::lex_pos(ts->lex)
-                 - lex::lex_tokstart(ts->lex);
+        if (v->toktrunc) {
+            int real = v->pos - v->tokstart;
             if (real > len) len = real;
         }
     }
@@ -223,31 +291,398 @@ pub void ts_span(struct TokenStream *ts, struct Span *out)
 pub int ts_line(struct TokenStream *ts)
 {
     if (!ts || !ts->lex) return 1;
-    return lex::lex_tokline(ts->lex);
+    return lex::lex_view(ts->lex)->tokline;
 }
 
 pub int ts_col(struct TokenStream *ts)
 {
+    const struct ct_LexView *v;
     int col;
 
     if (!ts || !ts->lex) return 1;
-    col = lex::lex_tokstart(ts->lex)
-        - lex::lex_lstart(ts->lex) + 1;
+    v = lex::lex_view(ts->lex);
+    col = v->tokstart - v->lstart + 1;
     return col < 1 ? 1 : col;
 }
 
 pub int ts_trunc(struct TokenStream *ts)
 {
     if (!ts || !ts->lex) return 0;
-    return lex::lex_toktrunc(ts->lex);
+    return lex::lex_view(ts->lex)->toktrunc;
 }
 
 pub void ts_clear_trunc(struct TokenStream *ts)
 {
-    if (ts && ts->lex) lex::lex_set_toktrunc(ts->lex, 0);
+    struct ct_LexView v;
+
+    if (!ts || !ts->lex) return;
+    v = *lex::lex_view(ts->lex);
+    v.toktrunc = 0;
+    lex::lex_patch(ts->lex, &v);
 }
 
 pub void ts_set_tok(struct TokenStream *ts, int kind)
 {
-    if (ts && ts->lex) lex::lex_set_tok(ts->lex, kind);
+    struct ct_LexView v;
+
+    if (!ts || !ts->lex) return;
+    v = *lex::lex_view(ts->lex);
+    v.tok = kind;
+    lex::lex_patch(ts->lex, &v);
+}
+
+pub long ts_toknum(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->toknum;
+}
+
+pub int ts_tokfloat(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->tokfloat;
+}
+
+pub int ts_tokovf(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->tokovf;
+}
+
+pub int ts_tokstart(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->tokstart;
+}
+
+pub int ts_lstart(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->lstart;
+}
+
+pub int ts_bol(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 1;
+    return lex::lex_view(ts->lex)->bol;
+}
+
+pub int ts_cur_line(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 1;
+    return lex::lex_view(ts->lex)->line;
+}
+
+pub const char *ts_src(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return "";
+    return lex::lex_view(ts->lex)->src;
+}
+
+pub int ts_srclen(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->srclen;
+}
+
+pub int ts_pos(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->pos;
+}
+
+pub const char *ts_text_ptr(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return "";
+    return lex::lex_view(ts->lex)->text_ptr;
+}
+
+pub int ts_text_len(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->text_len;
+}
+
+pub const char *ts_suffix_ptr(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return "";
+    return lex::lex_view(ts->lex)->suffix_ptr;
+}
+
+pub int ts_suffix_len(struct TokenStream *ts)
+{
+    if (!ts || !ts->lex) return 0;
+    return lex::lex_view(ts->lex)->suffix_len;
+}
+
+pub struct TokView ts_tokstr(struct TokenStream *ts)
+{
+    struct TokView out;
+    const struct ct_LexView *v;
+
+    out.ptr = "";
+    out.len = 0;
+    if (!ts || !ts->lex) return out;
+    v = lex::lex_view(ts->lex);
+    out.ptr = v->text_ptr;
+    out.len = v->text_len;
+    return out;
+}
+
+pub int ts_tok_prefix(struct TokenStream *ts, const char *s)
+{
+    const struct ct_LexView *v;
+    int n;
+
+    if (!ts || !ts->lex || !s) return 0;
+    v = lex::lex_view(ts->lex);
+    n = (int)strlen(s);
+    if (v->text_len < n) return 0;
+    if (n == 0) return 1;
+    return memcmp(v->text_ptr, s, (size_t)n) == 0;
+}
+
+pub int ts_tok_copy(struct TokenStream *ts, char *out, int cap)
+{
+    const struct ct_LexView *v;
+    int n;
+
+    if (!ts || !ts->lex) {
+        if (out && cap > 0) out[0] = 0;
+        return 1;
+    }
+    v = lex::lex_view(ts->lex);
+    n = v->text_len;
+    if (cap <= 0) return 1;
+    if (n > cap - 1) n = cap - 1;
+    if (n > 0) memcpy(out, v->text_ptr, (size_t)n);
+    out[n] = 0;
+    return v->text_len >= cap;
+}
+
+pub const char *ts_tok_cstr(struct TokenStream *ts)
+{
+    const struct ct_LexView *v;
+    int n;
+    char *grown;
+
+    if (!ts || !ts->lex) return "";
+    v = lex::lex_view(ts->lex);
+    n = v->text_len;
+    if (n < 0) n = 0;
+    if (n + 1 > ts->cbufcap) {
+        grown = (char *)realloc(ts->cbuf, (size_t)n + 1);
+        if (!grown) {
+            if (ts->cbuf && ts->cbufcap > 0) ts->cbuf[0] = 0;
+            return ts->cbuf ? ts->cbuf : "";
+        }
+        ts->cbuf = grown;
+        ts->cbufcap = n + 1;
+    }
+    if (n > 0) memcpy(ts->cbuf, v->text_ptr, (size_t)n);
+    ts->cbuf[n] = 0;
+    return ts->cbuf;
+}
+
+pub int ts_tok_first(struct TokenStream *ts)
+{
+    const struct ct_LexView *v;
+
+    if (!ts || !ts->lex) return 0;
+    v = lex::lex_view(ts->lex);
+    if (v->text_len <= 0) return 0;
+    return (unsigned char)v->text_ptr[0];
+}
+
+pub void ts_set_pos(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.pos = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_line(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.line = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_bol(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.bol = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_tokstart(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.tokstart = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_lstart(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.lstart = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_tokline(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.tokline = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_toknum(struct TokenStream *ts, long v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.toknum = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_tokfloat(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.tokfloat = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_toktrunc(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.toktrunc = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_tokovf(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.tokovf = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_tokstr_ptr(struct TokenStream *ts, const char *v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.text_ptr = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_tokstr_len(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.text_len = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_toksuffix_ptr(struct TokenStream *ts, const char *v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.suffix_ptr = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_toksuffix_len(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.suffix_len = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_src(struct TokenStream *ts, const char *v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.src = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_set_srclen(struct TokenStream *ts, int v)
+{
+    struct ct_LexView s;
+    if (!ts || !ts->lex) return;
+    s = *lex::lex_view(ts->lex);
+    s.srclen = v;
+    lex::lex_patch(ts->lex, &s);
+}
+
+pub void ts_save(struct TokenStream *ts, struct ct_LexView *out)
+{
+    if (!ts || !ts->lex || !out) return;
+    *out = *lex::lex_view(ts->lex);
+}
+
+pub void ts_load(struct TokenStream *ts, const struct ct_LexView *in)
+{
+    if (!ts || !ts->lex || !in) return;
+    lex::lex_patch(ts->lex, in);
+}
+
+pub void ts_reset_cursor(struct TokenStream *ts)
+{
+    struct ct_LexView v;
+
+    if (!ts || !ts->lex) return;
+    v = *lex::lex_view(ts->lex);
+    v.pos = 0;
+    v.bol = 1;
+    v.line = 1;
+    v.tokline = 1;
+    v.lstart = 0;
+    v.tokstart = 0;
+    v.tok = 0;
+    lex::lex_patch(ts->lex, &v);
+}
+
+pub void ts_skip_byte(struct TokenStream *ts)
+{
+    struct ct_LexView v;
+
+    if (!ts || !ts->lex) return;
+    v = *lex::lex_view(ts->lex);
+    v.pos++;
+    lex::lex_patch(ts->lex, &v);
+}
+
+pub void ts_rebind_source(struct TokenStream *ts, const char *src, int len)
+{
+    struct ct_LexView v;
+
+    if (!ts || !ts->lex) return;
+    v = *lex::lex_view(ts->lex);
+    v.src = src;
+    v.srclen = len;
+    lex::lex_patch(ts->lex, &v);
 }

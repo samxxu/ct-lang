@@ -82,6 +82,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -395,6 +396,7 @@ int main(int argc, char * * argv) {
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;
+    ty->stream = ct_lex_token_stream(lex);
     m = ct_build_module_get();
     m->opts.prog = "ct-ast";
     m->opts.line_force = (-1);

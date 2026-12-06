@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "ExprCore.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
@@ -76,6 +77,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -344,15 +346,15 @@ struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_Ex
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr *);
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:626 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:628 */
 struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse * self) {
     return (&self->spelling);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:631 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:633 */
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck * self) {
     return (&self->site);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:636 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:638 */
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr * self) {
     return (&self->prec);
 }

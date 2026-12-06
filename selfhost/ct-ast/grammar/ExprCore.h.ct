@@ -11,6 +11,7 @@
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 import lex::Lexer;
+import lex::TokenStream;
 import program::MapTable::Call as Call;
 import program::MapTable;
 import grammar::ParseSupport;
@@ -565,6 +566,7 @@ pub struct ct_ExprSlices {
 pub struct ct_ExprWire {
     struct Arena *arena;
     struct Lexer *lex;
+    struct TokenStream stream;
     struct Symbols *sym;
     struct ParseSupport *sup;
 }

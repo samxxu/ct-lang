@@ -12,6 +12,7 @@
 
 #include "SymbolsTypeText.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "Expr.h"
 #include "MapBuild.h"
@@ -90,6 +91,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -426,6 +428,7 @@ struct grammar_ct_ParseState {
 struct grammar_ct_ParserWire {
     struct ast_Arena * arena;
     struct lex_Lexer * lex;
+    struct lex_TokenStream stream;
     struct symbols_Symbols * sym;
     struct grammar_ParseSupport * sup;
     struct grammar_Expr * ex;

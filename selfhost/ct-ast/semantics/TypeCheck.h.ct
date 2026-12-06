@@ -24,6 +24,7 @@ import symbols::SymbolsTypeText;
 import source::Intern;
 
 import lex::Lexer;
+import lex::TokenStream;
 import program::MapTable;
 import symbols::Symbols;
 import ast::Arena;
@@ -33,6 +34,7 @@ pub struct TypeCheck {
     struct Arena *arena;
     struct Symbols *sym;
     struct Lexer   *lex;   /* only for the line of a fresh node */
+    struct TokenStream stream; /* D-045: the leaf's session face */
     /* S1a-0 C1: the map table grows while parsing, so the type pass holds the
        parser's slot and dereferences it at every read. */
     struct MapTable  **maps; /* the map table slot */
@@ -79,7 +81,7 @@ const char *type_key_text(const char *in)
 
 pub int tc_new_node(struct TypeCheck *self, int kind)
     {
-        int n = ast::arena_alloc(self->arena, kind, lex::lex_tokline(self->lex));
+        int n = ast::arena_alloc(self->arena, kind, lex::ts_line(&self->stream));
         if (n < 0) return tc_fail(self, "too many AST nodes");
         return n;
     }

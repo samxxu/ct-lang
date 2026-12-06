@@ -3,6 +3,7 @@
 #include "ExprInstantiate.h"
 #include "SymbolsTypeText.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
@@ -164,6 +165,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -432,7 +434,7 @@ const struct grammar_ExprInstantiate_vtbl ct_grammar_ct_ExprInstantiate_grammar_
 int ct_grammar_expr_generic_param(struct grammar_Expr *, const char *);
 struct grammar_ct_ExprInstantiate * ct_grammar_expr_instantiate_host(void);
 static __attribute__((unused)) struct grammar_ct_ExprInstantiate grammar_g_expr_instantiate = { .__grammar_exprinstantiate_vptr = &ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_vtable };
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:153 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:154 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, struct source_Pos srcpos) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * cname;
@@ -536,7 +538,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return i;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:237 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:238 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_container_vptr_type(void *self, const char * ctype, int depth) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * base;
@@ -575,7 +577,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:260 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:261 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_container_iface_ptr(void *self, const char * ctype) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * base;
@@ -608,7 +610,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:282 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:283 */
 static __attribute__((unused)) const char * ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_inst_subst_type_text(void *self, const char * ibase, const char * spell) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * base;
@@ -649,9 +651,9 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprInstantiate_gramma
     return cur;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:315 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:316 */
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:324 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:325 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_inst_arg_foreign(void *self, int owner, const char * ctype, int depth) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * base;
@@ -719,7 +721,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return ((ct_symbols_sym_adt_struct_at(_self->e->wire.sym, ai)->owner >= 0) && (ct_symbols_sym_adt_struct_at(_self->e->wire.sym, ai)->owner != owner));
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:369 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:370 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_container_elem_foreign(void *self, const char * ctype, int container_tmpl) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * base;
@@ -787,7 +789,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return life;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:429 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:430 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_inst_make(void *self, const char * tname, int nargs, char * * args, char * * cargs, const char * * enc_out, int depth, struct source_Pos srcpos) {
     struct grammar_ct_ExprInstantiate *_self = self;
     struct symbols_StructTmpl * tp;
@@ -963,7 +965,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:617 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:618 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_inst_register_nested(void *self, const char * spell, int depth) {
     struct grammar_ct_ExprInstantiate *_self = self;
     const char * name;
@@ -1037,7 +1039,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return _self->e->slices.instantiate->__grammar_exprinstantiate_vptr->inst_make(_self->e->slices.instantiate, name, nargs, cargs, cargs, (&enc), depth, ct_source_pos_new(0, 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:666 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:667 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_inst_inherent_method(void *self, const char * ibase, const char * fname) {
     struct grammar_ct_ExprInstantiate *_self = self;
     int ii;
@@ -1107,7 +1109,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:723 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:724 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_inst_static_method(void *self, const char * ibase, const char * fname) {
     struct grammar_ct_ExprInstantiate *_self = self;
     int ii;
@@ -1177,7 +1179,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:781 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:782 */
 static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_static_call_ahead(void *self) {
     struct grammar_ct_ExprInstantiate *_self = self;
     int sp;
@@ -1196,49 +1198,49 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     int stext_len;
     const char * ssuf_ptr;
     int ssuf_len;
-    sp = ct_lex_lex_pos(_self->e->wire.lex);
-    sbol = ct_lex_lex_bol(_self->e->wire.lex);
-    stok = ct_lex_lex_tok(_self->e->wire.lex);
-    snum = ct_lex_lex_toknum(_self->e->wire.lex);
-    sline = ct_lex_lex_line(_self->e->wire.lex);
-    stokline = ct_lex_lex_tokline(_self->e->wire.lex);
-    sstart = ct_lex_lex_tokstart(_self->e->wire.lex);
-    slstart = ct_lex_lex_lstart(_self->e->wire.lex);
-    sfloat = ct_lex_lex_tokfloat(_self->e->wire.lex);
-    strunc = ct_lex_lex_toktrunc(_self->e->wire.lex);
-    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->wire.lex);
-    stext_len = ct_lex_lex_tokstr_len(_self->e->wire.lex);
-    ssuf_ptr = ct_lex_lex_toksuffix_ptr(_self->e->wire.lex);
-    ssuf_len = ct_lex_lex_toksuffix_len(_self->e->wire.lex);
+    sp = ct_lex_ts_pos((&_self->e->wire.stream));
+    sbol = ct_lex_ts_bol((&_self->e->wire.stream));
+    stok = ct_lex_ts_peek((&_self->e->wire.stream));
+    snum = ct_lex_ts_toknum((&_self->e->wire.stream));
+    sline = ct_lex_ts_cur_line((&_self->e->wire.stream));
+    stokline = ct_lex_ts_line((&_self->e->wire.stream));
+    sstart = ct_lex_ts_tokstart((&_self->e->wire.stream));
+    slstart = ct_lex_ts_lstart((&_self->e->wire.stream));
+    sfloat = ct_lex_ts_tokfloat((&_self->e->wire.stream));
+    strunc = ct_lex_ts_trunc((&_self->e->wire.stream));
+    stext_ptr = ct_lex_ts_text_ptr((&_self->e->wire.stream));
+    stext_len = ct_lex_ts_text_len((&_self->e->wire.stream));
+    ssuf_ptr = ct_lex_ts_suffix_ptr((&_self->e->wire.stream));
+    ssuf_len = ct_lex_ts_suffix_len((&_self->e->wire.stream));
     depth = 0;
     r = 0;
     ct_grammar_ps_lex_next(_self->e->wire.sup);
-    if ((!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "<"))))     {
-        ct_lex_lex_set_pos(_self->e->wire.lex, sp);
-        ct_lex_lex_set_bol(_self->e->wire.lex, sbol);
-        ct_lex_lex_set_tok(_self->e->wire.lex, stok);
-        ct_lex_lex_set_toknum(_self->e->wire.lex, snum);
-        ct_lex_lex_set_line(_self->e->wire.lex, sline);
-        ct_lex_lex_set_tokline(_self->e->wire.lex, stokline);
-        ct_lex_lex_set_tokstart(_self->e->wire.lex, sstart);
-        ct_lex_lex_set_lstart(_self->e->wire.lex, slstart);
-        ct_lex_lex_set_tokfloat(_self->e->wire.lex, sfloat);
-        ct_lex_lex_set_toktrunc(_self->e->wire.lex, strunc);
-        ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, stext_ptr);
-        ct_lex_lex_set_tokstr_len(_self->e->wire.lex, stext_len);
-        ct_lex_lex_set_toksuffix_ptr(_self->e->wire.lex, ssuf_ptr);
-        ct_lex_lex_set_toksuffix_len(_self->e->wire.lex, ssuf_len);
+    if ((!((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "<"))))     {
+        ct_lex_ts_set_pos((&_self->e->wire.stream), sp);
+        ct_lex_ts_set_bol((&_self->e->wire.stream), sbol);
+        ct_lex_ts_set_tok((&_self->e->wire.stream), stok);
+        ct_lex_ts_set_toknum((&_self->e->wire.stream), snum);
+        ct_lex_ts_set_line((&_self->e->wire.stream), sline);
+        ct_lex_ts_set_tokline((&_self->e->wire.stream), stokline);
+        ct_lex_ts_set_tokstart((&_self->e->wire.stream), sstart);
+        ct_lex_ts_set_lstart((&_self->e->wire.stream), slstart);
+        ct_lex_ts_set_tokfloat((&_self->e->wire.stream), sfloat);
+        ct_lex_ts_set_toktrunc((&_self->e->wire.stream), strunc);
+        ct_lex_ts_set_tokstr_ptr((&_self->e->wire.stream), stext_ptr);
+        ct_lex_ts_set_tokstr_len((&_self->e->wire.stream), stext_len);
+        ct_lex_ts_set_toksuffix_ptr((&_self->e->wire.stream), ssuf_ptr);
+        ct_lex_ts_set_toksuffix_len((&_self->e->wire.stream), ssuf_len);
         return 0;
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
     depth = 1;
-    while (ct_lex_lex_tok(_self->e->wire.lex) != T_EOF)     {
-        if (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)         {
-            if (ct_lex_lex_tok_is(_self->e->wire.lex, "<"))             {
+    while (ct_lex_ts_peek((&_self->e->wire.stream)) != T_EOF)     {
+        if (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)         {
+            if (ct_lex_ts_tok_is((&_self->e->wire.stream), "<"))             {
                 depth++;
             }
             else             {
-                if ((ct_lex_lex_tok_is(_self->e->wire.lex, ">") && (depth > 0)))                 {
+                if ((ct_lex_ts_tok_is((&_self->e->wire.stream), ">") && (depth > 0)))                 {
                     depth--;
                     if (depth == 0)                     {
                         ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -1246,7 +1248,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
                     }
                 }
                 else                 {
-                    if ((ct_lex_lex_tok_is(_self->e->wire.lex, ">>") && (depth > 1)))                     {
+                    if ((ct_lex_ts_tok_is((&_self->e->wire.stream), ">>") && (depth > 1)))                     {
                         depth -= 2;
                         if (depth == 0)                         {
                             ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -1254,7 +1256,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
                         }
                     }
                     else                     {
-                        if ((((((ct_lex_lex_tok_is(_self->e->wire.lex, ";") || ct_lex_lex_tok_is(_self->e->wire.lex, "{")) || ct_lex_lex_tok_is(_self->e->wire.lex, "}")) || ct_lex_lex_tok_is(_self->e->wire.lex, "(")) || ct_lex_lex_tok_is(_self->e->wire.lex, ")")) || ct_lex_lex_tok_is(_self->e->wire.lex, "=")))                         {
+                        if ((((((ct_lex_ts_tok_is((&_self->e->wire.stream), ";") || ct_lex_ts_tok_is((&_self->e->wire.stream), "{")) || ct_lex_ts_tok_is((&_self->e->wire.stream), "}")) || ct_lex_ts_tok_is((&_self->e->wire.stream), "(")) || ct_lex_ts_tok_is((&_self->e->wire.stream), ")")) || ct_lex_ts_tok_is((&_self->e->wire.stream), "=")))                         {
                             break;
                         }
                     }
@@ -1263,29 +1265,29 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
         }
         ct_grammar_ps_lex_next(_self->e->wire.sup);
     }
-    if ((((depth == 0) && (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->wire.lex, "::")))     {
+    if ((((depth == 0) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "::")))     {
         ct_grammar_ps_lex_next(_self->e->wire.sup);
-        if (ct_lex_lex_tok(_self->e->wire.lex) == T_ID)         {
+        if (ct_lex_ts_peek((&_self->e->wire.stream)) == T_ID)         {
             ct_grammar_ps_lex_next(_self->e->wire.sup);
-            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "(")))             {
+            if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "(")))             {
                 r = 1;
             }
         }
     }
-    ct_lex_lex_set_pos(_self->e->wire.lex, sp);
-    ct_lex_lex_set_bol(_self->e->wire.lex, sbol);
-    ct_lex_lex_set_tok(_self->e->wire.lex, stok);
-    ct_lex_lex_set_toknum(_self->e->wire.lex, snum);
-    ct_lex_lex_set_line(_self->e->wire.lex, sline);
-    ct_lex_lex_set_tokline(_self->e->wire.lex, stokline);
-    ct_lex_lex_set_tokstart(_self->e->wire.lex, sstart);
-    ct_lex_lex_set_lstart(_self->e->wire.lex, slstart);
-    ct_lex_lex_set_tokfloat(_self->e->wire.lex, sfloat);
-    ct_lex_lex_set_toktrunc(_self->e->wire.lex, strunc);
-    ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, stext_ptr);
-    ct_lex_lex_set_tokstr_len(_self->e->wire.lex, stext_len);
-    ct_lex_lex_set_toksuffix_ptr(_self->e->wire.lex, ssuf_ptr);
-    ct_lex_lex_set_toksuffix_len(_self->e->wire.lex, ssuf_len);
+    ct_lex_ts_set_pos((&_self->e->wire.stream), sp);
+    ct_lex_ts_set_bol((&_self->e->wire.stream), sbol);
+    ct_lex_ts_set_tok((&_self->e->wire.stream), stok);
+    ct_lex_ts_set_toknum((&_self->e->wire.stream), snum);
+    ct_lex_ts_set_line((&_self->e->wire.stream), sline);
+    ct_lex_ts_set_tokline((&_self->e->wire.stream), stokline);
+    ct_lex_ts_set_tokstart((&_self->e->wire.stream), sstart);
+    ct_lex_ts_set_lstart((&_self->e->wire.stream), slstart);
+    ct_lex_ts_set_tokfloat((&_self->e->wire.stream), sfloat);
+    ct_lex_ts_set_toktrunc((&_self->e->wire.stream), strunc);
+    ct_lex_ts_set_tokstr_ptr((&_self->e->wire.stream), stext_ptr);
+    ct_lex_ts_set_tokstr_len((&_self->e->wire.stream), stext_len);
+    ct_lex_ts_set_toksuffix_ptr((&_self->e->wire.stream), ssuf_ptr);
+    ct_lex_ts_set_toksuffix_len((&_self->e->wire.stream), ssuf_len);
     return r;
 }
 
@@ -1303,7 +1305,7 @@ const struct grammar_ExprInstantiate_vtbl ct_grammar_ct_ExprInstantiate_grammar_
     .static_call_ahead = ct_grammar_ct_ExprInstantiate_grammar_ExprInstantiate_static_call_ahead
 };
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:129 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:130 */
 int ct_grammar_expr_generic_param(struct grammar_Expr * self, const char * name) {
     int i;
     if ((((!self->slices.instantiate->in_generic_tparam) || (!name)) || (!name[0])))     {
@@ -1316,7 +1318,7 @@ int ct_grammar_expr_generic_param(struct grammar_Expr * self, const char * name)
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:147 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:148 */
 struct grammar_ct_ExprInstantiate * ct_grammar_expr_instantiate_host(void) {
     return (&grammar_g_expr_instantiate);
 }

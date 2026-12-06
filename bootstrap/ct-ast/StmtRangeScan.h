@@ -10,6 +10,7 @@
 #include <limits.h>
 
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "StmtRangeText.h"
 #include "Intern.h"
 
@@ -77,6 +78,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -343,9 +345,9 @@ struct cli_Driver;
 struct grammar_StmtRangeScan {
     int unused;
 };
-void ct_grammar_range_spelling(struct lex_Lexer *, char *, int);
-const char * ct_grammar_range_spelling_text(struct lex_Lexer *);
-int ct_grammar_range_bound_value(struct lex_Lexer *, long *, char *, int);
-int ct_grammar_range_bound_value_text(struct lex_Lexer *, long *, const char * *);
+void ct_grammar_range_spelling(struct lex_TokenStream *, char *, int);
+const char * ct_grammar_range_spelling_text(struct lex_TokenStream *);
+int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
+int ct_grammar_range_bound_value_text(struct lex_TokenStream *, long *, const char * *);
 
 #endif

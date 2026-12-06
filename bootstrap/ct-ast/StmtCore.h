@@ -6,6 +6,7 @@
    Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "Expr.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
@@ -76,6 +77,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -536,6 +538,7 @@ struct grammar_ct_StmtSlices {
 struct grammar_ct_StmtWire {
     struct ast_Arena * arena;
     struct lex_Lexer * lex;
+    struct lex_TokenStream stream;
     struct symbols_Symbols * sym;
     struct grammar_ParseSupport * sup;
     struct grammar_Expr * ex;

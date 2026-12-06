@@ -47,6 +47,31 @@ pub struct TokView {
     int len;
 }
 
+/* D-045: one read/write snapshot of the cursor and token.  The leaf's six
+   entries are lifecycle plus this session value; a consumer never names a
+   `Lexer` field.  `lex_view` returns the live snapshot (valid until the next
+   lexer entry) and `lex_patch` writes one back, so one read entry and one
+   write entry replace the 36 field accessors the W2 migration introduced. */
+pub struct ct_LexView {
+    const char *src;
+    int  srclen;
+    int  pos;
+    int  bol;
+    int  line;
+    int  tokstart;
+    int  lstart;
+    int  tok;
+    long toknum;
+    int  tokline;
+    int  tokfloat;
+    int  toktrunc;
+    int  tokovf;
+    const char *text_ptr;
+    int  text_len;
+    const char *suffix_ptr;
+    int  suffix_len;
+}
+
 pub trait LexOps {
     void next(void);
     /* Compare the token with a NUL-terminated C string by length, never by
@@ -109,6 +134,9 @@ struct ct_LexToken {
 struct Lexer {
     struct ct_LexCursor cursor;
     struct ct_LexToken token;
+    /* D-045: the live snapshot `lex_view` hands out; kept in step by the two
+       mutating entries (`lex_next`, `lex_patch`) and read by the session. */
+    struct ct_LexView view;
     /* The C-boundary scratch buffer: `tok_cstr` copies into it and grows it to
        the token's length. It is not the token representation, only the
        conversion a C API argument needs. */
@@ -128,7 +156,7 @@ static int lex_view_ok(struct Lexer *l)
 /* Record the token as `[start, start+len)` of `src`. `len` is clamped to what
    the cursor actually consumed and to the formal TEXT_LIMIT; a longer token
    sets `toktrunc` so the parser reports it instead of reading a cut name. */
-static void lex_view(struct Lexer *l, int start, int len)
+static void lex_tok_view(struct Lexer *l, int start, int len)
 {
     int avail = l->cursor.pos - start;
     if (len < 0) len = 0;
@@ -246,12 +274,35 @@ static void lex_scan_digit(struct Lexer *l, int c)
                previous token's view, exactly what the old buffer did (the
                integer scanner never wrote it). A float keeps its spelling. */
             if (l->token.tokfloat)
-                lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+                lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         
 }
 
-pub void lex_next(struct Lexer *l)
+static void lex_sync(struct Lexer *l)
+{
+    l->view.src = l->cursor.src;
+    l->view.srclen = l->cursor.srclen;
+    l->view.pos = l->cursor.pos;
+    l->view.bol = l->cursor.bol;
+    l->view.line = l->cursor.line;
+    l->view.tokstart = l->cursor.tokstart;
+    l->view.lstart = l->cursor.lstart;
+    l->view.tok = l->token.tok;
+    l->view.toknum = l->token.toknum;
+    l->view.tokline = l->token.tokline;
+    l->view.tokfloat = l->token.tokfloat;
+    l->view.toktrunc = l->token.toktrunc;
+    l->view.tokovf = l->token.tokovf;
+    l->view.text_ptr = l->token.tokstr.ptr;
+    l->view.text_len = l->token.tokstr.len;
+    l->view.suffix_ptr = l->token.toksuffix.ptr;
+    l->view.suffix_len = l->token.toksuffix.len;
+}
+
+/* The scanner body.  Every exit leaves the cursor and token set; the public
+   entry syncs the session snapshot once, so a caller sees a coherent view. */
+static void lex_next_impl(struct Lexer *l)
 {
 
         int c;
@@ -259,7 +310,7 @@ pub void lex_next(struct Lexer *l)
 
         for (;;) {
             c = (unsigned char)l->cursor.src[l->cursor.pos];
-            if (c == 0) { l->token.tok = T_EOF; lex_view(l, l->cursor.pos, 0); return; }
+            if (c == 0) { l->token.tok = T_EOF; lex_tok_view(l, l->cursor.pos, 0); return; }
             if (c == '\n') { l->cursor.bol = 1; l->cursor.line++; l->cursor.pos++; l->cursor.lstart = l->cursor.pos; continue; }
             if (c == ' ' || c == '\t' || c == '\r') { l->cursor.pos++; continue; }
             if (c == '/' && l->cursor.src[l->cursor.pos + 1] == '/') {
@@ -290,7 +341,7 @@ pub void lex_next(struct Lexer *l)
             while (l->cursor.src[l->cursor.pos] && l->cursor.src[l->cursor.pos] != '\n') l->cursor.pos++;
             l->token.tok = T_PP;
             l->cursor.bol = 0;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         l->cursor.bol = 0;
@@ -300,7 +351,7 @@ pub void lex_next(struct Lexer *l)
                    || (l->cursor.src[l->cursor.pos] >= '0' && l->cursor.src[l->cursor.pos] <= '9')
                    || l->cursor.src[l->cursor.pos] == '_')) l->cursor.pos++;
             l->token.tok = T_ID;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         if (c >= '0' && c <= '9') {
@@ -317,7 +368,7 @@ pub void lex_next(struct Lexer *l)
             }
             if (l->cursor.src[l->cursor.pos] == q) l->cursor.pos++;
             l->token.tok = T_STR;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* `...` (a variadic parameter list) has to be one token: the parser
@@ -325,7 +376,7 @@ pub void lex_next(struct Lexer *l)
         if (c == '.' && l->cursor.src[l->cursor.pos + 1] == '.' && l->cursor.src[l->cursor.pos + 2] == '.') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 3;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* `..` (a half-open range bound in `loop(a..b)`) has to be one token,
@@ -335,7 +386,7 @@ pub void lex_next(struct Lexer *l)
         if (c == '.' && l->cursor.src[l->cursor.pos + 1] == '.') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* `.5` -- a floating literal that starts with the point. The `...` and
@@ -369,19 +420,19 @@ pub void lex_next(struct Lexer *l)
                previous token's view, exactly what the old buffer did (the
                integer scanner never wrote it). A float keeps its spelling. */
             if (l->token.tokfloat)
-                lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+                lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         if (c == '-' && l->cursor.src[l->cursor.pos + 1] == '>') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         if (c == ':' && l->cursor.src[l->cursor.pos + 1] == ':') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* `=>` opens a closure body. It is lexed on its own, before the
@@ -390,7 +441,7 @@ pub void lex_next(struct Lexer *l)
         if (c == '=' && l->cursor.src[l->cursor.pos + 1] == '>') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* shifts: `<<=` / `>>=` first, then `<<` / `>>`, then the comparisons
@@ -403,26 +454,26 @@ pub void lex_next(struct Lexer *l)
                 l->token.tok = T_PUNCT;
                 l->cursor.pos += 2;
             }
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         if ((c == '=' || c == '!' || c == '<' || c == '>') && l->cursor.src[l->cursor.pos + 1] == '=') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         if ((c == '+' || c == '-') && l->cursor.src[l->cursor.pos + 1] == c) {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* `&&` and `||` are their own tokens; a lone `&` / `|` stays literal */
         if ((c == '&' || c == '|') && l->cursor.src[l->cursor.pos + 1] == c) {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         /* compound assignment: `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` */
@@ -431,13 +482,19 @@ pub void lex_next(struct Lexer *l)
             && l->cursor.src[l->cursor.pos + 1] == '=') {
             l->token.tok = T_PUNCT;
             l->cursor.pos += 2;
-            lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+            lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
             return;
         }
         l->token.tok = T_PUNCT;
         l->cursor.pos++;
-        lex_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
+        lex_tok_view(l, l->cursor.tokstart, l->cursor.pos - l->cursor.tokstart);
     
+}
+
+pub void lex_next(struct Lexer *l)
+{
+    lex_next_impl(l);
+    lex_sync(l);
 }
 
 impl LexOps for Lexer {
@@ -515,20 +572,22 @@ struct Lexer *lexer_get(void)
 }
 
 /* ------------------------------------------------------------------------- *
- * REF-1 W2 (R2-3/R2-5): the one external face of the lexer.
+ * REF-1 W2/R6-2e (D-045): the six-entry external face of the lexer.
  *
- * A consumer that is not this unit must not name a field. These entries are
- * the replacement for the 2,754 `self->lex->field` reads and writes R2-3
- * migrated; they are free functions, not trait methods, because an opaque
- * type's header carries no vtable (D-037). `TokenStream.h.ct` is the session
- * that groups the cursor operations; these stay the primitive accessors.
+ * The 36 field accessors and the five token-predicate wrappers are gone: a
+ * consumer reads `lex_view` (one snapshot) or drives `TokenStream`, and a
+ * write is one `lex_patch`.  `lex_peek` is the hot kind read the stream uses
+ * for `peek`; the lifecycle entries are `lexer_get` / `lex_init` / `lex_next`.
  * ------------------------------------------------------------------------- */
+
+pub void lex_init(struct Lexer *l, const char *src, int len);
+pub int  lex_peek(struct Lexer *l);
+pub const struct ct_LexView *lex_view(struct Lexer *l);
+pub void lex_patch(struct Lexer *l, const struct ct_LexView *in);
 
 /* Reset the cursor over a new borrowed buffer. `len` excludes the final NUL
    the caller must provide. The token is read once so a caller may immediately
    peek. */
-pub void lex_next(struct Lexer *l);
-
 pub void lex_init(struct Lexer *l, const char *src, int len)
 {
     l->cursor.src = src;
@@ -551,47 +610,34 @@ pub void lex_init(struct Lexer *l, const char *src, int len)
     lex_next(l);
 }
 
+pub int lex_peek(struct Lexer *l)
+{
+    return l->token.tok;
+}
 
-pub int lex_tok(struct Lexer *l) { return l->token.tok; }
-pub void lex_set_tok(struct Lexer *l, int v) { l->token.tok = v; }
-pub long lex_toknum(struct Lexer *l) { return l->token.toknum; }
-pub void lex_set_toknum(struct Lexer *l, long v) { l->token.toknum = v; }
-pub int lex_tokline(struct Lexer *l) { return l->token.tokline; }
-pub void lex_set_tokline(struct Lexer *l, int v) { l->token.tokline = v; }
-pub int lex_tokstart(struct Lexer *l) { return l->cursor.tokstart; }
-pub void lex_set_tokstart(struct Lexer *l, int v) { l->cursor.tokstart = v; }
-pub int lex_lstart(struct Lexer *l) { return l->cursor.lstart; }
-pub void lex_set_lstart(struct Lexer *l, int v) { l->cursor.lstart = v; }
-pub int lex_pos(struct Lexer *l) { return l->cursor.pos; }
-pub void lex_set_pos(struct Lexer *l, int v) { l->cursor.pos = v; }
-pub int lex_line(struct Lexer *l) { return l->cursor.line; }
-pub void lex_set_line(struct Lexer *l, int v) { l->cursor.line = v; }
-pub int lex_bol(struct Lexer *l) { return l->cursor.bol; }
-pub void lex_set_bol(struct Lexer *l, int v) { l->cursor.bol = v; }
-pub int lex_srclen(struct Lexer *l) { return l->cursor.srclen; }
-pub void lex_set_srclen(struct Lexer *l, int v) { l->cursor.srclen = v; }
-pub const char *lex_src(struct Lexer *l) { return l->cursor.src; }
-pub void lex_set_src(struct Lexer *l, const char *v) { l->cursor.src = v; }
-pub int lex_tokfloat(struct Lexer *l) { return l->token.tokfloat; }
-pub void lex_set_tokfloat(struct Lexer *l, int v) { l->token.tokfloat = v; }
-pub int lex_toktrunc(struct Lexer *l) { return l->token.toktrunc; }
-pub void lex_set_toktrunc(struct Lexer *l, int v) { l->token.toktrunc = v; }
-pub int lex_tokovf(struct Lexer *l) { return l->token.tokovf; }
-pub void lex_set_tokovf(struct Lexer *l, int v) { l->token.tokovf = v; }
-pub struct TokView lex_tokstr(struct Lexer *l) { return l->token.tokstr; }
-pub const char *lex_tokstr_ptr(struct Lexer *l) { return l->token.tokstr.ptr; }
-pub int lex_tokstr_len(struct Lexer *l) { return l->token.tokstr.len; }
-pub void lex_set_tokstr_ptr(struct Lexer *l, const char *v) { l->token.tokstr.ptr = v; }
-pub void lex_set_tokstr_len(struct Lexer *l, int v) { l->token.tokstr.len = v; }
-pub const char *lex_toksuffix_ptr(struct Lexer *l) { return l->token.toksuffix.ptr; }
-pub int lex_toksuffix_len(struct Lexer *l) { return l->token.toksuffix.len; }
-pub void lex_set_toksuffix_ptr(struct Lexer *l, const char *v) { l->token.toksuffix.ptr = v; }
-pub void lex_set_toksuffix_len(struct Lexer *l, int v) { l->token.toksuffix.len = v; }
+pub const struct ct_LexView *lex_view(struct Lexer *l)
+{
+    return &l->view;
+}
 
-/* The token predicates, formerly `LexOps` methods. `TokView` is bytes, not a
-   C string, so the comparisons are length-first. */
-pub int lex_tok_is(struct Lexer *l, const char *s) { return l->tok_is(s); }
-pub int lex_tok_prefix(struct Lexer *l, const char *s) { return l->tok_prefix(s); }
-pub int lex_tok_copy(struct Lexer *l, char *out, int cap) { return l->tok_copy(out, cap); }
-pub const char *lex_tok_cstr(struct Lexer *l) { return l->tok_cstr(); }
-pub int lex_tok_first(struct Lexer *l) { return l->tok_first(); }
+pub void lex_patch(struct Lexer *l, const struct ct_LexView *in)
+{
+    l->cursor.src = in->src;
+    l->cursor.srclen = in->srclen;
+    l->cursor.pos = in->pos;
+    l->cursor.bol = in->bol;
+    l->cursor.line = in->line;
+    l->cursor.tokstart = in->tokstart;
+    l->cursor.lstart = in->lstart;
+    l->token.tok = in->tok;
+    l->token.toknum = in->toknum;
+    l->token.tokline = in->tokline;
+    l->token.tokfloat = in->tokfloat;
+    l->token.toktrunc = in->toktrunc;
+    l->token.tokovf = in->tokovf;
+    l->token.tokstr.ptr = in->text_ptr;
+    l->token.tokstr.len = in->text_len;
+    l->token.toksuffix.ptr = in->suffix_ptr;
+    l->token.toksuffix.len = in->suffix_len;
+    lex_sync(l);
+}

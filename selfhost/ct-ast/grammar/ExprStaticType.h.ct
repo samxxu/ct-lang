@@ -15,6 +15,7 @@
 
 import symbols::SymbolsTypeText;
 import lex::Lexer;
+import lex::TokenStream;
 import program::MapTable::Call as Call;
 import program::MapTable;
 import grammar::ParseSupport;
@@ -131,7 +132,7 @@ pub int expr_generic_token(struct Expr *self)
     if (!self->slices.instantiate->in_generic_tparam) return 0;
     for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)
         if (self->slices.instantiate->in_generic_tparam[i] && self->slices.instantiate->in_generic_tparam[i][0]
-            && lex::lex_tok_is(self->wire.lex, self->slices.instantiate->in_generic_tparam[i]))
+            && lex::ts_tok_is(&self->wire.stream, self->slices.instantiate->in_generic_tparam[i]))
             return 1;
     return 0;
 }
@@ -479,7 +480,7 @@ impl ExprStaticType for ct_ExprStaticType {
         int warned = 0;
         int ndims = 0;
         (void)self->e;
-        while (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "[")) {
+        while (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "[")) {
             const char *dim;
             const char *cur;
             int unsized, open, raw, dline, dcol, first_dim;
@@ -490,9 +491,9 @@ impl ExprStaticType for ct_ExprStaticType {
                its element type, so its first `[]` is ordinary C. */
             first_dim = (ndims == 0);
             ndims++;
-            open = lex::lex_tokstart(self->e->wire.lex);             /* the `[` itself */
-            dline = lex::lex_tokline(self->e->wire.lex);
-            dcol = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+            open = lex::ts_tokstart(&self->e->wire.stream);             /* the `[` itself */
+            dline = lex::ts_line(&self->e->wire.stream);
+            dcol = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
             dim = "";
             /* SH-66: a dimension is copied verbatim and is not one of the
                seven positions `ct_generic_subst` rewrites, so a type parameter
@@ -503,16 +504,16 @@ impl ExprStaticType for ct_ExprStaticType {
             if (self->e->slices.instantiate->in_generic_ntparam > 0) {
                 int p = open + 1;
                 int depth = 0;
-                while (lex::lex_src(self->e->wire.lex)[p]) {
-                    char ch = lex::lex_src(self->e->wire.lex)[p];
+                while (lex::ts_src(&self->e->wire.stream)[p]) {
+                    char ch = lex::ts_src(&self->e->wire.stream)[p];
                     int id0 = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')
                               || ch == '_';
                     if (id0) {
                         int q = p + 1;
                         int gpi, hit = 0;
                         const char *hitn = 0;
-                        while (lex::lex_src(self->e->wire.lex)[q]) {
-                            char c2 = lex::lex_src(self->e->wire.lex)[q];
+                        while (lex::ts_src(&self->e->wire.stream)[q]) {
+                            char c2 = lex::ts_src(&self->e->wire.stream)[q];
                             if (!((c2 >= 'A' && c2 <= 'Z') || (c2 >= 'a' && c2 <= 'z')
                                   || (c2 >= '0' && c2 <= '9') || c2 == '_'))
                                 break;
@@ -524,7 +525,7 @@ impl ExprStaticType for ct_ExprStaticType {
                             if (!gpn || !gpn[0]) continue;
                             tlen = (int)strlen(gpn);
                             if (q - p == tlen
-                                && strncmp(lex::lex_src(self->e->wire.lex) + p, gpn, (size_t)tlen) == 0) {
+                                && strncmp(lex::ts_src(&self->e->wire.stream) + p, gpn, (size_t)tlen) == 0) {
                                 hit = 1;
                                 hitn = gpn;
                                 break;
@@ -535,15 +536,15 @@ impl ExprStaticType for ct_ExprStaticType {
                                 "type parameter '%s' cannot be used in an array dimension",
                                 hitn));
                         p = q;
-                    } else if (ch == '/' && lex::lex_src(self->e->wire.lex)[p + 1] == '*') {
+                    } else if (ch == '/' && lex::ts_src(&self->e->wire.stream)[p + 1] == '*') {
                         /* a block comment is not code: a dimension may carry
                            one, so skip it before tokenising the text */
                         p += 2;
-                        while (lex::lex_src(self->e->wire.lex)[p]
-                               && !(lex::lex_src(self->e->wire.lex)[p] == '*'
-                                    && lex::lex_src(self->e->wire.lex)[p + 1] == '/'))
+                        while (lex::ts_src(&self->e->wire.stream)[p]
+                               && !(lex::ts_src(&self->e->wire.stream)[p] == '*'
+                                    && lex::ts_src(&self->e->wire.stream)[p + 1] == '/'))
                             p++;
-                        if (lex::lex_src(self->e->wire.lex)[p]) p += 2;
+                        if (lex::ts_src(&self->e->wire.stream)[p]) p += 2;
                     } else if (ch == '[') {
                         depth++;
                         p++;
@@ -557,20 +558,20 @@ impl ExprStaticType for ct_ExprStaticType {
                 }
             }
             ps_lex_next(self->e->wire.sup);
-            if (lex::lex_tok(self->e->wire.lex) == T_NUM) {
-                dim = source::ct_internf("[%ld]", lex::lex_toknum(self->e->wire.lex));
-            } else if (lex::lex_tok(self->e->wire.lex) == T_ID) {
+            if (lex::ts_peek(&self->e->wire.stream) == T_NUM) {
+                dim = source::ct_internf("[%ld]", lex::ts_toknum(&self->e->wire.stream));
+            } else if (lex::ts_peek(&self->e->wire.stream) == T_ID) {
                 /* a constant (an enum member) is emitted under its C name; an
                    undeclared macro name stays as written (D-9) */
-                const char *tok = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
-                                                              lex::lex_tokstr_len(self->e->wire.lex));
+                const char *tok = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
+                                                              lex::ts_text_len(&self->e->wire.stream));
                 const char *cn = tok ? symbols::sym_scope_var_cname_text(self->e->wire.sym, tok) : (const char *)0;
                 if (cn)
                     dim = source::ct_internf("[%s]", cn);
                 else
-                    dim = source::ct_internf("[%.*s]", lex::lex_tokstr_len(self->e->wire.lex),
-                                                    lex::lex_tokstr_ptr(self->e->wire.lex));
-            } else if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "]")) {
+                    dim = source::ct_internf("[%.*s]", lex::ts_text_len(&self->e->wire.stream),
+                                                    lex::ts_text_ptr(&self->e->wire.stream));
+            } else if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "]")) {
                 /* `T a[][N]`: an unsized parameter dimension (10.6) */
                 dim = "[]";
                 unsized = 1;
@@ -581,7 +582,7 @@ impl ExprStaticType for ct_ExprStaticType {
                 ps_lex_next(self->e->wire.sup);
                 /* more than one token inside the brackets (`[MAX_NAME * 2]`):
                    the expression is kept as written */
-                if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "]"))) {
+                if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "]"))) {
                     raw = 1;
                     dim = "";
                 }
@@ -593,8 +594,8 @@ impl ExprStaticType for ct_ExprStaticType {
                 int p2, d2;
                 p2 = open + 1;
                 d2 = 0;
-                while (lex::lex_src(self->e->wire.lex)[p2]) {
-                    char ch = lex::lex_src(self->e->wire.lex)[p2];
+                while (lex::ts_src(&self->e->wire.stream)[p2]) {
+                    char ch = lex::ts_src(&self->e->wire.stream)[p2];
                     if (ch == '[') d2++;
                     else if (ch == ']') {
                         if (d2 == 0) break;
@@ -602,10 +603,10 @@ impl ExprStaticType for ct_ExprStaticType {
                     }
                     p2++;
                 }
-                if (lex::lex_src(self->e->wire.lex)[p2] != ']') return ps_fail(self->e->wire.sup, "expected an array length");
-                dim = source::ct_intern_len(lex::lex_src(self->e->wire.lex) + open, p2 - open + 1);
+                if (lex::ts_src(&self->e->wire.stream)[p2] != ']') return ps_fail(self->e->wire.sup, "expected an array length");
+                dim = source::ct_intern_len(lex::ts_src(&self->e->wire.stream) + open, p2 - open + 1);
                 if (!dim) return ps_fail(self->e->wire.sup, "out of memory");
-                lex::lex_set_pos(self->e->wire.lex, p2 + 1);
+                lex::ts_set_pos(&self->e->wire.stream, p2 + 1);
                 ps_lex_next(self->e->wire.sup);
             } else if (ps_expect(self->e->wire.sup, "]") != 0) {
                 return -1;
@@ -623,8 +624,8 @@ impl ExprStaticType for ct_ExprStaticType {
                element type that already has dimensions, or is a later
                dimension. Only a lone empty `[]` warns. */
             if (unsized && !warned && first_dim
-                && !(lex::lex_tok(self->e->wire.lex) == T_PUNCT
-                     && (lex::lex_tok_is(self->e->wire.lex, "[") || lex::lex_tok_is(self->e->wire.lex, "=")))) {
+                && !(lex::ts_peek(&self->e->wire.stream) == T_PUNCT
+                     && (lex::ts_tok_is(&self->e->wire.stream, "[") || lex::ts_tok_is(&self->e->wire.stream, "=")))) {
                 warned = 1;
                 if (diag::ct_slice_warn(source::pos_new(dline, dcol),
                         "'T a[]' is deprecated; write 'T[]' for a slice or 'T a[N]' for an array",
@@ -642,33 +643,33 @@ impl ExprStaticType for ct_ExprStaticType {
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
         (void)self->e;
-        save_tok = lex::lex_tok(self->e->wire.lex);
-        save_num = lex::lex_toknum(self->e->wire.lex);
-        save_line = lex::lex_tokline(self->e->wire.lex);
-        save_pos = lex::lex_pos(self->e->wire.lex);
-        save_srcline = lex::lex_line(self->e->wire.lex);
-        save_bol = lex::lex_bol(self->e->wire.lex);
-        save_start = lex::lex_tokstart(self->e->wire.lex);
-        save_lstart = lex::lex_lstart(self->e->wire.lex);
-        save_text_ptr = lex::lex_tokstr_ptr(self->e->wire.lex); save_text_len = lex::lex_tokstr_len(self->e->wire.lex);
+        save_tok = lex::ts_peek(&self->e->wire.stream);
+        save_num = lex::ts_toknum(&self->e->wire.stream);
+        save_line = lex::ts_line(&self->e->wire.stream);
+        save_pos = lex::ts_pos(&self->e->wire.stream);
+        save_srcline = lex::ts_cur_line(&self->e->wire.stream);
+        save_bol = lex::ts_bol(&self->e->wire.stream);
+        save_start = lex::ts_tokstart(&self->e->wire.stream);
+        save_lstart = lex::ts_lstart(&self->e->wire.stream);
+        save_text_ptr = lex::ts_text_ptr(&self->e->wire.stream); save_text_len = lex::ts_text_len(&self->e->wire.stream);
         res = 0;
-        if (lex::lex_tok(self->e->wire.lex) == T_ID) {
+        if (lex::ts_peek(&self->e->wire.stream) == T_ID) {
             const char *rtn;
             /* DOC-87 Stage 2: `core::Vec v;` in a statement position. The
                declaration lookahead reads one name, so walk an `ns::` prefix to
                the final segment; the lexer state is restored below. */
             {
-                const char *qp = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex)
-                                 + lex::lex_tokstr_len(self->e->wire.lex);
+                const char *qp = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream)
+                                 + lex::ts_text_len(&self->e->wire.stream);
                 while (*qp == ' ' || *qp == '\t') qp++;
                 if (qp[0] == ':' && qp[1] == ':') {
                     for (;;) {
                         const char *nq;
                         ps_lex_next(self->e->wire.sup);       /* `::` */
-                        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "::"))) break;
+                        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "::"))) break;
                         ps_lex_next(self->e->wire.sup);       /* the segment */
-                        if (lex::lex_tok(self->e->wire.lex) != T_ID) break;
-                        nq = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + lex::lex_tokstr_len(self->e->wire.lex);
+                        if (lex::ts_peek(&self->e->wire.stream) != T_ID) break;
+                        nq = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + lex::ts_text_len(&self->e->wire.stream);
                         while (*nq == ' ' || *nq == '\t') nq++;
                         if (!(nq[0] == ':' && nq[1] == ':')) break;
                     }
@@ -678,17 +679,17 @@ impl ExprStaticType for ct_ExprStaticType {
                is a type in every type position (`sizeof(Box<T>)`, a cast, a
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
-            if ((lex::lex_tok_is(self->e->wire.lex, "Box") || lex::lex_tok_is(self->e->wire.lex, "box"))
+            if ((lex::ts_tok_is(&self->e->wire.stream, "Box") || lex::ts_tok_is(&self->e->wire.stream, "box"))
                 && symbols::ct_tmpl_find("Box", self->e->modes.cur_unit) >= 0) {
-                size_t p2 = lex::lex_pos(self->e->wire.lex);
+                size_t p2 = lex::ts_pos(&self->e->wire.stream);
                 int d2 = 0;
                 int closed = 0;
-                while (lex::lex_src(self->e->wire.lex)[p2] == ' ' || lex::lex_src(self->e->wire.lex)[p2] == '\t') p2++;
-                if (lex::lex_src(self->e->wire.lex)[p2] == '<') {
+                while (lex::ts_src(&self->e->wire.stream)[p2] == ' ' || lex::ts_src(&self->e->wire.stream)[p2] == '\t') p2++;
+                if (lex::ts_src(&self->e->wire.stream)[p2] == '<') {
                     p2++;
-                    while (lex::lex_src(self->e->wire.lex)[p2] && lex::lex_src(self->e->wire.lex)[p2] != '\n') {
-                        if (lex::lex_src(self->e->wire.lex)[p2] == '<') d2++;
-                        else if (lex::lex_src(self->e->wire.lex)[p2] == '>') {
+                    while (lex::ts_src(&self->e->wire.stream)[p2] && lex::ts_src(&self->e->wire.stream)[p2] != '\n') {
+                        if (lex::ts_src(&self->e->wire.stream)[p2] == '<') d2++;
+                        else if (lex::ts_src(&self->e->wire.stream)[p2] == '>') {
                             if (d2 == 0) { p2++; closed = 1; break; }
                             d2--;
                         }
@@ -705,14 +706,14 @@ impl ExprStaticType for ct_ExprStaticType {
             /* `_Atomic(type)` is a type on its own: the word is a keyword, so
                the balanced list (and optional stars) is all that stands between
                it and the cast's closing parenthesis. */
-            if (lex::lex_tok_is(self->e->wire.lex, "_Atomic")) {
+            if (lex::ts_tok_is(&self->e->wire.stream, "_Atomic")) {
                 int d = 0;
                 ps_lex_next(self->e->wire.sup);
-                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "(")) {
+                if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "(")) {
                     for (;;) {
-                        if (lex::lex_tok(self->e->wire.lex) == T_EOF) break;
-                        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "(")) d++;
-                        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ")")) {
+                        if (lex::ts_peek(&self->e->wire.stream) == T_EOF) break;
+                        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "(")) d++;
+                        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ")")) {
                             d--;
                             if (d == 0) {
                                 ps_lex_next(self->e->wire.sup);
@@ -721,16 +722,16 @@ impl ExprStaticType for ct_ExprStaticType {
                         }
                         ps_lex_next(self->e->wire.sup);
                     }
-                    while (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "*"))
+                    while (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "*"))
                         ps_lex_next(self->e->wire.sup);
-                    res = (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ")"));
+                    res = (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ")"));
                 }
             } else
             /* resolve first: an imported name is a type even though the table
                only holds its mangled spelling */
-            if (self->e->slices.type_parse->is_type_word(lex::lex_tok_cstr(self->e->wire.lex))) {
+            if (self->e->slices.type_parse->is_type_word(lex::ts_tok_cstr(&self->e->wire.stream))) {
                 res = 1;
-            } else if ((rtn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex), lex::lex_tokstr_len(self->e->wire.lex)))) != 0
+            } else if ((rtn = symbols::sym_type_resolve_text(self->e->wire.sym, source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)))) != 0
                        && symbols::sym_type_find(self->e->wire.sym, rtn) >= 0) {
                 res = 1;
             } else {
@@ -742,32 +743,32 @@ impl ExprStaticType for ct_ExprStaticType {
                    (`(time_t)`, `(time_t *)`); `(f(x))` is a call in parentheses,
                    which is what an undeclared library name looks like. */
                 int i, caps;
-                caps = (lex::lex_tok_first(self->e->wire.lex) != 0);
-                for (i = 0; i < lex::lex_tokstr_len(self->e->wire.lex); i++) {
-                    char cc = lex::lex_tokstr_ptr(self->e->wire.lex)[i];
+                caps = (lex::ts_tok_first(&self->e->wire.stream) != 0);
+                for (i = 0; i < lex::ts_text_len(&self->e->wire.stream); i++) {
+                    char cc = lex::ts_text_ptr(&self->e->wire.stream)[i];
                     if (!((cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_')) {
                         caps = 0;
                         break;
                     }
                 }
-                if (!caps && symbols::sym_scope_find_var(self->e->wire.sym, lex::lex_tok_cstr(self->e->wire.lex)) < 0
-                    && symbols::sym_fn_find(self->e->wire.sym, lex::lex_tok_cstr(self->e->wire.lex)) < 0) {
+                if (!caps && symbols::sym_scope_find_var(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) < 0
+                    && symbols::sym_fn_find(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) < 0) {
                     ps_lex_next(self->e->wire.sup);
-                    while (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "*"))
+                    while (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "*"))
                         ps_lex_next(self->e->wire.sup);
-                    res = (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ")"));
+                    res = (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ")"));
                 }
             }
         }
-        lex::lex_set_tok(self->e->wire.lex, save_tok);
-        lex::lex_set_toknum(self->e->wire.lex, save_num);
-        lex::lex_set_tokline(self->e->wire.lex, save_line);
-        lex::lex_set_pos(self->e->wire.lex, save_pos);
-        lex::lex_set_line(self->e->wire.lex, save_srcline);
-        lex::lex_set_bol(self->e->wire.lex, save_bol);
-        lex::lex_set_tokstart(self->e->wire.lex, save_start);
-        lex::lex_set_lstart(self->e->wire.lex, save_lstart);
-        lex::lex_set_tokstr_ptr(self->e->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->e->wire.lex, save_text_len);
+        lex::ts_set_tok(&self->e->wire.stream, save_tok);
+        lex::ts_set_toknum(&self->e->wire.stream, save_num);
+        lex::ts_set_tokline(&self->e->wire.stream, save_line);
+        lex::ts_set_pos(&self->e->wire.stream, save_pos);
+        lex::ts_set_line(&self->e->wire.stream, save_srcline);
+        lex::ts_set_bol(&self->e->wire.stream, save_bol);
+        lex::ts_set_tokstart(&self->e->wire.stream, save_start);
+        lex::ts_set_lstart(&self->e->wire.stream, save_lstart);
+        lex::ts_set_tokstr_ptr(&self->e->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->e->wire.stream, save_text_len);
         return res;
     }
 
@@ -778,26 +779,26 @@ impl ExprStaticType for ct_ExprStaticType {
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
         (void)self->e;
-        save_tok = lex::lex_tok(self->e->wire.lex);
-        save_num = lex::lex_toknum(self->e->wire.lex);
-        save_line = lex::lex_tokline(self->e->wire.lex);
-        save_pos = lex::lex_pos(self->e->wire.lex);
-        save_srcline = lex::lex_line(self->e->wire.lex);
-        save_bol = lex::lex_bol(self->e->wire.lex);
-        save_start = lex::lex_tokstart(self->e->wire.lex);
-        save_lstart = lex::lex_lstart(self->e->wire.lex);
-        save_text_ptr = lex::lex_tokstr_ptr(self->e->wire.lex); save_text_len = lex::lex_tokstr_len(self->e->wire.lex);
+        save_tok = lex::ts_peek(&self->e->wire.stream);
+        save_num = lex::ts_toknum(&self->e->wire.stream);
+        save_line = lex::ts_line(&self->e->wire.stream);
+        save_pos = lex::ts_pos(&self->e->wire.stream);
+        save_srcline = lex::ts_cur_line(&self->e->wire.stream);
+        save_bol = lex::ts_bol(&self->e->wire.stream);
+        save_start = lex::ts_tokstart(&self->e->wire.stream);
+        save_lstart = lex::ts_lstart(&self->e->wire.stream);
+        save_text_ptr = lex::ts_text_ptr(&self->e->wire.stream); save_text_len = lex::ts_text_len(&self->e->wire.stream);
         ps_lex_next(self->e->wire.sup);
         res = self->e->slices.static_type->tok_is_type_name();
-        lex::lex_set_tok(self->e->wire.lex, save_tok);
-        lex::lex_set_toknum(self->e->wire.lex, save_num);
-        lex::lex_set_tokline(self->e->wire.lex, save_line);
-        lex::lex_set_pos(self->e->wire.lex, save_pos);
-        lex::lex_set_line(self->e->wire.lex, save_srcline);
-        lex::lex_set_bol(self->e->wire.lex, save_bol);
-        lex::lex_set_tokstart(self->e->wire.lex, save_start);
-        lex::lex_set_lstart(self->e->wire.lex, save_lstart);
-        lex::lex_set_tokstr_ptr(self->e->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->e->wire.lex, save_text_len);
+        lex::ts_set_tok(&self->e->wire.stream, save_tok);
+        lex::ts_set_toknum(&self->e->wire.stream, save_num);
+        lex::ts_set_tokline(&self->e->wire.stream, save_line);
+        lex::ts_set_pos(&self->e->wire.stream, save_pos);
+        lex::ts_set_line(&self->e->wire.stream, save_srcline);
+        lex::ts_set_bol(&self->e->wire.stream, save_bol);
+        lex::ts_set_tokstart(&self->e->wire.stream, save_start);
+        lex::ts_set_lstart(&self->e->wire.stream, save_lstart);
+        lex::ts_set_tokstr_ptr(&self->e->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->e->wire.stream, save_text_len);
         return res;
     }
 
@@ -808,22 +809,22 @@ impl ExprStaticType for ct_ExprStaticType {
         size_t save_pos;
         const char *save_text_ptr; int save_text_len;
         (void)self->e;
-        save_tok = lex::lex_tok(self->e->wire.lex);
-        save_num = lex::lex_toknum(self->e->wire.lex);
-        save_line = lex::lex_tokline(self->e->wire.lex);
-        save_pos = lex::lex_pos(self->e->wire.lex);
-        save_srcline = lex::lex_line(self->e->wire.lex);
-        save_bol = lex::lex_bol(self->e->wire.lex);
-        save_text_ptr = lex::lex_tokstr_ptr(self->e->wire.lex); save_text_len = lex::lex_tokstr_len(self->e->wire.lex);
+        save_tok = lex::ts_peek(&self->e->wire.stream);
+        save_num = lex::ts_toknum(&self->e->wire.stream);
+        save_line = lex::ts_line(&self->e->wire.stream);
+        save_pos = lex::ts_pos(&self->e->wire.stream);
+        save_srcline = lex::ts_cur_line(&self->e->wire.stream);
+        save_bol = lex::ts_bol(&self->e->wire.stream);
+        save_text_ptr = lex::ts_text_ptr(&self->e->wire.stream); save_text_len = lex::ts_text_len(&self->e->wire.stream);
         ps_lex_next(self->e->wire.sup);
-        res = (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "("));
-        lex::lex_set_tok(self->e->wire.lex, save_tok);
-        lex::lex_set_toknum(self->e->wire.lex, save_num);
-        lex::lex_set_tokline(self->e->wire.lex, save_line);
-        lex::lex_set_pos(self->e->wire.lex, save_pos);
-        lex::lex_set_line(self->e->wire.lex, save_srcline);
-        lex::lex_set_bol(self->e->wire.lex, save_bol);
-        lex::lex_set_tokstr_ptr(self->e->wire.lex, save_text_ptr); lex::lex_set_tokstr_len(self->e->wire.lex, save_text_len);
+        res = (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "("));
+        lex::ts_set_tok(&self->e->wire.stream, save_tok);
+        lex::ts_set_toknum(&self->e->wire.stream, save_num);
+        lex::ts_set_tokline(&self->e->wire.stream, save_line);
+        lex::ts_set_pos(&self->e->wire.stream, save_pos);
+        lex::ts_set_line(&self->e->wire.stream, save_srcline);
+        lex::ts_set_bol(&self->e->wire.stream, save_bol);
+        lex::ts_set_tokstr_ptr(&self->e->wire.stream, save_text_ptr); lex::ts_set_tokstr_len(&self->e->wire.stream, save_text_len);
         return res;
     }
 

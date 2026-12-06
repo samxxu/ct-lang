@@ -30,6 +30,7 @@ import grammar::ParseSupport;
 import grammar::Mem2Writes;
 import grammar::Parser;
 import lex::Lexer;
+import lex::TokenStream;
 import program::MapTable;
 import program::MapTable::Call as Call;
 import program::Program;
@@ -74,6 +75,7 @@ pub struct ct_ParseUnitOpts {
    entry adds no second instance; it only stops handing the pointers out. */
 static struct Arena *g_pe_arena;
 static struct Lexer *g_pe_lex;
+static struct TokenStream g_pe_stream;
 static struct Parser *g_pe_parse;
 static struct ParseSupport *g_pe_sup;
 static struct Symbols *g_pe_sym;
@@ -89,6 +91,7 @@ void parse_entry_init(void)
     if (g_pe_inited) return;
     g_pe_arena = ast::arena_get();
     g_pe_lex = lex::lexer_get();
+    g_pe_stream = lex::token_stream(g_pe_lex);
     g_pe_sym = symbols::symbols_get();
     g_pe_parse = parse_get();
     g_pe_sup = parse_support_get();
@@ -109,8 +112,8 @@ pub int parse_entry_set_source(const char *src, int len);
 int parse_entry_set_source(const char *src, int len)
 {
     parse_entry_init();
-    lex::lex_set_src(g_pe_lex, src);
-    lex::lex_set_srclen(g_pe_lex, len);
+    lex::ts_set_src(&g_pe_stream, src);
+    lex::ts_set_srclen(&g_pe_stream, len);
     return 0;
 }
 
@@ -118,14 +121,14 @@ pub const char *parse_entry_source(void);
 const char *parse_entry_source(void)
 {
     parse_entry_init();
-    return lex::lex_src(g_pe_lex);
+    return lex::ts_src(&g_pe_stream);
 }
 
 pub int parse_entry_source_len(void);
 int parse_entry_source_len(void)
 {
     parse_entry_init();
-    return lex::lex_srclen(g_pe_lex);
+    return lex::ts_srclen(&g_pe_stream);
 }
 
 /* -- run / unit state ---------------------------------------------------- */
@@ -163,10 +166,10 @@ void parse_entry_reset_run(void)
     symbols::sym_aliases_of(g_pe_sym)->ntachain = 0;
     symbols::sym_aliases_of(g_pe_sym)->alias_decl = 0;
     g_pe_parse->tables.ns_decl = "";
-    lex::lex_set_line(g_pe_lex, 1);
-    lex::lex_set_tokline(g_pe_lex, 1);
-    lex::lex_set_lstart(g_pe_lex, 0);
-    lex::lex_set_tokstart(g_pe_lex, 0);
+    lex::ts_set_line(&g_pe_stream, 1);
+    lex::ts_set_tokline(&g_pe_stream, 1);
+    lex::ts_set_lstart(&g_pe_stream, 0);
+    lex::ts_set_tokstart(&g_pe_stream, 0);
     g_pe_parse->tables.ncalls = 0;
 }
 
@@ -199,19 +202,19 @@ int parse_entry_scan_imports(const char *from)
     g_pe_parse->state.scan_only = 1;
     ps_set_path(from);
     symbols::sym_scope_of(g_pe_sym)->path = from;
-    lex::lex_set_pos(g_pe_lex, 0);
-    lex::lex_set_bol(g_pe_lex, 1);
-    lex::lex_set_line(g_pe_lex, 1);
-    lex::lex_set_lstart(g_pe_lex, 0);
-    lex::lex_set_tokline(g_pe_lex, 1);
-    lex::lex_set_tok(g_pe_lex, 0);
+    lex::ts_set_pos(&g_pe_stream, 0);
+    lex::ts_set_bol(&g_pe_stream, 1);
+    lex::ts_set_line(&g_pe_stream, 1);
+    lex::ts_set_lstart(&g_pe_stream, 0);
+    lex::ts_set_tokline(&g_pe_stream, 1);
+    lex::ts_set_tok(&g_pe_stream, 0);
     ct_parse_lex_next();
     for (;;) {
-        if (lex::lex_tok(g_pe_lex) == T_PP) {
+        if (lex::ts_peek(&g_pe_stream) == T_PP) {
             ct_parse_lex_next();
             continue;
         }
-        if (lex::lex_tok(g_pe_lex) == T_ID && lex::lex_tok_is(g_pe_lex, "import")) {
+        if (lex::ts_peek(&g_pe_stream) == T_ID && lex::ts_tok_is(&g_pe_stream, "import")) {
             if (ct_parse_skip_import() != 0) {
                 g_pe_parse->state.scan_only = 0;
                 return -1;
@@ -277,12 +280,12 @@ int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_
     struct Unit *un;
 
     parse_entry_init();
-    lex::lex_set_pos(g_pe_lex, 0);
-    lex::lex_set_bol(g_pe_lex, 1);
-    lex::lex_set_line(g_pe_lex, 1);
-    lex::lex_set_lstart(g_pe_lex, 0);
-    lex::lex_set_tokline(g_pe_lex, 1);
-    lex::lex_set_tok(g_pe_lex, 0);
+    lex::ts_set_pos(&g_pe_stream, 0);
+    lex::ts_set_bol(&g_pe_stream, 1);
+    lex::ts_set_line(&g_pe_stream, 1);
+    lex::ts_set_lstart(&g_pe_stream, 0);
+    lex::ts_set_tokline(&g_pe_stream, 1);
+    lex::ts_set_tok(&g_pe_stream, 0);
     symbols::sym_scope_of(g_pe_sym)->nvar = 0;
     symbols::sym_scope_of(g_pe_sym)->nscope = 0;
     /* the bare-name table for exported types is rebuilt from this unit's
@@ -496,65 +499,65 @@ int parse_entry_scan_forward_aliases(const char *path, int owner)
     int prev_line, prev2_line, depth;
 
     parse_entry_init();
-    pos = lex::lex_pos(g_pe_lex);
-    bol = lex::lex_bol(g_pe_lex);
-    line = lex::lex_line(g_pe_lex);
-    tokline = lex::lex_tokline(g_pe_lex);
-    tokstart = lex::lex_tokstart(g_pe_lex);
-    lstart = lex::lex_lstart(g_pe_lex);
-    tok = lex::lex_tok(g_pe_lex);
-    num = lex::lex_toknum(g_pe_lex);
-    tokfloat = lex::lex_tokfloat(g_pe_lex);
-    toktrunc = lex::lex_toktrunc(g_pe_lex);
-    text_ptr = lex::lex_tokstr_ptr(g_pe_lex); text_len = lex::lex_tokstr_len(g_pe_lex);
-    suffix_ptr = lex::lex_toksuffix_ptr(g_pe_lex); suffix_len = lex::lex_toksuffix_len(g_pe_lex);
+    pos = lex::ts_pos(&g_pe_stream);
+    bol = lex::ts_bol(&g_pe_stream);
+    line = lex::ts_cur_line(&g_pe_stream);
+    tokline = lex::ts_line(&g_pe_stream);
+    tokstart = lex::ts_tokstart(&g_pe_stream);
+    lstart = lex::ts_lstart(&g_pe_stream);
+    tok = lex::ts_peek(&g_pe_stream);
+    num = lex::ts_toknum(&g_pe_stream);
+    tokfloat = lex::ts_tokfloat(&g_pe_stream);
+    toktrunc = lex::ts_trunc(&g_pe_stream);
+    text_ptr = lex::ts_text_ptr(&g_pe_stream); text_len = lex::ts_text_len(&g_pe_stream);
+    suffix_ptr = lex::ts_suffix_ptr(&g_pe_stream); suffix_len = lex::ts_suffix_len(&g_pe_stream);
 
-    lex::lex_set_pos(g_pe_lex, 0);
-    lex::lex_set_bol(g_pe_lex, 1);
-    lex::lex_set_line(g_pe_lex, 1);
-    lex::lex_set_lstart(g_pe_lex, 0);
-    lex::lex_set_tokline(g_pe_lex, 1);
-    lex::lex_set_tokstart(g_pe_lex, 0);
-    lex::lex_set_lstart(g_pe_lex, 0);
-    lex::lex_set_tok(g_pe_lex, T_ID);
-    lex::lex_set_tokstr_ptr(g_pe_lex, lex::lex_src(g_pe_lex));
-    lex::lex_set_tokstr_len(g_pe_lex, 0);
+    lex::ts_set_pos(&g_pe_stream, 0);
+    lex::ts_set_bol(&g_pe_stream, 1);
+    lex::ts_set_line(&g_pe_stream, 1);
+    lex::ts_set_lstart(&g_pe_stream, 0);
+    lex::ts_set_tokline(&g_pe_stream, 1);
+    lex::ts_set_tokstart(&g_pe_stream, 0);
+    lex::ts_set_lstart(&g_pe_stream, 0);
+    lex::ts_set_tok(&g_pe_stream, T_ID);
+    lex::ts_set_tokstr_ptr(&g_pe_stream, lex::ts_src(&g_pe_stream));
+    lex::ts_set_tokstr_len(&g_pe_stream, 0);
     prev = "";
     prev2 = "";
     prev_line = 0;
     prev2_line = 0;
     depth = 0;
-    lex::lex_next(g_pe_lex);
-    while (lex::lex_tok(g_pe_lex) != 0) {
-        if (lex::lex_tok(g_pe_lex) == T_PP
-            && lex::lex_tok_prefix(g_pe_lex, "#ct-raw")) {
+    lex::ts_next(&g_pe_stream);
+    while (lex::ts_peek(&g_pe_stream) != 0) {
+        if (lex::ts_peek(&g_pe_stream) == T_PP
+            && lex::ts_tok_prefix(&g_pe_stream, "#ct-raw")) {
             /* raw blocks hold arbitrary C: nothing in them is a CT alias */
-            while (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)]) {
-                int atbol = (lex::lex_pos(g_pe_lex) == 0
-                             || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) - 1] == '\n');
-                if (atbol && strncmp(lex::lex_src(g_pe_lex) + lex::lex_pos(g_pe_lex), "#ct-endraw", 10) == 0
-                    && (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == 0
-                        || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == '\n'
-                        || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == '\r'
-                        || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == ' ')) {
-                    while (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)]
-                           && lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)] != '\n')
-                        lex::lex_set_pos(g_pe_lex, lex::lex_pos(g_pe_lex) + 1);
+            while (lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream)]) {
+                int atbol = (lex::ts_pos(&g_pe_stream) == 0
+                             || lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream) - 1] == '\n');
+                if (atbol && strncmp(lex::ts_src(&g_pe_stream) + lex::ts_pos(&g_pe_stream), "#ct-endraw", 10) == 0
+                    && (lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream) + 10] == 0
+                        || lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream) + 10] == '\n'
+                        || lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream) + 10] == '\r'
+                        || lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream) + 10] == ' ')) {
+                    while (lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream)]
+                           && lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream)] != '\n')
+                        lex::ts_set_pos(&g_pe_stream, lex::ts_pos(&g_pe_stream) + 1);
                     break;
                 }
-                if (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)] == '\n') lex::lex_set_line(g_pe_lex, lex::lex_line(g_pe_lex) + 1);
-                lex::lex_set_pos(g_pe_lex, lex::lex_pos(g_pe_lex) + 1);
+                if (lex::ts_src(&g_pe_stream)[lex::ts_pos(&g_pe_stream)] == '\n') lex::ts_set_line(&g_pe_stream, lex::ts_cur_line(&g_pe_stream) + 1);
+                lex::ts_set_pos(&g_pe_stream, lex::ts_pos(&g_pe_stream) + 1);
             }
-            lex::lex_set_bol(g_pe_lex, 0);
-            lex::lex_next(g_pe_lex);
+            lex::ts_set_bol(&g_pe_stream, 0);
+            lex::ts_next(&g_pe_stream);
             continue;
         }
-        if (lex::lex_tok(g_pe_lex) == T_PUNCT) {
-            if (lex::lex_tok_is(g_pe_lex, "{")) depth++;
-            else if (lex::lex_tok_is(g_pe_lex, "}") && depth > 0) depth--;
+        if (lex::ts_peek(&g_pe_stream) == T_PUNCT) {
+            if (lex::ts_tok_is(&g_pe_stream, "{")) depth++;
+            else if (lex::ts_tok_is(&g_pe_stream, "}") && depth > 0) depth--;
         }
-        if (depth == 0 && lex::lex_tok(g_pe_lex) == T_PUNCT
-            && lex::lex_tok_is(g_pe_lex, "=")
+        if (depth == 0 && lex::ts_peek(&g_pe_stream) == T_PUNCT
+            && lex::ts_tok_is(&g_pe_stream, "=")
             && strcmp(prev2, "type") == 0
             && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
                 || prev[0] == '_')) {
@@ -563,25 +566,25 @@ int parse_entry_scan_forward_aliases(const char *path, int owner)
         }
         prev2 = prev;
         prev2_line = prev_line;
-        prev = source::ct_intern_len(lex::lex_tokstr_ptr(g_pe_lex),
-                                            lex::lex_tokstr_len(g_pe_lex));
+        prev = source::ct_intern_len(lex::ts_text_ptr(&g_pe_stream),
+                                            lex::ts_text_len(&g_pe_stream));
         if (!prev) return ct_parse_fail_driver("out of memory");
-        prev_line = lex::lex_tokline(g_pe_lex);
-        lex::lex_next(g_pe_lex);
+        prev_line = lex::ts_line(&g_pe_stream);
+        lex::ts_next(&g_pe_stream);
     }
 
-    lex::lex_set_pos(g_pe_lex, pos);
-    lex::lex_set_bol(g_pe_lex, bol);
-    lex::lex_set_line(g_pe_lex, line);
-    lex::lex_set_tokline(g_pe_lex, tokline);
-    lex::lex_set_tokstart(g_pe_lex, tokstart);
-    lex::lex_set_lstart(g_pe_lex, lstart);
-    lex::lex_set_tok(g_pe_lex, tok);
-    lex::lex_set_toknum(g_pe_lex, num);
-    lex::lex_set_tokfloat(g_pe_lex, tokfloat);
-    lex::lex_set_toktrunc(g_pe_lex, toktrunc);
-    lex::lex_set_tokstr_ptr(g_pe_lex, text_ptr); lex::lex_set_tokstr_len(g_pe_lex, text_len);
-    lex::lex_set_toksuffix_ptr(g_pe_lex, suffix_ptr); lex::lex_set_toksuffix_len(g_pe_lex, suffix_len);
+    lex::ts_set_pos(&g_pe_stream, pos);
+    lex::ts_set_bol(&g_pe_stream, bol);
+    lex::ts_set_line(&g_pe_stream, line);
+    lex::ts_set_tokline(&g_pe_stream, tokline);
+    lex::ts_set_tokstart(&g_pe_stream, tokstart);
+    lex::ts_set_lstart(&g_pe_stream, lstart);
+    lex::ts_set_tok(&g_pe_stream, tok);
+    lex::ts_set_toknum(&g_pe_stream, num);
+    lex::ts_set_tokfloat(&g_pe_stream, tokfloat);
+    lex::ts_set_toktrunc(&g_pe_stream, toktrunc);
+    lex::ts_set_tokstr_ptr(&g_pe_stream, text_ptr); lex::ts_set_tokstr_len(&g_pe_stream, text_len);
+    lex::ts_set_toksuffix_ptr(&g_pe_stream, suffix_ptr); lex::ts_set_toksuffix_len(&g_pe_stream, suffix_len);
     return 0;
 }
 

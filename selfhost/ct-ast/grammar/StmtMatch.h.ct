@@ -18,6 +18,7 @@ import symbols::SymbolsTypeText;
 import ast::Arena;
 import ast::Arena::Node as Node;
 import lex::Lexer;
+import lex::TokenStream;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
@@ -757,7 +758,7 @@ static int ppa_variant(struct ct_StmtMatch *self, const char *type, const char *
     int line = srcpos.line, col = srcpos.col;
     char msgbuf[3 * MAX_TEXT];
 
-if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ".")) {
+if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ".")) {
     /* a variant pattern */
     const char *vname;
     int v;
@@ -816,10 +817,10 @@ if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.
         }
     }
     ps_lex_next(self->e->wire.sup);
-    if (lex::lex_tok(self->e->wire.lex) != T_ID)
+    if (lex::ts_peek(&self->e->wire.stream) != T_ID)
         return ps_fail(self->e->wire.sup, "expected a variant name");
-    vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
-                                         lex::lex_tokstr_len(self->e->wire.lex));
+    vname = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
+                                         lex::ts_text_len(&self->e->wire.stream));
     if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
     v = symbols::ct_adt_variant(adt, vname);
     if (v < 0) {
@@ -827,12 +828,12 @@ if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.
         snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
                  vname, adts[adt].name);
         return diag::ct_sem_error(
-            source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1), msgbuf,
+            source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1), msgbuf,
             ps_path());
     }
     adts = symbols::ct_adts(&nadts);
     ps_lex_next(self->e->wire.sup);
-    if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "(")))
+    if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "(")))
         return ps_fail(self->e->wire.sup, "expected '(' after a variant name");
     ps_lex_next(self->e->wire.sup);
     id = self->e->slices.match->pat_desc(PAT_VARIANT, vname,
@@ -879,7 +880,7 @@ if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.
         }
     }
     if (ps_accept(self->e->wire.sup, ",")) { /* trailing comma */ }
-    if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ")"))) {
+    if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ")"))) {
         snprintf(msgbuf, sizeof msgbuf,
                  "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
                  adts[adt].name, vname,
@@ -973,18 +974,18 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                 int fi, child, wrap;
                 const char *fname;
 
-                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "..")) {
+                if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "..")) {
                     ps_lex_next(self->e->wire.sup);
                     rest = 1;
                     break;
                 }
-                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}")) break;
-                if (lex::lex_tok(self->e->wire.lex) != T_ID) {
+                if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}")) break;
+                if (lex::ts_peek(&self->e->wire.stream) != T_ID) {
                     free(seen);
                     return ps_fail(self->e->wire.sup, "expected a struct pattern field");
                 }
-                fname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
-                                                     lex::lex_tokstr_len(self->e->wire.lex));
+                fname = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
+                                                     lex::ts_text_len(&self->e->wire.stream));
                 if (!fname) { free(seen); return ps_fail(self->e->wire.sup, "out of memory"); }
                 fi = -1;
                 {
@@ -998,7 +999,7 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                              fname, sd->name);
                     free(seen);
                     return diag::ct_sem_error(
-                        source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1), msgbuf,
+                        source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1), msgbuf,
                         ps_path());
                 }
                 if (seen[fi]) {
@@ -1006,13 +1007,13 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                              "duplicate field '%s' in a struct pattern", fname);
                     free(seen);
                     return diag::ct_sem_error(
-                        source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1), msgbuf,
+                        source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1), msgbuf,
                         ps_path());
                 }
                 seen[fi] = 1;
                 seen_n++;
                 ps_lex_next(self->e->wire.sup);
-                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ":")) {
+                if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ":")) {
                     const char *fp;
                     const char *sep;
                     ps_lex_next(self->e->wire.sup);
@@ -1198,7 +1199,7 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
     int body = 0, yexpr = -1, ytyped = 0, block_form = 0, yline = 0, ycol = 0;
     const char *ytype = "";
 
-        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")) {
+        if (lex::ts_peek(&self->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->wire.stream, "{")) {
             block_form = 1;
             int q, last, deferring;
             self->slices.match->match_arm_pending = 1;
@@ -1243,8 +1244,8 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
                 }
             }
         } else {
-            yline = lex::lex_tokline(self->wire.lex);
-            ycol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+            yline = lex::ts_line(&self->wire.stream);
+            ycol = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
             self->wire.ex->slices.types->assign_ok = 1;
             self->wire.ex->slices.types->try_ban++;
             yexpr = self->wire.ex->parse_expr();
@@ -1478,7 +1479,7 @@ impl StmtMatch for ct_StmtMatch {
         (*ast::arena_node(self->e->wire.arena, id)).a = -1;
         (*ast::arena_node(self->e->wire.arena, id)).b = 0;
         (*ast::arena_node(self->e->wire.arena, id)).next = -1;
-        (*ast::arena_node(self->e->wire.arena, id)).line = lex::lex_tokline(self->e->wire.lex);
+        (*ast::arena_node(self->e->wire.arena, id)).line = lex::ts_line(&self->e->wire.stream);
         (*ast::arena_node(self->e->wire.arena, id)).num = num;
         return id;
     }
@@ -1496,7 +1497,7 @@ impl StmtMatch for ct_StmtMatch {
         if (pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
         rc = self->e->slices.match->pat_parse_atom(type, path);
         if (rc < 0) { pat_groups_clear(base, nbase); return -1; }
-        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "|")))
+        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "|")))
             { pat_groups_clear(base, nbase); return rc; }
         acc = (struct PatGroup *)0;
         nacc = 0;
@@ -1504,7 +1505,7 @@ impl StmtMatch for ct_StmtMatch {
             pat_groups_clear(base, nbase);
             return -1;
         }
-        while (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "|")) {
+        while (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "|")) {
             ps_lex_next(self->e->wire.sup);
             pat_groups_clear(g_pat.grp, g_pat.ngrp);
             g_pat.grp = (struct PatGroup *)0;
@@ -1547,17 +1548,17 @@ impl StmtMatch for ct_StmtMatch {
         char msgbuf[3 * MAX_TEXT];
         char lit[64];
 
-        line = lex::lex_tokline(self->e->wire.lex);
-        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        line = lex::ts_line(&self->e->wire.stream);
+        col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
         kind = self->e->slices.match->pat_classify(type, &adt, &si, &ptr);
         if (kind == PAT_K_PTR) {
             /* a pointer payload can only be bound whole or ignored */
-            if (lex::lex_tok(self->e->wire.lex) != T_ID)
+            if (lex::ts_peek(&self->e->wire.stream) != T_ID)
                 return diag::ct_sem_error(source::pos_new(line, col),
                     "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)",
                     ps_path());
         }
-        if (lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "_")) {
+        if (lex::ts_peek(&self->e->wire.stream) == T_ID && lex::ts_tok_is(&self->e->wire.stream, "_")) {
             ps_lex_next(self->e->wire.sup);
             id = self->e->slices.match->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
@@ -1566,34 +1567,34 @@ impl StmtMatch for ct_StmtMatch {
             if (path[0] == 0) pat_root_set(PAT_WILD, -1);
             return id;
         }
-        if (lex::lex_tok(self->e->wire.lex) == T_NUM
-            || (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "-"))
-            || (lex::lex_tok(self->e->wire.lex) == T_STR
-                && lex::lex_tokstr_len(self->e->wire.lex) > 0
-                && lex::lex_tokstr_ptr(self->e->wire.lex)[0] == '\'')) {
+        if (lex::ts_peek(&self->e->wire.stream) == T_NUM
+            || (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "-"))
+            || (lex::ts_peek(&self->e->wire.stream) == T_STR
+                && lex::ts_text_len(&self->e->wire.stream) > 0
+                && lex::ts_text_ptr(&self->e->wire.stream)[0] == '\'')) {
             long val;
             int is_char, neg;
 
             neg = 0;
-            if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "-")) {
+            if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "-")) {
                 neg = 1;
                 ps_lex_next(self->e->wire.sup);
-                if (lex::lex_tok(self->e->wire.lex) != T_NUM)
+                if (lex::ts_peek(&self->e->wire.stream) != T_NUM)
                     return ps_fail(self->e->wire.sup, "expected an integer after '-' in a pattern");
             }
-            is_char = !neg && lex::lex_tok(self->e->wire.lex) == T_STR;
+            is_char = !neg && lex::ts_peek(&self->e->wire.stream) == T_STR;
             if (is_char) {
                 char cview[MAX_TEXT];
-                val = pat_char_value(lex::lex_tokstr_ptr(self->e->wire.lex), lex::lex_tokstr_len(self->e->wire.lex));
+                val = pat_char_value(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream));
                 if (val < 0)
                     return ps_fail(self->e->wire.sup, "expected a one-character pattern literal");
-                if (lex::lex_tok_copy(self->e->wire.lex, cview, (int)sizeof cview) != 0)
+                if (lex::ts_tok_copy(&self->e->wire.stream, cview, (int)sizeof cview) != 0)
                     return ps_fail(self->e->wire.sup, "a character pattern literal is too long");
                 snprintf(lit, sizeof lit, "'%s'", cview);
             } else {
-                if (lex::lex_tokfloat(self->e->wire.lex))
+                if (lex::ts_tokfloat(&self->e->wire.stream))
                     return ps_fail(self->e->wire.sup, "a floating literal cannot be a pattern");
-                val = lex::lex_toknum(self->e->wire.lex);
+                val = lex::ts_toknum(&self->e->wire.stream);
                 if (neg) val = -val;
                 snprintf(lit, sizeof lit, "%ld", val);
             }
@@ -1620,12 +1621,12 @@ impl StmtMatch for ct_StmtMatch {
             if (path[0] == 0) pat_root_set(PAT_LITERAL, -1);
             return id;
         }
-        if (lex::lex_tok(self->e->wire.lex) == T_STR && lex::lex_tokstr_len(self->e->wire.lex) > 0
-            && lex::lex_tokstr_ptr(self->e->wire.lex)[0] == '"')
+        if (lex::ts_peek(&self->e->wire.stream) == T_STR && lex::ts_text_len(&self->e->wire.stream) > 0
+            && lex::ts_text_ptr(&self->e->wire.stream)[0] == '"')
             return diag::ct_sem_error(source::pos_new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
                 ps_path());
-        if (lex::lex_tok(self->e->wire.lex) != T_ID)
+        if (lex::ts_peek(&self->e->wire.stream) != T_ID)
             return diag::ct_sem_error(source::pos_new(line, col), "expected a pattern",
                                             ps_path());
         /* v1-PH-2 S6: `Opt<int>.Some(v)` names the instance explicitly. The
@@ -1635,8 +1636,8 @@ impl StmtMatch for ct_StmtMatch {
         gpat = 0;
         adt_override = -1;
         {
-            const char *gp = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex)
-                             + lex::lex_tokstr_len(self->e->wire.lex);
+            const char *gp = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream)
+                             + lex::ts_text_len(&self->e->wire.stream);
             while (*gp == ' ' || *gp == '\t' || *gp == '\n' || *gp == '\r') gp++;
             if (*gp == '<') {
                 int gd = 0;
@@ -1678,15 +1679,15 @@ impl StmtMatch for ct_StmtMatch {
                 return ps_fail(self->e->wire.sup, "the ADT row is missing");
             bname = adts2[adt_override].full;
         } else {
-            bname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
-                                                 lex::lex_tokstr_len(self->e->wire.lex));
+            bname = source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream),
+                                                 lex::ts_text_len(&self->e->wire.stream));
             if (!bname) return ps_fail(self->e->wire.sup, "out of memory");
             ps_lex_next(self->e->wire.sup);
         }
-        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "."))
+        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "."))
             return ppa_variant(self, type, path, kind, adt, bname,
                                source::pos_new(line, col));
-        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{")) {
+        if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{")) {
             return ppa_struct_pattern(self, type, path, kind, si, bname,
                                       source::pos_new(line, col));
         }
@@ -1719,8 +1720,8 @@ impl StmtMatch for ct_StmtMatch {
         int rc, kind, adt, si, ptr;
         int line, col;
 
-        line = lex::lex_tokline(self->e->wire.lex);
-        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        line = lex::ts_line(&self->e->wire.stream);
+        col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
         if (g_pat.adt >= 0) {
             struct Adt *adts;
             int nadts;
@@ -1805,9 +1806,9 @@ impl StmtMatch for ct_StmtMatch {
         int depth;
         (void)self->e;
 
-        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->wire.lex, "match")) return 0;
-        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 5;
+        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
+        if (!lex::ts_tok_is(&self->e->wire.stream, "match")) return 0;
+        p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + 5;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
             break;
@@ -1867,8 +1868,8 @@ impl StmtMatch for ct_StmtMatch {
         struct Adt *adts;
         int nadts;
 
-        line = lex::lex_tokline(self->e->wire.lex);
-        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        line = lex::ts_line(&self->e->wire.stream);
+        col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
         ps_lex_next(self->e->wire.sup);                       /* consume `match` */
         if (ps_expect(self->e->wire.sup, "(") != 0) return -1;
         self->e->wire.ex->slices.types->assign_ok = 1;
@@ -1901,7 +1902,7 @@ impl StmtMatch for ct_StmtMatch {
         ncov = 0;
         seen_catch = 0;
         guarded_catch = 0;
-        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{"))) {
+        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{"))) {
             free(covered);
             return ps_fail(self->e->wire.sup, "expected a block after match (...)");
         }
@@ -1921,10 +1922,10 @@ impl StmtMatch for ct_StmtMatch {
         (*ast::arena_node(self->e->wire.arena, s)).num = col;
         arms = -1;
         tail = -1;
-        while (lex::lex_tok(self->e->wire.lex) != T_EOF
-               && !(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}"))) {
-            arm_line = lex::lex_tokline(self->e->wire.lex);
-            arm_col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        while (lex::ts_peek(&self->e->wire.stream) != T_EOF
+               && !(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))) {
+            arm_line = lex::ts_line(&self->e->wire.stream);
+            arm_col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
             arm_num = -1;
             arm_sig = "";
             arm_conds = "";
@@ -1956,7 +1957,7 @@ impl StmtMatch for ct_StmtMatch {
             }
             if (self->e->slices.match->pat_commit() != 0) { free(covered); return -1; }
             arm_bind = g_pat.bind_head;
-            guarded = (lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "if"));
+            guarded = (lex::ts_peek(&self->e->wire.stream) == T_ID && lex::ts_tok_is(&self->e->wire.stream, "if"));
             if (pm_arm_cover(self->e, adt, guarded, arm_catch, adts, covered, mention,
                              &ncov, &seen_catch, &guarded_catch, arm_line, arm_col) != 0) {
                 free(covered);
@@ -2097,9 +2098,9 @@ impl StmtMatch for ct_StmtMatch {
         int depth;
         (void)self->e;
 
-        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->wire.lex, "match")) return 0;
-        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 5;
+        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
+        if (!lex::ts_tok_is(&self->e->wire.stream, "match")) return 0;
+        p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + 5;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
             break;
@@ -2161,8 +2162,8 @@ impl StmtMatch for ct_StmtMatch {
         struct Adt *adts;
         int nadts;
 
-        line = lex::lex_tokline(self->e->wire.lex);
-        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        line = lex::ts_line(&self->e->wire.stream);
+        col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
         ps_lex_next(self->e->wire.sup);                       /* consume `match` */
         if (ps_expect(self->e->wire.sup, "(") != 0) return -1;
         self->e->wire.ex->slices.types->assign_ok = 1;
@@ -2187,7 +2188,7 @@ impl StmtMatch for ct_StmtMatch {
         seen_wild = 0;
         have_type = 0;
         rtype = "";
-        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{")))
+        if (!(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "{")))
             return ps_fail(self->e->wire.sup, "expected a block after match (...)");
         ps_lex_next(self->e->wire.sup);
         s = ps_new_node(self->e->wire.sup, N_MATCH);
@@ -2201,13 +2202,13 @@ impl StmtMatch for ct_StmtMatch {
         (*ast::arena_node(self->e->wire.arena, s)).sflags = (*ast::arena_node(self->e->wire.arena, s)).sflags | 8;  /* expression form */
         arms = -1;
         tail = -1;
-        while (lex::lex_tok(self->e->wire.lex) != T_EOF
-               && !(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}"))) {
+        while (lex::ts_peek(&self->e->wire.stream) != T_EOF
+               && !(lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}"))) {
             int arm_line, arm_col, variant;
             int bind_head;
             int pushed;
-            arm_line = lex::lex_tokline(self->e->wire.lex);
-            arm_col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+            arm_line = lex::ts_line(&self->e->wire.stream);
+            arm_col = lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1;
             variant = -1;
             bind_head = -1;
             pushed = 0;
@@ -2234,7 +2235,7 @@ impl StmtMatch for ct_StmtMatch {
             if (self->e->slices.match->pat_commit() != 0) return -1;
             pushed = 1;
             bind_head = g_pat.bind_head;
-            guarded = (lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "if"));
+            guarded = (lex::ts_peek(&self->e->wire.stream) == T_ID && lex::ts_tok_is(&self->e->wire.stream, "if"));
             if (!guarded) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
                     int v = pat_group_variant(ngi);
@@ -2325,11 +2326,11 @@ impl StmtMatch for ct_StmtMatch {
             if (arms < 0) arms = arm;
             else (*ast::arena_node(self->e->wire.arena, tail)).next = arm;
             tail = arm;
-            if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ",")) {
+            if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, ",")) {
                 ps_lex_next(self->e->wire.sup);
                 continue;
             }
-            if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}")) break;
+            if (lex::ts_peek(&self->e->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->e->wire.stream, "}")) break;
             /* a braced arm ends at its `}`: the comma is optional, the next
                token already starts the following pattern */
             if (block_form) continue;

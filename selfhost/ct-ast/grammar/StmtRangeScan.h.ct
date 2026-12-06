@@ -13,6 +13,7 @@
 #include <limits.h>
 
 import lex::Lexer;
+import lex::TokenStream;
 import grammar::StmtRangeText;
 import source::Intern;
 
@@ -26,24 +27,24 @@ pub struct StmtRangeScan {
     int unused;
 }
 
-pub void range_spelling(struct Lexer *lx, char *out, int cap);
-pub const char *range_spelling_text(struct Lexer *lx);
-pub int range_bound_value(struct Lexer *lx, long *out, char *spell, int cap);
-pub int range_bound_value_text(struct Lexer *lx, long *out, const char **spell);
+pub void range_spelling(struct TokenStream *ts, char *out, int cap);
+pub const char *range_spelling_text(struct TokenStream *ts);
+pub int range_bound_value(struct TokenStream *ts, long *out, char *spell, int cap);
+pub int range_bound_value_text(struct TokenStream *ts, long *out, const char **spell);
 
-pub void range_spelling(struct Lexer *lx, char *out, int cap)
+pub void range_spelling(struct TokenStream *ts, char *out, int cap)
 {
     int i = 0;
 
-    if (lex::lex_tok(lx) == T_NUM) {
-        int s = lex::lex_tokstart(lx);
-        while (s + i < lex::lex_pos(lx) && i < cap - 1) {
-            out[i] = lex::lex_src(lx)[s + i];
+    if (lex::ts_peek(ts) == T_NUM) {
+        int s = lex::ts_tokstart(ts);
+        while (s + i < lex::ts_pos(ts) && i < cap - 1) {
+            out[i] = lex::ts_src(ts)[s + i];
             i++;
         }
     } else {
-        while (i < lex::lex_tokstr_len(lx) && i < cap - 1) {
-            out[i] = lex::lex_tokstr_ptr(lx)[i];
+        while (i < lex::ts_text_len(ts) && i < cap - 1) {
+            out[i] = lex::ts_text_ptr(ts)[i];
             i++;
         }
     }
@@ -54,33 +55,33 @@ pub void range_spelling(struct Lexer *lx, char *out, int cap)
 /* S1a-0 C2p-9: the whole token spelling as a pool text. A range bound is
    usually a short number, but the diagnostic must quote whatever was written
    (`0x...`, a 2000-byte identifier), so there is no 160-byte row. */
-pub const char *range_spelling_text(struct Lexer *lx)
+pub const char *range_spelling_text(struct TokenStream *ts)
 {
     const char *t;
 
-    if (lex::lex_tok(lx) == T_NUM) {
-        int n = lex::lex_pos(lx) - lex::lex_tokstart(lx);
-        if (n > 0) t = source::ct_intern_len(lex::lex_src(lx) + lex::lex_tokstart(lx), n);
+    if (lex::ts_peek(ts) == T_NUM) {
+        int n = lex::ts_pos(ts) - lex::ts_tokstart(ts);
+        if (n > 0) t = source::ct_intern_len(lex::ts_src(ts) + lex::ts_tokstart(ts), n);
         else t = (const char *)0;
     } else {
-        t = source::ct_intern_len(lex::lex_tokstr_ptr(lx), lex::lex_tokstr_len(lx));
+        t = source::ct_intern_len(lex::ts_text_ptr(ts), lex::ts_text_len(ts));
     }
     if (!t) return (const char *)0;
     if (!t[0]) t = source::ct_intern("end of file");
     return t;
 }
 
-pub int range_bound_value_text(struct Lexer *lx, long *out, const char **spell)
+pub int range_bound_value_text(struct TokenStream *ts, long *out, const char **spell)
 {
     const char *text;
     const char *p;
     long v = 0;
     int base = 10, d, nd = 0;
 
-    text = range_spelling_text(lx);
+    text = range_spelling_text(ts);
     if (!text) return 1;
     if (spell) *spell = text;
-    if (lex::lex_tok(lx) != T_NUM || lex::lex_tokfloat(lx)) return 1;
+    if (lex::ts_peek(ts) != T_NUM || lex::ts_tokfloat(ts)) return 1;
     p = text;
     if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
         base = 16;
@@ -104,10 +105,10 @@ pub int range_bound_value_text(struct Lexer *lx, long *out, const char **spell)
     return 0;
 }
 
-pub int range_bound_value(struct Lexer *lx, long *out, char *spell, int cap)
+pub int range_bound_value(struct TokenStream *ts, long *out, char *spell, int cap)
 {
     const char *t = "";
-    int rc = range_bound_value_text(lx, out, &t);
+    int rc = range_bound_value_text(ts, out, &t);
     snprintf(spell, (size_t)cap, "%s", t);
     return rc;
 }

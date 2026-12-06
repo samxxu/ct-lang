@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "Symbols.h"
 #include "SymbolsTypeText.h"
 #include "Arena.h"
@@ -79,6 +80,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -346,7 +348,7 @@ struct grammar_ExprPure {
     int unused;
 };
 int ct_grammar_arg_count(struct ast_Arena *, int);
-int ct_grammar_slice_range_ahead(struct lex_Lexer *);
+int ct_grammar_slice_range_ahead(struct lex_TokenStream *);
 int ct_grammar_is_range_index(struct ast_Arena *, int);
 int ct_grammar_closure_capture_index(struct symbols_Closure *, const char *);
 void ct_grammar_bind_conv_key(const char *, char *, int);

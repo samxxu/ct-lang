@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "ExprPure.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "Symbols.h"
 #include "SymbolsTypeText.h"
 #include "Arena.h"
@@ -75,6 +76,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -340,7 +342,7 @@ struct cli_Command;
 struct cli_Driver;
 
 int ct_grammar_arg_count(struct ast_Arena *, int);
-int ct_grammar_slice_range_ahead(struct lex_Lexer *);
+int ct_grammar_slice_range_ahead(struct lex_TokenStream *);
 int ct_grammar_is_range_index(struct ast_Arena *, int);
 int ct_grammar_closure_capture_index(struct symbols_Closure *, const char *);
 void ct_grammar_bind_conv_key(const char *, char *, int);
@@ -351,7 +353,7 @@ int ct_grammar_bplus_space(int);
 int ct_grammar_bplus_id(int);
 const char * ct_grammar_bplus_lit_type_text(const char *, int, int *);
 
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:51 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:52 */
 int ct_grammar_arg_count(struct ast_Arena * a, int first) {
     int c = 0;
     while (first > 0)     {
@@ -360,38 +362,38 @@ int ct_grammar_arg_count(struct ast_Arena * a, int first) {
     }
     return c;
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:61 */
-int ct_grammar_slice_range_ahead(struct lex_Lexer * lex) {
-    int p = (ct_lex_lex_tokstart(lex) + 1);
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:62 */
+int ct_grammar_slice_range_ahead(struct lex_TokenStream * ts) {
+    int p = (ct_lex_ts_tokstart(ts) + 1);
     int depth = 0;
-    while (ct_lex_lex_src(lex)[p])     {
-        char c = ct_lex_lex_src(lex)[p];
+    while (ct_lex_ts_src(ts)[p])     {
+        char c = ct_lex_ts_src(ts)[p];
         if (((c == '"') || (c == '\'')))         {
             char q = c;
             p++;
-            while ((ct_lex_lex_src(lex)[p] && (ct_lex_lex_src(lex)[p] != q)))             {
-                if (((ct_lex_lex_src(lex)[p] == '\\') && ct_lex_lex_src(lex)[(p + 1)]))                 {
+            while ((ct_lex_ts_src(ts)[p] && (ct_lex_ts_src(ts)[p] != q)))             {
+                if (((ct_lex_ts_src(ts)[p] == '\\') && ct_lex_ts_src(ts)[(p + 1)]))                 {
                     p++;
                 }
                 p++;
             }
-            if (ct_lex_lex_src(lex)[p])             {
+            if (ct_lex_ts_src(ts)[p])             {
                 p++;
             }
         }
         else         {
-            if (((c == '/') && (ct_lex_lex_src(lex)[(p + 1)] == '*')))             {
+            if (((c == '/') && (ct_lex_ts_src(ts)[(p + 1)] == '*')))             {
                 p += 2;
-                while ((ct_lex_lex_src(lex)[p] && (!((ct_lex_lex_src(lex)[p] == '*') && (ct_lex_lex_src(lex)[(p + 1)] == '/')))))                 {
+                while ((ct_lex_ts_src(ts)[p] && (!((ct_lex_ts_src(ts)[p] == '*') && (ct_lex_ts_src(ts)[(p + 1)] == '/')))))                 {
                     p++;
                 }
-                if (ct_lex_lex_src(lex)[p])                 {
+                if (ct_lex_ts_src(ts)[p])                 {
                     p += 2;
                 }
             }
             else             {
-                if (((c == '/') && (ct_lex_lex_src(lex)[(p + 1)] == '/')))                 {
-                    while ((ct_lex_lex_src(lex)[p] && (ct_lex_lex_src(lex)[p] != '\n')))                     {
+                if (((c == '/') && (ct_lex_ts_src(ts)[(p + 1)] == '/')))                 {
+                    while ((ct_lex_ts_src(ts)[p] && (ct_lex_ts_src(ts)[p] != '\n')))                     {
                         p++;
                     }
                 }
@@ -416,7 +418,7 @@ int ct_grammar_slice_range_ahead(struct lex_Lexer * lex) {
                                 p++;
                             }
                             else                             {
-                                if ((((c == '.') && (ct_lex_lex_src(lex)[(p + 1)] == '.')) && (depth == 0)))                                 {
+                                if ((((c == '.') && (ct_lex_ts_src(ts)[(p + 1)] == '.')) && (depth == 0)))                                 {
                                     return 1;
                                 }
                                 else                                 {
@@ -431,11 +433,11 @@ int ct_grammar_slice_range_ahead(struct lex_Lexer * lex) {
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:100 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:101 */
 int ct_grammar_is_range_index(struct ast_Arena * a, int n) {
     return (((n >= 0) && ((*ct_ast_arena_node(a, n)).kind == N_VAR)) && (strcmp((*ct_ast_arena_node(a, n)).text2, "$") == 0));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:105 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:106 */
 int ct_grammar_closure_capture_index(struct symbols_Closure * c, const char * name) {
     int i;
     for (i = 0; i < c->ncap; i++)     {
@@ -445,7 +447,7 @@ int ct_grammar_closure_capture_index(struct symbols_Closure * c, const char * na
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:114 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:115 */
 void ct_grammar_bind_conv_key(const char * in, char * out, int cap) {
     const char * k = ct_grammar_bind_conv_key_text(in);
     if ((!k))     {
@@ -456,7 +458,7 @@ void ct_grammar_bind_conv_key(const char * in, char * out, int cap) {
     }
     snprintf(out, (size_t)(cap), "%s", k);
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:125 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:126 */
 const char * ct_grammar_bind_conv_key_text(const char * in) {
     const char * k = ct_symbols_type_key_text_low(in);
     if ((!k))     {
@@ -473,12 +475,12 @@ const char * ct_grammar_bind_conv_key_text(const char * in) {
     }
     return k;
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:136 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:137 */
 int ct_grammar_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:142 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:143 */
 int ct_grammar_expr_is_builtin_Box_type(const char * type) {
     const char * base;
     int inst;
@@ -510,15 +512,15 @@ int ct_grammar_expr_is_builtin_Box_type(const char * type) {
     sym = ct_symbols_symbols_get();
     return ((((sym != 0) && (ti < ct_symbols_sym_adt_of(sym)->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:170 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:171 */
 int ct_grammar_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:175 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:176 */
 int ct_grammar_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/grammar/ExprPure.h.ct:181 */
+/* selfhost/ct-ast/grammar/ExprPure.h.ct:182 */
 const char * ct_grammar_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;

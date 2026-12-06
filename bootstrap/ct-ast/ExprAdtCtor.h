@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "ExprCore.h"
 #include "ExprPure.h"
 #include "ExprTypeText.h"
@@ -84,6 +85,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;

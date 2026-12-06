@@ -94,6 +94,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -952,8 +953,8 @@ int ct_grammar_ps_decl_name_check(struct grammar_ParseSupport * self, const char
         return ct_grammar_ps_fail(self, "identifier is a C keyword or standard macro; rename it");
     }
     if ((((name[0] == '_') && (name[1] == '_')) || (((name[0] == '_') && (name[1] >= 'A')) && (name[1] <= 'Z'))))     {
-        int line = (self->wire.lex ? ct_lex_lex_tokline(self->wire.lex) : 1);
-        int col = (self->wire.lex ? ((ct_lex_lex_tokstart(self->wire.lex) - ct_lex_lex_lstart(self->wire.lex)) + 1) : 0);
+        int line = (self->wire.lex ? ct_lex_ts_line((&self->wire.stream)) : 1);
+        int col = (self->wire.lex ? ((ct_lex_ts_tokstart((&self->wire.stream)) - ct_lex_ts_lstart((&self->wire.stream))) + 1) : 0);
         if (ct_diag_ct_name_warn(ct_source_pos_new(line, col), ct_source_ct_internf("declaration name '%s' is reserved for the C implementation", name), ct_grammar_ps_path()) != 0)         {
             return ct_grammar_ps_fail(self, "too many warnings");
         }
@@ -970,7 +971,7 @@ int ct_grammar_ps_claim_type_name(struct grammar_ParseSupport * self, const char
     if ((!src))     {
         return ct_grammar_ps_fail(self, "out of memory");
     }
-    if (ct_symbols_sym_scope_cname_claim(self->wire.sym, qname, src, ct_grammar_ps_path(), (self->wire.lex ? ct_lex_lex_tokline(self->wire.lex) : 0), space, 1) != 0)     {
+    if (ct_symbols_sym_scope_cname_claim(self->wire.sym, qname, src, ct_grammar_ps_path(), (self->wire.lex ? ct_lex_ts_line((&self->wire.stream)) : 0), space, 1) != 0)     {
         return ct_grammar_ps_fail(self, ct_symbols_sym_scope_last_error(self->wire.sym));
     }
     return 0;
@@ -985,14 +986,14 @@ int ct_grammar_ps_claim_value_name(struct grammar_ParseSupport * self, const cha
     if ((!src))     {
         return ct_grammar_ps_fail(self, "out of memory");
     }
-    if (ct_symbols_sym_scope_cname_claim(self->wire.sym, cname, src, ct_grammar_ps_path(), (self->wire.lex ? ct_lex_lex_tokline(self->wire.lex) : 0), 0, (is_static ? 1 : 0)) != 0)     {
+    if (ct_symbols_sym_scope_cname_claim(self->wire.sym, cname, src, ct_grammar_ps_path(), (self->wire.lex ? ct_lex_ts_line((&self->wire.stream)) : 0), 0, (is_static ? 1 : 0)) != 0)     {
         return ct_grammar_ps_fail(self, ct_symbols_sym_scope_last_error(self->wire.sym));
     }
     return 0;
 }
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1067 */
 int ct_grammar_ps_new_node(struct grammar_ParseSupport * self, int kind) {
-    int n = ct_ast_arena_alloc(self->wire.arena, kind, ct_lex_lex_tokline(self->wire.lex));
+    int n = ct_ast_arena_alloc(self->wire.arena, kind, ct_lex_ts_line((&self->wire.stream)));
     if (n < 0)     {
         return ct_grammar_ps_fail(self, "too many AST nodes");
     }
@@ -1160,7 +1161,7 @@ int ct_grammar_ps_str_store_warn(struct grammar_ParseSupport * self, int e, cons
 }
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1190 */
 int ct_grammar_ps_allow_escape_marker(struct grammar_ParseSupport * self, int line) {
-    const char * p = ct_lex_lex_src(self->wire.lex);
+    const char * p = ct_lex_ts_src((&self->wire.stream));
     const char * end;
     const char * m;
     int ln = 1;
@@ -1324,44 +1325,44 @@ int ct_grammar_ps_slice_brackets_ahead(struct grammar_ParseSupport * self, int *
     long snum;
     const char * stext_ptr;
     int stext_len;
-    if ((!((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "["))))     {
+    if ((!((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "["))))     {
         return 0;
     }
     if (line)     {
-        (*line) = ct_lex_lex_tokline(self->wire.lex);
+        (*line) = ct_lex_ts_line((&self->wire.stream));
     }
     if (col)     {
-        (*col) = ((ct_lex_lex_tokstart(self->wire.lex) - ct_lex_lex_lstart(self->wire.lex)) + 1);
+        (*col) = ((ct_lex_ts_tokstart((&self->wire.stream)) - ct_lex_ts_lstart((&self->wire.stream))) + 1);
     }
-    sp = ct_lex_lex_pos(self->wire.lex);
-    sbol = ct_lex_lex_bol(self->wire.lex);
-    stok = ct_lex_lex_tok(self->wire.lex);
-    snum = ct_lex_lex_toknum(self->wire.lex);
-    sline = ct_lex_lex_line(self->wire.lex);
-    stokline = ct_lex_lex_tokline(self->wire.lex);
-    sstart = ct_lex_lex_tokstart(self->wire.lex);
-    slstart = ct_lex_lex_lstart(self->wire.lex);
-    stext_ptr = ct_lex_lex_tokstr_ptr(self->wire.lex);
-    stext_len = ct_lex_lex_tokstr_len(self->wire.lex);
+    sp = ct_lex_ts_pos((&self->wire.stream));
+    sbol = ct_lex_ts_bol((&self->wire.stream));
+    stok = ct_lex_ts_peek((&self->wire.stream));
+    snum = ct_lex_ts_toknum((&self->wire.stream));
+    sline = ct_lex_ts_cur_line((&self->wire.stream));
+    stokline = ct_lex_ts_line((&self->wire.stream));
+    sstart = ct_lex_ts_tokstart((&self->wire.stream));
+    slstart = ct_lex_ts_lstart((&self->wire.stream));
+    stext_ptr = ct_lex_ts_text_ptr((&self->wire.stream));
+    stext_len = ct_lex_ts_text_len((&self->wire.stream));
     ct_grammar_ps_lex_next(self);
-    r = ((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "]"));
-    ct_lex_lex_set_pos(self->wire.lex, sp);
-    ct_lex_lex_set_bol(self->wire.lex, sbol);
-    ct_lex_lex_set_tok(self->wire.lex, stok);
-    ct_lex_lex_set_toknum(self->wire.lex, snum);
-    ct_lex_lex_set_line(self->wire.lex, sline);
-    ct_lex_lex_set_tokline(self->wire.lex, stokline);
-    ct_lex_lex_set_tokstart(self->wire.lex, sstart);
-    ct_lex_lex_set_lstart(self->wire.lex, slstart);
-    ct_lex_lex_set_tokstr_ptr(self->wire.lex, stext_ptr);
-    ct_lex_lex_set_tokstr_len(self->wire.lex, stext_len);
+    r = ((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "]"));
+    ct_lex_ts_set_pos((&self->wire.stream), sp);
+    ct_lex_ts_set_bol((&self->wire.stream), sbol);
+    ct_lex_ts_set_tok((&self->wire.stream), stok);
+    ct_lex_ts_set_toknum((&self->wire.stream), snum);
+    ct_lex_ts_set_line((&self->wire.stream), sline);
+    ct_lex_ts_set_tokline((&self->wire.stream), stokline);
+    ct_lex_ts_set_tokstart((&self->wire.stream), sstart);
+    ct_lex_ts_set_lstart((&self->wire.stream), slstart);
+    ct_lex_ts_set_tokstr_ptr((&self->wire.stream), stext_ptr);
+    ct_lex_ts_set_tokstr_len((&self->wire.stream), stext_len);
     return r;
 }
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:1357 */
 int ct_grammar_ps_fail(struct grammar_ParseSupport * self, const char * msg) {
-    if (((strcmp(msg, "unexpected token") == 0) && (ct_lex_lex_tok(self->wire.lex) == T_ID)))     {
-        const char * src = ct_lex_lex_src(self->wire.lex);
-        int n = ct_lex_lex_tokstart(self->wire.lex);
+    if (((strcmp(msg, "unexpected token") == 0) && (ct_lex_ts_peek((&self->wire.stream)) == T_ID)))     {
+        const char * src = ct_lex_ts_src((&self->wire.stream));
+        int n = ct_lex_ts_tokstart((&self->wire.stream));
         int d = (-1);
         if (((((src && (n >= 2)) && (src[(n - 1)] == '.')) && (src[(n - 2)] >= '0')) && (src[(n - 2)] <= '9')))         {
             d = (n - 2);
@@ -1386,8 +1387,8 @@ int ct_grammar_ps_fail(struct grammar_ParseSupport * self, const char * msg) {
         if (ct_grammar_ps_path())         {
             snprintf(self->diag.errfile, sizeof(self->diag.errfile), "%s", ct_grammar_ps_path());
         }
-        self->diag.errline = ct_lex_lex_tokline(self->wire.lex);
-        self->diag.errcol = ((ct_lex_lex_tokstart(self->wire.lex) - ct_lex_lex_lstart(self->wire.lex)) + 1);
+        self->diag.errline = ct_lex_ts_line((&self->wire.stream));
+        self->diag.errcol = ((ct_lex_ts_tokstart((&self->wire.stream)) - ct_lex_ts_lstart((&self->wire.stream))) + 1);
         if (self->diag.errcol < 1)         {
             self->diag.errcol = 1;
         }
@@ -1686,25 +1687,25 @@ int ct_grammar_ps_attr_pool(struct grammar_ParseSupport * self, int * out) {
     int first;
     int sep;
     (*out) = (-1);
-    if ((!((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "__attribute__"))))     {
+    if ((!((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "__attribute__"))))     {
         return 0;
     }
     (*out) = ct_ast_arena_str_begin(self->wire.arena);
     got = 0;
     first = 1;
     prev = "";
-    while (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "__attribute__")))     {
+    while (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "__attribute__")))     {
         got = 1;
         depth = 0;
         for (; ; )         {
-            if (ct_lex_lex_tok(self->wire.lex) == T_EOF)             {
+            if (ct_lex_ts_peek((&self->wire.stream)) == T_EOF)             {
                 return ct_grammar_ps_fail(self, "unterminated __attribute__");
             }
-            if (((ct_lex_lex_tok(self->wire.lex) == T_NUM) && (!ct_lex_lex_tokfloat(self->wire.lex))))             {
-                tbuf = ct_source_ct_internf("%ld", ct_lex_lex_toknum(self->wire.lex));
+            if (((ct_lex_ts_peek((&self->wire.stream)) == T_NUM) && (!ct_lex_ts_tokfloat((&self->wire.stream)))))             {
+                tbuf = ct_source_ct_internf("%ld", ct_lex_ts_toknum((&self->wire.stream)));
             }
             else             {
-                tbuf = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(self->wire.lex), ct_lex_lex_tokstr_len(self->wire.lex));
+                tbuf = ct_source_ct_intern_len(ct_lex_ts_text_ptr((&self->wire.stream)), ct_lex_ts_text_len((&self->wire.stream)));
             }
             if ((!tbuf))             {
                 return ct_grammar_ps_fail(self, "out of memory");
@@ -1742,10 +1743,10 @@ int ct_grammar_ps_attr_pool(struct grammar_ParseSupport * self, int * out) {
             }
             first = 0;
             prev = tbuf;
-            if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "(")))             {
+            if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "(")))             {
                 depth++;
             }
-            if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, ")")))             {
+            if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), ")")))             {
                 depth--;
                 if (depth == 0)                 {
                     ct_grammar_ps_lex_next(self);
@@ -1965,16 +1966,16 @@ int ct_grammar_ps_rewrite_init_text(struct grammar_ParseSupport * self, const ch
 int ct_grammar_ps_skip_body(struct grammar_ParseSupport * self) {
     int depth;
     (void)(self);
-    if (((ct_lex_lex_tok(self->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(self->wire.lex, "{"))))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&self->wire.stream), "{"))))     {
         return ct_grammar_ps_fail(self, "expected '{'");
     }
     depth = 0;
-    while (ct_lex_lex_tok(self->wire.lex) != T_EOF)     {
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "{")))         {
+    while (ct_lex_ts_peek((&self->wire.stream)) != T_EOF)     {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "{")))         {
             depth++;
         }
         else         {
-            if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "}")))             {
+            if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "}")))             {
                 depth--;
                 if (depth == 0)                 {
                     ct_grammar_ps_lex_next(self);
@@ -2026,38 +2027,38 @@ int ct_grammar_ps_init_raw(struct grammar_ParseSupport * self, char * * out) {
     self->flags.raw[n] = '{';
     n++;
     depth = 1;
-    while ((ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)] && (depth > 0)))     {
-        c = (unsigned char)(ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)]);
+    while ((ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))] && (depth > 0)))     {
+        c = (unsigned char)(ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))]);
         if (c == '"')         {
             if (ct_grammar_ps_ensure_raw(self, (n + 2)) != 0)             {
                 return (-1);
             }
             self->flags.raw[n] = '"';
             n++;
-            ct_lex_lex_set_pos(self->wire.lex, (ct_lex_lex_pos(self->wire.lex) + 1));
-            while ((ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)] && (ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)] != '"')))             {
-                if (((ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)] == '\\') && ct_lex_lex_src(self->wire.lex)[(ct_lex_lex_pos(self->wire.lex) + 1)]))                 {
+            ct_lex_ts_set_pos((&self->wire.stream), (ct_lex_ts_pos((&self->wire.stream)) + 1));
+            while ((ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))] && (ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))] != '"')))             {
+                if (((ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))] == '\\') && ct_lex_ts_src((&self->wire.stream))[(ct_lex_ts_pos((&self->wire.stream)) + 1)]))                 {
                     if (ct_grammar_ps_ensure_raw(self, (n + 3)) != 0)                     {
                         return (-1);
                     }
-                    self->flags.raw[n] = ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)];
+                    self->flags.raw[n] = ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))];
                     n++;
-                    ct_lex_lex_set_pos(self->wire.lex, (ct_lex_lex_pos(self->wire.lex) + 1));
+                    ct_lex_ts_set_pos((&self->wire.stream), (ct_lex_ts_pos((&self->wire.stream)) + 1));
                 }
                 if (ct_grammar_ps_ensure_raw(self, (n + 2)) != 0)                 {
                     return (-1);
                 }
-                self->flags.raw[n] = ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)];
+                self->flags.raw[n] = ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))];
                 n++;
-                ct_lex_lex_set_pos(self->wire.lex, (ct_lex_lex_pos(self->wire.lex) + 1));
+                ct_lex_ts_set_pos((&self->wire.stream), (ct_lex_ts_pos((&self->wire.stream)) + 1));
             }
-            if (ct_lex_lex_src(self->wire.lex)[ct_lex_lex_pos(self->wire.lex)] == '"')             {
+            if (ct_lex_ts_src((&self->wire.stream))[ct_lex_ts_pos((&self->wire.stream))] == '"')             {
                 if (ct_grammar_ps_ensure_raw(self, (n + 2)) != 0)                 {
                     return (-1);
                 }
                 self->flags.raw[n] = '"';
                 n++;
-                ct_lex_lex_set_pos(self->wire.lex, (ct_lex_lex_pos(self->wire.lex) + 1));
+                ct_lex_ts_set_pos((&self->wire.stream), (ct_lex_ts_pos((&self->wire.stream)) + 1));
             }
             continue;
         }
@@ -2074,7 +2075,7 @@ int ct_grammar_ps_init_raw(struct grammar_ParseSupport * self, char * * out) {
         }
         self->flags.raw[n] = (char)(c);
         n++;
-        ct_lex_lex_set_pos(self->wire.lex, (ct_lex_lex_pos(self->wire.lex) + 1));
+        ct_lex_ts_set_pos((&self->wire.stream), (ct_lex_ts_pos((&self->wire.stream)) + 1));
     }
     if (depth != 0)     {
         return ct_grammar_ps_fail(self, "unterminated initializer");
@@ -2149,13 +2150,13 @@ int ct_grammar_ps_raw_method_call(struct grammar_ParseSupport * self, const char
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:2082 */
 int ct_grammar_ps_skip_after_error(struct grammar_ParseSupport * self) {
     (void)(self);
-    while (ct_lex_lex_tok(self->wire.lex) != T_EOF)     {
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "}")))         {
+    while (ct_lex_ts_peek((&self->wire.stream)) != T_EOF)     {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "}")))         {
             ct_grammar_ps_lex_next(self);
             return 0;
         }
         ct_grammar_ps_lex_next(self);
-        if (ct_lex_lex_bol(self->wire.lex))         {
+        if (ct_lex_ts_bol((&self->wire.stream)))         {
             return 0;
         }
     }

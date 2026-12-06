@@ -3,6 +3,7 @@
 #include "ExprTypeParse.h"
 #include "SymbolsTypeText.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "MapTable.h"
 #include "ParseSupport.h"
 #include "StdTable.h"
@@ -164,6 +165,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -446,10 +448,10 @@ static __attribute__((unused)) int ct_tp_qualified(struct grammar_Expr *, char *
 static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr *, char *, int, int *);
 static const char * grammar_g_expr_inst_override = 0;
 static struct grammar_ct_ExprTypeParse grammar_g_expr_type_parse = { .__grammar_exprtypeparse_vptr = &ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_vtable };
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:984 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:985 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_functor_type_ahead(void *self) {
     struct grammar_ct_ExprTypeParse *_self = self;
-    if (((ct_lex_lex_tok(_self->e->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->wire.lex, "("))))     {
+    if (((ct_lex_ts_peek((&_self->e->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&_self->e->wire.stream), "("))))     {
         return 0;
     }
     if (ct_functor_ahead(_self->e))     {
@@ -458,14 +460,14 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_functor_type_ahead(
     return ct_functor_arrow_on_line(_self->e);
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:995 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:996 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_is_type_word(void *self, const char * w) {
     struct grammar_ct_ExprTypeParse *_self = self;
     (void)(_self->e);
     return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1017 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1018 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
     struct grammar_ct_ExprTypeParse *_self = self;
     int w;
@@ -485,7 +487,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_type_append(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1032 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1033 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *self, char * out, int cap) {
     struct grammar_ct_ExprTypeParse *_self = self;
     int n;
@@ -505,10 +507,10 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *se
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name = "";
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_dims = "";
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = "";
-    if ((((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->wire.lex, "(")) && (!ct_functor_ahead(_self->e))) && ct_functor_arrow_on_line(_self->e)))     {
+    if ((((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "(")) && (!ct_functor_ahead(_self->e))) && ct_functor_arrow_on_line(_self->e)))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "a functor type needs a '(A, B) => R' shape");
     }
-    if (((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->wire.lex, "(")) && ct_functor_ahead(_self->e)))     {
+    if (((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "(")) && ct_functor_ahead(_self->e)))     {
         int fn = 0;
         if (ct_functor_parse(_self->e, out, cap, (&fn)) != 0)         {
             return (-1);
@@ -519,25 +521,25 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *se
         return 0;
     }
     for (; ; )     {
-        if ((((n == 0) && (ct_lex_lex_tok(_self->e->wire.lex) == T_ID)) && ct_lex_lex_tok_is(_self->e->wire.lex, "atomic")))         {
+        if ((((n == 0) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_ID)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "atomic")))         {
             if (ct_tp_atomic(_self->e, out, cap, (&n)) != 0)             {
                 return (-1);
             }
             continue;
         }
-        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->wire.lex, "_Alignas") || ct_lex_lex_tok_is(_self->e->wire.lex, "_Atomic"))))         {
+        if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_ID) && (ct_lex_ts_tok_is((&_self->e->wire.stream), "_Alignas") || ct_lex_ts_tok_is((&_self->e->wire.stream), "_Atomic"))))         {
             if (ct_tp_align(_self->e, out, cap, (&n)) != 0)             {
                 return (-1);
             }
             continue;
         }
-        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && _self->e->slices.type_parse->__grammar_exprtypeparse_vptr->is_type_word(_self->e->slices.type_parse, ct_lex_lex_tok_cstr(_self->e->wire.lex))))         {
+        if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_ID) && _self->e->slices.type_parse->__grammar_exprtypeparse_vptr->is_type_word(_self->e->slices.type_parse, ct_lex_ts_tok_cstr((&_self->e->wire.stream)))))         {
             if (ct_tp_type_word(_self->e, out, cap, (&n)) != 0)             {
                 return (-1);
             }
             continue;
         }
-        if (ct_lex_lex_tok(_self->e->wire.lex) == T_ID)         {
+        if (ct_lex_ts_peek((&_self->e->wire.stream)) == T_ID)         {
             int tr = ct_tp_qualified(_self->e, out, cap, (&n));
             if (tr < 0)             {
                 return (-1);
@@ -553,7 +555,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *se
             }
             continue;
         }
-        if ((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->wire.lex, "*")))         {
+        if ((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "*")))         {
             if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "*") != 0)             {
                 return (-1);
             }
@@ -566,15 +568,15 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type(void *se
         return (-1);
     }
     if (n == 0)     {
-        if (((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->wire.lex, "(")) && ct_functor_arrow_on_line(_self->e)))         {
+        if (((((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_no_ptr) && (ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&_self->e->wire.stream), "(")) && ct_functor_arrow_on_line(_self->e)))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "a functor type needs a '(A, B) => R' shape");
         }
-        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("expected a type (tok %d '%.*s')", ct_lex_lex_tok(_self->e->wire.lex), ct_lex_lex_tokstr_len(_self->e->wire.lex), ct_lex_lex_tokstr_ptr(_self->e->wire.lex)));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("expected a type (tok %d '%.*s')", ct_lex_ts_peek((&_self->e->wire.stream)), ct_lex_ts_text_len((&_self->e->wire.stream)), ct_lex_ts_text_ptr((&_self->e->wire.stream))));
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1138 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1139 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type_text(void *self, const char * * out) {
     struct grammar_ct_ExprTypeParse *_self = self;
     char * buf;
@@ -602,7 +604,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_type_text(voi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1159 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1160 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
     struct grammar_ct_ExprTypeParse *_self = self;
     const char * tname;
@@ -627,7 +629,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
         grammar_g_expr_inst_override = 0;
     }
     else     {
-        tname = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->wire.lex), ct_lex_lex_tokstr_len(_self->e->wire.lex));
+        tname = ct_source_ct_intern_len(ct_lex_ts_text_ptr((&_self->e->wire.stream)), ct_lex_ts_text_len((&_self->e->wire.stream)));
         if ((!tname))         {
             return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
@@ -645,7 +647,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
         return ct_grammar_ps_fail(_self->e->wire.sup, "internal: template row vanished");
     }
     nt2 = tp[ti2].ntparams;
-    if (((ct_lex_lex_tok(_self->e->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->wire.lex, "<"))))     {
+    if (((ct_lex_ts_peek((&_self->e->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&_self->e->wire.stream), "<"))))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf((tp[ti2].is_adt ? "generic ADT '%s' needs type arguments in a type position" : "generic struct '%s' needs type arguments in a type position"), tname));
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -659,8 +661,8 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
             return ct_grammar_ps_fail(_self->e->wire.sup, "a generic struct has too many type arguments");
         }
         if (nargs == 0)         {
-            pline = ct_lex_lex_tokline(_self->e->wire.lex);
-            pcol = ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1);
+            pline = ct_lex_ts_line((&_self->e->wire.stream));
+            pcol = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
         }
         ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = "";
         ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth++;
@@ -673,11 +675,11 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
             return (-1);
         }
         ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
-        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "[")))         {
-            int gl = ct_lex_lex_tokline(_self->e->wire.lex);
-            int gc = ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1);
+        if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "[")))         {
+            int gl = ct_lex_ts_line((&_self->e->wire.stream));
+            int gc = ((ct_lex_ts_tokstart((&_self->e->wire.stream)) - ct_lex_ts_lstart((&_self->e->wire.stream))) + 1);
             ct_grammar_ps_lex_next(_self->e->wire.sup);
-            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "]")))             {
+            if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), "]")))             {
                 return ct_diag_ct_sem_error(ct_source_pos_new(gl, gc), ((strcmp(tname, "Box") == 0) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_ps_path());
             }
             return ct_grammar_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
@@ -703,19 +705,19 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
             }
         }
         nargs++;
-        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ",")))         {
+        if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ",")))         {
             ct_grammar_ps_lex_next(_self->e->wire.sup);
             continue;
         }
         break;
     }
-    if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ">>")))     {
-        ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, ((ct_lex_lex_src(_self->e->wire.lex) + ct_lex_lex_tokstart(_self->e->wire.lex)) + 1));
-        ct_lex_lex_set_tokstr_len(_self->e->wire.lex, 1);
-        ct_lex_lex_set_pos(_self->e->wire.lex, (ct_lex_lex_pos(_self->e->wire.lex) - 1));
-        ct_lex_lex_set_tokstart(_self->e->wire.lex, (ct_lex_lex_tokstart(_self->e->wire.lex) + 1));
+    if (((ct_lex_ts_peek((&_self->e->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->e->wire.stream), ">>")))     {
+        ct_lex_ts_set_tokstr_ptr((&_self->e->wire.stream), ((ct_lex_ts_src((&_self->e->wire.stream)) + ct_lex_ts_tokstart((&_self->e->wire.stream))) + 1));
+        ct_lex_ts_set_tokstr_len((&_self->e->wire.stream), 1);
+        ct_lex_ts_set_pos((&_self->e->wire.stream), (ct_lex_ts_pos((&_self->e->wire.stream)) - 1));
+        ct_lex_ts_set_tokstart((&_self->e->wire.stream), (ct_lex_ts_tokstart((&_self->e->wire.stream)) + 1));
     }
-    if (((ct_lex_lex_tok(_self->e->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->wire.lex, ">"))))     {
+    if (((ct_lex_ts_peek((&_self->e->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&_self->e->wire.stream), ">"))))     {
         return ct_grammar_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
     }
     ct_grammar_ps_lex_next(_self->e->wire.sup);
@@ -774,7 +776,7 @@ static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type(voi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1355 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:1356 */
 static int ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
     struct grammar_ct_ExprTypeParse *_self = self;
     char * buf;
@@ -813,7 +815,7 @@ const struct grammar_ExprTypeParse_vtbl ct_grammar_ct_ExprTypeParse_grammar_Expr
     .parse_inst_type_text = ct_grammar_ct_ExprTypeParse_grammar_ExprTypeParse_parse_inst_type_text
 };
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:137 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:138 */
 static __attribute__((unused)) const char * ct_inst_spell(const char * tname, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
@@ -844,7 +846,7 @@ static __attribute__((unused)) const char * ct_inst_spell(const char * tname, in
         ct_source_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:164 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:165 */
 static __attribute__((unused)) const char * ct_type_resolve_name(struct grammar_Expr * self, const char * name) {
     char buf[MAX_TEXT];
     if (strlen(name) < MAX_TEXT)     {
@@ -855,15 +857,15 @@ static __attribute__((unused)) const char * ct_type_resolve_name(struct grammar_
     }
     return ct_symbols_sym_type_resolve_text(self->wire.sym, name);
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:178 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:179 */
 static __attribute__((unused)) const char * ct_type_resolve_token(struct grammar_Expr * self) {
-    const char * tok = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(self->wire.lex), ct_lex_lex_tokstr_len(self->wire.lex));
+    const char * tok = ct_source_ct_intern_len(ct_lex_ts_text_ptr((&self->wire.stream)), ct_lex_ts_text_len((&self->wire.stream)));
     if ((!tok))     {
         return (const char *)(0);
     }
     return ct_type_resolve_name(self, tok);
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:187 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:188 */
 int ct_grammar_type_only_qualifiers(const char * spell) {
     const char * p;
     int n;
@@ -886,10 +888,10 @@ int ct_grammar_type_only_qualifiers(const char * spell) {
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:215 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:216 */
 static __attribute__((unused)) int ct_functor_ahead(struct grammar_Expr * self) {
-    const char * s = ct_lex_lex_src(self->wire.lex);
-    int i = ct_lex_lex_tokstart(self->wire.lex);
+    const char * s = ct_lex_ts_src((&self->wire.stream));
+    int i = ct_lex_ts_tokstart((&self->wire.stream));
     int depth = 0;
     if (s[i] != '(')     {
         return 0;
@@ -948,9 +950,9 @@ static __attribute__((unused)) int ct_functor_ahead(struct grammar_Expr * self) 
     }
     return ((s[i] == '=') && (s[(i + 1)] == '>'));
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:264 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:265 */
 static __attribute__((unused)) int ct_functor_arrow_on_line(struct grammar_Expr * self) {
-    const char * s = (ct_lex_lex_src(self->wire.lex) + ct_lex_lex_tokstart(self->wire.lex));
+    const char * s = (ct_lex_ts_src((&self->wire.stream)) + ct_lex_ts_tokstart((&self->wire.stream)));
     if ((*s) != '(')     {
         return 0;
     }
@@ -999,19 +1001,19 @@ static __attribute__((unused)) int ct_functor_arrow_on_line(struct grammar_Expr 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:303 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:304 */
 static __attribute__((unused)) int ct_functor_params(struct grammar_Expr * self, const char * * plist_out) {
     const char * plist = "";
     int pn = 0;
     (*plist_out) = "void";
-    if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, ")")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), ")")))     {
         ct_grammar_ps_lex_next(self->wire.sup);
         return 0;
     }
     for (; ; )     {
         const char * pt;
         const char * joiner;
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "...")))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "...")))         {
             if (((pn == 0) || (strcmp(plist, "void") == 0)))             {
                 return ct_grammar_ps_fail(self->wire.sup, "a variadic functor type needs a parameter before '...'");
             }
@@ -1029,14 +1031,14 @@ static __attribute__((unused)) int ct_functor_params(struct grammar_Expr * self,
             return ct_grammar_ps_fail(self->wire.sup, "nested function pointers are not supported");
         }
         if (strcmp(pt, "void") == 0)         {
-            if (((ct_lex_lex_tok(self->wire.lex) != T_PUNCT) || (!(ct_lex_lex_tok_is(self->wire.lex, ",") || ct_lex_lex_tok_is(self->wire.lex, ")")))))             {
+            if (((ct_lex_ts_peek((&self->wire.stream)) != T_PUNCT) || (!(ct_lex_ts_tok_is((&self->wire.stream), ",") || ct_lex_ts_tok_is((&self->wire.stream), ")")))))             {
                 return ct_grammar_ps_fail(self->wire.sup, "a 'void' functor parameter must be the only parameter");
             }
-            if (ct_lex_lex_tok_is(self->wire.lex, ","))             {
+            if (ct_lex_ts_tok_is((&self->wire.stream), ","))             {
                 return ct_grammar_ps_fail(self->wire.sup, "a 'void' functor parameter must be the only parameter");
             }
         }
-        if (ct_lex_lex_tok(self->wire.lex) == T_ID)         {
+        if (ct_lex_ts_peek((&self->wire.stream)) == T_ID)         {
             ct_grammar_ps_lex_next(self->wire.sup);
         }
         joiner = ((pn > 0) ? ", " : "");
@@ -1051,7 +1053,7 @@ static __attribute__((unused)) int ct_functor_params(struct grammar_Expr * self,
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
         pn++;
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, ",")))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), ",")))         {
             ct_grammar_ps_lex_next(self->wire.sup);
             continue;
         }
@@ -1066,7 +1068,7 @@ static __attribute__((unused)) int ct_functor_params(struct grammar_Expr * self,
     (*plist_out) = plist;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:362 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:363 */
 static __attribute__((unused)) int ct_functor_parse(struct grammar_Expr * self, char * out, int cap, int * n) {
     const char * plist;
     const char * rt;
@@ -1104,44 +1106,44 @@ static __attribute__((unused)) int ct_functor_parse(struct grammar_Expr * self, 
     ct_grammar_expr_type_spelling(self->slices.type_parse)->functor_depth--;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:395 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:396 */
 struct grammar_ct_ExprTypeParse * ct_grammar_expr_type_parse_host(void) {
     return (&grammar_g_expr_type_parse);
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:402 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:403 */
 static __attribute__((unused)) int ct_tp_atomic(struct grammar_Expr * self, char * out, int cap, int * n) {
     ct_grammar_expr_type_spelling(self->slices.type_parse)->saw_atomic = 1;
     ct_grammar_ps_lex_next(self->wire.sup);
-    if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "_Atomic")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "_Atomic")))     {
         return ct_grammar_ps_fail(self->wire.sup, "use one atomic spelling, not both");
     }
-    if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "own")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "own")))     {
         return ct_grammar_ps_fail(self->wire.sup, "'own' must precede the type; an owned pointer cannot be atomic");
     }
-    if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "int")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "int")))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(int)") != 0)         {
             return (-1);
         }
         ct_grammar_ps_lex_next(self->wire.sup);
         return 0;
     }
-    if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "long")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "long")))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(long)") != 0)         {
             return (-1);
         }
         ct_grammar_ps_lex_next(self->wire.sup);
         return 0;
     }
-    if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "bool")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "bool")))     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(_Bool)") != 0)         {
             return (-1);
         }
         ct_grammar_ps_lex_next(self->wire.sup);
         return 0;
     }
-    if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && ct_lex_lex_tok_is(self->wire.lex, "void")))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&self->wire.stream), "void")))     {
         ct_grammar_ps_lex_next(self->wire.sup);
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "*")))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "*")))         {
             if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "_Atomic(void *)") != 0)             {
                 return (-1);
             }
@@ -1152,12 +1154,12 @@ static __attribute__((unused)) int ct_tp_atomic(struct grammar_Expr * self, char
     return ct_grammar_ps_fail(self->wire.sup, "atomic supports only int, long, void * and bool");
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:447 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:448 */
 static __attribute__((unused)) int ct_tp_type_word(struct grammar_Expr * self, char * out, int cap, int * n) {
-    if (ct_lex_lex_tok_is(self->wire.lex, "struct"))     {
+    if (ct_lex_ts_tok_is((&self->wire.stream), "struct"))     {
         const char * sname;
         ct_grammar_ps_lex_next(self->wire.sup);
-        if (((ct_lex_lex_tok(self->wire.lex) == T_ID) && (ct_symbols_ct_tmpl_find(ct_lex_lex_tok_cstr(self->wire.lex), self->modes.cur_unit) >= 0)))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_ID) && (ct_symbols_ct_tmpl_find(ct_lex_ts_tok_cstr((&self->wire.stream)), self->modes.cur_unit) >= 0)))         {
             if (self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(self->slices.type_parse, out, cap) != 0)             {
                 return (-1);
             }
@@ -1167,7 +1169,7 @@ static __attribute__((unused)) int ct_tp_type_word(struct grammar_Expr * self, c
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, "struct") != 0)         {
             return (-1);
         }
-        if (ct_lex_lex_tok(self->wire.lex) != T_ID)         {
+        if (ct_lex_ts_peek((&self->wire.stream)) != T_ID)         {
             return ct_grammar_ps_fail(self->wire.sup, "expected a struct name");
         }
         sname = ct_type_resolve_token(self);
@@ -1183,13 +1185,13 @@ static __attribute__((unused)) int ct_tp_type_word(struct grammar_Expr * self, c
         ct_grammar_ps_lex_next(self->wire.sup);
         return 0;
     }
-    if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, ct_lex_lex_tok_cstr(self->wire.lex)) != 0)     {
+    if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, ct_lex_ts_tok_cstr((&self->wire.stream))) != 0)     {
         return (-1);
     }
-    if (ct_lex_lex_tok_is(self->wire.lex, "enum"))     {
+    if (ct_lex_ts_tok_is((&self->wire.stream), "enum"))     {
         const char * sname;
         ct_grammar_ps_lex_next(self->wire.sup);
-        if (ct_lex_lex_tok(self->wire.lex) != T_ID)         {
+        if (ct_lex_ts_peek((&self->wire.stream)) != T_ID)         {
             return ct_grammar_ps_fail(self->wire.sup, "expected an enum name");
         }
         sname = ct_type_resolve_token(self);
@@ -1204,10 +1206,10 @@ static __attribute__((unused)) int ct_tp_type_word(struct grammar_Expr * self, c
         }
     }
     else     {
-        if (ct_lex_lex_tok_is(self->wire.lex, "union"))         {
+        if (ct_lex_ts_tok_is((&self->wire.stream), "union"))         {
             const char * sname;
             ct_grammar_ps_lex_next(self->wire.sup);
-            if (ct_lex_lex_tok(self->wire.lex) != T_ID)             {
+            if (ct_lex_ts_peek((&self->wire.stream)) != T_ID)             {
                 return ct_grammar_ps_fail(self->wire.sup, "expected a union name");
             }
             sname = ct_type_resolve_token(self);
@@ -1226,9 +1228,9 @@ static __attribute__((unused)) int ct_tp_type_word(struct grammar_Expr * self, c
     return 0;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:498 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:499 */
 static __attribute__((unused)) int ct_tp_fnptr(struct grammar_Expr * self, char * out, int cap, int * n) {
-    if ((((!ct_grammar_expr_type_spelling(self->slices.type_parse)->type_no_ptr) && (ct_lex_lex_tok(self->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(self->wire.lex, "(")))     {
+    if ((((!ct_grammar_expr_type_spelling(self->slices.type_parse)->type_no_ptr) && (ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT)) && ct_lex_ts_tok_is((&self->wire.stream), "(")))     {
         int save_tok;
         int save_line;
         int save_srcline;
@@ -1237,46 +1239,46 @@ static __attribute__((unused)) int ct_tp_fnptr(struct grammar_Expr * self, char 
         size_t save_pos;
         const char * save_text_ptr;
         int save_text_len;
-        save_tok = ct_lex_lex_tok(self->wire.lex);
-        save_num = ct_lex_lex_toknum(self->wire.lex);
-        save_line = ct_lex_lex_tokline(self->wire.lex);
-        save_pos = ct_lex_lex_pos(self->wire.lex);
-        save_srcline = ct_lex_lex_line(self->wire.lex);
-        save_bol = ct_lex_lex_bol(self->wire.lex);
-        save_text_ptr = ct_lex_lex_tokstr_ptr(self->wire.lex);
-        save_text_len = ct_lex_lex_tokstr_len(self->wire.lex);
+        save_tok = ct_lex_ts_peek((&self->wire.stream));
+        save_num = ct_lex_ts_toknum((&self->wire.stream));
+        save_line = ct_lex_ts_line((&self->wire.stream));
+        save_pos = ct_lex_ts_pos((&self->wire.stream));
+        save_srcline = ct_lex_ts_cur_line((&self->wire.stream));
+        save_bol = ct_lex_ts_bol((&self->wire.stream));
+        save_text_ptr = ct_lex_ts_text_ptr((&self->wire.stream));
+        save_text_len = ct_lex_ts_text_len((&self->wire.stream));
         ct_grammar_ps_lex_next(self->wire.sup);
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "*")))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "*")))         {
             const char * plist = "";
             const char * dname;
             const char * fdims = "";
             int pn;
             ct_grammar_ps_lex_next(self->wire.sup);
-            if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && (ct_lex_lex_tok_is(self->wire.lex, "*") || ct_lex_lex_tok_is(self->wire.lex, "("))))             {
+            if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && (ct_lex_ts_tok_is((&self->wire.stream), "*") || ct_lex_ts_tok_is((&self->wire.stream), "("))))             {
                 return ct_grammar_ps_fail(self->wire.sup, "nested function pointers are not supported");
             }
-            if (ct_lex_lex_tok(self->wire.lex) != T_ID)             {
+            if (ct_lex_ts_peek((&self->wire.stream)) != T_ID)             {
                 return ct_grammar_ps_fail(self->wire.sup, "expected a name in the function-pointer declarator");
             }
-            dname = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(self->wire.lex), ct_lex_lex_tokstr_len(self->wire.lex));
+            dname = ct_source_ct_intern_len(ct_lex_ts_text_ptr((&self->wire.stream)), ct_lex_ts_text_len((&self->wire.stream)));
             if ((!dname))             {
                 return ct_grammar_ps_fail(self->wire.sup, "out of memory");
             }
             ct_grammar_ps_lex_next(self->wire.sup);
-            while (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "[")))             {
+            while (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "[")))             {
                 const char * dim;
                 int unsized;
                 unsized = 0;
                 ct_grammar_ps_lex_next(self->wire.sup);
-                if (ct_lex_lex_tok(self->wire.lex) == T_NUM)                 {
-                    dim = ct_source_ct_internf("[%ld]", ct_lex_lex_toknum(self->wire.lex));
+                if (ct_lex_ts_peek((&self->wire.stream)) == T_NUM)                 {
+                    dim = ct_source_ct_internf("[%ld]", ct_lex_ts_toknum((&self->wire.stream)));
                 }
                 else                 {
-                    if (ct_lex_lex_tok(self->wire.lex) == T_ID)                     {
-                        dim = ct_source_ct_internf("[%.*s]", ct_lex_lex_tokstr_len(self->wire.lex), ct_lex_lex_tokstr_ptr(self->wire.lex));
+                    if (ct_lex_ts_peek((&self->wire.stream)) == T_ID)                     {
+                        dim = ct_source_ct_internf("[%.*s]", ct_lex_ts_text_len((&self->wire.stream)), ct_lex_ts_text_ptr((&self->wire.stream)));
                     }
                     else                     {
-                        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "]")))                         {
+                        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "]")))                         {
                             dim = "[]";
                             unsized = 1;
                         }
@@ -1306,11 +1308,11 @@ static __attribute__((unused)) int ct_tp_fnptr(struct grammar_Expr * self, char 
                 return (-1);
             }
             pn = 0;
-            if ((!((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, ")"))))             {
+            if ((!((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), ")"))))             {
                 for (; ; )                 {
                     const char * pt;
                     const char * joiner;
-                    if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "...")))                     {
+                    if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "...")))                     {
                         if (((pn == 0) || (strcmp(plist, "void") == 0)))                         {
                             return ct_grammar_ps_fail(self->wire.sup, "a variadic function pointer needs a named parameter before '...'");
                         }
@@ -1327,7 +1329,7 @@ static __attribute__((unused)) int ct_tp_fnptr(struct grammar_Expr * self, char 
                     if (ct_grammar_expr_type_spelling(self->slices.type_parse)->fnptr_state)                     {
                         return ct_grammar_ps_fail(self->wire.sup, "nested function pointers are not supported");
                     }
-                    if (ct_lex_lex_tok(self->wire.lex) == T_ID)                     {
+                    if (ct_lex_ts_peek((&self->wire.stream)) == T_ID)                     {
                         ct_grammar_ps_lex_next(self->wire.sup);
                     }
                     joiner = ((pn > 0) ? ", " : "");
@@ -1339,7 +1341,7 @@ static __attribute__((unused)) int ct_tp_fnptr(struct grammar_Expr * self, char 
                         return ct_grammar_ps_fail(self->wire.sup, "out of memory");
                     }
                     pn++;
-                    if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, ",")))                     {
+                    if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), ",")))                     {
                         ct_grammar_ps_lex_next(self->wire.sup);
                         continue;
                     }
@@ -1366,30 +1368,30 @@ static __attribute__((unused)) int ct_tp_fnptr(struct grammar_Expr * self, char 
             ct_grammar_expr_type_spelling(self->slices.type_parse)->fnptr_state = 1;
         }
         else         {
-            ct_lex_lex_set_tok(self->wire.lex, save_tok);
-            ct_lex_lex_set_toknum(self->wire.lex, save_num);
-            ct_lex_lex_set_tokline(self->wire.lex, save_line);
-            ct_lex_lex_set_pos(self->wire.lex, save_pos);
-            ct_lex_lex_set_line(self->wire.lex, save_srcline);
-            ct_lex_lex_set_bol(self->wire.lex, save_bol);
-            ct_lex_lex_set_tokstr_ptr(self->wire.lex, save_text_ptr);
-            ct_lex_lex_set_tokstr_len(self->wire.lex, save_text_len);
+            ct_lex_ts_set_tok((&self->wire.stream), save_tok);
+            ct_lex_ts_set_toknum((&self->wire.stream), save_num);
+            ct_lex_ts_set_tokline((&self->wire.stream), save_line);
+            ct_lex_ts_set_pos((&self->wire.stream), save_pos);
+            ct_lex_ts_set_line((&self->wire.stream), save_srcline);
+            ct_lex_ts_set_bol((&self->wire.stream), save_bol);
+            ct_lex_ts_set_tokstr_ptr((&self->wire.stream), save_text_ptr);
+            ct_lex_ts_set_tokstr_len((&self->wire.stream), save_text_len);
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:623 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:624 */
 static __attribute__((unused)) int ct_tp_align(struct grammar_Expr * self, char * out, int cap, int * n) {
     int need_paren;
     int depth;
     const char * word;
-    need_paren = ct_lex_lex_tok_is(self->wire.lex, "_Alignas");
+    need_paren = ct_lex_ts_tok_is((&self->wire.stream), "_Alignas");
     word = (need_paren ? "_Alignas" : "_Atomic");
     if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, word) != 0)     {
         return (-1);
     }
     ct_grammar_ps_lex_next(self->wire.sup);
-    if (((ct_lex_lex_tok(self->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(self->wire.lex, "("))))     {
+    if (((ct_lex_ts_peek((&self->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&self->wire.stream), "("))))     {
         if (need_paren)         {
             return ct_grammar_ps_fail(self->wire.sup, "expected '(' after _Alignas");
         }
@@ -1398,27 +1400,27 @@ static __attribute__((unused)) int ct_tp_align(struct grammar_Expr * self, char 
     depth = 0;
     for (; ; )     {
         char nbuf[64];
-        if (ct_lex_lex_tok(self->wire.lex) == T_EOF)         {
+        if (ct_lex_ts_peek((&self->wire.stream)) == T_EOF)         {
             if (need_paren)             {
                 return ct_grammar_ps_fail(self->wire.sup, "unterminated _Alignas");
             }
             return ct_grammar_ps_fail(self->wire.sup, "unterminated _Atomic");
         }
-        if (((ct_lex_lex_tok(self->wire.lex) == T_NUM) && (!ct_lex_lex_tokfloat(self->wire.lex))))         {
-            snprintf(nbuf, sizeof(nbuf), "%ld", ct_lex_lex_toknum(self->wire.lex));
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_NUM) && (!ct_lex_ts_tokfloat((&self->wire.stream)))))         {
+            snprintf(nbuf, sizeof(nbuf), "%ld", ct_lex_ts_toknum((&self->wire.stream)));
             if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, nbuf) != 0)             {
                 return (-1);
             }
         }
         else         {
-            if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, ct_lex_lex_tok_cstr(self->wire.lex)) != 0)             {
+            if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, n, ct_lex_ts_tok_cstr((&self->wire.stream))) != 0)             {
                 return (-1);
             }
         }
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, "(")))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), "(")))         {
             depth++;
         }
-        if (((ct_lex_lex_tok(self->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(self->wire.lex, ")")))         {
+        if (((ct_lex_ts_peek((&self->wire.stream)) == T_PUNCT) && ct_lex_ts_tok_is((&self->wire.stream), ")")))         {
             depth--;
             if (depth == 0)             {
                 ct_grammar_ps_lex_next(self->wire.sup);
@@ -1430,34 +1432,34 @@ static __attribute__((unused)) int ct_tp_align(struct grammar_Expr * self, char 
     return 0;
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:670 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:671 */
 static __attribute__((unused)) int ct_tp_qualified(struct grammar_Expr * self, char * out, int cap, int * np) {
     int n = (*np);
     const char * rname;
     {
-        const char * qp = ((ct_lex_lex_src(self->wire.lex) + ct_lex_lex_tokstart(self->wire.lex)) + ct_lex_lex_tokstr_len(self->wire.lex));
+        const char * qp = ((ct_lex_ts_src((&self->wire.stream)) + ct_lex_ts_tokstart((&self->wire.stream))) + ct_lex_ts_text_len((&self->wire.stream)));
         while ((((*qp) == ' ') || ((*qp) == '\t')))         {
             qp++;
         }
         if (((qp[0] == ':') && (qp[1] == ':')))         {
             const char * qn;
             int qti;
-            qn = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(self->wire.lex), ct_lex_lex_tokstr_len(self->wire.lex));
+            qn = ct_source_ct_intern_len(ct_lex_ts_text_ptr((&self->wire.stream)), ct_lex_ts_text_len((&self->wire.stream)));
             if ((!qn))             {
                 return ct_grammar_ps_fail(self->wire.sup, "out of memory");
             }
             ct_grammar_ps_lex_next(self->wire.sup);
             for (; ; )             {
-                if (((ct_lex_lex_tok(self->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(self->wire.lex, "::"))))                 {
+                if (((ct_lex_ts_peek((&self->wire.stream)) != T_PUNCT) || (!ct_lex_ts_tok_is((&self->wire.stream), "::"))))                 {
                     break;
                 }
                 ct_grammar_ps_lex_next(self->wire.sup);
-                if (ct_lex_lex_tok(self->wire.lex) != T_ID)                 {
+                if (ct_lex_ts_peek((&self->wire.stream)) != T_ID)                 {
                     return ct_grammar_ps_fail(self->wire.sup, "expected a type name after '::'");
                 }
                 qn = ct_source_ct_intern_join(qn, "_");
                 if (qn)                 {
-                    qn = ct_source_ct_intern_join(qn, ct_lex_lex_tok_cstr(self->wire.lex));
+                    qn = ct_source_ct_intern_join(qn, ct_lex_ts_tok_cstr((&self->wire.stream)));
                 }
                 if ((!qn))                 {
                     return ct_grammar_ps_fail(self->wire.sup, "out of memory");
@@ -1531,7 +1533,7 @@ static __attribute__((unused)) int ct_tp_qualified(struct grammar_Expr * self, c
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:768 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.h.ct:769 */
 static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, char * out, int cap, int * np) {
     int n = (*np);
     int ti;
@@ -1542,7 +1544,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         int gdone = 0;
         for (gpi = 0; ((!gdone) && (gpi < self->slices.instantiate->in_generic_ntparam)); gpi++)         {
             const char * gpn = self->slices.instantiate->in_generic_tparam[gpi];
-            if ((((!gpn) || (!gpn[0])) || (!ct_lex_lex_tok_is(self->wire.lex, gpn))))             {
+            if ((((!gpn) || (!gpn[0])) || (!ct_lex_ts_tok_is((&self->wire.stream), gpn))))             {
                 continue;
             }
             if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), gpn) != 0)             {
@@ -1556,8 +1558,8 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
             return 1;
         }
     }
-    if (ct_lex_lex_tok_is(self->wire.lex, "box"))     {
-        const char * bp = ((ct_lex_lex_src(self->wire.lex) + ct_lex_lex_tokstart(self->wire.lex)) + 3);
+    if (ct_lex_ts_tok_is((&self->wire.stream), "box"))     {
+        const char * bp = ((ct_lex_ts_src((&self->wire.stream)) + ct_lex_ts_tokstart((&self->wire.stream))) + 3);
         int bd = 0;
         int bclosed = 0;
         while ((((*bp) == ' ') || ((*bp) == '\t')))         {
@@ -1594,7 +1596,7 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         (*np) = n;
         return 1;
     }
-    if (ct_symbols_ct_tmpl_find(ct_lex_lex_tok_cstr(self->wire.lex), self->modes.cur_unit) >= 0)     {
+    if (ct_symbols_ct_tmpl_find(ct_lex_ts_tok_cstr((&self->wire.stream)), self->modes.cur_unit) >= 0)     {
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->parse_inst_type(self->slices.type_parse, out, cap) != 0)         {
             return (-1);
         }
@@ -1603,20 +1605,20 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         return 1;
     }
     {
-        const char * qp = ((ct_lex_lex_src(self->wire.lex) + ct_lex_lex_tokstart(self->wire.lex)) + ct_lex_lex_tokstr_len(self->wire.lex));
+        const char * qp = ((ct_lex_ts_src((&self->wire.stream)) + ct_lex_ts_tokstart((&self->wire.stream))) + ct_lex_ts_text_len((&self->wire.stream)));
         while ((((*qp) == ' ') || ((*qp) == '\t')))         {
             qp++;
         }
-        if ((((*qp) == '<') && (((ct_lex_lex_tok_is(self->wire.lex, "Vec") || ct_lex_lex_tok_is(self->wire.lex, "Map")) || ct_lex_lex_tok_is(self->wire.lex, "Option")) || ct_lex_lex_tok_is(self->wire.lex, "Result"))))         {
-            return ct_grammar_ps_fail(self->wire.sup, ct_source_ct_internf("unresolved generic type '%.*s' (is the builtin layer missing? set CT_CORE_DIR, or the legacy CT_STD_DIR)", ct_lex_lex_tokstr_len(self->wire.lex), ct_lex_lex_tokstr_ptr(self->wire.lex)));
+        if ((((*qp) == '<') && (((ct_lex_ts_tok_is((&self->wire.stream), "Vec") || ct_lex_ts_tok_is((&self->wire.stream), "Map")) || ct_lex_ts_tok_is((&self->wire.stream), "Option")) || ct_lex_ts_tok_is((&self->wire.stream), "Result"))))         {
+            return ct_grammar_ps_fail(self->wire.sup, ct_source_ct_internf("unresolved generic type '%.*s' (is the builtin layer missing? set CT_CORE_DIR, or the legacy CT_STD_DIR)", ct_lex_ts_text_len((&self->wire.stream)), ct_lex_ts_text_ptr((&self->wire.stream))));
         }
-        if ((((ct_lex_lex_tok_is(self->wire.lex, "Vec") || ct_lex_lex_tok_is(self->wire.lex, "Map")) || ct_lex_lex_tok_is(self->wire.lex, "Option")) || ct_lex_lex_tok_is(self->wire.lex, "Result")))         {
-            return ct_grammar_ps_fail(self->wire.sup, ct_source_ct_internf("generic struct '%.*s' needs type arguments in a type position", ct_lex_lex_tokstr_len(self->wire.lex), ct_lex_lex_tokstr_ptr(self->wire.lex)));
+        if ((((ct_lex_ts_tok_is((&self->wire.stream), "Vec") || ct_lex_ts_tok_is((&self->wire.stream), "Map")) || ct_lex_ts_tok_is((&self->wire.stream), "Option")) || ct_lex_ts_tok_is((&self->wire.stream), "Result")))         {
+            return ct_grammar_ps_fail(self->wire.sup, ct_source_ct_internf("generic struct '%.*s' needs type arguments in a type position", ct_lex_ts_text_len((&self->wire.stream)), ct_lex_ts_text_ptr((&self->wire.stream))));
         }
     }
-    if (ct_symbols_sym_alias_find(self->wire.sym, ct_lex_lex_tok_cstr(self->wire.lex)) >= 0)     {
+    if (ct_symbols_sym_alias_find(self->wire.sym, ct_lex_ts_tok_cstr((&self->wire.stream))) >= 0)     {
         const char * etext;
-        if (ct_symbols_sym_alias_expand_text(self->wire.sym, ct_lex_lex_tok_cstr(self->wire.lex), (&etext)) != 0)         {
+        if (ct_symbols_sym_alias_expand_text(self->wire.sym, ct_lex_ts_tok_cstr((&self->wire.stream)), (&etext)) != 0)         {
             return ct_grammar_ps_fail(self->wire.sup, ct_symbols_sym_scope_last_error(self->wire.sym));
         }
         if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), etext) != 0)         {
@@ -1626,10 +1628,10 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         (*np) = n;
         return 1;
     }
-    if (ct_lex_lex_tok_is(self->wire.lex, "auto"))     {
+    if (ct_lex_ts_tok_is((&self->wire.stream), "auto"))     {
         return ct_grammar_ps_fail(self->wire.sup, "'auto' is not a type in CT (write the type explicitly)");
     }
-    if (((n > 0) && (ct_lex_lex_tokstr_len(self->wire.lex) >= MAX_TEXT)))     {
+    if (((n > 0) && (ct_lex_ts_text_len((&self->wire.stream)) >= MAX_TEXT)))     {
         return 0;
     }
     rname = ct_type_resolve_token(self);
@@ -1641,17 +1643,17 @@ static __attribute__((unused)) int ct_tp_ident_bare(struct grammar_Expr * self, 
         {
             char apath[1024];
             int aline = 0;
-            if (ct_symbols_sym_alias_find_global(self->wire.sym, ct_lex_lex_tok_cstr(self->wire.lex), apath, sizeof(apath), (&aline)) == 0)             {
-                return ct_grammar_ps_fail(self->wire.sup, ct_source_ct_internf("type alias '%s' is declared in %s:%d but this unit does not import it", ct_lex_lex_tok_cstr(self->wire.lex), apath, aline));
+            if (ct_symbols_sym_alias_find_global(self->wire.sym, ct_lex_ts_tok_cstr((&self->wire.stream)), apath, sizeof(apath), (&aline)) == 0)             {
+                return ct_grammar_ps_fail(self->wire.sup, ct_source_ct_internf("type alias '%s' is declared in %s:%d but this unit does not import it", ct_lex_ts_tok_cstr((&self->wire.stream)), apath, aline));
             }
         }
         if ((ct_grammar_ps_map_sig(self->wire.sup) && ((n == 0) || ct_grammar_type_only_qualifiers(out))))         {
-            if ((!ct_grammar_map_std_typedef(self->wire.sup, ct_lex_lex_tok_cstr(self->wire.lex))))             {
-                const char * umsg = ct_source_ct_internf("unknown type '%s' in a .m.ct trait signature; ""declare 'pub type %s = <C spelling>;' in this unit ""or include the header that typedefs it", ct_lex_lex_tok_cstr(self->wire.lex), ct_lex_lex_tok_cstr(self->wire.lex));
+            if ((!ct_grammar_map_std_typedef(self->wire.sup, ct_lex_ts_tok_cstr((&self->wire.stream)))))             {
+                const char * umsg = ct_source_ct_internf("unknown type '%s' in a .m.ct trait signature; ""declare 'pub type %s = <C spelling>;' in this unit ""or include the header that typedefs it", ct_lex_ts_tok_cstr((&self->wire.stream)), ct_lex_ts_tok_cstr((&self->wire.stream)));
                 if ((!umsg))                 {
                     return ct_grammar_ps_fail(self->wire.sup, "out of memory");
                 }
-                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(self->wire.lex), ((ct_lex_lex_tokstart(self->wire.lex) - ct_lex_lex_lstart(self->wire.lex)) + 1)), umsg, ct_grammar_ps_path());
+                return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_ts_line((&self->wire.stream)), ((ct_lex_ts_tokstart((&self->wire.stream)) - ct_lex_ts_lstart((&self->wire.stream))) + 1)), umsg, ct_grammar_ps_path());
             }
             if (self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(self->slices.type_parse, out, cap, (&n), rname) != 0)             {
                 return (-1);

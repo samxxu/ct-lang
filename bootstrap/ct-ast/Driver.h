@@ -16,6 +16,7 @@
 #include "Lower.h"
 #include "Memory.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "Module.h"
 #include "RuntimeAmalgam.h"
 #include "Parser.h"
@@ -91,6 +92,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;

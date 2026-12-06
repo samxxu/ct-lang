@@ -12,6 +12,7 @@
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 import lex::Lexer;
+import lex::TokenStream;
 import grammar::Expr;
 import grammar::ParseSupport;
 import symbols::Symbols;
@@ -309,6 +310,7 @@ pub struct ct_StmtSlices {
 pub struct ct_StmtWire {
     struct Arena *arena;
     struct Lexer *lex;
+    struct TokenStream stream;
     struct Symbols *sym;
     struct ParseSupport *sup;
     struct Expr *ex;

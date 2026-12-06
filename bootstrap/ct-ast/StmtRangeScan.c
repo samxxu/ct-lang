@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "StmtRangeScan.h"
 #include "Lexer.h"
+#include "TokenStream.h"
 #include "StmtRangeText.h"
 #include "Intern.h"
 #include "ct_runtime.h"
@@ -73,6 +74,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexView;
 struct lex_ct_LexCursor;
 struct lex_ct_LexToken;
 struct lex_Lexer;
@@ -337,24 +339,24 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 
-void ct_grammar_range_spelling(struct lex_Lexer *, char *, int);
-const char * ct_grammar_range_spelling_text(struct lex_Lexer *);
-int ct_grammar_range_bound_value(struct lex_Lexer *, long *, char *, int);
-int ct_grammar_range_bound_value_text(struct lex_Lexer *, long *, const char * *);
+void ct_grammar_range_spelling(struct lex_TokenStream *, char *, int);
+const char * ct_grammar_range_spelling_text(struct lex_TokenStream *);
+int ct_grammar_range_bound_value(struct lex_TokenStream *, long *, char *, int);
+int ct_grammar_range_bound_value_text(struct lex_TokenStream *, long *, const char * *);
 
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:34 */
-void ct_grammar_range_spelling(struct lex_Lexer * lx, char * out, int cap) {
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:35 */
+void ct_grammar_range_spelling(struct lex_TokenStream * ts, char * out, int cap) {
     int i = 0;
-    if (ct_lex_lex_tok(lx) == T_NUM)     {
-        int s = ct_lex_lex_tokstart(lx);
-        while ((((s + i) < ct_lex_lex_pos(lx)) && (i < (cap - 1))))         {
-            out[i] = ct_lex_lex_src(lx)[(s + i)];
+    if (ct_lex_ts_peek(ts) == T_NUM)     {
+        int s = ct_lex_ts_tokstart(ts);
+        while ((((s + i) < ct_lex_ts_pos(ts)) && (i < (cap - 1))))         {
+            out[i] = ct_lex_ts_src(ts)[(s + i)];
             i++;
         }
     }
     else     {
-        while (((i < ct_lex_lex_tokstr_len(lx)) && (i < (cap - 1))))         {
-            out[i] = ct_lex_lex_tokstr_ptr(lx)[i];
+        while (((i < ct_lex_ts_text_len(ts)) && (i < (cap - 1))))         {
+            out[i] = ct_lex_ts_text_ptr(ts)[i];
             i++;
         }
     }
@@ -363,20 +365,20 @@ void ct_grammar_range_spelling(struct lex_Lexer * lx, char * out, int cap) {
         snprintf(out, (size_t)(cap), "%s", "end of file");
     }
 }
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:57 */
-const char * ct_grammar_range_spelling_text(struct lex_Lexer * lx) {
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:58 */
+const char * ct_grammar_range_spelling_text(struct lex_TokenStream * ts) {
     const char * t;
-    if (ct_lex_lex_tok(lx) == T_NUM)     {
-        int n = (ct_lex_lex_pos(lx) - ct_lex_lex_tokstart(lx));
+    if (ct_lex_ts_peek(ts) == T_NUM)     {
+        int n = (ct_lex_ts_pos(ts) - ct_lex_ts_tokstart(ts));
         if (n > 0)         {
-            t = ct_source_ct_intern_len((ct_lex_lex_src(lx) + ct_lex_lex_tokstart(lx)), n);
+            t = ct_source_ct_intern_len((ct_lex_ts_src(ts) + ct_lex_ts_tokstart(ts)), n);
         }
         else         {
             t = (const char *)(0);
         }
     }
     else     {
-        t = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(lx), ct_lex_lex_tokstr_len(lx));
+        t = ct_source_ct_intern_len(ct_lex_ts_text_ptr(ts), ct_lex_ts_text_len(ts));
     }
     if ((!t))     {
         return (const char *)(0);
@@ -386,22 +388,22 @@ const char * ct_grammar_range_spelling_text(struct lex_Lexer * lx) {
     }
     return t;
 }
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:73 */
-int ct_grammar_range_bound_value_text(struct lex_Lexer * lx, long * out, const char * * spell) {
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:74 */
+int ct_grammar_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell) {
     const char * text;
     const char * p;
     long v = 0;
     int base = 10;
     int d;
     int nd = 0;
-    text = ct_grammar_range_spelling_text(lx);
+    text = ct_grammar_range_spelling_text(ts);
     if ((!text))     {
         return 1;
     }
     if (spell)     {
         (*spell) = text;
     }
-    if (((ct_lex_lex_tok(lx) != T_NUM) || ct_lex_lex_tokfloat(lx)))     {
+    if (((ct_lex_ts_peek(ts) != T_NUM) || ct_lex_ts_tokfloat(ts)))     {
         return 1;
     }
     p = text;
@@ -435,10 +437,10 @@ int ct_grammar_range_bound_value_text(struct lex_Lexer * lx, long * out, const c
     (*out) = v;
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:107 */
-int ct_grammar_range_bound_value(struct lex_Lexer * lx, long * out, char * spell, int cap) {
+/* selfhost/ct-ast/grammar/StmtRangeScan.h.ct:108 */
+int ct_grammar_range_bound_value(struct lex_TokenStream * ts, long * out, char * spell, int cap) {
     const char * t = "";
-    int rc = ct_grammar_range_bound_value_text(lx, out, (&t));
+    int rc = ct_grammar_range_bound_value_text(ts, out, (&t));
     snprintf(spell, (size_t)(cap), "%s", t);
     return rc;
 }

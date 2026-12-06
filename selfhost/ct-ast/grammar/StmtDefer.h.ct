@@ -16,6 +16,7 @@
 #include <string.h>
 
 import lex::Lexer;
+import lex::TokenStream;
 import grammar::ParseSupport;
 import grammar::StmtCore;
 import symbols::Symbols;
@@ -115,9 +116,9 @@ impl StmtDeferOps for ct_StmtDefer {
     {
         const char *p;
         (void)self->e;
-        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->wire.lex, "defer")) return 0;
-        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 5;
+        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
+        if (!lex::ts_tok_is(&self->e->wire.stream, "defer")) return 0;
+        p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + 5;
         while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
         return *p == '{';
     }
@@ -129,9 +130,9 @@ impl StmtDeferOps for ct_StmtDefer {
     {
         const char *p;
         (void)self->e;
-        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->wire.lex, "err")) return 0;
-        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 3;
+        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
+        if (!lex::ts_tok_is(&self->e->wire.stream, "err")) return 0;
+        p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + 3;
         while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
         return *p == ':' && p[1] != ':';
     }
@@ -142,9 +143,9 @@ impl StmtDeferOps for ct_StmtDefer {
     {
         const char *p;
         (void)self->e;
-        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->wire.lex, "errdefer")) return 0;
-        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 8;
+        if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
+        if (!lex::ts_tok_is(&self->e->wire.stream, "errdefer")) return 0;
+        p = lex::ts_src(&self->e->wire.stream) + lex::ts_tokstart(&self->e->wire.stream) + 8;
         while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
         return *p == '{';
     }
@@ -210,26 +211,26 @@ impl StmtDeferOps for ct_StmtDefer {
         is_err = self->e->slices.defer->errdefer_ahead();
         if (!is_err && !self->e->slices.defer->defer_ahead()) return 0;
         if (self->e->slices.defer->in_defer || self->e->slices.defer->in_errdefer)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
                 is_err ? "an errdefer block cannot transfer control"
                        : "a defer block cannot transfer control", ps_path());
         if (self->e->slices.switch_->switch_depth > 0)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
                 is_err ? "errdefer is not allowed here"
                        : "defer is not allowed inside a switch", ps_path());
         {
             size_t pl = strlen(ps_path());
             if (pl >= 5 && strcmp(ps_path() + pl - 5, ".h.ct") == 0)
-                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
+                return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
                     is_err ? "errdefer is not allowed here"
                            : "defer is not allowed in a .h.ct unit", ps_path());
         }
         if ((*ast::arena_node(self->e->wire.arena, decl)).kind == N_DECLS)
-            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1),
+            return diag::ct_sem_error(source::pos_new(lex::ts_line(&self->e->wire.stream), lex::ts_tokstart(&self->e->wire.stream) - lex::ts_lstart(&self->e->wire.stream) + 1),
                 "a trailing defer needs a single declaration", ps_path());
         d = ps_new_node(self->e->wire.sup, N_DEFER);
         if (d < 0) return -1;
-        (*ast::arena_node(self->e->wire.arena, d)).line = lex::lex_tokline(self->e->wire.lex);
+        (*ast::arena_node(self->e->wire.arena, d)).line = lex::ts_line(&self->e->wire.stream);
         (*ast::arena_node(self->e->wire.arena, d)).aux = is_err ? 1 : 0;
         ps_lex_next(self->e->wire.sup);
         {

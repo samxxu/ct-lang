@@ -71,7 +71,7 @@ gt0 '%\.\*s' "$cons" "no length-bounded diagnostic format"
 if [ -n "$EMITTED" ]; then
     if [ -f "$EMITTED/Lexer.c" ] && [ -f "$EMITTED/Lexer.h" ]; then
         eq0 'toktext' "$EMITTED/Lexer.c $EMITTED/Lexer.h" "emitted lexer still has toktext"
-        gt0 'tok_is|tok_copy|tok_cstr' "$EMITTED/Lexer.c" "emitted lexer lacks the boundary helpers"
+        gt0 'tok_is|tok_copy|tok_cstr' "$EMITTED/Lexer.c $EMITTED/TokenStream.c" "emitted lexer lacks the boundary helpers"
     else
         bad "emitted tree has no Lexer.c / Lexer.h under '$EMITTED'"
     fi
