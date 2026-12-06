@@ -24,8 +24,6 @@
 
 #include "Module.shim.h"
 
-import emit::Emitter;
-import emit::LirPrint;
 import tir::TBuilder;
 import tir::TGraph;
 import lir::Lower;
@@ -38,10 +36,6 @@ import program::Program;
 import build::RuntimeAmalgam;
 import build::CcCommand;
 import program::MapTable;
-import emit::EmitterQuery;
-import emit::EmitterMapText;
-import emit::EmitterText;
-import emit::Init;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructTmpl as StructTmpl;
@@ -54,6 +48,7 @@ import source::Sh;
 import build::ModuleBoundary;
 import build::ParseBoundary;
 import build::CheckBoundary;
+import build::EmitBoundary;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
@@ -150,14 +145,6 @@ import build::CheckBoundary;
 
 namespace build;
 
-/* S1b-S2b: the LIR body seam, bound to the emitter for one unit's `.c`. A
-   body the lowerer covered end to end is printed from LIR; everything else
-   keeps the emitter's own writer, byte for byte. */
-static int mod_lir_body(const char *name, void *out, int ind, int ntmp,
-                        int *new_ntmp, int stmts)
-{
-    return emit::ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
-}
 /* Shell-line helpers for the one-step build (Phase 17.6); defined after the
    impl. They are free functions, not methods: the L2 build path caps impl
    methods per compile, and these need no object state. */
@@ -300,6 +287,19 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
 static int mod_visible_alias_reaches(void *env, int from, int to);
 static void mod_lu_shadow_warn(struct Module *self, int u);
 
+/* R6-2c S3: hand the emit entry the run's collaborators once per emission
+   stage. The shell / map / model rows are built inside emit now, so build
+   keeps no emit unit import and no plan context of its own. */
+static void mod_emit_bind(struct Module *self)
+{
+    emit_boundary_bind(&self->program, self->sym, self->arena,
+                       builtin_layer_units(&self->builtins),
+                       builtin_layer_lives(&self->builtins),
+                       builtin_layer_count(&self->builtins),
+                       self->opts.emit_layout, self->opts.lib_root,
+                       self->opts.abi_n, self->opts.abi_exports);
+}
+
 /* PH-65 R5: two units with the same base both publishing a shim make the
    `#include "<base>.shim.h"` (and the `-I` set) ambiguous. */
 static int ct_shim_ambiguity(struct Module *m, const struct Unit *units, int n)
@@ -352,1825 +352,6 @@ static int ct_unit_shadow_skip(struct Module *m, int u)
         if ((*parse_boundary_map_at(mi)).used) used = 1;
     }
     return any && !live && !used;
-}
-
-/* S8 shell finishing: the include block is a module decision. One row per
-   printed line, `pos` says where the shell prints it and "" is a blank line,
-   so the blank-line grouping stays with the decision, not the renderer. */
-static int ct_shell_inc(int unit, int pos, const char *line)
-{
-    return lir::lmod_plan_shell_add_stage(LPS_INC, unit, 0, pos, 0,
-                                                   line);
-}
-
-/* 1 when unit `u` writes an ADT layout (body) / publishes one (header). */
-static int ct_unit_has_adt(struct Module *self, int u, int pub_only)
-{
-    int i, n;
-    struct Adt *adts = symbols::ct_adts(&n);
-
-    (void)self;
-
-    for (i = 0; adts && i < n; i++) {
-        if (adts[i].owner != u) continue;
-        if (pub_only && !adts[i].is_pub) continue;
-        return 1;
-    }
-    return 0;
-}
-
-/* LANG-51: 1 when `type` mentions a type owned by built-in layer unit `lu`.
-   Pointer/array spellings only need a tag, so they do not pull a header; a
-   generic instance pulls its template owner and recurses into its arguments. */
-static int ct_type_uses_layer(struct Module *self, const char *type, int lu, int depth)
-{
-    const char *b;
-    int si, jj, k, n, tn, tmpl;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-    struct StructDef *sd;
-
-    if (!type || !type[0] || depth > 16) return 0;
-    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
-    b = ct_layout_base(type);
-    jj = symbols::ct_inst_find(b);
-    if (jj >= 0) {
-        ins = symbols::ct_insts(&n);
-        tps = symbols::ct_tmpls(&tn);
-        if (!ins || !tps) return 0;
-        tmpl = ins[jj].tmpl_row;
-        if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
-        for (k = 0; k < ins[jj].nargs; k++)
-            if (ct_type_uses_layer(self, ins[jj].ctype[k], lu, depth + 1)) return 1;
-        return 0;
-    }
-    si = symbols::sym_adt_find_struct(self->sym, b);
-    if (si < 0) return 0;
-    sd = symbols::sym_adt_struct_at(self->sym, si);
-    return sd && sd->owner == lu;
-}
-
-/* LANG-51: a unit's `.c` now emits the instance methods whose owner it is, so
-   it needs the layer headers those signatures/spellings name even when the
-   text liveness scan did not see them (`Map<String, User>` uses `Str`). */
-static int ct_unit_needs_layer(struct Module *self, int unit, int lu)
-{
-    int n, i, k, tn, tmpl;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
-    if (!ins || !tps) return 0;
-    for (i = 0; i < n; i++) {
-        if (ins[i].layout_owner != unit && ins[i].owner != unit) continue;
-        if (ct_inst_dead_layer(self, i)) continue;
-        /* A consumer that names an instance published by a built-in owner
-           header needs that header even though its own product does not carry
-           the layout (`Vec<String>` in x.h needs `String_.h`). */
-        if (ins[i].owner == unit && ins[i].layout_owner >= 0
-            && ins[i].layout_owner == lu
-            && ct_unit_is_builtin(self, lu))
-            return 1;
-        tmpl = ins[i].tmpl_row;
-        if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
-        for (k = 0; k < ins[i].nargs; k++)
-            if (ct_type_uses_layer(self, ins[i].ctype[k], lu, 0)) return 1;
-    }
-    return 0;
-}
-
-/* LANG-51: 1 when `u` is a built-in unit the current run's live row marks
-   dead, so it is neither emitted nor compiled. The normal build sets the row
-   through setup_builtin_live; `--lib` never does -- computed_live stays 0, so
-   a contract build emits every loaded layer unit (nm surface pinned by p39 r5). */
-static int ct_unit_dead_builtin(struct Module *self, int u)
-{
-    int bs = mod_builtin_slot(self, u);
-    if (bs < 0 || !self->program.computed_live) return 0;
-    return !builtin_layer_live(&self->builtins, bs);
-}
-
-/* LANG-51: an instance named only by a dead built-in layer unit (the layer
-   parse eagerly instantiates `Vec<U16String>` even when the program never uses
-   it) must not publish a layout or methods. Its naming unit is loaded but not
-   emitted, so the old per-naming-unit rule kept it out; the single-owner rule
-   would otherwise move it into the template unit's product and reference dead
-   layer types. */
-static int ct_inst_dead_layer(struct Module *self, int ii)
-{
-    int n, bi;
-    struct StructInst *ins;
-
-    if (!self->program.computed_live) return 0;
-    ins = symbols::ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return 0;
-    if (ins[ii].owner < 0 || !ct_unit_is_builtin(self, ins[ii].owner)) return 0;
-    for (bi = 0; bi < builtin_layer_count(&self->builtins); bi++)
-        if (builtin_layer_unit(&self->builtins, bi) == ins[ii].owner)
-            return !builtin_layer_live(&self->builtins, bi);
-    return 0;
-}
-
-/* The layer headers a unit includes. A normal build uses the liveness set the
-   semantic graph computed; `--lib` runs before that decision, so it lists every
-   loaded layer unit exactly as the pre-plan fallback did. */
-static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
-{
-    int i;
-
-    /* SH-130: in an `--emit-c` product the runtime is one translation unit, so
-       a user unit includes the merged header, never the per-unit layer headers
-       (the module layer still lists those for the runtime pieces, whose .c
-       text is merged with its own header includes dropped). */
-    if (self->opts.emit_layout != 0 && mod_builtin_slot(self, unit) < 0) {
-        /* `--emit-c` always publishes ct_runtime.h (an empty layer still has
-           the guard), so the user TU has one stable include. */
-        return ct_shell_inc(unit, pos, "#include \"ct_runtime.h\"");
-    }
-    if (self->program.computed_live) {
-        int nlay = builtin_layer_count(&self->builtins);
-        for (i = 0; i < nlay; i++) {
-            const char *base;
-            if (!builtin_layer_live(&self->builtins, i)) continue;
-            if (builtin_layer_unit(&self->builtins, i) == unit) continue;
-            /* D-036 C3: a `.m.ct` layer unit publishes no `.h`, so it never
-               contributes a layer header (it is a mapping, not a type unit). */
-            if (self->program.unit_table.units[builtin_layer_unit(&self->builtins, i)].is_map) continue;
-            base = self->program.unit_table.units[builtin_layer_unit(&self->builtins, i)].base;
-            if (ct_shell_inc(unit, pos, source::ct_scratch_fmt(
-                                 "#include \"%s.h\"",
-                                 strcmp(base, "String") == 0 ? "String_" : base)) != 0)
-                return 1;
-        }
-        /* LANG-51: the unit's `.c`/`.h` emit instance layouts and methods whose
-           signatures name a layer type the text liveness scan missed
-           (`Map<String, User>`'s `Str` key). Pull those headers in too. A live
-           layer was already printed above, so only dead ones remain. */
-        for (i = 0; i < nlay; i++) {
-            int bu;
-            const char *base;
-            if (builtin_layer_live(&self->builtins, i)) continue;
-            bu = builtin_layer_unit(&self->builtins, i);
-            if (bu < 0 || bu >= self->program.unit_table.nunits || bu == unit) continue;
-            if (self->program.unit_table.units[bu].is_map) continue;
-            if (!ct_unit_needs_layer(self, unit, bu)) continue;
-            base = self->program.unit_table.units[bu].base;
-            if (ct_shell_inc(unit, pos, source::ct_scratch_fmt(
-                                 "#include \"%s.h\"",
-                                 strcmp(base, "String") == 0 ? "String_" : base)) != 0)
-                return 1;
-        }
-    } else {
-        for (i = 0; i < builtin_layer_count(&self->builtins); i++) {
-            const char *base;
-            int bu = builtin_layer_unit(&self->builtins, i);
-            if (bu < 0 || bu >= self->program.unit_table.nunits || bu == unit) continue;
-            if (self->program.unit_table.units[bu].is_map) continue;
-            base = self->program.unit_table.units[bu].base;
-            if (ct_shell_inc(unit, pos, source::ct_scratch_fmt(
-                                 "#include \"%s.h\"",
-                                 strcmp(base, "String") == 0 ? "String_" : base)) != 0)
-                return 1;
-        }
-    }
-    return 0;
-}
-
-/* One unit's include rows, for its `.c` and (when it publishes one) its `.h`.
-   Mirrors the exact order and blank-line grouping the shell used to assemble
-   from the AST and the unit table. */
-static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
-                                      int is_header)
-{
-    int i, pp;
-    int n;
-    struct Arena *ar = self->arena;
-    const struct Unit *uu = &self->program.unit_table.units[unit];
-
-    if (!is_header) {
-        int mask = mod_io_header_mask(self, unit);
-        if ((mask & 1) && ct_shell_inc(unit, LINC_C_IO, "#include <stdio.h>") != 0)
-            return 1;
-        if ((mask & 2) && ct_shell_inc(unit, LINC_C_IO, "#include <wchar.h>") != 0)
-            return 1;
-        if (ct_unit_has_adt(self, unit, 0)
-            && ct_shell_inc(unit, LINC_C_PRE, "#include <stddef.h>") != 0)
-            return 1;
-        if (uu->is_hdr) {
-            if (ct_shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
-                                 "#include \"%s.h\"",
-                                 strcmp(uu->base, "String") == 0
-                                     ? "String_" : uu->base)) != 0)
-                return 1;
-        }
-        for (i = 0; i < uu->ndep; i++) {
-            if (self->program.unit_table.units[uu->depu[i]].is_map) continue;
-            if (ct_shell_inc(unit, LINC_C_POST, source::ct_scratch_fmt(
-                                 "#include \"%s.h\"",
-                                 strcmp(self->program.unit_table.units[uu->depu[i]].base, "String") == 0
-                                     ? "String_" : self->program.unit_table.units[uu->depu[i]].base)) != 0)
-                return 1;
-        }
-        if (ct_shell_add_layer_headers(self, unit, LINC_C_POST) != 0) return 1;
-        if (ct_shell_inc(unit, LINC_C_POST, "") != 0) return 1;
-        return 0;
-    }
-    /* `.h`: the author's C includes lead the header, then the published shim
-       (unless the author already included it), then deps and layer headers. */
-    if (ct_unit_has_adt(self, unit, 1)
-        && ct_shell_inc(unit, LINC_H_PRE, "#include <stddef.h>") != 0)
-        return 1;
-    pp = 0;
-    for (n = (prog >= 0) ? (*ast::arena_node(ar, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(ar, n)).next) {
-        if ((*ast::arena_node(ar, n)).kind != N_PP) continue;
-        if (strncmp((*ast::arena_node(ar, n)).text, "#include", 8) != 0) continue;
-        if (ct_shell_inc(unit, LINC_H_POST, (*ast::arena_node(ar, n)).text) != 0) return 1;
-        pp++;
-    }
-    if (uu->has_shim) {
-        int dup = 0;
-        const char *shimline = source::ct_scratch_fmt(
-            "#include \"%s.shim.h\"", uu->base);
-        for (n = (prog >= 0) ? (*ast::arena_node(ar, prog)).a : -1; n >= 0;
-             n = (*ast::arena_node(ar, n)).next) {
-            if ((*ast::arena_node(ar, n)).kind != N_PP) continue;
-            if (strcmp((*ast::arena_node(ar, n)).text, shimline) == 0) { dup = 1; break; }
-        }
-        if (!dup && ct_shell_inc(unit, LINC_H_POST, shimline) != 0) return 1;
-    }
-    if (pp > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
-    for (i = 0; i < uu->ndep; i++) {
-        if (self->program.unit_table.units[uu->depu[i]].is_map) continue;
-        if (ct_shell_inc(unit, LINC_H_POST, source::ct_scratch_fmt(
-                             "#include \"%s.h\"",
-                             strcmp(self->program.unit_table.units[uu->depu[i]].base, "String") == 0
-                                 ? "String_" : self->program.unit_table.units[uu->depu[i]].base)) != 0)
-            return 1;
-    }
-    if (uu->ndep > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
-    if (ct_shell_add_layer_headers(self, unit, LINC_H_POST) != 0) return 1;
-    if (builtin_layer_count(&self->builtins) > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
-    return 0;
-}
-
-/* LANG-51 / D-037: the exported form classifier and the single instance
-   layout owner. These predicates are the module layer's copy of the ones the
-   emitter reads; both sides use the same symbol rows (`layout_owner` is
-   assigned once by `assign_layout_owners`), so the definition unit and every
-   consumer agree. */
-
-/* 1 when `u` is one of the built-in layer units. Their headers are included in
-   every product, so their plain structs are layout-visible everywhere. */
-static int ct_unit_is_builtin(struct Module *self, int u)
-{
-    int bi;
-    for (bi = 0; bi < builtin_layer_count(&self->builtins); bi++)
-        if (builtin_layer_unit(&self->builtins, bi) == u) return 1;
-    return 0;
-}
-
-/* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
-   and whitespace dropped). */
-static const char *ct_layout_base(const char *ctype)
-{
-    const char *b = ctype;
-    if (!b) return "";
-    while (*b == ' ' || *b == '\t') b++;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
-    else if (strncmp(b, "enum ", 5) == 0) b += 5;
-    return b;
-}
-
-/* LANG-51: the unit whose header gives instance `ii` its complete layout.
-   D-037: complete-layout instances have exactly one owner. The rule is:
-     - skip pointer / array / function-pointer arguments (a tag is enough);
-     - recurse into a by-value instance argument (its own owner);
-     - a plain-struct argument contributes its declaring unit;
-     - built-in-layer owners are ignored (their headers are in every closure);
-     - exactly one remaining owner wins; two different owners mean no single
-       header can close the layout, so the answer is -1;
-     - no plain owner at all: the template owner publishes it when the
-       template is `pub` and lives in a header unit.
-   -1 is the "no header can close it" answer (the writer turns it into the
-   LANG-50 by-value diagnostic). */
-/* 1 = `String` is embedded by value under `type`, 2 = `U16String`. The two
-   owning string handles are by-value element types in `MapEntry` / `Vec`
-   methods, and their units are the safe owners: a layer header that embeds a
-   `String` must be the one whose own body defines `String` (or a consumer that
-   includes the layer first), never `Vec.h` (which pulls `String_.h` before
-   `String` exists in the `String_.h -> Vec.h -> ...` direction). */
-static int ct_type_string_value(struct Module *self, const char *type, int depth)
-{
-    const char *b;
-    int jj, k, n, rank, r;
-    struct StructInst *ins;
-
-    if (!type || !type[0] || depth > 16) return 0;
-    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
-    b = ct_layout_base(type);
-    if (strcmp(b, "String") == 0) return 1;
-    if (strcmp(b, "U16String") == 0) return 2;
-    jj = symbols::ct_inst_find(b);
-    if (jj < 0) return 0;
-    ins = symbols::ct_insts(&n);
-    if (!ins) return 0;
-    rank = 0;
-    for (k = 0; k < ins[jj].nargs; k++) {
-        r = ct_type_string_value(self, ins[jj].ctype[k], depth + 1);
-        if (r > rank) rank = r;
-    }
-    return rank;
-}
-
-/* LANG-51: the unit whose header gives instance `ii` its complete layout.
-   D-037: complete-layout instances have exactly one owner. The rule is:
-     - skip pointer / array / function-pointer arguments (a tag is enough);
-     - recurse into a by-value instance argument;
-     - a unique plain-struct owner outside the built-in layer wins (the
-       consumer's unit includes every layer header, so it can close the layout);
-     - otherwise a by-value `String` / `U16String` argument names its own layer
-       unit (never `Vec.h`, which is included before `String_.h`'s body);
-     - otherwise a built-in argument's unit; otherwise the `pub` template owner.
-   -1 is the "no header can close it" answer (the writer turns it into the
-   LANG-50 by-value diagnostic). */
-static int ct_inst_layout_owner_rec(struct Module *self, int ii, int depth)
-{
-    int n, tn, tmpl, k, owner = -2, bowner = -2, stre = 0, blocked = 0, o;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
-    if (!ins || !tps || ii < 0 || ii >= n || depth > 32) return -1;
-    tmpl = ins[ii].tmpl_row;
-    if (tmpl < 0 || tmpl >= tn || tps[tmpl].owner < 0) return -1;
-    /* LANG-51: a template declared in a plain `.ct` unit is not importable, so
-       no header can publish its instance; keep the legacy per-naming-unit
-       emission (the template and its consumers live in that unit). */
-    if (!ct_unit_is_builtin(self, tps[tmpl].owner)
-        && (tps[tmpl].owner >= self->program.unit_table.nunits
-            || !self->program.unit_table.units[tps[tmpl].owner].is_hdr))
-        return -1;
-    /* Box is documented as not an ABI type (§4.71): its per-instance helpers
-       stay with the unit that named it. */
-    if (emit::inst_is_builtin_Box(ins[ii].name)) return -1;
-    for (k = 0; k < ins[ii].nargs; k++) {
-        const char *ct = ins[ii].ctype[k];
-        const char *base;
-        int jj, si;
-        int sr;
-        if (!ct || !ct[0]) continue;
-        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
-        sr = ct_type_string_value(self, ct, depth + 1);
-        if (sr > stre) stre = sr;
-        {
-            /* An interface value's `X_iface` struct is generated in the
-               consumer that converts the value, so no layer/owner header can
-               publish the instance; keep the Phase-33 consumer-static path. */
-            const char *itr = "";
-            if (check_boundary_iface_type_text(ct, &itr)) {
-                blocked = 1;
-                continue;
-            }
-        }
-        base = ct_layout_base(ct);
-        jj = symbols::ct_inst_find(base);
-        if (jj == ii) return -1;
-        if (jj >= 0) {
-            o = ct_inst_layout_owner_rec(self, jj, depth + 1);
-        } else {
-            struct StructDef *sd;
-            int ai, na = 0;
-            struct Adt *adts;
-            /* LANG-36 J7 / LANG-51: an ADT payload (`JsonNode`) is a plain
-               by-value layout too; its declaring unit is the owner candidate
-               when that unit is a header, and a plain `.ct` ADT leaves the
-               instance on the legacy per-naming-unit path. Check the ADT row
-               before the struct table: an ADT may also own a synthetic struct
-               row whose `owner` is not the declaring unit. */
-            ai = symbols::ct_adt_from_type(ct);
-            adts = symbols::ct_adts(&na);
-            if (adts && ai >= 0 && ai < na && adts[ai].tmpl < 0
-                && !adts[ai].is_template && adts[ai].owner >= 0) {
-                o = adts[ai].owner;
-                if (o >= 0 && o < self->program.unit_table.nunits && self->program.unit_table.units[o].is_hdr) {
-                    if (owner == -2) owner = o;
-                    else if (owner != o) return -1;
-                } else {
-                    /* a plain .ct ADT cannot be an owner header; no header can
-                       close a layout that embeds it by value */
-                    blocked = 1;
-                }
-                continue;
-            }
-            si = symbols::sym_adt_find_struct(self->sym, base);
-            if (si < 0) continue;          /* scalar / typedef / unknown */
-            sd = symbols::sym_adt_struct_at(self->sym, si);
-            /* LANG-51: an opaque (mixed visibility) exported type has no
-               complete layout in any header, so an instance that embeds it by
-               value has no owner. */
-            if (sd && sd->is_pub && symbols::ct_struct_mixed_vis(self->sym, si)
-                && sd->owner >= 0 && sd->owner < self->program.unit_table.nunits
-                && self->program.unit_table.units[sd->owner].is_hdr)
-                return -1;
-            o = sd ? sd->owner : -1;
-        }
-        if (o < 0) return -1;
-        if (ct_unit_is_builtin(self, o)) {
-            if (bowner < 0) bowner = o;
-            continue;
-        }
-        if (owner == -2) owner = o;
-        else if (owner != o) return -1;
-    }
-    if (blocked) return -1;
-    if (owner >= 0)
-        return (owner < self->program.unit_table.nunits && self->program.unit_table.units[owner].is_hdr) ? owner : -1;
-    if (stre != 0) {
-        int si_s = symbols::sym_adt_find_struct(
-                       self->sym, stre == 2 ? "U16String" : "String");
-        if (si_s >= 0) {
-            int so = symbols::sym_adt_struct_at(self->sym, si_s)->owner;
-            if (so >= 0 && so < self->program.unit_table.nunits && self->program.unit_table.units[so].is_hdr) return so;
-        }
-    }
-    if (bowner >= 0)
-        return (bowner < self->program.unit_table.nunits && self->program.unit_table.units[bowner].is_hdr) ? bowner : -1;
-    if (tps[tmpl].is_pub && tps[tmpl].owner < self->program.unit_table.nunits
-        && self->program.unit_table.units[tps[tmpl].owner].is_hdr)
-        return tps[tmpl].owner;
-    return -1;
-}
-
-/* Per-header closure state for the interleaved LPS_INST rows. */
-static int *g_plan_hdr_state;
-static int g_plan_hdr_cap;
-static int g_plan_hdr_unit = -1;
-
-static int ct_plan_hdr_state(struct Module *self, int unit, int ninst)
-{
-    int cap;
-    int *grown;
-
-    (void)self;
-
-    if (unit != g_plan_hdr_unit) {
-        g_plan_hdr_unit = unit;
-        if (ninst > g_plan_hdr_cap) {
-            cap = g_plan_hdr_cap > 0 ? g_plan_hdr_cap : 64;
-            while (cap < ninst && cap < CAP_LIMIT) cap *= 2;
-            if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-            if (ninst > cap) return -1;
-            grown = (int *)realloc(g_plan_hdr_state, (size_t)cap * sizeof(*grown));
-            if (!grown) return -1;
-            memset(grown + g_plan_hdr_cap, 0,
-                   (size_t)(cap - g_plan_hdr_cap) * sizeof(*grown));
-            g_plan_hdr_state = grown;
-            g_plan_hdr_cap = cap;
-        }
-    }
-    if (ninst > g_plan_hdr_cap) return -1;
-    {
-        int i;
-        for (i = 0; i < ninst; i++) g_plan_hdr_state[i] = 0;
-    }
-    return 0;
-}
-
-/* Add the complete-layout closure an exported struct's by-value fields need,
-   in dependency order (`MapEntry` before `Map`), as interleaved header rows.
-   Only instances this unit owns are added; the others are published by their
-   own owner header, which every consumer includes. */
-static int ct_plan_hdr_insts(struct Module *self, int unit, int ii, int depth)
-{
-    int n, ti, fi;
-    struct StructInst *ins;
-
-    ins = symbols::ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return 0;
-    if (depth > 32) return 1;
-    if (g_plan_hdr_state[ii] == 2) return 0;
-    if (g_plan_hdr_state[ii] == 1) return 0;
-    g_plan_hdr_state[ii] = 1;
-    ti = symbols::sym_adt_find_struct(self->sym, ins[ii].name);
-    if (ti >= 0) {
-        for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, ti)->nfields; fi++) {
-            int dep = emit::type_inst_index(
-                symbols::sym_adt_struct_field_at(self->sym, ti, fi)->type);
-            if (dep >= 0 && ct_plan_hdr_insts(self, unit, dep, depth + 1) != 0)
-                return 1;
-        }
-    }
-    /* A by-value element argument's own layout is part of the closure: the
-       consumer's method prototypes return/store it (`Vec<Vec<User>>`'s get
-       returns the inner instance). A plain struct argument only needs the tag
-       here; its definition comes from its own header. */
-    {
-        int k;
-        for (k = 0; k < ins[ii].nargs; k++) {
-            const char *ct = ins[ii].ctype[k];
-            const char *b;
-            int jj;
-            if (!ct || !ct[0]) continue;
-            if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
-            b = ct_layout_base(ct);
-            jj = symbols::ct_inst_find(b);
-            if (jj >= 0 && jj != ii
-                && ct_plan_hdr_insts(self, unit, jj, depth + 1) != 0)
-                return 1;
-        }
-    }
-    /* Map's own argument layout is `MapEntry`; the issue fixes entry before
-       map even though the Map struct itself only holds the buffer handle. */
-    if (strcmp(ins[ii].tmpl, "Map") == 0 && ins[ii].nargs > 1) {
-        const char *enc = symbols::ct_inst_encode_text(
-                              "MapEntry", ins[ii].nargs, ins[ii].carg);
-        int mi = enc ? symbols::ct_inst_find(enc) : -1;
-        if (mi >= 0 && mi != ii && ct_plan_hdr_insts(self, unit, mi, depth + 1) != 0)
-            return 1;
-    }
-    if (ins[ii].layout_owner == unit
-        && lir::lmod_plan_shell_add_stage(LPS_INST, unit, ii, 0, 1, 0) != 0)
-        return 1;
-    g_plan_hdr_state[ii] = 2;
-    return 0;
-}
-
-/* Start the per-unit closure set and add the rows the struct's by-value
-   instance fields need. */
-static int ct_shell_plan_add_header_insts(struct Module *self, int unit, int n)
-{
-    int si, fi, n2;
-    struct StructInst *ins;
-
-    si = symbols::sym_adt_find_struct(self->sym, (*ast::arena_node(self->arena, n)).text2);
-    if (si < 0) return 0;
-    if (module_struct_header_form(self, si) != 1) return 0;
-    ins = symbols::ct_insts(&n2);
-    if (!ins) return 0;
-    if (ct_plan_hdr_state(self, unit, n2) != 0) return 1;
-    for (fi = 0; fi < symbols::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        int ii = emit::type_inst_index(
-            symbols::sym_adt_struct_field_at(self->sym, si, fi)->type);
-        if (ii < 0) continue;
-        if (ct_plan_hdr_insts(self, unit, ii, 0) != 0) return 1;
-    }
-    return 0;
-}
-
-/* S8 shell finishing: the glue tables the emitter used to walk are selected
-   here as well. These predicates are the module layer's copy of the ones in
-   `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
-   which is exactly the decision the plan carries. */
-static const char *ct_norm_type_text(const char *type)
-{
-    char *res;
-    const char *pooled;
-
-    if (!type || !type[0]) return type;
-    if (!strchr(type, '<')) return type;
-    res = (char *)malloc(CAP_LIMIT);
-    if (!res) return type;
-    if (symbols::ct_inst_resolve(type, res, CAP_LIMIT) != 0) {
-        free(res);
-        return type;
-    }
-    pooled = source::ct_intern(res);
-    free(res);
-    return pooled ? pooled : type;
-}
-
-static const char *ct_base_type_text(const char *type)
-{
-    const char *b;
-    size_t n;
-
-    b = type ? type : "";
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
-    else if (strncmp(b, "enum ", 5) == 0) b += 5;
-    while (*b == ' ' || *b == '\t') b++;
-    n = strlen(b);
-    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
-    return source::ct_intern_len(b, (int)n);
-}
-
-static int ct_adt_owns(struct Module *self, int adi, int depth);
-static int ct_adt_own_kind(struct Module *self, const char *type, int depth)
-{
-    const char *base;
-    int ai;
-
-    if (!type || !type[0] || depth > 16) return 0;
-    if (strchr(type, '*') || strchr(type, '[')) return 0;
-    if (symbols::ct_is_string_value_type(type)) return 1;
-    base = ct_base_type_text(ct_norm_type_text(type));
-    if (base && (strncmp(base, "Vec_", 4) == 0
-                 || strncmp(base, "Map_", 4) == 0)) return 1;
-    if (base && emit::inst_is_builtin_Box(base)) return 1;
-    ai = symbols::ct_adt_from_type(type);
-    if (ai >= 0 && ct_adt_owns(self, ai, depth + 1)) return 1;
-    return 0;
-}
-
-static int ct_adt_owns(struct Module *self, int adi, int depth)
-{
-    int v, f, n;
-    struct Adt *adts = symbols::ct_adts(&n);
-
-    (void)self;
-    if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
-    if (adts[adi].is_template) return 0;
-    for (v = 0; v < adts[adi].nvariants; v++)
-        for (f = 0; f < adts[adi].variants[v].nfields; f++)
-            if (ct_adt_own_kind(self, adts[adi].variants[v].fields[f].type, depth))
-                return 1;
-    return 0;
-}
-
-/* D-033 / Q-7: the retain/release prefix `sb_life_prefix_text` used to spell
-   in the emitter (string handles, by-value containers, built-in Box, owning
-   ADTs), computed once here from the same module-layer predicates that pick
-   the LPS_ADTLIFE rows. `0` means "not owning / has no protocol". */
-static const char *ct_spell_life_prefix(struct Module *self, const char *type)
-{
-    const char *base;
-    int k, ai, n;
-    struct Adt *adts;
-
-    if (!type || !type[0] || strchr(type, '*')) return 0;
-    k = symbols::ct_is_string_value_type(type);
-    if (k) return k == 2 ? "U16String" : "String";
-    base = ct_base_type_text(ct_norm_type_text(type));
-    if (base && (strncmp(base, "Vec_", 4) == 0
-                 || strncmp(base, "Map_", 4) == 0
-                 || strncmp(base, "Option_", 7) == 0
-                 || strncmp(base, "Result_", 7) == 0
-                 || emit::inst_is_builtin_Box(base)))
-        return base;
-    ai = symbols::ct_adt_from_type(type);
-    if (ai < 0 || !ct_adt_owns(self, ai, 0)) return 0;
-    adts = symbols::ct_adts(&n);
-    if (!adts || ai >= n) return 0;
-    return adts[ai].full;
-}
-
-/* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
-   took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
-static int ct_spell_container_release(const char *type)
-{
-    const char *base = ct_base_type_text(ct_norm_type_text(type));
-
-    return base && (strncmp(base, "Vec_", 4) == 0
-                    || strncmp(base, "Map_", 4) == 0);
-}
-
-static int ct_elem_plain_owner(struct Module *self, const char *ctype)
-{
-    const char *base;
-    int si;
-
-    if (strncmp(ctype, "struct ", 7) != 0) return -1;
-    base = ctype + 7;
-    if (symbols::ct_inst_find(base) >= 0) return -1;
-    si = symbols::sym_adt_find_struct(self->sym, base);
-    if (si < 0) return -1;
-    return symbols::sym_adt_struct_at(self->sym, si)->owner;
-}
-
-/* 1 when instance `ii`'s element (or Map value) belongs to another unit, so
-   the instance body must move to the consumer. Mirrors
-   `emit::inst_elem_foreign`. */
-static int ct_inst_elem_foreign(struct Module *self, int ii)
-{
-    int n, tn, tmpl, o1, o2;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-    const char *e1, *e2;
-
-    ins = symbols::ct_insts(&n);
-    tps = symbols::ct_tmpls(&tn);
-    if (!ins || !tps || ii < 0 || ii >= n) return 0;
-    if (emit::inst_is_builtin_Box(ins[ii].name)) return 1;
-    if (strcmp(ins[ii].tmpl, "Vec") != 0 && strcmp(ins[ii].tmpl, "Map") != 0
-        && strcmp(ins[ii].tmpl, "MapEntry") != 0
-        && strcmp(ins[ii].tmpl, "Option") != 0 && strcmp(ins[ii].tmpl, "Result") != 0)
-        return 0;
-    tmpl = ins[ii].tmpl_row;
-    if (tmpl < 0 || tmpl >= tn || tps[tmpl].owner < 0) return 0;
-    e1 = ins[ii].ctype[0];
-    e2 = ((strcmp(ins[ii].tmpl, "Map") == 0 || strcmp(ins[ii].tmpl, "MapEntry") == 0)
-          && ins[ii].nargs > 1) ? ins[ii].ctype[1] : 0;
-    if (parse_boundary_elem_foreign(e1, tmpl)) return 1;
-    if (e2 != 0 && parse_boundary_elem_foreign(e2, tmpl)) return 1;
-    o1 = ct_elem_plain_owner(self, e1);
-    if (o1 >= 0 && o1 != tps[tmpl].owner) return 1;
-    o2 = (e2 != 0) ? ct_elem_plain_owner(self, e2) : -1;
-    return o2 >= 0 && o2 != tps[tmpl].owner;
-}
-
-/* 1 when an impl of unit `u` matches instance `ii` (the helper-ownership
-   rule). Mirrors `emit::inst_touched_by_unit`. */
-static int ct_inst_touched(struct Module *self, int u, int ii)
-{
-    int k, n;
-    struct StructImpl *im;
-
-    (void)self;
-    if (u < 0) return 1;
-    im = symbols::ct_impls(&n);
-    for (k = 0; im && k < n; k++) {
-        if (im[k].owner != u) continue;
-        if (symbols::ct_impl_matches(k, ii)) return 1;
-    }
-    return 0;
-}
-
-/* 1 when unit `u` writes instance `ii`'s per-instance element helpers.
-   Mirrors `emit::inst_writes_helpers`. */
-static int ct_inst_writes_helpers(struct Module *self, int u, int ii)
-{
-    int n;
-    struct StructInst *ins;
-
-    ins = symbols::ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return 0;
-    /* LANG-51: a complete-layout instance's helpers live with its layout
-       owner, so exactly one `.c` defines them and the owner header can
-       publish the method prototypes. */
-    if (ins[ii].layout_owner >= 0 && u >= 0)
-        return ins[ii].layout_owner == u;
-    if (!ct_inst_elem_foreign(self, ii)) return ct_inst_touched(self, u, ii);
-    if (u < 0) return 1;
-    return ins[ii].owner == u;
-}
-
-/* One unit's instance / impl / Box / ADT glue rows. `is_header` adds the
-   exports a `.h` publishes; the `.c` call adds the body rows. */
-static int ct_shell_plan_add_glue(struct Module *self, int unit, int is_header)
-{
-    int i, ki, n, tn, ninst, ninst2, tmpl, via_hdr, foreign;
-    struct StructInst *ins;
-    struct StructTmpl *tps;
-    struct StructImpl *im;
-
-    im = symbols::ct_impls(&n);
-    ins = symbols::ct_insts(&ninst);
-    tps = symbols::ct_tmpls(&tn);
-    (void)ninst2;
-    if (!ins || !tps) return 0;
-    for (i = 0; i < ninst; i++) {
-        if (ins[i].tmpl_row < 0 || ins[i].tmpl_row >= tn) continue;
-        tmpl = ins[i].tmpl_row;
-        via_hdr = tps[tmpl].is_pub && tps[tmpl].owner >= 0
-                  && self->program.unit_table.units[tps[tmpl].owner].is_hdr;
-        foreign = ct_inst_elem_foreign(self, i);
-        if (is_header) {
-            /* LANG-51: the owner header publishes the complete layout. The
-               interleaved closure rows were already added before the exported
-               structs; this loop covers instances no exported struct uses. */
-            if (ct_inst_dead_layer(self, i)) continue;
-            if (ins[i].layout_owner == unit)
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_INST, unit, i, 0, 1, 0) != 0)
-                    return 1;
-            continue;
-        }
-        /* LANG-51: a header-owned instance is emitted (layout, methods and
-           element helpers) by the owner unit only; every consumer includes
-           that header. */
-        if (ins[i].layout_owner >= 0) continue;
-        if (foreign) {
-            if (unit >= 0 && ins[i].owner != unit) continue;
-        } else {
-            if (via_hdr) continue;
-            if (unit >= 0 && ins[i].owner != unit) continue;
-        }
-        if (lir::lmod_plan_shell_add_stage(LPS_INST, unit, i, 0, 0, 0) != 0)
-            return 1;
-    }
-    if (im) {
-        for (ki = 0; ki < n; ki++) {
-            tmpl = im[ki].tmpl_row;
-            if (is_header) {
-                /* LANG-51: the layout owner publishes the instance method
-                   prototypes even though the `impl` block lives in the
-                   template's unit. */
-                if (tmpl < 0) continue;
-                for (i = 0; i < ninst; i++) {
-                    if (!symbols::ct_impl_matches(ki, i)) continue;
-                    if (ct_inst_dead_layer(self, i)) continue;
-                    /* LANG-51: the layout owner publishes the method
-                       prototypes for the instances its header carries. */
-                    if (ins[i].layout_owner >= 0) {
-                        if (ins[i].layout_owner != unit) continue;
-                    } else {
-                        via_hdr = tps[tmpl].is_pub && tps[tmpl].owner >= 0
-                                  && self->program.unit_table.units[tps[tmpl].owner].is_hdr;
-                        if (!via_hdr || tps[tmpl].owner != unit) continue;
-                        if (ct_inst_elem_foreign(self, i)) continue;
-                    }
-                    if (lir::lmod_plan_shell_add_stage(
-                            LPS_IMPL, unit, ki, i, 1, 0) != 0)
-                        return 1;
-                }
-                continue;
-            }
-            for (i = 0; i < ninst; i++) {
-                if (!symbols::ct_impl_matches(ki, i)) continue;
-                if (ct_inst_dead_layer(self, i)) continue;
-                if (ins[i].layout_owner >= 0) {
-                    if (unit >= 0 && ins[i].layout_owner != unit) continue;
-                } else if (ct_inst_elem_foreign(self, i)) {
-                    if (unit >= 0 && ins[i].owner != unit) continue;
-                } else if (unit >= 0 && im[ki].owner != unit) {
-                    continue;
-                }
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_IMPL, unit, ki, i, 0, 0) != 0)
-                    return 1;
-            }
-        }
-    }
-    if (is_header) return 0;
-    /* the per-instance element prototypes / helpers (body only) */
-    for (i = 0; i < ninst; i++) {
-        if (ct_inst_dead_layer(self, i)) continue;
-        if (!ct_inst_writes_helpers(self, unit, i)) continue;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_INSTPROTO, unit, i, 0, 0, 0) != 0)
-            return 1;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_INSTHELP, unit, i, 0, 0, 0) != 0)
-            return 1;
-    }
-    /* PH-81: the per-instance Box helpers are written by the unit that named
-       the instance. */
-    for (i = 0; i < ninst; i++) {
-        if (!emit::inst_is_builtin_Box(ins[i].name)) continue;
-        if (unit >= 0 && ins[i].owner != unit) continue;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_BOXPROTO, unit, i, 0, 0, 0) != 0)
-            return 1;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_BOXHELP, unit, i, 0, 0, 0) != 0)
-            return 1;
-    }
-    /* LANG-29 S2 / B3: the per-ADT retain / release definitions. */
-    {
-        int adi, nadts;
-        struct Adt *adts = symbols::ct_adts(&nadts);
-        for (adi = 0; adts && adi < nadts; adi++) {
-            int defrow, v, f;
-            if (unit >= 0 && adts[adi].owner != unit) continue;
-            if (adts[adi].is_template) continue;
-            if (!ct_adt_owns(self, adi, 0)) continue;
-            if (lir::lmod_plan_shell_add_stage(
-                    LPS_ADTLIFE, unit, adi, 0, 0, 0) != 0)
-                return 1;
-            /* D-033 / Q-7: the lifecycle spelling, one ADTDEF row per ADT and
-               one ADTVAR / ADTFIELD row per owning variant / field. */
-            defrow = lir::lmod_spell_add(
-                LSP_ADTDEF, unit, adi, -1,
-                (unit >= 0 && adts[adi].is_pub) ? 0 : 1, 0,
-                adts[adi].full, 0, 0);
-            if (defrow < 0) return 1;
-            for (v = 0; v < adts[adi].nvariants; v++) {
-                int varrow = -1;
-                for (f = 0; f < adts[adi].variants[v].nfields; f++) {
-                    const char *ft = adts[adi].variants[v].fields[f].type;
-                    const char *pfx;
-                    if (!ct_adt_own_kind(self, ft, 0)) continue;
-                    if (varrow < 0) {
-                        varrow = lir::lmod_spell_add(
-                            LSP_ADTVAR, unit, adi, defrow, v, 0,
-                            adts[adi].variants[v].cname, 0, 0);
-                        if (varrow < 0) return 1;
-                    }
-                    pfx = ct_spell_life_prefix(self, ft);
-                    if (!pfx) continue;
-                    if (lir::lmod_spell_add(
-                            LSP_ADTFIELD, unit, adi, varrow, f,
-                            ct_spell_container_release(ft),
-                            adts[adi].variants[v].fields[f].name, pfx, 0) < 0)
-                        return 1;
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-/* D-033 / Q-7: the ABI spelling rows. Built after `lib_scan` has selected the
-   export set (`lmod_plan_set_abi`), one LSP_FUNC row per export plus one
-   LSP_PARAM row per parameter. The writer sorts these rows by cname and
-   prints them; it never reads the symbol table. */
-static int ct_spell_plan_add_abi(struct Module *self)
-{
-    int i, j, nrow;
-
-    for (i = 0; i < self->opts.abi_n; i++) {
-        int fi = self->opts.abi_exports[i];
-        if (fi < 0) continue;
-        nrow = lir::lmod_spell_add(LSP_FUNC, self->opts.lib_root, fi, -1,
-                                            symbols::sym_fn_at(self->sym, fi)->nparams, 0,
-                                            symbols::sym_fn_at(self->sym, fi)->cname,
-                                            symbols::sym_fn_at(self->sym, fi)->ret, 0);
-        if (nrow < 0) return 1;
-        for (j = 0; j < symbols::sym_fn_at(self->sym, fi)->nparams; j++)
-            if (lir::lmod_spell_add(LSP_PARAM, self->opts.lib_root, fi,
-                                             nrow,
-                                             symbols::sym_fn_pann(self->sym, fi, j), 0,
-                                             symbols::sym_fn_ptype(self->sym, fi, j),
-                                             0, 0) < 0)
-                return 1;
-    }
-    return 0;
-}
-
-/* D-033 / Q-7: the map prologue spelling. The old writer recomputed the
-   reachable mapping units, the built-in activation flag, the shadow skip and
-   the I/O header filter on every unit; that selection is module data, so build
-   the final line sequence here once. Dedupe and order match the old writer
-   exactly (first occurrence wins, unit / AST order, one trailing blank line
-   when at least one line was printed). */
-static int ct_spell_plan_add_mappro(struct Module *self, int unit)
-{
-    const char **seen;
-    int *reach;
-    int nseen = 0, seencap = 8, d, k, n, i, dup, changed, io_mask;
-
-    if (unit < 0 || unit >= self->program.unit_table.nunits) return 0;
-    /* SH-136: the unit table grows on demand (S1a-0 C1); the reachability
-       row must follow `nunits`. A fixed `[MAX_UNITS]` row wrote past its end
-       on every >64-unit build (self-host is 95) and corrupted the frame. */
-    reach = (int *)calloc((size_t)self->program.unit_table.nunits, sizeof(*reach));
-    if (!reach) return self->fail("out of memory");
-    /* SH-136: the dedupe rows grow with the lines actually seen. The old
-       `char seen[64][256]` stopped deduping after 64 distinct lines and
-       remembered a long line truncated, so a repeat was printed again. */
-    seen = (const char **)calloc((size_t)seencap, sizeof(*seen));
-    if (!seen) { free(reach); return self->fail("out of memory"); }
-    reach[unit] = 1;
-    changed = 1;
-    while (changed) {
-        changed = 0;
-        for (d = 0; d < self->program.unit_table.nunits; d++) {
-            if (!reach[d]) continue;
-            for (k = 0; k < self->program.unit_table.units[d].ndep; k++) {
-                int dep = self->program.unit_table.units[d].depu[k];
-                if (dep >= 0 && dep < self->program.unit_table.nunits && !reach[dep]) {
-                    reach[dep] = 1;
-                    changed = 1;
-                }
-            }
-        }
-    }
-    io_mask = mod_io_header_mask(self, unit);
-    for (d = 0; d < self->program.unit_table.nunits; d++) {
-        int bmap_used = 0;
-        if (!self->program.unit_table.units[d].is_map || self->program.unit_table.units[d].prog < 0) continue;
-        /* D-036 D3.2: the layer's mapping unit has no import edge, so it is
-           reached by the activation flag, not by `reach`. */
-        if (self->program.unit_table.units[unit].builtin_map_used) {
-            for (k = 0; k < builtin_layer_count(&self->builtins); k++)
-                if (builtin_layer_unit(&self->builtins, k) == d) bmap_used = 1;
-        }
-        if (!reach[d] && !bmap_used) continue;
-        /* D-036 D4.6: a fully shadowed package mapping emits no prologue. */
-        if (ct_unit_shadow_skip(self, d)) continue;
-        if (self->program.unit_table.units[d].has_shim) {
-            const char *shim = source::ct_scratch_fmt(
-                "#include \"%s.shim.h\"", self->program.unit_table.units[d].base);
-            dup = 0;
-            for (i = 0; i < nseen; i++)
-                if (strcmp(seen[i], shim) == 0) dup = 1;
-            if (!dup) {
-                if (nseen == seencap) {
-                    int ncap = seencap * 2;
-                    const char **grown = (const char **)realloc(
-                        (void *)seen, (size_t)ncap * sizeof(*seen));
-                    if (!grown) {
-                        free((void *)seen);
-                        free(reach);
-                        return self->fail("out of memory");
-                    }
-                    seen = grown;
-                    seencap = ncap;
-                }
-                seen[nseen++] = shim;
-                if (lir::lmod_spell_add(LSP_MAPPL, unit, 0, -1, 0, 0,
-                                                 shim, 0, 0) < 0) {
-                    free((void *)seen);
-                    free(reach);
-                    return 1;
-                }
-            }
-        }
-        for (n = (*ast::arena_node(self->arena, self->program.unit_table.units[d].prog)).a; n >= 0;
-             n = (*ast::arena_node(self->arena, n)).next) {
-            const char *t;
-            if ((*ast::arena_node(self->arena, n)).kind != N_PP) continue;
-            t = (*ast::arena_node(self->arena, n)).text;
-            if ((io_mask & 1)
-                && strcmp(t, "#include <stdio.h>") == 0) continue;
-            if ((io_mask & 2)
-                && strcmp(t, "#include <wchar.h>") == 0) continue;
-            dup = 0;
-            for (i = 0; i < nseen; i++)
-                if (strcmp(seen[i], t) == 0) dup = 1;
-            if (dup) continue;
-            if (nseen == seencap) {
-                int ncap = seencap * 2;
-                const char **grown = (const char **)realloc(
-                    (void *)seen, (size_t)ncap * sizeof(*seen));
-                if (!grown) {
-                    free((void *)seen);
-                    free(reach);
-                    return self->fail("out of memory");
-                }
-                seen = grown;
-                seencap = ncap;
-            }
-            seen[nseen++] = t;
-            if (lir::lmod_spell_add(LSP_MAPPL, unit, n, -1, 0, 0,
-                                             t, 0, 0) < 0) {
-                free((void *)seen);
-                free(reach);
-                return 1;
-            }
-        }
-    }
-    free((void *)seen);
-    free(reach);
-    return 0;
-}
-
-static int ct_decl_is_pub(struct Module *self, int kind, const char *name)
-{
-    int n;
-
-    for (n = 0; n < ast::arena_nnode(self->arena); n++)
-        if ((*ast::arena_node(self->arena, n)).kind == kind && (*ast::arena_node(self->arena, n)).d == 1
-            && strcmp((*ast::arena_node(self->arena, n)).text2, name) == 0) return 1;
-    return 0;
-}
-
-/* The inherent-method prototypes a product publishes: one row per pub,
-   non-template inherent impl block of the unit. */
-static int ct_shell_plan_add_inprots(struct Module *self, int prog, int unit)
-{
-    int n, si, adi, nadts;
-    struct Adt *adts = symbols::ct_adts(&nadts);
-
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        if ((*ast::arena_node(self->arena, n)).kind != N_IMPL) continue;
-        if ((*ast::arena_node(self->arena, n)).text2[0]) continue;   /* trait impl */
-        si = (*ast::arena_node(self->arena, n)).aux;
-        if (si == -1) continue;   /* template impl */
-        if (si <= -2) {
-            adi = -2 - si;
-            if (!adts || adi < 0 || adi >= nadts) continue;
-            if (!adts[adi].is_pub) continue;
-        } else {
-            if (si < 0 || si >= symbols::sym_adt_of(self->sym)->nstructs) continue;
-            if (!ct_decl_is_pub(self, N_STRUCT, symbols::sym_adt_struct_at(self->sym, si)->name))
-                continue;
-        }
-        if (lir::lmod_plan_shell_add_stage(LPS_INPROTO, unit, n,
-                                                    0, 0, 0) != 0)
-            return 1;
-    }
-    return 0;
-}
-
-/* The function prototypes the writer prints: every function of the unit for
-   the `.c`, the exported (pub, non-static) ones for the `.h`. Compile mode has
-   one merged unit, so every symbol-table function is a body prototype. */
-static int ct_shell_plan_add_protos(struct Module *self, int unit)
-{
-    int i, lo, hi;
-
-    if (unit < 0) {
-        lo = 0;
-        hi = symbols::sym_fns_of(self->sym)->nfunc;
-    } else {
-        lo = self->program.unit_table.units[unit].fn_start;
-        hi = self->program.unit_table.units[unit].fn_end;
-    }
-    for (i = lo; i < hi; i++) {
-        if (lir::lmod_plan_shell_add_stage(LPS_PROTO, unit, i, 0, 0,
-                                                    0) != 0)
-            return 1;
-        if (unit >= 0 && symbols::sym_fn_at(self->sym, i)->is_pub
-            && !symbols::sym_fn_at(self->sym, i)->is_static)
-            if (lir::lmod_plan_shell_add_stage(LPS_PROTO, unit, i, 0,
-                                                        1, 0) != 0)
-                return 1;
-    }
-    return 0;
-}
-
-/* S8 closeout: the remaining writer selections. Everything these writers used
-   to decide by walking the symbol table / AST is a row here; the writer keeps
-   only the rendering (and still reads a symbol row's fields to spell it). */
-
-/* EmitterQuery's predicate, so the module layer and the emitter agree on which
-   vtable is exported. */
-static int ct_vtable_exported(struct Module *self, int si, const char *tname)
-{
-    int t;
-
-    if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
-    t = symbols::sym_adt_find_trait(self->sym, tname);
-    if (t < 0 || !symbols::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
-    return ct_decl_is_pub(self, N_STRUCT, symbols::sym_adt_struct_at(self->sym, si)->name);
-}
-
-static int ct_map_vtable_exported(struct Module *self, int i)
-{
-    int t;
-
-    t = symbols::sym_adt_find_trait(self->sym, (*parse_boundary_map_at(i)).trait);
-    if (t < 0 || !symbols::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
-    /* a namespace host has no object to be private: `pub trait` is the whole
-       contract (SH-20) */
-    if ((*parse_boundary_map_at(i)).ns_host) return 1;
-    return ct_decl_is_pub(self, N_GLOBAL, (*parse_boundary_map_at(i)).inst);
-}
-
-/* An all-default trait fills its own slots, so an adoption `impl` with no
-   method bodies still needs the vtable forward declaration. */
-static int ct_adoption_default_only(struct Module *self, int si, const char *tname)
-{
-    int ti, mi;
-
-    ti = symbols::sym_adt_find_trait(self->sym, tname);
-    if (ti < 0) return 0;
-    if (emit::impl_exists_anywhere(self->arena, si, tname)) return 0;
-    if (symbols::sym_adt_of(self->sym)->traits[ti].nm == 0) return 0;
-    for (mi = 0; mi < symbols::sym_adt_of(self->sym)->traits[ti].nm; mi++)
-        if (symbols::sym_adt_of(self->sym)->traits[ti].m[mi].body < 0) return 0;
-    return 1;
-}
-
-static int ct_unit_has_drop_impl(struct Module *self, int u, int si)
-{
-    int n;
-
-    if (u < 0 || u >= self->program.unit_table.nunits || si < 0) return 0;
-    for (n = (*ast::arena_node(self->arena, self->program.unit_table.units[u].prog)).a; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next)
-        if ((*ast::arena_node(self->arena, n)).kind == N_IMPL
-            && (*ast::arena_node(self->arena, n)).aux == si
-            && strcmp((*ast::arena_node(self->arena, n)).text2, "Drop") == 0)
-            return 1;
-    return 0;
-}
-
-/* One global needing the constructor, the same predicate the emitter used
-   (`unit_init_needed`), with the module layer's arena / type pass. */
-static int ct_unit_init_needed(struct Module *self, int n)
-{
-    struct Arena *a = self->arena;
-    struct Init *init = emit::init_get();
-    const char *lit;
-    int k;
-
-    if ((*ast::arena_node(a, n)).kind != N_GLOBAL) return 0;
-    if (!init->type_needs_init((*ast::arena_node(a, n)).text)) return 0;
-    if (!(*ast::arena_node(a, n)).text3[0]
-        && !check_boundary_type_has_array_init((*ast::arena_node(a, n)).text)) return 0;
-    k = (*ast::arena_node(a, n)).a;
-    if (k >= 0 && (*ast::arena_node(a, k)).kind == N_RAW && (*ast::arena_node(a, n)).text3[0]
-        && init->type_has_vptr((*ast::arena_node(a, n)).text)
-        && !init->type_needs_nested_init((*ast::arena_node(a, n)).text)) {
-        lit = (*ast::arena_node(a, k)).aux ? ast::arena_str_at(a, (int)(*ast::arena_node(a, k)).num)
-                              : (*ast::arena_node(a, k)).text;
-        if (emit::init_has_elem_groups(lit)) return 0;
-    }
-    return 1;
-}
-
-static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
-                                     int is_header)
-{
-    int n, i, si, trs, tre;
-    const char *tname;
-
-    /* forward declarations: every non-template struct row of the run (every
-       product prints them, so the row is per unit) */
-    for (i = 0; i < symbols::sym_adt_of(self->sym)->nstructs; i++) {
-        int ti;
-        if (symbols::sym_adt_struct_at(self->sym, i)->is_template) continue;
-        ti = symbols::sym_type_find(self->sym, symbols::sym_adt_struct_at(self->sym, i)->name);
-        if (ti < 0) continue;
-        if (symbols::sym_types_of(self->sym)->types[ti].kind != 1 && symbols::sym_types_of(self->sym)->types[ti].kind != 6)
-            continue;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_STRUCTFWD, unit, i,
-                symbols::sym_types_of(self->sym)->types[ti].kind == 6 ? 1 : 0, 0, 0) != 0)
-            return 1;
-    }
-    /* trait vtables: compile mode prints all; a unit's `.c` the private ones
-       and its `.h` the `pub` ones */
-    if (unit < 0) {
-        for (i = 0; i < symbols::sym_adt_of(self->sym)->ntraits; i++) {
-            if (symbols::sym_adt_of(self->sym)->traits[i].is_static
-                || symbols::sym_adt_of(self->sym)->traits[i].ntparams > 0) continue;
-            if (lir::lmod_plan_shell_add_stage(
-                    LPS_TRAITDECL, unit, i, 0, 0, 0) != 0)
-                return 1;
-        }
-    } else {
-        trs = self->program.unit_table.units[unit].tr_start;
-        tre = self->program.unit_table.units[unit].tr_end;
-        for (i = trs; i < tre; i++) {
-            if (symbols::sym_adt_of(self->sym)->traits[i].is_static
-                || symbols::sym_adt_of(self->sym)->traits[i].ntparams > 0) continue;
-            if (!symbols::sym_adt_of(self->sym)->traits[i].is_pub)
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_TRAITDECL, unit, i, 2, 0, 0) != 0)
-                    return 1;
-            if (is_header && symbols::sym_adt_of(self->sym)->traits[i].is_pub)
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_TRAITDECL, unit, i, 1, 1, 0) != 0)
-                    return 1;
-        }
-    }
-    /* vtable forwards: impl rows, then all-default adoptions */
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        if ((*ast::arena_node(self->arena, n)).kind != N_IMPL) continue;
-        si = (*ast::arena_node(self->arena, n)).aux;
-        if (si < 0) continue;
-        if (!(*ast::arena_node(self->arena, n)).text2[0]) continue;
-        tname = (*ast::arena_node(self->arena, n)).text2;
-        if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0)
-            continue;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_VTBLFWD, unit, si, ct_vtable_exported(self, si, tname),
-                0, tname) != 0)
-            return 1;
-    }
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        if ((*ast::arena_node(self->arena, n)).kind != N_STRUCT
-            || !(*ast::arena_node(self->arena, n)).text2[0]) continue;
-        si = symbols::sym_adt_find_struct(self->sym, (*ast::arena_node(self->arena, n)).text2);
-        if (si < 0) continue;
-        for (i = 0; i < symbols::sym_adt_struct_at(self->sym, si)->nuse; i++) {
-            tname = symbols::sym_adt_struct_at(self->sym, si)->use[i];
-            if (!ct_adoption_default_only(self, si, tname)) continue;
-            if (lir::lmod_plan_shell_add_stage(
-                    LPS_VTBLFWD, unit, si, ct_vtable_exported(self, si, tname),
-                    0, tname) != 0)
-                return 1;
-        }
-    }
-    /* `Drop` / `Handback` prototypes: the static/export split is a module
-       decision (PH-48 D48-2) */
-    for (si = 0; si < symbols::sym_adt_of(self->sym)->nstructs; si++) {
-        int owner, legacy, kind;
-        if (!symbols::sym_adt_struct_at(self->sym, si)->uses_drop
-            || symbols::sym_adt_struct_at(self->sym, si)->is_template) continue;
-        owner = symbols::sym_adt_struct_at(self->sym, si)->owner;
-        legacy = (unit < 0 || owner < 0);
-        if (unit < 0) {
-            kind = 0;
-        } else if (legacy) {
-            /* LANG-51: an instance's recursive Drop glue is still a static
-               helper, but its prototype must precede the host struct's glue
-               (`Holder { Option<int> v; } use Drop` reads it). The old writer
-               skipped the row and relied on emission order. */
-            kind = symbols::sym_adt_struct_at(self->sym, si)->is_inst ? 0 : 1;
-        } else if (owner == unit) {
-            if (symbols::sym_adt_struct_at(self->sym, si)->has_drop_impl
-                && !ct_unit_has_drop_impl(self, unit, si)) continue;
-            kind = 2;
-        } else if (ct_unit_dead_builtin(self, owner)) {
-            /* LANG-53 S1 / E3-9: the owner unit is a built-in layer that the
-               run keeps out of the product, so the runtime amalgam never
-               writes a body for this `Drop`. The extern prototype used to
-               survive that decision (`hello_lit` carried both
-               `ct_String_Drop_drop` and `ct_U16String_Drop_drop` with no
-               definition); a declaration whose definition cannot exist in the
-               product is dropped here, at the same keep-set decision that
-               drops the owner (`--lib` keeps `computed_live` at 0 and so keeps
-               the full contract surface). */
-            continue;
-        } else {
-            kind = 3;
-        }
-        if (lir::lmod_plan_shell_add_stage(LPS_DROPPROTO, unit, si,
-                                                    kind, 0, 0) != 0)
-            return 1;
-    }
-    for (si = 0; si < symbols::sym_adt_of(self->sym)->nstructs; si++)
-        if (symbols::sym_adt_struct_at(self->sym, si)->has_handback_impl)
-            if (lir::lmod_plan_shell_add_stage(LPS_HANDBAK, unit, si,
-                                                        0, 0, 0) != 0)
-                return 1;
-    /* link-time vtable externs: the `.h` writer only */
-    if (is_header && unit >= 0) {
-        for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-             n = (*ast::arena_node(self->arena, n)).next) {
-            if ((*ast::arena_node(self->arena, n)).kind != N_IMPL) continue;
-            si = (*ast::arena_node(self->arena, n)).aux;
-            if (si < 0) continue;
-            if (!(*ast::arena_node(self->arena, n)).text2[0]) continue;
-            tname = (*ast::arena_node(self->arena, n)).text2;
-            if (!ct_vtable_exported(self, si, tname)) continue;
-            if (lir::lmod_plan_shell_add_stage(
-                    LPS_LINKEXTERN, unit, si, 0, 1, tname) != 0)
-                return 1;
-        }
-        for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-             n = (*ast::arena_node(self->arena, n)).next) {
-            if ((*ast::arena_node(self->arena, n)).kind != N_STRUCT
-                || !(*ast::arena_node(self->arena, n)).text2[0]) continue;
-            si = symbols::sym_adt_find_struct(self->sym, (*ast::arena_node(self->arena, n)).text2);
-            if (si < 0) continue;
-            for (i = 0; i < symbols::sym_adt_struct_at(self->sym, si)->nuse; i++) {
-                tname = symbols::sym_adt_struct_at(self->sym, si)->use[i];
-                if (!ct_adoption_default_only(self, si, tname)) continue;
-                if (!ct_vtable_exported(self, si, tname)) continue;
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_LINKEXTERN, unit, si, 0, 1, tname) != 0)
-                    return 1;
-            }
-        }
-        for (i = 0; i < parse_boundary_map_count(); i++) {
-            if ((*parse_boundary_map_at(i)).unit != unit) continue;
-            if ((*parse_boundary_map_at(i)).is_static) continue;
-            if (!ct_map_vtable_exported(self, i)) continue;
-            if (lir::lmod_plan_shell_add_stage(
-                    LPS_LINKEXTERN, unit, i, 1, 1,
-                    (*parse_boundary_map_at(i)).trait) != 0)
-                return 1;
-        }
-    }
-    /* impl bodies, map wrappers / vtables, generic instances, the constructor
-       and the literal table: the `.c` writer of this product */
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        int k = (*ast::arena_node(self->arena, n)).kind;
-        /* aux 1: trait impl body; 2: inherent / ADT impl; 3: a struct whose
-           `use` clause may expand all-default trait methods. */
-        if (k == N_IMPL) {
-            if ((*ast::arena_node(self->arena, n)).aux >= 0
-                && (*ast::arena_node(self->arena, n)).text2[0]) {
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_IMPLDEF, unit, n, 1, 0, 0) != 0)
-                    return 1;
-            } else if (!(*ast::arena_node(self->arena, n)).text2[0]
-                       && (*ast::arena_node(self->arena, n)).aux != -1) {
-                if (lir::lmod_plan_shell_add_stage(
-                        LPS_IMPLDEF, unit, n, 2, 0, 0) != 0)
-                    return 1;
-            }
-        } else if (k == N_STRUCT && (*ast::arena_node(self->arena, n)).text2[0]) {
-            if (lir::lmod_plan_shell_add_stage(
-                    LPS_IMPLDEF, unit, n, 3, 0, 0) != 0)
-                return 1;
-        }
-    }
-    for (i = 0; i < parse_boundary_map_count(); i++) {
-        if (unit >= 0 && (*parse_boundary_map_at(i)).unit != unit) continue;
-        if ((*parse_boundary_map_at(i)).is_static) continue;
-        if (lir::lmod_plan_shell_add_stage(
-                LPS_MAPDEF, unit, i, ct_map_vtable_exported(self, i), 0, 0) != 0)
-            return 1;
-    }
-    for (i = 0; i < symbols::sym_fns_of(self->sym)->nginsts; i++) {
-        if (unit >= 0 && symbols::sym_fns_of(self->sym)->ginsts[i].owner != unit) continue;
-        if (symbols::sym_fn_at(self->sym, symbols::sym_fns_of(self->sym)->ginsts[i].func)->body < 0) continue;
-        if (lir::lmod_plan_shell_add_stage(LPS_GINIT, unit, i, 0, 0,
-                                                    0) != 0)
-            return 1;
-    }
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next)
-        if (ct_unit_init_needed(self, n))
-            if (lir::lmod_plan_shell_add_stage(LPS_UNITINIT, unit, n,
-                                                        0, 0, 0) != 0)
-                return 1;
-    for (n = 0; n < ast::arena_nnode(self->arena); n++) {
-        if ((*ast::arena_node(self->arena, n)).kind != N_STR) continue;
-        if ((*ast::arena_node(self->arena, n)).aux != 1) continue;
-        if (lir::lmod_plan_shell_add_stage(LPS_STRLIT, unit, n, 0, 0,
-                                                    0) != 0)
-            return 1;
-    }
-    return 0;
-}
-
-/* S8 emitter contract: fill the shell plan for one program (compile mode:
-   `unit < 0`; build mode: the unit whose `.c`/`.h` is next). The rows carry
-   the decisions the shell used to make by scanning the AST and the symbol
-   table: preprocessor lines, raw blocks, type / global / assert / function
-   order, includes and the function prototypes, and (for a `.h.ct` unit) the
-   exported surface. `is_header` also asks for the header rows; a plain `.c`
-   unit has none. */
-static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
-                                     int is_header)
-{
-    struct Arena *ar = self->arena;
-    int n, npseen = 0, pi;
-    const char *pseen[256];
-    const struct Unit *uu = unit >= 0 ? &self->program.unit_table.units[unit] : 0;
-
-    /* node ids are 0-based: 0 is a valid root. A unit without a program still
-       gets its include block and prototypes (both are empty by construction). */
-    for (n = (prog >= 0) ? (*ast::arena_node(ar, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(ar, n)).next) {
-        int k = (*ast::arena_node(ar, n)).kind;
-        if (k == N_PP) {
-            const char *t = (*ast::arena_node(ar, n)).text;
-            /* The io header mask belongs to the run, and the shell already
-               has it bound when it renders; only the include bit is a plan
-               fact. */
-            int aux = strncmp(t, "#include", 8) == 0 ? 1 : 0;
-            /* CQ-8 (SH-132): compile mode merges every unit (and every
-               expanded shim) into one translation unit, so the same system
-               include arrives several times. Keep the first spelling; the
-               non-include preprocessor rows stay in source order. */
-            if (aux) {
-                int dup = 0;
-                for (pi = 0; pi < npseen; pi++)
-                    if (strcmp(pseen[pi], t) == 0) { dup = 1; break; }
-                if (dup) continue;
-                if (npseen < 256) pseen[npseen++] = t;
-            }
-            if (lir::lmod_plan_shell_add(LPS_PP, unit,
-                                                  n, aux, t) != 0)
-                return 1;
-        } else if (k == N_RAW_TEXT) {
-            if (lir::lmod_plan_shell_add(LPS_RAW, unit,
-                                                  n, 0, 0) != 0)
-                return 1;
-        } else if (k == N_STRUCT || k == N_TYPEDEF || k == N_ENUM
-                   || k == N_UNION) {
-            /* LANG-51: an exported complete-layout struct's by-value instance
-               fields need their layout before the struct body, so the owner's
-               header gets the interleaved LPS_INST rows here. */
-            if (is_header && unit >= 0 && k == N_STRUCT
-                && (*ast::arena_node(ar, n)).d == 1) {
-                if (ct_shell_plan_add_header_insts(self, unit, n) != 0) return 1;
-            }
-            if (lir::lmod_plan_shell_add(LPS_TYPE, unit,
-                                                  n, (*ast::arena_node(ar, n)).d == 1 ? 1 : 0,
-                                                  0) != 0)
-                return 1;
-        } else if (k == N_GLOBAL) {
-            int aux = ((*ast::arena_node(ar, n)).d == 1 ? 1 : 0)
-                      | ((*ast::arena_node(ar, n)).aux == 2 ? 2 : 0);
-            if (lir::lmod_plan_shell_add(LPS_GLOBAL, unit,
-                                                  n, aux, 0) != 0)
-                return 1;
-        } else if (k == N_SASSERT) {
-            if (lir::lmod_plan_shell_add(LPS_SASSERT,
-                                                  unit, n, 0, 0) != 0)
-                return 1;
-        } else if (k == N_FUNC) {
-            int cur = symbols::sym_fn_find(self->sym, (*ast::arena_node(ar, n)).text2);
-            int aux = (cur >= 0 && symbols::sym_fn_at(self->sym, cur)->ntparams > 0) ? 1 : 0;
-            if (lir::lmod_plan_shell_add(LPS_FUNC, unit,
-                                                  n, aux, 0) != 0)
-                return 1;
-        }
-    }
-    if (ct_shell_plan_add_glue(self, unit, 0) != 0) return 1;
-    if (is_header && ct_shell_plan_add_glue(self, unit, 1) != 0) return 1;
-    if (ct_shell_plan_add_protos(self, unit) != 0) return 1;
-    if (ct_shell_plan_add_inprots(self, prog, unit) != 0) return 1;
-    if (ct_spell_plan_add_mappro(self, unit) != 0) return 1;
-    if (unit >= 0) {
-        /* a `.h.ct` unit emits both products: the `.c` rows always, the `.h`
-           rows only when the unit publishes a header. */
-        if (ct_shell_plan_add_includes(self, prog, unit, 0) != 0) return 1;
-        if (is_header && ct_shell_plan_add_includes(self, prog, unit, 1) != 0)
-            return 1;
-    }
-    if (unit < 0) {
-        /* SH-120: compile mode merges the layer into one file, so the owning
-           handle entry points are declared before the instance glue. CQ-7
-           (SH-132): the inherent-method pass would declare the same pair
-           again later; the emitter's per-TU dedupe keeps the first one. */
-        if (symbols::sym_adt_find_struct(self->sym, "String") >= 0
-            && lir::lmod_plan_shell_add_stage(
-                   LPS_STRPROTO, -1, 0, 0, 0,
-                   "struct String ct_String_retain(struct String *);\n"
-                   "void ct_String_release(struct String *);\n") != 0)
-            return 1;
-        if (symbols::sym_adt_find_struct(self->sym, "U16String") >= 0
-            && lir::lmod_plan_shell_add_stage(
-                   LPS_STRPROTO, -1, 0, 0, 0,
-                   "struct U16String ct_U16String_retain(struct U16String *);\n"
-                   "void ct_U16String_release(struct U16String *);\n") != 0)
-            return 1;
-    }
-    /* the surface rows exist for every product; the `.h`-only rows below are
-       filtered by is_header inside the builder */
-    if (ct_shell_plan_add_surface(self, prog, unit, is_header) != 0) return 1;
-    if (!is_header || !uu) return 0;
-    /* Exported types and globals are the same rows filtered by the pub bit;
-       the Drop surface is its own row because its predicate (a `pub` struct
-       whose real body this unit emits) is a lifetime decision. */
-    {
-        int si;
-        for (si = 0; si < symbols::sym_adt_of(self->sym)->nstructs; si++) {
-            int has_body = 0;
-            if (!symbols::sym_adt_struct_at(self->sym, si)->uses_drop) continue;
-            if (symbols::sym_adt_struct_at(self->sym, si)->is_template) continue;
-            if (symbols::sym_adt_struct_at(self->sym, si)->is_inst) continue;
-            if (!symbols::sym_adt_struct_at(self->sym, si)->is_pub) continue;
-            if (symbols::sym_adt_struct_at(self->sym, si)->owner != unit) continue;
-            if (symbols::sym_adt_struct_at(self->sym, si)->has_drop_impl) {
-                for (n = (*ast::arena_node(ar, self->program.unit_table.units[unit].prog)).a; n >= 0;
-                     n = (*ast::arena_node(ar, n)).next)
-                    if ((*ast::arena_node(ar, n)).kind == N_IMPL && (*ast::arena_node(ar, n)).aux == si
-                        && strcmp((*ast::arena_node(ar, n)).text2, "Drop") == 0) {
-                        has_body = 1;
-                        break;
-                    }
-                if (!has_body) continue;
-            }
-            if (lir::lmod_plan_shell_add(LPS_DROP, unit,
-                                                  si, 0, 0) != 0)
-                return 1;
-        }
-    }
-    return 0;
-}
-
-/* S8 closeout: the map / model JSON records. The module layer picks every
-   record and nested list item here -- the predicates the writers used to run
-   themselves -- and the writers render plan rows only (no symbol table, no
-   AST). `parent` is the plan row of the enclosing record, -1 at top level. */
-static int ct_map_plan_add(int kind, int unit, int parent, int line, int a,
-                           int b, const char *t1, const char *t2,
-                           const char *t3, const char *t4, const char *t5)
-{
-    if (lir::lmod_map_plan_add(kind, unit, parent, line, a, b,
-                                        t1, t2, t3, t4, t5) != 0)
-        return 1;
-    return 0;
-}
-
-/* The six `--emit-map` sections for the entry unit (compile mode: `u < 0`,
-   where the ranges are the whole symbol table / call graph). */
-static int ct_map_plan_build(struct Module *self, int prog, int u)
-{
-    struct MapTable *maps = parse_boundary_map_at(0);
-    struct Call *calls = parse_boundary_call_at(0);
-    int nmaps = parse_boundary_map_count();
-    int trs, tre, fns, fne, cls, cle;
-    int i, j, m, n, si, parent;
-
-    lir::lmod_map_plan_reset();
-    if (u >= 0) {
-        trs = self->program.unit_table.units[u].tr_start;
-        tre = self->program.unit_table.units[u].tr_end;
-        fns = self->program.unit_table.units[u].fn_start;
-        fne = self->program.unit_table.units[u].fn_end;
-        cls = self->program.unit_table.units[u].call_start;
-        cle = self->program.unit_table.units[u].call_end;
-    } else {
-        trs = 0;
-        tre = symbols::sym_adt_of(self->sym)->ntraits;
-        fns = 0;
-        fne = symbols::sym_fns_of(self->sym)->nfunc;
-        cls = 0;
-        cle = parse_boundary_call_count();
-    }
-    /* traits, with their method rows */
-    for (i = trs; i < tre; i++) {
-        parent = lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_TRAIT, u, -1, symbols::sym_adt_of(self->sym)->traits[i].line,
-                            0, 0, symbols::sym_adt_of(self->sym)->traits[i].name,
-                            symbols::sym_adt_of(self->sym)->traits[i].name, 0, 0, 0) != 0)
-            return 1;
-        for (m = 0; m < symbols::sym_adt_of(self->sym)->traits[i].nm; m++)
-            if (ct_map_plan_add(LMP_TRAIT_M, u, parent, 0,
-                                symbols::sym_adt_of(self->sym)->traits[i].m[m].nparams, 0,
-                                symbols::sym_adt_of(self->sym)->traits[i].m[m].name,
-                                symbols::sym_adt_of(self->sym)->traits[i].m[m].ret, 0, 0, 0) != 0)
-                return 1;
-    }
-    /* structs, with the traits each one uses */
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        if ((*ast::arena_node(self->arena, n)).kind != N_STRUCT) continue;
-        parent = lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_STRUCT, u, -1, (*ast::arena_node(self->arena, n)).line,
-                            0, 0, (*ast::arena_node(self->arena, n)).text2,
-                            (*ast::arena_node(self->arena, n)).text2, 0, 0, 0) != 0)
-            return 1;
-        si = symbols::sym_adt_find_struct(self->sym, (*ast::arena_node(self->arena, n)).text2);
-        if (si >= 0)
-            for (i = 0; i < symbols::sym_adt_struct_at(self->sym, si)->nuse; i++)
-                if (ct_map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0,
-                                    symbols::sym_adt_struct_at(self->sym, si)->use[i],
-                                    0, 0, 0, 0) != 0)
-                    return 1;
-    }
-    /* functions */
-    for (i = fns; i < fne; i++)
-        if (ct_map_plan_add(LMP_FUNC, u, -1, symbols::sym_fn_at(self->sym, i)->line, 0,
-                            symbols::sym_fn_at(self->sym, i)->nparams,
-                            symbols::sym_fn_at(self->sym, i)->name,
-                            symbols::sym_fn_at(self->sym, i)->ret, 0, 0, 0) != 0)
-            return 1;
-    /* impl rows (inherent blocks and template impls have no row) */
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        const char *tname;
-        if ((*ast::arena_node(self->arena, n)).kind != N_IMPL) continue;
-        si = (*ast::arena_node(self->arena, n)).aux;
-        if (si < 0) continue;
-        if (!(*ast::arena_node(self->arena, n)).text2[0]) continue;
-        tname = (*ast::arena_node(self->arena, n)).text2;
-        for (m = (*ast::arena_node(self->arena, n)).a; m >= 0;
-             m = (*ast::arena_node(self->arena, m)).next) {
-            int count = 0;
-            for (i = (*ast::arena_node(self->arena, m)).a; i > 0;
-                 i = (*ast::arena_node(self->arena, i)).next) count++;
-            if (ct_map_plan_add(LMP_IMPL, u, -1,
-                                (*ast::arena_node(self->arena, n)).line, count, 0,
-                                symbols::sym_adt_struct_at(self->sym, si)->name, tname,
-                                (*ast::arena_node(self->arena, m)).text2,
-                                (*ast::arena_node(self->arena, m)).text, 0) != 0)
-                return 1;
-        }
-    }
-    /* the call graph edges */
-    for (i = cls; i < cle; i++)
-        if (ct_map_plan_add(LMP_CALL, u, -1, calls[i].line, 0, 0,
-                            calls[i].caller, calls[i].callee, 0, 0, 0) != 0)
-            return 1;
-    /* the map table (global, not per unit); `is_binding` rows are conversion
-       registry entries, not trait maps (LANG-29 S4 / B4) */
-    for (i = 0; i < nmaps; i++) {
-        int flags = 0;
-        int live = 0;
-        if (!maps || maps[i].is_binding) continue;
-        /* D-036 D4.6: the JSON describes the authoritative dispatch surface.
-           A binding shadowed by the built-in layer is still callable qualified
-           (D4.4) but is not part of the unqualified surface; a row whose
-           bindings are all shadowed (and unused) has no authoritative content
-           and is left out entirely, so the migration-period table names exactly
-           one `char *` row. A mixed row keeps only its live bindings (D4.5:
-           package-only methods stay visible). */
-        if (maps[i].shadowed) {
-            for (j = 0; j < maps[i].nb; j++)
-                if (!maps[i].b[j].shadowed) live = 1;
-            if (!live) continue;
-        }
-        /* D-036 D3.3: an unactivated built-in mapping is not part of the
-           program's map, so `--emit-map` does not grow a row for it. */
-        if (maps[i].is_builtin) {
-            int mu = maps[i].unit;
-            if (mu < 0 || mu >= self->program.unit_table.nunits
-                || !self->program.unit_table.units[mu].builtin_map_used) continue;
-        }
-        if (maps[i].is_static) flags |= LMP_MAP_STATIC;
-        if (maps[i].type_host) flags |= LMP_MAP_TYPE_HOST;
-        else if (maps[i].ns_host) flags |= LMP_MAP_NS_HOST;
-        if (maps[i].is_static) {
-            int su = maps[i].unit;
-            if (su >= 0 && su < self->program.unit_table.nunits && self->program.unit_table.units[su].has_shim) {
-                flags |= LMP_MAP_SHIM;
-                if (self->program.unit_table.units[su].shim_c) flags |= LMP_MAP_SHIM_SRC;
-            }
-        }
-        parent = lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MAP, u, -1, maps[i].line, 0, flags,
-                            maps[i].trait, maps[i].inst,
-                            maps[i].type_host ? maps[i].host_type : 0,
-                            (flags & LMP_MAP_SHIM)
-                                ? self->program.unit_table.units[maps[i].unit].shim_h : 0,
-                            (flags & LMP_MAP_SHIM_SRC)
-                                ? self->program.unit_table.units[maps[i].unit].shim_c : 0) != 0)
-            return 1;
-        for (j = 0; j < maps[i].nb; j++) {
-            const char *sym;
-            /* a shadowed binding is not on the authoritative surface */
-            if (maps[i].b[j].shadowed) continue;
-            if (maps[i].is_static) {
-                sym = emit::map_recipe_callee_text(maps[i].b[j].call);
-                if (!sym) return 1;
-            } else {
-                sym = maps[i].b[j].direct ? maps[i].b[j].call
-                                          : maps[i].b[j].wrapper;
-            }
-            if (ct_map_plan_add(LMP_MAP_BIND, u, parent, 0, 0,
-                                maps[i].b[j].direct,
-                                maps[i].b[j].method, sym, 0, 0, 0) != 0)
-                return 1;
-        }
-    }
-    return 0;
-}
-
-/* The three `--emit-model` sections. The struct / enum lists are the entry
-   program's own nodes without the built-in layer and the container / handle
-   types the model deliberately leaves out; the functions are the whole symbol
-   table except the built-in helper prefixes. */
-static int ct_model_plan_build(struct Module *self, int prog)
-{
-    int n, i, j, si, bi, bn, skip, parent;
-
-    lir::lmod_map_plan_reset();
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        int k = (*ast::arena_node(self->arena, n)).kind;
-        if (k != N_STRUCT && k != N_UNION) continue;
-        skip = 0;
-        for (bi = 0; bi < builtin_layer_count(&self->builtins) && !skip; bi++) {
-            int bu = builtin_layer_unit(&self->builtins, bi);
-            if (bu < 0 || bu >= self->program.unit_table.nunits) continue;
-            for (bn = (*ast::arena_node(self->arena, self->program.unit_table.units[bu].prog)).a; bn >= 0;
-                 bn = (*ast::arena_node(self->arena, bn)).next)
-                if (bn == n) { skip = 1; break; }
-        }
-        if (skip) continue;
-        if (strcmp((*ast::arena_node(self->arena, n)).text2, "ct_buf") == 0
-            || strcmp((*ast::arena_node(self->arena, n)).text2, "Vec") == 0
-            || strcmp((*ast::arena_node(self->arena, n)).text2, "Map") == 0
-            || strcmp((*ast::arena_node(self->arena, n)).text2, "MapEntry") == 0
-            || strcmp((*ast::arena_node(self->arena, n)).text2, "Option") == 0
-            || strcmp((*ast::arena_node(self->arena, n)).text2, "Result") == 0
-            || strcmp((*ast::arena_node(self->arena, n)).text2, "Str") == 0) continue;
-        parent = lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MSTRUCT, -1, -1, (*ast::arena_node(self->arena, n)).line,
-                            0, k == N_UNION,
-                            (*ast::arena_node(self->arena, n)).text2, 0, 0, 0, 0) != 0)
-            return 1;
-        si = symbols::sym_adt_find_struct(self->sym, (*ast::arena_node(self->arena, n)).text2);
-        if (si >= 0)
-            for (i = 0; i < symbols::sym_adt_struct_at(self->sym, si)->nfields; i++)
-                if (ct_map_plan_add(LMP_MSTRUCT_FIELD, -1, parent, 0,
-                                    symbols::sym_adt_struct_field_at(self->sym, si, i)->line,
-                                    symbols::sym_adt_struct_field_at(self->sym, si, i)->col,
-                                    symbols::sym_adt_struct_field_at(self->sym, si, i)->name,
-                                    symbols::sym_adt_struct_field_at(self->sym, si, i)->type,
-                                    0, 0, 0) != 0)
-                    return 1;
-    }
-    for (n = (prog >= 0) ? (*ast::arena_node(self->arena, prog)).a : -1; n >= 0;
-         n = (*ast::arena_node(self->arena, n)).next) {
-        int m;
-        if ((*ast::arena_node(self->arena, n)).kind != N_ENUM) continue;
-        /* Phase 84: the model's `enums` list stays C enums; an ADT's layout is
-           documented in the spec, not in this export. */
-        if ((*ast::arena_node(self->arena, n)).aux & 2) continue;
-        skip = 0;
-        for (bi = 0; bi < builtin_layer_count(&self->builtins) && !skip; bi++) {
-            int bu = builtin_layer_unit(&self->builtins, bi);
-            if (bu < 0 || bu >= self->program.unit_table.nunits) continue;
-            for (bn = (*ast::arena_node(self->arena, self->program.unit_table.units[bu].prog)).a; bn >= 0;
-                 bn = (*ast::arena_node(self->arena, bn)).next)
-                if (bn == n) { skip = 1; break; }
-        }
-        if (skip) continue;
-        parent = lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MENUM, -1, -1, (*ast::arena_node(self->arena, n)).line,
-                            0, 0, (*ast::arena_node(self->arena, n)).text, 0, 0, 0, 0) != 0)
-            return 1;
-        for (m = (*ast::arena_node(self->arena, n)).a, i = 0; m >= 0;
-             m = (*ast::arena_node(self->arena, m)).next, i++) {
-            int val = 0;
-            if ((*ast::arena_node(self->arena, m)).a >= 0
-                && (*ast::arena_node(self->arena, (*ast::arena_node(self->arena, m)).a)).kind == N_NUM)
-                val = (int)(*ast::arena_node(self->arena, (*ast::arena_node(self->arena, m)).a)).num;
-            if (ct_map_plan_add(LMP_MENUM_M, -1, parent, 0, val, 0,
-                                (*ast::arena_node(self->arena, m)).text2, 0, 0, 0, 0) != 0)
-                return 1;
-        }
-    }
-    for (i = 0; i < symbols::sym_fns_of(self->sym)->nfunc; i++) {
-        if (strncmp(symbols::sym_fn_at(self->sym, i)->name, "str_", 4) == 0
-            || strncmp(symbols::sym_fn_at(self->sym, i)->name, "vec_", 4) == 0
-            || strncmp(symbols::sym_fn_at(self->sym, i)->name, "map_", 4) == 0
-            || strncmp(symbols::sym_fn_at(self->sym, i)->name, "option_", 7) == 0
-            || strncmp(symbols::sym_fn_at(self->sym, i)->name, "result_", 7) == 0) continue;
-        parent = lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MFUNC, -1, -1, symbols::sym_fn_at(self->sym, i)->line,
-                            0, 0, symbols::sym_fn_at(self->sym, i)->name,
-                            symbols::sym_fn_at(self->sym, i)->cname,
-                            symbols::sym_fn_at(self->sym, i)->ret, 0, 0) != 0)
-            return 1;
-        for (j = 0; j < symbols::sym_fn_at(self->sym, i)->nparams; j++)
-            if (ct_map_plan_add(LMP_MFUNC_PARAM, -1, parent, 0, 0, 0,
-                                symbols::sym_fn_ptype(self->sym, i, j), 0, 0, 0, 0) != 0)
-                return 1;
-    }
-    return 0;
 }
 
 /* PH-82: the Box-field graph the direct-cycle warning walks.
@@ -2689,8 +870,8 @@ impl ModuleOps for Module {
     {
         int line, col;
         (void)self;
-        line = emit::ct_emit_error_line();
-        col = emit::ct_emit_error_col();
+        line = emit_boundary_error_line();
+        col = emit_boundary_error_col();
         if (line > 0) return parse_boundary_fail_at_col(source::pos_new(line, col), msg);
         return parse_boundary_fail_driver(msg);
     }
@@ -2942,7 +1123,7 @@ impl ModuleOps for Module {
         rb = parse_boundary_imports_base();
         self->path = path;
         check_boundary_set_path(self->path);
-        emit::ct_emit_set_path(self->path);
+        emit_boundary_set_path(self->path);
         if (parse_boundary_scan_imports(path) != 0) return -1;
         nrels = parse_boundary_import_count(rb);
         for (i = 0; i < nrels; i++) {
@@ -3000,7 +1181,7 @@ impl ModuleOps for Module {
         parse_boundary_imports_restore(rb, nrels);
         self->path = path;
         check_boundary_set_path(self->path);
-        emit::ct_emit_set_path(self->path);
+        emit_boundary_set_path(self->path);
         /* Type aliases visible here: every `pub` alias of a unit in this unit's
            transitive import closure (the same reachability the map lookup and
            the generated C headers use). Then the unit's own top-level aliases
@@ -3147,17 +1328,15 @@ impl ModuleOps for Module {
     int emit_program(int prog)
     {
         const char *why;
-        /* S8 emitter contract: compile mode is one program; the plan rows let
-           the shell render its top-level order without scanning the AST. */
-        if (!self->program.build_mode) {
-            lir::lmod_plan_shell_reset();
-            lir::lmod_spell_reset();
-            lir::lmod_plan_set_prog(prog);
-            if (ct_shell_plan_add_program(self, prog, -1, 0) != 0)
-                return self->fail("cannot build the emission plan");
-        }
-        if (emit::ct_emit_program(prog) != 0) {
-            why = emit::ct_emit_last_error();
+        int rc;
+        /* R6-2c S3: compile mode is one program; the emit entry resets the
+           plan, builds the one program's rows (when the mode is not a build)
+           and emits, so build only maps its two failure kinds. */
+        mod_emit_bind(self);
+        rc = emit_boundary_program(prog);
+        if (rc == 1) return self->fail("cannot build the emission plan");
+        if (rc != 0) {
+            why = emit_boundary_last_error();
             if (why[0]) return self->fail_emit(why);
             return -1;
         }
@@ -3174,6 +1353,7 @@ impl ModuleOps for Module {
     int setup_builtin_live(void)
     {
         int u;
+        mod_emit_bind(self);
         for (u = 0; u < builtin_layer_count(&self->builtins); u++)
             builtin_layer_set_live(&self->builtins, u, mod_builtin_live_for(self,
                 builtin_layer_unit(&self->builtins, u)));
@@ -3195,7 +1375,7 @@ impl ModuleOps for Module {
                         int lu = builtin_layer_unit(&self->builtins, fl);
                         if (lu < 0 || lu == fu) continue;
                         if (builtin_layer_live(&self->builtins, fl)) continue;
-                        if (!ct_unit_needs_layer(self, fu, lu)) continue;
+                        if (!emit_boundary_unit_needs_layer(fu, lu)) continue;
                         builtin_layer_set_live(&self->builtins, fl, 1);
                         changed = 1;
                     }
@@ -3283,8 +1463,8 @@ impl ModuleOps for Module {
         (void)self;
         pl = strlen(self->path);
         if (!(pl > 5 && strcmp(self->path + pl - 5, ".h.ct") == 0)) return 0;
-        if (emit::ct_emit_header(outc) != 0) {
-            why = emit::ct_emit_last_error();
+        if (emit_boundary_header(outc) != 0) {
+            why = emit_boundary_last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -3294,11 +1474,12 @@ impl ModuleOps for Module {
     int write_map(const char *dest, int prog, int u)
     {
         const char *why;
-        /* S8 closeout: the module layer selects the six JSON sections; the
+        /* S8 closeout: the emit entry selects the six JSON sections; the
            writer renders plan rows only (no symbol table / AST read). */
-        if (ct_map_plan_build(self, prog, u) != 0) return self->fail("out of memory");
-        if (emit::ct_emit_map(dest, prog, u) != 0) {
-            why = emit::ct_emit_last_error();
+        mod_emit_bind(self);
+        if (emit_boundary_plan_map(prog, u) != 0) return self->fail("out of memory");
+        if (emit_boundary_map(dest, prog, u) != 0) {
+            why = emit_boundary_last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -3309,9 +1490,10 @@ impl ModuleOps for Module {
     {
         const char *why;
         /* S8 closeout: same contract for the model's three sections. */
-        if (ct_model_plan_build(self, prog) != 0) return self->fail("out of memory");
-        if (emit::ct_emit_model(dest, prog) != 0) {
-            why = emit::ct_emit_last_error();
+        mod_emit_bind(self);
+        if (emit_boundary_plan_model(prog) != 0) return self->fail("out of memory");
+        if (emit_boundary_model(dest, prog) != 0) {
+            why = emit_boundary_last_error();
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -3633,11 +1815,12 @@ static int module_assign_layout_owners(struct Module *self)
 {
     int n, i;
     struct StructInst *ins;
+    mod_emit_bind(self);
     if (module_tag_forward_ptrs(self) != 0) return 1;
     ins = symbols::ct_insts(&n);
     if (!ins) return 0;
     for (i = 0; i < n; i++)
-        ins[i].layout_owner = ct_inst_layout_owner_rec(self, i, 0);
+        ins[i].layout_owner = emit_boundary_inst_layout_owner(i);
     return 0;
 }
 
@@ -3648,7 +1831,8 @@ int module_inst_layout_owner(struct Module *self, int ii)
     struct StructInst *ins = symbols::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return -1;
     if (ins[ii].layout_owner >= 0) return ins[ii].layout_owner;
-    return ct_inst_layout_owner_rec(self, ii, 0);
+    mod_emit_bind(self);
+    return emit_boundary_inst_layout_owner(ii);
 }
 
 static
@@ -4395,7 +2579,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
     check_boundary_set_in_builtin_layer(0);
     self->program.computed_live = 0;
     self->program.tgraph_done = 0;
-    emit::ct_emit_clear_builtins();
+    emit_boundary_clear_builtins();
     check_boundary_set_in_builtin_layer(1);
     {
         char *bpath;
@@ -4419,7 +2603,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                 bu = self->load_unit(bpath);
                 if (bu < 0) { r->rc = parse_boundary_report(); return 1; }
                 builtin_layer_add(&self->builtins, bu);
-                emit::ct_emit_add_builtin(bu);
+                emit_boundary_add_builtin(bu);
                 /* D-036 D3/D4: the mapping rows of the layer's own
                    `.m.ct` are marked so visibility, priority and the
                    activation gate can tell them apart from a package's. */
@@ -4551,6 +2735,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
         if (self->opts.lib_mode) {
             const char *od = self->opts.outdir_opt ? self->opts.outdir_opt : ".ctbuild";
             char *hp;
+            mod_emit_bind(self);
             /* S8 emitter contract: `--lib` writes the ABI header and the
                units before the normal build plan is bound, so build the
                shell rows here. Liveness is not computed yet on this path,
@@ -4566,12 +2751,14 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
             lir::lmod_spell_reset();
             for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
                 if (self->program.unit_table.units[r->u].is_map) continue;
-                if (ct_shell_plan_add_program(self, self->program.unit_table.units[r->u].prog, r->u,
-                                              self->program.unit_table.units[r->u].is_hdr) != 0)
+                if (emit_boundary_plan_program(self->program.unit_table.units[r->u].prog, r->u,
+                                               self->program.unit_table.units[r->u].is_hdr) != 0)
                     { r->rc = 1; return 1; }
             }
             if (module_lib_scan(self, r->root_u) != 0) { r->rc = 1; return 1; }
-            if (ct_spell_plan_add_abi(self) != 0) { r->rc = 1; return 1; }
+            /* the export set is filled by the scan: refresh the bound ABI */
+            mod_emit_bind(self);
+            if (emit_boundary_plan_abi() != 0) { r->rc = 1; return 1; }
             self->program.outdir = source::ct_scratch_dup(od);
             if (ct_ensure_dir(self->program.outdir) != 0) {
                 fprintf(stderr, "ctc: cannot create '%s'%s\n", self->program.outdir,
@@ -4581,7 +2768,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
             hp = source::ct_scratch_fmt("%s/%s.abi.h", self->program.outdir,
                                           self->program.unit_table.units[r->root_u].base);
             self->opts.abi_mode = 1;
-            if (emit::ct_emit_header(hp) != 0) { r->rc = 1; return 1; }
+            if (emit_boundary_header(hp) != 0) { r->rc = 1; return 1; }
             /* SH-79 facet 1: --lib used to return without writing the map
                or the model (the flags were accepted silently). */
             if (self->program.have_map
@@ -4595,7 +2782,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                visibility; R5 folds these objects into the archive. */
             for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
                 if (self->program.unit_table.units[r->u].is_map) continue;
-                if (ct_unit_dead_builtin(self, r->u)) continue;
+                if (emit_boundary_unit_dead_builtin(r->u)) continue;
                 if (mod_emit_unit(self, r->u) != 0) { r->rc = 1; return 1; }
                 if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) { r->rc = 1; return 1; }
             }
@@ -4617,7 +2804,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                 cmd = 0;
                 cmdcap = 0;
                 if (self->program.unit_table.units[r->u].is_map) continue;
-                if (ct_unit_dead_builtin(self, r->u)) continue;
+                if (emit_boundary_unit_dead_builtin(r->u)) continue;
                 /* Phase 41: _Atomic needs C11. Keep the user's explicit
                    gnu99/c11 choice; lift the default c99 only when an
                    atomic builtin was actually lowered. */
@@ -4872,6 +3059,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
        can reach. A dead unit is neither emitted nor linked, and the
        products stop including its header. */
     if (self->setup_builtin_live() != 0) { r->rc = 1; return 1; }
+    mod_emit_bind(self);
     /* S8 emitter contract: the liveness decision is TGraph's; the emitter
        receives it as LModule plan metadata, never as a module table. */
     lir::lmod_plan_set_live(builtin_layer_lives(&self->builtins),
@@ -4891,19 +3079,19 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         }
         lir::lmod_plan_set_builtin_headers(bu, bh, nb);
     }
-    emit::ct_emit_bind_plan(lir::lmod_plan_get());
+    emit_boundary_bind_plan();
     /* LANG-53 S3: bind the user-unit trim for an `--emit-c` product. It
        only makes the emitter bracket raw text with the keep tags; the
        pruning itself happens in `br_amalgam`, after the products exist. */
-    emit::ct_emit_set_user_trim(!self->opts.lib_mode);
+    emit_boundary_set_user_trim(!self->opts.lib_mode);
     /* S8 emitter contract: the shell plan is built once, after every unit
        and the symbol table are final. The shell writers only render it. */
     lir::lmod_plan_shell_reset();
     lir::lmod_spell_reset();
     for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
         if (self->program.unit_table.units[r->u].is_map) continue;
-        if (ct_shell_plan_add_program(self, self->program.unit_table.units[r->u].prog, r->u,
-                                      self->program.unit_table.units[r->u].is_hdr) != 0)
+        if (emit_boundary_plan_program(self->program.unit_table.units[r->u].prog, r->u,
+                                       self->program.unit_table.units[r->u].is_hdr) != 0)
             { r->rc = parse_boundary_report(); return 1; }
     }
     if (ct_shim_ambiguity(self, self->program.unit_table.units, self->program.unit_table.nunits)) { r->rc = 1; return 1; }
@@ -4919,7 +3107,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         if (lir::ct_lir_on() && lir::ct_lir_emit_on()) {
             int verr = tir::ct_verifier_errors();
             if (lir::ct_lir_build_unit((void *)&self->program.unit_table.units[r->u], r->u,
-                    emit::ct_emit_ntmp()) != 0) {
+                    emit_boundary_ntmp()) != 0) {
                 /* S8: the TIR/LIR verifier and the emitter still own
                    different diagnostics. A program the AST path rejects
                    with a richer message (an unknown method receiver, a
@@ -4938,7 +3126,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
                     { r->rc = parse_boundary_report(); return 1; }
                 }
             } else {
-                emit::ct_emit_set_body_hook(mod_lir_body);
+                emit_boundary_set_lir_body_hook();
             }
         }
         if (mod_emit_unit(self, r->u) != 0) {
@@ -5379,7 +3567,7 @@ int module_br_finish(struct Module *self, struct BuildRun *r)
     if (self->opts.emit_c) {
         /* PH-69-R1: `ct check` reuses this path only for the unit graph;
            the suggested cc line is not part of check output. */
-        if (emit::ct_emit_no_write()) return 0;
+        if (emit_boundary_no_write()) return 0;
         /* SH-130: fold the per-unit products into the requested shape
            before the cc line names them. */
         if (module_br_amalgam(self, r) != 0) { r->rc = 1; return 1; }
@@ -5492,10 +3680,11 @@ static int module_br_ar_objects(struct Module *self, char **cmd, int *cap)
 {
     int u;
 
+    mod_emit_bind(self);
     for (u = 0; u < self->program.unit_table.nunits; u++) {
         char *obj;
         if (self->program.unit_table.units[u].is_map) continue;
-        if (ct_unit_dead_builtin(self, u)) continue;
+        if (emit_boundary_unit_dead_builtin(u)) continue;
         obj = source::ct_scratch_fmt("%s/%s.o", self->program.outdir,
                                        self->program.unit_table.units[u].base);
         if (ct_cmd_token(cmd, cap, obj) != 0) {
@@ -6138,7 +4327,7 @@ static int mod_ensure_unit_capacity(struct Module *m, int need)
            (size_t)(cap - m->program.unit_table.unitcap) * sizeof(*grown));
     m->program.unit_table.units = grown;
     m->program.unit_table.unitcap = cap;
-    emit::ct_emit_bind_units(grown);
+    emit_boundary_bind_units(grown);
     return 0;
 }
 
@@ -6250,8 +4439,8 @@ static int mod_write_unit_header(struct Module *m, int u)
         if (bs >= 0 && m->program.computed_live && !builtin_layer_live(&m->builtins, bs)) return 0;
     }
     const char *why;
-    if (emit::ct_emit_unit_header(u) != 0) {
-        why = emit::ct_emit_last_error();
+    if (emit_boundary_unit_header(u) != 0) {
+        why = emit_boundary_last_error();
         if (why[0]) return m->fail_emit(why);
         return -1;
     }
@@ -6270,21 +4459,14 @@ static int mod_emit_unit(struct Module *m, int u)
     m->path = m->program.unit_table.units[u].path;
     check_boundary_set_path(m->path);
     parse_boundary_set_path(m->path);
-    emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
-    if (emit::ct_emit_unit(u) != 0) {
-        why = emit::ct_emit_last_error();
+    emit_boundary_bind_io_mask(mod_io_header_mask(m, u));
+    if (emit_boundary_unit(u) != 0) {
+        why = emit_boundary_last_error();
         if (why[0]) return m->fail_emit(why);
         return -1;
     }
     return 0;
 }
-
-
-/* Shell-line helpers for the one-step build (Phase 17.6). */
-
-
-
-
 
 
 /* The same segment claimed by two `-I` roots: an error, never a silent pick.

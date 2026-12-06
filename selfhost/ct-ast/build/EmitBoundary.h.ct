@@ -1,0 +1,209 @@
+/*
+ * EmitBoundary.h.ct - R6-2c S3: the build-side face of the emit entry.
+ *
+ * `emit/EmitEntry.h.ct` owns the shell / map / model planning and the C
+ * product's emission primitives; `build/Module` may not import or name an
+ * emit unit any more.  These adapters are that narrow edge: every function
+ * takes or returns a `program`, a string or an int, and the plan context stays
+ * behind the boundary (the entry keeps its own copy of the pointer/scalar
+ * inputs).
+ *
+ * This unit exists only while `build` is still an emit client; S5/S6's
+ * `build`-deps==4 cut removes it together with the remaining build edges.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import program::Program;
+import emit::EmitEntry;
+
+namespace build;
+
+/* A stateless unit: the type exists only because a unit file is named after
+   its main type. Nothing instantiates it. */
+pub struct EmitBoundary {
+    int unused;
+}
+
+/* Hand the entry the run's collaborators once per emission stage.  The
+   built-in rows travel as pointers so a liveness update is visible without a
+   second bind; `abi_n` is refreshed after `module_lib_scan` fills the set. */
+pub void emit_boundary_bind(struct Program *prog, void *sym, void *arena,
+                            int *lay_units, int *lay_lives, int nlay,
+                            int emit_layout, int lib_root, int abi_n,
+                            const int *abi_exports);
+void emit_boundary_bind(struct Program *prog, void *sym, void *arena,
+                        int *lay_units, int *lay_lives, int nlay,
+                        int emit_layout, int lib_root, int abi_n,
+                        const int *abi_exports)
+{
+    emit::ct_emit_entry_bind(prog, sym, arena, lay_units, lay_lives, nlay,
+                             emit_layout, lib_root, abi_n, abi_exports);
+}
+
+/* -- planning ------------------------------------------------------------ */
+
+pub void emit_boundary_plan_reset(void);
+void emit_boundary_plan_reset(void)
+{
+    emit::ct_emit_entry_plan_reset();
+}
+
+pub int emit_boundary_plan_program(int prog, int unit, int is_header);
+int emit_boundary_plan_program(int prog, int unit, int is_header)
+{
+    return emit::ct_emit_entry_plan_program(prog, unit, is_header);
+}
+
+pub int emit_boundary_plan_abi(void);
+int emit_boundary_plan_abi(void)
+{
+    return emit::ct_emit_entry_plan_abi();
+}
+
+pub int emit_boundary_plan_map(int prog, int u);
+int emit_boundary_plan_map(int prog, int u)
+{
+    return emit::ct_emit_entry_plan_map(prog, u);
+}
+
+pub int emit_boundary_plan_model(int prog);
+int emit_boundary_plan_model(int prog)
+{
+    return emit::ct_emit_entry_plan_model(prog);
+}
+
+pub int emit_boundary_unit_needs_layer(int unit, int lu);
+int emit_boundary_unit_needs_layer(int unit, int lu)
+{
+    return emit::ct_emit_entry_unit_needs_layer(unit, lu);
+}
+
+pub int emit_boundary_unit_dead_builtin(int unit);
+int emit_boundary_unit_dead_builtin(int unit)
+{
+    return emit::ct_emit_entry_unit_dead_builtin(unit);
+}
+
+pub int emit_boundary_inst_layout_owner(int ii);
+int emit_boundary_inst_layout_owner(int ii)
+{
+    return emit::ct_emit_entry_inst_layout_owner(ii);
+}
+
+/* -- emission primitives -------------------------------------------------- */
+
+pub void emit_boundary_bind_plan(void);
+void emit_boundary_bind_plan(void)
+{
+    emit::ct_emit_entry_bind_plan();
+}
+
+pub int emit_boundary_program(int prog);
+int emit_boundary_program(int prog)
+{
+    return emit::ct_emit_entry_program(prog);
+}
+
+pub int emit_boundary_header(const char *outc);
+int emit_boundary_header(const char *outc)
+{
+    return emit::ct_emit_entry_header(outc);
+}
+
+pub int emit_boundary_map(const char *dest, int prog, int u);
+int emit_boundary_map(const char *dest, int prog, int u)
+{
+    return emit::ct_emit_entry_map(dest, prog, u);
+}
+
+pub int emit_boundary_model(const char *dest, int prog);
+int emit_boundary_model(const char *dest, int prog)
+{
+    return emit::ct_emit_entry_model(dest, prog);
+}
+
+pub int emit_boundary_unit(int u);
+int emit_boundary_unit(int u)
+{
+    return emit::ct_emit_entry_unit(u);
+}
+
+pub int emit_boundary_unit_header(int u);
+int emit_boundary_unit_header(int u)
+{
+    return emit::ct_emit_entry_unit_header(u);
+}
+
+pub const char *emit_boundary_last_error(void);
+const char *emit_boundary_last_error(void)
+{
+    return emit::ct_emit_entry_last_error();
+}
+
+pub int emit_boundary_error_line(void);
+int emit_boundary_error_line(void)
+{
+    return emit::ct_emit_entry_error_line();
+}
+
+pub int emit_boundary_error_col(void);
+int emit_boundary_error_col(void)
+{
+    return emit::ct_emit_entry_error_col();
+}
+
+pub void emit_boundary_set_path(const char *path);
+void emit_boundary_set_path(const char *path)
+{
+    emit::ct_emit_entry_set_path(path);
+}
+
+pub void emit_boundary_bind_units(void *units);
+void emit_boundary_bind_units(void *units)
+{
+    emit::ct_emit_entry_bind_units(units);
+}
+
+pub void emit_boundary_bind_io_mask(int mask);
+void emit_boundary_bind_io_mask(int mask)
+{
+    emit::ct_emit_entry_bind_io_mask(mask);
+}
+
+pub void emit_boundary_clear_builtins(void);
+void emit_boundary_clear_builtins(void)
+{
+    emit::ct_emit_entry_clear_builtins();
+}
+
+pub void emit_boundary_add_builtin(int u);
+void emit_boundary_add_builtin(int u)
+{
+    emit::ct_emit_entry_add_builtin(u);
+}
+
+pub int emit_boundary_no_write(void);
+int emit_boundary_no_write(void)
+{
+    return emit::ct_emit_entry_no_write();
+}
+
+pub int emit_boundary_ntmp(void);
+int emit_boundary_ntmp(void)
+{
+    return emit::ct_emit_entry_ntmp();
+}
+
+pub void emit_boundary_set_user_trim(int on);
+void emit_boundary_set_user_trim(int on)
+{
+    emit::ct_emit_entry_set_user_trim(on);
+}
+
+pub void emit_boundary_set_lir_body_hook(void);
+void emit_boundary_set_lir_body_hook(void)
+{
+    emit::ct_emit_entry_set_lir_body_hook();
+}

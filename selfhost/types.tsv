@@ -265,6 +265,8 @@ emit	EmitAlloc	row
 emit	EmitBuf	row
 emit	EmitClosure	row
 emit	EmitDecl	row
+emit	EmitEntry	row
+emit	ct_EmitCtx	session
 emit	EmitEnv	row
 emit	EmitFail	row
 emit	EmitGeneric	row
@@ -295,6 +297,7 @@ program	UnitTable	row
 build	BuildRun	row
 build	BuiltinLayer	row
 build	CheckBoundary	row
+build	EmitBoundary	row
 build	Cache	value
 build	CcCommand	row
 build	CcOptions	row

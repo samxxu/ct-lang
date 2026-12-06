@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=146533 io_cap=4096
+     emitted_before=49115 emitted_after=148097 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -584,6 +584,13 @@
       145316 -> 146533（+1,217：新单元定义/入口调用行，另有全局 fwd 列表
       对 `ct_CheckOpts`/`ct_CheckPoint`/`CheckBoundary` 每个 .h/.c 各加 3 行）；
       79 用户语料、25 goldens、seed 两轮与 J-7 不变，切片清单仍为 76)
+     (R6-2c S3 把 `build` 的 shell/map/model 规划与发射边移入
+      `emit/EmitEntry.h.ct` 并加 `build/EmitBoundary.h.ct` 适配层后复测：
+      `Module.h.ct` 6,398 -> 4,580 行，规划约 1,814 行 .ct 随入口搬到 emit，
+      两个新单元使编译器自身发射 C 146533 -> 148097（+1,564：新单元定义/
+      入口调用行，另有全局 fwd 列表对 `EmitEntry`/`EmitBoundary` 每个 .h/.c
+      各加 3 行）；79 用户语料、25 goldens、seed 两轮与 J-7 不变，
+      切片清单仍为 76)
      -->
 
 ## 1 切片清单

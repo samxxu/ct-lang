@@ -14,13 +14,13 @@
   "build": {
     "array_field": 14,
     "errdefer": 0,
-    "fixed_buf": 12,
+    "fixed_buf": 11,
     "global_state": 0,
-    "intern": 8,
+    "intern": 6,
     "match": 0,
     "snprintf": 10,
     "switch": 0,
-    "vec": 7,
+    "vec": 3,
     "vec_op": 0
   },
   "cli": {
@@ -50,13 +50,13 @@
   "emit": {
     "array_field": 32,
     "errdefer": 5,
-    "fixed_buf": 31,
+    "fixed_buf": 32,
     "global_state": 0,
-    "intern": 90,
+    "intern": 92,
     "match": 9,
     "snprintf": 25,
     "switch": 31,
-    "vec": 23,
+    "vec": 27,
     "vec_op": 7
   },
   "grammar": {

@@ -12,8 +12,6 @@
 #include <unistd.h>
 #include "Module.shim.h"
 
-#include "Emitter.h"
-#include "LirPrint.h"
 #include "TBuilder.h"
 #include "TGraph.h"
 #include "Lower.h"
@@ -26,10 +24,6 @@
 #include "RuntimeAmalgam.h"
 #include "CcCommand.h"
 #include "MapTable.h"
-#include "EmitterQuery.h"
-#include "EmitterMapText.h"
-#include "EmitterText.h"
-#include "Init.h"
 #include "Symbols.h"
 #include "Arena.h"
 #include "Intern.h"
@@ -39,6 +33,7 @@
 #include "ModuleBoundary.h"
 #include "ParseBoundary.h"
 #include "CheckBoundary.h"
+#include "EmitBoundary.h"
 
 #include "ct_runtime.h"
 
@@ -283,7 +278,6 @@ struct lir_ct_cond_text;
 struct lir_LowerStmt;
 struct lir_LirExpect;
 struct lir_LowerConfig;
-struct emit_LirPrint;
 struct build_UnitGraph;
 struct build_BuiltinLayer;
 struct build_RunOptions;
@@ -337,6 +331,10 @@ struct semantics_CheckEntry;
 struct semantics_ct_CheckOpts;
 struct semantics_ct_CheckPoint;
 struct build_CheckBoundary;
+struct emit_LirPrint;
+struct emit_EmitEntry;
+struct emit_ct_EmitCtx;
+struct build_EmitBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct semantics_ParseEntry;
