@@ -14,13 +14,11 @@
 
 #include "ModuleBoundary.shim.h"
 import emit::Emitter;
-import semantics::Memory;
 import lex::Lexer;
 import program::Unit;
 import grammar::Parser;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
-import semantics::TypeCheck;
 import ast::Arena;
 import build::Cache;
 import diag::Diag;

@@ -1,0 +1,140 @@
+/*
+ * CheckEntry.h.ct - R6-2c S2: the semantics-owned check session entry.
+ *
+ * `build/Module` used to hold `struct TypeCheck *ty` and `struct Memory *mem`
+ * and call the semantics units directly: two type queries, the per-unit path
+ * and built-in-layer state, the leak/own ledger reset and the type-key
+ * spelling.  This unit owns that session instead.  It takes the two pointers
+ * once from the composition root, exposes the same operations as plain
+ * data (`const char *` / `int` / the `Program` model) and reports a checkpoint
+ * record, so no session pointer travels back into build.
+ *
+ * The full semantic pass is still parse-driven in this slice: the parser asks
+ * the questions and `grammar/ParseUnit.h.ct` runs the per-unit write summary.
+ * S2 moves the *build's* edge -- the session owner, the query surface and the
+ * per-run ledger/reset -- not the parser seam that S1 and R6-revdep-2 already
+ * inverted.  S5's final `build`-deps cut is unaffected.
+ *
+ * The session is a pair of singletons (`type_get()` / `memory_get()`), the same
+ * lifetime rule `semantics/ParseEntry.h.ct` follows; `main` wires them once.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import program::Program;
+import semantics::Memory;
+import semantics::TypeCheck;
+import semantics::TypeInfer;
+import semantics::TypeInitRewrite;
+import diag::Diag;
+
+namespace semantics;
+
+/* A unit file is named after its main type. */
+pub struct CheckEntry {
+    int unused;
+}
+
+/* The input record: the program being checked plus the two run options that
+   pick the check severity.  Pure data; the entry keeps no copy after reset. */
+pub struct ct_CheckOpts {
+    struct Program *program;
+    int check_mode;
+    int types_level;
+};
+
+/* The checkpoint the entry returns: what a build-start capture can see
+   without reading a session.  `errors` / `warnings` are the Diag counters at
+   capture time (zero right after a reset). */
+pub struct ct_CheckPoint {
+    int units;
+    int check_mode;
+    int types_level;
+    int in_builtin_layer;
+    int errors;
+    int warnings;
+    const char *path;
+};
+
+/* The one check session; `main` binds the singletons once. */
+static struct TypeCheck *g_ce_ty;
+static struct Memory *g_ce_mem;
+
+pub void ct_check_entry_bind(void *ty, void *mem);
+void ct_check_entry_bind(void *ty, void *mem)
+{
+    g_ce_ty = (struct TypeCheck *)ty;
+    g_ce_mem = (struct Memory *)mem;
+}
+
+/* Start one build run: reset the own/leak ledger and the diagnostic store,
+   then report the captured checkpoint.  -1 when the entry was never bound or
+   when the reset left a diagnostic behind (a reset must start clean). */
+pub int ct_check_entry_reset(const struct ct_CheckOpts *opts, struct ct_CheckPoint *out);
+int ct_check_entry_reset(const struct ct_CheckOpts *opts, struct ct_CheckPoint *out)
+{
+    if (g_ce_ty == 0 || g_ce_mem == 0) return -1;
+    mem_set_nowner(g_ce_mem, 0);
+    mem_set_leak_active(g_ce_mem, 0);
+    mem_set_leak_frame(g_ce_mem, -1);
+    mem_set_leak_impl(g_ce_mem, 0);
+    mem_set_ret_owned(g_ce_mem, 0);
+    diag::ct_diag_reset();
+    if (out != 0) {
+        out->units = (opts != 0 && opts->program != 0)
+            ? opts->program->unit_table.nunits : 0;
+        out->check_mode = opts != 0 ? opts->check_mode : 0;
+        out->types_level = opts != 0 ? opts->types_level : 0;
+        out->in_builtin_layer = mem_in_builtin_layer(g_ce_mem);
+        out->errors = diag::ct_diag_nsem();
+        out->warnings = diag::ct_diag_nwarn();
+        out->path = mem_path(g_ce_mem);
+    }
+    return 0;
+}
+
+/* -- the per-unit path / layer provenance --------------------------------- */
+
+pub void ct_check_entry_set_path(const char *path);
+void ct_check_entry_set_path(const char *path)
+{
+    if (g_ce_mem != 0) mem_set_path(g_ce_mem, path);
+}
+
+pub int ct_check_entry_in_builtin_layer(void);
+int ct_check_entry_in_builtin_layer(void)
+{
+    return g_ce_mem != 0 ? mem_in_builtin_layer(g_ce_mem) : 0;
+}
+
+pub void ct_check_entry_set_in_builtin_layer(int on);
+void ct_check_entry_set_in_builtin_layer(int on)
+{
+    if (g_ce_mem != 0) mem_set_in_builtin_layer(g_ce_mem, on);
+}
+
+/* -- the type queries the build plan makes --------------------------------- */
+
+pub int ct_check_entry_iface_type_text(const char *type, const char **tout);
+int ct_check_entry_iface_type_text(const char *type, const char **tout)
+{
+    if (g_ce_ty == 0) {
+        if (tout != 0) *tout = "";
+        return 0;
+    }
+    return tc_is_iface_type_text(g_ce_ty, type, tout);
+}
+
+pub int ct_check_entry_type_has_array_init(const char *type);
+int ct_check_entry_type_has_array_init(const char *type)
+{
+    if (g_ce_ty == 0) return 0;
+    return tc_type_has_array_init(g_ce_ty, type);
+}
+
+pub const char *ct_check_entry_type_key_text(const char *in);
+const char *ct_check_entry_type_key_text(const char *in)
+{
+    return type_key_text(in);
+}

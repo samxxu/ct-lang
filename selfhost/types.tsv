@@ -160,6 +160,7 @@ symbols	TypeRow	row
 symbols	TypeTable	row
 symbols	Var	row
 symbols	VarTable	row
+semantics	CheckEntry	row
 semantics	FldSnap	row
 semantics	Memory	host
 semantics	OwnDecision	row
@@ -170,6 +171,8 @@ semantics	StrRetain	row
 semantics	TypeCheck	row
 semantics	TypeInfer	row
 semantics	TypeInitRewrite	row
+semantics	ct_CheckOpts	value
+semantics	ct_CheckPoint	value
 semantics	ct_LeakState	row
 semantics	ct_OwnHost	row
 semantics	ct_OwnTable	row
@@ -291,6 +294,7 @@ program	Unit	row
 program	UnitTable	row
 build	BuildRun	row
 build	BuiltinLayer	row
+build	CheckBoundary	row
 build	Cache	value
 build	CcCommand	row
 build	CcOptions	row

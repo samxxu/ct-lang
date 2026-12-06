@@ -18,7 +18,6 @@
 #include "TGraph.h"
 #include "Lower.h"
 #include "Verifier.h"
-#include "Memory.h"
 #include "Unit.h"
 #include "UnitGraph.h"
 #include "BuiltinLayer.h"
@@ -32,8 +31,6 @@
 #include "EmitterText.h"
 #include "Init.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
-#include "TypeInitRewrite.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Cache.h"
@@ -41,6 +38,7 @@
 #include "Sh.h"
 #include "ModuleBoundary.h"
 #include "ParseBoundary.h"
+#include "CheckBoundary.h"
 
 #include "ct_runtime.h"
 
@@ -335,6 +333,10 @@ struct build_CcOptions;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct build_ParseBoundary;
+struct semantics_CheckEntry;
+struct semantics_ct_CheckOpts;
+struct semantics_ct_CheckPoint;
+struct build_CheckBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct semantics_ParseEntry;
@@ -401,8 +403,6 @@ struct build_BuildRun {
 struct build_Module {
     struct ast_Arena * arena;
     struct symbols_Symbols * sym;
-    struct semantics_TypeCheck * ty;
-    struct semantics_Memory * mem;
     struct build_Cache * cache;
     const char * path;
     struct program_Program program;

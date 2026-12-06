@@ -30,7 +30,6 @@ import tir::TBuilder;
 import tir::TGraph;
 import lir::Lower;
 import tir::Verifier;
-import semantics::Memory;
 import program::Unit;
 import build::UnitGraph;
 import build::BuiltinLayer;
@@ -47,8 +46,6 @@ import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
-import semantics::TypeCheck;
-import semantics::TypeInitRewrite;
 import ast::Arena;
 import source::Intern;
 import build::Cache;
@@ -56,6 +53,7 @@ import diag::Diag;
 import source::Sh;
 import build::ModuleBoundary;
 import build::ParseBoundary;
+import build::CheckBoundary;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
@@ -221,11 +219,12 @@ pub trait ModuleOps {
    R1-1 moved the 56 fields here into Program/UnitTable/ImportTable and
    RunOptions so no type is over the W1 40-field ceiling. */
 pub struct Module {
-    /* Collaborators the methods reach through; the driver wires them once. */
+    /* Collaborators the methods reach through; the driver wires them once.
+       S2: the type/memory session no longer lives here; the build's
+       check entry owns it (semantics/CheckEntry.h.ct, bound through
+       build/CheckBoundary.h.ct). */
     struct Arena *arena;
     struct Symbols *sym;
-    struct TypeCheck *ty;
-    struct Memory *mem;
     struct Cache *cache;
     /* Output state for one run: the source path the banner and diagnostics
        report. The driver re-points it for each unit in build mode. */
@@ -732,7 +731,7 @@ static int ct_inst_layout_owner_rec(struct Module *self, int ii, int depth)
                consumer that converts the value, so no layer/owner header can
                publish the instance; keep the Phase-33 consumer-static path. */
             const char *itr = "";
-            if (semantics::tc_is_iface_type_text(self->ty, ct, &itr)) {
+            if (check_boundary_iface_type_text(ct, &itr)) {
                 blocked = 1;
                 continue;
             }
@@ -1545,7 +1544,7 @@ static int ct_unit_init_needed(struct Module *self, int n)
     if ((*ast::arena_node(a, n)).kind != N_GLOBAL) return 0;
     if (!init->type_needs_init((*ast::arena_node(a, n)).text)) return 0;
     if (!(*ast::arena_node(a, n)).text3[0]
-        && !semantics::tc_type_has_array_init(self->ty, (*ast::arena_node(a, n)).text)) return 0;
+        && !check_boundary_type_has_array_init((*ast::arena_node(a, n)).text)) return 0;
     k = (*ast::arena_node(a, n)).a;
     if (k >= 0 && (*ast::arena_node(a, k)).kind == N_RAW && (*ast::arena_node(a, n)).text3[0]
         && init->type_has_vptr((*ast::arena_node(a, n)).text)
@@ -2923,7 +2922,7 @@ impl ModuleOps for Module {
            it. The shim auto-detection above treats a missing file as "no
            shim", which is right for a user unit but wrong for a layer member:
            the generated C would fail later, in cc, with no source position. */
-        if (semantics::mem_in_builtin_layer(self->mem) && self->program.unit_table.units[u].is_hdr
+        if (check_boundary_in_builtin_layer() && self->program.unit_table.units[u].is_hdr
             && !self->program.unit_table.units[u].has_shim) {
             char *needle = source::ct_scratch_fmt(
                 "#include \"%s.shim.h\"", self->program.unit_table.units[u].base);
@@ -2942,7 +2941,7 @@ impl ModuleOps for Module {
            valid while this loop walks it. */
         rb = parse_boundary_imports_base();
         self->path = path;
-        semantics::mem_set_path(self->mem, self->path);
+        check_boundary_set_path(self->path);
         emit::ct_emit_set_path(self->path);
         if (parse_boundary_scan_imports(path) != 0) return -1;
         nrels = parse_boundary_import_count(rb);
@@ -3000,7 +2999,7 @@ impl ModuleOps for Module {
            charged for its dependencies' imports. */
         parse_boundary_imports_restore(rb, nrels);
         self->path = path;
-        semantics::mem_set_path(self->mem, self->path);
+        check_boundary_set_path(self->path);
         emit::ct_emit_set_path(self->path);
         /* Type aliases visible here: every `pub` alias of a unit in this unit's
            transitive import closure (the same reachability the map lookup and
@@ -4328,12 +4327,14 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
        entry owns the symbol/parser/lexer reset; the memory ledger reset stays
        on the build side until S2 moves the semantics edge. */
     parse_boundary_reset_run();
-    semantics::mem_set_nowner(self->mem, 0);
-    semantics::mem_set_leak_active(self->mem, 0);
-    semantics::mem_set_leak_frame(self->mem, -1);
-    semantics::mem_set_leak_impl(self->mem, 0);
-    semantics::mem_set_ret_owned(self->mem, 0);
-    diag::ct_diag_reset();
+    /* S2: the own/leak ledger and the diagnostic store belong to the check
+       entry's session now; the entry returns a checkpoint as data. */
+    if (check_boundary_reset(&self->program, self->opts.check_mode,
+                             self->opts.types_level) != 0) {
+        fprintf(stderr, "ctc: the check session is not bound\n");
+        r->rc = 1;
+        return 1;
+    }
     /* PH-69-R1: `ct check` routed through the build graph keeps check
        severity (all findings are errors), not build's signature-only 2. */
     diag::ct_diag_set_strict(self->opts.check_mode ? 1 : 2);
@@ -4391,11 +4392,11 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
     /* SH-125 F2: the layer's provenance, not its directory name. Only the
        loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
        the repo default decide) raises this flag. */
-    semantics::mem_set_in_builtin_layer(self->mem, 0);
+    check_boundary_set_in_builtin_layer(0);
     self->program.computed_live = 0;
     self->program.tgraph_done = 0;
     emit::ct_emit_clear_builtins();
-    semantics::mem_set_in_builtin_layer(self->mem, 1);
+    check_boundary_set_in_builtin_layer(1);
     {
         char *bpath;
         int bi;
@@ -4453,7 +4454,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
     }
     /* SH-125 F2: the layer is loaded; the inputs that follow are ordinary
        units again, whatever their paths look like. */
-    semantics::mem_set_in_builtin_layer(self->mem, 0);
+    check_boundary_set_in_builtin_layer(0);
 
     /* v1-PH-2 S6b: every template row created so far belongs to the
        built-in layer. A user unit's `enum Option<T>` may shadow only these
@@ -6095,7 +6096,7 @@ static void mod_lu_shadow_warn(struct Module *self, int u)
             if (!(*parse_boundary_map_at(mi)).is_static || !(*parse_boundary_map_at(mi)).type_host)
                 continue;
             pm = parse_boundary_map_at(mi);
-            pk = semantics::type_key_text(pm->host_type);
+            pk = check_boundary_type_key_text(pm->host_type);
             if (!pk) continue;
             for (mj = 0; mj < parse_boundary_map_count(); mj++) {
                 struct MapTable *bm;
@@ -6104,7 +6105,7 @@ static void mod_lu_shadow_warn(struct Module *self, int u)
                 if (!(*parse_boundary_map_at(mj)).is_static || !(*parse_boundary_map_at(mj)).type_host)
                     continue;
                 bm = parse_boundary_map_at(mj);
-                bk = semantics::type_key_text(bm->host_type);
+                bk = check_boundary_type_key_text(bm->host_type);
                 if (!bk || strcmp(bk, pk) != 0) continue;
                 for (bi = 0; bi < pm->nb; bi++)
                     for (bj = 0; bj < bm->nb; bj++)
@@ -6267,7 +6268,7 @@ static int mod_emit_unit(struct Module *m, int u)
     /* a diagnostic raised while emitting this unit must name this unit: the
        error store reads `mem->path`, the capacity messages `symbols::sym_scope_of(sym)->path` */
     m->path = m->program.unit_table.units[u].path;
-    semantics::mem_set_path(m->mem, m->path);
+    check_boundary_set_path(m->path);
     parse_boundary_set_path(m->path);
     emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
     if (emit::ct_emit_unit(u) != 0) {
@@ -6368,9 +6369,10 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
     (void)p;
     g_module.arena = (struct Arena *)arena;
     g_module.sym = (struct Symbols *)sym;
-    g_module.ty = (struct TypeCheck *)ty;
-    g_module.mem = (struct Memory *)mem;
     g_module.cache = (struct Cache *)cache;
+    /* S2: the type/memory session is owned by the check entry, not by
+       the module facade; the historical void* pair is forwarded once. */
+    check_boundary_bind(ty, mem);
     if (!g_units) {
         g_units = calloc(MAX_UNITS, sizeof(*g_units));
         if (!g_units) {

@@ -13,12 +13,10 @@
 #include "ModuleBoundary.shim.h"
 
 #include "Emitter.h"
-#include "Memory.h"
 #include "Lexer.h"
 #include "Unit.h"
 #include "Parser.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Cache.h"
 #include "Diag.h"
@@ -317,6 +315,10 @@ struct build_CcOptions;
 struct grammar_ParseUnit;
 struct grammar_ct_ParseUnitOpts;
 struct build_ParseBoundary;
+struct semantics_CheckEntry;
+struct semantics_ct_CheckOpts;
+struct semantics_ct_CheckPoint;
+struct build_CheckBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct semantics_ParseEntry;

@@ -1,0 +1,91 @@
+/*
+ * CheckBoundary.h.ct - R6-2c S2: the build-side face of the check entry.
+ *
+ * `semantics/CheckEntry.h.ct` owns the TypeCheck / Memory session and returns
+ * plain data; `build/Module` may not name a `semantics::` type or keep a
+ * session pointer any more.  These adapters are that narrow edge: every
+ * function takes or returns a `program` / string / int, never a session
+ * pointer, and the checkpoint record stays inside the boundary.
+ *
+ * This unit exists only while `build` is still a semantics client; S5's
+ * `build`-deps==4 cut removes it together with the remaining build edges.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import program::Program;
+import semantics::CheckEntry;
+
+namespace build;
+
+/* A stateless unit: the type exists only because a unit file is named after
+   its main type. Nothing instantiates it. */
+pub struct CheckBoundary {
+    int unused;
+}
+
+/* The composition root wires the semantics session once, through
+   `ct_module_bind` (which keeps its historical void* ABI). */
+pub void check_boundary_bind(void *ty, void *mem);
+void check_boundary_bind(void *ty, void *mem)
+{
+    semantics::ct_check_entry_bind(ty, mem);
+}
+
+/* Reset one build run's own/leak ledger and diagnostic store.  The entry
+   returns a checkpoint as data; the boundary only enforces the reset
+   invariant (a clean store) and keeps the record out of build. */
+pub int check_boundary_reset(struct Program *prog, int check_mode, int types_level);
+int check_boundary_reset(struct Program *prog, int check_mode, int types_level)
+{
+    struct ct_CheckOpts opts;
+    struct ct_CheckPoint point;
+
+    opts.program = prog;
+    opts.check_mode = check_mode;
+    opts.types_level = types_level;
+    if (semantics::ct_check_entry_reset(&opts, &point) != 0) return -1;
+    if (point.errors != 0 || point.warnings != 0) return -1;
+    return 0;
+}
+
+/* -- per-unit path / layer provenance ------------------------------------ */
+
+pub void check_boundary_set_path(const char *path);
+void check_boundary_set_path(const char *path)
+{
+    semantics::ct_check_entry_set_path(path);
+}
+
+pub int check_boundary_in_builtin_layer(void);
+int check_boundary_in_builtin_layer(void)
+{
+    return semantics::ct_check_entry_in_builtin_layer();
+}
+
+pub void check_boundary_set_in_builtin_layer(int on);
+void check_boundary_set_in_builtin_layer(int on)
+{
+    semantics::ct_check_entry_set_in_builtin_layer(on);
+}
+
+/* -- type queries --------------------------------------------------------- */
+
+pub int check_boundary_iface_type_text(const char *type, const char **tout);
+int check_boundary_iface_type_text(const char *type, const char **tout)
+{
+    return semantics::ct_check_entry_iface_type_text(type, tout);
+}
+
+pub int check_boundary_type_has_array_init(const char *type);
+int check_boundary_type_has_array_init(const char *type)
+{
+    return semantics::ct_check_entry_type_has_array_init(type);
+}
+
+pub const char *check_boundary_type_key_text(const char *in);
+const char *check_boundary_type_key_text(const char *in)
+{
+    return semantics::ct_check_entry_type_key_text(in);
+}
