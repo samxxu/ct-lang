@@ -2658,6 +2658,138 @@ static int ptr_tparams(struct Parser *self, char ***tparam, char ***tbound,
     return 0;
 }
 
+/* R6-fn: the optional `<T[: Bound]>` on a function name. One parameter only;
+   the SH-63 bare-`T` return spelling is restored here. */
+static int pfun_tparams(struct Parser *self, char **tparam_out, const char **bound_out, int *is_generic_out, const char **ret_out)
+{
+    char *tparam = 0;
+    const char *bound = "";
+    const char *ret = *ret_out;
+    int is_generic = 0;
+
+    *tparam_out = 0;
+    *bound_out = "";
+    *is_generic_out = 0;
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")) {
+        /* Phase 34 (O1): L26-2 lifted — `pub T id<T>(T x)` is legal.
+           Template body must live in a `.h.ct` header; the `.ct` import
+           rule (only a .h.ct unit can be imported) already enforces the
+           visibility contract, so no new diagnostic is needed. */
+        ps_lex_next(self->sup);
+        if (lex::lex_tok(self->lex) != T_ID)
+            return ps_fail(self->sup, "expected a type parameter name");
+        tparam = source::ct_scratch_alloc(TEXT_LIMIT);
+        if (!tparam) return ps_fail(self->sup, "out of memory");
+        snprintf(tparam, TEXT_LIMIT, "%.*s", lex::lex_tokstr_len(self->lex),
+                 lex::lex_tokstr_ptr(self->lex));
+        ps_lex_next(self->sup);
+        /* Phase 28 (D28-1): one optional trait bound, written C++-style
+           between the parameter and `>`: `T max2<T: Compare>(T a, T b)`.
+           The trait is resolved and validated here, so the template body
+           and every instance work from one checked spelling. */
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ":")) {
+            const char *raw;
+            int bline, bcol, bi;
+            ps_lex_next(self->sup);
+            if (lex::lex_tok(self->lex) != T_ID)
+                return ps_fail(self->sup, "expected a trait name after ':'");
+            bline = lex::lex_tokline(self->lex);
+            bcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+            raw = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                               lex::lex_tokstr_len(self->lex));
+            if (!raw) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
+            bound = symbols::sym_type_resolve_text(self->sym, raw);
+            if (!bound) return ps_fail(self->sup, "out of memory");
+            bi = symbols::sym_adt_find_trait(self->sym, bound);
+            if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
+                return diag::ct_sem_error(source::pos_new(bline, bcol),
+                    source::ct_scratch_fmt(
+                        "unknown trait '%s' in a generic bound", raw),
+                    semantics::mem_path(self->mem));
+            /* L28-3: a `.m.ct` static trait has no vtable slot, and the two
+               built-in traits have no vtable at all; a bound would emit a
+               symbol nobody defines. */
+            if ((bi >= 0 && symbols::sym_adt_of(self->sym)->traits[bi].is_static)
+                || strcmp(bound, "Drop") == 0 || strcmp(bound, "Handback") == 0)
+                return diag::ct_sem_error(source::pos_new(bline, bcol),
+                    source::ct_scratch_fmt(
+                        "trait '%s' cannot bound a type parameter", raw),
+                    semantics::mem_path(self->mem));
+            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "+"))
+                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+                    "only one trait bound is supported", semantics::mem_path(self->mem));
+            /* Phase 35 S4 (D35-4): `T: Iter<int>` names an instance. The
+               bound is stored under its encoded name, so the dispatch in a
+               bounded body finds the very row the impl filled. */
+            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")) {
+                char *bbuf;
+                if (bi < 0)
+                    return ps_fail(self->sup, "unknown trait in a generic bound");
+                bbuf = source::ct_scratch_alloc(TEXT_LIMIT);
+                if (!bbuf) return ps_fail(self->sup, "out of memory");
+                snprintf(bbuf, TEXT_LIMIT, "%s", bound);
+                if (parse_trait_inst_args(self, bbuf, TEXT_LIMIT) < 0) return -1;
+                bound = source::ct_intern(bbuf);
+                if (!bound) return ps_fail(self->sup, "out of memory");
+            }
+        }
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ","))
+            return ps_fail(self->sup, "only one type parameter is supported");
+        if (lex::lex_tok(self->lex) != T_PUNCT || !lex::lex_tok_is(self->lex, ">"))
+            return ps_fail(self->sup, "expected '>' after the type parameter");
+        ps_lex_next(self->sup);
+        is_generic = 1;
+        /* A bare `T` return type was resolved as the same-named tag before
+           the type parameter was known; restore it now (SH-63). */
+        if (expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag[0]) {
+            int ll = (int)strlen(expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag);
+            int tl = (int)strlen(tparam);
+            if (ll > tl && expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag[ll - tl - 1] == ' '
+                && strcmp(expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag + ll - tl, tparam) == 0
+                && strncmp(ret, expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag, (size_t)ll) == 0) {
+                ret = source::ct_internf("%s%s", tparam, ret + ll);
+                if (!ret) return ps_fail(self->sup, "out of memory");
+            }
+        }
+    }
+    *tparam_out = tparam;
+    *bound_out = bound;
+    *is_generic_out = is_generic;
+    *ret_out = ret;
+    return 0;
+}
+
+/* R6-fn: the `;` prototype branch of `parse_func`. Returns 1 when the
+   prototype was taken (NO_NODE), 0 when the token is not `;`, -1 on error. */
+static int pfun_proto(struct Parser *self, int is_generic, const char *name, const char *ret, int is_static, int is_extern, int is_pub, int params, int func_line, int attr)
+{
+    int fi;
+
+    if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ";")))
+        return 0;
+    ps_lex_next(self->sup);
+    /* A template without a body cannot be monomorphised in this unit. */
+    if (is_generic) {
+        ps_pop_scope(self->sup);
+        return ps_fail(self->sup, "a generic function needs a definition in this unit");
+    }
+    fi = ps_add_func(self->sup, name, ret, is_static, is_extern ? 0 : is_pub, params,
+                             func_line, is_extern);
+    if (fi < 0) {
+        ps_pop_scope(self->sup);
+        return -1;
+    }
+    if (attr >= 0) symbols::sym_fn_at(self->sym, fi)->attr = attr;
+    /* `extern` names a C library symbol: never mangled, even when the
+       prototype is exported to the header */
+    if (is_extern && is_pub) symbols::sym_fn_at(self->sym, fi)->is_pub = 1;
+    symbols::sym_fn_at(self->sym, fi)->variadic = self->variadic;
+    symbols::sym_fn_at(self->sym, fi)->line = func_line;
+    ps_pop_scope(self->sup);
+    return 1;
+}
+
 /* R3-2: the file-scope variable branch of `parse_func` (an `extern` global,
    a `static` global, or a plain file-scope declaration). The caller has
    already read the type and the name. */
@@ -3301,92 +3433,7 @@ impl ParseOps for Parser {
         /* Phase 26: one optional type parameter, written C-style after the name:
            `T id<T>(T x)`. The template is parsed in place; instances are
            monomorphised at the call site (D26-1/D26-2). */
-        is_generic = 0;
-        tparam = 0;
-        bound = "";
-        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")) {
-            /* Phase 34 (O1): L26-2 lifted — `pub T id<T>(T x)` is legal.
-               Template body must live in a `.h.ct` header; the `.ct` import
-               rule (only a .h.ct unit can be imported) already enforces the
-               visibility contract, so no new diagnostic is needed. */
-            ps_lex_next(self->sup);
-            if (lex::lex_tok(self->lex) != T_ID)
-                return ps_fail(self->sup, "expected a type parameter name");
-            tparam = source::ct_scratch_alloc(TEXT_LIMIT);
-            if (!tparam) return ps_fail(self->sup, "out of memory");
-            snprintf(tparam, TEXT_LIMIT, "%.*s", lex::lex_tokstr_len(self->lex),
-                     lex::lex_tokstr_ptr(self->lex));
-            ps_lex_next(self->sup);
-            /* Phase 28 (D28-1): one optional trait bound, written C++-style
-               between the parameter and `>`: `T max2<T: Compare>(T a, T b)`.
-               The trait is resolved and validated here, so the template body
-               and every instance work from one checked spelling. */
-            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ":")) {
-                const char *raw;
-                int bline, bcol, bi;
-                ps_lex_next(self->sup);
-                if (lex::lex_tok(self->lex) != T_ID)
-                    return ps_fail(self->sup, "expected a trait name after ':'");
-                bline = lex::lex_tokline(self->lex);
-                bcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-                raw = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                   lex::lex_tokstr_len(self->lex));
-                if (!raw) return ps_fail(self->sup, "out of memory");
-                ps_lex_next(self->sup);
-                bound = symbols::sym_type_resolve_text(self->sym, raw);
-                if (!bound) return ps_fail(self->sup, "out of memory");
-                bi = symbols::sym_adt_find_trait(self->sym, bound);
-                if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
-                    return diag::ct_sem_error(source::pos_new(bline, bcol),
-                        source::ct_scratch_fmt(
-                            "unknown trait '%s' in a generic bound", raw),
-                        semantics::mem_path(self->mem));
-                /* L28-3: a `.m.ct` static trait has no vtable slot, and the two
-                   built-in traits have no vtable at all; a bound would emit a
-                   symbol nobody defines. */
-                if ((bi >= 0 && symbols::sym_adt_of(self->sym)->traits[bi].is_static)
-                    || strcmp(bound, "Drop") == 0 || strcmp(bound, "Handback") == 0)
-                    return diag::ct_sem_error(source::pos_new(bline, bcol),
-                        source::ct_scratch_fmt(
-                            "trait '%s' cannot bound a type parameter", raw),
-                        semantics::mem_path(self->mem));
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "+"))
-                    return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                        "only one trait bound is supported", semantics::mem_path(self->mem));
-                /* Phase 35 S4 (D35-4): `T: Iter<int>` names an instance. The
-                   bound is stored under its encoded name, so the dispatch in a
-                   bounded body finds the very row the impl filled. */
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")) {
-                    char *bbuf;
-                    if (bi < 0)
-                        return ps_fail(self->sup, "unknown trait in a generic bound");
-                    bbuf = source::ct_scratch_alloc(TEXT_LIMIT);
-                    if (!bbuf) return ps_fail(self->sup, "out of memory");
-                    snprintf(bbuf, TEXT_LIMIT, "%s", bound);
-                    if (parse_trait_inst_args(self, bbuf, TEXT_LIMIT) < 0) return -1;
-                    bound = source::ct_intern(bbuf);
-                    if (!bound) return ps_fail(self->sup, "out of memory");
-                }
-            }
-            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ","))
-                return ps_fail(self->sup, "only one type parameter is supported");
-            if (lex::lex_tok(self->lex) != T_PUNCT || !lex::lex_tok_is(self->lex, ">"))
-                return ps_fail(self->sup, "expected '>' after the type parameter");
-            ps_lex_next(self->sup);
-            is_generic = 1;
-            /* A bare `T` return type was resolved as the same-named tag before
-               the type parameter was known; restore it now (SH-63). */
-            if (expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag[0]) {
-                int ll = (int)strlen(expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag);
-                int tl = (int)strlen(tparam);
-                if (ll > tl && expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag[ll - tl - 1] == ' '
-                    && strcmp(expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag + ll - tl, tparam) == 0
-                    && strncmp(ret, expr_type_spelling(self->ex->slices.type_parse)->last_bare_tag, (size_t)ll) == 0) {
-                    ret = source::ct_internf("%s%s", tparam, ret + ll);
-                    if (!ret) return ps_fail(self->sup, "out of memory");
-                }
-            }
-        }
+        if (pfun_tparams(self, &tparam, &bound, &is_generic, &ret) != 0) return -1;
         if (lex::lex_tok(self->lex) != T_PUNCT || !lex::lex_tok_is(self->lex, "(")) {
             return pfun_global_var(self, ret, name, ret_slice, is_extern, is_static,
                                    is_pub, func_line, func_col, lead);
@@ -3441,27 +3488,11 @@ impl ParseOps for Parser {
             }
             attr = lead;
         }
-        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ";")) {
-            ps_lex_next(self->sup);
-            /* A template without a body cannot be monomorphised in this unit. */
-            if (is_generic) {
-                ps_pop_scope(self->sup);
-                return ps_fail(self->sup, "a generic function needs a definition in this unit");
-            }
-            fi = ps_add_func(self->sup, name, ret, is_static, is_extern ? 0 : is_pub, params,
-                                     func_line, is_extern);
-            if (fi < 0) {
-                ps_pop_scope(self->sup);
-                return -1;
-            }
-            if (attr >= 0) symbols::sym_fn_at(self->sym, fi)->attr = attr;
-            /* `extern` names a C library symbol: never mangled, even when the
-               prototype is exported to the header */
-            if (is_extern && is_pub) symbols::sym_fn_at(self->sym, fi)->is_pub = 1;
-            symbols::sym_fn_at(self->sym, fi)->variadic = self->variadic;
-            symbols::sym_fn_at(self->sym, fi)->line = func_line;
-            ps_pop_scope(self->sup);
-            return NO_NODE;
+        {
+            int pr = pfun_proto(self, is_generic, name, ret, is_static, is_extern,
+                                is_pub, params, func_line, attr);
+            if (pr < 0) return -1;
+            if (pr) return NO_NODE;
         }
         symbols::sym_ctx_of(self->sym)->ret_type = ret;
         self->cur_func = name;
