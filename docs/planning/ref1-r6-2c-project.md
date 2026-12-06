@@ -1,6 +1,6 @@
 # R6-2c 独立立项方案：build 依赖收口到 program/semantics/emit/lir
 
-> **状态：S1、S2、S3、S4 已交付（DEV，2026-12-06，版本 `1.3.2`）；S5–S6 未开工，R6-2c 未收口。**
+> **状态：S1–S5 已交付（DEV，2026-12-07，版本 `1.3.2`）；S6 未开工，R6-2c 未收口。**
 > R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案。
 > S1 已把 parse 会话移入 `grammar/ParseUnit.h.ct`，`build/Module.h.ct` 不再
 > 命名 `lex::`/`grammar::`；S2 把语义会话边移入 `semantics/CheckEntry.h.ct`
@@ -8,7 +8,9 @@
 > 移入 `emit/EmitEntry.h.ct`（经 `build/EmitBoundary.h.ct`），`Module`
 > 不再 import/命名 `emit::`；S4 把 lower 会话移入 `lir/LowerEntry.h.ct`
 > （经 `build/LowerBoundary.h.ct`），`Module` 不再命名 `lir::`。
-> `symbols::` 余 77 行（build 的 cache/cycle/layout/`--lib` ABI 面，归 S5）。
+> S5 已把 Module 的 arena/symbol 协作者收进 `program`、把
+> cycle/layout/`--lib` ABI/诊断体收进 `semantics`，`Module.h.ct` 不再
+> 出现 ast/source/diag/symbols/tir 引用。
 > 版本保持 **1.3.2**，REF-1 归 `v1-PH-3`，不涉及 1.4.0/1.5.0。
 
 ## 1 现状（基线 `18eef2940`）
@@ -296,5 +298,50 @@ module_check: types.tsv: 320 row(s), all declared, no empty shell
 goldens 25/25 · 4/4、pkg 166、security 10、sanitizer 711、REF-1 145/0、
 J-7 3/3、IR 87、check-semantics 24、docs 全绿（2026-12-06 复跑）。
 
-**未完成（按片停）**：S5 `program` 吸收 UnitTable/ImportTable/RunOptions 并删
-ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。S5/S6 未开工，R6-2c 未收口。
+**未完成（按片停）**：S6 deps 4 + 全量门禁/回滚演练。S6 未开工，R6-2c 未收口。
+
+## 9 S5 交付记录（2026-12-07）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `7e0a36c5e`（S4 交付，v1.3.2） |
+| 红证提交 | `99b1acb36` `test(ref1): R6-2c S5 program core 红`（只改夹具；父提交 = 基线） |
+| 实现提交 | `4284945f8` `feat(build): R6-2c S5 Module 去 ast/source/diag/symbols，program 收协作者` |
+| 入口 | `program/BuildCtx.h.ct`（arena/sym 不透明行）、`program/BuildApi.h.ct`（source 适配）、`semantics/BuildChecks.h.ct`（cycle/layout/`--lib` ABI/drop）、`semantics/DiagApi.h.ct` |
+| 结构夹具 | `test/ref1/check_program_core.py`；`check_emit_entry` symbols 84→0、`check_parse_entry` 250→0、`check_split` 记 BuildCtx |
+| 版本 | 1.3.2 不动；未 push、未 tag；seed 留待 S6 重新生成 |
+
+**S5 边界与偏差**
+
+- `program` 在模块图上只可 import `source`（`tools/layering_check.py`），
+  所以 arena/symbol **不透明**地放在 BuildCtx；真正解引用符号表/AST/
+  诊断的 cycle/layout/`--lib` ABI/drop 体放在 `semantics`（它本来就有
+  ast/diag/source/symbols 依赖）。这不是把 `symbols::` 换成空壳：Module
+  里 77 行 `symbols::` 与 18 行 `ast::`、48 行 `diag::`、161 行
+  `source::` 全部有实际去处，`check_program_core` 逐一钉住。
+- `Cache`/`BuiltinLayer` 留 build（模块图 §3：build = cache / cc / 内置
+  层），Module 仍持这两个字段；RunOptions 所主迁到 `program`。
+- `build/module.toml` deps 仍 11；没有删 deps 造假。deps==4 是 S6 判据。
+- 为不破坏 R4-1 的 Pos 门禁，诊断适配器收 `struct Pos`（由
+  `program::prog_pos` 构造），签名里不出现裸 `(int line, int col)`。
+
+**S5 验收（`4284945f8` 树）**
+
+```console
+$ python3 test/ref1/check_program_core.py
+check_program_core: program owns the build fields and the source-only adapters; semantics owns the symbol/AST/diag core; Module names no ast/source/diag/symbols/tir unit
+$ sh test/ref1/run.sh
+test/ref1: 149 passed, 0 failed
+$ bash selfhost/check-ast.sh
+== summary: 1845 passed, 0 failed, 6 skipped ==
+$ python3 tools/module_check.py --check --recursive
+module_check: 123 unit(s), 14 module declaration(s), 62 observed dep edge(s), 0 cycle(s)
+$ python3 tools/module_check.py --types
+module_check: types.tsv: 324 row(s), all declared, no empty shell
+$ python3 tools/layering_check.py --check
+layering: 123 unit(s), 14 module(s), 0 forbidden edge(s), 0 whitelisted edge(s)
+```
+
+全量门禁：check-warnings 732、check-semantics 24、goldens 25/25 · 4/4、
+pkg 166、security 10、sanitizers 711、J-7 3/3、IR 87、docs 全绿
+（2026-12-07 复跑）。`seed` 两轮与 deps 4 留 S6。
