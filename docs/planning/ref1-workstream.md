@@ -233,4 +233,14 @@
   112 `.h`）、goldens 25/25·4/4、pkg 165、security 10、sanitizer 711、
   REF-1 143/0、J-7 3/3、docs 绿。S2–S6 未开工，**R6-2c 未收口**；
   deps 仍 11，无假依赖。见 [S1 记录](ref1-r6-2c-project.md#5-s1-交付记录2026-12-06)。
+- 2026-12-06：R6-2c **S2 交付**（worktree `wt-r6s2`，基线 `aa85098b5`，版本 `1.3.2`）：
+  语义会话边移入 `semantics/CheckEntry.h.ct`（内部持 TypeCheck/Memory，纯数据
+  入口 + `ct_check_entry_reset(opts) -> ct_CheckPoint` 检查点），
+  `build/CheckBoundary.h.ct` 是唯一适配层；`Module.h.ct` 6,396 → 6,398 行，
+  `semantics::` 19→0、`TypeCheck`/`Memory` 各 3→0、`ty`/`mem` 两字段删除，
+  `ModuleBoundary` 两条死 semantics import 清零。红 `c9cf3fbd6` → 实现
+  `b10d3df0b`。check-all 10 道、check-ast 1845、seed 两轮（112 `.c` + 114 `.h`）、
+  goldens 25/25·4/4、pkg 166、security 10、sanitizer 711、
+  J-7 3/3、check-semantics 24、REF-1 144/0、docs 绿。S3–S6 未开工，**R6-2c 未收口**；
+  deps 仍 11，无假依赖。见 [S2 记录](ref1-r6-2c-project.md#6-s2-交付记录2026-12-06)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。

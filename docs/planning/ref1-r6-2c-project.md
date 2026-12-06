@@ -1,10 +1,13 @@
 # R6-2c 独立立项方案：build 依赖收口到 program/semantics/emit/lir
 
-> **状态：S1 已交付（DEV，2026-12-06，版本 `1.3.2`）；S2–S6 未开工，R6-2c 未收口。**
+> **状态：S1、S2 已交付（DEV，2026-12-06，版本 `1.3.2`）；S3–S6 未开工，R6-2c 未收口。**
 > R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案。
 > S1 已把 parse 会话移入 `grammar/ParseUnit.h.ct`，`build/Module.h.ct` 不再
-> 命名 `lex::`/`grammar::`；`symbols::` 仍余 226 处（shell/emit 规划，归 S3/S5）。
-> 版本保持 **1.3.2**，REF-1 归 `v1-PH-3`，不涉及 1.4.0/1.5.0。
+> 命名 `lex::`/`grammar::`；S2 把语义会话边移入 `semantics/CheckEntry.h.ct`
+> 并经 `build/CheckBoundary.h.ct` 适配，`Module` 不再 import/命名
+> `semantics::`、不持 `TypeCheck`/`Memory`。`symbols::` 仍余 226 处
+> （shell/emit 规划，归 S3/S5）。版本保持 **1.3.2**，REF-1 归 `v1-PH-3`，
+> 不涉及 1.4.0/1.5.0。
 
 ## 1 现状（基线 `18eef2940`）
 
@@ -110,7 +113,83 @@ J-7 3/3、docs 全绿（2026-12-06 复跑）。
 
 **未完成（按片停）**
 
-- S2 `semantics/CheckEntry.h.ct`（`Module` 不持 `TypeCheck`/`Memory`）；
+- S2 `semantics/CheckEntry.h.ct`（`Module` 不持 `TypeCheck`/`Memory`）——
+  **已于 §6 交付**；本清单保留 S1 时点的按片停状态；
+- S3 `emit/EmitEntry.h.ct`（`Module` 不持 `Emitter`，剩余 `symbols::` 随
+  shell/map/model 规划外移）；
+- S4 `lir/LowerEntry.h.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
+  并删 ast/source/diag 引用；S6 deps 4 + 全量门禁/回滚演练。
+
+## 6 S2 交付记录（2026-12-06）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `aa85098b5`（S1 交付，v1.3.2） |
+| 红证提交 | `c9cf3fbd6` `test(ref1): R6-2c S2 check entry 红`（只加夹具；父提交 = 基线） |
+| 实现提交 | `b10d3df0b` `feat(build): R6-2c S2 语义检查入口外移` |
+| 入口 | `semantics/CheckEntry.h.ct`：持有 TypeCheck/Memory 会话（bind 一次），纯数据入口 `ct_check_entry_reset(opts, out)` / `set_path` / `in_builtin_layer` / `set_in_builtin_layer` / `iface_type_text` / `type_has_array_init` / `type_key_text`；reset 内跑 own/leak 台账 + Diag 复位并返回 `ct_CheckPoint`（units/级别/path/诊断计数） |
+| 适配层 | `build/CheckBoundary.h.ct`：Module 唯一可见的语义边；checkpoint 留在边界内，只回 reset 的干净态 |
+| 结构夹具 | `test/ref1/check_check_entry.py`（`sh test/ref1/run.sh R6-2c` 同时跑 S1+S2） |
+| 版本 | 1.3.2 不动；未 push、未 tag、未手改 bootstrap（seed 用 `gen-seed.sh` 重新生成） |
+
+**S2 边界与偏差**
+
+- 本片移的是 **build 的语义会话边**，不是解析期检查本体：`ct check`/build 的
+  逐单元写入摘要仍由 `grammar/ParseUnit.h.ct` 的 `mem2_finish_unit` 驱动
+  （Module 经 `parse_boundary_mem2_finish` 调它，S3/S5 再收）。`CheckEntry`
+  内确实 import 并调用 TypeCheck/Memory/TypeInfer/TypeInitRewrite/Diag，
+  公开面只有 `Program`/opts/checkpoint/字符串/int，无会话指针外漏。
+- `build/ModuleBoundary.h.ct` 另有两条从未使用的 `semantics::Memory` /
+  `semantics::TypeCheck` import，同属 build→semantics 边，本片一并删除。
+- `check_split.py` 的字段 pin 从 55 降到 53：Module 还余的 `ty`/`mem` 两个
+  指针随本片移除（S1 已移走 lex/p）。
+- 未删 `build` 的 `semantics` deps：`CheckBoundary` 仍活引用它；deps 4 是
+  S5/S6 的终局判据，本片不造假。
+
+**S2 交付数字（`b10d3df0b` 树）**
+
+```console
+$ python3 test/ref1/check_check_entry.py
+check_check_entry: the check entry owns the semantics session; Module has no semantics/TypeCheck/Memory edge
+$ sh test/ref1/run.sh R6-2c
+  ok    parse entry / Module edge fixture
+  ok    check entry / Module semantics edge fixture
+test/ref1: 2 passed, 0 failed
+$ grep -c 'semantics::' selfhost/ct-ast/build/Module.h.ct
+0
+$ python3 test/ref1/check_split.py
+check_split: ok (Module/Program/UnitTable/ImportTable/RunOptions <= 40 fields each; 53 leaf fields preserved)
+```
+
+- `Module.h.ct` 6,396 → 6,398 行（删 3 个 import、2 个字段；复位改走入口，
+  注释/形状净 +2）；`semantics::` 19 → 0，`TypeCheck` 3 → 0，`Memory` 3 → 0。
+- 新增 `semantics/CheckEntry.h.ct` 140 行、`build/CheckBoundary.h.ct` 91 行；
+  发射 C 145316 → 146533（+1,217：两个新单元 .c 783 行 + 全局 fwd 列表），
+  seed 重新生成 112 `.c` + 114 `.h`（S1 的 110 + 112）。
+- `types.tsv` 311 → 315 行（CheckEntry / ct_CheckOpts / ct_CheckPoint /
+  CheckBoundary）；`module_check --check --recursive` 115 单元、0 环。
+
+**S2 验收（`b10d3df0b` 树）**
+
+```console
+$ python3 tools/module_check.py --check --recursive
+module_check: 115 unit(s), 14 module declaration(s), 62 observed dep edge(s), 0 cycle(s)
+$ python3 tools/module_check.py --types
+module_check: types.tsv: 315 row(s), all declared, no empty shell
+$ bash selfhost/check-all.sh
+check-all: OK (10 hard gates green)
+$ bash selfhost/check-ast.sh
+== summary: 1845 passed, 0 failed, 6 skipped ==
+$ bash selfhost/check-seed.sh
+check-seed: OK (112 .c + 114 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+全量门禁：check-all 10 道、check-ast 1845、seed 两轮、goldens 25/25 · 4/4、
+pkg 166、security 10、sanitizer 711、J-7 3/3、check-semantics 24、docs
+（5,642 链接 / v1.3.2 / 10 门禁）全绿（2026-12-06 复跑）。
+
+**未完成（按片停）**
+
 - S3 `emit/EmitEntry.h.ct`（`Module` 不持 `Emitter`，剩余 `symbols::` 随
   shell/map/model 规划外移）；
 - S4 `lir/LowerEntry.h.ct`；S5 `program` 吸收 UnitTable/ImportTable/RunOptions
