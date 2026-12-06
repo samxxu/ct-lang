@@ -5,11 +5,11 @@
 #include "Arena.h"
 #include "Unit.h"
 #include "Symbols.h"
+#include "TraitSlot.h"
 #include "TypeCheck.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "Verifier.h"
-#include "ExprTypeText.h"
 #include "Sh.h"
 #include "ct_runtime.h"
 
@@ -374,6 +374,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
+struct semantics_TraitSlot;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -882,7 +883,7 @@ static __attribute__((unused)) const char * ct_tb_trait_ret(struct tir_TBuilder 
         return (const char *)(0);
     }
     for (mi = 0; mi < ct_symbols_sym_adt_of(sym)->traits[ti].nm; mi++)     {
-        const char * sl = ct_grammar_ct_trait_slot_text(ti, mi);
+        const char * sl = ct_semantics_ct_trait_slot_text(ti, mi);
         if ((!sl))         {
             continue;
         }
@@ -3025,11 +3026,11 @@ static __attribute__((unused)) const char * ct_tb_overload_suffix(struct tir_TBu
     if (((((!ar) || (impl_node < 0)) || (m < 0)) || (m >= ct_ast_arena_nnode(ar))))     {
         return "";
     }
-    n = ct_grammar_ct_overload_count(impl_node, (*ct_ast_arena_node(ar, m)).text2);
+    n = ct_semantics_ct_overload_count(impl_node, (*ct_ast_arena_node(ar, m)).text2);
     if (n <= 1)     {
         return "";
     }
-    pos = ct_grammar_ct_overload_pos(impl_node, m);
+    pos = ct_semantics_ct_overload_pos(impl_node, m);
     if (pos <= 0)     {
         return "";
     }
@@ -3037,7 +3038,7 @@ static __attribute__((unused)) const char * ct_tb_overload_suffix(struct tir_TBu
         return (const char *)(0);
     }
     for (p = (*ct_ast_arena_node(ar, m)).a; p > 0; p = (*ct_ast_arena_node(ar, p)).next)     {
-        const char * ek = ct_grammar_ct_overload_key_text((*ct_ast_arena_node(ar, p)).text);
+        const char * ek = ct_semantics_ct_overload_key_text((*ct_ast_arena_node(ar, p)).text);
         if ((!ek))         {
             goto fail;
         }
@@ -3129,7 +3130,7 @@ static __attribute__((unused)) int ct_tb_impl(struct tir_TBuilder * tb, int n) {
             if ((trait && trait[0]))             {
                 int ti_l = ct_symbols_sym_adt_find_trait(sym, trait);
                 if (ti_l >= 0)                 {
-                    const char * sl = ct_grammar_ct_trait_impl_slot_text(ti_l, ar, c);
+                    const char * sl = ct_semantics_ct_trait_impl_slot_text(ti_l, ar, c);
                     if ((!sl))                     {
                         return (-1);
                     }

@@ -2,8 +2,8 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "LowerTypes.h"
 #include "Intern.h"
-#include "ExprTypeText.h"
 #include "Symbols.h"
+#include "TraitSlot.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "LModule.h"
@@ -154,6 +154,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
+struct semantics_TraitSlot;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -851,7 +852,7 @@ int ct_lir_lw_method_param_ref(struct lir_LowerSession * w, struct tir_ct_texpr 
         if (ti >= 0)         {
             for (mi = 0; mi < ct_symbols_sym_adt_of(sym)->traits[ti].nm; mi++)             {
                 struct symbols_MethodSig * ms = (&ct_symbols_sym_adt_of(sym)->traits[ti].m[mi]);
-                const char * sl = ct_grammar_ct_trait_slot_text(ti, mi);
+                const char * sl = ct_semantics_ct_trait_slot_text(ti, mi);
                 if ((((!sl) || (!t->text)) || (strcmp(sl, t->text) != 0)))                 {
                     continue;
                 }
