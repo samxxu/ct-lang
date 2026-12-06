@@ -660,6 +660,14 @@ section_r6dod() {
         python3 tools/direct_read_check.py --check --expect 0
 }
 
+section_r6types() {
+    echo "== R6-types: behaviour types <=12 fields / <=12 methods (D-050) =="
+    # D-050 keeps the <=12/12 ceiling for value/session/host and exempts rows;
+    # this fixture pins each over-limit type as it is split.
+    run "behaviour type caps (pinned list)" \
+        python3 test/ref1/check_type_caps.py
+}
+
 section_r64a() {
     echo "== R6-4a single return-place decision + two adapters =="
     run "W6 ownership single-decision fixture" \
@@ -712,6 +720,7 @@ run_section() {
         R6-fn) section_r6fn ;;
         R6-DOD) section_r6dod ;;
         R6-4a) section_r64a ;;
+        R6-types) section_r6types ;;
         all)
             section_r11
             section_r12
@@ -746,9 +755,10 @@ run_section() {
             section_r6fn
             section_r6dod
             section_r64a
+            section_r6types
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types]\n' "$0" >&2
             exit 2
             ;;
     esac
