@@ -124,6 +124,10 @@
 #define P_INC 1
 #define MAX_TEXT   160
 #define OWN_CTX_RETURN 1
+/* SH-131 A3: a `?:` / `&&` / `||` node whose value a lowered statement
+   sequence already produced. `text3` names the result temporary, so the
+   ordinary expression writer prints that name instead of re-evaluating. */
+#define SFLAG_LOWERED 128
 
 import emit::EmitterCore;
 import emit::EmitterText;
@@ -192,6 +196,16 @@ pub int hoist_rvalue(struct Emitter *self, int n);
 pub int hoist_scan(struct Emitter *self, int n, int top);
 pub int emit_hoists(struct Emitter *self, int ind);
 pub int hoist_expr(struct Emitter *self, int n, int ind);
+/* SH-131 A3: statement lowering of conditional expressions that carry a
+   `.format()` sink or an owning argument temporary. */
+pub int cond_has_hoist(struct Emitter *self, int n);
+static int lower_conditionals(struct Emitter *self, int n, int ind);
+static int lower_cond_node(struct Emitter *self, int n, int ind);
+static int lower_bool_into(struct Emitter *self, int n, const char *dest, int ind);
+static int lower_value_into(struct Emitter *self, int n, const char *dest, int ind);
+static int leaf_assign(struct Emitter *self, int n, const char *dest, int ind, int as_bool);
+static const char *cond_result_ctype(struct Emitter *self, int n);
+static int lower_cond_to_var(struct Emitter *self, int n, int ind);
 pub int emit_raw_init(struct Emitter *self, int raw, const char *type, const char *dims, int assign);
 pub int emit_range_init(struct Emitter *self, int n);
 pub int emit_brace_init(struct Emitter *self, int n);
@@ -390,12 +404,24 @@ static int stmt_hoist_add(struct Emitter *self, int n)
 /* SH-131 O2: collect the `.format()` values and owning argument temporaries
    of one statement in post-order. Conditional subtrees are left alone: moving
    an action out of `&&` / `||` / `?:` would evaluate it when the source does
-   not, so those keep the expression form. */
+   not, so those keep the expression form. SH-131 A3 lowers such a conditional
+   into statements first; the lowered node (sflags bit 128) is a named value
+   and must not be scanned again. */
 static int hoist_stmt_scan(struct Emitter *self, int n)
 {
     int k, i, ai;
     if (n < 0) return 0;
     k = (*ast::arena_node(self->env.arena, n)).kind;
+    if ((k == N_TERN
+         || (k == N_BIN
+             && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
+                 || (*ast::arena_node(self->env.arena, n)).aux == B_OR)))
+        && ((*ast::arena_node(self->env.arena, n)).sflags & SFLAG_LOWERED) != 0) {
+        /* The lowered node is a value; its argument-chain sibling is not. */
+        if ((*ast::arena_node(self->env.arena, n)).next >= 0)
+            return hoist_stmt_scan(self, (*ast::arena_node(self->env.arena, n)).next);
+        return 0;
+    }
     if (k == N_CLOSURE || k == N_MATCH || k == N_TRY || k == N_OPT) return 0;
     if (k == N_BIN
         && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
@@ -486,12 +512,433 @@ pub int hoist_rvalue(struct Emitter *self, int n)
         return 0;
     }
 
+/* SH-131 A3: does this expression carry a `.format()` sink or an owning
+   argument temporary that still needs its ordinary-statement form? The
+   question is what decides whether a conditional node must be lowered; a
+   node that was already lowered (sflags bit 128) and a sink that already has
+   a named temporary are not actions any more. */
+pub int cond_has_hoist(struct Emitter *self, int n)
+    {
+        int k, i;
+        if (n < 0) return 0;
+        k = (*ast::arena_node(self->env.arena, n)).kind;
+        if ((k == N_TERN
+             || (k == N_BIN
+                 && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
+                     || (*ast::arena_node(self->env.arena, n)).aux == B_OR)))
+            && ((*ast::arena_node(self->env.arena, n)).sflags & SFLAG_LOWERED) != 0)
+            return 0;
+        if (k == N_BLOCK && (*ast::arena_node(self->env.arena, n)).text4
+            && strcmp((*ast::arena_node(self->env.arena, n)).text4,
+                      "_ct_template_format") == 0)
+            return !(*ast::arena_node(self->env.arena, n)).text3[0];
+        if ((k == N_CALL || k == N_MCALL)
+            && ((*ast::arena_node(self->env.arena, n)).sflags & 32) == 0
+            && argtemp_index(self, n) >= 0)
+            return 1;
+        /* The constructs the statement scan does not enter keep their
+           expression form; looking inside them would claim an action the
+           lowering could not lift. */
+        if (k == N_CLOSURE || k == N_MATCH || k == N_TRY || k == N_OPT
+            || k == N_INTO)
+            return 0;
+        if ((k == N_CALL || k == N_MCALL)
+            && ((*ast::arena_node(self->env.arena, n)).sflags & 32) == 0) {
+            for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
+                if (ast::arena_argtemp_at(self->env.arena, i)->call == n
+                    && cond_has_hoist(self, ast::arena_argtemp_at(self->env.arena, i)->actual))
+                    return 1;
+        }
+        if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a)) return 1;
+        if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).b)) return 1;
+        if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).c)) return 1;
+        if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).d)) return 1;
+        if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).next)) return 1;
+        return 0;
+    }
+
+/* SH-131 A3: rewrite every conditional node that carries an action into a
+   statement sequence and leave `text3` as the temporary the ordinary
+   expression writer reads. `ind` is the indentation of the statement the
+   expression belongs to. */
+static int lower_conditionals(struct Emitter *self, int n, int ind)
+    {
+        int k, i, a;
+        if (n < 0) return 0;
+        k = (*ast::arena_node(self->env.arena, n)).kind;
+        if (k == N_TERN
+            || (k == N_BIN
+                && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
+                    || (*ast::arena_node(self->env.arena, n)).aux == B_OR))) {
+            if (cond_has_hoist(self, n) && lower_cond_node(self, n, ind) != 0)
+                return -1;
+            /* An argument chain links the next actual through `next`; the
+               node just lowered still has to let its siblings be visited. */
+            if ((*ast::arena_node(self->env.arena, n)).next >= 0
+                && lower_conditionals(self, (*ast::arena_node(self->env.arena, n)).next, ind) != 0)
+                return -1;
+            return 0;
+        }
+        if (k == N_CLOSURE || k == N_MATCH || k == N_TRY || k == N_OPT
+            || k == N_INTO)
+            return 0;
+        /* A `sizeof` / `_Alignof` operand is not evaluated; moving an action
+           out of it would add an evaluation (and free / allocation traffic)
+           the source does not have. This extreme shape is refused instead. */
+        if (k == N_SIZEOF) {
+            if ((*ast::arena_node(self->env.arena, n)).a >= 0
+                && cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a))
+                return self->fail_from(n,
+                    "cannot lift a conditional expression to C99 inside a sizeof operand: the operand is not evaluated");
+            return 0;
+        }
+        if (k == N_BLOCK && (*ast::arena_node(self->env.arena, n)).text4
+            && strcmp((*ast::arena_node(self->env.arena, n)).text4,
+                      "_ct_template_format") == 0)
+            return 0;
+        if ((k == N_CALL || k == N_MCALL)
+            && ((*ast::arena_node(self->env.arena, n)).sflags & 32) == 0) {
+            /* An owning actual lives in the side table, not in the argument
+               chain (the chain holds `_ct_argtmpN`), so its conditional must
+               be lowered there, before the argument temporary is emitted. */
+            for (i = 0; i < ast::arena_nargtemp(self->env.arena); i++)
+                if (ast::arena_argtemp_at(self->env.arena, i)->call == n
+                    && lower_conditionals(self,
+                           ast::arena_argtemp_at(self->env.arena, i)->actual, ind) != 0)
+                    return -1;
+        }
+        for (a = 0; a < 4; a++) {
+            int kid = a == 0 ? (*ast::arena_node(self->env.arena, n)).a
+                      : a == 1 ? (*ast::arena_node(self->env.arena, n)).b
+                      : a == 2 ? (*ast::arena_node(self->env.arena, n)).c
+                               : (*ast::arena_node(self->env.arena, n)).d;
+            if (kid >= 0 && lower_conditionals(self, kid, ind) != 0) return -1;
+        }
+        if ((*ast::arena_node(self->env.arena, n)).next >= 0
+            && lower_conditionals(self, (*ast::arena_node(self->env.arena, n)).next, ind) != 0)
+            return -1;
+        return 0;
+    }
+
+/* SH-131 A3: the usual-arithmetic rank used to pick a `?:` / arithmetic
+   temporary's type. Equal ranks must also spell the same type; anything else
+   is refused rather than guessed. */
+static int cond_ctype_rank(const char *t)
+    {
+        if (!t) return 0;
+        if (strcmp(t, "long double") == 0) return 9;
+        if (strcmp(t, "double") == 0) return 8;
+        if (strcmp(t, "float") == 0) return 7;
+        if (strcmp(t, "unsigned long long") == 0) return 6;
+        if (strcmp(t, "long long") == 0) return 5;
+        if (strcmp(t, "unsigned long") == 0) return 4;
+        if (strcmp(t, "long") == 0) return 3;
+        if (strcmp(t, "unsigned int") == 0) return 2;
+        if (strcmp(t, "int") == 0) return 1;
+        if (strchr(t, '*')) return 20;
+        return 30;
+    }
+
+/* SH-131 A3: the declared type of a `?:` value temporary. A `&&` / `||`
+   result is `int`; a ternary takes the wider of its two arm types (the usual
+   arithmetic conversion) and refuses two different spellings of one rank. A
+   shape the static reader cannot type is refused with one fixed diagnostic
+   rather than guessed. */
+static const char *cond_result_ctype(struct Emitter *self, int n)
+    {
+        int k;
+        const char *suffix;
+        const char *ty;
+        const char *ta;
+        const char *tb;
+        char *buf;
+        int d;
+        if (n < 0) return 0;
+        k = (*ast::arena_node(self->env.arena, n)).kind;
+        if (k == N_BIN) {
+            int aux = (*ast::arena_node(self->env.arena, n)).aux;
+            if (aux == B_AND || aux == B_OR || (aux >= B_LT && aux <= B_NE))
+                return "int";
+            /* arithmetic / bitwise: the wider operand is the result type */
+            ta = cond_result_ctype(self, (*ast::arena_node(self->env.arena, n)).a);
+            tb = cond_result_ctype(self, (*ast::arena_node(self->env.arena, n)).b);
+            if (ta && tb) {
+                int ra = cond_ctype_rank(ta);
+                int rb = cond_ctype_rank(tb);
+                if (ra == rb && strcmp(ta, tb) != 0) return 0;
+                return rb > ra ? tb : ta;
+            }
+            return ta ? ta : tb;
+        }
+        if (k == N_TERN) {
+            ta = cond_result_ctype(self, (*ast::arena_node(self->env.arena, n)).b);
+            tb = cond_result_ctype(self, (*ast::arena_node(self->env.arena, n)).c);
+            if (ta && tb) {
+                int ra = cond_ctype_rank(ta);
+                int rb = cond_ctype_rank(tb);
+                if (ra == rb && strcmp(ta, tb) != 0) return 0;
+                return rb > ra ? tb : ta;
+            }
+            return ta ? ta : tb;
+        }
+        if (k == N_UNARY) {
+            int aux = (*ast::arena_node(self->env.arena, n)).aux;
+            if (aux == U_NOT || aux == U_BNOT) return "int";
+            if (aux == U_NEG)
+                return cond_result_ctype(self, (*ast::arena_node(self->env.arena, n)).a);
+            return 0;
+        }
+        /* A literal has no row in the static reader; spell the C type the
+           literal itself has, exactly as the emitter writes it. */
+        if (k == N_NUM) {
+            suffix = (*ast::arena_node(self->env.arena, n)).text;
+            if (!suffix) suffix = "";
+            if (strstr(suffix, "LL") || strstr(suffix, "ll"))
+                return strchr(suffix, 'U') || strchr(suffix, 'u')
+                        ? "unsigned long long" : "long long";
+            if (strchr(suffix, 'L') || strchr(suffix, 'l'))
+                return strchr(suffix, 'U') || strchr(suffix, 'u')
+                        ? "unsigned long" : "long";
+            if (strchr(suffix, 'U') || strchr(suffix, 'u'))
+                return (*ast::arena_node(self->env.arena, n)).num > 4294967295L
+                        ? "unsigned long" : "unsigned int";
+            return (*ast::arena_node(self->env.arena, n)).num > 2147483647L
+                    ? "long" : "int";
+        }
+        if (k == N_FNUM) {
+            suffix = (*ast::arena_node(self->env.arena, n)).text;
+            ty = "double";
+            if (suffix && suffix[0]) {
+                char last = suffix[strlen(suffix) - 1];
+                if (last == 'f' || last == 'F') ty = "float";
+                else if (last == 'l' || last == 'L') ty = "long double";
+            }
+            return ty;
+        }
+        buf = source::ct_scratch_alloc(TEXT_LIMIT);
+        d = 0;
+        if (!hoist_ctype(n, buf, TEXT_LIMIT, &d) || d != 0) return 0;
+        return source::ct_intern(buf);
+    }
+
+/* SH-131 A3: one leaf of a lowered conditional. The leaf is evaluated
+   unconditionally at this point, so its receiver temps and its format /
+   argument actions become ordinary statements; a `?:` or `&&` nested deeper
+   is lowered first. `as_bool` writes the C truth value (`!!`), which keeps
+   the operand's pointer / floating / integer type out of the temporary. */
+static int leaf_assign(struct Emitter *self, int n, const char *dest, int ind, int as_bool)
+    {
+        self->hoist.nhoist = 0;
+        self->into.nopt = 0;
+        self->hoist.nstmt_hoists = 0;
+        if (hoist_scan(self, n, as_bool ? 2 : 1) != 0) return -1;
+        if (hoist_stmt_scan(self, n) != 0) return -1;
+        if (emit_hoists(self, ind) != 0) return -1;
+        emit_indent(self, ind);
+        fprintf(self->env.out, "%s = ", dest);
+        if (as_bool) fputs("!!(", self->env.out);
+        if (emit_expr(self, n) != 0) return -1;
+        if (as_bool) fputs(")", self->env.out);
+        fputs(";\n", self->env.out);
+        return 0;
+    }
+
+/* SH-131 A3: compute a boolean temp with the source's short-circuit shape.
+   `a && b` evaluates `b` only when the left value is true; `a || b` only when
+   it is false; a ternary evaluates the selected arm only. Every leaf runs at
+   the point the source would evaluate it, so the evaluation count does not
+   change. */
+static int lower_bool_into(struct Emitter *self, int n, const char *dest, int ind)
+    {
+        int k, aux;
+        if (n < 0) return 0;
+        k = (*ast::arena_node(self->env.arena, n)).kind;
+        aux = (*ast::arena_node(self->env.arena, n)).aux;
+        if (k == N_TERN && cond_has_hoist(self, n)) {
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).a, dest, ind) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "if (%s) {\n", dest);
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).b, dest, ind + 1) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fputs("} else {\n", self->env.out);
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).c, dest, ind + 1) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fputs("}\n", self->env.out);
+            return 0;
+        }
+        if (k == N_BIN && aux == B_AND && cond_has_hoist(self, n)) {
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).a, dest, ind) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "if (%s) {\n", dest);
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).b, dest, ind + 1) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fputs("}\n", self->env.out);
+            return 0;
+        }
+        if (k == N_BIN && aux == B_OR && cond_has_hoist(self, n)) {
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).a, dest, ind) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "if (!%s) {\n", dest);
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).b, dest, ind + 1) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fputs("}\n", self->env.out);
+            return 0;
+        }
+        if (lower_conditionals(self, n, ind) != 0) return -1;
+        return leaf_assign(self, n, dest, ind, 1);
+    }
+
+/* SH-131 A3: compute one value of a conditional expression into `dest`. The
+   ternary condition is a boolean temp; a `&&` / `||` arm is an `int`; every
+   other shape is an ordinary expression the statement scan can hoist. */
+static int lower_value_into(struct Emitter *self, int n, const char *dest, int ind)
+    {
+        int k;
+        if (n < 0) return 0;
+        k = (*ast::arena_node(self->env.arena, n)).kind;
+        if ((k == N_TERN
+             || (k == N_BIN
+                 && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
+                     || (*ast::arena_node(self->env.arena, n)).aux == B_OR)))
+            && ((*ast::arena_node(self->env.arena, n)).sflags & SFLAG_LOWERED) != 0) {
+            emit_indent(self, ind);
+            fprintf(self->env.out, "%s = %s;\n", dest,
+                    (*ast::arena_node(self->env.arena, n)).text3);
+            return 0;
+        }
+        if (k == N_TERN && cond_has_hoist(self, n)) {
+            const char *cn = source::ct_internf("_ct_c%d", self->into.ntmp);
+            if (!cn) return self->fail("out of memory");
+            self->into.ntmp++;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "int %s;\n", cn);
+            if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).a, cn, ind) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "if (%s) {\n", cn);
+            if (lower_value_into(self, (*ast::arena_node(self->env.arena, n)).b, dest, ind + 1) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fputs("} else {\n", self->env.out);
+            if (lower_value_into(self, (*ast::arena_node(self->env.arena, n)).c, dest, ind + 1) != 0)
+                return -1;
+            emit_indent(self, ind);
+            fputs("}\n", self->env.out);
+            return 0;
+        }
+        if (k == N_BIN
+            && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
+                || (*ast::arena_node(self->env.arena, n)).aux == B_OR)
+            && cond_has_hoist(self, n)) {
+            const char *bn = source::ct_internf("_ct_c%d", self->into.ntmp);
+            if (!bn) return self->fail("out of memory");
+            self->into.ntmp++;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "int %s;\n", bn);
+            if (lower_bool_into(self, n, bn, ind) != 0) return -1;
+            emit_indent(self, ind);
+            fprintf(self->env.out, "%s = %s;\n", dest, bn);
+            return 0;
+        }
+        if (lower_conditionals(self, n, ind) != 0) return -1;
+        return leaf_assign(self, n, dest, ind, 0);
+    }
+
+/* SH-131 A3: lower one conditional node to a named temporary. A `?:` needs a
+   value temporary of the arms' type; a `&&` / `||` used as a value is an
+   `int`. The node keeps its kind and gains the temporary in `text3`; the
+   ownership planner already made its decision on this source shape, so a
+   declaration or return keeps its established retain / move rule. */
+static int lower_cond_node(struct Emitter *self, int n, int ind)
+    {
+        int k;
+        const char *ctype;
+        const char *name;
+        k = (*ast::arena_node(self->env.arena, n)).kind;
+        name = source::ct_internf("_ct_v%d", self->into.ntmp);
+        if (!name) return self->fail("out of memory");
+        self->into.ntmp++;
+        if (k == N_TERN) {
+            ctype = cond_result_ctype(self, n);
+            if (!ctype)
+                return self->fail_from(n,
+                    "cannot lift a conditional expression to C99: cannot infer the temporary's type; rewrite it as an if/else statement");
+            emit_indent(self, ind);
+            fprintf(self->env.out, "%s %s;\n", ctype, name);
+            {
+                const char *cn = source::ct_internf("_ct_c%d", self->into.ntmp);
+                if (!cn) return self->fail("out of memory");
+                self->into.ntmp++;
+                emit_indent(self, ind);
+                fprintf(self->env.out, "int %s;\n", cn);
+                if (lower_bool_into(self, (*ast::arena_node(self->env.arena, n)).a, cn, ind) != 0)
+                    return -1;
+                emit_indent(self, ind);
+                fprintf(self->env.out, "if (%s) {\n", cn);
+                if (lower_value_into(self, (*ast::arena_node(self->env.arena, n)).b, name, ind + 1) != 0)
+                    return -1;
+                emit_indent(self, ind);
+                fputs("} else {\n", self->env.out);
+                if (lower_value_into(self, (*ast::arena_node(self->env.arena, n)).c, name, ind + 1) != 0)
+                    return -1;
+                emit_indent(self, ind);
+                fputs("}\n", self->env.out);
+            }
+        } else {
+            emit_indent(self, ind);
+            fprintf(self->env.out, "int %s;\n", name);
+            if (lower_bool_into(self, n, name, ind) != 0) return -1;
+        }
+        (*ast::arena_node(self->env.arena, n)).sflags |= SFLAG_LOWERED;
+        (*ast::arena_node(self->env.arena, n)).text3 = name;
+        return 0;
+    }
+
+/* SH-131 A3: a condition (`if` / `while` / `for`) is lowered to an `int`
+   temporary at `ind`, and the condition node is replaced by that name. The
+   caller writes the control statement; a loop condition runs these statements
+   at the top of every iteration, so a format cannot be evaluated once. */
+static int lower_cond_to_var(struct Emitter *self, int n, int ind)
+    {
+        const char *cn = source::ct_internf("_ct_c%d", self->into.ntmp);
+        if (!cn) return self->fail("out of memory");
+        self->into.ntmp++;
+        emit_indent(self, ind);
+        fprintf(self->env.out, "int %s;\n", cn);
+        if (lower_bool_into(self, n, cn, ind) != 0) return -1;
+        (*ast::arena_node(self->env.arena, n)).kind = N_VAR;
+        (*ast::arena_node(self->env.arena, n)).text2 = cn;
+        (*ast::arena_node(self->env.arena, n)).text3 = source::ct_intern("");
+        (*ast::arena_node(self->env.arena, n)).aux = 0;
+        return 0;
+    }
+
 pub int hoist_scan(struct Emitter *self, int n, int top)
     {
         int root, lvl, i, nc, *chain = 0, chaincap = 0;
         (void)self;
 
         if (n < 0) return 0;
+        /* SH-131 A3: an already lowered conditional is a named value now; its
+           operands were emitted at their own evaluation points. */
+        if (((*ast::arena_node(self->env.arena, n)).kind == N_TERN
+             || ((*ast::arena_node(self->env.arena, n)).kind == N_BIN
+                 && ((*ast::arena_node(self->env.arena, n)).aux == B_AND
+                     || (*ast::arena_node(self->env.arena, n)).aux == B_OR)))
+            && ((*ast::arena_node(self->env.arena, n)).sflags & SFLAG_LOWERED) != 0) {
+            /* A sibling actual still needs its own receiver hoist; it is not
+               at the statement start, so the conservative `0` applies. */
+            if ((*ast::arena_node(self->env.arena, n)).next >= 0)
+                return hoist_scan(self, (*ast::arena_node(self->env.arena, n)).next, 0);
+            return 0;
+        }
         /* PH-53: a non-identifier optional receiver is named once. The
            declaration lands at the statement head; the assignment stays in the
            conditional, so `f()` is still evaluated at most once and only when
@@ -576,6 +1023,16 @@ pub int hoist_scan(struct Emitter *self, int n, int top)
                         && materializable_ctype(bt)) ok = 1;
                 }
                 if (!ok) break;
+                /* SH-131 A3: a condition leaf may materialise a `.format()`
+                   receiver (`format().len()`), but not a user call result:
+                   moving that call ahead of the other operand would reorder
+                   user-visible side effects. */
+                if (top == 2
+                    && !((*ast::arena_node(self->env.arena, root)).kind == N_BLOCK
+                         && (*ast::arena_node(self->env.arena, root)).text4
+                         && strcmp((*ast::arena_node(self->env.arena, root)).text4,
+                                   "_ct_template_format") == 0))
+                    break;
                 if (nc >= chaincap) {
                     int ncap = chaincap > 0 ? chaincap * 2 : MAX_HOISTS;
                     int *grown;
@@ -598,7 +1055,7 @@ pub int hoist_scan(struct Emitter *self, int n, int top)
                 lvl = root;
             }
             if (nc > 0) {
-                if (!top) {
+                if (top == 0) {
                     free(chain);
                     return self->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
                 }
@@ -616,8 +1073,20 @@ pub int hoist_scan(struct Emitter *self, int n, int top)
                 free(chain);
             }
         }
-        if ((*ast::arena_node(self->env.arena, n)).a >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).a, 0) != 0) return -1;
-        if ((*ast::arena_node(self->env.arena, n)).b >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).b, 0) != 0) return -1;
+        {
+            /* A condition leaf is a boolean assignment, so a comparison may
+               name its `.format()` receiver on either side (the literal or
+               variable on the other side has no ordering effect). */
+            int ctop = 0;
+            if (top == 2
+                && (*ast::arena_node(self->env.arena, n)).kind == N_BIN
+                && (*ast::arena_node(self->env.arena, n)).aux >= B_LT
+                && (*ast::arena_node(self->env.arena, n)).aux <= B_NE)
+                ctop = 2;
+            if ((*ast::arena_node(self->env.arena, n)).a >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).a, ctop) != 0) return -1;
+            if ((*ast::arena_node(self->env.arena, n)).b >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).b, ctop) != 0) return -1;
+        }
+        if ((*ast::arena_node(self->env.arena, n)).c >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).c, 0) != 0) return -1;
         if ((*ast::arena_node(self->env.arena, n)).c >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).c, 0) != 0) return -1;
         if ((*ast::arena_node(self->env.arena, n)).d >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).d, 0) != 0) return -1;
         if ((*ast::arena_node(self->env.arena, n)).next >= 0 && hoist_scan(self, (*ast::arena_node(self->env.arena, n)).next, 0) != 0) return -1;
@@ -2516,6 +2985,11 @@ pub int em_expr_bin(struct Emitter *self, int n, int nk)
     (void)op;
 
 
+    /* SH-131 A3: a lowered `&&` / `||` value is its named temporary. */
+    if (((*ast::arena_node(self->env.arena, n)).sflags & SFLAG_LOWERED) != 0) {
+        fputs((*ast::arena_node(self->env.arena, n)).text3, self->env.out);
+        return 0;
+    }
     op = "+";
     if ((*ast::arena_node(self->env.arena, n)).aux == B_SUB) op = "-";
     else if ((*ast::arena_node(self->env.arena, n)).aux == B_MUL) op = "*";
@@ -3868,6 +4342,11 @@ pub int em_expr_tern(struct Emitter *self, int n, int nk)
     (void)nk;
 
 
+    /* SH-131 A3: the value was produced by the lowered statement sequence. */
+    if (((*ast::arena_node(self->env.arena, n)).sflags & SFLAG_LOWERED) != 0) {
+        fputs((*ast::arena_node(self->env.arena, n)).text3, self->env.out);
+        return 0;
+    }
     fputs("(", self->env.out);
     if (emit_expr(self, (*ast::arena_node(self->env.arena, n)).a) != 0) return -1;
     fputs(" ? ", self->env.out);
@@ -4621,6 +5100,11 @@ pub int em_node_decl(struct Emitter *self, int n, int ind, int nk)
         && (strcmp((*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2, "malloc") == 0
             || strcmp((*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2, "calloc") == 0))
         heap_ptr = 1;
+    /* SH-131 A3: a conditional initialiser is lowered before the declaration
+       line; the declared name then copies the result temporary. */
+    if ((*ast::arena_node(self->env.arena, n)).a >= 0
+        && lower_conditionals(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0)
+        return -1;
 
     if ((*ast::arena_node(self->env.arena, n)).text3[0] && (*ast::arena_node(self->env.arena, n)).a < 0 && self->gen.init->type_needs_init(tp)) {
         /* a local array of trait-carrying values: one loop writes every
@@ -4723,6 +5207,11 @@ pub int em_node_decls(struct Emitter *self, int n, int ind, int nk)
 
     int c = (*ast::arena_node(self->env.arena, n)).a;
     while (c >= 0) {
+        /* SH-131 A3: each declarator's initialiser lowers its conditional
+           actions before the declaration statement. */
+        if ((*ast::arena_node(self->env.arena, c)).a >= 0
+            && lower_conditionals(self, (*ast::arena_node(self->env.arena, c)).a, ind) != 0)
+            return -1;
         /* SH-102: `String y = x, z = y;` is two declarations here; each
            one retains its place initialiser and registers its own
            binding, so the later declarator sees the earlier one. */
@@ -4893,6 +5382,13 @@ pub int em_node_dowhile(struct Emitter *self, int n, int ind, int nk)
 
 
     int b, c;
+    /* SH-131 A3: `continue` in a do-while jumps to the condition test, which
+       is the closing `while (...)`; moving the condition's actions into the
+       body would skip them after `continue`. This shape gets the fixed
+       diagnostic instead of a GNU statement expression. */
+    if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a))
+        return self->fail_from(n,
+            "cannot lift a conditional expression to C99 in a do-while condition; rewrite it as a while loop");
     if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) return -1;
     emit_indent(self, ind);
     fputs("do {\n", self->env.out);
@@ -4974,6 +5470,15 @@ pub int em_hoist_matches(struct Emitter *self, int n, int ind)
 pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int nk)
 {
 
+    /* SH-131 A3: the right-hand side of an assignment / expression statement
+       lowers a conditional action into statements ahead of the statement.
+       The node keeps its source shape for the ownership decisions below. */
+    if ((nk == N_ASSIGN || nk == N_EXPR)
+        && (*ast::arena_node(self->env.arena, n)).a >= 0) {
+        int root = nk == N_ASSIGN ? (*ast::arena_node(self->env.arena, n)).b
+                                  : (*ast::arena_node(self->env.arena, n)).a;
+        if (root >= 0 && lower_conditionals(self, root, ind) != 0) return -1;
+    }
     /* SH-102: the owning string handles get their retain / zero-init /
        old-value release here, in statement position only. */
     {
@@ -5008,6 +5513,18 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
     if (nk == N_EXPR && (*ast::arena_node(self->env.arena, n)).a >= 0) {
         int rn = (*ast::arena_node(self->env.arena, n)).a;
         if (((*ast::arena_node(self->env.arena, rn)).sflags & 32) != 0) return 0;
+        /* SH-131 A3: a lowered conditional already ran its branch statements;
+           printing the value temporary would only trigger -Wunused-value. */
+        if (((*ast::arena_node(self->env.arena, rn)).kind == N_TERN
+             || ((*ast::arena_node(self->env.arena, rn)).kind == N_BIN
+                 && ((*ast::arena_node(self->env.arena, rn)).aux == B_AND
+                     || (*ast::arena_node(self->env.arena, rn)).aux == B_OR)))
+            && ((*ast::arena_node(self->env.arena, rn)).sflags & SFLAG_LOWERED) != 0) {
+            emit_indent(self, ind);
+            fprintf(self->env.out, "(void)%s;\n",
+                    (*ast::arena_node(self->env.arena, rn)).text3);
+            return 0;
+        }
         if ((*ast::arena_node(self->env.arena, rn)).kind == N_BLOCK
             && (*ast::arena_node(self->env.arena, rn)).text4
             && (*ast::arena_node(self->env.arena, rn)).text3[0]
@@ -5034,9 +5551,21 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
 
 
     int init = (*ast::arena_node(self->env.arena, n)).a;
-    if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) return -1;
-    if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).b, ind) != 0) return -1;
-    if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).c, ind) != 0) return -1;
+    int cond = (*ast::arena_node(self->env.arena, n)).b;
+    int step = (*ast::arena_node(self->env.arena, n)).c;
+    int lifted;
+    /* SH-131 A3: an initialiser or a step expression runs outside the loop
+       body (the step also runs after `continue`), so a conditional action
+       there has no C99 statement position we can share with the source
+       order. Refuse it instead of leaving a GNU statement expression. */
+    if ((init >= 0 && cond_has_hoist(self, init))
+        || (step >= 0 && cond_has_hoist(self, step)))
+        return self->fail_from(n,
+            "cannot lift a conditional expression to C99 in a for initialiser or step; move it into the loop body");
+    lifted = cond >= 0 && cond_has_hoist(self, cond);
+    if (hoist_expr(self, init, ind) != 0) return -1;
+    if (!lifted && hoist_expr(self, cond, ind) != 0) return -1;
+    if (hoist_expr(self, step, ind) != 0) return -1;
     /* C only allows `register` or no storage class in a for's first
        declaration (C99 6.8.5.3), so `for (static int i = 0; ...)` is a
        GNU extension that gcc rejects under -std=c99. Emit the
@@ -5050,12 +5579,31 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
         for (q = init; q >= 0; q = (*ast::arena_node(self->env.arena, q)).next)
             if (emit_node(self, q, ind + 1) != 0) return -1;
         emit_indent(self, ind + 1);
+        if (lifted) {
+            /* SH-131 A3: the condition runs at the top of every iteration,
+               after the step and after a `continue`. */
+            int r;
+            fputs("for (; ; ", self->env.out);
+            if (step >= 0 && emit_inline(self, step) != 0) return -1;
+            fputs(") {\n", self->env.out);
+            if (lower_cond_to_var(self, cond, ind + 2) != 0) return -1;
+            emit_indent(self, ind + 2);
+            fprintf(self->env.out, "if (!%s) break;\n",
+                    (*ast::arena_node(self->env.arena, cond)).text2);
+            semantics::sb_loop_pending(own_host(), 1);
+            r = emit_node(self, (*ast::arena_node(self->env.arena, n)).d, ind + 2);
+            semantics::sb_loop_pending(own_host(), 0);
+            if (r != 0) return -1;
+            emit_indent(self, ind + 1);
+            fputs("}\n", self->env.out);
+            emit_indent(self, ind);
+            fputs("}\n", self->env.out);
+            return 0;
+        }
         fputs("for (; ", self->env.out);
-        if ((*ast::arena_node(self->env.arena, n)).b >= 0
-            && emit_cond(self, (*ast::arena_node(self->env.arena, n)).b) != 0) return -1;
+        if (cond >= 0 && emit_cond(self, cond) != 0) return -1;
         fputs("; ", self->env.out);
-        if ((*ast::arena_node(self->env.arena, n)).c >= 0
-            && emit_inline(self, (*ast::arena_node(self->env.arena, n)).c) != 0) return -1;
+        if (step >= 0 && emit_inline(self, step) != 0) return -1;
         fputs(") ", self->env.out);
         semantics::sb_loop_pending(own_host(), 1);
         {
@@ -5069,11 +5617,26 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
     }
     emit_indent(self, ind);
     fputs("for (", self->env.out);
-    if ((*ast::arena_node(self->env.arena, n)).a >= 0 && emit_inline(self, (*ast::arena_node(self->env.arena, n)).a) != 0) return -1;
+    if (init >= 0 && emit_inline(self, init) != 0) return -1;
     fputs("; ", self->env.out);
-    if ((*ast::arena_node(self->env.arena, n)).b >= 0 && emit_cond(self, (*ast::arena_node(self->env.arena, n)).b) != 0) return -1;
+    if (!lifted && cond >= 0 && emit_cond(self, cond) != 0) return -1;
     fputs("; ", self->env.out);
-    if ((*ast::arena_node(self->env.arena, n)).c >= 0 && emit_inline(self, (*ast::arena_node(self->env.arena, n)).c) != 0) return -1;
+    if (step >= 0 && emit_inline(self, step) != 0) return -1;
+    if (lifted) {
+        int r;
+        fputs(") {\n", self->env.out);
+        if (lower_cond_to_var(self, cond, ind + 1) != 0) return -1;
+        emit_indent(self, ind + 1);
+        fprintf(self->env.out, "if (!%s) break;\n",
+                (*ast::arena_node(self->env.arena, cond)).text2);
+        semantics::sb_loop_pending(own_host(), 1);
+        r = emit_node(self, (*ast::arena_node(self->env.arena, n)).d, ind + 1);
+        semantics::sb_loop_pending(own_host(), 0);
+        if (r != 0) return -1;
+        emit_indent(self, ind);
+        fputs("}\n", self->env.out);
+        return 0;
+    }
     fputs(") ", self->env.out);
     semantics::sb_loop_pending(own_host(), 1);
     {
@@ -5349,7 +5912,14 @@ pub int em_node_if(struct Emitter *self, int n, int ind, int nk)
 
 
     struct FldSnap pre, thn, els;
-    if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) return -1;
+    /* SH-131 A3: a condition with a format / owning argument action becomes
+       statements plus an `int` temporary, evaluated once before the `if`. */
+    if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a)) {
+        if (lower_cond_to_var(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0)
+            return -1;
+    } else if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) {
+        return -1;
+    }
     emit_indent(self, ind);
     fputs("if (", self->env.out);
     if (emit_cond(self, (*ast::arena_node(self->env.arena, n)).a) != 0) return -1;
@@ -5560,6 +6130,12 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
 {
     (void)nk;
 
+    /* SH-131 A3: a `?:` / `&&` / `||` value in return position is lowered to
+       statements before the return. The node keeps its kind, so the ownership
+       decision below still sees the source shape (retain vs move unchanged). */
+    if ((*ast::arena_node(self->env.arena, n)).a >= 0
+        && lower_conditionals(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0)
+        return -1;
     /* LANG-36 S2 / F2: the return form of the whole-struct shallow copy.
        The AST writer owns the diagnostic, so the LIR seam aborts into this
        path; a local return is still a move and is not diagnosed. */
@@ -5782,7 +6358,21 @@ pub int em_node_switch(struct Emitter *self, int n, int ind, int nk)
     (void)nk;
 
 
-    if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) return -1;
+    /* SH-131 A3: the subject is evaluated once, before the jump. A format /
+       owning argument action in it is lifted to ordinary statements ahead of
+       the jump; a conditional subject is lowered first. */
+    if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a)) {
+        if (lower_conditionals(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0)
+            return -1;
+        self->hoist.nhoist = 0;
+        self->into.nopt = 0;
+        self->hoist.nstmt_hoists = 0;
+        if (hoist_scan(self, (*ast::arena_node(self->env.arena, n)).a, 1) != 0) return -1;
+        if (hoist_stmt_scan(self, (*ast::arena_node(self->env.arena, n)).a) != 0) return -1;
+        if (emit_hoists(self, ind) != 0) return -1;
+    } else if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) {
+        return -1;
+    }
     emit_indent(self, ind);
     fputs("switch (", self->env.out);
     if (emit_cond(self, (*ast::arena_node(self->env.arena, n)).a) != 0) return -1;
@@ -5801,6 +6391,27 @@ pub int em_node_while(struct Emitter *self, int n, int ind, int nk)
     (void)nk;
 
 
+    /* SH-131 A3: a condition with a format / owning argument action becomes
+       statements at the top of the loop body. `while (c) s` and
+       `for (;;) { <c>; if (!t) break; s }` evaluate the condition at the same
+       points, so `continue` still re-runs it and `break` still leaves. */
+    if (cond_has_hoist(self, (*ast::arena_node(self->env.arena, n)).a)) {
+        int r;
+        emit_indent(self, ind);
+        fputs("for (;;) {\n", self->env.out);
+        if (lower_cond_to_var(self, (*ast::arena_node(self->env.arena, n)).a, ind + 1) != 0)
+            return -1;
+        emit_indent(self, ind + 1);
+        fprintf(self->env.out, "if (!%s) break;\n",
+                (*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2);
+        semantics::sb_loop_pending(own_host(), 1);
+        r = emit_node(self, (*ast::arena_node(self->env.arena, n)).b, ind + 1);
+        semantics::sb_loop_pending(own_host(), 0);
+        if (r != 0) return -1;
+        emit_indent(self, ind);
+        fputs("}\n", self->env.out);
+        return 0;
+    }
     if (hoist_expr(self, (*ast::arena_node(self->env.arena, n)).a, ind) != 0) return -1;
     emit_indent(self, ind);
     fputs("while (", self->env.out);

@@ -82,6 +82,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-DRIVER-004 | error | The output file or output directory cannot be written or created | v0.88.3+ (unreleased) | `ctc: cannot write ...` | test/ast/p_lang25.sh |
 | E-LOWER-001 | error | A temporary receiver is not at the start of a statement/assignment and cannot be safely materialised | v0.88.3+ (unreleased) | `error: a method call on a temporary is only allowed at the start of a statement or of an assignment` | test/ast/p_lang25.sh |
 | E-LOWER-002 | error | (retired) Since S1a-0 C1 MAX_HOISTS grows dynamically; there is no "too many hoists" cap | v0.88.3+ (unreleased) | `error: too many hoisted receivers in one statement` (no emitting path) | — |
+| E-LOWER-003 | error | A conditional expression cannot be lifted to C99 statements: an uninferable temporary type, a `do-while` condition, a `for` initialiser/step, and the other extreme shapes | v1.3.1+ (unreleased) | `error: cannot lift a conditional expression to C99: ...` | test/ast/sh131_portability.sh |
 | E-LOWER-004 | error | SH-111 I1: cleanup-edge shape / control transfer / cycles | v0.88.3+ (unreleased) | `error: lowering invariant I1: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-005 | error | SH-111 I2: a defer on the same edge is later than the release | v0.88.3+ (unreleased) | `error: lowering invariant I2: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-006 | error | SH-111 I3: an errdefer appears on a normal exit | v0.88.3+ (unreleased) | `error: lowering invariant I3: ...` | test/ast/p111_invariants.sh |
@@ -126,8 +127,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **62** wired-in codes across 9 domains
-   (`E` 46 + `W` 16: PARSE 22, DRIVER 5, LOWER 6, IR 10, TYPE 5, LANG 2, MEM 8, NAME 2,
+4. **One batch at a time**: this table registers **63** wired-in codes across 9 domains
+   (`E` 47 + `W` 16: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 5, LANG 2, MEM 8, NAME 2,
    TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table

@@ -56,6 +56,7 @@ static const struct DiagCodeRow g_diag_codes[] = {
     { "a .m.ct unit produces no output", "E-DRIVER-003" },
     { "cannot write the output file", "E-DRIVER-004" },
     { "a method call on a temporary", "E-LOWER-001" },
+    { "cannot lift a conditional expression", "E-LOWER-003" },
     { "lowering invariant I1", "E-LOWER-004" },
     { "lowering invariant I2", "E-LOWER-005" },
     { "lowering invariant I3", "E-LOWER-006" },

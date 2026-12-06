@@ -77,6 +77,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-DRIVER-004 | error | 输出文件或输出目录不可写、不可创建 | v0.88.3+（未发版） | `ctc: cannot write ...` | test/ast/p_lang25.sh |
 | E-LOWER-001 | error | 临时接收者不在语句/赋值起点，无法安全物化 | v0.88.3+（未发版） | `error: a method call on a temporary is only allowed at the start of a statement or of an assignment` | test/ast/p_lang25.sh |
 | E-LOWER-002 | error | （退役）S1a-0 C1 起 MAX_HOISTS 动态倍增，无“hoist 过多”上限 | v0.88.3+（未发版） | `error: too many hoisted receivers in one statement`（无产出路径） | — |
+| E-LOWER-003 | error | 条件表达式无法提升为 C99 语句：临时类型不可推断、`do-while` 条件、`for` 初始化/步进等极端形态 | v1.3.1+（未发版） | `error: cannot lift a conditional expression to C99: ...` | test/ast/sh131_portability.sh |
 | E-LOWER-004 | error | SH-111 I1：清理边形状/控制转移/环 | v0.88.3+（未发版） | `error: lowering invariant I1: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-005 | error | SH-111 I2：同一条边上 defer 晚于释放 | v0.88.3+（未发版） | `error: lowering invariant I2: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-006 | error | SH-111 I3：errdefer 出现在正常出口 | v0.88.3+（未发版） | `error: lowering invariant I3: ...` | test/ast/p111_invariants.sh |
@@ -115,7 +116,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 1. **先登记后实现**：新码先加本表一行，再在 `tool/diag/Diag.h.ct` 的两个映射函数里落字符串；两边集合必须相等。
 2. **查重是门禁**：`test/docs/check-docs.py` 断言本表无重复 code、格式合法、级别前缀一致、每格非空、行数 ≥ 20，并扫描 `selfhost/ct-ast/**/*.ct` 的码字面量集合与本文逐项相等。少一行、多一行、拼错大小写都红。
 3. **不得复用**：一个 code 的语义变了就新增 code；旧码保留并在本表标注 `retired`（`retired` 不删除行，但源码不得再引用）。
-4. **一批只做一批**：本表登记 9 个域共 **62** 个已接入的码（`E` 46 + `W` 16：PARSE 22、DRIVER 5、LOWER 6、IR 10、TYPE 5、LANG 2、MEM 8、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
+4. **一批只做一批**：本表登记 9 个域共 **63** 个已接入的码（`E` 47 + `W` 16：PARSE 22、DRIVER 5、LOWER 7、IR 10、TYPE 5、LANG 2、MEM 8、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
 5. **测试**：每个 code 至少一个可复跑命令（上表最后一列）；新增码必须同时加正例或负例，不能只改文档。
 
 ## 5 边界与非目标

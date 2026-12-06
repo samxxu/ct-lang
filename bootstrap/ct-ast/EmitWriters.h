@@ -378,6 +378,7 @@ int ct_emit_hoist_rvalue(struct emit_Emitter *, int);
 int ct_emit_hoist_scan(struct emit_Emitter *, int, int);
 int ct_emit_emit_hoists(struct emit_Emitter *, int);
 int ct_emit_hoist_expr(struct emit_Emitter *, int, int);
+int ct_emit_cond_has_hoist(struct emit_Emitter *, int);
 int ct_emit_emit_raw_init(struct emit_Emitter *, int, const char *, const char *, int);
 int ct_emit_emit_range_init(struct emit_Emitter *, int);
 int ct_emit_emit_brace_init(struct emit_Emitter *, int);
