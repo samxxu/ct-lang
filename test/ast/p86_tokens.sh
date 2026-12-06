@@ -44,14 +44,14 @@ need "$lex" "pub struct TokView"
 need "$lex" "const char *ptr;"
 need "$lex" "TokView tokstr;"
 need "$lex" "TokView toksuffix;"
-need "$lex" "tokstr.ptr = l->src + start;"
-need "$lex" "toksuffix.ptr = l->src + start;"
+need "$lex" "tokstr.ptr = l->cursor.src + start;"
+need "$lex" "toksuffix.ptr = l->cursor.src + start;"
 # the view length is a byte count derived from the cursor, never a strlen/copy
-need "$lex" "l->tokstr.len = len;"
-need "$lex" "l->toksuffix.len = len;"
+need "$lex" "l->token.tokstr.len = len;"
+need "$lex" "l->token.toksuffix.len = len;"
 # a lifetime guard: the view has to stay inside [src, src + srclen]
 need "$lex" "lex_view_ok"
-need "$lex" "src + l->srclen"
+need "$lex" "l->cursor.src + l->cursor.srclen"
 # no NUL-dependent token operations may remain in the lexer itself
 reject "$lex" 'strcpy|strncpy|memcpy\(\s*&\s*l->tokstr|strdup'
 if grep -qF 'lex_view(l' "$lex"; then ok; else bad "next() never sets the view"; fi
@@ -66,8 +66,8 @@ if [ -n "$EMITTED" ]; then
         # The shipped emitter parenthesises the sum; the seed carries that
         # spelling. The assertion is about the view pointing into `l->src`,
         # not about the parentheses.
-        need "$EMITTED/Lexer.c" "tokstr.ptr = (l->src + start)"
-        need "$EMITTED/Lexer.c" "toksuffix.ptr = (l->src + start)"
+        need "$EMITTED/Lexer.c" "tokstr.ptr = (l->cursor.src + start)"
+        need "$EMITTED/Lexer.c" "toksuffix.ptr = (l->cursor.src + start)"
         need "$EMITTED/Lexer.c" "lex_view_ok"
         # a token copy would need a copy call into the view
         reject "$EMITTED/Lexer.c" 'memcpy\(\s*&?(self->|l->)?tokstr'

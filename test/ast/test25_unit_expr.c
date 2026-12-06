@@ -67,7 +67,7 @@ int main(void)
         }
     }
     memset(&ex, 0, sizeof ex);
-    ex.arena = &arena;
+    ex.wire.arena = &arena;
 
     /* S1a-0 C2p-10: the ctype slice helpers answer pool texts, so the harness
        reads the pointer instead of a caller-owned `char[256]` row. */
