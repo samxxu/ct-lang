@@ -11,10 +11,10 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-1`（无 phase 号、不占 MINOR） |
-| 目标 | 按 [REF-1 方案](selfhost-refactor-plan.md) 完成 14 个一级模块、108 个类型节点、叶子不透明、颗粒度棘轮与四类直读归零；W6 判「G1 交付」 |
+| 目标 | 按 [REF-1 方案](selfhost-refactor-plan.md) 完成 14 个一级模块、真实类型清单（无空壳）、叶子不透明、颗粒度棘轮与四类直读归零；W6 判「G1 交付」 |
 | 范围 | W0 治理 → W1 P0 → W2 P1 → W3 P2 → W4 P3 → W5 P4 → W6 P5；对应方案 P0–P5 |
 | 非目标 | 不新增用户语法/语言特性；不改 `--lib` 契约面；不做完整 IR/优化器；不重开 SH-134；不做宿主不透明化；本阶段不设文件大小门禁 |
-| 交付物 | 14 模块与 `module.toml`、`types.tsv`（108）、`source/lex/ast` 四类型与三入口、`semantics` 独立、`Symbols` 拆分、`emit`/`lir` 归位、`build`/`cli` 收口、三套 J-1 脚本、J-5/J-7 证据、全量 DoD 报告 |
+| 交付物 | 14 模块与 `module.toml`、`types.tsv`（真实清单，总数记录）、`source/lex/ast` 四类型与三入口、`semantics` 独立、`Symbols` 拆分、`emit`/`lir` 归位、`build`/`cli` 收口、三套 J-1 脚本、J-5/J-7 证据、全量 DoD 报告 |
 | 任务清单 | §2（S0–S6 波门；波内任务见[路线 §3](selfhost-refactor-roadmap.md)） |
 | 退出判据 | E5-1…E5-7（§3） |
 | 版本 | **不 bump**；保持 `1.3.1`；归 `v1-PH-3` 第三阶段维护工作流，不新增 phase/版本 |
@@ -57,7 +57,7 @@
 | E5-4 | W3「P2 交付」：`Expr`/`Parser`/`Stmt` 拆分；`semantics` 不 import emit/LIR；J-7 三组绿；类型 ≤20/25、函数 ≤400 | J-7 三件套；`grep -rn 'import backend::emit\|import backend::lir' selfhost/ct-ast/semantics` = 0；`--max 7000` |
 | E5-5 | W4「P3 交付」：`Symbols` ≤15 字段且对外 ≤10 方法；`TBuilder`/`TModule` ≤15 字段；本波函数 ≤300 | `module_check.py --opaque --leaves Symbols`；`--max 5500`；`check-seed` 两轮 |
 | E5-6 | W5「P4 交付」：`g_lir_out` = 0；`Emitter`/`Lower` ≤12 字段；三个巨函数 ≤250；本波类型 ≤12/15 | `grep -rn 'g_lir_out' selfhost/ct-ast \| wc -l` = 0；`fn_size.py --all --max 250`；`--max 3000` |
-| E5-7 | W6「P5 交付 + G1 交付」：全量 DoD 绿；14 模块/108 类型；类型 ≤12/12；函数 ≤250；直读 = 0；命名只写「G1 交付」 | `module_check.py --check --recursive` + `--types --expect 108`；`direct_read_check.py --check --expect 0`；`check-all.sh`；`check-seed.sh` 两轮 |
+| E5-7 | W6「P5 交付 + G1 交付」：全量 DoD 绿；14 模块/真实类型清单（无空壳）；类型 ≤12/12；函数 ≤250；直读 = 0；命名只写「G1 交付」 | `module_check.py --check --recursive` + `--types`（清单真实、无空壳） + `--limits --fields 12 --methods 12`；`direct_read_check.py --check --expect 0`；`check-all.sh`；`check-seed.sh` 两轮 |
 
 ### 3.1 判据对照（每条至少两处引用）
 
@@ -108,7 +108,7 @@
   无反向 import + 旧目录消失；不是 P0/P1 就宣告。
 - **G1 只能写「G1 交付」**。判定通过前不得写「G1 完成/验收通过/重构完成」；P0–P4 只能写
   「P0 交付」…「P4 交付」。
-- **「重构完成」更严格**：方案 §2 全部门禁绿 + 14 模块 + 108 类型 + 直读 = 0 + 类型 ≤12/12 +
+- **「重构完成」更严格**：方案 §2 全部门禁绿 + 14 模块 + 真实类型清单（无空壳） + 直读 = 0 + 类型 ≤12/12 +
   函数 ≤250 才可使用；G1 交付 ≠ 重构完成。
 - 判定输入：J-1 三套命令 + J-12 签收行；口头确认/卡面备注/提交正文不能替代。
 

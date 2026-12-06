@@ -41,7 +41,7 @@
 
 ```console
 python3 tools/module_check.py --check --recursive
-python3 tools/module_check.py --types --expect 108
+python3 tools/module_check.py --types
 python3 tools/module_check.py --two-instance
 python3 tools/module_check.py --limits --fields 12 --methods 12
 python3 tools/module_check.py --exports --max 3
@@ -69,16 +69,20 @@ python3 tools/module_check.py --selftest
 
 | 模式 | 判据 | 默认阈值 |
 | --- | --- | --- |
-| `--types --expect 108` | `types.tsv` 行数 = 108；每行 `kind ∈ {value,session,host,row}`；`module` 合法；module.toml 的 `types` 与表互含 | 108 |
+| `--types` | `types.tsv` 行集合 = 树内实际声明集合 = module.toml `types` 并集（按 `(module,type)` 双向空差）；每行 `kind ∈ {value,session,host,row}`；`module` 合法；无空壳类型 | 清单真实、无空壳；**不设总数**（D-050） |
 
-> **W1 重钉注（2026-12-04，DEV 起草）**：`108` 是方案 §2.2 的**目标分解**（14 主类型 + 94 附属类型），
-> 不是 W1 的现状计数——设计文档自述「今天已存在约 89 个，需新建/改名约 19 个」。W1 落地时
-> `types.tsv` 按**当前实际声明清单**钉住：14 个模块切片里每个 `struct/union/enum` 一行，
-> (module,type) 集合与 module.toml 的 `types` 严格互含，W1 实测 **218** 行；`--types --expect 218`
-> 绿，`--expect 108` 在 W1 如实红（未达标即未达标）。`kind` 的 W1 口径：无方法的类型记 `row`
-> （无行为，纯数据），有行为的按字段/方法规模记 `value`/`session`/`host`；W2–W6 新建/改名后
-> 重新分类。`--expect 108` 保留为 W6/G1 的 E5-7 判据，届时按设计清单重钉；W1 不得为了变绿
-> 预先造 19 个空壳类型（D-040 D1 的反面约束）。清单文件为 `selfhost/types.tsv`。
+> **W1 重钉注（2026-12-04，DEV 起草；2026-12-06 按 D-050 修订）**：`108` 是方案 §2.2 的
+> **设计级目标分解**（14 主类型 + 94 附属类型）与 D-040 D1 的 **`.ct` 单元容量口径**，
+> 不是 `types.tsv` 的声明行数。W1 落地时 `types.tsv` 按**当前实际声明清单**钉住：
+> 14 个模块切片里每个 `struct/union/enum` 一行，(module,type) 集合与 module.toml 的 `types`
+> 严格互含。`kind` 的 W1 口径：无方法的类型记 `row`（无行为，纯数据），有行为的按字段/方法
+> 规模记 `value`/`session`/`host`；W2–W6 新建/改名后重新分类。
+>
+> **D-050（2026-12-06）**：E5-7 的类型门禁改为 ①`--types` 真实清单（与树声明和 module.toml
+> 双向互含）②无空壳 ③`--limits --fields 12 --methods 12` 对 `value/session/host` 零违规；
+> `kind=row` 按 [D-048](../decisions/D-048.md) §5 豁免。**不设 108 硬门，也不把 284 当
+> 「只降不升」棘轮**：把超限类型拆成真实子记录会让行数增加，这是允许的；为凑数合并/预造
+> 空壳才是失败。清单文件为 `selfhost/types.tsv`。
 | `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具，构造两个实例并断言一条不变量；`row` 类型免。**W6/G1 目标；命令尚未实现**（W2 的双实例由 `test/ref1/w2_*.ct` 覆盖，见下方 W2 注） | 夹具齐全 |
 | `--limits` | 行为类型字段/方法数 ≤ 阈值；`kind=row` 免字段限制，方法仍受限；超限报 `path:line type: field 13 > 12` | 12/12 |
 | `--exports` | 每模块对外入口 ≤3（facade 方法或窄 `pub` 函数族）；主类型 facade 方法 ≤10 | 3 / 10 |
@@ -99,7 +103,7 @@ python3 tools/module_check.py --selftest
 | --- | --- | --- |
 | 1 | 少一个模块目录 / 多一个旧目录 | `--check` 红 |
 | 2 | 模块 A import 模块 B，但 A 的 `deps` 无 B；或 B 反向 import A | 红 |
-| 3 | `types.tsv` 107 行而 `--expect 108` | 红 |
+| 3 | `types.tsv` 少一行 / 多一行 / 声明未入清单 / 空壳类型 | 红 |
 | 4 | 行为类型 13 字段、row 类型 13 字段 | 前者红、后者绿 |
 | 5 | 模块 4 个对外入口；主类型 facade 11 方法 | 红 |
 | 6 | `Lexer` 有 1 个 `pub` 字段；生成头含字段 | 红 |
@@ -306,7 +310,7 @@ grep -rhE '^\s*namespace\b' selfhost/ct-ast --include='*.ct' | wc -l      # 108
 
 ```console
 python3 tools/module_check.py --check --recursive
-python3 tools/module_check.py --types --expect 108
+python3 tools/module_check.py --types
 python3 tools/direct_read_check.py --check --max 8400
 python3 tools/fn_size.py --all --max 500 --json
 python3 tools/fn_size.py --prefix em_,pf_,pp_ --max 200

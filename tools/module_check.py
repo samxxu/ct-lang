@@ -30,7 +30,7 @@ check (D-040 D2, decided at P5 end), not a W1 gate.
 Commands:
     python3 tools/module_check.py --check --recursive [--baseline FILE]
     python3 tools/module_check.py --tree
-    python3 tools/module_check.py --types [--expect N]   # N=218 at W1; 108 at G1
+    python3 tools/module_check.py --types [--expect N]   # D-050: real list, no shell
     python3 tools/module_check.py --limits --fields 40 [--methods 50]
                                     [--type NAME ...] [--baseline FILE]
     python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
@@ -707,14 +707,53 @@ def load_types_tsv(root):
     return rows
 
 
+def struct_field_names(unit, name):
+    """The declared field names of `struct|union <name> { ... }`."""
+    lines = unit.code.splitlines()
+    for i, line in enumerate(lines):
+        m = STRUCT_RE.match(line)
+        if not m or m.group(3) != name:
+            continue
+        depth = line.count("{") - line.count("}")
+        out = []
+        for body in lines[i + 1:]:
+            if depth == 0:
+                break
+            if depth == 1 and FIELD_RE.match(body):
+                ids = re.findall(r"[A-Za-z_]\w*", body.strip().rstrip(";"))
+                if ids:
+                    out.append(ids[-1])
+            depth += body.count("{") - body.count("}")
+        return out
+    return []
+
+
+def type_references(units, name):
+    """Lines that mention `name` outside its own type declaration."""
+    pat = re.compile(r"\b%s\b" % re.escape(name))
+    decl = re.compile(r"^\s*(pub\s+)?(struct|union|enum)\s+%s\s*\{"
+                      % re.escape(name))
+    n = 0
+    for u in units:
+        for line in u.code.splitlines():
+            if pat.search(line) and not decl.match(line):
+                n += 1
+    return n
+
+
 def check_types(root, expect):
-    """J-1 §2.3: the pinned type-node inventory.
+    """J-1 §2.3 / D-050: the real type-node inventory, with no empty shells.
 
     The file, not the tree, is the fact: every row names one `module` and one
     `type` with a behavioural kind, and the set of (module, type) rows must be
-    exactly the union of the module.toml `types` lists.  `--expect` pins the
-    row count; W1 re-pins the declared inventory (the plan's 108-node target is
-    the W6/G1 decomposition, see docs/planning/ref1-w1-report.md §5.7).
+    exactly the union of the module.toml `types` lists *and* the set of types
+    the tree actually declares.  `--expect` is an optional pin; E5-7 uses D-050
+    (real list + no shell + behaviour <=12/12), not a total-count gate.
+
+    A shell is a declared type with no fields and no methods, or a bare
+    `{ int unused; }` placeholder that nothing references and that is not the
+    unit's own anchor.  Splitting a behaviour type may add real rows; adding a
+    row that has no data, no behaviour and no consumer is the failure.
     """
     try:
         rows = load_types_tsv(root)
@@ -783,6 +822,56 @@ def check_types(root, expect):
             if name not in declared.get(module, set()):
                 errors.append("%s/%s: module.toml rows entry is not in its "
                               "`types` list" % (module, name))
+
+    # D-050: the inventory must be the *real* one.  Compare the tsv rows with
+    # the types the tree declares, module-aware, in both directions.  Before
+    # D-050 only types.tsv <-> module.toml was checked, so a declaration could
+    # disappear from both files without turning red.
+    try:
+        units = scan_units(root)
+    except OSError as exc:
+        return errors + ["cannot scan units: %s" % exc], total
+    cfg_by_dir = {}
+    for d, cfg in configs.items():
+        cfg_by_dir[d] = cfg.get("module", d)
+    declared_pairs = set()
+    declared_kind = {}
+    for u in units:
+        mod = cfg_by_dir.get(u.dir, u.dir)
+        for name, kind in declared_types(u):
+            declared_pairs.add((mod, name))
+            declared_kind[(mod, name)] = (u, name, kind)
+    for module, name in sorted(declared_pairs - seen):
+        errors.append("%s/%s: declared in the tree but absent from types.tsv"
+                      % (module, name))
+    for module, name in sorted(seen - declared_pairs):
+        errors.append("%s/%s: types.tsv row has no declaration in the tree"
+                      % (module, name))
+
+    # D-050: no empty shells.  A real split adds types that carry data,
+    # behaviour or a consumer; a placeholder adds nothing and exists only to
+    # pad the inventory.  Unit anchors (`Limits.h.ct` -> `Limits`) are the one
+    # pre-existing form and are not retroactively red.
+    for key in sorted(declared_pairs):
+        u, name, kind = declared_kind[key]
+        fields = struct_info(u, name)[0] if kind in ("struct", "union") else None
+        methods = method_count(units, name, u)
+        refs = type_references(units, name)
+        anchor = (name == u.base)
+        if kind in ("struct", "union") and fields == 0 and methods == 0:
+            errors.append("%s: %s is an empty shell (0 fields, 0 methods)"
+                          % (u.rel, name))
+            continue
+        if (kind in ("struct", "union") and fields == 1 and methods == 0
+                and not anchor):
+            fnames = struct_field_names(u, name)
+            if fnames == ["unused"] and refs == 0:
+                errors.append("%s: %s is an empty shell (bare `unused` field, "
+                              "no consumer)" % (u.rel, name))
+                continue
+        if not anchor and refs == 0:
+            errors.append("%s: %s has no field, method or consumer reference"
+                          % (u.rel, name))
     return errors, total
 
 
@@ -951,6 +1040,35 @@ def selftest():
         errors, n = check_types(root, None)
         if not any("Unit" in e for e in errors):
             fails.append("module.toml type absent from types.tsv: expected red")
+    # D-050: the tree declaration set is part of the inventory, and a
+    # zero-data/zero-behaviour type (or a bare `unused` placeholder with no
+    # consumer) is an empty shell.
+    with tempfile.TemporaryDirectory() as root:
+        spec = {"program": {
+            "module": "program",
+            "units": {"Unit.h.ct":
+                      "namespace program;\npub struct Unit {\n    int a;\n}\n"
+                      "pub struct Pad {\n    int unused;\n}\n"},
+            "types": ["Unit", "Pad"],
+        }}
+        write_selftest_tree(root, modules=spec)
+        write_types(root, [("program", "Unit", "value"),
+                           ("program", "Pad", "row")])
+        errors, n = check_types(root, None)
+        if not any("empty shell" in e and "Pad" in e for e in errors):
+            fails.append("bare `unused` shell: expected red")
+        # A type the tree declares but neither module.toml nor types.tsv names
+        # must also be red (the real-list direction).
+        spec["program"]["units"]["Shell.h.ct"] = (
+            "namespace program;\npub struct Shell {\n}\n")
+        write_selftest_tree(root, modules=spec)
+        write_types(root, [("program", "Unit", "value")])
+        errors, n = check_types(root, None)
+        if not any("declared in the tree" in e and "Shell" in e
+                   for e in errors):
+            fails.append("declared type absent from types.tsv: expected red")
+        if not any("empty shell" in e and "Shell" in e for e in errors):
+            fails.append("0-field shell: expected red")
     # 3b. module.toml `rows` must agree with types.tsv `kind=row`.
     with tempfile.TemporaryDirectory() as root:
         units = {"A.h.ct": "namespace program;\npub struct A {\n    int a;\n}\n",
@@ -1053,8 +1171,9 @@ def selftest():
             print("module_check selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("module_check: selftest ok (legacy dir, undeclared import, cycle "
-          "pin, types.tsv file/kind/mutual inclusion, 13-field row "
-          "exemption, missing --type red, opaque leaf, exports cap)")
+          "pin, types.tsv real list/kind/mutual inclusion, empty-shell "
+          "negatives, 13-field row exemption, missing --type red, opaque "
+          "leaf, exports cap)")
     return 0
 
 
@@ -1128,7 +1247,8 @@ def main(argv=None):
         if args.json:
             emit_json(tool=TOOL, mode="types", count=total, violations=errors)
         else:
-            print("module_check: types.tsv: %d row(s)" % total)
+            print("module_check: types.tsv: %d row(s), all declared, no empty shell"
+                  % total)
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0

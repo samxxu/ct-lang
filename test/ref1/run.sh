@@ -52,13 +52,13 @@ section_r15() {
     run "fn_size selftest" python3 tools/fn_size.py --selftest
     run "module_check selftest" python3 tools/module_check.py --selftest
 
-    # J-1 §2.3: types.tsv is the pinned type-node inventory. W1 pinned 218;
-    # W2 R2-2 adds Pos/Span/LineIndex/SourceFile (+4 = 222) and R2-4 NodeRef
-    # (+1 = 223). The plan's 108-node decomposition stays the W6/G1 target, so
-    # --expect 108 is an E5-7 criterion, not a W2 one.
+    # D-050: types.tsv is the real type inventory, checked against the tree's
+    # declarations, module.toml and the no-empty-shell rule. It is not pinned
+    # to a total: a real split may add rows (the old 108/284 counts were a
+    # caliber mix-up, see D-048/D-050).
     run "types.tsv present" test -s selfhost/types.tsv
-    run "types.tsv 284 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 284
+    run "types.tsv real list + no empty shell" \
+        python3 tools/module_check.py --types
 
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
     run "direct_read baseline (max 8746)" \
@@ -188,7 +188,7 @@ section_r24() {
     else
         bad "0 direct nodes[] reads" "$n remain"
     fi
-    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 284
+    run "types.tsv real list" python3 tools/module_check.py --types
     # Behavioural fixture: two nodes through arena_node + NodeRef.
     run "ast fixture (arena_node + NodeRef)" sh test/ref1/w2_ast_run.sh
 }
@@ -212,7 +212,7 @@ section_r25() {
         python3 tools/module_check.py --limits --fields 30 --methods 40 \
         --type Pos --type Span --type LineIndex --type SourceFile \
         --type NodeRef --type TokenStream
-    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 284
+    run "types.tsv real list" python3 tools/module_check.py --types
 }
 
 section_r23() {
@@ -235,7 +235,7 @@ section_r23() {
     else
         bad "0 direct self->lex-> field reads" "$n remain"
     fi
-    run "types.tsv 224 rows" python3 tools/module_check.py --types --expect 284
+    run "types.tsv real list" python3 tools/module_check.py --types
     # Behavioural fixture: initialise the cursor, then peek/next/expect/mark/
     # reset/span on a hand-computed token stream.
     run "lex fixture (TokenStream session)" sh test/ref1/w2_lex_run.sh
@@ -262,8 +262,8 @@ section_r22() {
         bad "0 bare (int line, int col) parameter pairs" "$n remain"
     fi
     # The four types are in the pinned inventory and the module declaration.
-    run "types.tsv 284 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 284
+    run "types.tsv real list + no empty shell" \
+        python3 tools/module_check.py --types
     run "recursive module declarations still green" \
         python3 tools/module_check.py --check --recursive \
         --baseline tools/ref1-module-baseline.tsv
