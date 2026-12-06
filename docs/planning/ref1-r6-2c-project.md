@@ -423,3 +423,24 @@ layering: 123 unit(s), 14 module(s), 0 forbidden edge(s), 0 whitelisted edge(s)
 全量门禁：check-warnings 732、check-semantics 24、goldens 25/25 · 4/4、
 pkg 166、security 10、sanitizers 711、J-7 3/3、IR 87、docs 全绿
 （2026-12-07 复跑）。`seed` 两轮与 deps 4 留 S6。
+
+## 11 独立复核与 T-7 映射（2026-12-07）
+
+本方案在 `issue/ref1done`（复核 HEAD `e00b8ba3f`）上由 REV/REVIEW 独立复跑：
+
+| 项 | 实测 |
+| --- | --- |
+| deps | `["program", "semantics", "emit", "lir"]` |
+| `Module` 七类直连 | ast/source/diag/symbols/lex/grammar/tir 限定引用均 0；import 只 `build/program/semantics` |
+| S1–S6 | 红/绿父子 6/6；红树 6/6 rc=1；绿树 6/6 rc=0 |
+| seed | 120 `.c` + 122 `.h`，两轮逐字节 |
+| 门禁 | check-all 10、REF-1 150/0、IR 87/0、J-7 3/3、docs/g0/g1/g6/g8/g9 绿 |
+
+T-7 记录形式：分支重建后，S1/S4/S6 正文的 `baseline` 指向旧链/非直接父，
+S5 正文缺 `baseline` 行；实际父提交分别为 S1→`8da435eb0`、S4→`1b46fe982`、
+S5→`7e0a36c5e`、S6→`240c2a9a8`，红/绿实质成立，按 W3/W4/W5 先例记录式接受映射，
+不改写历史。详见 [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md) §5。
+
+**判定：R6-2c 完成；REF-1 只写「G1 交付 + R6-2c 完成」，不写「重构完成」，
+不签「P5 交付」**；未纳入项（`--exports`、`--two-instance`、叶子方法计数、
+单元/代码行/单单元参考数）见 REV §4。版本保持 **1.3.2**，未 bump/tag/push。

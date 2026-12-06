@@ -137,7 +137,19 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
 | W3 P2 | `grammar`/`semantics` 边界 + J-7 三件 | DEV（2026-12-05；证据 [W3 整改轮报告](ref1-w3-remedy.md)） | VERIFY（记录式 2026-12-05：J-7 两端 3/0、父子 31/31、7/31 红证抽跑、check-all/seed/goldens；`self-review`，用户补签待） | EDITOR（记录式 2026-12-05：范围按 [D-046](../decisions/D-046.md) 的 8 文件白名单；D-046 记录签收，自然人未签） | REQ（记录式 2026-12-05：版本 1.3.1 不变；342 裁定；卡/账本同步） | REVIEW（2026-12-05：E5-4 通过；整改轮 B1/B2/B3 闭合，见 [REV §11](../reviews/2026-12-05-ref1-w3-rev.md)） | **W3「P2 交付」（2026-12-05，记录式；D-046/用户补签待）** |
 | W4 P3 | `symbols`/`tir`/`diag` + 调用形 | DEV（2026-12-05；证据 [W4 报告](ref1-w4-report.md)、[W4b](ref1-w4b-report.md)、[W4c](ref1-w4c-report.md)、[回滚](ref1-w4-rollback.md)） | VERIFY（记录式 2026-12-05：红/绿父子 6/6、红树复跑 6/6 rc=1、单批回滚 6/6、check-all 10 道；`self-review`，用户补签待） | EDITOR（记录式 2026-12-05：6 任务路径集合 ⊆ 声明范围；T-7 映射接受；R4-2 口径 635 = 23 + 612；函数 ≤300 按 W3 D-046 机械 call-site 先例） | REQ（记录式 2026-12-05：版本 1.3.1 不变；342 裁定；卡/治理/roadmap 同步） | REVIEW（2026-12-05：E5-5 机械判据通过；B1–B6 由记录式签收包闭合，见 [W4 REV §11](../reviews/2026-12-05-ref1-w4-rev.md)） | **W4「P3 交付」（2026-12-05，记录式；用户/自然人补签待）** |
 | W5 P4 | `emit`/`lir` + 打印器归位 + `g_lir_out`=0 | DEV（2026-12-05；证据 [W5 报告](ref1-w5-report.md)、[回滚演练](ref1-w5-rollback.md)） | VERIFY（记录式 2026-12-05：红/绿父子 3/3、红树复跑 3/3 rc=1、单批回滚 3/3、REF-1 101/0、J-7 3/3、LIR 87/0、check-all 10 道；`self-review`，用户补签待） | EDITOR（记录式 2026-12-05：范围 = R5-1/R5-2/R5-3/R5-5 路径集合；D-047 记录签收 R5-4 后移；T-7 映射接受；E5-6 口径 25 个存量归 W6） | REQ（记录式 2026-12-05：版本 1.3.1 不变；E5-6 口径记录；卡/治理/roadmap 同步） | REVIEW（2026-12-05：E5-6 机械判据通过；整改轮 D-047/T-7 映射/E5-6 口径/回滚闭合，见 [W5 REV](../reviews/2026-12-05-ref1-w5-rev.md)） | **W5「P4 交付」（2026-12-05，记录式；R5-4 后移 W6，D-047/用户补签待）** |
-| W6 P5 | **G1 交付**（D-040 D2 四项 + E5-7 命令列）；R6-2c（build deps 11→4）未做、转 P5 后续；不 bump | DEV（2026-12-06；W6a–W8 报告，见 [W8](ref1-w8-report.md)） | VERIFY（记录式 2026-12-06：E5-7 六项 + 反向 import 0；check-all 10、seed 108/110、goldens 25/25·4/4、REF-1 142/0、J-7 3/3；`self-review`，用户补签待） | EDITOR（记录式 2026-12-06：本批范围 = 报告/工作流/路线/治理/D-051；G1 按 D-040 D2 四项判；R6-2c 不属 G1、列 P5 后续；`--exports`/`--two-instance` 不入 G1 命令列，登记后债） | REQ（记录式 2026-12-06：版本 1.3.1 不变；G1 命名合法；卡/路线/治理同步；D-051 机制保留、状态 accepted；不新增 phase） | REVIEW（2026-12-06 独立复核：E5-7 全绿、无反向 import=0、D-040 D2 四项成立；**G1 交付成立**；R6-2c 未做、P5 交付不签；见 [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)） | **G1 交付（2026-12-06，记录式）；R6-2c 未做、P5 交付未签；用户/自然人补签待** |
+| W6 P5 | **G1 交付**（D-040 D2 四项 + E5-7 命令列）；R6-2c（build deps 11→4）未做、转 P5 后续；不 bump | DEV（2026-12-06；W6a–W8 报告，见 [W8](ref1-w8-report.md)） | VERIFY（记录式 2026-12-06：E5-7 六项 + 反向 import 0；check-all 10、seed 108/110、goldens 25/25·4/4、REF-1 142/0、J-7 3/3；`self-review`，用户补签待） | EDITOR（记录式 2026-12-06：本批范围 = 报告/工作流/路线/治理/D-051；G1 按 D-040 D2 四项判；R6-2c 不属 G1、列 P5 后续；`--exports`/`--two-instance` 不入 G1 命令列，登记后债） | REQ（记录式 2026-12-06：版本 1.3.1 不变；G1 命名合法；卡/路线/治理同步；D-051 机制保留、状态 accepted；不新增 phase） | REVIEW（2026-12-06 独立复核：E5-7 全绿、无反向 import=0、D-040 D2 四项成立；**G1 交付成立**；R6-2c 未做、P5 交付不签；见 [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)） | **G1 交付（2026-12-06，记录式）；R6-2c 未做、P5 交付未签；用户/自然人补签待；R6-2c 后于 2026-12-07 完成，见下一行** |
+| R6-2c（W6/P5 后续） | `build` deps 11→4（`program/semantics/emit/lir`）；`Module` 去 ast/source/diag/symbols/lex/grammar/tir 直连；`ParseBoundary` 迁 `semantics`；seed 重生成 | DEV（2026-12-07；证据 [R6-2c 记录](ref1-r6-2c-project.md) §5–§10、[W6 后记](ref1-w6-report.md) §10） | VERIFY（记录式 2026-12-07：红/绿父子 6/6、红树 6/6 rc=1、绿树 6/6 rc=0；deps 4、seed 120/122、check-all 10、REF-1 150/0、IR 87/0、J-7 3/3；`self-review`，用户补签待） | EDITOR（记录式 2026-12-07：范围 = `selfhost/ct-ast/{build,semantics,program,emit,lir}`、`test/ref1`、`bootstrap`（仅 `gen-seed.sh` 生成）、`docs/planning`；未改用户语法/C ABI/诊断码；未 bump） | REQ（记录式 2026-12-07：版本 1.3.2 不变；R6-2c 归 `v1-PH-3` 第三阶段、不新增 phase；只签「G1 交付 + R6-2c 完成」，不签「P5 交付」「重构完成」） | REVIEW（2026-12-07 独立复核：deps 4、`Module` 七类直连 0、红/绿 6/6、门禁全绿；**R6-2c 完成、G1 交付成立、重构完成不成立**；见 [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)） | **R6-2c 完成（记录式，2026-12-07）；不写「重构完成」；用户/自然人补签待** |
+
+> **R6-2c 行（2026-12-07）**：上表 W6 行的「R6-2c 未做」是 2026-12-06 的时点记录；
+> R6-2c 的 S1–S6 于 2026-12-07 交付，签收见上表 R6-2c 行。R6-2c 的 T-7 记录形式：
+> 分支 `issue/ref1done` 重建后，S1/S4/S6 的 `baseline` 指向旧链或非直接父
+> （S1 `f6c3c331f` → 实际父 `8da435eb0`，后者只改 docs/roadmap 与 LANG-54 条目；
+> S4 `679bc23e7` → `1b46fe982`；S6 `0d3074136` → `240c2a9a8`；后两者旧树与新树逐字节等价），
+> S5 正文无 `baseline` 行（记录基线 `7e0a36c5e` 即实际父）。实际父子 **6/6**、
+> 红树复跑 **6/6 rc=1**、绿树 **6/6 rc=0**；按 W3/W4/W5 的 rebase 映射先例，
+> J-12 记录式接受该映射作为本批证据，不改写历史提交。R6-2c 只签
+> 「G1 交付 + R6-2c 完成」，不签「P5 交付」「重构完成」；未纳入项见
+> [R6-2c REV §4](../reviews/2026-12-07-ref1-completion-rev.md)。
 
 > **DEV 备注（W1，2026-12-04）**：R1-1/R1-2 改变 `.ct` 的 namespace 与路径，编译器自举发射的 C
 > 不再逐字节不变（用户语料产物仍逐字节相同）。按 [D-022](../decisions/D-022.md) 的生成方式用 `gen-seed.sh` 重钉 seed（D-022 的「只发版重钉」
@@ -264,6 +276,15 @@ wave 从下一个提交继续，不补写“并行期间”的红证。
   accepted（记录式），白名单机制保留为空表守卫。`--exports`（rc=1，按 `pub`
   类型数计，与 J-1 §2.3 语义不一致）与 `--two-instance`（未实现）不在 E5-7
   命令列，登记为 G1 后债；不声称「全量 DoD 全绿」或收口。用户/自然人补签待。
-- **版本**：REF-1 归 `v1-PH-3` 第三阶段，版本保持 `1.3.1`；W6 只判「G1 交付」，不 bump、不 tag。
+- **R6-2c 复核（2026-12-07）**：REVIEW 独立复跑（[R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)）：
+  `build/module.toml` deps 4、`Module` 七类直连 0、`build/` 单元 import 只到四模块、
+  `ParseBoundary` 在 `semantics`；S1–S6 红/绿父子 6/6、红树 6/6 rc=1、绿树 6/6 rc=0；
+  seed **120 `.c` + 122 `.h`** 两轮、check-all 10 道、REF-1 **150/0**、IR **87/0**、
+  J-7 **3/3**、`module_check` 123/14/56/0、types 324、limits 12/12、fn 2,339 ≤250、
+  direct_read 0、layering/revdep 0/0。判定 **R6-2c 完成、G1 交付成立、重构完成不成立**；
+  `--exports`（rc=1）、`--two-instance`（未实现）、叶子方法计数、单元/代码行/单单元
+  参考数（123 / 92,375 / 35 个 >800）列为未纳入/未过项。T-7 旧链 baseline 按 §3.2 表下
+  的 R6-2c 注记录式接受；不改写历史。用户/自然人补签待。
+- **版本**：REF-1 归 `v1-PH-3` 第三阶段，版本保持 `1.3.2`；W6/R6-2c 只判交付，不 bump、不 tag。
 - **J-11 行**：W1–W6 每行开工前由 REQ 签；本文件只给矩阵与规则，不代签。W1 已实施，但本文件未见 W1 行独立签字记录，待 REQ 确认/补签。
 - **J-8 窗口**：`RW-W3-1`、`RW-W5-1` 等只在开窗时登记实际提交；本文件只给预期，不预填 sha。

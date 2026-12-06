@@ -199,3 +199,25 @@ $ sh test/ref1/run.sh R6-DOD
 - 未手改 `bootstrap/`：全部由 `gen-seed.sh` 重生成；R6-DOD 用两级自举
   （stage-1 只提容量，stage-2 用 `CT_BOOTSTRAP_CT` 生成最终 seed）。
 - REF-1 归 `v1-PH-3`；不涉及已撤销的 phase 号。
+
+## 10 2026-12-07 后记：R6-2c 收口
+
+> 本节是**追加记录**，不修改上文 2026-12-06 的时点结论；§0 表里「R6-2c 未达成」
+> 是本报告开工时的状态，已由本节取代。
+
+- 工作树 `wt-ref1done`（分支 `issue/ref1done`，复核 HEAD `e00b8ba3f`）；
+  版本 **1.3.2 不动**，未 push、未 tag、未改 `CTC_VERSION`。
+- **S1–S6 全部交付**：`build/module.toml` deps 11→4
+  （`program/semantics/emit/lir`）；`build/Module.h.ct` 不再 import 或限定引用
+  ast/source/diag/symbols/lex/grammar/tir；`ParseBoundary` 迁入 `semantics`。
+- **红/绿证据**：S1–S6 红/绿父子 6/6；按实际父提交 `git archive` 复跑红树
+  6/6 rc=1，实现树 6/6 rc=0。记录里的旧链 `baseline` 映射见
+  [R6-2c REV §5](../reviews/2026-12-07-ref1-completion-rev.md)。
+- **门禁**：seed 120 `.c` + 122 `.h` 两轮逐字节、check-all 10 道、REF-1 150/0、
+  IR 87/0、J-7 3/3、`module_check` 123 单元/14 模块/56 边/0 环、layering 0/0、
+  revdep 0/0/0/0、docs 绿。
+- **判定**：**R6-2c 完成**；REF-1 只写 **「G1 交付 + R6-2c 完成」**。
+  **不写「重构完成」、不签「P5 交付」、不声称收口**：方案 §2.4 的 `--exports`
+  （rc=1）、§2.2 的 `--two-instance`（未实现）、D-045 的叶子方法计数、
+  D-040 D1 的单元/代码行/单单元参考数（123 / 92,375 / 35 个 >800）仍未纳入或未达参考。
+  见 [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)。
