@@ -968,7 +968,7 @@ def write_selftest_tree(root, modules=None, legacy=False):
         lines = ['module = "%s"' % spec["module"],
                  'owns = [%s]' % ", ".join('"%s"' % n for n in spec["units"]),
                  'types = [%s]' % ", ".join('"%s"' % n for n in spec.get("types", [])),
-                 'exports = []',
+                 'exports = [%s]' % ", ".join('\"%s\"' % n for n in spec.get("exports", [])),
                  'deps = [%s]' % ", ".join('"%s"' % n for n in spec.get("deps", []))]
         if spec.get("rows"):
             lines.append('rows = [%s]' % ", ".join('"%s"' % n for n in spec["rows"]))
@@ -1223,16 +1223,43 @@ def selftest():
         if any("Lexer" in e for e in errors):
             fails.append("opaque method cap: expected green, got %s"
                          % [e for e in errors if "Lexer" in e][0])
-    # 6. exports cap.
+    # 6. exports: `module.toml exports` is the narrow face (facade types or
+    # `prefix_*` pub-function families), not the count of `pub` types.  Four
+    # entries over a cap of three must be red even when only three pub types
+    # exist; a main facade with eleven methods must be red under a ten cap.
     with tempfile.TemporaryDirectory() as root:
         spec = {"grammar": {"module": "grammar", "units": {
             "A.h.ct": "namespace grammar;\npub struct A {\n    int a;\n}\n",
-            "B.h.ct": "namespace grammar;\npub struct B {\n    int b;\n}\n"},
-            "types": ["A", "B"]}}
+            "B.h.ct": "namespace grammar;\npub struct B {\n    int b;\n}\n",
+            "C.h.ct": "namespace grammar;\npub struct C {\n    int c;\n}\n",
+            "Fn.h.ct": "namespace grammar;\npub int x_f(void) { return 0; }\n"},
+            "types": ["A", "B", "C"],
+            "exports": ["A", "B", "C", "x_*"]}}
         write_selftest_tree(root, modules=spec)
-        errors = check_exports(root, 1, 10)
-        if not any("exposes 2 types" in e for e in errors):
-            fails.append("exports over cap: expected red")
+        errors = check_exports(root, 3, 10)
+        if not any("4" in e and "cap 3" in e for e in errors):
+            fails.append("exports entry count over cap: expected red")
+    def facade_tree(nmethods):
+        methods = "".join(
+            "    int m%d(int a)\n    {\n        return a;\n    }\n" % i
+            for i in range(nmethods))
+        text = ("namespace grammar;\nstruct Main {\n    int a;\n}\n"
+                "impl MainOps for Main {\n" + methods + "}\n")
+        return {"grammar": {"module": "grammar",
+                            "units": {"Main.h.ct": text},
+                            "types": ["Main"], "exports": ["Main"]}}
+
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=facade_tree(11))
+        errors = check_exports(root, 3, 10)
+        if not any("Main" in e and "methods 11 > 10" in e for e in errors):
+            fails.append("main facade methods over cap: expected red")
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=facade_tree(10))
+        errors = check_exports(root, 3, 10)
+        if errors:
+            fails.append("main facade at cap: expected green, got %s"
+                         % errors[0])
 
     if fails:
         for f in fails:
