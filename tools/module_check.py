@@ -7,7 +7,8 @@ that holds `.ct` units carries a `module.toml` with four sections:
     module  = "program"            # one of the 14 target modules
     owns    = ["Unit.h.ct", ...]   # every unit of this slice
     types   = ["Unit", ...]        # the type nodes this slice declares
-    exports = ["Unit", ...]        # the narrow public surface
+    exports = ["Parser", "chk_*"]  # the narrow public face: facade type or
+                                    # `prefix_*` pub-function family (<=3)
     deps    = ["ast", ...]         # modules this slice may import
     rows    = ["Node"]             # kind=row types (exempt from --limits)
     opaque  = ["Lexer"]            # leaves whose storage must stay private
@@ -34,7 +35,12 @@ Commands:
     python3 tools/module_check.py --limits --fields 40 [--methods 50]
                                     [--type NAME ...] [--baseline FILE]
     python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
+                                    # field visibility + method surface (D-045)
     python3 tools/module_check.py --exports --max 3 --facade-max 10
+                                    # module.toml exports: facade/family count
+    python3 tools/module_check.py --two-instance [--fixture-dir DIR]
+                                    # value/session/host fixtures under
+                                    # test/ast/two_instance/<Type>.ct
     python3 tools/module_check.py --selftest
     python3 tools/module_check.py --json
 
@@ -978,11 +984,15 @@ def check_exports(root, cap, facade_cap):
                     errors.append("module %s export family %s names no pub "
                                   "function" % (mod, entry))
                 continue
+            if entry in funcs:
+                # A single facade method: one entry, validated against the
+                # module's own `pub` functions.
+                continue
             if main is None:
                 main = entry
             if entry not in names and entry not in traits:
-                errors.append("module %s export %s is not a declared type or "
-                              "trait" % (mod, entry))
+                errors.append("module %s export %s is not a declared type, "
+                              "trait or pub function" % (mod, entry))
         if main is not None:
             if main in traits:
                 n = 0
@@ -1350,6 +1360,19 @@ def selftest():
         if errors:
             fails.append("main facade at cap: expected green, got %s"
                          % errors[0])
+    # A single `pub` function is a facade method entry, not a type name.
+    with tempfile.TemporaryDirectory() as root:
+        spec = {"grammar": {"module": "grammar", "units": {
+            "A.h.ct": "namespace grammar;\npub struct A {\n    int a;\n}\n",
+            "Fn.h.ct": "namespace grammar;\n"
+                       "pub int f_one(void) { return 0; }\n"
+                       "pub int g_x(void) { return 0; }\n"},
+            "types": ["A"], "exports": ["A", "f_one", "g_*"]}}
+        write_selftest_tree(root, modules=spec)
+        errors = check_exports(root, 3, 10)
+        if errors:
+            fails.append("single pub function export: expected green, got %s"
+                         % errors[0])
 
     # 7. --two-instance: every value/session/host type has a fixture that
     # constructs two instances/handles and asserts one invariant; a row type
@@ -1486,6 +1509,12 @@ def main(argv=None):
     if args.opaque:
         leaves = [x for x in args.leaves.split(",") if x]
         errors = check_opaque(args.root, leaves)
+        units = scan_units(args.root)
+        for leaf in leaves:
+            cap = DEFAULT_OPAQUE_CAPS.get(leaf)
+            print("module_check: %-8s methods %2d%s"
+                  % (leaf, leaf_method_count(units, leaf),
+                     "" if cap is None else " (cap %d)" % cap))
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0

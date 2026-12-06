@@ -2,6 +2,6 @@
 module = "semantics"
 owns = ["BuildChecks.h.ct", "DiagApi.h.ct", "Memory.h.ct", "ParseBoundary.h.ct", "OwnershipPlanner.h.ct", "TraitSlot.h.ct", "TypeCheck.h.ct", "TypeInfer.h.ct", "TypeInitRewrite.h.ct", "ParseEntry.h.ct", "CheckEntry.h.ct"]
 types = ["BuildChecks", "DiagApi", "ParseBoundary", "TraitSlot", "TypeCheck", "TypeInfer", "TypeInitRewrite", "FldSnap", "Memory", "ct_OwnTable", "ct_LeakState", "OwnDecision", "OwnPlaceKind", "OwnershipPlanner", "ParseEntry", "CheckEntry", "ct_CheckOpts", "ct_CheckPoint", "StrRetain", "ct_OwnHost", "sb_block_row", "sb_field_row", "sb_live_row", "sb_local_row"]
-exports = ["CheckEntry", "ParseEntry", "OwnershipPlanner"]
+exports = ["CheckEntry", "OwnPlaceKind", "own_ret_place_decide"]
 deps = ["ast", "diag", "grammar", "lex", "program", "source", "symbols"]
 rows = ["ct_OwnHost"]
