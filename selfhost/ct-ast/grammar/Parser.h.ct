@@ -3358,6 +3358,191 @@ static int pii_use_clause(struct Parser *self, const char **use, int *ti,
     return 0;
 }
 
+/* R6-fn: the `impl<T> Name<...> [for Struct]` head of a template impl. */
+static int pii_tparams(struct Parser *self, int have_name, int *nt_p, char ***tn_p, int *tcap_p, const char **tmpl_p, const char **use_p)
+{
+    char **tn = *tn_p;
+    int tcap = *tcap_p, nt = *nt_p, ti = -1;
+    const char *tmpl = *tmpl_p;
+    const char *use = *use_p;
+    (void)ti;
+
+if (have_name) {
+    /* the cursor sits on `<` */
+    ps_lex_next(self->sup);
+    for (;;) {
+        tn = symbols::ct_rows_reserve(tn, tcap, nt + 1, &tcap);
+        if (!tn || tcap < nt + 1)
+            return ps_fail(self->sup, "a generic struct has too many type parameters");
+        if (lex::lex_tok(self->lex) != T_ID)
+            return ps_fail(self->sup, "expected a type parameter name");
+        lex::lex_tok_copy(self->lex, tn[nt], MAX_TEXT);
+        nt++;
+        ps_lex_next(self->sup);
+        /* Phase 33 O1 (L33-2): the bound belongs to the struct
+           declaration; repeating it here would create a second source
+           of truth (D33-3). The message names both what was repeated
+           and where the repeat sits. */
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ":")) {
+            const char *braw;
+            int bl, bc;
+            ps_lex_next(self->sup);
+            if (lex::lex_tok(self->lex) != T_ID)
+                return ps_fail(self->sup, "expected a trait name after ':'");
+            bl = lex::lex_tokline(self->lex);
+            bc = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+            braw = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                                lex::lex_tokstr_len(self->lex));
+            if (!braw) return ps_fail(self->sup, "out of memory");
+            return diag::ct_sem_error(source::pos_new(bl, bc), source::ct_scratch_fmt(
+                "impl type parameter '%s' cannot repeat the bound '%s'",
+                tn[nt - 1], braw), semantics::mem_path(self->mem));
+        }
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ",")) {
+            ps_lex_next(self->sup);
+            continue;
+        }
+        break;
+    }
+    if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ">")))
+        return ps_fail(self->sup, "expected '>' after the type parameters");
+    ps_lex_next(self->sup);
+    if (lex::lex_tok(self->lex) != T_ID)
+        return ps_fail(self->sup, "expected a struct name");
+    tmpl = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                        lex::lex_tokstr_len(self->lex));
+    if (!tmpl) return ps_fail(self->sup, "out of memory");
+    ps_lex_next(self->sup);
+    /* P36 S1a: `impl<T> Drop for Box<T>` -- the built-in trait name comes
+       first, then `for`, then the struct and its type arguments. The
+       built-in `Drop`/`Handback` need no trait lookup; everything else
+       must resolve. */
+    if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "for")) {
+        const char *tname = tmpl;
+        ps_lex_next(self->sup);
+        if (lex::lex_tok(self->lex) != T_ID)
+            return ps_fail(self->sup, "expected a struct name after 'for'");
+        tmpl = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                            lex::lex_tokstr_len(self->lex));
+        if (!tmpl) return ps_fail(self->sup, "out of memory");
+        ps_lex_next(self->sup);
+        if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
+            ti = -1;
+        } else {
+            ti = symbols::sym_adt_find_trait(self->sym, tname);
+            if (ti < 0) return ps_fail(self->sup, "impl of an unknown trait");
+        }
+        use = tname;
+    }
+}
+    *nt_p = nt;
+    *tn_p = tn;
+    *tcap_p = tcap;
+    *tmpl_p = tmpl;
+    *use_p = use;
+    return 0;
+}
+
+/* R6-fn: the receiver type of a template method body (bound struct tag or
+   generic ADT tag). */
+static int pii_self_type(struct Parser *self, const char *tmpl, int nargs, char **pat, char **tn, const char **htype_p)
+{
+    const char *htype = *htype_p;
+
+expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound = "";
+{
+    int tbi = symbols::ct_tmpl_find(tmpl, self->cur_unit);
+    int tbn, kb;
+    struct StructTmpl *tps = symbols::ct_tmpls(&tbn);
+    (void)tbn;
+    if (tbi >= 0 && tps && tps[tbi].ntparams > 0 && tn[0][0]) {
+        for (kb = 0; kb < nargs; kb++)
+            if (strcmp(pat[kb], tn[0]) == 0) {
+                expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound =
+                    source::ct_intern(tps[tbi].bound[kb]);
+                if (!expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound)
+                    return ps_fail(self->sup, "out of memory");
+                /* A bounded body types `self` as the template's tag,
+                   so `self->value` resolves to the parameter and the
+                   dispatch above can see it; the emitter keeps its own
+                   `void *self` and casts, so the C is unchanged. */
+                if (expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound[0]) {
+                    htype = source::ct_internf("struct %s", tmpl);
+                    if (!htype) return ps_fail(self->sup, "out of memory");
+                }
+                break;
+            }
+    }
+}
+/* v1-PH-2 S6: a generic ADT impl types `self` as the template's C tag
+   (the ADT's `full`), so `match (self)` sees an ADT subject and can
+   name the template's variants. The emitted C still spells the
+   receiver `void *` and casts, exactly like the bounded-struct path. */
+{
+    int tbi2 = symbols::ct_tmpl_find(tmpl, self->cur_unit);
+    int tbn2;
+    struct StructTmpl *tps2 = symbols::ct_tmpls(&tbn2);
+    (void)tbn2;
+    if (tbi2 >= 0 && tps2 && tps2[tbi2].is_adt) {
+        int adn2;
+        struct Adt *ad2 = symbols::ct_adts(&adn2);
+        int ai2 = tps2[tbi2].adt;
+        if (!ad2 || ai2 < 0 || ai2 >= adn2)
+            return ps_fail(self->sup, "the ADT row is missing");
+        htype = source::ct_internf("struct %s", ad2[ai2].full);
+        if (!htype) return ps_fail(self->sup, "out of memory");
+    }
+}
+    *htype_p = htype;
+    return 0;
+}
+
+/* R6-fn: create the N_IMPL row and register the template impl. */
+static int pii_new_impl(struct Parser *self, const char *tmpl, const char *use, int nt, char **tn, int nargs, char **pat, int line, int *node_out)
+{
+    int node;
+
+node = ps_new_node(self->sup, N_IMPL);
+if (node < 0) return -1;
+(*ast::arena_node(self->arena, node)).line = line;
+(*ast::arena_node(self->arena, node)).text = source::ct_intern(tmpl);
+if (!(*ast::arena_node(self->arena, node)).text) return ps_fail(self->sup, "out of memory");
+(*ast::arena_node(self->arena, node)).text2 = source::ct_intern(use);
+if (!(*ast::arena_node(self->arena, node)).text2) return ps_fail(self->sup, "out of memory");
+(*ast::arena_node(self->arena, node)).text3 = source::ct_intern(semantics::mem_path(self->mem));
+if (!(*ast::arena_node(self->arena, node)).text3) return ps_fail(self->sup, "out of memory");
+(*ast::arena_node(self->arena, node)).aux = -1;   /* no struct row: this is a template */
+(*ast::arena_node(self->arena, node)).num = symbols::ct_impl_add(tmpl, nt, tn,
+                                                         nargs, pat, use,
+                                                         node, self->cur_unit, line);
+if ((*ast::arena_node(self->arena, node)).num < 0) return ps_fail(self->sup, "out of memory");
+if (use[0] && (*ast::arena_node(self->arena, node)).num >= 0) {
+    /* Instances that already exist adopt the trait now; the ones that
+       appear later adopt it in `parse_inst_type`. Both fill the use
+       list the vptr field, the initialiser and the dispatch read.
+       P36 S2a: the built-in `Drop`/`Handback` have no vptr, so instead
+       of adopting them we mark the matched instance rows. */
+    int is_builtin = (strcmp(use, "Drop") == 0 || strcmp(use, "Handback") == 0)
+                     && symbols::sym_adt_find_trait(self->sym, use) < 0;
+    int ii2, nins2;
+    struct StructInst *ins2 = symbols::ct_insts(&nins2);
+    for (ii2 = 0; ii2 < nins2; ii2++)
+        if (symbols::ct_impl_matches((*ast::arena_node(self->arena, node)).num, ii2)) {
+            if (is_builtin) {
+                if (strcmp(use, "Drop") == 0) {
+                    int si_d = symbols::sym_adt_find_struct(self->sym, ins2[ii2].name);
+                    if (si_d >= 0)
+                        symbols::sym_adt_struct_at(self->sym, si_d)->has_drop_impl = 1;
+                }
+            } else {
+                ps_adopt_use(self->sup, ins2[ii2].name, use);
+            }
+        }
+}
+    *node_out = node;
+    return 0;
+}
+
 impl ParseOps for Parser {
 
     /* Phase 33 S6: read one impl-pattern argument without `parse_type`. A bare
@@ -5902,117 +6087,14 @@ impl ParseOps for Parser {
         use = "";
         tmpl = tmpl_in;
         line = lex::lex_tokline(self->lex);
-        if (have_name) {
-            /* the cursor sits on `<` */
-            ps_lex_next(self->sup);
-            for (;;) {
-                tn = symbols::ct_rows_reserve(tn, tcap, nt + 1, &tcap);
-                if (!tn || tcap < nt + 1)
-                    return ps_fail(self->sup, "a generic struct has too many type parameters");
-                if (lex::lex_tok(self->lex) != T_ID)
-                    return ps_fail(self->sup, "expected a type parameter name");
-                lex::lex_tok_copy(self->lex, tn[nt], MAX_TEXT);
-                nt++;
-                ps_lex_next(self->sup);
-                /* Phase 33 O1 (L33-2): the bound belongs to the struct
-                   declaration; repeating it here would create a second source
-                   of truth (D33-3). The message names both what was repeated
-                   and where the repeat sits. */
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ":")) {
-                    const char *braw;
-                    int bl, bc;
-                    ps_lex_next(self->sup);
-                    if (lex::lex_tok(self->lex) != T_ID)
-                        return ps_fail(self->sup, "expected a trait name after ':'");
-                    bl = lex::lex_tokline(self->lex);
-                    bc = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-                    braw = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                        lex::lex_tokstr_len(self->lex));
-                    if (!braw) return ps_fail(self->sup, "out of memory");
-                    return diag::ct_sem_error(source::pos_new(bl, bc), source::ct_scratch_fmt(
-                        "impl type parameter '%s' cannot repeat the bound '%s'",
-                        tn[nt - 1], braw), semantics::mem_path(self->mem));
-                }
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ",")) {
-                    ps_lex_next(self->sup);
-                    continue;
-                }
-                break;
-            }
-            if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ">")))
-                return ps_fail(self->sup, "expected '>' after the type parameters");
-            ps_lex_next(self->sup);
-            if (lex::lex_tok(self->lex) != T_ID)
-                return ps_fail(self->sup, "expected a struct name");
-            tmpl = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                lex::lex_tokstr_len(self->lex));
-            if (!tmpl) return ps_fail(self->sup, "out of memory");
-            ps_lex_next(self->sup);
-            /* P36 S1a: `impl<T> Drop for Box<T>` -- the built-in trait name comes
-               first, then `for`, then the struct and its type arguments. The
-               built-in `Drop`/`Handback` need no trait lookup; everything else
-               must resolve. */
-            if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "for")) {
-                const char *tname = tmpl;
-                ps_lex_next(self->sup);
-                if (lex::lex_tok(self->lex) != T_ID)
-                    return ps_fail(self->sup, "expected a struct name after 'for'");
-                tmpl = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                    lex::lex_tokstr_len(self->lex));
-                if (!tmpl) return ps_fail(self->sup, "out of memory");
-                ps_lex_next(self->sup);
-                if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
-                    ti = -1;
-                } else {
-                    ti = symbols::sym_adt_find_trait(self->sym, tname);
-                    if (ti < 0) return ps_fail(self->sup, "impl of an unknown trait");
-                }
-                use = tname;
-            }
-        }
+        if (pii_tparams(self, have_name, &nt, &tn, &tcap, &tmpl, &use) != 0) return -1;
         if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")) {
             if (pii_type_args(self, &pat, &nargs, &pcap, tn, nt) != 0) return -1;
         }
         ti = -1;
         if (pii_use_clause(self, &use, &ti, tn, nt, line) != 0) return -1;
         if (ps_expect(self->sup, "{") != 0) return -1;
-        node = ps_new_node(self->sup, N_IMPL);
-        if (node < 0) return -1;
-        (*ast::arena_node(self->arena, node)).line = line;
-        (*ast::arena_node(self->arena, node)).text = source::ct_intern(tmpl);
-        if (!(*ast::arena_node(self->arena, node)).text) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, node)).text2 = source::ct_intern(use);
-        if (!(*ast::arena_node(self->arena, node)).text2) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, node)).text3 = source::ct_intern(semantics::mem_path(self->mem));
-        if (!(*ast::arena_node(self->arena, node)).text3) return ps_fail(self->sup, "out of memory");
-        (*ast::arena_node(self->arena, node)).aux = -1;   /* no struct row: this is a template */
-        (*ast::arena_node(self->arena, node)).num = symbols::ct_impl_add(tmpl, nt, tn,
-                                                                 nargs, pat, use,
-                                                                 node, self->cur_unit, line);
-        if ((*ast::arena_node(self->arena, node)).num < 0) return ps_fail(self->sup, "out of memory");
-        if (use[0] && (*ast::arena_node(self->arena, node)).num >= 0) {
-            /* Instances that already exist adopt the trait now; the ones that
-               appear later adopt it in `parse_inst_type`. Both fill the use
-               list the vptr field, the initialiser and the dispatch read.
-               P36 S2a: the built-in `Drop`/`Handback` have no vptr, so instead
-               of adopting them we mark the matched instance rows. */
-            int is_builtin = (strcmp(use, "Drop") == 0 || strcmp(use, "Handback") == 0)
-                             && symbols::sym_adt_find_trait(self->sym, use) < 0;
-            int ii2, nins2;
-            struct StructInst *ins2 = symbols::ct_insts(&nins2);
-            for (ii2 = 0; ii2 < nins2; ii2++)
-                if (symbols::ct_impl_matches((*ast::arena_node(self->arena, node)).num, ii2)) {
-                    if (is_builtin) {
-                        if (strcmp(use, "Drop") == 0) {
-                            int si_d = symbols::sym_adt_find_struct(self->sym, ins2[ii2].name);
-                            if (si_d >= 0)
-                                symbols::sym_adt_struct_at(self->sym, si_d)->has_drop_impl = 1;
-                        }
-                    } else {
-                        ps_adopt_use(self->sup, ins2[ii2].name, use);
-                    }
-                }
-        }
+        if (pii_new_impl(self, tmpl, use, nt, tn, nargs, pat, line, &node) != 0) return -1;
         tail = -1;
         self->ex->slices.instantiate->in_generic_tparam = tn;
         self->ex->slices.instantiate->in_generic_ntparam = nt;
@@ -6022,50 +6104,7 @@ impl ParseOps for Parser {
            dispatches exactly like inside a bounded generic function. A bound
            that lands on the second parameter is not wired: the dispatch check
            reads one bound, the same limit a generic function has. */
-        expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound = "";
-        {
-            int tbi = symbols::ct_tmpl_find(tmpl, self->cur_unit);
-            int tbn, kb;
-            struct StructTmpl *tps = symbols::ct_tmpls(&tbn);
-            (void)tbn;
-            if (tbi >= 0 && tps && tps[tbi].ntparams > 0 && tn[0][0]) {
-                for (kb = 0; kb < nargs; kb++)
-                    if (strcmp(pat[kb], tn[0]) == 0) {
-                        expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound =
-                            source::ct_intern(tps[tbi].bound[kb]);
-                        if (!expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound)
-                            return ps_fail(self->sup, "out of memory");
-                        /* A bounded body types `self` as the template's tag,
-                           so `self->value` resolves to the parameter and the
-                           dispatch above can see it; the emitter keeps its own
-                           `void *self` and casts, so the C is unchanged. */
-                        if (expr_type_spelling(self->ex->slices.type_parse)->in_generic_bound[0]) {
-                            htype = source::ct_internf("struct %s", tmpl);
-                            if (!htype) return ps_fail(self->sup, "out of memory");
-                        }
-                        break;
-                    }
-            }
-        }
-        /* v1-PH-2 S6: a generic ADT impl types `self` as the template's C tag
-           (the ADT's `full`), so `match (self)` sees an ADT subject and can
-           name the template's variants. The emitted C still spells the
-           receiver `void *` and casts, exactly like the bounded-struct path. */
-        {
-            int tbi2 = symbols::ct_tmpl_find(tmpl, self->cur_unit);
-            int tbn2;
-            struct StructTmpl *tps2 = symbols::ct_tmpls(&tbn2);
-            (void)tbn2;
-            if (tbi2 >= 0 && tps2 && tps2[tbi2].is_adt) {
-                int adn2;
-                struct Adt *ad2 = symbols::ct_adts(&adn2);
-                int ai2 = tps2[tbi2].adt;
-                if (!ad2 || ai2 < 0 || ai2 >= adn2)
-                    return ps_fail(self->sup, "the ADT row is missing");
-                htype = source::ct_internf("struct %s", ad2[ai2].full);
-                if (!htype) return ps_fail(self->sup, "out of memory");
-            }
-        }
+        if (pii_self_type(self, tmpl, nargs, pat, tn, &htype) != 0) return -1;
         while (lex::lex_tok(self->lex) != T_EOF
                && !(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "}"))) {
             mline = lex::lex_tokline(self->lex);
