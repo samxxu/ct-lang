@@ -8,11 +8,16 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=141150 io_cap=4096
+     emitted_before=49115 emitted_after=142826 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
       自举/seed 两轮不变，切片清单仍为 76)
+     (R6-revdep-2 `grammar -> semantics` 归零后复测：unit path 改成
+      `ps_path()` 纯数据；37 个 `ps_mem_*` / `ps_tc_*` / `ps_ct_*` 入口包装 +
+      `semantics/ParseEntry.h.ct` 的适配函数与 5 张 entry 表使发射 C
+      141150 -> 142826（+1676 行）；grammar 的 31 条反向 import 归零，
+      79 用户语料、25 goldens、自举与 seed 两轮不变，切片清单仍为 76)
      (W6 R6-cycle TIR/LIR checkpoint 拆分后复测：`Verifier.h.ct` 1004 -> 299 行，
       LIR 段移入 `backend/lir/LirExpect.h.ct`（780 行）；发射 C
       138542 -> 138894（+352：新单元头/尾与跨单元入口）；79 用户语料、

@@ -191,4 +191,15 @@
   `build` deps 仍 11，`Module.h.ct` 6,581 行对 7 个非目标模块有 1,024 处限定引用，
   不改 deps 造假。**E5-7 反向 import 项仍红，G1 交付仍未达成**；版本仍 1.3.1，
   见 [W7 报告](ref1-w7-report.md)。
+- 2026-12-06：W8（worktree `wt-ref1w6i`，基线 `fa7fa95c5`）：**R6-revdep-2 归零**——
+  `grammar -> semantics` 的 31 条反向 import 全部拆除（`check_revdep --expect 0
+  --no-whitelist` observed=0，白名单清空）：unit path 改为 `ps_path()` 纯数据
+  （491 处 `mem_path` 归零），解析期语义调用改走 grammar 自有的 `ct_PsSem`
+  函数指针入口，由 `semantics/ParseEntry.h.ct` 绑定、`main.ct` 注入；`chk_*`
+  判定面随实现归到 `grammar/TypeChk.h.ct`，`TraitSlot` 的 4 处调用走入口。
+  `types.tsv` 301→308。**R6-2c 未开工**：`build` deps 仍 11，`Module.h.ct`
+  6,584 行、954 处非目标模块引用；不改 deps 造假。E5-7 机械判据（模块/无环/
+  类型清单/≤12/12/函数 ≤250/四类直读 0/无反向 import）全绿，但
+  **G1 交付仍不成立**（R6-2c 未做）；版本仍 1.3.1，见
+  [W8 报告](ref1-w8-report.md)。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
