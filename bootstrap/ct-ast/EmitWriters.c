@@ -195,6 +195,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -209,12 +211,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -237,6 +245,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -386,6 +397,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -393,6 +407,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -4998,10 +5014,10 @@ int ct_emit_em_expr_try(struct emit_Emitter * self, int n, int nk) {
         }
         opty = tb;
     }
-    otag = self->__emit_emittertryops_vptr->try_result_tag(self, opty);
+    otag = ct_emit_emit_try_result_tag(self, opty);
     oval = ct_source_ct_scratch_alloc(TEXT_LIMIT);
     oerr = ct_source_ct_scratch_alloc(TEXT_LIMIT);
-    if (((!otag) || (!self->__emit_emittertryops_vptr->try_result_cols(self, ct_symbols_ct_inst_find(otag), oval, TEXT_LIMIT, oerr, TEXT_LIMIT))))     {
+    if (((!otag) || (!ct_emit_emit_try_result_cols(self, ct_symbols_ct_inst_find(otag), oval, TEXT_LIMIT, oerr, TEXT_LIMIT))))     {
         return self->__emit_emitops_vptr->fail_from(self, n, "'?' needs a Result operand");
     }
     if ((!self->fails.cur_ret[0]))     {
@@ -5021,10 +5037,10 @@ int ct_emit_em_expr_try(struct emit_Emitter * self, int n, int nk) {
         }
     }
     if (strcmp(self->fails.cur_ret, "void") != 0)     {
-        rtag = self->__emit_emittertryops_vptr->try_result_tag(self, self->fails.cur_ret);
+        rtag = ct_emit_emit_try_result_tag(self, self->fails.cur_ret);
         rval = ct_source_ct_scratch_alloc(TEXT_LIMIT);
         rerr = ct_source_ct_scratch_alloc(TEXT_LIMIT);
-        if (((!rtag) || (!self->__emit_emittertryops_vptr->try_result_cols(self, ct_symbols_ct_inst_find(rtag), rval, TEXT_LIMIT, rerr, TEXT_LIMIT))))         {
+        if (((!rtag) || (!ct_emit_emit_try_result_cols(self, ct_symbols_ct_inst_find(rtag), rval, TEXT_LIMIT, rerr, TEXT_LIMIT))))         {
             return self->__emit_emitops_vptr->fail_from(self, n, "postfix '?' needs a function returning Result");
         }
         if (strcmp(oerr, rerr) != 0)         {
@@ -5137,10 +5153,10 @@ int ct_emit_em_try_stmts(struct emit_Emitter * self, int n, int ind, char * out,
         }
         opty = tb;
     }
-    otag = self->__emit_emittertryops_vptr->try_result_tag(self, opty);
+    otag = ct_emit_emit_try_result_tag(self, opty);
     oval = ct_source_ct_scratch_alloc(TEXT_LIMIT);
     oerr = ct_source_ct_scratch_alloc(TEXT_LIMIT);
-    if (((!otag) || (!self->__emit_emittertryops_vptr->try_result_cols(self, ct_symbols_ct_inst_find(otag), oval, TEXT_LIMIT, oerr, TEXT_LIMIT))))     {
+    if (((!otag) || (!ct_emit_emit_try_result_cols(self, ct_symbols_ct_inst_find(otag), oval, TEXT_LIMIT, oerr, TEXT_LIMIT))))     {
         return self->__emit_emitops_vptr->fail_from(self, n, "'?' needs a Result operand");
     }
     if ((!self->fails.cur_ret[0]))     {
@@ -5160,10 +5176,10 @@ int ct_emit_em_try_stmts(struct emit_Emitter * self, int n, int ind, char * out,
         }
     }
     if (strcmp(self->fails.cur_ret, "void") != 0)     {
-        rtag = self->__emit_emittertryops_vptr->try_result_tag(self, self->fails.cur_ret);
+        rtag = ct_emit_emit_try_result_tag(self, self->fails.cur_ret);
         rval = ct_source_ct_scratch_alloc(TEXT_LIMIT);
         rerr = ct_source_ct_scratch_alloc(TEXT_LIMIT);
-        if (((!rtag) || (!self->__emit_emittertryops_vptr->try_result_cols(self, ct_symbols_ct_inst_find(rtag), rval, TEXT_LIMIT, rerr, TEXT_LIMIT))))         {
+        if (((!rtag) || (!ct_emit_emit_try_result_cols(self, ct_symbols_ct_inst_find(rtag), rval, TEXT_LIMIT, rerr, TEXT_LIMIT))))         {
             return self->__emit_emitops_vptr->fail_from(self, n, "postfix '?' needs a function returning Result");
         }
         if (strcmp(oerr, rerr) != 0)         {

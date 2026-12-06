@@ -76,6 +76,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -90,12 +92,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -118,6 +126,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -267,6 +278,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -274,6 +288,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -303,6 +319,8 @@ struct cli_Driver;
 const char * ct_emit_ct_export_name(const char *);
 const char * ct_emit_ct_export_join(const char *, const char *, const char *);
 const char * ct_emit_ct_export_join3(const char *, const char *, const char *);
+const char * ct_emit_emit_try_result_tag(struct emit_Emitter *, const char *);
+int ct_emit_emit_try_result_cols(struct emit_Emitter *, int, char *, int, char *, int);
 int ct_emit_emit_user_marker(struct emit_Emitter *, int);
 void ct_emit_emit_raw_c_text(struct emit_Emitter *, const char *, int);
 
@@ -348,7 +366,7 @@ const char * ct_emit_ct_export_join(const char * a, const char * b, const char *
 const char * ct_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_emit_ct_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:314 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:317 */
 int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     int bi;
     int isb;
@@ -373,7 +391,7 @@ int ct_emit_emit_user_marker(struct emit_Emitter * self, int n) {
     fprintf(self->env.out, "/* %s:%d */\n", ct_source_ct_stable_path(self->env.path), (*ct_ast_arena_node(self->env.arena, n)).line);
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitterCore.h.ct:337 */
+/* selfhost/ct-ast/emit/EmitterCore.h.ct:340 */
 void ct_emit_emit_raw_c_text(struct emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {

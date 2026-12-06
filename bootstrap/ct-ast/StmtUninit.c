@@ -158,6 +158,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -172,12 +174,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -200,6 +208,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -349,6 +360,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -356,6 +370,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -392,13 +408,13 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_base(void *self, int 
     if (n < 0)     {
         return (-1);
     }
-    k = (*ct_ast_arena_node(_self->e->arena, n)).kind;
+    k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
     if (k == N_VAR)     {
-        snprintf(out, (size_t)(cap), "%s", (*ct_ast_arena_node(_self->e->arena, n)).text2);
+        snprintf(out, (size_t)(cap), "%s", (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
         return 0;
     }
     if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)))     {
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->del_base(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a, out, cap);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->del_base(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a, out, cap);
     }
     return (-1);
 }
@@ -415,7 +431,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, cons
     if (_self->e->slices.uninit->ndel < 64)     {
         _self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel] = ct_source_ct_intern(name);
         if ((!_self->e->slices.uninit->del_names[_self->e->slices.uninit->ndel]))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
         _self->e->slices.uninit->ndel = (_self->e->slices.uninit->ndel + 1);
     }
@@ -469,7 +485,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int whi
     if ((*count) < 48)     {
         names[(*count)] = ct_source_ct_intern(s);
         if ((!names[(*count)]))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
         (*count) = ((*count) + 1);
     }
@@ -482,15 +498,15 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_mark_lvalue(void *self,
     if (n < 0)     {
         return 0;
     }
-    if ((*ct_ast_arena_node(_self->e->arena, n)).kind == N_VAR)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 1, (*ct_ast_arena_node(_self->e->arena, n)).text2);
+    if ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_VAR)     {
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 1, (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
         return 0;
     }
-    if ((*ct_ast_arena_node(_self->e->arena, n)).kind == N_ADDR)     {
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
+    if ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_ADDR)     {
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
     }
-    if ((((((*ct_ast_arena_node(_self->e->arena, n)).kind == N_MEMBER) || ((*ct_ast_arena_node(_self->e->arena, n)).kind == N_ARROW)) || ((*ct_ast_arena_node(_self->e->arena, n)).kind == N_INDEX)) || ((*ct_ast_arena_node(_self->e->arena, n)).kind == N_DEREF)))     {
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
+    if ((((((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_MEMBER) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_ARROW)) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_INDEX)) || ((*ct_ast_arena_node(_self->e->wire.arena, n)).kind == N_DEREF)))     {
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
     }
     return 0;
 }
@@ -502,62 +518,62 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_scan(void *self, int n)
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(_self->e->arena, n)).kind;
+    k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
     if (k == N_DECL)     {
-        if ((*ct_ast_arena_node(_self->e->arena, n)).a < 0)         {
-            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 0, (*ct_ast_arena_node(_self->e->arena, n)).text2);
-            _self->e->slices.uninit->u_dline[(_self->e->slices.uninit->nu - 1)] = (*ct_ast_arena_node(_self->e->arena, n)).line;
+        if ((*ct_ast_arena_node(_self->e->wire.arena, n)).a < 0)         {
+            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 0, (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
+            _self->e->slices.uninit->u_dline[(_self->e->slices.uninit->nu - 1)] = (*ct_ast_arena_node(_self->e->wire.arena, n)).line;
         }
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
     }
     if (k == N_ASSIGN)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).b);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
     }
     if (k == N_POST)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).b);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
     }
     if (k == N_ADDR)     {
-        if ((*ct_ast_arena_node(_self->e->arena, (*ct_ast_arena_node(_self->e->arena, n)).a)).kind == N_VAR)         {
-            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 3, (*ct_ast_arena_node(_self->e->arena, (*ct_ast_arena_node(_self->e->arena, n)).a)).text2);
+        if ((*ct_ast_arena_node(_self->e->wire.arena, (*ct_ast_arena_node(_self->e->wire.arena, n)).a)).kind == N_VAR)         {
+            _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 3, (*ct_ast_arena_node(_self->e->wire.arena, (*ct_ast_arena_node(_self->e->wire.arena, n)).a)).text2);
         }
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
     }
     if (k == N_VAR)     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 2, (*ct_ast_arena_node(_self->e->arena, n)).text2);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_add(_self->e->slices.uninit, 2, (*ct_ast_arena_node(_self->e->wire.arena, n)).text2);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
     }
     if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)))     {
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).b);
-        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).c);
-        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_mark_lvalue(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b);
+        _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).c);
+        return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).a))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).a))     {
         return 1;
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).b))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).b))     {
         return 1;
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).c))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).c))     {
         return 1;
     }
-    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).d))     {
+    if (_self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).d))     {
         return 1;
     }
-    return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->arena, n)).next);
+    return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
 }
 
 /* selfhost/ct-ast/grammar/StmtUninit.h.ct:263 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, int body, int line) {
     struct grammar_ct_StmtUninit *_self = self;
     int i;
-    if (((!_self->e->ex->check_mode) || ((*_self->e->ex->check_mode) != 2)))     {
+    if (((!_self->e->wire.ex->modes.check_mode) || ((*_self->e->wire.ex->modes.check_mode) != 2)))     {
         return 0;
     }
     if (body < 0)     {
@@ -592,7 +608,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, 
         if (defd)         {
             continue;
         }
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_semantics_mem_path(_self->e->mem));
+        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_semantics_mem_path(_self->e->wire.mem));
     }
     return 0;
 }

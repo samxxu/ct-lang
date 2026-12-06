@@ -76,6 +76,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -90,12 +92,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -118,6 +126,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -267,6 +278,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -274,6 +288,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -304,15 +320,15 @@ struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_Ex
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck *);
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr *);
 
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:618 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:626 */
 struct grammar_TypeSpelling * ct_grammar_expr_type_spelling(struct grammar_ct_ExprTypeParse * self) {
     return (&self->spelling);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:623 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:631 */
 struct grammar_CallSite * ct_grammar_expr_call_site(struct grammar_ct_ExprCallCheck * self) {
     return (&self->site);
 }
-/* selfhost/ct-ast/grammar/ExprCore.h.ct:628 */
+/* selfhost/ct-ast/grammar/ExprCore.h.ct:636 */
 struct grammar_PrecedenceChain * ct_grammar_expr_prec(struct grammar_Expr * self) {
     return (&self->prec);
 }

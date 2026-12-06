@@ -87,6 +87,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -101,12 +103,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -129,6 +137,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -278,6 +289,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -285,6 +299,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -565,7 +581,7 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             ct_lex_lex_set_lstart(_self->lex, 0);
             ct_lex_lex_set_tokstart(_self->lex, 0);
             _self->p->state.unit_is_hdr = 1;
-            _self->p->unit_is_map = 0;
+            _self->p->scratch.unit_is_map = 0;
             ct_symbols_sym_scope_of(_self->sym)->cur_unit_is_hdr = 1;
             ct_semantics_mem_set_in_builtin_layer(_self->mem, 1);
             prog = ct_grammar_ct_parse_program();
@@ -1243,9 +1259,9 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     ct_symbols_sym_aliases_of(self->sym)->ntachain = 0;
     ct_symbols_sym_aliases_of(self->sym)->alias_decl = 0;
     ct_symbols_sym_ctx_of(self->sym)->self_mode = 0;
-    self->p->nparams = 0;
+    self->p->scratch.nparams = 0;
     self->p->tables.ncalls = 0;
-    self->p->cur_func = "";
+    self->p->scratch.cur_func = "";
     ct_symbols_sym_adt_of(self->sym)->builtin_tmpl_hi = 65536;
     stdprog = self->__cli_driverops_vptr->load_builtin(self, in);
     if (stdprog == (-2))     {
@@ -1273,10 +1289,10 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     self->p->tables.ns_decl = "";
     {
         size_t pl = strlen(in);
-        self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
+        self->p->scratch.unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
         self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
         ct_symbols_sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
-        self->p->state.c_strict = (((!self->p->unit_is_map) && ct_build_module_c_boundary_for(self->m, in)) ? 1 : 0);
+        self->p->state.c_strict = (((!self->p->scratch.unit_is_map) && ct_build_module_c_boundary_for(self->m, in)) ? 1 : 0);
         {
             const char * b = in;
             const char * r;
@@ -1311,7 +1327,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     if (self->m->__build_moduleops_vptr->read_file(self->m, in) != 0)     {
         return ct_grammar_ct_parse_report();
     }
-    if (ct_build_module_scan_forward_type_aliases(self->m, in, self->p->cur_unit) != 0)     {
+    if (ct_build_module_scan_forward_type_aliases(self->m, in, self->p->scratch.cur_unit) != 0)     {
         return ct_grammar_ct_parse_report();
     }
     {
@@ -1403,11 +1419,11 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
     out = cmd->out;
     prog = cmd->prog;
     io_from = cmd->io_from;
-    if ((((((((((!self->m->opts.line_mode) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map)) && (!self->m->opts.freestanding)) && (!self->m->opts.alloc_map[0])) && (!self->m->opts.runtime_checks)))     {
+    if ((((((((((!self->m->opts.line_mode) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->scratch.unit_is_map)) && (!self->m->opts.freestanding)) && (!self->m->opts.alloc_map[0])) && (!self->m->opts.runtime_checks)))     {
         ct_lir_ct_lir_default_compile();
     }
     if (ct_lir_ct_lir_on())     {
-        int lrc = ct_lir_ct_lir_build_program(prog, in, self->p->state.c_base, "", self->p->state.unit_is_hdr, self->p->unit_is_map);
+        int lrc = ct_lir_ct_lir_build_program(prog, in, self->p->state.c_base, "", self->p->state.unit_is_hdr, self->p->scratch.unit_is_map);
         if (((lrc == 2) && ct_lir_ct_lir_quiet_fallback()))         {
             ct_lir_ct_lir_set_switch(0);
         }
@@ -1418,12 +1434,12 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
         }
     }
     else     {
-        if ((ct_tir_ct_tir_shadow_on() && (ct_tir_ct_tir_shadow_program(prog, in, self->p->state.c_base, "", self->p->state.unit_is_hdr, self->p->unit_is_map) != 0)))         {
+        if ((ct_tir_ct_tir_shadow_on() && (ct_tir_ct_tir_shadow_program(prog, in, self->p->state.c_base, "", self->p->state.unit_is_hdr, self->p->scratch.unit_is_map) != 0)))         {
             return 1;
         }
     }
     {
-        int do_trim = (((((((self->m->opts.emit_c && (self->m->opts.emit_layout == 2)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->m->opts.line_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map));
+        int do_trim = (((((((self->m->opts.emit_c && (self->m->opts.emit_layout == 2)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->m->opts.line_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->scratch.unit_is_map));
         ct_emit_ct_emit_set_self_trim(do_trim);
     }
     f = fopen(out, "w");
@@ -1460,7 +1476,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
     if (self->m->opts.line_mode)     {
         fprintf(self->out, "#line 1 \"%s\"\n", ct_source_ct_stable_path(self->m->path));
     }
-    if ((((((((ct_lir_ct_lir_on() && ct_lir_ct_lir_emit_on()) && (!self->m->opts.line_mode)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map)))     {
+    if ((((((((ct_lir_ct_lir_on() && ct_lir_ct_lir_emit_on()) && (!self->m->opts.line_mode)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->scratch.unit_is_map)))     {
         ct_emit_ct_emit_set_body_hook(ct_drv_lir_body);
     }
     if (self->m->__build_moduleops_vptr->emit_program(self->m, prog) != 0)     {
@@ -1473,7 +1489,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
         return 1;
     }
     ct_lir_ct_lir_report_printed();
-    if (((((((((self->m->opts.emit_c && (self->m->opts.emit_layout == 2)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->m->opts.line_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
+    if (((((((((self->m->opts.emit_c && (self->m->opts.emit_layout == 2)) && (!self->m->program.have_map)) && (!self->m->program.have_model)) && (!self->m->opts.abi_mode)) && (!self->m->opts.line_mode)) && (!self->p->state.unit_is_hdr)) && (!self->p->scratch.unit_is_map)) && (ct_build_ct_amalgam_trim_compile(out) != 0)))     {
         remove(out);
         return 1;
     }

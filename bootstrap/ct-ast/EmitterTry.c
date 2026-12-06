@@ -75,6 +75,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -89,12 +91,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -117,6 +125,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -266,6 +277,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -273,6 +287,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -300,77 +316,7 @@ struct cli_Command;
 struct cli_Driver;
 const struct emit_EmitterTryOps_vtbl ct_emit_Emitter_emit_EmitterTryOps_vtable;
 
-/* selfhost/ct-ast/emit/EmitterTry.h.ct:41 */
-static const char * ct_emit_Emitter_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {
-    struct emit_Emitter *_self = self;
-    char * buf;
-    size_t n;
-    int inst;
-    int ninst;
-    struct symbols_StructInst * ins;
-    (void)(_self);
-    if (((!ctype) || (!ctype[0])))     {
-        return (const char *)(0);
-    }
-    buf = ct_source_ct_scratch_dup(ctype);
-    n = strlen(buf);
-    while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
-        if (buf[(n - 1)] == '*')         {
-            return (const char *)(0);
-        }
-        buf[--n] = 0;
-    }
-    if (strncmp(buf, "struct ", 7) == 0)     {
-        memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
-    }
-    else     {
-        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0)))         {
-            return (const char *)(0);
-        }
-    }
-    inst = ct_symbols_ct_inst_find(buf);
-    if (inst < 0)     {
-        return (const char *)(0);
-    }
-    ins = ct_symbols_ct_insts((&ninst));
-    if (((!ins) || (inst >= ninst)))     {
-        return (const char *)(0);
-    }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
-        return (const char *)(0);
-    }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt_of(_self->env.sym)->builtin_tmpl_hi)))     {
-        return (const char *)(0);
-    }
-    return ct_source_ct_intern(buf);
-}
-
-/* selfhost/ct-ast/emit/EmitterTry.h.ct:72 */
-static int ct_emit_Emitter_emit_EmitterTryOps_try_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
-    struct emit_Emitter *_self = self;
-    int ninst;
-    struct symbols_StructInst * ins;
-    (void)(_self);
-    ins = ct_symbols_ct_insts((&ninst));
-    if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
-        return 0;
-    }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
-        return 0;
-    }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt_of(_self->env.sym)->builtin_tmpl_hi)))     {
-        return 0;
-    }
-    if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap)     {
-        return 0;
-    }
-    if (snprintf(err, (size_t)(ecap), "%s", ins[inst].carg[1]) >= ecap)     {
-        return 0;
-    }
-    return 1;
-}
-
-/* selfhost/ct-ast/emit/EmitterTry.h.ct:90 */
+/* selfhost/ct-ast/emit/EmitterTry.h.ct:86 */
 static int ct_emit_Emitter_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     struct emit_Emitter *_self = self;
     struct grammar_Expr * ex;
@@ -385,7 +331,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/EmitterTry.h.ct:107 */
+/* selfhost/ct-ast/emit/EmitterTry.h.ct:103 */
 static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
     struct emit_Emitter *_self = self;
     char * base;
@@ -453,9 +399,73 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
 }
 
 const struct emit_EmitterTryOps_vtbl ct_emit_Emitter_emit_EmitterTryOps_vtable = {
-    .try_result_tag = ct_emit_Emitter_emit_EmitterTryOps_try_result_tag,
-    .try_result_cols = ct_emit_Emitter_emit_EmitterTryOps_try_result_cols,
     .try_cleanup = ct_emit_Emitter_emit_EmitterTryOps_try_cleanup,
     .try_release_payload = ct_emit_Emitter_emit_EmitterTryOps_try_release_payload
 };
 
+/* selfhost/ct-ast/emit/EmitterTry.h.ct:36 */
+const char * ct_emit_emit_try_result_tag(struct emit_Emitter * self, const char * ctype) {
+    char * buf;
+    size_t n;
+    int inst;
+    int ninst;
+    struct symbols_StructInst * ins;
+    (void)(self);
+    if (((!ctype) || (!ctype[0])))     {
+        return (const char *)(0);
+    }
+    buf = ct_source_ct_scratch_dup(ctype);
+    n = strlen(buf);
+    while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
+        if (buf[(n - 1)] == '*')         {
+            return (const char *)(0);
+        }
+        buf[--n] = 0;
+    }
+    if (strncmp(buf, "struct ", 7) == 0)     {
+        memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
+    }
+    else     {
+        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0)))         {
+            return (const char *)(0);
+        }
+    }
+    inst = ct_symbols_ct_inst_find(buf);
+    if (inst < 0)     {
+        return (const char *)(0);
+    }
+    ins = ct_symbols_ct_insts((&ninst));
+    if (((!ins) || (inst >= ninst)))     {
+        return (const char *)(0);
+    }
+    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
+        return (const char *)(0);
+    }
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt_of(self->env.sym)->builtin_tmpl_hi)))     {
+        return (const char *)(0);
+    }
+    return ct_source_ct_intern(buf);
+}
+/* selfhost/ct-ast/emit/EmitterTry.h.ct:65 */
+int ct_emit_emit_try_result_cols(struct emit_Emitter * self, int inst, char * val, int vcap, char * err, int ecap) {
+    int ninst;
+    struct symbols_StructInst * ins;
+    (void)(self);
+    ins = ct_symbols_ct_insts((&ninst));
+    if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
+        return 0;
+    }
+    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
+        return 0;
+    }
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_sym_adt_of(self->env.sym)->builtin_tmpl_hi)))     {
+        return 0;
+    }
+    if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap)     {
+        return 0;
+    }
+    if (snprintf(err, (size_t)(ecap), "%s", ins[inst].carg[1]) >= ecap)     {
+        return 0;
+    }
+    return 1;
+}

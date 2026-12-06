@@ -158,6 +158,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -172,12 +174,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -200,6 +208,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -349,6 +360,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -356,6 +370,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -395,24 +411,24 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
     int s;
     int tail;
     (void)(_self->e);
-    if (ct_grammar_ps_expect(_self->e->sup, "{") != 0)     {
+    if (ct_grammar_ps_expect(_self->e->wire.sup, "{") != 0)     {
         return (-1);
     }
-    if (ct_grammar_ps_push_scope(_self->e->sup) != 0)     {
+    if (ct_grammar_ps_push_scope(_self->e->wire.sup) != 0)     {
         return (-1);
     }
-    blk = ct_grammar_ps_new_node(_self->e->sup, N_BLOCK);
+    blk = ct_grammar_ps_new_node(_self->e->wire.sup, N_BLOCK);
     if (blk < 0)     {
-        ct_grammar_ps_pop_scope(_self->e->sup);
+        ct_grammar_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
-    if (ct_grammar_jump_push(_self->e, ct_semantics_mem_own_base(_self->e->mem, (ct_symbols_sym_scope_of(_self->e->sym)->nscope - 1)), (-1)) != 0)     {
-        ct_grammar_ps_pop_scope(_self->e->sup);
+    if (ct_grammar_jump_push(_self->e, ct_semantics_mem_own_base(_self->e->wire.mem, (ct_symbols_sym_scope_of(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
+        ct_grammar_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
     if (_self->e->slices.defer->ndefer_blocks >= 256)     {
-        ct_grammar_ps_pop_scope(_self->e->sup);
-        return ct_grammar_ps_fail(_self->e->sup, "blocks are nested too deeply");
+        ct_grammar_ps_pop_scope(_self->e->wire.sup);
+        return ct_grammar_ps_fail(_self->e->wire.sup, "blocks are nested too deeply");
     }
     _self->e->slices.defer->defer_head[_self->e->slices.defer->ndefer_blocks] = (-1);
     _self->e->slices.defer->defer_tail[_self->e->slices.defer->ndefer_blocks] = (-1);
@@ -426,25 +442,25 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
         long case_lo[64];
         long case_hi[64];
         int ncase = 0;
-        while (((ct_lex_lex_tok(_self->e->lex) != T_EOF) && (!((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "}")))))         {
-            if (((ct_lex_lex_tok(_self->e->lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->lex, "case") || ct_lex_lex_tok_is(_self->e->lex, "default"))))             {
+        while (((ct_lex_lex_tok(_self->e->wire.lex) != T_EOF) && (!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "}")))))         {
+            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->wire.lex, "case") || ct_lex_lex_tok_is(_self->e->wire.lex, "default"))))             {
                 {
-                    int lab_line = ct_lex_lex_tokline(_self->e->lex);
-                    int lab_col = ((ct_lex_lex_tokstart(_self->e->lex) - ct_lex_lex_lstart(_self->e->lex)) + 1);
+                    int lab_line = ct_lex_lex_tokline(_self->e->wire.lex);
+                    int lab_col = ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1);
                     s = _self->e->slices.switch_->__grammar_stmtswitch_vptr->parse_label(_self->e->slices.switch_);
-                    if (((((s >= 0) && _self->e->ex->check_mode) && ((*_self->e->ex->check_mode) == 2)) && ((*ct_ast_arena_node(_self->e->arena, s)).aux == 0)))                     {
+                    if (((((s >= 0) && _self->e->wire.ex->modes.check_mode) && ((*_self->e->wire.ex->modes.check_mode) == 2)) && ((*ct_ast_arena_node(_self->e->wire.arena, s)).aux == 0)))                     {
                         long lo = 0;
                         long hi = 0;
-                        if (ct_grammar_map_fold_num(_self->e, (*ct_ast_arena_node(_self->e->arena, s)).b, (&lo)))                         {
+                        if (ct_grammar_map_fold_num(_self->e, (*ct_ast_arena_node(_self->e->wire.arena, s)).b, (&lo)))                         {
                             hi = lo;
-                            if ((((*ct_ast_arena_node(_self->e->arena, s)).c >= 0) && (!ct_grammar_map_fold_num(_self->e, (*ct_ast_arena_node(_self->e->arena, s)).c, (&hi)))))                             {
+                            if ((((*ct_ast_arena_node(_self->e->wire.arena, s)).c >= 0) && (!ct_grammar_map_fold_num(_self->e, (*ct_ast_arena_node(_self->e->wire.arena, s)).c, (&hi)))))                             {
                                 lo = (hi + 1);
                             }
                             if (lo <= hi)                             {
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_diag_ct_sem_error(ct_source_pos_new(lab_line, lab_col), "duplicate case value", ct_semantics_mem_path(_self->e->mem));
+                                        return ct_diag_ct_sem_error(ct_source_pos_new(lab_line, lab_col), "duplicate case value", ct_semantics_mem_path(_self->e->wire.mem));
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -463,14 +479,14 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
             if (s < 0)             {
                 _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
                 ct_grammar_jump_pop(_self->e, 0);
-                ct_grammar_ps_pop_scope(_self->e->sup);
+                ct_grammar_ps_pop_scope(_self->e->wire.sup);
                 return (-1);
             }
             if (tail < 0)             {
-                (*ct_ast_arena_node(_self->e->arena, blk)).a = s;
+                (*ct_ast_arena_node(_self->e->wire.arena, blk)).a = s;
             }
             else             {
-                (*ct_ast_arena_node(_self->e->arena, tail)).next = s;
+                (*ct_ast_arena_node(_self->e->wire.arena, tail)).next = s;
             }
             tail = s;
         }
@@ -478,16 +494,16 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
     if (_self->e->slices.defer->__grammar_stmtdeferops_vptr->defer_flush_block(_self->e->slices.defer, blk, (&tail)) != 0)     {
         _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
         ct_grammar_jump_pop(_self->e, 0);
-        ct_grammar_ps_pop_scope(_self->e->sup);
+        ct_grammar_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
     _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
     ct_grammar_jump_pop(_self->e, 0);
-    if (ct_grammar_ps_expect(_self->e->sup, "}") != 0)     {
-        ct_grammar_ps_pop_scope(_self->e->sup);
+    if (ct_grammar_ps_expect(_self->e->wire.sup, "}") != 0)     {
+        ct_grammar_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
-    ct_grammar_ps_pop_scope(_self->e->sup);
+    ct_grammar_ps_pop_scope(_self->e->wire.sup);
     (void)(_self->e->slices.defer->__grammar_stmtdeferops_vptr->defer_mark_block(_self->e->slices.defer));
     _self->e->slices.defer->ndefer_blocks = (_self->e->slices.defer->ndefer_blocks - 1);
     return blk;
@@ -504,31 +520,31 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
     int val;
     (void)(_self->e);
     if (_self->e->slices.defer->in_defer)     {
-        return ct_grammar_ps_fail(_self->e->sup, "a defer block cannot declare a label");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a defer block cannot declare a label");
     }
-    s = ct_grammar_ps_new_node(_self->e->sup, N_CASE);
+    s = ct_grammar_ps_new_node(_self->e->wire.sup, N_CASE);
     if (s < 0)     {
         return (-1);
     }
-    is_def = ct_lex_lex_tok_is(_self->e->lex, "default");
-    (*ct_ast_arena_node(_self->e->arena, s)).aux = is_def;
-    ct_grammar_ps_lex_next(_self->e->sup);
+    is_def = ct_lex_lex_tok_is(_self->e->wire.lex, "default");
+    (*ct_ast_arena_node(_self->e->wire.arena, s)).aux = is_def;
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
     if ((!is_def))     {
         val = _self->e->slices.switch_->__grammar_stmtswitch_vptr->parse_case_value(_self->e->slices.switch_);
         if (val < 0)         {
             return (-1);
         }
-        (*ct_ast_arena_node(_self->e->arena, s)).b = val;
-        (*ct_ast_arena_node(_self->e->arena, s)).c = _self->e->slices.switch_->case_hi;
+        (*ct_ast_arena_node(_self->e->wire.arena, s)).b = val;
+        (*ct_ast_arena_node(_self->e->wire.arena, s)).c = _self->e->slices.switch_->case_hi;
     }
-    if (ct_grammar_ps_expect(_self->e->sup, ":") != 0)     {
+    if (ct_grammar_ps_expect(_self->e->wire.sup, ":") != 0)     {
         return (-1);
     }
     head = (-1);
     tail = (-1);
-    while (((((ct_lex_lex_tok(_self->e->lex) != T_EOF) && (!((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "}")))) && (!((ct_lex_lex_tok(_self->e->lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->lex, "case") || ct_lex_lex_tok_is(_self->e->lex, "default"))))) && (!_self->e->slices.switch_->__grammar_stmtswitch_vptr->label_ahead(_self->e->slices.switch_))))     {
-        if ((_self->e->__grammar_stmtops_vptr->is_decl_start(_self->e) || ((ct_lex_lex_tok(_self->e->lex) == T_ID) && ct_lex_lex_tok_is(_self->e->lex, "static"))))         {
-            return ct_grammar_ps_fail(_self->e->sup, "a declaration cannot follow a case label; wrap it in a block");
+    while (((((ct_lex_lex_tok(_self->e->wire.lex) != T_EOF) && (!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "}")))) && (!((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->wire.lex, "case") || ct_lex_lex_tok_is(_self->e->wire.lex, "default"))))) && (!_self->e->slices.switch_->__grammar_stmtswitch_vptr->label_ahead(_self->e->slices.switch_))))     {
+        if ((_self->e->__grammar_stmtops_vptr->is_decl_start(_self->e) || ((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && ct_lex_lex_tok_is(_self->e->wire.lex, "static"))))         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, "a declaration cannot follow a case label; wrap it in a block");
         }
         c = _self->e->__grammar_stmtops_vptr->parse_stmt(_self->e);
         if (c < 0)         {
@@ -538,14 +554,14 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
             head = c;
         }
         else         {
-            (*ct_ast_arena_node(_self->e->arena, tail)).next = c;
+            (*ct_ast_arena_node(_self->e->wire.arena, tail)).next = c;
         }
         tail = c;
     }
-    if (((head < 0) && ((ct_lex_lex_tok(_self->e->lex) == T_EOF) || ((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "}")))))     {
-        return ct_grammar_ps_fail(_self->e->sup, "a case label needs a statement");
+    if (((head < 0) && ((ct_lex_lex_tok(_self->e->wire.lex) == T_EOF) || ((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "}")))))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a case label needs a statement");
     }
-    (*ct_ast_arena_node(_self->e->arena, s)).a = head;
+    (*ct_ast_arena_node(_self->e->wire.arena, s)).a = head;
     return s;
 }
 
@@ -556,23 +572,23 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *se
     int hi;
     (void)(_self->e);
     _self->e->slices.switch_->case_hi = (-1);
-    e = _self->e->ex->__grammar_exprops_vptr->parse_expr(_self->e->ex);
+    e = _self->e->wire.ex->__grammar_exprops_vptr->parse_expr(_self->e->wire.ex);
     if (e < 0)     {
         return (-1);
     }
-    if ((((!_self->e->ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->ex->slices.static_type, e)) && ((*ct_ast_arena_node(_self->e->arena, e)).kind != N_VAR)) && ((*ct_ast_arena_node(_self->e->arena, e)).kind != N_RAW)))     {
-        return ct_grammar_ps_fail(_self->e->sup, "a case label must be an integer constant");
+    if ((((!_self->e->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->wire.ex->slices.static_type, e)) && ((*ct_ast_arena_node(_self->e->wire.arena, e)).kind != N_VAR)) && ((*ct_ast_arena_node(_self->e->wire.arena, e)).kind != N_RAW)))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a case label must be an integer constant");
     }
-    if ((!((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "..."))))     {
+    if ((!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "..."))))     {
         return e;
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
-    hi = _self->e->ex->__grammar_exprops_vptr->parse_expr(_self->e->ex);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    hi = _self->e->wire.ex->__grammar_exprops_vptr->parse_expr(_self->e->wire.ex);
     if (hi < 0)     {
         return (-1);
     }
-    if ((((!_self->e->ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->ex->slices.static_type, hi)) && ((*ct_ast_arena_node(_self->e->arena, hi)).kind != N_VAR)) && ((*ct_ast_arena_node(_self->e->arena, hi)).kind != N_RAW)))     {
-        return ct_grammar_ps_fail(_self->e->sup, "a case label must be an integer constant");
+    if ((((!_self->e->wire.ex->slices.static_type->__grammar_exprstatictype_vptr->const_ok(_self->e->wire.ex->slices.static_type, hi)) && ((*ct_ast_arena_node(_self->e->wire.arena, hi)).kind != N_VAR)) && ((*ct_ast_arena_node(_self->e->wire.arena, hi)).kind != N_RAW)))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a case label must be an integer constant");
     }
     _self->e->slices.switch_->case_hi = hi;
     return e;
@@ -593,34 +609,34 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
     const char * stext_ptr;
     int stext_len;
     (void)(_self->e);
-    if (ct_lex_lex_tok(_self->e->lex) != T_ID)     {
+    if (ct_lex_lex_tok(_self->e->wire.lex) != T_ID)     {
         return 0;
     }
-    sp = ct_lex_lex_pos(_self->e->lex);
-    sbol = ct_lex_lex_bol(_self->e->lex);
-    stok = ct_lex_lex_tok(_self->e->lex);
-    snum = ct_lex_lex_toknum(_self->e->lex);
-    sline = ct_lex_lex_line(_self->e->lex);
-    stokline = ct_lex_lex_tokline(_self->e->lex);
-    sstart = ct_lex_lex_tokstart(_self->e->lex);
-    slstart = ct_lex_lex_lstart(_self->e->lex);
-    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->lex);
-    stext_len = ct_lex_lex_tokstr_len(_self->e->lex);
-    ct_grammar_ps_lex_next(_self->e->sup);
+    sp = ct_lex_lex_pos(_self->e->wire.lex);
+    sbol = ct_lex_lex_bol(_self->e->wire.lex);
+    stok = ct_lex_lex_tok(_self->e->wire.lex);
+    snum = ct_lex_lex_toknum(_self->e->wire.lex);
+    sline = ct_lex_lex_line(_self->e->wire.lex);
+    stokline = ct_lex_lex_tokline(_self->e->wire.lex);
+    sstart = ct_lex_lex_tokstart(_self->e->wire.lex);
+    slstart = ct_lex_lex_lstart(_self->e->wire.lex);
+    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->wire.lex);
+    stext_len = ct_lex_lex_tokstr_len(_self->e->wire.lex);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
     r = 0;
-    if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, ":")))     {
+    if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ":")))     {
         r = 1;
     }
-    ct_lex_lex_set_pos(_self->e->lex, sp);
-    ct_lex_lex_set_bol(_self->e->lex, sbol);
-    ct_lex_lex_set_tok(_self->e->lex, stok);
-    ct_lex_lex_set_toknum(_self->e->lex, snum);
-    ct_lex_lex_set_line(_self->e->lex, sline);
-    ct_lex_lex_set_tokline(_self->e->lex, stokline);
-    ct_lex_lex_set_tokstart(_self->e->lex, sstart);
-    ct_lex_lex_set_lstart(_self->e->lex, slstart);
-    ct_lex_lex_set_tokstr_ptr(_self->e->lex, stext_ptr);
-    ct_lex_lex_set_tokstr_len(_self->e->lex, stext_len);
+    ct_lex_lex_set_pos(_self->e->wire.lex, sp);
+    ct_lex_lex_set_bol(_self->e->wire.lex, sbol);
+    ct_lex_lex_set_tok(_self->e->wire.lex, stok);
+    ct_lex_lex_set_toknum(_self->e->wire.lex, snum);
+    ct_lex_lex_set_line(_self->e->wire.lex, sline);
+    ct_lex_lex_set_tokline(_self->e->wire.lex, stokline);
+    ct_lex_lex_set_tokstart(_self->e->wire.lex, sstart);
+    ct_lex_lex_set_lstart(_self->e->wire.lex, slstart);
+    ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, stext_ptr);
+    ct_lex_lex_set_tokstr_len(_self->e->wire.lex, stext_len);
     return r;
 }
 
@@ -649,20 +665,20 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_defer)     {
-        return ct_grammar_ps_fail(_self->e->sup, "a defer block cannot declare a label");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a defer block cannot declare a label");
     }
-    line = ct_lex_lex_tokline(_self->e->lex);
-    name = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->lex), ct_lex_lex_tokstr_len(_self->e->lex));
+    line = ct_lex_lex_tokline(_self->e->wire.lex);
+    name = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->wire.lex), ct_lex_lex_tokstr_len(_self->e->wire.lex));
     if ((!name))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (ct_grammar_ensure_label_capacity(_self->e, (_self->e->slices.control->nlabels + 1)) != 0)     {
         return (-1);
     }
     if (_self->e->slices.switch_->__grammar_stmtswitch_vptr->label_find(_self->e->slices.switch_, name) >= 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_scratch_fmt("duplicate label '%s'", name));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_scratch_fmt("duplicate label '%s'", name));
     }
-    s = ct_grammar_ps_new_node(_self->e->sup, N_LABEL);
+    s = ct_grammar_ps_new_node(_self->e->wire.sup, N_LABEL);
     if (s < 0)     {
         return (-1);
     }
@@ -674,19 +690,19 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
         _self->e->slices.control->labels[_self->e->slices.control->nlabels].has[i] = 0;
     }
     _self->e->slices.control->nlabels = (_self->e->slices.control->nlabels + 1);
-    (*ct_ast_arena_node(_self->e->arena, s)).text2 = ct_source_ct_intern(name);
-    if ((!(*ct_ast_arena_node(_self->e->arena, s)).text2))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+    (*ct_ast_arena_node(_self->e->wire.arena, s)).text2 = ct_source_ct_intern(name);
+    if ((!(*ct_ast_arena_node(_self->e->wire.arena, s)).text2))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
-    if (ct_grammar_ps_expect(_self->e->sup, ":") != 0)     {
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    if (ct_grammar_ps_expect(_self->e->wire.sup, ":") != 0)     {
         return (-1);
     }
     head = (-1);
     tail = (-1);
-    while (((((ct_lex_lex_tok(_self->e->lex) != T_EOF) && (!((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "}")))) && (!((ct_lex_lex_tok(_self->e->lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->lex, "case") || ct_lex_lex_tok_is(_self->e->lex, "default"))))) && (!((head >= 0) && _self->e->slices.switch_->__grammar_stmtswitch_vptr->label_ahead(_self->e->slices.switch_)))))     {
-        if ((_self->e->__grammar_stmtops_vptr->is_decl_start(_self->e) || ((ct_lex_lex_tok(_self->e->lex) == T_ID) && ct_lex_lex_tok_is(_self->e->lex, "static"))))         {
-            return ct_grammar_ps_fail(_self->e->sup, "a declaration cannot follow a label; wrap it in a block");
+    while (((((ct_lex_lex_tok(_self->e->wire.lex) != T_EOF) && (!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "}")))) && (!((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && (ct_lex_lex_tok_is(_self->e->wire.lex, "case") || ct_lex_lex_tok_is(_self->e->wire.lex, "default"))))) && (!((head >= 0) && _self->e->slices.switch_->__grammar_stmtswitch_vptr->label_ahead(_self->e->slices.switch_)))))     {
+        if ((_self->e->__grammar_stmtops_vptr->is_decl_start(_self->e) || ((ct_lex_lex_tok(_self->e->wire.lex) == T_ID) && ct_lex_lex_tok_is(_self->e->wire.lex, "static"))))         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, "a declaration cannot follow a label; wrap it in a block");
         }
         c = _self->e->__grammar_stmtops_vptr->parse_stmt(_self->e);
         if (c < 0)         {
@@ -696,14 +712,14 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
             head = c;
         }
         else         {
-            (*ct_ast_arena_node(_self->e->arena, tail)).next = c;
+            (*ct_ast_arena_node(_self->e->wire.arena, tail)).next = c;
         }
         tail = c;
     }
     if (head < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, "a label needs a statement");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a label needs a statement");
     }
-    (*ct_ast_arena_node(_self->e->arena, s)).a = head;
+    (*ct_ast_arena_node(_self->e->wire.arena, s)).a = head;
     return s;
 }
 
@@ -715,43 +731,43 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     const char * name;
     (void)(_self->e);
     if (_self->e->slices.defer->in_errdefer)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->lex), ((ct_lex_lex_tokstart(_self->e->lex) - ct_lex_lex_lstart(_self->e->lex)) + 1)), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->e->mem));
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->wire.lex), ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1)), "an errdefer block cannot transfer control", ct_semantics_mem_path(_self->e->wire.mem));
     }
     if (_self->e->slices.defer->in_defer)     {
-        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->lex), ((ct_lex_lex_tokstart(_self->e->lex) - ct_lex_lex_lstart(_self->e->lex)) + 1)), "a defer block cannot transfer control", ct_semantics_mem_path(_self->e->mem));
+        return ct_diag_ct_sem_error(ct_source_pos_new(ct_lex_lex_tokline(_self->e->wire.lex), ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1)), "a defer block cannot transfer control", ct_semantics_mem_path(_self->e->wire.mem));
     }
-    s = ct_grammar_ps_new_node(_self->e->sup, N_GOTO);
+    s = ct_grammar_ps_new_node(_self->e->wire.sup, N_GOTO);
     if (s < 0)     {
         return (-1);
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
-    if (ct_lex_lex_tok(_self->e->lex) != T_ID)     {
-        return ct_grammar_ps_fail(_self->e->sup, "expected a label name");
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    if (ct_lex_lex_tok(_self->e->wire.lex) != T_ID)     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "expected a label name");
     }
     if (ct_grammar_ensure_goto_capacity(_self->e, (_self->e->slices.control->ngotos + 1)) != 0)     {
         return (-1);
     }
-    name = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->lex), ct_lex_lex_tokstr_len(_self->e->lex));
+    name = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->wire.lex), ct_lex_lex_tokstr_len(_self->e->wire.lex));
     if ((!name))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*ct_ast_arena_node(_self->e->arena, s)).text2 = name;
-    if ((!(*ct_ast_arena_node(_self->e->arena, s)).text2))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+    (*ct_ast_arena_node(_self->e->wire.arena, s)).text2 = name;
+    if ((!(*ct_ast_arena_node(_self->e->wire.arena, s)).text2))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].name = name;
     if ((!_self->e->slices.control->gotos[_self->e->slices.control->ngotos].name))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    _self->e->slices.control->gotos[_self->e->slices.control->ngotos].line = (*ct_ast_arena_node(_self->e->arena, s)).line;
+    _self->e->slices.control->gotos[_self->e->slices.control->ngotos].line = (*ct_ast_arena_node(_self->e->wire.arena, s)).line;
     _self->e->slices.control->gotos[_self->e->slices.control->ngotos].depth = _self->e->slices.defer->ndefer_blocks;
     for (i = 0; i < _self->e->slices.defer->ndefer_blocks; i++)     {
         _self->e->slices.control->gotos[_self->e->slices.control->ngotos].path[i] = _self->e->slices.defer->defer_ids[i];
         _self->e->slices.control->gotos[_self->e->slices.control->ngotos].has[i] = 0;
     }
     _self->e->slices.control->ngotos = (_self->e->slices.control->ngotos + 1);
-    ct_grammar_ps_lex_next(_self->e->sup);
-    if (ct_grammar_ps_expect(_self->e->sup, ";") != 0)     {
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    if (ct_grammar_ps_expect(_self->e->wire.sup, ";") != 0)     {
         return (-1);
     }
     return s;
@@ -775,7 +791,7 @@ int ct_grammar_map_fold_num(struct grammar_Stmt * self, int n, long * out) {
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->arena, n)));
+    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
     if (nd->kind == N_NUM)     {
         (*out) = nd->num;
         return 1;
@@ -893,11 +909,11 @@ int ct_grammar_ensure_label_capacity(struct grammar_Stmt * self, int need) {
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
     grown = (struct grammar_LabelRow *)(realloc(self->slices.control->labels, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
     memset((grown + self->slices.control->labelcap), 0, ((size_t)((cap - self->slices.control->labelcap)) * sizeof((*grown))));
     self->slices.control->labels = grown;
@@ -919,11 +935,11 @@ int ct_grammar_ensure_goto_capacity(struct grammar_Stmt * self, int need) {
         cap = CAP_LIMIT;
     }
     if (need > cap)     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
     grown = (struct grammar_LabelRow *)(realloc(self->slices.control->gotos, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
-        return ct_grammar_ps_fail(self->sup, "out of memory");
+        return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
     memset((grown + self->slices.control->gotocap), 0, ((size_t)((cap - self->slices.control->gotocap)) * sizeof((*grown))));
     self->slices.control->gotos = grown;

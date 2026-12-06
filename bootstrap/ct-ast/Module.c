@@ -190,6 +190,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -204,12 +206,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -232,6 +240,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -381,6 +392,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -388,6 +402,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -832,8 +848,8 @@ static int ct_build_Module_build_ModuleOps_load_unit(void *self, const char * pa
     _self->p->tables.ns_decl = "";
     ct_symbols_sym_ctx_of(_self->sym)->self_mode = 0;
     ct_symbols_sym_ctx_of(_self->sym)->ret_type = "";
-    _self->p->cur_func = "";
-    _self->p->nparams = 0;
+    _self->p->scratch.cur_func = "";
+    _self->p->scratch.nparams = 0;
     if (ct_mod_lu_dep_exports(_self, u) != 0)     {
         return (-1);
     }
@@ -846,10 +862,10 @@ static int ct_build_Module_build_ModuleOps_load_unit(void *self, const char * pa
     _self->program.unit_table.units[u].fn_start = ct_symbols_sym_fns_of(_self->sym)->nfunc;
     _self->program.unit_table.units[u].tr_start = ct_symbols_sym_adt_of(_self->sym)->ntraits;
     _self->program.unit_table.units[u].call_start = _self->p->tables.ncalls;
-    _self->p->cur_unit = u;
+    _self->p->scratch.cur_unit = u;
     ct_symbols_sym_scope_of(_self->sym)->cur_unit = u;
     ct_symbols_sym_scope_of(_self->sym)->cur_unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
-    _self->p->unit_is_map = _self->program.unit_table.units[u].is_map;
+    _self->p->scratch.unit_is_map = _self->program.unit_table.units[u].is_map;
     _self->p->state.unit_is_hdr = _self->program.unit_table.units[u].is_hdr;
     _self->p->state.c_strict = (((!_self->program.unit_table.units[u].is_map) && ct_build_module_c_boundary_for(_self, _self->program.unit_table.units[u].path)) ? 1 : 0);
     _self->p->state.c_base = _self->program.unit_table.units[u].base;
@@ -4921,7 +4937,7 @@ static __attribute__((unused)) int ct_module_br_prepare(struct build_Module * se
     ct_symbols_sym_bares_of(self->sym)->ntb = 0;
     self->p->tables.nrels = 0;
     self->p->state.scan_only = 0;
-    self->p->nparams = 0;
+    self->p->scratch.nparams = 0;
     ct_symbols_sym_ctx_of(self->sym)->self_mode = 0;
     ct_symbols_sym_ctx_of(self->sym)->ret_type = "";
     ct_symbols_sym_scope_of(self->sym)->ns = "";
@@ -4944,7 +4960,7 @@ static __attribute__((unused)) int ct_module_br_prepare(struct build_Module * se
     }
     ct_diag_ct_diag_set_leaks_error(ct_build_module_leaks_for(self, ((r->ninput > 0) ? r->inputs[0] : "")));
     self->opts.diag_emitted = 0;
-    self->p->cur_func = "";
+    self->p->scratch.cur_func = "";
     ct_grammar_ct_parse_clear_error();
     ct_grammar_ct_parse_set_json(self->opts.diag_json, (self->opts.check_mode ? 0 : 1), self->opts.diag_codes);
     ct_diag_ct_diag_set_codes(self->opts.diag_codes);
@@ -6708,7 +6724,7 @@ static __attribute__((unused)) int ct_mod_lu_register(struct build_Module * self
             }
         }
     }
-    self->p->unit_is_map = is_map;
+    self->p->scratch.unit_is_map = is_map;
     self->p->state.c_strict = (((!is_map) && ct_build_module_c_boundary_for(self, path)) ? 1 : 0);
     self->p->state.c_base = self->program.unit_table.units[u].base;
     self->program.unit_table.units[u].has_shim = 0;
@@ -6899,14 +6915,14 @@ static __attribute__((unused)) int ct_mod_lu_parse(struct build_Module * self, i
         int oc0 = ct_ast_arena_noutconv(self->arena);
         int at0 = ct_ast_arena_nargtemp(self->arena);
         int nn;
-        ct_grammar_ps_set_builtin_map_used(self->p->sup, 0);
-        ct_grammar_ps_set_has_stmt_expr(self->p->sup, 0);
-        ct_grammar_ps_set_has_agginit(self->p->sup, 0);
+        ct_grammar_ps_set_builtin_map_used(self->p->wire.sup, 0);
+        ct_grammar_ps_set_has_stmt_expr(self->p->wire.sup, 0);
+        ct_grammar_ps_set_has_agginit(self->p->wire.sup, 0);
         self->program.unit_table.units[u].builtin_map_used = 0;
         self->program.unit_table.units[u].prog = ct_grammar_ct_parse_program();
-        self->program.unit_table.units[u].builtin_map_used = ct_grammar_ps_builtin_map_used(self->p->sup);
-        self->program.unit_table.units[u].has_stmt_expr = ct_grammar_ps_has_stmt_expr(self->p->sup);
-        self->program.unit_table.units[u].has_agginit = ct_grammar_ps_has_agginit(self->p->sup);
+        self->program.unit_table.units[u].builtin_map_used = ct_grammar_ps_builtin_map_used(self->p->wire.sup);
+        self->program.unit_table.units[u].has_stmt_expr = ct_grammar_ps_has_stmt_expr(self->p->wire.sup);
+        self->program.unit_table.units[u].has_agginit = ct_grammar_ps_has_agginit(self->p->wire.sup);
         self->program.unit_table.units[u].has_outconv = ((ct_ast_arena_noutconv(self->arena) > oc0) ? 1 : 0);
         self->program.unit_table.units[u].has_argtemp = ((ct_ast_arena_nargtemp(self->arena) > at0) ? 1 : 0);
         for (nn = self->program.unit_table.units[u].node_start; nn < ct_ast_arena_nnode(self->arena); nn++)         {

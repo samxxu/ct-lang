@@ -157,6 +157,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -171,12 +173,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -199,6 +207,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -348,6 +359,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -355,6 +369,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -392,26 +408,26 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *s
     if (n < 0)     {
         return 0;
     }
-    k = (*ct_ast_arena_node(_self->e->arena, n)).kind;
+    k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
     if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))     {
         return 1;
     }
     if (k == N_BLOCK)     {
-        m = (*ct_ast_arena_node(_self->e->arena, n)).a;
+        m = (*ct_ast_arena_node(_self->e->wire.arena, n)).a;
         if (m < 0)         {
             return 0;
         }
-        while ((*ct_ast_arena_node(_self->e->arena, m)).next >= 0)         {
-            m = (*ct_ast_arena_node(_self->e->arena, m)).next;
+        while ((*ct_ast_arena_node(_self->e->wire.arena, m)).next >= 0)         {
+            m = (*ct_ast_arena_node(_self->e->wire.arena, m)).next;
         }
         return _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, m);
     }
     if (k == N_IF)     {
-        int e = (*ct_ast_arena_node(_self->e->arena, n)).c;
+        int e = (*ct_ast_arena_node(_self->e->wire.arena, n)).c;
         if (e < 0)         {
             return 0;
         }
-        return (_self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, (*ct_ast_arena_node(_self->e->arena, n)).b) && _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, e));
+        return (_self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).b) && _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, e));
     }
     return 0;
 }
@@ -423,30 +439,30 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *sel
         return 0;
     }
     {
-        int k = (*ct_ast_arena_node(_self->e->arena, n)).kind;
+        int k = (*ct_ast_arena_node(_self->e->wire.arena, n)).kind;
         if (((((k == N_RET) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_DOWHILE)))         {
             return 1;
         }
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->arena, n)).a))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).a))     {
         return 1;
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->arena, n)).b))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).b))     {
         return 1;
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->arena, n)).c))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).c))     {
         return 1;
     }
-    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->arena, n)).d))     {
+    if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).d))     {
         return 1;
     }
-    return _self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->arena, n)).next);
+    return _self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:168 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
     struct grammar_ct_StmtControl *_self = self;
-    if (((!_self->e->ex->check_mode) || ((*_self->e->ex->check_mode) != 2)))     {
+    if (((!_self->e->wire.ex->modes.check_mode) || ((*_self->e->wire.ex->modes.check_mode) != 2)))     {
         return 0;
     }
     if (((((!ret) || (!ret[0])) || (strcmp(ret, "void") == 0)) || (body < 0)))     {
@@ -455,7 +471,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
     if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_semantics_mem_path(_self->e->mem));
+    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_semantics_mem_path(_self->e->wire.mem));
 }
 
 /* selfhost/ct-ast/grammar/StmtControl.h.ct:177 */
@@ -465,8 +481,8 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) 
     _self->e->slices.control->nlabels = 0;
     _self->e->slices.control->ngotos = 0;
     _self->e->slices.control->f_string_local = 0;
-    _self->e->nbreak = 0;
-    _self->e->ncont = 0;
+    _self->e->jump.nbreak = 0;
+    _self->e->jump.ncont = 0;
     _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_reset(_self->e->slices.uninit);
     _self->e->slices.uninit->ndel = 0;
     _self->e->slices.defer->ndefer_blocks = 0;
@@ -486,12 +502,12 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
     int ld;
     (void)(_self->e);
     if ((_self->e->slices.control->f_string_local && (_self->e->slices.control->ngotos > 0)))     {
-        return ct_grammar_ps_fail_at(_self->e->sup, _self->e->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
+        return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
     }
     for (i = 0; i < _self->e->slices.control->ngotos; i++)     {
         int li = _self->e->slices.switch_->__grammar_stmtswitch_vptr->label_find(_self->e->slices.switch_, _self->e->slices.control->gotos[i].name);
         if (li < 0)         {
-            return ct_grammar_ps_fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, ct_source_ct_scratch_fmt("label '%s' is not defined", _self->e->slices.control->gotos[i].name));
+            return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, ct_source_ct_scratch_fmt("label '%s' is not defined", _self->e->slices.control->gotos[i].name));
         }
         gd = _self->e->slices.control->gotos[i].depth;
         ld = _self->e->slices.control->labels[li].depth;
@@ -508,7 +524,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
                         has_err = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return ct_grammar_ps_fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
         for (j = k; j < ld; j++)         {
@@ -520,7 +536,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
                         has_err = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return ct_grammar_ps_fail_at(_self->e->sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                return ct_grammar_ps_fail_at(_self->e->wire.sup, _self->e->slices.control->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
     }

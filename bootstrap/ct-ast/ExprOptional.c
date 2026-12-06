@@ -154,6 +154,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -168,12 +170,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -196,6 +204,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -345,6 +356,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -352,6 +366,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -402,51 +418,51 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_suffix_kind(void 
     int stext_len;
     const char * ssuf_ptr;
     int ssuf_len;
-    sp = ct_lex_lex_pos(_self->e->lex);
-    sbol = ct_lex_lex_bol(_self->e->lex);
-    stok = ct_lex_lex_tok(_self->e->lex);
-    snum = ct_lex_lex_toknum(_self->e->lex);
-    sline = ct_lex_lex_line(_self->e->lex);
-    stokline = ct_lex_lex_tokline(_self->e->lex);
-    sstart = ct_lex_lex_tokstart(_self->e->lex);
-    slstart = ct_lex_lex_lstart(_self->e->lex);
-    sfloat = ct_lex_lex_tokfloat(_self->e->lex);
-    strunc = ct_lex_lex_toktrunc(_self->e->lex);
-    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->lex);
-    stext_len = ct_lex_lex_tokstr_len(_self->e->lex);
-    ssuf_ptr = ct_lex_lex_toksuffix_ptr(_self->e->lex);
-    ssuf_len = ct_lex_lex_toksuffix_len(_self->e->lex);
-    ct_grammar_ps_lex_next(_self->e->sup);
-    if (((ct_lex_lex_tok(_self->e->lex) == T_NUM) && (ct_lex_lex_tok_first(_self->e->lex) == '.')))     {
+    sp = ct_lex_lex_pos(_self->e->wire.lex);
+    sbol = ct_lex_lex_bol(_self->e->wire.lex);
+    stok = ct_lex_lex_tok(_self->e->wire.lex);
+    snum = ct_lex_lex_toknum(_self->e->wire.lex);
+    sline = ct_lex_lex_line(_self->e->wire.lex);
+    stokline = ct_lex_lex_tokline(_self->e->wire.lex);
+    sstart = ct_lex_lex_tokstart(_self->e->wire.lex);
+    slstart = ct_lex_lex_lstart(_self->e->wire.lex);
+    sfloat = ct_lex_lex_tokfloat(_self->e->wire.lex);
+    strunc = ct_lex_lex_toktrunc(_self->e->wire.lex);
+    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->wire.lex);
+    stext_len = ct_lex_lex_tokstr_len(_self->e->wire.lex);
+    ssuf_ptr = ct_lex_lex_toksuffix_ptr(_self->e->wire.lex);
+    ssuf_len = ct_lex_lex_toksuffix_len(_self->e->wire.lex);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    if (((ct_lex_lex_tok(_self->e->wire.lex) == T_NUM) && (ct_lex_lex_tok_first(_self->e->wire.lex) == '.')))     {
         kind = 0;
     }
     else     {
-        if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, ".")))         {
-            ct_grammar_ps_lex_next(_self->e->sup);
-            if (ct_lex_lex_tok(_self->e->lex) == T_ID)             {
+        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ".")))         {
+            ct_grammar_ps_lex_next(_self->e->wire.sup);
+            if (ct_lex_lex_tok(_self->e->wire.lex) == T_ID)             {
                 kind = 1;
             }
         }
         else         {
-            if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "[")))             {
+            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "[")))             {
                 kind = 2;
             }
         }
     }
-    ct_lex_lex_set_pos(_self->e->lex, sp);
-    ct_lex_lex_set_bol(_self->e->lex, sbol);
-    ct_lex_lex_set_tok(_self->e->lex, stok);
-    ct_lex_lex_set_toknum(_self->e->lex, snum);
-    ct_lex_lex_set_line(_self->e->lex, sline);
-    ct_lex_lex_set_tokline(_self->e->lex, stokline);
-    ct_lex_lex_set_tokstart(_self->e->lex, sstart);
-    ct_lex_lex_set_lstart(_self->e->lex, slstart);
-    ct_lex_lex_set_tokfloat(_self->e->lex, sfloat);
-    ct_lex_lex_set_toktrunc(_self->e->lex, strunc);
-    ct_lex_lex_set_tokstr_ptr(_self->e->lex, stext_ptr);
-    ct_lex_lex_set_tokstr_len(_self->e->lex, stext_len);
-    ct_lex_lex_set_toksuffix_ptr(_self->e->lex, ssuf_ptr);
-    ct_lex_lex_set_toksuffix_len(_self->e->lex, ssuf_len);
+    ct_lex_lex_set_pos(_self->e->wire.lex, sp);
+    ct_lex_lex_set_bol(_self->e->wire.lex, sbol);
+    ct_lex_lex_set_tok(_self->e->wire.lex, stok);
+    ct_lex_lex_set_toknum(_self->e->wire.lex, snum);
+    ct_lex_lex_set_line(_self->e->wire.lex, sline);
+    ct_lex_lex_set_tokline(_self->e->wire.lex, stokline);
+    ct_lex_lex_set_tokstart(_self->e->wire.lex, sstart);
+    ct_lex_lex_set_lstart(_self->e->wire.lex, slstart);
+    ct_lex_lex_set_tokfloat(_self->e->wire.lex, sfloat);
+    ct_lex_lex_set_toktrunc(_self->e->wire.lex, strunc);
+    ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, stext_ptr);
+    ct_lex_lex_set_tokstr_len(_self->e->wire.lex, stext_len);
+    ct_lex_lex_set_toksuffix_ptr(_self->e->wire.lex, ssuf_ptr);
+    ct_lex_lex_set_toksuffix_len(_self->e->wire.lex, ssuf_len);
     return kind;
 }
 
@@ -463,12 +479,12 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_result_ok(void *s
     }
     label = _self->e->slices.subscript->__grammar_exprsubscript_vptr->custom_index_label_text(_self->e->slices.subscript, ty);
     if ((!label))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (subscript)     {
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
     }
-    return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+    return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
 }
 
 /* selfhost/ct-ast/grammar/ExprOptional.h.ct:231 */
@@ -486,19 +502,19 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     int inst;
     int nins;
     struct symbols_StructInst * ins;
-    if ((((((*ct_ast_arena_node(_self->e->arena, recv)).kind == N_MCALL) && ((*ct_ast_arena_node(_self->e->arena, recv)).aux == 9)) && (strcmp((*ct_ast_arena_node(_self->e->arena, recv)).text2, "get") == 0)) && (strncmp((*ct_ast_arena_node(_self->e->arena, recv)).text, "struct Map_", 11) == 0)))     {
-        inst = ct_symbols_ct_inst_find(((*ct_ast_arena_node(_self->e->arena, recv)).text + 7));
+    if ((((((*ct_ast_arena_node(_self->e->wire.arena, recv)).kind == N_MCALL) && ((*ct_ast_arena_node(_self->e->wire.arena, recv)).aux == 9)) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, recv)).text2, "get") == 0)) && (strncmp((*ct_ast_arena_node(_self->e->wire.arena, recv)).text, "struct Map_", 11) == 0)))     {
+        inst = ct_symbols_ct_inst_find(((*ct_ast_arena_node(_self->e->wire.arena, recv)).text + 7));
         ins = ct_symbols_ct_insts((&nins));
         if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
-            return ct_diag_ct_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+            return ct_diag_ct_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
         }
     }
     rty = _self->e->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(_self->e->slices.static_type, recv, (&ad), 0);
     if (((!rty) || (ad != 0)))     {
-        return ct_grammar_ps_fail(_self->e->sup, "cannot resolve the receiver type of '?.'");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the receiver type of '?.'");
     }
     if (strchr(rty, '*') == 0)     {
-        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
     }
     base = rty;
     n = strlen(base);
@@ -506,7 +522,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
         n--;
     }
     if (((n == 0) || (base[(n - 1)] != '*')))     {
-        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
     }
     n--;
     while (((n > 0) && (base[(n - 1)] == ' ')))     {
@@ -514,49 +530,49 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     }
     base = ct_source_ct_intern_len(base, (int)(n));
     if ((!base))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (strncmp(base, "struct ", 7) == 0)     {
         base = ct_source_ct_intern((base + 7));
         if ((!base))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
     }
-    si = ct_symbols_sym_adt_find_struct(_self->e->sym, base);
+    si = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, base);
     if (si < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, "the '?.' receiver is not a struct pointer");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "the '?.' receiver is not a struct pointer");
     }
     fi = (-1);
-    for (i = 0; i < ct_symbols_sym_adt_struct_at(_self->e->sym, si)->nfields; i++)     {
-        if (strcmp(ct_symbols_sym_adt_struct_field_at(_self->e->sym, si, i)->name, fname) == 0)         {
+    for (i = 0; i < ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si)->nfields; i++)     {
+        if (strcmp(ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si, i)->name, fname) == 0)         {
             fi = i;
             break;
         }
     }
     if (fi < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_scratch_fmt("type '%s' has no field '%s'", base, fname));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_scratch_fmt("type '%s' has no field '%s'", base, fname));
     }
-    fty = _self->e->slices.static_type->__grammar_exprstatictype_vptr->ctype_expand_text(_self->e->slices.static_type, ct_symbols_sym_adt_struct_field_at(_self->e->sym, si, fi)->type, 0);
+    fty = _self->e->slices.static_type->__grammar_exprstatictype_vptr->ctype_expand_text(_self->e->slices.static_type, ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si, fi)->type, 0);
     if ((!fty))     {
-        return ct_grammar_ps_fail(_self->e->sup, "cannot resolve the optional field type");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the optional field type");
     }
     if (_self->e->slices.optional->__grammar_exproptional_vptr->opt_result_ok(_self->e->slices.optional, fty, 0, srcpos) != 0)     {
         return (-1);
     }
-    m = ct_grammar_ps_new_node(_self->e->sup, N_OPT);
+    m = ct_grammar_ps_new_node(_self->e->wire.sup, N_OPT);
     if (m < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->arena, m)).a = recv;
-    (*ct_ast_arena_node(_self->e->arena, m)).aux = 1;
-    (*ct_ast_arena_node(_self->e->arena, m)).line = srcpos.line;
-    (*ct_ast_arena_node(_self->e->arena, m)).num = srcpos.col;
-    (*ct_ast_arena_node(_self->e->arena, m)).text = ct_source_ct_intern(fname);
-    if ((!(*ct_ast_arena_node(_self->e->arena, m)).text))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).a = recv;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).aux = 1;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).line = srcpos.line;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).num = srcpos.col;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).text = ct_source_ct_intern(fname);
+    if ((!(*ct_ast_arena_node(_self->e->wire.arena, m)).text))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*ct_ast_arena_node(_self->e->arena, m)).text2 = fty;
-    (*ct_ast_arena_node(_self->e->arena, m)).text4 = rty;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).text2 = fty;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).text4 = rty;
     return m;
 }
 
@@ -574,10 +590,10 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     struct symbols_StructInst * ins;
     rty = _self->e->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(_self->e->slices.static_type, recv, (&ad), 0);
     if (((!rty) || (ad != 0)))     {
-        return ct_grammar_ps_fail(_self->e->sup, "cannot resolve the receiver type of '?['");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the receiver type of '?['");
     }
     if (strchr(rty, '*') == 0)     {
-        return ct_diag_ct_sem_error(srcpos, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+        return ct_diag_ct_sem_error(srcpos, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
     }
     base = rty;
     n = strlen(base);
@@ -590,39 +606,39 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     }
     base = ct_source_ct_intern_len(base, (int)(n));
     if ((!base))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    m = ct_grammar_ps_new_node(_self->e->sup, N_OPT);
+    m = ct_grammar_ps_new_node(_self->e->wire.sup, N_OPT);
     if (m < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->arena, m)).a = recv;
-    (*ct_ast_arena_node(_self->e->arena, m)).b = idx;
-    (*ct_ast_arena_node(_self->e->arena, m)).line = srcpos.line;
-    (*ct_ast_arena_node(_self->e->arena, m)).num = srcpos.col;
-    (*ct_ast_arena_node(_self->e->arena, m)).text4 = rty;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).a = recv;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).b = idx;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).line = srcpos.line;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).num = srcpos.col;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).text4 = rty;
     if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_symbols_ct_inst_find((base + 7))) >= 0)))     {
         ins = ct_symbols_ct_insts((&nins));
         if ((((!ins) || (inst >= nins)) || (ins[inst].nargs != 2)))         {
-            return ct_grammar_ps_fail(_self->e->sup, "cannot resolve the Map value type");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the Map value type");
         }
         rty2 = ct_source_ct_internf("%s *", ins[inst].ctype[1]);
         if ((!rty2))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        (*ct_ast_arena_node(_self->e->arena, m)).aux = 3;
-        (*ct_ast_arena_node(_self->e->arena, m)).text = ct_source_ct_intern((base + 7));
-        if ((!(*ct_ast_arena_node(_self->e->arena, m)).text))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        (*ct_ast_arena_node(_self->e->wire.arena, m)).aux = 3;
+        (*ct_ast_arena_node(_self->e->wire.arena, m)).text = ct_source_ct_intern((base + 7));
+        if ((!(*ct_ast_arena_node(_self->e->wire.arena, m)).text))         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        (*ct_ast_arena_node(_self->e->arena, m)).text2 = rty2;
+        (*ct_ast_arena_node(_self->e->wire.arena, m)).text2 = rty2;
         return m;
     }
     if (_self->e->slices.optional->__grammar_exproptional_vptr->opt_result_ok(_self->e->slices.optional, base, 1, srcpos) != 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->arena, m)).aux = 2;
-    (*ct_ast_arena_node(_self->e->arena, m)).text2 = base;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).aux = 2;
+    (*ct_ast_arena_node(_self->e->wire.arena, m)).text2 = base;
     return m;
 }
 
@@ -630,13 +646,13 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check(void *self, int n, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     int at = n;
-    while (((at >= 0) && (((*ct_ast_arena_node(_self->e->arena, at)).kind == N_MEMBER) || ((*ct_ast_arena_node(_self->e->arena, at)).kind == N_ARROW))))     {
-        at = (*ct_ast_arena_node(_self->e->arena, at)).a;
+    while (((at >= 0) && (((*ct_ast_arena_node(_self->e->wire.arena, at)).kind == N_MEMBER) || ((*ct_ast_arena_node(_self->e->wire.arena, at)).kind == N_ARROW))))     {
+        at = (*ct_ast_arena_node(_self->e->wire.arena, at)).a;
     }
-    if (((at < 0) || ((*ct_ast_arena_node(_self->e->arena, at)).kind != N_OPT)))     {
+    if (((at < 0) || ((*ct_ast_arena_node(_self->e->wire.arena, at)).kind != N_OPT)))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+    return ct_diag_ct_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
 }
 
 const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable = {
@@ -666,53 +682,53 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
     int nargs;
     n = (int)(strlen(out));
     {
-        const char * tok = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->lex), ct_lex_lex_tokstr_len(_self->e->lex));
+        const char * tok = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->wire.lex), ct_lex_lex_tokstr_len(_self->e->wire.lex));
         if ((!tok))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        tname = ct_symbols_sym_type_resolve_text(_self->e->sym, tok);
+        tname = ct_symbols_sym_type_resolve_text(_self->e->wire.sym, tok);
     }
     if ((!tname))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    sti = ct_symbols_sym_adt_find_trait(_self->e->sym, tname);
-    if (((sti < 0) || (ct_symbols_sym_adt_of(_self->e->sym)->traits[sti].ntparams == 0)))     {
-        return ct_grammar_ps_fail(_self->e->sup, "internal: generic trait row vanished");
+    sti = ct_symbols_sym_adt_find_trait(_self->e->wire.sym, tname);
+    if (((sti < 0) || (ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[sti].ntparams == 0)))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "internal: generic trait row vanished");
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
-    if (((ct_lex_lex_tok(_self->e->lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->lex, "<"))))     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_internf("generic trait '%s' needs type arguments in a type position", tname));
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    if (((ct_lex_lex_tok(_self->e->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->wire.lex, "<"))))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("generic trait '%s' needs type arguments in a type position", tname));
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
     nargs = 0;
     for (; ; )     {
         carg = ct_symbols_ct_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
         ctype = ct_symbols_ct_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
         if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
-            return ct_grammar_ps_fail(_self->e->sup, "a generic trait has too many type arguments");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "a generic trait has too many type arguments");
         }
         ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = "";
         ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth++;
         if (ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth > 4)         {
             ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
-            return ct_grammar_ps_fail(_self->e->sup, "generic type arguments nest deeper than 4");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "generic type arguments nest deeper than 4");
         }
         if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&abuf)) != 0)         {
             ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
             return (-1);
         }
         ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->type_depth--;
-        if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "[")))         {
-            int gl = ct_lex_lex_tokline(_self->e->lex);
-            int gc = ((ct_lex_lex_tokstart(_self->e->lex) - ct_lex_lex_lstart(_self->e->lex)) + 1);
-            ct_grammar_ps_lex_next(_self->e->sup);
-            if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "]")))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "[")))         {
+            int gl = ct_lex_lex_tokline(_self->e->wire.lex);
+            int gc = ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1);
+            ct_grammar_ps_lex_next(_self->e->wire.sup);
+            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "]")))             {
+                return ct_diag_ct_sem_error(ct_source_pos_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
             }
-            return ct_grammar_ps_fail(_self->e->sup, "expected '>' after the type arguments");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
         }
         if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
-            return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic trait", abuf));
+            return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic trait", abuf));
         }
         for (gpi = 0; gpi < _self->e->slices.instantiate->in_generic_ntparam; gpi++)         {
             const char * sym;
@@ -721,14 +737,14 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
             }
             sym = ct_symbols_ct_generic_subst_text(abuf, _self->e->slices.instantiate->in_generic_tparam[gpi], "");
             if ((!sym))             {
-                return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
             }
             if (strcmp(sym, abuf) != 0)             {
-                return ct_grammar_ps_fail(_self->e->sup, "symbolic trait type arguments are not supported yet");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "symbolic trait type arguments are not supported yet");
             }
         }
         if (ct_symbols_ct_row_set(ctype, nargs, abuf) != 0)         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
         if ((ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon && ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon[0]))         {
             const char * tailt = "";
@@ -736,61 +752,61 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
             if (((base_len > 0) && (strncmp(abuf, ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag, base_len) == 0)))             {
                 tailt = ct_symbols_ct_type_canon_text((abuf + base_len));
                 if ((!tailt))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                 }
             }
             {
                 const char * ct = ct_source_ct_internf("%s%s", ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon, tailt);
                 if ((!ct))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                 }
                 if (ct_symbols_ct_row_set(carg, nargs, ct) != 0)                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                 }
             }
         }
         else         {
             const char * cn = ct_symbols_ct_type_canon_text(abuf);
             if ((!cn))             {
-                return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
             }
             if (ct_symbols_ct_row_set(carg, nargs, cn) != 0)             {
-                return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
             }
         }
         nargs++;
-        if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, ",")))         {
-            ct_grammar_ps_lex_next(_self->e->sup);
+        if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ",")))         {
+            ct_grammar_ps_lex_next(_self->e->wire.sup);
             continue;
         }
         break;
     }
-    if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, ">>")))     {
-        ct_lex_lex_set_tokstr_ptr(_self->e->lex, ((ct_lex_lex_src(_self->e->lex) + ct_lex_lex_tokstart(_self->e->lex)) + 1));
-        ct_lex_lex_set_tokstr_len(_self->e->lex, 1);
-        ct_lex_lex_set_pos(_self->e->lex, (ct_lex_lex_pos(_self->e->lex) - 1));
-        ct_lex_lex_set_tokstart(_self->e->lex, (ct_lex_lex_tokstart(_self->e->lex) + 1));
+    if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ">>")))     {
+        ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, ((ct_lex_lex_src(_self->e->wire.lex) + ct_lex_lex_tokstart(_self->e->wire.lex)) + 1));
+        ct_lex_lex_set_tokstr_len(_self->e->wire.lex, 1);
+        ct_lex_lex_set_pos(_self->e->wire.lex, (ct_lex_lex_pos(_self->e->wire.lex) - 1));
+        ct_lex_lex_set_tokstart(_self->e->wire.lex, (ct_lex_lex_tokstart(_self->e->wire.lex) + 1));
     }
-    if (((ct_lex_lex_tok(_self->e->lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->lex, ">"))))     {
-        return ct_grammar_ps_fail(_self->e->sup, "expected '>' after the type arguments");
+    if (((ct_lex_lex_tok(_self->e->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->wire.lex, ">"))))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
-    ni = ct_symbols_sym_adt_trait_inst(_self->e->sym, tname, nargs, carg, ctype, _self->e->cur_unit);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    ni = ct_symbols_sym_adt_trait_inst(_self->e->wire.sym, tname, nargs, carg, ctype, _self->e->modes.cur_unit);
     if (ni < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
     }
     canon = ct_trait_inst_spell(tname, nargs, carg);
     if ((!canon))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    iface = ct_source_ct_internf("%s_iface", ct_symbols_sym_adt_of(_self->e->sym)->traits[ni].name);
+    iface = ct_source_ct_internf("%s_iface", ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ni].name);
     if ((!iface))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->inst_canon = canon;
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", iface);
     if ((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->last_bare_tag))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->saw_trait = 1;
     if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->e->slices.type_parse, out, cap, (&n), "struct") != 0)     {

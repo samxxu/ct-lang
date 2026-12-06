@@ -166,6 +166,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -180,12 +182,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -208,6 +216,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -357,6 +368,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -364,6 +378,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -409,24 +425,24 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     int taken;
     int seq;
     seq = 1;
-    for (i = 0; i < ct_symbols_sym_fns_of(_self->e->sym)->nginsts; i++)     {
-        if (ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].owner != _self->e->cur_unit)         {
+    for (i = 0; i < ct_symbols_sym_fns_of(_self->e->wire.sym)->nginsts; i++)     {
+        if (ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].owner != _self->e->modes.cur_unit)         {
             continue;
         }
-        if (((ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].func == gfi) && (strcmp(ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].targ, targ) == 0)))         {
+        if (((ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].func == gfi) && (strcmp(ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].targ, targ) == 0)))         {
             return i;
         }
         seq++;
     }
-    if (ct_symbols_sym_fn_ensure_inst_capacity(_self->e->sym, (ct_symbols_sym_fns_of(_self->e->sym)->nginsts + 1)) != 0)     {
+    if (ct_symbols_sym_fn_ensure_inst_capacity(_self->e->wire.sym, (ct_symbols_sym_fns_of(_self->e->wire.sym)->nginsts + 1)) != 0)     {
         return (-1);
     }
-    if (ct_symbols_sym_fn_ensure_capacity(_self->e->sym, (ct_symbols_sym_fns_of(_self->e->sym)->nfunc + 1)) != 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
+    if (ct_symbols_sym_fn_ensure_capacity(_self->e->wire.sym, (ct_symbols_sym_fns_of(_self->e->wire.sym)->nfunc + 1)) != 0)     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
     }
-    tmpl = ct_symbols_sym_fn_at(_self->e->sym, gfi);
+    tmpl = ct_symbols_sym_fn_at(_self->e->wire.sym, gfi);
     if ((!tmpl))     {
-        return ct_grammar_ps_fail(_self->e->sup, "function table out of range");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "function table out of range");
     }
     taken = 1;
     for (suffix = 0; ((suffix <= 8) && taken); suffix++)     {
@@ -437,27 +453,27 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             cname = ct_source_ct_internf("%s__ct%d_%d", tmpl->cname, seq, suffix);
         }
         if ((!cname))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        fi = ct_symbols_sym_fn_find(_self->e->sym, cname);
+        fi = ct_symbols_sym_fn_find(_self->e->wire.sym, cname);
         taken = (fi >= 0);
-        for (i = 0; (taken && (i < ct_symbols_sym_fns_of(_self->e->sym)->nginsts)); i++)         {
-            if (((ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].row == fi) && (ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].owner != _self->e->cur_unit)))             {
+        for (i = 0; (taken && (i < ct_symbols_sym_fns_of(_self->e->wire.sym)->nginsts)); i++)         {
+            if (((ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].row == fi) && (ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].owner != _self->e->modes.cur_unit)))             {
                 taken = 0;
             }
         }
     }
     if (taken)     {
-        return ct_grammar_ps_fail(_self->e->sup, "cannot name a generic instance uniquely");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "cannot name a generic instance uniquely");
     }
-    ni = ct_symbols_sym_fns_of(_self->e->sym)->nfunc;
-    ct_symbols_sym_fns_of(_self->e->sym)->nfunc++;
-    if (ct_symbols_sym_fn_copy_row(_self->e->sym, ni, gfi) != 0)     {
+    ni = ct_symbols_sym_fns_of(_self->e->wire.sym)->nfunc;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->nfunc++;
+    if (ct_symbols_sym_fn_copy_row(_self->e->wire.sym, ni, gfi) != 0)     {
         return (-1);
     }
-    inst = ct_symbols_sym_fn_at(_self->e->sym, ni);
+    inst = ct_symbols_sym_fn_at(_self->e->wire.sym, ni);
     if ((!inst))     {
-        return ct_grammar_ps_fail(_self->e->sup, "function table out of range");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "function table out of range");
     }
     inst->cname = cname;
     inst->name = inst->cname;
@@ -466,35 +482,35 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     inst->ntparams = 0;
     inst->tparam = ct_source_ct_intern("");
     if ((!inst->tparam))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     itxt = ct_symbols_ct_generic_subst_text(tmpl->ret, tmpl->tparam, targ);
     if ((!itxt))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     inst->ret = itxt;
     for (k = 0; k < tmpl->nparams; k++)     {
-        const char * sub = ct_symbols_ct_generic_subst_text(ct_symbols_sym_fn_ptype(_self->e->sym, gfi, k), tmpl->tparam, targ);
+        const char * sub = ct_symbols_ct_generic_subst_text(ct_symbols_sym_fn_ptype(_self->e->wire.sym, gfi, k), tmpl->tparam, targ);
         if ((!sub))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        if (ct_symbols_sym_fn_set_param(_self->e->sym, ni, k, sub, ct_symbols_sym_fn_pdim(_self->e->sym, gfi, k), ct_symbols_sym_fn_pann(_self->e->sym, gfi, k)) != 0)         {
-            return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+        if (ct_symbols_sym_fn_set_param(_self->e->wire.sym, ni, k, sub, ct_symbols_sym_fn_pdim(_self->e->wire.sym, gfi, k), ct_symbols_sym_fn_pann(_self->e->wire.sym, gfi, k)) != 0)         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
         }
     }
     inst->nparams = tmpl->nparams;
-    i = ct_symbols_sym_fns_of(_self->e->sym)->nginsts;
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].func = gfi;
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].row = ni;
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].owner = _self->e->cur_unit;
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].targ = ct_source_ct_intern(targ);
-    if ((!ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].targ))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+    i = ct_symbols_sym_fns_of(_self->e->wire.sym)->nginsts;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].func = gfi;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].row = ni;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].owner = _self->e->modes.cur_unit;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].targ = ct_source_ct_intern(targ);
+    if ((!ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].targ))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].cname = inst->cname;
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].line = srcpos.line;
-    ct_symbols_sym_fns_of(_self->e->sym)->ginsts[i].col = srcpos.col;
-    ct_symbols_sym_fns_of(_self->e->sym)->nginsts++;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].cname = inst->cname;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].line = srcpos.line;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->ginsts[i].col = srcpos.col;
+    ct_symbols_sym_fns_of(_self->e->wire.sym)->nginsts++;
     return i;
 }
 
@@ -519,18 +535,18 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     if (strchr(base, '*') != 0)     {
         return 0;
     }
-    si = ct_symbols_sym_adt_find_struct(_self->e->sym, base);
+    si = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, base);
     if (si < 0)     {
         return 0;
     }
-    if (ct_symbols_sym_adt_struct_at(_self->e->sym, si)->is_template)     {
+    if (ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si)->is_template)     {
         return 0;
     }
-    if (ct_symbols_sym_adt_struct_at(_self->e->sym, si)->nuse > 0)     {
+    if (ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si)->nuse > 0)     {
         return 1;
     }
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->e->sym, si)->nfields; fi++)     {
-        if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->container_vptr_type(_self->e->slices.instantiate, ct_symbols_sym_adt_struct_field_at(_self->e->sym, si, fi)->type, (depth + 1)))         {
+    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si)->nfields; fi++)     {
+        if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->container_vptr_type(_self->e->slices.instantiate, ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si, fi)->type, (depth + 1)))         {
             return 1;
         }
     }
@@ -674,11 +690,11 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     if (strncmp(ctype, "struct ", 7) != 0)     {
         return 0;
     }
-    ai = ct_symbols_sym_adt_find_struct(_self->e->sym, base);
+    ai = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, base);
     if (ai < 0)     {
         return 0;
     }
-    return ((ct_symbols_sym_adt_struct_at(_self->e->sym, ai)->owner >= 0) && (ct_symbols_sym_adt_struct_at(_self->e->sym, ai)->owner != owner));
+    return ((ct_symbols_sym_adt_struct_at(_self->e->wire.sym, ai)->owner >= 0) && (ct_symbols_sym_adt_struct_at(_self->e->wire.sym, ai)->owner != owner));
 }
 
 /* selfhost/ct-ast/grammar/ExprInstantiate.h.ct:371 */
@@ -702,9 +718,9 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     if (((!tps) || (container_tmpl < 0)))     {
         return 0;
     }
-    if (ct_grammar_ps_iface_ref_type_text(_self->e->sup, ctype, (&tr), (&ip)))     {
-        ti = ct_symbols_sym_adt_find_trait(_self->e->sym, tr);
-        if ((((ti >= 0) && ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].path[0]) && (strcmp(ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].path, tps[container_tmpl].path) != 0)))         {
+    if (ct_grammar_ps_iface_ref_type_text(_self->e->wire.sup, ctype, (&tr), (&ip)))     {
+        ti = ct_symbols_sym_adt_find_trait(_self->e->wire.sym, tr);
+        if ((((ti >= 0) && ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].path[0]) && (strcmp(ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].path, tps[container_tmpl].path) != 0)))         {
             return 1;
         }
         return 0;
@@ -762,52 +778,52 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     int pi2;
     int nt2;
     int carried2;
-    ti2 = ct_symbols_ct_tmpl_find(tname, _self->e->cur_unit);
+    ti2 = ct_symbols_ct_tmpl_find(tname, _self->e->modes.cur_unit);
     tp = ct_symbols_ct_tmpls((&tn));
     if (((!tp) || (ti2 < 0)))     {
-        return ct_grammar_ps_fail(_self->e->sup, "internal: template row vanished");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "internal: template row vanished");
     }
     nt2 = tp[ti2].ntparams;
     if (nargs != nt2)     {
         char msg[MAX_TEXT * 2];
         snprintf(msg, sizeof(msg), (tp[ti2].is_adt ? "generic ADT '%s' takes %d type arguments, %d given" : "generic struct '%s' takes %d type arguments, %d given"), tname, nt2, nargs);
-        return ct_grammar_ps_fail(_self->e->sup, msg);
+        return ct_grammar_ps_fail(_self->e->wire.sup, msg);
     }
     if (((strcmp(tname, "Box") == 0) && (nargs > 0)))     {
         const char * c0 = ((cargs && cargs[0]) ? cargs[0] : "");
         if (((((((strcmp(c0, "struct Str") == 0) || (strcmp(c0, "Str") == 0)) || (strcmp(c0, "struct U16Str") == 0)) || (strcmp(c0, "U16Str") == 0)) || (strcmp(c0, "struct _ct_slice") == 0)) || (strstr(c0, "[]") != 0)))         {
-            return ct_grammar_ps_fail(_self->e->sup, "a borrowed view cannot be boxed; Box<T> owns its payload (use String for an owning string)");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "a borrowed view cannot be boxed; Box<T> owns its payload (use String for an owning string)");
         }
     }
     if (((strcmp(tname, "Vec") == 0) || (strcmp(tname, "Map") == 0)))     {
         for (pi2 = 0; pi2 < nargs; pi2++)         {
             if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->container_vptr_type(_self->e->slices.instantiate, cargs[pi2], 0))             {
-                return ct_grammar_ps_fail(_self->e->sup, "interface and vptr-bearing values cannot be stored in a container");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "interface and vptr-bearing values cannot be stored in a container");
             }
         }
         for (pi2 = 0; pi2 < nargs; pi2++)         {
             if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->container_iface_ptr(_self->e->slices.instantiate, cargs[pi2]))             {
-                return ct_grammar_ps_fail(_self->e->sup, "a container of interface pointers is not supported; store the interface value itself");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "a container of interface pointers is not supported; store the interface value itself");
             }
         }
     }
     enc = ct_symbols_ct_inst_encode_text(((tp[ti2].shadow && tp[ti2].cbase) ? tp[ti2].cbase : tname), nargs, args);
     if ((!enc))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     {
-        int cx = ct_symbols_sym_adt_find_struct(_self->e->sym, enc);
-        if (((cx >= 0) && (!ct_symbols_sym_adt_struct_at(_self->e->sym, cx)->is_inst)))         {
-            return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_internf("the instance name '%s' collides with a declared struct", enc));
+        int cx = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, enc);
+        if (((cx >= 0) && (!ct_symbols_sym_adt_struct_at(_self->e->wire.sym, cx)->is_inst)))         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("the instance name '%s' collides with a declared struct", enc));
         }
     }
-    carried2 = ((tp[ti2].is_pub && (tp[ti2].owner == _self->e->cur_unit)) ? 1 : 0);
-    k = ct_symbols_ct_inst_add(enc, tname, nargs, args, cargs, _self->e->cur_unit, carried2, srcpos);
+    carried2 = ((tp[ti2].is_pub && (tp[ti2].owner == _self->e->modes.cur_unit)) ? 1 : 0);
+    k = ct_symbols_ct_inst_add(enc, tname, nargs, args, cargs, _self->e->modes.cur_unit, carried2, srcpos);
     if (k == (-2))     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_internf("two type arguments encode to the same C name '%s'", enc));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("two type arguments encode to the same C name '%s'", enc));
     }
     if (k < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (tp[ti2].is_adt)     {
         int adn;
@@ -828,7 +844,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
                 for (ak = 0; ak < nt2; ak++)                 {
                     sub = ct_symbols_ct_generic_subst_text(sub, tp[ti2].tparam[ak], cargs[ak]);
                     if ((!sub))                     {
-                        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                     }
                 }
                 if ((sub && strchr(sub, '<')))                 {
@@ -843,15 +859,15 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             }
         }
         if (ct_symbols_ct_adt_inst_add(tp[ti2].adt, enc, nargs, cargs) < 0)         {
-            return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_internf("cannot instantiate generic ADT '%s'", tname));
+            return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_internf("cannot instantiate generic ADT '%s'", tname));
         }
     }
-    si2 = ct_symbols_sym_adt_add_struct_inst(_self->e->sym, enc);
+    si2 = ct_symbols_sym_adt_add_struct_inst(_self->e->wire.sym, enc);
     if (si2 < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
     }
-    if (ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->nfields == 0)     {
-        if (ct_symbols_sym_adt_ensure_struct_field_capacity(_self->e->sym, si2, tp[ti2].nfields) != 0)         {
+    if (ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->nfields == 0)     {
+        if (ct_symbols_sym_adt_ensure_struct_field_capacity(_self->e->wire.sym, si2, tp[ti2].nfields) != 0)         {
             return (-1);
         }
         for (fi2 = 0; fi2 < tp[ti2].nfields; fi2++)         {
@@ -859,64 +875,64 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             for (pi2 = 0; pi2 < nt2; pi2++)             {
                 sub2 = ct_symbols_ct_generic_subst_text(sub2, tp[ti2].tparam[pi2], cargs[pi2]);
                 if ((!sub2))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                 }
             }
-            ct_symbols_sym_adt_struct_field_at(_self->e->sym, si2, fi2)->name = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->name;
-            ct_symbols_sym_adt_struct_field_at(_self->e->sym, si2, fi2)->type = sub2;
-            ct_symbols_sym_adt_struct_field_at(_self->e->sym, si2, fi2)->dims = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->dims;
-            ct_symbols_sym_adt_struct_field_at(_self->e->sym, si2, fi2)->is_bitfield = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->is_bitfield;
-            ct_symbols_sym_adt_struct_field_at(_self->e->sym, si2, fi2)->is_pub = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->is_pub;
+            ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si2, fi2)->name = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->name;
+            ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si2, fi2)->type = sub2;
+            ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si2, fi2)->dims = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->dims;
+            ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si2, fi2)->is_bitfield = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->is_bitfield;
+            ct_symbols_sym_adt_struct_field_at(_self->e->wire.sym, si2, fi2)->is_pub = ct_symbols_StructTmpl_field_at(&tp[ti2], fi2)->is_pub;
             if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->inst_register_nested(_self->e->slices.instantiate, sub2, (depth + 1)) != 0)             {
                 return (-1);
             }
         }
-        ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->nfields = tp[ti2].nfields;
+        ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->nfields = tp[ti2].nfields;
         for (fi2 = 0; fi2 < tp[ti2].nuse; fi2++)         {
-            ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->use[fi2] = tp[ti2].use[fi2];
+            ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->use[fi2] = tp[ti2].use[fi2];
         }
-        ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->nuse = tp[ti2].nuse;
+        ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->nuse = tp[ti2].nuse;
     }
-    ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->defined = 1;
-    ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->is_pub = tp[ti2].is_pub;
-    ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->declared_here = carried2;
-    ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->uses_drop = tp[ti2].uses_drop;
-    ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->uses_handback = tp[ti2].uses_handback;
+    ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->defined = 1;
+    ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->is_pub = tp[ti2].is_pub;
+    ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->declared_here = carried2;
+    ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->uses_drop = tp[ti2].uses_drop;
+    ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->uses_handback = tp[ti2].uses_handback;
     {
         int ii3;
         int nimpls3;
         struct symbols_StructImpl * im3 = ct_symbols_ct_impls((&nimpls3));
         for (ii3 = 0; (im3 && (ii3 < nimpls3)); ii3++)         {
             if ((im3[ii3].use[0] && ct_symbols_ct_impl_matches(ii3, k)))             {
-                int is_builtin = (((strcmp(im3[ii3].use, "Drop") == 0) || (strcmp(im3[ii3].use, "Handback") == 0)) && (ct_symbols_sym_adt_find_trait(_self->e->sym, im3[ii3].use) < 0));
+                int is_builtin = (((strcmp(im3[ii3].use, "Drop") == 0) || (strcmp(im3[ii3].use, "Handback") == 0)) && (ct_symbols_sym_adt_find_trait(_self->e->wire.sym, im3[ii3].use) < 0));
                 char * cuse = ct_source_ct_scratch_alloc(TEXT_LIMIT);
                 if ((!cuse))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
                 }
                 if (is_builtin)                 {
                     if (strcmp(im3[ii3].use, "Drop") == 0)                     {
-                        ct_symbols_sym_adt_struct_at(_self->e->sym, si2)->has_drop_impl = 1;
+                        ct_symbols_sym_adt_struct_at(_self->e->wire.sym, si2)->has_drop_impl = 1;
                     }
                 }
                 else                 {
-                    if (ct_symbols_sym_adt_impl_use_concrete(_self->e->sym, im3[ii3].use, nargs, args, cargs, _self->e->cur_unit, cuse, TEXT_LIMIT) != 0)                     {
-                        return ct_grammar_ps_fail(_self->e->sup, "type is too long");
+                    if (ct_symbols_sym_adt_impl_use_concrete(_self->e->wire.sym, im3[ii3].use, nargs, args, cargs, _self->e->modes.cur_unit, cuse, TEXT_LIMIT) != 0)                     {
+                        return ct_grammar_ps_fail(_self->e->wire.sup, "type is too long");
                     }
                     else                     {
-                        ct_grammar_ps_adopt_use(_self->e->sup, enc, cuse);
+                        ct_grammar_ps_adopt_use(_self->e->wire.sup, enc, cuse);
                     }
                 }
             }
         }
     }
-    if (ct_grammar_ps_add_type(_self->e->sup, enc, 1) != 0)     {
+    if (ct_grammar_ps_add_type(_self->e->wire.sup, enc, 1) != 0)     {
         return (-1);
     }
     (*enc_out) = enc;
     if (((strcmp(tname, "Map") == 0) && (nt2 > 1)))     {
         const char * esub = ct_source_ct_internf("struct MapEntry<%s, %s> *", cargs[0], cargs[1]);
         if ((!esub))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
         if (_self->e->slices.instantiate->__grammar_exprinstantiate_vptr->inst_register_nested(_self->e->slices.instantiate, esub, (depth + 1)) != 0)         {
             return (-1);
@@ -978,7 +994,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             return 0;
         }
     }
-    ti2 = ct_symbols_ct_tmpl_find(name, _self->e->cur_unit);
+    ti2 = ct_symbols_ct_tmpl_find(name, _self->e->modes.cur_unit);
     if (ti2 < 0)     {
         return 0;
     }
@@ -1027,9 +1043,9 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
                 continue;
             }
             score = ct_grammar_inst_impl_score(ii);
-            for (m = (*ct_ast_arena_node(_self->e->arena, im[ii].node)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->arena, m)).next)             {
-                if (strcmp((*ct_ast_arena_node(_self->e->arena, m)).text2, fname) == 0)                 {
-                    if ((((*ct_ast_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->arena, im[ii].node)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup))) != 0)))                     {
+            for (m = (*ct_ast_arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->wire.arena, m)).next)             {
+                if (strcmp((*ct_ast_arena_node(_self->e->wire.arena, m)).text2, fname) == 0)                 {
+                    if ((((*ct_ast_arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup))) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1044,22 +1060,22 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             return best;
         }
     }
-    for (ni = 0; ni < ct_ast_arena_nnode(_self->e->arena); ni++)     {
-        if ((*ct_ast_arena_node(_self->e->arena, ni)).kind != N_IMPL)         {
+    for (ni = 0; ni < ct_ast_arena_nnode(_self->e->wire.arena); ni++)     {
+        if ((*ct_ast_arena_node(_self->e->wire.arena, ni)).kind != N_IMPL)         {
             continue;
         }
-        if ((*ct_ast_arena_node(_self->e->arena, ni)).text2[0])         {
+        if ((*ct_ast_arena_node(_self->e->wire.arena, ni)).text2[0])         {
             continue;
         }
-        if ((*ct_ast_arena_node(_self->e->arena, ni)).aux == (-1))         {
+        if ((*ct_ast_arena_node(_self->e->wire.arena, ni)).aux == (-1))         {
             continue;
         }
-        if (strcmp((*ct_ast_arena_node(_self->e->arena, ni)).text, ibase) != 0)         {
+        if (strcmp((*ct_ast_arena_node(_self->e->wire.arena, ni)).text, ibase) != 0)         {
             continue;
         }
-        for (m = (*ct_ast_arena_node(_self->e->arena, ni)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->arena, m)).next)         {
-            if (strcmp((*ct_ast_arena_node(_self->e->arena, m)).text2, fname) == 0)             {
-                if ((((*ct_ast_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->arena, ni)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup))) != 0)))                 {
+        for (m = (*ct_ast_arena_node(_self->e->wire.arena, ni)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->wire.arena, m)).next)         {
+            if (strcmp((*ct_ast_arena_node(_self->e->wire.arena, m)).text2, fname) == 0)             {
+                if ((((*ct_ast_arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, ni)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup))) != 0)))                 {
                     return (-2);
                 }
                 return m;
@@ -1097,9 +1113,9 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
                 continue;
             }
             score = ct_grammar_inst_impl_score(ii);
-            for (m = (*ct_ast_arena_node(_self->e->arena, im[ii].node)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->arena, m)).next)             {
-                if (((*ct_ast_arena_node(_self->e->arena, m)).c && (strcmp((*ct_ast_arena_node(_self->e->arena, m)).text2, fname) == 0)))                 {
-                    if ((((*ct_ast_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->arena, im[ii].node)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup))) != 0)))                     {
+            for (m = (*ct_ast_arena_node(_self->e->wire.arena, im[ii].node)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->wire.arena, m)).next)             {
+                if (((*ct_ast_arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))                 {
+                    if ((((*ct_ast_arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, im[ii].node)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup))) != 0)))                     {
                         return (-2);
                     }
                     if (score > bestscore)                     {
@@ -1114,22 +1130,22 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
             return best;
         }
     }
-    for (ni = 0; ni < ct_ast_arena_nnode(_self->e->arena); ni++)     {
-        if ((*ct_ast_arena_node(_self->e->arena, ni)).kind != N_IMPL)         {
+    for (ni = 0; ni < ct_ast_arena_nnode(_self->e->wire.arena); ni++)     {
+        if ((*ct_ast_arena_node(_self->e->wire.arena, ni)).kind != N_IMPL)         {
             continue;
         }
-        if ((*ct_ast_arena_node(_self->e->arena, ni)).text2[0])         {
+        if ((*ct_ast_arena_node(_self->e->wire.arena, ni)).text2[0])         {
             continue;
         }
-        if ((*ct_ast_arena_node(_self->e->arena, ni)).aux == (-1))         {
+        if ((*ct_ast_arena_node(_self->e->wire.arena, ni)).aux == (-1))         {
             continue;
         }
-        if (strcmp((*ct_ast_arena_node(_self->e->arena, ni)).text, ibase) != 0)         {
+        if (strcmp((*ct_ast_arena_node(_self->e->wire.arena, ni)).text, ibase) != 0)         {
             continue;
         }
-        for (m = (*ct_ast_arena_node(_self->e->arena, ni)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->arena, m)).next)         {
-            if (((*ct_ast_arena_node(_self->e->arena, m)).c && (strcmp((*ct_ast_arena_node(_self->e->arena, m)).text2, fname) == 0)))             {
-                if ((((*ct_ast_arena_node(_self->e->arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->arena, ni)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup))) != 0)))                 {
+        for (m = (*ct_ast_arena_node(_self->e->wire.arena, ni)).a; m >= 0; m = (*ct_ast_arena_node(_self->e->wire.arena, m)).next)         {
+            if (((*ct_ast_arena_node(_self->e->wire.arena, m)).c && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, m)).text2, fname) == 0)))             {
+                if ((((*ct_ast_arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_arena_node(_self->e->wire.arena, ni)).text3, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup))) != 0)))                 {
                     return (-2);
                 }
                 return m;
@@ -1158,96 +1174,96 @@ static __attribute__((unused)) int ct_grammar_ct_ExprInstantiate_grammar_ExprIns
     int stext_len;
     const char * ssuf_ptr;
     int ssuf_len;
-    sp = ct_lex_lex_pos(_self->e->lex);
-    sbol = ct_lex_lex_bol(_self->e->lex);
-    stok = ct_lex_lex_tok(_self->e->lex);
-    snum = ct_lex_lex_toknum(_self->e->lex);
-    sline = ct_lex_lex_line(_self->e->lex);
-    stokline = ct_lex_lex_tokline(_self->e->lex);
-    sstart = ct_lex_lex_tokstart(_self->e->lex);
-    slstart = ct_lex_lex_lstart(_self->e->lex);
-    sfloat = ct_lex_lex_tokfloat(_self->e->lex);
-    strunc = ct_lex_lex_toktrunc(_self->e->lex);
-    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->lex);
-    stext_len = ct_lex_lex_tokstr_len(_self->e->lex);
-    ssuf_ptr = ct_lex_lex_toksuffix_ptr(_self->e->lex);
-    ssuf_len = ct_lex_lex_toksuffix_len(_self->e->lex);
+    sp = ct_lex_lex_pos(_self->e->wire.lex);
+    sbol = ct_lex_lex_bol(_self->e->wire.lex);
+    stok = ct_lex_lex_tok(_self->e->wire.lex);
+    snum = ct_lex_lex_toknum(_self->e->wire.lex);
+    sline = ct_lex_lex_line(_self->e->wire.lex);
+    stokline = ct_lex_lex_tokline(_self->e->wire.lex);
+    sstart = ct_lex_lex_tokstart(_self->e->wire.lex);
+    slstart = ct_lex_lex_lstart(_self->e->wire.lex);
+    sfloat = ct_lex_lex_tokfloat(_self->e->wire.lex);
+    strunc = ct_lex_lex_toktrunc(_self->e->wire.lex);
+    stext_ptr = ct_lex_lex_tokstr_ptr(_self->e->wire.lex);
+    stext_len = ct_lex_lex_tokstr_len(_self->e->wire.lex);
+    ssuf_ptr = ct_lex_lex_toksuffix_ptr(_self->e->wire.lex);
+    ssuf_len = ct_lex_lex_toksuffix_len(_self->e->wire.lex);
     depth = 0;
     r = 0;
-    ct_grammar_ps_lex_next(_self->e->sup);
-    if ((!((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "<"))))     {
-        ct_lex_lex_set_pos(_self->e->lex, sp);
-        ct_lex_lex_set_bol(_self->e->lex, sbol);
-        ct_lex_lex_set_tok(_self->e->lex, stok);
-        ct_lex_lex_set_toknum(_self->e->lex, snum);
-        ct_lex_lex_set_line(_self->e->lex, sline);
-        ct_lex_lex_set_tokline(_self->e->lex, stokline);
-        ct_lex_lex_set_tokstart(_self->e->lex, sstart);
-        ct_lex_lex_set_lstart(_self->e->lex, slstart);
-        ct_lex_lex_set_tokfloat(_self->e->lex, sfloat);
-        ct_lex_lex_set_toktrunc(_self->e->lex, strunc);
-        ct_lex_lex_set_tokstr_ptr(_self->e->lex, stext_ptr);
-        ct_lex_lex_set_tokstr_len(_self->e->lex, stext_len);
-        ct_lex_lex_set_toksuffix_ptr(_self->e->lex, ssuf_ptr);
-        ct_lex_lex_set_toksuffix_len(_self->e->lex, ssuf_len);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    if ((!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "<"))))     {
+        ct_lex_lex_set_pos(_self->e->wire.lex, sp);
+        ct_lex_lex_set_bol(_self->e->wire.lex, sbol);
+        ct_lex_lex_set_tok(_self->e->wire.lex, stok);
+        ct_lex_lex_set_toknum(_self->e->wire.lex, snum);
+        ct_lex_lex_set_line(_self->e->wire.lex, sline);
+        ct_lex_lex_set_tokline(_self->e->wire.lex, stokline);
+        ct_lex_lex_set_tokstart(_self->e->wire.lex, sstart);
+        ct_lex_lex_set_lstart(_self->e->wire.lex, slstart);
+        ct_lex_lex_set_tokfloat(_self->e->wire.lex, sfloat);
+        ct_lex_lex_set_toktrunc(_self->e->wire.lex, strunc);
+        ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, stext_ptr);
+        ct_lex_lex_set_tokstr_len(_self->e->wire.lex, stext_len);
+        ct_lex_lex_set_toksuffix_ptr(_self->e->wire.lex, ssuf_ptr);
+        ct_lex_lex_set_toksuffix_len(_self->e->wire.lex, ssuf_len);
         return 0;
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
     depth = 1;
-    while (ct_lex_lex_tok(_self->e->lex) != T_EOF)     {
-        if (ct_lex_lex_tok(_self->e->lex) == T_PUNCT)         {
-            if (ct_lex_lex_tok_is(_self->e->lex, "<"))             {
+    while (ct_lex_lex_tok(_self->e->wire.lex) != T_EOF)     {
+        if (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)         {
+            if (ct_lex_lex_tok_is(_self->e->wire.lex, "<"))             {
                 depth++;
             }
             else             {
-                if ((ct_lex_lex_tok_is(_self->e->lex, ">") && (depth > 0)))                 {
+                if ((ct_lex_lex_tok_is(_self->e->wire.lex, ">") && (depth > 0)))                 {
                     depth--;
                     if (depth == 0)                     {
-                        ct_grammar_ps_lex_next(_self->e->sup);
+                        ct_grammar_ps_lex_next(_self->e->wire.sup);
                         break;
                     }
                 }
                 else                 {
-                    if ((ct_lex_lex_tok_is(_self->e->lex, ">>") && (depth > 1)))                     {
+                    if ((ct_lex_lex_tok_is(_self->e->wire.lex, ">>") && (depth > 1)))                     {
                         depth -= 2;
                         if (depth == 0)                         {
-                            ct_grammar_ps_lex_next(_self->e->sup);
+                            ct_grammar_ps_lex_next(_self->e->wire.sup);
                             break;
                         }
                     }
                     else                     {
-                        if ((((((ct_lex_lex_tok_is(_self->e->lex, ";") || ct_lex_lex_tok_is(_self->e->lex, "{")) || ct_lex_lex_tok_is(_self->e->lex, "}")) || ct_lex_lex_tok_is(_self->e->lex, "(")) || ct_lex_lex_tok_is(_self->e->lex, ")")) || ct_lex_lex_tok_is(_self->e->lex, "=")))                         {
+                        if ((((((ct_lex_lex_tok_is(_self->e->wire.lex, ";") || ct_lex_lex_tok_is(_self->e->wire.lex, "{")) || ct_lex_lex_tok_is(_self->e->wire.lex, "}")) || ct_lex_lex_tok_is(_self->e->wire.lex, "(")) || ct_lex_lex_tok_is(_self->e->wire.lex, ")")) || ct_lex_lex_tok_is(_self->e->wire.lex, "=")))                         {
                             break;
                         }
                     }
                 }
             }
         }
-        ct_grammar_ps_lex_next(_self->e->sup);
+        ct_grammar_ps_lex_next(_self->e->wire.sup);
     }
-    if ((((depth == 0) && (ct_lex_lex_tok(_self->e->lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->lex, "::")))     {
-        ct_grammar_ps_lex_next(_self->e->sup);
-        if (ct_lex_lex_tok(_self->e->lex) == T_ID)         {
-            ct_grammar_ps_lex_next(_self->e->sup);
-            if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "(")))             {
+    if ((((depth == 0) && (ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT)) && ct_lex_lex_tok_is(_self->e->wire.lex, "::")))     {
+        ct_grammar_ps_lex_next(_self->e->wire.sup);
+        if (ct_lex_lex_tok(_self->e->wire.lex) == T_ID)         {
+            ct_grammar_ps_lex_next(_self->e->wire.sup);
+            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "(")))             {
                 r = 1;
             }
         }
     }
-    ct_lex_lex_set_pos(_self->e->lex, sp);
-    ct_lex_lex_set_bol(_self->e->lex, sbol);
-    ct_lex_lex_set_tok(_self->e->lex, stok);
-    ct_lex_lex_set_toknum(_self->e->lex, snum);
-    ct_lex_lex_set_line(_self->e->lex, sline);
-    ct_lex_lex_set_tokline(_self->e->lex, stokline);
-    ct_lex_lex_set_tokstart(_self->e->lex, sstart);
-    ct_lex_lex_set_lstart(_self->e->lex, slstart);
-    ct_lex_lex_set_tokfloat(_self->e->lex, sfloat);
-    ct_lex_lex_set_toktrunc(_self->e->lex, strunc);
-    ct_lex_lex_set_tokstr_ptr(_self->e->lex, stext_ptr);
-    ct_lex_lex_set_tokstr_len(_self->e->lex, stext_len);
-    ct_lex_lex_set_toksuffix_ptr(_self->e->lex, ssuf_ptr);
-    ct_lex_lex_set_toksuffix_len(_self->e->lex, ssuf_len);
+    ct_lex_lex_set_pos(_self->e->wire.lex, sp);
+    ct_lex_lex_set_bol(_self->e->wire.lex, sbol);
+    ct_lex_lex_set_tok(_self->e->wire.lex, stok);
+    ct_lex_lex_set_toknum(_self->e->wire.lex, snum);
+    ct_lex_lex_set_line(_self->e->wire.lex, sline);
+    ct_lex_lex_set_tokline(_self->e->wire.lex, stokline);
+    ct_lex_lex_set_tokstart(_self->e->wire.lex, sstart);
+    ct_lex_lex_set_lstart(_self->e->wire.lex, slstart);
+    ct_lex_lex_set_tokfloat(_self->e->wire.lex, sfloat);
+    ct_lex_lex_set_toktrunc(_self->e->wire.lex, strunc);
+    ct_lex_lex_set_tokstr_ptr(_self->e->wire.lex, stext_ptr);
+    ct_lex_lex_set_tokstr_len(_self->e->wire.lex, stext_len);
+    ct_lex_lex_set_toksuffix_ptr(_self->e->wire.lex, ssuf_ptr);
+    ct_lex_lex_set_toksuffix_len(_self->e->wire.lex, ssuf_len);
     return r;
 }
 

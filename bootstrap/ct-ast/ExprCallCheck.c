@@ -164,6 +164,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -178,12 +180,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -206,6 +214,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -355,6 +366,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -362,6 +376,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -402,8 +418,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     if (got == want)     {
         return 0;
     }
-    if (ct_grammar_ps_arity_warn(_self->e->sup, srcpos, callee, ct_source_ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, "too many warnings");
+    if (ct_grammar_ps_arity_warn(_self->e->wire.sup, srcpos, callee, ct_source_ct_scratch_fmt("takes %d argument(s), %d given", want, got)) != 0)     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "too many warnings");
     }
     return 0;
 }
@@ -414,20 +430,20 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     int ti;
     int mi;
     int want;
-    ti = ct_symbols_sym_adt_find_trait(_self->e->sym, trait);
+    ti = ct_symbols_sym_adt_find_trait(_self->e->wire.sym, trait);
     if (ti < 0)     {
         return 0;
     }
-    for (mi = 0; mi < ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].nm; mi++)     {
-        if (strcmp(ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi].name, method) == 0)         {
+    for (mi = 0; mi < ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].nm; mi++)     {
+        if (strcmp(ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi].name, method) == 0)         {
             break;
         }
     }
-    if (mi >= ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].nm)     {
+    if (mi >= ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].nm)     {
         return 0;
     }
-    want = ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi].nparams;
-    if ((ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi].variadic && (got >= want)))     {
+    want = ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi].nparams;
+    if ((ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi].variadic && (got >= want)))     {
         return 0;
     }
     return _self->e->slices.call_check->__grammar_exprcallcheck_vptr->arity_check(_self->e->slices.call_check, srcpos, method, got, want);
@@ -442,11 +458,11 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     int r;
     r = ct_grammar_argtype_mismatch_text(_self->e, args, fi, ti, mi, (&msg));
     if (r == 2)     {
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
     }
     if (r == 1)     {
-        if (ct_grammar_ps_type_warn(_self->e->sup, srcpos, callee, msg) != 0)         {
-            return ct_grammar_ps_fail(_self->e->sup, "too many warnings");
+        if (ct_grammar_ps_type_warn(_self->e->wire.sup, srcpos, callee, msg) != 0)         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, "too many warnings");
         }
     }
     return 0;
@@ -459,47 +475,47 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     if ((!ct_grammar_argtype_mismatch_text(_self->e, args, (-1), ti, mi, (&msg))))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+    return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
 }
 
 /* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:292 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_record_call(void *self, const char * callee, int line) {
     struct grammar_ct_ExprCallCheck *_self = self;
     (void)(_self->e);
-    if (((!_self->e->cur_func) || (!(*_self->e->cur_func)[0])))     {
+    if (((!_self->e->tables.cur_func) || (!(*_self->e->tables.cur_func)[0])))     {
         return 0;
     }
-    if ((*_self->e->ncalls) >= (*_self->e->callcap))     {
+    if ((*_self->e->tables.ncalls) >= (*_self->e->tables.callcap))     {
         int cap;
         struct program_Call * grown;
-        if ((*_self->e->ncalls) >= CAP_LIMIT)         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+        if ((*_self->e->tables.ncalls) >= CAP_LIMIT)         {
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        cap = (((*_self->e->callcap) > 0) ? (*_self->e->callcap) : MAX_CALLS);
-        while (((cap <= (*_self->e->ncalls)) && (cap < CAP_LIMIT)))         {
+        cap = (((*_self->e->tables.callcap) > 0) ? (*_self->e->tables.callcap) : MAX_CALLS);
+        while (((cap <= (*_self->e->tables.ncalls)) && (cap < CAP_LIMIT)))         {
             cap *= 2;
         }
         if (cap > CAP_LIMIT)         {
             cap = CAP_LIMIT;
         }
-        grown = (struct program_Call *)(realloc((*_self->e->calls), ((size_t)(cap) * sizeof((*grown)))));
+        grown = (struct program_Call *)(realloc((*_self->e->tables.calls), ((size_t)(cap) * sizeof((*grown)))));
         if ((!grown))         {
-            return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        memset((grown + (*_self->e->callcap)), 0, ((size_t)((cap - (*_self->e->callcap))) * sizeof((*grown))));
-        (*_self->e->calls) = grown;
-        (*_self->e->callcap) = cap;
+        memset((grown + (*_self->e->tables.callcap)), 0, ((size_t)((cap - (*_self->e->tables.callcap))) * sizeof((*grown))));
+        (*_self->e->tables.calls) = grown;
+        (*_self->e->tables.callcap) = cap;
     }
-    (*_self->e->calls)[(*_self->e->ncalls)].caller = ct_source_ct_intern((*_self->e->cur_func));
-    if ((!(*_self->e->calls)[(*_self->e->ncalls)].caller))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+    (*_self->e->tables.calls)[(*_self->e->tables.ncalls)].caller = ct_source_ct_intern((*_self->e->tables.cur_func));
+    if ((!(*_self->e->tables.calls)[(*_self->e->tables.ncalls)].caller))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*_self->e->calls)[(*_self->e->ncalls)].callee = ct_source_ct_intern(callee);
-    if ((!(*_self->e->calls)[(*_self->e->ncalls)].callee))     {
-        return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+    (*_self->e->tables.calls)[(*_self->e->tables.ncalls)].callee = ct_source_ct_intern(callee);
+    if ((!(*_self->e->tables.calls)[(*_self->e->tables.ncalls)].callee))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
-    (*_self->e->calls)[(*_self->e->ncalls)].line = line;
-    (*_self->e->ncalls)++;
+    (*_self->e->tables.calls)[(*_self->e->tables.ncalls)].line = line;
+    (*_self->e->tables.ncalls)++;
     return 0;
 }
 
@@ -523,7 +539,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprRecvM
         return 0;
     }
     why = 0;
-    k = ((recv >= 0) ? (*ct_ast_arena_node(_self->e->arena, recv)).kind : (-1));
+    k = ((recv >= 0) ? (*ct_ast_arena_node(_self->e->wire.arena, recv)).kind : (-1));
     if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM)))     {
         why = 1;
     }
@@ -535,8 +551,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprRecvM
         why = 2;
     }
     if (((!why) && (k == N_VAR)))     {
-        vi = ct_symbols_sym_scope_find_var(_self->e->sym, (*ct_ast_arena_node(_self->e->arena, recv)).text2);
-        if (((vi >= 0) && (strncmp(ct_symbols_sym_scope_var_at(_self->e->sym, vi)->type, "const ", 6) == 0)))         {
+        vi = ct_symbols_sym_scope_find_var(_self->e->wire.sym, (*ct_ast_arena_node(_self->e->wire.arena, recv)).text2);
+        if (((vi >= 0) && (strncmp(ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->type, "const ", 6) == 0)))         {
             why = 2;
         }
     }
@@ -544,8 +560,8 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprRecvM
         return 0;
     }
     snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (ct_diag_ct_recv_warn(srcpos, method, msg, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup))) != 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, "too many warnings");
+    if (ct_diag_ct_recv_warn(srcpos, method, msg, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup))) != 0)     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "too many warnings");
     }
     return 0;
 }
@@ -579,22 +595,22 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
         (*out) = "";
     }
     if (fi >= 0)     {
-        np = ct_symbols_sym_fn_at(self->sym, fi)->nparams;
+        np = ct_symbols_sym_fn_at(self->wire.sym, fi)->nparams;
     }
     else     {
-        np = ct_symbols_sym_adt_of(self->sym)->traits[ti].m[mi].nparams;
+        np = ct_symbols_sym_adt_of(self->wire.sym)->traits[ti].m[mi].nparams;
     }
     cur = args;
     k = 0;
     while (((cur > 0) && (k < np)))     {
         skip = 0;
         if (fi >= 0)         {
-            ft = ct_symbols_sym_fn_ptype(self->sym, fi, k);
+            ft = ct_symbols_sym_fn_ptype(self->wire.sym, fi, k);
         }
         else         {
-            ft = ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(self->sym)->traits[ti].m[mi], k);
+            ft = ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(self->wire.sym)->traits[ti].m[mi], k);
         }
-        if (((fi >= 0) && ct_symbols_sym_fn_pdim(self->sym, fi, k)[0]))         {
+        if (((fi >= 0) && ct_symbols_sym_fn_pdim(self->wire.sym, fi, k)[0]))         {
             skip = 1;
         }
         if (((!skip) && strchr(ft, '[')))         {
@@ -603,20 +619,20 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
         if ((!skip))         {
             const char * itr = "";
             int iip = 0;
-            if (ct_grammar_ps_iface_ref_type_text(self->sup, ft, (&itr), (&iip)))             {
+            if (ct_grammar_ps_iface_ref_type_text(self->wire.sup, ft, (&itr), (&iip)))             {
                 skip = 1;
             }
         }
-        if (((!skip) && ((*ct_ast_arena_node(self->arena, cur)).kind == N_CAST)))         {
+        if (((!skip) && ((*ct_ast_arena_node(self->wire.arena, cur)).kind == N_CAST)))         {
             skip = 1;
         }
         if (((!skip) && self->slices.closure->__grammar_exprclosure_vptr->arg_is_closure(self->slices.closure, cur)))         {
             skip = 1;
         }
-        if (((((!skip) && ((*ct_ast_arena_node(self->arena, cur)).kind == N_NUM)) && ((*ct_ast_arena_node(self->arena, cur)).num == 0)) && strchr(ft, '*')))         {
+        if (((((!skip) && ((*ct_ast_arena_node(self->wire.arena, cur)).kind == N_NUM)) && ((*ct_ast_arena_node(self->wire.arena, cur)).num == 0)) && strchr(ft, '*')))         {
             skip = 1;
         }
-        if (((!skip) && (ct_grammar_ps_expr_ctype_text(self->sup, cur, (&at)) != 0)))         {
+        if (((!skip) && (ct_grammar_ps_expr_ctype_text(self->wire.sup, cur, (&at)) != 0)))         {
             skip = 1;
         }
         if (((!skip) && strchr(at, '[')))         {
@@ -638,8 +654,8 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
             }
             r = ct_grammar_arg_class_text(ft, at, (&fb), (&ab));
             if (r == 2)             {
-                int fs = ct_symbols_sym_adt_find_struct(self->sym, (fb + 6));
-                int as = ct_symbols_sym_adt_find_struct(self->sym, (ab + 6));
+                int fs = ct_symbols_sym_adt_find_struct(self->wire.sym, (fb + 6));
+                int as = ct_symbols_sym_adt_find_struct(self->wire.sym, (ab + 6));
                 r = (((fs < 0) || (as < 0)) ? (-1) : ((fs != as) ? 2 : 0));
             }
             if (r == 2)             {
@@ -669,7 +685,7 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
         else         {
             k++;
         }
-        cur = (*ct_ast_arena_node(self->arena, cur)).next;
+        cur = (*ct_ast_arena_node(self->wire.arena, cur)).next;
     }
     return 0;
 }

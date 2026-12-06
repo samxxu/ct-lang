@@ -161,6 +161,8 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct emit_Init;
 struct lex_TokView;
+struct lex_ct_LexCursor;
+struct lex_ct_LexToken;
 struct lex_Lexer;
 struct program_Call;
 struct program_MapBind;
@@ -175,12 +177,18 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
 struct semantics_Memory;
 struct source_Span;
+struct lex_ct_TsSnap;
 struct lex_TokenStream;
 struct semantics_TypeCheck;
 struct semantics_TypeInfer;
 struct semantics_TypeInitRewrite;
+struct grammar_ct_PsWire;
+struct grammar_ct_PsDiag;
+struct grammar_ct_PsFlags;
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
@@ -203,6 +211,9 @@ struct grammar_ct_ExprOptional;
 struct grammar_ct_ExprAdtCtor;
 struct grammar_ct_ExprTypes;
 struct grammar_ct_ExprSlices;
+struct grammar_ct_ExprWire;
+struct grammar_ct_ExprTables;
+struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
 struct emit_EmitterText;
@@ -352,6 +363,9 @@ struct grammar_ct_StmtLoop;
 struct grammar_ct_StmtMatch;
 struct grammar_ct_StmtDefer;
 struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
 struct grammar_StmtDefer;
 struct grammar_PatBind;
 struct grammar_PatGroup;
@@ -359,6 +373,8 @@ struct grammar_PatCtx;
 struct grammar_ct_ParseTables;
 struct grammar_ct_ParseState;
 struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
 struct grammar_Parser;
 struct build_Cache;
 struct build_ModuleBoundary;
@@ -460,15 +476,15 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_arg_is_closure(void *se
     if (a < 0)     {
         return 0;
     }
-    if ((*ct_ast_arena_node(_self->e->arena, a)).kind == N_CLOSURE)     {
+    if ((*ct_ast_arena_node(_self->e->wire.arena, a)).kind == N_CLOSURE)     {
         return 1;
     }
-    if ((*ct_ast_arena_node(_self->e->arena, a)).kind != N_VAR)     {
+    if ((*ct_ast_arena_node(_self->e->wire.arena, a)).kind != N_VAR)     {
         return 0;
     }
-    name = (*ct_ast_arena_node(_self->e->arena, a)).text2;
-    vi = ct_symbols_sym_scope_find_var(_self->e->sym, name);
-    return ((vi >= 0) && ct_symbols_sym_scope_var_at(_self->e->sym, vi)->is_closure);
+    name = (*ct_ast_arena_node(_self->e->wire.arena, a)).text2;
+    vi = ct_symbols_sym_scope_find_var(_self->e->wire.sym, name);
+    return ((vi >= 0) && ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->is_closure);
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:366 */
@@ -482,7 +498,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_count(void 
         if (_self->e->slices.closure->__grammar_exprclosure_vptr->arg_is_closure(_self->e->slices.closure, cur))         {
             n++;
         }
-        cur = (*ct_ast_arena_node(_self->e->arena, cur)).next;
+        cur = (*ct_ast_arena_node(_self->e->wire.arena, cur)).next;
     }
     return n;
 }
@@ -498,7 +514,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_check(void 
     const char * ft;
     e8 = "the compiler cannot see whether the callee keeps the environment; the environment dies with this frame";
     if (fi >= 0)     {
-        np = ct_symbols_sym_fn_at(_self->e->sym, fi)->nparams;
+        np = ct_symbols_sym_fn_at(_self->e->wire.sym, fi)->nparams;
     }
     else     {
         np = 0;
@@ -510,31 +526,31 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_check(void 
             ok = 0;
             ft = "";
             if (((fi >= 0) && (pos < np)))             {
-                ft = ct_symbols_sym_fn_ptype(_self->e->sym, fi, pos);
+                ft = ct_symbols_sym_fn_ptype(_self->e->wire.sym, fi, pos);
             }
             if (((fi >= 0) && ((pos + 1) < np)))             {
-                ok = (_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__grammar_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_symbols_sym_fn_ptype(_self->e->sym, fi, (pos + 1))));
+                ok = (_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__grammar_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_symbols_sym_fn_ptype(_self->e->wire.sym, fi, (pos + 1))));
             }
             if ((!ok))             {
                 if ((_self->e->slices.closure->__grammar_exprclosure_vptr->type_is_fnptr(_self->e->slices.closure, ft) && (!_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft))))                 {
-                    ct_diag_ct_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
-                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+                    ct_diag_ct_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
                 }
                 else                 {
-                    ct_diag_ct_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
-                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
-                    ct_diag_ct_sem_note(srcpos, e8, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+                    ct_diag_ct_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                    ct_diag_ct_sem_note(srcpos, e8, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
                 }
                 return (-1);
             }
-            if ((*ct_ast_arena_node(_self->e->arena, cur)).kind == N_CLOSURE)             {
-                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, (*ct_ast_arena_node(_self->e->arena, cur)).num, ft) != 0)                 {
+            if ((*ct_ast_arena_node(_self->e->wire.arena, cur)).kind == N_CLOSURE)             {
+                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, (*ct_ast_arena_node(_self->e->wire.arena, cur)).num, ft) != 0)                 {
                     return (-1);
                 }
             }
             else             {
-                int vi = ct_symbols_sym_scope_find_var(_self->e->sym, (*ct_ast_arena_node(_self->e->arena, cur)).text2);
-                if ((((vi >= 0) && ct_symbols_sym_scope_var_at(_self->e->sym, vi)->is_closure) && (ct_grammar_closure_match(_self->e, ct_symbols_sym_scope_var_at(_self->e->sym, vi)->closure_id, ft, 1, 0) != 0)))                 {
+                int vi = ct_symbols_sym_scope_find_var(_self->e->wire.sym, (*ct_ast_arena_node(_self->e->wire.arena, cur)).text2);
+                if ((((vi >= 0) && ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->is_closure) && (ct_grammar_closure_match(_self->e, ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->closure_id, ft, 1, 0) != 0)))                 {
                     return (-1);
                 }
             }
@@ -543,7 +559,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_check(void 
         else         {
             pos++;
         }
-        cur = (*ct_ast_arena_node(_self->e->arena, cur)).next;
+        cur = (*ct_ast_arena_node(_self->e->wire.arena, cur)).next;
     }
     (void)(callee);
     return 0;
@@ -557,7 +573,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_map_closure_check(void 
     int pos;
     int ok;
     int np;
-    np = ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi].nparams;
+    np = ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi].nparams;
     cur = args;
     pos = 0;
     while (cur > 0)     {
@@ -565,29 +581,29 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_map_closure_check(void 
             ok = 0;
             ft = "";
             if (pos < np)             {
-                ft = ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi], pos);
+                ft = ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi], pos);
             }
-            if ((ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np))))             {
-                ct_diag_ct_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
-                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+            if ((ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np))))             {
+                ct_diag_ct_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
                 return (-1);
             }
             if ((pos + 1) < np)             {
-                ok = (_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__grammar_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(_self->e->sym)->traits[ti].m[mi], (pos + 1))));
+                ok = (_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__grammar_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi], (pos + 1))));
             }
             if ((!ok))             {
-                ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
-                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->sup)));
+                ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
                 return (-1);
             }
-            if ((*ct_ast_arena_node(_self->e->arena, cur)).kind == N_CLOSURE)             {
-                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, (*ct_ast_arena_node(_self->e->arena, cur)).num, ft) != 0)                 {
+            if ((*ct_ast_arena_node(_self->e->wire.arena, cur)).kind == N_CLOSURE)             {
+                if (_self->e->slices.closure->__grammar_exprclosure_vptr->closure_arg_bind(_self->e->slices.closure, (*ct_ast_arena_node(_self->e->wire.arena, cur)).num, ft) != 0)                 {
                     return (-1);
                 }
             }
             else             {
-                int vi = ct_symbols_sym_scope_find_var(_self->e->sym, (*ct_ast_arena_node(_self->e->arena, cur)).text2);
-                if ((((vi >= 0) && ct_symbols_sym_scope_var_at(_self->e->sym, vi)->is_closure) && (ct_grammar_closure_match(_self->e, ct_symbols_sym_scope_var_at(_self->e->sym, vi)->closure_id, ft, 1, 0) != 0)))                 {
+                int vi = ct_symbols_sym_scope_find_var(_self->e->wire.sym, (*ct_ast_arena_node(_self->e->wire.arena, cur)).text2);
+                if ((((vi >= 0) && ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->is_closure) && (ct_grammar_closure_match(_self->e, ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->closure_id, ft, 1, 0) != 0)))                 {
                     return (-1);
                 }
             }
@@ -596,7 +612,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_map_closure_check(void 
         else         {
             pos++;
         }
-        cur = (*ct_ast_arena_node(_self->e->arena, cur)).next;
+        cur = (*ct_ast_arena_node(_self->e->wire.arena, cur)).next;
     }
     return 0;
 }
@@ -608,8 +624,8 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_decl_type_compat(void *
     const char * ab;
     int r = ct_grammar_arg_class_text(formal, actual, (&fb), (&ab));
     if (r == 2)     {
-        int fs = ct_symbols_sym_adt_find_struct(_self->e->sym, (fb + 6));
-        int as = ct_symbols_sym_adt_find_struct(_self->e->sym, (ab + 6));
+        int fs = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, (fb + 6));
+        int as = ct_symbols_sym_adt_find_struct(_self->e->wire.sym, (ab + 6));
         r = (((fs < 0) || (as < 0)) ? (-1) : (fs != as));
     }
     return r;
@@ -622,15 +638,15 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_bind(void *self
     if (ct_grammar_closure_match(_self->e, ci, host, 0, 1) != 0)     {
         return (-1);
     }
-    vi = ct_symbols_sym_scope_find_var(_self->e->sym, vname);
+    vi = ct_symbols_sym_scope_find_var(_self->e->wire.sym, vname);
     if (vi < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, "a closure cannot be used where a plain function pointer is expected");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a closure cannot be used where a plain function pointer is expected");
     }
-    if ((ct_symbols_sym_scope_var_at(_self->e->sym, vi)->is_global || ct_symbols_sym_scope_var_at(_self->e->sym, vi)->is_static))     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_source_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
+    if ((ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->is_global || ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->is_static))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_source_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
     }
-    ct_symbols_sym_scope_var_at(_self->e->sym, vi)->is_closure = 1;
-    ct_symbols_sym_scope_var_at(_self->e->sym, vi)->closure_id = ci;
+    ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->is_closure = 1;
+    ct_symbols_sym_scope_var_at(_self->e->wire.sym, vi)->closure_id = ci;
     return 0;
 }
 
@@ -652,21 +668,21 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     int line;
     int col;
     int save_assign;
-    line = ct_lex_lex_tokline(_self->e->lex);
-    col = ((ct_lex_lex_tokstart(_self->e->lex) - ct_lex_lex_lstart(_self->e->lex)) + 1);
-    owner = ((_self->e->cur_func && (*_self->e->cur_func)) ? (*_self->e->cur_func) : "");
-    ci = ct_symbols_sym_scope_closure_new(_self->e->sym, owner);
+    line = ct_lex_lex_tokline(_self->e->wire.lex);
+    col = ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1);
+    owner = ((_self->e->tables.cur_func && (*_self->e->tables.cur_func)) ? (*_self->e->tables.cur_func) : "");
+    ci = ct_symbols_sym_scope_closure_new(_self->e->wire.sym, owner);
     if (ci < 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
     }
-    ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].line = line;
-    ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].col = col;
-    ct_grammar_ps_lex_next(_self->e->sup);
-    pstart = ct_symbols_sym_scope_of(_self->e->sym)->nvar;
-    if (ct_symbols_sym_scope_push(_self->e->sym) != 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+    ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].line = line;
+    ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].col = col;
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
+    pstart = ct_symbols_sym_scope_of(_self->e->wire.sym)->nvar;
+    if (ct_symbols_sym_scope_push(_self->e->wire.sym) != 0)     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
     }
-    if ((!((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, ")"))))     {
+    if ((!((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ")"))))     {
         for (; ; )         {
             const char * pname_t;
             if (_self->e->slices.type_parse->__grammar_exprtypeparse_vptr->parse_type_text(_self->e->slices.type_parse, (&typebuf)) != 0)             {
@@ -674,56 +690,56 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
             }
             if (ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_state)             {
                 if ((!ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name[0]))                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "expected a parameter name");
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "expected a parameter name");
                 }
                 pname_t = ct_source_ct_intern(ct_grammar_expr_type_spelling(_self->e->slices.type_parse)->fnptr_name);
             }
             else             {
-                if (ct_lex_lex_tok(_self->e->lex) != T_ID)                 {
-                    return ct_grammar_ps_fail(_self->e->sup, "expected a parameter name");
+                if (ct_lex_lex_tok(_self->e->wire.lex) != T_ID)                 {
+                    return ct_grammar_ps_fail(_self->e->wire.sup, "expected a parameter name");
                 }
-                pname_t = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->lex), ct_lex_lex_tokstr_len(_self->e->lex));
-                ct_grammar_ps_lex_next(_self->e->sup);
+                pname_t = ct_source_ct_intern_len(ct_lex_lex_tokstr_ptr(_self->e->wire.lex), ct_lex_lex_tokstr_len(_self->e->wire.lex));
+                ct_grammar_ps_lex_next(_self->e->wire.sup);
             }
             if ((!pname_t))             {
-                return ct_grammar_ps_fail(_self->e->sup, "out of memory");
+                return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
             }
-            if (ct_symbols_sym_scope_declare_var(_self->e->sym, pname_t, typebuf) != 0)             {
-                return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+            if (ct_symbols_sym_scope_declare_var(_self->e->wire.sym, pname_t, typebuf) != 0)             {
+                return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
             }
-            if (ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].nparams >= 16)             {
-                return ct_grammar_ps_fail(_self->e->sup, "a closure takes too many parameters (limit 16)");
+            if (ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].nparams >= 16)             {
+                return ct_grammar_ps_fail(_self->e->wire.sup, "a closure takes too many parameters (limit 16)");
             }
-            ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].ptype[ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].nparams] = typebuf;
-            ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].pname[ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].nparams] = pname_t;
-            ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].nparams++;
-            if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, ",")))             {
-                ct_grammar_ps_lex_next(_self->e->sup);
+            ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].ptype[ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].nparams] = typebuf;
+            ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].pname[ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].nparams] = pname_t;
+            ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].nparams++;
+            if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, ",")))             {
+                ct_grammar_ps_lex_next(_self->e->wire.sup);
                 continue;
             }
             break;
         }
     }
-    if (ct_grammar_ps_expect(_self->e->sup, ")") != 0)     {
+    if (ct_grammar_ps_expect(_self->e->wire.sup, ")") != 0)     {
         return (-1);
     }
-    if (((ct_lex_lex_tok(_self->e->lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->lex, "=>"))))     {
-        return ct_grammar_ps_fail(_self->e->sup, "expected '=>' after a closure's parameter list");
+    if (((ct_lex_lex_tok(_self->e->wire.lex) != T_PUNCT) || (!ct_lex_lex_tok_is(_self->e->wire.lex, "=>"))))     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, "expected '=>' after a closure's parameter list");
     }
-    ct_grammar_ps_lex_next(_self->e->sup);
+    ct_grammar_ps_lex_next(_self->e->wire.sup);
     if (_self->e->slices.closure->ncl_stack >= 16)     {
-        return ct_grammar_ps_fail(_self->e->sup, "a closure is nested too deeply (limit 16)");
+        return ct_grammar_ps_fail(_self->e->wire.sup, "a closure is nested too deeply (limit 16)");
     }
     _self->e->slices.closure->cl_stack[_self->e->slices.closure->ncl_stack] = ci;
     _self->e->slices.closure->cl_pstart[_self->e->slices.closure->ncl_stack] = pstart;
     _self->e->slices.closure->ncl_stack++;
     _self->e->slices.types->try_ban++;
-    if (((ct_lex_lex_tok(_self->e->lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->lex, "{")))     {
+    if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "{")))     {
         if ((!_self->e->slices.closure->st_hook))         {
-            return ct_grammar_ps_fail(_self->e->sup, "a block-bodied closure needs the statement parser");
+            return ct_grammar_ps_fail(_self->e->wire.sup, "a block-bodied closure needs the statement parser");
         }
         body = _self->e->slices.closure->st_hook(0, 0);
-        ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].is_block = 1;
+        ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].is_block = 1;
     }
     else     {
         save_assign = _self->e->slices.types->assign_ok;
@@ -735,7 +751,7 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     if (body < 0)     {
         return (-1);
     }
-    ct_symbols_sym_scope_of(_self->e->sym)->closures[ci].body = body;
+    ct_symbols_sym_scope_of(_self->e->wire.sym)->closures[ci].body = body;
     if (ct_grammar_closure_walk(_self->e, ci, body, pstart) != 0)     {
         return (-1);
     }
@@ -748,15 +764,15 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure(void *sel
     if (((_self->e->slices.closure->ncl_stack > 0) && (_self->e->slices.closure->cl_stack[(_self->e->slices.closure->ncl_stack - 1)] == ci)))     {
         _self->e->slices.closure->ncl_stack--;
     }
-    if (ct_symbols_sym_scope_pop(_self->e->sym) != 0)     {
-        return ct_grammar_ps_fail(_self->e->sup, ct_symbols_sym_scope_last_error(_self->e->sym));
+    if (ct_symbols_sym_scope_pop(_self->e->wire.sym) != 0)     {
+        return ct_grammar_ps_fail(_self->e->wire.sup, ct_symbols_sym_scope_last_error(_self->e->wire.sym));
     }
-    n = ct_grammar_ps_new_node(_self->e->sup, N_CLOSURE);
+    n = ct_grammar_ps_new_node(_self->e->wire.sup, N_CLOSURE);
     if (n < 0)     {
         return (-1);
     }
-    (*ct_ast_arena_node(_self->e->arena, n)).num = ci;
-    (*ct_ast_arena_node(_self->e->arena, n)).a = body;
+    (*ct_ast_arena_node(_self->e->wire.arena, n)).num = ci;
+    (*ct_ast_arena_node(_self->e->wire.arena, n)).a = body;
     return n;
 }
 
@@ -776,8 +792,8 @@ const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClos
 
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:130 */
 int ct_grammar_closure_capture_error(struct grammar_Expr * self, int line, const char * msg) {
-    ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, ct_semantics_mem_path(ct_grammar_ps_mem(self->sup)));
-    ct_diag_ct_sem_note(ct_source_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(self->sup)));
+    ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
+    ct_diag_ct_sem_note(ct_source_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
     return (-1);
 }
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:137 */
@@ -786,28 +802,28 @@ int ct_grammar_closure_copy(struct grammar_Expr * self, const char * * dst, cons
     (*dst) = ct_source_ct_intern(src);
     if ((!(*dst)))     {
         snprintf(msg, sizeof(msg), "out of memory while recording a %s", what);
-        return ct_grammar_ps_fail(self->sup, msg);
+        return ct_grammar_ps_fail(self->wire.sup, msg);
     }
     return 0;
 }
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:149 */
 int ct_grammar_closure_capture_add(struct grammar_Expr * self, int ci, int vi, int line) {
-    struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->sym)->closures[ci]);
-    const char * name = ct_symbols_sym_scope_var_at(self->sym, vi)->name;
+    struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->wire.sym)->closures[ci]);
+    const char * name = ct_symbols_sym_scope_var_at(self->wire.sym, vi)->name;
     char msg[512];
     int k;
-    if ((ct_symbols_sym_scope_var_at(self->sym, vi)->autodrop || ct_symbols_sym_scope_var_at(self->sym, vi)->borrowed))     {
+    if ((ct_symbols_sym_scope_var_at(self->wire.sym, vi)->autodrop || ct_symbols_sym_scope_var_at(self->wire.sym, vi)->borrowed))     {
         snprintf(msg, sizeof(msg), "a closure cannot capture '%s' (it is 'own' or 'borrow')", name);
         return ct_grammar_closure_capture_error(self, line, msg);
     }
-    if (ct_symbols_sym_scope_var_at(self->sym, vi)->is_closure)     {
+    if (ct_symbols_sym_scope_var_at(self->wire.sym, vi)->is_closure)     {
         return ct_grammar_closure_capture_error(self, line, "a closure cannot capture another closure");
     }
-    if (ct_symbols_sym_scope_var_at(self->sym, vi)->is_array)     {
+    if (ct_symbols_sym_scope_var_at(self->wire.sym, vi)->is_array)     {
         snprintf(msg, sizeof(msg), "a closure cannot capture the array '%s' (capture a pointer to it instead)", name);
         return ct_grammar_closure_capture_error(self, line, msg);
     }
-    if (ct_symbols_sym_scope_var_at(self->sym, vi)->is_slice)     {
+    if (ct_symbols_sym_scope_var_at(self->wire.sym, vi)->is_slice)     {
         snprintf(msg, sizeof(msg), "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
         return ct_grammar_closure_capture_error(self, line, msg);
     }
@@ -815,18 +831,18 @@ int ct_grammar_closure_capture_add(struct grammar_Expr * self, int ci, int vi, i
         return 0;
     }
     if (c->ncap >= 16)     {
-        return ct_grammar_ps_fail(self->sup, "a closure takes too many captures (limit 16)");
+        return ct_grammar_ps_fail(self->wire.sup, "a closure takes too many captures (limit 16)");
     }
     if (ct_grammar_closure_copy(self, (&c->cap_name[c->ncap]), name, "a captured name") != 0)     {
         return (-1);
     }
-    if (ct_grammar_closure_copy(self, (&c->cap_type[c->ncap]), ct_symbols_sym_scope_var_at(self->sym, vi)->type, "a captured type") != 0)     {
+    if (ct_grammar_closure_copy(self, (&c->cap_type[c->ncap]), ct_symbols_sym_scope_var_at(self->wire.sym, vi)->type, "a captured type") != 0)     {
         return (-1);
     }
     c->ncap++;
     for (k = (self->slices.closure->ncl_stack - 2); k >= 0; k--)     {
         int oi = self->slices.closure->cl_stack[k];
-        struct symbols_Closure * oc = (&ct_symbols_sym_scope_of(self->sym)->closures[oi]);
+        struct symbols_Closure * oc = (&ct_symbols_sym_scope_of(self->wire.sym)->closures[oi]);
         int j;
         int dup = 0;
         if (vi >= self->slices.closure->cl_pstart[k])         {
@@ -841,12 +857,12 @@ int ct_grammar_closure_capture_add(struct grammar_Expr * self, int ci, int vi, i
             continue;
         }
         if (oc->ncap >= 16)         {
-            return ct_grammar_ps_fail(self->sup, "a closure takes too many captures (limit 16)");
+            return ct_grammar_ps_fail(self->wire.sup, "a closure takes too many captures (limit 16)");
         }
         if (ct_grammar_closure_copy(self, (&oc->cap_name[oc->ncap]), name, "a captured name") != 0)         {
             return (-1);
         }
-        if (ct_grammar_closure_copy(self, (&oc->cap_type[oc->ncap]), ct_symbols_sym_scope_var_at(self->sym, vi)->type, "a captured type") != 0)         {
+        if (ct_grammar_closure_copy(self, (&oc->cap_type[oc->ncap]), ct_symbols_sym_scope_var_at(self->wire.sym, vi)->type, "a captured type") != 0)         {
             return (-1);
         }
         oc->ncap++;
@@ -860,22 +876,22 @@ int ct_grammar_closure_walk(struct grammar_Expr * self, int ci, int n, int pstar
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->arena, n)));
+    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
     if (nd->kind == N_CLOSURE)     {
         return 0;
     }
     if (nd->kind == N_CALL)     {
-        vi = ct_symbols_sym_scope_find_var(self->sym, nd->text2);
-        if (((((vi >= 0) && (vi < pstart)) && (!ct_symbols_sym_scope_var_at(self->sym, vi)->is_global)) && ct_symbols_sym_scope_var_at(self->sym, vi)->is_closure))         {
+        vi = ct_symbols_sym_scope_find_var(self->wire.sym, nd->text2);
+        if (((((vi >= 0) && (vi < pstart)) && (!ct_symbols_sym_scope_var_at(self->wire.sym, vi)->is_global)) && ct_symbols_sym_scope_var_at(self->wire.sym, vi)->is_closure))         {
             return ct_grammar_closure_capture_error(self, nd->line, "a closure cannot capture another closure");
         }
     }
     if (nd->kind == N_VAR)     {
-        vi = ct_symbols_sym_scope_find_var(self->sym, nd->text2);
+        vi = ct_symbols_sym_scope_find_var(self->wire.sym, nd->text2);
         if (((vi < 0) || (vi >= pstart)))         {
             return 0;
         }
-        if (ct_symbols_sym_scope_var_at(self->sym, vi)->is_global)         {
+        if (ct_symbols_sym_scope_var_at(self->wire.sym, vi)->is_global)         {
             return 0;
         }
         return ct_grammar_closure_capture_add(self, ci, vi, nd->line);
@@ -897,13 +913,13 @@ int ct_grammar_closure_walk(struct grammar_Expr * self, int ci, int n, int pstar
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:247 */
 int ct_grammar_closure_walk_shadow(struct grammar_Expr * self, int ci, int n) {
     struct ast_Node * nd;
-    struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->sym)->closures[ci]);
+    struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->wire.sym)->closures[ci]);
     char msg[512];
     int k;
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->arena, n)));
+    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
     if (nd->kind == N_CLOSURE)     {
         return 0;
     }
@@ -932,22 +948,22 @@ int ct_grammar_closure_walk_shadow(struct grammar_Expr * self, int ci, int n) {
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:273 */
 int ct_grammar_closure_walk_mutate(struct grammar_Expr * self, int ci, int n) {
     struct ast_Node * nd;
-    struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->sym)->closures[ci]);
+    struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->wire.sym)->closures[ci]);
     if (n < 0)     {
         return 0;
     }
-    nd = (&(*ct_ast_arena_node(self->arena, n)));
+    nd = (&(*ct_ast_arena_node(self->wire.arena, n)));
     if (nd->kind == N_CLOSURE)     {
         return 0;
     }
-    if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->arena, nd->a)).text2) >= 0)))     {
-        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+    if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->wire.arena, nd->a)).text2) >= 0)))     {
+        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
     }
-    if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->arena, nd->a)).text2) >= 0)))     {
-        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+    if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->wire.arena, nd->a)).text2) >= 0)))     {
+        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
     }
-    if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->arena, nd->a)).text2) >= 0)))     {
-        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
+    if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_arena_node(self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_closure_capture_index(c, (*ct_ast_arena_node(self->wire.arena, nd->a)).text2) >= 0)))     {
+        return ct_grammar_closure_capture_error(self, (*ct_ast_arena_node(self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
     }
     if (ct_grammar_closure_walk_mutate(self, ci, nd->a) != 0)     {
         return (-1);
