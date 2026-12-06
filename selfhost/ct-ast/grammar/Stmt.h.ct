@@ -1648,6 +1648,209 @@ static int pd_register_var(struct Stmt *self, const char *name, int is_slice, co
     return 0;
 }
 
+/* R6-fn: the compound-assignment statement (`+=`, `-=`, ... ). */
+static int pes_compound(struct Stmt *self, int e, int scol)
+{
+    int n, rhs;
+    int op = 0, k2;
+    char oc = lex::lex_tok_first(self->lex);
+    k2 = (*ast::arena_node(self->arena, e)).kind;
+    if (k2 == N_SLICE_INDEX && (*ast::arena_node(self->arena, e)).aux == 1)
+        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num),
+            "cannot write to an element of a const slice", semantics::mem_path(self->mem));
+    /* PH-53 L53-6: an optional chain is a value. */
+    if (self->ex->slices.optional->opt_lvalue_check(e, source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num)) != 0)
+        return -1;
+    /* Phase 31 O3 (L31-3/L31-4): `v[i] += 1` writes the value. */
+    if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
+    if (self->string_raw_write_check(e) != 0) return -1;
+    if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
+        && k2 != N_SLICE_INDEX
+        && k2 != N_DEREF && k2 != N_INTO_SELF)
+        return ps_fail(self->sup, "assignment target is not assignable");
+    if (oc == '+') op = 1;
+    else if (oc == '-') op = 2;
+    else if (oc == '*') op = 3;
+    else if (oc == '/') op = 4;
+    else if (oc == '%') op = 5;
+    else if (oc == '&') op = 6;
+    else if (oc == '|') op = 7;
+    else if (oc == '^') op = 8;
+    else if (oc == '<') op = 9;
+    else op = 10;
+    ps_lex_next(self->sup);
+    self->ex->slices.closure->into_ok = 1;
+    rhs = self->ex->parse_expr();
+    self->ex->slices.closure->into_ok = 0;
+    if (rhs < 0) return -1;
+    n = ps_new_node(self->sup, N_ASSIGN);
+    if (n < 0) return -1;
+    (*ast::arena_node(self->arena, n)).a = e;
+    (*ast::arena_node(self->arena, n)).b = rhs;
+    (*ast::arena_node(self->arena, n)).aux = op;
+    /* a compound write leaves a value in the variable */
+    if (k2 == N_VAR) {
+        int cvi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
+        if (cvi >= 0) symbols::sym_scope_var_at(self->sym, cvi)->initialized = 1;
+    }
+    if (check_closure_assign(self, n, scol) != 0) return -1;
+    if (check_borrow_store(self, n) != 0) return -1;
+    if (semantics::mem_leak_active(self->mem) && ps_leak_assign(self->sup, n) != 0) return -1;
+    return n;
+}
+
+/* R6-fn: the plain `=` assignment statement (target checks, coercion,
+   interface boxing, provenance bookkeeping). */
+static int pes_plain_assign(struct Stmt *self, int e, int scol)
+{
+    int k, ip, rline, rcol, n, rhs;
+    const char *tt = "";
+    const char *tr;
+    (void)tr;
+    ip = 0;
+    k = (*ast::arena_node(self->arena, e)).kind;
+    if (k == N_SLICE_INDEX && (*ast::arena_node(self->arena, e)).aux == 1)
+        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num),
+            "cannot write to an element of a const slice", semantics::mem_path(self->mem));
+    /* Phase 31 O3 (L31-3/L31-4): `v[i] = x` / `m[k] = x`. */
+    if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
+    if (self->string_raw_write_check(e) != 0) return -1;
+    if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
+        && k != N_SLICE_INDEX
+        && k != N_DEREF && k != N_INTO_SELF)
+        return ps_fail(self->sup, "assignment target is not assignable");
+    ps_lex_next(self->sup);
+    /* `p = strcmp;`: when the target is a function pointer, an unknown
+       bare name may be a C library function, so it is emitted as-is. */
+    if (k == N_VAR) {
+        int ttvi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
+        if (ttvi >= 0) tt = symbols::sym_scope_var_at(self->sym, ttvi)->type;
+    } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
+        if (ps_expr_type_text(self->sup, e, &tt) != 0) tt = "";
+    }
+    if (strstr(tt, "(*")) expr_call_site(self->ex->slices.call_check)->fnval_ok = 1;
+    /* Phase 31 S11b: a brace list is not an expression, so an
+       assignment to a `Vec` gets the dedicated text (L31-11) instead of
+       the generic "expected an expression" the primary parser gives.
+       `tt` is filled by the query above, so the target type is known. */
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")
+        && (strncmp(tt, "struct Vec_", 11) == 0 || strncmp(tt, "Vec_", 4) == 0))
+        return ps_fail(self->sup,
+            "a brace list is not an expression; use Vec<T>::from or push");
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")
+        && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
+        return ps_fail(self->sup,
+            "a brace list is not an expression; use Map<K, V>::from or put");
+    self->ex->slices.closure->into_ok = 1;
+    rline = lex::lex_tokline(self->lex);
+    rcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+    rhs = self->ex->parse_expr();
+    self->ex->slices.closure->into_ok = 0;
+    expr_call_site(self->ex->slices.call_check)->fnval_ok = 0;
+    if (rhs < 0) return -1;
+    /* LANG-46: an interface target boxes the source object by address.
+       When the source is an automatic-storage local and the slot
+       outlives the frame, the interface value borrows a dead object. */
+    if (tt[0] && ps_iface_ref_type_text(self->sup, tt, &tr, &ip)
+        && symbols::sym_adt_find_trait(self->sym, tr) >= 0
+        && ps_iface_escape_warn(self->sup, e, k, rhs, source::pos_new(rline, rcol)) != 0)
+        return -1;
+    /* D-029: assigning a function / function pointer to a function
+       pointer target follows the same signature rule as the
+       declaration initializer. */
+    if (k == N_VAR && tt[0]
+        && self->ex->slices.static_type->fnptr_sig_check(tt, rhs, source::pos_new(rline, rcol)) != 0)
+        return -1;
+    /* PH-80: the same expected-type binding on a plain assignment. */
+    if (tt[0] && self->ex->slices.types->lit_coerce(tt, rhs) != 0) return -1;
+    /* LANG-26: a plain assignment is a binding site. */
+    if (tt[0]) {
+        rhs = self->ex->slices.call_check->binding_convert(rhs, tt, source::pos_new(rline, rcol));
+        if (rhs < 0) return -1;
+    }
+    /* LANG-22: a `Str` global / static outlives the frame, so a
+       non-immortal view assigned to it dangles once the frame ends. */
+    if (k == N_VAR) {
+        int gvi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
+        if (gvi >= 0
+            && (symbols::sym_scope_var_at(self->sym, gvi)->is_global || symbols::sym_scope_var_at(self->sym, gvi)->is_static)
+            && ps_str_store_warn(self->sup, rhs, tt, source::pos_new(rline, rcol)) != 0)
+            return -1;
+    }
+    /* Phase 32 S4 (L32-2): the target's declared type against the
+       right-hand side, before an interface slot boxes it. This same
+       branch carries an `into` block's `.field = expr`, whose type
+       `expr_type` derives from the receiver record. S7 adds the
+       compile default path through the assignment class gate. */
+    if (((self->ex->types_mode && *self->ex->types_mode)
+         || diag::ct_type_class_assign()) && tt[0]) {
+        int is_zero = 0;
+        const char *out = semantics::chk_type_text(rhs, &is_zero);
+        if (out) {
+            semantics::chk_pos_set(&self->ex->slices.static_type->pos, source::pos_new(rline, rcol), 0);
+            if (semantics::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
+        }
+    }
+    if (ps_iface_ref_type_text(self->sup, tt, &tr, &ip)
+        && symbols::sym_adt_find_trait(self->sym, tr) >= 0) {
+        if (ps_expr_is_slice(self->sup, rhs))
+            return diag::ct_sem_error(source::pos_new(rline, rcol),
+                source::ct_scratch_fmt(
+                    "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
+                    tr), semantics::mem_path(self->mem));
+        rhs = ps_maybe_box(self->sup, rhs, tr, ip);
+        if (rhs < 0) return -1;
+    }
+    n = ps_new_node(self->sup, N_ASSIGN);
+    if (n < 0) return -1;
+    (*ast::arena_node(self->arena, n)).a = e;
+    (*ast::arena_node(self->arena, n)).b = rhs;
+    if (check_closure_assign(self, n, scol) != 0) return -1;
+    if (check_borrow_store(self, n) != 0) return -1;
+    if (semantics::mem_leak_active(self->mem) && ps_leak_assign(self->sup, n) != 0) return -1;
+    /* Phase 31 S23a (L31-14): rebinding a container local takes the
+       provenance of the source -- a borrowed view stays borrowed, an
+       owning value (`from`, `retain`, `pop`, a call) clears the bit. */
+    if (k == N_VAR) {
+        int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
+        /* Phase 78 S2a: a plain assignment initialises the variable
+           for the `out` owning-actual rule (declaration is not the
+           only way to hold a value). */
+        if (vi >= 0) symbols::sym_scope_var_at(self->sym, vi)->initialized = 1;
+        if (vi >= 0
+            && (symbols::ct_is_container_type(symbols::sym_scope_var_at(self->sym, vi)->type)
+                || symbols::ct_is_string_value_type(symbols::sym_scope_var_at(self->sym, vi)->type)))
+            symbols::sym_scope_var_at(self->sym, vi)->cview =
+                grammar::expr_borrow_root(self->ex, rhs);
+        /* Phase 31 S23b (L31-23): rebinding a view follows the source. */
+        grammar::expr_view_bind(self->ex,
+                                        (*ast::arena_node(self->arena, e)).text2, rhs);
+    }
+    /* PH-80 SH-102 (D-013 §3): the same provenance fact for a string
+       handle assignment, whichever place the target names. LANG-29 S2 /
+       B3 repeats it for an owning ADT target. */
+    if ((symbols::ct_is_string_value_type(tt)
+         || symbols::ct_adt_from_type(tt) >= 0)
+        && grammar::expr_borrow_root(self->ex, rhs))
+        (*ast::arena_node(self->arena, n)).sflags |= 2;
+    /* SH-106: rebinding a `Str` / `U16Str` local follows its new
+       owner; rebinding an owning local updates the immortal bit. */
+    if (k == N_VAR) {
+        int hk = ps_str_handle_kind(self->sup, tt);
+        if (hk == 3 || hk == 4) {
+            if (str_escape_op(self, 2, rhs,
+                              (*ast::arena_node(self->arena, e)).text2, hk,
+                              source::pos_new(rline, rcol),
+                              (*ast::arena_node(self->arena, e)).line, 0) != 0)
+                return -1;
+        } else if (hk == 1 || hk == 2) {
+            str_escape_op(self, 3, rhs, (*ast::arena_node(self->arena, e)).text2,
+                          hk, source::pos_new(0, 0), 0, 0);
+        }
+    }
+    return n;
+}
+
 impl StmtOps for Stmt {
 
     /* Does the current token start a declaration? A short name has to be
@@ -3456,60 +3659,10 @@ impl StmtOps for Stmt {
                                  || lex::lex_tok_is(self->lex, "%=") || lex::lex_tok_is(self->lex, "&=")
                                  || lex::lex_tok_is(self->lex, "|=") || lex::lex_tok_is(self->lex, "^=")
                                  || lex::lex_tok_is(self->lex, "<<=") || lex::lex_tok_is(self->lex, ">>="))) {
-            int op = 0, k2;
-            char oc = lex::lex_tok_first(self->lex);
-            k2 = (*ast::arena_node(self->arena, e)).kind;
-            if (k2 == N_SLICE_INDEX && (*ast::arena_node(self->arena, e)).aux == 1)
-                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num),
-                    "cannot write to an element of a const slice", semantics::mem_path(self->mem));
-            /* PH-53 L53-6: an optional chain is a value. */
-            if (self->ex->slices.optional->opt_lvalue_check(e, source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num)) != 0)
-                return -1;
-            /* Phase 31 O3 (L31-3/L31-4): `v[i] += 1` writes the value. */
-            if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
-            if (self->string_raw_write_check(e) != 0) return -1;
-            if (k2 != N_VAR && k2 != N_MEMBER && k2 != N_ARROW && k2 != N_INDEX
-                && k2 != N_SLICE_INDEX
-                && k2 != N_DEREF && k2 != N_INTO_SELF)
-                return ps_fail(self->sup, "assignment target is not assignable");
-            if (oc == '+') op = 1;
-            else if (oc == '-') op = 2;
-            else if (oc == '*') op = 3;
-            else if (oc == '/') op = 4;
-            else if (oc == '%') op = 5;
-            else if (oc == '&') op = 6;
-            else if (oc == '|') op = 7;
-            else if (oc == '^') op = 8;
-            else if (oc == '<') op = 9;
-            else op = 10;
-            ps_lex_next(self->sup);
-            self->ex->slices.closure->into_ok = 1;
-            rhs = self->ex->parse_expr();
-            self->ex->slices.closure->into_ok = 0;
-            if (rhs < 0) return -1;
-            n = ps_new_node(self->sup, N_ASSIGN);
+            n = pes_compound(self, e, scol);
             if (n < 0) return -1;
-            (*ast::arena_node(self->arena, n)).a = e;
-            (*ast::arena_node(self->arena, n)).b = rhs;
-            (*ast::arena_node(self->arena, n)).aux = op;
-            /* a compound write leaves a value in the variable */
-            if (k2 == N_VAR) {
-                int cvi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
-                if (cvi >= 0) symbols::sym_scope_var_at(self->sym, cvi)->initialized = 1;
-            }
-            if (check_closure_assign(self, n, scol) != 0) return -1;
-            if (check_borrow_store(self, n) != 0) return -1;
-            if (semantics::mem_leak_active(self->mem) && ps_leak_assign(self->sup, n) != 0) return -1;
+
         } else if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "=")) {
-            int k, ip;
-            int rline, rcol;
-            /* S1a-0 C2p-4: the assignment target's type is a pool text, so a
-               2000-byte target reaches the binding site whole. */
-            const char *tt = "";
-            const char *tr;
-            ip = 0;
-            /* `N_DEREF` never fills `tt` below, and `iface_ref_type` reads it:
-               an empty string is the "no type derived" case */
             /* PH-53 L53-6: `p?.b = 1` / `p?[i] = x`. */
             if (self->ex->slices.optional->opt_lvalue_check(e, source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num)) != 0)
                 return -1;
@@ -3618,146 +3771,9 @@ impl StmtOps for Stmt {
                 if (n < 0) return -1;
                 (*ast::arena_node(self->arena, n)).a = e;
             } else {
-            k = (*ast::arena_node(self->arena, e)).kind;
-            if (k == N_SLICE_INDEX && (*ast::arena_node(self->arena, e)).aux == 1)
-                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, e)).line, (*ast::arena_node(self->arena, e)).num),
-                    "cannot write to an element of a const slice", semantics::mem_path(self->mem));
-            /* Phase 31 O3 (L31-3/L31-4): `v[i] = x` / `m[k] = x`. */
-            if (self->ex->slices.static_type->container_write_check(e) != 0) return -1;
-            if (self->string_raw_write_check(e) != 0) return -1;
-            if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
-                && k != N_SLICE_INDEX
-                && k != N_DEREF && k != N_INTO_SELF)
-                return ps_fail(self->sup, "assignment target is not assignable");
-            ps_lex_next(self->sup);
-            /* `p = strcmp;`: when the target is a function pointer, an unknown
-               bare name may be a C library function, so it is emitted as-is. */
-            if (k == N_VAR) {
-                int ttvi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
-                if (ttvi >= 0) tt = symbols::sym_scope_var_at(self->sym, ttvi)->type;
-            } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
-                if (ps_expr_type_text(self->sup, e, &tt) != 0) tt = "";
-            }
-            if (strstr(tt, "(*")) expr_call_site(self->ex->slices.call_check)->fnval_ok = 1;
-            /* Phase 31 S11b: a brace list is not an expression, so an
-               assignment to a `Vec` gets the dedicated text (L31-11) instead of
-               the generic "expected an expression" the primary parser gives.
-               `tt` is filled by the query above, so the target type is known. */
-            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")
-                && (strncmp(tt, "struct Vec_", 11) == 0 || strncmp(tt, "Vec_", 4) == 0))
-                return ps_fail(self->sup,
-                    "a brace list is not an expression; use Vec<T>::from or push");
-            if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")
-                && (strncmp(tt, "struct Map_", 11) == 0 || strncmp(tt, "Map_", 4) == 0))
-                return ps_fail(self->sup,
-                    "a brace list is not an expression; use Map<K, V>::from or put");
-            self->ex->slices.closure->into_ok = 1;
-            rline = lex::lex_tokline(self->lex);
-            rcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-            rhs = self->ex->parse_expr();
-            self->ex->slices.closure->into_ok = 0;
-            expr_call_site(self->ex->slices.call_check)->fnval_ok = 0;
-            if (rhs < 0) return -1;
-            /* LANG-46: an interface target boxes the source object by address.
-               When the source is an automatic-storage local and the slot
-               outlives the frame, the interface value borrows a dead object. */
-            if (tt[0] && ps_iface_ref_type_text(self->sup, tt, &tr, &ip)
-                && symbols::sym_adt_find_trait(self->sym, tr) >= 0
-                && ps_iface_escape_warn(self->sup, e, k, rhs, source::pos_new(rline, rcol)) != 0)
-                return -1;
-            /* D-029: assigning a function / function pointer to a function
-               pointer target follows the same signature rule as the
-               declaration initializer. */
-            if (k == N_VAR && tt[0]
-                && self->ex->slices.static_type->fnptr_sig_check(tt, rhs, source::pos_new(rline, rcol)) != 0)
-                return -1;
-            /* PH-80: the same expected-type binding on a plain assignment. */
-            if (tt[0] && self->ex->slices.types->lit_coerce(tt, rhs) != 0) return -1;
-            /* LANG-26: a plain assignment is a binding site. */
-            if (tt[0]) {
-                rhs = self->ex->slices.call_check->binding_convert(rhs, tt, source::pos_new(rline, rcol));
-                if (rhs < 0) return -1;
-            }
-            /* LANG-22: a `Str` global / static outlives the frame, so a
-               non-immortal view assigned to it dangles once the frame ends. */
-            if (k == N_VAR) {
-                int gvi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
-                if (gvi >= 0
-                    && (symbols::sym_scope_var_at(self->sym, gvi)->is_global || symbols::sym_scope_var_at(self->sym, gvi)->is_static)
-                    && ps_str_store_warn(self->sup, rhs, tt, source::pos_new(rline, rcol)) != 0)
-                    return -1;
-            }
-            /* Phase 32 S4 (L32-2): the target's declared type against the
-               right-hand side, before an interface slot boxes it. This same
-               branch carries an `into` block's `.field = expr`, whose type
-               `expr_type` derives from the receiver record. S7 adds the
-               compile default path through the assignment class gate. */
-            if (((self->ex->types_mode && *self->ex->types_mode)
-                 || diag::ct_type_class_assign()) && tt[0]) {
-                int is_zero = 0;
-                const char *out = semantics::chk_type_text(rhs, &is_zero);
-                if (out) {
-                    semantics::chk_pos_set(&self->ex->slices.static_type->pos, source::pos_new(rline, rcol), 0);
-                    if (semantics::chk_assignable(tt, out, is_zero, 2) != 0) return -1;
-                }
-            }
-            if (ps_iface_ref_type_text(self->sup, tt, &tr, &ip)
-                && symbols::sym_adt_find_trait(self->sym, tr) >= 0) {
-                if (ps_expr_is_slice(self->sup, rhs))
-                    return diag::ct_sem_error(source::pos_new(rline, rcol),
-                        source::ct_scratch_fmt(
-                            "a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view",
-                            tr), semantics::mem_path(self->mem));
-                rhs = ps_maybe_box(self->sup, rhs, tr, ip);
-                if (rhs < 0) return -1;
-            }
-            n = ps_new_node(self->sup, N_ASSIGN);
+            n = pes_plain_assign(self, e, scol);
             if (n < 0) return -1;
-            (*ast::arena_node(self->arena, n)).a = e;
-            (*ast::arena_node(self->arena, n)).b = rhs;
-            if (check_closure_assign(self, n, scol) != 0) return -1;
-            if (check_borrow_store(self, n) != 0) return -1;
-            if (semantics::mem_leak_active(self->mem) && ps_leak_assign(self->sup, n) != 0) return -1;
-            /* Phase 31 S23a (L31-14): rebinding a container local takes the
-               provenance of the source -- a borrowed view stays borrowed, an
-               owning value (`from`, `retain`, `pop`, a call) clears the bit. */
-            if (k == N_VAR) {
-                int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, e)).text2);
-                /* Phase 78 S2a: a plain assignment initialises the variable
-                   for the `out` owning-actual rule (declaration is not the
-                   only way to hold a value). */
-                if (vi >= 0) symbols::sym_scope_var_at(self->sym, vi)->initialized = 1;
-                if (vi >= 0
-                    && (symbols::ct_is_container_type(symbols::sym_scope_var_at(self->sym, vi)->type)
-                        || symbols::ct_is_string_value_type(symbols::sym_scope_var_at(self->sym, vi)->type)))
-                    symbols::sym_scope_var_at(self->sym, vi)->cview =
-                        grammar::expr_borrow_root(self->ex, rhs);
-                /* Phase 31 S23b (L31-23): rebinding a view follows the source. */
-                grammar::expr_view_bind(self->ex,
-                                                (*ast::arena_node(self->arena, e)).text2, rhs);
-            }
-            /* PH-80 SH-102 (D-013 §3): the same provenance fact for a string
-               handle assignment, whichever place the target names. LANG-29 S2 /
-               B3 repeats it for an owning ADT target. */
-            if ((symbols::ct_is_string_value_type(tt)
-                 || symbols::ct_adt_from_type(tt) >= 0)
-                && grammar::expr_borrow_root(self->ex, rhs))
-                (*ast::arena_node(self->arena, n)).sflags |= 2;
-            /* SH-106: rebinding a `Str` / `U16Str` local follows its new
-               owner; rebinding an owning local updates the immortal bit. */
-            if (k == N_VAR) {
-                int hk = ps_str_handle_kind(self->sup, tt);
-                if (hk == 3 || hk == 4) {
-                    if (str_escape_op(self, 2, rhs,
-                                      (*ast::arena_node(self->arena, e)).text2, hk,
-                                      source::pos_new(rline, rcol),
-                                      (*ast::arena_node(self->arena, e)).line, 0) != 0)
-                        return -1;
-                } else if (hk == 1 || hk == 2) {
-                    str_escape_op(self, 3, rhs, (*ast::arena_node(self->arena, e)).text2,
-                                  hk, source::pos_new(0, 0), 0, 0);
-                }
-            }
+
             }
             }
         } else if ((*ast::arena_node(self->arena, e)).kind == N_POST) {
