@@ -1,6 +1,8 @@
 # R6-2c 独立立项方案：build 依赖收口到 program/semantics/emit/lir
 
-> **状态：S1–S5 已交付（DEV，2026-12-07，版本 `1.3.2`）；S6 未开工，R6-2c 未收口。**
+> **状态：S1–S6 已交付（DEV，2026-12-07，版本 `1.3.2`）；`build/module.toml`
+> deps == 4，check-all 10 道、seed 两轮、IR 87、J-7、sanitizer 与单批回滚
+> 演练均通过。R6-2c 完成（REF-1 归 `v1-PH-3`；未 push、未 tag、版本未动）。**
 > R6-2c 是 REF-1 W6 的剩余项之一；本文件给出可独立开工/验收/回滚的方案。
 > S1 已把 parse 会话移入 `grammar/ParseUnit.h.ct`，`build/Module.h.ct` 不再
 > 命名 `lex::`/`grammar::`；S2 把语义会话边移入 `semantics/CheckEntry.h.ct`
@@ -18,7 +20,7 @@
 | 项 | 实测 |
 | --- | --- |
 | `selfhost/ct-ast/build/module.toml` 的 `deps` | **11**：`ast diag emit grammar lex lir program semantics source symbols tir` |
-| 目标 | **4**：`program semantics emit lir`（R6-2c 验收口径） |
+| 目标 | **4**：`program semantics emit lir`（R6-2c 验收口径；S6 达成） |
 | `build/Module.h.ct` | 6,581 行 |
 | `Module` 对其它模块的限定引用 | `symbols` 300、`ast` 199、`source` 173、`lex` 106、`lir` 80、`grammar` 51、`diag` 49、`emit` 41、`semantics` 24、`tir` 5 |
 
@@ -298,7 +300,83 @@ module_check: types.tsv: 320 row(s), all declared, no empty shell
 goldens 25/25 · 4/4、pkg 166、security 10、sanitizer 711、REF-1 145/0、
 J-7 3/3、IR 87、check-semantics 24、docs 全绿（2026-12-06 复跑）。
 
-**未完成（按片停）**：S6 deps 4 + 全量门禁/回滚演练。S6 未开工，R6-2c 未收口。
+**未完成（按片停）**：无。S6 已于 §10 交付，R6-2c 完成。
+
+## 10 S6 交付记录（2026-12-07）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `0d3074136`（S5 交付记录，v1.3.2） |
+| 红证提交 | `80b342750` `test(ref1): R6-2c S6 build deps 4 红`（只改夹具；父提交 = 基线） |
+| 实现提交 | `92d3445b2` `feat(build): R6-2c S6 build deps 收口 4，ParseBoundary 迁 semantics，seed 重生成` |
+| 终局 deps | `build/module.toml` = `["program", "semantics", "emit", "lir"]` |
+| 迁移 | `build/ParseBoundary.h.ct` → `semantics/ParseBoundary.h.ct`；Cache/CcCommand/RuntimeAmalgam/ModuleBoundary 的 source 调用改走 `program/BuildApi` |
+| seed | `gen-seed.sh` 重生成：120 `.c` + 122 `.h`，197,522 行 |
+| 结构夹具 | `test/ref1/check_build_deps.py`（deps/import/迁移）；`check_parse_entry` 改指 semantics |
+| 版本 | 1.3.2 不动；未 push、未 tag；bootstrap 只由 `gen-seed.sh` 重生成 |
+
+**S6 边界与偏差**
+
+- 只搬依赖边，不改行为：`ParseBoundary` 的 42 个入口保持同名（namespace
+  改 semantics），Module 的调用点逐一限定；Cache/CcCommand/
+  RuntimeAmalgam/ModuleBoundary 的 `source::` 调用经 BuildApi 同语义适配
+  （scratch pool / text builder 的所有权不变）。
+- `build/module.toml` 的 deps 4 是**移完代码后**才删行：`check_build_deps`
+  逐个单元检查 import，另断言 build 目录不再有 ParseBoundary，防止“删
+  deps 行”造假。
+- `cap_path` 白盒夹具补链 `BuildApi.c`/`Intern.c`/`Pos.c`：Cache 的
+  `ct_text_dup` 现在经 BuildApi 转发，链接集合必须同步；这是适配层，不是
+  行为变化。
+- dogfood_baseline 按域刷新（build 的 intern 1→0，代码归 semantics）；
+  p88_metrics 发射 C 151261→151293（+32：跨模块调用与单元 banner 路径）。
+
+**S6 验收（`92d3445b2` 树）**
+
+```console
+$ python3 test/ref1/check_build_deps.py
+check_build_deps: build deps are exactly program/semantics/emit/lir; every build unit imports only those; ParseBoundary lives in semantics
+$ sh test/ref1/run.sh
+test/ref1: 150 passed, 0 failed
+$ python3 tools/module_check.py --check --recursive
+module_check: 123 unit(s), 14 module declaration(s), 56 observed dep edge(s), 0 cycle(s)
+$ python3 tools/module_check.py --types
+module_check: types.tsv: 324 row(s), all declared, no empty shell
+$ python3 tools/layering_check.py --check
+layering: 123 unit(s), 14 module(s), 0 forbidden edge(s), 0 whitelisted edge(s)
+$ bash selfhost/check-seed.sh
+check-seed: OK (120 .c + 122 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ bash selfhost/check-all.sh
+check-all: OK (10 hard gates green)
+$ bash test/ir/run.sh ./.temp/tmp-r6s5/ct-s6
+ir: OK (87 corpus byte-identical, 4 TIR negatives, 6 LIR negatives, 9 LIR fixtures, 2 module builds, selfhost=1, 17 checks)
+$ sh test/ref1/j7_baseline.sh ./.temp/tmp-r6s5/ct-s6
+j7_baseline: 3 passed, 0 failed
+$ bash selfhost/check-sanitizers.sh
+check-sanitizers: OK (711 checks, no sanitizer report)
+```
+
+**单批回滚演练（`92d3445b2` 的反向）**
+
+在 `.temp/rollback-s6` 的本地 clone 里 `git revert 92d3445b2`：
+
+```console
+$ python3 tools/module_check.py --check --recursive
+module_check: 123 unit(s), 14 module declaration(s), 62 observed dep edge(s), 0 cycle(s)
+$ grep '^deps' selfhost/ct-ast/build/module.toml
+deps = ["source", "ast", "diag", "emit", "grammar", "lex", "lir", "program", "semantics", "symbols", "tir"]
+$ sh selfhost/seed-ct.sh build .temp/ct-reverted && ./.temp/ct-reverted -v
+ct-ast v1.3.2
+$ CT_C_BOUNDARY=allow ./.temp/ct-reverted build test/cases/01_trait_basic.ct
+compile-smoke=ok
+$ python3 test/ref1/check_program_core.py   → green
+$ python3 test/ref1/check_split.py          → green
+$ python3 test/ref1/check_check_entry.py    → green
+$ python3 test/ref1/check_emit_entry.py     → green
+```
+
+回滚后 deps 回到 11、恢复的 seed 仍可构建并编译 fixture，S1–S5 判据不受
+影响；S6 自己的两个夹具（`check_build_deps`、改指 semantics 的
+`check_parse_entry`）随其实现一起回退，符合按片回滚的预期。
 
 ## 9 S5 交付记录（2026-12-07）
 
