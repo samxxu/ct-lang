@@ -138,6 +138,8 @@ symbols	TypeTable	row
 symbols	Var	row
 symbols	VarTable	row
 semantics	Memory	host
+semantics	ct_OwnTable	row
+semantics	ct_LeakState	row
 semantics	TypeChk	row
 semantics	ct_ChkHost	row
 semantics	ct_OwnHost	row

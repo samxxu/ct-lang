@@ -877,7 +877,7 @@ impl SupportOps for ParseSupport {
     {
         /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
            symbol stack unchanged and the parser's error path never writes. */
-        if (self->mem->own_reserve(symbols::sym_scope_of(self->sym)->nscope + 1) != 0)
+        if (semantics::mem_own_reserve(self->mem, symbols::sym_scope_of(self->sym)->nscope + 1) != 0)
             return self->fail("too many nested scopes");
         if (symbols::sym_scope_push(self->sym) != 0) return self->fail(symbols::sym_scope_last_error(self->sym));
         semantics::mem_set_own_base(self->mem, symbols::sym_scope_of(self->sym)->nscope - 1, semantics::mem_nowner(self->mem));
@@ -1469,7 +1469,7 @@ impl SupportOps for ParseSupport {
 
     int mark_owned(int n, int line)
     {
-        if (self->mem->mark_owned(n, line) != 0)
+        if (semantics::mem_mark_owned(self->mem, n, line) != 0)
             return self->fail(self->mem->last_error());
         return 0;
     }
@@ -1716,7 +1716,7 @@ pub void ps_map_sig_begin(struct ParseSupport *self, int is_map)
 
 pub int ps_mark_owned(struct ParseSupport *self, int n, int line)
 {
-    return self->mark_owned(n, line);
+    return semantics::mem_mark_owned(self->mem, n, line);
 }
 
 pub int ps_maybe_box(struct ParseSupport *self, int n, const char *trait, int addr)
