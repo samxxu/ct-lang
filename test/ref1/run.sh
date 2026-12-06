@@ -560,6 +560,14 @@ section_r62c() {
     # --semantics-ceiling).
     run "check entry / Module semantics edge fixture" \
         python3 test/ref1/check_check_entry.py
+    echo "== R6-2c/S3: emit entry owns shell/map/model planning =="
+    # S3 pins the third edge: emit/EmitEntry.h.ct owns the plan context and
+    # the C-product primitives, build/EmitBoundary is Module's only face, and
+    # Module's emit:: tail is zero. The lir ceiling is the S4 hand-off (20
+    # today, 0 after S4); the symbols:: ceiling pins the 226 baseline minus
+    # the shell/map/model rows that moved into emit.
+    run "emit entry / Module edge fixture" \
+        python3 test/ref1/check_emit_entry.py
 }
 
 section_r6fn() {
