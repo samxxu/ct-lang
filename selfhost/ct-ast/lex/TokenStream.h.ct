@@ -36,30 +36,39 @@ import source::Span;
 
 namespace lex;
 
-/* `lex` is the cursor being driven; the `mark_*` fields are the snapshot a
-   balanced mark/reset pair restores. Only one snapshot is live at a time,
+/* `lex` is the cursor being driven; `snap` is the snapshot a balanced
+   mark/reset pair restores. Only one snapshot is live at a time,
    which is what every current backtracking site needs; a nested mark must be
    its own TokenStream value. `marked` is 0 until the first `ts_mark`; reset
    checks it so an unmarked reset fails instead of restoring the construction
    defaults. */
+/* R6-types (D-050): the snapshot is one real record of its own, so the
+   TokenStream session body carries only the cursor, the liveness flag and the
+   snapshot. Every `mark_*` scalar moved into `snap` with its name shortened;
+   the bytes assigned/restored are the same. The type is a `ct_` auxiliary
+   record (unit-name rule) and kind=row (pure data, no methods). */
+pub struct ct_TsSnap {
+    int pos;
+    int line;
+    int bol;
+    int tokstart;
+    int lstart;
+    int tokline;
+    int tok;
+    long toknum;
+    int tokfloat;
+    int toktrunc;
+    int tokovf;
+    const char *text_ptr;
+    int text_len;
+    const char *suffix_ptr;
+    int suffix_len;
+}
+
 pub struct TokenStream {
     struct Lexer *lex;
     int marked;
-    int mark_pos;
-    int mark_line;
-    int mark_bol;
-    int mark_tokstart;
-    int mark_lstart;
-    int mark_tokline;
-    int mark_tok;
-    long mark_toknum;
-    int mark_tokfloat;
-    int mark_toktrunc;
-    int mark_tokovf;
-    const char *mark_text_ptr;
-    int mark_text_len;
-    const char *mark_suffix_ptr;
-    int mark_suffix_len;
+    struct ct_TsSnap snap;
 }
 
 pub struct TokenStream token_stream(struct Lexer *l);
@@ -81,21 +90,21 @@ pub struct TokenStream token_stream(struct Lexer *l)
     struct TokenStream ts;
     ts.lex = l;
     ts.marked = 0;
-    ts.mark_pos = 0;
-    ts.mark_line = 1;
-    ts.mark_bol = 1;
-    ts.mark_tokstart = 0;
-    ts.mark_lstart = 0;
-    ts.mark_tokline = 1;
-    ts.mark_tok = 0;   /* T_EOF; the kind macro does not cross a unit */
-    ts.mark_toknum = 0;
-    ts.mark_tokfloat = 0;
-    ts.mark_toktrunc = 0;
-    ts.mark_tokovf = 0;
-    ts.mark_text_ptr = 0;
-    ts.mark_text_len = 0;
-    ts.mark_suffix_ptr = 0;
-    ts.mark_suffix_len = 0;
+    ts.snap.pos = 0;
+    ts.snap.line = 1;
+    ts.snap.bol = 1;
+    ts.snap.tokstart = 0;
+    ts.snap.lstart = 0;
+    ts.snap.tokline = 1;
+    ts.snap.tok = 0;   /* T_EOF; the kind macro does not cross a unit */
+    ts.snap.toknum = 0;
+    ts.snap.tokfloat = 0;
+    ts.snap.toktrunc = 0;
+    ts.snap.tokovf = 0;
+    ts.snap.text_ptr = 0;
+    ts.snap.text_len = 0;
+    ts.snap.suffix_ptr = 0;
+    ts.snap.suffix_len = 0;
     return ts;
 }
 
@@ -116,21 +125,21 @@ pub void ts_mark(struct TokenStream *ts)
 
     if (!ts || !ts->lex) return;
     l = ts->lex;
-    ts->mark_pos = lex::lex_pos(l);
-    ts->mark_line = lex::lex_line(l);
-    ts->mark_bol = lex::lex_bol(l);
-    ts->mark_tokstart = lex::lex_tokstart(l);
-    ts->mark_lstart = lex::lex_lstart(l);
-    ts->mark_tokline = lex::lex_tokline(l);
-    ts->mark_tok = lex::lex_tok(l);
-    ts->mark_toknum = lex::lex_toknum(l);
-    ts->mark_tokfloat = lex::lex_tokfloat(l);
-    ts->mark_toktrunc = lex::lex_toktrunc(l);
-    ts->mark_tokovf = lex::lex_tokovf(l);
-    ts->mark_text_ptr = lex::lex_tokstr_ptr(l);
-    ts->mark_text_len = lex::lex_tokstr_len(l);
-    ts->mark_suffix_ptr = lex::lex_toksuffix_ptr(l);
-    ts->mark_suffix_len = lex::lex_toksuffix_len(l);
+    ts->snap.pos = lex::lex_pos(l);
+    ts->snap.line = lex::lex_line(l);
+    ts->snap.bol = lex::lex_bol(l);
+    ts->snap.tokstart = lex::lex_tokstart(l);
+    ts->snap.lstart = lex::lex_lstart(l);
+    ts->snap.tokline = lex::lex_tokline(l);
+    ts->snap.tok = lex::lex_tok(l);
+    ts->snap.toknum = lex::lex_toknum(l);
+    ts->snap.tokfloat = lex::lex_tokfloat(l);
+    ts->snap.toktrunc = lex::lex_toktrunc(l);
+    ts->snap.tokovf = lex::lex_tokovf(l);
+    ts->snap.text_ptr = lex::lex_tokstr_ptr(l);
+    ts->snap.text_len = lex::lex_tokstr_len(l);
+    ts->snap.suffix_ptr = lex::lex_toksuffix_ptr(l);
+    ts->snap.suffix_len = lex::lex_toksuffix_len(l);
     ts->marked = 1;
 }
 
@@ -143,21 +152,21 @@ pub int ts_reset(struct TokenStream *ts)
     if (!ts || !ts->lex) return 0;
     if (!ts->marked) return 0;
     l = ts->lex;
-    lex::lex_set_pos(l, ts->mark_pos);
-    lex::lex_set_line(l, ts->mark_line);
-    lex::lex_set_bol(l, ts->mark_bol);
-    lex::lex_set_tokstart(l, ts->mark_tokstart);
-    lex::lex_set_lstart(l, ts->mark_lstart);
-    lex::lex_set_tokline(l, ts->mark_tokline);
-    lex::lex_set_tok(l, ts->mark_tok);
-    lex::lex_set_toknum(l, ts->mark_toknum);
-    lex::lex_set_tokfloat(l, ts->mark_tokfloat);
-    lex::lex_set_toktrunc(l, ts->mark_toktrunc);
-    lex::lex_set_tokovf(l, ts->mark_tokovf);
-    lex::lex_set_tokstr_ptr(l, ts->mark_text_ptr);
-    lex::lex_set_tokstr_len(l, ts->mark_text_len);
-    lex::lex_set_toksuffix_ptr(l, ts->mark_suffix_ptr);
-    lex::lex_set_toksuffix_len(l, ts->mark_suffix_len);
+    lex::lex_set_pos(l, ts->snap.pos);
+    lex::lex_set_line(l, ts->snap.line);
+    lex::lex_set_bol(l, ts->snap.bol);
+    lex::lex_set_tokstart(l, ts->snap.tokstart);
+    lex::lex_set_lstart(l, ts->snap.lstart);
+    lex::lex_set_tokline(l, ts->snap.tokline);
+    lex::lex_set_tok(l, ts->snap.tok);
+    lex::lex_set_toknum(l, ts->snap.toknum);
+    lex::lex_set_tokfloat(l, ts->snap.tokfloat);
+    lex::lex_set_toktrunc(l, ts->snap.toktrunc);
+    lex::lex_set_tokovf(l, ts->snap.tokovf);
+    lex::lex_set_tokstr_ptr(l, ts->snap.text_ptr);
+    lex::lex_set_tokstr_len(l, ts->snap.text_len);
+    lex::lex_set_toksuffix_ptr(l, ts->snap.suffix_ptr);
+    lex::lex_set_toksuffix_len(l, ts->snap.suffix_len);
     return 1;
 }
 
