@@ -339,12 +339,9 @@ struct pkg_PkgInstall;
 struct cli_Command;
 struct cli_Driver;
 struct ast_ArenaOps_vtbl {
-    int (*grow_nodes)(void *);
-    int (*grow_strpool)(void *);
     int (*alloc)(void *, int, int);
     int (*str_begin)(void *);
     int (*str_put)(void *, int);
-    void (*str_end)(void *);
     const char * (*str_at)(void *, int);
     void (*reset)(void *);
 };

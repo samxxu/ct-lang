@@ -351,6 +351,9 @@ struct ast_Arena {
 };
 struct ast_Arena * ct_ast_arena_get(void);
 struct ast_Node * ct_ast_arena_node(struct ast_Arena *, int);
+static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena *);
+static __attribute__((unused)) int ct_arena_grow_strpool(struct ast_Arena *);
+static __attribute__((unused)) void ct_arena_str_end_impl(struct ast_Arena *);
 int ct_ast_arena_nnode(struct ast_Arena *);
 void ct_ast_arena_set_nnode(struct ast_Arena *, int);
 int ct_ast_arena_nargtemp(struct ast_Arena *);
@@ -366,51 +369,7 @@ int ct_ast_arena_str_begin(struct ast_Arena *);
 int ct_ast_arena_str_put(struct ast_Arena *, int);
 void ct_ast_arena_str_end(struct ast_Arena *);
 static struct ast_Arena ast_g_arena = { .__ast_arenaops_vptr = &ct_ast_Arena_ast_ArenaOps_vtable };
-/* selfhost/ct-ast/ast/Arena.h.ct:244 */
-static int ct_ast_Arena_ast_ArenaOps_grow_nodes(void *self) {
-    struct ast_Arena *_self = self;
-    int cap;
-    struct ast_Node * grown;
-    if ((_self->nodes && (_self->nnode < _self->nodecap)))     {
-        return 0;
-    }
-    if (_self->nodecap > 0)     {
-        cap = (_self->nodecap * 2);
-    }
-    else     {
-        const char * e = getenv("CT_ARENA_INIT");
-        cap = ((e && (atoi(e) > 0)) ? atoi(e) : (MAX_NODES / 64));
-    }
-    if (cap < 8)     {
-        cap = 8;
-    }
-    if (cap > NODE_LIMIT)     {
-        if (_self->nodecap >= NODE_LIMIT)         {
-            return (-1);
-        }
-        cap = NODE_LIMIT;
-    }
-    grown = (struct ast_Node *)(realloc(_self->nodes, ((size_t)(cap) * sizeof((*_self->nodes)))));
-    if ((!grown))     {
-        return (-1);
-    }
-    memset(((char *)(grown) + ((size_t)(_self->nodecap) * sizeof((*_self->nodes)))), 0, ((size_t)((cap - _self->nodecap)) * sizeof((*_self->nodes))));
-    _self->nodes = grown;
-    _self->nodecap = cap;
-    return 0;
-}
-
-/* selfhost/ct-ast/ast/Arena.h.ct:277 */
-static int ct_ast_Arena_ast_ArenaOps_grow_strpool(void *self) {
-    struct ast_Arena *_self = self;
-    if (_self->strpool)     {
-        return 0;
-    }
-    _self->strpool = calloc(262144, 1);
-    return (_self->strpool ? 0 : (-1));
-}
-
-/* selfhost/ct-ast/ast/Arena.h.ct:290 */
+/* selfhost/ct-ast/ast/Arena.h.ct:296 */
 static int ct_ast_Arena_ast_ArenaOps_alloc(void *self, int kind, int line) {
     struct ast_Arena *_self = self;
     int n;
@@ -418,7 +377,7 @@ static int ct_ast_Arena_ast_ArenaOps_alloc(void *self, int kind, int line) {
     if (_self->nnode >= NODE_LIMIT)     {
         return (-1);
     }
-    if (_self->__ast_arenaops_vptr->grow_nodes(_self) != 0)     {
+    if (ct_arena_grow_nodes(_self) != 0)     {
         return (-1);
     }
     n = _self->nnode;
@@ -445,34 +404,24 @@ static int ct_ast_Arena_ast_ArenaOps_alloc(void *self, int kind, int line) {
     return n;
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:322 */
+/* selfhost/ct-ast/ast/Arena.h.ct:328 */
 static int ct_ast_Arena_ast_ArenaOps_str_begin(void *self) {
     struct ast_Arena *_self = self;
     return _self->nstrpool;
 }
 
-/* selfhost/ct-ast/ast/Arena.h.ct:327 */
+/* selfhost/ct-ast/ast/Arena.h.ct:333 */
 static int ct_ast_Arena_ast_ArenaOps_str_put(void *self, int c) {
     struct ast_Arena *_self = self;
     if ((_self->nstrpool + 2) >= 262144)     {
         return (-1);
     }
-    if (_self->__ast_arenaops_vptr->grow_strpool(_self) != 0)     {
+    if (ct_arena_grow_strpool(_self) != 0)     {
         return (-1);
     }
     _self->strpool[_self->nstrpool] = (char)(c);
     _self->nstrpool++;
     return 0;
-}
-
-/* selfhost/ct-ast/ast/Arena.h.ct:336 */
-static void ct_ast_Arena_ast_ArenaOps_str_end(void *self) {
-    struct ast_Arena *_self = self;
-    if (_self->__ast_arenaops_vptr->grow_strpool(_self) != 0)     {
-        return;
-    }
-    _self->strpool[_self->nstrpool] = 0;
-    _self->nstrpool++;
 }
 
 /* selfhost/ct-ast/ast/Arena.h.ct:343 */
@@ -493,16 +442,61 @@ static void ct_ast_Arena_ast_ArenaOps_reset(void *self) {
 }
 
 static const struct ast_ArenaOps_vtbl ct_ast_Arena_ast_ArenaOps_vtable __attribute__((unused)) = {
-    .grow_nodes = ct_ast_Arena_ast_ArenaOps_grow_nodes,
-    .grow_strpool = ct_ast_Arena_ast_ArenaOps_grow_strpool,
     .alloc = ct_ast_Arena_ast_ArenaOps_alloc,
     .str_begin = ct_ast_Arena_ast_ArenaOps_str_begin,
     .str_put = ct_ast_Arena_ast_ArenaOps_str_put,
-    .str_end = ct_ast_Arena_ast_ArenaOps_str_end,
     .str_at = ct_ast_Arena_ast_ArenaOps_str_at,
     .reset = ct_ast_Arena_ast_ArenaOps_reset
 };
 
+/* selfhost/ct-ast/ast/Arena.h.ct:242 */
+static __attribute__((unused)) int ct_arena_grow_nodes(struct ast_Arena * self) {
+    int cap;
+    struct ast_Node * grown;
+    if ((self->nodes && (self->nnode < self->nodecap)))     {
+        return 0;
+    }
+    if (self->nodecap > 0)     {
+        cap = (self->nodecap * 2);
+    }
+    else     {
+        const char * e = getenv("CT_ARENA_INIT");
+        cap = ((e && (atoi(e) > 0)) ? atoi(e) : (MAX_NODES / 64));
+    }
+    if (cap < 8)     {
+        cap = 8;
+    }
+    if (cap > NODE_LIMIT)     {
+        if (self->nodecap >= NODE_LIMIT)         {
+            return (-1);
+        }
+        cap = NODE_LIMIT;
+    }
+    grown = (struct ast_Node *)(realloc(self->nodes, ((size_t)(cap) * sizeof((*self->nodes)))));
+    if ((!grown))     {
+        return (-1);
+    }
+    memset(((char *)(grown) + ((size_t)(self->nodecap) * sizeof((*self->nodes)))), 0, ((size_t)((cap - self->nodecap)) * sizeof((*self->nodes))));
+    self->nodes = grown;
+    self->nodecap = cap;
+    return 0;
+}
+/* selfhost/ct-ast/ast/Arena.h.ct:275 */
+static __attribute__((unused)) int ct_arena_grow_strpool(struct ast_Arena * self) {
+    if (self->strpool)     {
+        return 0;
+    }
+    self->strpool = calloc(262144, 1);
+    return (self->strpool ? 0 : (-1));
+}
+/* selfhost/ct-ast/ast/Arena.h.ct:282 */
+static __attribute__((unused)) void ct_arena_str_end_impl(struct ast_Arena * self) {
+    if (ct_arena_grow_strpool(self) != 0)     {
+        return;
+    }
+    self->strpool[self->nstrpool] = 0;
+    self->nstrpool++;
+}
 /* selfhost/ct-ast/ast/Arena.h.ct:360 */
 struct ast_Node * ct_ast_arena_node(struct ast_Arena * a, int i) {
     if ((((!a) || (i < 0)) || (i >= a->nnode)))     {
@@ -564,7 +558,7 @@ int ct_ast_arena_str_put(struct ast_Arena * a, int c) {
 }
 /* selfhost/ct-ast/ast/Arena.h.ct:403 */
 void ct_ast_arena_str_end(struct ast_Arena * a) {
-    a->__ast_arenaops_vptr->str_end(a);
+    ct_arena_str_end_impl(a);
 }
 /* selfhost/ct-ast/ast/Arena.h.ct:410 */
 struct ast_Arena * ct_ast_arena_get(void) {

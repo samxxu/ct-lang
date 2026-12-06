@@ -661,8 +661,50 @@ def check_limits(root, field_cap, method_cap, wanted, baseline_path):
     return errors, items
 
 
-def check_opaque(root, leaves):
+DEFAULT_OPAQUE_CAPS = {"Lexer": 6, "Arena": 5, "Symbols": 10}
+
+
+def struct_use_traits(unit, name):
+    """The trait list on the closing line (`} use A, B;`) of one struct.
+
+    `struct_info` looks one line past the close, so it misses the same-line
+    `use` this tree uses; the opaque method count must read the line that
+    actually closes the struct.
+    """
+    lines = unit.code.splitlines()
+    for i, line in enumerate(lines):
+        m = STRUCT_RE.match(line)
+        if not m or m.group(3) != name:
+            continue
+        depth = line.count("{") - line.count("}")
+        for body in lines[i + 1:]:
+            depth += body.count("{") - body.count("}")
+            if depth == 0:
+                um = re.match(r"^\}\s+use\s+([^;]+);", body)
+                return [t.strip() for t in um.group(1).split(",")] if um else []
+        return []
+    return []
+
+
+def leaf_method_count(units, leaf):
+    """D-045: the opaque leaf's method surface.
+
+    A leaf's surface is the larger of its `impl <Trait> for <leaf>` methods
+    and the prototypes of the traits its declaration `use`s.  A trait
+    prototype with no impl still counts: the closure is the contract callers
+    depend on.
+    """
+    impl = sum(impl_methods(u, leaf) for u in units)
+    proto = 0
+    for u in units:
+        for trait in struct_use_traits(u, leaf):
+            proto += trait_methods(u, trait)
+    return max(impl, proto)
+
+
+def check_opaque(root, leaves, caps=None):
     units = scan_units(root)
+    caps = DEFAULT_OPAQUE_CAPS if caps is None else caps
     errors = []
     for leaf in leaves:
         found = False
@@ -676,6 +718,11 @@ def check_opaque(root, leaves):
                                       % (u.rel, leaf))
         if not found:
             errors.append("opaque leaf %s is not declared as a struct" % leaf)
+            continue
+        n = leaf_method_count(units, leaf)
+        cap = caps.get(leaf)
+        if cap is not None and n > cap:
+            errors.append("%s methods %d > %d" % (leaf, n, cap))
     return errors
 
 
