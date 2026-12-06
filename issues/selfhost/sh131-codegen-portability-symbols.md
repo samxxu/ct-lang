@@ -181,3 +181,69 @@ $ sh test/ast/sh131_portability.sh .temp/v126/ct-final
 sh131-portability: 26 passed, 0 failed
 ```
 
+
+## 7 A3 处置（DEV，2026-12-06）
+
+`baseline: 7a24ded1f`（v1.3.1 工作树）；红提交 `1dfca2b57`（只含
+`test/ast/sh131_portability.sh` 的 fmt_cond / argtemp_cond 夹具）。
+红证由 baseline 归档 + 冻结 seed 构建：
+
+```console
+$ mkdir -p /tmp/sh131a3-base
+$ git archive 7a24ded1f | tar -x -C /tmp/sh131a3-base
+$ git show 1dfca2b57:test/ast/sh131_portability.sh \
+      > /tmp/sh131a3-base/test/ast/sh131_portability.sh
+$ ( cd /tmp/sh131a3-base && sh selfhost/seed-ct.sh build /tmp/sh131a3-base/ct )
+$ ( cd /tmp/sh131a3-base && sh test/ast/sh131_portability.sh /tmp/sh131a3-base/ct )
+FAIL fmt_cond emit --ir=off: ... a method call on a temporary ...
+FAIL argtemp_cond statement expression --ir=off
+FAIL argtemp_cond c99-pedantic --ir=off: ... use of GNU statement expression extension
+FAIL conditional extreme emits a product
+sh131-portability: 28 passed, 10 failed   # exit 1
+```
+
+### 7.1 处置
+
+- `?:` 值分支、`if` / `while` / `for` 条件、`&&` / `||` 子表达式统一由
+  `EmitWriters` 的 A3 lowering 展开：具名 `int` / 值临时 + 普通语句；
+  `&&` / `||` 用嵌套 `if` 保留短路，`while` / `for` 条件语句放在循环体
+  顶部并保留 `continue` 先走 step 的语义。
+- 条件叶仍复用 O2 的 `hoist_scan` / `hoist_stmt_scan` / `emit_hoists`；
+  新增 `top=2` 允许条件内的 `format().len()` 物化，但只允许 format 根，
+  用户调用结果仍按 E-LOWER-001 拒绝，避免重排用户可见副作用。
+- 声明 / 赋值 / return 的节点种类不变（只打 `sflags` bit 128 + `text3`），
+  所以 ownership 的 retain / move 决策与改前逐条一致；丢弃值的语句发
+  `(void)tmp;`，避免 `-Wunused-value` / `-Wunused-but-set-variable`。
+- 无法安全提升的极端形态给固定 `E-LOWER-003`：`do-while` 条件（`continue`
+  跳到条件测试）、`for` 初始化 / 步进（step 在 `continue` 后执行）、
+  `sizeof` 操作数（不求值）、值临时类型不可推断。新增码已登记
+  `docs/diagnostics/codes.md` / `.en.md` / `diag/DiagRegistry.h.ct`。
+
+### 7.2 绿证（实现后 seed 构建）
+
+```console
+$ sh selfhost/seed-ct.sh build /tmp/ct-131a3
+$ sh test/ast/sh131_portability.sh /tmp/ct-131a3
+sh131-portability: 42 passed, 0 failed
+
+$ bash selfhost/check-codegen-quality.sh .temp/bin/ct-seed
+check-codegen-quality: OK (15 corpus, clang 21.0.0)
+
+$ bash selfhost/check-seed.sh
+check-seed: OK (108 .c + 110 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+夹具覆盖：`?:` 值分支（String format / take 返回值）、`if` / `while` /
+`for` 条件、`&&` / `||` 左右子表达式、`.format().len()` 接收者、owning
+argtemp、format 套 argtemp、argtemp 套条件、条件套条件。`--ir=off` 与
+`--ir=on` 生成 C 逐字节一致；`probe` 行钉住 `&&` / `||` 短路、`?:`
+单臂求值与 while / for 每轮重算。268 个 `examples/` + `test/cases/` 语料的
+生成 C 与旧发射器逐字节一致，未触发新路径的代码零变化。
+
+### 7.3 版本与边界
+
+- `CTC_VERSION` 保持 `1.3.1`；不改 ABI、不改运行时导出、不手改 seed
+  （`bootstrap/` 由 `gen-seed.sh` 以 `CT_BOOTSTRAP_CT=<新 ct>` 重新生成）。
+- 未覆盖（与 O2 同一登记口径）：全局初始化器中的 `.format()`；接收者位置
+  format 临时不释放（`.format().len()` 仍按 REV §8.2 的既有边界）；
+  closure / match / try / opt 内部的 format 条件不进入本 lowering。
