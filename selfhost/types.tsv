@@ -63,6 +63,8 @@ grammar	MapBuild	session
 grammar	Mem2Writes	row
 grammar	ParseSupport	host
 grammar	Parser	host
+grammar	ct_ParserScratch	row
+grammar	ct_ParserWire	row
 grammar	PatBind	row
 grammar	PatCtx	row
 grammar	PatGroup	row

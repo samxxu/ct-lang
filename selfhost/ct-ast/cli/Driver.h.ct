@@ -404,7 +404,7 @@ impl DriverOps for Driver {
                 lex::lex_set_lstart(self->lex, 0);
                 lex::lex_set_tokstart(self->lex, 0);
                 self->p->state.unit_is_hdr = 1;
-                self->p->unit_is_map = 0;
+                self->p->scratch.unit_is_map = 0;
                 symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = 1;
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
@@ -1105,9 +1105,9 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         symbols::sym_aliases_of(self->sym)->ntachain = 0;
         symbols::sym_aliases_of(self->sym)->alias_decl = 0;
         symbols::sym_ctx_of(self->sym)->self_mode = 0;
-        self->p->nparams = 0;
+        self->p->scratch.nparams = 0;
         self->p->tables.ncalls = 0;
-        self->p->cur_func = "";
+        self->p->scratch.cur_func = "";
         /* v1-PH-2 S6b: the layer's own cross-file references (`String` names
            `Map`, which lives in `Vec.h.ct`) must see the built-in rows while
            the layer is parsed; the ceiling is replaced with the real count
@@ -1158,10 +1158,10 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
            which skips the build path that normally marks it. */
         {
             size_t pl = strlen(in);
-            self->p->unit_is_map = (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) ? 1 : 0;
+            self->p->scratch.unit_is_map = (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) ? 1 : 0;
             self->p->state.unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
             symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
-            self->p->state.c_strict = (!self->p->unit_is_map
+            self->p->state.c_strict = (!self->p->scratch.unit_is_map
                                  && build::module_c_boundary_for(self->m, in)) ? 1 : 0;
             {
                 /* S1a-0 C2p-6: the base name is a pool text; the old 160-byte
@@ -1193,7 +1193,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         /* The build path pre-scans top-level aliases before parsing; compile
            mode has one unit and needs the same table so a use before the
            declaration is reported instead of becoming an opaque C type. */
-        if (build::module_scan_forward_type_aliases(self->m, in, self->p->cur_unit) != 0)
+        if (build::module_scan_forward_type_aliases(self->m, in, self->p->scratch.cur_unit) != 0)
             return grammar::ct_parse_report();
         {
             /* LANG-53 S2: everything the arena holds so far is the built-in
@@ -1307,7 +1307,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
            An explicit `--ir=` / CT_LIR always wins in `ct_lir_default_compile`. */
         if (!self->m->opts.line_mode && !self->m->program.have_map && !self->m->program.have_model
             && !self->m->opts.abi_mode && !self->p->state.unit_is_hdr
-            && !self->p->unit_is_map && !self->m->opts.freestanding
+            && !self->p->scratch.unit_is_map && !self->m->opts.freestanding
             && !self->m->opts.alloc_map[0] && !self->m->opts.runtime_checks)
             lir::ct_lir_default_compile();
         /* S1b-S1: the TIR shadow (CT_TIR=1) is built and V1-V4 verified here,
@@ -1318,7 +1318,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
             int lrc = lir::ct_lir_build_program(prog, in,
                                                          self->p->state.c_base, "",
                                                          self->p->state.unit_is_hdr,
-                                                         self->p->unit_is_map);
+                                                         self->p->scratch.unit_is_map);
             if (lrc == 2 && lir::ct_lir_quiet_fallback()) {
                 /* The defaulted LIR path could not prove this program (a
                    verifier finding on a shape the AST writer accepts). Stay on
@@ -1331,7 +1331,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
         } else if (tir::ct_tir_shadow_on()
                    && tir::ct_tir_shadow_program(prog, in, self->p->state.c_base,
                                                           "", self->p->state.unit_is_hdr,
-                                                          self->p->unit_is_map) != 0) {
+                                                          self->p->scratch.unit_is_map) != 0) {
             return 1;
         }
         /* LANG-53 S2 / E3-10: the compile-mode single C product is the one
@@ -1343,7 +1343,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
             int do_trim = self->m->opts.emit_c && self->m->opts.emit_layout == 2
                           && !self->m->program.have_map && !self->m->program.have_model
                           && !self->m->opts.abi_mode && !self->m->opts.line_mode
-                          && !self->p->state.unit_is_hdr && !self->p->unit_is_map;
+                          && !self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map;
             emit::ct_emit_set_self_trim(do_trim);
         }
         f = fopen(out, "w");
@@ -1383,7 +1383,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
         if (lir::ct_lir_on() && lir::ct_lir_emit_on()
             && !self->m->opts.line_mode && !self->m->program.have_map
             && !self->m->program.have_model && !self->m->opts.abi_mode
-            && !self->p->state.unit_is_hdr && !self->p->unit_is_map) {
+            && !self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map) {
             emit::ct_emit_set_body_hook(drv_lir_body);
         }
         if (self->m->emit_program(prog) != 0) {
@@ -1408,7 +1408,7 @@ static int cmd_emit(struct Driver *self, struct Command *cmd)
         if (self->m->opts.emit_c && self->m->opts.emit_layout == 2
             && !self->m->program.have_map && !self->m->program.have_model
             && !self->m->opts.abi_mode && !self->m->opts.line_mode
-            && !self->p->state.unit_is_hdr && !self->p->unit_is_map
+            && !self->p->state.unit_is_hdr && !self->p->scratch.unit_is_map
             && build::ct_amalgam_trim_compile(out) != 0) {
             remove(out);
             return 1;

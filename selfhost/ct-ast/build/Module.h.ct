@@ -3011,8 +3011,8 @@ impl ModuleOps for Module {
         self->p->tables.ns_decl = "";
         symbols::sym_ctx_of(self->sym)->self_mode = 0;
         symbols::sym_ctx_of(self->sym)->ret_type = "";
-        self->p->cur_func = "";
-        self->p->nparams = 0;
+        self->p->scratch.cur_func = "";
+        self->p->scratch.nparams = 0;
         if (mod_lu_dep_exports(self, u) != 0) return -1;
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
            loads above appended after it, so restore the counter to the slice
@@ -3028,11 +3028,11 @@ impl ModuleOps for Module {
         self->program.unit_table.units[u].fn_start = symbols::sym_fns_of(self->sym)->nfunc;
         self->program.unit_table.units[u].tr_start = symbols::sym_adt_of(self->sym)->ntraits;
         self->program.unit_table.units[u].call_start = self->p->tables.ncalls;
-        self->p->cur_unit = u;
+        self->p->scratch.cur_unit = u;
         symbols::sym_scope_of(self->sym)->cur_unit = u;            /* SEC-22: stamp the cname rows */
         symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = self->program.unit_table.units[u].is_hdr;
         /* dependencies were parsed recursively and overwrote the flag */
-        self->p->unit_is_map = self->program.unit_table.units[u].is_map;
+        self->p->scratch.unit_is_map = self->program.unit_table.units[u].is_map;
         self->p->state.unit_is_hdr = self->program.unit_table.units[u].is_hdr;
         self->p->state.c_strict = (!self->program.unit_table.units[u].is_map
                              && module_c_boundary_for(self, self->program.unit_table.units[u].path)) ? 1 : 0;
@@ -4426,7 +4426,7 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
     symbols::sym_bares_of(self->sym)->ntb = 0;
     self->p->tables.nrels = 0;
     self->p->state.scan_only = 0;
-    self->p->nparams = 0;
+    self->p->scratch.nparams = 0;
     symbols::sym_ctx_of(self->sym)->self_mode = 0;
     symbols::sym_ctx_of(self->sym)->ret_type = "";
     symbols::sym_scope_of(self->sym)->ns = "";
@@ -4456,7 +4456,7 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
        leak policy for every unit in it (D-012's "本包"). */
     diag::ct_diag_set_leaks_error(module_leaks_for(self, r->ninput > 0 ? r->inputs[0] : ""));
     self->opts.diag_emitted = 0;
-    self->p->cur_func = "";
+    self->p->scratch.cur_func = "";
     grammar::ct_parse_clear_error();
     /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
        the document on stderr (stdout carries the cc line), check on stdout. */
@@ -6047,7 +6047,7 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
             }
         }
     }
-    self->p->unit_is_map = is_map;
+    self->p->scratch.unit_is_map = is_map;
     self->p->state.c_strict = (!is_map && module_c_boundary_for(self, path)) ? 1 : 0;
     self->p->state.c_base = self->program.unit_table.units[u].base;
     /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
@@ -6249,14 +6249,14 @@ static int mod_lu_parse(struct Module *self, int u)
         int at0 = ast::arena_nargtemp(self->arena);
         int nn;
         /* D-036 D3.2: the activation flag belongs to this unit's parse. */
-        grammar::ps_set_builtin_map_used(self->p->sup, 0);
-        grammar::ps_set_has_stmt_expr(self->p->sup, 0);
-        grammar::ps_set_has_agginit(self->p->sup, 0);
+        grammar::ps_set_builtin_map_used(self->p->wire.sup, 0);
+        grammar::ps_set_has_stmt_expr(self->p->wire.sup, 0);
+        grammar::ps_set_has_agginit(self->p->wire.sup, 0);
         self->program.unit_table.units[u].builtin_map_used = 0;
         self->program.unit_table.units[u].prog = grammar::ct_parse_program();
-        self->program.unit_table.units[u].builtin_map_used = grammar::ps_builtin_map_used(self->p->sup);
-        self->program.unit_table.units[u].has_stmt_expr = grammar::ps_has_stmt_expr(self->p->sup);
-        self->program.unit_table.units[u].has_agginit = grammar::ps_has_agginit(self->p->sup);
+        self->program.unit_table.units[u].builtin_map_used = grammar::ps_builtin_map_used(self->p->wire.sup);
+        self->program.unit_table.units[u].has_stmt_expr = grammar::ps_has_stmt_expr(self->p->wire.sup);
+        self->program.unit_table.units[u].has_agginit = grammar::ps_has_agginit(self->p->wire.sup);
         self->program.unit_table.units[u].has_outconv = ast::arena_noutconv(self->arena) > oc0 ? 1 : 0;
         self->program.unit_table.units[u].has_argtemp = ast::arena_nargtemp(self->arena) > at0 ? 1 : 0;
         for (nn = self->program.unit_table.units[u].node_start; nn < ast::arena_nnode(self->arena); nn++)
