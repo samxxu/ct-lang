@@ -247,3 +247,10 @@ argtemp、format 套 argtemp、argtemp 套条件、条件套条件。`--ir=off` 
 - 未覆盖（与 O2 同一登记口径）：全局初始化器中的 `.format()`；接收者位置
   format 临时不释放（`.format().len()` 仍按 REV §8.2 的既有边界）；
   closure / match / try / opt 内部的 format 条件不进入本 lowering。
+
+## 7 A3 条件表达式关闭（2026-12-06）
+
+- `?:` 值分支、`if`/`while`/`for` 条件、`&&`/`||` 子表达式中的 `.format()`/owning argtemp 已展开为 C99 语句/具名临时；短路与单臂求值保持。
+- 不可提升形态（`do-while` 条件、`for` 初始化/步进、`sizeof` 操作数、临时类型不可推断）固定 `E-LOWER-003`，不落 GNU 扩展。
+- 红证 `1dfca2b57`（28/10），绿证 `sh131-portability: 42 passed, 0 failed`；268 语料新旧发射 C 逐字节一致。
+- 发布：`1.3.2`（patch）。

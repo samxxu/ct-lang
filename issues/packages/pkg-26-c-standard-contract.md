@@ -7,7 +7,7 @@
 | 严重度 | Medium |
 | 锚点 | `3ea2d5e85`（本仓源码，`ct v1.3.1`）；提出方在 `ct v1.3.0` / macOS arm64 实测 |
 | 文件 | [Module.h.ct](../../selfhost/ct-ast/build/Module.h.ct#L5016-L5021)（C 标准选择）、[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct#L665-L677)（`--std`）、[PkgMeta.h.ct](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L120-L129)（清单键）、[PkgInstall.h.ct](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L1114-L1118)（`ct install` 输出） |
-| 状态 | open |
+| 状态 | **verified** |
 | 提案 | P-001（2026-12-05，std 项目会话；外部交接材料，不回写本仓） |
 | 窗口 | A（检测）可进 patch；B（包侧 guard）即时；C（清单键 + 传播）需等 build 消费包元数据与锁字段定案，待所有者排期 |
 
@@ -87,3 +87,11 @@
     goldens、security 10 PASS）；`check-sanitizers` 711 checks 无报告；p88 发射 C
     pin 142826 → 143108。绿证 `pkg26-cstd: OK (24 assertion(s))`。
   - 待 VERIFY 复核后方可写 `verified`；本条 `status` 保持 `open`（5.4 分权）。
+
+## 处置（2026-12-06）
+
+- 方案 A 落地：默认构建扫描产品 C 中的 C11 构造（`_Atomic`/`_Alignas`/`_Static_assert`/`_Generic`/`_Alignof`/`_Noreturn`/`_Thread_local`），命中且未显式 `--std` 时抬到 `-std=c11`；显式 `c99/gnu99` 冲突给固定诊断并退出 1。
+- 覆盖生成 `.c`、包 `.shim.c`/`.shim.h`、公开头、`--emit-c=multi` 的 `ct_runtime.h`；非 C11 包命令/生成物不变。
+- 红证 `6dd19c99b`（8/23 失败，默认 `-std=c99`），绿证 `test/pkg/pkg26_cstd.sh` 24/24；`check-all` 10 门绿。
+- 边界：B/C/D 未做（包侧 guard / `c-std` 清单键 / `cflags` 传播）；不跟随 shim 的第三方 include。
+- 发布：`1.3.2`（patch）。

@@ -2,6 +2,16 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.2（2026-12-06）
+
+> patch：phase 3 内的三个真实缺陷修复。
+
+- **PKG-26 A**：默认构建检测产品 C 的 C11 构造（`_Atomic` 等），未显式 `--std` 时自动升 `-std=c11`；显式 `c99/gnu99` 冲突固定诊断。
+- **SH-131 A3**：`?:`/`if`/`while`/`for` 条件与 `&&`/`||` 子表达式中的 `.format()`/owning argtemp 展开为 C99 语句；不可提升形态 `E-LOWER-003`。
+- **LANG-51 边界**：`Vec<B *>`/`Map<String,B *>` 等指针实参前向引用先发 tag，`B` 可稍后声明；按值仍按 D-037 硬错。
+- 门禁：`check-all` 10 门绿、seed 两轮、goldens、`check-sanitizers` 711。
+- 已知边界：`--emit-c` 仍非稳定 C ABI；`--lib`/`.abi.h` 不变；PKG-26 B/C/D 未做。
+
 ## v1.3.1（2026-12-04）
 
 > patch：[`--emit-c` 清理](issues/lang/lang-53-emit-c-cleanup.md)（LANG-53，v1-PH-3 第二阶段）。

@@ -39,6 +39,15 @@ v1.3.0 发布后留有生成 C 自用面的三个边界。2026-12-04 所有者�
   REV 复核见 [2026-12-04-lang53-rev](../reviews/2026-12-04-lang53-rev.md)。
 - `v1.4.0` / [v1-PH-4](../phases/v1-PH-4/card.md) **暂不排期**，仅保留编号与范围记录。
 
+## 0.3 v1.3.2（已发布，2026-12-06）：phase 3 PATCH
+
+REF-1 G1 交付后，phase 3 内三个真实缺陷修复：
+
+- PKG-26 A：默认构建检测 C11 构造并自动升 `-std=c11`。
+- SH-131 A3：条件表达式 `.format()` 展开为 C99 语句，固定 `E-LOWER-003` 兜底。
+- LANG-51 指针前向：`Vec<B *>`/`Map<String,B *>` 先发 tag。
+- 发布记录：tag `v1.3.2`；`CTC_VERSION` 1.3.2；`check-all` 10 门绿。
+
 ## 0. 一句话
 
 v1.0 = AST-only + 去掉旧管线 + B 检查器可用（opt-in）；v1.1 = 先用新语法重写 ct-ast 自身，
