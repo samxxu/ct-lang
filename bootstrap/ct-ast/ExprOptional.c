@@ -4,7 +4,6 @@
 #include "SymbolsTypeText.h"
 #include "Lexer.h"
 #include "MapTable.h"
-#include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "Arena.h"
@@ -160,6 +159,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -169,15 +171,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -186,9 +185,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -208,7 +207,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -225,6 +224,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -256,9 +256,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -375,6 +380,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -400,7 +406,7 @@ struct grammar_ct_ExprOptional * ct_grammar_expr_optional_host(void);
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char *, int, char * *);
 static struct grammar_ct_ExprOptional grammar_g_expr_optional = { .__grammar_exproptional_vptr = &ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable,
         .__grammar_exprtraitinst_vptr = &ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_vtable };
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:162 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:161 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_suffix_kind(void *self) {
     struct grammar_ct_ExprOptional *_self = self;
     int sp;
@@ -466,7 +472,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_suffix_kind(void 
     return kind;
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:209 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:208 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_result_ok(void *self, const char * ty, int subscript, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * label;
@@ -482,12 +488,12 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_result_ok(void *s
         return ct_grammar_ps_fail(_self->e->wire.sup, "out of memory");
     }
     if (subscript)     {
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), ct_grammar_ps_path());
     }
-    return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+    return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_grammar_ps_path());
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:230 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:229 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self, int recv, const char * fname, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * rty;
@@ -506,7 +512,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
         inst = ct_symbols_ct_inst_find(((*ct_ast_arena_node(_self->e->wire.arena, recv)).text + 7));
         ins = ct_symbols_ct_insts((&nins));
         if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
-            return ct_diag_ct_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+            return ct_diag_ct_sem_error(srcpos, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", ct_grammar_ps_path());
         }
     }
     rty = _self->e->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(_self->e->slices.static_type, recv, (&ad), 0);
@@ -514,7 +520,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
         return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the receiver type of '?.'");
     }
     if (strchr(rty, '*') == 0)     {
-        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_grammar_ps_path());
     }
     base = rty;
     n = strlen(base);
@@ -522,7 +528,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
         n--;
     }
     if (((n == 0) || (base[(n - 1)] != '*')))     {
-        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", ct_grammar_ps_path());
     }
     n--;
     while (((n > 0) && (base[(n - 1)] == ' ')))     {
@@ -576,7 +582,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     return m;
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:304 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:303 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *self, int recv, int idx, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * rty;
@@ -593,7 +599,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
         return ct_grammar_ps_fail(_self->e->wire.sup, "cannot resolve the receiver type of '?['");
     }
     if (strchr(rty, '*') == 0)     {
-        return ct_diag_ct_sem_error(srcpos, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", ct_grammar_ps_path());
     }
     base = rty;
     n = strlen(base);
@@ -642,7 +648,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     return m;
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:355 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:354 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check(void *self, int n, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     int at = n;
@@ -652,7 +658,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check(void
     if (((at < 0) || ((*ct_ast_arena_node(_self->e->wire.arena, at)).kind != N_OPT)))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+    return ct_diag_ct_sem_error(srcpos, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", ct_grammar_ps_path());
 }
 
 const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable = {
@@ -663,7 +669,7 @@ const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOp
     .opt_lvalue_check = ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check
 };
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:374 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:373 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_type(void *self, char * out, int cap) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * tname;
@@ -723,7 +729,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_typ
             int gc = ((ct_lex_lex_tokstart(_self->e->wire.lex) - ct_lex_lex_lstart(_self->e->wire.lex)) + 1);
             ct_grammar_ps_lex_next(_self->e->wire.sup);
             if (((ct_lex_lex_tok(_self->e->wire.lex) == T_PUNCT) && ct_lex_lex_tok_is(_self->e->wire.lex, "]")))             {
-                return ct_diag_ct_sem_error(ct_source_pos_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                return ct_diag_ct_sem_error(ct_source_pos_new(gl, gc), "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", ct_grammar_ps_path());
             }
             return ct_grammar_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
         }
@@ -822,11 +828,11 @@ const struct grammar_ExprTraitInst_vtbl ct_grammar_ct_ExprOptional_grammar_ExprT
     .parse_trait_inst_type = ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_type
 };
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:126 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:125 */
 struct grammar_ct_ExprOptional * ct_grammar_expr_optional_host(void) {
     return (&grammar_g_expr_optional);
 }
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:133 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:132 */
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char * tname, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;

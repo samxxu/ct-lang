@@ -94,6 +94,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -103,15 +106,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -120,9 +120,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -142,7 +142,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -159,6 +159,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -190,9 +191,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -309,6 +315,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -449,10 +456,12 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             savepath = _self->m->path;
             _self->m->path = cand;
             ct_semantics_mem_set_path(_self->mem, cand);
+            ct_grammar_ct_parse_set_path(cand);
             ct_symbols_sym_scope_of(_self->sym)->path = cand;
             if (_self->m->__build_moduleops_vptr->read_file(_self->m, cand) != 0)             {
                 _self->m->path = savepath;
                 ct_semantics_mem_set_path(_self->mem, savepath);
+                ct_grammar_ct_parse_set_path(savepath);
                 ct_symbols_sym_scope_of(_self->sym)->path = savepath;
                 return (-1);
             }
@@ -589,6 +598,7 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
             _self->m->path = savepath;
             ct_semantics_mem_set_path(_self->mem, savepath);
+            ct_grammar_ct_parse_set_path(savepath);
             ct_symbols_sym_scope_of(_self->sym)->path = savepath;
             if (prog < 0)             {
                 fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
@@ -621,7 +631,7 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
     return head;
 }
 
-/* selfhost/ct-ast/cli/Driver.h.ct:433 */
+/* selfhost/ct-ast/cli/Driver.h.ct:436 */
 static int ct_cli_Driver_cli_DriverOps_run(void *self, int argc, char * * argv) {
     struct cli_Driver *_self = self;
     struct cli_Command cmd;
@@ -690,7 +700,7 @@ static const struct cli_DriverOps_vtbl ct_cli_Driver_cli_DriverOps_vtable __attr
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_emit_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:492 */
+/* selfhost/ct-ast/cli/Driver.h.ct:495 */
 static __attribute__((unused)) int ct_cmd_precheck(struct cli_Driver * self, int argc, char * * argv) {
     int i;
     for (i = 1; i < argc; i++)     {
@@ -722,7 +732,7 @@ static __attribute__((unused)) int ct_cmd_precheck(struct cli_Driver * self, int
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:533 */
+/* selfhost/ct-ast/cli/Driver.h.ct:536 */
 static __attribute__((unused)) int ct_cmd_build(struct cli_Driver * self, int argc, char * * argv) {
     self->m->opts.types_level = 2;
     char * * roots;
@@ -817,7 +827,7 @@ static __attribute__((unused)) int ct_cmd_build(struct cli_Driver * self, int ar
     }
     return self->m->__build_moduleops_vptr->build_main(self->m, bi, bargv);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:620 */
+/* selfhost/ct-ast/cli/Driver.h.ct:623 */
 static __attribute__((unused)) int ct_cmd_check(struct cli_Driver * self, int argc, char * * argv) {
     int ai = 2;
     const char * inp = NULL;
@@ -866,7 +876,7 @@ static __attribute__((unused)) int ct_cmd_check(struct cli_Driver * self, int ar
     }
     return (-1);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:664 */
+/* selfhost/ct-ast/cli/Driver.h.ct:667 */
 static __attribute__((unused)) int ct_cmd_parse_head(struct cli_Driver * self, int argc, char * * argv, struct cli_Command * cmd) {
     int i;
     int rc;
@@ -1042,7 +1052,7 @@ static __attribute__((unused)) int ct_cmd_parse_head(struct cli_Driver * self, i
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:859 */
+/* selfhost/ct-ast/cli/Driver.h.ct:862 */
 static __attribute__((unused)) int ct_cmd_parse_tail_arg(struct cli_Driver * self, int argc, char * * argv, struct cli_Command * cmd, int * pi, int * handled) {
     int i;
     i = (*pi);
@@ -1174,7 +1184,7 @@ static __attribute__((unused)) int ct_cmd_parse_tail_arg(struct cli_Driver * sel
     return 0;
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1003 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1006 */
 static __attribute__((unused)) int ct_cmd_resolve_input(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     char * out;
@@ -1204,7 +1214,7 @@ static __attribute__((unused)) int ct_cmd_resolve_input(struct cli_Driver * self
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1045 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1048 */
 static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     int prog;
@@ -1225,6 +1235,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     ct_grammar_ct_parse_set_json(self->m->opts.diag_json, 0, self->m->opts.diag_codes);
     ct_diag_ct_diag_set_codes(self->m->opts.diag_codes);
     ct_semantics_mem_set_path(self->mem, self->m->path);
+    ct_grammar_ct_parse_set_path(self->m->path);
     ct_symbols_sym_scope_of(self->sym)->path = ct_semantics_mem_path(self->mem);
     ct_emit_ct_emit_set_path(self->m->path);
     ct_lex_lex_set_pos(self->lex, 0);
@@ -1409,7 +1420,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     cmd->io_from = io_from;
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1283 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1287 */
 static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     char * out;
@@ -1508,7 +1519,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1427 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1431 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
@@ -1518,7 +1529,7 @@ void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, voi
     cli_g_driver.p = (struct grammar_Parser *)(p);
     cli_g_driver.version = version;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1439 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1443 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
     return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
 }

@@ -104,6 +104,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -113,15 +116,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -130,9 +130,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -152,7 +152,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -169,6 +169,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -200,9 +201,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -319,6 +325,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -614,20 +621,20 @@ int ct_lir_lw_tail_cleanups(struct lir_LowerSession * w, int blk, int scope, int
     int n;
     if (ct_Vec_int_push(&chain, scope) == 0)     {
         w->flags.hard = 1;
-        int _ct_retval45 = (-1);
+        int _ct_retval44 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval45;
+        return _ct_retval44;
     }
     n = ct_lw_materialise(w, (&chain), 0, ct_source_pos_new(0, 0), 1, blk, (&ids));
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
     if (n != 0)     {
-        int _ct_retval46 = (-1);
+        int _ct_retval45 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
-        return _ct_retval46;
+        return _ct_retval45;
     }
     if (skip_owned)     {
         int i;
@@ -643,15 +650,15 @@ int ct_lir_lw_tail_cleanups(struct lir_LowerSession * w, int blk, int scope, int
         if (ct_Vec_int_len(&ids) > 0)         {
             ct_Vec_int_release(&ids);
         }
-        int _ct_retval47 = n;
-        return _ct_retval47;
+        int _ct_retval46 = n;
+        return _ct_retval46;
     }
     n = ct_lw_add_tail_to_block(w, blk, (&ids));
     if (ct_Vec_int_len(&ids) > 0)     {
         ct_Vec_int_release(&ids);
     }
-    int _ct_retval48 = n;
-    return _ct_retval48;
+    int _ct_retval47 = n;
+    return _ct_retval47;
 }
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:311 */
 int ct_lir_lw_block_within(struct lir_LowerSession * w, int blk, int cand) {
@@ -692,36 +699,36 @@ int ct_lir_lw_jump_cleanups(struct lir_LowerSession * w, int block, int edge, in
     int stop_scope;
     int n;
     if (loop <= 0)     {
-        int _ct_retval49 = (-1);
+        int _ct_retval48 = (-1);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval49;
+        return _ct_retval48;
     }
     stop_scope = w->cursor.l->blocks[(loop - 1)].scope;
     if (ct_lw_chain(w, w->cursor.l->blocks[(block - 1)].scope, stop_scope, 0, (&chain)) != 0)     {
-        int _ct_retval50 = (-1);
-        return _ct_retval50;
+        int _ct_retval49 = (-1);
+        return _ct_retval49;
     }
     n = ct_lw_materialise(w, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval51 = n;
-    return _ct_retval51;
+    int _ct_retval50 = n;
+    return _ct_retval50;
 }
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:350 */
 int ct_lir_lw_return_cleanups(struct lir_LowerSession * w, int block, int edge, struct source_Pos srcpos, struct Vec_int * ids) {
     struct Vec_int chain = { 0 };
     int n;
     if (ct_lw_chain(w, w->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval52 = (-1);
-        return _ct_retval52;
+        int _ct_retval51 = (-1);
+        return _ct_retval51;
     }
     n = ct_lw_materialise(w, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval53 = n;
-    return _ct_retval53;
+    int _ct_retval52 = n;
+    return _ct_retval52;
 }
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:363 */
 int ct_lir_lw_lir_mentions(struct lir_LowerSession * w, int eid, const char * name) {
@@ -780,8 +787,8 @@ int ct_lir_lw_active_for_return(struct lir_LowerSession * w, int block, int ret_
     int k;
     int hit = 0;
     if (ct_lw_chain(w, w->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval54 = 0;
-        return _ct_retval54;
+        int _ct_retval53 = 0;
+        return _ct_retval53;
     }
     for (ci = 0; ci < ct_Vec_int_len(&chain); ci++)     {
         struct lir_ct_lscope * sc = (&w->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
@@ -817,8 +824,8 @@ int ct_lir_lw_active_for_return(struct lir_LowerSession * w, int block, int ret_
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval55 = hit;
-    return _ct_retval55;
+    int _ct_retval54 = hit;
+    return _ct_retval54;
 }
 /* selfhost/ct-ast/lir/CleanupPlanner.h.ct:432 */
 int ct_lir_lw_sb_tail(struct lir_LowerSession * w, int blk) {

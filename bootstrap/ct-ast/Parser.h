@@ -11,8 +11,6 @@
 #include <assert.h>
 
 #include "SymbolsTypeText.h"
-#include "Memory.h"
-#include "TypeCheck.h"
 #include "Lexer.h"
 #include "MapTable.h"
 #include "Expr.h"
@@ -26,6 +24,7 @@
 #include "Diag.h"
 #include "Sh.h"
 #include "Pos.h"
+#include "TypeChk.h"
 
 #include "ct_runtime.h"
 
@@ -98,6 +97,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -107,15 +109,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -124,9 +123,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -146,7 +145,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -163,6 +162,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -194,9 +194,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -313,6 +318,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -405,7 +411,6 @@ struct grammar_ct_ParserWire {
     struct ast_Arena * arena;
     struct lex_Lexer * lex;
     struct symbols_Symbols * sym;
-    struct semantics_Memory * mem;
     struct grammar_ParseSupport * sup;
     struct grammar_Expr * ex;
     struct grammar_Stmt * st;
@@ -445,8 +450,9 @@ int ct_grammar_parser_ensure_pend_fields(struct grammar_Parser *, int);
 int ct_grammar_parser_parse_anon_member(struct grammar_Parser *);
 int ct_grammar_parser_parse_field_def(struct grammar_Parser *);
 int ct_grammar_parser_parse_use_list(struct grammar_Parser *, int);
-void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *, void *, void *);
+void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 struct grammar_Parser * ct_grammar_parse_get(void);
+void ct_grammar_ct_parse_set_path(const char *);
 int ct_grammar_ct_parse_program(void);
 int ct_grammar_ct_parse_skip_import(void);
 int ct_grammar_ct_parse_fail(const char *);

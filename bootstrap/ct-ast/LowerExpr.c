@@ -171,6 +171,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -180,15 +183,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -197,9 +197,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -219,7 +219,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -236,6 +236,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -267,9 +268,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -386,6 +392,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -890,74 +897,74 @@ static __attribute__((unused)) int ct_lw_expr_body(struct lir_LowerSession * w, 
             return e;
         }
     }
-    struct tir_TExprKind _ct_match56 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    if (_ct_match56.tag == 1)     {
+    struct tir_TExprKind _ct_match55 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    if (_ct_match55.tag == 1)     {
         return ct_lw_eb_literal(w, t);
     }
-    else if (_ct_match56.tag == 13)     {
+    else if (_ct_match55.tag == 13)     {
         return ct_lw_eb_strlit(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 2)) || ((_ct_match56.tag == 3))))     {
+    else if (1 && (((_ct_match55.tag == 2)) || ((_ct_match55.tag == 3))))     {
         return ct_lw_eb_name(w, t);
     }
-    else if (_ct_match56.tag == 4)     {
+    else if (_ct_match55.tag == 4)     {
         return ct_lw_eb_field(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 5)) || ((_ct_match56.tag == 6)) || ((_ct_match56.tag == 7)) || ((_ct_match56.tag == 9)) || ((_ct_match56.tag == 8))))     {
+    else if (1 && (((_ct_match55.tag == 5)) || ((_ct_match55.tag == 6)) || ((_ct_match55.tag == 7)) || ((_ct_match55.tag == 9)) || ((_ct_match55.tag == 8))))     {
         return ct_lw_eb_unary(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 10)) || ((_ct_match56.tag == 26)) || ((_ct_match56.tag == 25))))     {
+    else if (1 && (((_ct_match55.tag == 10)) || ((_ct_match55.tag == 26)) || ((_ct_match55.tag == 25))))     {
         return ct_lw_eb_binary(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 27)) || ((_ct_match56.tag == 28))))     {
+    else if (1 && (((_ct_match55.tag == 27)) || ((_ct_match55.tag == 28))))     {
         return ct_lw_eb_postfix(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 11)) || ((_ct_match56.tag == 12))))     {
+    else if (1 && (((_ct_match55.tag == 11)) || ((_ct_match55.tag == 12))))     {
         return ct_lw_eb_call(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 34)) || ((_ct_match56.tag == 35)) || ((_ct_match56.tag == 36))))     {
+    else if (1 && (((_ct_match55.tag == 34)) || ((_ct_match55.tag == 35)) || ((_ct_match55.tag == 36))))     {
         return ct_lw_eb_init(w, t);
     }
-    else if (_ct_match56.tag == 21)     {
+    else if (_ct_match55.tag == 21)     {
         return ct_lw_eb_box(w, t);
     }
-    else if (_ct_match56.tag == 22)     {
+    else if (_ct_match55.tag == 22)     {
         return ct_lw_eb_newobj(w, t);
     }
-    else if (_ct_match56.tag == 20)     {
+    else if (_ct_match55.tag == 20)     {
         return ct_lw_eb_raw(w, t);
     }
-    else if (_ct_match56.tag == 15)     {
+    else if (_ct_match55.tag == 15)     {
         return ct_lw_eb_opt(w, t);
     }
-    else if (_ct_match56.tag == 16)     {
+    else if (_ct_match55.tag == 16)     {
         return ct_lw_eb_into_target(w, t);
     }
-    else if (_ct_match56.tag == 32)     {
+    else if (_ct_match55.tag == 32)     {
         return ct_lw_eb_into_self(w, t);
     }
-    else if (_ct_match56.tag == 19)     {
+    else if (_ct_match55.tag == 19)     {
         return ct_lw_eb_adt_ctor(w, t);
     }
-    else if (_ct_match56.tag == 18)     {
+    else if (_ct_match55.tag == 18)     {
         return ct_lw_eb_match_arm(w, t);
     }
-    else if (_ct_match56.tag == 14)     {
+    else if (_ct_match55.tag == 14)     {
         return ct_lw_eb_closure(w, t);
     }
-    else if (_ct_match56.tag == 17)     {
+    else if (_ct_match55.tag == 17)     {
         return ct_lw_eb_try(w, t);
     }
-    else if (_ct_match56.tag == 30)     {
+    else if (_ct_match55.tag == 30)     {
         return ct_lw_eb_slice(w, t);
     }
-    else if (_ct_match56.tag == 23)     {
+    else if (_ct_match55.tag == 23)     {
         return ct_lw_eb_compound(w, t);
     }
-    else if (_ct_match56.tag == 24)     {
+    else if (_ct_match55.tag == 24)     {
         return ct_lw_eb_sizeof(w, t);
     }
-    else if (1 && (((_ct_match56.tag == 0)) || ((_ct_match56.tag == 29)) || ((_ct_match56.tag == 31))))     {
+    else if (1 && (((_ct_match55.tag == 0)) || ((_ct_match55.tag == 29)) || ((_ct_match55.tag == 31))))     {
         return ct_lw_eb_unsupported(w, t);
     }
     else     {

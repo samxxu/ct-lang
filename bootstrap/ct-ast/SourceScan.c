@@ -75,6 +75,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -84,15 +87,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -101,9 +101,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -123,7 +123,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -140,6 +140,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -171,9 +172,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -290,6 +296,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -771,23 +778,23 @@ int ct_cli_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;
     }
-    int _ct_match86 __attribute__((unused)) = (bi);
-    if (1 && (_ct_match86 == 0))     {
+    int _ct_match85 __attribute__((unused)) = (bi);
+    if (1 && (_ct_match85 == 0))     {
         return (((((((((ct_cli_src_has_word(src, "Vec") || ct_cli_src_has_word(src, "Map")) || ct_cli_src_has_word(src, "Str")) || ct_cli_src_has_word(src, "String")) || ct_cli_src_has_word(src, "U16String")) || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "str_")) || ct_cli_src_has_prefix(src, "ct_str_")) || ct_cli_src_has_prefix(src, "u16_")) || ((ct_cli_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (_ct_match86 == 1))     {
+    else if (1 && (_ct_match85 == 1))     {
         return ct_cli_src_has_word(src, "Option");
     }
-    else if (1 && (_ct_match86 == 2))     {
+    else if (1 && (_ct_match85 == 2))     {
         return ct_cli_src_has_word(src, "Result");
     }
-    else if (1 && (_ct_match86 == 3))     {
+    else if (1 && (_ct_match85 == 3))     {
         return (((((((ct_cli_src_has_word(src, "Str") || ct_cli_src_has_word(src, "String")) || ct_cli_src_has_word(src, "U16String")) || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "str_")) || ct_cli_src_has_prefix(src, "ct_str_")) || ct_cli_src_has_prefix(src, "u16_")) || (ct_cli_src_has_str_recv(src) != 0));
     }
-    else if (1 && (_ct_match86 == 4))     {
+    else if (1 && (_ct_match85 == 4))     {
         return (((((((ct_cli_src_has_word(src, "Str") || ct_cli_src_has_word(src, "String")) || ct_cli_src_has_word(src, "U16String")) || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "str_")) || ct_cli_src_has_prefix(src, "ct_str_")) || ct_cli_src_has_prefix(src, "u16_")) || ((ct_cli_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((_ct_match86 == 5)) || ((_ct_match86 == 6))))     {
+    else if (1 && (((_ct_match85 == 5)) || ((_ct_match85 == 6))))     {
         return ((ct_cli_src_has_word(src, "U16String") || ct_cli_src_has_word(src, "U16Str")) || ct_cli_src_has_prefix(src, "u16_"));
     }
     else     {

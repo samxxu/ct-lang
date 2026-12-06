@@ -9,6 +9,7 @@
 #include "Parser.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
+#include "ParseEntry.h"
 #include "Arena.h"
 #include "Cache.h"
 #include "Diag.h"
@@ -88,6 +89,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -97,15 +101,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -114,9 +115,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -136,7 +137,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -153,6 +154,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -184,9 +186,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -303,6 +310,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -326,7 +334,7 @@ static __attribute__((unused)) int ct_main_eq(const char *, const char *);
 static __attribute__((unused)) const char * ct_main_last_slash(const char *);
 int main(int, char * *);
 
-/* selfhost/ct-ast/main.ct:37 */
+/* selfhost/ct-ast/main.ct:38 */
 static __attribute__((unused)) int ct_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {
         return 0;
@@ -337,7 +345,7 @@ static __attribute__((unused)) int ct_main_eq(const char * a, const char * b) {
     }
     return ((*a) == (*b));
 }
-/* selfhost/ct-ast/main.ct:47 */
+/* selfhost/ct-ast/main.ct:48 */
 static __attribute__((unused)) const char * ct_main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0)     {
@@ -348,7 +356,7 @@ static __attribute__((unused)) const char * ct_main_last_slash(const char * s) {
     }
     return r;
 }
-/* selfhost/ct-ast/main.ct:63 */
+/* selfhost/ct-ast/main.ct:64 */
 int main(int argc, char * * argv) {
     const char * base;
     struct ast_Arena * arena;
@@ -377,7 +385,8 @@ int main(int argc, char * * argv) {
     m->opts.std_flag = "-std=c99";
     m->opts.version = CTC_VERSION;
     p = ct_grammar_parse_get();
-    ct_grammar_ct_parse_bind(arena, lex, sym, ty, mem, (&m->program.build_mode), (&m->opts.check_mode));
+    ct_grammar_ct_parse_bind(arena, lex, sym, (&m->program.build_mode), (&m->opts.check_mode));
+    ct_semantics_ct_parse_entry_bind(mem, ty);
     ty->maps = (&p->tables.maps);
     ty->nmaps = (&p->tables.nmaps);
     ct_build_ct_module_bind(arena, lex, sym, ty, mem, p, cache);

@@ -4,7 +4,6 @@
 #include "SymbolsTypeText.h"
 #include "Lexer.h"
 #include "MapTable.h"
-#include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "Arena.h"
@@ -167,6 +166,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -176,15 +178,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -193,9 +192,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -215,7 +214,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -232,6 +231,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -263,9 +263,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -382,6 +387,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -533,13 +539,13 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_closure_arg_check(void 
             }
             if ((!ok))             {
                 if ((_self->e->slices.closure->__grammar_exprclosure_vptr->type_is_fnptr(_self->e->slices.closure, ft) && (!_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft))))                 {
-                    ct_diag_ct_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
-                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                    ct_diag_ct_sem_error(srcpos, "a closure cannot be used where a plain function pointer is expected", ct_grammar_ps_path());
+                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ps_path());
                 }
                 else                 {
-                    ct_diag_ct_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
-                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
-                    ct_diag_ct_sem_note(srcpos, e8, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                    ct_diag_ct_sem_error(srcpos, "a closure argument must fill a '(fn, env)' parameter pair", ct_grammar_ps_path());
+                    ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ps_path());
+                    ct_diag_ct_sem_note(srcpos, e8, ct_grammar_ps_path());
                 }
                 return (-1);
             }
@@ -584,16 +590,16 @@ static int ct_grammar_ct_ExprClosure_grammar_ExprClosure_map_closure_check(void 
                 ft = ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi], pos);
             }
             if ((ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np))))             {
-                ct_diag_ct_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
-                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                ct_diag_ct_sem_error(srcpos, "a map recipe cannot pass a closure through '...'", ct_grammar_ps_path());
+                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ps_path());
                 return (-1);
             }
             if ((pos + 1) < np)             {
                 ok = (_self->e->slices.closure->__grammar_exprclosure_vptr->formal_is_env_fn(_self->e->slices.closure, ft) && _self->e->slices.closure->__grammar_exprclosure_vptr->type_is_void_ptr(_self->e->slices.closure, ct_symbols_MethodSig_type_at(&ct_symbols_sym_adt_of(_self->e->wire.sym)->traits[ti].m[mi], (pos + 1))));
             }
             if ((!ok))             {
-                ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
-                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
+                ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), ct_grammar_ps_path());
+                ct_diag_ct_sem_note(srcpos, CT_EXPR_CLOSURE_HINT, ct_grammar_ps_path());
                 return (-1);
             }
             if ((*ct_ast_arena_node(_self->e->wire.arena, cur)).kind == N_CLOSURE)             {
@@ -790,10 +796,11 @@ const struct grammar_ExprClosure_vtbl ct_grammar_ct_ExprClosure_grammar_ExprClos
     .parse_closure = ct_grammar_ct_ExprClosure_grammar_ExprClosure_parse_closure
 };
 
-/* selfhost/ct-ast/grammar/ExprClosure.h.ct:129 */
+/* selfhost/ct-ast/grammar/ExprClosure.h.ct:128 */
 int ct_grammar_closure_capture_error(struct grammar_Expr * self, int line, const char * msg) {
-    ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
-    ct_diag_ct_sem_note(ct_source_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
+    (void)(self);
+    ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, ct_grammar_ps_path());
+    ct_diag_ct_sem_note(ct_source_pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ct_grammar_ps_path());
     return (-1);
 }
 /* selfhost/ct-ast/grammar/ExprClosure.h.ct:136 */

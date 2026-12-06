@@ -5,7 +5,6 @@
 #include "Arena.h"
 #include "Lexer.h"
 #include "Symbols.h"
-#include "Memory.h"
 #include "ParseSupport.h"
 #include "Expr.h"
 #include "Diag.h"
@@ -163,6 +162,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -172,15 +174,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -189,9 +188,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -211,7 +210,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -228,6 +227,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -259,9 +259,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -378,6 +383,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -400,7 +406,7 @@ const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtCont
 
 struct grammar_ct_StmtControl * ct_grammar_stmt_control_host(void);
 static struct grammar_ct_StmtControl grammar_g_stmt_control = { .__grammar_stmtcontrol_vptr = &ct_grammar_ct_StmtControl_grammar_StmtControl_vtable };
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:130 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:129 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *self, int n) {
     struct grammar_ct_StmtControl *_self = self;
     int k;
@@ -432,7 +438,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:152 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:151 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *self, int n) {
     struct grammar_ct_StmtControl *_self = self;
     if (n < 0)     {
@@ -459,7 +465,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *sel
     return _self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:167 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:166 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
     struct grammar_ct_StmtControl *_self = self;
     if (((!_self->e->wire.ex->modes.check_mode) || ((*_self->e->wire.ex->modes.check_mode) != 2)))     {
@@ -471,10 +477,10 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
     if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {
         return 0;
     }
-    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_semantics_mem_path(_self->e->wire.mem));
+    return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_grammar_ps_path());
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:176 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:175 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) {
     struct grammar_ct_StmtControl *_self = self;
     (void)(_self->e);
@@ -492,7 +498,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:193 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:192 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
     struct grammar_ct_StmtControl *_self = self;
     int i;
@@ -551,7 +557,7 @@ const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtCont
     .func_end = ct_grammar_ct_StmtControl_grammar_StmtControl_func_end
 };
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:124 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:123 */
 struct grammar_ct_StmtControl * ct_grammar_stmt_control_host(void) {
     return (&grammar_g_stmt_control);
 }

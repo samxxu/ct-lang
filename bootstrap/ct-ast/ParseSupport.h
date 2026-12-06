@@ -8,13 +8,9 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "Memory.h"
 #include "Lexer.h"
 #include "TokenStream.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
-#include "TypeInfer.h"
-#include "TypeInitRewrite.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Diag.h"
@@ -92,6 +88,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -101,15 +100,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -118,9 +114,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -140,7 +136,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -157,6 +153,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -188,9 +185,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -307,6 +309,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -335,13 +338,81 @@ struct grammar_SupportOps_iface {
 
 extern const struct grammar_SupportOps_vtbl ct_grammar_ParseSupport_grammar_SupportOps_vtable;
 
+struct grammar_ct_PsOwnHooks {
+    void * env;
+    int (*own_reserve)(void *, int);
+    int (*mark_owned)(void *, int, int);
+    int (*own_decl)(void *, int);
+    void (*set_own_decl)(void *, int, int);
+    int (*own_kind)(void *, int);
+    void (*set_own_kind)(void *, int, int);
+    int (*own_var)(void *, int);
+    void (*set_own_var)(void *, int, int);
+    int (*own_base)(void *, int);
+    void (*set_own_base)(void *, int, int);
+    int (*nowner)(void *);
+};
+struct grammar_ct_PsLeakHooks {
+    void * env;
+    int (*leak_active)(void *);
+    void (*set_leak_active)(void *, int);
+    int (*leak_frame)(void *);
+    void (*set_leak_frame)(void *, int);
+    void (*set_leak_impl)(void *, int);
+    int (*ret_owned)(void *);
+    void (*set_ret_owned)(void *, int);
+    int (*leak_decl)(void *, int);
+    int (*leak_scope)(void *, int, int);
+    int (*leak_assign)(void *, int);
+};
+struct grammar_ct_PsMemProbe {
+    void * env;
+    int (*in_builtin_layer)(void *);
+    int (*in_layer_file)(void *, const char *);
+    int (*fail)(void *, const char *);
+    const char * (*last_error)(void *);
+    int (*expr_mentions)(void *, int, const char *);
+    int (*expr_returns)(void *, int, const char *);
+    int (*leak_return)(void *, int, int, int);
+    int (*leak_delete)(void *, int);
+    void (*set_nowner)(void *, int);
+};
+struct grammar_ct_PsTyHooks {
+    void * env;
+    int (*expr_type_text)(void *, int, const char * *);
+    int (*expr_type)(void *, int, char *, int);
+    int (*expr_ctype)(void *, int, char *, int);
+    int (*expr_ctype_text)(void *, int, const char * *);
+    int (*is_iface_type)(void *, const char *, char *, int);
+    int (*is_iface_type_text)(void *, const char *, const char * *);
+    int (*iface_ref_type)(void *, const char *, char *, int, int *);
+    int (*iface_ref_type_text)(void *, const char *, const char * *, int *);
+};
+struct grammar_ct_PsTyExtra {
+    void * env;
+    int (*maybe_box)(void *, int, const char *, int);
+    const char * (*last_error)(void *);
+    const char * (*inst_method_ret_text)(void *, const char *, const char *);
+    int (*rewrite_init_text)(void *, const char *, const char *, char * *, int *);
+    void (*clear_error)(void *);
+    int (*overload_count)(void *, int, const char *);
+    int (*overload_pos)(void *, int, int);
+    const char * (*overload_key_text)(void *, const char *);
+    const char * (*trait_slot_suffix)(void *, int, int);
+};
+struct grammar_ct_PsSem {
+    struct grammar_ct_PsOwnHooks * own;
+    struct grammar_ct_PsLeakHooks * leak;
+    struct grammar_ct_PsMemProbe * probe;
+    struct grammar_ct_PsTyHooks * ty;
+    struct grammar_ct_PsTyExtra * extra;
+};
 struct grammar_ct_PsWire {
     struct ast_Arena * arena;
     struct lex_Lexer * lex;
     struct lex_TokenStream stream;
     struct symbols_Symbols * sym;
-    struct semantics_TypeCheck * ty;
-    struct semantics_Memory * mem;
+    struct grammar_ct_PsSem * sem;
 };
 struct grammar_ct_PsDiag {
     const char * errmsg;
@@ -374,12 +445,59 @@ int ct_grammar_ps_has_agginit(struct grammar_ParseSupport *);
 int ct_grammar_ps_has_stmt_expr(struct grammar_ParseSupport *);
 struct lex_Lexer * ct_grammar_ps_lex(struct grammar_ParseSupport *);
 int ct_grammar_ps_map_sig(struct grammar_ParseSupport *);
-struct semantics_Memory * ct_grammar_ps_mem(struct grammar_ParseSupport *);
+void * ct_grammar_ps_mem(struct grammar_ParseSupport *);
+const char * ct_grammar_ps_path(void);
+void ct_grammar_ps_set_path(const char *);
+void ct_grammar_ps_bind_sem(struct grammar_ct_PsSem *);
+int ct_grammar_ps_mem_nowner(void);
+void ct_grammar_ps_mem_set_nowner(int);
+int ct_grammar_ps_mem_own_decl(int);
+void ct_grammar_ps_mem_set_own_decl(int, int);
+int ct_grammar_ps_mem_own_kind(int);
+void ct_grammar_ps_mem_set_own_kind(int, int);
+int ct_grammar_ps_mem_own_var(int);
+void ct_grammar_ps_mem_set_own_var(int, int);
+int ct_grammar_ps_mem_own_base(int);
+void ct_grammar_ps_mem_set_own_base(int, int);
+int ct_grammar_ps_mem_own_reserve(int);
+int ct_grammar_ps_mem_mark_owned(int, int);
+int ct_grammar_ps_mem_leak_active(void);
+void ct_grammar_ps_mem_set_leak_active(int);
+int ct_grammar_ps_mem_leak_frame(void);
+void ct_grammar_ps_mem_set_leak_frame(int);
+void ct_grammar_ps_mem_set_leak_impl(int);
+int ct_grammar_ps_mem_ret_owned(void);
+void ct_grammar_ps_mem_set_ret_owned(int);
+int ct_grammar_ps_mem_in_builtin_layer(void);
+int ct_grammar_ps_mem_in_layer_file(const char *);
+int ct_grammar_ps_mem_fail(const char *);
+const char * ct_grammar_ps_mem_last_error(void);
+int ct_grammar_ps_mem_expr_mentions(int, const char *);
+int ct_grammar_ps_mem_expr_returns(int, const char *);
+int ct_grammar_ps_mem_leak_return(int, int, int);
+int ct_grammar_ps_mem_leak_delete(int);
+int ct_grammar_ps_tc_expr_type_text(int, const char * *);
+int ct_grammar_ps_tc_expr_type(int, char *, int);
+int ct_grammar_ps_tc_expr_ctype(int, char *, int);
+int ct_grammar_ps_tc_expr_ctype_text(int, const char * *);
+int ct_grammar_ps_tc_is_iface_type(const char *, char *, int);
+int ct_grammar_ps_tc_is_iface_type_text(const char *, const char * *);
+int ct_grammar_ps_tc_iface_ref_type(const char *, char *, int, int *);
+int ct_grammar_ps_tc_iface_ref_type_text(const char *, const char * *, int *);
+int ct_grammar_ps_tc_maybe_box(int, const char *, int);
+const char * ct_grammar_ps_tc_last_error(void);
+const char * ct_grammar_ps_tc_inst_method_ret_text(const char *, const char *);
+int ct_grammar_ps_tc_rewrite_init_text(const char *, const char *, char * *, int *);
+void ct_grammar_ps_tc_clear_error(void);
+int ct_grammar_ps_ct_overload_count(int, const char *);
+int ct_grammar_ps_ct_overload_pos(int, int);
+const char * ct_grammar_ps_ct_overload_key_text(const char *);
+const char * ct_grammar_ps_ct_trait_slot_suffix(int, int);
 void ct_grammar_ps_set_builtin_map_used(struct grammar_ParseSupport *, int);
 void ct_grammar_ps_set_has_agginit(struct grammar_ParseSupport *, int);
 void ct_grammar_ps_set_has_stmt_expr(struct grammar_ParseSupport *, int);
 void ct_grammar_ps_set_map_sig(struct grammar_ParseSupport *, int);
-struct semantics_TypeCheck * ct_grammar_ps_ty(struct grammar_ParseSupport *);
+void * ct_grammar_ps_ty(struct grammar_ParseSupport *);
 struct grammar_ParseSupport * ct_grammar_parse_support_get(void);
 int ct_grammar_name_c_reserved(const char *);
 int ct_grammar_ps_opaque_value_check(struct grammar_ParseSupport *, const char *, struct source_Pos);

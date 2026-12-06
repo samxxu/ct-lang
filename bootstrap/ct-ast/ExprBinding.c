@@ -4,10 +4,8 @@
 #include "SymbolsTypeText.h"
 #include "Lexer.h"
 #include "MapTable.h"
-#include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeInfer.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"
@@ -166,6 +164,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -175,15 +176,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -192,9 +190,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -214,7 +212,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -231,6 +229,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -262,9 +261,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -381,6 +385,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -413,7 +418,7 @@ int ct_grammar_bind_conv_any(struct grammar_Expr *, const char *, const char *);
 int ct_grammar_bind_conv_call(struct grammar_Expr *, int, const char *, const char *, const char *, struct source_Pos);
 int ct_grammar_bind_conv_site(struct grammar_Expr *, int, const char *, struct source_Pos);
 
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:124 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:122 */
 int ct_grammar_bind_conv_struct_like(struct grammar_Expr * self, const char * t) {
     const char * p = t;
     while ((((*p) == ' ') || ((*p) == '\t')))     {
@@ -427,7 +432,7 @@ int ct_grammar_bind_conv_struct_like(struct grammar_Expr * self, const char * t)
     }
     return (ct_symbols_sym_adt_find_struct(self->wire.sym, t) >= 0);
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:141 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:139 */
 const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const char * stype, int * is_ptr) {
     const char * b = (stype ? stype : "");
     const char * base;
@@ -458,7 +463,7 @@ const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const c
     }
     return base;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:167 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:165 */
 int ct_grammar_bind_conv_ibase(struct grammar_Expr * self, const char * stype, char * out, int cap, int * is_ptr) {
     const char * t = ct_grammar_bind_conv_ibase_text(self, stype, is_ptr);
     if ((!t))     {
@@ -469,7 +474,7 @@ int ct_grammar_bind_conv_ibase(struct grammar_Expr * self, const char * stype, c
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:175 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:173 */
 int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * stype, const char * method, const char * * ret, int * is_ptr) {
     const char * ibase;
     int m;
@@ -499,7 +504,7 @@ int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * 
     if (np != 0)     {
         return (-3);
     }
-    pooled = ct_semantics_tc_inst_method_ret_text(ct_grammar_ps_ty(self->wire.sup), ibase, method);
+    pooled = ct_grammar_ps_tc_inst_method_ret_text(ibase, method);
     if ((!pooled))     {
         pooled = (*ct_ast_arena_node(self->wire.arena, m)).text;
     }
@@ -511,7 +516,7 @@ int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * 
     }
     return m;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:200 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:198 */
 int ct_grammar_bind_conv_inherent(struct grammar_Expr * self, const char * stype, const char * method, char * ret, int cap, int * is_ptr) {
     const char * t;
     int m = ct_grammar_bind_conv_inherent_text(self, stype, method, (&t), is_ptr);
@@ -524,7 +529,7 @@ int ct_grammar_bind_conv_inherent(struct grammar_Expr * self, const char * stype
     }
     return m;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:210 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:208 */
 int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * stype, const char * method, const char * * ret) {
     const char * sk;
     const char * hk;
@@ -579,7 +584,7 @@ int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * styp
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:243 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:241 */
 int ct_grammar_bind_conv_maps(struct grammar_Expr * self, const char * stype, const char * method, char * ret, int cap) {
     const char * t;
     int seen = ct_grammar_bind_conv_maps_text(self, stype, method, (&t));
@@ -592,7 +597,7 @@ int ct_grammar_bind_conv_maps(struct grammar_Expr * self, const char * stype, co
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:253 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:251 */
 int ct_grammar_bind_conv_binding(struct grammar_Expr * self, const char * stype, const char * target) {
     const char * sk;
     const char * tk;
@@ -627,7 +632,7 @@ int ct_grammar_bind_conv_binding(struct grammar_Expr * self, const char * stype,
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:277 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:275 */
 int ct_grammar_bind_conv_call_binding(struct grammar_Expr * self, int recv, const char * stype, const char * target, struct source_Pos srcpos) {
     int n = ct_grammar_ps_new_node(self->wire.sup, N_MCALL);
     if (n < 0)     {
@@ -649,7 +654,7 @@ int ct_grammar_bind_conv_call_binding(struct grammar_Expr * self, int recv, cons
     (*ct_ast_arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:296 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:294 */
 int ct_grammar_bind_conv_any(struct grammar_Expr * self, const char * stype, const char * method) {
     const char * ret;
     int ptr = 0;
@@ -661,7 +666,7 @@ int ct_grammar_bind_conv_any(struct grammar_Expr * self, const char * stype, con
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:306 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:304 */
 int ct_grammar_bind_conv_call(struct grammar_Expr * self, int recv, const char * stype, const char * method, const char * target, struct source_Pos srcpos) {
     int n;
     int ptr = 0;
@@ -727,7 +732,7 @@ int ct_grammar_bind_conv_call(struct grammar_Expr * self, int recv, const char *
     (*ct_ast_arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:355 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:353 */
 int ct_grammar_bind_conv_site(struct grammar_Expr * self, int expr, const char * target, struct source_Pos srcpos) {
     const char * st;
     const char * sk;
@@ -776,13 +781,13 @@ int ct_grammar_bind_conv_site(struct grammar_Expr * self, int expr, const char *
         if (strcmp(rk, tk) == 0)         {
             return ct_grammar_bind_conv_call(self, expr, st, "as", target, srcpos);
         }
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_grammar_ps_path());
     }
     if (mm == (-2))     {
-        return ct_diag_ct_sem_error(srcpos, "method is private to its unit", ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, "method is private to its unit", ct_grammar_ps_path());
     }
     if (mm == (-3))     {
-        return ct_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, "an 'as' conversion takes no arguments", ct_grammar_ps_path());
     }
     if (ct_grammar_bind_conv_binding(self, st, target) > 0)     {
         return ct_grammar_bind_conv_call_binding(self, expr, st, target, srcpos);
@@ -798,7 +803,7 @@ int ct_grammar_bind_conv_site(struct grammar_Expr * self, int expr, const char *
         return expr;
     }
     if ((ct_grammar_bind_conv_struct_like(self, st) && ct_grammar_bind_conv_struct_like(self, target)))     {
-        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_semantics_mem_path(ct_grammar_ps_mem(self->wire.sup)));
+        return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), ct_grammar_ps_path());
     }
     return expr;
 }

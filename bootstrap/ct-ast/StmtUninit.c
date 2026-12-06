@@ -6,7 +6,6 @@
 #include "Intern.h"
 #include "Lexer.h"
 #include "Symbols.h"
-#include "Memory.h"
 #include "ParseSupport.h"
 #include "Expr.h"
 #include "Diag.h"
@@ -164,6 +163,9 @@ struct program_Call;
 struct program_MapBind;
 struct program_MapTable;
 struct program_Unit;
+struct source_Span;
+struct lex_ct_TsSnap;
+struct lex_TokenStream;
 struct ast_Node;
 struct ast_OutConv;
 struct ast_ArgTemp;
@@ -173,15 +175,12 @@ struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
 struct diag_Warn;
 struct diag_Diag;
-struct semantics_ct_OwnTable;
-struct semantics_ct_LeakState;
-struct semantics_Memory;
-struct source_Span;
-struct lex_ct_TsSnap;
-struct lex_TokenStream;
-struct semantics_TypeCheck;
-struct semantics_TypeInfer;
-struct semantics_TypeInitRewrite;
+struct grammar_ct_PsOwnHooks;
+struct grammar_ct_PsLeakHooks;
+struct grammar_ct_PsMemProbe;
+struct grammar_ct_PsTyHooks;
+struct grammar_ct_PsTyExtra;
+struct grammar_ct_PsSem;
 struct grammar_ct_PsWire;
 struct grammar_ct_PsDiag;
 struct grammar_ct_PsFlags;
@@ -190,9 +189,9 @@ struct grammar_StdTable;
 struct grammar_StdRow;
 struct grammar_ExprTypeText;
 struct grammar_ExprPure;
-struct semantics_TypeChk;
-struct semantics_ct_ChkPos;
-struct semantics_ct_ChkHost;
+struct grammar_TypeChk;
+struct grammar_ct_ChkPos;
+struct grammar_ct_ChkHost;
 struct grammar_TypeSpelling;
 struct grammar_CallSite;
 struct grammar_PrecedenceChain;
@@ -212,7 +211,7 @@ struct grammar_ct_ExprTables;
 struct grammar_ct_ExprModes;
 struct grammar_ExprAdtCtor;
 struct grammar_ExprNewObject;
-struct semantics_TraitSlot;
+struct semantics_TypeCheck;
 struct emit_EmitterText;
 struct emit_EmitterQuery;
 struct emit_EmitterMapText;
@@ -229,6 +228,7 @@ struct emit_EmitGeneric;
 struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
+struct semantics_TypeInfer;
 struct semantics_ct_OwnHost;
 struct semantics_OwnershipPlanner;
 struct semantics_FldSnap;
@@ -260,9 +260,14 @@ struct lir_LSpellRow;
 struct lir_LModulePlan;
 struct lir_ct_lshellrow;
 struct emit_EmitHeader;
+struct semantics_TraitSlot;
+struct semantics_TypeInitRewrite;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitDecl;
+struct semantics_ct_OwnTable;
+struct semantics_ct_LeakState;
+struct semantics_Memory;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -379,6 +384,7 @@ struct build_CcCommand;
 struct build_CcOptions;
 struct build_BuildRun;
 struct build_Module;
+struct semantics_ParseEntry;
 struct cli_SourceScan;
 struct pkg_PkgText;
 struct pkg_PkgRec;
@@ -401,7 +407,7 @@ const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit
 
 struct grammar_ct_StmtUninit * ct_grammar_stmt_uninit_host(void);
 static struct grammar_ct_StmtUninit grammar_g_stmt_uninit = { .__grammar_stmtuninit_vptr = &ct_grammar_ct_StmtUninit_grammar_StmtUninit_vtable };
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:132 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:131 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_base(void *self, int n, char * out, int cap) {
     struct grammar_ct_StmtUninit *_self = self;
     int k;
@@ -419,7 +425,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_base(void *self, int 
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:149 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:148 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, const char * name) {
     struct grammar_ct_StmtUninit *_self = self;
     int i;
@@ -438,7 +444,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_del_take(void *self, cons
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:163 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:162 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_reset(void *self) {
     struct grammar_ct_StmtUninit *_self = self;
     _self->e->slices.uninit->nu = 0;
@@ -448,7 +454,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_reset(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:175 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:174 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int which, const char * s) {
     struct grammar_ct_StmtUninit *_self = self;
     const char * * names;
@@ -492,7 +498,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_add(void *self, int whi
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:196 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:195 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_mark_lvalue(void *self, int n) {
     struct grammar_ct_StmtUninit *_self = self;
     if (n < 0)     {
@@ -511,7 +517,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_mark_lvalue(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:213 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:212 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_scan(void *self, int n) {
     struct grammar_ct_StmtUninit *_self = self;
     int k;
@@ -569,7 +575,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_u_scan(void *self, int n)
     return _self->e->slices.uninit->__grammar_stmtuninit_vptr->u_scan(_self->e->slices.uninit, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
 }
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:262 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:261 */
 static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, int body, int line) {
     struct grammar_ct_StmtUninit *_self = self;
     int i;
@@ -608,7 +614,7 @@ static int ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check(void *self, 
         if (defd)         {
             continue;
         }
-        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_semantics_mem_path(_self->e->wire.mem));
+        return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "read of uninitialized variable", ct_grammar_ps_path());
     }
     return 0;
 }
@@ -623,7 +629,7 @@ const struct grammar_StmtUninit_vtbl ct_grammar_ct_StmtUninit_grammar_StmtUninit
     .uninit_check = ct_grammar_ct_StmtUninit_grammar_StmtUninit_uninit_check
 };
 
-/* selfhost/ct-ast/grammar/StmtUninit.h.ct:125 */
+/* selfhost/ct-ast/grammar/StmtUninit.h.ct:124 */
 struct grammar_ct_StmtUninit * ct_grammar_stmt_uninit_host(void) {
     return (&grammar_g_stmt_uninit);
 }
