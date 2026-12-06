@@ -667,6 +667,321 @@ static int tp_align(struct Expr *self, char *out, int cap, int *n)
     return 0;
 }
 
+/* R6-fn: `ns::Type` in a type position. Returns 1 when it consumed a
+   qualified name, 0 when the token is a plain identifier. */
+static int tp_qualified(struct Expr *self, char *out, int cap, int *np)
+{
+    int n = *np;
+    const char *rname;
+
+    {
+        const char *qp = lex::lex_src(self->lex) + lex::lex_tokstart(self->lex) + lex::lex_tokstr_len(self->lex);
+        while (*qp == ' ' || *qp == '\t') qp++;
+        if (qp[0] == ':' && qp[1] == ':') {
+            const char *qn;
+            int qti;
+            qn = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                             lex::lex_tokstr_len(self->lex));
+            if (!qn) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
+            for (;;) {
+                if (lex::lex_tok(self->lex) != T_PUNCT
+                    || !lex::lex_tok_is(self->lex, "::")) break;
+                ps_lex_next(self->sup);
+                if (lex::lex_tok(self->lex) != T_ID)
+                    return ps_fail(self->sup, "expected a type name after '::'");
+                qn = source::ct_intern_join(qn, "_");
+                if (qn) qn = source::ct_intern_join(
+                                 qn, lex::lex_tok_cstr(self->lex));
+                if (!qn) return ps_fail(self->sup, "out of memory");
+                ps_lex_next(self->sup);
+            }
+            /* DOC-87 Stage 2: `core::Vec` / `core::String` /
+               `core::Box` (and the deprecated `core::box`) name the
+               built-in layer's source
+               namespace. During the compatibility window the C
+               symbols stay in the root namespace, so strip the
+               prefix: a template instantiates from the `<` the
+               cursor already sits on, a plain type resolves by its
+               bare spelling. */
+            {
+                const char *resq = qn;
+                /* SH-120: `core::utf16::U16String` / `U16Str`.
+                   The built-in layer's C symbols stay in the root
+                   namespace (lib/core is namespace-elided), so
+                   the nested qualifier maps to the bare spelling
+                   exactly like `core::String` does. */
+                if (strncmp(qn, "core_utf16_", 11) == 0) {
+                    resq = qn + 11;
+                } else if (strncmp(qn, "core_", 5) == 0) {
+                    resq = qn + 5;
+                    /* LANG-24 Stage A: `core::box<T>` is the same
+                       deprecated alias as the root spelling. */
+                    if (strcmp(resq, "box") == 0)
+                        return ps_fail(self->sup, "'box<T>' is no longer supported; write 'Box<T>'");
+                    if (symbols::ct_tmpl_find(resq, self->cur_unit) >= 0) {
+                        g_expr_inst_override = source::ct_intern(resq);
+                        if (!g_expr_inst_override)
+                            return ps_fail(self->sup, "out of memory");
+                        if (self->slices.type_parse->parse_inst_type(out, cap) != 0)
+                            return -1;
+                        n = (int)strlen(out);
+                        *np = n;
+                        return 1;
+                    }
+                }
+                rname = type_resolve_name(self, resq);
+                if (!rname)
+                    return ps_fail(self->sup, "unknown qualified type name");
+            }
+            qti = symbols::sym_type_find(self->sym, rname);
+            if (qti < 0) return ps_fail(self->sup, "unknown qualified type name");
+            /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
+               7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
+               arms; the keyword is the only per-kind effect. */
+            match (symbols::sym_types_of(self->sym)->types[qti].kind) {
+                1 => {
+                    if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
+                }
+                5 => {
+                    if (self->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
+                }
+                6 => {
+                    if (self->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
+                }
+                7 => {
+                    /* Phase 84: an ADT's C spelling is its struct. */
+                    if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
+                }
+                _ => { }
+            }
+            if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
+            ps_add_type(self->sup, rname, symbols::sym_types_of(self->sym)->types[qti].kind);
+            *np = n;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* R6-fn: a plain identifier in a type position: type parameter, `box`
+   alias, generic instance, alias expansion, bare tag or trait iface.
+   Returns 1 to continue, 0 when the name is the declarator instead. */
+static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
+{
+    int n = *np;
+    int ti;
+    const char *rname;
+    const char *iface;
+
+    /* Phase 26 fix (SH-63): the declaration's type parameter wins
+       over a same-named tag; it is kept as `T` for emission. */
+    {
+        int gpi, gdone = 0;
+        for (gpi = 0; !gdone && gpi < self->slices.instantiate->in_generic_ntparam; gpi++) {
+            const char *gpn = self->slices.instantiate->in_generic_tparam[gpi];
+            if (!gpn || !gpn[0] || !lex::lex_tok_is(self->lex, gpn)) continue;
+            if (self->slices.type_parse->type_append(out, cap, &n, gpn) != 0) return -1;
+            ps_lex_next(self->sup);
+            gdone = 1;
+        }
+        if (gdone) { *np = n; return 1; }
+    }
+    /* PH-81 / LANG-24: `box` is the deprecated alias for `Box`
+       and a common identifier (`Box box;`). It is a type only when
+       a balanced `<...>` follows; otherwise this is the declarator
+       name and the type reader must stop here. The alias maps to
+       the Box template in `parse_inst_type`, which records the one
+       warning for this use. */
+    if (lex::lex_tok_is(self->lex, "box")) {
+        const char *bp = lex::lex_src(self->lex) + lex::lex_tokstart(self->lex) + 3;
+        int bd = 0, bclosed = 0;
+        while (*bp == ' ' || *bp == '\t') bp++;
+        if (*bp == '<') {
+            bp++;
+            while (*bp && *bp != '\n') {
+                if (*bp == '<') bd++;
+                else if (*bp == '>') {
+                    if (bd == 0) { bclosed = 1; break; }
+                    bd--;
+                }
+                bp++;
+            }
+        }
+        if (!bclosed) return 0;
+        if (symbols::ct_tmpl_find("Box", self->cur_unit) < 0) return 0;
+        if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
+        n = (int)strlen(out);
+        *np = n;
+        return 1;
+    }
+    /* Phase 29: `Name<arg[, arg]>` names one monomorphised instance
+       of a generic struct; the reader lives in `parse_inst_type`. */
+    if (symbols::ct_tmpl_find(lex::lex_tok_cstr(self->lex), self->cur_unit) >= 0) {
+        if (self->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
+        n = (int)strlen(out);
+        *np = n;
+        return 1;
+    }
+    /* SH-76: when the builtin layer is not found, `Map<...>` used
+       to fall through as a plain name and the field parser then
+       reported "expected a field name". Name the real cause, and
+       refuse a bare builtin generic instead of emitting bad C. */
+    {
+        const char *qp = lex::lex_src(self->lex) + lex::lex_tokstart(self->lex)
+                         + lex::lex_tokstr_len(self->lex);
+        while (*qp == ' ' || *qp == '\t') qp++;
+        if (*qp == '<' && (lex::lex_tok_is(self->lex, "Vec")
+                           || lex::lex_tok_is(self->lex, "Map")
+                           || lex::lex_tok_is(self->lex, "Option")
+                           || lex::lex_tok_is(self->lex, "Result"))) {
+            return ps_fail(self->sup, source::ct_internf(
+                     "unresolved generic type '%.*s' (is the builtin layer missing? set CT_CORE_DIR, or the legacy CT_STD_DIR)",
+                     lex::lex_tokstr_len(self->lex), lex::lex_tokstr_ptr(self->lex)));
+        }
+        if (lex::lex_tok_is(self->lex, "Vec")
+            || lex::lex_tok_is(self->lex, "Map")
+            || lex::lex_tok_is(self->lex, "Option")
+            || lex::lex_tok_is(self->lex, "Result")) {
+            return ps_fail(self->sup, source::ct_internf(
+                     "generic struct '%.*s' needs type arguments in a type position",
+                     lex::lex_tokstr_len(self->lex), lex::lex_tokstr_ptr(self->lex)));
+        }
+    }
+    /* A visible type alias expands before any name resolution: the
+       alias is a compile-time synonym, so the type spelling (and
+       therefore the host key) is the underlying one. */
+    if (symbols::sym_alias_find(self->sym, lex::lex_tok_cstr(self->lex)) >= 0) {
+        const char *etext;
+        if (symbols::sym_alias_expand_text(self->sym, lex::lex_tok_cstr(self->lex), &etext) != 0)
+            return ps_fail(self->sup, symbols::sym_scope_last_error(self->sym));
+        if (self->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
+        ps_lex_next(self->sup);
+        *np = n;
+        return 1;
+    }
+    /* D21-1: a closure's return type comes from the declaration on
+       the left, so CT never infers one. `auto` is not a type name
+       here: refuse it instead of passing it through to `cc`, where
+       C99 would accept it as a storage class. */
+    if (lex::lex_tok_is(self->lex, "auto"))
+        return ps_fail(self->sup, "'auto' is not a type in CT (write the type explicitly)");
+    /* S1a-0 C2o: once a type word has been read, a following name
+       longer than the old 160-byte row is the declarator, not a
+       second type word. Stop before the fixed `rname` lookup can
+       report "name is too long": the caller reads the whole token
+       into the symbol table. */
+    if (n > 0 && lex::lex_tokstr_len(self->lex) >= MAX_TEXT) return 0;
+    rname = type_resolve_token(self);
+    if (!rname) return -1;
+    ti = symbols::sym_type_find(self->sym, rname);
+    if (ti < 0) {
+        /* A declared-but-not-imported alias must not fall through to
+           the opaque C spelling: the name means something in this
+           build, and silently emitting it would fail in `cc`. */
+        {
+            char apath[1024];
+            int aline = 0;
+            if (symbols::sym_alias_find_global(self->sym, lex::lex_tok_cstr(self->lex), apath,
+                                                  sizeof apath, &aline) == 0) {
+                return ps_fail(self->sup, source::ct_internf(
+                         "type alias '%s' is declared in %s:%d but this unit does not import it",
+                         lex::lex_tok_cstr(self->lex), apath, aline));
+            }
+        }
+        /* A type name the unit has never seen (a typedef from a
+           header, such as `time_t`). It can only stand where a type
+           is expected, so the spelling is kept as written; the
+           cast / `sizeof` decision happens before this point, so
+           `(NAME) + x` is never turned into one. */
+        /* SH-60 / D-60-2: inside a `.m.ct` trait signature an
+           unknown bare name is not kept as an opaque C spelling.
+           It needs one of two kinds of evidence: a standard
+           typedef whose home header the unit includes, or a
+           `pub type` alias (already expanded above). A spelling
+           that is still only qualifiers after the unknown name
+           (`const TotallyBogus *`) is judged the same way, while
+           `int Foo` keeps `Foo` as the declaration's name. */
+        if (ps_map_sig(self->sup)
+            && (n == 0 || type_only_qualifiers(out))) {
+            if (!map_std_typedef(self->sup, lex::lex_tok_cstr(self->lex))) {
+                const char *umsg = source::ct_internf(
+                         "unknown type '%s' in a .m.ct trait signature; "
+                         "declare 'pub type %s = <C spelling>;' in this unit "
+                         "or include the header that typedefs it",
+                         lex::lex_tok_cstr(self->lex), lex::lex_tok_cstr(self->lex));
+                if (!umsg) return ps_fail(self->sup, "out of memory");
+                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+                    umsg, semantics::mem_path(ps_mem(self->sup)));
+            }
+            if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
+            ps_lex_next(self->sup);
+            *np = n;
+            return 1;
+        }
+        if (n == 0) {
+            if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
+            ps_lex_next(self->sup);
+            *np = n;
+            return 1;
+        }
+        return 0;
+    }
+    /* a bare struct / enum tag needs its keyword; a trait becomes
+       its iface. TypeRow.kind: 1 struct, 3 trait, 5 enum,
+       6 union, 7 ADT. S8B-REM-1 R8 / D4: same subject, five arms.
+       The 1/5/6/7 arms fall through to the shared tail below; the
+       trait arm writes its iface and continues. */
+    match (symbols::sym_types_of(self->sym)->types[ti].kind) {
+        1 => {
+            if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
+            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->sup, "out of memory");
+        }
+        5 => {
+            if (self->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
+            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("enum %s", rname);
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->sup, "out of memory");
+        }
+        6 => {
+            if (self->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
+            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("union %s", rname);
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->sup, "out of memory");
+        }
+        7 => {
+            /* Phase 84: an ADT is emitted as `struct <tag>`; the tag is
+               the same one the ADT registry records. */
+            if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
+            expr_type_spelling(self->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
+            if (!expr_type_spelling(self->slices.type_parse)->last_bare_tag) return ps_fail(self->sup, "out of memory");
+        }
+        3 => {
+            int sti = symbols::sym_adt_find_trait(self->sym, rname);
+            expr_type_spelling(self->slices.type_parse)->saw_trait = 1;
+            if (sti >= 0 && symbols::sym_adt_of(self->sym)->traits[sti].is_static)
+                return ps_fail(self->sup, "a static trait has no interface value");
+            if (sti >= 0 && symbols::sym_adt_of(self->sym)->traits[sti].ntparams > 0) {
+                if (self->slices.optional->parse_trait_inst_type(out, cap) != 0) return -1;
+                n = (int)strlen(out);
+                *np = n;
+                return 1;
+            }
+            if (self->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
+            iface = source::ct_internf("%s_iface", rname);
+            if (!iface) return ps_fail(self->sup, "out of memory");
+            if (self->slices.type_parse->type_append(out, cap, &n, iface) != 0) return -1;
+            ps_lex_next(self->sup);
+            *np = n;
+            return 1;
+        }
+        _ => { }
+    }
+    if (self->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
+    ps_lex_next(self->sup);
+    *np = n;
+    return 1;
+}
+
 impl ExprTypeParse for ct_ExprTypeParse {
     int functor_type_ahead(void)
     {
@@ -780,294 +1095,13 @@ impl ExprTypeParse for ct_ExprTypeParse {
                 continue;
             }
             if (lex::lex_tok(self->e->lex) == T_ID) {
-                int ti;
-                const char *rname;
-                const char *iface;
-                /* PH-57: `ns::Type` in a type position. The first segment is
-                   still the current token; peek past it before consuming so a
-                   plain name keeps the existing path below. */
-                {
-                    const char *qp = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + lex::lex_tokstr_len(self->e->lex);
-                    while (*qp == ' ' || *qp == '\t') qp++;
-                    if (qp[0] == ':' && qp[1] == ':') {
-                        const char *qn;
-                        int qti;
-                        qn = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
-                                                         lex::lex_tokstr_len(self->e->lex));
-                        if (!qn) return ps_fail(self->e->sup, "out of memory");
-                        ps_lex_next(self->e->sup);
-                        for (;;) {
-                            if (lex::lex_tok(self->e->lex) != T_PUNCT
-                                || !lex::lex_tok_is(self->e->lex, "::")) break;
-                            ps_lex_next(self->e->sup);
-                            if (lex::lex_tok(self->e->lex) != T_ID)
-                                return ps_fail(self->e->sup, "expected a type name after '::'");
-                            qn = source::ct_intern_join(qn, "_");
-                            if (qn) qn = source::ct_intern_join(
-                                             qn, lex::lex_tok_cstr(self->e->lex));
-                            if (!qn) return ps_fail(self->e->sup, "out of memory");
-                            ps_lex_next(self->e->sup);
-                        }
-                        /* DOC-87 Stage 2: `core::Vec` / `core::String` /
-                           `core::Box` (and the deprecated `core::box`) name the
-                           built-in layer's source
-                           namespace. During the compatibility window the C
-                           symbols stay in the root namespace, so strip the
-                           prefix: a template instantiates from the `<` the
-                           cursor already sits on, a plain type resolves by its
-                           bare spelling. */
-                        {
-                            const char *resq = qn;
-                            /* SH-120: `core::utf16::U16String` / `U16Str`.
-                               The built-in layer's C symbols stay in the root
-                               namespace (lib/core is namespace-elided), so
-                               the nested qualifier maps to the bare spelling
-                               exactly like `core::String` does. */
-                            if (strncmp(qn, "core_utf16_", 11) == 0) {
-                                resq = qn + 11;
-                            } else if (strncmp(qn, "core_", 5) == 0) {
-                                resq = qn + 5;
-                                /* LANG-24 Stage A: `core::box<T>` is the same
-                                   deprecated alias as the root spelling. */
-                                if (strcmp(resq, "box") == 0)
-                                    return ps_fail(self->e->sup, "'box<T>' is no longer supported; write 'Box<T>'");
-                                if (symbols::ct_tmpl_find(resq, self->e->cur_unit) >= 0) {
-                                    g_expr_inst_override = source::ct_intern(resq);
-                                    if (!g_expr_inst_override)
-                                        return ps_fail(self->e->sup, "out of memory");
-                                    if (self->e->slices.type_parse->parse_inst_type(out, cap) != 0)
-                                        return -1;
-                                    n = (int)strlen(out);
-                                    continue;
-                                }
-                            }
-                            rname = type_resolve_name(self->e, resq);
-                            if (!rname)
-                                return ps_fail(self->e->sup, "unknown qualified type name");
-                        }
-                        qti = symbols::sym_type_find(self->e->sym, rname);
-                        if (qti < 0) return ps_fail(self->e->sup, "unknown qualified type name");
-                        /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
-                           7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
-                           arms; the keyword is the only per-kind effect. */
-                        match (symbols::sym_types_of(self->e->sym)->types[qti].kind) {
-                            1 => {
-                                if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                            }
-                            5 => {
-                                if (self->e->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
-                            }
-                            6 => {
-                                if (self->e->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
-                            }
-                            7 => {
-                                /* Phase 84: an ADT's C spelling is its struct. */
-                                if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                            }
-                            _ => { }
-                        }
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-                        ps_add_type(self->e->sup, rname, symbols::sym_types_of(self->e->sym)->types[qti].kind);
-                        continue;
-                    }
+                int tr = tp_qualified(self->e, out, cap, &n);
+                if (tr < 0) return -1;
+                if (tr == 0) {
+                    tr = tp_ident_bare(self->e, out, cap, &n);
+                    if (tr < 0) return -1;
                 }
-                /* Phase 26 fix (SH-63): the declaration's type parameter wins
-                   over a same-named tag; it is kept as `T` for emission. */
-                {
-                    int gpi, gdone = 0;
-                    for (gpi = 0; !gdone && gpi < self->e->slices.instantiate->in_generic_ntparam; gpi++) {
-                        const char *gpn = self->e->slices.instantiate->in_generic_tparam[gpi];
-                        if (!gpn || !gpn[0] || !lex::lex_tok_is(self->e->lex, gpn)) continue;
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, gpn) != 0) return -1;
-                        ps_lex_next(self->e->sup);
-                        gdone = 1;
-                    }
-                    if (gdone) continue;
-                }
-                /* PH-81 / LANG-24: `box` is the deprecated alias for `Box`
-                   and a common identifier (`Box box;`). It is a type only when
-                   a balanced `<...>` follows; otherwise this is the declarator
-                   name and the type reader must stop here. The alias maps to
-                   the Box template in `parse_inst_type`, which records the one
-                   warning for this use. */
-                if (lex::lex_tok_is(self->e->lex, "box")) {
-                    const char *bp = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + 3;
-                    int bd = 0, bclosed = 0;
-                    while (*bp == ' ' || *bp == '\t') bp++;
-                    if (*bp == '<') {
-                        bp++;
-                        while (*bp && *bp != '\n') {
-                            if (*bp == '<') bd++;
-                            else if (*bp == '>') {
-                                if (bd == 0) { bclosed = 1; break; }
-                                bd--;
-                            }
-                            bp++;
-                        }
-                    }
-                    if (!bclosed) break;
-                    if (symbols::ct_tmpl_find("Box", self->e->cur_unit) < 0) break;
-                    if (self->e->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
-                    n = (int)strlen(out);
-                    continue;
-                }
-                /* Phase 29: `Name<arg[, arg]>` names one monomorphised instance
-                   of a generic struct; the reader lives in `parse_inst_type`. */
-                if (symbols::ct_tmpl_find(lex::lex_tok_cstr(self->e->lex), self->e->cur_unit) >= 0) {
-                    if (self->e->slices.type_parse->parse_inst_type(out, cap) != 0) return -1;
-                    n = (int)strlen(out);
-                    continue;
-                }
-                /* SH-76: when the builtin layer is not found, `Map<...>` used
-                   to fall through as a plain name and the field parser then
-                   reported "expected a field name". Name the real cause, and
-                   refuse a bare builtin generic instead of emitting bad C. */
-                {
-                    const char *qp = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex)
-                                     + lex::lex_tokstr_len(self->e->lex);
-                    while (*qp == ' ' || *qp == '\t') qp++;
-                    if (*qp == '<' && (lex::lex_tok_is(self->e->lex, "Vec")
-                                       || lex::lex_tok_is(self->e->lex, "Map")
-                                       || lex::lex_tok_is(self->e->lex, "Option")
-                                       || lex::lex_tok_is(self->e->lex, "Result"))) {
-                        return ps_fail(self->e->sup, source::ct_internf(
-                                 "unresolved generic type '%.*s' (is the builtin layer missing? set CT_CORE_DIR, or the legacy CT_STD_DIR)",
-                                 lex::lex_tokstr_len(self->e->lex), lex::lex_tokstr_ptr(self->e->lex)));
-                    }
-                    if (lex::lex_tok_is(self->e->lex, "Vec")
-                        || lex::lex_tok_is(self->e->lex, "Map")
-                        || lex::lex_tok_is(self->e->lex, "Option")
-                        || lex::lex_tok_is(self->e->lex, "Result")) {
-                        return ps_fail(self->e->sup, source::ct_internf(
-                                 "generic struct '%.*s' needs type arguments in a type position",
-                                 lex::lex_tokstr_len(self->e->lex), lex::lex_tokstr_ptr(self->e->lex)));
-                    }
-                }
-                /* A visible type alias expands before any name resolution: the
-                   alias is a compile-time synonym, so the type spelling (and
-                   therefore the host key) is the underlying one. */
-                if (symbols::sym_alias_find(self->e->sym, lex::lex_tok_cstr(self->e->lex)) >= 0) {
-                    const char *etext;
-                    if (symbols::sym_alias_expand_text(self->e->sym, lex::lex_tok_cstr(self->e->lex), &etext) != 0)
-                        return ps_fail(self->e->sup, symbols::sym_scope_last_error(self->e->sym));
-                    if (self->e->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
-                    ps_lex_next(self->e->sup);
-                    continue;
-                }
-                /* D21-1: a closure's return type comes from the declaration on
-                   the left, so CT never infers one. `auto` is not a type name
-                   here: refuse it instead of passing it through to `cc`, where
-                   C99 would accept it as a storage class. */
-                if (lex::lex_tok_is(self->e->lex, "auto"))
-                    return ps_fail(self->e->sup, "'auto' is not a type in CT (write the type explicitly)");
-                /* S1a-0 C2o: once a type word has been read, a following name
-                   longer than the old 160-byte row is the declarator, not a
-                   second type word. Stop before the fixed `rname` lookup can
-                   report "name is too long": the caller reads the whole token
-                   into the symbol table. */
-                if (n > 0 && lex::lex_tokstr_len(self->e->lex) >= MAX_TEXT) break;
-                rname = type_resolve_token(self->e);
-                if (!rname) return -1;
-                ti = symbols::sym_type_find(self->e->sym, rname);
-                if (ti < 0) {
-                    /* A declared-but-not-imported alias must not fall through to
-                       the opaque C spelling: the name means something in this
-                       build, and silently emitting it would fail in `cc`. */
-                    {
-                        char apath[1024];
-                        int aline = 0;
-                        if (symbols::sym_alias_find_global(self->e->sym, lex::lex_tok_cstr(self->e->lex), apath,
-                                                              sizeof apath, &aline) == 0) {
-                            return ps_fail(self->e->sup, source::ct_internf(
-                                     "type alias '%s' is declared in %s:%d but this unit does not import it",
-                                     lex::lex_tok_cstr(self->e->lex), apath, aline));
-                        }
-                    }
-                    /* A type name the unit has never seen (a typedef from a
-                       header, such as `time_t`). It can only stand where a type
-                       is expected, so the spelling is kept as written; the
-                       cast / `sizeof` decision happens before this point, so
-                       `(NAME) + x` is never turned into one. */
-                    /* SH-60 / D-60-2: inside a `.m.ct` trait signature an
-                       unknown bare name is not kept as an opaque C spelling.
-                       It needs one of two kinds of evidence: a standard
-                       typedef whose home header the unit includes, or a
-                       `pub type` alias (already expanded above). A spelling
-                       that is still only qualifiers after the unknown name
-                       (`const TotallyBogus *`) is judged the same way, while
-                       `int Foo` keeps `Foo` as the declaration's name. */
-                    if (ps_map_sig(self->e->sup)
-                        && (n == 0 || type_only_qualifiers(out))) {
-                        if (!map_std_typedef(self->e->sup, lex::lex_tok_cstr(self->e->lex))) {
-                            const char *umsg = source::ct_internf(
-                                     "unknown type '%s' in a .m.ct trait signature; "
-                                     "declare 'pub type %s = <C spelling>;' in this unit "
-                                     "or include the header that typedefs it",
-                                     lex::lex_tok_cstr(self->e->lex), lex::lex_tok_cstr(self->e->lex));
-                            if (!umsg) return ps_fail(self->e->sup, "out of memory");
-                            return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1),
-                                umsg, semantics::mem_path(ps_mem(self->e->sup)));
-                        }
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-                        ps_lex_next(self->e->sup);
-                        continue;
-                    }
-                    if (n == 0) {
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-                        ps_lex_next(self->e->sup);
-                        continue;
-                    }
-                    break;
-                }
-                /* a bare struct / enum tag needs its keyword; a trait becomes
-                   its iface. TypeRow.kind: 1 struct, 3 trait, 5 enum,
-                   6 union, 7 ADT. S8B-REM-1 R8 / D4: same subject, five arms.
-                   The 1/5/6/7 arms fall through to the shared tail below; the
-                   trait arm writes its iface and continues. */
-                match (symbols::sym_types_of(self->e->sym)->types[ti].kind) {
-                    1 => {
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
-                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->sup, "out of memory");
-                    }
-                    5 => {
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, "enum") != 0) return -1;
-                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("enum %s", rname);
-                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->sup, "out of memory");
-                    }
-                    6 => {
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, "union") != 0) return -1;
-                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("union %s", rname);
-                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->sup, "out of memory");
-                    }
-                    7 => {
-                        /* Phase 84: an ADT is emitted as `struct <tag>`; the tag is
-                           the same one the ADT registry records. */
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                        expr_type_spelling(self->e->slices.type_parse)->last_bare_tag = source::ct_internf("struct %s", rname);
-                        if (!expr_type_spelling(self->e->slices.type_parse)->last_bare_tag) return ps_fail(self->e->sup, "out of memory");
-                    }
-                    3 => {
-                        int sti = symbols::sym_adt_find_trait(self->e->sym, rname);
-                        expr_type_spelling(self->e->slices.type_parse)->saw_trait = 1;
-                        if (sti >= 0 && symbols::sym_adt_of(self->e->sym)->traits[sti].is_static)
-                            return ps_fail(self->e->sup, "a static trait has no interface value");
-                        if (sti >= 0 && symbols::sym_adt_of(self->e->sym)->traits[sti].ntparams > 0) {
-                            if (self->e->slices.optional->parse_trait_inst_type(out, cap) != 0) return -1;
-                            n = (int)strlen(out);
-                            continue;
-                        }
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, "struct") != 0) return -1;
-                        iface = source::ct_internf("%s_iface", rname);
-                        if (!iface) return ps_fail(self->e->sup, "out of memory");
-                        if (self->e->slices.type_parse->type_append(out, cap, &n, iface) != 0) return -1;
-                        ps_lex_next(self->e->sup);
-                        continue;
-                    }
-                    _ => { }
-                }
-                if (self->e->slices.type_parse->type_append(out, cap, &n, rname) != 0) return -1;
-                ps_lex_next(self->e->sup);
+                if (tr == 0) break;
                 continue;
             }
             if (!expr_type_spelling(self->e->slices.type_parse)->type_no_ptr && lex::lex_tok(self->e->lex) == T_PUNCT
