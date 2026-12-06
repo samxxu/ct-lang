@@ -576,6 +576,8 @@ section_r6fn() {
         python3 test/ref1/check_fn_cap.py --cap 250 parse_enum_def ped_
     run "parse_impl <=250 (pim_* helpers)" \
         python3 test/ref1/check_fn_cap.py --cap 250 parse_impl pim_
+    run "parse_func <=250 (pfun_* helpers)" \
+        python3 test/ref1/check_fn_cap.py --cap 250 parse_func pfun_
 }
 
 section_r6cycle() {
