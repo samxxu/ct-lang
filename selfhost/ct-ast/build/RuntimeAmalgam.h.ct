@@ -34,11 +34,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-import source::Sh;
+import program::BuildApi;
 
 namespace build;
 
-/* A growable output block. Unlike `source::ct_text_*` there is no 64 KiB
+/* A growable output block. Unlike the shared `ct_text_*` builder there is no 64 KiB
    formal bound: the compiler's own runtime is larger than that. */
 struct ct_amal_buf {
     char *p;
@@ -427,8 +427,8 @@ static int is_keyword(const char *s)
 /* The C name of one item: function name, variable name, or struct tag. */
 static int item_name(const char *text, char *out, int cap)
 {
-    char *line = source::ct_scratch_alloc(4096);
-    char *clean = source::ct_scratch_alloc(4096);
+    char *line = program::prog_alloc(4096);
+    char *clean = program::prog_alloc(4096);
     const char *p;
     const char *lp;
     const char *paren;
@@ -437,7 +437,7 @@ static int item_name(const char *text, char *out, int cap)
     const char *last;
     const char *b;
     int n, i, o;
-    char *tok = source::ct_scratch_alloc(256);
+    char *tok = program::prog_alloc(256);
     int tokcap;
 
     out[0] = 0;
@@ -540,7 +540,7 @@ static int item_name(const char *text, char *out, int cap)
 
 static int text_is_forward(const char *text)
 {
-    char *clean = source::ct_scratch_alloc(4096);
+    char *clean = program::prog_alloc(4096);
     const char *p;
     int n;
 
@@ -561,7 +561,7 @@ static int text_is_forward(const char *text)
 
 static int text_is_type(const char *text)
 {
-    char *clean = source::ct_scratch_alloc(4096);
+    char *clean = program::prog_alloc(4096);
     const char *p;
     int n;
 
@@ -749,7 +749,7 @@ static int item_seen(struct ct_amal_list *l, const char *name)
 static int decl_seen(struct ct_amal_list *l, const char *text)
 {
     int i;
-    char *name = source::ct_scratch_alloc(4096);
+    char *name = program::prog_alloc(4096);
 
     name[0] = 0;
     item_name(text, name, 4096);
@@ -812,8 +812,8 @@ pub int ct_amalgam_merge_header_to(struct ct_amal_buf *out, const char *banner,
     char *text;
     char *src;
     int srclen;
-    char *name = source::ct_scratch_alloc(4096);
-    char *inc = source::ct_scratch_alloc(1024);
+    char *name = program::prog_alloc(4096);
+    char *inc = program::prog_alloc(1024);
 
     memset(&pp, 0, sizeof(pp));
     memset(&fwd, 0, sizeof(fwd));
@@ -963,8 +963,8 @@ pub int ct_amalgam_merge_source_to(struct ct_amal_merge *m, int runtime,
     char *src;
     int srclen;
     char *text;
-    char *name = source::ct_scratch_alloc(4096);
-    char *inc = source::ct_scratch_alloc(1024);
+    char *name = program::prog_alloc(4096);
+    char *inc = program::prog_alloc(1024);
     int rc;
 
     rc = -1;
@@ -1151,7 +1151,7 @@ static void put_types(struct ct_amal_buf *out, struct ct_amal_list *l)
 static int uses_by_value(const char *text, const char *tag)
 {
     int i, n, o;
-    char *tok = source::ct_scratch_alloc(256);
+    char *tok = program::prog_alloc(256);
 
     if (!tok) return 0;
     n = (int)strlen(text);
@@ -1199,8 +1199,8 @@ static int merge_single_header(struct ct_amal_merge *m,
     int fi, pos, start, nlen, kind, rc, i;
     char *src, *text;
     int srclen;
-    char *name = source::ct_scratch_alloc(4096);
-    char *inc = source::ct_scratch_alloc(1024);
+    char *name = program::prog_alloc(4096);
+    char *inc = program::prog_alloc(1024);
 
     memset(&pp, 0, sizeof(pp));
     memset(&fwd, 0, sizeof(fwd));
@@ -1684,7 +1684,7 @@ static int tr_parse(const char *src, int n, struct ct_tr_item **out, int *nout)
 {
     struct ct_tr_item *v = 0;
     int cap = 0, cnt = 0, pos = 0, start = 0, nlen = 0, kind = 0;
-    char *name = source::ct_scratch_alloc(4096);
+    char *name = program::prog_alloc(4096);
     char *text = 0;
 
     if (!name) return -1;

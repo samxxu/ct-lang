@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=151261 io_cap=4096
+     emitted_before=49115 emitted_after=151293 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -604,6 +604,11 @@
       149097 -> 151261（+2,164 行，含全局 fwd 列表）；79 用户语料、
       25 goldens、J-7 不变，seed 两轮留待 S6 重新生成后复测，切片清单
       仍为 76)
+     (R6-2c S6 把 `build/module.toml` deps 11 -> 4：Cache/CcCommand/
+      RuntimeAmalgam/ModuleBoundary 的 source 适配改走
+      `program/BuildApi`，`ParseBoundary` 迁入 `semantics`；编译器自身
+      发射 C 151261 -> 151293（+32：跨模块调用行与单元 banner 路径），
+      79 用户语料、25 goldens、seed 两轮与 J-7 不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单

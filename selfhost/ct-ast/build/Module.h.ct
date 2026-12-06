@@ -38,7 +38,7 @@ import program::BuildApi;
 import semantics::BuildChecks;
 import semantics::DiagApi;
 import build::ModuleBoundary;
-import build::ParseBoundary;
+import semantics::ParseBoundary;
 import build::CheckBoundary;
 import build::EmitBoundary;
 import build::LowerBoundary;
@@ -349,12 +349,12 @@ static int ct_unit_shadow_skip(struct Module *m, int u)
 
     (void)m;
     if (u < 0) return 0;
-    for (mi = 0; mi < parse_boundary_map_count(); mi++) {
-        if ((*parse_boundary_map_at(mi)).unit != u) continue;
-        if ((*parse_boundary_map_at(mi)).is_binding) continue;
+    for (mi = 0; mi < semantics::parse_boundary_map_count(); mi++) {
+        if ((*semantics::parse_boundary_map_at(mi)).unit != u) continue;
+        if ((*semantics::parse_boundary_map_at(mi)).is_binding) continue;
         any = 1;
-        if (ct_map_row_live(parse_boundary_map_at(mi))) live = 1;
-        if ((*parse_boundary_map_at(mi)).used) used = 1;
+        if (ct_map_row_live(semantics::parse_boundary_map_at(mi))) live = 1;
+        if ((*semantics::parse_boundary_map_at(mi)).used) used = 1;
     }
     return any && !live && !used;
 }
@@ -735,7 +735,7 @@ impl ModuleOps for Module {
     int fail(const char *msg)
     {
         (void)self;
-        return parse_boundary_fail_driver(msg);
+        return semantics::parse_boundary_fail_driver(msg);
     }
 
     /* An emitter failure may blame an AST node (its line is exact) or be about
@@ -746,8 +746,8 @@ impl ModuleOps for Module {
         (void)self;
         line = emit_boundary_error_line();
         col = emit_boundary_error_col();
-        if (line > 0) return parse_boundary_fail_at_col(program::prog_pos(line, col), msg);
-        return parse_boundary_fail_driver(msg);
+        if (line > 0) return semantics::parse_boundary_fail_at_col(program::prog_pos(line, col), msg);
+        return semantics::parse_boundary_fail_driver(msg);
     }
 
     int read_file(const char *path)
@@ -781,7 +781,7 @@ impl ModuleOps for Module {
             free(buf);
             return -1;
         }
-        parse_boundary_set_source(buf, (int)sz);
+        semantics::parse_boundary_set_source(buf, (int)sz);
         return 0;
     }
 
@@ -970,8 +970,8 @@ impl ModuleOps for Module {
             if (strcmp(self->program.unit_table.units[u].path, path) == 0) return u;
         if (mod_lu_register(self, path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
-        mysrc = (char *)parse_boundary_source();
-        mysrclen = parse_boundary_source_len();
+        mysrc = (char *)semantics::parse_boundary_source();
+        mysrclen = semantics::parse_boundary_source_len();
         /* D-036 D1.4 / D036-5: while the built-in layer is present, a member
            that includes its own `<base>.shim.h` must have that file next to
            it. The shim auto-detection above treats a missing file as "no
@@ -992,17 +992,17 @@ impl ModuleOps for Module {
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
            load appends after them and restores the counter, so the slice stays
            valid while this loop walks it. */
-        rb = parse_boundary_imports_base();
+        rb = semantics::parse_boundary_imports_base();
         self->path = path;
         check_boundary_set_path(self->path);
         emit_boundary_set_path(self->path);
-        if (parse_boundary_scan_imports(path) != 0) return -1;
-        nrels = parse_boundary_import_count(rb);
+        if (semantics::parse_boundary_scan_imports(path) != 0) return -1;
+        nrels = semantics::parse_boundary_import_count(rb);
         for (i = 0; i < nrels; i++) {
-            rel = (char *)parse_boundary_import_rel(rb, i);
+            rel = (char *)semantics::parse_boundary_import_rel(rb, i);
             if (module_resolve_import(self, path, rel,
                                      &dep, &is_hdr, &dep_is_map,
-                                     parse_boundary_import_line(rb, i)) != 0) return -1;
+                                     semantics::parse_boundary_import_line(rb, i)) != 0) return -1;
             (void)dep_is_map;
             /* SH-71 A-1: a mapping unit may also import a header unit. The
                type host's trait signature has to name the interface type it
@@ -1025,7 +1025,7 @@ impl ModuleOps for Module {
                 cmsg = program::prog_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return semantics::diagapi_sem_error(program::prog_pos(parse_boundary_import_line(rb, i), 1), cmsg, path);
+                return semantics::diagapi_sem_error(program::prog_pos(semantics::parse_boundary_import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -1041,16 +1041,16 @@ impl ModuleOps for Module {
             self->program.unit_table.units[u].ndep++;
         }
         /* The dependency loads above left the cursor at their own EOF. */
-        parse_boundary_set_source(mysrc, mysrclen);
+        semantics::parse_boundary_set_source(mysrc, mysrclen);
         cstrict = (!is_map && module_c_boundary_for(self, path)) ? 1 : 0;
-        if (parse_boundary_begin_unit(&self->program, u, path, cstrict) != 0) return -1;
-        if (parse_boundary_dep_exports(&self->program, u) != 0) return -1;
+        if (semantics::parse_boundary_begin_unit(&self->program, u, path, cstrict) != 0) return -1;
+        if (semantics::parse_boundary_dep_exports(&self->program, u) != 0) return -1;
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
            loads above appended after it, so restore the counter to the slice
            end. The parse pass skips the same `import` lines with `scan_only`
            clear, which no longer records anything, so this unit is never
            charged for its dependencies' imports. */
-        parse_boundary_imports_restore(rb, nrels);
+        semantics::parse_boundary_imports_restore(rb, nrels);
         self->path = path;
         check_boundary_set_path(self->path);
         emit_boundary_set_path(self->path);
@@ -1062,16 +1062,16 @@ impl ModuleOps for Module {
             struct UnitGraph g;
             g.units = self->program.unit_table.units;
             g.n = self->program.unit_table.nunits;
-            if (parse_boundary_visible_aliases(&self->program, u,
+            if (semantics::parse_boundary_visible_aliases(&self->program, u,
                     mod_visible_alias_reaches, &g) != 0) return -1;
         }
-        if (parse_boundary_forward_aliases(path, u) != 0) return -1;
-        if (parse_boundary_parse_unit(path, u, cstrict, &self->program) != 0) return -1;
-        if (parse_boundary_finish_unit(&self->program, u) != 0) return -1;
+        if (semantics::parse_boundary_forward_aliases(path, u) != 0) return -1;
+        if (semantics::parse_boundary_parse_unit(path, u, cstrict, &self->program) != 0) return -1;
+        if (semantics::parse_boundary_finish_unit(&self->program, u) != 0) return -1;
         /* S1a-0 C1: drop this unit's import rows; the caller (or the next
            top-level load) starts from the slice base again, so the parser's
            block stays as large as the widest single unit, not the build. */
-        parse_boundary_imports_drop(rb);
+        semantics::parse_boundary_imports_drop(rb);
         /* D-036 D4.2 / D4.6: a package mapping that overlaps the built-in
            layer's host key and method set is still loaded, but (a) its owner is
            told once per unit per build and (b) the overlapping row is marked
@@ -1378,10 +1378,10 @@ const char *module_io_first_name(struct Module *self, int from)
     int i;
 
     (void)self;
-    for (i = from; i < parse_boundary_io_count(); i++) {
-        if (parse_boundary_io_known(i)) continue;
-        if (io_header_for(parse_boundary_io_name(i)) != 0)
-            return parse_boundary_io_name(i);
+    for (i = from; i < semantics::parse_boundary_io_count(); i++) {
+        if (semantics::parse_boundary_io_known(i)) continue;
+        if (io_header_for(semantics::parse_boundary_io_name(i)) != 0)
+            return semantics::parse_boundary_io_name(i);
     }
     return "";
 }
@@ -1567,7 +1567,7 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
 int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner)
 {
     (void)self;
-    return parse_boundary_forward_aliases(path, owner);
+    return semantics::parse_boundary_forward_aliases(path, owner);
 }
 
 /* R6-2c S5: the forward-type / layout / drop-visibility bodies read the
@@ -2053,7 +2053,7 @@ int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **
     }
     if (!self->program.imports.nsroot) {
         if (module_path_dir(self, r->inputs[0], &r->root) != 0) {
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         }
         self->program.imports.nsroot = r->root;
     }
@@ -2081,7 +2081,7 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
        parsed even on a cache hit; the cache only skips emission). The parse
        entry owns the symbol/parser/lexer reset; the memory ledger reset stays
        on the build side until S2 moves the semantics edge. */
-    parse_boundary_reset_run();
+    semantics::parse_boundary_reset_run();
     /* S2: the own/leak ledger and the diagnostic store belong to the check
        entry's session now; the entry returns a checkpoint as data. */
     if (check_boundary_reset(&self->program, self->opts.check_mode,
@@ -2099,15 +2099,15 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
        the build is byte-for-byte what it was before PH-85. `warn` /
        `error` pick how a finding is treated. */
     semantics::diagapi_set_types_level(self->opts.types_level);
-    if (self->opts.types_level > 0) parse_boundary_set_types_mode(1);
+    if (self->opts.types_level > 0) semantics::parse_boundary_set_types_mode(1);
     /* PH-82: one package per run, so the build's first input decides the
        leak policy for every unit in it (D-012's "本包"). */
     semantics::diagapi_set_leaks_error(module_leaks_for(self, r->ninput > 0 ? r->inputs[0] : ""));
     self->opts.diag_emitted = 0;
-    parse_boundary_clear_error();
+    semantics::parse_boundary_clear_error();
     /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
        the document on stderr (stdout carries the cc line), check on stdout. */
-    parse_boundary_set_json(self->opts.diag_json, self->opts.check_mode ? 0 : 1,
+    semantics::parse_boundary_set_json(self->opts.diag_json, self->opts.check_mode ? 0 : 1,
                                        self->opts.diag_codes);
     semantics::diagapi_set_codes(self->opts.diag_codes);
     self->program.build_mode = 1;
@@ -2142,7 +2142,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
        per-unit lookup fall through to the built-in rows for the layer's
        own cross-file references (`String.h.ct` names `Map`); the real
        boundary is written once the loop below finishes. */
-    parse_boundary_set_builtin_tmpl_hi(CAP_LIMIT);
+    semantics::parse_boundary_set_builtin_tmpl_hi(CAP_LIMIT);
     builtin_layer_init(&self->builtins);
     /* SH-125 F2: the layer's provenance, not its directory name. Only the
        loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
@@ -2166,13 +2166,13 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
             base = builtin_layer_file(bi);
             {
                 int br = self->find_builtin(r->inputs[0], base, &bpath);
-                if (br == -2) { r->rc = parse_boundary_report(); return 1; }
+                if (br == -2) { r->rc = semantics::parse_boundary_report(); return 1; }
                 if (br != 0) continue;
             }
             {
                 int bu;
                 bu = self->load_unit(bpath);
-                if (bu < 0) { r->rc = parse_boundary_report(); return 1; }
+                if (bu < 0) { r->rc = semantics::parse_boundary_report(); return 1; }
                 builtin_layer_add(&self->builtins, bu);
                 emit_boundary_add_builtin(bu);
                 /* D-036 D3/D4: the mapping rows of the layer's own
@@ -2180,9 +2180,9 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                    activation gate can tell them apart from a package's. */
                 if (self->program.unit_table.units[bu].is_map) {
                     int mi;
-                    for (mi = 0; mi < parse_boundary_map_count(); mi++)
-                        if ((*parse_boundary_map_at(mi)).unit == bu)
-                            (*parse_boundary_map_at(mi)).is_builtin = 1;
+                    for (mi = 0; mi < semantics::parse_boundary_map_count(); mi++)
+                        if ((*semantics::parse_boundary_map_at(mi)).unit == bu)
+                            (*semantics::parse_boundary_map_at(mi)).is_builtin = 1;
                 }
             }
             /* L29-W1: the shadow warning is the same on both paths. */
@@ -2193,7 +2193,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                     if (semantics::diagapi_std_shadow_warn(program::prog_pos(1, 1), "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                             "vendor/std") != 0) {
                         self->fail("too many warnings");
-                        { r->rc = parse_boundary_report(); return 1; }
+                        { r->rc = semantics::parse_boundary_report(); return 1; }
                     }
                 }
             }
@@ -2214,7 +2214,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
        built-in layer. A user unit's `enum Option<T>` may shadow only these
        rows; the index boundary survives the per-unit table resets. */
     {
-        parse_boundary_set_builtin_tmpl_hi(parse_boundary_builtin_tmpl_hi());
+        semantics::parse_boundary_set_builtin_tmpl_hi(semantics::parse_boundary_builtin_tmpl_hi());
     }
     return 0;
 }
@@ -2224,14 +2224,14 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
 {
     /* P36 S4a2: the built-in layer's functions do not count against the
        user program's `MAX_FUNCS` budget. */
-    parse_boundary_mark_func_base();
+    semantics::parse_boundary_mark_func_base();
 
         for (r->i = 0; r->i < r->ninput; r->i++) {
             int lu = self->load_unit(r->inputs[r->i]);
             if (r->i == 0) r->root_u = lu;
             if (lu < 0) {
                 if (semantics::diagapi_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", semantics::diagapi_nsem());
-                else parse_boundary_report();
+                else semantics::parse_boundary_report();
                 { r->rc = 1; return 1; }
             }
         }
@@ -2239,16 +2239,16 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
            owner header of each complete-layout instance before any plan
            row or product is built. */
         if (module_assign_layout_owners(self) != 0)
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         /* PH-48 L48-2: reject an exported Drop whose body cannot be reached
            through the type's header before any product is written. */
         if (module_check_drop_visibility(self) != 0)
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         /* PH-82: the direct-cycle warning is a whole-build property (the
            field graph spans units), so it runs once after every unit is
            in the symbol table and before the cache/emit walk. */
         if (module_cycle_check(self) != 0)
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         /* `leaks = error` fails the run here, before any `.c`/`.h`/archive
            is written, and covers `--lib` too (that branch returns before
            the later diagnostics flush). */
@@ -2270,12 +2270,12 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
                 for (bj = 0; bj < builtin_layer_count(&self->builtins); bj++)
                     if (builtin_layer_unit(&self->builtins, bj) == r->u) is_builtin = 1;
                 if (is_builtin) continue;
-                if (parse_boundary_mem2_finish(&self->program, r->u,
+                if (semantics::parse_boundary_mem2_finish(&self->program, r->u,
                         self->opts.check_mode, self->opts.types_level) != 0) {
                     if (semantics::diagapi_nsem())
                         fprintf(stderr, "ctc: %d error(s) generated\n",
                                 semantics::diagapi_nsem());
-                    else parse_boundary_report();
+                    else semantics::parse_boundary_report();
                     { r->rc = 1; return 1; }
                 }
             }
@@ -2378,7 +2378,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                    gnu99/c11 choice; lift the default c99 only when an
                    atomic builtin was actually lowered. */
                 cstd = self->opts.std_flag ? self->opts.std_flag : "-std=c99";
-                if (parse_boundary_atomic_used() && strcmp(cstd, "-std=c99") == 0)
+                if (semantics::parse_boundary_atomic_used() && strcmp(cstd, "-std=c99") == 0)
                     cstd = "-std=c11";
                 src = program::prog_fmt("%s/%s.c", self->program.outdir, self->program.unit_table.units[r->u].base);
                 obj = program::prog_fmt("%s/%s.o", self->program.outdir, self->program.unit_table.units[r->u].base);
@@ -2524,7 +2524,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
 {
     for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
         if (module_check_ns_dir(self, r->u) != 0) {
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         }
     }
     /* Phase 37 O1: a signature mismatch is a hard error in build; fail
@@ -2570,7 +2570,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
         g.n = self->program.unit_table.nunits;
         for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++)
             if (unitgraph_cache_order(&g, r->u, r->cstate, r->corder, &r->cn) != 0) {
-                { r->rc = parse_boundary_report(); return 1; }
+                { r->rc = semantics::parse_boundary_report(); return 1; }
             }
     }
     for (r->o = 0; r->o < r->cn; r->o++) {
@@ -2583,7 +2583,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
            consumer, so the key is computed and it is never a cache hit. */
         if (self->program.unit_table.units[r->u].is_map) {
             if (module_cache_key_of(self, r->u, &key) != 0)
-                { r->rc = parse_boundary_report(); return 1; }
+                { r->rc = semantics::parse_boundary_report(); return 1; }
             r->dirty[r->u] = 0;
             free(key);
             continue;
@@ -2660,7 +2660,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         if (self->program.unit_table.units[r->u].is_map) continue;
         if (emit_boundary_plan_program(self->program.unit_table.units[r->u].prog, r->u,
                                        self->program.unit_table.units[r->u].is_hdr) != 0)
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
     }
     if (ct_shim_ambiguity(self, self->program.unit_table.units, self->program.unit_table.nunits)) { r->rc = 1; return 1; }
     for (r->o = 0; r->o < r->cn; r->o++) {
@@ -2691,7 +2691,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
                     outc = program::prog_fmt("%s/%s.c", self->program.outdir,
                                                     self->program.unit_table.units[r->u].base);
                     remove(outc);
-                    { r->rc = parse_boundary_report(); return 1; }
+                    { r->rc = semantics::parse_boundary_report(); return 1; }
                 }
             } else {
                 emit_boundary_set_lir_body_hook();
@@ -2703,7 +2703,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
             outc = program::prog_fmt("%s/%s.c", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
             remove(outc);
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         }
         lower_boundary_report_printed();
         if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) {
@@ -2712,7 +2712,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
             outc = program::prog_fmt("%s/%s.h", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
             remove(outc);
-            { r->rc = parse_boundary_report(); return 1; }
+            { r->rc = semantics::parse_boundary_report(); return 1; }
         }
         /* LANG-53 E2: a default build trims this user unit before its key
            is stamped. The trim is local to the unit's own text, so it can
@@ -2792,10 +2792,10 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         self->opts.model_unit = entry;
     }
     if (self->program.have_map && self->write_map(self->program.map_path, self->program.unit_table.units[self->opts.model_unit].prog, self->opts.model_unit) != 0) {
-        { r->rc = parse_boundary_report(); return 1; }
+        { r->rc = semantics::parse_boundary_report(); return 1; }
     }
     if (self->program.have_model && self->write_model(self->program.model_path, self->program.unit_table.units[self->opts.model_unit].prog) != 0) {
-        { r->rc = parse_boundary_report(); return 1; }
+        { r->rc = semantics::parse_boundary_report(); return 1; }
     }
     return 0;
 }
@@ -3310,9 +3310,9 @@ int module_io_header_mask_tail(struct Module *self, int from)
     int i, mask = 0;
 
     (void)self;
-    for (i = from; i < parse_boundary_io_count(); i++) {
-        if (parse_boundary_io_known(i)) continue;
-        h = io_header_for(parse_boundary_io_name(i));
+    for (i = from; i < semantics::parse_boundary_io_count(); i++) {
+        if (semantics::parse_boundary_io_known(i)) continue;
+        h = io_header_for(semantics::parse_boundary_io_name(i));
         if (h == 0) continue;
         if (strcmp(h, "stdio.h") == 0) mask |= 1;
         else mask |= 2;
@@ -3326,10 +3326,10 @@ int module_io_first_line(struct Module *self, int from)
     int i;
 
     (void)self;
-    for (i = from; i < parse_boundary_io_count(); i++) {
-        if (parse_boundary_io_known(i)) continue;
-        if (io_header_for(parse_boundary_io_name(i)) != 0)
-            return parse_boundary_io_line(i);
+    for (i = from; i < semantics::parse_boundary_io_count(); i++) {
+        if (semantics::parse_boundary_io_known(i)) continue;
+        if (io_header_for(semantics::parse_boundary_io_name(i)) != 0)
+            return semantics::parse_boundary_io_line(i);
     }
     return 0;
 }
@@ -3338,7 +3338,7 @@ pub
 int module_io_call_count(struct Module *self)
 {
     (void)self;
-    return parse_boundary_io_count();
+    return semantics::parse_boundary_io_count();
 }
 
 /* R1-1: the eight helpers moved off ModuleOps (method cap 50).  Bodies are
@@ -3682,7 +3682,7 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
             }
         }
     }
-    parse_boundary_set_unit_mode(is_map, is_hdr,
+    semantics::parse_boundary_set_unit_mode(is_map, is_hdr,
                                  (!is_map && module_c_boundary_for(self, path)) ? 1 : 0,
                                  self->program.unit_table.units[u].base);
     /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
@@ -3747,22 +3747,22 @@ static void mod_lu_shadow_warn(struct Module *self, int u)
 {
     if (self->program.unit_table.units[u].is_map && !self->is_builtin_unit(u)) {
         int mi, bi, mj, bj, moved = 0;
-        for (mi = 0; mi < parse_boundary_map_count(); mi++) {
+        for (mi = 0; mi < semantics::parse_boundary_map_count(); mi++) {
             struct MapTable *pm;
             const char *pk;
-            if ((*parse_boundary_map_at(mi)).unit != u) continue;
-            if (!(*parse_boundary_map_at(mi)).is_static || !(*parse_boundary_map_at(mi)).type_host)
+            if ((*semantics::parse_boundary_map_at(mi)).unit != u) continue;
+            if (!(*semantics::parse_boundary_map_at(mi)).is_static || !(*semantics::parse_boundary_map_at(mi)).type_host)
                 continue;
-            pm = parse_boundary_map_at(mi);
+            pm = semantics::parse_boundary_map_at(mi);
             pk = check_boundary_type_key_text(pm->host_type);
             if (!pk) continue;
-            for (mj = 0; mj < parse_boundary_map_count(); mj++) {
+            for (mj = 0; mj < semantics::parse_boundary_map_count(); mj++) {
                 struct MapTable *bm;
                 const char *bk;
-                if (!(*parse_boundary_map_at(mj)).is_builtin) continue;
-                if (!(*parse_boundary_map_at(mj)).is_static || !(*parse_boundary_map_at(mj)).type_host)
+                if (!(*semantics::parse_boundary_map_at(mj)).is_builtin) continue;
+                if (!(*semantics::parse_boundary_map_at(mj)).is_static || !(*semantics::parse_boundary_map_at(mj)).type_host)
                     continue;
-                bm = parse_boundary_map_at(mj);
+                bm = semantics::parse_boundary_map_at(mj);
                 bk = check_boundary_type_key_text(bm->host_type);
                 if (!bk || strcmp(bk, pk) != 0) continue;
                 for (bi = 0; bi < pm->nb; bi++)
@@ -3857,10 +3857,10 @@ static int mod_io_header_mask(struct Module *m, int unit)
     int i, mask = 0;
 
     (void)m;
-    for (i = 0; i < parse_boundary_io_count(); i++) {
-        if (unit >= 0 && parse_boundary_io_unit(i) != unit) continue;
-        if (parse_boundary_io_known(i)) continue;
-        h = io_header_for(parse_boundary_io_name(i));
+    for (i = 0; i < semantics::parse_boundary_io_count(); i++) {
+        if (unit >= 0 && semantics::parse_boundary_io_unit(i) != unit) continue;
+        if (semantics::parse_boundary_io_known(i)) continue;
+        h = io_header_for(semantics::parse_boundary_io_name(i));
         if (h == 0) continue;
         if (strcmp(h, "stdio.h") == 0) mask |= 1;
         else mask |= 2;
@@ -3927,7 +3927,7 @@ static int mod_emit_unit(struct Module *m, int u)
        error store reads `mem->path`, the capacity messages the symbol table scope path */
     m->path = m->program.unit_table.units[u].path;
     check_boundary_set_path(m->path);
-    parse_boundary_set_path(m->path);
+    semantics::parse_boundary_set_path(m->path);
     emit_boundary_bind_io_mask(mod_io_header_mask(m, u));
     if (emit_boundary_unit(u) != 0) {
         why = emit_boundary_last_error();

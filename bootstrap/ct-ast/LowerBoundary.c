@@ -180,6 +180,63 @@ struct emit_EmitDecl;
 struct semantics_ct_OwnTable;
 struct semantics_ct_LeakState;
 struct semantics_Memory;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct program_RunOptions;
+struct program_UnitTable;
+struct program_ImportTable;
+struct program_Program;
+struct program_BuildApi;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_Cache;
+struct program_BuildCtx;
+struct semantics_DiagApi;
+struct semantics_BuildChecks;
+struct grammar_ct_mem2_arg;
+struct grammar_ct_mem2_call;
+struct grammar_Mem2Writes;
+struct grammar_MapBuild;
+struct grammar_StmtRangeText;
+struct grammar_StmtRangeScan;
+struct grammar_StmtScope;
+struct grammar_LabelRow;
+struct grammar_Stmt;
+struct grammar_ct_StmtUninit;
+struct grammar_ct_StmtControl;
+struct grammar_ct_StmtSwitch;
+struct grammar_ct_StmtLoop;
+struct grammar_ct_StmtMatch;
+struct grammar_ct_StmtDefer;
+struct grammar_ct_StmtSlices;
+struct grammar_ct_StmtWire;
+struct grammar_ct_StmtJump;
+struct grammar_ct_StmtDecl;
+struct grammar_StmtDefer;
+struct grammar_PatBind;
+struct grammar_PatGroup;
+struct grammar_PatCtx;
+struct grammar_ct_ParseTables;
+struct grammar_ct_ParseState;
+struct grammar_ct_ParseDecl;
+struct grammar_ct_ParserWire;
+struct grammar_ct_ParserScratch;
+struct grammar_Parser;
+struct grammar_ParseUnit;
+struct grammar_ct_ParseUnitOpts;
+struct semantics_ParseBoundary;
+struct semantics_CheckEntry;
+struct semantics_ct_CheckOpts;
+struct semantics_ct_CheckPoint;
+struct build_CheckBoundary;
 struct tir_ct_tnode;
 struct tir_ct_lneed;
 struct tir_ct_tedge;
@@ -213,59 +270,6 @@ struct tir_TModule;
 struct tir_Verifier;
 struct tir_BuildContext;
 struct tir_TBuilder;
-struct build_UnitGraph;
-struct build_BuiltinLayer;
-struct build_RunOptions;
-struct program_UnitTable;
-struct program_ImportTable;
-struct program_Program;
-struct build_ct_amal_buf;
-struct build_ct_amal_item;
-struct build_ct_amal_list;
-struct build_ct_amal_merge;
-struct build_RuntimeAmalgam;
-struct build_ct_tr_names;
-struct build_ct_tr_item;
-struct grammar_MapBuild;
-struct grammar_ct_mem2_arg;
-struct grammar_ct_mem2_call;
-struct grammar_Mem2Writes;
-struct grammar_StmtRangeText;
-struct grammar_StmtRangeScan;
-struct grammar_StmtScope;
-struct grammar_LabelRow;
-struct grammar_Stmt;
-struct grammar_ct_StmtUninit;
-struct grammar_ct_StmtControl;
-struct grammar_ct_StmtSwitch;
-struct grammar_ct_StmtLoop;
-struct grammar_ct_StmtMatch;
-struct grammar_ct_StmtDefer;
-struct grammar_ct_StmtSlices;
-struct grammar_ct_StmtWire;
-struct grammar_ct_StmtJump;
-struct grammar_ct_StmtDecl;
-struct grammar_StmtDefer;
-struct grammar_PatBind;
-struct grammar_PatGroup;
-struct grammar_PatCtx;
-struct grammar_ct_ParseTables;
-struct grammar_ct_ParseState;
-struct grammar_ct_ParseDecl;
-struct grammar_ct_ParserWire;
-struct grammar_ct_ParserScratch;
-struct grammar_Parser;
-struct build_Cache;
-struct build_ModuleBoundary;
-struct build_CcCommand;
-struct build_CcOptions;
-struct grammar_ParseUnit;
-struct grammar_ct_ParseUnitOpts;
-struct build_ParseBoundary;
-struct semantics_CheckEntry;
-struct semantics_ct_CheckOpts;
-struct semantics_ct_CheckPoint;
-struct build_CheckBoundary;
 struct lir_ct_hoist_ref;
 struct lir_ct_hoist_slot;
 struct lir_ct_into_slot;
@@ -339,6 +343,10 @@ void ct_build_lower_boundary_plan_reset(void);
 void ct_build_lower_boundary_plan_set_live(int *, int);
 void ct_build_lower_boundary_plan_set_builtin_headers(int *, const char * *, int);
 void ct_build_lower_boundary_plan_set_abi(int, int *, int);
+int ct_build_lower_boundary_tir_shadow_on(void);
+int ct_build_lower_boundary_tir_shadow_unit(void *, int);
+int ct_build_lower_boundary_verifier_errors(void);
+int ct_build_lower_boundary_tgraph_builtin_live(void *, int, int *, int, void *, void *, int *);
 
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:27 */
 int ct_build_lower_boundary_on(void) {
@@ -383,4 +391,20 @@ void ct_build_lower_boundary_plan_set_builtin_headers(int * bunit, const char * 
 /* selfhost/ct-ast/build/LowerBoundary.h.ct:87 */
 void ct_build_lower_boundary_plan_set_abi(int root, int * exports, int n) {
     ct_lir_ct_lower_entry_plan_set_abi(root, exports, n);
+}
+/* selfhost/ct-ast/build/LowerBoundary.h.ct:95 */
+int ct_build_lower_boundary_tir_shadow_on(void) {
+    return ct_lir_ct_lower_entry_tir_shadow_on();
+}
+/* selfhost/ct-ast/build/LowerBoundary.h.ct:101 */
+int ct_build_lower_boundary_tir_shadow_unit(void * up, int mod_unit) {
+    return ct_lir_ct_lower_entry_tir_shadow_unit(up, mod_unit);
+}
+/* selfhost/ct-ast/build/LowerBoundary.h.ct:107 */
+int ct_build_lower_boundary_verifier_errors(void) {
+    return ct_lir_ct_lower_entry_verifier_errors();
+}
+/* selfhost/ct-ast/build/LowerBoundary.h.ct:115 */
+int ct_build_lower_boundary_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live) {
+    return ct_lir_ct_lower_entry_tgraph_builtin_live(units, nunits, bunit, nbuiltin, arena, sym, live);
 }

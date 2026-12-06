@@ -299,8 +299,9 @@ int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
 pub int build_checks_inst_count(void *symp);
 int build_checks_inst_count(void *symp)
 {
-    struct Symbols *sym = (struct Symbols *)symp;
     int n;
+
+    (void)symp;
     struct StructInst *ins = symbols::ct_insts(&n);
     if (!ins) return 0;
     return n;
@@ -309,8 +310,9 @@ int build_checks_inst_count(void *symp)
 pub int build_checks_layout_owner(void *symp, int ii);
 int build_checks_layout_owner(void *symp, int ii)
 {
-    struct Symbols *sym = (struct Symbols *)symp;
     int n;
+
+    (void)symp;
     struct StructInst *ins = symbols::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return -1;
     return ins[ii].layout_owner;
@@ -319,8 +321,9 @@ int build_checks_layout_owner(void *symp, int ii)
 pub void build_checks_layout_owner_set(void *symp, int ii, int owner);
 void build_checks_layout_owner_set(void *symp, int ii, int owner)
 {
-    struct Symbols *sym = (struct Symbols *)symp;
     int n;
+
+    (void)symp;
     struct StructInst *ins = symbols::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return;
     ins[ii].layout_owner = owner;

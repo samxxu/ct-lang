@@ -309,7 +309,7 @@ build	CcCommand	row
 build	CcOptions	row
 build	Module	host
 build	ModuleBoundary	row
-build	ParseBoundary	row
+semantics	ParseBoundary	row
 program	RunOptions	row
 build	RuntimeAmalgam	row
 build	UnitGraph	row

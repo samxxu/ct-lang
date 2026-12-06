@@ -21,7 +21,7 @@ import program::MapTable::Call as Call;
 import program::Program;
 import source::Pos;
 
-namespace build;
+namespace semantics;
 
 /* A stateless unit: the type exists only because a unit file is named after
    its main type. Nothing instantiates it. */

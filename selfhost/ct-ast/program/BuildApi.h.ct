@@ -116,6 +116,45 @@ int prog_text_reset(char **buf, int *cap, int init)
     return source::ct_text_reset(buf, cap, init);
 }
 
+pub int prog_text_fmt(char **out, int init, const char *fmt, ...);
+int prog_text_fmt(char **out, int init, const char *fmt, ...)
+{
+    va_list ap;
+    char *tmp;
+    int n, rc;
+
+    va_start(ap, fmt);
+    n = vsnprintf(0, 0, fmt, ap);
+    va_end(ap);
+    if (n < 0) return -1;
+    tmp = (char *)malloc((size_t)n + 1);
+    if (!tmp) return -1;
+    va_start(ap, fmt);
+    vsnprintf(tmp, (size_t)n + 1, fmt, ap);
+    va_end(ap);
+    rc = source::ct_text_fmt(out, init, "%s", tmp);
+    free(tmp);
+    return rc;
+}
+
+pub int prog_text_dup(const char *s, char **out);
+int prog_text_dup(const char *s, char **out)
+{
+    return source::ct_text_dup(s, out);
+}
+
+pub int prog_text_cat(char **buf, int *cap, const char *s);
+int prog_text_cat(char **buf, int *cap, const char *s)
+{
+    return source::ct_text_cat(buf, cap, s);
+}
+
+pub int prog_text_quote(char **buf, int *cap, const char *s);
+int prog_text_quote(char **buf, int *cap, const char *s)
+{
+    return source::ct_text_quote(buf, cap, s);
+}
+
 pub void prog_text_free(char **buf, int *cap);
 void prog_text_free(char **buf, int *cap)
 {
