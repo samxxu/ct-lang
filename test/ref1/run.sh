@@ -544,6 +544,16 @@ section_r62() {
         python3 test/ref1/check_r6_2_methods.py
 }
 
+section_r62c() {
+    echo "== R6-2c/S1: parse entry owns the parse session =="
+    # The structural fixture pins the S1 edge: grammar/ParseUnit.h.ct owns
+    # Lexer/Parser/ParseSupport/Symbols/Arena and returns pure data, while
+    # build/Module.h.ct names neither lex:: nor grammar:: (the symbols::
+    # tail is pinned for S3/S5).
+    run "parse entry / Module edge fixture" \
+        python3 test/ref1/check_parse_entry.py
+}
+
 section_r6fn() {
     echo "== R6-fn: W6 terminal function cap <=250 =="
     # E5-7's terminal cap. The highest-value debts are pinned one by one so a
@@ -748,6 +758,7 @@ run_section() {
         R6-4a) section_r64a ;;
         R6-types) section_r6types ;;
         R6-revdep) section_r6revdep ;;
+        R6-2c) section_r62c ;;
         all)
             section_r11
             section_r12
@@ -784,9 +795,10 @@ run_section() {
             section_r64a
             section_r6types
             section_r6revdep
+            section_r62c
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c]\n' "$0" >&2
             exit 2
             ;;
     esac

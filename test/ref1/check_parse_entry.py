@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""check_parse_entry.py - R6-2c S1: the parse entry, not a rename.
+
+S1 moves the per-unit parse orchestration out of `build/Module` into
+`grammar/ParseUnit.h.ct`:
+
+  * the entry owns the Lexer / Parser / ParseSupport / Symbols / Arena
+    session; its public surface is pure data (`Program` rows + plain values),
+    so no collaborator pointer leaks back to build;
+  * `build/Module.h.ct` names neither `lex::` nor `grammar::` any more: the
+    reset, import scan, forward-alias scan, dep re-export, parse and the
+    parse-time diagnostic flush all call the entry through the build-side
+    `parse_boundary_*` adapters;
+  * the S1 slice stops at the parse edge. `symbols::` reads that belong to
+    shell/map/model planning stay in Module until S3/S5 move them; this
+    fixture pins their count so the S1 reduction cannot regress.
+
+Exit: 0 pass, 1 a failed assertion.
+"""
+
+import os
+import re
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+ENTRY = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "ParseUnit.h.ct")
+BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build", "ParseBoundary.h.ct")
+MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
+
+# S1 removes the parse half; the emit-planning half is S3/S5 debt. Current
+# baseline is 306 `symbols::` references; the pin leaves generous headroom
+# while still failing if the removed parse references come back.
+SYMBOLS_CEILING = 250
+
+# S1's parse work, by entry point. Module may call the boundary adapter, but
+# the implementation must not live here any more.
+MOVED_BODIES = [
+    "module_scan_imports",
+    "module_register_visible_type_aliases",
+    "mod_lu_dep_exports",
+    "mod_lu_parse",
+]
+# Primitives that only the entry may name now.
+FORBIDDEN_IN_MODULE = [
+    r"\blex::",
+    r"\bgrammar::",
+    r"\blex_set_src\b",
+    r"\blex_set_pos\b",
+    r"\blex_tok\b",
+    r"\bct_parse_program\b",
+    r"\bct_parse_report\b",
+    r"\bct_parse_lex_next\b",
+    r"\bct_parse_skip_import\b",
+    r"\bsym_alias_add_forward\b",
+]
+
+# The entry owns these; naming them in a public prototype would let the
+# container type (and therefore the dependency) travel back into build.
+SESSION_TYPES = ["Lexer", "Parser", "ParseSupport", "Symbols", "Arena"]
+
+
+def read(path):
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        return fh.read()
+
+
+def public_lines(text):
+    """Every declaration introduced by `pub`, including the split
+    `pub`-on-its-own-line form the generated units use."""
+    lines = text.splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped == "pub":
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j < len(lines):
+                out.append(lines[j])
+        elif stripped.startswith("pub "):
+            out.append(line)
+    return out
+
+
+def count(text, pattern):
+    return len(re.findall(pattern, text))
+
+
+def main():
+    fails = []
+    for path, label in ((ENTRY, "grammar/ParseUnit.h.ct"),
+                        (BOUNDARY, "build/ParseBoundary.h.ct"),
+                        (MODULE, "build/Module.h.ct")):
+        if not os.path.isfile(path):
+            fails.append("%s is missing" % label)
+
+    if os.path.isfile(ENTRY):
+        entry = read(ENTRY)
+        if not re.search(r"\bpub\b[^\n]*\bparse_unit\s*\(", entry):
+            fails.append("ParseUnit has no public parse_unit()")
+        if "struct ct_ParseUnitOpts" not in entry:
+            fails.append("ParseUnit has no ct_ParseUnitOpts input record")
+        if not re.search(r"parse_unit\s*\([^;]*struct Program\s*\*", entry):
+            fails.append("parse_unit() has no pure-data `struct Program *` output")
+        # The entry must hold the session itself rather than receiving it.
+        for t in ["Lexer", "Symbols", "Arena"]:
+            if not re.search(r"\bstruct\s+%s\b" % t, entry):
+                fails.append("ParseUnit does not declare its own %s session" % t)
+        for imp in ["import lex::Lexer", "import symbols::Symbols",
+                    "import ast::Arena"]:
+            if imp not in entry:
+                fails.append("ParseUnit is missing `%s`" % imp)
+        # Pure data at the boundary: no collaborator type in a public signature.
+        for line in public_lines(entry):
+            for t in SESSION_TYPES:
+                if re.search(r"\bstruct\s+%s\b" % t, line):
+                    fails.append("ParseUnit public surface leaks %s: %s"
+                                 % (t, line.strip()))
+        if re.search(r"\bimport\s+build::|\bstruct\s+Module\b", entry):
+            fails.append("ParseUnit depends on build (must be a leaf entry)")
+
+    if os.path.isfile(MODULE):
+        module = read(MODULE)
+        for pat in FORBIDDEN_IN_MODULE:
+            n = count(module, pat)
+            if n:
+                fails.append("Module still names %s (%d)" % (pat, n))
+        for name in MOVED_BODIES:
+            if re.search(r"\b%s\s*\([^;]*\)\s*\n\s*\{" % name, module):
+                fails.append("Module still implements %s()" % name)
+        if "parse_boundary_" not in module:
+            fails.append("Module does not call the parse boundary (dead entry?)")
+        nsym = count(module, r"\bsymbols::")
+        if nsym > SYMBOLS_CEILING:
+            fails.append("Module has %d symbols:: references (ceiling %d); "
+                         "the S1 parse reduction regressed"
+                         % (nsym, SYMBOLS_CEILING))
+
+    if os.path.isfile(BOUNDARY):
+        boundary = read(BOUNDARY)
+        for fn in ["parse_boundary_report", "parse_boundary_scan_imports",
+                   "parse_boundary_begin_unit", "parse_boundary_parse_unit"]:
+            if fn not in boundary:
+                fails.append("ParseBoundary has no %s()" % fn)
+
+    if fails:
+        for f in fails:
+            print("check_parse_entry: FAIL: %s" % f, file=sys.stderr)
+        return 1
+    print("check_parse_entry: parse entry owns the session; Module has no "
+          "lex/grammar edge; symbols:: pin holds")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
