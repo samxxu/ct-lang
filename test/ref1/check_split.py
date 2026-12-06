@@ -7,9 +7,11 @@ over the W1 cap of 40 fields.  This fixture pins what "split" means:
 
   * Module, Program, UnitTable, ImportTable and RunOptions all exist;
   * each is <= 40 fields (MapTable/MapBind/Call are checked too);
-  * the five types together still hold exactly the original 56 leaf fields,
-    after the four composition pointers are discounted -- a field dropped or
-    duplicated on the way is red.
+  * the five types together still hold the leaf fields, after the four
+    composition pointers are discounted -- a field dropped or duplicated on
+    the way is red. The R1-1 baseline was 56; the v1.3.2 tree carries 57
+    (`RunOptions` gained one field), and R6-2c S1 removes the two parse-session
+    pointers (`lex`, `p`), so the pin is 55: the entry owns them now.
 
 Exit: 0 pass, 1 a failed assertion.
 """
@@ -21,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "..", "tools"))
 import module_check as mc  # noqa: E402
 
-ORIGINAL_FIELDS = 56
+ORIGINAL_FIELDS = 55
 LINK_FIELDS = 4            # Module.program, Module.opts, Program.unit_table,
                            # Program.imports
 GROUPS = ["Module", "Program", "UnitTable", "ImportTable", "RunOptions"]

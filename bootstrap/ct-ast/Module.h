@@ -19,7 +19,6 @@
 #include "Lower.h"
 #include "Verifier.h"
 #include "Memory.h"
-#include "Lexer.h"
 #include "Unit.h"
 #include "UnitGraph.h"
 #include "BuiltinLayer.h"
@@ -28,10 +27,6 @@
 #include "RuntimeAmalgam.h"
 #include "CcCommand.h"
 #include "MapTable.h"
-#include "Parser.h"
-#include "ParseSupport.h"
-#include "Expr.h"
-#include "Mem2Writes.h"
 #include "EmitterQuery.h"
 #include "EmitterMapText.h"
 #include "EmitterText.h"
@@ -45,6 +40,7 @@
 #include "Diag.h"
 #include "Sh.h"
 #include "ModuleBoundary.h"
+#include "ParseBoundary.h"
 
 #include "ct_runtime.h"
 
@@ -336,6 +332,9 @@ struct build_Cache;
 struct build_ModuleBoundary;
 struct build_CcCommand;
 struct build_CcOptions;
+struct grammar_ParseUnit;
+struct grammar_ct_ParseUnitOpts;
+struct build_ParseBoundary;
 struct build_BuildRun;
 struct build_Module;
 struct semantics_ParseEntry;
@@ -401,11 +400,9 @@ struct build_BuildRun {
 };
 struct build_Module {
     struct ast_Arena * arena;
-    struct lex_Lexer * lex;
     struct symbols_Symbols * sym;
     struct semantics_TypeCheck * ty;
     struct semantics_Memory * mem;
-    struct grammar_Parser * p;
     struct build_Cache * cache;
     const char * path;
     struct program_Program program;

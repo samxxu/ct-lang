@@ -1,0 +1,795 @@
+/*
+ * ParseUnit.h.ct - R6-2c S1: the build's per-unit parse entry.
+ *
+ * Before S1 `build/Module` was the parse host: it held the `Lexer`, the
+ * `Parser`, the `ParseSupport` and the `Symbols` instance, reset their state,
+ * scanned imports and forward aliases, re-exported a dependency's symbols and
+ * then called the parser.  That made the parse session a build dependency and
+ * left the module layer with ~110 `lex::` and ~60 `grammar::` references.
+ *
+ * This unit owns that session instead.  It obtains the singletons once
+ * (`Lexer`, `Parser`, `ParseSupport`, `Symbols`, `Arena`) and keeps them
+ * private: every entry point below takes/returns plain data (`Program` rows,
+ * strings, ints) so no collaborator pointer can travel back to `build`.
+ * `build/ParseBoundary.h.ct` is the only build-side caller; `Module` names
+ * neither `lex::` nor `grammar::` any more.
+ *
+ * S1 stops at the parse edge.  Shell/map/model planning still reads `Symbols`
+ * from `Module` until S3/S5 move those stages to their own entries; the
+ * `symbols::` tail is pinned by `test/ref1/check_parse_entry.py`, not hidden.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+import ast::Arena;
+import grammar::Expr;
+import grammar::ParseSupport;
+import grammar::Mem2Writes;
+import grammar::Parser;
+import lex::Lexer;
+import program::MapTable;
+import program::MapTable::Call as Call;
+import program::Program;
+import program::Unit;
+import source::Intern;
+import source::Pos;
+import source::Sh;
+import symbols::Symbols;
+import symbols::Symbols::Adt as Adt;
+import symbols::Symbols::StructInst as StructInst;
+import symbols::Symbols::StructTmpl as StructTmpl;
+
+namespace grammar;
+
+/* A unit file is named after its main type. The entry is a static session,
+   not an instantiated object. */
+pub struct ParseUnit {
+    int unused;
+}
+
+/* Pure-data input of one parse: the unit row index, the build's C-boundary
+   decision for this path and the parse mode. `path` is the source spelling
+   the diagnostics report. */
+pub struct ct_ParseUnitOpts {
+    int  unit;
+    int  c_strict;
+    const char *path;
+}
+
+/* Token kinds and the one node kind this unit reads. Macros do not cross a
+   unit boundary; the values mirror the lexer / AST declarations. */
+#define T_ID     1
+#define T_PUNCT  4
+#define T_PP     5
+#define N_STRUCT  20
+#define N_GLOBAL  22
+#define N_ENUM    45
+#define N_TYPEDEF 21
+#define N_UNION   48
+
+/* The private session. It is the same singleton set `main.ct` binds, so the
+   entry adds no second instance; it only stops handing the pointers out. */
+static struct Arena *g_pe_arena;
+static struct Lexer *g_pe_lex;
+static struct Parser *g_pe_parse;
+static struct ParseSupport *g_pe_sup;
+static struct Symbols *g_pe_sym;
+static int g_pe_inited;
+
+/* The import slice this unit last scanned. Recursive loads append to the same
+   parser block, so the loader keeps its own base and restores it; the entry
+   exposes the slice by index instead of the table pointer. */
+
+pub void parse_entry_init(void);
+void parse_entry_init(void)
+{
+    if (g_pe_inited) return;
+    g_pe_arena = ast::arena_get();
+    g_pe_lex = lex::lexer_get();
+    g_pe_sym = symbols::symbols_get();
+    g_pe_parse = parse_get();
+    g_pe_sup = parse_support_get();
+    g_pe_inited = 1;
+}
+
+/* -- source -------------------------------------------------------------- */
+
+pub void parse_entry_set_path(const char *path);
+void parse_entry_set_path(const char *path)
+{
+    parse_entry_init();
+    ps_set_path(path);
+    symbols::sym_scope_of(g_pe_sym)->path = path;
+}
+
+pub int parse_entry_set_source(const char *src, int len);
+int parse_entry_set_source(const char *src, int len)
+{
+    parse_entry_init();
+    lex::lex_set_src(g_pe_lex, src);
+    lex::lex_set_srclen(g_pe_lex, len);
+    return 0;
+}
+
+pub const char *parse_entry_source(void);
+const char *parse_entry_source(void)
+{
+    parse_entry_init();
+    return lex::lex_src(g_pe_lex);
+}
+
+pub int parse_entry_source_len(void);
+int parse_entry_source_len(void)
+{
+    parse_entry_init();
+    return lex::lex_srclen(g_pe_lex);
+}
+
+/* -- run / unit state ---------------------------------------------------- */
+
+/* The run-wide reset `Module` used to spell: the C-name registry spans the
+   run, but every per-unit symbol/parser table starts empty. The memory
+   ledger reset stays on the build side (it is a `semantics` call in S1). */
+pub void parse_entry_reset_run(void);
+void parse_entry_reset_run(void)
+{
+    parse_entry_init();
+    symbols::sym_scope_cname_reset(g_pe_sym);
+    symbols::sym_scope_of(g_pe_sym)->cur_unit = 0;
+    symbols::sym_scope_of(g_pe_sym)->cur_unit_is_hdr = g_pe_parse->state.unit_is_hdr;
+    symbols::sym_scope_of(g_pe_sym)->ns_src = "";
+    symbols::sym_fns_of(g_pe_sym)->nfunc = 0;
+    symbols::sym_scope_of(g_pe_sym)->nvar = 0;
+    symbols::sym_scope_of(g_pe_sym)->nscope = 0;
+    symbols::sym_types_of(g_pe_sym)->ntype = 0;
+    symbols::sym_type_index_drop(g_pe_sym);
+    symbols::sym_adt_index_drop(g_pe_sym);
+    symbols::sym_adt_of(g_pe_sym)->ntraits = 0;
+    symbols::sym_adt_of(g_pe_sym)->nstructs = 0;
+    symbols::sym_adt_of(g_pe_sym)->nstruct_inst = 0;
+    symbols::sym_bares_of(g_pe_sym)->ntb = 0;
+    g_pe_parse->tables.nrels = 0;
+    g_pe_parse->state.scan_only = 0;
+    g_pe_parse->scratch.nparams = 0;
+    symbols::sym_ctx_of(g_pe_sym)->self_mode = 0;
+    symbols::sym_ctx_of(g_pe_sym)->ret_type = "";
+    symbols::sym_scope_of(g_pe_sym)->ns = "";
+    symbols::sym_scope_of(g_pe_sym)->ns_src = "";
+    symbols::sym_imports_of(g_pe_sym)->nalias = 0;
+    symbols::sym_aliases_of(g_pe_sym)->ntalias = 0;
+    symbols::sym_aliases_of(g_pe_sym)->ntachain = 0;
+    symbols::sym_aliases_of(g_pe_sym)->alias_decl = 0;
+    g_pe_parse->tables.ns_decl = "";
+    lex::lex_set_line(g_pe_lex, 1);
+    lex::lex_set_tokline(g_pe_lex, 1);
+    lex::lex_set_lstart(g_pe_lex, 0);
+    lex::lex_set_tokstart(g_pe_lex, 0);
+    g_pe_parse->tables.ncalls = 0;
+}
+
+pub void parse_entry_set_types_mode(int v);
+void parse_entry_set_types_mode(int v)
+{
+    parse_entry_init();
+    g_pe_parse->state.types_mode = v;
+}
+
+pub void parse_entry_set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base);
+void parse_entry_set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
+{
+    parse_entry_init();
+    g_pe_parse->scratch.unit_is_map = is_map;
+    g_pe_parse->state.unit_is_hdr = is_hdr;
+    g_pe_parse->state.c_strict = c_strict ? 1 : 0;
+    g_pe_parse->state.c_base = base;
+}
+
+/* -- imports ------------------------------------------------------------- */
+
+/* The leading declarations are the import list; a dependency is not parsed
+   yet, so this pass only records the source spellings (`scan_only` keeps
+   `skip_import` from resolving aliases against an incomplete symbol table). */
+pub int parse_entry_scan_imports(const char *from);
+int parse_entry_scan_imports(const char *from)
+{
+    parse_entry_init();
+    g_pe_parse->state.scan_only = 1;
+    ps_set_path(from);
+    symbols::sym_scope_of(g_pe_sym)->path = from;
+    lex::lex_set_pos(g_pe_lex, 0);
+    lex::lex_set_bol(g_pe_lex, 1);
+    lex::lex_set_line(g_pe_lex, 1);
+    lex::lex_set_lstart(g_pe_lex, 0);
+    lex::lex_set_tokline(g_pe_lex, 1);
+    lex::lex_set_tok(g_pe_lex, 0);
+    ct_parse_lex_next();
+    for (;;) {
+        if (lex::lex_tok(g_pe_lex) == T_PP) {
+            ct_parse_lex_next();
+            continue;
+        }
+        if (lex::lex_tok(g_pe_lex) == T_ID && lex::lex_tok_is(g_pe_lex, "import")) {
+            if (ct_parse_skip_import() != 0) {
+                g_pe_parse->state.scan_only = 0;
+                return -1;
+            }
+            continue;
+        }
+        break;
+    }
+    g_pe_parse->state.scan_only = 0;
+    return 0;
+}
+
+pub int parse_entry_imports_base(void);
+int parse_entry_imports_base(void)
+{
+    parse_entry_init();
+    return g_pe_parse->tables.nrels;
+}
+
+pub int parse_entry_import_count(int base);
+int parse_entry_import_count(int base)
+{
+    parse_entry_init();
+    return g_pe_parse->tables.nrels - base;
+}
+
+pub const char *parse_entry_import_rel(int base, int i);
+const char *parse_entry_import_rel(int base, int i)
+{
+    parse_entry_init();
+    return g_pe_parse->tables.rels[base + i];
+}
+
+pub int parse_entry_import_line(int base, int i);
+int parse_entry_import_line(int base, int i)
+{
+    parse_entry_init();
+    return g_pe_parse->state.rel_line[base + i];
+}
+
+pub void parse_entry_imports_restore(int base, int count);
+void parse_entry_imports_restore(int base, int count)
+{
+    parse_entry_init();
+    g_pe_parse->tables.nrels = base + count;
+}
+
+pub void parse_entry_imports_drop(int base);
+void parse_entry_imports_drop(int base)
+{
+    parse_entry_init();
+    g_pe_parse->tables.nrels = base;
+}
+
+/* -- per-unit load stages ------------------------------------------------ */
+
+/* Reset the shared parser/symbol state for one unit and capture the row
+   boundaries the emitter reads. The memory ledger reset and the emitter path
+   stay with the build (S2/S3 edges). */
+pub int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_strict);
+int parse_entry_begin_unit(struct Program *prog, int u, const char *path, int c_strict)
+{
+    struct Unit *un;
+
+    parse_entry_init();
+    lex::lex_set_pos(g_pe_lex, 0);
+    lex::lex_set_bol(g_pe_lex, 1);
+    lex::lex_set_line(g_pe_lex, 1);
+    lex::lex_set_lstart(g_pe_lex, 0);
+    lex::lex_set_tokline(g_pe_lex, 1);
+    lex::lex_set_tok(g_pe_lex, 0);
+    symbols::sym_scope_of(g_pe_sym)->nvar = 0;
+    symbols::sym_scope_of(g_pe_sym)->nscope = 0;
+    /* the bare-name table for exported types is rebuilt from this unit's
+       direct dependencies below */
+    symbols::sym_bares_of(g_pe_sym)->ntb = 0;
+    ps_mem_set_nowner(0);
+    ps_mem_set_leak_active(0);
+    ps_mem_set_leak_frame(-1);
+    ps_mem_set_leak_impl(0);
+    ps_mem_set_ret_owned(0);
+    symbols::sym_scope_of(g_pe_sym)->ns = "";
+    symbols::sym_scope_of(g_pe_sym)->ns_src = "";
+    symbols::sym_imports_of(g_pe_sym)->nalias = 0;
+    symbols::sym_aliases_of(g_pe_sym)->ntalias = 0;
+    symbols::sym_aliases_of(g_pe_sym)->ntachain = 0;
+    symbols::sym_aliases_of(g_pe_sym)->alias_decl = 0;
+    g_pe_parse->tables.ns_decl = "";
+    symbols::sym_ctx_of(g_pe_sym)->self_mode = 0;
+    symbols::sym_ctx_of(g_pe_sym)->ret_type = "";
+    g_pe_parse->scratch.cur_func = "";
+    g_pe_parse->scratch.nparams = 0;
+    g_pe_parse->state.scan_only = 0;
+    ps_set_path(path);
+    symbols::sym_scope_of(g_pe_sym)->path = path;
+    un = &prog->unit_table.units[u];
+    un->fn_start = symbols::sym_fns_of(g_pe_sym)->nfunc;
+    un->tr_start = symbols::sym_adt_of(g_pe_sym)->ntraits;
+    un->call_start = g_pe_parse->tables.ncalls;
+    g_pe_parse->scratch.cur_unit = u;
+    symbols::sym_scope_of(g_pe_sym)->cur_unit = u;
+    symbols::sym_scope_of(g_pe_sym)->cur_unit_is_hdr = un->is_hdr;
+    g_pe_parse->scratch.unit_is_map = un->is_map;
+    g_pe_parse->state.unit_is_hdr = un->is_hdr;
+    g_pe_parse->state.c_strict = c_strict ? 1 : 0;
+    g_pe_parse->state.c_base = un->base;
+    return 0;
+}
+
+/* Re-export a loaded dependency's `pub` globals, enum constants, types and
+   traits into the importing unit's tables (R6-2's `mod_lu_dep_exports`). */
+pub int parse_entry_dep_exports(struct Program *prog, int u);
+int parse_entry_dep_exports(struct Program *prog, int u)
+{
+    int i, dn, gn;
+
+    parse_entry_init();
+    for (i = 0; i < prog->unit_table.units[u].ndep; i++) {
+        const char *gcn;
+        const char *gns;
+        const char *gname;
+        size_t gl;
+        dn = prog->unit_table.units[u].depu[i];
+        for (gn = (*ast::arena_node(g_pe_arena, prog->unit_table.units[dn].prog)).a; gn >= 0;
+             gn = (*ast::arena_node(g_pe_arena, gn)).next) {
+            if ((*ast::arena_node(g_pe_arena, gn)).kind != N_GLOBAL || (*ast::arena_node(g_pe_arena, gn)).d != 1) continue;
+            gname = (*ast::arena_node(g_pe_arena, gn)).text2;
+            if ((*ast::arena_node(g_pe_arena, gn)).aux == 2 || !prog->unit_table.units[dn].nsprefix[0]) {
+                gcn = source::ct_intern(gname);
+                if (!gcn) return ct_parse_fail_driver("out of memory");
+                gns = "";
+            } else {
+                gcn = source::ct_intern_join(prog->unit_table.units[dn].nsprefix, gname);
+                if (!gcn) return ct_parse_fail_driver("out of memory");
+                gl = strlen(prog->unit_table.units[dn].nsprefix);
+                gns = source::ct_intern_len(prog->unit_table.units[dn].nsprefix,
+                                                   (int)(gl > 0 ? gl - 1 : 0));
+                if (!gns) return ct_parse_fail_driver("out of memory");
+            }
+            if (!gcn) return ct_parse_fail_driver("out of memory");
+            if (symbols::sym_scope_declare_global(g_pe_sym, gname, (*ast::arena_node(g_pe_arena, gn)).text,
+                                          gcn, gns, 1) < 0)
+                return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+            /* V29-4e: an imported pub array keeps its dimensions, so the
+               subscript checker still sees `table[0]` as one element. */
+            if ((*ast::arena_node(g_pe_arena, gn)).text3[0]) {
+                int vi = symbols::sym_scope_find_var(g_pe_sym, gname);
+                if (vi >= 0) {
+                    symbols::sym_scope_var_at(g_pe_sym, vi)->is_array = 1;
+                    symbols::sym_scope_var_at(g_pe_sym, vi)->dims =
+                        source::ct_intern((*ast::arena_node(g_pe_arena, gn)).text3);
+                    if (!symbols::sym_scope_var_at(g_pe_sym, vi)->dims)
+                        return ct_parse_fail_driver("out of memory");
+                }
+            }
+        }
+        /* An exported enum's members are file-scope constants (D-3). The
+           var table was reset for this unit, so they are registered here
+           under the owner's C spelling, exactly as the owner declared them. */
+        for (gn = (*ast::arena_node(g_pe_arena, prog->unit_table.units[dn].prog)).a; gn >= 0;
+             gn = (*ast::arena_node(g_pe_arena, gn)).next) {
+            const char *ccn;
+            const char *cns;
+            const char *cmn;
+            size_t cl;
+            int mv;
+            if ((*ast::arena_node(g_pe_arena, gn)).kind != N_ENUM || (*ast::arena_node(g_pe_arena, gn)).d != 1) continue;
+            /* Phase 84: an ADT introduces no file-scope variant constants
+               (bare variant names are not a language form), so there is
+               nothing to re-export here. */
+            if ((*ast::arena_node(g_pe_arena, gn)).aux & 2) continue;
+            for (mv = (*ast::arena_node(g_pe_arena, gn)).a; mv >= 0; mv = (*ast::arena_node(g_pe_arena, mv)).next) {
+                cmn = (*ast::arena_node(g_pe_arena, mv)).text2;
+                if (!prog->unit_table.units[dn].nsprefix[0]) {
+                    ccn = source::ct_intern(cmn);
+                    cns = "";
+                } else {
+                    ccn = source::ct_intern_join(prog->unit_table.units[dn].nsprefix, cmn);
+                    cl = strlen(prog->unit_table.units[dn].nsprefix);
+                    cns = source::ct_intern_len(prog->unit_table.units[dn].nsprefix,
+                                                       (int)(cl > 0 ? cl - 1 : 0));
+                    if (!cns) return ct_parse_fail_driver("out of memory");
+                }
+                if (!ccn) return ct_parse_fail_driver("out of memory");
+                if (symbols::sym_scope_declare_const(g_pe_sym, cmn, ccn, cns, 1) < 0)
+                    return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+                if (symbols::sym_scope_declare_const(g_pe_sym, cmn, ccn,
+                                             (*ast::arena_node(g_pe_arena, gn)).text, 1) < 0)
+                    return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+            }
+        }
+        /* Exported types of the dependency, reachable by their bare name
+           here (SH-18). The table is per importing unit, so an unrelated
+           namespace elsewhere in the program cannot make a name ambiguous. */
+        for (gn = (*ast::arena_node(g_pe_arena, prog->unit_table.units[dn].prog)).a; gn >= 0;
+             gn = (*ast::arena_node(g_pe_arena, gn)).next) {
+            const char *full;
+            const char *bare;
+            size_t pl;
+            if ((*ast::arena_node(g_pe_arena, gn)).d != 1) continue;
+            if ((*ast::arena_node(g_pe_arena, gn)).kind != N_STRUCT
+                && (*ast::arena_node(g_pe_arena, gn)).kind != N_TYPEDEF
+                && (*ast::arena_node(g_pe_arena, gn)).kind != N_ENUM
+                && (*ast::arena_node(g_pe_arena, gn)).kind != N_UNION) continue;
+            full = (*ast::arena_node(g_pe_arena, gn)).text2;
+            bare = full;
+            pl = strlen(prog->unit_table.units[dn].nsprefix);
+            if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
+            if (symbols::sym_type_add_bare(g_pe_sym, bare, full) != 0)
+                return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+            /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
+               publishes `lib_Alias` as the declaration's name, but the
+               source tag `Shape` must also resolve — otherwise the
+               consumer emits the undeclared `Shape`. */
+            if ((*ast::arena_node(g_pe_arena, gn)).kind == N_ENUM
+                && ((*ast::arena_node(g_pe_arena, gn)).aux & 3) == 3
+                && (*ast::arena_node(g_pe_arena, gn)).num > 0) {
+                struct Adt *adts;
+                int nadts, adi;
+                adts = symbols::ct_adts(&nadts);
+                adi = (int)(*ast::arena_node(g_pe_arena, gn)).num - 1;
+                if (adts && adi >= 0 && adi < nadts
+                    && symbols::sym_type_add_bare(g_pe_sym, adts[adi].name, adts[adi].full) != 0)
+                    return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+            }
+        }
+        for (gn = prog->unit_table.units[dn].tr_start; gn < prog->unit_table.units[dn].tr_end; gn++) {
+            const char *full;
+            const char *bare;
+            size_t pl;
+            if (!symbols::sym_adt_of(g_pe_sym)->traits[gn].is_pub) continue;
+            full = symbols::sym_adt_of(g_pe_sym)->traits[gn].name;
+            bare = full;
+            pl = strlen(prog->unit_table.units[dn].nsprefix);
+            if (pl > 0 && strncmp(full, prog->unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
+            if (symbols::sym_type_add_bare(g_pe_sym, bare, full) != 0)
+                return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+        }
+    }
+    return 0;
+}
+
+/* Register every `pub` alias of a reachable unit into this unit's visible
+   table (`module_register_visible_type_aliases`). */
+pub int parse_entry_visible_aliases(struct Program *prog, int u,
+        int (*reaches)(void *env, int from, int to), void *env);
+int parse_entry_visible_aliases(struct Program *prog, int u,
+        int (*reaches)(void *env, int from, int to), void *env)
+{
+    (void)prog;
+    int i;
+
+    parse_entry_init();
+    for (i = 0; i < symbols::sym_aliases_of(g_pe_sym)->ngtalias; i++) {
+        int owner = symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].owner;
+        if (owner < 0 || owner == u) continue;
+        if (!symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].is_pub) continue;
+        if (!reaches(env, u, owner)) continue;
+        if (symbols::sym_alias_add_visible(g_pe_sym, symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].name,
+                                              symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].target,
+                                              symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].path,
+                                              symbols::sym_aliases_of(g_pe_sym)->gtaliases[i].line,
+                                              owner) != 0)
+            return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+    }
+    return 0;
+}
+
+/* Record every top-level `type IDENT =` before parsing, so a use that comes
+   earlier names the alias rule instead of an opaque C type. The scan restores
+   the cursor; it drives the raw lexer on purpose (no lexical complaint is
+   raised before the parser reaches it). */
+pub int parse_entry_scan_forward_aliases(const char *path, int owner);
+int parse_entry_scan_forward_aliases(const char *path, int owner)
+{
+    int pos, bol, line, tokline, tokstart, lstart, tok, tokfloat, toktrunc;
+    long num;
+    const char *text_ptr; int text_len;
+    const char *suffix_ptr; int suffix_len;
+    const char *prev;
+    const char *prev2;
+    int prev_line, prev2_line, depth;
+
+    parse_entry_init();
+    pos = lex::lex_pos(g_pe_lex);
+    bol = lex::lex_bol(g_pe_lex);
+    line = lex::lex_line(g_pe_lex);
+    tokline = lex::lex_tokline(g_pe_lex);
+    tokstart = lex::lex_tokstart(g_pe_lex);
+    lstart = lex::lex_lstart(g_pe_lex);
+    tok = lex::lex_tok(g_pe_lex);
+    num = lex::lex_toknum(g_pe_lex);
+    tokfloat = lex::lex_tokfloat(g_pe_lex);
+    toktrunc = lex::lex_toktrunc(g_pe_lex);
+    text_ptr = lex::lex_tokstr_ptr(g_pe_lex); text_len = lex::lex_tokstr_len(g_pe_lex);
+    suffix_ptr = lex::lex_toksuffix_ptr(g_pe_lex); suffix_len = lex::lex_toksuffix_len(g_pe_lex);
+
+    lex::lex_set_pos(g_pe_lex, 0);
+    lex::lex_set_bol(g_pe_lex, 1);
+    lex::lex_set_line(g_pe_lex, 1);
+    lex::lex_set_lstart(g_pe_lex, 0);
+    lex::lex_set_tokline(g_pe_lex, 1);
+    lex::lex_set_tokstart(g_pe_lex, 0);
+    lex::lex_set_lstart(g_pe_lex, 0);
+    lex::lex_set_tok(g_pe_lex, T_ID);
+    lex::lex_set_tokstr_ptr(g_pe_lex, lex::lex_src(g_pe_lex));
+    lex::lex_set_tokstr_len(g_pe_lex, 0);
+    prev = "";
+    prev2 = "";
+    prev_line = 0;
+    prev2_line = 0;
+    depth = 0;
+    lex::lex_next(g_pe_lex);
+    while (lex::lex_tok(g_pe_lex) != 0) {
+        if (lex::lex_tok(g_pe_lex) == T_PP
+            && lex::lex_tok_prefix(g_pe_lex, "#ct-raw")) {
+            /* raw blocks hold arbitrary C: nothing in them is a CT alias */
+            while (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)]) {
+                int atbol = (lex::lex_pos(g_pe_lex) == 0
+                             || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) - 1] == '\n');
+                if (atbol && strncmp(lex::lex_src(g_pe_lex) + lex::lex_pos(g_pe_lex), "#ct-endraw", 10) == 0
+                    && (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == 0
+                        || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == '\n'
+                        || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == '\r'
+                        || lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex) + 10] == ' ')) {
+                    while (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)]
+                           && lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)] != '\n')
+                        lex::lex_set_pos(g_pe_lex, lex::lex_pos(g_pe_lex) + 1);
+                    break;
+                }
+                if (lex::lex_src(g_pe_lex)[lex::lex_pos(g_pe_lex)] == '\n') lex::lex_set_line(g_pe_lex, lex::lex_line(g_pe_lex) + 1);
+                lex::lex_set_pos(g_pe_lex, lex::lex_pos(g_pe_lex) + 1);
+            }
+            lex::lex_set_bol(g_pe_lex, 0);
+            lex::lex_next(g_pe_lex);
+            continue;
+        }
+        if (lex::lex_tok(g_pe_lex) == T_PUNCT) {
+            if (lex::lex_tok_is(g_pe_lex, "{")) depth++;
+            else if (lex::lex_tok_is(g_pe_lex, "}") && depth > 0) depth--;
+        }
+        if (depth == 0 && lex::lex_tok(g_pe_lex) == T_PUNCT
+            && lex::lex_tok_is(g_pe_lex, "=")
+            && strcmp(prev2, "type") == 0
+            && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
+                || prev[0] == '_')) {
+            if (symbols::sym_alias_add_forward(g_pe_sym, prev, path, prev2_line, owner) != 0)
+                return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+        }
+        prev2 = prev;
+        prev2_line = prev_line;
+        prev = source::ct_intern_len(lex::lex_tokstr_ptr(g_pe_lex),
+                                            lex::lex_tokstr_len(g_pe_lex));
+        if (!prev) return ct_parse_fail_driver("out of memory");
+        prev_line = lex::lex_tokline(g_pe_lex);
+        lex::lex_next(g_pe_lex);
+    }
+
+    lex::lex_set_pos(g_pe_lex, pos);
+    lex::lex_set_bol(g_pe_lex, bol);
+    lex::lex_set_line(g_pe_lex, line);
+    lex::lex_set_tokline(g_pe_lex, tokline);
+    lex::lex_set_tokstart(g_pe_lex, tokstart);
+    lex::lex_set_lstart(g_pe_lex, lstart);
+    lex::lex_set_tok(g_pe_lex, tok);
+    lex::lex_set_toknum(g_pe_lex, num);
+    lex::lex_set_tokfloat(g_pe_lex, tokfloat);
+    lex::lex_set_toktrunc(g_pe_lex, toktrunc);
+    lex::lex_set_tokstr_ptr(g_pe_lex, text_ptr); lex::lex_set_tokstr_len(g_pe_lex, text_len);
+    lex::lex_set_toksuffix_ptr(g_pe_lex, suffix_ptr); lex::lex_set_toksuffix_len(g_pe_lex, suffix_len);
+    return 0;
+}
+
+/* One unit's parse (R6-2's `mod_lu_parse`): parse the unit into `out_program`
+   and record the node range and the four body-path flags the emitter reads. */
+pub int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Program *out_program);
+int parse_unit(const char *path, const struct ct_ParseUnitOpts *opts, struct Program *out_program)
+{
+    struct Unit *un;
+    int oc0, at0, nn;
+
+    parse_entry_init();
+    (void)path;
+    un = &out_program->unit_table.units[opts->unit];
+    un->node_start = ast::arena_nnode(g_pe_arena);
+    oc0 = ast::arena_noutconv(g_pe_arena);
+    at0 = ast::arena_nargtemp(g_pe_arena);
+    /* D-036 D3.2: the activation flag belongs to this unit's parse. */
+    ps_set_builtin_map_used(g_pe_sup, 0);
+    ps_set_has_stmt_expr(g_pe_sup, 0);
+    ps_set_has_agginit(g_pe_sup, 0);
+    un->builtin_map_used = 0;
+    un->prog = ct_parse_program();
+    un->builtin_map_used = ps_builtin_map_used(g_pe_sup);
+    un->has_stmt_expr = ps_has_stmt_expr(g_pe_sup);
+    un->has_agginit = ps_has_agginit(g_pe_sup);
+    un->has_outconv = ast::arena_noutconv(g_pe_arena) > oc0 ? 1 : 0;
+    un->has_argtemp = ast::arena_nargtemp(g_pe_arena) > at0 ? 1 : 0;
+    for (nn = un->node_start; nn < ast::arena_nnode(g_pe_arena); nn++)
+        if ((*ast::arena_node(g_pe_arena, nn)).kind == N_STRUCT
+            && (*ast::arena_node(g_pe_arena, nn)).aux != 0
+            && (!(*ast::arena_node(g_pe_arena, nn)).text
+                || !(*ast::arena_node(g_pe_arena, nn)).text[0]))
+            un->has_anon_typedef = 1;
+    return 0;
+}
+
+/* Close the unit row after its parse: node range, symbol slices, namespace
+   and the exported-alias rewrite. */
+pub int parse_entry_finish_unit(struct Program *out_program, int u);
+int parse_entry_finish_unit(struct Program *out_program, int u)
+{
+    struct Unit *un;
+
+    parse_entry_init();
+    un = &out_program->unit_table.units[u];
+    un->node_end = ast::arena_nnode(g_pe_arena);
+    if (un->prog < 0) return -1;
+    /* Every local alias now exists: rewrite the exported targets in terms of
+       the underlying spelling so an importer never depends on a private one. */
+    if (symbols::sym_alias_resolve_exported(g_pe_sym, u) != 0)
+        return ct_parse_fail_driver(symbols::sym_scope_last_error(g_pe_sym));
+    un->fn_end = symbols::sym_fns_of(g_pe_sym)->nfunc;
+    un->tr_end = symbols::sym_adt_of(g_pe_sym)->ntraits;
+    un->call_end = g_pe_parse->tables.ncalls;
+    un->ns = source::ct_intern(g_pe_parse->tables.ns_decl);
+    if (!un->ns) return ct_parse_fail_driver("out of memory");
+    /* `sym_scope_of(sym)->ns` is the mangled prefix the unit's parser used for
+       its exported names; its globals need the same prefix here. */
+    un->nsprefix = source::ct_intern(symbols::sym_scope_of(g_pe_sym)->ns);
+    if (!un->nsprefix) return ct_parse_fail_driver("out of memory");
+    return 0;
+}
+
+/* -- the rest of the parse-time surface Module used ---------------------- */
+
+pub int parse_entry_mem2_finish(struct Program *out_program, int u, int strict, int level);
+int parse_entry_mem2_finish(struct Program *out_program, int u, int strict, int level)
+{
+    struct Unit *un;
+
+    parse_entry_init();
+    un = &out_program->unit_table.units[u];
+    return mem2_finish_unit(g_pe_arena, g_pe_sym, un->fn_start, un->fn_end,
+                            strict, level, un->path);
+}
+
+pub int parse_entry_elem_foreign(const char *type, int tmpl);
+int parse_entry_elem_foreign(const char *type, int tmpl)
+{
+    struct Expr *ex;
+
+    parse_entry_init();
+    ex = expr_get();
+    return ex->slices.instantiate->container_elem_foreign(type, tmpl);
+}
+
+pub int parse_entry_atomic_used(void);
+int parse_entry_atomic_used(void)
+{
+    parse_entry_init();
+    return symbols::sym_fns_of(g_pe_sym)->atomic_used;
+}
+
+pub void parse_entry_set_builtin_tmpl_hi(int hi);
+void parse_entry_set_builtin_tmpl_hi(int hi)
+{
+    parse_entry_init();
+    symbols::sym_adt_of(g_pe_sym)->builtin_tmpl_hi = hi;
+}
+
+pub int parse_entry_builtin_tmpl_hi(void);
+int parse_entry_builtin_tmpl_hi(void)
+{
+    int n;
+
+    parse_entry_init();
+    symbols::ct_tmpls(&n);
+    return n;
+}
+
+pub void parse_entry_mark_func_base(void);
+void parse_entry_mark_func_base(void)
+{
+    parse_entry_init();
+    symbols::sym_fns_of(g_pe_sym)->nfunc_base = symbols::sym_fns_of(g_pe_sym)->nfunc;
+}
+
+pub int parse_entry_report(void);
+int parse_entry_report(void)
+{
+    return ct_parse_report();
+}
+
+pub int parse_entry_fail_driver(const char *msg);
+int parse_entry_fail_driver(const char *msg)
+{
+    return ct_parse_fail_driver(msg);
+}
+
+pub int parse_entry_fail_at_col(struct Pos srcpos, const char *msg);
+int parse_entry_fail_at_col(struct Pos srcpos, const char *msg)
+{
+    return ct_parse_fail_at_col(srcpos, msg);
+}
+
+pub void parse_entry_set_json(int on, int to_stderr, int codes);
+void parse_entry_set_json(int on, int to_stderr, int codes)
+{
+    parse_entry_init();
+    ct_parse_set_json(on, to_stderr, codes);
+}
+
+pub void parse_entry_clear_error(void);
+void parse_entry_clear_error(void)
+{
+    parse_entry_init();
+    ct_parse_clear_error();
+}
+
+/* -- map / call tables (pure `program` data) ----------------------------- */
+
+pub int parse_entry_map_count(void);
+int parse_entry_map_count(void)
+{
+    parse_entry_init();
+    return g_pe_parse->tables.nmaps;
+}
+
+pub struct MapTable *parse_entry_map_at(int i);
+struct MapTable *parse_entry_map_at(int i)
+{
+    parse_entry_init();
+    return &g_pe_parse->tables.maps[i];
+}
+
+pub int parse_entry_call_count(void);
+int parse_entry_call_count(void)
+{
+    parse_entry_init();
+    return g_pe_parse->tables.ncalls;
+}
+
+pub struct Call *parse_entry_call_at(int i);
+struct Call *parse_entry_call_at(int i)
+{
+    parse_entry_init();
+    return &g_pe_parse->tables.calls[i];
+}
+
+/* -- I/O call registry --------------------------------------------------- */
+
+pub int parse_entry_io_call_count(void);
+int parse_entry_io_call_count(void)
+{
+    return ct_parse_io_call_count();
+}
+
+pub const char *parse_entry_io_call_name(int i);
+const char *parse_entry_io_call_name(int i)
+{
+    return ct_parse_io_call_name(i);
+}
+
+pub int parse_entry_io_call_unit(int i);
+int parse_entry_io_call_unit(int i)
+{
+    return ct_parse_io_call_unit(i);
+}
+
+pub int parse_entry_io_call_known(int i);
+int parse_entry_io_call_known(int i)
+{
+    return ct_parse_io_call_known(i);
+}
+
+pub int parse_entry_io_call_line(int i);
+int parse_entry_io_call_line(int i)
+{
+    return ct_parse_io_call_line(i);
+}

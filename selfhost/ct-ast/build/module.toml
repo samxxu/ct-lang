@@ -1,6 +1,6 @@
 # REF-1 W6d: one module directory, one declaration (D-040 D2).
 module = "build"
-owns = ["BuiltinLayer.h.ct", "Cache.h.ct", "CcCommand.h.ct", "Module.h.ct", "ModuleBoundary.h.ct", "RunOptions.h.ct", "RuntimeAmalgam.h.ct", "UnitGraph.h.ct"]
-types = ["Cache", "BuildRun", "BuiltinLayer", "CcCommand", "CcOptions", "Module", "ModuleBoundary", "RunOptions", "RuntimeAmalgam", "UnitGraph", "ct_amal_buf", "ct_amal_item", "ct_amal_list", "ct_amal_merge", "ct_tr_item", "ct_tr_names"]
-exports = ["Cache", "CacheOps", "BuildRun", "BuiltinLayer", "CcCommand", "CcOptions", "Module", "ModuleBoundary", "ModuleOps", "RunOptions", "RuntimeAmalgam", "UnitGraph"]
+owns = ["BuiltinLayer.h.ct", "ParseBoundary.h.ct", "Cache.h.ct", "CcCommand.h.ct", "Module.h.ct", "ModuleBoundary.h.ct", "RunOptions.h.ct", "RuntimeAmalgam.h.ct", "UnitGraph.h.ct"]
+types = ["Cache", "ParseBoundary", "BuildRun", "BuiltinLayer", "CcCommand", "CcOptions", "Module", "ModuleBoundary", "RunOptions", "RuntimeAmalgam", "UnitGraph", "ct_amal_buf", "ct_amal_item", "ct_amal_list", "ct_amal_merge", "ct_tr_item", "ct_tr_names"]
+exports = ["Cache", "ParseBoundary", "CacheOps", "BuildRun", "BuiltinLayer", "CcCommand", "CcOptions", "Module", "ModuleBoundary", "ModuleOps", "RunOptions", "RuntimeAmalgam", "UnitGraph"]
 deps = ["source", "ast", "diag", "emit", "grammar", "lex", "lir", "program", "semantics", "symbols", "tir"]

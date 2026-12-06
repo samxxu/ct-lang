@@ -31,7 +31,6 @@ import tir::TGraph;
 import lir::Lower;
 import tir::Verifier;
 import semantics::Memory;
-import lex::Lexer;
 import program::Unit;
 import build::UnitGraph;
 import build::BuiltinLayer;
@@ -40,10 +39,6 @@ import program::Program;
 import build::RuntimeAmalgam;
 import build::CcCommand;
 import program::MapTable;
-import grammar::Parser;
-import grammar::ParseSupport;
-import grammar::Expr;
-import grammar::Mem2Writes;
 import emit::EmitterQuery;
 import emit::EmitterMapText;
 import emit::EmitterText;
@@ -60,6 +55,7 @@ import build::Cache;
 import diag::Diag;
 import source::Sh;
 import build::ModuleBoundary;
+import build::ParseBoundary;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
@@ -227,11 +223,9 @@ pub trait ModuleOps {
 pub struct Module {
     /* Collaborators the methods reach through; the driver wires them once. */
     struct Arena *arena;
-    struct Lexer *lex;
     struct Symbols *sym;
     struct TypeCheck *ty;
     struct Memory *mem;
-    struct Parser *p;
     struct Cache *cache;
     /* Output state for one run: the source path the banner and diagnostics
        report. The driver re-points it for each unit in build mode. */
@@ -266,9 +260,7 @@ static int br_opt_one(struct Module *self, struct BuildRun *r, int argc, char **
 /* R6-2: the Module facade's stage helpers (W6 method cap). */
 static int module_base_name(struct Module *self, const char *path, char *out, int cap, int *is_hdr, int *is_map);
 pub int module_path_dir(struct Module *self, const char *path, char **out);
-static int module_scan_imports(struct Module *self, const char *from);
 static int module_resolve_import(struct Module *self, const char *from, const char *rel, char **out, int *is_hdr, int *is_map, int line);
-static int module_register_visible_type_aliases(struct Module *self, int u);
 pub int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner);
 static int module_assign_layout_owners(struct Module *self);
 static int module_inst_layout_owner(struct Module *self, int ii);
@@ -306,8 +298,7 @@ pub int module_io_call_count(struct Module *self);
 pub const char *module_io_first_name(struct Module *self, int from);
 /* R6-2: the load_unit stages (W6 function cap). */
 static int mod_lu_register(struct Module *self, const char *path, int *pu, int *p_is_hdr, int *p_is_map);
-static int mod_lu_dep_exports(struct Module *self, int u);
-static int mod_lu_parse(struct Module *self, int u);
+static int mod_visible_alias_reaches(void *env, int from, int to);
 static void mod_lu_shadow_warn(struct Module *self, int u);
 
 /* PH-65 R5: two units with the same base both publishing a shim make the
@@ -352,13 +343,14 @@ static int ct_unit_shadow_skip(struct Module *m, int u)
 {
     int mi, any = 0, live = 0, used = 0;
 
-    if (!m->p || !m->p->tables.maps || u < 0) return 0;
-    for (mi = 0; mi < m->p->tables.nmaps; mi++) {
-        if (m->p->tables.maps[mi].unit != u) continue;
-        if (m->p->tables.maps[mi].is_binding) continue;
+    (void)m;
+    if (u < 0) return 0;
+    for (mi = 0; mi < parse_boundary_map_count(); mi++) {
+        if ((*parse_boundary_map_at(mi)).unit != u) continue;
+        if ((*parse_boundary_map_at(mi)).is_binding) continue;
         any = 1;
-        if (ct_map_row_live(&m->p->tables.maps[mi])) live = 1;
-        if (m->p->tables.maps[mi].used) used = 1;
+        if (ct_map_row_live(parse_boundary_map_at(mi))) live = 1;
+        if ((*parse_boundary_map_at(mi)).used) used = 1;
     }
     return any && !live && !used;
 }
@@ -1058,7 +1050,6 @@ static int ct_inst_elem_foreign(struct Module *self, int ii)
     int n, tn, tmpl, o1, o2;
     struct StructInst *ins;
     struct StructTmpl *tps;
-    struct Expr *ex;
     const char *e1, *e2;
 
     ins = symbols::ct_insts(&n);
@@ -1074,9 +1065,8 @@ static int ct_inst_elem_foreign(struct Module *self, int ii)
     e1 = ins[ii].ctype[0];
     e2 = ((strcmp(ins[ii].tmpl, "Map") == 0 || strcmp(ins[ii].tmpl, "MapEntry") == 0)
           && ins[ii].nargs > 1) ? ins[ii].ctype[1] : 0;
-    ex = grammar::expr_get();
-    if (ex->slices.instantiate->container_elem_foreign(e1, tmpl)) return 1;
-    if (e2 != 0 && ex->slices.instantiate->container_elem_foreign(e2, tmpl)) return 1;
+    if (parse_boundary_elem_foreign(e1, tmpl)) return 1;
+    if (e2 != 0 && parse_boundary_elem_foreign(e2, tmpl)) return 1;
     o1 = ct_elem_plain_owner(self, e1);
     if (o1 >= 0 && o1 != tps[tmpl].owner) return 1;
     o2 = (e2 != 0) ? ct_elem_plain_owner(self, e2) : -1;
@@ -1506,12 +1496,12 @@ static int ct_map_vtable_exported(struct Module *self, int i)
 {
     int t;
 
-    t = symbols::sym_adt_find_trait(self->sym, self->p->tables.maps[i].trait);
+    t = symbols::sym_adt_find_trait(self->sym, (*parse_boundary_map_at(i)).trait);
     if (t < 0 || !symbols::sym_adt_of(self->sym)->traits[t].is_pub) return 0;
     /* a namespace host has no object to be private: `pub trait` is the whole
        contract (SH-20) */
-    if (self->p->tables.maps[i].ns_host) return 1;
-    return ct_decl_is_pub(self, N_GLOBAL, self->p->tables.maps[i].inst);
+    if ((*parse_boundary_map_at(i)).ns_host) return 1;
+    return ct_decl_is_pub(self, N_GLOBAL, (*parse_boundary_map_at(i)).inst);
 }
 
 /* An all-default trait fills its own slots, so an adoption `impl` with no
@@ -1715,13 +1705,13 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
                     return 1;
             }
         }
-        for (i = 0; i < self->p->tables.nmaps; i++) {
-            if (self->p->tables.maps[i].unit != unit) continue;
-            if (self->p->tables.maps[i].is_static) continue;
+        for (i = 0; i < parse_boundary_map_count(); i++) {
+            if ((*parse_boundary_map_at(i)).unit != unit) continue;
+            if ((*parse_boundary_map_at(i)).is_static) continue;
             if (!ct_map_vtable_exported(self, i)) continue;
             if (lir::lmod_plan_shell_add_stage(
                     LPS_LINKEXTERN, unit, i, 1, 1,
-                    self->p->tables.maps[i].trait) != 0)
+                    (*parse_boundary_map_at(i)).trait) != 0)
                 return 1;
         }
     }
@@ -1750,9 +1740,9 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
                 return 1;
         }
     }
-    for (i = 0; i < self->p->tables.nmaps; i++) {
-        if (unit >= 0 && self->p->tables.maps[i].unit != unit) continue;
-        if (self->p->tables.maps[i].is_static) continue;
+    for (i = 0; i < parse_boundary_map_count(); i++) {
+        if (unit >= 0 && (*parse_boundary_map_at(i)).unit != unit) continue;
+        if ((*parse_boundary_map_at(i)).is_static) continue;
         if (lir::lmod_plan_shell_add_stage(
                 LPS_MAPDEF, unit, i, ct_map_vtable_exported(self, i), 0, 0) != 0)
             return 1;
@@ -1937,9 +1927,9 @@ static int ct_map_plan_add(int kind, int unit, int parent, int line, int a,
    where the ranges are the whole symbol table / call graph). */
 static int ct_map_plan_build(struct Module *self, int prog, int u)
 {
-    struct MapTable *maps = self->p->tables.maps;
-    struct Call *calls = self->p->tables.calls;
-    int nmaps = self->p->tables.nmaps;
+    struct MapTable *maps = parse_boundary_map_at(0);
+    struct Call *calls = parse_boundary_call_at(0);
+    int nmaps = parse_boundary_map_count();
     int trs, tre, fns, fne, cls, cle;
     int i, j, m, n, si, parent;
 
@@ -1957,7 +1947,7 @@ static int ct_map_plan_build(struct Module *self, int prog, int u)
         fns = 0;
         fne = symbols::sym_fns_of(self->sym)->nfunc;
         cls = 0;
-        cle = self->p->tables.ncalls;
+        cle = parse_boundary_call_count();
     }
     /* traits, with their method rows */
     for (i = trs; i < tre; i++) {
@@ -2674,6 +2664,15 @@ static int br_status_code(int st)
     return (st >> 8) & 0xff;
 }
 
+/* R6-2c S1: the entry owns alias registration, but the reachability rule is
+   the build module's unit graph (`UnitGraph`). The entry takes it as a
+   callback, so `Module` still delegates the walk instead of re-implementing
+   it (the b3 layout gate pins this). */
+static int mod_visible_alias_reaches(void *env, int from, int to)
+{
+    return unitgraph_reaches((struct UnitGraph *)env, from, to);
+}
+
 impl ModuleOps for Module {
     /* Module failures are about the build itself -- an unreadable input, an
        import that does not resolve, a path that does not fit, a limit. None of
@@ -2682,7 +2681,7 @@ impl ModuleOps for Module {
     int fail(const char *msg)
     {
         (void)self;
-        return grammar::ct_parse_fail_driver(msg);
+        return parse_boundary_fail_driver(msg);
     }
 
     /* An emitter failure may blame an AST node (its line is exact) or be about
@@ -2693,8 +2692,8 @@ impl ModuleOps for Module {
         (void)self;
         line = emit::ct_emit_error_line();
         col = emit::ct_emit_error_col();
-        if (line > 0) return grammar::ct_parse_fail_at_col(source::pos_new(line, col), msg);
-        return grammar::ct_parse_fail_driver(msg);
+        if (line > 0) return parse_boundary_fail_at_col(source::pos_new(line, col), msg);
+        return parse_boundary_fail_driver(msg);
     }
 
     int read_file(const char *path)
@@ -2728,8 +2727,7 @@ impl ModuleOps for Module {
             free(buf);
             return -1;
         }
-        lex::lex_set_src(self->lex, buf);
-        lex::lex_set_srclen(self->lex, (int)sz);
+        parse_boundary_set_source(buf, (int)sz);
         return 0;
     }
 
@@ -2907,17 +2905,19 @@ impl ModuleOps for Module {
     int load_unit(const char *path)
     {
         char *dep;
+        char *rel;
         char *mysrc;
         int mysrclen;
         int u, i, k, d, nrels, rb, is_hdr, is_map, dep_is_map, dup;
+        int cstrict;
         (void)self;
 
         for (u = 0; u < self->program.unit_table.nunits; u++)
             if (strcmp(self->program.unit_table.units[u].path, path) == 0) return u;
         if (mod_lu_register(self, path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
-        mysrc = (char *)lex::lex_src(self->lex);
-        mysrclen = lex::lex_srclen(self->lex);
+        mysrc = (char *)parse_boundary_source();
+        mysrclen = parse_boundary_source_len();
         /* D-036 D1.4 / D036-5: while the built-in layer is present, a member
            that includes its own `<base>.shim.h` must have that file next to
            it. The shim auto-detection above treats a missing file as "no
@@ -2940,14 +2940,18 @@ impl ModuleOps for Module {
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
            load appends after them and restores the counter, so the slice stays
            valid while this loop walks it. */
-        rb = self->p->tables.nrels;
-        if (module_scan_imports(self, path) != 0) return -1;
-        nrels = self->p->tables.nrels - rb;
+        rb = parse_boundary_imports_base();
+        self->path = path;
+        semantics::mem_set_path(self->mem, self->path);
+        emit::ct_emit_set_path(self->path);
+        if (parse_boundary_scan_imports(path) != 0) return -1;
+        nrels = parse_boundary_import_count(rb);
         for (i = 0; i < nrels; i++) {
-            if (module_resolve_import(self, path,
-                                     self->p->tables.rels[rb + i],
+            rel = (char *)parse_boundary_import_rel(rb, i);
+            if (module_resolve_import(self, path, rel,
                                      &dep, &is_hdr, &dep_is_map,
-                                     self->p->state.rel_line[rb + i]) != 0) return -1;
+                                     parse_boundary_import_line(rb, i)) != 0) return -1;
+            (void)dep_is_map;
             /* SH-71 A-1: a mapping unit may also import a header unit. The
                type host's trait signature has to name the interface type it
                returns, and only a `.h.ct` unit publishes one; the header
@@ -2969,7 +2973,7 @@ impl ModuleOps for Module {
                 cmsg = source::ct_scratch_fmt(
                     "circular import: '%s' imports '%s', which is still being loaded",
                     self->program.unit_table.units[u].path, self->program.unit_table.units[d].path);
-                return diag::ct_sem_error(source::pos_new(self->p->state.rel_line[rb + i], 1), cmsg, path);
+                return diag::ct_sem_error(source::pos_new(parse_boundary_import_line(rb, i), 1), cmsg, path);
             }
             /* Two `import` lines may name the same unit; a dependency is listed
                once, so the generated `#include` is emitted once. */
@@ -2984,87 +2988,38 @@ impl ModuleOps for Module {
             self->program.unit_table.units[u].depu[self->program.unit_table.units[u].ndep] = d;
             self->program.unit_table.units[u].ndep++;
         }
-
-        lex::lex_set_src(self->lex, mysrc);
-        lex::lex_set_srclen(self->lex, mysrclen);
-        lex::lex_set_pos(self->lex, 0);
-        lex::lex_set_bol(self->lex, 1);
-        lex::lex_set_line(self->lex, 1);
-        lex::lex_set_lstart(self->lex, 0);
-        lex::lex_set_tokline(self->lex, 1);
-        lex::lex_set_tok(self->lex, 0);
-        symbols::sym_scope_of(self->sym)->nvar = 0;
-        symbols::sym_scope_of(self->sym)->nscope = 0;
-        /* the bare-name table for exported types is rebuilt from this unit's
-           direct dependencies below */
-        symbols::sym_bares_of(self->sym)->ntb = 0;
-        semantics::mem_set_nowner(self->mem, 0);
-        semantics::mem_set_leak_active(self->mem, 0);
-        semantics::mem_set_leak_frame(self->mem, -1);
-        semantics::mem_set_leak_impl(self->mem, 0);
-        semantics::mem_set_ret_owned(self->mem, 0);
-        symbols::sym_scope_of(self->sym)->ns = "";
-        symbols::sym_scope_of(self->sym)->ns_src = "";
-        symbols::sym_imports_of(self->sym)->nalias = 0;
-        symbols::sym_aliases_of(self->sym)->ntalias = 0;
-        symbols::sym_aliases_of(self->sym)->ntachain = 0;
-        symbols::sym_aliases_of(self->sym)->alias_decl = 0;
-        self->p->tables.ns_decl = "";
-        symbols::sym_ctx_of(self->sym)->self_mode = 0;
-        symbols::sym_ctx_of(self->sym)->ret_type = "";
-        self->p->scratch.cur_func = "";
-        self->p->scratch.nparams = 0;
-        if (mod_lu_dep_exports(self, u) != 0) return -1;
+        /* The dependency loads above left the cursor at their own EOF. */
+        parse_boundary_set_source(mysrc, mysrclen);
+        cstrict = (!is_map && module_c_boundary_for(self, path)) ? 1 : 0;
+        if (parse_boundary_begin_unit(&self->program, u, path, cstrict) != 0) return -1;
+        if (parse_boundary_dep_exports(&self->program, u) != 0) return -1;
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
            loads above appended after it, so restore the counter to the slice
            end. The parse pass skips the same `import` lines with `scan_only`
            clear, which no longer records anything, so this unit is never
            charged for its dependencies' imports. */
-        self->p->tables.nrels = rb + nrels;
-        self->p->state.scan_only = 0;
+        parse_boundary_imports_restore(rb, nrels);
         self->path = path;
         semantics::mem_set_path(self->mem, self->path);
-        grammar::ct_parse_set_path(self->path);
-        symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
         emit::ct_emit_set_path(self->path);
-        self->program.unit_table.units[u].fn_start = symbols::sym_fns_of(self->sym)->nfunc;
-        self->program.unit_table.units[u].tr_start = symbols::sym_adt_of(self->sym)->ntraits;
-        self->program.unit_table.units[u].call_start = self->p->tables.ncalls;
-        self->p->scratch.cur_unit = u;
-        symbols::sym_scope_of(self->sym)->cur_unit = u;            /* SEC-22: stamp the cname rows */
-        symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = self->program.unit_table.units[u].is_hdr;
-        /* dependencies were parsed recursively and overwrote the flag */
-        self->p->scratch.unit_is_map = self->program.unit_table.units[u].is_map;
-        self->p->state.unit_is_hdr = self->program.unit_table.units[u].is_hdr;
-        self->p->state.c_strict = (!self->program.unit_table.units[u].is_map
-                             && module_c_boundary_for(self, self->program.unit_table.units[u].path)) ? 1 : 0;
-        self->p->state.c_base = self->program.unit_table.units[u].base;
         /* Type aliases visible here: every `pub` alias of a unit in this unit's
            transitive import closure (the same reachability the map lookup and
            the generated C headers use). Then the unit's own top-level aliases
            are pre-scanned so a use before the declaration names the alias. */
-        if (module_register_visible_type_aliases(self, u) != 0) return -1;
-        if (module_scan_forward_type_aliases(self, self->program.unit_table.units[u].path, u) != 0) return -1;
-        if (mod_lu_parse(self, u) != 0) return -1;
-        self->program.unit_table.units[u].node_end = ast::arena_nnode(self->arena);
-        if (self->program.unit_table.units[u].prog < 0) return -1;
-        /* Every local alias now exists: rewrite the exported targets in terms of
-           the underlying spelling so an importer never depends on a private one. */
-        if (symbols::sym_alias_resolve_exported(self->sym, u) != 0)
-            return self->fail(symbols::sym_scope_last_error(self->sym));
-        self->program.unit_table.units[u].fn_end = symbols::sym_fns_of(self->sym)->nfunc;
-        self->program.unit_table.units[u].tr_end = symbols::sym_adt_of(self->sym)->ntraits;
-        self->program.unit_table.units[u].call_end = self->p->tables.ncalls;
-        self->program.unit_table.units[u].ns = source::ct_intern(self->p->tables.ns_decl);
-        if (!self->program.unit_table.units[u].ns) return self->fail("out of memory");
-        /* `symbols::sym_scope_of(sym)->ns` is the mangled prefix the unit's parser used for its
-           exported names; its globals need the same prefix here. */
-        self->program.unit_table.units[u].nsprefix = source::ct_intern(symbols::sym_scope_of(self->sym)->ns);
-        if (!self->program.unit_table.units[u].nsprefix) return self->fail("out of memory");
+        {
+            struct UnitGraph g;
+            g.units = self->program.unit_table.units;
+            g.n = self->program.unit_table.nunits;
+            if (parse_boundary_visible_aliases(&self->program, u,
+                    mod_visible_alias_reaches, &g) != 0) return -1;
+        }
+        if (parse_boundary_forward_aliases(path, u) != 0) return -1;
+        if (parse_boundary_parse_unit(path, u, cstrict, &self->program) != 0) return -1;
+        if (parse_boundary_finish_unit(&self->program, u) != 0) return -1;
         /* S1a-0 C1: drop this unit's import rows; the caller (or the next
            top-level load) starts from the slice base again, so the parser's
            block stays as large as the widest single unit, not the build. */
-        self->p->tables.nrels = rb;
+        parse_boundary_imports_drop(rb);
         /* D-036 D4.2 / D4.6: a package mapping that overlaps the built-in
            layer's host key and method set is still loaded, but (a) its owner is
            told once per unit per build and (b) the overlapping row is marked
@@ -3370,10 +3325,10 @@ const char *module_io_first_name(struct Module *self, int from)
     int i;
 
     (void)self;
-    for (i = from; i < grammar::ct_parse_io_call_count(); i++) {
-        if (grammar::ct_parse_io_call_known(i)) continue;
-        if (io_header_for(grammar::ct_parse_io_call_name(i)) != 0)
-            return grammar::ct_parse_io_call_name(i);
+    for (i = from; i < parse_boundary_io_count(); i++) {
+        if (parse_boundary_io_known(i)) continue;
+        if (io_header_for(parse_boundary_io_name(i)) != 0)
+            return parse_boundary_io_name(i);
     }
     return "";
 }
@@ -3419,36 +3374,6 @@ int module_path_dir(struct Module *self, const char *path, char **out)
     n = (size_t)(slash - path);
     if (n == 0) n = 1;   /* "/x" -> "/" */
     *out = source::ct_scratch_fmt("%.*s", (int)n, path);
-    return 0;
-}
-
-static int module_scan_imports(struct Module *self, const char *from)
-{
-    self->p->state.scan_only = 1;
-    self->path = from;
-    semantics::mem_set_path(self->mem, self->path);
-    grammar::ct_parse_set_path(self->path);
-    symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
-    emit::ct_emit_set_path(self->path);
-    lex::lex_set_pos(self->lex, 0);
-    lex::lex_set_bol(self->lex, 1);
-    lex::lex_set_line(self->lex, 1);
-    lex::lex_set_lstart(self->lex, 0);
-    lex::lex_set_tokline(self->lex, 1);
-    lex::lex_set_tok(self->lex, 0);
-    grammar::ct_parse_lex_next();
-    for (;;) {
-        if (lex::lex_tok(self->lex) == T_PP) {
-            grammar::ct_parse_lex_next();
-            continue;
-        }
-        if (lex::lex_tok(self->lex) == T_ID && lex::lex_tok_is(self->lex, "import")) {
-            if (grammar::ct_parse_skip_import() != 0) { self->p->state.scan_only = 0; return -1; }
-            continue;
-        }
-        break;
-    }
-    self->p->state.scan_only = 0;
     return 0;
 }
 
@@ -3586,131 +3511,10 @@ static int module_resolve_import(struct Module *self, const char *from, const ch
     return self->fail(cand);
 }
 
-static int module_register_visible_type_aliases(struct Module *self, int u)
-{
-    int i;
-    (void)self;
-
-    for (i = 0; i < symbols::sym_aliases_of(self->sym)->ngtalias; i++) {
-        int owner = symbols::sym_aliases_of(self->sym)->gtaliases[i].owner;
-        if (owner < 0 || owner == u) continue;
-        if (!symbols::sym_aliases_of(self->sym)->gtaliases[i].is_pub) continue;
-        struct UnitGraph g;
-        g.units = self->program.unit_table.units;
-        g.n = self->program.unit_table.nunits;
-        if (!unitgraph_reaches(&g, u, owner)) continue;
-        if (symbols::sym_alias_add_visible(self->sym, symbols::sym_aliases_of(self->sym)->gtaliases[i].name,
-                                              symbols::sym_aliases_of(self->sym)->gtaliases[i].target,
-                                              symbols::sym_aliases_of(self->sym)->gtaliases[i].path,
-                                              symbols::sym_aliases_of(self->sym)->gtaliases[i].line,
-                                              owner) != 0)
-            return self->fail(symbols::sym_scope_last_error(self->sym));
-    }
-    return 0;
-}
-
 int module_scan_forward_type_aliases(struct Module *self, const char *path, int owner)
 {
-    int pos, bol, line, tokline, tokstart, lstart, tok, tokfloat, toktrunc;
-    long num;
-    const char *text_ptr; int text_len;
-    const char *suffix_ptr; int suffix_len;
-    const char *prev;
-    const char *prev2;
-    int prev_line, prev2_line, depth;
     (void)self;
-
-    pos = lex::lex_pos(self->lex);
-    bol = lex::lex_bol(self->lex);
-    line = lex::lex_line(self->lex);
-    tokline = lex::lex_tokline(self->lex);
-    tokstart = lex::lex_tokstart(self->lex);
-    lstart = lex::lex_lstart(self->lex);
-    tok = lex::lex_tok(self->lex);
-    num = lex::lex_toknum(self->lex);
-    tokfloat = lex::lex_tokfloat(self->lex);
-    toktrunc = lex::lex_toktrunc(self->lex);
-    text_ptr = lex::lex_tokstr_ptr(self->lex); text_len = lex::lex_tokstr_len(self->lex);
-    suffix_ptr = lex::lex_toksuffix_ptr(self->lex); suffix_len = lex::lex_toksuffix_len(self->lex);
-
-    lex::lex_set_pos(self->lex, 0);
-    lex::lex_set_bol(self->lex, 1);
-    lex::lex_set_line(self->lex, 1);
-    lex::lex_set_lstart(self->lex, 0);
-    lex::lex_set_tokline(self->lex, 1);
-    lex::lex_set_tokstart(self->lex, 0);
-    lex::lex_set_lstart(self->lex, 0);
-    lex::lex_set_tok(self->lex, T_ID);
-    lex::lex_set_tokstr_ptr(self->lex, lex::lex_src(self->lex));
-    lex::lex_set_tokstr_len(self->lex, 0);
-    prev = "";
-    prev2 = "";
-    prev_line = 0;
-    prev2_line = 0;
-    depth = 0;
-    /* The cursor is driven through the raw lexer, not ParseSupport: a
-       speculative scan must not turn a lexical complaint (an over-long
-       identifier, a bad raw block) into the parse's error before the parser
-       has reached it. The real parse re-reads everything. */
-    lex::lex_next(self->lex);
-    while (lex::lex_tok(self->lex) != 0) {
-        if (lex::lex_tok(self->lex) == T_PP
-            && lex::lex_tok_prefix(self->lex, "#ct-raw")) {
-            /* raw blocks hold arbitrary C: nothing in them is a CT alias */
-            while (lex::lex_src(self->lex)[lex::lex_pos(self->lex)]) {
-                int atbol = (lex::lex_pos(self->lex) == 0
-                             || lex::lex_src(self->lex)[lex::lex_pos(self->lex) - 1] == '\n');
-                if (atbol && strncmp(lex::lex_src(self->lex) + lex::lex_pos(self->lex), "#ct-endraw", 10) == 0
-                    && (lex::lex_src(self->lex)[lex::lex_pos(self->lex) + 10] == 0
-                        || lex::lex_src(self->lex)[lex::lex_pos(self->lex) + 10] == '\n'
-                        || lex::lex_src(self->lex)[lex::lex_pos(self->lex) + 10] == '\r'
-                        || lex::lex_src(self->lex)[lex::lex_pos(self->lex) + 10] == ' ')) {
-                    while (lex::lex_src(self->lex)[lex::lex_pos(self->lex)]
-                           && lex::lex_src(self->lex)[lex::lex_pos(self->lex)] != '\n')
-                        lex::lex_set_pos(self->lex, lex::lex_pos(self->lex) + 1);
-                    break;
-                }
-                if (lex::lex_src(self->lex)[lex::lex_pos(self->lex)] == '\n') lex::lex_set_line(self->lex, lex::lex_line(self->lex) + 1);
-                lex::lex_set_pos(self->lex, lex::lex_pos(self->lex) + 1);
-            }
-            lex::lex_set_bol(self->lex, 0);
-            lex::lex_next(self->lex);
-            continue;
-        }
-        if (lex::lex_tok(self->lex) == T_PUNCT) {
-            if (lex::lex_tok_is(self->lex, "{")) depth++;
-            else if (lex::lex_tok_is(self->lex, "}") && depth > 0) depth--;
-        }
-        if (depth == 0 && lex::lex_tok(self->lex) == T_PUNCT
-            && lex::lex_tok_is(self->lex, "=")
-            && strcmp(prev2, "type") == 0
-            && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
-                || prev[0] == '_')) {
-            if (symbols::sym_alias_add_forward(self->sym, prev, path, prev2_line, owner) != 0)
-                return self->fail(symbols::sym_scope_last_error(self->sym));
-        }
-        prev2 = prev;
-        prev2_line = prev_line;
-        prev = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                            lex::lex_tokstr_len(self->lex));
-        if (!prev) return self->fail("out of memory");
-        prev_line = lex::lex_tokline(self->lex);
-        lex::lex_next(self->lex);
-    }
-
-    lex::lex_set_pos(self->lex, pos);
-    lex::lex_set_bol(self->lex, bol);
-    lex::lex_set_line(self->lex, line);
-    lex::lex_set_tokline(self->lex, tokline);
-    lex::lex_set_tokstart(self->lex, tokstart);
-    lex::lex_set_lstart(self->lex, lstart);
-    lex::lex_set_tok(self->lex, tok);
-    lex::lex_set_toknum(self->lex, num);
-    lex::lex_set_tokfloat(self->lex, tokfloat);
-    lex::lex_set_toktrunc(self->lex, toktrunc);
-    lex::lex_set_tokstr_ptr(self->lex, text_ptr); lex::lex_set_tokstr_len(self->lex, text_len);
-    lex::lex_set_toksuffix_ptr(self->lex, suffix_ptr); lex::lex_set_toksuffix_len(self->lex, suffix_len);
-    return 0;
+    return parse_boundary_forward_aliases(path, owner);
 }
 
 /* LANG-51: resolve the bare base of a forward-referenced type spelling. A
@@ -4495,7 +4299,7 @@ int module_br_options(struct Module *self, struct BuildRun *r, int argc, char **
     }
     if (!self->program.imports.nsroot) {
         if (module_path_dir(self, r->inputs[0], &r->root) != 0) {
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         }
         self->program.imports.nsroot = r->root;
     }
@@ -4520,45 +4324,15 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
     self->program.unit_table.nunits = 0;
     ast::arena_reset(self->arena);
     /* SEC-22: the C-name registry spans the whole run (every unit is
-       parsed even on a cache hit; the cache only skips emission). */
-    symbols::sym_scope_cname_reset(self->sym);
-    symbols::sym_scope_of(self->sym)->cur_unit = 0;
-    symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = self->p ? self->p->state.unit_is_hdr : 0;
-    symbols::sym_scope_of(self->sym)->ns_src = "";
-    symbols::sym_fns_of(self->sym)->nfunc = 0;
-    symbols::sym_scope_of(self->sym)->nvar = 0;
-    symbols::sym_scope_of(self->sym)->nscope = 0;
+       parsed even on a cache hit; the cache only skips emission). The parse
+       entry owns the symbol/parser/lexer reset; the memory ledger reset stays
+       on the build side until S2 moves the semantics edge. */
+    parse_boundary_reset_run();
     semantics::mem_set_nowner(self->mem, 0);
     semantics::mem_set_leak_active(self->mem, 0);
     semantics::mem_set_leak_frame(self->mem, -1);
     semantics::mem_set_leak_impl(self->mem, 0);
     semantics::mem_set_ret_owned(self->mem, 0);
-    symbols::sym_types_of(self->sym)->ntype = 0;
-    /* F11 / SEC-08: type and struct rows are reused per unit, so their
-       name indexes are dropped with them. */
-    symbols::sym_type_index_drop(self->sym);
-    symbols::sym_adt_index_drop(self->sym);
-    symbols::sym_adt_of(self->sym)->ntraits = 0;
-    symbols::sym_adt_of(self->sym)->nstructs = 0;
-    symbols::sym_adt_of(self->sym)->nstruct_inst = 0;
-    symbols::sym_bares_of(self->sym)->ntb = 0;
-    self->p->tables.nrels = 0;
-    self->p->state.scan_only = 0;
-    self->p->scratch.nparams = 0;
-    symbols::sym_ctx_of(self->sym)->self_mode = 0;
-    symbols::sym_ctx_of(self->sym)->ret_type = "";
-    symbols::sym_scope_of(self->sym)->ns = "";
-    symbols::sym_scope_of(self->sym)->ns_src = "";
-    symbols::sym_imports_of(self->sym)->nalias = 0;
-    symbols::sym_aliases_of(self->sym)->ntalias = 0;
-    symbols::sym_aliases_of(self->sym)->ntachain = 0;
-    symbols::sym_aliases_of(self->sym)->alias_decl = 0;
-    self->p->tables.ns_decl = "";
-    lex::lex_set_line(self->lex, 1);
-    lex::lex_set_tokline(self->lex, 1);
-    lex::lex_set_lstart(self->lex, 0);
-    lex::lex_set_tokstart(self->lex, 0);
-    self->p->tables.ncalls = 0;
     diag::ct_diag_reset();
     /* PH-69-R1: `ct check` routed through the build graph keeps check
        severity (all findings are errors), not build's signature-only 2. */
@@ -4569,16 +4343,15 @@ int module_br_prepare(struct Module *self, struct BuildRun *r)
        the build is byte-for-byte what it was before PH-85. `warn` /
        `error` pick how a finding is treated. */
     diag::ct_diag_set_types_level(self->opts.types_level);
-    if (self->opts.types_level > 0) self->p->state.types_mode = 1;
+    if (self->opts.types_level > 0) parse_boundary_set_types_mode(1);
     /* PH-82: one package per run, so the build's first input decides the
        leak policy for every unit in it (D-012's "本包"). */
     diag::ct_diag_set_leaks_error(module_leaks_for(self, r->ninput > 0 ? r->inputs[0] : ""));
     self->opts.diag_emitted = 0;
-    self->p->scratch.cur_func = "";
-    grammar::ct_parse_clear_error();
+    parse_boundary_clear_error();
     /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
        the document on stderr (stdout carries the cc line), check on stdout. */
-    grammar::ct_parse_set_json(self->opts.diag_json, self->opts.check_mode ? 0 : 1,
+    parse_boundary_set_json(self->opts.diag_json, self->opts.check_mode ? 0 : 1,
                                        self->opts.diag_codes);
     diag::ct_diag_set_codes(self->opts.diag_codes);
     self->program.build_mode = 1;
@@ -4613,7 +4386,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
        per-unit lookup fall through to the built-in rows for the layer's
        own cross-file references (`String.h.ct` names `Map`); the real
        boundary is written once the loop below finishes. */
-    symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = CAP_LIMIT;
+    parse_boundary_set_builtin_tmpl_hi(CAP_LIMIT);
     builtin_layer_init(&self->builtins);
     /* SH-125 F2: the layer's provenance, not its directory name. Only the
        loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
@@ -4637,13 +4410,13 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
             base = builtin_layer_file(bi);
             {
                 int br = self->find_builtin(r->inputs[0], base, &bpath);
-                if (br == -2) { r->rc = grammar::ct_parse_report(); return 1; }
+                if (br == -2) { r->rc = parse_boundary_report(); return 1; }
                 if (br != 0) continue;
             }
             {
                 int bu;
                 bu = self->load_unit(bpath);
-                if (bu < 0) { r->rc = grammar::ct_parse_report(); return 1; }
+                if (bu < 0) { r->rc = parse_boundary_report(); return 1; }
                 builtin_layer_add(&self->builtins, bu);
                 emit::ct_emit_add_builtin(bu);
                 /* D-036 D3/D4: the mapping rows of the layer's own
@@ -4651,9 +4424,9 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                    activation gate can tell them apart from a package's. */
                 if (self->program.unit_table.units[bu].is_map) {
                     int mi;
-                    for (mi = 0; mi < self->p->tables.nmaps; mi++)
-                        if (self->p->tables.maps[mi].unit == bu)
-                            self->p->tables.maps[mi].is_builtin = 1;
+                    for (mi = 0; mi < parse_boundary_map_count(); mi++)
+                        if ((*parse_boundary_map_at(mi)).unit == bu)
+                            (*parse_boundary_map_at(mi)).is_builtin = 1;
                 }
             }
             /* L29-W1: the shadow warning is the same on both paths. */
@@ -4665,7 +4438,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
                             "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)",
                             "vendor/std") != 0) {
                         self->fail("too many warnings");
-                        { r->rc = grammar::ct_parse_report(); return 1; }
+                        { r->rc = parse_boundary_report(); return 1; }
                     }
                 }
             }
@@ -4686,9 +4459,7 @@ int module_br_load_builtin(struct Module *self, struct BuildRun *r)
        built-in layer. A user unit's `enum Option<T>` may shadow only these
        rows; the index boundary survives the per-unit table resets. */
     {
-        int btn;
-        symbols::ct_tmpls(&btn);
-        symbols::sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
+        parse_boundary_set_builtin_tmpl_hi(parse_boundary_builtin_tmpl_hi());
     }
     return 0;
 }
@@ -4698,14 +4469,14 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
 {
     /* P36 S4a2: the built-in layer's functions do not count against the
        user program's `MAX_FUNCS` budget. */
-    symbols::sym_fns_of(self->sym)->nfunc_base = symbols::sym_fns_of(self->sym)->nfunc;
+    parse_boundary_mark_func_base();
 
         for (r->i = 0; r->i < r->ninput; r->i++) {
             int lu = self->load_unit(r->inputs[r->i]);
             if (r->i == 0) r->root_u = lu;
             if (lu < 0) {
                 if (diag::ct_diag_nsem()) fprintf(stderr, "ctc: %d error(s) generated\n", diag::ct_diag_nsem());
-                else grammar::ct_parse_report();
+                else parse_boundary_report();
                 { r->rc = 1; return 1; }
             }
         }
@@ -4713,16 +4484,16 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
            owner header of each complete-layout instance before any plan
            row or product is built. */
         if (module_assign_layout_owners(self) != 0)
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         /* PH-48 L48-2: reject an exported Drop whose body cannot be reached
            through the type's header before any product is written. */
         if (module_check_drop_visibility(self) != 0)
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         /* PH-82: the direct-cycle warning is a whole-build property (the
            field graph spans units), so it runs once after every unit is
            in the symbol table and before the cache/emit walk. */
         if (module_cycle_check(self) != 0)
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         /* `leaks = error` fails the run here, before any `.c`/`.h`/archive
            is written, and covers `--lib` too (that branch returns before
            the later diagnostics flush). */
@@ -4744,14 +4515,12 @@ int module_br_load_inputs(struct Module *self, struct BuildRun *r)
                 for (bj = 0; bj < builtin_layer_count(&self->builtins); bj++)
                     if (builtin_layer_unit(&self->builtins, bj) == r->u) is_builtin = 1;
                 if (is_builtin) continue;
-                if (grammar::mem2_finish_unit(self->arena, self->sym,
-                        self->program.unit_table.units[r->u].fn_start, self->program.unit_table.units[r->u].fn_end,
-                        self->opts.check_mode, self->opts.types_level,
-                        self->program.unit_table.units[r->u].path) != 0) {
+                if (parse_boundary_mem2_finish(&self->program, r->u,
+                        self->opts.check_mode, self->opts.types_level) != 0) {
                     if (diag::ct_diag_nsem())
                         fprintf(stderr, "ctc: %d error(s) generated\n",
                                 diag::ct_diag_nsem());
-                    else grammar::ct_parse_report();
+                    else parse_boundary_report();
                     { r->rc = 1; return 1; }
                 }
             }
@@ -4852,7 +4621,7 @@ int module_br_lib(struct Module *self, struct BuildRun *r)
                    gnu99/c11 choice; lift the default c99 only when an
                    atomic builtin was actually lowered. */
                 cstd = self->opts.std_flag ? self->opts.std_flag : "-std=c99";
-                if (symbols::sym_fns_of(self->sym)->atomic_used && strcmp(cstd, "-std=c99") == 0)
+                if (parse_boundary_atomic_used() && strcmp(cstd, "-std=c99") == 0)
                     cstd = "-std=c11";
                 src = source::ct_scratch_fmt("%s/%s.c", self->program.outdir, self->program.unit_table.units[r->u].base);
                 obj = source::ct_scratch_fmt("%s/%s.o", self->program.outdir, self->program.unit_table.units[r->u].base);
@@ -4998,7 +4767,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
 {
     for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
         if (module_check_ns_dir(self, r->u) != 0) {
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         }
     }
     /* Phase 37 O1: a signature mismatch is a hard error in build; fail
@@ -5044,7 +4813,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
         g.n = self->program.unit_table.nunits;
         for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++)
             if (unitgraph_cache_order(&g, r->u, r->cstate, r->corder, &r->cn) != 0) {
-                { r->rc = grammar::ct_parse_report(); return 1; }
+                { r->rc = parse_boundary_report(); return 1; }
             }
     }
     for (r->o = 0; r->o < r->cn; r->o++) {
@@ -5057,7 +4826,7 @@ int module_br_cache(struct Module *self, struct BuildRun *r)
            consumer, so the key is computed and it is never a cache hit. */
         if (self->program.unit_table.units[r->u].is_map) {
             if (module_cache_key_of(self, r->u, &key) != 0)
-                { r->rc = grammar::ct_parse_report(); return 1; }
+                { r->rc = parse_boundary_report(); return 1; }
             r->dirty[r->u] = 0;
             free(key);
             continue;
@@ -5134,7 +4903,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         if (self->program.unit_table.units[r->u].is_map) continue;
         if (ct_shell_plan_add_program(self, self->program.unit_table.units[r->u].prog, r->u,
                                       self->program.unit_table.units[r->u].is_hdr) != 0)
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
     }
     if (ct_shim_ambiguity(self, self->program.unit_table.units, self->program.unit_table.nunits)) { r->rc = 1; return 1; }
     for (r->o = 0; r->o < r->cn; r->o++) {
@@ -5165,7 +4934,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
                     outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
                                                     self->program.unit_table.units[r->u].base);
                     remove(outc);
-                    { r->rc = grammar::ct_parse_report(); return 1; }
+                    { r->rc = parse_boundary_report(); return 1; }
                 }
             } else {
                 emit::ct_emit_set_body_hook(mod_lir_body);
@@ -5177,7 +4946,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
             outc = source::ct_scratch_fmt("%s/%s.c", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
             remove(outc);
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         }
         lir::ct_lir_report_printed();
         if (self->program.unit_table.units[r->u].is_hdr && mod_write_unit_header(self, r->u) != 0) {
@@ -5186,7 +4955,7 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
             outc = source::ct_scratch_fmt("%s/%s.h", self->program.outdir,
                                             self->program.unit_table.units[r->u].base);
             remove(outc);
-            { r->rc = grammar::ct_parse_report(); return 1; }
+            { r->rc = parse_boundary_report(); return 1; }
         }
         /* LANG-53 E2: a default build trims this user unit before its key
            is stamped. The trim is local to the unit's own text, so it can
@@ -5266,10 +5035,10 @@ int module_br_emit(struct Module *self, struct BuildRun *r)
         self->opts.model_unit = entry;
     }
     if (self->program.have_map && self->write_map(self->program.map_path, self->program.unit_table.units[self->opts.model_unit].prog, self->opts.model_unit) != 0) {
-        { r->rc = grammar::ct_parse_report(); return 1; }
+        { r->rc = parse_boundary_report(); return 1; }
     }
     if (self->program.have_model && self->write_model(self->program.model_path, self->program.unit_table.units[self->opts.model_unit].prog) != 0) {
-        { r->rc = grammar::ct_parse_report(); return 1; }
+        { r->rc = parse_boundary_report(); return 1; }
     }
     return 0;
 }
@@ -5882,9 +5651,9 @@ int module_io_header_mask_tail(struct Module *self, int from)
     int i, mask = 0;
 
     (void)self;
-    for (i = from; i < grammar::ct_parse_io_call_count(); i++) {
-        if (grammar::ct_parse_io_call_known(i)) continue;
-        h = io_header_for(grammar::ct_parse_io_call_name(i));
+    for (i = from; i < parse_boundary_io_count(); i++) {
+        if (parse_boundary_io_known(i)) continue;
+        h = io_header_for(parse_boundary_io_name(i));
         if (h == 0) continue;
         if (strcmp(h, "stdio.h") == 0) mask |= 1;
         else mask |= 2;
@@ -5898,10 +5667,10 @@ int module_io_first_line(struct Module *self, int from)
     int i;
 
     (void)self;
-    for (i = from; i < grammar::ct_parse_io_call_count(); i++) {
-        if (grammar::ct_parse_io_call_known(i)) continue;
-        if (io_header_for(grammar::ct_parse_io_call_name(i)) != 0)
-            return grammar::ct_parse_io_call_line(i);
+    for (i = from; i < parse_boundary_io_count(); i++) {
+        if (parse_boundary_io_known(i)) continue;
+        if (io_header_for(parse_boundary_io_name(i)) != 0)
+            return parse_boundary_io_line(i);
     }
     return 0;
 }
@@ -5910,7 +5679,7 @@ pub
 int module_io_call_count(struct Module *self)
 {
     (void)self;
-    return grammar::ct_parse_io_call_count();
+    return parse_boundary_io_count();
 }
 
 /* R1-1: the eight helpers moved off ModuleOps (method cap 50).  Bodies are
@@ -6254,9 +6023,9 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
             }
         }
     }
-    self->p->scratch.unit_is_map = is_map;
-    self->p->state.c_strict = (!is_map && module_c_boundary_for(self, path)) ? 1 : 0;
-    self->p->state.c_base = self->program.unit_table.units[u].base;
+    parse_boundary_set_unit_mode(is_map, is_hdr,
+                                 (!is_map && module_c_boundary_for(self, path)) ? 1 : 0,
+                                 self->program.unit_table.units[u].base);
     /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
        an include root for the consumer, `<base>.shim.c` joins the program.
        Header-only shims are the normal case; a source without its header
@@ -6311,194 +6080,30 @@ static int mod_lu_register(struct Module *self, const char *path, int *pu, int *
 
 /* R6-2: re-export a loaded dependency's `pub` globals, enum constants, types
    and traits into the importing unit's tables. */
-static int mod_lu_dep_exports(struct Module *self, int u)
-{
-    int i, dn, gn;
-
-    /* 2a.2: an imported unit's `pub` global is declared `extern` in that
-       unit's header, so C links one object for both units. Register it here
-       as well, or this unit could not name it in `import count; g_counter`.
-       The C spelling is mangled by the owner's namespace (the same rule the
-       owner used when it declared the global); an `extern` declaration keeps
-       the library's own name and has no namespace to qualify with. */
-    for (i = 0; i < self->program.unit_table.units[u].ndep; i++) {
-        const char *gcn;
-        const char *gns;
-        const char *gname;
-        size_t gl;
-        dn = self->program.unit_table.units[u].depu[i];
-        for (gn = (*ast::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
-             gn = (*ast::arena_node(self->arena, gn)).next) {
-            if ((*ast::arena_node(self->arena, gn)).kind != N_GLOBAL || (*ast::arena_node(self->arena, gn)).d != 1) continue;
-            gname = (*ast::arena_node(self->arena, gn)).text2;
-            if ((*ast::arena_node(self->arena, gn)).aux == 2 || !self->program.unit_table.units[dn].nsprefix[0]) {
-                gcn = source::ct_intern(gname);
-                if (!gcn) return self->fail("out of memory");
-                gns = "";
-            } else {
-                gcn = source::ct_intern_join(self->program.unit_table.units[dn].nsprefix, gname);
-                if (!gcn) return self->fail("out of memory");
-                gl = strlen(self->program.unit_table.units[dn].nsprefix);
-                gns = source::ct_intern_len(self->program.unit_table.units[dn].nsprefix,
-                                                   (int)(gl > 0 ? gl - 1 : 0));
-                if (!gns) return self->fail("out of memory");
-            }
-            if (!gcn) return self->fail("out of memory");
-            if (symbols::sym_scope_declare_global(self->sym, gname, (*ast::arena_node(self->arena, gn)).text,
-                                          gcn, gns, 1) < 0)
-                return self->fail(symbols::sym_scope_last_error(self->sym));
-            /* V29-4e: an imported pub array keeps its dimensions, so the
-               subscript checker still sees `table[0]` as one element. */
-            if ((*ast::arena_node(self->arena, gn)).text3[0]) {
-                int vi = symbols::sym_scope_find_var(self->sym, gname);
-                if (vi >= 0) {
-                    symbols::sym_scope_var_at(self->sym, vi)->is_array = 1;
-                    symbols::sym_scope_var_at(self->sym, vi)->dims =
-                        source::ct_intern((*ast::arena_node(self->arena, gn)).text3);
-                    if (!symbols::sym_scope_var_at(self->sym, vi)->dims)
-                        return self->fail("out of memory");
-                }
-            }
-        }
-        /* An exported enum's members are file-scope constants (D-3). The
-           var table was reset for this unit, so they are registered here
-           under the owner's C spelling, exactly as the owner declared them. */
-        for (gn = (*ast::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
-             gn = (*ast::arena_node(self->arena, gn)).next) {
-            const char *ccn;
-            const char *cns;
-            const char *cmn;
-            size_t cl;
-            int mv;
-            if ((*ast::arena_node(self->arena, gn)).kind != N_ENUM || (*ast::arena_node(self->arena, gn)).d != 1) continue;
-            /* Phase 84: an ADT introduces no file-scope variant constants
-               (bare variant names are not a language form), so there is
-               nothing to re-export here. */
-            if ((*ast::arena_node(self->arena, gn)).aux & 2) continue;
-            for (mv = (*ast::arena_node(self->arena, gn)).a; mv >= 0; mv = (*ast::arena_node(self->arena, mv)).next) {
-                cmn = (*ast::arena_node(self->arena, mv)).text2;
-                if (!self->program.unit_table.units[dn].nsprefix[0]) {
-                    ccn = source::ct_intern(cmn);
-                    cns = "";
-                } else {
-                    ccn = source::ct_intern_join(self->program.unit_table.units[dn].nsprefix, cmn);
-                    cl = strlen(self->program.unit_table.units[dn].nsprefix);
-                    cns = source::ct_intern_len(self->program.unit_table.units[dn].nsprefix,
-                                                       (int)(cl > 0 ? cl - 1 : 0));
-                    if (!cns) return self->fail("out of memory");
-                }
-                if (!ccn) return self->fail("out of memory");
-                if (symbols::sym_scope_declare_const(self->sym, cmn, ccn, cns, 1) < 0)
-                    return self->fail(symbols::sym_scope_last_error(self->sym));
-                if (symbols::sym_scope_declare_const(self->sym, cmn, ccn,
-                                             (*ast::arena_node(self->arena, gn)).text, 1) < 0)
-                    return self->fail(symbols::sym_scope_last_error(self->sym));
-            }
-        }
-        /* Exported types of the dependency, reachable by their bare name
-           here (SH-18). The table is per importing unit, so an unrelated
-           namespace elsewhere in the program cannot make a name ambiguous. */
-        for (gn = (*ast::arena_node(self->arena, self->program.unit_table.units[dn].prog)).a; gn >= 0;
-             gn = (*ast::arena_node(self->arena, gn)).next) {
-            const char *full;
-            const char *bare;
-            size_t pl;
-            if ((*ast::arena_node(self->arena, gn)).d != 1) continue;
-            if ((*ast::arena_node(self->arena, gn)).kind != N_STRUCT
-                && (*ast::arena_node(self->arena, gn)).kind != N_TYPEDEF
-                && (*ast::arena_node(self->arena, gn)).kind != N_ENUM
-                && (*ast::arena_node(self->arena, gn)).kind != N_UNION) continue;
-            full = (*ast::arena_node(self->arena, gn)).text2;
-            bare = full;
-            pl = strlen(self->program.unit_table.units[dn].nsprefix);
-            if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-            if (symbols::sym_type_add_bare(self->sym, bare, full) != 0)
-                return self->fail(symbols::sym_scope_last_error(self->sym));
-            /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
-               publishes `lib_Alias` as the declaration's name, but the
-               source tag `Shape` must also resolve — otherwise the
-               consumer emits the undeclared `Shape`. */
-            if ((*ast::arena_node(self->arena, gn)).kind == N_ENUM
-                && ((*ast::arena_node(self->arena, gn)).aux & 3) == 3
-                && (*ast::arena_node(self->arena, gn)).num > 0) {
-                struct Adt *adts;
-                int nadts, adi;
-                adts = symbols::ct_adts(&nadts);
-                adi = (int)(*ast::arena_node(self->arena, gn)).num - 1;
-                if (adts && adi >= 0 && adi < nadts
-                    && symbols::sym_type_add_bare(self->sym, adts[adi].name, adts[adi].full) != 0)
-                    return self->fail(symbols::sym_scope_last_error(self->sym));
-            }
-        }
-        for (gn = self->program.unit_table.units[dn].tr_start; gn < self->program.unit_table.units[dn].tr_end; gn++) {
-            const char *full;
-            const char *bare;
-            size_t pl;
-            if (!symbols::sym_adt_of(self->sym)->traits[gn].is_pub) continue;
-            full = symbols::sym_adt_of(self->sym)->traits[gn].name;
-            bare = full;
-            pl = strlen(self->program.unit_table.units[dn].nsprefix);
-            if (pl > 0 && strncmp(full, self->program.unit_table.units[dn].nsprefix, pl) == 0) bare = full + pl;
-            if (symbols::sym_type_add_bare(self->sym, bare, full) != 0)
-                return self->fail(symbols::sym_scope_last_error(self->sym));
-        }
-    }
-    return 0;
-}
-
 /* R6-2: one unit's parse stage: reset the shared parser state, parse the unit,
    and record the node/outconv/argtemp facts the emitters read. */
-static int mod_lu_parse(struct Module *self, int u)
-{
-    self->program.unit_table.units[u].node_start = ast::arena_nnode(self->arena);
-    {
-        int oc0 = ast::arena_noutconv(self->arena);
-        int at0 = ast::arena_nargtemp(self->arena);
-        int nn;
-        /* D-036 D3.2: the activation flag belongs to this unit's parse. */
-        grammar::ps_set_builtin_map_used(self->p->wire.sup, 0);
-        grammar::ps_set_has_stmt_expr(self->p->wire.sup, 0);
-        grammar::ps_set_has_agginit(self->p->wire.sup, 0);
-        self->program.unit_table.units[u].builtin_map_used = 0;
-        self->program.unit_table.units[u].prog = grammar::ct_parse_program();
-        self->program.unit_table.units[u].builtin_map_used = grammar::ps_builtin_map_used(self->p->wire.sup);
-        self->program.unit_table.units[u].has_stmt_expr = grammar::ps_has_stmt_expr(self->p->wire.sup);
-        self->program.unit_table.units[u].has_agginit = grammar::ps_has_agginit(self->p->wire.sup);
-        self->program.unit_table.units[u].has_outconv = ast::arena_noutconv(self->arena) > oc0 ? 1 : 0;
-        self->program.unit_table.units[u].has_argtemp = ast::arena_nargtemp(self->arena) > at0 ? 1 : 0;
-        for (nn = self->program.unit_table.units[u].node_start; nn < ast::arena_nnode(self->arena); nn++)
-            if ((*ast::arena_node(self->arena, nn)).kind == N_STRUCT
-                && (*ast::arena_node(self->arena, nn)).aux != 0
-                && (!(*ast::arena_node(self->arena, nn)).text
-                    || !(*ast::arena_node(self->arena, nn)).text[0]))
-                self->program.unit_table.units[u].has_anon_typedef = 1;
-    }
-
-    return 0;
-}
-
 /* R6-2: the D-036 D4.2/D4.6 built-in shadow warning, kept out of the unit
    loader's orchestration body. */
 static void mod_lu_shadow_warn(struct Module *self, int u)
 {
     if (self->program.unit_table.units[u].is_map && !self->is_builtin_unit(u)) {
         int mi, bi, mj, bj, moved = 0;
-        for (mi = 0; mi < self->p->tables.nmaps; mi++) {
+        for (mi = 0; mi < parse_boundary_map_count(); mi++) {
             struct MapTable *pm;
             const char *pk;
-            if (self->p->tables.maps[mi].unit != u) continue;
-            if (!self->p->tables.maps[mi].is_static || !self->p->tables.maps[mi].type_host)
+            if ((*parse_boundary_map_at(mi)).unit != u) continue;
+            if (!(*parse_boundary_map_at(mi)).is_static || !(*parse_boundary_map_at(mi)).type_host)
                 continue;
-            pm = &self->p->tables.maps[mi];
+            pm = parse_boundary_map_at(mi);
             pk = semantics::type_key_text(pm->host_type);
             if (!pk) continue;
-            for (mj = 0; mj < self->p->tables.nmaps; mj++) {
+            for (mj = 0; mj < parse_boundary_map_count(); mj++) {
                 struct MapTable *bm;
                 const char *bk;
-                if (!self->p->tables.maps[mj].is_builtin) continue;
-                if (!self->p->tables.maps[mj].is_static || !self->p->tables.maps[mj].type_host)
+                if (!(*parse_boundary_map_at(mj)).is_builtin) continue;
+                if (!(*parse_boundary_map_at(mj)).is_static || !(*parse_boundary_map_at(mj)).type_host)
                     continue;
-                bm = &self->p->tables.maps[mj];
+                bm = parse_boundary_map_at(mj);
                 bk = semantics::type_key_text(bm->host_type);
                 if (!bk || strcmp(bk, pk) != 0) continue;
                 for (bi = 0; bi < pm->nb; bi++)
@@ -6593,10 +6198,10 @@ static int mod_io_header_mask(struct Module *m, int unit)
     int i, mask = 0;
 
     (void)m;
-    for (i = 0; i < grammar::ct_parse_io_call_count(); i++) {
-        if (unit >= 0 && grammar::ct_parse_io_call_unit(i) != unit) continue;
-        if (grammar::ct_parse_io_call_known(i)) continue;
-        h = io_header_for(grammar::ct_parse_io_call_name(i));
+    for (i = 0; i < parse_boundary_io_count(); i++) {
+        if (unit >= 0 && parse_boundary_io_unit(i) != unit) continue;
+        if (parse_boundary_io_known(i)) continue;
+        h = io_header_for(parse_boundary_io_name(i));
         if (h == 0) continue;
         if (strcmp(h, "stdio.h") == 0) mask |= 1;
         else mask |= 2;
@@ -6663,8 +6268,7 @@ static int mod_emit_unit(struct Module *m, int u)
        error store reads `mem->path`, the capacity messages `symbols::sym_scope_of(sym)->path` */
     m->path = m->program.unit_table.units[u].path;
     semantics::mem_set_path(m->mem, m->path);
-    grammar::ct_parse_set_path(m->path);
-    symbols::sym_scope_of(m->sym)->path = semantics::mem_path(m->mem);
+    parse_boundary_set_path(m->path);
     emit::ct_emit_bind_io_mask(mod_io_header_mask(m, u));
     if (emit::ct_emit_unit(u) != 0) {
         why = emit::ct_emit_last_error();
@@ -6757,12 +6361,15 @@ int ct_module_io_mask(int unit)
 
 void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void *p, void *cache)
 {
+    /* S1: the parse session (lexer/parser) belongs to the grammar ParseUnit, not
+       to the module layer; the two void* arguments stay in the ABI for the
+       composition root and are ignored here. */
+    (void)lex;
+    (void)p;
     g_module.arena = (struct Arena *)arena;
-    g_module.lex = (struct Lexer *)lex;
     g_module.sym = (struct Symbols *)sym;
     g_module.ty = (struct TypeCheck *)ty;
     g_module.mem = (struct Memory *)mem;
-    g_module.p = (struct Parser *)p;
     g_module.cache = (struct Cache *)cache;
     if (!g_units) {
         g_units = calloc(MAX_UNITS, sizeof(*g_units));

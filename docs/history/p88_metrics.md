@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=143859 io_cap=4096
+     emitted_before=49115 emitted_after=145316 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -572,6 +572,12 @@
       E-LOWER-003 与 `diag/DiagRegistry.h.ct` 一行；与 LANG-51 合流后发射 C
       143263 -> 143859（+596，仅编译器自身源码）；268 语料逐字节、25 goldens、
       seed 两轮不变，切片清单仍为 76)
+     (R6-2c S1 把 `build` 的 parse 会话移入 `grammar/ParseUnit.h.ct` 并加
+      `build/ParseBoundary.h.ct` 适配层后复测：`Module.h.ct` 6,789 -> 6,380 行，
+      新增两个单元（约 1,126 行 .ct）使编译器自身发射 C
+      143859 -> 145316（+1,457：新单元定义/入口调用行，另有全局 fwd 列表
+      每个 .h/.c 各加 3 行）；79 用户语料、25 goldens、seed 两轮与 J-7 不变，
+      切片清单仍为 76)
      -->
 
 ## 1 切片清单

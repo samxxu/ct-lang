@@ -16,11 +16,11 @@
     "errdefer": 0,
     "fixed_buf": 12,
     "global_state": 0,
-    "intern": 15,
+    "intern": 8,
     "match": 0,
     "snprintf": 10,
     "switch": 0,
-    "vec": 6,
+    "vec": 7,
     "vec_op": 0
   },
   "cli": {
@@ -52,19 +52,19 @@
     "errdefer": 5,
     "fixed_buf": 31,
     "global_state": 0,
-    "intern": 83,
+    "intern": 90,
     "match": 9,
     "snprintf": 25,
     "switch": 31,
     "vec": 23,
-    "vec_op": 6
+    "vec_op": 7
   },
   "grammar": {
     "array_field": 65,
     "errdefer": 27,
     "fixed_buf": 37,
     "global_state": 0,
-    "intern": 533,
+    "intern": 541,
     "match": 20,
     "snprintf": 135,
     "switch": 4,
