@@ -2358,6 +2358,196 @@ static int ped_enum_consts(struct Parser *self, int s, const char *name, int mem
     return 0;
 }
 
+/* R6-fn: compare one impl method's signature with its trait row: the vtable
+   slot's `...` is a hard error, the return type / arity / parameter types are
+   warnings, and the ref/out annotation is a hard error. Sets `*tm_out` to the
+   trait method row (or `nm` when there is no match). */
+static int pim_sig_check(struct Parser *self, int ti, int params, int meth_variadic, const char *ret, const char *mname, const char *rtrait, const char *rstruct, int mline, int mcol, int *tm_out)
+{
+    int nimpl = 0, k2, tm_i = 0;
+
+    for (k2 = params; k2 > 0; k2 = (*ast::arena_node(self->arena, k2)).next) nimpl++;
+    if (ti >= 0) {
+        /* D-034 D3 / A2: a trait may declare the same name more than
+           once (two indexed `get`s with different key types), so a
+           matching signature always wins over the first name match. A
+           unique name resolves exactly as before. */
+        int first = -1, pick = -1, cand;
+        tm_i = symbols::sym_adt_of(self->sym)->traits[ti].nm;
+        for (cand = 0; cand < symbols::sym_adt_of(self->sym)->traits[ti].nm; cand++) {
+            if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[cand].name, mname) != 0)
+                continue;
+            if (first < 0) first = cand;
+            if (pick < 0
+                && trait_method_params_match(self, ti, cand, params, nimpl))
+                pick = cand;
+        }
+        if (pick >= 0) tm_i = pick;
+        else if (first >= 0) tm_i = first;
+    }
+    /* D-035 D3.3 / D035-7: the vtable slot's `...` is part of the C
+       function-pointer type, so the trait and the impl must agree.
+       A missing/mismatched pair would otherwise fill one slot with the
+       other shape. */
+    if (ti >= 0 && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm
+        && (meth_variadic ? 1 : 0) != symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].variadic) {
+        return diag::ct_sem_error(source::pos_new(mline, mcol),
+            source::ct_scratch_fmt(
+                "'%s' is variadic in the trait but not in the impl (or the reverse)",
+                mname),
+            semantics::mem_path(self->mem));
+    }
+    if (ti >= 0 && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm) {
+        const char *wmsg;
+        if (ret[0] && strcmp(ret, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret) != 0) {
+            wmsg = source::ct_internf(
+                     "return type '%s' does not match the trait's '%s'",
+                     ret, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret);
+            if (!wmsg) return ps_fail(self->sup, "out of memory");
+            if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0)
+                return -1;
+        } else if (nimpl != symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams) {
+            wmsg = source::ct_internf(
+                     "takes %d parameter(s), the trait declares %d",
+                     nimpl, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams);
+            if (!wmsg) return ps_fail(self->sup, "out of memory");
+            if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0)
+                return -1;
+        } else {
+            /* 19.3: the parameter types, one position at a time, the
+               coarse rules of 19.2. This is where an imported unit's
+               exported signature meets the local impl -- the check
+               runs against the shared trait table, so the trait's home
+               unit makes no difference. An array parameter decays and
+               stays unknown; the first mismatching position is enough. */
+            int pk = 0;
+            for (k2 = params; k2 > 0; k2 = (*ast::arena_node(self->arena, k2)).next) {
+                const char *ft = symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].type_at(pk);
+                if (!strchr(ft, '[') && !(*ast::arena_node(self->arena, k2)).text3[0]
+                    && self->ex->slices.closure->decl_type_compat(ft, (*ast::arena_node(self->arena, k2)).text) == 1) {
+                    wmsg = source::ct_internf(
+                             "parameter %d type '%s' does not match the trait's '%s'",
+                             pk + 1, (*ast::arena_node(self->arena, k2)).text, ft);
+                    if (!wmsg) return ps_fail(self->sup, "out of memory");
+                    if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct,
+                                                wmsg, semantics::mem_path(self->mem)) != 0)
+                        return -1;
+                    break;
+                }
+                pk++;
+            }
+        }
+        /* Phase 78 S2b: the ref/out annotation is part of the vtable
+           slot's C type, not just a source spelling. An impl that
+           disagrees (a pointer slot filled by a value function) would
+           compile as an incompatible function pointer and misread the
+           arguments, so this one is a hard error rather than the
+           forgiving signature warning above. */
+        if (tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm) {
+            int pk2 = 0;
+            for (k2 = params; k2 > 0
+                 && pk2 < symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams;
+                 k2 = (*ast::arena_node(self->arena, k2)).next, pk2++) {
+                int impl_ann = (*ast::arena_node(self->arena, k2)).aux;
+                int trait_ann = symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ann_at(pk2);
+                if (impl_ann != trait_ann) {
+                    char amsg[MAX_TEXT + 96];
+                    snprintf(amsg, sizeof amsg,
+                             "parameter %d ref/out annotation does not match the trait's",
+                             pk2 + 1);
+                    return diag::ct_sem_error(source::pos_new(mline, mcol), amsg,
+                                                    semantics::mem_path(self->mem));
+                }
+            }
+        }
+    }
+    *tm_out = tm_i;
+    return 0;
+}
+
+/* R6-fn: build one N_METHOD node from the parsed signature and body. */
+static int pim_method_node(struct Parser *self, int ti, int tm_i, int si, int mline, const char *ret, const char *mname, int params, int body, int meth_variadic)
+{
+    int mnode;
+
+    mnode = ps_new_node(self->sup, N_METHOD);
+    if (mnode < 0) return -1;
+    /* SH-130 O1: the node carries the method declaration's line, not
+       the token line left over after the body. The backtrace marker
+       reads `nodes[n].line`, so the `(void)mline` silencing used to
+       hide the wrong line (the impl block's closing brace). */
+    (*ast::arena_node(self->arena, mnode)).line = mline;
+    (*ast::arena_node(self->arena, mnode)).text = source::ct_intern(ret);
+    if (!(*ast::arena_node(self->arena, mnode)).text) return ps_fail(self->sup, "out of memory");
+    (*ast::arena_node(self->arena, mnode)).text2 = source::ct_intern(mname);
+    if (!(*ast::arena_node(self->arena, mnode)).text2) return ps_fail(self->sup, "out of memory");
+    /* The emitted function takes the trait's return type (L2 does the
+       same), so a mismatching impl still yields C that compiles; the
+       map keeps the impl's written type in `text`. */
+    if (ti >= 0 && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm) {
+            (*ast::arena_node(self->arena, mnode)).text3 = source::ct_intern(symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret);
+            if (!(*ast::arena_node(self->arena, mnode)).text3) return ps_fail(self->sup, "out of memory");
+    }
+    (*ast::arena_node(self->arena, mnode)).a = params;
+    (*ast::arena_node(self->arena, mnode)).b = body;
+    (*ast::arena_node(self->arena, mnode)).num = ti;
+    (*ast::arena_node(self->arena, mnode)).aux = si;
+    /* D-034 D3: the trait row this body fills. A trait impl's `d` is
+       otherwise unused (an inherent impl keeps its `pub` flag there),
+       and the emitters need the row to spell a duplicate name's vtable
+       slot. -1 keeps the "no trait row" case explicit. */
+    (*ast::arena_node(self->arena, mnode)).d = (ti >= 0
+                                   && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm)
+                                  ? tm_i : -1;
+    /* D-035 D3.4: the definition emitter reads the tail from this
+       free `sflags` bit (`1`); the trait row owns the slot type. */
+    if (meth_variadic) (*ast::arena_node(self->arena, mnode)).sflags |= 1;
+    return mnode;
+}
+
+/* R6-fn: every trait method needs an impl (a default body counts). */
+static int pim_missing_check(struct Parser *self, int node, int ti, const char *sname, int brace_line, int brace_col)
+{
+    int tm_i, k2, found;
+
+    if (ti < 0) return 0;
+    for (tm_i = 0; tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm; tm_i++) {
+        if (symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].body >= 0) continue;
+        found = 0;
+        for (k2 = (*ast::arena_node(self->arena, node)).a; k2 >= 0; k2 = (*ast::arena_node(self->arena, k2)).next)
+            if (strcmp((*ast::arena_node(self->arena, k2)).text2, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].name) == 0) {
+                found = 1;
+                break;
+            }
+        if (!found) {
+            /* S1a-0 C2p: a run-scoped message, so a long struct or
+               method name is not cut at the old emsg[160]. */
+            diag::ct_sem_error(source::pos_new(brace_line, brace_col),
+                source::ct_scratch_fmt(
+                    "trait method '%s' is not implemented for struct '%s'",
+                    symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].name, sname),
+                semantics::mem_path(self->mem));
+        }
+    }
+    return 0;
+}
+
+/* R6-fn: L36-1 (S1b), a `drop` body may not release the same field twice. */
+static int pim_drop_scan(struct Parser *self, int node, const char *rtrait)
+{
+    int mi;
+
+    if (strcmp(rtrait, "Drop") != 0) return 0;
+    for (mi = (*ast::arena_node(self->arena, node)).a; mi >= 0;
+         mi = (*ast::arena_node(self->arena, mi)).next) {
+        if (strcmp((*ast::arena_node(self->arena, mi)).text2, "drop") != 0) continue;
+        if (self->decl->drop_release_scan((*ast::arena_node(self->arena, mi)).b) != 0)
+            return -1;
+        break;
+    }
+    return 0;
+}
+
 /* R3-2: the Phase 34 S4 inherent-impl dispatch. Returns 0 when the block is
    not inherent (the caller continues on the trait path), 1 when `*node_out`
    holds the result (a node or -1), so the caller can return it unchanged. */
@@ -5223,7 +5413,7 @@ impl ParseOps for Parser {
     int parse_impl(int is_pub)
     {
         int ti, si, node, mnode, params, body, tail, impl_line;
-        int mline, mcol, nimpl, tm_i, k2, brace_line, brace_col, found;
+        int mline, mcol, tm_i, brace_line, brace_col;
         int meth_variadic;
         const char *tname;
         const char *sname;
@@ -5405,109 +5595,9 @@ impl ParseOps for Parser {
             /* Signature consistency against the trait -- a warning, not an error.
                The wording and the line (the method's, not the impl's) match L2
                (D39), so the module fixtures can be compared byte for byte. */
-            nimpl = 0;
-            for (k2 = params; k2 > 0; k2 = (*ast::arena_node(self->arena, k2)).next) nimpl++;
-            tm_i = 0;
-            if (ti >= 0) {
-                /* D-034 D3 / A2: a trait may declare the same name more than
-                   once (two indexed `get`s with different key types), so a
-                   matching signature always wins over the first name match. A
-                   unique name resolves exactly as before. */
-                int first = -1, pick = -1, cand;
-                tm_i = symbols::sym_adt_of(self->sym)->traits[ti].nm;
-                for (cand = 0; cand < symbols::sym_adt_of(self->sym)->traits[ti].nm; cand++) {
-                    if (strcmp(symbols::sym_adt_of(self->sym)->traits[ti].m[cand].name, mname) != 0)
-                        continue;
-                    if (first < 0) first = cand;
-                    if (pick < 0
-                        && trait_method_params_match(self, ti, cand, params, nimpl))
-                        pick = cand;
-                }
-                if (pick >= 0) tm_i = pick;
-                else if (first >= 0) tm_i = first;
-            }
-            /* D-035 D3.3 / D035-7: the vtable slot's `...` is part of the C
-               function-pointer type, so the trait and the impl must agree.
-               A missing/mismatched pair would otherwise fill one slot with the
-               other shape. */
-            if (ti >= 0 && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm
-                && (meth_variadic ? 1 : 0) != symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].variadic) {
+            if (pim_sig_check(self, ti, params, meth_variadic, ret, mname, rtrait, rstruct, mline, mcol, &tm_i) != 0) {
                 ps_pop_scope(self->sup);
-                return diag::ct_sem_error(source::pos_new(mline, mcol),
-                    source::ct_scratch_fmt(
-                        "'%s' is variadic in the trait but not in the impl (or the reverse)",
-                        mname),
-                    semantics::mem_path(self->mem));
-            }
-            if (ti >= 0 && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm) {
-                const char *wmsg;
-                if (ret[0] && strcmp(ret, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret) != 0) {
-                    wmsg = source::ct_internf(
-                             "return type '%s' does not match the trait's '%s'",
-                             ret, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret);
-                    if (!wmsg) return ps_fail(self->sup, "out of memory");
-                    if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0) {
-                        ps_pop_scope(self->sup);
-                        return -1;
-                    }
-                } else if (nimpl != symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams) {
-                    wmsg = source::ct_internf(
-                             "takes %d parameter(s), the trait declares %d",
-                             nimpl, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams);
-                    if (!wmsg) return ps_fail(self->sup, "out of memory");
-                    if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct, wmsg, semantics::mem_path(self->mem)) != 0) {
-                        ps_pop_scope(self->sup);
-                        return -1;
-                    }
-                } else {
-                    /* 19.3: the parameter types, one position at a time, the
-                       coarse rules of 19.2. This is where an imported unit's
-                       exported signature meets the local impl -- the check
-                       runs against the shared trait table, so the trait's home
-                       unit makes no difference. An array parameter decays and
-                       stays unknown; the first mismatching position is enough. */
-                    int pk = 0;
-                    for (k2 = params; k2 > 0; k2 = (*ast::arena_node(self->arena, k2)).next) {
-                        const char *ft = symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].type_at(pk);
-                        if (!strchr(ft, '[') && !(*ast::arena_node(self->arena, k2)).text3[0]
-                            && self->ex->slices.closure->decl_type_compat(ft, (*ast::arena_node(self->arena, k2)).text) == 1) {
-                            wmsg = source::ct_internf(
-                                     "parameter %d type '%s' does not match the trait's '%s'",
-                                     pk + 1, (*ast::arena_node(self->arena, k2)).text, ft);
-                            if (!wmsg) return ps_fail(self->sup, "out of memory");
-                            if (diag::ct_sig_warn(source::pos_new(mline, mcol), mname, rtrait, rstruct,
-                                                        wmsg, semantics::mem_path(self->mem)) != 0) {
-                                ps_pop_scope(self->sup);
-                                return -1;
-                            }
-                            break;
-                        }
-                        pk++;
-                    }
-                }
-                /* Phase 78 S2b: the ref/out annotation is part of the vtable
-                   slot's C type, not just a source spelling. An impl that
-                   disagrees (a pointer slot filled by a value function) would
-                   compile as an incompatible function pointer and misread the
-                   arguments, so this one is a hard error rather than the
-                   forgiving signature warning above. */
-                if (tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm) {
-                    int pk2 = 0;
-                    for (k2 = params; k2 > 0
-                         && pk2 < symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].nparams;
-                         k2 = (*ast::arena_node(self->arena, k2)).next, pk2++) {
-                        int impl_ann = (*ast::arena_node(self->arena, k2)).aux;
-                        int trait_ann = symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ann_at(pk2);
-                        if (impl_ann != trait_ann) {
-                            char amsg[MAX_TEXT + 96];
-                            snprintf(amsg, sizeof amsg,
-                                     "parameter %d ref/out annotation does not match the trait's",
-                                     pk2 + 1);
-                            return diag::ct_sem_error(source::pos_new(mline, mcol), amsg,
-                                                            semantics::mem_path(self->mem));
-                        }
-                    }
-                }
+                return -1;
             }
             symbols::sym_ctx_of(self->sym)->ret_type = ret;
             self->cur_func = source::ct_internf("%s_%s_%s",
@@ -5540,38 +5630,8 @@ impl ParseOps for Parser {
                 return -1;
             }
             ps_pop_scope(self->sup);
-            mnode = ps_new_node(self->sup, N_METHOD);
+            mnode = pim_method_node(self, ti, tm_i, si, mline, ret, mname, params, body, meth_variadic);
             if (mnode < 0) return -1;
-            /* SH-130 O1: the node carries the method declaration's line, not
-               the token line left over after the body. The backtrace marker
-               reads `nodes[n].line`, so the `(void)mline` silencing used to
-               hide the wrong line (the impl block's closing brace). */
-            (*ast::arena_node(self->arena, mnode)).line = mline;
-            (*ast::arena_node(self->arena, mnode)).text = source::ct_intern(ret);
-            if (!(*ast::arena_node(self->arena, mnode)).text) return ps_fail(self->sup, "out of memory");
-            (*ast::arena_node(self->arena, mnode)).text2 = source::ct_intern(mname);
-            if (!(*ast::arena_node(self->arena, mnode)).text2) return ps_fail(self->sup, "out of memory");
-            /* The emitted function takes the trait's return type (L2 does the
-               same), so a mismatching impl still yields C that compiles; the
-               map keeps the impl's written type in `text`. */
-            if (ti >= 0 && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm) {
-                    (*ast::arena_node(self->arena, mnode)).text3 = source::ct_intern(symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].ret);
-                    if (!(*ast::arena_node(self->arena, mnode)).text3) return ps_fail(self->sup, "out of memory");
-            }
-            (*ast::arena_node(self->arena, mnode)).a = params;
-            (*ast::arena_node(self->arena, mnode)).b = body;
-            (*ast::arena_node(self->arena, mnode)).num = ti;
-            (*ast::arena_node(self->arena, mnode)).aux = si;
-            /* D-034 D3: the trait row this body fills. A trait impl's `d` is
-               otherwise unused (an inherent impl keeps its `pub` flag there),
-               and the emitters need the row to spell a duplicate name's vtable
-               slot. -1 keeps the "no trait row" case explicit. */
-            (*ast::arena_node(self->arena, mnode)).d = (ti >= 0
-                                           && tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm)
-                                          ? tm_i : -1;
-            /* D-035 D3.4: the definition emitter reads the tail from this
-               free `sflags` bit (`1`); the trait row owns the slot type. */
-            if (meth_variadic) (*ast::arena_node(self->arena, mnode)).sflags |= 1;
             if (tail < 0) (*ast::arena_node(self->arena, node)).a = mnode;
             else (*ast::arena_node(self->arena, tail)).next = mnode;
             tail = mnode;
@@ -5583,38 +5643,10 @@ impl ParseOps for Parser {
            default body is not missing: the emitter expands it (D-4). Reported at
            the impl's `{` -- the position and the wording L2 uses. The error
            counter makes `parse_program` drop the unit, so no C is emitted. */
-        if (ti >= 0) {
-            for (tm_i = 0; tm_i < symbols::sym_adt_of(self->sym)->traits[ti].nm; tm_i++) {
-                if (symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].body >= 0) continue;
-                found = 0;
-                for (k2 = (*ast::arena_node(self->arena, node)).a; k2 >= 0; k2 = (*ast::arena_node(self->arena, k2)).next)
-                    if (strcmp((*ast::arena_node(self->arena, k2)).text2, symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].name) == 0) {
-                        found = 1;
-                        break;
-                    }
-                if (!found) {
-                    /* S1a-0 C2p: a run-scoped message, so a long struct or
-                       method name is not cut at the old emsg[160]. */
-                    diag::ct_sem_error(source::pos_new(brace_line, brace_col),
-                        source::ct_scratch_fmt(
-                            "trait method '%s' is not implemented for struct '%s'",
-                            symbols::sym_adt_of(self->sym)->traits[ti].m[tm_i].name, sname),
-                        semantics::mem_path(self->mem));
-                }
-            }
-        }
+        if (pim_missing_check(self, node, ti, sname, brace_line, brace_col) != 0) return -1;
         /* L36-1 (S1b): a `drop` body may not `release()` the same `self` field
            twice. Walk the `drop` method's body and report the first duplicate. */
-        if (strcmp(rtrait, "Drop") == 0) {
-            int mi;
-            for (mi = (*ast::arena_node(self->arena, node)).a; mi >= 0;
-                 mi = (*ast::arena_node(self->arena, mi)).next) {
-                if (strcmp((*ast::arena_node(self->arena, mi)).text2, "drop") != 0) continue;
-                if (self->decl->drop_release_scan((*ast::arena_node(self->arena, mi)).b) != 0)
-                    return -1;
-                break;
-            }
-        }
+        if (pim_drop_scan(self, node, rtrait) != 0) return -1;
         return node;
     }
 
