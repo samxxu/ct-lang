@@ -26,6 +26,7 @@ PINNED = [
     ("TokenStream", 12, 12),
     ("Lexer", 12, 12),
     ("Emitter", 12, 12),
+    ("Memory", 12, 12),
 ]
 
 KINDS = None
