@@ -69,6 +69,9 @@ grammar	PatGroup	row
 grammar	StdRow	row
 grammar	StdTable	row
 grammar	Stmt	host
+grammar	ct_StmtDecl	row
+grammar	ct_StmtJump	row
+grammar	ct_StmtWire	row
 grammar	StmtControl	row
 grammar	StmtDefer	row
 grammar	StmtLoop	row

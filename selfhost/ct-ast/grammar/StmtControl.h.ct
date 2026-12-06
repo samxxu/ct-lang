@@ -133,18 +133,18 @@ impl StmtControl for ct_StmtControl {
         int k, m;
 
         if (n < 0) return 0;
-        k = (*ast::arena_node(self->e->arena, n)).kind;
+        k = (*ast::arena_node(self->e->wire.arena, n)).kind;
         if (k == N_RET || k == N_BREAK || k == N_CONT) return 1;
         if (k == N_BLOCK) {
-            m = (*ast::arena_node(self->e->arena, n)).a;
+            m = (*ast::arena_node(self->e->wire.arena, n)).a;
             if (m < 0) return 0;
-            while ((*ast::arena_node(self->e->arena, m)).next >= 0) m = (*ast::arena_node(self->e->arena, m)).next;
+            while ((*ast::arena_node(self->e->wire.arena, m)).next >= 0) m = (*ast::arena_node(self->e->wire.arena, m)).next;
             return self->e->slices.control->stmt_terminates(m);
         }
         if (k == N_IF) {
-            int e = (*ast::arena_node(self->e->arena, n)).c;
+            int e = (*ast::arena_node(self->e->wire.arena, n)).c;
             if (e < 0) return 0;
-            return self->e->slices.control->stmt_terminates((*ast::arena_node(self->e->arena, n)).b)
+            return self->e->slices.control->stmt_terminates((*ast::arena_node(self->e->wire.arena, n)).b)
                 && self->e->slices.control->stmt_terminates(e);
         }
         return 0;
@@ -154,24 +154,24 @@ impl StmtControl for ct_StmtControl {
     {
         if (n < 0) return 0;
         {
-            int k = (*ast::arena_node(self->e->arena, n)).kind;
+            int k = (*ast::arena_node(self->e->wire.arena, n)).kind;
             if (k == N_RET || k == N_WHILE || k == N_FOR || k == N_DOWHILE)
                 return 1;
         }
-        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->arena, n)).a)) return 1;
-        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->arena, n)).b)) return 1;
-        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->arena, n)).c)) return 1;
-        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->arena, n)).d)) return 1;
-        return self->e->slices.control->body_has_jump((*ast::arena_node(self->e->arena, n)).next);
+        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->wire.arena, n)).a)) return 1;
+        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->wire.arena, n)).b)) return 1;
+        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->wire.arena, n)).c)) return 1;
+        if (self->e->slices.control->body_has_jump((*ast::arena_node(self->e->wire.arena, n)).d)) return 1;
+        return self->e->slices.control->body_has_jump((*ast::arena_node(self->e->wire.arena, n)).next);
     }
 
     int missing_return_check(int body, const char *ret, int line)
     {
-        if (!self->e->ex->modes.check_mode || *self->e->ex->modes.check_mode != 2) return 0;
+        if (!self->e->wire.ex->modes.check_mode || *self->e->wire.ex->modes.check_mode != 2) return 0;
         if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
         if (self->e->slices.control->body_has_jump(body)) return 0;
         return diag::ct_sem_error(source::pos_new(line, 0),
-            "non-void function may not return a value", semantics::mem_path(self->e->mem));
+            "non-void function may not return a value", semantics::mem_path(self->e->wire.mem));
     }
 
     int func_begin(void)
@@ -180,8 +180,8 @@ impl StmtControl for ct_StmtControl {
         self->e->slices.control->nlabels = 0;
         self->e->slices.control->ngotos = 0;
         self->e->slices.control->f_string_local = 0;
-        self->e->nbreak = 0;
-        self->e->ncont = 0;
+        self->e->jump.nbreak = 0;
+        self->e->jump.ncont = 0;
         self->e->slices.uninit->u_reset();
         self->e->slices.uninit->ndel = 0;
         self->e->slices.defer->ndefer_blocks = 0;
@@ -200,12 +200,12 @@ impl StmtControl for ct_StmtControl {
            owns a `String` / `U16String` local, so it is a hard error rather
            than a silent leak or a release of an uninitialised handle. */
         if (self->e->slices.control->f_string_local && self->e->slices.control->ngotos > 0)
-            return ps_fail_at(self->e->sup, self->e->slices.control->gotos[0].line,
+            return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[0].line,
                 "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
         for (i = 0; i < self->e->slices.control->ngotos; i++) {
             int li = self->e->slices.switch_->label_find(self->e->slices.control->gotos[i].name);
             if (li < 0)
-                return ps_fail_at(self->e->sup, self->e->slices.control->gotos[i].line,
+                return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[i].line,
                     source::ct_scratch_fmt("label '%s' is not defined",
                                              self->e->slices.control->gotos[i].name));
             /* Only a path element below the label/goto LCA is a block boundary
@@ -222,7 +222,7 @@ impl StmtControl for ct_StmtControl {
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos[i].path[j])
                             has_err = self->e->slices.defer->defer_block_err[b];
-                    return ps_fail_at(self->e->sup, self->e->slices.control->gotos[i].line,
+                    return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[i].line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }
@@ -232,7 +232,7 @@ impl StmtControl for ct_StmtControl {
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels[li].path[j])
                             has_err = self->e->slices.defer->defer_block_err[b];
-                    return ps_fail_at(self->e->sup, self->e->slices.control->gotos[i].line,
+                    return ps_fail_at(self->e->wire.sup, self->e->slices.control->gotos[i].line,
                         has_err ? "a goto cannot cross a block with errdefer"
                                 : "a goto cannot cross a block with defer");
                 }

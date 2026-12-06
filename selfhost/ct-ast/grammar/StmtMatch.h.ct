@@ -471,13 +471,13 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind different names ('%s' is missing)",
                          nm);
-                return diag::ct_sem_error(srcpos, msgbuf, semantics::mem_path(self->mem));
+                return diag::ct_sem_error(srcpos, msgbuf, semantics::mem_path(self->wire.mem));
             }
             if (strcmp(g->binds[found].type, ty) != 0) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "or-pattern alternatives bind '%s' as different types ('%s' and '%s')",
                          nm, ty, g->binds[found].type);
-                return diag::ct_sem_error(srcpos, msgbuf, semantics::mem_path(self->mem));
+                return diag::ct_sem_error(srcpos, msgbuf, semantics::mem_path(self->wire.mem));
             }
             if (strcmp(g->binds[found].path, path) != 0) same = 0;
         }
@@ -495,19 +495,19 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
                              "or-pattern alternatives bind different names ('%s' is missing)",
                              g->binds[j].name);
                     return diag::ct_sem_error(srcpos, msgbuf,
-                                                    semantics::mem_path(self->mem));
+                                                    semantics::mem_path(self->wire.mem));
                 }
             }
         }
         if (!same) {
             char *enc;
             int elen, ecap;
-            if (!pat_cond_bind_ok(self->sym, ty)) {
+            if (!pat_cond_bind_ok(self->wire.sym, ty)) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "an or-pattern cannot bind '%s' of type '%s' at different offsets"
                          " (S5: integer payloads only)", nm, ty);
                 return diag::ct_sem_error(srcpos, msgbuf,
-                                                semantics::mem_path(self->mem));
+                                                semantics::mem_path(self->wire.mem));
             }
             enc = (char *)0;
             elen = 0;
@@ -525,12 +525,12 @@ static int pat_bind_finish(struct Stmt *self, struct Pos srcpos)
                     || pat_buf_put(&enc, &elen, &ecap,
                                    found >= 0 ? g_pat.grp[k].binds[found].path : "")) {
                     free(enc);
-                    return ps_fail(self->sup, "out of memory");
+                    return ps_fail(self->wire.sup, "out of memory");
                 }
             }
             path = source::ct_intern(enc ? enc : "");
             free(enc);
-            if (!path) return ps_fail(self->sup, "out of memory");
+            if (!path) return ps_fail(self->wire.sup, "out of memory");
         }
         if (g_pat.nbind >= g_pat.bcap) {
             ncap = g_pat.bcap > 0 ? g_pat.bcap * 2 : 8;
@@ -758,7 +758,7 @@ static int ppa_variant(struct ct_StmtMatch *self, const char *type, const char *
     int line = srcpos.line, col = srcpos.col;
     char msgbuf[3 * MAX_TEXT];
 
-if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".")) {
+if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ".")) {
     /* a variant pattern */
     const char *vname;
     int v;
@@ -775,19 +775,19 @@ if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names ADT '%s', but the subject is '%s'",
                      bname, type);
-        return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+        return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->wire.mem));
     }
     {
         const char *rn;
         int other;
-        rn = symbols::sym_type_resolve_text(self->e->sym, bname);
+        rn = symbols::sym_type_resolve_text(self->e->wire.sym, bname);
         if (!rn) rn = bname;
         other = symbols::ct_adt_from_type(rn);
         if (other < 0) {
             snprintf(msgbuf, sizeof msgbuf,
                      "match arm names '%s', which is not an ADT", bname);
             return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                            semantics::mem_path(self->e->mem));
+                                            semantics::mem_path(self->e->wire.mem));
         }
         if (other != adt) {
             adts = symbols::ct_adts(&nadts);
@@ -813,29 +813,29 @@ if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
                      "match arm names ADT '%s', but the subject is '%s'",
                      adts[other].name, adts[adt].name);
             return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                            semantics::mem_path(self->e->mem));
+                                            semantics::mem_path(self->e->wire.mem));
         }
     }
-    ps_lex_next(self->e->sup);
-    if (lex::lex_tok(self->e->lex) != T_ID)
-        return ps_fail(self->e->sup, "expected a variant name");
-    vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
-                                         lex::lex_tokstr_len(self->e->lex));
-    if (!vname) return ps_fail(self->e->sup, "out of memory");
+    ps_lex_next(self->e->wire.sup);
+    if (lex::lex_tok(self->e->wire.lex) != T_ID)
+        return ps_fail(self->e->wire.sup, "expected a variant name");
+    vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
+                                         lex::lex_tokstr_len(self->e->wire.lex));
+    if (!vname) return ps_fail(self->e->wire.sup, "out of memory");
     v = symbols::ct_adt_variant(adt, vname);
     if (v < 0) {
         adts = symbols::ct_adts(&nadts);
         snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
                  vname, adts[adt].name);
         return diag::ct_sem_error(
-            source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1), msgbuf,
-            semantics::mem_path(self->e->mem));
+            source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1), msgbuf,
+            semantics::mem_path(self->e->wire.mem));
     }
     adts = symbols::ct_adts(&nadts);
-    ps_lex_next(self->e->sup);
-    if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "(")))
-        return ps_fail(self->e->sup, "expected '(' after a variant name");
-    ps_lex_next(self->e->sup);
+    ps_lex_next(self->e->wire.sup);
+    if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "(")))
+        return ps_fail(self->e->wire.sup, "expected '(' after a variant name");
+    ps_lex_next(self->e->wire.sup);
     id = self->e->slices.match->pat_desc(PAT_VARIANT, vname,
                         adts[adt].variants[v].cname, v);
     if (id < 0) return -1;
@@ -855,14 +855,14 @@ if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
         int child;
 
         if (i > 0) {
-            if (!ps_accept(self->e->sup, ",")) {
+            if (!ps_accept(self->e->wire.sup, ",")) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
                          adts[adt].name, vname, i, i == 1 ? "" : "s",
                          adts[adt].variants[v].nfields,
                          adts[adt].variants[v].nfields == 1 ? "" : "s");
                 return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                                semantics::mem_path(self->e->mem));
+                                                semantics::mem_path(self->e->wire.mem));
             }
         }
         sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
@@ -872,15 +872,15 @@ if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
         child = self->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
         if (child < 0) return -1;
         if (first < 0) first = child;
-        else (*ast::arena_node(self->e->arena, last)).next = child;
+        else (*ast::arena_node(self->e->wire.arena, last)).next = child;
         last = child;
-        if (!(*ast::arena_node(self->e->arena, child)).b) (*ast::arena_node(self->e->arena, id)).b = 0;
+        if (!(*ast::arena_node(self->e->wire.arena, child)).b) (*ast::arena_node(self->e->wire.arena, id)).b = 0;
         else if (i == 0 && adts[adt].variants[v].nfields > 0) {
             /* keep the flag; a later refutable child clears it */
         }
     }
-    if (ps_accept(self->e->sup, ",")) { /* trailing comma */ }
-    if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ")"))) {
+    if (ps_accept(self->e->wire.sup, ",")) { /* trailing comma */ }
+    if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ")"))) {
         snprintf(msgbuf, sizeof msgbuf,
                  "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
                  adts[adt].name, vname,
@@ -888,26 +888,26 @@ if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
                  adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
                  adts[adt].variants[v].nfields,
                  adts[adt].variants[v].nfields == 1 ? "" : "s");
-        return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+        return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->wire.mem));
     }
-    if (ps_expect(self->e->sup, ")") != 0) return -1;
+    if (ps_expect(self->e->wire.sup, ")") != 0) return -1;
     if (adts[adt].variants[v].nfields > 0) {
         int all = 1;
         int q;
-        for (q = first; q >= 0; q = (*ast::arena_node(self->e->arena, q)).next) {
-            if (!(*ast::arena_node(self->e->arena, q)).b) all = 0;
+        for (q = first; q >= 0; q = (*ast::arena_node(self->e->wire.arena, q)).next) {
+            if (!(*ast::arena_node(self->e->wire.arena, q)).b) all = 0;
         }
-        (*ast::arena_node(self->e->arena, id)).b = all;
+        (*ast::arena_node(self->e->wire.arena, id)).b = all;
     } else {
-        (*ast::arena_node(self->e->arena, id)).b = 1;
+        (*ast::arena_node(self->e->wire.arena, id)).b = 1;
     }
     /* A nested variant pattern is refutable unless the inner ADT has a
        single variant: `One(Val.Leaf(n))` says nothing about the other
        `Val` variants. At the arm root the flag means "covers this
        variant", so the single-variant restriction does not apply. */
     if (path[0] != 0 && adts[adt].nvariants > 1)
-        (*ast::arena_node(self->e->arena, id)).b = 0;
-    (*ast::arena_node(self->e->arena, id)).a = first;
+        (*ast::arena_node(self->e->wire.arena, id)).b = 0;
+    (*ast::arena_node(self->e->wire.arena, id)).a = first;
     if (pat_sig_add(")")) return -1;
     if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
     return id;
@@ -929,7 +929,7 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
 
             if (kind != PAT_K_STRUCT) {
                 int other;
-                other = symbols::sym_adt_find_struct(self->e->sym, bname);
+                other = symbols::sym_adt_find_struct(self->e->wire.sym, bname);
                 if (other < 0)
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', which is not a declared struct",
@@ -938,13 +938,13 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', but the subject is '%s'",
                              bname, type);
-                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->wire.mem));
             }
-            sd = symbols::sym_adt_struct_at(self->e->sym, si);
+            sd = symbols::sym_adt_struct_at(self->e->wire.sym, si);
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
                 /* an alias spelling (`typedef struct Point P`) is legal too */
                 const char *rr;
-                rr = symbols::sym_type_resolve_text(self->e->sym, bname);
+                rr = symbols::sym_type_resolve_text(self->e->wire.sym, bname);
                 if (!rr) rr = bname;
                 if (strncmp(rr, "struct ", 7) == 0) rr += 7;
                 /* S8b D3: `rr` is already NUL-terminated (a pool text or the
@@ -954,17 +954,17 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                              "struct pattern names '%s', but the subject is '%s'",
                              bname, type);
                     return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                                    semantics::mem_path(self->e->mem));
+                                                    semantics::mem_path(self->e->wire.mem));
                 }
             }
-            ps_lex_next(self->e->sup);
+            ps_lex_next(self->e->wire.sup);
             id = self->e->slices.match->pat_desc(PAT_STRUCT, sd->name, type, 0);
             if (id < 0) return -1;
             snprintf(msgbuf, sizeof msgbuf, "S%d{", si);
             if (pat_sig_add(msgbuf)) return -1;
             seen = (int *)calloc((size_t)(sd->nfields > 0 ? sd->nfields : 1),
                                  sizeof(*seen));
-            if (!seen) return ps_fail(self->e->sup, "out of memory");
+            if (!seen) return ps_fail(self->e->wire.sup, "out of memory");
             first = -1;
             last = -1;
             seen_n = 0;
@@ -974,19 +974,19 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                 int fi, child, wrap;
                 const char *fname;
 
-                if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "..")) {
-                    ps_lex_next(self->e->sup);
+                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "..")) {
+                    ps_lex_next(self->e->wire.sup);
                     rest = 1;
                     break;
                 }
-                if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "}")) break;
-                if (lex::lex_tok(self->e->lex) != T_ID) {
+                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}")) break;
+                if (lex::lex_tok(self->e->wire.lex) != T_ID) {
                     free(seen);
-                    return ps_fail(self->e->sup, "expected a struct pattern field");
+                    return ps_fail(self->e->wire.sup, "expected a struct pattern field");
                 }
-                fname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
-                                                     lex::lex_tokstr_len(self->e->lex));
-                if (!fname) { free(seen); return ps_fail(self->e->sup, "out of memory"); }
+                fname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
+                                                     lex::lex_tokstr_len(self->e->wire.lex));
+                if (!fname) { free(seen); return ps_fail(self->e->wire.sup, "out of memory"); }
                 fi = -1;
                 {
                     int q;
@@ -999,24 +999,24 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                              fname, sd->name);
                     free(seen);
                     return diag::ct_sem_error(
-                        source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                        semantics::mem_path(self->e->mem));
+                        source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1), msgbuf,
+                        semantics::mem_path(self->e->wire.mem));
                 }
                 if (seen[fi]) {
                     snprintf(msgbuf, sizeof msgbuf,
                              "duplicate field '%s' in a struct pattern", fname);
                     free(seen);
                     return diag::ct_sem_error(
-                        source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                        semantics::mem_path(self->e->mem));
+                        source::pos_new(lex::lex_tokline(self->e->wire.lex), lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1), msgbuf,
+                        semantics::mem_path(self->e->wire.mem));
                 }
                 seen[fi] = 1;
                 seen_n++;
-                ps_lex_next(self->e->sup);
-                if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ":")) {
+                ps_lex_next(self->e->wire.sup);
+                if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ":")) {
                     const char *fp;
                     const char *sep;
-                    ps_lex_next(self->e->sup);
+                    ps_lex_next(self->e->wire.sup);
                     sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
                     fp = source::ct_scratch_fmt("%s%s%s", path, sep, sd->field_at(fi)->name);
                     child = self->e->slices.match->pat_parse_one(sd->field_at(fi)->type, fp);
@@ -1032,9 +1032,9 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                         snprintf(msgbuf, sizeof msgbuf,
                                  "duplicate binding '%s' in a match arm", fname);
                         return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                                        semantics::mem_path(self->e->mem));
+                                                        semantics::mem_path(self->e->wire.mem));
                     }
-                    if (child >= 0) (*ast::arena_node(self->e->arena, child)).b = 1;
+                    if (child >= 0) (*ast::arena_node(self->e->wire.arena, child)).b = 1;
                     if (pat_sig_add("*")) {
                         free(seen);
                         return -1;
@@ -1043,21 +1043,21 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                 if (child < 0) { free(seen); return -1; }
                 wrap = self->e->slices.match->pat_desc(PAT_FIELD, fname, sd->field_at(fi)->type, fi);
                 if (wrap < 0) { free(seen); return -1; }
-                (*ast::arena_node(self->e->arena, wrap)).a = child;
-                (*ast::arena_node(self->e->arena, wrap)).b = (*ast::arena_node(self->e->arena, child)).b;
-                if (!(*ast::arena_node(self->e->arena, child)).b) any_refutable = 1;
+                (*ast::arena_node(self->e->wire.arena, wrap)).a = child;
+                (*ast::arena_node(self->e->wire.arena, wrap)).b = (*ast::arena_node(self->e->wire.arena, child)).b;
+                if (!(*ast::arena_node(self->e->wire.arena, child)).b) any_refutable = 1;
                 snprintf(msgbuf, sizeof msgbuf, "%d:", fi);
                 if (pat_sig_add(msgbuf)) {
                     free(seen);
                     return -1;
                 }
                 if (first < 0) first = wrap;
-                else (*ast::arena_node(self->e->arena, last)).next = wrap;
+                else (*ast::arena_node(self->e->wire.arena, last)).next = wrap;
                 last = wrap;
-                if (ps_accept(self->e->sup, ",")) continue;
+                if (ps_accept(self->e->wire.sup, ",")) continue;
                 break;
             }
-            if (ps_expect(self->e->sup, "}") != 0) { free(seen); return -1; }
+            if (ps_expect(self->e->wire.sup, "}") != 0) { free(seen); return -1; }
             if (!rest && seen_n != sd->nfields) {
                 int q;
                 for (q = 0; q < sd->nfields; q++)
@@ -1066,13 +1066,13 @@ static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const
                          "struct pattern for '%s' is missing field '%s' (name it or write '..')",
                          sd->name, sd->field_at(q)->name);
                 free(seen);
-                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->wire.mem));
             }
             free(seen);            /* A struct pattern is irrefutable when every field is constrained
                by an irrefutable subpattern; `..` leaves the rest unconstrained
                and is therefore still irrefutable. */
-            (*ast::arena_node(self->e->arena, id)).b = any_refutable ? 0 : 1;
-            (*ast::arena_node(self->e->arena, id)).a = first;
+            (*ast::arena_node(self->e->wire.arena, id)).b = any_refutable ? 0 : 1;
+            (*ast::arena_node(self->e->wire.arena, id)).a = first;
             if (pat_sig_add("}")) return -1;
             if (path[0] == 0) pat_root_set(PAT_STRUCT, -1);
             return id;
@@ -1095,12 +1095,12 @@ static int pm_subject(struct Stmt *self, const char *tybuf, int *is_ptr, const c
             n--;
         }
         subjbuf = (char *)malloc(n + 1);
-        if (!subjbuf) return ps_fail(self->sup, "out of memory");
+        if (!subjbuf) return ps_fail(self->wire.sup, "out of memory");
         memcpy(subjbuf, bp, n);
         subjbuf[n] = 0;
         *subject = source::ct_intern(subjbuf);
         free(subjbuf);
-        if (!*subject) return ps_fail(self->sup, "out of memory");
+        if (!*subject) return ps_fail(self->wire.sup, "out of memory");
     
     return 0;
 }
@@ -1115,7 +1115,7 @@ static int pm_alloc_cover(struct Stmt *self, int adt, struct Adt **adts, int *na
         *adts = symbols::ct_adts(nadts);
         nv = (*adts)[adt].nvariants > 0 ? (*adts)[adt].nvariants : 1;
         *covered = (int *)calloc((size_t)(2 * nv), sizeof(**covered));
-        if (!*covered) return ps_fail(self->sup, "out of memory");
+        if (!*covered) return ps_fail(self->wire.sup, "out of memory");
         for (i = 0; i < nv; i++) (*covered)[i] = 0;
         *mention = *covered + nv;
         for (i = 0; i < nv; i++) (*mention)[i] = 0;
@@ -1123,7 +1123,7 @@ static int pm_alloc_cover(struct Stmt *self, int adt, struct Adt **adts, int *na
         *adts = (struct Adt *)0;
         *nadts = 0;
         *covered = (int *)calloc(2, sizeof(**covered));
-        if (!*covered) return ps_fail(self->sup, "out of memory");
+        if (!*covered) return ps_fail(self->wire.sup, "out of memory");
         *mention = *covered + 1;
         (*mention)[0] = 0;
     }
@@ -1146,9 +1146,9 @@ static int pm_arm_cover(struct Stmt *self, int adt, int guarded, int arm_catch, 
                         snprintf(msg, sizeof msg,
                                  "duplicate match arm for variant '%s.%s'",
                                  adts[adt].name, adts[adt].variants[v].name);
-                        ps_pop_scope(self->sup);
+                        ps_pop_scope(self->wire.sup);
                         return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                                                        msg, semantics::mem_path(self->mem));
+                                                        msg, semantics::mem_path(self->wire.mem));
                     }
                     covered[v] = 1;
                     (*ncov)++;
@@ -1188,7 +1188,7 @@ static int pme_subject(struct Stmt *self, const char *tybuf, int *is_ptr, const 
         n -= 7;
     }
     *tname = source::ct_intern_len(b, (int)n);
-    if (!*tname) return ps_fail(self->sup, "out of memory");
+    if (!*tname) return ps_fail(self->wire.sup, "out of memory");
     return 0;
 }
 
@@ -1199,28 +1199,28 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
     int body = 0, yexpr = -1, ytyped = 0, block_form = 0, yline = 0, ycol = 0;
     const char *ytype = "";
 
-        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{")) {
+        if (lex::lex_tok(self->wire.lex) == T_PUNCT && lex::lex_tok_is(self->wire.lex, "{")) {
             block_form = 1;
             int q, last, deferring;
             self->slices.match->match_arm_pending = 1;
             body = self->parse_block();
             if (body < 0) {
-                if (pushed) ps_pop_scope(self->sup);
+                if (pushed) ps_pop_scope(self->wire.sup);
                 return -1;
             }
             /* A `defer` / `own` in the arm would run before the value
                leaves the block; this slice refuses the combination
                instead of emitting an assignment after the cleanup. */
             deferring = 0;
-            for (q = (*ast::arena_node(self->arena, body)).a; q >= 0; q = (*ast::arena_node(self->arena, q)).next)
-                if ((*ast::arena_node(self->arena, q)).kind == N_DEFER_RUN
-                    || (*ast::arena_node(self->arena, q)).kind == N_DELETE)
+            for (q = (*ast::arena_node(self->wire.arena, body)).a; q >= 0; q = (*ast::arena_node(self->wire.arena, q)).next)
+                if ((*ast::arena_node(self->wire.arena, q)).kind == N_DEFER_RUN
+                    || (*ast::arena_node(self->wire.arena, q)).kind == N_DELETE)
                     deferring = 1;
             if (deferring && self->slices.match->last_yield_count > 0) {
-                if (pushed) ps_pop_scope(self->sup);
+                if (pushed) ps_pop_scope(self->wire.sup);
                 return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
                     "defer / own is not supported inside an expression-match arm",
-                    semantics::mem_path(self->mem));
+                    semantics::mem_path(self->wire.mem));
             }
             if (self->slices.match->last_yield_count > 0) {
                 yexpr = self->slices.match->last_yield_expr;
@@ -1230,50 +1230,50 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
                 ytyped = 1;
             } else {
                 last = -1;
-                for (q = (*ast::arena_node(self->arena, body)).a; q >= 0; q = (*ast::arena_node(self->arena, q)).next)
+                for (q = (*ast::arena_node(self->wire.arena, body)).a; q >= 0; q = (*ast::arena_node(self->wire.arena, q)).next)
                     last = q;
-                if (last >= 0 && ((*ast::arena_node(self->arena, last)).kind == N_RET
-                                  || (*ast::arena_node(self->arena, last)).kind == N_BREAK
-                                  || (*ast::arena_node(self->arena, last)).kind == N_CONT)) {
+                if (last >= 0 && ((*ast::arena_node(self->wire.arena, last)).kind == N_RET
+                                  || (*ast::arena_node(self->wire.arena, last)).kind == N_BREAK
+                                  || (*ast::arena_node(self->wire.arena, last)).kind == N_CONT)) {
                     yexpr = -1;             /* diverging arm */
                 } else {
-                    if (pushed) ps_pop_scope(self->sup);
+                    if (pushed) ps_pop_scope(self->wire.sup);
                     return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
                         "an expression-match arm must yield a value (add 'yield <expr>;' or end with 'return')",
-                        semantics::mem_path(self->mem));
+                        semantics::mem_path(self->wire.mem));
                 }
             }
         } else {
-            yline = lex::lex_tokline(self->lex);
-            ycol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-            self->ex->slices.types->assign_ok = 1;
-            self->ex->slices.types->try_ban++;
-            yexpr = self->ex->parse_expr();
-            self->ex->slices.types->try_ban--;
-            self->ex->slices.types->assign_ok = 0;
+            yline = lex::lex_tokline(self->wire.lex);
+            ycol = lex::lex_tokstart(self->wire.lex) - lex::lex_lstart(self->wire.lex) + 1;
+            self->wire.ex->slices.types->assign_ok = 1;
+            self->wire.ex->slices.types->try_ban++;
+            yexpr = self->wire.ex->parse_expr();
+            self->wire.ex->slices.types->try_ban--;
+            self->wire.ex->slices.types->assign_ok = 0;
             if (yexpr < 0) {
-                if (pushed) ps_pop_scope(self->sup);
+                if (pushed) ps_pop_scope(self->wire.sup);
                 return -1;
             }
             {
                 int yz = 0;
-                if (ps_expr_type_text(self->sup, yexpr, &ytype) != 0) {
+                if (ps_expr_type_text(self->wire.sup, yexpr, &ytype) != 0) {
                     ytype = semantics::chk_type_text(yexpr, &yz);
                     if (!ytype) {
-                        if (pushed) ps_pop_scope(self->sup);
+                        if (pushed) ps_pop_scope(self->wire.sup);
                         return diag::ct_sem_error(source::pos_new(yline, ycol),
                             "cannot determine the type yielded by this match arm",
-                            semantics::mem_path(self->mem));
+                            semantics::mem_path(self->wire.mem));
                     }
                 }
                 ytyped = 1;
             }
-            body = ps_new_node(self->sup, N_BLOCK);
+            body = ps_new_node(self->wire.sup, N_BLOCK);
             if (body < 0) {
-                if (pushed) ps_pop_scope(self->sup);
+                if (pushed) ps_pop_scope(self->wire.sup);
                 return -1;
             }
-            (*ast::arena_node(self->arena, body)).a = -1;
+            (*ast::arena_node(self->wire.arena, body)).a = -1;
         }
     *body_out = body;
     *yexpr_out = yexpr;
@@ -1298,53 +1298,53 @@ static int pme_arm_asg(struct Stmt *self, int pushed, int body, int yexpr, int y
 
         if (yexpr >= 0) {
             if (!ytyped) {
-                if (pushed) ps_pop_scope(self->sup);
+                if (pushed) ps_pop_scope(self->wire.sup);
                 return diag::ct_sem_error(source::pos_new(yline, ycol),
                     "cannot determine the type yielded by this match arm",
-                    semantics::mem_path(self->mem));
+                    semantics::mem_path(self->wire.mem));
             }
             ykey = match_expr_type_key_text(ytype);
-            if (!ykey) return ps_fail(self->sup, "out of memory");
+            if (!ykey) return ps_fail(self->wire.sup, "out of memory");
             if (!have_type) {
                 /* `ytype` may still point at the arm's `ybuf` fallback;
                    intern it so the node's row outlives the frame. */
                 rtype = source::ct_intern(ytype);
-                if (!rtype) return ps_fail(self->sup, "out of memory");
+                if (!rtype) return ps_fail(self->wire.sup, "out of memory");
                 rkey = ykey;
                 have_type = 1;
             } else if (strcmp(ykey, rkey) != 0) {
-                if (pushed) ps_pop_scope(self->sup);
+                if (pushed) ps_pop_scope(self->wire.sup);
                 snprintf(msg, sizeof msg,
                          "match arm yields '%s', but an earlier arm yields '%s'",
                          ytype, rtype);
                 return diag::ct_sem_error(source::pos_new(arm_line, arm_col), msg,
-                                                semantics::mem_path(self->mem));
+                                                semantics::mem_path(self->wire.mem));
             }
             /* `_ct_mres` is a placeholder: the emitter patches it to the
                result temporary it actually declares. */
             {
                 int tv, last;
-                tv = ps_new_node(self->sup, N_VAR);
-                asg = ps_new_node(self->sup, N_ASSIGN);
+                tv = ps_new_node(self->wire.sup, N_VAR);
+                asg = ps_new_node(self->wire.sup, N_ASSIGN);
                 if (tv < 0 || asg < 0) {
-                    if (pushed) ps_pop_scope(self->sup);
+                    if (pushed) ps_pop_scope(self->wire.sup);
                     return -1;
                 }
-                (*ast::arena_node(self->arena, tv)).text2 = source::ct_intern("_ct_mres");
-                if (!(*ast::arena_node(self->arena, tv)).text2) return ps_fail(self->sup, "out of memory");
-                (*ast::arena_node(self->arena, tv)).line = yline;
-                (*ast::arena_node(self->arena, tv)).num = ycol;
-                (*ast::arena_node(self->arena, asg)).a = tv;
-                (*ast::arena_node(self->arena, asg)).b = yexpr;
-                (*ast::arena_node(self->arena, asg)).text = source::ct_intern(ytype);
-                if (!(*ast::arena_node(self->arena, asg)).text) return ps_fail(self->sup, "out of memory");
-                (*ast::arena_node(self->arena, asg)).line = yline;
-                (*ast::arena_node(self->arena, asg)).num = ycol;
+                (*ast::arena_node(self->wire.arena, tv)).text2 = source::ct_intern("_ct_mres");
+                if (!(*ast::arena_node(self->wire.arena, tv)).text2) return ps_fail(self->wire.sup, "out of memory");
+                (*ast::arena_node(self->wire.arena, tv)).line = yline;
+                (*ast::arena_node(self->wire.arena, tv)).num = ycol;
+                (*ast::arena_node(self->wire.arena, asg)).a = tv;
+                (*ast::arena_node(self->wire.arena, asg)).b = yexpr;
+                (*ast::arena_node(self->wire.arena, asg)).text = source::ct_intern(ytype);
+                if (!(*ast::arena_node(self->wire.arena, asg)).text) return ps_fail(self->wire.sup, "out of memory");
+                (*ast::arena_node(self->wire.arena, asg)).line = yline;
+                (*ast::arena_node(self->wire.arena, asg)).num = ycol;
                 last = -1;
-                for (i = (*ast::arena_node(self->arena, body)).a; i >= 0; i = (*ast::arena_node(self->arena, i)).next)
+                for (i = (*ast::arena_node(self->wire.arena, body)).a; i >= 0; i = (*ast::arena_node(self->wire.arena, i)).next)
                     last = i;
-                if (last < 0) (*ast::arena_node(self->arena, body)).a = asg;
-                else (*ast::arena_node(self->arena, last)).next = asg;
+                if (last < 0) (*ast::arena_node(self->wire.arena, body)).a = asg;
+                else (*ast::arena_node(self->wire.arena, last)).next = asg;
             }
         }
     *have_type_out = have_type;
@@ -1424,30 +1424,30 @@ impl StmtMatch for ct_StmtMatch {
         /* an ADT tag is `struct T` too, so try the whole spelling first */
         adt = symbols::ct_adt_from_type(b);
         if (adt < 0) {
-            res = symbols::sym_type_resolve_text(self->e->sym, b);
+            res = symbols::sym_type_resolve_text(self->e->wire.sym, b);
             if (res && res[0]) {
                 const char *r = res;
                 if (strncmp(r, "struct ", 7) == 0) r += 7;
                 else if (strncmp(r, "union ", 6) == 0) r += 6;
                 else if (strncmp(r, "enum ", 5) == 0) r += 5;
                 adt = symbols::ct_adt_from_type(r);
-                if (adt < 0) si = symbols::sym_adt_find_struct(self->e->sym, r);
+                if (adt < 0) si = symbols::sym_adt_find_struct(self->e->wire.sym, r);
             }
         }
         if (adt < 0 && si < 0) {
             if (strncmp(b, "struct ", 7) == 0) {
                 const char *base = b + 7;
-                si = symbols::sym_adt_find_struct(self->e->sym, base);
+                si = symbols::sym_adt_find_struct(self->e->wire.sym, base);
                 if (si < 0) {
-                    const char *rr = symbols::sym_type_resolve_text(self->e->sym, base);
+                    const char *rr = symbols::sym_type_resolve_text(self->e->wire.sym, base);
                     if (rr && strncmp(rr, "struct ", 7) == 0)
-                        si = symbols::sym_adt_find_struct(self->e->sym, rr + 7);
+                        si = symbols::sym_adt_find_struct(self->e->wire.sym, rr + 7);
                 }
                 g_pat.cbase = source::ct_intern(base);
             } else if (strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0) {
                 g_pat.cbase = source::ct_intern(b);
             } else {
-                si = symbols::sym_adt_find_struct(self->e->sym, b);
+                si = symbols::sym_adt_find_struct(self->e->wire.sym, b);
                 g_pat.cbase = source::ct_intern(b);
             }
         } else {
@@ -1470,17 +1470,17 @@ impl StmtMatch for ct_StmtMatch {
     {
         int id;
 
-        id = ps_new_node(self->e->sup, N_BIND);
+        id = ps_new_node(self->e->wire.sup, N_BIND);
         if (id < 0) return -1;
-        (*ast::arena_node(self->e->arena, id)).aux = form;
-        (*ast::arena_node(self->e->arena, id)).text = text ? text : "";
-        (*ast::arena_node(self->e->arena, id)).text2 = text2 ? text2 : "";
-        (*ast::arena_node(self->e->arena, id)).num = num;
-        (*ast::arena_node(self->e->arena, id)).a = -1;
-        (*ast::arena_node(self->e->arena, id)).b = 0;
-        (*ast::arena_node(self->e->arena, id)).next = -1;
-        (*ast::arena_node(self->e->arena, id)).line = lex::lex_tokline(self->e->lex);
-        (*ast::arena_node(self->e->arena, id)).num = num;
+        (*ast::arena_node(self->e->wire.arena, id)).aux = form;
+        (*ast::arena_node(self->e->wire.arena, id)).text = text ? text : "";
+        (*ast::arena_node(self->e->wire.arena, id)).text2 = text2 ? text2 : "";
+        (*ast::arena_node(self->e->wire.arena, id)).num = num;
+        (*ast::arena_node(self->e->wire.arena, id)).a = -1;
+        (*ast::arena_node(self->e->wire.arena, id)).b = 0;
+        (*ast::arena_node(self->e->wire.arena, id)).next = -1;
+        (*ast::arena_node(self->e->wire.arena, id)).line = lex::lex_tokline(self->e->wire.lex);
+        (*ast::arena_node(self->e->wire.arena, id)).num = num;
         return id;
     }
 
@@ -1497,7 +1497,7 @@ impl StmtMatch for ct_StmtMatch {
         if (pat_groups_copy(&base, &nbase, g_pat.grp, g_pat.ngrp)) return -1;
         rc = self->e->slices.match->pat_parse_atom(type, path);
         if (rc < 0) { pat_groups_clear(base, nbase); return -1; }
-        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "|")))
+        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "|")))
             { pat_groups_clear(base, nbase); return rc; }
         acc = (struct PatGroup *)0;
         nacc = 0;
@@ -1505,8 +1505,8 @@ impl StmtMatch for ct_StmtMatch {
             pat_groups_clear(base, nbase);
             return -1;
         }
-        while (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "|")) {
-            ps_lex_next(self->e->sup);
+        while (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "|")) {
+            ps_lex_next(self->e->wire.sup);
             pat_groups_clear(g_pat.grp, g_pat.ngrp);
             g_pat.grp = (struct PatGroup *)0;
             g_pat.ngrp = 0;
@@ -1548,65 +1548,65 @@ impl StmtMatch for ct_StmtMatch {
         char msgbuf[3 * MAX_TEXT];
         char lit[64];
 
-        line = lex::lex_tokline(self->e->lex);
-        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        line = lex::lex_tokline(self->e->wire.lex);
+        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
         kind = self->e->slices.match->pat_classify(type, &adt, &si, &ptr);
         if (kind == PAT_K_PTR) {
             /* a pointer payload can only be bound whole or ignored */
-            if (lex::lex_tok(self->e->lex) != T_ID)
+            if (lex::lex_tok(self->e->wire.lex) != T_ID)
                 return diag::ct_sem_error(source::pos_new(line, col),
                     "a pointer payload cannot be matched by a pattern (use '_' or bind the whole value)",
-                    semantics::mem_path(self->e->mem));
+                    semantics::mem_path(self->e->wire.mem));
         }
-        if (lex::lex_tok(self->e->lex) == T_ID && lex::lex_tok_is(self->e->lex, "_")) {
-            ps_lex_next(self->e->sup);
+        if (lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "_")) {
+            ps_lex_next(self->e->wire.sup);
             id = self->e->slices.match->pat_desc(PAT_WILD, "", "", 0);
             if (id < 0) return -1;
-            (*ast::arena_node(self->e->arena, id)).b = 1;
+            (*ast::arena_node(self->e->wire.arena, id)).b = 1;
             if (pat_sig_add("*")) return -1;
             if (path[0] == 0) pat_root_set(PAT_WILD, -1);
             return id;
         }
-        if (lex::lex_tok(self->e->lex) == T_NUM
-            || (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "-"))
-            || (lex::lex_tok(self->e->lex) == T_STR
-                && lex::lex_tokstr_len(self->e->lex) > 0
-                && lex::lex_tokstr_ptr(self->e->lex)[0] == '\'')) {
+        if (lex::lex_tok(self->e->wire.lex) == T_NUM
+            || (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "-"))
+            || (lex::lex_tok(self->e->wire.lex) == T_STR
+                && lex::lex_tokstr_len(self->e->wire.lex) > 0
+                && lex::lex_tokstr_ptr(self->e->wire.lex)[0] == '\'')) {
             long val;
             int is_char, neg;
 
             neg = 0;
-            if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "-")) {
+            if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "-")) {
                 neg = 1;
-                ps_lex_next(self->e->sup);
-                if (lex::lex_tok(self->e->lex) != T_NUM)
-                    return ps_fail(self->e->sup, "expected an integer after '-' in a pattern");
+                ps_lex_next(self->e->wire.sup);
+                if (lex::lex_tok(self->e->wire.lex) != T_NUM)
+                    return ps_fail(self->e->wire.sup, "expected an integer after '-' in a pattern");
             }
-            is_char = !neg && lex::lex_tok(self->e->lex) == T_STR;
+            is_char = !neg && lex::lex_tok(self->e->wire.lex) == T_STR;
             if (is_char) {
                 char cview[MAX_TEXT];
-                val = pat_char_value(lex::lex_tokstr_ptr(self->e->lex), lex::lex_tokstr_len(self->e->lex));
+                val = pat_char_value(lex::lex_tokstr_ptr(self->e->wire.lex), lex::lex_tokstr_len(self->e->wire.lex));
                 if (val < 0)
-                    return ps_fail(self->e->sup, "expected a one-character pattern literal");
-                if (lex::lex_tok_copy(self->e->lex, cview, (int)sizeof cview) != 0)
-                    return ps_fail(self->e->sup, "a character pattern literal is too long");
+                    return ps_fail(self->e->wire.sup, "expected a one-character pattern literal");
+                if (lex::lex_tok_copy(self->e->wire.lex, cview, (int)sizeof cview) != 0)
+                    return ps_fail(self->e->wire.sup, "a character pattern literal is too long");
                 snprintf(lit, sizeof lit, "'%s'", cview);
             } else {
-                if (lex::lex_tokfloat(self->e->lex))
-                    return ps_fail(self->e->sup, "a floating literal cannot be a pattern");
-                val = lex::lex_toknum(self->e->lex);
+                if (lex::lex_tokfloat(self->e->wire.lex))
+                    return ps_fail(self->e->wire.sup, "a floating literal cannot be a pattern");
+                val = lex::lex_toknum(self->e->wire.lex);
                 if (neg) val = -val;
                 snprintf(lit, sizeof lit, "%ld", val);
             }
             if (kind != PAT_K_INT) {
                 snprintf(msgbuf, sizeof msgbuf,
                          "literal pattern '%s' does not match type '%s'", lit, type);
-                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->wire.mem));
             }
-            ps_lex_next(self->e->sup);
+            ps_lex_next(self->e->wire.sup);
             id = self->e->slices.match->pat_desc(PAT_LITERAL, source::ct_intern(lit), "", val);
             if (id < 0) return -1;
-            (*ast::arena_node(self->e->arena, id)).b = 0;
+            (*ast::arena_node(self->e->wire.arena, id)).b = 0;
             snprintf(msgbuf, sizeof msgbuf, "#%ld", val);
             if (pat_sig_add(msgbuf)) return -1;
             if (path[0] != 0) {
@@ -1621,14 +1621,14 @@ impl StmtMatch for ct_StmtMatch {
             if (path[0] == 0) pat_root_set(PAT_LITERAL, -1);
             return id;
         }
-        if (lex::lex_tok(self->e->lex) == T_STR && lex::lex_tokstr_len(self->e->lex) > 0
-            && lex::lex_tokstr_ptr(self->e->lex)[0] == '"')
+        if (lex::lex_tok(self->e->wire.lex) == T_STR && lex::lex_tokstr_len(self->e->wire.lex) > 0
+            && lex::lex_tokstr_ptr(self->e->wire.lex)[0] == '"')
             return diag::ct_sem_error(source::pos_new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
-                semantics::mem_path(self->e->mem));
-        if (lex::lex_tok(self->e->lex) != T_ID)
+                semantics::mem_path(self->e->wire.mem));
+        if (lex::lex_tok(self->e->wire.lex) != T_ID)
             return diag::ct_sem_error(source::pos_new(line, col), "expected a pattern",
-                                            semantics::mem_path(self->e->mem));
+                                            semantics::mem_path(self->e->wire.mem));
         /* v1-PH-2 S6: `Opt<int>.Some(v)` names the instance explicitly. The
            raw source decides before the token is consumed, because the type
            reader starts at the identifier; `Opt.Some(v)` (the inferred form)
@@ -1636,8 +1636,8 @@ impl StmtMatch for ct_StmtMatch {
         gpat = 0;
         adt_override = -1;
         {
-            const char *gp = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex)
-                             + lex::lex_tokstr_len(self->e->lex);
+            const char *gp = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex)
+                             + lex::lex_tokstr_len(self->e->wire.lex);
             while (*gp == ' ' || *gp == '\t' || *gp == '\n' || *gp == '\r') gp++;
             if (*gp == '<') {
                 int gd = 0;
@@ -1660,34 +1660,34 @@ impl StmtMatch for ct_StmtMatch {
         if (gpat) {
             int nadts2;
             struct Adt *adts2;
-            if (self->e->ex->slices.type_parse->parse_type_text(&gtb) != 0) return -1;
+            if (self->e->wire.ex->slices.type_parse->parse_type_text(&gtb) != 0) return -1;
             adt_override = symbols::ct_adt_from_type(gtb);
             if (adt_override < 0) {
                 const char *lt = strchr(gtb, '<');
                 if (lt) {
                     gtb = source::ct_intern_len(gtb, (int)(lt - gtb));
-                    if (!gtb) return ps_fail(self->e->sup, "out of memory");
+                    if (!gtb) return ps_fail(self->e->wire.sup, "out of memory");
                     adt_override = symbols::ct_adt_find(gtb);
                 }
             }
             if (adt_override < 0)
                 return diag::ct_sem_error(source::pos_new(line, col),
                     source::ct_scratch_fmt("'%s' is not an ADT", gtb),
-                    semantics::mem_path(self->e->mem));
+                    semantics::mem_path(self->e->wire.mem));
             adts2 = symbols::ct_adts(&nadts2);
             if (!adts2 || adt_override >= nadts2)
-                return ps_fail(self->e->sup, "the ADT row is missing");
+                return ps_fail(self->e->wire.sup, "the ADT row is missing");
             bname = adts2[adt_override].full;
         } else {
-            bname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
-                                                 lex::lex_tokstr_len(self->e->lex));
-            if (!bname) return ps_fail(self->e->sup, "out of memory");
-            ps_lex_next(self->e->sup);
+            bname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->wire.lex),
+                                                 lex::lex_tokstr_len(self->e->wire.lex));
+            if (!bname) return ps_fail(self->e->wire.sup, "out of memory");
+            ps_lex_next(self->e->wire.sup);
         }
-        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
+        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "."))
             return ppa_variant(self, type, path, kind, adt, bname,
                                source::pos_new(line, col));
-        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
+        if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{")) {
             return ppa_struct_pattern(self, type, path, kind, si, bname,
                                       source::pos_new(line, col));
         }
@@ -1697,7 +1697,7 @@ impl StmtMatch for ct_StmtMatch {
         }
         id = self->e->slices.match->pat_desc(PAT_BINDER, bname, type, 0);
         if (id < 0) return -1;
-        (*ast::arena_node(self->e->arena, id)).b = 1;
+        (*ast::arena_node(self->e->wire.arena, id)).b = 1;
         {
             const char *bp;
             if (path[0] == 0 && g_pat.is_ptr) bp = "*";
@@ -1707,9 +1707,9 @@ impl StmtMatch for ct_StmtMatch {
         if (rc == -2) {
             snprintf(msgbuf, sizeof msgbuf,
                      "duplicate binding '%s' in a match arm", bname);
-            return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+            return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->wire.mem));
         }
-        if (rc < 0) return ps_fail(self->e->sup, "out of memory");
+        if (rc < 0) return ps_fail(self->e->wire.sup, "out of memory");
         if (pat_sig_add("*")) return -1;
         if (path[0] == 0) pat_root_set(PAT_BINDER, -1);
         return id;
@@ -1720,15 +1720,15 @@ impl StmtMatch for ct_StmtMatch {
         int rc, kind, adt, si, ptr;
         int line, col;
 
-        line = lex::lex_tokline(self->e->lex);
-        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        line = lex::lex_tokline(self->e->wire.lex);
+        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
         if (g_pat.adt >= 0) {
             struct Adt *adts;
             int nadts;
             const char *ctag;
             adts = symbols::ct_adts(&nadts);
             ctag = source::ct_internf("struct %s", adts[g_pat.adt].full);
-            if (!ctag) return ps_fail(self->e->sup, "out of memory");
+            if (!ctag) return ps_fail(self->e->wire.sup, "out of memory");
             /* a root binder declares the subject as a C value, so the stored
                spelling must carry the `struct` tag */
             g_pat.subject_type = ctag;
@@ -1740,11 +1740,11 @@ impl StmtMatch for ct_StmtMatch {
                 source::ct_scratch_fmt(
                     "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                     g_pat.subject_type ? g_pat.subject_type : ""),
-                semantics::mem_path(self->e->mem));
+                semantics::mem_path(self->e->wire.mem));
         }
         rc = self->e->slices.match->pat_parse_one(g_pat.subject_type, "");
         if (rc < 0) return -1;
-        if (g_pat.ngrp <= 0) return ps_fail(self->e->sup, "expected a pattern");
+        if (g_pat.ngrp <= 0) return ps_fail(self->e->wire.sup, "expected a pattern");
         return 0;
     }
 
@@ -1754,45 +1754,45 @@ impl StmtMatch for ct_StmtMatch {
     {
         int i, first, last, tail;
 
-        if (ps_push_scope(self->e->sup) != 0) return -1;
+        if (ps_push_scope(self->e->wire.sup) != 0) return -1;
         first = -1;
         last = -1;
         for (i = 0; i < g_pat.nbind; i++) {
             int bind, decl, raw, vi;
-            bind = ps_new_node(self->e->sup, N_BIND);
-            decl = ps_new_node(self->e->sup, N_DECL);
-            raw = ps_new_node(self->e->sup, N_RAW);
+            bind = ps_new_node(self->e->wire.sup, N_BIND);
+            decl = ps_new_node(self->e->wire.sup, N_DECL);
+            raw = ps_new_node(self->e->wire.sup, N_RAW);
             if (bind < 0 || decl < 0 || raw < 0) {
-                ps_pop_scope(self->e->sup);
+                ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
-            (*ast::arena_node(self->e->arena, bind)).text = source::ct_intern(g_pat.bname[i]);
-            (*ast::arena_node(self->e->arena, bind)).text2 = source::ct_intern(g_pat.btype[i]);
-            (*ast::arena_node(self->e->arena, bind)).text3 = source::ct_intern(g_pat.bname[i]);
-            (*ast::arena_node(self->e->arena, bind)).text4 = source::ct_intern(g_pat.bpath[i]);
-            if (!(*ast::arena_node(self->e->arena, bind)).text || !(*ast::arena_node(self->e->arena, bind)).text2
-                || !(*ast::arena_node(self->e->arena, bind)).text3 || !(*ast::arena_node(self->e->arena, bind)).text4) {
-                ps_pop_scope(self->e->sup);
-                return ps_fail(self->e->sup, "out of memory");
+            (*ast::arena_node(self->e->wire.arena, bind)).text = source::ct_intern(g_pat.bname[i]);
+            (*ast::arena_node(self->e->wire.arena, bind)).text2 = source::ct_intern(g_pat.btype[i]);
+            (*ast::arena_node(self->e->wire.arena, bind)).text3 = source::ct_intern(g_pat.bname[i]);
+            (*ast::arena_node(self->e->wire.arena, bind)).text4 = source::ct_intern(g_pat.bpath[i]);
+            if (!(*ast::arena_node(self->e->wire.arena, bind)).text || !(*ast::arena_node(self->e->wire.arena, bind)).text2
+                || !(*ast::arena_node(self->e->wire.arena, bind)).text3 || !(*ast::arena_node(self->e->wire.arena, bind)).text4) {
+                ps_pop_scope(self->e->wire.sup);
+                return ps_fail(self->e->wire.sup, "out of memory");
             }
-            if (symbols::sym_scope_declare_var(self->e->sym, (*ast::arena_node(self->e->arena, bind)).text,
-                                       (*ast::arena_node(self->e->arena, bind)).text2) != 0) {
-                const char *e = symbols::sym_scope_last_error(self->e->sym);
-                ps_pop_scope(self->e->sup);
-                return ps_fail(self->e->sup, e);
+            if (symbols::sym_scope_declare_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, bind)).text,
+                                       (*ast::arena_node(self->e->wire.arena, bind)).text2) != 0) {
+                const char *e = symbols::sym_scope_last_error(self->e->wire.sym);
+                ps_pop_scope(self->e->wire.sup);
+                return ps_fail(self->e->wire.sup, e);
             }
-            vi = symbols::sym_scope_find_var(self->e->sym, (*ast::arena_node(self->e->arena, bind)).text);
-            if (vi >= 0) symbols::sym_scope_var_at(self->e->sym, vi)->initialized = 1;
-            (*ast::arena_node(self->e->arena, decl)).text = source::ct_intern(g_pat.btype[i]);
-            (*ast::arena_node(self->e->arena, decl)).text2 = source::ct_intern(g_pat.bname[i]);
-            (*ast::arena_node(self->e->arena, decl)).aux = 3;
-            (*ast::arena_node(self->e->arena, decl)).a = raw;
-            (*ast::arena_node(self->e->arena, raw)).aux = 0;
-            (*ast::arena_node(self->e->arena, bind)).a = decl;
-            (*ast::arena_node(self->e->arena, bind)).b = raw;
-            (*ast::arena_node(self->e->arena, bind)).next = -1;
+            vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, bind)).text);
+            if (vi >= 0) symbols::sym_scope_var_at(self->e->wire.sym, vi)->initialized = 1;
+            (*ast::arena_node(self->e->wire.arena, decl)).text = source::ct_intern(g_pat.btype[i]);
+            (*ast::arena_node(self->e->wire.arena, decl)).text2 = source::ct_intern(g_pat.bname[i]);
+            (*ast::arena_node(self->e->wire.arena, decl)).aux = 3;
+            (*ast::arena_node(self->e->wire.arena, decl)).a = raw;
+            (*ast::arena_node(self->e->wire.arena, raw)).aux = 0;
+            (*ast::arena_node(self->e->wire.arena, bind)).a = decl;
+            (*ast::arena_node(self->e->wire.arena, bind)).b = raw;
+            (*ast::arena_node(self->e->wire.arena, bind)).next = -1;
             if (first < 0) first = bind;
-            else (*ast::arena_node(self->e->arena, last)).next = bind;
+            else (*ast::arena_node(self->e->wire.arena, last)).next = bind;
             last = bind;
         }
         g_pat.bind_head = first;
@@ -1806,9 +1806,9 @@ impl StmtMatch for ct_StmtMatch {
         int depth;
         (void)self->e;
 
-        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->lex, "match")) return 0;
-        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + 5;
+        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
+        if (!lex::lex_tok_is(self->e->wire.lex, "match")) return 0;
+        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 5;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
             break;
@@ -1868,21 +1868,21 @@ impl StmtMatch for ct_StmtMatch {
         struct Adt *adts;
         int nadts;
 
-        line = lex::lex_tokline(self->e->lex);
-        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
-        ps_lex_next(self->e->sup);                       /* consume `match` */
-        if (ps_expect(self->e->sup, "(") != 0) return -1;
-        self->e->ex->slices.types->assign_ok = 1;
-        self->e->ex->slices.types->try_ban++;
-        e = self->e->ex->parse_expr();
-        self->e->ex->slices.types->try_ban--;
-        self->e->ex->slices.types->assign_ok = 0;
+        line = lex::lex_tokline(self->e->wire.lex);
+        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        ps_lex_next(self->e->wire.sup);                       /* consume `match` */
+        if (ps_expect(self->e->wire.sup, "(") != 0) return -1;
+        self->e->wire.ex->slices.types->assign_ok = 1;
+        self->e->wire.ex->slices.types->try_ban++;
+        e = self->e->wire.ex->parse_expr();
+        self->e->wire.ex->slices.types->try_ban--;
+        self->e->wire.ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
-        if (ps_expect(self->e->sup, ")") != 0) return -1;
+        if (ps_expect(self->e->wire.sup, ")") != 0) return -1;
         /* the subject type is read now, while its local is still in scope */
-        if (ps_expr_type_text(self->e->sup, e, &tybuf) != 0)
+        if (ps_expr_type_text(self->e->wire.sup, e, &tybuf) != 0)
             return diag::ct_sem_error(source::pos_new(line, col),
-                "cannot determine the type of the match subject", semantics::mem_path(self->e->mem));
+                "cannot determine the type of the match subject", semantics::mem_path(self->e->wire.mem));
         if (pm_subject(self->e, tybuf, &is_ptr, &subject) != 0) return -1;
         adt = symbols::ct_adt_from_type(subject);
         kind = self->e->slices.match->pat_classify(subject, &adt, &si, &ptr);
@@ -1896,36 +1896,36 @@ impl StmtMatch for ct_StmtMatch {
             snprintf(msg, sizeof msg,
                      "match needs an ADT, struct, or integer-like value, but '%s' is not supported",
                      tybuf);
-            return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
+            return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->wire.mem));
         }
         if (pm_alloc_cover(self->e, adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
         seen_catch = 0;
         guarded_catch = 0;
-        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{"))) {
+        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{"))) {
             free(covered);
-            return ps_fail(self->e->sup, "expected a block after match (...)");
+            return ps_fail(self->e->wire.sup, "expected a block after match (...)");
         }
-        ps_lex_next(self->e->sup);
-        s = ps_new_node(self->e->sup, N_MATCH);
+        ps_lex_next(self->e->wire.sup);
+        s = ps_new_node(self->e->wire.sup, N_MATCH);
         if (s < 0) { free(covered); return -1; }
-        (*ast::arena_node(self->e->arena, s)).text = adt >= 0
+        (*ast::arena_node(self->e->wire.arena, s)).text = adt >= 0
             ? source::ct_intern(adts[adt].full) : "";
-        (*ast::arena_node(self->e->arena, s)).text2 = adt >= 0 ? "" : subject;
-        if (!(*ast::arena_node(self->e->arena, s)).text || !(*ast::arena_node(self->e->arena, s)).text2) {
+        (*ast::arena_node(self->e->wire.arena, s)).text2 = adt >= 0 ? "" : subject;
+        if (!(*ast::arena_node(self->e->wire.arena, s)).text || !(*ast::arena_node(self->e->wire.arena, s)).text2) {
             free(covered);
-            return ps_fail(self->e->sup, "out of memory");
+            return ps_fail(self->e->wire.sup, "out of memory");
         }
-        (*ast::arena_node(self->e->arena, s)).aux = (is_ptr ? 1 : 0) | (adt < 0 ? 4 : 0);
-        (*ast::arena_node(self->e->arena, s)).a = e;
-        (*ast::arena_node(self->e->arena, s)).line = line;
-        (*ast::arena_node(self->e->arena, s)).num = col;
+        (*ast::arena_node(self->e->wire.arena, s)).aux = (is_ptr ? 1 : 0) | (adt < 0 ? 4 : 0);
+        (*ast::arena_node(self->e->wire.arena, s)).a = e;
+        (*ast::arena_node(self->e->wire.arena, s)).line = line;
+        (*ast::arena_node(self->e->wire.arena, s)).num = col;
         arms = -1;
         tail = -1;
-        while (lex::lex_tok(self->e->lex) != T_EOF
-               && !(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "}"))) {
-            arm_line = lex::lex_tokline(self->e->lex);
-            arm_col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+        while (lex::lex_tok(self->e->wire.lex) != T_EOF
+               && !(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}"))) {
+            arm_line = lex::lex_tokline(self->e->wire.lex);
+            arm_col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
             arm_num = -1;
             arm_sig = "";
             arm_conds = "";
@@ -1945,9 +1945,9 @@ impl StmtMatch for ct_StmtMatch {
                 free(covered);
                 if (arm_wild)
                     return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                        "duplicate wildcard match arm", semantics::mem_path(self->e->mem));
+                        "duplicate wildcard match arm", semantics::mem_path(self->e->wire.mem));
                 return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                    "a wildcard match arm must be the last arm", semantics::mem_path(self->e->mem));
+                    "a wildcard match arm must be the last arm", semantics::mem_path(self->e->wire.mem));
             }
             /* bindings enter scope before the guard: `p if cond` may name a
                binding, and the emitter writes the declarations before it. */
@@ -1957,7 +1957,7 @@ impl StmtMatch for ct_StmtMatch {
             }
             if (self->e->slices.match->pat_commit() != 0) { free(covered); return -1; }
             arm_bind = g_pat.bind_head;
-            guarded = (lex::lex_tok(self->e->lex) == T_ID && lex::lex_tok_is(self->e->lex, "if"));
+            guarded = (lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "if"));
             if (pm_arm_cover(self->e, adt, guarded, arm_catch, adts, covered, mention,
                              &ncov, &seen_catch, &guarded_catch, arm_line, arm_col) != 0) {
                 free(covered);
@@ -1966,7 +1966,7 @@ impl StmtMatch for ct_StmtMatch {
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
             if (pat_arm_finish(&arm_num) != 0) {
-                ps_pop_scope(self->e->sup);
+                ps_pop_scope(self->e->wire.sup);
                 free(covered);
                 return -1;
             }
@@ -1977,74 +1977,74 @@ impl StmtMatch for ct_StmtMatch {
             else
                 arm_name = source::ct_intern(subject);
             if (!arm_sig || !arm_conds || !arm_name) {
-                ps_pop_scope(self->e->sup);
+                ps_pop_scope(self->e->wire.sup);
                 free(covered);
-                return ps_fail(self->e->sup, "out of memory");
+                return ps_fail(self->e->wire.sup, "out of memory");
             }
             if (guarded) {
-                ps_lex_next(self->e->sup);
-                self->e->ex->slices.types->assign_ok = 1;
-                self->e->ex->slices.types->try_ban++;
-                guard = self->e->ex->parse_expr();
-                self->e->ex->slices.types->try_ban--;
-                self->e->ex->slices.types->assign_ok = 0;
+                ps_lex_next(self->e->wire.sup);
+                self->e->wire.ex->slices.types->assign_ok = 1;
+                self->e->wire.ex->slices.types->try_ban++;
+                guard = self->e->wire.ex->parse_expr();
+                self->e->wire.ex->slices.types->try_ban--;
+                self->e->wire.ex->slices.types->assign_ok = 0;
                 if (guard < 0) {
-                    ps_pop_scope(self->e->sup);
+                    ps_pop_scope(self->e->wire.sup);
                     free(covered);
                     return -1;
                 }
             }
-            if (ps_expect(self->e->sup, "=>") != 0) {
-                ps_pop_scope(self->e->sup);
+            if (ps_expect(self->e->wire.sup, "=>") != 0) {
+                ps_pop_scope(self->e->wire.sup);
                 free(covered);
                 return -1;
             }
             body = self->e->parse_block();
-            ps_pop_scope(self->e->sup);
+            ps_pop_scope(self->e->wire.sup);
             if (body < 0) { free(covered); return -1; }
-            arm = ps_new_node(self->e->sup, N_ARM);
+            arm = ps_new_node(self->e->wire.sup, N_ARM);
             if (arm < 0) { free(covered); return -1; }
-            (*ast::arena_node(self->e->arena, arm)).num = arm_num;
-            (*ast::arena_node(self->e->arena, arm)).text = arm_name;
-            (*ast::arena_node(self->e->arena, arm)).text2 = arm_sig;
-            (*ast::arena_node(self->e->arena, arm)).text3 = adt >= 0
+            (*ast::arena_node(self->e->wire.arena, arm)).num = arm_num;
+            (*ast::arena_node(self->e->wire.arena, arm)).text = arm_name;
+            (*ast::arena_node(self->e->wire.arena, arm)).text2 = arm_sig;
+            (*ast::arena_node(self->e->wire.arena, arm)).text3 = adt >= 0
                 ? source::ct_intern(adts[adt].full) : "";
-            (*ast::arena_node(self->e->arena, arm)).text4 = arm_conds;
-            if (!(*ast::arena_node(self->e->arena, arm)).text || !(*ast::arena_node(self->e->arena, arm)).text2
-                || !(*ast::arena_node(self->e->arena, arm)).text3 || !(*ast::arena_node(self->e->arena, arm)).text4) {
+            (*ast::arena_node(self->e->wire.arena, arm)).text4 = arm_conds;
+            if (!(*ast::arena_node(self->e->wire.arena, arm)).text || !(*ast::arena_node(self->e->wire.arena, arm)).text2
+                || !(*ast::arena_node(self->e->wire.arena, arm)).text3 || !(*ast::arena_node(self->e->wire.arena, arm)).text4) {
                 free(covered);
-                return ps_fail(self->e->sup, "out of memory");
+                return ps_fail(self->e->wire.sup, "out of memory");
             }
-            (*ast::arena_node(self->e->arena, arm)).aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
-            (*ast::arena_node(self->e->arena, arm)).a = arm_bind;
-            (*ast::arena_node(self->e->arena, arm)).b = body;
+            (*ast::arena_node(self->e->wire.arena, arm)).aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
+            (*ast::arena_node(self->e->wire.arena, arm)).a = arm_bind;
+            (*ast::arena_node(self->e->wire.arena, arm)).b = body;
             /* S5: `d` carries the guard expression, -1 when there is none.
                The pattern descriptors stay parse-time only. */
-            (*ast::arena_node(self->e->arena, arm)).d = guard;
-            (*ast::arena_node(self->e->arena, arm)).c = -1;
-            (*ast::arena_node(self->e->arena, arm)).attr = arm_col;
-            (*ast::arena_node(self->e->arena, arm)).line = arm_line;
+            (*ast::arena_node(self->e->wire.arena, arm)).d = guard;
+            (*ast::arena_node(self->e->wire.arena, arm)).c = -1;
+            (*ast::arena_node(self->e->wire.arena, arm)).attr = arm_col;
+            (*ast::arena_node(self->e->wire.arena, arm)).line = arm_line;
             if (arms < 0) arms = arm;
-            else (*ast::arena_node(self->e->arena, tail)).next = arm;
+            else (*ast::arena_node(self->e->wire.arena, tail)).next = arm;
             tail = arm;
         }
-        if (ps_expect(self->e->sup, "}") != 0) { free(covered); return -1; }
-        (*ast::arena_node(self->e->arena, s)).b = arms;
+        if (ps_expect(self->e->wire.sup, "}") != 0) { free(covered); return -1; }
+        (*ast::arena_node(self->e->wire.arena, s)).b = arms;
         /* the same complete pattern twice is a mistake even when it is not an
            irrefutable variant arm (e.g. two `Circle(0)` arms) */
-        for (a = arms; a >= 0; a = (*ast::arena_node(self->e->arena, a)).next) {
-            if ((*ast::arena_node(self->e->arena, a)).aux & 1) continue;
-            if ((*ast::arena_node(self->e->arena, a)).d >= 0) continue;   /* guarded arms may repeat */
-            for (b = (*ast::arena_node(self->e->arena, a)).next; b >= 0; b = (*ast::arena_node(self->e->arena, b)).next) {
-                if ((*ast::arena_node(self->e->arena, b)).aux & 1) continue;
-                if ((*ast::arena_node(self->e->arena, b)).d >= 0) continue;
-                if ((*ast::arena_node(self->e->arena, a)).text2 && (*ast::arena_node(self->e->arena, b)).text2
-                    && strcmp((*ast::arena_node(self->e->arena, a)).text2,
-                              (*ast::arena_node(self->e->arena, b)).text2) == 0) {
+        for (a = arms; a >= 0; a = (*ast::arena_node(self->e->wire.arena, a)).next) {
+            if ((*ast::arena_node(self->e->wire.arena, a)).aux & 1) continue;
+            if ((*ast::arena_node(self->e->wire.arena, a)).d >= 0) continue;   /* guarded arms may repeat */
+            for (b = (*ast::arena_node(self->e->wire.arena, a)).next; b >= 0; b = (*ast::arena_node(self->e->wire.arena, b)).next) {
+                if ((*ast::arena_node(self->e->wire.arena, b)).aux & 1) continue;
+                if ((*ast::arena_node(self->e->wire.arena, b)).d >= 0) continue;
+                if ((*ast::arena_node(self->e->wire.arena, a)).text2 && (*ast::arena_node(self->e->wire.arena, b)).text2
+                    && strcmp((*ast::arena_node(self->e->wire.arena, a)).text2,
+                              (*ast::arena_node(self->e->wire.arena, b)).text2) == 0) {
                     snprintf(msg, sizeof msg, "duplicate match arm pattern '%s'",
-                             (*ast::arena_node(self->e->arena, b)).text2);
+                             (*ast::arena_node(self->e->wire.arena, b)).text2);
                     free(covered);
-                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->arena, b)).line, (*ast::arena_node(self->e->arena, b)).attr), msg, semantics::mem_path(self->e->mem));
+                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, b)).line, (*ast::arena_node(self->e->wire.arena, b)).attr), msg, semantics::mem_path(self->e->wire.mem));
                 }
             }
         }
@@ -2065,14 +2065,14 @@ impl StmtMatch for ct_StmtMatch {
                                  " (add the arm or write '_ => { … }')",
                                  adts[adt].name, adts[adt].variants[i].name);
                     free(covered);
-                    return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
+                    return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->wire.mem));
                 }
-            } else if (self->e->ex->modes.types_mode && *self->e->ex->modes.types_mode
+            } else if (self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode
                        && ncov == adts[adt].nvariants) {
                 snprintf(msg, sizeof msg,
                          "match covers every variant of '%s'; the wildcard arm is unnecessary",
                          adts[adt].name);
-                if (diag::ct_type_warn(source::pos_new(line, col), "", msg, semantics::mem_path(self->e->mem)) != 0) {
+                if (diag::ct_type_warn(source::pos_new(line, col), "", msg, semantics::mem_path(self->e->wire.mem)) != 0) {
                     free(covered);
                     return -1;
                 }
@@ -2086,7 +2086,7 @@ impl StmtMatch for ct_StmtMatch {
                 snprintf(msg, sizeof msg,
                          "match on '%s' needs a final '_ => { … }' arm", subject);
             free(covered);
-            return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
+            return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->wire.mem));
         }
         free(covered);
         return s;
@@ -2098,9 +2098,9 @@ impl StmtMatch for ct_StmtMatch {
         int depth;
         (void)self->e;
 
-        if (lex::lex_tok(self->e->lex) != T_ID) return 0;
-        if (!lex::lex_tok_is(self->e->lex, "match")) return 0;
-        p = lex::lex_src(self->e->lex) + lex::lex_tokstart(self->e->lex) + 5;
+        if (lex::lex_tok(self->e->wire.lex) != T_ID) return 0;
+        if (!lex::lex_tok_is(self->e->wire.lex, "match")) return 0;
+        p = lex::lex_src(self->e->wire.lex) + lex::lex_tokstart(self->e->wire.lex) + 5;
         for (;;) {
             if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { p++; continue; }
             break;
@@ -2162,53 +2162,53 @@ impl StmtMatch for ct_StmtMatch {
         struct Adt *adts;
         int nadts;
 
-        line = lex::lex_tokline(self->e->lex);
-        col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
-        ps_lex_next(self->e->sup);                       /* consume `match` */
-        if (ps_expect(self->e->sup, "(") != 0) return -1;
-        self->e->ex->slices.types->assign_ok = 1;
-        self->e->ex->slices.types->try_ban++;
-        e = self->e->ex->parse_expr();
-        self->e->ex->slices.types->try_ban--;
-        self->e->ex->slices.types->assign_ok = 0;
+        line = lex::lex_tokline(self->e->wire.lex);
+        col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
+        ps_lex_next(self->e->wire.sup);                       /* consume `match` */
+        if (ps_expect(self->e->wire.sup, "(") != 0) return -1;
+        self->e->wire.ex->slices.types->assign_ok = 1;
+        self->e->wire.ex->slices.types->try_ban++;
+        e = self->e->wire.ex->parse_expr();
+        self->e->wire.ex->slices.types->try_ban--;
+        self->e->wire.ex->slices.types->assign_ok = 0;
         if (e < 0) return -1;
-        if (ps_expect(self->e->sup, ")") != 0) return -1;
-        if (ps_expr_type_text(self->e->sup, e, &tybuf) != 0)
+        if (ps_expect(self->e->wire.sup, ")") != 0) return -1;
+        if (ps_expr_type_text(self->e->wire.sup, e, &tybuf) != 0)
             return diag::ct_sem_error(source::pos_new(line, col),
-                "cannot determine the type of the match subject", semantics::mem_path(self->e->mem));
+                "cannot determine the type of the match subject", semantics::mem_path(self->e->wire.mem));
         if (pme_subject(self->e, tybuf, &is_ptr, &tname) != 0) return -1;
         adt = symbols::ct_adt_from_type(tname);
         if (adt < 0) {
             snprintf(msg, sizeof msg, "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);
-            return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
+            return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->wire.mem));
         }
         if (pm_alloc_cover(self->e, adt, &adts, &nadts, &covered, &mention) != 0) return -1;
         ncov = 0;
         seen_wild = 0;
         have_type = 0;
         rtype = "";
-        if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")))
-            return ps_fail(self->e->sup, "expected a block after match (...)");
-        ps_lex_next(self->e->sup);
-        s = ps_new_node(self->e->sup, N_MATCH);
+        if (!(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "{")))
+            return ps_fail(self->e->wire.sup, "expected a block after match (...)");
+        ps_lex_next(self->e->wire.sup);
+        s = ps_new_node(self->e->wire.sup, N_MATCH);
         if (s < 0) return -1;
-        (*ast::arena_node(self->e->arena, s)).text = source::ct_intern(adts[adt].full);
-        if (!(*ast::arena_node(self->e->arena, s)).text) return ps_fail(self->e->sup, "out of memory");
-        (*ast::arena_node(self->e->arena, s)).aux = is_ptr;
-        (*ast::arena_node(self->e->arena, s)).a = e;
-        (*ast::arena_node(self->e->arena, s)).line = line;
-        (*ast::arena_node(self->e->arena, s)).num = col;
-        (*ast::arena_node(self->e->arena, s)).sflags = (*ast::arena_node(self->e->arena, s)).sflags | 8;  /* expression form */
+        (*ast::arena_node(self->e->wire.arena, s)).text = source::ct_intern(adts[adt].full);
+        if (!(*ast::arena_node(self->e->wire.arena, s)).text) return ps_fail(self->e->wire.sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, s)).aux = is_ptr;
+        (*ast::arena_node(self->e->wire.arena, s)).a = e;
+        (*ast::arena_node(self->e->wire.arena, s)).line = line;
+        (*ast::arena_node(self->e->wire.arena, s)).num = col;
+        (*ast::arena_node(self->e->wire.arena, s)).sflags = (*ast::arena_node(self->e->wire.arena, s)).sflags | 8;  /* expression form */
         arms = -1;
         tail = -1;
-        while (lex::lex_tok(self->e->lex) != T_EOF
-               && !(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "}"))) {
+        while (lex::lex_tok(self->e->wire.lex) != T_EOF
+               && !(lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}"))) {
             int arm_line, arm_col, variant;
             int bind_head;
             int pushed;
-            arm_line = lex::lex_tokline(self->e->lex);
-            arm_col = lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1;
+            arm_line = lex::lex_tokline(self->e->wire.lex);
+            arm_col = lex::lex_tokstart(self->e->wire.lex) - lex::lex_lstart(self->e->wire.lex) + 1;
             variant = -1;
             bind_head = -1;
             pushed = 0;
@@ -2227,15 +2227,15 @@ impl StmtMatch for ct_StmtMatch {
             if (seen_wild) {
                 if (arm_wild)
                     return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                        "duplicate wildcard match arm", semantics::mem_path(self->e->mem));
+                        "duplicate wildcard match arm", semantics::mem_path(self->e->wire.mem));
                 return diag::ct_sem_error(source::pos_new(arm_line, arm_col),
-                    "a wildcard match arm must be the last arm", semantics::mem_path(self->e->mem));
+                    "a wildcard match arm must be the last arm", semantics::mem_path(self->e->wire.mem));
             }
             if (pat_bind_finish(self->e, source::pos_new(arm_line, arm_col)) != 0) return -1;
             if (self->e->slices.match->pat_commit() != 0) return -1;
             pushed = 1;
             bind_head = g_pat.bind_head;
-            guarded = (lex::lex_tok(self->e->lex) == T_ID && lex::lex_tok_is(self->e->lex, "if"));
+            guarded = (lex::lex_tok(self->e->wire.lex) == T_ID && lex::lex_tok_is(self->e->wire.lex, "if"));
             if (!guarded) {
                 for (ngi = 0; ngi < g_pat.ngrp; ngi++) {
                     int v = pat_group_variant(ngi);
@@ -2244,9 +2244,9 @@ impl StmtMatch for ct_StmtMatch {
                         snprintf(msg, sizeof msg,
                                  "duplicate match arm for variant '%s.%s'",
                                  adts[adt].name, adts[adt].variants[v].name);
-                        ps_pop_scope(self->e->sup);
+                        ps_pop_scope(self->e->wire.sup);
                         return diag::ct_sem_error(source::pos_new(arm_line, arm_col), msg,
-                                                        semantics::mem_path(self->e->mem));
+                                                        semantics::mem_path(self->e->wire.mem));
                     }
                     covered[v] = 1;
                     ncov++;
@@ -2262,28 +2262,28 @@ impl StmtMatch for ct_StmtMatch {
             /* Freeze the arm's facts before the guard or body parses a nested
                match: that parser reuses this same scratch. */
             if (pat_arm_finish(&variant) != 0) {
-                ps_pop_scope(self->e->sup);
+                ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
             arm_sig = g_pat.arm_sig;
             arm_conds = g_pat.arm_conds;
             if (!arm_sig || !arm_conds) {
-                ps_pop_scope(self->e->sup);
-                return ps_fail(self->e->sup, "out of memory");
+                ps_pop_scope(self->e->wire.sup);
+                return ps_fail(self->e->wire.sup, "out of memory");
             }
             if (guarded) {
-                ps_lex_next(self->e->sup);
-                self->e->ex->slices.types->assign_ok = 1;
-                self->e->ex->slices.types->try_ban++;
-                guard = self->e->ex->parse_expr();
-                self->e->ex->slices.types->try_ban--;
-                self->e->ex->slices.types->assign_ok = 0;
+                ps_lex_next(self->e->wire.sup);
+                self->e->wire.ex->slices.types->assign_ok = 1;
+                self->e->wire.ex->slices.types->try_ban++;
+                guard = self->e->wire.ex->parse_expr();
+                self->e->wire.ex->slices.types->try_ban--;
+                self->e->wire.ex->slices.types->assign_ok = 0;
                 if (guard < 0) {
-                    ps_pop_scope(self->e->sup);
+                    ps_pop_scope(self->e->wire.sup);
                     return -1;
                 }
             }
-            if (ps_expect(self->e->sup, "=>") != 0) return -1;
+            if (ps_expect(self->e->wire.sup, "=>") != 0) return -1;
             yexpr = -1;
             ytyped = 0;
             block_form = 0;
@@ -2296,55 +2296,55 @@ impl StmtMatch for ct_StmtMatch {
             if (pme_arm_asg(self->e, pushed, body, yexpr, yline, ycol, ytype,
                             arm_line, arm_col, ytyped, &have_type, &rtype, &rkey, &asg) != 0)
                 return -1;
-            arm = ps_new_node(self->e->sup, N_ARM);
+            arm = ps_new_node(self->e->wire.sup, N_ARM);
             if (arm < 0) {
-                if (pushed) ps_pop_scope(self->e->sup);
+                if (pushed) ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
-            (*ast::arena_node(self->e->arena, arm)).aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
-            (*ast::arena_node(self->e->arena, arm)).num = variant;
-            (*ast::arena_node(self->e->arena, arm)).a = bind_head;
-            (*ast::arena_node(self->e->arena, arm)).b = body;
-            (*ast::arena_node(self->e->arena, arm)).c = asg;
-            (*ast::arena_node(self->e->arena, arm)).line = arm_line;
-            (*ast::arena_node(self->e->arena, arm)).attr = arm_col;
-            (*ast::arena_node(self->e->arena, arm)).d = guard;   /* S5: the guard expression, -1 none */
-            (*ast::arena_node(self->e->arena, arm)).text4 = arm_conds;
+            (*ast::arena_node(self->e->wire.arena, arm)).aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
+            (*ast::arena_node(self->e->wire.arena, arm)).num = variant;
+            (*ast::arena_node(self->e->wire.arena, arm)).a = bind_head;
+            (*ast::arena_node(self->e->wire.arena, arm)).b = body;
+            (*ast::arena_node(self->e->wire.arena, arm)).c = asg;
+            (*ast::arena_node(self->e->wire.arena, arm)).line = arm_line;
+            (*ast::arena_node(self->e->wire.arena, arm)).attr = arm_col;
+            (*ast::arena_node(self->e->wire.arena, arm)).d = guard;   /* S5: the guard expression, -1 none */
+            (*ast::arena_node(self->e->wire.arena, arm)).text4 = arm_conds;
             if (variant >= 0) {
-                (*ast::arena_node(self->e->arena, arm)).text = source::ct_intern(
+                (*ast::arena_node(self->e->wire.arena, arm)).text = source::ct_intern(
                     adts[adt].variants[variant].name);
-                (*ast::arena_node(self->e->arena, arm)).text3 = source::ct_intern(adts[adt].full);
+                (*ast::arena_node(self->e->wire.arena, arm)).text3 = source::ct_intern(adts[adt].full);
             } else {
-                (*ast::arena_node(self->e->arena, arm)).text = source::ct_intern(tname);
-                (*ast::arena_node(self->e->arena, arm)).text3 = source::ct_intern(adts[adt].full);
+                (*ast::arena_node(self->e->wire.arena, arm)).text = source::ct_intern(tname);
+                (*ast::arena_node(self->e->wire.arena, arm)).text3 = source::ct_intern(adts[adt].full);
             }
-            (*ast::arena_node(self->e->arena, arm)).text2 = arm_sig;
-            if (!(*ast::arena_node(self->e->arena, arm)).text || !(*ast::arena_node(self->e->arena, arm)).text2
-                || !(*ast::arena_node(self->e->arena, arm)).text3 || !(*ast::arena_node(self->e->arena, arm)).text4)
-                return ps_fail(self->e->sup, "out of memory");
-            if (pushed) ps_pop_scope(self->e->sup);
+            (*ast::arena_node(self->e->wire.arena, arm)).text2 = arm_sig;
+            if (!(*ast::arena_node(self->e->wire.arena, arm)).text || !(*ast::arena_node(self->e->wire.arena, arm)).text2
+                || !(*ast::arena_node(self->e->wire.arena, arm)).text3 || !(*ast::arena_node(self->e->wire.arena, arm)).text4)
+                return ps_fail(self->e->wire.sup, "out of memory");
+            if (pushed) ps_pop_scope(self->e->wire.sup);
             if (arms < 0) arms = arm;
-            else (*ast::arena_node(self->e->arena, tail)).next = arm;
+            else (*ast::arena_node(self->e->wire.arena, tail)).next = arm;
             tail = arm;
-            if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ",")) {
-                ps_lex_next(self->e->sup);
+            if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, ",")) {
+                ps_lex_next(self->e->wire.sup);
                 continue;
             }
-            if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "}")) break;
+            if (lex::lex_tok(self->e->wire.lex) == T_PUNCT && lex::lex_tok_is(self->e->wire.lex, "}")) break;
             /* a braced arm ends at its `}`: the comma is optional, the next
                token already starts the following pattern */
             if (block_form) continue;
-            return ps_fail(self->e->sup, "expected ',' or '}' after an expression-match arm");
+            return ps_fail(self->e->wire.sup, "expected ',' or '}' after an expression-match arm");
         }
-        if (ps_expect(self->e->sup, "}") != 0) return -1;
-        (*ast::arena_node(self->e->arena, s)).b = arms;
+        if (ps_expect(self->e->wire.sup, "}") != 0) return -1;
+        (*ast::arena_node(self->e->wire.arena, s)).b = arms;
         if (!have_type) {
             return diag::ct_sem_error(source::pos_new(line, col),
                 "an expression match needs at least one arm that yields a value",
-                semantics::mem_path(self->e->mem));
+                semantics::mem_path(self->e->wire.mem));
         }
-        (*ast::arena_node(self->e->arena, s)).text2 = rtype;
-        if (!(*ast::arena_node(self->e->arena, s)).text2) return ps_fail(self->e->sup, "out of memory");
+        (*ast::arena_node(self->e->wire.arena, s)).text2 = rtype;
+        if (!(*ast::arena_node(self->e->wire.arena, s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
         if (!seen_wild) {
             for (i = 0; i < adts[adt].nvariants; i++) {
                 if (covered[i]) continue;
@@ -2357,13 +2357,13 @@ impl StmtMatch for ct_StmtMatch {
                     snprintf(msg, sizeof msg, "match does not cover variant '%s.%s'"
                              " (add the arm or write '_ => { … }')",
                              adts[adt].name, adts[adt].variants[i].name);
-                return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->mem));
+                return diag::ct_sem_error(source::pos_new(line, col), msg, semantics::mem_path(self->e->wire.mem));
             }
-        } else if (self->e->ex->modes.types_mode && *self->e->ex->modes.types_mode && ncov == adts[adt].nvariants) {
+        } else if (self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode && ncov == adts[adt].nvariants) {
             snprintf(msg, sizeof msg,
                      "match covers every variant of '%s'; the wildcard arm is unnecessary",
                      adts[adt].name);
-            if (diag::ct_type_warn(source::pos_new(line, col), "", msg, semantics::mem_path(self->e->mem)) != 0)
+            if (diag::ct_type_warn(source::pos_new(line, col), "", msg, semantics::mem_path(self->e->wire.mem)) != 0)
                 return -1;
         }
         return s;

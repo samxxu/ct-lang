@@ -39,23 +39,10 @@ pub trait StmtOps {
     int  closure_global_init(int e, const char *name, struct Pos srcpos);
 
     /* SH-126 B3: one statement form per method; `parse_stmt` is dispatch only. */
-    int  ps_static_assert(void);
-    int  ps_errdefer(void);
-    int  ps_defer(void);
-    int  ps_return(void);
-    int  ps_delete(void);
-    int  ps_break(void);
-    int  ps_continue(void);
     int  ps_if(void);
     int  ps_while(void);
     int  ps_for(void);
     int  ps_switch(void);
-    int  ps_do(void);
-    int  ps_borrow(void);
-    int  ps_own(void);
-    int  ps_attribute(void);
-    int  ps_alignas(void);
-    int  ps_static(void);
 }
 
 pub trait StmtUninit {
@@ -318,13 +305,33 @@ pub struct ct_StmtSlices {
     struct ct_StmtDefer *defer;
 };
 
-pub struct Stmt {
+/* R6-types (D-050): the 15-field host splits into the collaborator wire, the
+   jump bookkeeping and the declaration state. All values are unchanged. */
+pub struct ct_StmtWire {
     struct Arena *arena;
     struct Lexer *lex;
     struct Symbols *sym;
     struct Memory *mem;
     struct ParseSupport *sup;
     struct Expr *ex;
+}
+
+pub struct ct_StmtJump {
+    /* AutoDrop across a jump. A `break` / `continue` leaves its construct, so
+       the `own` objects declared inside it have to be released first, exactly
+       like `return` (SH-33). Each enclosing construct pushes the boundary its
+       jump may release down to: a `switch` only offers a `break` (a `continue`
+       in it belongs to the enclosing loop), and a `for` keeps the initialiser's
+       object alive across `continue` but not across `break`. The length is a
+       literal because a `pub struct` lands in the generated header. */
+    int  break_base[256];
+    int  break_is_switch[256];
+    int  nbreak;
+    int  cont_base[256];
+    int  ncont;
+}
+
+pub struct ct_StmtDecl {
     /* Non-zero while `parse_decl_node` reads a `static` local: each N_DECL it
        builds is marked (`aux = 1`) and kept out of the leak analysis, since a
        static object outlives every scope that names it. */
@@ -338,18 +345,12 @@ pub struct Stmt {
        (`0` = none, else the pool offset plus one). `parse_decl_node` moves it
        onto every `N_DECL` it builds, so a multi-declarator line shares it. */
     int decl_attr;
-    /* AutoDrop across a jump. A `break` / `continue` leaves its construct, so
-       the `own` objects declared inside it have to be released first, exactly
-       like `return` (SH-33). Each enclosing construct pushes the boundary its
-       jump may release down to: a `switch` only offers a `break` (a `continue`
-       in it belongs to the enclosing loop), and a `for` keeps the initialiser's
-       object alive across `continue` but not across `break`. The length is a
-       literal because a `pub struct` lands in the generated header. */
-    int  break_base[256];
-    int  break_is_switch[256];
-    int  nbreak;
-    int  cont_base[256];
-    int  ncont;
+}
+
+pub struct Stmt {
+    struct ct_StmtWire wire;
+    struct ct_StmtJump jump;
+    struct ct_StmtDecl decl;
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct ct_StmtSlices slices;
 } use StmtOps;
