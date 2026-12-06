@@ -37,8 +37,9 @@
 ### 1.2 解析期语义入口化（B 片）
 
 `grammar/ParseSupport.h.ct` 定义 `ct_PsSem`：own / leak / probe / ty / extra 五张
-普通函数指针表（每张 ≤12 字段，opaque `void *env` 指向会话）。`semantics/ParseEntry.h.ct`
-提供 37 个适配函数并绑定 `Memory` / `TypeCheck` / `TypeInfer` / `TypeInitRewrite`；
+普通函数指针表（每张 ≤12 字段，opaque `void *env` 指向会话），并加 39 个
+`ps_mem_*` / `ps_tc_*` / `ps_ct_*` 包装。`semantics/ParseEntry.h.ct`
+提供 47 个适配函数并绑定 `Memory` / `TypeCheck` / `TypeInfer` / `TypeInitRewrite`；
 `main.ct` 在启动时调用 `semantics::ct_parse_entry_bind(mem, ty)` 一次。
 grammar 只调用 `ps_mem_*` / `ps_tc_*` / `ps_ct_*` 包装，不再 import 或命名 semantics。
 
