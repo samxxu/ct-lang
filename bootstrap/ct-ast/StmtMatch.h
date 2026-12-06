@@ -23,7 +23,6 @@
 #include "StmtScope.h"
 #include "StmtCore.h"
 #include "StmtDefer.h"
-#include "TypeCheck.h"
 #include "Sh.h"
 #include "Pos.h"
 

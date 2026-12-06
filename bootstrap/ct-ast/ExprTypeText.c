@@ -5,7 +5,6 @@
 #include "MapTable.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Diag.h"
@@ -339,7 +338,7 @@ int ct_grammar_tnumeric(const char *);
 int ct_grammar_tscalar(const char *);
 int ct_grammar_tstars(const char *);
 
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:74 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:73 */
 const char * ct_grammar_tnorm_text(const char * in) {
     char * buf = 0;
     int cap = 0;
@@ -375,7 +374,7 @@ const char * ct_grammar_tnorm_text(const char * in) {
         ct_source_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:105 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:104 */
 const char * ct_grammar_tbase_text(const char * k) {
     char * buf = 0;
     int cap = 0;
@@ -402,7 +401,7 @@ const char * ct_grammar_tbase_text(const char * k) {
         ct_source_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:129 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:128 */
 int ct_grammar_arg_class_text(const char * formal, const char * actual, const char * * fb, const char * * ab) {
     const char * fk;
     const char * ak;
@@ -466,7 +465,7 @@ int ct_grammar_arg_class_text(const char * formal, const char * actual, const ch
     }
     return 2;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:161 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:160 */
 int ct_grammar_arg_class(const char * formal, const char * actual, char * fb, int fcap, char * ab, int acap) {
     const char * f;
     const char * a;
@@ -488,11 +487,11 @@ int ct_grammar_arg_class(const char * formal, const char * actual, char * fb, in
     }
     return r;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:174 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:173 */
 int ct_grammar_id_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:185 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:184 */
 int ct_grammar_inst_impl_score(int ii) {
     int i;
     int j;
@@ -518,7 +517,7 @@ int ct_grammar_inst_impl_score(int ii) {
     }
     return s;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:205 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:204 */
 int ct_grammar_plist_next(const char * p, int * pos, char * out, int cap) {
     int i;
     int n;
@@ -546,7 +545,7 @@ int ct_grammar_plist_next(const char * p, int * pos, char * out, int cap) {
     (*pos) = i;
     return 1;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:226 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:225 */
 int ct_grammar_qual_at(const char * p, int prev_id) {
     if (prev_id)     {
         return 0;
@@ -568,14 +567,14 @@ int ct_grammar_qual_at(const char * p, int prev_id) {
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:240 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:239 */
 int ct_grammar_ref_type_is_const_value(const char * t) {
     if (((!t) || (strncmp(t, "const ", 6) != 0)))     {
         return 0;
     }
     return (strchr(t, '*') == NULL);
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:249 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:248 */
 int ct_grammar_slice_array_len(const char * dims) {
     int v = 0;
     int i = 0;
@@ -595,7 +594,7 @@ int ct_grammar_slice_array_len(const char * dims) {
     }
     return v;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:269 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:268 */
 int ct_grammar_subst_tparam(const char * spell, char * * names, char * * vals, int n, char * out, int cap) {
     const char * k;
     char * kbuf = 0;
@@ -650,7 +649,7 @@ int ct_grammar_subst_tparam(const char * spell, char * * names, char * * vals, i
     snprintf(out, (size_t)(cap), "%s", spell);
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:311 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:310 */
 void ct_grammar_tbase(const char * k, char * out, int cap) {
     int n = 0;
     while ((*k))     {
@@ -666,7 +665,7 @@ void ct_grammar_tbase(const char * k, char * out, int cap) {
     }
     out[n] = 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:332 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:331 */
 int ct_grammar_tclass(const char * raw, const char * base) {
     if (strcmp(base, "void") == 0)     {
         return 3;
@@ -688,7 +687,7 @@ int ct_grammar_tclass(const char * raw, const char * base) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:346 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:345 */
 void ct_grammar_tnorm(const char * in, char * out, int cap) {
     int n;
     int prev;
@@ -714,7 +713,7 @@ void ct_grammar_tnorm(const char * in, char * out, int cap) {
     }
     out[n] = 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:373 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:372 */
 int ct_grammar_tnumeric(const char * in) {
     int any = 0;
     for (; ; )     {
@@ -738,11 +737,11 @@ int ct_grammar_tnumeric(const char * in) {
     }
     return any;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:392 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:391 */
 int ct_grammar_tscalar(const char * w) {
     return (((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0));
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:412 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:411 */
 int ct_grammar_tstars(const char * k) {
     int n = 0;
     while ((*k))     {
@@ -753,7 +752,7 @@ int ct_grammar_tstars(const char * k) {
     }
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:422 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:421 */
 const char * ct_grammar_plist_next_text(const char * p, int * pos) {
     int i;
     int n;
@@ -779,7 +778,7 @@ const char * ct_grammar_plist_next_text(const char * p, int * pos) {
     (*pos) = i;
     return ct_source_ct_intern_len((p + start), (n - start));
 }
-/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:438 */
+/* selfhost/ct-ast/grammar/ExprTypeText.h.ct:437 */
 const char * ct_grammar_subst_tparam_text(const char * spell, char * * names, char * * vals, int n) {
     const char * k;
     char * kbuf = 0;

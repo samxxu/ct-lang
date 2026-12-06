@@ -12,6 +12,7 @@
 
 #include "SymbolsTypeText.h"
 #include "Memory.h"
+#include "TypeCheck.h"
 #include "Lexer.h"
 #include "MapTable.h"
 #include "Expr.h"
@@ -20,7 +21,6 @@
 #include "ParseSupport.h"
 #include "Stmt.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Diag.h"

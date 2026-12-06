@@ -14,7 +14,6 @@
 #include "MapTable.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "ExprTypeText.h"

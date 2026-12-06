@@ -7,7 +7,6 @@
 #include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "TypeInfer.h"
 #include "Arena.h"
 #include "Diag.h"
@@ -414,7 +413,7 @@ int ct_grammar_bind_conv_any(struct grammar_Expr *, const char *, const char *);
 int ct_grammar_bind_conv_call(struct grammar_Expr *, int, const char *, const char *, const char *, struct source_Pos);
 int ct_grammar_bind_conv_site(struct grammar_Expr *, int, const char *, struct source_Pos);
 
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:125 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:124 */
 int ct_grammar_bind_conv_struct_like(struct grammar_Expr * self, const char * t) {
     const char * p = t;
     while ((((*p) == ' ') || ((*p) == '\t')))     {
@@ -428,7 +427,7 @@ int ct_grammar_bind_conv_struct_like(struct grammar_Expr * self, const char * t)
     }
     return (ct_symbols_sym_adt_find_struct(self->wire.sym, t) >= 0);
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:142 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:141 */
 const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const char * stype, int * is_ptr) {
     const char * b = (stype ? stype : "");
     const char * base;
@@ -459,7 +458,7 @@ const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const c
     }
     return base;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:168 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:167 */
 int ct_grammar_bind_conv_ibase(struct grammar_Expr * self, const char * stype, char * out, int cap, int * is_ptr) {
     const char * t = ct_grammar_bind_conv_ibase_text(self, stype, is_ptr);
     if ((!t))     {
@@ -470,7 +469,7 @@ int ct_grammar_bind_conv_ibase(struct grammar_Expr * self, const char * stype, c
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:176 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:175 */
 int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * stype, const char * method, const char * * ret, int * is_ptr) {
     const char * ibase;
     int m;
@@ -512,7 +511,7 @@ int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * 
     }
     return m;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:201 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:200 */
 int ct_grammar_bind_conv_inherent(struct grammar_Expr * self, const char * stype, const char * method, char * ret, int cap, int * is_ptr) {
     const char * t;
     int m = ct_grammar_bind_conv_inherent_text(self, stype, method, (&t), is_ptr);
@@ -525,7 +524,7 @@ int ct_grammar_bind_conv_inherent(struct grammar_Expr * self, const char * stype
     }
     return m;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:211 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:210 */
 int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * stype, const char * method, const char * * ret) {
     const char * sk;
     const char * hk;
@@ -580,7 +579,7 @@ int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * styp
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:244 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:243 */
 int ct_grammar_bind_conv_maps(struct grammar_Expr * self, const char * stype, const char * method, char * ret, int cap) {
     const char * t;
     int seen = ct_grammar_bind_conv_maps_text(self, stype, method, (&t));
@@ -593,7 +592,7 @@ int ct_grammar_bind_conv_maps(struct grammar_Expr * self, const char * stype, co
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:254 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:253 */
 int ct_grammar_bind_conv_binding(struct grammar_Expr * self, const char * stype, const char * target) {
     const char * sk;
     const char * tk;
@@ -628,7 +627,7 @@ int ct_grammar_bind_conv_binding(struct grammar_Expr * self, const char * stype,
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:278 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:277 */
 int ct_grammar_bind_conv_call_binding(struct grammar_Expr * self, int recv, const char * stype, const char * target, struct source_Pos srcpos) {
     int n = ct_grammar_ps_new_node(self->wire.sup, N_MCALL);
     if (n < 0)     {
@@ -650,7 +649,7 @@ int ct_grammar_bind_conv_call_binding(struct grammar_Expr * self, int recv, cons
     (*ct_ast_arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:297 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:296 */
 int ct_grammar_bind_conv_any(struct grammar_Expr * self, const char * stype, const char * method) {
     const char * ret;
     int ptr = 0;
@@ -662,7 +661,7 @@ int ct_grammar_bind_conv_any(struct grammar_Expr * self, const char * stype, con
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:307 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:306 */
 int ct_grammar_bind_conv_call(struct grammar_Expr * self, int recv, const char * stype, const char * method, const char * target, struct source_Pos srcpos) {
     int n;
     int ptr = 0;
@@ -728,7 +727,7 @@ int ct_grammar_bind_conv_call(struct grammar_Expr * self, int recv, const char *
     (*ct_ast_arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:356 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:355 */
 int ct_grammar_bind_conv_site(struct grammar_Expr * self, int expr, const char * target, struct source_Pos srcpos) {
     const char * st;
     const char * sk;

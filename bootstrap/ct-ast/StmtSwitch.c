@@ -15,7 +15,6 @@
 #include "StmtScope.h"
 #include "StmtCore.h"
 #include "StmtDefer.h"
-#include "TypeCheck.h"
 #include "StmtMatch.h"
 #include "StmtLoop.h"
 #include "ct_runtime.h"
@@ -405,7 +404,7 @@ int ct_grammar_ensure_label_capacity(struct grammar_Stmt *, int);
 int ct_grammar_ensure_goto_capacity(struct grammar_Stmt *, int);
 struct grammar_ct_StmtSwitch * ct_grammar_stmt_switch_host(void);
 static struct grammar_ct_StmtSwitch grammar_g_stmt_switch = { .__grammar_stmtswitch_vptr = &ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_vtable };
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:218 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:217 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int blk;
@@ -510,7 +509,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
     return blk;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:322 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:321 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int s;
@@ -566,7 +565,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_label(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:365 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:364 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int e;
@@ -595,7 +594,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_case_value(void *se
     return e;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:389 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:388 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int sp;
@@ -641,7 +640,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_ahead(void *self) {
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:421 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:420 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find(void *self, const char * name) {
     struct grammar_ct_StmtSwitch *_self = self;
     int i;
@@ -654,7 +653,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_label_find(void *self, co
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:431 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:430 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int s;
@@ -724,7 +723,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_named_label(void *s
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:486 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:485 */
 static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto(void *self) {
     struct grammar_ct_StmtSwitch *_self = self;
     int s;
@@ -784,7 +783,7 @@ const struct grammar_StmtSwitch_vtbl ct_grammar_ct_StmtSwitch_grammar_StmtSwitch
     .parse_goto = ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_goto
 };
 
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:120 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:119 */
 int ct_grammar_map_fold_num(struct grammar_Stmt * self, int n, long * out) {
     struct ast_Node * nd;
     long a;
@@ -895,7 +894,7 @@ int ct_grammar_map_fold_num(struct grammar_Stmt * self, int n, long * out) {
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:169 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:168 */
 int ct_grammar_ensure_label_capacity(struct grammar_Stmt * self, int need) {
     int cap;
     struct grammar_LabelRow * grown;
@@ -921,7 +920,7 @@ int ct_grammar_ensure_label_capacity(struct grammar_Stmt * self, int need) {
     self->slices.control->labelcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:187 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:186 */
 int ct_grammar_ensure_goto_capacity(struct grammar_Stmt * self, int need) {
     int cap;
     struct grammar_LabelRow * grown;
@@ -947,7 +946,7 @@ int ct_grammar_ensure_goto_capacity(struct grammar_Stmt * self, int need) {
     self->slices.control->gotocap = cap;
     return 0;
 }
-/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:212 */
+/* selfhost/ct-ast/grammar/StmtSwitch.h.ct:211 */
 struct grammar_ct_StmtSwitch * ct_grammar_stmt_switch_host(void) {
     return (&grammar_g_stmt_switch);
 }

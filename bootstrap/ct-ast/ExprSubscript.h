@@ -16,7 +16,6 @@
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "TraitSlot.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"

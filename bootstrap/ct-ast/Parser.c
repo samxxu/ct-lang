@@ -3,6 +3,7 @@
 #include "Parser.h"
 #include "SymbolsTypeText.h"
 #include "Memory.h"
+#include "TypeCheck.h"
 #include "Lexer.h"
 #include "MapTable.h"
 #include "Expr.h"
@@ -11,7 +12,6 @@
 #include "ParseSupport.h"
 #include "Stmt.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Diag.h"
@@ -3861,16 +3861,16 @@ static __attribute__((unused)) int ct_trait_method_params_match(struct grammar_P
             if ((!jt))             {
                 return 0;
             }
-            ik = ct_semantics_type_key_text(jt);
+            ik = ct_symbols_type_key_text_low(jt);
         }
         else         {
-            ik = ct_semantics_type_key_text((*ct_ast_arena_node(self->wire.arena, k)).text);
+            ik = ct_symbols_type_key_text_low((*ct_ast_arena_node(self->wire.arena, k)).text);
         }
         if ((!ik))         {
             return 0;
         }
         {
-            const char * tk = ct_semantics_type_key_text(pt);
+            const char * tk = ct_symbols_type_key_text_low(pt);
             if ((!tk))             {
                 return 0;
             }
@@ -3910,8 +3910,8 @@ static __attribute__((unused)) int ct_trait_method_dup(struct grammar_Parser * s
                 same = 0;
                 break;
             }
-            a = ct_semantics_type_key_text(pa);
-            b = ct_semantics_type_key_text(pb);
+            a = ct_symbols_type_key_text_low(pa);
+            b = ct_symbols_type_key_text_low(pb);
             if (((!a) || (!b)))             {
                 return ct_grammar_ps_fail(self->wire.sup, "out of memory");
             }
@@ -3973,7 +3973,7 @@ static __attribute__((unused)) int ct_trait_index_marker(struct grammar_Parser *
     }
     want = ((strcmp(m->name, "get") == 0) ? 1 : ((strcmp(m->name, "set") == 0) ? 2 : (-1)));
     if ((((want > 0) && (m->nparams == want)) && ct_symbols_MethodSig_has_params(m)))     {
-        key = ct_semantics_type_key_text(ct_symbols_MethodSig_type_at(m, 0));
+        key = ct_symbols_type_key_text_low(ct_symbols_MethodSig_type_at(m, 0));
         if ((!key))         {
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
@@ -3986,7 +3986,7 @@ static __attribute__((unused)) int ct_trait_index_marker(struct grammar_Parser *
             if (strcmp(prev->name, m->name) != 0)             {
                 continue;
             }
-            pk = ct_semantics_type_key_text(ct_symbols_MethodSig_type_at(prev, 0));
+            pk = ct_symbols_type_key_text_low(ct_symbols_MethodSig_type_at(prev, 0));
             if ((!pk))             {
                 return ct_grammar_ps_fail(self->wire.sup, "out of memory");
             }

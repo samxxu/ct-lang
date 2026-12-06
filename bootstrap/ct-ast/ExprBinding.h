@@ -15,7 +15,6 @@
 #include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "TypeInfer.h"
 #include "Arena.h"
 #include "Diag.h"

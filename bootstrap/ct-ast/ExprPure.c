@@ -3,7 +3,7 @@
 #include "ExprPure.h"
 #include "Lexer.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
+#include "SymbolsTypeText.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "ct_runtime.h"
@@ -435,7 +435,7 @@ void ct_grammar_bind_conv_key(const char * in, char * out, int cap) {
 }
 /* selfhost/ct-ast/grammar/ExprPure.h.ct:125 */
 const char * ct_grammar_bind_conv_key_text(const char * in) {
-    const char * k = ct_semantics_type_key_text(in);
+    const char * k = ct_symbols_type_key_text_low(in);
     if ((!k))     {
         return (const char *)(0);
     }

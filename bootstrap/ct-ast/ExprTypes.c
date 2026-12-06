@@ -8,7 +8,6 @@
 #include "TypeChk.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"
@@ -422,7 +421,7 @@ static __attribute__((unused)) int ct_ck_mcall_args(struct grammar_ct_ExprTypes 
 static __attribute__((unused)) struct grammar_ct_ExprTypes grammar_g_expr_types = { .__grammar_exprtypes_vptr = &ct_grammar_ct_ExprTypes_grammar_ExprTypes_vtable,
         .__grammar_exprtry_vptr = &ct_grammar_ct_ExprTypes_grammar_ExprTry_vtable };
 static struct semantics_ct_ChkHost grammar_g_chk_host;
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:975 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:974 */
 static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_slice_view_from_array(void *self, int n) {
     struct grammar_ct_ExprTypes *_self = self;
     const char * t;
@@ -462,7 +461,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_sli
     return m;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1010 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1009 */
 static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit_coerce(void *self, const char * type, int e) {
     struct grammar_ct_ExprTypes *_self = self;
     const char * base;
@@ -521,7 +520,7 @@ const struct grammar_ExprTypes_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTypes_vt
     .lit_coerce = ct_grammar_ct_ExprTypes_grammar_ExprTypes_lit_coerce
 };
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1064 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1063 */
 static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTry_q_suffix_ahead(void *self) {
     struct grammar_ct_ExprTypes *_self = self;
     int sp;
@@ -582,7 +581,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprTypes_grammar_ExprTry_q_suf
     return r;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1115 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1114 */
 static __attribute__((unused)) const char * ct_grammar_ct_ExprTypes_grammar_ExprTry_result_tag_text(void *self, const char * ctype) {
     struct grammar_ct_ExprTypes *_self = self;
     const char * buf;
@@ -635,9 +634,9 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprTypes_grammar_Expr
     return buf;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1153 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1152 */
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1162 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1161 */
 static __attribute__((unused)) const char * ct_grammar_ct_ExprTypes_grammar_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
     struct grammar_ct_ExprTypes *_self = self;
     int ninst;
@@ -662,7 +661,7 @@ static __attribute__((unused)) const char * ct_grammar_ct_ExprTypes_grammar_Expr
     return ins[inst].ctype[0];
 }
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1180 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:1179 */
 
 const struct grammar_ExprTry_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTry_vtable = {
     .q_suffix_ahead = ct_grammar_ct_ExprTypes_grammar_ExprTry_q_suffix_ahead,
@@ -670,7 +669,7 @@ const struct grammar_ExprTry_vtbl ct_grammar_ct_ExprTypes_grammar_ExprTry_vtable
     .result_cols_text = ct_grammar_ct_ExprTypes_grammar_ExprTry_result_cols_text
 };
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:124 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:123 */
 int ct_grammar_closure_match(struct grammar_Expr * self, int ci, const char * host, int skip_env, int set_ret) {
     struct symbols_Closure * c = (&ct_symbols_sym_scope_of(self->wire.sym)->closures[ci]);
     const char * ret;
@@ -760,7 +759,7 @@ int ct_grammar_closure_match(struct grammar_Expr * self, int ci, const char * ho
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:195 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:194 */
 const char * ct_grammar_str_handle_value_text(struct grammar_Expr * self, int e) {
     const char * ty = "";
     const char * p;
@@ -797,7 +796,7 @@ const char * ct_grammar_str_handle_value_text(struct grammar_Expr * self, int e)
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:218 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:217 */
 int ct_grammar_str_handle_value(struct grammar_Expr * self, int e, char * base, int cap) {
     const char * t;
     if (((base != 0) && (cap > 0)))     {
@@ -816,7 +815,7 @@ int ct_grammar_str_handle_value(struct grammar_Expr * self, int e, char * base, 
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:233 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:232 */
 const char * ct_grammar_chk_type_static_text(struct grammar_Expr * self, int n) {
     int ad;
     const char * t = self->slices.static_type->__grammar_exprstatictype_vptr->static_ctype_text(self->slices.static_type, n, (&ad), 0);
@@ -825,7 +824,7 @@ const char * ct_grammar_chk_type_static_text(struct grammar_Expr * self, int n) 
     }
     return t;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:262 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:261 */
 struct grammar_ct_ExprTypes * ct_grammar_expr_types_host(void) {
     grammar_g_chk_host.ctx = (&grammar_g_expr_types);
     grammar_g_chk_host.type = ct_chk_h_type;
@@ -837,7 +836,7 @@ struct grammar_ct_ExprTypes * ct_grammar_expr_types_host(void) {
     ct_semantics_chk_bind((&grammar_g_chk_host));
     return (&grammar_g_expr_types);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:282 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:281 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(struct grammar_ct_ExprTypes * self, const char * ftype, const char * callee, int args, struct source_Pos srcpos) {
     const char * ps;
     const char * last;
@@ -936,7 +935,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_callptr_args(st
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:355 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:354 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_brace_init(struct grammar_ct_ExprTypes * self, const char * type, const char * raw, struct source_Pos srcpos) {
     const char * base;
     const char * fname;
@@ -1153,7 +1152,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_brace_init(stru
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:516 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:515 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_ck_type_text(struct grammar_ct_ExprTypes * self, int n, int * is_zero) {
     if (is_zero)     {
         (*is_zero) = 0;
@@ -1532,7 +1531,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_ck_type_t
         }
     }
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:750 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:749 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_type(struct grammar_ct_ExprTypes * self, int n, char * out, int cap, int * is_zero) {
     const char * t;
     if (is_zero)     {
@@ -1551,7 +1550,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_type(struct gra
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:770 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:769 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_assignable(struct grammar_ct_ExprTypes * self, const char * formal, const char * actual, int is_zero, int diag) {
     const char * fb;
     const char * ab;
@@ -1601,7 +1600,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_assignable(stru
     }
     return ct_diag_ct_type_class_warn(ct_source_pos_new(ct_semantics_chk_pos_line((&self->e->slices.static_type->pos)), ct_semantics_chk_pos_col((&self->e->slices.static_type->pos))), "", msg, ct_semantics_mem_path(ct_grammar_ps_mem(self->e->wire.sup)));
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:820 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:819 */
 static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(struct grammar_ct_ExprTypes * self, const char * ibase, const char * fname, int args) {
     const char * base;
     char * * bn = 0;
@@ -1739,27 +1738,27 @@ static __attribute__((unused)) __attribute__((unused)) int ct_ck_mcall_args(stru
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:934 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:933 */
 static __attribute__((unused)) __attribute__((unused)) int ct_chk_h_type(void * ctx, int n, char * out, int cap, int * is_zero) {
     return ct_ck_type((struct grammar_ct_ExprTypes *)(ctx), n, out, cap, is_zero);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:939 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:938 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_chk_h_type_text(void * ctx, int n, int * is_zero) {
     return ct_ck_type_text((struct grammar_ct_ExprTypes *)(ctx), n, is_zero);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:944 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:943 */
 static __attribute__((unused)) __attribute__((unused)) int ct_chk_h_assignable(void * ctx, const char * formal, const char * actual, int is_zero, int diag) {
     return ct_ck_assignable((struct grammar_ct_ExprTypes *)(ctx), formal, actual, is_zero, diag);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:950 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:949 */
 static __attribute__((unused)) __attribute__((unused)) int ct_chk_h_mcall_args(void * ctx, const char * ibase, const char * fname, int args) {
     return ct_ck_mcall_args((struct grammar_ct_ExprTypes *)(ctx), ibase, fname, args);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:955 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:954 */
 static __attribute__((unused)) __attribute__((unused)) int ct_chk_h_callptr_args(void * ctx, const char * ftype, const char * callee, int args, struct source_Pos srcpos) {
     return ct_ck_callptr_args((struct grammar_ct_ExprTypes *)(ctx), ftype, callee, args, srcpos);
 }
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:961 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:960 */
 static __attribute__((unused)) __attribute__((unused)) int ct_chk_h_brace_init(void * ctx, const char * type, const char * raw, struct source_Pos srcpos) {
     return ct_ck_brace_init((struct grammar_ct_ExprTypes *)(ctx), type, raw, srcpos);
 }

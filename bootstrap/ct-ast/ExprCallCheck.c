@@ -7,7 +7,6 @@
 #include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Diag.h"
@@ -413,7 +412,7 @@ struct grammar_ct_ExprCallCheck * ct_grammar_expr_call_check_host(void);
 static __attribute__((unused)) struct grammar_ct_ExprCallCheck grammar_g_expr_call_check = { .__grammar_exprcallcheck_vptr = &ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_vtable,
         .__grammar_exprrecvmut_vptr = &ct_grammar_ct_ExprCallCheck_grammar_ExprRecvMut_vtable,
         .__grammar_exprbinding_vptr = &ct_grammar_ct_ExprCallCheck_grammar_ExprBinding_vtable };
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:226 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:225 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_arity_check(void *self, struct source_Pos srcpos, const char * callee, int got, int want) {
     struct grammar_ct_ExprCallCheck *_self = self;
     if (got == want)     {
@@ -425,7 +424,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:235 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:234 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_map_arity(void *self, struct source_Pos srcpos, const char * trait, const char * method, int got) {
     struct grammar_ct_ExprCallCheck *_self = self;
     int ti;
@@ -450,9 +449,9 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     return _self->e->slices.call_check->__grammar_exprcallcheck_vptr->arity_check(_self->e->slices.call_check, srcpos, method, got, want);
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:248 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:247 */
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:256 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:255 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_argtype_check(void *self, struct source_Pos srcpos, const char * callee, int args, int fi, int ti, int mi) {
     struct grammar_ct_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -469,7 +468,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:279 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:278 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_argtype_check_static(void *self, struct source_Pos srcpos, const char * callee, int args, int ti, int mi) {
     struct grammar_ct_ExprCallCheck *_self = self;
     const char * msg = "";
@@ -479,7 +478,7 @@ static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallC
     return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
 }
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:292 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:291 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_record_call(void *self, const char * callee, int line) {
     struct grammar_ct_ExprCallCheck *_self = self;
     (void)(_self->e);
@@ -528,7 +527,7 @@ const struct grammar_ExprCallCheck_vtbl ct_grammar_ct_ExprCallCheck_grammar_Expr
     .record_call = ct_grammar_ct_ExprCallCheck_grammar_ExprCallCheck_record_call
 };
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:325 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:324 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, struct source_Pos srcpos, const char * method) {
     struct grammar_ct_ExprCallCheck *_self = self;
     char msg[MAX_TEXT * 2];
@@ -571,7 +570,7 @@ const struct grammar_ExprRecvMut_vtbl ct_grammar_ct_ExprCallCheck_grammar_ExprRe
     .recv_mut_check = ct_grammar_ct_ExprCallCheck_grammar_ExprRecvMut_recv_mut_check
 };
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:354 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:353 */
 static __attribute__((unused)) int ct_grammar_ct_ExprCallCheck_grammar_ExprBinding_binding_convert(void *self, int expr, const char * target, struct source_Pos srcpos) {
     struct grammar_ct_ExprCallCheck *_self = self;
     return ct_grammar_bind_conv_site(_self->e, expr, target, srcpos);
@@ -581,7 +580,7 @@ const struct grammar_ExprBinding_vtbl ct_grammar_ct_ExprCallCheck_grammar_ExprBi
     .binding_convert = ct_grammar_ct_ExprCallCheck_grammar_ExprBinding_binding_convert
 };
 
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:133 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:132 */
 int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int fi, int ti, int mi, const char * * out) {
     const char * at = "";
     const char * fb;
@@ -690,7 +689,7 @@ int ct_grammar_argtype_mismatch_text(struct grammar_Expr * self, int args, int f
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:216 */
+/* selfhost/ct-ast/grammar/ExprCallCheck.h.ct:215 */
 struct grammar_ct_ExprCallCheck * ct_grammar_expr_call_check_host(void) {
     return (&grammar_g_expr_call_check);
 }

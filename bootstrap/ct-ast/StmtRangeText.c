@@ -4,7 +4,6 @@
 #include "Arena.h"
 #include "Lexer.h"
 #include "Symbols.h"
-#include "Memory.h"
 #include "ParseSupport.h"
 #include "Expr.h"
 #include "Diag.h"
@@ -330,7 +329,7 @@ int ct_grammar_range_vec_target_text(const char *, const char * *, const char * 
 int ct_grammar_vbrace_type_same(const char *, const char *);
 static __attribute__((unused)) int ct_range_word_is(const char *, int, const char *);
 
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:55 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:54 */
 static __attribute__((unused)) int ct_range_word_is(const char * w, int n, const char * kw) {
     int i;
     for (i = 0; i < n; i++)     {
@@ -340,7 +339,7 @@ static __attribute__((unused)) int ct_range_word_is(const char * w, int n, const
     }
     return (kw[n] == 0);
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:64 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:63 */
 int ct_grammar_loop_count_class(const char * t) {
     int n;
     int words;
@@ -382,7 +381,7 @@ int ct_grammar_loop_count_class(const char * t) {
     }
     return (words ? 1 : (-1));
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:97 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:96 */
 int ct_grammar_map_brace_target_text(const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype) {
     const char * base;
     int ii;
@@ -431,7 +430,7 @@ int ct_grammar_map_brace_target_text(const char * type, const char * * entry, co
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:124 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:123 */
 int ct_grammar_map_brace_target(const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap) {
     const char * base;
     int ii;
@@ -460,7 +459,7 @@ int ct_grammar_map_brace_target(const char * type, char * entry, int ecap, char 
     snprintf(vtype, (size_t)(vcap), "%s", ins[ii].ctype[1]);
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:145 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:144 */
 int ct_grammar_range_digit(int c, int base) {
     if (((c >= '0') && (c <= '9')))     {
         return (((c - '0') < base) ? (c - '0') : (-1));
@@ -475,7 +474,7 @@ int ct_grammar_range_digit(int c, int base) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:157 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:156 */
 int ct_grammar_range_dim_value(const char * dims, long * out) {
     long v = 0;
     int i = 1;
@@ -497,11 +496,11 @@ int ct_grammar_range_dim_value(const char * dims, long * out) {
     (*out) = v;
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:175 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:174 */
 void ct_grammar_range_element_spelling(const char * type, char * out, int cap) {
     snprintf(out, (size_t)(cap), "%s", ct_grammar_range_element_spelling_text(type));
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:182 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:181 */
 const char * ct_grammar_range_element_spelling_text(const char * type) {
     const char * p = type;
     for (; ; )     {
@@ -534,7 +533,7 @@ const char * ct_grammar_range_element_spelling_text(const char * type) {
     }
     return ct_source_ct_intern(p);
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:202 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:201 */
 int ct_grammar_range_vec_target_text(const char * type, const char * * elem, const char * * iname) {
     const char * base;
     int ii;
@@ -568,7 +567,7 @@ int ct_grammar_range_vec_target_text(const char * type, const char * * elem, con
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:222 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:221 */
 int ct_grammar_range_vec_target(const char * type, char * elem, int ecap, char * iname, int icap) {
     const char * e;
     const char * n;
@@ -583,7 +582,7 @@ int ct_grammar_range_vec_target(const char * type, char * elem, int ecap, char *
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:236 */
+/* selfhost/ct-ast/grammar/StmtRangeText.h.ct:235 */
 int ct_grammar_vbrace_type_same(const char * a, const char * b) {
     for (; ; )     {
         while ((((*a) == ' ') || ((*a) == '\t')))         {

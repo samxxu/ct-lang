@@ -25,7 +25,6 @@
 #include "StmtScope.h"
 #include "StmtCore.h"
 #include "StmtDefer.h"
-#include "TypeCheck.h"
 #include "StmtMatch.h"
 
 #include "ct_runtime.h"

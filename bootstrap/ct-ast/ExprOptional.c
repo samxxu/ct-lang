@@ -7,7 +7,6 @@
 #include "Memory.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"
@@ -401,7 +400,7 @@ struct grammar_ct_ExprOptional * ct_grammar_expr_optional_host(void);
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char *, int, char * *);
 static struct grammar_ct_ExprOptional grammar_g_expr_optional = { .__grammar_exproptional_vptr = &ct_grammar_ct_ExprOptional_grammar_ExprOptional_vtable,
         .__grammar_exprtraitinst_vptr = &ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_vtable };
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:163 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:162 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_suffix_kind(void *self) {
     struct grammar_ct_ExprOptional *_self = self;
     int sp;
@@ -467,7 +466,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_suffix_kind(void 
     return kind;
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:210 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:209 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_result_ok(void *self, const char * ty, int subscript, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * label;
@@ -488,7 +487,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_result_ok(void *s
     return ct_diag_ct_sem_error(srcpos, ct_source_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), ct_semantics_mem_path(ct_grammar_ps_mem(_self->e->wire.sup)));
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:231 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:230 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self, int recv, const char * fname, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * rty;
@@ -577,7 +576,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_field(void *self,
     return m;
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:305 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:304 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *self, int recv, int idx, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * rty;
@@ -643,7 +642,7 @@ static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_subscript(void *s
     return m;
 }
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:356 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:355 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check(void *self, int n, struct source_Pos srcpos) {
     struct grammar_ct_ExprOptional *_self = self;
     int at = n;
@@ -664,7 +663,7 @@ const struct grammar_ExprOptional_vtbl ct_grammar_ct_ExprOptional_grammar_ExprOp
     .opt_lvalue_check = ct_grammar_ct_ExprOptional_grammar_ExprOptional_opt_lvalue_check
 };
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:375 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:374 */
 static int ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_type(void *self, char * out, int cap) {
     struct grammar_ct_ExprOptional *_self = self;
     const char * tname;
@@ -823,11 +822,11 @@ const struct grammar_ExprTraitInst_vtbl ct_grammar_ct_ExprOptional_grammar_ExprT
     .parse_trait_inst_type = ct_grammar_ct_ExprOptional_grammar_ExprTraitInst_parse_trait_inst_type
 };
 
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:127 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:126 */
 struct grammar_ct_ExprOptional * ct_grammar_expr_optional_host(void) {
     return (&grammar_g_expr_optional);
 }
-/* selfhost/ct-ast/grammar/ExprOptional.h.ct:134 */
+/* selfhost/ct-ast/grammar/ExprOptional.h.ct:133 */
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char * tname, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;

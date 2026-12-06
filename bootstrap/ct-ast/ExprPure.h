@@ -11,7 +11,7 @@
 
 #include "Lexer.h"
 #include "Symbols.h"
-#include "TypeCheck.h"
+#include "SymbolsTypeText.h"
 #include "Arena.h"
 #include "Intern.h"
 

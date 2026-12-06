@@ -15,7 +15,6 @@
 #include "StmtScope.h"
 #include "StmtCore.h"
 #include "StmtDefer.h"
-#include "TypeCheck.h"
 #include "StmtMatch.h"
 #include "StmtLoop.h"
 #include "StmtSwitch.h"
@@ -401,7 +400,7 @@ const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtCont
 
 struct grammar_ct_StmtControl * ct_grammar_stmt_control_host(void);
 static struct grammar_ct_StmtControl grammar_g_stmt_control = { .__grammar_stmtcontrol_vptr = &ct_grammar_ct_StmtControl_grammar_StmtControl_vtable };
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:131 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:130 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *self, int n) {
     struct grammar_ct_StmtControl *_self = self;
     int k;
@@ -433,7 +432,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_stmt_terminates(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:153 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:152 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *self, int n) {
     struct grammar_ct_StmtControl *_self = self;
     if (n < 0)     {
@@ -460,7 +459,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_body_has_jump(void *sel
     return _self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, (*ct_ast_arena_node(_self->e->wire.arena, n)).next);
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:168 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:167 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
     struct grammar_ct_StmtControl *_self = self;
     if (((!_self->e->wire.ex->modes.check_mode) || ((*_self->e->wire.ex->modes.check_mode) != 2)))     {
@@ -475,7 +474,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_missing_return_check(vo
     return ct_diag_ct_sem_error(ct_source_pos_new(line, 0), "non-void function may not return a value", ct_semantics_mem_path(_self->e->wire.mem));
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:177 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:176 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) {
     struct grammar_ct_StmtControl *_self = self;
     (void)(_self->e);
@@ -493,7 +492,7 @@ static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_begin(void *self) 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:194 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:193 */
 static int ct_grammar_ct_StmtControl_grammar_StmtControl_func_end(void *self) {
     struct grammar_ct_StmtControl *_self = self;
     int i;
@@ -552,7 +551,7 @@ const struct grammar_StmtControl_vtbl ct_grammar_ct_StmtControl_grammar_StmtCont
     .func_end = ct_grammar_ct_StmtControl_grammar_StmtControl_func_end
 };
 
-/* selfhost/ct-ast/grammar/StmtControl.h.ct:125 */
+/* selfhost/ct-ast/grammar/StmtControl.h.ct:124 */
 struct grammar_ct_StmtControl * ct_grammar_stmt_control_host(void) {
     return (&grammar_g_stmt_control);
 }

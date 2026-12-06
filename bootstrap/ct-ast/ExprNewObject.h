@@ -10,7 +10,6 @@
 #include <string.h>
 
 #include "Lexer.h"
-#include "Memory.h"
 #include "ExprCore.h"
 #include "ExprPure.h"
 #include "ParseSupport.h"
