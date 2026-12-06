@@ -752,9 +752,10 @@ struct ct_StmtMatch *stmt_match_host(void)
 /* R3-2: the `{ field: pat, .. }` struct pattern branch of pat_parse_atom.
    The caller has already resolved the subject type and read the struct name. */
 /* R6-fn: the `Variant(field, ...)` form of a pattern atom. */
-static int ppa_variant(struct ct_StmtMatch *self, const char *type, const char *path, int kind, int adt, const char *bname, int line, int col)
+static int ppa_variant(struct ct_StmtMatch *self, const char *type, const char *path, int kind, int adt, const char *bname, struct Pos srcpos)
 {
     int first, last, i, rc, id;
+    int line = srcpos.line, col = srcpos.col;
     char msgbuf[3 * MAX_TEXT];
 
 if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".")) {
@@ -1684,7 +1685,8 @@ impl StmtMatch for ct_StmtMatch {
             ps_lex_next(self->e->sup);
         }
         if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
-            return ppa_variant(self, type, path, kind, adt, bname, line, col);
+            return ppa_variant(self, type, path, kind, adt, bname,
+                               source::pos_new(line, col));
         if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
             return ppa_struct_pattern(self, type, path, kind, si, bname,
                                       source::pos_new(line, col));

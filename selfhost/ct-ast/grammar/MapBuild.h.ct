@@ -400,9 +400,10 @@ static char *mapb_capture(struct MapBuild *self, int *endpos)
 }
 
 /* R6-fn: the `for instance|namespace|type <host>` tail of a map. */
-static int mapb_host(struct MapBuild *self, int ti, int *is_static_p, int *ns_host_p, const char **inst_p, const char **icn_p, const char **hostpath_p, const char **hostcn_p, const char **host_type_p, int line, int col, int *type_host_out)
+static int mapb_host(struct MapBuild *self, int ti, int *is_static_p, int *ns_host_p, const char **inst_p, const char **icn_p, const char **hostpath_p, const char **hostcn_p, const char **host_type_p, struct Pos srcpos, int *type_host_out)
 {
     int is_static = *is_static_p, type_host = 0, ns_host = 0, k;
+    int line = srcpos.line, col = srcpos.col;
     const char *inst = *inst_p, *icn = *icn_p;
     const char *hostpath = *hostpath_p, *hostcn = *hostcn_p;
     const char *host_type = *host_type_p;
@@ -963,7 +964,7 @@ impl MapBuildOps for MapBuild {
             return ps_fail(self->sup, "expected 'for'");
         ps_lex_next(self->sup);
         if (mapb_host(self, ti, &is_static, &ns_host, &inst, &icn,
-                      &hostpath, &hostcn, &host_type, line, col,
+                      &hostpath, &hostcn, &host_type, source::pos_new(line, col),
                       &type_host) != 0) return -1;
         /* Wrappers and the vtable share one prefix. A namespace host whose trait
            already carries that namespace in its C name (`hal::Writer` on `hal`)
