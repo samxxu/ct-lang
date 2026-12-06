@@ -27,8 +27,12 @@ import module_check as mc  # noqa: E402
 CAP = 20
 PARTS = ["ct_ParseTables", "ct_ParseState", "ct_ParserWire",
          "ct_ParserScratch"]
+# R6-revdep-2: `mem` is not a leaf of the split any more. The parser reaches
+# the memory session through the grammar-owned `ct_PsSem` entry table
+# (`ParseSupport.wire.sem`), so the field is listed neither here nor as an
+# "extra": the split fixture must not re-introduce a direct session pointer.
 ORIGINAL_FIELDS = [
-    "arena", "lex", "sym", "mem", "build_mode", "check_mode", "types_mode",
+    "arena", "lex", "sym", "build_mode", "check_mode", "types_mode",
     "rels", "nrels", "relcap", "calls", "ncalls", "callcap", "maps", "nmaps",
     "mapcap", "cur_unit", "ns_decl", "cur_func", "unit_is_map", "c_strict",
     "c_base", "unit_is_hdr", "seen_decl", "rel_line", "cur_record", "field_pub",

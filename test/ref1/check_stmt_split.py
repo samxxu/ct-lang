@@ -29,8 +29,10 @@ SLICES = "ct_StmtSlices"
 CORE = ["ct_StmtWire", "ct_StmtJump", "ct_StmtDecl"]
 HOSTS = ["ct_StmtUninit", "ct_StmtControl", "ct_StmtSwitch", "ct_StmtLoop",
          "ct_StmtMatch", "ct_StmtDefer"]
+# R6-revdep-2: `mem` moved to the grammar-owned `ct_PsSem` entry table, so it
+# is no longer a leaf of the Stmt split (nor an "extra" field).
 ORIGINAL_FIELDS = [
-    "arena", "lex", "sym", "mem", "sup", "ex", "switch_depth", "case_hi",
+    "arena", "lex", "sym", "sup", "ex", "switch_depth", "case_hi",
     "static_decl", "for_init", "decl_attr", "nlabels", "labels", "labelcap",
     "f_string_local", "ngotos", "gotos", "gotocap", "loop_depth", "u_decl",
     "u_dline", "nu", "u_asg", "na", "u_rd", "nr", "u_addr", "nx", "del_names",

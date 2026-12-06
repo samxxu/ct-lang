@@ -106,17 +106,22 @@ def main():
         text = open(f, encoding="utf-8", errors="replace").read()
         field_reads += len(re.findall(r"\bmem->(?:%s)\b" % "|".join(mem_fields), text))
         entry_calls += len(re.findall(r"\bsemantics::mem_[a-z_]+\(", text))
+        entry_calls += len(re.findall(r"\bps_mem_[a-z_]+\(", text))
     if field_reads:
         fails.append("%d direct mem-><field> reads remain" % field_reads)
     if entry_calls < 100:
-        fails.append("only %d semantics::mem_* entry calls (expected >= 100)" % entry_calls)
+        fails.append("only %d memory entry calls (semantics:: + ps_mem_* wrappers, expected >= 100)"
+                     % entry_calls)
 
     # R3-4 second slice: the type/assignment judgement is an entry surface too.
     # `ct_ChkHost` is the dispatch table the expression tables bind once;
     # callers reach it only through `semantics::chk_*`, and the judgement
     # position is a value object (`ct_ChkPos`) read through entries, never a
     # direct field.
-    typechk = os.path.join(SEM, "TypeChk.h.ct")
+    # R6-revdep-2: the judgement surface is implemented by grammar's expression
+    # tables, so the surface unit lives with them; grammar reaches it without a
+    # `semantics` import.
+    typechk = os.path.join(ROOT, "selfhost", "ct-ast", "grammar", "TypeChk.h.ct")
     tc_text = open(typechk, encoding="utf-8").read() if os.path.isfile(typechk) else ""
     for name in ("pub struct ct_ChkHost", "ct_ChkPos", "chk_bind(",
                  "chk_type(", "chk_type_text(", "chk_assignable(",
@@ -124,7 +129,7 @@ def main():
                  "chk_pos_set(", "chk_set_arg(", "chk_pos_line(",
                  "chk_pos_col(", "chk_pos_arg("):
         if name not in tc_text:
-            fails.append("semantics/TypeChk.h.ct does not declare %s" % name)
+            fails.append("grammar/TypeChk.h.ct does not declare %s" % name)
     chk_direct = 0
     chk_field = 0
     chk_calls = 0
@@ -132,7 +137,7 @@ def main():
         text = open(f, encoding="utf-8", errors="replace").read()
         chk_direct += len(re.findall(r"->chk_[a-z_]+", text))
         chk_field += len(re.findall(r"->chk_(?:line|col|arg)\b", text))
-        chk_calls += len(re.findall(r"\bsemantics::chk_[a-z_]+\(", text))
+        chk_calls += len(re.findall(r"\bgrammar::chk_[a-z_]+\(", text))
     if chk_direct:
         fails.append("%d direct ->chk_* calls remain" % chk_direct)
     if chk_field:
@@ -162,6 +167,17 @@ def main():
     if emit_calls < 40:
         fails.append("only %d semantics::sb_* calls from the emitter (expected >= 40)"
                      % emit_calls)
+
+    # R6-revdep-2: the reverse import must be gone from grammar.
+    grammar_imports = 0
+    gdir = os.path.join(ROOT, "selfhost", "ct-ast", "grammar")
+    for f in sorted(os.listdir(gdir)):
+        if not f.endswith(".ct"):
+            continue
+        text = open(os.path.join(gdir, f), encoding="utf-8", errors="replace").read()
+        grammar_imports += len(re.findall(r"^import\s+semantics::", text, re.M))
+    if grammar_imports:
+        fails.append("%d grammar -> semantics import(s) remain" % grammar_imports)
 
     if fails:
         for f in fails:
