@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1654 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49115 emitted_after=143108 io_cap=4096
+     emitted_before=49115 emitted_after=143263 io_cap=4096
      (W6 fn cap `emit_impls` 532→193 + `emit_impls_trait_rows` 207 /
       `emit_impls_inherent_rows` 149 后复测：发射 C 138517 -> 138542
       （+25：两个 static 阶段头/尾）；79 用户语料逐字节、25 goldens 与
@@ -562,6 +562,11 @@
       （+113 行），`build/Module.h.ct` 增加默认标准判定与调用（+90 行）；
       发射 C 142826 -> 143108（+282，仅编译器自身源码）；79 用户语料、
       25 goldens、自举与 seed 两轮不变，切片清单仍为 76)
+     (LANG-51 指针实参前向引用后复测：`build/Module.h.ct` 新增
+      `ct_forward_struct_row` / `ct_forward_ptr_tag` / `module_tag_forward_ptrs`，
+      按解析后的 tag 重写指针实参拼写（`B *` -> `struct lib_B *`）；发射 C
+      143108 -> 143263（+155，仅编译器自身源码）；79 用户语料、25 goldens、
+      自举与 seed 两轮不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单
