@@ -1,0 +1,18 @@
+/* TWO-INSTANCE: TokenStream
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import lex::Lexer;
+import lex::TokenStream;
+static int one(void)
+{
+    struct Lexer *l = lex::lexer_get();
+    struct TokenStream a;
+    struct TokenStream b;
+    int bad = 0;
+    lex::lex_init(l, "let x = 1;\n", 11);
+    a = lex::token_stream(l);
+    b = lex::token_stream(l);
+    if (a.marked == b.marked) bad++;
+    return bad;
+}
+int main(void) { return one(); }

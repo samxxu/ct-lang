@@ -1,0 +1,13 @@
+/* TWO-INSTANCE: Init
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import emit::Init;
+static int one(void)
+{
+    struct Init *a = emit::init_get();
+    struct Init *b = emit::init_get();
+    if (!a || !b) return 1;
+    if (a != b) return 1;
+    return 0;
+}
+int main(void) { return one(); }

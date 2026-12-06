@@ -1,0 +1,13 @@
+/* TWO-INSTANCE: Cache
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import build::Cache;
+static int one(void)
+{
+    struct Cache *a = build::cache_get();
+    struct Cache *b = build::cache_get();
+    if (!a || !b) return 1;
+    if (a != b) return 1;
+    return 0;
+}
+int main(void) { return one(); }

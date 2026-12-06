@@ -1,0 +1,14 @@
+/* TWO-INSTANCE: Diag
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import diag::Diag;
+static int one(void)
+{
+    struct Diag *a = diag::diag_session_new();
+    struct Diag *b = diag::diag_session_new();
+    if (!a || !b || a == b) return 1;
+    diag::diag_session_free(a);
+    diag::diag_session_free(b);
+    return 0;
+}
+int main(void) { return one(); }

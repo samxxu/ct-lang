@@ -996,6 +996,53 @@ def check_exports(root, cap, facade_cap):
     return errors
 
 
+TWO_INSTANCE_DIR = os.path.join("test", "ast", "two_instance")
+CONSTRUCT_RE = re.compile(
+    r"^[^/\n]*=\s*[^;]*\b\w*(?:new|get|create|bind|make|init|session|token_stream)\s*\(",
+    re.M)
+ASSERT_RE = re.compile(r"\b(?:if|assert)\s*\(")
+
+
+def check_two_instance(root, fixture_dir=TWO_INSTANCE_DIR):
+    """J-1 §2.3: every value/session/host type has a two-instance fixture.
+
+    A fixture is a `.ct` unit named after the type under
+    `test/ast/two_instance/`.  It must carry a `TWO-INSTANCE: <Type>` marker,
+    construct two instances (or two handles of a singleton host), and assert
+    one invariant.  `kind=row` types are exempt: they have no behaviour to
+    distinguish, so one record is like another.
+    """
+    try:
+        rows = load_types_tsv(root)
+    except ConfigError as exc:
+        return [str(exc)], 0
+    errors = []
+    total = 0
+    for row in rows:
+        if row["kind"] not in ("value", "session", "host"):
+            continue
+        total += 1
+        name = row["type"]
+        path = os.path.join(root, fixture_dir, name + ".ct")
+        rel = os.path.join(fixture_dir, name + ".ct")
+        if not os.path.isfile(path):
+            errors.append("%s: missing fixture" % rel)
+            continue
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        if ("TWO-INSTANCE: " + name) not in text:
+            errors.append("%s: missing `TWO-INSTANCE: %s` marker"
+                          % (rel, name))
+        decl = re.compile(r"\bstruct\s+%s\s*\*?\s*[A-Za-z_]\w*\s*[=;]"
+                          % re.escape(name))
+        count = len(CONSTRUCT_RE.findall(text)) + len(decl.findall(text))
+        if count < 2:
+            errors.append("%s: fewer than two instance constructions" % rel)
+        if not ASSERT_RE.search(text):
+            errors.append("%s: no invariant assertion" % rel)
+    return errors, total
+
+
 # ---------------------------------------------------------------------------
 # --selftest
 # ---------------------------------------------------------------------------
@@ -1331,7 +1378,7 @@ def selftest():
         "}\n")
     with tempfile.TemporaryDirectory() as root:
         write_two_tree(root, {"TokenStream.ct": good_fixture})
-        errors = check_two_instance(root, "test/ast/two_instance")
+        errors, _ = check_two_instance(root, "test/ast/two_instance")
         if not any("Lexer" in e and "missing" in e for e in errors):
             fails.append("two-instance missing fixture: expected red")
         if any("TokenStream" in e for e in errors):
@@ -1342,7 +1389,7 @@ def selftest():
         one = ("/* TWO-INSTANCE: Lexer */\n"
                "static int one(void) { struct Lexer *a = lex_get(); return a ? 0 : 1; }\n")
         write_two_tree(root, {"TokenStream.ct": good_fixture, "Lexer.ct": one})
-        errors = check_two_instance(root, "test/ast/two_instance")
+        errors, _ = check_two_instance(root, "test/ast/two_instance")
         if not any("Lexer" in e and ("two constructions" in e or "assertion" in e)
                    for e in errors):
             fails.append("two-instance single construction: expected red")
@@ -1379,6 +1426,8 @@ def main(argv=None):
     ap.add_argument("--opaque", action="store_true")
     ap.add_argument("--leaves", default="")
     ap.add_argument("--exports", action="store_true")
+    ap.add_argument("--two-instance", action="store_true")
+    ap.add_argument("--fixture-dir", default=TWO_INSTANCE_DIR)
     ap.add_argument("--max", type=int)
     ap.add_argument("--facade-max", type=int, default=10)
     ap.add_argument("--baseline", default="")
@@ -1444,6 +1493,18 @@ def main(argv=None):
     if args.exports:
         cap = args.max if args.max is not None else 3
         errors = check_exports(args.root, cap, args.facade_max)
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.two_instance:
+        errors, total = check_two_instance(args.root, args.fixture_dir)
+        if args.json:
+            emit_json(tool=TOOL, mode="two-instance", types=total,
+                      violations=errors)
+        else:
+            print("module_check: %d behaviour type(s), fixtures in %s"
+                  % (total, args.fixture_dir))
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0

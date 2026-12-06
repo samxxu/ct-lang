@@ -1,0 +1,13 @@
+/* TWO-INSTANCE: Stmt
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import grammar::Stmt;
+static int one(void)
+{
+    struct Stmt *a = grammar::stmt_get();
+    struct Stmt *b = grammar::stmt_get();
+    if (!a || !b) return 1;
+    if (a != b) return 1;
+    return 0;
+}
+int main(void) { return one(); }

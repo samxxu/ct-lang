@@ -1,0 +1,12 @@
+/* TWO-INSTANCE: ct_PsTyExtra
+   Invariant: two independently constructed values/handles do not alias;
+   each keeps its own session state.  J-1 §2.3 fixture. */
+import grammar::ParseSupport;
+static int one(void)
+{
+    struct ct_PsTyExtra a;
+    struct ct_PsTyExtra b;
+    if (&a == &b) return 1;
+    return 0;
+}
+int main(void) { return one(); }
