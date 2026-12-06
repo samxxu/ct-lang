@@ -450,6 +450,108 @@ else
     ok "lang51_forward_nested: no cc failure"
 fi
 
+# --- a pointer argument written before the struct needs only the tag -------
+# `Vec<B *>` above `struct B` keeps the bare source spelling in the instance
+# row (`B *`), but a pointer stores the tag, not the layout. The header must
+# carry `struct B;` before the instance and let the definition follow later:
+# the LANG-50 by-value refusal must not fire, and cc must see `struct lib_B *`.
+ptr_case() { # name type instance
+    name=$1
+    type=$2
+    inst=$3
+    d=$work/$name
+    mkdir -p "$d/lib"
+    cat >"$d/lib/x.h.ct" <<CT
+namespace lib;
+pub struct A { $type v; } use Drop;
+pub struct B { pub int k; }
+CT
+    cat >"$d/prog.ct" <<'CT'
+import lib::x;
+int main(void) { A a = { 0 }; return 0; }
+CT
+    if ! build_case "$d" prog.ct -o out/prog; then
+        bad "$name: $type did not build" "$(sed -n '1,8p' "$d/build.log")"
+        return
+    fi
+    if grep -qF 'layout is not available in this header' "$d/build.log"; then
+        bad "$name: a pointer argument was misreported as an incomplete layout"
+        return
+    fi
+    layout=
+    for f in "$d/.ctbuild/x.h" "$d/.ctbuild/Vec.h" "$d/.ctbuild/String_.h"; do
+        [ -f "$f" ] || continue
+        if grep -qF "struct $inst {" "$f"; then
+            layout=$f
+            break
+        fi
+    done
+    if [ -z "$layout" ]; then
+        bad "$name: include closure lacks the layout of $inst" "$(sed -n '1,20p' "$d/build.log")"
+        return
+    fi
+    tag=$(grep -n 'struct lib_B;' "$layout" | head -1 | cut -d: -f1)
+    lay=$(grep -nF "struct $inst {" "$layout" | head -1 | cut -d: -f1)
+    if [ -n "$tag" ] && [ -n "$lay" ] && [ "$tag" -lt "$lay" ]; then
+        ok "$name: the struct lib_B tag precedes the $inst layout"
+    else
+        bad "$name: the element tag does not precede the instance layout" \
+            "tag=$tag layout=$lay file=$layout"
+    fi
+    if grep -nE '(^|[^_A-Za-z0-9])B[[:space:]]*\*' \
+            "$d/.ctbuild/"*.c "$d/.ctbuild/"*.h >/dev/null 2>&1; then
+        bad "$name: the generated C still spells the pointer element 'B *'" \
+            "$(grep -hnE '(^|[^_A-Za-z0-9])B[[:space:]]*\*' \
+                 "$d/.ctbuild/"*.c "$d/.ctbuild/"*.h | head -3)"
+    else
+        ok "$name: the pointer element is spelled 'struct lib_B *'"
+    fi
+}
+ptr_case lang51_ptr_forward        'Vec<B *>'          'Vec_B_p'
+ptr_case lang51_map_ptr_forward    'Map<String, B *>'  'Map_String_B_p'
+ptr_case lang51_nested_ptr_forward 'Vec<Vec<B *> *>'   'Vec_Vec__B__p__p'
+
+# --- two exported headers share the one pointer instance / tag ------------
+# `a.h.ct` uses `Vec<B *>` before declaring B; `b.h.ct` imports it and names
+# the now-declared element. Both headers must see the same `struct lib_B;` tag
+# and one complete layout per instance, never a copy in each header.
+d=$work/lang51_ptr_shared_tag
+mkdir -p "$d/lib"
+cat >"$d/lib/a.h.ct" <<'CT'
+namespace lib;
+pub struct A { Vec<B *> v; } use Drop;
+pub struct B { pub int k; }
+CT
+cat >"$d/lib/b.h.ct" <<'CT'
+import lib::a;
+namespace lib;
+pub struct C { Vec<B *> v; } use Drop;
+CT
+cat >"$d/prog.ct" <<'CT'
+import lib::a;
+import lib::b;
+int main(void) { return 0; }
+CT
+if ! build_case "$d" prog.ct -o out/prog; then
+    bad "lang51_ptr_shared_tag: build failed" "$(sed -n '1,8p' "$d/build.log")"
+else
+    vec_hdr=$d/.ctbuild/Vec.h
+    if [ -f "$vec_hdr" ] && [ "$(grep -cF 'struct lib_B;' "$vec_hdr")" -eq 1 ]; then
+        ok "lang51_ptr_shared_tag: one shared struct lib_B tag"
+    else
+        bad "lang51_ptr_shared_tag: the shared tag is missing or duplicated" \
+            "$(grep -n 'struct lib_B' "$vec_hdr" 2>/dev/null | head -4)"
+    fi
+    defs=$(grep -lF 'struct lib_B {' "$d/.ctbuild/"*.c "$d/.ctbuild/"*.h 2>/dev/null | wc -l | tr -d ' ')
+    lays=$(grep -lF 'struct Vec_B_p {' "$d/.ctbuild/"*.c "$d/.ctbuild/"*.h 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$defs" -eq 1 ] && [ "$lays" -le 1 ]; then
+        ok "lang51_ptr_shared_tag: each pointer instance has one owner header"
+    else
+        bad "lang51_ptr_shared_tag: duplicate layout across headers" \
+            "lib_B definitions=$defs Vec_B_p layouts=$lays"
+    fi
+fi
+
 # --- ABI header: complete layouts are public, opaque types stay tag-only --
 d=$work/lang51_abi
 mkdir -p "$d/lib"
