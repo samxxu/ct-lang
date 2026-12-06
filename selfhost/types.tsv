@@ -62,6 +62,9 @@ grammar	LabelRow	row
 grammar	MapBuild	session
 grammar	Mem2Writes	row
 grammar	ParseSupport	host
+grammar	ct_PsDiag	row
+grammar	ct_PsFlags	row
+grammar	ct_PsWire	row
 grammar	Parser	host
 grammar	ct_ParserScratch	row
 grammar	ct_ParserWire	row

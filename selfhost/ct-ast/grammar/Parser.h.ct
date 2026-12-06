@@ -5867,12 +5867,12 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void 
     g_parse.decl = &g_parse_decl;
     g_parse_decl.p = &g_parse;
     g_parse.wire.sup = parse_support_get();
-    g_parse.wire.sup->arena = (struct Arena *)arena;
-    g_parse.wire.sup->lex = (struct Lexer *)lex;
-    g_parse.wire.sup->stream = lex::token_stream((struct Lexer *)lex);
-    g_parse.wire.sup->sym = (struct Symbols *)sym;
-    g_parse.wire.sup->ty = (struct TypeCheck *)ty;
-    g_parse.wire.sup->mem = (struct Memory *)mem;
+    g_parse.wire.sup->wire.arena = (struct Arena *)arena;
+    g_parse.wire.sup->wire.lex = (struct Lexer *)lex;
+    g_parse.wire.sup->wire.stream = lex::token_stream((struct Lexer *)lex);
+    g_parse.wire.sup->wire.sym = (struct Symbols *)sym;
+    g_parse.wire.sup->wire.ty = (struct TypeCheck *)ty;
+    g_parse.wire.sup->wire.mem = (struct Memory *)mem;
     /* S1a-0 C1: the call table grows on demand (`record_call` in Expr.h.ct
        reallocs through the slot bound below); MAX_CALLS is the starting
        capacity. The block is allocated here because `struct Call` belongs to
@@ -5913,7 +5913,7 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void 
     g_parse.wire.ex->slices.closure->st_hook = parser_st_hook;
     /* P-7.2: the expression / statement layers note a slice through
        `ParseSupport`, which is the one collaborator all three share. */
-    g_parse.wire.sup->slice_used = &g_parse.state.slice_used;
+    g_parse.wire.sup->flags.slice_used = &g_parse.state.slice_used;
 }
 
 pub struct Parser *parse_get(void);
@@ -5937,51 +5937,51 @@ int ct_parse_skip_import(void)
 pub int ct_parse_fail(const char *msg);
 int ct_parse_fail(const char *msg)
 {
-    return g_parse.wire.sup->fail(msg);
+    return ps_fail(g_parse.wire.sup, msg);
 }
 
 pub int ct_parse_fail_at(int line, const char *msg);
 int ct_parse_fail_at(int line, const char *msg)
 {
-    return g_parse.wire.sup->fail_at(line, msg);
+    return ps_fail_at(g_parse.wire.sup, line, msg);
 }
 
 pub int ct_parse_fail_at_col(struct Pos srcpos, const char *msg);
 int ct_parse_fail_at_col(struct Pos srcpos, const char *msg)
 {
-    return g_parse.wire.sup->fail_at_col(srcpos, msg);
+    return ps_fail_at_col(g_parse.wire.sup, srcpos, msg);
 }
 
 pub int ct_parse_fail_driver(const char *msg);
 int ct_parse_fail_driver(const char *msg)
 {
-    return g_parse.wire.sup->fail_driver(msg);
+    return ps_fail_driver(g_parse.wire.sup, msg);
 }
 
 pub int ct_parse_report(void);
 int ct_parse_report(void)
 {
-    return g_parse.wire.sup->report();
+    return ps_report(g_parse.wire.sup);
 }
 
 pub void ct_parse_set_json(int on, int to_stderr, int codes);
 void ct_parse_set_json(int on, int to_stderr, int codes)
 {
-    g_parse.wire.sup->diag_json = on;
-    g_parse.wire.sup->diag_json_stderr = to_stderr;
-    g_parse.wire.sup->diag_codes = codes;
+    g_parse.wire.sup->diag.diag_json = on;
+    g_parse.wire.sup->diag.diag_json_stderr = to_stderr;
+    g_parse.wire.sup->diag.diag_codes = codes;
 }
 
 pub void ct_parse_lex_next(void);
 void ct_parse_lex_next(void)
 {
-    g_parse.wire.sup->lex_next();
+    ps_lex_next(g_parse.wire.sup);
 }
 
 pub const char *ct_parse_last_error(void);
 const char *ct_parse_last_error(void)
 {
-    return g_parse.wire.sup->last_error();
+    return ps_last_error(g_parse.wire.sup);
 }
 
 pub void ct_parse_clear_error(void);
@@ -5994,10 +5994,10 @@ pub int ct_parse_io_call_known(int i);
 pub int ct_parse_io_call_line(int i);
 void ct_parse_clear_error(void)
 {
-    g_parse.wire.sup->errmsg = "";
-    g_parse.wire.sup->errfile[0] = 0;
-    g_parse.wire.sup->errline = 0;
-    g_parse.wire.sup->errcol = 0;
+    g_parse.wire.sup->diag.errmsg = "";
+    g_parse.wire.sup->diag.errfile[0] = 0;
+    g_parse.wire.sup->diag.errline = 0;
+    g_parse.wire.sup->diag.errcol = 0;
 }
 
 int ct_parse_io_call_count(void)
