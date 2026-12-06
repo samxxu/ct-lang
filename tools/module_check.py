@@ -36,6 +36,9 @@ Commands:
                                     [--type NAME ...] [--baseline FILE]
     python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
                                     # field visibility + method surface (D-045)
+    python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols
+                                    # generated-header external functions
+                                    # (D-045; counts bootstrap/ct-ast/<leaf>.h)
     python3 tools/module_check.py --exports --max 3 --facade-max 10
                                     # module.toml exports: facade/family count
     python3 tools/module_check.py --two-instance [--fixture-dir DIR]
@@ -732,6 +735,62 @@ def check_opaque(root, leaves, caps=None):
     return errors
 
 
+DEFAULT_EXTERNALS_CAPS = {"Lexer": 6, "Arena": 5, "Symbols": 10}
+# A generated header writes one declaration per line; a field of function
+# pointer type has `(*` before the name and is data, not an entry.
+HEADER_DECL_RE = re.compile(
+    r"^[A-Za-z_][A-Za-z0-9_ \t*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*;\s*$")
+HEADER_SKIP_PREFIX = ("/*", "*", "//", "#", "typedef", "extern ", "static ")
+
+
+def header_externals(path):
+    """The external function names a generated header declares (D-045).
+
+    The count is the header's own declarations, not a `pub` scan of the
+    source: a generic instance's emitted methods are part of the header too.
+    The fixture reads `bootstrap/ct-ast/<leaf>.h`, the file gate 13 proves is
+    the byte-identical product of `build --emit-c`; a hand edit is already
+    red there, so this count cannot be steered by editing the source alone.
+    """
+    names = []
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            stripped = line.strip()
+            if not stripped or stripped.startswith(HEADER_SKIP_PREFIX):
+                continue
+            if "(*" in line or stripped.startswith("struct ") and "{" in line:
+                continue
+            m = HEADER_DECL_RE.match(line)
+            if m:
+                names.append(m.group(1))
+    return names
+
+
+def check_externals(headers_dir, leaves, caps=None):
+    """D-045: each opaque leaf's generated header carries <= its cap entries.
+
+    The count is the generated header, not the `--opaque` method surface: a
+    leaf can have six trait methods and still export forty free accessors.
+    """
+    caps = DEFAULT_EXTERNALS_CAPS if caps is None else caps
+    errors = []
+    counts = {}
+    for leaf in leaves:
+        path = os.path.join(headers_dir, leaf + ".h")
+        if not os.path.isfile(path):
+            errors.append("generated header for %s is missing: %s"
+                          % (leaf, path))
+            continue
+        names = header_externals(path)
+        counts[leaf] = len(names)
+        cap = caps.get(leaf)
+        if cap is not None and len(names) > cap:
+            errors.append("%s header externals %d > %d"
+                          % (leaf, len(names), cap))
+    return errors, counts
+
+
 TYPES_TSV = os.path.join("selfhost", "types.tsv")
 TYPE_KINDS = ("value", "session", "host", "row")
 
@@ -1417,6 +1476,38 @@ def selftest():
                    for e in errors):
             fails.append("two-instance single construction: expected red")
 
+    # 7. generated-header externals (D-045): the header's declarations are
+    # counted, a function-pointer struct field is not an entry, and the cap is
+    # red over and green at it.
+    with tempfile.TemporaryDirectory() as root:
+        hdir = os.path.join(root, "headers")
+        os.makedirs(hdir)
+        decls = ["struct lex_Lexer * ct_lex_lexer_get(void);",
+                 "int ct_lex_lex_tok(struct lex_Lexer *);",
+                 "void ct_lex_lex_next(struct lex_Lexer *);",
+                 "struct lex_TokView ct_lex_lex_tokstr(struct lex_Lexer *);",
+                 "static int helper(void);"]
+        with open(os.path.join(hdir, "Lexer.h"), "w") as fh:
+            fh.write("#ifndef LEXER_H\n#define LEXER_H\n")
+            fh.write("struct ct_vtbl {\n"
+                     "    int (*find)(void *, const char *);\n"
+                     "};\n")
+            fh.write("\n".join(decls + ["int ct_lex_lex_tok_is(struct lex_Lexer *, const char *);"]))
+            fh.write("\n#endif\n")
+        errors, counts = check_externals(hdir, ["Lexer"], {"Lexer": 5})
+        # exactly the five declarations are counted; the function-pointer
+        # field and the static helper are not.
+        if counts.get("Lexer") != 5:
+            fails.append("externals count: expected 5, got %r" % counts)
+        if errors:
+            fails.append("externals at cap: expected green, got %s" % errors[0])
+        errors, _ = check_externals(hdir, ["Lexer"], {"Lexer": 4})
+        if not any("Lexer header externals 5 > 4" in e for e in errors):
+            fails.append("externals over cap: expected red")
+        errors, _ = check_externals(hdir, ["Arena"], {})
+        if not any("generated header for Arena is missing" in e for e in errors):
+            fails.append("externals missing header: expected red")
+
     if fails:
         for f in fails:
             print("module_check selftest: FAIL: %s" % f, file=sys.stderr)
@@ -1424,7 +1515,7 @@ def selftest():
     print("module_check: selftest ok (legacy dir, undeclared import, cycle "
           "pin, types.tsv real list/kind/mutual inclusion, empty-shell "
           "negatives, 13-field row exemption, missing --type red, opaque "
-          "leaf, exports cap)")
+          "leaf, exports cap, header externals cap)")
     return 0
 
 
@@ -1447,6 +1538,8 @@ def main(argv=None):
     ap.add_argument("--methods", type=int)
     ap.add_argument("--type", action="append", default=[])
     ap.add_argument("--opaque", action="store_true")
+    ap.add_argument("--externals", action="store_true")
+    ap.add_argument("--headers", default="")
     ap.add_argument("--leaves", default="")
     ap.add_argument("--exports", action="store_true")
     ap.add_argument("--two-instance", action="store_true")
@@ -1515,6 +1608,26 @@ def main(argv=None):
             print("module_check: %-8s methods %2d%s"
                   % (leaf, leaf_method_count(units, leaf),
                      "" if cap is None else " (cap %d)" % cap))
+        for e in errors:
+            print("module_check: FAIL: " + e, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.externals:
+        leaves = [x for x in args.leaves.split(",") if x]
+        headers = args.headers or os.path.join(args.root, "bootstrap", "ct-ast")
+        caps = {leaf: DEFAULT_EXTERNALS_CAPS[leaf] for leaf in leaves
+                if leaf in DEFAULT_EXTERNALS_CAPS}
+        errors, counts = check_externals(headers, leaves, caps or None)
+        if args.json:
+            emit_json(tool=TOOL, mode="externals", headers=headers,
+                      counts=counts, violations=errors)
+        else:
+            for leaf in leaves:
+                cap = DEFAULT_EXTERNALS_CAPS.get(leaf)
+                if leaf in counts:
+                    print("module_check: %-8s externals %3d%s"
+                          % (leaf, counts[leaf],
+                             "" if cap is None else " (cap %d)" % cap))
         for e in errors:
             print("module_check: FAIL: " + e, file=sys.stderr)
         return 1 if errors else 0

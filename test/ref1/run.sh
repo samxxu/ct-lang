@@ -593,6 +593,11 @@ section_r62d() {
     # carries a two-instance fixture.
     run "opaque methods Lexer/Arena/Symbols" \
         python3 tools/module_check.py --opaque --leaves Lexer,Arena,Symbols
+    # D-045 §4: the generated header's external functions are the G1 target,
+    # not the trait method surface.  The fixture counts bootstrap/ct-ast (gate
+    # 13 keeps it byte-identical to `build --emit-c`).
+    run "generated-header externals Lexer/Arena/Symbols" \
+        python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols
     run "exports narrow face <=3" \
         python3 tools/module_check.py --exports --max 3
     run "two-instance fixtures present" \
