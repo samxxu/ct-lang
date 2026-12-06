@@ -767,6 +767,7 @@ static int tmpl_path_dot(char **path, int *pathcap)
    `<detail>`; the escape hint is part of the frozen text. */
 static int tmpl_bad(struct Expr *self, struct Pos srcpos, const char *detail)
 {
+    (void)self;
     diag::ct_sem_error(srcpos,
         source::ct_scratch_fmt(
             "malformed template placeholder: %s (escape literal braces as '{{' and '}}')",

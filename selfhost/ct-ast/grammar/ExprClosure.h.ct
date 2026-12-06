@@ -127,6 +127,7 @@ pub int closure_walk_mutate(struct Expr *self, int ci, int n);
 
 pub int closure_capture_error(struct Expr *self, int line, const char *msg)
 {
+    (void)self;
     diag::ct_sem_error(source::pos_new(line, 1), msg, ps_path());
     diag::ct_sem_note(source::pos_new(line, 1), CT_EXPR_CLOSURE_HINT, ps_path());
     return -1;

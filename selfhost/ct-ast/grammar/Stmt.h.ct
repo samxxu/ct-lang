@@ -486,6 +486,7 @@ static int return_reads_autodrop(struct Stmt *self, int e)
 
 static int closure_error(struct Stmt *self, struct Pos srcpos, const char *msg)
 {
+    (void)self;
     diag::ct_sem_error(srcpos, msg, ps_path());
     diag::ct_sem_note(srcpos, CT_CLOSURE_HINT, ps_path());
     return -1;

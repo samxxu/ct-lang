@@ -1803,16 +1803,19 @@ pub int ps_method_trait_amb(struct ParseSupport *self, const char *stype, const 
 
 pub int ps_arity_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
 {
+    (void)self;
     return diag::ct_arity_warn(srcpos, callee, msg, ps_path());
 }
 
 pub int ps_type_warn(struct ParseSupport *self, struct Pos srcpos, const char *callee, const char *msg)
 {
+    (void)self;
     return diag::ct_type_warn(srcpos, callee, msg, ps_path());
 }
 
 pub int ps_amb_warn(struct ParseSupport *self, struct Pos srcpos, const char *method, const char *msg)
 {
+    (void)self;
     return diag::ct_amb_warn(srcpos, method, msg, ps_path());
 }
 
@@ -1839,21 +1842,25 @@ pub int ps_resolve_type(struct ParseSupport *self, const char *name, char *out, 
 
 pub int ps_is_iface_type(struct ParseSupport *self, const char *type, char *tout, int tcap)
 {
+    (void)self;
     return ps_tc_is_iface_type(type, tout, (int)tcap);
 }
 
 pub int ps_iface_ref_type(struct ParseSupport *self, const char *type, char *tout, int tcap, int *is_ptr)
 {
+    (void)self;
     return ps_tc_iface_ref_type(type, tout, (int)tcap, is_ptr);
 }
 
 pub int ps_is_iface_type_text(struct ParseSupport *self, const char *type, const char **tout)
 {
+    (void)self;
     return ps_tc_is_iface_type_text(type, tout);
 }
 
 pub int ps_iface_ref_type_text(struct ParseSupport *self, const char *type, const char **tout, int *is_ptr)
 {
+    (void)self;
     return ps_tc_iface_ref_type_text(type, tout, is_ptr);
 }
 
