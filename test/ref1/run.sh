@@ -677,7 +677,7 @@ section_r6revdep() {
     echo "== R6-revdep: lir/tir must not import grammar (slot-text sink) =="
     # The trait-slot / overload text helpers are a symbol-table concern, so
     # they sink to `symbols::TraitSlot`. lir/tir may then drop the grammar
-    # edge; grammar -> semantics (55) stays a separate debt (D-049 §4).
+    # edge; grammar -> semantics stays a separate debt (D-049 §4).
     n=$(grep -rlE '^import grammar::' selfhost/ct-ast/lir selfhost/ct-ast/tir \
         --include='*.ct' 2>/dev/null | wc -l | tr -d ' ')
     if [ "$n" -eq 0 ]; then
@@ -686,6 +686,12 @@ section_r6revdep() {
         bad "lir/tir import grammar = 0" \
             "$(grep -rlE '^import grammar::' selfhost/ct-ast/lir selfhost/ct-ast/tir --include='*.ct' | tr '\n' ' ')"
     fi
+    # grammar -> semantics is the parse-time seam: the parser drives the
+    # memory/type-checker session while it parses, so the edge is real.  Every
+    # import is pinned in tools/ref1-revdep-whitelist.tsv; a new one is red and
+    # a stale row is red (the list may only shrink by deleting its row).
+    run "grammar->semantics reverse imports are whitelisted" \
+        python3 test/ref1/check_revdep.py --expect 30
 }
 
 section_r64a() {
