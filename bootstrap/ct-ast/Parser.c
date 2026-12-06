@@ -6119,7 +6119,7 @@ static __attribute__((unused)) int ct_pii_use_clause(struct grammar_Parser * sel
     }
     (*use) = ruse;
     (*ti) = ct_symbols_sym_adt_find_trait(self->wire.sym, (*use));
-    if ((((ti < 0) && (strcmp((*use), "Drop") != 0)) && (strcmp((*use), "Handback") != 0)))     {
+    if (((((*ti) < 0) && (strcmp((*use), "Drop") != 0)) && (strcmp((*use), "Handback") != 0)))     {
         return ct_grammar_ps_fail(self->wire.sup, "impl of an unknown trait");
     }
     ct_grammar_ps_lex_next(self->wire.sup);

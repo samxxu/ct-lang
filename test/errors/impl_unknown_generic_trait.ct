@@ -1,0 +1,12 @@
+trait It<T> {
+    void f(T x);
+}
+
+struct S {
+    int x;
+}
+
+impl S use Nope<int> {
+    void f(int x) {
+    }
+}
