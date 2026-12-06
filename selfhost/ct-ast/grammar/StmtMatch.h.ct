@@ -30,7 +30,6 @@ import grammar::StmtRangeScan;
 import grammar::StmtScope;
 import grammar::StmtCore;
 import grammar::StmtDefer;
-import semantics::TypeCheck;
 import source::Sh;
 import source::Pos;
 
@@ -121,7 +120,7 @@ pub const char *match_expr_type_key_text(const char *in)
 {
     const char *k;
 
-    k = semantics::type_key_text(in);
+    k = symbols::type_key_text_low(in);
     if (!k) return (const char *)0;
     if (strncmp(k, "struct", 6) == 0) k += 6;
     else if (strncmp(k, "union", 5) == 0) k += 5;

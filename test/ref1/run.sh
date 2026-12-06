@@ -691,7 +691,7 @@ section_r6revdep() {
     # import is pinned in tools/ref1-revdep-whitelist.tsv; a new one is red and
     # a stale row is red (the list may only shrink by deleting its row).
     run "grammar->semantics reverse imports are whitelisted" \
-        python3 test/ref1/check_revdep.py --expect 30
+        python3 test/ref1/check_revdep.py --expect 31
 }
 
 section_r64a() {

@@ -37,7 +37,6 @@ import grammar::StmtRangeScan;
 import grammar::StmtScope;
 import grammar::StmtCore;
 import grammar::StmtDefer;
-import semantics::TypeCheck;
 import grammar::StmtMatch;
 import grammar::StmtLoop;
 import grammar::StmtSwitch;

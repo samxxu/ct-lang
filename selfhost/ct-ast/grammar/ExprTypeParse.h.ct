@@ -26,7 +26,6 @@ import symbols::Symbols::Closure as Closure;
 import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
-import semantics::TypeCheck;
 import ast::Arena;
 import source::Intern;
 import ast::Arena::NodeKind as NodeKind;

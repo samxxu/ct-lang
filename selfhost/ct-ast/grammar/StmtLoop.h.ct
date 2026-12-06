@@ -32,7 +32,6 @@ import grammar::StmtRangeScan;
 import grammar::StmtScope;
 import grammar::StmtCore;
 import grammar::StmtDefer;
-import semantics::TypeCheck;
 import grammar::StmtMatch;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */

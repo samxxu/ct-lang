@@ -50,8 +50,7 @@ def scan(root):
                 if not s.startswith("import semantics::"):
                     continue
                 imp = s[len("import "):].rstrip(";").strip()
-                rows.append(("%s/%s" % (GRAMMAR.replace(os.sep, "/"), name),
-                             name, imp, lineno))
+                rows.append(("grammar/%s" % name, name, imp, lineno))
     return rows
 
 
@@ -92,10 +91,10 @@ def run(root, expect, show_list):
         seen[key] = True
 
     allowed = {(unit, imp) for unit, imp, _ in whitelist}
-    actual = {(unit, imp) for _, unit, imp, _ in observed}
+    actual = {(rel, imp) for rel, _, imp, _ in observed}
 
     for rel, unit, imp, lineno in observed:
-        if (unit, imp) not in allowed:
+        if (rel, imp) not in allowed:
             errors.append("%s:%d: %s imports %s (not in %s)"
                           % (rel, lineno, unit, imp, WHITELIST))
     for unit, imp, _ in whitelist:
@@ -107,7 +106,7 @@ def run(root, expect, show_list):
     print("%s: %d reverse import(s) observed (%d in the five D-049 units), "
           "%d whitelisted, %d unlisted, %d stale"
           % (TOOL, len(observed), n_five, len(allowed),
-             sum(1 for row in observed if (row[1], row[2]) not in allowed),
+             sum(1 for row in observed if (row[0], row[2]) not in allowed),
              sum(1 for unit, imp, _ in whitelist if (unit, imp) not in actual)))
 
     # D-049 §4 counted the five session types (55 at the W6f baseline); the
@@ -119,7 +118,7 @@ def run(root, expect, show_list):
 
     if show_list:
         for rel, unit, imp, lineno in observed:
-            mark = "ok " if (unit, imp) in allowed else "NEW"
+            mark = "ok " if (rel, imp) in allowed else "NEW"
             print("  %s %s:%d %s" % (mark, rel, lineno, imp))
 
     for err in errors:

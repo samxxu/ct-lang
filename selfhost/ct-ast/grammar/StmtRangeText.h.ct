@@ -16,7 +16,6 @@ import lex::Lexer;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
-import semantics::Memory;
 import grammar::ParseSupport;
 import grammar::Expr;
 import diag::Diag;

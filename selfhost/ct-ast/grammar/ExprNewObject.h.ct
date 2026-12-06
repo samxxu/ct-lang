@@ -15,7 +15,6 @@
 #include <string.h>
 
 import lex::Lexer;
-import semantics::Memory;
 import grammar::ExprCore;
 import grammar::ExprPure;
 import grammar::ParseSupport;

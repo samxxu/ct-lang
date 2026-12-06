@@ -23,6 +23,7 @@
 import symbols::SymbolsTypeText;
 
 import semantics::Memory;
+import semantics::TypeCheck;
 import lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
@@ -37,7 +38,6 @@ import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
 import symbols::Symbols;
-import semantics::TypeCheck;
 import ast::Arena;
 import source::Intern;
 import diag::Diag;
@@ -416,13 +416,13 @@ static int trait_method_params_match(struct Parser *self, int ti, int mi,
             const char *jt = source::ct_intern_join(
                 (*ast::arena_node(self->wire.arena, k)).text, (*ast::arena_node(self->wire.arena, k)).text3);
             if (!jt) return 0;
-            ik = semantics::type_key_text(jt);
+            ik = symbols::type_key_text_low(jt);
         } else {
-            ik = semantics::type_key_text((*ast::arena_node(self->wire.arena, k)).text);
+            ik = symbols::type_key_text_low((*ast::arena_node(self->wire.arena, k)).text);
         }
         if (!ik) return 0;
         {
-            const char *tk = semantics::type_key_text(pt);
+            const char *tk = symbols::type_key_text_low(pt);
             if (!tk) return 0;
             if (strcmp(ik, tk) != 0) return 0;
         }
@@ -459,8 +459,8 @@ static int trait_method_dup(struct Parser *self, int ti, int mi,
             const char *pa = mprev->has_params() ? mprev->type_at(k) : 0;
             const char *pb = mcur->has_params() ? mcur->type_at(k) : 0;
             if (!pa || !pb) { same = 0; break; }
-            a = semantics::type_key_text(pa);
-            b = semantics::type_key_text(pb);
+            a = symbols::type_key_text_low(pa);
+            b = symbols::type_key_text_low(pb);
             if (!a || !b) return ps_fail(self->wire.sup, "out of memory");
             if (strcmp(a, b) != 0) { same = 0; break; }
         }
@@ -512,14 +512,14 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
     want = strcmp(m->name, "get") == 0 ? 1
            : (strcmp(m->name, "set") == 0 ? 2 : -1);
     if (want > 0 && m->nparams == want && m->has_params()) {
-        key = semantics::type_key_text(m->type_at(0));
+        key = symbols::type_key_text_low(m->type_at(0));
         if (!key) return ps_fail(self->wire.sup, "out of memory");
         for (j = 0; j < mi; j++) {
             const char *pk;
             prev = &symbols::sym_adt_of(self->wire.sym)->traits[ti].m[j];
             if (!prev->is_index || prev->nparams != want || !prev->has_params()) continue;
             if (strcmp(prev->name, m->name) != 0) continue;
-            pk = semantics::type_key_text(prev->type_at(0));
+            pk = symbols::type_key_text_low(prev->type_at(0));
             if (!pk) return ps_fail(self->wire.sup, "out of memory");
             if (strcmp(pk, key) != 0) continue;
             /* The duplicate test is by `type_key`; the message quotes the

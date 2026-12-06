@@ -25,7 +25,6 @@ import symbols::Symbols::Closure as Closure;
 import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
-import semantics::TypeCheck;
 import ast::Arena;
 import ast::Arena::NodeKind as NodeKind;
 import ast::Arena::Node as Node;
@@ -1233,8 +1232,8 @@ impl ExprStaticType for ct_ExprStaticType {
                 source::ct_internf(
                     "function pointer arity mismatch: expected '%s', got '%s'",
                     formal, actual), semantics::mem_path(ps_mem(self->e->wire.sup)));
-        fk = semantics::type_key_text(fret);
-        ak = semantics::type_key_text(aret);
+        fk = symbols::type_key_text_low(fret);
+        ak = symbols::type_key_text_low(aret);
         if (!fk || !ak) return 0;
         if (strcmp(fk, ak) != 0)
             return diag::ct_sem_error(srcpos,
