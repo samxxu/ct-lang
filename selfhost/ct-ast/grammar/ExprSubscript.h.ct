@@ -17,10 +17,8 @@ import symbols::SymbolsTypeText;
 import lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import semantics::Memory;
 import grammar::ParseSupport;
 import symbols::Symbols;
-import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::Closure as Closure;
 import symbols::Symbols::StructTmpl as StructTmpl;
@@ -38,6 +36,7 @@ import grammar::ExprCore;
 import grammar::ExprAdtCtor;
 import grammar::ExprNewObject;
 import source::Pos;
+import grammar::TypeChk;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define B_ADD 1
@@ -312,7 +311,7 @@ static int ci_probe(struct Expr *self, const char *bty, const char *name,
         *out_node = onode[cand[0]];
         return CI_OK;
     }
-    actual = semantics::chk_type_text(idx_node, &zero);
+    actual = grammar::chk_type_text(idx_node, &zero);
     if (!actual || !actual[0]) return CI_INFER;
     ak = symbols::type_key_text_low(actual);
     if (!ak) return CI_INFER;
@@ -383,7 +382,7 @@ static const char *ci_candidates_text(struct Expr *self, const char *bty,
     const char *out;
 
     if (only_matching && idx_node >= 0) {
-        actual = semantics::chk_type_text(idx_node, &zero);
+        actual = grammar::chk_type_text(idx_node, &zero);
         if (actual && actual[0]) ak = symbols::type_key_text_low(actual);
     }
     n = ci_collect(self, bty, name, om, orow, onode, CI_MAX_CAND);
@@ -460,7 +459,7 @@ static int ci_emit_failure(struct Expr *self, int code, const char *bty,
                 "type '%s' has an ambiguous subscript: candidates are %s",
                 label, cands);
         } else {
-            actual = idx_node >= 0 ? semantics::chk_type_text(idx_node, &zero) : 0;
+            actual = idx_node >= 0 ? grammar::chk_type_text(idx_node, &zero) : 0;
             if (!actual || !actual[0]) actual = "?";
             if (writable)
                 msg = source::ct_scratch_fmt(
@@ -702,7 +701,7 @@ impl ExprSubscript for ct_ExprSubscript {
                     label);
             return diag::ct_sem_error(srcpos, msg, ps_path());
         }
-        actual = idx_node >= 0 ? semantics::chk_type_text(idx_node, &zero) : 0;
+        actual = idx_node >= 0 ? grammar::chk_type_text(idx_node, &zero) : 0;
         if (!actual || !actual[0]) {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
@@ -761,7 +760,7 @@ impl ExprSubscript for ct_ExprSubscript {
             return diag::ct_sem_error(srcpos, msg, ps_path());
         }
         if (call_node >= 0 && call_node < ast::arena_nnode(self->e->wire.arena)) {
-            const char *suf = semantics::ct_trait_slot_suffix(ti, match);
+            const char *suf = ps_ct_trait_slot_suffix(ti, match);
             if (!suf) return ps_fail(self->e->wire.sup, "out of memory");
             (*ast::arena_node(self->e->wire.arena, call_node)).suffix = suf;
         }
@@ -818,14 +817,14 @@ oom:
         const char *out;
 
         if (node < 0 || m < 0 || m >= ast::arena_nnode(self->e->wire.arena)) return "";
-        n = semantics::ct_overload_count(node, (*ast::arena_node(self->e->wire.arena, m)).text2);
+        n = ps_ct_overload_count(node, (*ast::arena_node(self->e->wire.arena, m)).text2);
         if (n <= 1) return "";
-        pos = semantics::ct_overload_pos(node, m);
+        pos = ps_ct_overload_pos(node, m);
         if (pos <= 0) return "";
         if (source::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
         for (pi = 0; pi < ci_param_count(self->e, m); pi++) {
             const char *pt = ci_param_type(self->e, bty, m, row, pi);
-            const char *ek = semantics::ct_overload_key_text(pt);
+            const char *ek = ps_ct_overload_key_text(pt);
             if (!ek) goto fail;
             if (source::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
             if (source::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
@@ -902,7 +901,7 @@ fail:
             if (code == CI_OK || code == CI_AMBIG) {
                 label = self->e->slices.subscript->custom_index_label_text(bty);
                 if (!label) return ps_fail(self->e->wire.sup, "out of memory");
-                actual = semantics::chk_type_text(idx, &zero);
+                actual = grammar::chk_type_text(idx, &zero);
                 if (!actual || !actual[0]) actual = "char *";
                 msg = source::ct_scratch_fmt(
                     "type '%s' has an ambiguous constant-key subscript: both field '%s' and 'get(%s)' match; write the field access or 'get(\"%s\")'",

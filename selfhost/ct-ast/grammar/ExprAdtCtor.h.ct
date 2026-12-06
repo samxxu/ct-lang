@@ -14,7 +14,6 @@
 #include <string.h>
 
 import lex::Lexer;
-import semantics::Memory;
 import grammar::ExprCore;
 import grammar::ExprPure;
 import grammar::ExprTypeText;
@@ -26,6 +25,7 @@ import ast::Arena::Node as Node;
 import diag::Diag;
 import source::Sh;
 import source::Pos;
+import grammar::TypeChk;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define N_ADTCTOR 81
@@ -230,7 +230,7 @@ impl ExprAdt for ct_ExprAdtCtor {
                                           source::pos_new(aline, acol)) != 0)
                 return -1;
             az = 0;
-            aty = semantics::chk_type_text(a, &az);
+            aty = grammar::chk_type_text(a, &az);
             if (!aty) continue;
             if (az && strchr(adts[adt].variants[v].fields[k].type, '*')) continue;
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
@@ -299,7 +299,7 @@ impl ExprNew for ct_ExprAdtCtor {
         if (!expr_is_builtin_Box_type(p)) return 0;
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
-        in_layer = ps_mem(self->e->wire.sup)->in_layer_file("Vec.h.ct");
+        in_layer = ps_mem_in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return diag::ct_sem_error(srcpos,
@@ -458,7 +458,7 @@ impl ExprNew for ct_ExprAdtCtor {
                 return diag::ct_sem_error(source::pos_new(bl, bc),
                     "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first",
                     ps_path());
-            if (semantics::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
+            if (grammar::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
         }
         fixed = (char *)0;
         fixedcap = 0;

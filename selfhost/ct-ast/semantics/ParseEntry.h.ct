@@ -1,0 +1,363 @@
+/*
+ * ParseEntry.h.ct - the parse-time semantics entry (R6-revdep-2).
+ *
+ * The parser asks semantics a narrow set of questions while it parses: the
+ * `own`/leak ledger, the expression type and the initializer rewrite.  Those
+ * calls used to be `grammar -> semantics` imports.  Grammar now owns the ABI
+ * (`ct_PsSem` in grammar/ParseSupport.h.ct) and this unit supplies the
+ * implementation: the adapters below cast the opaque `void *env` back to the
+ * session type and the table is bound once from the composition root
+ * (`main.ct`).  The compile-time edge is therefore gone in both directions
+ * that mattered: grammar no longer knows `Memory`/`TypeCheck`, and semantics
+ * only depends on grammar's data-only entry type.
+ *
+ * The tables are static because the compiler has exactly one parse session at
+ * a time, the same lifetime rule the parser's own `g_parse` follows.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import grammar::ParseSupport;
+import semantics::Memory;
+import semantics::TraitSlot;
+import semantics::TypeCheck;
+import semantics::TypeInfer;
+import semantics::TypeInitRewrite;
+
+namespace semantics;
+/* A unit file is named after its main type. */
+pub struct ParseEntry {
+    int unused;
+}
+
+/* -- own ledger ---------------------------------------------------------- */
+static int sem_own_reserve(void *env, int n)
+{
+    return mem_own_reserve((struct Memory *)env, n);
+}
+
+static int sem_mark_owned(void *env, int n, int line)
+{
+    return mem_mark_owned((struct Memory *)env, n, line);
+}
+
+static int sem_own_decl(void *env, int i)
+{
+    return mem_own_decl((struct Memory *)env, i);
+}
+
+static void sem_set_own_decl(void *env, int i, int v)
+{
+    mem_set_own_decl((struct Memory *)env, i, v);
+}
+
+static int sem_own_kind(void *env, int i)
+{
+    return mem_own_kind((struct Memory *)env, i);
+}
+
+static void sem_set_own_kind(void *env, int i, int v)
+{
+    mem_set_own_kind((struct Memory *)env, i, v);
+}
+
+static int sem_own_var(void *env, int i)
+{
+    return mem_own_var((struct Memory *)env, i);
+}
+
+static void sem_set_own_var(void *env, int i, int v)
+{
+    mem_set_own_var((struct Memory *)env, i, v);
+}
+
+static int sem_own_base(void *env, int i)
+{
+    return mem_own_base((struct Memory *)env, i);
+}
+
+static void sem_set_own_base(void *env, int i, int v)
+{
+    mem_set_own_base((struct Memory *)env, i, v);
+}
+
+static int sem_nowner(void *env)
+{
+    return mem_nowner((struct Memory *)env);
+}
+
+/* -- leak ledger --------------------------------------------------------- */
+static int sem_leak_active(void *env)
+{
+    return mem_leak_active((struct Memory *)env);
+}
+
+static void sem_set_leak_active(void *env, int v)
+{
+    mem_set_leak_active((struct Memory *)env, v);
+}
+
+static int sem_leak_frame(void *env)
+{
+    return mem_leak_frame((struct Memory *)env);
+}
+
+static void sem_set_leak_frame(void *env, int v)
+{
+    mem_set_leak_frame((struct Memory *)env, v);
+}
+
+static void sem_set_leak_impl(void *env, int v)
+{
+    mem_set_leak_impl((struct Memory *)env, v);
+}
+
+static int sem_ret_owned(void *env)
+{
+    return mem_ret_owned((struct Memory *)env);
+}
+
+static void sem_set_ret_owned(void *env, int v)
+{
+    mem_set_ret_owned((struct Memory *)env, v);
+}
+
+static int sem_leak_decl(void *env, int n)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->leak_decl(n);
+}
+
+static int sem_leak_scope(void *env, int from, int to)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->leak_scope(from, to);
+}
+
+static int sem_leak_assign(void *env, int n)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->leak_assign(n);
+}
+
+/* -- probe --------------------------------------------------------------- */
+static int sem_in_builtin_layer(void *env)
+{
+    return mem_in_builtin_layer((struct Memory *)env);
+}
+
+static int sem_in_layer_file(void *env, const char *base)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->in_layer_file(base);
+}
+
+static int sem_fail(void *env, const char *msg)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->fail(msg);
+}
+
+static const char *sem_last_error(void *env)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->last_error();
+}
+
+static int sem_expr_mentions(void *env, int e, const char *name)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->expr_mentions(e, name);
+}
+
+static int sem_expr_returns(void *env, int e, const char *name)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->expr_returns(e, name);
+}
+
+static int sem_leak_return(void *env, int ret, int conditional, int line)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->leak_return(ret, conditional, line);
+}
+
+static int sem_leak_delete(void *env, int e)
+{
+    struct Memory *m = (struct Memory *)env;
+    return m->leak_delete(e);
+}
+
+static void sem_set_nowner(void *env, int v)
+{
+    mem_set_nowner((struct Memory *)env, v);
+}
+
+/* -- type inference ------------------------------------------------------ */
+static int sem_expr_type_text(void *env, int n, const char **out)
+{
+    return tc_expr_type_text((struct TypeCheck *)env, n, out);
+}
+
+static int sem_expr_type(void *env, int n, char *out, int cap)
+{
+    return tc_expr_type((struct TypeCheck *)env, n, out, cap);
+}
+
+static int sem_expr_ctype(void *env, int n, char *out, int cap)
+{
+    return tc_expr_ctype((struct TypeCheck *)env, n, out, cap);
+}
+
+static int sem_expr_ctype_text(void *env, int n, const char **out)
+{
+    return tc_expr_ctype_text((struct TypeCheck *)env, n, out);
+}
+
+static int sem_is_iface_type(void *env, const char *type, char *tout, int tcap)
+{
+    return tc_is_iface_type((struct TypeCheck *)env, type, tout, tcap);
+}
+
+static int sem_is_iface_type_text(void *env, const char *type, const char **tout)
+{
+    return tc_is_iface_type_text((struct TypeCheck *)env, type, tout);
+}
+
+static int sem_iface_ref_type(void *env, const char *type, char *tout, int tcap, int *is_ptr)
+{
+    return tc_iface_ref_type((struct TypeCheck *)env, type, tout, tcap, is_ptr);
+}
+
+static int sem_iface_ref_type_text(void *env, const char *type, const char **tout, int *is_ptr)
+{
+    return tc_iface_ref_type_text((struct TypeCheck *)env, type, tout, is_ptr);
+}
+
+/* -- inference extras and the initializer rewrite ------------------------ */
+static int sem_maybe_box(void *env, int n, const char *trait, int addr)
+{
+    return tc_maybe_box((struct TypeCheck *)env, n, trait, addr);
+}
+
+static const char *sem_tc_last_error(void *env)
+{
+    return tc_last_error((struct TypeCheck *)env);
+}
+
+static const char *sem_inst_method_ret_text(void *env, const char *ibase, const char *fname)
+{
+    return tc_inst_method_ret_text((struct TypeCheck *)env, ibase, fname);
+}
+
+static int sem_rewrite_init_text(void *env, const char *stype, const char *raw, char **out, int *ocap)
+{
+    return tc_rewrite_init_text((struct TypeCheck *)env, stype, raw, out, ocap);
+}
+
+static int sem_overload_count(void *env, int impl_node, const char *name)
+{
+    (void)env;
+    return ct_overload_count(impl_node, name);
+}
+
+static int sem_overload_pos(void *env, int impl_node, int m)
+{
+    (void)env;
+    return ct_overload_pos(impl_node, m);
+}
+
+static const char *sem_overload_key_text(void *env, const char *type)
+{
+    (void)env;
+    return ct_overload_key_text(type);
+}
+
+static const char *sem_trait_slot_suffix(void *env, int ti, int mi)
+{
+    (void)env;
+    return ct_trait_slot_suffix(ti, mi);
+}
+
+static void sem_clear_error(void *env)
+{
+    struct TypeCheck *t = (struct TypeCheck *)env;
+    t->errmsg = "";
+}
+
+/* -- the tables ---------------------------------------------------------- */
+static struct ct_PsOwnHooks g_own;
+static struct ct_PsLeakHooks g_leak;
+static struct ct_PsMemProbe g_probe;
+static struct ct_PsTyHooks g_ty;
+static struct ct_PsTyExtra g_extra;
+static struct ct_PsSem g_sem;
+
+pub void ct_parse_entry_bind(void *mem, void *ty);
+void ct_parse_entry_bind(void *mem, void *ty)
+{
+    g_own.env = mem;
+    g_own.own_reserve = sem_own_reserve;
+    g_own.mark_owned = sem_mark_owned;
+    g_own.own_decl = sem_own_decl;
+    g_own.set_own_decl = sem_set_own_decl;
+    g_own.own_kind = sem_own_kind;
+    g_own.set_own_kind = sem_set_own_kind;
+    g_own.own_var = sem_own_var;
+    g_own.set_own_var = sem_set_own_var;
+    g_own.own_base = sem_own_base;
+    g_own.set_own_base = sem_set_own_base;
+    g_own.nowner = sem_nowner;
+
+    g_leak.env = mem;
+    g_leak.leak_active = sem_leak_active;
+    g_leak.set_leak_active = sem_set_leak_active;
+    g_leak.leak_frame = sem_leak_frame;
+    g_leak.set_leak_frame = sem_set_leak_frame;
+    g_leak.set_leak_impl = sem_set_leak_impl;
+    g_leak.ret_owned = sem_ret_owned;
+    g_leak.set_ret_owned = sem_set_ret_owned;
+    g_leak.leak_decl = sem_leak_decl;
+    g_leak.leak_scope = sem_leak_scope;
+    g_leak.leak_assign = sem_leak_assign;
+
+    g_probe.env = mem;
+    g_probe.in_builtin_layer = sem_in_builtin_layer;
+    g_probe.in_layer_file = sem_in_layer_file;
+    g_probe.fail = sem_fail;
+    g_probe.last_error = sem_last_error;
+    g_probe.expr_mentions = sem_expr_mentions;
+    g_probe.expr_returns = sem_expr_returns;
+    g_probe.leak_return = sem_leak_return;
+    g_probe.leak_delete = sem_leak_delete;
+    g_probe.set_nowner = sem_set_nowner;
+
+    g_ty.env = ty;
+    g_ty.expr_type_text = sem_expr_type_text;
+    g_ty.expr_type = sem_expr_type;
+    g_ty.expr_ctype = sem_expr_ctype;
+    g_ty.expr_ctype_text = sem_expr_ctype_text;
+    g_ty.is_iface_type = sem_is_iface_type;
+    g_ty.is_iface_type_text = sem_is_iface_type_text;
+    g_ty.iface_ref_type = sem_iface_ref_type;
+    g_ty.iface_ref_type_text = sem_iface_ref_type_text;
+
+    g_extra.env = ty;
+    g_extra.maybe_box = sem_maybe_box;
+    g_extra.last_error = sem_tc_last_error;
+    g_extra.inst_method_ret_text = sem_inst_method_ret_text;
+    g_extra.rewrite_init_text = sem_rewrite_init_text;
+    g_extra.clear_error = sem_clear_error;
+    g_extra.overload_count = sem_overload_count;
+    g_extra.overload_pos = sem_overload_pos;
+    g_extra.overload_key_text = sem_overload_key_text;
+    g_extra.trait_slot_suffix = sem_trait_slot_suffix;
+
+    g_sem.own = &g_own;
+    g_sem.leak = &g_leak;
+    g_sem.probe = &g_probe;
+    g_sem.ty = &g_ty;
+    g_sem.extra = &g_extra;
+    grammar::ps_bind_sem(&g_sem);
+}

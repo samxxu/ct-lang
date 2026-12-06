@@ -17,7 +17,7 @@ import grammar::ParseSupport;
 import symbols::Symbols;
 import ast::Arena;
 import source::Pos;
-import semantics::TypeChk;
+import grammar::TypeChk;
 import grammar::TypeSpelling;
 import grammar::CallSite;
 import grammar::PrecedenceChain;

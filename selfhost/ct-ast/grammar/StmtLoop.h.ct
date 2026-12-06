@@ -21,7 +21,6 @@ import lex::Lexer;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
-import semantics::Memory;
 import grammar::ParseSupport;
 import grammar::Expr;
 import diag::Diag;
@@ -440,7 +439,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth + 1;
-        if (jump_push(self->e, semantics::mem_nowner(self->e->wire.mem), semantics::mem_nowner(self->e->wire.mem)) != 0) {
+        if (jump_push(self->e, ps_mem_nowner(), ps_mem_nowner()) != 0) {
             self->e->slices.loop->loop_depth = self->e->slices.loop->loop_depth - 1;
             ps_pop_scope(self->e->wire.sup);
             return -1;
@@ -622,7 +621,7 @@ impl StmtLoop for ct_StmtLoop {
             }
         }
         self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth + 1;
-        if (jump_push(self->e, semantics::mem_nowner(self->e->wire.mem), semantics::mem_nowner(self->e->wire.mem)) != 0) {
+        if (jump_push(self->e, ps_mem_nowner(), ps_mem_nowner()) != 0) {
             self->e->slices.loop->foreach_depth = self->e->slices.loop->foreach_depth - 1;
             ps_pop_scope(self->e->wire.sup);
             return -1;

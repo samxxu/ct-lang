@@ -21,7 +21,6 @@ import lex::Lexer;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
-import semantics::Memory;
 import grammar::ParseSupport;
 import grammar::Expr;
 import diag::Diag;
@@ -32,6 +31,7 @@ import grammar::StmtCore;
 import grammar::StmtDefer;
 import source::Sh;
 import source::Pos;
+import grammar::TypeChk;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT 160
@@ -1257,7 +1257,7 @@ static int pme_arm_value(struct Stmt *self, int pushed, int arm_line, int arm_co
             {
                 int yz = 0;
                 if (ps_expr_type_text(self->wire.sup, yexpr, &ytype) != 0) {
-                    ytype = semantics::chk_type_text(yexpr, &yz);
+                    ytype = grammar::chk_type_text(yexpr, &yz);
                     if (!ytype) {
                         if (pushed) ps_pop_scope(self->wire.sup);
                         return diag::ct_sem_error(source::pos_new(yline, ycol),

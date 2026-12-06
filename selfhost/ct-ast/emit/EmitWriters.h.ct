@@ -147,6 +147,7 @@ import symbols::Symbols;
 import semantics::TraitSlot;
 import symbols::Symbols::Adt as Adt;
 import semantics::TypeCheck;
+import semantics::TypeInitRewrite;
 import ast::Arena;
 import source::Intern;
 import emit::EmitterMapText;

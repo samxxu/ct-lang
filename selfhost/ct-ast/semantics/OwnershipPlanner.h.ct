@@ -31,6 +31,7 @@ import source::Intern;
 import symbols::Symbols;
 import symbols::SymbolsTypeText;
 import semantics::TypeCheck;
+import semantics::TypeInfer;
 import source::Sh;
 import ast::Arena;
 

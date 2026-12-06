@@ -15,7 +15,6 @@
 #include <stdio.h>
 #include <string.h>
 
-import semantics::Memory;
 import lex::Lexer;
 import grammar::ParseSupport;
 import grammar::StmtCore;
@@ -52,7 +51,7 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
 {
     int d;
 
-    for (d = semantics::mem_nowner(self->wire.mem) - 1; d >= base; d--) {
+    for (d = ps_mem_nowner() - 1; d >= base; d--) {
         int del, v, vi;
         const char *name, *tp;
         size_t bl;
@@ -61,28 +60,28 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
            the symbol it was declared as: a nested `own` of the same name is the
            innermost binding now, and asking by name would judge (and release)
            that one instead. */
-        vi = semantics::mem_own_var(self->wire.mem, d);
+        vi = ps_mem_own_var(d);
         if (vi >= 0 && !symbols::sym_scope_var_at(self->wire.sym, vi)->autodrop) continue;
         del = ps_new_node(self->wire.sup, N_DELETE);
         v = ps_new_node(self->wire.sup, N_VAR);
         if (del < 0 || v < 0) return -1;
-        (*ast::arena_node(self->wire.arena, del)).aux = semantics::mem_own_kind(self->wire.mem, d);
-        (*ast::arena_node(self->wire.arena, del)).line = (*ast::arena_node(self->wire.arena, semantics::mem_own_decl(self->wire.mem, d))).line;
-        name = (*ast::arena_node(self->wire.arena, semantics::mem_own_decl(self->wire.mem, d))).text2;
+        (*ast::arena_node(self->wire.arena, del)).aux = ps_mem_own_kind(d);
+        (*ast::arena_node(self->wire.arena, del)).line = (*ast::arena_node(self->wire.arena, ps_mem_own_decl(d))).line;
+        name = (*ast::arena_node(self->wire.arena, ps_mem_own_decl(d))).text2;
         if (vi >= 0 && symbols::sym_scope_find_var(self->wire.sym, name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
                alias declared beside it (`aux = 2` prints `, *_ct_own_N = name`)
                keeps every release on the symbol this entry was declared as. */
-            (*ast::arena_node(self->wire.arena, semantics::mem_own_decl(self->wire.mem, d))).aux = 2;
-            (*ast::arena_node(self->wire.arena, v)).text2 = source::ct_internf("_ct_own_%d", semantics::mem_own_decl(self->wire.mem, d));
+            (*ast::arena_node(self->wire.arena, ps_mem_own_decl(d))).aux = 2;
+            (*ast::arena_node(self->wire.arena, v)).text2 = source::ct_internf("_ct_own_%d", ps_mem_own_decl(d));
             if (!(*ast::arena_node(self->wire.arena, v)).text2) return ps_fail(self->wire.sup, "out of memory");
         } else {
             (*ast::arena_node(self->wire.arena, v)).text2 = source::ct_intern(name);
             if (!(*ast::arena_node(self->wire.arena, v)).text2) return ps_fail(self->wire.sup, "out of memory");
         }
         (*ast::arena_node(self->wire.arena, del)).a = v;
-        tp = (*ast::arena_node(self->wire.arena, semantics::mem_own_decl(self->wire.mem, d))).text;
+        tp = (*ast::arena_node(self->wire.arena, ps_mem_own_decl(d))).text;
         if (strncmp(tp, "struct ", 7) == 0) tp += 7;
         /* The pool text is immutable, so the trailing `*` / blank is trimmed
            by taking a shorter slice, not by writing a NUL into the row. */
@@ -159,8 +158,8 @@ impl StmtDeferOps for ct_StmtDefer {
         for (; n >= 0; n = (*ast::arena_node(self->e->wire.arena, n)).next) {
             if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_VAR) {
                 int vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, n)).text2);
-                for (d = 0; vi >= 0 && d < semantics::mem_nowner(self->e->wire.mem); d++)
-                    if (semantics::mem_own_var(self->e->wire.mem, d) == vi)
+                for (d = 0; vi >= 0 && d < ps_mem_nowner(); d++)
+                    if (ps_mem_own_var(d) == vi)
                         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, n)).line, 1),
                             "an own object cannot be rolled back by errdefer",
                             ps_path());

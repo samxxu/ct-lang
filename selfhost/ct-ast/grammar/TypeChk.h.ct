@@ -21,7 +21,7 @@
 
 import source::Pos;
 
-namespace semantics;
+namespace grammar;
 /* A stateless unit: a unit file is named after its main type, and the entries
    below are free functions. Nothing instantiates the record. */
 pub struct TypeChk {

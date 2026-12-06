@@ -24,7 +24,6 @@ import symbols::SymbolsTypeText;
 import lex::Lexer;
 import program::MapTable::Call as Call;
 import program::MapTable;
-import semantics::Memory;
 import grammar::ParseSupport;
 import grammar::StdTable;
 import symbols::Symbols;
@@ -33,8 +32,6 @@ import symbols::Symbols::Closure as Closure;
 import symbols::Symbols::StructTmpl as StructTmpl;
 import symbols::Symbols::StructInst as StructInst;
 import symbols::Symbols::StructImpl as StructImpl;
-import semantics::TypeCheck;
-import semantics::TypeInfer;
 import ast::Arena;
 import ast::Arena::NodeKind as NodeKind;
 import ast::Arena::Node as Node;
@@ -58,6 +55,7 @@ import grammar::ExprInstantiate;
 import grammar::ExprTypeParse;
 import grammar::ExprStaticType;
 import source::Pos;
+import grammar::TypeChk;
 
 #define B_ADD 1
 #define B_AND 12
@@ -640,14 +638,13 @@ static int r2_charptr_candidate(struct Expr *self, const char *method)
     int hn, mi, bj;
     const char *tk;
 
-    if (!ps_ty(self->wire.sup)) return 0;
-    hm = *ps_ty(self->wire.sup)->maps;
-    hn = *ps_ty(self->wire.sup)->nmaps;
+    hm = *self->tables.maps;
+    hn = *self->tables.nmaps;
     if (!hm) return 0;
     for (mi = 0; mi < hn; mi++) {
         if (hm[mi].is_binding) continue;
         if (!hm[mi].is_static || !hm[mi].type_host) continue;
-        tk = semantics::type_key_text(hm[mi].host_type);
+        tk = symbols::type_key_text_low(hm[mi].host_type);
         if (!tk) continue;
         if (strcmp(tk, "char*") != 0) continue;
         for (bj = 0; bj < hm[mi].nb; bj++)
@@ -1031,7 +1028,7 @@ static const char *tmpl_type_key(const char *t)
     while (*p == ' ' || *p == '\t') p++;
     if (strncmp(p, "struct ", 7) == 0) p += 7;
     else if (strncmp(p, "union ", 6) == 0) p += 6;
-    return semantics::type_key_text(p);
+    return symbols::type_key_text_low(p);
 }
 
 /* LANG-37: one item of a `format()` sink. `tag` selects the append kernel;
@@ -2973,7 +2970,7 @@ impl ExprOps for Expr {
                         return diag::ct_sem_error(source::pos_new(bl, bc),
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             ps_path());
-                    if (semantics::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
+                    if (grammar::chk_brace_init(tbuf, raw, source::pos_new(bl, bc)) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     (*ast::arena_node(self->wire.arena, rn)).attr = bc;
                 }
@@ -4505,14 +4502,14 @@ static int pp_qual_recv(struct Expr *self, int n, const char *qc,
        the D4.4 escape hatch must stay compilable. */
     {
         int mi, bi;
-        const char *rk3 = semantics::type_key_text(rtype);
-        for (mi = 0; rk3 && mi < *ps_ty(self->wire.sup)->nmaps; mi++) {
-            struct MapTable *hm3 = &(*ps_ty(self->wire.sup)->maps)[mi];
+        const char *rk3 = symbols::type_key_text_low(rtype);
+        for (mi = 0; rk3 && mi < *self->tables.nmaps; mi++) {
+            struct MapTable *hm3 = &(*self->tables.maps)[mi];
             const char *hk3;
             if (!hm3->is_static || !hm3->type_host) continue;
             if (!hm3->is_builtin && !hm3->shadowed) continue;
             if (strcmp(hm3->trait, nbuf) != 0) continue;
-            hk3 = semantics::type_key_text(hm3->host_type);
+            hk3 = symbols::type_key_text_low(hm3->host_type);
             if (!hk3 || strcmp(hk3, rk3) != 0) continue;
             for (bi = 0; bi < hm3->nb; bi++)
                 if (strcmp(hm3->b[bi].method, qc) == 0) {
@@ -4791,7 +4788,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         const char *an0 = (*ast::arena_node(self->wire.arena, n)).text2;
         const char *ft = symbols::sym_scope_var_type_text(self->wire.sym, an0);
         if (ft
-            && semantics::chk_callptr_args(ft, an0, args,
+            && grammar::chk_callptr_args(ft, an0, args,
                                       source::pos_new(expr_call_site(self->slices.call_check)->call_line, expr_call_site(self->slices.call_check)->call_col)) != 0)
             return -1;
     }
@@ -5424,8 +5421,8 @@ static int pf_dollar(struct Expr *self, int n)
            class gate; `--types` / `build` are unchanged. */
         if ((self->modes.types_mode && *self->modes.types_mode)
             || diag::ct_type_class_assign()) {
-            semantics::chk_pos_set(&self->slices.static_type->pos, source::pos_new(dl, dc), 0);
-            if (semantics::chk_assignable(symbols::sym_scope_var_at(self->wire.sym, mvi)->type, rty, 0, 8) != 0)
+            grammar::chk_pos_set(&self->slices.static_type->pos, source::pos_new(dl, dc), 0);
+            if (grammar::chk_assignable(symbols::sym_scope_var_at(self->wire.sym, mvi)->type, rty, 0, 8) != 0)
                 return -1;
         }
         (void)mz;
@@ -6410,7 +6407,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        result comes from the instance substitution. */
                     {
                         const char *retm =
-                            semantics::tc_inst_method_ret_text(ps_ty(self->wire.sup), ibase, fname);
+                            ps_tc_inst_method_ret_text(ibase, fname);
                         /* LANG-41: a void method still has by-value
                            owning formals, so the argument rewrite runs
                            with an empty result spelling (it was skipped
@@ -6443,7 +6440,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        `--types` / `build` keep the whole-B switch. */
                     if ((self->modes.types_mode && *self->modes.types_mode)
                         || diag::ct_type_class_container()) {
-                        if (semantics::chk_mcall_args(ibase, fname, args) != 0)
+                        if (grammar::chk_mcall_args(ibase, fname, args) != 0)
                             return -1;
                     }
                     /* L29-10 / L29-11: a container never stores an
@@ -6588,7 +6585,7 @@ static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname, int
           ? self->slices.static_type->static_ctype_text(mf, &fad, 0)
           : (const char *)0;
     if (fpt && fad == 0
-        && semantics::chk_callptr_args(fpt, fname, args, source::pos_new(mline, mcol)) != 0)
+        && grammar::chk_callptr_args(fpt, fname, args, source::pos_new(mline, mcol)) != 0)
         return -1;
     return 0;
 }
@@ -6635,15 +6632,15 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
             const char *tk;
             const char *tmsg = "";
             int hb = 0;
-            hm = *ps_ty(self->wire.sup)->maps;
-            hn = *ps_ty(self->wire.sup)->nmaps;
+            hm = *self->tables.maps;
+            hn = *self->tables.nmaps;
             /* the same host key the emitter and the
                type pass compare with: `tnorm` only
                drops qualifiers, so `unsigned` and
                `unsigned int` would miss each other
                here while the recipe still expands,
                dropping a surplus actual in silence */
-            rk = semantics::type_key_text(rt2);
+            rk = symbols::type_key_text_low(rt2);
             if (!rk) return ps_fail(self->wire.sup, "out of memory");
             /* D-036 D4.1: the same priority the
                emitter applies. When the built-in
@@ -6657,7 +6654,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                 if (!hm[mi2].is_static
                     || !hm[mi2].type_host
                     || !hm[mi2].is_builtin) continue;
-                tk = semantics::type_key_text(
+                tk = symbols::type_key_text_low(
                         hm[mi2].host_type);
                 if (!tk) return ps_fail(self->wire.sup, "out of memory");
                 if (strcmp(tk, rk) != 0) continue;
@@ -6673,7 +6670,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                 if (hm[mi2].is_binding) continue;
                 if (!hm[mi2].is_static
                     || !hm[mi2].type_host) continue;
-                tk = semantics::type_key_text(hm[mi2].host_type);
+                tk = symbols::type_key_text_low(hm[mi2].host_type);
                 if (!tk) return ps_fail(self->wire.sup, "out of memory");
                 if (strcmp(tk, rk) != 0) continue;
                 if (hb && !hm[mi2].is_builtin) continue;
@@ -6807,10 +6804,10 @@ static int pf_member_field(struct Expr *self, int n, const char *fname, int arro
        the string units are named by leaf, not by a path
        prefix. */
     if (strcmp(fname, "ptr") == 0
-        && !(ps_mem(self->wire.sup)->in_layer_file("Str.h.ct")
-             || ps_mem(self->wire.sup)->in_layer_file("String.h.ct")
-             || ps_mem(self->wire.sup)->in_layer_file("U16Str.h.ct")
-             || ps_mem(self->wire.sup)->in_layer_file("U16String.h.ct"))) {
+        && !(ps_mem_in_layer_file("Str.h.ct")
+             || ps_mem_in_layer_file("String.h.ct")
+             || ps_mem_in_layer_file("U16Str.h.ct")
+             || ps_mem_in_layer_file("U16String.h.ct"))) {
         const char *rty = "";
         if (ps_expr_type_text(self->wire.sup, n, &rty) == 0) {
             const char *rp = rty;
@@ -6949,7 +6946,7 @@ static int pf_callptr(struct Expr *self, int n)
                          && (*ast::arena_node(self->wire.arena, (*ast::arena_node(self->wire.arena, n)).a)).kind
                             == N_VAR)
                     lbl = (*ast::arena_node(self->wire.arena, (*ast::arena_node(self->wire.arena, n)).a)).text2;
-                if (semantics::chk_callptr_args(ppt, lbl, args, source::pos_new(pcl, pcc)) != 0)
+                if (grammar::chk_callptr_args(ppt, lbl, args, source::pos_new(pcl, pcc)) != 0)
                     return -1;
             }
         }
