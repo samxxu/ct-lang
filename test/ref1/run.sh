@@ -666,6 +666,11 @@ section_r6types() {
     # this fixture pins each over-limit type as it is split.
     run "behaviour type caps (pinned list)" \
         python3 test/ref1/check_type_caps.py
+    # Terminal gate: no value/session/host type may exceed 12/12, including a
+    # type added after this list was written. The 13 violations at the W6f
+    # baseline are the fixture's red proof.
+    run "all value/session/host <= 12/12" \
+        python3 tools/module_check.py --limits --fields 12 --methods 12
 }
 
 section_r6revdep() {
