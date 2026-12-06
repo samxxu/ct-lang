@@ -686,12 +686,12 @@ section_r6revdep() {
         bad "lir/tir import grammar = 0" \
             "$(grep -rlE '^import grammar::' selfhost/ct-ast/lir selfhost/ct-ast/tir --include='*.ct' | tr '\n' ' ')"
     fi
-    # grammar -> semantics is the parse-time seam: the parser drives the
-    # memory/type-checker session while it parses, so the edge is real.  Every
-    # import is pinned in tools/ref1-revdep-whitelist.tsv; a new one is red and
-    # a stale row is red (the list may only shrink by deleting its row).
-    run "grammar->semantics reverse imports are whitelisted" \
-        python3 test/ref1/check_revdep.py --expect 31
+    # R6-revdep-2: the seam is inverted, not whitelisted.  The unit path is
+    # pure data and the remaining parse-time session calls go through the
+    # grammar-owned entry table bound by semantics, so the compile-time import
+    # count is 0 and the transitional whitelist file is empty.
+    run "grammar->semantics reverse imports = 0 (no whitelist)" \
+        python3 test/ref1/check_revdep.py --expect 0 --no-whitelist
 }
 
 section_r64a() {

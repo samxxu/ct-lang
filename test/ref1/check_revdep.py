@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""check_revdep.py - grammar -> semantics reverse imports are explicit (R6-revdep).
+"""check_revdep.py - grammar -> semantics reverse imports are zero (R6-revdep).
 
-D-049 §4 recorded `grammar -> semantics` as debt: the parser drives the memory
-and type-checker session objects while it parses, so the edge is real and
-cannot be removed by renaming an import.  This fixture turns the debt into a
-checked whitelist instead of an invisible one:
+D-049 §4 recorded `grammar -> semantics` as debt: the parser used to drive the
+memory and type-checker session objects while it parsed, so the edge was real
+and could not be removed by renaming an import.  R6-revdep-2 inverts that seam:
+the unit path is pure data and the remaining parse-time session calls go through
+a function-pointer entry owned by `grammar` and bound by `semantics`, so the
+compile-time import direction is gone.
 
-  * every `import semantics::*` line in `selfhost/ct-ast/grammar/**` must
-    appear, unit by unit, in `tools/ref1-revdep-whitelist.tsv`;
-  * a whitelist row whose import no longer exists is red too - the list may
-    only shrink by deleting the row in the same change;
-  * the whitelist file is data, not prose: each row states why the unit needs
-    the semantics type and which slice removes it.
+The W7 whitelist was the transitional ledger for the 31 imports; it may only
+shrink and must end empty.  This fixture therefore:
+
+  * counts every `import semantics::*` line in `selfhost/ct-ast/grammar/**`;
+  * requires `--expect 0` (R6-revdep-2's acceptance value);
+  * rejects any whitelist row at all (`--no-whitelist`): an exception list is
+    not the deliverable, a zero-edge tree is;
+  * still rejects a row whose import no longer exists, so the list cannot rot.
 
 The tool is deliberately separate from `module_check.py`: a module.toml `deps`
 entry is a permission, while this fixture judges the direction of a *live*
@@ -19,8 +23,9 @@ import.  `tools/layering_check.py --reverse-deps` is the matching gate.
 
 Usage:
     python3 test/ref1/check_revdep.py [--root R] [--expect N] [--list]
+                                     [--no-whitelist]
 
-Exit: 0 every observed reverse import is whitelisted and no row is stale;
+Exit: 0 zero observed imports (or every one whitelisted when the flag is off);
       1 otherwise; 2 usage/IO.
 """
 
@@ -76,10 +81,14 @@ def load_whitelist(root):
     return rows
 
 
-def run(root, expect, show_list):
+def run(root, expect, show_list, no_whitelist=False):
     observed = scan(root)
     whitelist = load_whitelist(root)
     errors = []
+
+    if no_whitelist and whitelist:
+        errors.append("%d whitelist row(s) still present; the list must be "
+                      "empty (no reverse import is sanctioned)" % len(whitelist))
 
     # A duplicate whitelist row is ambiguous: one deletion would silently drop
     # the other's claim, so reject it before comparing sets.
@@ -131,8 +140,9 @@ def main(argv=None):
     ap.add_argument("--root", default=".")
     ap.add_argument("--expect", type=int)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--no-whitelist", action="store_true")
     args = ap.parse_args(argv)
-    return run(args.root, args.expect, args.list)
+    return run(args.root, args.expect, args.list, args.no_whitelist)
 
 
 if __name__ == "__main__":
