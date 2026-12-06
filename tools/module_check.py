@@ -1304,6 +1304,49 @@ def selftest():
             fails.append("main facade at cap: expected green, got %s"
                          % errors[0])
 
+    # 7. --two-instance: every value/session/host type has a fixture that
+    # constructs two instances/handles and asserts one invariant; a row type
+    # needs none.  A missing fixture, one construction, or no assertion is red.
+    def write_two_tree(root, fixtures):
+        os.makedirs(os.path.join(root, "selfhost"), exist_ok=True)
+        with open(os.path.join(root, TYPES_TSV), "w", encoding="utf-8") as fh:
+            fh.write("lex\tTokenStream\tsession\n"
+                     "lex\tLexer\thost\n"
+                     "program\tRow\trow\n")
+        d = os.path.join(root, "test", "ast", "two_instance")
+        os.makedirs(d, exist_ok=True)
+        for name, text in fixtures.items():
+            with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+                fh.write(text)
+
+    good_fixture = (
+        "/* TWO-INSTANCE: TokenStream\n"
+        "   two independent marks */\n"
+        "static int one(void)\n"
+        "{\n"
+        "    struct TokenStream *a = tok_new();\n"
+        "    struct TokenStream *b = tok_new();\n"
+        "    if (a == b) return 1;\n"
+        "    return 0;\n"
+        "}\n")
+    with tempfile.TemporaryDirectory() as root:
+        write_two_tree(root, {"TokenStream.ct": good_fixture})
+        errors = check_two_instance(root, "test/ast/two_instance")
+        if not any("Lexer" in e and "missing" in e for e in errors):
+            fails.append("two-instance missing fixture: expected red")
+        if any("TokenStream" in e for e in errors):
+            fails.append("two-instance valid fixture: expected green")
+        if any("Row" in e for e in errors):
+            fails.append("two-instance row exemption: expected green")
+    with tempfile.TemporaryDirectory() as root:
+        one = ("/* TWO-INSTANCE: Lexer */\n"
+               "static int one(void) { struct Lexer *a = lex_get(); return a ? 0 : 1; }\n")
+        write_two_tree(root, {"TokenStream.ct": good_fixture, "Lexer.ct": one})
+        errors = check_two_instance(root, "test/ast/two_instance")
+        if not any("Lexer" in e and ("two constructions" in e or "assertion" in e)
+                   for e in errors):
+            fails.append("two-instance single construction: expected red")
+
     if fails:
         for f in fails:
             print("module_check selftest: FAIL: %s" % f, file=sys.stderr)
