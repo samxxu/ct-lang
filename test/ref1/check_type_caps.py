@@ -24,6 +24,7 @@ CAP = 12
 # order (cheap, low-risk types first).
 PINNED = [
     ("TokenStream", 12, 12),
+    ("Lexer", 12, 12),
 ]
 
 KINDS = None
