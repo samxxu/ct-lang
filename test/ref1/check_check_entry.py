@@ -170,16 +170,23 @@ def main(argv):
 
     if os.path.isfile(MODULE):
         module = read(MODULE)
-        n = count(module, r"\bsemantics::")
+        # S5 moved the build core into semantics/BuildChecks + DiagApi, so
+        # Module legitimately names those two entry types now. What may not
+        # come back is the S2 session edge: TypeCheck / Memory / the
+        # ct_check_entry_* session calls.
+        n = count(module, r"\bsemantics::(?:TypeCheck|Memory|TypeInfer|"
+                          r"TypeInitRewrite|ct_check_entry_)")
         if n > ceiling:
-            fails.append("Module has %d semantics:: references (ceiling %d); "
-                         "the S2 reduction regressed" % (n, ceiling))
+            fails.append("Module has %d semantics session references "
+                         "(ceiling %d); the S2 reduction regressed"
+                         % (n, ceiling))
         for t in ("TypeCheck", "Memory", "TypeInitRewrite"):
             m = count(module, r"\b%s\b" % t)
             if m:
                 fails.append("Module still names %s (%d)" % (t, m))
-        if re.search(r"^\s*import\s+semantics::", module, re.M):
-            fails.append("Module still imports a semantics:: unit")
+        if re.search(r"^\s*import\s+semantics::(?:CheckEntry|Memory|"
+                      r"TypeCheck|TypeInfer|TypeInitRewrite)\b", module, re.M):
+            fails.append("Module still imports a semantics session unit")
         if "check_boundary_" not in module:
             fails.append("Module does not call the check boundary (dead entry?)")
         if not re.search(r"check_boundary_bind\s*\(", module):

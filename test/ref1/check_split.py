@@ -25,9 +25,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 import module_check as mc  # noqa: E402
 
 ORIGINAL_FIELDS = 53
-LINK_FIELDS = 4            # Module.program, Module.opts, Program.unit_table,
-                           # Program.imports
-GROUPS = ["Module", "Program", "UnitTable", "ImportTable", "RunOptions"]
+LINK_FIELDS = 5            # Module.program, Module.opts, Module.ctx,
+                           # Program.unit_table, Program.imports
+GROUPS = ["Module", "Program", "UnitTable", "ImportTable", "RunOptions",
+          "BuildCtx"]
 EXTRA = ["MapTable", "MapBind", "Call"]
 CAP = 40
 

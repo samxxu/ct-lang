@@ -30,7 +30,7 @@ MODULE = os.path.join(ROOT, "selfhost", "ct-ast", "build", "Module.h.ct")
 # S1 removes the parse half; the emit-planning half is S3/S5 debt. Current
 # baseline is 306 `symbols::` references; the pin leaves generous headroom
 # while still failing if the removed parse references come back.
-SYMBOLS_CEILING = 250
+SYMBOLS_CEILING = 0
 
 # S1's parse work, by entry point. Module may call the boundary adapter, but
 # the implementation must not live here any more.

@@ -19,12 +19,11 @@ S4 completes the same inversion for the lowerer: `lir/LowerEntry.h.ct` owns
 the `Lower`/LModule plan session and `build/LowerBoundary.h.ct` is Module's
 only face, so `Module` names no `lir::` unit either.
 
-Ratchet: the default ceilings are the S4 delivery (emit 0, lir 0, symbols
-84 -- the 226 baseline references that belonged to shell/map/model planning
-moved into the entry). The remaining `symbols::` rows are build's cache /
-cycle / layout surface owned by S5. A staged slice may pass `--emit-ceiling
-N` / `--lir-ceiling N` / `--symbols-ceiling N`, but the fixture must never
-accept more references than the tree has today.
+Ratchet: the default ceilings are the S5 delivery (emit 0, lir 0, symbols
+0). S3 moved the shell/map/model planning into the entry; S5 moved the
+remaining cache / cycle / layout rows into `program`. A staged slice may pass
+`--emit-ceiling N` / `--lir-ceiling N` / `--symbols-ceiling N`, but the
+fixture must never accept more references than the tree has today.
 
 Usage: python3 test/ref1/check_emit_entry.py
        python3 test/ref1/check_emit_entry.py --emit-ceiling N \
@@ -47,7 +46,7 @@ LOWER_BOUNDARY = os.path.join(ROOT, "selfhost", "ct-ast", "build",
 # The S4 delivery targets.  S3 pinned lir at 20; S4 lowers it to 0.
 EMIT_CEILING = 0
 LIR_CEILING = 0
-SYMBOLS_CEILING = 84
+SYMBOLS_CEILING = 0
 
 ENTRY_POINTS = [
     "ct_emit_entry_bind",

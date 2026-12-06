@@ -568,6 +568,14 @@ section_r62c() {
     # the shell/map/model rows that moved into emit.
     run "emit entry / Module edge fixture" \
         python3 test/ref1/check_emit_entry.py
+    echo "== R6-2c/S5: program owns the build core =="
+    # S5 moves the last non-orchestration rows out of Module: the four
+    # collaborator fields, the scratch/diag helpers and the cycle / layout /
+    # --lib ABI bodies. Module names no ast/source/diag/symbols/tir unit any
+    # more; build/module.toml keeps its 11 deps until S6 moves the remaining
+    # build-side units (deleting a line without moving the code is the fake).
+    run "program core / Module edge fixture" \
+        python3 test/ref1/check_program_core.py
 }
 
 section_r6fn() {
