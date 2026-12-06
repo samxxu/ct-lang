@@ -654,6 +654,9 @@ p46/map-user-struct: 0 failure(s)
 
 ### 11.4 指针与前向边界（保留，不声称已修）
 
+> 2026-12-06：本段第 1 条「指针实参的声明前引用」已由 [§12](#12-已知边界关闭指针实参前向引用分支-issuelang51pbaseline-7a24ded1f)
+> 关闭；以下保留 2026-12-04 收口时点的记录。
+
 - **指针实参的声明前引用**（`Vec<B *>` 写在 `B` 前）仍只在 `cc` 失败；它不属于
   REV P2 的两个按值形态，本轮未改（§10.5）。若消费方需要，另立条目，不在本卡内
   冒充已修。
@@ -667,3 +670,113 @@ p46/map-user-struct: 0 failure(s)
 LANG-51 的 S1–S4、REV F1–F5 与 P1/P2 修复均在仓库内落地，夹具与门禁复核通过，
 状态置 **`verified`**；版本仍 `1.2.6`，`1.3.0` 仅处于「仓库内已准备」状态，
 **未 bump、未 tag**，其发布动作由所有者手工执行。
+
+
+## 12 已知边界关闭：指针实参前向引用（分支 `issue/lang51p`，baseline `7a24ded1f`）
+
+> 只在本 worktree 改动；未 push、未改版本（`CTC_VERSION` 仍 `1.3.1`）、未 tag；
+> 先红后绿、独立提交；独立 TMPDIR（`/tmp/dev-lang51p-tmp`）。本段是 DEV 处置，
+> **不改 `status` 字段**（仍 `verified`），也不改 ABI。
+
+### 12.1 边界
+
+§10.5 / §11.4 第 1 条：`Vec<B *>` 写在 `struct B` 之前时只在 `cc` 失败
+（`unknown type name 'B'`）。按 [D-037](../../docs/decisions/D-037.md) 的 C 规则，
+**指针实参不需要元素的完整布局**：实例布局只经由指针存储元素，头里只需
+`struct B;` tag，元素定义可以在头/单元后面再出现。该形态不得按 LANG-50 的
+「完整布局不可见」拒绝。
+
+### 12.2 实现
+
+- `build/Module.h.ct`：`module_assign_layout_owners` 之前新增
+  `module_tag_forward_ptrs`，在全部单元解析后把实例 C 实参里的裸前向拼写
+  （`B *`）重写为解析后的 tag 拼写（`struct lib_B *`）；同步实例 struct 字段
+  （`MapEntry.value`）与泛型 ADT 实例字段。
+- `ct_forward_struct_row`：先精确名，再按唯一 namespace 拼接解析（不按使用点
+  分别判定）；`ct_forward_ptr_tag` 只改「裸标识符 + `*`」，tagged / 数组 /
+  函数指针 / 按值拼写原样保留，union / enum 不误加 `struct`。
+- 实例名与 `carg` 是身份，不重写；头里 `struct lib_B;` tag 仍由既有前向行在
+  实例行之前发出，`B` 允许稍后声明。
+- 不新增 LModulePlan 行；不改 ABI / `.abi.h`；`bootstrap` 由 `gen-seed.sh`
+  重出（未手改）。
+
+### 12.3 红证（baseline `7a24ded1f`，冻结 seed 构建的 ct-ast）
+
+```console
+$ TMPDIR=/tmp/dev-lang51p-tmp sh test/ast/lang51_export_layout.sh .temp/ct-ast-base
+FAIL lang51: lang51_ptr_forward: Vec<B *> did not build
+  lib/core/Vec.h.ct:15:35: error: unknown type name 'B'
+  static void Vec_B_p__elem_release(B * *e);
+FAIL lang51: lang51_map_ptr_forward: Map<String, B *> did not build
+  .ctbuild/String_.h:39:5: error: unknown type name 'B'
+  B* value;
+FAIL lang51: lang51_ptr_shared_tag: build failed
+  lib/core/Vec.h.ct:18:35: error: unknown type name 'B'
+lang51: 43 passed, 3 failure(s)
+$ echo $?
+1
+```
+
+红证提交 `87671e0b6`（父 `7a24ded1f`），只含夹具与断言：三个正例覆盖
+`Vec<B *>`、`Map<String,B *>`、`Vec<Vec<B *> *>`；两导出头共用 tag；
+断言头内 `struct lib_B;` 先于实例布局、生成 C 用 `struct lib_B *`，
+且指针形态不得报 LANG-50 诊断。
+
+### 12.4 绿证（新 seed 构建的 ct-ast）
+
+```console
+$ sh test/ast/lang51_export_layout.sh .temp/ct-ast-seed
+lang51: 49 passed, 0 failure(s)          # exit 0
+$ sh test/ast/lang50_export_layout.sh .temp/ct-ast-seed
+lang50: 0 failure(s)
+$ sh test/ast/p73_export.sh $PWD/.temp/ct-ast-seed
+OK p73/export (opaque tag + pointer surface, Ct by-value refusal)
+$ bash test/ast/p46_map.sh .temp/ct-ast-seed
+p46/map-user-struct: 0 failure(s)
+$ bash test/modules/p39_lib/r3_probe.sh .temp/ct-ast-seed
+p39_r3: OK
+$ bash test/modules/p39_lib/r5_probe.sh .temp/ct-ast-seed
+p39_r5: OK
+```
+
+负例不回归：`Vec<B>` 按值前向仍报 LANG-50 固定诊断（`lang51_forward` /
+`lang51_forward_plain` / `lang51_forward_nested`），`Foo { Vec<Foo> }` / 互递归
+仍报 D-037 递归诊断，不透明按值仍硬错，均无 `cc` 失败。`Vec<B *>` 的
+`ct build --lib` 也通过，`.abi.h` 仍只有 tag 前向与函数声明。
+
+### 12.5 门禁（最终树，TMPDIR `/tmp/dev-lang51p-tmp`）
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-all` | `check-all: OK (10 hard gates green)` |
+| gate 1 L0 | `test/run: 4 passed, 0 failed` |
+| gate 7 pkg | `== summary: 166 passed, 0 failed ==` |
+| gate 8 check-ast | `== summary: 1845 passed, 0 failed, 6 skipped ==`；`lang51: 49 passed, 0 failure(s)`、`lang50: 0 failure(s)` |
+| gate 9 warnings | `check-warnings: 724 ok, 0 failed` |
+| gate 10 semantics | `check-semantics: OK (24 assertions)` |
+| gate 11 docs | `check-docs: OK (... v1.3.1, 10 hard gates ...)` |
+| gate 12 goldens | `check-goldens-ast: 25/25`（golden 未手改） |
+| gate 13 seed | `check-seed: OK (108 .c + 110 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| gate 14 security | `security probes: 10 PASS, 0 EXPECTED-FAIL` |
+| p88 metrics | `p88metrics: 9 passed, 0 failed`（emitted C `49115 -> 143263`） |
+| sanitizer | `check-sanitizers: OK (711 checks, no sanitizer report)` |
+| `g0` / `g1` / `g6` / `g8` | `g0 OK`；`g1 OK (78 cards/79 rows)`；`g6 OK (409 issues)`；`g8 OK (PN-2)` |
+| 版本 / ABI | `CTC_VERSION` 仍 `1.3.1`；未 tag；ABI 不变 |
+
+### 12.6 提交
+
+| sha | 内容 |
+| --- | --- |
+| `87671e0b6` | `test(ast): LANG-51 指针实参前向引用红 — Vec<B *>/Map<String,B *> 仍落 cc`（父 `7a24ded1f`） |
+| `535cf7d8f` | `fix(selfhost): LANG-51 指针实参前向引用只需 tag，不再落 cc` |
+| `c196d8e92` | `docs(history): LANG-51 指针前向后 p88 发射 C pin 143108 -> 143263` |
+| `cab0e6d89` | `chore(seed): LANG-51 指针实参前向引用重钉 bootstrap/MANIFEST`（gen-seed，未手改） |
+
+### 12.7 边界与未覆盖
+
+- 只覆盖「指针实参」的前向引用；按值前向（`Vec<B>`）仍按 LANG-50 固定诊断，
+  不因本段转为正例。
+- 前向形态的实例名仍是创建时的编码（如 `Vec_B_p`）；同一逻辑类型在声明后
+  另写一次可能得到 `Vec_lib__B_p`，两者都是合法 C 且各自只有一个属主布局，
+  本轮不做实例合并（不影响 ABI 或消费方使用）。
+- `const` 限定的前向指针实参不在本段范围（parser 已拒绝 `const ` 类型实参）。
