@@ -29,6 +29,7 @@ PINNED = [
     ("Memory", 12, 12),
     ("Expr", 12, 12),
     ("Stmt", 12, 12),
+    ("Parser", 12, 12),
 ]
 
 KINDS = None
