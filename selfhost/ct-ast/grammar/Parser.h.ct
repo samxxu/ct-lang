@@ -2103,6 +2103,261 @@ static int ped_early_tmpl(struct Parser *self, const char *name, const char *qna
     return 0;
 }
 
+/* R6-fn: the `enum Opt<T[, U: Trait]>` parameter list. Sets `*templ_out`
+   when the list was present; `*ltline_out` / `*ltcol_out` keep the `<`. */
+static int ped_tparams(struct Parser *self, char ***tparam_out, char ***bound_out, int *tcap_out, int *bcap_out, int *nt_out, int *templ_out, int *ltline_out, int *ltcol_out)
+{
+    char **tparam = *tparam_out;
+    char **bound = *bound_out;
+    int tcap = *tcap_out, bcap = *bcap_out, nt = *nt_out, templ = 0;
+    int ltline = 0, ltcol = 0;
+
+    *templ_out = 0;
+    *ltline_out = 0;
+    *ltcol_out = 0;
+    if (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")))
+        return 0;
+    ltline = lex::lex_tokline(self->lex);
+    ltcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+    ps_lex_next(self->sup);
+    for (;;) {
+        tparam = symbols::ct_rows_reserve(tparam, tcap, nt + 1, &tcap);
+        bound = symbols::ct_rows_reserve(bound, bcap, nt + 1, &bcap);
+        if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
+            return ps_fail(self->sup, "a generic ADT has too many type parameters");
+        if (lex::lex_tok(self->lex) != T_ID)
+            return ps_fail(self->sup, "expected a type parameter name");
+        lex::lex_tok_copy(self->lex, tparam[nt], MAX_TEXT);
+        nt++;
+        ps_lex_next(self->sup);
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ":")) {
+            const char *raw;
+            int bi;
+            ps_lex_next(self->sup);
+            if (lex::lex_tok(self->lex) != T_ID)
+                return ps_fail(self->sup, "expected a trait name after ':'");
+            raw = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                               lex::lex_tokstr_len(self->lex));
+            if (!raw) return ps_fail(self->sup, "out of memory");
+            ps_lex_next(self->sup);
+            bi = symbols::sym_adt_find_trait(self->sym, raw);
+            if ((bi >= 0 && symbols::sym_adt_of(self->sym)->traits[bi].is_static)
+                || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
+                return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+                    source::ct_scratch_fmt(
+                        "trait '%s' cannot bound a type parameter", raw),
+                    semantics::mem_path(self->mem));
+            snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
+        }
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ",")) {
+            ps_lex_next(self->sup);
+            continue;
+        }
+        break;
+    }
+    if (lex::lex_tok(self->lex) != T_PUNCT || !lex::lex_tok_is(self->lex, ">"))
+        return ps_fail(self->sup, "expected '>' after the type parameters");
+    ps_lex_next(self->sup);
+    templ = 1;
+    *tparam_out = tparam;
+    *bound_out = bound;
+    *tcap_out = tcap;
+    *bcap_out = bcap;
+    *nt_out = nt;
+    *templ_out = templ;
+    *ltline_out = ltline;
+    *ltcol_out = ltcol;
+    return 0;
+}
+
+/* R6-fn: one ADT variant's `(type name, ...)` payload list. */
+static int ped_payload(struct Parser *self, int tn, int *has_payload)
+{
+    int ftail = -1;
+
+    (*ast::arena_node(self->arena, tn)).aux = 1;
+    *has_payload = 1;
+    while (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")"))) {
+        int fld, fline, fcol;
+        const char *ftype;
+        const char *fname;
+        fline = lex::lex_tokline(self->lex);
+        fcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
+        if (self->ex->slices.type_parse->parse_type_text(&ftype) != 0) return -1;
+        if (lex::lex_tok(self->lex) != T_ID)
+            return ps_fail(self->sup, "expected a payload field name");
+        fname = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
+                                             lex::lex_tokstr_len(self->lex));
+        if (!fname) return ps_fail(self->sup, "out of memory");
+        if (ps_decl_name_check(self->sup, fname) != 0) return -1;
+        ps_lex_next(self->sup);
+        if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "["))
+            return diag::ct_sem_error(source::pos_new(fline, fcol),
+                "an ADT payload field cannot be an array", semantics::mem_path(self->mem));
+        if (strcmp(ftype, "void") == 0)
+            return diag::ct_sem_error(source::pos_new(fline, fcol),
+                "an ADT payload field cannot have type 'void'", semantics::mem_path(self->mem));
+        fld = ps_new_node(self->sup, N_ADTFIELD);
+        if (fld < 0) return -1;
+        (*ast::arena_node(self->arena, fld)).text = ftype;
+        (*ast::arena_node(self->arena, fld)).text2 = fname;
+        (*ast::arena_node(self->arena, fld)).line = fline;
+        (*ast::arena_node(self->arena, fld)).num = fcol;
+        if ((*ast::arena_node(self->arena, tn)).a < 0) (*ast::arena_node(self->arena, tn)).a = fld;
+        else (*ast::arena_node(self->arena, ftail)).next = fld;
+        ftail = fld;
+        if (!ps_accept(self->sup, ",")) break;
+    }
+    if (ps_expect(self->sup, ")") != 0) return -1;
+    /* D84-1: an ADT variant names its tag by position; an explicit value
+       would be a C-enum form, so it is refused where written */
+    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "="))
+        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
+            "an ADT variant cannot carry an explicit value", semantics::mem_path(self->mem));
+    return 0;
+}
+
+/* R6-fn: turn the temporary N_ADTMEM rows into ADT registry variants. */
+static int ped_adt_variants(struct Parser *self, int adt, const char *name, int mem_first)
+{
+    int tn;
+
+    for (tn = mem_first; tn >= 0; tn = (*ast::arena_node(self->arena, tn)).next) {
+        int v, fld, seen;
+        struct Adt *adts;
+        int nadts;
+        v = symbols::ct_adt_add_variant(adt, (*ast::arena_node(self->arena, tn)).text,
+                (*ast::arena_node(self->arena, tn)).text, source::pos_new((*ast::arena_node(self->arena, tn)).line, (*ast::arena_node(self->arena, tn)).num));
+        if (v < 0)
+            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, tn)).line, (*ast::arena_node(self->arena, tn)).num),
+                source::ct_scratch_fmt(
+                    "too many variants for ADT '%s' (limit 65536)", name),
+                semantics::mem_path(self->mem));
+        adts = symbols::ct_adts(&nadts);
+        for (fld = (*ast::arena_node(self->arena, tn)).a; fld >= 0;
+             fld = (*ast::arena_node(self->arena, fld)).next) {
+            for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
+                if (strcmp(adts[adt].variants[v].fields[seen].name,
+                           (*ast::arena_node(self->arena, fld)).text2) == 0)
+                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, fld)).line, (*ast::arena_node(self->arena, fld)).num),
+                        source::ct_scratch_fmt(
+                            "duplicate payload field '%s'",
+                            (*ast::arena_node(self->arena, fld)).text2),
+                        semantics::mem_path(self->mem));
+            if (symbols::ct_adt_add_field(adt, v, (*ast::arena_node(self->arena, fld)).text2,
+                    (*ast::arena_node(self->arena, fld)).text) < 0)
+                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, fld)).line, (*ast::arena_node(self->arena, fld)).num),
+                    source::ct_scratch_fmt(
+                        "too many payload fields for '%s.%s' (limit 65536)",
+                        name, (*ast::arena_node(self->arena, tn)).text),
+                    semantics::mem_path(self->mem));
+            /* LANG-29 S2 / B3 (D-021 §3): an ADT payload is copied by
+               value and its owning leaves are retain/released, so a
+               bare `Str` view has no owner to keep alive. Store a
+               `String` instead and take a view with `as_str()`. */
+            if (ps_str_handle_kind(self->sup, (*ast::arena_node(self->arena, fld)).text) == 3
+                || ps_str_handle_kind(self->sup, (*ast::arena_node(self->arena, fld)).text) == 4) {
+                char msg[MAX_TEXT * 2];
+                snprintf(msg, sizeof msg,
+                         "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
+                         ps_str_handle_kind(self->sup, (*ast::arena_node(self->arena, fld)).text) == 4
+                             ? "U16Str" : "Str");
+                return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, fld)).line, (*ast::arena_node(self->arena, fld)).num), msg, semantics::mem_path(self->mem));
+            }
+        }
+    }
+    return 0;
+}
+
+/* R6-fn: register the struct-template row of a generic ADT. */
+static int ped_adt_template(struct Parser *self, int adt, const char *name, const char *qname, int is_pub, int tline, int tcol, int nt, char **tparam, char **bound, int early_ti)
+{
+    int ti5, tn5, pi5;
+    struct StructTmpl *tps5;
+
+    if (symbols::ct_adt_set_template(adt, 0) != 0)
+        return ps_fail(self->sup, "out of memory");
+    for (pi5 = 0; pi5 < nt; pi5++)
+        if (symbols::ct_adt_add_tparam(adt, tparam[pi5]) < 0)
+            return ps_fail(self->sup, "out of memory");
+    /* The row was registered before the body when the pre-scan
+       saw an ADT; only its ADT index was unknown. A declaration
+       the scan missed still gets its row here. */
+    if (early_ti < 0) {
+        int tbx_l = symbols::ct_tmpl_find(name, self->cur_unit);
+        int tn_l;
+        struct StructTmpl *tps_l = symbols::ct_tmpls(&tn_l);
+        int shadowable_l = tbx_l >= 0
+            && tbx_l < symbols::sym_adt_of(self->sym)->builtin_tmpl_hi
+            && (strcmp(name, "Option") == 0
+                || strcmp(name, "Result") == 0);
+        if (tbx_l >= 0
+            && (!tps_l
+                || (tps_l[tbx_l].owner == self->cur_unit
+                    && tbx_l >= symbols::sym_adt_of(self->sym)->builtin_tmpl_hi)
+                || !shadowable_l))
+            return diag::ct_sem_error(source::pos_new(tline, tcol),
+                source::ct_scratch_fmt(
+                    "generic ADT '%s' conflicts with an existing generic type of the same name",
+                    name),
+                semantics::mem_path(self->mem));
+    }
+    if (early_ti < 0) {
+        ti5 = symbols::ct_tmpl_add(name, qname, nt, tparam, bound,
+                                         is_pub, self->cur_unit,
+                                         semantics::mem_path(self->mem), tline);
+        if (ti5 < 0) return ps_fail(self->sup, "out of memory");
+    } else {
+        ti5 = early_ti;
+    }
+    tps5 = symbols::ct_tmpls(&tn5);
+    if (!tps5) return ps_fail(self->sup, "out of memory");
+    tps5[ti5].is_adt = 1;
+    tps5[ti5].adt = adt;
+    tps5[ti5].is_pub = is_pub;
+    tps5[ti5].owner = self->cur_unit;
+    return 0;
+}
+
+/* R6-fn: the C-enum constant rows for a non-ADT `enum`. */
+static int ped_enum_consts(struct Parser *self, int s, const char *name, int mem_first, const char *nsbuf)
+{
+    const char *mname;
+    const char *cname;
+    int m, tail, tn;
+
+    tail = -1;
+    for (tn = mem_first; tn >= 0; tn = (*ast::arena_node(self->arena, tn)).next) {
+        /* S1a-0 C2p-7: the member name is the pool text the variant row
+           already holds; the old 160-byte copy cut a long enum member. */
+        mname = (*ast::arena_node(self->arena, tn)).text;
+        if (ps_decl_name_check(self->sup, mname) != 0) return -1;
+        cname = ps_ns_decl_text(self->sup, mname);
+        if (!cname) return -1;
+        /* SEC-22: an enumerator is a C constant, unit-local. */
+        if (ps_claim_value_name(self->sup, mname, cname, 1) != 0) return -1;
+        m = ps_new_node(self->sup, N_ENUMVAL);
+        if (m < 0) return -1;
+        (*ast::arena_node(self->arena, m)).text = cname;
+        if (!(*ast::arena_node(self->arena, m)).text) return ps_fail(self->sup, "out of memory");
+        (*ast::arena_node(self->arena, m)).text2 = source::ct_intern(mname);
+        if (!(*ast::arena_node(self->arena, m)).text2) return ps_fail(self->sup, "out of memory");
+        (*ast::arena_node(self->arena, m)).line = (*ast::arena_node(self->arena, tn)).line;
+        if (symbols::sym_scope_declare_const(self->sym, mname, cname, nsbuf, 0) < 0)
+            return ps_fail(self->sup, symbols::sym_scope_last_error(self->sym));
+        /* PH-57: also key the member by its source enum tag so the value
+           form `Type::Member` resolves through find_qualified_global. */
+        if (name[0] && symbols::sym_scope_declare_const(self->sym, mname, cname, name, 0) < 0)
+            return ps_fail(self->sup, symbols::sym_scope_last_error(self->sym));
+        if ((*ast::arena_node(self->arena, tn)).a >= 0)
+            (*ast::arena_node(self->arena, m)).a = (*ast::arena_node(self->arena, tn)).a;
+        if (tail < 0) (*ast::arena_node(self->arena, s)).a = m;
+        else (*ast::arena_node(self->arena, tail)).next = m;
+        tail = m;
+    }
+    return 0;
+}
+
 /* R3-2: the Phase 34 S4 inherent-impl dispatch. Returns 0 when the block is
    not inherent (the caller continues on the trait path), 1 when `*node_out`
    holds the result (a node or -1), so the caller can return it unchanged. */
@@ -4116,7 +4371,7 @@ impl ParseOps for Parser {
        with `tag_required == 0`, then owns the alias half of the node. */
     int parse_enum_def(int is_pub, int tag_required)
     {
-        int s, m, tail, ti, e, ar, ao;
+        int s, ti, e, ar, ao;
         int mem_first, mem_last, has_payload, has_value, all_payload;
         int first_nopay_line, first_nopay_col, first_val_line, first_val_col;
         int adt, tn, tline, tcol, is_adt, pre_adt;
@@ -4128,8 +4383,6 @@ impl ParseOps for Parser {
         int ltline = 0, ltcol = 0, early_ti = -1;
         const char *name;
         const char *qname;
-        const char *mname;
-        const char *cname;
         const char *nsbuf;
         size_t nl;
         (void)self;
@@ -4174,49 +4427,9 @@ impl ParseOps for Parser {
            members still decide whether the declaration is an ADT at all; a
            generic C enum has no monomorphisation axis and keeps the L34-3
            rejection, reported at the `<`. */
-        if (name[0] && lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "<")) {
-            ltline = lex::lex_tokline(self->lex);
-            ltcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-            ps_lex_next(self->sup);
-            for (;;) {
-                tparam = symbols::ct_rows_reserve(tparam, tcap, nt + 1, &tcap);
-                bound = symbols::ct_rows_reserve(bound, bcap, nt + 1, &bcap);
-                if (!tparam || tcap < nt + 1 || !bound || bcap < nt + 1)
-                    return ps_fail(self->sup, "a generic ADT has too many type parameters");
-                if (lex::lex_tok(self->lex) != T_ID)
-                    return ps_fail(self->sup, "expected a type parameter name");
-                lex::lex_tok_copy(self->lex, tparam[nt], MAX_TEXT);
-                nt++;
-                ps_lex_next(self->sup);
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ":")) {
-                    const char *raw;
-                    int bi;
-                    ps_lex_next(self->sup);
-                    if (lex::lex_tok(self->lex) != T_ID)
-                        return ps_fail(self->sup, "expected a trait name after ':'");
-                    raw = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                       lex::lex_tokstr_len(self->lex));
-                    if (!raw) return ps_fail(self->sup, "out of memory");
-                    ps_lex_next(self->sup);
-                    bi = symbols::sym_adt_find_trait(self->sym, raw);
-                    if ((bi >= 0 && symbols::sym_adt_of(self->sym)->traits[bi].is_static)
-                        || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
-                        return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                            source::ct_scratch_fmt(
-                                "trait '%s' cannot bound a type parameter", raw),
-                            semantics::mem_path(self->mem));
-                    snprintf(bound[nt - 1], MAX_TEXT, "%s", raw);
-                }
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ",")) {
-                    ps_lex_next(self->sup);
-                    continue;
-                }
-                break;
-            }
-            if (lex::lex_tok(self->lex) != T_PUNCT || !lex::lex_tok_is(self->lex, ">"))
-                return ps_fail(self->sup, "expected '>' after the type parameters");
-            ps_lex_next(self->sup);
-            templ = 1;
+        if (name[0]) {
+            if (ped_tparams(self, &tparam, &bound, &tcap, &bcap, &nt, &templ,
+                            &ltline, &ltcol) != 0) return -1;
         }
         pre_adt = 0;
         if (name[0] && lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "{"))
@@ -4253,46 +4466,7 @@ impl ParseOps for Parser {
             (*ast::arena_node(self->arena, tn)).aux = 0;         /* 1 = payload list */
             ps_lex_next(self->sup);
             if (ps_accept(self->sup, "(")) {
-                int ftail = -1;
-                (*ast::arena_node(self->arena, tn)).aux = 1;
-                has_payload = 1;
-                while (!(lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, ")"))) {
-                    int fld, fline, fcol;
-                    const char *ftype;
-                    const char *fname;
-                    fline = lex::lex_tokline(self->lex);
-                    fcol = lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1;
-                    if (self->ex->slices.type_parse->parse_type_text(&ftype) != 0) return -1;
-                    if (lex::lex_tok(self->lex) != T_ID)
-                        return ps_fail(self->sup, "expected a payload field name");
-                    fname = source::ct_intern_len(lex::lex_tokstr_ptr(self->lex),
-                                                         lex::lex_tokstr_len(self->lex));
-                    if (!fname) return ps_fail(self->sup, "out of memory");
-                    if (ps_decl_name_check(self->sup, fname) != 0) return -1;
-                    ps_lex_next(self->sup);
-                    if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "["))
-                        return diag::ct_sem_error(source::pos_new(fline, fcol),
-                            "an ADT payload field cannot be an array", semantics::mem_path(self->mem));
-                    if (strcmp(ftype, "void") == 0)
-                        return diag::ct_sem_error(source::pos_new(fline, fcol),
-                            "an ADT payload field cannot have type 'void'", semantics::mem_path(self->mem));
-                    fld = ps_new_node(self->sup, N_ADTFIELD);
-                    if (fld < 0) return -1;
-                    (*ast::arena_node(self->arena, fld)).text = ftype;
-                    (*ast::arena_node(self->arena, fld)).text2 = fname;
-                    (*ast::arena_node(self->arena, fld)).line = fline;
-                    (*ast::arena_node(self->arena, fld)).num = fcol;
-                    if ((*ast::arena_node(self->arena, tn)).a < 0) (*ast::arena_node(self->arena, tn)).a = fld;
-                    else (*ast::arena_node(self->arena, ftail)).next = fld;
-                    ftail = fld;
-                    if (!ps_accept(self->sup, ",")) break;
-                }
-                if (ps_expect(self->sup, ")") != 0) return -1;
-                /* D84-1: an ADT variant names its tag by position; an explicit
-                   value would be a C-enum form, so it is refused where written */
-                if (lex::lex_tok(self->lex) == T_PUNCT && lex::lex_tok_is(self->lex, "="))
-                    return diag::ct_sem_error(source::pos_new(lex::lex_tokline(self->lex), lex::lex_tokstart(self->lex) - lex::lex_lstart(self->lex) + 1),
-                        "an ADT variant cannot carry an explicit value", semantics::mem_path(self->mem));
+                if (ped_payload(self, tn, &has_payload) != 0) return -1;
             } else if (ps_accept(self->sup, "=")) {
                 int vline, vcol;
                 vline = lex::lex_tokline(self->lex);
@@ -4372,99 +4546,14 @@ impl ParseOps for Parser {
                     "too many ADT types in this build (limit 65536)", semantics::mem_path(self->mem));
             (*ast::arena_node(self->arena, s)).aux = 2;          /* ADT */
             (*ast::arena_node(self->arena, s)).num = adt + 1;    /* registry row + 1 */
-            for (tn = mem_first; tn >= 0; tn = (*ast::arena_node(self->arena, tn)).next) {
-                int v, fld, seen;
-                struct Adt *adts;
-                int nadts;
-                v = symbols::ct_adt_add_variant(adt, (*ast::arena_node(self->arena, tn)).text,
-                        (*ast::arena_node(self->arena, tn)).text, source::pos_new((*ast::arena_node(self->arena, tn)).line, (*ast::arena_node(self->arena, tn)).num));
-                if (v < 0)
-                    return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, tn)).line, (*ast::arena_node(self->arena, tn)).num),
-                        source::ct_scratch_fmt(
-                            "too many variants for ADT '%s' (limit 65536)", name),
-                        semantics::mem_path(self->mem));
-                adts = symbols::ct_adts(&nadts);
-                for (fld = (*ast::arena_node(self->arena, tn)).a; fld >= 0;
-                     fld = (*ast::arena_node(self->arena, fld)).next) {
-                    for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
-                        if (strcmp(adts[adt].variants[v].fields[seen].name,
-                                   (*ast::arena_node(self->arena, fld)).text2) == 0)
-                            return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, fld)).line, (*ast::arena_node(self->arena, fld)).num),
-                                source::ct_scratch_fmt(
-                                    "duplicate payload field '%s'",
-                                    (*ast::arena_node(self->arena, fld)).text2),
-                                semantics::mem_path(self->mem));
-                    if (symbols::ct_adt_add_field(adt, v, (*ast::arena_node(self->arena, fld)).text2,
-                            (*ast::arena_node(self->arena, fld)).text) < 0)
-                        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, fld)).line, (*ast::arena_node(self->arena, fld)).num),
-                            source::ct_scratch_fmt(
-                                "too many payload fields for '%s.%s' (limit 65536)",
-                                name, (*ast::arena_node(self->arena, tn)).text),
-                            semantics::mem_path(self->mem));
-                    /* LANG-29 S2 / B3 (D-021 §3): an ADT payload is copied by
-                       value and its owning leaves are retain/released, so a
-                       bare `Str` view has no owner to keep alive. Store a
-                       `String` instead and take a view with `as_str()`. */
-                    if (ps_str_handle_kind(self->sup, (*ast::arena_node(self->arena, fld)).text) == 3
-                        || ps_str_handle_kind(self->sup, (*ast::arena_node(self->arena, fld)).text) == 4) {
-                        char msg[MAX_TEXT * 2];
-                        snprintf(msg, sizeof msg,
-                                 "an ADT payload cannot be a bare '%s' view; store a 'String' and take a view with as_str()",
-                                 ps_str_handle_kind(self->sup, (*ast::arena_node(self->arena, fld)).text) == 4
-                                     ? "U16Str" : "Str");
-                        return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->arena, fld)).line, (*ast::arena_node(self->arena, fld)).num), msg, semantics::mem_path(self->mem));
-                    }
-                }
-            }
+            if (ped_adt_variants(self, adt, name, mem_first) != 0) return -1;
             /* v1-PH-2 S6: a parameterised declaration is a template. Record
                the parameter names on the ADT row (the instance substitution
                reads them) and register a struct-template row so `Opt<int>` in
                a type position reaches the ordinary instance reader. */
-            if (templ) {
-                int ti5, tn5, pi5;
-                struct StructTmpl *tps5;
-                if (symbols::ct_adt_set_template(adt, 0) != 0)
-                    return ps_fail(self->sup, "out of memory");
-                for (pi5 = 0; pi5 < nt; pi5++)
-                    if (symbols::ct_adt_add_tparam(adt, tparam[pi5]) < 0)
-                        return ps_fail(self->sup, "out of memory");
-                /* The row was registered before the body when the pre-scan
-                   saw an ADT; only its ADT index was unknown. A declaration
-                   the scan missed still gets its row here. */
-                if (early_ti < 0) {
-                    int tbx_l = symbols::ct_tmpl_find(name, self->cur_unit);
-                    int tn_l;
-                    struct StructTmpl *tps_l = symbols::ct_tmpls(&tn_l);
-                    int shadowable_l = tbx_l >= 0
-                        && tbx_l < symbols::sym_adt_of(self->sym)->builtin_tmpl_hi
-                        && (strcmp(name, "Option") == 0
-                            || strcmp(name, "Result") == 0);
-                    if (tbx_l >= 0
-                        && (!tps_l
-                            || (tps_l[tbx_l].owner == self->cur_unit
-                                && tbx_l >= symbols::sym_adt_of(self->sym)->builtin_tmpl_hi)
-                            || !shadowable_l))
-                        return diag::ct_sem_error(source::pos_new(tline, tcol),
-                            source::ct_scratch_fmt(
-                                "generic ADT '%s' conflicts with an existing generic type of the same name",
-                                name),
-                            semantics::mem_path(self->mem));
-                }
-                if (early_ti < 0) {
-                    ti5 = symbols::ct_tmpl_add(name, qname, nt, tparam, bound,
-                                                     is_pub, self->cur_unit,
-                                                     semantics::mem_path(self->mem), tline);
-                    if (ti5 < 0) return ps_fail(self->sup, "out of memory");
-                } else {
-                    ti5 = early_ti;
-                }
-                tps5 = symbols::ct_tmpls(&tn5);
-                if (!tps5) return ps_fail(self->sup, "out of memory");
-                tps5[ti5].is_adt = 1;
-                tps5[ti5].adt = adt;
-                tps5[ti5].is_pub = is_pub;
-                tps5[ti5].owner = self->cur_unit;
-            }
+            if (templ
+                && ped_adt_template(self, adt, name, qname, is_pub, tline, tcol,
+                                    nt, tparam, bound, early_ti) != 0) return -1;
             ao = -1;
             ar = ps_attr_pool(self->sup, &ao);
             if (ar < 0) return -1;
@@ -4478,35 +4567,7 @@ impl ParseOps for Parser {
         nsbuf = source::ct_intern_len(symbols::sym_scope_of(self->sym)->ns ? symbols::sym_scope_of(self->sym)->ns : "",
                                              (int)nl);
         if (!nsbuf) return ps_fail(self->sup, "out of memory");
-        tail = -1;
-        for (tn = mem_first; tn >= 0; tn = (*ast::arena_node(self->arena, tn)).next) {
-            /* S1a-0 C2p-7: the member name is the pool text the variant row
-               already holds; the old 160-byte copy cut a long enum member. */
-            mname = (*ast::arena_node(self->arena, tn)).text;
-            if (ps_decl_name_check(self->sup, mname) != 0) return -1;
-            cname = ps_ns_decl_text(self->sup, mname);
-            if (!cname) return -1;
-            /* SEC-22: an enumerator is a C constant, unit-local. */
-            if (ps_claim_value_name(self->sup, mname, cname, 1) != 0) return -1;
-            m = ps_new_node(self->sup, N_ENUMVAL);
-            if (m < 0) return -1;
-            (*ast::arena_node(self->arena, m)).text = cname;
-            if (!(*ast::arena_node(self->arena, m)).text) return ps_fail(self->sup, "out of memory");
-            (*ast::arena_node(self->arena, m)).text2 = source::ct_intern(mname);
-            if (!(*ast::arena_node(self->arena, m)).text2) return ps_fail(self->sup, "out of memory");
-            (*ast::arena_node(self->arena, m)).line = (*ast::arena_node(self->arena, tn)).line;
-            if (symbols::sym_scope_declare_const(self->sym, mname, cname, nsbuf, 0) < 0)
-                return ps_fail(self->sup, symbols::sym_scope_last_error(self->sym));
-            /* PH-57: also key the member by its source enum tag so the value
-               form `Type::Member` resolves through find_qualified_global. */
-            if (name[0] && symbols::sym_scope_declare_const(self->sym, mname, cname, name, 0) < 0)
-                return ps_fail(self->sup, symbols::sym_scope_last_error(self->sym));
-            if ((*ast::arena_node(self->arena, tn)).a >= 0)
-                (*ast::arena_node(self->arena, m)).a = (*ast::arena_node(self->arena, tn)).a;
-            if (tail < 0) (*ast::arena_node(self->arena, s)).a = m;
-            else (*ast::arena_node(self->arena, tail)).next = m;
-            tail = m;
-        }
+        if (ped_enum_consts(self, s, name, mem_first, nsbuf) != 0) return -1;
         ao = -1;
         ar = ps_attr_pool(self->sup, &ao);
         if (ar < 0) return -1;
