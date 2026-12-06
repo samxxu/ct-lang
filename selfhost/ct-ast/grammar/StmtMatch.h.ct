@@ -751,6 +751,169 @@ struct ct_StmtMatch *stmt_match_host(void)
 
 /* R3-2: the `{ field: pat, .. }` struct pattern branch of pat_parse_atom.
    The caller has already resolved the subject type and read the struct name. */
+/* R6-fn: the `Variant(field, ...)` form of a pattern atom. */
+static int ppa_variant(struct ct_StmtMatch *self, const char *type, const char *path, int kind, int adt, const char *bname, int line, int col)
+{
+    int first, last, i, rc, id;
+    char msgbuf[3 * MAX_TEXT];
+
+if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".")) {
+    /* a variant pattern */
+    const char *vname;
+    int v;
+    struct Adt *adts;
+    int nadts;
+
+    if (kind != PAT_K_ADT) {
+        int other;
+        other = symbols::ct_adt_from_type(bname);
+        if (other < 0)
+            snprintf(msgbuf, sizeof msgbuf,
+                     "match arm names '%s', which is not an ADT", bname);
+        else
+            snprintf(msgbuf, sizeof msgbuf,
+                     "match arm names ADT '%s', but the subject is '%s'",
+                     bname, type);
+        return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+    }
+    {
+        const char *rn;
+        int other;
+        rn = symbols::sym_type_resolve_text(self->e->sym, bname);
+        if (!rn) rn = bname;
+        other = symbols::ct_adt_from_type(rn);
+        if (other < 0) {
+            snprintf(msgbuf, sizeof msgbuf,
+                     "match arm names '%s', which is not an ADT", bname);
+            return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
+                                            semantics::mem_path(self->e->mem));
+        }
+        if (other != adt) {
+            adts = symbols::ct_adts(&nadts);
+            /* v1-PH-2 S6: `Opt.Some(v)` names the template while the
+               subject is `Opt<int>`. The pattern is about the same
+               declared sum type, so it reads the subject's concrete
+               variant rows (the variant order is the template's). */
+            if (adts && other >= 0 && other < nadts
+                && adt >= 0 && adt < nadts
+                && adts[other].is_template
+                && adts[adt].tmpl == other) {
+                other = adt;
+            } else if (adts && other >= 0 && other < nadts
+                       && adt >= 0 && adt < nadts
+                       && adts[adt].is_template
+                       && adts[other].tmpl == adt) {
+                other = adt;
+            }
+        }
+        if (other != adt) {
+            adts = symbols::ct_adts(&nadts);
+            snprintf(msgbuf, sizeof msgbuf,
+                     "match arm names ADT '%s', but the subject is '%s'",
+                     adts[other].name, adts[adt].name);
+            return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
+                                            semantics::mem_path(self->e->mem));
+        }
+    }
+    ps_lex_next(self->e->sup);
+    if (lex::lex_tok(self->e->lex) != T_ID)
+        return ps_fail(self->e->sup, "expected a variant name");
+    vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
+                                         lex::lex_tokstr_len(self->e->lex));
+    if (!vname) return ps_fail(self->e->sup, "out of memory");
+    v = symbols::ct_adt_variant(adt, vname);
+    if (v < 0) {
+        adts = symbols::ct_adts(&nadts);
+        snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
+                 vname, adts[adt].name);
+        return diag::ct_sem_error(
+            source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1), msgbuf,
+            semantics::mem_path(self->e->mem));
+    }
+    adts = symbols::ct_adts(&nadts);
+    ps_lex_next(self->e->sup);
+    if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "(")))
+        return ps_fail(self->e->sup, "expected '(' after a variant name");
+    ps_lex_next(self->e->sup);
+    id = self->e->slices.match->pat_desc(PAT_VARIANT, vname,
+                        adts[adt].variants[v].cname, v);
+    if (id < 0) return -1;
+    first = -1;
+    last = -1;
+    snprintf(msgbuf, sizeof msgbuf, "V%d(", v);
+    if (pat_sig_add(msgbuf)) return -1;
+    if (path[0] != 0) {
+        /* the inner tag test goes before the payload tests so the C
+           union read always follows its discriminator */
+        rc = pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
+        if (rc) return -1;
+    }
+    for (i = 0; i < adts[adt].variants[v].nfields; i++) {
+        const char *cp;
+        const char *sep;
+        int child;
+
+        if (i > 0) {
+            if (!ps_accept(self->e->sup, ",")) {
+                snprintf(msgbuf, sizeof msgbuf,
+                         "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
+                         adts[adt].name, vname, i, i == 1 ? "" : "s",
+                         adts[adt].variants[v].nfields,
+                         adts[adt].variants[v].nfields == 1 ? "" : "s");
+                return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
+                                                semantics::mem_path(self->e->mem));
+            }
+        }
+        sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
+        cp = source::ct_scratch_fmt("%s%su.%s.%s", path, sep,
+                 adts[adt].variants[v].cname,
+                 adts[adt].variants[v].fields[i].name);
+        child = self->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
+        if (child < 0) return -1;
+        if (first < 0) first = child;
+        else (*ast::arena_node(self->e->arena, last)).next = child;
+        last = child;
+        if (!(*ast::arena_node(self->e->arena, child)).b) (*ast::arena_node(self->e->arena, id)).b = 0;
+        else if (i == 0 && adts[adt].variants[v].nfields > 0) {
+            /* keep the flag; a later refutable child clears it */
+        }
+    }
+    if (ps_accept(self->e->sup, ",")) { /* trailing comma */ }
+    if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ")"))) {
+        snprintf(msgbuf, sizeof msgbuf,
+                 "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
+                 adts[adt].name, vname,
+                 adts[adt].variants[v].nfields + 1,
+                 adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
+                 adts[adt].variants[v].nfields,
+                 adts[adt].variants[v].nfields == 1 ? "" : "s");
+        return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
+    }
+    if (ps_expect(self->e->sup, ")") != 0) return -1;
+    if (adts[adt].variants[v].nfields > 0) {
+        int all = 1;
+        int q;
+        for (q = first; q >= 0; q = (*ast::arena_node(self->e->arena, q)).next) {
+            if (!(*ast::arena_node(self->e->arena, q)).b) all = 0;
+        }
+        (*ast::arena_node(self->e->arena, id)).b = all;
+    } else {
+        (*ast::arena_node(self->e->arena, id)).b = 1;
+    }
+    /* A nested variant pattern is refutable unless the inner ADT has a
+       single variant: `One(Val.Leaf(n))` says nothing about the other
+       `Val` variants. At the arm root the flag means "covers this
+       variant", so the single-variant restriction does not apply. */
+    if (path[0] != 0 && adts[adt].nvariants > 1)
+        (*ast::arena_node(self->e->arena, id)).b = 0;
+    (*ast::arena_node(self->e->arena, id)).a = first;
+    if (pat_sig_add(")")) return -1;
+    if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
+    return id;
+    }
+    return -1;
+}
+
 static int ppa_struct_pattern(struct ct_StmtMatch *self, const char *type, const char *path,
                               int kind, int si, const char *bname, struct Pos srcpos)
 {
@@ -1377,7 +1540,7 @@ impl StmtMatch for ct_StmtMatch {
        the alternatives when this is the arm's root atom. */
     int pat_parse_atom(const char *type, const char *path)
     {
-        int line, col, kind, adt, si, ptr, id, first, last, i, rc;
+        int line, col, kind, adt, si, ptr, id, rc;
         int gpat, adt_override;
         const char *bname;
         const char *gtb;
@@ -1520,160 +1683,8 @@ impl StmtMatch for ct_StmtMatch {
             if (!bname) return ps_fail(self->e->sup, "out of memory");
             ps_lex_next(self->e->sup);
         }
-        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ".")) {
-            /* a variant pattern */
-            const char *vname;
-            int v;
-            struct Adt *adts;
-            int nadts;
-
-            if (kind != PAT_K_ADT) {
-                int other;
-                other = symbols::ct_adt_from_type(bname);
-                if (other < 0)
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "match arm names '%s', which is not an ADT", bname);
-                else
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "match arm names ADT '%s', but the subject is '%s'",
-                             bname, type);
-                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
-            }
-            {
-                const char *rn;
-                int other;
-                rn = symbols::sym_type_resolve_text(self->e->sym, bname);
-                if (!rn) rn = bname;
-                other = symbols::ct_adt_from_type(rn);
-                if (other < 0) {
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "match arm names '%s', which is not an ADT", bname);
-                    return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                                    semantics::mem_path(self->e->mem));
-                }
-                if (other != adt) {
-                    adts = symbols::ct_adts(&nadts);
-                    /* v1-PH-2 S6: `Opt.Some(v)` names the template while the
-                       subject is `Opt<int>`. The pattern is about the same
-                       declared sum type, so it reads the subject's concrete
-                       variant rows (the variant order is the template's). */
-                    if (adts && other >= 0 && other < nadts
-                        && adt >= 0 && adt < nadts
-                        && adts[other].is_template
-                        && adts[adt].tmpl == other) {
-                        other = adt;
-                    } else if (adts && other >= 0 && other < nadts
-                               && adt >= 0 && adt < nadts
-                               && adts[adt].is_template
-                               && adts[other].tmpl == adt) {
-                        other = adt;
-                    }
-                }
-                if (other != adt) {
-                    adts = symbols::ct_adts(&nadts);
-                    snprintf(msgbuf, sizeof msgbuf,
-                             "match arm names ADT '%s', but the subject is '%s'",
-                             adts[other].name, adts[adt].name);
-                    return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                                    semantics::mem_path(self->e->mem));
-                }
-            }
-            ps_lex_next(self->e->sup);
-            if (lex::lex_tok(self->e->lex) != T_ID)
-                return ps_fail(self->e->sup, "expected a variant name");
-            vname = source::ct_intern_len(lex::lex_tokstr_ptr(self->e->lex),
-                                                 lex::lex_tokstr_len(self->e->lex));
-            if (!vname) return ps_fail(self->e->sup, "out of memory");
-            v = symbols::ct_adt_variant(adt, vname);
-            if (v < 0) {
-                adts = symbols::ct_adts(&nadts);
-                snprintf(msgbuf, sizeof msgbuf, "unknown variant '%s' of ADT '%s'",
-                         vname, adts[adt].name);
-                return diag::ct_sem_error(
-                    source::pos_new(lex::lex_tokline(self->e->lex), lex::lex_tokstart(self->e->lex) - lex::lex_lstart(self->e->lex) + 1), msgbuf,
-                    semantics::mem_path(self->e->mem));
-            }
-            adts = symbols::ct_adts(&nadts);
-            ps_lex_next(self->e->sup);
-            if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "(")))
-                return ps_fail(self->e->sup, "expected '(' after a variant name");
-            ps_lex_next(self->e->sup);
-            id = self->e->slices.match->pat_desc(PAT_VARIANT, vname,
-                                adts[adt].variants[v].cname, v);
-            if (id < 0) return -1;
-            first = -1;
-            last = -1;
-            snprintf(msgbuf, sizeof msgbuf, "V%d(", v);
-            if (pat_sig_add(msgbuf)) return -1;
-            if (path[0] != 0) {
-                /* the inner tag test goes before the payload tests so the C
-                   union read always follows its discriminator */
-                rc = pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
-                if (rc) return -1;
-            }
-            for (i = 0; i < adts[adt].variants[v].nfields; i++) {
-                const char *cp;
-                const char *sep;
-                int child;
-
-                if (i > 0) {
-                    if (!ps_accept(self->e->sup, ",")) {
-                        snprintf(msgbuf, sizeof msgbuf,
-                                 "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
-                                 adts[adt].name, vname, i, i == 1 ? "" : "s",
-                                 adts[adt].variants[v].nfields,
-                                 adts[adt].variants[v].nfields == 1 ? "" : "s");
-                        return diag::ct_sem_error(source::pos_new(line, col), msgbuf,
-                                                        semantics::mem_path(self->e->mem));
-                    }
-                }
-                sep = (path[0] == 0) ? (g_pat.is_ptr ? "->" : ".") : ".";
-                cp = source::ct_scratch_fmt("%s%su.%s.%s", path, sep,
-                         adts[adt].variants[v].cname,
-                         adts[adt].variants[v].fields[i].name);
-                child = self->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
-                if (child < 0) return -1;
-                if (first < 0) first = child;
-                else (*ast::arena_node(self->e->arena, last)).next = child;
-                last = child;
-                if (!(*ast::arena_node(self->e->arena, child)).b) (*ast::arena_node(self->e->arena, id)).b = 0;
-                else if (i == 0 && adts[adt].variants[v].nfields > 0) {
-                    /* keep the flag; a later refutable child clears it */
-                }
-            }
-            if (ps_accept(self->e->sup, ",")) { /* trailing comma */ }
-            if (!(lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, ")"))) {
-                snprintf(msgbuf, sizeof msgbuf,
-                         "match arm for '%s.%s' binds %d name%s, but the variant has %d field%s",
-                         adts[adt].name, vname,
-                         adts[adt].variants[v].nfields + 1,
-                         adts[adt].variants[v].nfields + 1 == 1 ? "" : "s",
-                         adts[adt].variants[v].nfields,
-                         adts[adt].variants[v].nfields == 1 ? "" : "s");
-                return diag::ct_sem_error(source::pos_new(line, col), msgbuf, semantics::mem_path(self->e->mem));
-            }
-            if (ps_expect(self->e->sup, ")") != 0) return -1;
-            if (adts[adt].variants[v].nfields > 0) {
-                int all = 1;
-                int q;
-                for (q = first; q >= 0; q = (*ast::arena_node(self->e->arena, q)).next) {
-                    if (!(*ast::arena_node(self->e->arena, q)).b) all = 0;
-                }
-                (*ast::arena_node(self->e->arena, id)).b = all;
-            } else {
-                (*ast::arena_node(self->e->arena, id)).b = 1;
-            }
-            /* A nested variant pattern is refutable unless the inner ADT has a
-               single variant: `One(Val.Leaf(n))` says nothing about the other
-               `Val` variants. At the arm root the flag means "covers this
-               variant", so the single-variant restriction does not apply. */
-            if (path[0] != 0 && adts[adt].nvariants > 1)
-                (*ast::arena_node(self->e->arena, id)).b = 0;
-            (*ast::arena_node(self->e->arena, id)).a = first;
-            if (pat_sig_add(")")) return -1;
-            if (path[0] == 0) pat_root_set(PAT_VARIANT, v);
-            return id;
-        }
+        if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "."))
+            return ppa_variant(self, type, path, kind, adt, bname, line, col);
         if (lex::lex_tok(self->e->lex) == T_PUNCT && lex::lex_tok_is(self->e->lex, "{")) {
             return ppa_struct_pattern(self, type, path, kind, si, bname,
                                       source::pos_new(line, col));
