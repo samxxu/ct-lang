@@ -552,6 +552,14 @@ section_r62c() {
     # tail is pinned for S3/S5).
     run "parse entry / Module edge fixture" \
         python3 test/ref1/check_parse_entry.py
+    echo "== R6-2c/S2: check entry owns the semantics session =="
+    # S2 pins the other half: semantics/CheckEntry.h.ct owns the
+    # TypeCheck/Memory session and returns checkpoint data, build/CheckBoundary
+    # is the only face Module sees, and Module's 19 semantics:: / 3 TypeCheck /
+    # 3 Memory references go to zero (a staged slice can pin above zero via
+    # --semantics-ceiling).
+    run "check entry / Module semantics edge fixture" \
+        python3 test/ref1/check_check_entry.py
 }
 
 section_r6fn() {
