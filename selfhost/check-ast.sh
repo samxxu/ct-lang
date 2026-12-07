@@ -934,6 +934,7 @@ if bash test/ast/lang55_adt_export_link.sh "$work/ct-ast" >"$work/lang55.out" 2>
     ok "lang55/adt-export-link"
 else
     bad "lang55/adt-export-link" "$(cat "$work/lang55.out" "$work/lang55.err" | head -8)"
+fi
 
 # LANG-56: every owning `match` payload binding (String / Vec / Map / Box /
 # nested ADT) is a retained copy released at the arm tail, not only String.
@@ -1211,6 +1212,18 @@ if bash test/ast/lang55_export_glue.sh "$work/ct-ast" >"$work/lang55.out" 2>"$wo
     ok "lang55/export-glue ($(tail -1 "$work/lang55.out"))"
 else
     bad "lang55/export-glue" "$(cat "$work/lang55.out" "$work/lang55.err" | head -20)"
+fi
+
+# LANG-57: a non-pub ADT used by value in an exported `Vec<E>` / `Map<K,E>`
+# (prototype or struct field) is refused in Ct with E-TYPE-003 instead of
+# surfacing as a cc `-Wvisibility` / `incomplete type`; the `pub` variant
+# builds, links and runs. `match (*ptr)` and a field chain rooted at a
+# dereference infer their subject type; a conditional subject keeps the fixed
+# E-TYPE-004 and the documented intermediate value compiles.
+if bash test/ast/lang57_export_diag.sh "$work/ct-ast" >"$work/lang57.out" 2>"$work/lang57.err"; then
+    ok "lang57/export-diag ($(tail -1 "$work/lang57.out"))"
+else
+    bad "lang57/export-diag" "$(cat "$work/lang57.out" "$work/lang57.err" | head -20)"
 fi
 
 # LANG-8: `5.foo()` keeps C's float lexing; the diagnostic names it instead of

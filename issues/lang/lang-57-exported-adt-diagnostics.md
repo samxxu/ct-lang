@@ -60,3 +60,35 @@ match (v) { ... }
 
 - `1.3.6` 低优先；LANG-55/56 完成后做。
 - 若容量不足，留到下个 patch；不为此新开版本位。
+
+## 5 处置
+
+### 5.1 红证（baseline `746930736`）
+
+实现前的 HEAD 即 `746930736`。用 `bootstrap/ct-ast` 构建的基线编译器跑新夹具
+`test/ast/lang57_export_diag.sh`：
+
+```console
+$ bash test/ast/lang57_export_diag.sh /tmp/l57-dev/ct-ast; echo rc=$?
+FAIL lang57: vec_nonpub: missing fixed diagnostic [E-TYPE-003]
+FAIL lang57: vec_nonpub: the cc visibility warning still escapes
+  .ctbuild/x.h:24:39: warning: declaration of 'struct Val' will not be visible outside of this function [-Wvisibility]
+FAIL lang57: map_nonpub: missing fixed diagnostic [E-TYPE-003]
+  .ctbuild/x.h:27:16: error: field has incomplete type 'struct Val'
+FAIL lang57: field_nonpub: missing fixed diagnostic [E-TYPE-003]
+FAIL lang57: global_nonpub: missing fixed diagnostic [E-TYPE-003]
+FAIL lang57: match_deref: the deref / field-chain subject did not build
+  prog.ct:17:5: error: cannot determine the type of the match subject
+  prog.ct:31:5: error: cannot determine the type of the match subject
+FAIL lang57: match_conditional: missing fixed diagnostic [E-TYPE-004]
+  prog.ct:9:5: error: cannot determine the type of the match subject [E-PARSE-999]
+lang57: 16 passed, 22 failed
+rc=1
+```
+
+红提交只加夹具、`check-ast` 接线与本段证据，不含实现。
+
+> 基线 `746930736` 的 `selfhost/check-ast.sh` 在 `lang55/adt-export-link` 的
+> `else` 分支后缺 `fi`（`40948a70d` 引入）：`bash -n` 报
+> `line 9987: syntax error: unexpected end of file`，且 lang55 成功时其后的门禁全被
+> 当作 else 分支跳过。本红提交一并补上该 `fi`，否则 LANG-57 夹具无法在 check-ast 中执行。
