@@ -6,7 +6,7 @@
 | 定性 | 门禁阈值收紧 |
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（v1.2.4）** |
-| 状态 | **deferred** |
+| 状态 | **verified** |
 | 窗口 | **v1.3.5（已排期，2026-12-07）**：补齐 CI/nightly 样本；**v1.2.4 阈值已交付（2.2×）** |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-18；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [perf-sec08.sh](../../test/security/perf-sec08.sh) |
@@ -183,3 +183,10 @@ nightly 成功后回填 §6；本卡不因此提前标 `verified`。
 
 阈值 2.2×、三档输入、tail 断言与本地 10 轮基线均已交付且有证据；唯一缺口是 CI 样本，
 按上方触发条件延后。本卡整体 **`deferred`**，不是 `verified`。
+
+## 9 CI 样本（2026-12-07，v1.3.5）
+
+- 触发 nightly `47782593954`，`perf-sec08` job `146504913906` success。
+- 原始中位：12.5k 0.058s、25k 0.119s、50k 0.240s；倍率 t25/t12.5 = **2.04×**、t50/t25 = **2.02×**。
+- 50k 绝对 0.240s ≤ 5s；tail 诊断在 `:50002:`；`security/sec08: OK`。
+- 2.2× 阈值在 GitHub Actions ubuntu-latest/GCC 上连续通过；本卡 `deferred → verified`。
