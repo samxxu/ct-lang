@@ -605,6 +605,15 @@ section_r62d() {
     run "module_check selftest" python3 tools/module_check.py --selftest
 }
 
+section_ref2w9() {
+    echo "== REF-2 W9: D-054 ADR + frozen baseline (doc-only wave) =="
+    # W9 is the ADR wave: it must not change source or the 112 baseline. The
+    # fixture re-derives the 112/25/6-5-9 numbers and the 10 facades; the
+    # externals command stays rc=1 (D-052 registered exception).
+    run "REF-2 W9 ADR/baseline" python3 test/ref1/check_ref2_w9.py
+    run "REF-2 W9 fixture selftest" python3 test/ref1/check_ref2_w9.py --selftest
+}
+
 section_r6fn() {
     echo "== R6-fn: W6 terminal function cap <=250 =="
     # E5-7's terminal cap. The highest-value debts are pinned one by one so a
@@ -811,6 +820,7 @@ run_section() {
         R6-revdep) section_r6revdep ;;
         R6-2c) section_r62c ;;
         R6-2d) section_r62d ;;
+        R2-W9) section_ref2w9 ;;
         all)
             section_r11
             section_r12
@@ -849,9 +859,10 @@ run_section() {
             section_r6revdep
             section_r62c
             section_r62d
+            section_ref2w9
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c|R6-2d]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-1|R3-1m|R3-2|R3-3|R3-3m|R3-4|R4-1|R4-1b|R4-2a|R4-2b|R4-3|R4-4|R5-1|R5-2|R5-3|R6-1|R6-2|R6-cycle|R6-tree|R6-fn|R6-DOD|R6-4a|R6-types|R6-revdep|R6-2c|R6-2d|R2-W9]\n' "$0" >&2
             exit 2
             ;;
     esac

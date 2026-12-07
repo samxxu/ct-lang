@@ -3,20 +3,21 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-2`（无 phase 号、不占 MINOR） |
-| 状态 | **planned（2026-12-07 排期，未开工）** |
+| 状态 | **W9 完成（2026-12-07，D-054 accepted）；W10–W12 未开工** |
 | 性质 | REF-1 的续波：完成 D-045 §4 剩余的生成头收窄与真双实例；内部重构，不新增语言特性、不改 C ABI、不改用户可见行为 |
-| 目标 | `Symbols` 生成头外部函数 112 → ≤10；22 个全局 registry 归 host/session；74 个角色入口 / 2,014 处调用点迁移；收口后回到全量 DoD |
+| 目标 | `Symbols` 生成头外部函数 112 → ≤10；22 个全局 registry 归 host/session；74 个角色入口 / 1,565 处角色调用迁移（D-052 记「约 2,014」为规划近似值）；收口后回到全量 DoD |
 | 范围 | W9 ADR → W10 registry / 真双实例 → W11 角色入口迁移 → W12 收口 |
 | 非目标 | 不新增用户语法/语言特性；不改 `--lib` 契约面；不做宿主不透明化；不重开 SH-134；不新开 phase |
-| 交付物 | W9 ADR、host/session 设计与真双实例构造、按表迁移的 74 入口、收口报告与工具口径 |
+| 交付物 | W9 ADR（D-054）与基线夹具、host/session 设计与真双实例构造、按表迁移的 74 入口、收口报告与工具口径 |
 | 任务清单 | §3（W9–W12） |
 | 退出判据 | E6-1…E6-4（§4） |
 | 版本 | **`v1.3.4` planned；当前不 bump、不 tag**；收口时取“下一个可用 patch”，若被 issues fix 先用则顺延 |
-| 依据 | [D-052](../decisions/D-052.md) · [D-053](../decisions/D-053.md) · [D-045](../decisions/D-045.md) §4 · [D-040](../decisions/D-040.md) D3 · [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) |
+| 依据 | [D-052](../decisions/D-052.md) · [D-053](../decisions/D-053.md) · [D-054](../decisions/D-054.md) · [D-045](../decisions/D-045.md) §4 · [D-040](../decisions/D-040.md) D3 · [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) |
 | 前身 | [REF-1 卡](ref1-workstream.md) §2.1（W9–W12 与 E5-8 已于 2026-12-07 移出）· [REF-1 路线](selfhost-refactor-roadmap.md) |
 
-> **状态口径**：本文件只排期，不声称 W9–W12 已开工或已完成；`v1.3.4` 不是预留号，
-> 不写入任何版本落点。REF-1 的完成口径见 [REF-1 卡](ref1-workstream.md)、
+> **状态口径**：W9 只完成 ADR 与基线（[D-054](../decisions/D-054.md)，2026-12-07）；
+> W10–W12 未开工，不声称已交付。`v1.3.4` 不是预留号，不写入任何版本落点。
+> REF-1 的完成口径见 [REF-1 卡](ref1-workstream.md)、
 > [D-052](../decisions/D-052.md) 与 [D-053](../decisions/D-053.md)。
 
 ## 0 卡片字段（冻结）
@@ -49,7 +50,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 | --- | --- | --- |
 | 1 | REF-1 完成记录已入库（带 D-052/D-053 例外） | [REF-1 卡](ref1-workstream.md) §9 的记录；D-052/D-053 状态 accepted |
 | 2 | 基线可复跑 | `HEAD` 的 `--externals` 记录 Lexer 6 / Arena 5 / Symbols 112；`--opaque` 6/1/9；`--two-instance` 25 |
-| 3 | W9 先行 | W9 的 ADR accepted 前，W10 不得开工；W10 前，W11 不得开工 |
+| 3 | W9 先行 | W9 的 ADR accepted 前，W10 不得开工；W10 前，W11 不得开工。**D-054 已于 2026-12-07 accepted，W10 的进入条件只剩本表第 1/2/4/5 条**；W10/W11 的开工仍需逐波红证，不由 W9 代签 |
 | 4 | 版本不预留 | `v1.3.4` 只是“下一个可用 patch”的候选；issues fix 可先用 patch 并顺延 |
 | 5 | 单写者 | 同一文件同一时刻一个写者；W10/W11 按表/按 host 串行 |
 
@@ -60,10 +61,10 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 
 | 波 | 交付 | 验收（摘要） | 体力 | no-test / 红证 |
 | --- | --- | --- | --- | --- |
-| W9 | 替代 SH-126 B3 的设计 ADR：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界与 112 基线 | ADR accepted；`sym_layout_check` 新口径；112 基线在案；W10 的 registry 所有权写清 | S | `no-test: 纯文档 ADR，无可执行行为（T-7 例外，需 EDITOR/REVIEW 签）` |
-| W10 | 22 个全局 ADT/模板/实例 registry → host/session；`*_new` 真双实例构造 | 两实例可并存且状态不别名；`--two-instance` 升级为构造+独立状态断言；单实例回归不变 | M | 先红：`--two-instance` 只证明同址/两声明；绿：两个独立实例 + 负例（同址/只构造一个红） |
-| W11 | 74 个角色入口按表迁移（scope/type/fn/adt/alias…），约 2,014 处调用点 / 43 单元 | 每表红/绿、可单独 revert；`--externals` Symbols 由 112 降到 ≤10（W12 前到 10） | M（按表切 S） | 每表先红（旧入口未迁/计数不降），再绿（调用点清零/计数下降）；不得整批重写 |
-| W12 | 6 个记录方法 + 10 个表访问器内部化；工具/夹具/D-045/J-1 收口；全量 DoD | `--externals` 6/5/10；`--two-instance` 真构造；check-all / seed 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 | M | 按 W10/W11 的红证继承；收口只贴复跑输出 |
+| W9 | **完成（2026-12-07）**：替代 SH-126 B3 的设计 ADR [D-054](../decisions/D-054.md)：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界、112 基线、10 facade 映射与 1,565 调用点清单 | D-054 accepted；`test/ref1/check_ref2_w9.py` rc=0（112/25/`sym_layout` 与 10 facade 在案）；W10 的 registry 所有权写清；W9 未改源码/版本 | S | `no-test: 纯文档 ADR + 基线夹具，无可执行行为（T-7 例外，ARCH/EDITOR 记录式 2026-12-07 签；REVIEW 自然人在线待）` |
+| W10 | 22 个全局 ADT/模板/实例 registry → host/session；`*_new` 真双实例构造 | 两实例可并存且状态不别名；`--two-instance` 升级为构造+独立状态断言；单实例回归不变；`--externals` 由 112 降到 90（22 registry + `symbols_get`↔`symbols_new` 净 0） | M | 先红：`--two-instance` 只证明同址/两声明；绿：两个独立实例 + 负例（同址/只构造一个红） |
+| W11 | 74 个角色入口按表迁移（scope/type/fn/adt/alias…，B1–B6）＋ 6 个零调用记录方法去 `pub`；1,565 处角色调用 / 40 单元 | 每表红/绿、可单独 revert；旧 9 个 `sym_*_of` 由 9 个 session facade 同批替换；`--externals` Symbols 由 90 单调降到 **10**（E6-3） | M（按表切 S） | 每表先红（旧入口未迁/计数不降），再绿（调用点清零/计数下降）；不得整批重写 |
+| W12 | 工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD；`--externals` cap 10 + 只降不升基线 | `--externals` 6/5/10；`--two-instance` 真构造；check-all / seed 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 | M | 按 W10/W11 的红证继承；收口只贴复跑输出 |
 
 ### 3.1 波内切分原则
 
@@ -75,14 +76,33 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 - **W12 收口**：工具口径（`--externals` cap 10 + 只降不升基线、`--two-instance` 真构造）
   与文档（D-045/J-1/REF-1/REF-2）同批收口；不把“工具改绿”当“行为已迁移”。
 
+### 3.2 W9 记录（2026-12-07，完成）
+
+- **交付**：[D-054](../decisions/D-054.md)（accepted，ARCH 设计 / EDITOR 记录式签收 /
+  用户选 B 放入 V1.3.4）；`test/ref1/check_ref2_w9.py`（ADR 关键字段 + 基线 + 逐名组成）。
+- **基线**（HEAD `ec7033829`，版本 `1.3.3` 不动）：`--externals` Lexer 6 / Arena 5 /
+  Symbols **112**（`FAIL: Symbols header externals 112 > 10`，D-052 登记例外）；
+  `--two-instance` **25**；`--opaque` 6/1/9；`sym_layout --check` rc=0、`--selftest`
+  20 负例红。逐名复算：74 角色（1,565 调用）+ 22 registry（299）+ 6 记录（0）+
+  10 访问器/单例（686+10）= 112 / 2,560。
+- **决定**：10 facade = 1 个 host 构造槽（W10 用 `symbols_new` 换 `symbols_get`）+
+  9 个 session（`sym_scope`/`sym_ctx`/`sym_types`/`sym_bares`/`sym_aliases`/
+  `sym_imports`/`sym_adt`/`sym_fns`/`sym_cnames`）；22 registry 归
+  `Symbols.registries`（Tmpl/Inst/Impl/Adt 四个 ≤10 方法记录，经 `sym_adt(sym)->regs()`
+  访问）；6 记录方法去 `pub` 并入 W11，使 W11 收口就是 10。
+- **未做**：未改源码/工具/`types.tsv`/`bootstrap/`；未 bump/tag/push；`--externals` 仍红，
+  不写「10 已达成」；W10 的 `--two-instance` 真构造与 registry 实现仍未开工。
+- **W9 的红证**：`check_ref2_w9.py` 在 ADR 缺失/字段不全/基线不符/出现禁用版本串时变红
+  （`--selftest` 内存变异 4 例），正常树 rc=0。
+
 ## 4 退出判据
 
 | ID | 断言 | 验收命令/证据 |
 | --- | --- | --- |
-| E6-1 | W9：替代 SH-126 B3 的 ADR accepted；表句柄/会话设计、registry 所有权、回滚边界、112 基线在案 | ADR 文件存在且 `签收:` 非空；`python3 tools/sym_layout_check.py --check` 新口径 rc=0；基线记录 112 |
-| E6-2 | W10：22 个 registry 由 host/session 持有；真双实例可并存；单实例回归不变 | 两实例独立状态夹具；`--two-instance` 真构造；单实例 seed/goldens 不变；负例（同址/只构造一个）红 |
-| E6-3 | W11：74 个角色入口迁移完成；约 2,014 处调用点清零；`--externals` Symbols ≤10 | 每表红/绿清单；`python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols` 6/5/≤10 |
-| E6-4 | W12：6 个记录方法 + 10 个访问器内部化；工具/夹具/D-045/J-1 收口；全量 DoD 绿 | `--externals` 6/5/10；`--two-instance` 真构造；`check-all` 10 道；`check-seed` 两轮；goldens；J-7 3/3；REF-1；pkg；sanitizer |
+| E6-1 | W9：替代 SH-126 B3 的 ADR accepted；表句柄/会话设计、registry 所有权、回滚边界、112 基线在案 | [D-054](../decisions/D-054.md) 存在且 `签收:` 非空；`sym_layout_check` 新口径在 D-054 §6 冻结（W11 落地并附负例；W9 的 `--check` 仍按旧口径 rc=0）；基线记录 112/25/6-5-9；`python3 test/ref1/check_ref2_w9.py` rc=0 |
+| E6-2 | W10：22 个 registry 由 host/session 持有；真双实例可并存；单实例回归不变 | 两实例独立状态夹具；`--two-instance` 真构造；单实例 seed/goldens 不变；负例（同址/只构造一个）红；`--externals` 112→90 |
+| E6-3 | W11：74 个角色入口迁移完成；1,565 处角色调用清零；6 个记录方法去 `pub`；`--externals` Symbols **10** | 每表红/绿清单（B1–B6）；`python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols` 6/5/**10** |
+| E6-4 | W12：工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD 绿 | `--externals` 6/5/10（cap 10 + 只降不升基线）；`--two-instance` 真构造；`check-all` 10 道；`check-seed` 两轮；goldens；J-7 3/3；REF-1；pkg；sanitizer |
 
 > **E5-8 的归属**：REF-1 的 E5-8（G1 后尾波全绿）已于 2026-12-07 移出，
 > 按上表拆为 E6-1…E6-4；REF-1 的 E5-1…E5-7 不变，D-052/D-053 的例外写进 REF-1 完成记录。
@@ -90,7 +110,8 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 
 ## 5 完成口径与措辞
 
-- 可写：**「W9–W12 交付」**（逐波记录式）、**「REF-2 完成」**（E6-1…E6-4 全绿后）。
+- 可写：**「W9 ADR accepted（D-054，2026-12-07，用户选 B）」**（W9 已完成）、
+  **「W10–W12 交付」**（逐波记录式）、**「REF-2 完成」**（E6-1…E6-4 全绿后）。
 - **「重构完成」不预写**：即使 REF-2 全绿，也由 REQ/REVIEW 按 D-040 §3 的
   14 模块 + 真实类型清单 + 直读 0 + 类型 ≤12/12 + 函数 ≤250 + 全量门禁复核后另行签字；
   本计划不把 W12 绿等同「重构完成」。
@@ -102,8 +123,8 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 
 - **`v1.3.4` planned，不预留、不提前写 CHANGELOG**：CHANGELOG 只记已打 tag 的版本；
   在 W12 收口并打 tag 之前，不新增“未发布”段，避免把计划写成发布事实。
-- 当前版本保持 `1.3.3`（HEAD `c4918eecc`）；`CTC_VERSION`、README、`docs/README.md`、
-  `AGENTS.md` 与 `docs/history/phase-log.md` 的落点**不动**。
+- 当前版本保持 `1.3.3`（W9 基线 `ec7033829`）；`CTC_VERSION`、README、`docs/README.md`、
+  `AGENTS.md` 与 `docs/history/phase-log.md` 的落点**不动**。W9 是纯文档/夹具提交，不 bump。
 - 收口时按“下一个可用 patch”取号；若期间 issues fix 先用掉 `v1.3.4`，REF-2 顺延到下一个空位。
 - 分支推送与 tag 仍按项目规则须用户显式指令；本计划不授权 push/tag。
 
@@ -111,7 +132,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 
 | # | 风险 | 缓解 | 回滚 |
 | --- | --- | --- | --- |
-| R6-1 | W9 ADR 只画大图，W10 无法落地 | ADR 必须写 registry 所有权、入口表、回滚边界与 112 基线 | `git revert` ADR 提交；W10 不开工 |
+| R6-1 | W9 ADR 只画大图，W10 无法落地 | D-054 §3 已写 registry 所有权、10 facade 映射、按表批次、回滚边界与 112 基线；`check_ref2_w9.py` 逐项校验 | `git revert` ADR 提交；W10 不开工 |
 | R6-2 | W10 把全局 registry 换成第二个全局单例 | 双实例夹具断言独立状态/不别名；负例覆盖同址 | 回退该 host，保留单实例 |
 | R6-3 | W11 改名藏边或整批重写 | 每表红/绿、一表一提交；`--externals` 计数只降不升 | 回退该表，按旧入口恢复 |
 | R6-4 | seed/goldens 漂移被整批重钉 | 逐条差异清单 + REV 签收；只在该批声明时重钉 | 回退该批，不重钉全量 |
@@ -128,6 +149,6 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 ## 9 关联
 
 - [REF-1 卡](ref1-workstream.md) · [REF-1 路线](selfhost-refactor-roadmap.md) · [REF-1 方案](selfhost-refactor-plan.md)
-- [D-052](../decisions/D-052.md) · [D-053](../decisions/D-053.md) · [D-045](../decisions/D-045.md) · [D-040](../decisions/D-040.md)
+- [D-052](../decisions/D-052.md) · [D-053](../decisions/D-053.md) · [D-054](../decisions/D-054.md) · [D-045](../decisions/D-045.md) · [D-040](../decisions/D-040.md)
 - [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [R6-2d 报告](../reviews/2026-12-07-ref1-full-rev.md) · [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)
 - [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) · [J-1 spec](ref1-j1-spec.md)
