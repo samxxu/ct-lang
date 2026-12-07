@@ -83,6 +83,7 @@ static int tc_expr_adtctor(struct TypeCheck *self, int n, char *out, int cap);
 static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap);
 static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap);
 static int tc_expr_addr(struct TypeCheck *self, int n, char *out, int cap);
+static int tc_expr_deref(struct TypeCheck *self, int n, char *out, int cap);
 static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap);
 static int tc_expr_call(struct TypeCheck *self, int n, char *out, int cap);
 static int tc_expr_member_or_arrow(struct TypeCheck *self, int n, char *out, int cap);
@@ -225,6 +226,7 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
             NodeKind.NK_VAR() => { return tc_expr_var(self, n, out, cap); }
             NodeKind.NK_INDEX() => { return tc_expr_index(self, n, out, cap); }
             NodeKind.NK_ADDR() => { return tc_expr_addr(self, n, out, cap); }
+            NodeKind.NK_DEREF() => { return tc_expr_deref(self, n, out, cap); }
             NodeKind.NK_MCALL() => { return tc_expr_mcall(self, n, out, cap); }
             NodeKind.NK_CALL() => { return tc_expr_call(self, n, out, cap); }
             NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => { return tc_expr_member_or_arrow(self, n, out, cap); }
@@ -934,6 +936,26 @@ static int tc_expr_addr(struct TypeCheck *self, int n, char *out, int cap)
             if (strlen(out) + 2 >= (size_t)cap) return -1;
             strcat(out, " *");
             return 0;
+}
+
+
+/* LANG-57: a dereference is the pointee, so the subject `match (*p)` (and a
+   field chain rooted at it) gets the ADT type when the pointer type is known.
+   The star is stripped from the inferred text; a non-pointer operand keeps the
+   old "cannot infer" answer. */
+/* PH-87 S87b slice: `Deref` (one node kind). */
+static int tc_expr_deref(struct TypeCheck *self, int n, char *out, int cap)
+{
+    size_t ln;
+
+    if (tc_expr_type(self, (*ast::arena_node(self->arena, n)).a, out, cap) != 0) return -1;
+    ln = strlen(out);
+    while (ln > 0 && out[ln - 1] == ' ') ln--;
+    if (ln == 0 || out[ln - 1] != '*') return -1;
+    ln--;
+    while (ln > 0 && out[ln - 1] == ' ') ln--;
+    out[ln] = 0;
+    return 0;
 }
 
 

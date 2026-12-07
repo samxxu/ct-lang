@@ -75,6 +75,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-023 | error | A range bound is out of range (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: a range bound is out of range` | test/ast/p_sec19a.sh |
 | E-TYPE-001 | error | A `use Drop` handle is forged with an aggregate literal (SEC-17/F06) | v1.2.0+ (unreleased) | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | An aggregate initializer contains a method call: a flat positional local is supported (LANG-45 S1b); unsupported forms are refused here (S1a) | v1.2.0+ (unreleased) | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh, test/ast/p_lang45.sh |
+| E-TYPE-003 | error | LANG-57: an exported function return/parameter, or an exported `pub struct` field, uses a non-`pub` ADT/struct by value (directly or through a by-value generic instance such as `Vec` / `Map`); declare it `pub` or move the use off the exported surface | v1.3.6+ (unreleased) | `error: exported function 'make_vals' uses non-pub type 'Val'; declare 'Val' pub or move this use off the exported surface` | test/ast/lang57_export_diag.sh |
+| E-TYPE-004 | error | LANG-57: the static type of a `match` subject expression cannot be inferred (for example a conditional expression); bind it to an intermediate value first | v1.3.6+ (unreleased) | `error: cannot determine the type of the match subject` | test/ast/lang57_export_diag.sh |
 | E-PARSE-999 | error | Catch-all for unclassified parse/semantic errors | v0.88.3+ (unreleased) | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
 | E-DRIVER-001 | error | An import cannot be resolved | v0.88.3+ (unreleased) | `error: cannot resolve import 'x/Y'` | test/ast/p_lang25.sh |
 | E-DRIVER-002 | error | The input file cannot be opened | v0.88.3+ (unreleased) | `ctc: cannot open the input file` | test/ast/p_lang25.sh |
@@ -127,8 +129,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **63** wired-in codes across 9 domains
-   (`E` 47 + `W` 16: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 5, LANG 2, MEM 8, NAME 2,
+4. **One batch at a time**: this table registers **65** wired-in codes across 9 domains
+   (`E` 49 + `W` 16: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 2, MEM 8, NAME 2,
    TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table

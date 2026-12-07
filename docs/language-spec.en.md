@@ -4763,7 +4763,11 @@ struct Shape {
   by-value arguments, and `return` each take a reference, released at scope exit and by the last
   value (LANG-29 S2 / B3).
 - **Subject**: an ADT value or an `ADT *` pointer is accepted; a pointer subject reads tag/payload
-  with `->`.
+  with `->`. A dereference (`match (*p)`) and a field chain rooted at one (`(*p).f`, `p->f.g`)
+  take the pointee's static type. When the subject's static type still cannot be inferred (for
+  example the conditional expression `c ? a : b`), the fixed `E-TYPE-004` diagnostic
+  (`cannot determine the type of the match subject`) asks for an intermediate value:
+  `T v = c ? a : b; match (v) { … }`.
 
 ### Implementation Limits and Boundaries
 

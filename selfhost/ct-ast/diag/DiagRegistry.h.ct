@@ -51,6 +51,8 @@ static const struct DiagCodeRow g_diag_codes[] = {
     { "both generate the C name", "E-PARSE-022" },
     { "a handle cannot be initialized by a brace list", "E-TYPE-001" },
     { "aggregate initializer with a method call is not supported yet", "E-TYPE-002" },
+    { "uses non-pub type", "E-TYPE-003" },
+    { "cannot determine the type of the match subject", "E-TYPE-004" },
     { "cannot resolve import", "E-DRIVER-001" },
     { "cannot open the input file", "E-DRIVER-002" },
     { "a .m.ct unit produces no output", "E-DRIVER-003" },

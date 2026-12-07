@@ -3,9 +3,9 @@
 # `match` spelling is proven feasible + pinned as a negative.
 #
 # `TypeCheck::expr_type` used to be a chain of `if (nodes[n].kind == N_X)` with
-# 20 branches. PH-87 splits it into 15 `tc_expr_*` slices and reads the kind
-# once. This probe:
-#   1) inventories the slice set and the 20 covered kinds;
+# 20 branches. PH-87 split it into 15 `tc_expr_*` slices and read the kind
+# once; LANG-57 adds the `Deref` slice. This probe:
+#   1) inventories the slice set and the covered kinds;
 #   2) proves the inventory catches a missing slice (mutation self-test);
 #   3) runs the typed-view feasibility fixture (ADT + exhaustive `match`, the
 #      shape the slices become once the bootstrap can parse it);
@@ -51,17 +51,17 @@ if re.search(r'case N_', body):
     problems.append("a case label is still in the dispatch")
 helpers = sorted(set(re.findall(r'^static int (tc_expr_\w+)\(struct TypeCheck \*self', src, re.M)))
 want_helpers = sorted(["tc_expr_adtctor", "tc_expr_var", "tc_expr_index", "tc_expr_addr",
-                       "tc_expr_mcall", "tc_expr_call", "tc_expr_member_or_arrow",
-                       "tc_expr_box", "tc_expr_newobj", "tc_expr_num", "tc_expr_fnum",
-                       "tc_expr_str", "tc_expr_cast", "tc_expr_sizeof", "tc_expr_into",
-                       "tc_expr_match"])
+                       "tc_expr_deref", "tc_expr_mcall", "tc_expr_call",
+                       "tc_expr_member_or_arrow", "tc_expr_box", "tc_expr_newobj",
+                       "tc_expr_num", "tc_expr_fnum", "tc_expr_str", "tc_expr_cast",
+                       "tc_expr_sizeof", "tc_expr_into", "tc_expr_match"])
 if helpers != want_helpers:
     problems.append("the slice set drifted: %s" % ",".join(helpers))
 calls = sorted(set(re.findall(r'\b(tc_expr_\w+)\(self', body)))
 if calls != helpers:
     problems.append("dispatch calls and helpers differ: calls=%s helpers=%s" % (calls, helpers))
 kinds = sorted(set(re.findall(r'NodeKind\.NK_(\w+)\(\)', body)))
-want_kinds = sorted(["ADTCTOR", "VAR", "INDEX", "ADDR", "MCALL", "CALL",
+want_kinds = sorted(["ADTCTOR", "VAR", "INDEX", "ADDR", "DEREF", "MCALL", "CALL",
                      "MEMBER", "ARROW", "BOX", "NEWOBJ", "NUM", "FNUM",
                      "STR", "CAST", "COMPOUND", "VAARG", "SIZEOF",
                      "OFFSETOF", "INTO", "INTO_SELF", "MATCH"])

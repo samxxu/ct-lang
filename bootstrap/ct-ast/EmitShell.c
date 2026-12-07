@@ -444,6 +444,7 @@ static __attribute__((unused)) int ct_header_inst_available(struct emit_Emitter 
 static __attribute__((unused)) int ct_header_unit_reachable(struct emit_Emitter *, int, int);
 static __attribute__((unused)) int ct_header_type_opaque(struct emit_Emitter *, const char *, const char * *, int);
 static __attribute__((unused)) int ct_header_elem_struct(struct emit_Emitter *, int, const char *);
+static __attribute__((unused)) int ct_header_npub_type(struct emit_Emitter *, const char *, const char * *, int);
 static __attribute__((unused)) const char * ct_header_inst_display_at(struct emit_Emitter *, int, int);
 static __attribute__((unused)) const char * ct_header_inst_display(struct emit_Emitter *, int);
 static __attribute__((unused)) int ct_header_inst_forward(struct emit_Emitter *, int, int);
@@ -2415,7 +2416,83 @@ static __attribute__((unused)) int ct_header_elem_struct(struct emit_Emitter * s
     }
     return w11_adt_498->__symbols_structops_vptr->find_struct(w11_adt_498, qn);
 }
-/* selfhost/ct-ast/emit/EmitShell.h.ct:1881 */
+/* selfhost/ct-ast/emit/EmitShell.h.ct:1878 */
+static __attribute__((unused)) int ct_header_npub_type(struct emit_Emitter * self, const char * type, const char * * leaf, int depth) {
+    const char * b;
+    int jj;
+    int si;
+    int nins;
+    int k;
+    int adi;
+    int nads;
+    struct symbols_StructInst * ins;
+    struct symbols_StructDef * sd;
+    struct symbols_Adt * adts;
+    if ((((!type) || (!type[0])) || (depth > 16)))     {
+        return 0;
+    }
+    if (((strchr(type, '*') || strchr(type, '[')) || strchr(type, '(')))     {
+        return 0;
+    }
+    b = type;
+    while ((((*b) == ' ') || ((*b) == '\t')))     {
+        b++;
+    }
+    if (strncmp(b, "struct ", 7) == 0)     {
+        b += 7;
+    }
+    else     {
+        if (strncmp(b, "union ", 6) == 0)         {
+            b += 6;
+        }
+        else         {
+            if (strncmp(b, "enum ", 5) == 0)             {
+                b += 5;
+            }
+        }
+    }
+    while ((((*b) == ' ') || ((*b) == '\t')))     {
+        b++;
+    }
+    struct symbols_AdtTable * _ct_tmp185 = ct_symbols_sym_adt(self->env.sym);
+    jj = _ct_tmp185->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp185->regs->inst, b);
+    if (jj >= 0)     {
+        struct symbols_AdtTable * _ct_tmp186 = ct_symbols_sym_adt(self->env.sym);
+        ins = _ct_tmp186->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp186->regs->inst, (&nins));
+        if ((!ins))         {
+            return 0;
+        }
+        for (k = 0; k < ins[jj].nargs; k++)         {
+            if (ct_header_npub_type(self, ins[jj].ctype[k], leaf, (depth + 1)))             {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    struct symbols_AdtTable * _ct_tmp187 = ct_symbols_sym_adt(self->env.sym);
+    adi = _ct_tmp187->__symbols_structops_vptr->adt_from_type(_ct_tmp187, b);
+    if (adi >= 0)     {
+        struct symbols_AdtTable * _ct_tmp188 = ct_symbols_sym_adt(self->env.sym);
+        adts = _ct_tmp188->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp188->regs->adt, (&nads));
+        if (((adts && (adi < nads)) && (!adts[adi].is_pub)))         {
+            (*leaf) = ((adts[adi].name && adts[adi].name[0]) ? adts[adi].name : adts[adi].full);
+            return 1;
+        }
+        return 0;
+    }
+    struct symbols_AdtTable * w11_adt_497 = ct_symbols_sym_adt(self->env.sym);
+    si = w11_adt_497->__symbols_structops_vptr->find_struct(w11_adt_497, b);
+    if (si < 0)     {
+        return 0;
+    }
+    sd = w11_adt_497->__symbols_structops_vptr->struct_at(w11_adt_497, si);
+    if (((((((!sd) || sd->is_template) || sd->is_inst) || sd->is_pub) || (!sd->name)) || (!sd->name[0])))     {
+        return 0;
+    }
+    (*leaf) = sd->name;
+    return 1;
+}
+/* selfhost/ct-ast/emit/EmitShell.h.ct:1929 */
 static __attribute__((unused)) const char * ct_header_inst_display_at(struct emit_Emitter * self, int ii, int depth) {
     struct symbols_StructInst * ins;
     char * * args;
@@ -2425,8 +2502,8 @@ static __attribute__((unused)) const char * ct_header_inst_display_at(struct emi
     int changed;
     int tagged;
     const char * enc;
-    struct symbols_AdtTable * _ct_tmp185 = ct_symbols_sym_adt(self->env.sym);
-    ins = _ct_tmp185->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp185->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp189 = ct_symbols_sym_adt(self->env.sym);
+    ins = _ct_tmp189->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp189->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (const char *)(0);
     }
@@ -2478,8 +2555,8 @@ static __attribute__((unused)) const char * ct_header_inst_display_at(struct emi
         while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        struct symbols_AdtTable * _ct_tmp186 = ct_symbols_sym_adt(self->env.sym);
-        jj = _ct_tmp186->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp186->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp190 = ct_symbols_sym_adt(self->env.sym);
+        jj = _ct_tmp190->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp190->regs->inst, b);
         if (((jj >= 0) && (jj != ii)))         {
             const char * iname = ct_header_inst_display_at(self, jj, (depth + 1));
             const char * sp;
@@ -2524,17 +2601,17 @@ static __attribute__((unused)) const char * ct_header_inst_display_at(struct emi
     free(args);
     return (enc ? enc : ins[ii].name);
 }
-/* selfhost/ct-ast/emit/EmitShell.h.ct:1947 */
+/* selfhost/ct-ast/emit/EmitShell.h.ct:1995 */
 static __attribute__((unused)) const char * ct_header_inst_display(struct emit_Emitter * self, int ii) {
     return ct_header_inst_display_at(self, ii, 0);
 }
-/* selfhost/ct-ast/emit/EmitShell.h.ct:1961 */
+/* selfhost/ct-ast/emit/EmitShell.h.ct:2009 */
 static __attribute__((unused)) int ct_header_inst_forward(struct emit_Emitter * self, int ii, int depth) {
     int n;
     int k;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp187 = ct_symbols_sym_adt(self->env.sym);
-    ins = _ct_tmp187->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp187->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp191 = ct_symbols_sym_adt(self->env.sym);
+    ins = _ct_tmp191->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp191->regs->inst, (&n));
     if (((((!ins) || (ii < 0)) || (ii >= n)) || (depth > 16)))     {
         return 0;
     }
@@ -2574,8 +2651,8 @@ static __attribute__((unused)) int ct_header_inst_forward(struct emit_Emitter * 
         while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        struct symbols_AdtTable * _ct_tmp188 = ct_symbols_sym_adt(self->env.sym);
-        jj = _ct_tmp188->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp188->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp192 = ct_symbols_sym_adt(self->env.sym);
+        jj = _ct_tmp192->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp192->regs->inst, b);
         if (jj >= 0)         {
             if (((jj != ii) && ct_header_inst_forward(self, jj, (depth + 1))))             {
                 return 1;
@@ -2592,7 +2669,7 @@ static __attribute__((unused)) int ct_header_inst_forward(struct emit_Emitter * 
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitShell.h.ct:1999 */
+/* selfhost/ct-ast/emit/EmitShell.h.ct:2047 */
 static __attribute__((unused)) int ct_header_elem_cycle(struct emit_Emitter * self, int root_si, int ii, int depth) {
     int k;
     int fi;
@@ -2602,8 +2679,8 @@ static __attribute__((unused)) int ct_header_elem_cycle(struct emit_Emitter * se
     if (depth > 16)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp189 = ct_symbols_sym_adt(self->env.sym);
-    ins = _ct_tmp189->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp189->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp193 = ct_symbols_sym_adt(self->env.sym);
+    ins = _ct_tmp193->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp193->regs->inst, (&ninst));
     if ((((!ins) || (ii < 0)) || (ii >= ninst)))     {
         return 0;
     }
@@ -2625,8 +2702,8 @@ static __attribute__((unused)) int ct_header_elem_cycle(struct emit_Emitter * se
         if (strncmp(b, "struct ", 7) == 0)         {
             b += 7;
         }
-        struct symbols_AdtTable * _ct_tmp190 = ct_symbols_sym_adt(self->env.sym);
-        jj = _ct_tmp190->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp190->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp194 = ct_symbols_sym_adt(self->env.sym);
+        jj = _ct_tmp194->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp194->regs->inst, b);
         if (jj >= 0)         {
             if (ct_header_elem_cycle(self, root_si, jj, (depth + 1)))             {
                 return 1;
@@ -2653,13 +2730,13 @@ static __attribute__((unused)) int ct_header_elem_cycle(struct emit_Emitter * se
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitShell.h.ct:2042 */
+/* selfhost/ct-ast/emit/EmitShell.h.ct:2090 */
 static __attribute__((unused)) int ct_header_layout_check(struct emit_Emitter * self, int u) {
     int nr = ct_lir_lmod_plan_row_count();
     int r;
     int ninst = 0;
-    struct symbols_AdtTable * _ct_tmp191 = ct_symbols_sym_adt(self->env.sym);
-    struct symbols_StructInst * ins = _ct_tmp191->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp191->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp195 = ct_symbols_sym_adt(self->env.sym);
+    struct symbols_StructInst * ins = _ct_tmp195->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp195->regs->inst, (&ninst));
     for (r = 0; r < nr; r++)     {
         int si;
         int fi;
@@ -2703,6 +2780,14 @@ static __attribute__((unused)) int ct_header_layout_check(struct emit_Emitter * 
                 continue;
             }
             leaf = "";
+            if (ct_header_npub_type(self, f->type, (&leaf), 0))             {
+                msg = ct_source_ct_scratch_fmt("exported field '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface", f->name, leaf, leaf);
+                if ((!self->fails.errmsg[0]))                 {
+                    self->fails.failline = f->line;
+                    self->fails.failcol = f->col;
+                }
+                return self->__emit_emitops_vptr->fail(self, msg);
+            }
             if (ct_header_type_opaque(self, f->type, (&leaf), 0))             {
                 msg = ct_source_ct_scratch_fmt("opaque type '%s' cannot be used by value; use a pointer (D-037)", ((leaf && leaf[0]) ? leaf : "?"));
                 if ((!self->fails.errmsg[0]))                 {
@@ -2774,6 +2859,11 @@ static __attribute__((unused)) int ct_header_layout_check(struct emit_Emitter * 
             continue;
         }
         leaf = "";
+        if (ct_header_npub_type(self, f->ret, (&leaf), 0))         {
+            self->fails.failline = f->line;
+            self->fails.failcol = 1;
+            return self->__emit_emitops_vptr->fail(self, ct_source_ct_scratch_fmt("exported function '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface", f->name, leaf, leaf));
+        }
         if (ct_header_type_opaque(self, f->ret, (&leaf), 0))         {
             self->fails.failline = f->line;
             self->fails.failcol = 1;
@@ -2783,6 +2873,11 @@ static __attribute__((unused)) int ct_header_layout_check(struct emit_Emitter * 
             struct symbols_FnRegistry * w11_fns_150 = ct_symbols_sym_fns(self->env.sym);
             const char * pt = w11_fns_150->__symbols_fnops_vptr->fn_ptype(w11_fns_150, fn, k);
             leaf = "";
+            if (ct_header_npub_type(self, pt, (&leaf), 0))             {
+                self->fails.failline = f->line;
+                self->fails.failcol = 1;
+                return self->__emit_emitops_vptr->fail(self, ct_source_ct_scratch_fmt("exported function '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface", f->name, leaf, leaf));
+            }
             if (ct_header_type_opaque(self, pt, (&leaf), 0))             {
                 self->fails.failline = f->line;
                 self->fails.failcol = 1;
@@ -2790,9 +2885,39 @@ static __attribute__((unused)) int ct_header_layout_check(struct emit_Emitter * 
             }
         }
     }
+    for (r = 0; r < nr; r++)     {
+        int gn;
+        const char * gtype;
+        const char * gname;
+        const char * leaf;
+        if (ct_lir_lmod_plan_row_kind(r) != LPS_GLOBAL)         {
+            continue;
+        }
+        if (ct_lir_lmod_plan_row_unit(r) != u)         {
+            continue;
+        }
+        if ((!(ct_lir_lmod_plan_row_aux(r) & 3)))         {
+            continue;
+        }
+        gn = ct_lir_lmod_plan_row_node(r);
+        if (((gn < 0) || (gn >= ct_ast_arena_nnode(self->env.arena))))         {
+            continue;
+        }
+        if ((*ct_ast_arena_node(self->env.arena, gn)).kind != N_GLOBAL)         {
+            continue;
+        }
+        gtype = (*ct_ast_arena_node(self->env.arena, gn)).text;
+        gname = (*ct_ast_arena_node(self->env.arena, gn)).text2;
+        leaf = "";
+        if (ct_header_npub_type(self, gtype, (&leaf), 0))         {
+            self->fails.failline = (*ct_ast_arena_node(self->env.arena, gn)).line;
+            self->fails.failcol = (*ct_ast_arena_node(self->env.arena, gn)).num;
+            return self->__emit_emitops_vptr->fail(self, ct_source_ct_scratch_fmt("exported global '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface", gname, leaf, leaf));
+        }
+    }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitShell.h.ct:2170 */
+/* selfhost/ct-ast/emit/EmitShell.h.ct:2265 */
 int ct_emit_write_unit_header_body(struct emit_Emitter * self, int u, const char * guard) {
     char banner_path[4096];
     ct_lir_lmod_plan_set_shell(u, 1);

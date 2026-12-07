@@ -1871,6 +1871,54 @@ static int header_elem_struct(struct Emitter *self, int owner, const char *name)
     return w11_adt_498->find_struct(qn);
 }
 
+/* LANG-57: 1 when `type` uses a non-`pub` ADT/struct by value, directly or as
+   an argument of a by-value generic instance (`Vec<Val>`, `Map<String,Val>`,
+   nested `Vec<Vec<Val>>`). A pointer or array spelling only needs the tag, so
+   it is not diagnosed. `*leaf` receives the offending source name. */
+static int header_npub_type(struct Emitter *self, const char *type,
+                            const char **leaf, int depth)
+{
+    const char *b;
+    int jj, si, nins, k, adi, nads;
+    struct StructInst *ins;
+    struct StructDef *sd;
+    struct Adt *adts;
+
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+    b = type;
+    while (*b == ' ' || *b == '\t') b++;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    while (*b == ' ' || *b == '\t') b++;
+    jj = symbols::sym_adt(self->env.sym)->regs->inst.ct_inst_find(b);
+    if (jj >= 0) {
+        ins = symbols::sym_adt(self->env.sym)->regs->inst.ct_insts(&nins);
+        if (!ins) return 0;
+        for (k = 0; k < ins[jj].nargs; k++)
+            if (header_npub_type(self, ins[jj].ctype[k], leaf, depth + 1)) return 1;
+        return 0;
+    }
+    adi = symbols::sym_adt(self->env.sym)->adt_from_type(b);
+    if (adi >= 0) {
+        adts = symbols::sym_adt(self->env.sym)->regs->adt.ct_adts(&nads);
+        if (adts && adi < nads && !adts[adi].is_pub) {
+            *leaf = adts[adi].name && adts[adi].name[0] ? adts[adi].name : adts[adi].full;
+            return 1;
+        }
+        return 0;
+    }
+    struct AdtTable *w11_adt_497 = symbols::sym_adt(self->env.sym);
+    si = w11_adt_497->find_struct(b);
+    if (si < 0) return 0;
+    sd = w11_adt_497->struct_at(si);
+    if (!sd || sd->is_template || sd->is_inst || sd->is_pub
+        || !sd->name || !sd->name[0]) return 0;
+    *leaf = sd->name;
+    return 1;
+}
+
 /* LANG-51 F2: the diagnostic spelling of an instance whose arguments include
    a forward reference. Re-encode the template with the resolved element
    spelling (`Vec` + `B` -> `Vec_lib__B`), so the message names the instance a
@@ -2069,6 +2117,16 @@ static int header_layout_check(struct Emitter *self, int u)
             f = w11_adt_507->struct_field_at(si, fi);
             if (!f || !f->type || !f->type[0]) continue;
             leaf = "";
+            if (header_npub_type(self, f->type, &leaf, 0)) {
+                msg = source::ct_scratch_fmt(
+                    "exported field '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface",
+                    f->name, leaf, leaf);
+                if (!self->fails.errmsg[0]) {
+                    self->fails.failline = f->line;
+                    self->fails.failcol = f->col;
+                }
+                return self->fail(msg);
+            }
             if (header_type_opaque(self, f->type, &leaf, 0)) {
                 msg = source::ct_scratch_fmt(
                     "opaque type '%s' cannot be used by value; use a pointer (D-037)",
@@ -2143,6 +2201,13 @@ static int header_layout_check(struct Emitter *self, int u)
         f = w11_fns_149->fn_at(fn);
         if (!f) continue;
         leaf = "";
+        if (header_npub_type(self, f->ret, &leaf, 0)) {
+            self->fails.failline = f->line;
+            self->fails.failcol = 1;
+            return self->fail(source::ct_scratch_fmt(
+                "exported function '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface",
+                f->name, leaf, leaf));
+        }
         if (header_type_opaque(self, f->ret, &leaf, 0)) {
             self->fails.failline = f->line;
             self->fails.failcol = 1;
@@ -2154,6 +2219,13 @@ static int header_layout_check(struct Emitter *self, int u)
         struct FnRegistry *w11_fns_150 = symbols::sym_fns(self->env.sym);
             const char *pt = w11_fns_150->fn_ptype(fn, k);
             leaf = "";
+            if (header_npub_type(self, pt, &leaf, 0)) {
+                self->fails.failline = f->line;
+                self->fails.failcol = 1;
+                return self->fail(source::ct_scratch_fmt(
+                    "exported function '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface",
+                    f->name, leaf, leaf));
+            }
             if (header_type_opaque(self, pt, &leaf, 0)) {
                 self->fails.failline = f->line;
                 self->fails.failcol = 1;
@@ -2161,6 +2233,29 @@ static int header_layout_check(struct Emitter *self, int u)
                     "opaque type '%s' cannot be used by value; use a pointer (D-037)",
                     leaf && leaf[0] ? leaf : "?"));
             }
+        }
+    }
+    /* LANG-57: a `pub` global is part of the exported surface too. */
+    for (r = 0; r < nr; r++) {
+        int gn;
+        const char *gtype;
+        const char *gname;
+        const char *leaf;
+        if (lir::lmod_plan_row_kind(r) != LPS_GLOBAL) continue;
+        if (lir::lmod_plan_row_unit(r) != u) continue;
+        if (!(lir::lmod_plan_row_aux(r) & 3)) continue;
+        gn = lir::lmod_plan_row_node(r);
+        if (gn < 0 || gn >= ast::arena_nnode(self->env.arena)) continue;
+        if ((*ast::arena_node(self->env.arena, gn)).kind != N_GLOBAL) continue;
+        gtype = (*ast::arena_node(self->env.arena, gn)).text;
+        gname = (*ast::arena_node(self->env.arena, gn)).text2;
+        leaf = "";
+        if (header_npub_type(self, gtype, &leaf, 0)) {
+            self->fails.failline = (*ast::arena_node(self->env.arena, gn)).line;
+            self->fails.failcol = (*ast::arena_node(self->env.arena, gn)).num;
+            return self->fail(source::ct_scratch_fmt(
+                "exported global '%s' uses non-pub type '%s'; declare '%s' pub or move this use off the exported surface",
+                gname, leaf, leaf));
         }
     }
     return 0;

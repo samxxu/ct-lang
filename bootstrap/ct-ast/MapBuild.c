@@ -910,15 +910,15 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
         if ((!tname))         {
             return ct_grammar_ps_fail(_self->sup, "out of memory");
         }
-        struct symbols_BareTable * _ct_tmp205 = ct_symbols_sym_bares(_self->sym);
-        rtrait_t = _ct_tmp205->__symbols_nameops_vptr->resolve_type_text(_ct_tmp205, tname);
+        struct symbols_BareTable * _ct_tmp209 = ct_symbols_sym_bares(_self->sym);
+        rtrait_t = _ct_tmp209->__symbols_nameops_vptr->resolve_type_text(_ct_tmp209, tname);
         if ((!rtrait_t))         {
             return (-1);
         }
         rtrait = rtrait_t;
     }
-    struct symbols_AliasExport * _ct_tmp206 = ct_symbols_sym_aliases(_self->sym);
-    ti = _ct_tmp206->table->__symbols_traitops_vptr->find_trait(_ct_tmp206->table, rtrait);
+    struct symbols_AliasExport * _ct_tmp210 = ct_symbols_sym_aliases(_self->sym);
+    ti = _ct_tmp210->table->__symbols_traitops_vptr->find_trait(_ct_tmp210->table, rtrait);
     if (ti < 0)     {
         return ct_grammar_ps_fail(_self->sup, "map of an unknown trait");
     }

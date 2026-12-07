@@ -1059,8 +1059,8 @@ static int ct_grammar_ct_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int
                 }
                 else                 {
                     if (((ct_lex_ts_peek((&_self->p->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&_self->p->wire.stream), "map")))                     {
-                        struct grammar_MapBuild * _ct_tmp228 = ct_grammar_mapbuild_get();
-                        n = _ct_tmp228->__grammar_mapbuildops_vptr->parse(_ct_tmp228, _self->p->scratch.cur_unit);
+                        struct grammar_MapBuild * _ct_tmp232 = ct_grammar_mapbuild_get();
+                        n = _ct_tmp232->__grammar_mapbuildops_vptr->parse(_ct_tmp232, _self->p->scratch.cur_unit);
                     }
                     else                     {
                         if (((ct_lex_ts_peek((&_self->p->wire.stream)) == T_ID) && ct_lex_ts_tok_is((&_self->p->wire.stream), "enum")))                         {
@@ -2314,21 +2314,21 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_record_def(void *self, int i
         struct symbols_StructTmpl * tps;
         struct symbols_AdtTable * w11_adt_215 = ct_symbols_sym_adt(_self->wire.sym);
         di = w11_adt_215->__symbols_structops_vptr->find_struct(w11_adt_215, qname);
-        struct symbols_AdtTable * _ct_tmp229 = ct_symbols_sym_adt(_self->wire.sym);
-        ti4 = _ct_tmp229->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp229->regs->tmpl, name, qname, nt, tparam, bound, _self->state.decl_pub, _self->scratch.cur_unit, ct_grammar_ps_path(), struct_line);
+        struct symbols_AdtTable * _ct_tmp233 = ct_symbols_sym_adt(_self->wire.sym);
+        ti4 = _ct_tmp233->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp233->regs->tmpl, name, qname, nt, tparam, bound, _self->state.decl_pub, _self->scratch.cur_unit, ct_grammar_ps_path(), struct_line);
         if (ti4 < 0)         {
             return ct_grammar_ps_fail(_self->wire.sup, "out of memory");
         }
-        struct symbols_AdtTable * _ct_tmp230 = ct_symbols_sym_adt(_self->wire.sym);
-        tps = _ct_tmp230->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp230->regs->tmpl, (&tn4));
+        struct symbols_AdtTable * _ct_tmp234 = ct_symbols_sym_adt(_self->wire.sym);
+        tps = _ct_tmp234->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp234->regs->tmpl, (&tn4));
         if (((di >= 0) && tps))         {
             struct symbols_AliasTable * w11_aliases_216 = ct_symbols_sym_aliases(_self->wire.sym)->table;
             struct symbols_AdtTable * w11_adt_217 = ct_symbols_sym_adt(_self->wire.sym);
             if (w11_aliases_216->__symbols_traitops_vptr->ensure_tmpl_field_capacity(w11_aliases_216, ti4, w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->nfields) != 0)             {
                 return (-1);
             }
-            struct symbols_AdtTable * _ct_tmp231 = ct_symbols_sym_adt(_self->wire.sym);
-            tps = _ct_tmp231->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp231->regs->tmpl, (&tn4));
+            struct symbols_AdtTable * _ct_tmp235 = ct_symbols_sym_adt(_self->wire.sym);
+            tps = _ct_tmp235->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp235->regs->tmpl, (&tn4));
             tps[ti4].nfields = w11_adt_217->__symbols_structops_vptr->struct_at(w11_adt_217, di)->nfields;
             for (fi4 = 0; fi4 < tps[ti4].nfields; fi4++)             {
                 struct symbols_AdtTable * w11_adt_219 = ct_symbols_sym_adt(_self->wire.sym);
@@ -2579,8 +2579,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_enum_def(void *self, int is_
         if ((!all_payload))         {
             return ct_diag_ct_sem_error(ct_source_pos_new(first_nopay_line, first_nopay_col), "every variant of an ADT must carry a payload list", ct_grammar_ps_path());
         }
-        struct symbols_AdtTable * _ct_tmp232 = ct_symbols_sym_adt(_self->wire.sym);
-        adt = _ct_tmp232->regs->adt.__symbols_adtops_vptr->ct_adt_add(&_ct_tmp232->regs->adt, name, qname, is_pub, _self->scratch.cur_unit, ct_grammar_ps_path(), tline);
+        struct symbols_AdtTable * _ct_tmp236 = ct_symbols_sym_adt(_self->wire.sym);
+        adt = _ct_tmp236->regs->adt.__symbols_adtops_vptr->ct_adt_add(&_ct_tmp236->regs->adt, name, qname, is_pub, _self->scratch.cur_unit, ct_grammar_ps_path(), tline);
         if (adt == (-2))         {
             return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), ct_source_ct_scratch_fmt("duplicate ADT '%s'", name), ct_grammar_ps_path());
         }
@@ -2682,8 +2682,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_typedef(void *self, int is_p
             struct symbols_Adt * adts;
             int nadts;
             int adi;
-            struct symbols_AdtTable * _ct_tmp233 = ct_symbols_sym_adt(_self->wire.sym);
-            adts = _ct_tmp233->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp233->regs->adt, (&nadts));
+            struct symbols_AdtTable * _ct_tmp237 = ct_symbols_sym_adt(_self->wire.sym);
+            adts = _ct_tmp237->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp237->regs->adt, (&nadts));
             adi = ((int)((*ct_ast_arena_node(_self->wire.arena, t)).num) - 1);
             if (((adts && (adi >= 0)) && (adi < nadts)))             {
                 adts[adi].is_pub = is_pub;
@@ -2711,8 +2711,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_typedef(void *self, int is_p
             int nadts;
             int adi;
             const char * tgt;
-            struct symbols_AdtTable * _ct_tmp234 = ct_symbols_sym_adt(_self->wire.sym);
-            adts = _ct_tmp234->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp234->regs->adt, (&nadts));
+            struct symbols_AdtTable * _ct_tmp238 = ct_symbols_sym_adt(_self->wire.sym);
+            adts = _ct_tmp238->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp238->regs->adt, (&nadts));
             adi = ((int)((*ct_ast_arena_node(_self->wire.arena, t)).num) - 1);
             if (((adts && (adi >= 0)) && (adi < nadts)))             {
                 tgt = ct_source_ct_internf("struct %s", adts[adi].full);
@@ -3361,8 +3361,8 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_impl_inherent(void *self, co
     if (adt >= 0)     {
         struct symbols_Adt * adts;
         int nadts;
-        struct symbols_AdtTable * _ct_tmp235 = ct_symbols_sym_adt(_self->wire.sym);
-        adts = _ct_tmp235->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp235->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp239 = ct_symbols_sym_adt(_self->wire.sym);
+        adts = _ct_tmp239->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp239->regs->adt, (&nadts));
         if (((!adts) || (adt >= nadts)))         {
             return ct_grammar_ps_fail(_self->wire.sup, "the ADT row is missing");
         }
@@ -3649,15 +3649,15 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_impl_inst(void *self, const 
                 tpub = w11_adt_269->__symbols_structops_vptr->struct_at(w11_adt_269, tsi)->is_pub;
             }
             else             {
-                struct symbols_AdtTable * _ct_tmp236 = ct_symbols_sym_adt(_self->wire.sym);
-                int tbi3 = _ct_tmp236->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp236->regs->tmpl, tmpl, _self->scratch.cur_unit);
+                struct symbols_AdtTable * _ct_tmp240 = ct_symbols_sym_adt(_self->wire.sym);
+                int tbi3 = _ct_tmp240->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp240->regs->tmpl, tmpl, _self->scratch.cur_unit);
                 int tbn3;
-                struct symbols_AdtTable * _ct_tmp237 = ct_symbols_sym_adt(_self->wire.sym);
-                struct symbols_StructTmpl * tps3 = _ct_tmp237->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp237->regs->tmpl, (&tbn3));
+                struct symbols_AdtTable * _ct_tmp241 = ct_symbols_sym_adt(_self->wire.sym);
+                struct symbols_StructTmpl * tps3 = _ct_tmp241->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp241->regs->tmpl, (&tbn3));
                 if ((((tbi3 >= 0) && tps3) && tps3[tbi3].is_adt))                 {
                     int adn3;
-                    struct symbols_AdtTable * _ct_tmp238 = ct_symbols_sym_adt(_self->wire.sym);
-                    struct symbols_Adt * ad3 = _ct_tmp238->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp238->regs->adt, (&adn3));
+                    struct symbols_AdtTable * _ct_tmp242 = ct_symbols_sym_adt(_self->wire.sym);
+                    struct symbols_Adt * ad3 = _ct_tmp242->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp242->regs->adt, (&adn3));
                     int ai3 = tps3[tbi3].adt;
                     if (((ad3 && (ai3 >= 0)) && (ai3 < adn3)))                     {
                         tpub = ad3[ai3].is_pub;
@@ -4695,10 +4695,10 @@ static __attribute__((unused)) int ct_check_struct_bounds(struct grammar_Parser 
     int base;
     int n;
     int ntm;
-    struct symbols_AdtTable * _ct_tmp239 = ct_symbols_sym_adt(self->wire.sym);
-    struct symbols_StructInst * ins = _ct_tmp239->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp239->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp240 = ct_symbols_sym_adt(self->wire.sym);
-    struct symbols_StructTmpl * tp = _ct_tmp240->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp240->regs->tmpl, (&ntm));
+    struct symbols_AdtTable * _ct_tmp243 = ct_symbols_sym_adt(self->wire.sym);
+    struct symbols_StructInst * ins = _ct_tmp243->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp243->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp244 = ct_symbols_sym_adt(self->wire.sym);
+    struct symbols_StructTmpl * tp = _ct_tmp244->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp244->regs->tmpl, (&ntm));
     char msg[512];
     base = ct_diag_ct_diag_nsem();
     (void)(ntm);
@@ -4745,8 +4745,8 @@ static __attribute__((unused)) int ct_check_struct_bounds(struct grammar_Parser 
                     }
                 }
                 if ((!ok))                 {
-                    struct symbols_AdtTable * _ct_tmp241 = ct_symbols_sym_adt(self->wire.sym);
-                    int ii = _ct_tmp241->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp241->regs->inst, tbase);
+                    struct symbols_AdtTable * _ct_tmp245 = ct_symbols_sym_adt(self->wire.sym);
+                    int ii = _ct_tmp245->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp245->regs->inst, tbase);
                     struct symbols_AdtTable * w11_adt_187 = ct_symbols_sym_adt(self->wire.sym);
                     int sj = ((ii >= 0) ? w11_adt_187->__symbols_structops_vptr->find_struct(w11_adt_187, ins[ii].tmpl) : (-1));
                     if (sj >= 0)                     {
@@ -5294,21 +5294,21 @@ static __attribute__((unused)) int ct_ped_early_tmpl(struct grammar_Parser * sel
     int shadowable_e;
     int early_ti;
     (*early_out) = (-1);
-    struct symbols_AdtTable * _ct_tmp242 = ct_symbols_sym_adt(self->wire.sym);
-    tbx_e = _ct_tmp242->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp242->regs->tmpl, name, self->scratch.cur_unit);
-    struct symbols_AdtTable * _ct_tmp243 = ct_symbols_sym_adt(self->wire.sym);
-    tps_e = _ct_tmp243->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp243->regs->tmpl, (&tn_e));
+    struct symbols_AdtTable * _ct_tmp246 = ct_symbols_sym_adt(self->wire.sym);
+    tbx_e = _ct_tmp246->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp246->regs->tmpl, name, self->scratch.cur_unit);
+    struct symbols_AdtTable * _ct_tmp247 = ct_symbols_sym_adt(self->wire.sym);
+    tps_e = _ct_tmp247->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp247->regs->tmpl, (&tn_e));
     shadowable_e = (((tbx_e >= 0) && (tbx_e < ct_symbols_sym_adt(self->wire.sym)->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)));
     if (((tbx_e >= 0) && (((!tps_e) || ((tps_e[tbx_e].owner == self->scratch.cur_unit) && (tbx_e >= ct_symbols_sym_adt(self->wire.sym)->builtin_tmpl_hi))) || (!shadowable_e))))     {
         return ct_diag_ct_sem_error(ct_source_pos_new(ltline, ltcol), ct_source_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_grammar_ps_path());
     }
-    struct symbols_AdtTable * _ct_tmp244 = ct_symbols_sym_adt(self->wire.sym);
-    early_ti = _ct_tmp244->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp244->regs->tmpl, name, qname, nt, tparam, bound, is_pub, self->scratch.cur_unit, ct_grammar_ps_path(), tline);
+    struct symbols_AdtTable * _ct_tmp248 = ct_symbols_sym_adt(self->wire.sym);
+    early_ti = _ct_tmp248->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp248->regs->tmpl, name, qname, nt, tparam, bound, is_pub, self->scratch.cur_unit, ct_grammar_ps_path(), tline);
     if (early_ti < 0)     {
         return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
-    struct symbols_AdtTable * _ct_tmp245 = ct_symbols_sym_adt(self->wire.sym);
-    tps_e = _ct_tmp245->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp245->regs->tmpl, (&tn_e));
+    struct symbols_AdtTable * _ct_tmp249 = ct_symbols_sym_adt(self->wire.sym);
+    tps_e = _ct_tmp249->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp249->regs->tmpl, (&tn_e));
     if ((!tps_e))     {
         return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
@@ -5459,13 +5459,13 @@ static __attribute__((unused)) int ct_ped_adt_variants(struct grammar_Parser * s
         int seen;
         struct symbols_Adt * adts;
         int nadts;
-        struct symbols_AdtTable * _ct_tmp246 = ct_symbols_sym_adt(self->wire.sym);
-        v = _ct_tmp246->regs->adt.__symbols_adtops_vptr->ct_adt_add_variant(&_ct_tmp246->regs->adt, adt, (*ct_ast_arena_node(self->wire.arena, tn)).text, (*ct_ast_arena_node(self->wire.arena, tn)).text, ct_source_pos_new((*ct_ast_arena_node(self->wire.arena, tn)).line, (*ct_ast_arena_node(self->wire.arena, tn)).num));
+        struct symbols_AdtTable * _ct_tmp250 = ct_symbols_sym_adt(self->wire.sym);
+        v = _ct_tmp250->regs->adt.__symbols_adtops_vptr->ct_adt_add_variant(&_ct_tmp250->regs->adt, adt, (*ct_ast_arena_node(self->wire.arena, tn)).text, (*ct_ast_arena_node(self->wire.arena, tn)).text, ct_source_pos_new((*ct_ast_arena_node(self->wire.arena, tn)).line, (*ct_ast_arena_node(self->wire.arena, tn)).num));
         if (v < 0)         {
             return ct_diag_ct_sem_error(ct_source_pos_new((*ct_ast_arena_node(self->wire.arena, tn)).line, (*ct_ast_arena_node(self->wire.arena, tn)).num), ct_source_ct_scratch_fmt("too many variants for ADT '%s' (limit 65536)", name), ct_grammar_ps_path());
         }
-        struct symbols_AdtTable * _ct_tmp247 = ct_symbols_sym_adt(self->wire.sym);
-        adts = _ct_tmp247->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp247->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp251 = ct_symbols_sym_adt(self->wire.sym);
+        adts = _ct_tmp251->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp251->regs->adt, (&nadts));
         for (fld = (*ct_ast_arena_node(self->wire.arena, tn)).a; fld >= 0; fld = (*ct_ast_arena_node(self->wire.arena, fld)).next)         {
             for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)             {
                 if (strcmp(adts[adt].variants[v].fields[seen].name, (*ct_ast_arena_node(self->wire.arena, fld)).text2) == 0)                 {
@@ -5499,19 +5499,19 @@ static __attribute__((unused)) int ct_ped_adt_template(struct grammar_Parser * s
         }
     }
     if (early_ti < 0)     {
-        struct symbols_AdtTable * _ct_tmp248 = ct_symbols_sym_adt(self->wire.sym);
-        int tbx_l = _ct_tmp248->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp248->regs->tmpl, name, self->scratch.cur_unit);
+        struct symbols_AdtTable * _ct_tmp252 = ct_symbols_sym_adt(self->wire.sym);
+        int tbx_l = _ct_tmp252->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp252->regs->tmpl, name, self->scratch.cur_unit);
         int tn_l;
-        struct symbols_AdtTable * _ct_tmp249 = ct_symbols_sym_adt(self->wire.sym);
-        struct symbols_StructTmpl * tps_l = _ct_tmp249->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp249->regs->tmpl, (&tn_l));
+        struct symbols_AdtTable * _ct_tmp253 = ct_symbols_sym_adt(self->wire.sym);
+        struct symbols_StructTmpl * tps_l = _ct_tmp253->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp253->regs->tmpl, (&tn_l));
         int shadowable_l = (((tbx_l >= 0) && (tbx_l < ct_symbols_sym_adt(self->wire.sym)->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)));
         if (((tbx_l >= 0) && (((!tps_l) || ((tps_l[tbx_l].owner == self->scratch.cur_unit) && (tbx_l >= ct_symbols_sym_adt(self->wire.sym)->builtin_tmpl_hi))) || (!shadowable_l))))         {
             return ct_diag_ct_sem_error(ct_source_pos_new(tline, tcol), ct_source_ct_scratch_fmt("generic ADT '%s' conflicts with an existing generic type of the same name", name), ct_grammar_ps_path());
         }
     }
     if (early_ti < 0)     {
-        struct symbols_AdtTable * _ct_tmp250 = ct_symbols_sym_adt(self->wire.sym);
-        ti5 = _ct_tmp250->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp250->regs->tmpl, name, qname, nt, tparam, bound, is_pub, self->scratch.cur_unit, ct_grammar_ps_path(), tline);
+        struct symbols_AdtTable * _ct_tmp254 = ct_symbols_sym_adt(self->wire.sym);
+        ti5 = _ct_tmp254->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_add(&_ct_tmp254->regs->tmpl, name, qname, nt, tparam, bound, is_pub, self->scratch.cur_unit, ct_grammar_ps_path(), tline);
         if (ti5 < 0)         {
             return ct_grammar_ps_fail(self->wire.sup, "out of memory");
         }
@@ -5519,8 +5519,8 @@ static __attribute__((unused)) int ct_ped_adt_template(struct grammar_Parser * s
     else     {
         ti5 = early_ti;
     }
-    struct symbols_AdtTable * _ct_tmp251 = ct_symbols_sym_adt(self->wire.sym);
-    tps5 = _ct_tmp251->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp251->regs->tmpl, (&tn5));
+    struct symbols_AdtTable * _ct_tmp255 = ct_symbols_sym_adt(self->wire.sym);
+    tps5 = _ct_tmp255->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp255->regs->tmpl, (&tn5));
     if ((!tps5))     {
         return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
@@ -5770,11 +5770,11 @@ static __attribute__((unused)) int ct_pim_inherent(struct grammar_Parser * self,
         return 1;
     }
     {
-        struct symbols_AdtTable * _ct_tmp252 = ct_symbols_sym_adt(self->wire.sym);
-        int adi_inh = _ct_tmp252->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp252->regs->adt, rinh);
+        struct symbols_AdtTable * _ct_tmp256 = ct_symbols_sym_adt(self->wire.sym);
+        int adi_inh = _ct_tmp256->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp256->regs->adt, rinh);
         if (adi_inh < 0)         {
-            struct symbols_AdtTable * _ct_tmp253 = ct_symbols_sym_adt(self->wire.sym);
-            adi_inh = _ct_tmp253->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp253->regs->adt, tname);
+            struct symbols_AdtTable * _ct_tmp257 = ct_symbols_sym_adt(self->wire.sym);
+            adi_inh = _ct_tmp257->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp257->regs->adt, tname);
         }
         if (adi_inh >= 0)         {
             (*node_out) = self->__grammar_parseops_vptr->parse_impl_inherent(self, rinh, ((-2) - adi_inh), impl_line);
@@ -6395,12 +6395,12 @@ static __attribute__((unused)) int ct_pii_self_type(struct grammar_Parser * self
     const char * htype = (*htype_p);
     ct_grammar_expr_type_spelling(self->wire.ex->slices.type_parse)->in_generic_bound = "";
     {
-        struct symbols_AdtTable * _ct_tmp254 = ct_symbols_sym_adt(self->wire.sym);
-        int tbi = _ct_tmp254->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp254->regs->tmpl, tmpl, self->scratch.cur_unit);
+        struct symbols_AdtTable * _ct_tmp258 = ct_symbols_sym_adt(self->wire.sym);
+        int tbi = _ct_tmp258->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp258->regs->tmpl, tmpl, self->scratch.cur_unit);
         int tbn;
         int kb;
-        struct symbols_AdtTable * _ct_tmp255 = ct_symbols_sym_adt(self->wire.sym);
-        struct symbols_StructTmpl * tps = _ct_tmp255->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp255->regs->tmpl, (&tbn));
+        struct symbols_AdtTable * _ct_tmp259 = ct_symbols_sym_adt(self->wire.sym);
+        struct symbols_StructTmpl * tps = _ct_tmp259->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp259->regs->tmpl, (&tbn));
         (void)(tbn);
         if (((((tbi >= 0) && tps) && (tps[tbi].ntparams > 0)) && tn[0][0]))         {
             for (kb = 0; kb < nargs; kb++)             {
@@ -6421,16 +6421,16 @@ static __attribute__((unused)) int ct_pii_self_type(struct grammar_Parser * self
         }
     }
     {
-        struct symbols_AdtTable * _ct_tmp256 = ct_symbols_sym_adt(self->wire.sym);
-        int tbi2 = _ct_tmp256->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp256->regs->tmpl, tmpl, self->scratch.cur_unit);
+        struct symbols_AdtTable * _ct_tmp260 = ct_symbols_sym_adt(self->wire.sym);
+        int tbi2 = _ct_tmp260->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp260->regs->tmpl, tmpl, self->scratch.cur_unit);
         int tbn2;
-        struct symbols_AdtTable * _ct_tmp257 = ct_symbols_sym_adt(self->wire.sym);
-        struct symbols_StructTmpl * tps2 = _ct_tmp257->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp257->regs->tmpl, (&tbn2));
+        struct symbols_AdtTable * _ct_tmp261 = ct_symbols_sym_adt(self->wire.sym);
+        struct symbols_StructTmpl * tps2 = _ct_tmp261->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp261->regs->tmpl, (&tbn2));
         (void)(tbn2);
         if ((((tbi2 >= 0) && tps2) && tps2[tbi2].is_adt))         {
             int adn2;
-            struct symbols_AdtTable * _ct_tmp258 = ct_symbols_sym_adt(self->wire.sym);
-            struct symbols_Adt * ad2 = _ct_tmp258->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp258->regs->adt, (&adn2));
+            struct symbols_AdtTable * _ct_tmp262 = ct_symbols_sym_adt(self->wire.sym);
+            struct symbols_Adt * ad2 = _ct_tmp262->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp262->regs->adt, (&adn2));
             int ai2 = tps2[tbi2].adt;
             if ((((!ad2) || (ai2 < 0)) || (ai2 >= adn2)))             {
                 return ct_grammar_ps_fail(self->wire.sup, "the ADT row is missing");
@@ -6465,8 +6465,8 @@ static __attribute__((unused)) int ct_pii_new_impl(struct grammar_Parser * self,
         return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
     (*ct_ast_arena_node(self->wire.arena, node)).aux = (-1);
-    struct symbols_AdtTable * _ct_tmp259 = ct_symbols_sym_adt(self->wire.sym);
-    (*ct_ast_arena_node(self->wire.arena, node)).num = _ct_tmp259->regs->impl.__symbols_implops_vptr->ct_impl_add(&_ct_tmp259->regs->impl, tmpl, nt, tn, nargs, pat, use, node, self->scratch.cur_unit, line);
+    struct symbols_AdtTable * _ct_tmp263 = ct_symbols_sym_adt(self->wire.sym);
+    (*ct_ast_arena_node(self->wire.arena, node)).num = _ct_tmp263->regs->impl.__symbols_implops_vptr->ct_impl_add(&_ct_tmp263->regs->impl, tmpl, nt, tn, nargs, pat, use, node, self->scratch.cur_unit, line);
     if ((*ct_ast_arena_node(self->wire.arena, node)).num < 0)     {
         return ct_grammar_ps_fail(self->wire.sup, "out of memory");
     }
@@ -6475,8 +6475,8 @@ static __attribute__((unused)) int ct_pii_new_impl(struct grammar_Parser * self,
         int is_builtin = (((strcmp(use, "Drop") == 0) || (strcmp(use, "Handback") == 0)) && (w11_aliases_197->__symbols_traitops_vptr->find_trait(w11_aliases_197, use) < 0));
         int ii2;
         int nins2;
-        struct symbols_AdtTable * _ct_tmp260 = ct_symbols_sym_adt(self->wire.sym);
-        struct symbols_StructInst * ins2 = _ct_tmp260->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp260->regs->inst, (&nins2));
+        struct symbols_AdtTable * _ct_tmp264 = ct_symbols_sym_adt(self->wire.sym);
+        struct symbols_StructInst * ins2 = _ct_tmp264->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp264->regs->inst, (&nins2));
         for (ii2 = 0; ii2 < nins2; ii2++)         {
             if (ct_symbols_sym_adt(self->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_sym_adt(self->wire.sym)->regs->impl, (*ct_ast_arena_node(self->wire.arena, node)).num, ii2))             {
                 if (is_builtin)                 {
