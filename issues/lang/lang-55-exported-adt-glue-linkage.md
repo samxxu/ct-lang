@@ -5,7 +5,7 @@
 | 模块 | selfhost emitter / 导出头（`.h.ct` → `.h`）/ ADT payload glue |
 | 定性 | **导出路径 emitter/链接性缺陷**；不改语言语义、不改 `--lib` / `.abi.h` 契约 |
 | 严重度 | **P0**：导出 `enum` 的 `retain`/`release` 声明为 `static`，消费者链接失败 |
-| 锚点 | `ct v1.3.5`；外部报告 2026-12-07；本仓 `.temp/lang55` 本地复现 |
+| 锚点 | `ct v1.3.5`；外部报告 2026-12-07；**2026-12-07 本机复现**（见 §3，rc=1） |
 | 状态 | open |
 | 窗口 | **1.3.6（patch，已排期，2026-12-07）**；P0 先发，不等 LANG-56 |
 | 负责人 | DEV（导出头/链接性）；VERIFY（repro、递归、ASan）；REV（goldens） |

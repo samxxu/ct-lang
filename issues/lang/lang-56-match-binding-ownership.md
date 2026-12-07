@@ -5,7 +5,7 @@
 | 模块 | selfhost emitter / `match` payload binding lowering |
 | 定性 | 实现与 [LANG-29](lang-29-adt-match-complete.md) B3 语义不一致；不是新语言特性 |
 | 严重度 | **P1**：绑定逃逸或手动 release 会悬空/释放树自身容器 |
-| 锚点 | `ct v1.3.5`；外部报告 2026-12-07；本仓 `.temp/lang55` 生成物 |
+| 锚点 | `ct v1.3.5`；外部报告 2026-12-07；**2026-12-07 本机生成物核对**（String retain / Vec 裸别名） |
 | 状态 | open |
 | 窗口 | **1.3.6（patch，已排期，2026-12-07）**：按 B3 统一 retain；若 owner 改借用语义，另开 ADR 并顺延 |
 | 负责人 | DEV（lowering）；VERIFY（ASan 正负例）；REV（规范与 goldens） |

@@ -11,7 +11,8 @@
 > CI-2、CAP-1、STRICT-1、TYPE-1、CHARSTR-1、POINTERFREE-1、STRVIEW）；无逐条证据的
 > 退回 `open`（MEM-2）；`REQ-PKG-CSTD-1` 的 A 路已随 PKG-26 在 1.3.2 交付，
 > 只剩 C 路待锁 schema；`REQ-ABI-2` 触发式、`REQ-VARARG-SLICE-1` 不进 patch。
-> 当前排期见 [roadmap](../roadmap.md) 的 `1.3.6` / `1.3.7` 行。
+> 当前排期见 [roadmap](../roadmap.md) 的 `1.3.6` 行；REF-3、REQ-ABI-2 等维护/触发式项
+> 不挂版本号，见各自条目。
 
 ## REQ-L1 — 自定义类型的 `[]` 下标语法
 
@@ -174,7 +175,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 `<BASE>_ABI_HASH` 的折叠对象从「导出函数名」改为「返回类型 + 函数名 + 参数类型」。 |
 | `why` | 现状只哈希名字（[Emitter.h.ct:5321-5329](../../selfhost/ct-ast/emit/Emitter.h.ct#L5321-L5329)），签名变化不可见；改为签名后，返回类型 / 参数类型 / 参数个数 / `const` 变化都能改变哈希值。改动约 10 行 + 1 个 golden。**仅当需要下游用 `#if` 做编译期 pin 时才做**，否则以 `REQ-ABI-1` 的「重新生成 + 归一化 diff」为准。 |
 | `priority` | `P2` |
-| `status` | `open`（触发式；**不排 1.3.6 / 1.3.7**，等下游 `#if` pin 需求出现再做） |
+| `status` | `open`（触发式；**不排 1.3.6**，等下游 `#if` pin 需求出现再做） |
 | `owner` | REQ（待指派） |
 | `last-touched` | 2026-11-14 |
 | `block` | 触发式：出现下游 `#if` 编译期 pin 需求才做；`v1-PH-2` 不排 stage |
@@ -459,7 +460,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 让日常 `.ct` 代码不再直接写指针：堆单对象、多返回、数组传递、字符串、回调五类场景各有值类型/句柄入口；指针、`own`、`defer`、`errdefer` 保留为逃生通道，不被禁止。 |
 | `why` | 五类日常用途仍要求用户直接管指针与生命周期，和 Ct 的句柄/值类型方向不一致；希望把悬垂与泄漏路径收窄到可文档化、可机检的借用视图契约。 |
 | `priority` | P1 |
-| `status` | `done`（主体与 P-1.3 迁移 lint 均已交付；外部 5 项归 std 包，不占本仓版本） |
+| `status` | `done`（**本仓段**：主体与 P-1.3 迁移 lint 已交付，J-6 29/0/0；外部 5 项归 std 包，不在本仓判据） |
 | `owner` | REQ（待指派） |
 | `last-touched` | 2026-12-07 |
 | `block` | 无（本仓段 J-6 已 29 通过 / 0 缺失 / 0 部分） |
@@ -523,10 +524,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 让内置层支持 `.m.ct` 宿主映射单元（自动加载 + `core::` import 可解析），把 `std::str::CharStr` 的 trait 与 shim 迁入 `lib/core`，使 `char *` 与 `Str`/`String` 一样零 import 可用；迁移期 core 优先，std 随后删除。 |
 | `why` | `char *` 原语是核心能力，却是外部包提供，而派生类型 `Str`/`String` 在内置层——分层顺序反了，且同一能力有两份实现、两套名字。 |
 | `priority` | P1 |
-| `status` | `done`（v1.2 窗口交付；[LANG-33](../../issues/lang/lang-33-charstr-into-core.md) `verified`，`lib/core/CharStr.m.ct` 已入内置层） |
+| `status` | `done`（**本仓段**：v1.2 窗口交付，[LANG-33](../../issues/lang/lang-33-charstr-into-core.md) `verified`，`lib/core/CharStr.m.ct` 已入内置层；std 0.21.0 的删除是跨仓，不在本仓判据） |
 | `owner` | ARCH（ADR `D-036` 起草）；EDITOR（ADR 签收）；DEV（编译器 + 搬迁）；REV（复核）；STD（std 0.21.0 删除）；REQ（排期 + 验收） |
 | `last-touched` | 2026-12-07 |
-| `block` | 无（已交付；std 侧删除已随 LANG-33 落地） |
+| `block` | 无（本仓侧已交付；std 0.21.0 删除归 std 仓，LANG-33 §S5） |
 
 > 详细范围、判据与排期见 [LANG-33](../../issues/lang/lang-33-charstr-into-core.md)。
 > 本项进入 v1.2 窗口是所有者对冻结窗口的显式追加（先例：I2 同样在 1.2.0 提交后追加）。
