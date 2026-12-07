@@ -1,13 +1,20 @@
 /* TWO-INSTANCE: Symbols
-   Invariant: two independently constructed values/handles do not alias;
-   each keeps its own session state.  J-1 §2.3 fixture. */
+   TWO-INSTANCE-REAL: Symbols
+   Invariant: two independently constructed hosts do not alias; growing one
+   host's type table leaves the other host's table untouched.  J-1 §2.3 /
+   D-054 W10 (real `symbols_new` construction). */
 import symbols::Symbols;
-static int one(void)
+int main(void)
 {
-    struct Symbols *a = symbols::symbols_get();
-    struct Symbols *b = symbols::symbols_get();
+    struct Symbols *a = symbols::symbols_new();
+    struct Symbols *b = symbols::symbols_new();
+    int ta, tb;
     if (!a || !b) return 1;
-    if (a != b) return 1;
+    if (a == b) return 1;
+    if (symbols::sym_adt_of(a)->regs == symbols::sym_adt_of(b)->regs) return 1;
+    if (symbols::sym_type_add(a, "TwoInstanceOnly", 1) != 0) return 1;
+    ta = symbols::sym_type_find(a, "TwoInstanceOnly");
+    tb = symbols::sym_type_find(b, "TwoInstanceOnly");
+    if (ta < 0 || tb >= 0) return 1;
     return 0;
 }
-int main(void) { return one(); }

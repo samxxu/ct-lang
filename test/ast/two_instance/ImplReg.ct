@@ -1,0 +1,18 @@
+/* TWO-INSTANCE: ImplReg
+   TWO-INSTANCE-REAL: ImplReg
+   Invariant: two hosts own disjoint impl registries; adding an impl block to
+   one host leaves the other host's row count at zero. */
+import symbols::Symbols;
+int main(void)
+{
+    struct Symbols *a = symbols::symbols_new();
+    struct Symbols *b = symbols::symbols_new();
+    int na, nb;
+    if (!a || !b) return 1;
+    if (symbols::sym_adt_of(a)->regs == symbols::sym_adt_of(b)->regs) return 1;
+    if (symbols::sym_adt_of(a)->regs->impl.ct_impl_add("T", 0, 0, 0, 0, "", 0, 0, 1) < 0) return 1;
+    symbols::sym_adt_of(a)->regs->impl.ct_impls(&na);
+    symbols::sym_adt_of(b)->regs->impl.ct_impls(&nb);
+    if (na != 1 || nb != 0) return 1;
+    return 0;
+}
