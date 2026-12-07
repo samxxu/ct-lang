@@ -40,3 +40,18 @@ P1-4；[2026-12-08 复核](../../docs/reviews/2026-12-08-bootstrap-c-quality-dis
 - OOM/注入路径无 `chain` 泄漏；
 - 既有 goldens/逐字节输出不变；
 - 不直接改 `bootstrap/**`。
+
+## 红证（DEV，2026-12-08）
+
+`baseline: 5b81e0a0d`（SH-138 修复后、SH-141 修复前）。
+
+`ct_internf` 失败是 OOM 路径，没有可移植注入；探针
+`test/ast/sh141_hoist_chain_oom.sh` 静态断言 `ct_internf` 空返回分支
+必须在返回前 `free(chain)`：
+
+```console
+$ sh test/ast/sh141_hoist_chain_oom.sh
+FAIL sh141: hoist_scan leaks chain when ct_internf fails
+  - the ct_internf null check is not a block; no cleanup is possible before the return
+rc=1
+```
