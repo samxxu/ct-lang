@@ -232,10 +232,12 @@ impl ExprInstantiate for ct_ExprInstantiate {
                                   w11_fns_81->fn_ptype(gfi, k), tmpl->tparam, targ);
             if (!sub) return ps_fail(self->e->wire.sup, "out of memory");
             struct FnRegistry *w11_fns_82 = symbols::sym_fns(self->e->wire.sym);
+            struct CNameTable *w11_cnames_269 = symbols::sym_cnames(self->e->wire.sym);
+            
             
             if (w11_fns_82->fn_set_param(ni, k, sub, w11_fns_82->fn_pdim(gfi, k),
                                         w11_fns_82->fn_pann(gfi, k)) != 0)
-                return ps_fail(self->e->wire.sup, symbols::sym_scope_last_error(self->e->wire.sym));
+                return ps_fail(self->e->wire.sup, w11_cnames_269->last_error());
         }
         inst->nparams = tmpl->nparams;
         i = symbols::sym_fns(self->e->wire.sym)->nginsts;
@@ -551,7 +553,9 @@ impl ExprInstantiate for ct_ExprInstantiate {
                          "cannot instantiate generic ADT '%s'", tname));
         }
         si2 = symbols::sym_adt_add_struct_inst(self->e->wire.sym, enc);
-        if (si2 < 0) return ps_fail(self->e->wire.sup, symbols::sym_scope_last_error(self->e->wire.sym));
+        struct CNameTable *w11_cnames_270 = symbols::sym_cnames(self->e->wire.sym);
+        
+        if (si2 < 0) return ps_fail(self->e->wire.sup, w11_cnames_270->last_error());
         if (symbols::sym_adt_struct_at(self->e->wire.sym, si2)->nfields == 0) {
             if (symbols::sym_adt_ensure_struct_field_capacity(self->e->wire.sym, si2, tp[ti2].nfields) != 0)
                 return -1;

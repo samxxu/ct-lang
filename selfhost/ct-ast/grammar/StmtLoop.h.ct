@@ -370,13 +370,19 @@ impl StmtLoop for ct_StmtLoop {
             /* `int a[4]` and `int *p` spell the same type string, so only the
                symbol table can tell an array bound apart. */
             vi = -1;
+            struct ParseCtx *w11_ctx_67 = symbols::sym_ctx(self->e->wire.sym);
+            
             if ((*ast::arena_node(self->e->wire.arena, e)).kind == N_VAR)
-                vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, e)).text2);
-            if (vi >= 0 && symbols::sym_scope_var_at(self->e->wire.sym, vi)->is_array) {
+                vi = w11_ctx_67->find_var((*ast::arena_node(self->e->wire.arena, e)).text2);
+                struct Scope *w11_scope_68 = symbols::sym_scope(self->e->wire.sym);
+                
+            if (vi >= 0 && w11_scope_68->var_at(vi)->is_array) {
+            struct Scope *w11_scope_69 = symbols::sym_scope(self->e->wire.sym);
+            
                 return diag::ct_sem_error(source::pos_new(line, col),
                     source::ct_scratch_fmt(
                          "a loop bound must be an integer (got the array '%s')",
-                         symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                         w11_scope_69->var_at(vi)->name), ps_path());
             }
             /* An array that is not a plain variable -- `m.cells`, a field
                declared with dimensions -- only shows its `[]` in the
@@ -498,7 +504,9 @@ impl StmtLoop for ct_StmtLoop {
             return diag::ct_sem_error(source::pos_new(line, col),
                                             "foreach needs a plain array variable",
                                             ps_path());
-        vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, c)).text2);
+                                            struct ParseCtx *w11_ctx_70 = symbols::sym_ctx(self->e->wire.sym);
+                                            
+        vi = w11_ctx_70->find_var((*ast::arena_node(self->e->wire.arena, c)).text2);
         if (vi < 0)
             return diag::ct_sem_error(source::pos_new(line, col),
                                             "foreach needs a declared array",
@@ -509,15 +517,21 @@ impl StmtLoop for ct_StmtLoop {
            and naming it in a `Map` body is the L29-18 hard error (a map has no
            natural position, and offering one would read as an order promise). */
         aux = 0;
+        struct Scope *w11_scope_71 = symbols::sym_scope(self->e->wire.sym);
+        
         /* S1a-0 C2p-6: `Var.type` / `.slice_elem` are pool texts, so a 2000-byte
            element type is not cut by the old `elem`/`iname`/`tr` rows. */
-        iname = symbols::sym_scope_var_at(self->e->wire.sym, vi)->type;
+        iname = w11_scope_71->var_at(vi)->type;
         if (strncmp(iname, "struct ", 7) == 0) iname += 7;
+        struct Scope *w11_scope_72 = symbols::sym_scope(self->e->wire.sym);
+        
         /* P-7.2: a slice iterates through its `{ptr,len}` view. `item` is a
            by-value copy of the element, like the array path. */
-        if (symbols::sym_scope_var_at(self->e->wire.sym, vi)->is_slice) {
+        if (w11_scope_72->var_at(vi)->is_slice) {
             aux = 3;
-            elem = symbols::sym_scope_var_at(self->e->wire.sym, vi)->slice_elem;
+            struct Scope *w11_scope_73 = symbols::sym_scope(self->e->wire.sym);
+            
+            elem = w11_scope_73->var_at(vi)->slice_elem;
         }
         inst = symbols::sym_adt_of(self->e->wire.sym)->regs->inst.ct_inst_find(iname);
         if (inst >= 0) {
@@ -533,45 +547,67 @@ impl StmtLoop for ct_StmtLoop {
             if (pf_foreach_container_elem(self->e, aux, inst, source::pos_new(line, col), &elem) != 0) return -1;
         }
         if (aux == 0) {
+        struct Scope *w11_scope_74 = symbols::sym_scope(self->e->wire.sym);
+        
         /* `int a[]` as a parameter is `int *a` in C; `sizeof` would answer the
            pointer's size and silently iterate the wrong count. */
-        if (symbols::sym_scope_var_at(self->e->wire.sym, vi)->is_param || symbols::sym_scope_var_at(self->e->wire.sym, vi)->is_fnparam) {
+        if (w11_scope_74->var_at(vi)->is_param || w11_scope_74->var_at(vi)->is_fnparam) {
+        struct Scope *w11_scope_75 = symbols::sym_scope(self->e->wire.sym);
+        
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach cannot iterate the array parameter '%s' (its length is lost)",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_75->var_at(vi)->name), ps_path());
         }
-        if (!symbols::sym_scope_var_at(self->e->wire.sym, vi)->dims[0]) {
+        struct Scope *w11_scope_76 = symbols::sym_scope(self->e->wire.sym);
+        
+        if (!w11_scope_76->var_at(vi)->dims[0]) {
+        struct Scope *w11_scope_77 = symbols::sym_scope(self->e->wire.sym);
+        
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach needs an array or a Vec/Map; '%s' is not iterable",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_77->var_at(vi)->name), ps_path());
         }
-        elem = symbols::sym_scope_var_at(self->e->wire.sym, vi)->type;
+        struct Scope *w11_scope_78 = symbols::sym_scope(self->e->wire.sym);
+        
+        elem = w11_scope_78->var_at(vi)->type;
+        struct Scope *w11_scope_79 = symbols::sym_scope(self->e->wire.sym);
+        
         /* A function-pointer array stores its declarator in `text3` instead of
            plain `[N]`; `int item = handlers[i];` would be illegal C. */
-        if (symbols::sym_scope_var_at(self->e->wire.sym, vi)->dims[0] != '[' || strchr(elem, '(')) {
+        if (w11_scope_79->var_at(vi)->dims[0] != '[' || strchr(elem, '(')) {
+        struct Scope *w11_scope_80 = symbols::sym_scope(self->e->wire.sym);
+        
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach cannot iterate '%s'; its declarator is not a plain array",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_80->var_at(vi)->name), ps_path());
         }
         nd = 0;
-        for (p = symbols::sym_scope_var_at(self->e->wire.sym, vi)->dims; *p; p++)
+        struct Scope *w11_scope_81 = symbols::sym_scope(self->e->wire.sym);
+        
+        for (p = w11_scope_81->var_at(vi)->dims; *p; p++)
             if (*p == '[') nd++;
         if (nd > 1) {
+        struct Scope *w11_scope_82 = symbols::sym_scope(self->e->wire.sym);
+        
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_82->var_at(vi)->name), ps_path());
         }
+        struct Scope *w11_scope_83 = symbols::sym_scope(self->e->wire.sym);
+        
         /* A file-scope `int a[];` stays incomplete; the local `int a[] = {…}`
            is completed by its initialiser, which only C sees. */
-        if (symbols::sym_scope_var_at(self->e->wire.sym, vi)->is_global && strstr(symbols::sym_scope_var_at(self->e->wire.sym, vi)->dims, "[]")) {
+        if (w11_scope_83->var_at(vi)->is_global && strstr(w11_scope_83->var_at(vi)->dims, "[]")) {
+        struct Scope *w11_scope_84 = symbols::sym_scope(self->e->wire.sym);
+        
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach needs an array with a known length ('%s')",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_84->var_at(vi)->name), ps_path());
         }
         /* A typedef can hide an array element (`typedef int Row[4]; Row a[2];`);
            `Row item = a[i];` is not C, so refuse it like a second dimension. */
@@ -581,18 +617,22 @@ impl StmtLoop for ct_StmtLoop {
                   || (*q >= '0' && *q <= '9') || *q == '_')) bare = 0;
         if (bare && symbols::sym_alias_expand_text(self->e->wire.sym, elem, &ex) == 0
             && strchr(ex, '[')) {
+            struct Scope *w11_scope_85 = symbols::sym_scope(self->e->wire.sym);
+            
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_85->var_at(vi)->name), ps_path());
         }
         /* An interface value is a (vptr, data) pair; a by-value copy would
            bypass the vptr discipline, and the element type gives no owner. */
         if (ps_iface_ref_type_text(self->e->wire.sup, elem, &tr, &ip) && !ip) {
+        struct Scope *w11_scope_86 = symbols::sym_scope(self->e->wire.sym);
+        
             return diag::ct_sem_error(source::pos_new(line, col),
                 source::ct_scratch_fmt(
                      "foreach cannot copy interface values ('%s')",
-                     symbols::sym_scope_var_at(self->e->wire.sym, vi)->name), ps_path());
+                     w11_scope_86->var_at(vi)->name), ps_path());
         }
         }   /* aux == 0: the Phase 27 array path ends here */
         if (ps_push_scope(self->e->wire.sup) != 0) return -1;
@@ -603,8 +643,12 @@ impl StmtLoop for ct_StmtLoop {
         /* Phase 31 S23a (L31-13): inside a container loop `item` is a borrowed
            view of the stored element, never an owner. */
         if (aux != 0) {
-            int ivi = symbols::sym_scope_find_var(self->e->wire.sym, "item");
-            if (ivi >= 0) symbols::sym_scope_var_at(self->e->wire.sym, ivi)->cview = 1;
+        struct ParseCtx *w11_ctx_87 = symbols::sym_ctx(self->e->wire.sym);
+        
+            int ivi = w11_ctx_87->find_var("item");
+            struct Scope *w11_scope_88 = symbols::sym_scope(self->e->wire.sym);
+            
+            if (ivi >= 0) w11_scope_88->var_at(ivi)->cview = 1;
         }
         /* D29-14: an array or `Vec` also binds the read-only index `i`. A `Map`
            binds it too, so that naming it reports L29-18 instead of an
@@ -677,7 +721,9 @@ impl StmtLoop for ct_StmtLoop {
            the emitter calls `len` / `get` / `entry` on. */
         (*ast::arena_node(self->e->wire.arena, s)).aux = aux;
         if (aux == 3) {
-                (*ast::arena_node(self->e->wire.arena, s)).text2 = source::ct_intern(symbols::sym_scope_var_at(self->e->wire.sym, vi)->cname);
+        struct Scope *w11_scope_89 = symbols::sym_scope(self->e->wire.sym);
+        
+                (*ast::arena_node(self->e->wire.arena, s)).text2 = source::ct_intern(w11_scope_89->var_at(vi)->cname);
                 if (!(*ast::arena_node(self->e->wire.arena, s)).text2) return ps_fail(self->e->wire.sup, "out of memory");
         }
         else {

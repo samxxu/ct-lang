@@ -1802,7 +1802,7 @@ pub int emit_ref_arg(struct Emitter *self, int n)
         /* Phase 78 fix SH-96: `self` is already the receiver pointer in the
            emitted C (`_self`), so `self.bump(self)` must pass `_self`, not
            `&_self` (which would be `S **`). */
-        if (k == N_VAR && symbols::sym_ctx_of(self->env.sym)->self_mode
+        if (k == N_VAR && symbols::sym_ctx(self->env.sym)->self_mode
             && strcmp((*ast::arena_node(self->env.arena, n)).text2, "self") == 0)
             return emit_expr(self, n);
         fputs("&", self->env.out);
@@ -1817,8 +1817,12 @@ pub int emit_value_for(struct Emitter *self, const char *want, int n)
 
         if (want && strcmp(want, "struct _ct_slice") == 0 && n >= 0) {
             if ((*ast::arena_node(self->env.arena, n)).kind == N_VAR) {
-                vi = symbols::sym_scope_find_var(self->env.sym, (*ast::arena_node(self->env.arena, n)).text2);
-                if (vi >= 0 && symbols::sym_scope_var_at(self->env.sym, vi)->is_fnparam)
+            struct ParseCtx *w11_ctx_421 = symbols::sym_ctx(self->env.sym);
+            
+                vi = w11_ctx_421->find_var((*ast::arena_node(self->env.arena, n)).text2);
+                struct Scope *w11_scope_422 = symbols::sym_scope(self->env.sym);
+                
+                if (vi >= 0 && w11_scope_422->var_at(vi)->is_fnparam)
                     return emit_expr(self, n);
             }
             if (hoist_ctype(n, t, TEXT_LIMIT, &d) && d == 1) {
@@ -3057,7 +3061,7 @@ pub int em_expr_box(struct Emitter *self, int n, int nk)
        address of the local `_self` slot (`&_self`), which dies with
        the method frame. `&self` names the object itself, so it is
        the same pointer. */
-    if (symbols::sym_ctx_of(self->env.sym)->self_mode && !(a & 4) && src >= 0) {
+    if (symbols::sym_ctx(self->env.sym)->self_mode && !(a & 4) && src >= 0) {
         int inner = src;
         if ((*ast::arena_node(self->env.arena, inner)).kind == N_ADDR
             && (*ast::arena_node(self->env.arena, inner)).a >= 0)
@@ -3237,7 +3241,7 @@ pub int em_expr_call(struct Emitter *self, int n, int nk)
         
             if (emit_value_for(self, w11_fns_140->fn_ptype(fi, ai), c) != 0)
                 return -1;
-        } else if (symbols::sym_ctx_of(self->env.sym)->self_mode && ai == 1
+        } else if (symbols::sym_ctx(self->env.sym)->self_mode && ai == 1
                    && (*ast::arena_node(self->env.arena, n)).aux == 0
                    && strcmp((*ast::arena_node(self->env.arena, n)).text2, "va_start") == 0
                    && (*ast::arena_node(self->env.arena, c)).kind == N_VAR
@@ -3696,7 +3700,7 @@ fprintf(self->env.out, "%s.%s(", ct_export_join(
    pointer (`_self`), so a method call on it must not take the
    address of the local slot (`&_self` would be `T **`). */
 if ((*ast::arena_node(self->env.arena, n)).aux == 7
-    && !(symbols::sym_ctx_of(self->env.sym)->self_mode
+    && !(symbols::sym_ctx(self->env.sym)->self_mode
          && (*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).kind == N_VAR
          && strcmp((*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2, "self") == 0))
     fputs("&", self->env.out);
@@ -3772,7 +3776,7 @@ if (si < 0) {
             (*ast::arena_node(self->env.arena, n)).suffix ? (*ast::arena_node(self->env.arena, n)).suffix : ""));
 }
 if ((*ast::arena_node(self->env.arena, n)).aux == 9
-    && !(symbols::sym_ctx_of(self->env.sym)->self_mode
+    && !(symbols::sym_ctx(self->env.sym)->self_mode
          && (*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).kind == N_VAR
          && strcmp((*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2, "self") == 0))
     fputs("&", self->env.out);
@@ -4066,7 +4070,7 @@ pub int em_expr_member(struct Emitter *self, int n, int nk)
     /* P34 S5a: inside an inherent impl method `self` is a struct value
        in the source but a pointer (`_self`) in the emitted C, so the
        first member access on `self` spells `->`; deeper links keep `.`. */
-    int self_arrow = symbols::sym_ctx_of(self->env.sym)->self_mode && a >= 0
+    int self_arrow = symbols::sym_ctx(self->env.sym)->self_mode && a >= 0
                      && (*ast::arena_node(self->env.arena, a)).kind == N_VAR
                      && strcmp((*ast::arena_node(self->env.arena, a)).text2, "self") == 0;
     if (emit_expr(self, a) != 0) return -1;
@@ -4676,14 +4680,14 @@ pub int em_expr_var(struct Emitter *self, int n, int nk)
        environment (Phase 21 S3) */
     ci = self->closure.closure_ci;
     if (ci > 0) {
-        struct Closure *cc = &symbols::sym_scope_of(self->env.sym)->closures[ci - 1];
+        struct Closure *cc = &symbols::sym_scope(self->env.sym)->closures[ci - 1];
         for (k = 0; k < cc->ncap; k++)
             if (strcmp(cc->cap_name[k], (*ast::arena_node(self->env.arena, n)).text2) == 0) {
                 fprintf(self->env.out, "_ct_cl_e->%s", (*ast::arena_node(self->env.arena, n)).text2);
                 return 0;
             }
     }
-    if (symbols::sym_ctx_of(self->env.sym)->self_mode && strcmp((*ast::arena_node(self->env.arena, n)).text2, "self") == 0) {
+    if (symbols::sym_ctx(self->env.sym)->self_mode && strcmp((*ast::arena_node(self->env.arena, n)).text2, "self") == 0) {
         fputs("_self", self->env.out);
     } else if ((*ast::arena_node(self->env.arena, n)).aux == 2
                || (*ast::arena_node(self->env.arena, n)).aux == 3) {
@@ -4699,6 +4703,8 @@ pub int em_expr_var(struct Emitter *self, int n, int nk)
         
         int vfi = w11_fns_141->find_func(vn);
         struct FnRegistry *w11_fns_142 = symbols::sym_fns(self->env.sym);
+        struct ParseCtx *w11_ctx_423 = symbols::sym_ctx(self->env.sym);
+        
         
         /* a bare function name in value position (a function pointer
            initialiser, an argument) must spell the same prefixed symbol the
@@ -4707,7 +4713,7 @@ pub int em_expr_var(struct Emitter *self, int n, int nk)
         if (vfi >= 0
             && !w11_fns_142->fn_at(vfi)->is_extern
             && strcmp(w11_fns_142->fn_at(vfi)->cname, "main") != 0
-            && symbols::sym_scope_var_type_text(self->env.sym, vn) == 0)
+            && w11_ctx_423->var_type_text(vn) == 0)
             vn = ct_export_name(vn);
         fputs(vn, self->env.out);
     }
@@ -6048,7 +6054,7 @@ pub int em_node_match(struct Emitter *self, int n, int ind, int nk)
     k = self->into.ntmp;
     self->into.ntmp++;
     ptr = (*ast::arena_node(self->env.arena, n)).aux & 1;
-    self_deref = symbols::sym_ctx_of(self->env.sym)->self_mode
+    self_deref = symbols::sym_ctx(self->env.sym)->self_mode
         && (*ast::arena_node(self->env.arena, n)).a >= 0
         && (*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).kind == N_VAR
         && strcmp((*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2,
@@ -6541,7 +6547,7 @@ pub int emit_closure_fn(struct Emitter *self, int n)
 
 pub int emit_closure_values(struct Emitter *self, int ci)
 {
-    struct Closure *c = &symbols::sym_scope_of(self->env.sym)->closures[ci];
+    struct Closure *c = &symbols::sym_scope(self->env.sym)->closures[ci];
     int k, j;
 
     if (c->ncap == 0) {
@@ -6551,7 +6557,7 @@ pub int emit_closure_values(struct Emitter *self, int ci)
     for (k = 0; k < c->ncap; k++) {
         if (k > 0) fputs(", ", self->env.out);
         if (self->closure.closure_ci > 0) {
-            struct Closure *oc = &symbols::sym_scope_of(self->env.sym)->closures[self->closure.closure_ci - 1];
+            struct Closure *oc = &symbols::sym_scope(self->env.sym)->closures[self->closure.closure_ci - 1];
             int found = 0;
             for (j = 0; j < oc->ncap; j++)
                 if (strcmp(oc->cap_name[j], c->cap_name[k]) == 0) found = 1;
@@ -6561,7 +6567,7 @@ pub int emit_closure_values(struct Emitter *self, int ci)
             }
         }
         /* `self` has no C spelling of its own in an impl body */
-        if (symbols::sym_ctx_of(self->env.sym)->self_mode && strcmp(c->cap_name[k], "self") == 0)
+        if (symbols::sym_ctx(self->env.sym)->self_mode && strcmp(c->cap_name[k], "self") == 0)
             fputs("_self", self->env.out);
         else
             fputs(c->cap_name[k], self->env.out);
@@ -7359,7 +7365,7 @@ pub int match_expr_emit_at(struct Emitter *self, int n, int ind,
         fprintf(self->env.out, "struct %s%s_ct_match%d = (", adts[tagi].full,
                 ptr ? " *" : " ", k);
     }
-    self_deref = symbols::sym_ctx_of(self->env.sym)->self_mode
+    self_deref = symbols::sym_ctx(self->env.sym)->self_mode
         && (*ast::arena_node(self->env.arena, n)).a >= 0
         && (*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).kind == N_VAR
         && strcmp((*ast::arena_node(self->env.arena, (*ast::arena_node(self->env.arena, n)).a)).text2, "self") == 0;

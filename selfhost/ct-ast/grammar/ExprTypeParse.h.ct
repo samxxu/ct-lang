@@ -856,8 +856,10 @@ static int tp_ident_bare(struct Expr *self, char *out, int cap, int *np)
        therefore the host key) is the underlying one. */
     if (symbols::sym_alias_find(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream)) >= 0) {
         const char *etext;
+        struct CNameTable *w11_cnames_25 = symbols::sym_cnames(self->wire.sym);
+        
         if (symbols::sym_alias_expand_text(self->wire.sym, lex::ts_tok_cstr(&self->wire.stream), &etext) != 0)
-            return ps_fail(self->wire.sup, symbols::sym_scope_last_error(self->wire.sym));
+            return ps_fail(self->wire.sup, w11_cnames_25->last_error());
         if (self->slices.type_parse->type_append(out, cap, &n, etext) != 0) return -1;
         ps_lex_next(self->wire.sup);
         *np = n;

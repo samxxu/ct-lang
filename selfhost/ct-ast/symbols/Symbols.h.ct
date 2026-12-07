@@ -705,7 +705,7 @@ pub struct Adt;
    claim that each host owns every table its methods touch. */
 
 /* ScopeCoreOps: hosted by `struct Scope`, 10 methods. */
-trait ScopeCoreOps {
+pub trait ScopeCoreOps {
     /* S8b D1: the table grower was the unit's last `struct Symbols *self`
        free function; as a method it takes its receiver implicitly. */
     int  grow(void);
@@ -728,7 +728,7 @@ trait ScopeCoreOps {
 }
 
 /* DeclOps: hosted by `struct ParseCtx`, 10 methods. */
-trait DeclOps {
+pub trait DeclOps {
     int  declare_global(const char *name, const char *type, const char *cname,
                         const char *ns, int imported);
     /* An enum member: a file-scope `int` the source may not assign to. */
@@ -899,7 +899,7 @@ pub trait FnOps {
 }
 
 /* CNameOps: hosted by `struct CNameTable`, 10 methods. */
-trait CNameOps {
+pub trait CNameOps {
     /* R10: `_ct_` names the compiler's own products. Every declaration category
        (local / parameter / global / type / field / function) shares this one
        predicate; the callers report the bare message. */
@@ -1514,15 +1514,15 @@ struct Symbols {
 /* R4-1: the table entries. A consumer takes one table pointer and reads its
    row records; the singleton's storage layout stays in this unit, so the
    generated header carries the records but never `struct Symbols`. */
-pub struct Scope *sym_scope_of(struct Symbols *self) { return &self->scope; }
-pub struct ParseCtx *sym_ctx_of(struct Symbols *self) { return &self->ctx; }
+pub struct Scope *sym_scope(struct Symbols *self) { return &self->scope; }
+pub struct ParseCtx *sym_ctx(struct Symbols *self) { return &self->ctx; }
 pub struct TypeTable *sym_types(struct Symbols *self) { return &self->types; }
 pub struct BareTable *sym_bares(struct Symbols *self) { return &self->bares; }
 pub struct AliasTable *sym_aliases_of(struct Symbols *self) { return &self->aliases; }
 pub struct ImportAliasTable *sym_imports_of(struct Symbols *self) { return &self->imports; }
 pub struct AdtTable *sym_adt_of(struct Symbols *self) { return &self->adt; }
 pub struct FnRegistry *sym_fns(struct Symbols *self) { return &self->fns; }
-pub struct CNameTable *sym_cnames_of(struct Symbols *self) { return &self->cnames; }
+pub struct CNameTable *sym_cnames(struct Symbols *self) { return &self->cnames; }
 
 /* D-054 W10: the real host constructor. Each call returns an independent
    `struct Symbols` and its own `Registries`; the old `symbols_get` singleton
@@ -1584,35 +1584,35 @@ pub int sym_alias_resolve_exported(struct Symbols *self, int owner);
 /* SH-126 B3: the scope-role narrow entries (same shape as the other
    groups; the trait method stays the one implementation). */
 static int sym_scope_grow(struct Symbols *self);
-pub int sym_scope_declare_var(struct Symbols *self, const char *name, const char *type);
-pub int sym_scope_declare_global(struct Symbols *self, const char *name, const char *type, const char *cname, const char *ns, int imported);
-pub int sym_scope_declare_const(struct Symbols *self, const char *name, const char *cname, const char *ns, int imported);
-pub int sym_scope_is_const_name(struct Symbols *self, const char *name);
+
+
+
+
 static int sym_scope_var_cname(struct Symbols *self, const char *name, char *out, int cap);
-pub const char *sym_scope_var_cname_text(struct Symbols *self, const char *name);
-pub int sym_scope_var_ambiguous(struct Symbols *self, const char *name);
-pub const char *sym_scope_find_qualified(struct Symbols *self, const char *qual, const char *name);
-pub int sym_scope_find_var(struct Symbols *self, const char *name);
-pub int sym_scope_var_type(struct Symbols *self, const char *name, char *out, int cap);
-pub const char *sym_scope_var_type_text(struct Symbols *self, const char *name);
-pub struct Var *sym_scope_var_at(struct Symbols *self, int i);
-pub int sym_scope_at(struct Symbols *self, int i);
+
+
+
+
+
+
+
+
 static int sym_scope_ensure_var_capacity(struct Symbols *self, int need);
 static int sym_scope_ensure_scope_capacity(struct Symbols *self, int need);
 static int sym_scope_ensure_closure_capacity(struct Symbols *self, int need);
-pub int sym_scope_push(struct Symbols *self);
-pub int sym_scope_pop(struct Symbols *self);
-pub int sym_scope_closure_new(struct Symbols *self, const char *owner);
-pub const char *sym_scope_unit_name(struct Symbols *self);
-pub int sym_scope_reserved_name(struct Symbols *self, const char *name);
-pub const char *sym_scope_cname_src(struct Symbols *self, const char *name);
+
+
+
+
+
+
 static int sym_scope_ensure_cname_capacity(struct Symbols *self, int need);
 static void sym_scope_cname_index_put(struct Symbols *self, int ci);
 static int sym_scope_cname_reindex(struct Symbols *self);
-pub int sym_scope_cname_claim(struct Symbols *self, const char *cname, const char *src, const char *file, int line, int space, int linkage);
-pub void sym_scope_cname_reset(struct Symbols *self);
+
+
 static int sym_scope_fail(struct Symbols *self, const char *msg);
-pub const char *sym_scope_last_error(struct Symbols *self);
+
 
 
 /* SH-126 B3: the adt-role narrow entries (same shape as the other
@@ -4925,69 +4925,9 @@ int sym_scope_grow(struct Symbols *self)
     return self->scope.grow();
 }
 
-int sym_scope_declare_var(struct Symbols *self, const char *name, const char *type)
-{
-    return self->scope.declare_var(name, type);
-}
-
-int sym_scope_declare_global(struct Symbols *self, const char *name, const char *type, const char *cname, const char *ns, int imported)
-{
-    return self->ctx.declare_global(name, type, cname, ns, imported);
-}
-
-int sym_scope_declare_const(struct Symbols *self, const char *name, const char *cname, const char *ns, int imported)
-{
-    return self->ctx.declare_const(name, cname, ns, imported);
-}
-
-int sym_scope_is_const_name(struct Symbols *self, const char *name)
-{
-    return self->ctx.is_const_name(name);
-}
-
 int sym_scope_var_cname(struct Symbols *self, const char *name, char *out, int cap)
 {
     return self->ctx.var_cname(name, out, cap);
-}
-
-const char *sym_scope_var_cname_text(struct Symbols *self, const char *name)
-{
-    return self->ctx.var_cname_text(name);
-}
-
-int sym_scope_var_ambiguous(struct Symbols *self, const char *name)
-{
-    return self->ctx.var_ambiguous(name);
-}
-
-const char *sym_scope_find_qualified(struct Symbols *self, const char *qual, const char *name)
-{
-    return self->ctx.find_qualified_global(qual, name);
-}
-
-int sym_scope_find_var(struct Symbols *self, const char *name)
-{
-    return self->ctx.find_var(name);
-}
-
-int sym_scope_var_type(struct Symbols *self, const char *name, char *out, int cap)
-{
-    return self->ctx.var_type(name, out, cap);
-}
-
-const char *sym_scope_var_type_text(struct Symbols *self, const char *name)
-{
-    return self->ctx.var_type_text(name);
-}
-
-struct Var *sym_scope_var_at(struct Symbols *self, int i)
-{
-    return self->scope.var_at(i);
-}
-
-int sym_scope_at(struct Symbols *self, int i)
-{
-    return self->scope.scope_at(i);
 }
 
 int sym_scope_ensure_var_capacity(struct Symbols *self, int need)
@@ -5005,36 +4945,6 @@ int sym_scope_ensure_closure_capacity(struct Symbols *self, int need)
     return self->scope.ensure_closure_capacity(need);
 }
 
-int sym_scope_push(struct Symbols *self)
-{
-    return self->scope.push_scope();
-}
-
-int sym_scope_pop(struct Symbols *self)
-{
-    return self->scope.pop_scope();
-}
-
-int sym_scope_closure_new(struct Symbols *self, const char *owner)
-{
-    return self->scope.closure_new(owner);
-}
-
-const char *sym_scope_unit_name(struct Symbols *self)
-{
-    return self->cnames.unit_name();
-}
-
-int sym_scope_reserved_name(struct Symbols *self, const char *name)
-{
-    return self->cnames.reserved_name(name);
-}
-
-const char *sym_scope_cname_src(struct Symbols *self, const char *name)
-{
-    return self->cnames.cname_src(name);
-}
-
 int sym_scope_ensure_cname_capacity(struct Symbols *self, int need)
 {
     return self->cnames.ensure_cname_capacity(need);
@@ -5050,24 +4960,9 @@ int sym_scope_cname_reindex(struct Symbols *self)
     return self->cnames.cname_reindex();
 }
 
-int sym_scope_cname_claim(struct Symbols *self, const char *cname, const char *src, const char *file, int line, int space, int linkage)
-{
-    return self->cnames.cname_claim(cname, src, file, line, space, linkage);
-}
-
-void sym_scope_cname_reset(struct Symbols *self)
-{
-    self->cnames.cname_reset();
-}
-
 int sym_scope_fail(struct Symbols *self, const char *msg)
 {
     return self->cnames.fail(msg);
-}
-
-const char *sym_scope_last_error(struct Symbols *self)
-{
-    return self->cnames.last_error();
 }
 
 /* SH-126 B3: sym_adt_* entry bodies; each forwards to the owning method. */

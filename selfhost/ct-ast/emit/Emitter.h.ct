@@ -961,7 +961,7 @@ impl EmitOps for Emitter {
            parser/lowering built an AST the emitter's contract does not cover. */
         if (self->invariant_check(prog) != 0) return -1;
         /* compile mode is one file: the parser's prefix is this file's */
-        self->gen.gprefix = symbols::sym_scope_of(self->env.sym)->ns;
+        self->gen.gprefix = symbols::sym_scope(self->env.sym)->ns;
         {
             int nr = lir::lmod_plan_row_count(), r;
             for (r = 0; r < nr; r++) {

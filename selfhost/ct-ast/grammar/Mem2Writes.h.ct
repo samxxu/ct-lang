@@ -173,9 +173,13 @@ static int mem2_lhs_escapes(struct Arena *ar, struct Symbols *sym, int lhs)
     if (lhs < 0 || lhs >= ast::arena_nnode(ar)) return 0;
     k = (*ast::arena_node(ar, lhs)).kind;
     if (k == N_VAR) {
-        vi = symbols::sym_scope_find_var(sym, (*ast::arena_node(ar, lhs)).text2);
+    struct ParseCtx *w11_ctx_91 = symbols::sym_ctx(sym);
+    
+        vi = w11_ctx_91->find_var((*ast::arena_node(ar, lhs)).text2);
         if (vi < 0) return 0;
-        return symbols::sym_scope_var_at(sym, vi)->is_global || symbols::sym_scope_var_at(sym, vi)->is_static;
+        struct Scope *w11_scope_92 = symbols::sym_scope(sym);
+        
+        return w11_scope_92->var_at(vi)->is_global || w11_scope_92->var_at(vi)->is_static;
     }
     return k == N_ARROW || k == N_MEMBER || k == N_INDEX || k == N_DEREF;
 }
@@ -194,9 +198,13 @@ static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int
     int vi;
     if (recv < 0 || recv >= ast::arena_nnode(ar)) return 0;
     if ((*ast::arena_node(ar, recv)).kind != N_VAR) return 0;
-    vi = symbols::sym_scope_find_var(sym, (*ast::arena_node(ar, recv)).text2);
+    struct ParseCtx *w11_ctx_93 = symbols::sym_ctx(sym);
+    
+    vi = w11_ctx_93->find_var((*ast::arena_node(ar, recv)).text2);
     if (vi < 0) return 0;
-    return symbols::ct_is_container_type(symbols::sym_scope_var_at(sym, vi)->type);
+    struct Scope *w11_scope_94 = symbols::sym_scope(sym);
+    
+    return symbols::ct_is_container_type(w11_scope_94->var_at(vi)->type);
 }
 
 /* Mark one parameter as directly escaping. First write wins so the diagnostic

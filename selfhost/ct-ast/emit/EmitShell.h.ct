@@ -1321,7 +1321,7 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
        for the body; the same list is released before the closing brace. */
     semantics::sb_push_params(own_host(), (*ast::arena_node(self->env.arena, m)).a, 0);
     semantics::sb_retain_params(own_host(), 1);
-    symbols::sym_ctx_of(self->env.sym)->self_mode = statik ? 0 : 1;
+    symbols::sym_ctx(self->env.sym)->self_mode = statik ? 0 : 1;
     body = (*ast::arena_node(self->env.arena, m)).b;
     for (k = (*ast::arena_node(self->env.arena, m)).a; k > 0; k = (*ast::arena_node(self->env.arena, k)).next)
         if (!node_mentions(self, body, (*ast::arena_node(self->env.arena, k)).text2))
@@ -1344,12 +1344,12 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
     for (k = (*ast::arena_node(self->env.arena, body)).a; k >= 0; k = (*ast::arena_node(self->env.arena, k)).next) {
         last = k;
         if (emit_node(self, k, 1) != 0) {
-            symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+            symbols::sym_ctx(self->env.sym)->self_mode = 0;
             return -1;
         }
     }
     sb_end_body(self, 1, last);
-    symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+    symbols::sym_ctx(self->env.sym)->self_mode = 0;
     fputs("}\n\n", self->env.out);
     return 0;
 }

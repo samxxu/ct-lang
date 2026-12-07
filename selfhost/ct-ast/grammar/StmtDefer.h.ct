@@ -62,14 +62,18 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
            innermost binding now, and asking by name would judge (and release)
            that one instead. */
         vi = ps_mem_own_var(d);
-        if (vi >= 0 && !symbols::sym_scope_var_at(self->wire.sym, vi)->autodrop) continue;
+        struct Scope *w11_scope_9 = symbols::sym_scope(self->wire.sym);
+        
+        if (vi >= 0 && !w11_scope_9->var_at(vi)->autodrop) continue;
         del = ps_new_node(self->wire.sup, N_DELETE);
         v = ps_new_node(self->wire.sup, N_VAR);
         if (del < 0 || v < 0) return -1;
         (*ast::arena_node(self->wire.arena, del)).aux = ps_mem_own_kind(d);
         (*ast::arena_node(self->wire.arena, del)).line = (*ast::arena_node(self->wire.arena, ps_mem_own_decl(d))).line;
         name = (*ast::arena_node(self->wire.arena, ps_mem_own_decl(d))).text2;
-        if (vi >= 0 && symbols::sym_scope_find_var(self->wire.sym, name) != vi) {
+        struct ParseCtx *w11_ctx_10 = symbols::sym_ctx(self->wire.sym);
+        
+        if (vi >= 0 && w11_ctx_10->find_var(name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
                alias declared beside it (`aux = 2` prints `, *_ct_own_N = name`)
@@ -158,7 +162,9 @@ impl StmtDeferOps for ct_StmtDefer {
         int d;
         for (; n >= 0; n = (*ast::arena_node(self->e->wire.arena, n)).next) {
             if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_VAR) {
-                int vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, n)).text2);
+            struct ParseCtx *w11_ctx_11 = symbols::sym_ctx(self->e->wire.sym);
+            
+                int vi = w11_ctx_11->find_var((*ast::arena_node(self->e->wire.arena, n)).text2);
                 for (d = 0; vi >= 0 && d < ps_mem_nowner(); d++)
                     if (ps_mem_own_var(d) == vi)
                         return diag::ct_sem_error(source::pos_new((*ast::arena_node(self->e->wire.arena, n)).line, 1),
@@ -255,21 +261,47 @@ impl StmtDeferOps for ct_StmtDefer {
                 ps_pop_scope(self->e->wire.sup);
                 return -1;
             }
-            dvi = symbols::sym_scope_find_var(self->e->wire.sym, "$");
+            struct ParseCtx *w11_ctx_12 = symbols::sym_ctx(self->e->wire.sym);
+            
+            dvi = w11_ctx_12->find_var("$");
             {
-                int svi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, decl)).text2);
+            struct ParseCtx *w11_ctx_13 = symbols::sym_ctx(self->e->wire.sym);
+            
+                int svi = w11_ctx_13->find_var((*ast::arena_node(self->e->wire.arena, decl)).text2);
                 if (dvi >= 0 && svi >= 0) {
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->is_array = symbols::sym_scope_var_at(self->e->wire.sym, svi)->is_array;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->dims = symbols::sym_scope_var_at(self->e->wire.sym, svi)->dims;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->is_slice = symbols::sym_scope_var_at(self->e->wire.sym, svi)->is_slice;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->slice_elem = symbols::sym_scope_var_at(self->e->wire.sym, svi)->slice_elem;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->slice_const = symbols::sym_scope_var_at(self->e->wire.sym, svi)->slice_const;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->slice_escape = symbols::sym_scope_var_at(self->e->wire.sym, svi)->slice_escape;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->cview = symbols::sym_scope_var_at(self->e->wire.sym, svi)->cview;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->initialized = symbols::sym_scope_var_at(self->e->wire.sym, svi)->initialized;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->str_immortal = symbols::sym_scope_var_at(self->e->wire.sym, svi)->str_immortal;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->str_escape = symbols::sym_scope_var_at(self->e->wire.sym, svi)->str_escape;
-                    symbols::sym_scope_var_at(self->e->wire.sym, dvi)->st = symbols::sym_scope_var_at(self->e->wire.sym, svi)->st;
+                struct Scope *w11_scope_14 = symbols::sym_scope(self->e->wire.sym);
+                
+                    w11_scope_14->var_at(dvi)->is_array = w11_scope_14->var_at(svi)->is_array;
+                    struct Scope *w11_scope_15 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_15->var_at(dvi)->dims = w11_scope_15->var_at(svi)->dims;
+                    struct Scope *w11_scope_16 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_16->var_at(dvi)->is_slice = w11_scope_16->var_at(svi)->is_slice;
+                    struct Scope *w11_scope_17 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_17->var_at(dvi)->slice_elem = w11_scope_17->var_at(svi)->slice_elem;
+                    struct Scope *w11_scope_18 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_18->var_at(dvi)->slice_const = w11_scope_18->var_at(svi)->slice_const;
+                    struct Scope *w11_scope_19 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_19->var_at(dvi)->slice_escape = w11_scope_19->var_at(svi)->slice_escape;
+                    struct Scope *w11_scope_20 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_20->var_at(dvi)->cview = w11_scope_20->var_at(svi)->cview;
+                    struct Scope *w11_scope_21 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_21->var_at(dvi)->initialized = w11_scope_21->var_at(svi)->initialized;
+                    struct Scope *w11_scope_22 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_22->var_at(dvi)->str_immortal = w11_scope_22->var_at(svi)->str_immortal;
+                    struct Scope *w11_scope_23 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_23->var_at(dvi)->str_escape = w11_scope_23->var_at(svi)->str_escape;
+                    struct Scope *w11_scope_24 = symbols::sym_scope(self->e->wire.sym);
+                    
+                    w11_scope_24->var_at(dvi)->st = w11_scope_24->var_at(svi)->st;
                 }
             }
             /* L44-4: a deferred body runs at an exit; an early return inside

@@ -169,8 +169,10 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* ... of a struct that implements the trait, with matching indirection */
         vptr = 0;
         if (ok) {
-            symbols::sym_scope_of(self->sym)->errmsg = "";
-            vtype = symbols::sym_scope_var_type_text(self->sym, vname);
+            symbols::sym_scope(self->sym)->errmsg = "";
+            struct ParseCtx *w11_ctx_408 = symbols::sym_ctx(self->sym);
+            
+            vtype = w11_ctx_408->var_type_text(vname);
             if (!vtype) ok = 0;
         }
         if (ok && !tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
@@ -424,19 +426,29 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 last = id;
                 continue;
             }
-            vi = symbols::sym_scope_find_var(self->sym, id);
+            struct ParseCtx *w11_ctx_409 = symbols::sym_ctx(self->sym);
+            
+            vi = w11_ctx_409->find_var(id);
+            struct Scope *w11_scope_410 = symbols::sym_scope(self->sym);
+            
             /* M4: a bare name two imports spell differently has no single C
                spelling, so emitting it verbatim only moves the failure to `cc`.
                Diagnose it here instead. */
-            if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->ambiguous) {
+            if (vi >= 0 && w11_scope_410->var_at(vi)->ambiguous) {
                 msg = source::ct_scratch_fmt(
                     "global '%s' is declared by more than one import and"
                     " cannot be named in a static initializer", id);
                 return tc_fail(self, msg);
             }
-            if (vi >= 0 && strcmp(symbols::sym_scope_var_at(self->sym, vi)->cname, id) != 0) {
-                snprintf(out + w, (size_t)(cap - w), "%s", symbols::sym_scope_var_at(self->sym, vi)->cname);
-                w += (int)strlen(symbols::sym_scope_var_at(self->sym, vi)->cname);
+            struct Scope *w11_scope_411 = symbols::sym_scope(self->sym);
+            
+            if (vi >= 0 && strcmp(w11_scope_411->var_at(vi)->cname, id) != 0) {
+            struct Scope *w11_scope_412 = symbols::sym_scope(self->sym);
+            
+                snprintf(out + w, (size_t)(cap - w), "%s", w11_scope_412->var_at(vi)->cname);
+                struct Scope *w11_scope_413 = symbols::sym_scope(self->sym);
+                
+                w += (int)strlen(w11_scope_413->var_at(vi)->cname);
                 last = id;
                 continue;
             }

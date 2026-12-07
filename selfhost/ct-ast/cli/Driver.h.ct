@@ -263,12 +263,12 @@ impl DriverOps for Driver {
                 self->m->path = cand;
                 semantics::mem_set_path(self->mem, cand);
                 grammar::ct_parse_set_path(cand);
-                symbols::sym_scope_of(self->sym)->path = cand;
+                symbols::sym_scope(self->sym)->path = cand;
                 if (self->m->read_file(cand) != 0) {
                     self->m->path = savepath;
                     semantics::mem_set_path(self->mem, savepath);
                     grammar::ct_parse_set_path(savepath);
-                    symbols::sym_scope_of(self->sym)->path = savepath;
+                    symbols::sym_scope(self->sym)->path = savepath;
                     return -1;
                 }
                 /* v1-PH-2 S9: the built-in layer's units keep their system
@@ -410,7 +410,7 @@ impl DriverOps for Driver {
                 lex::ts_set_tokstart(&self->stream, 0);
                 self->p->state.unit_is_hdr = 1;
                 self->p->scratch.unit_is_map = 0;
-                symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = 1;
+                symbols::sym_scope(self->sym)->cur_unit_is_hdr = 1;
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
@@ -420,7 +420,7 @@ impl DriverOps for Driver {
                 self->m->path = savepath;
                 semantics::mem_set_path(self->mem, savepath);
                 grammar::ct_parse_set_path(savepath);
-                symbols::sym_scope_of(self->sym)->path = savepath;
+                symbols::sym_scope(self->sym)->path = savepath;
                 if (prog < 0) {
                     fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
                     grammar::ct_parse_report();
@@ -1077,7 +1077,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         diag::ct_diag_set_codes(self->m->opts.diag_codes);
         semantics::mem_set_path(self->mem, self->m->path);
         grammar::ct_parse_set_path(self->m->path);
-        symbols::sym_scope_of(self->sym)->path = semantics::mem_path(self->mem);
+        symbols::sym_scope(self->sym)->path = semantics::mem_path(self->mem);
         emit::ct_emit_set_path(self->m->path);
         lex::ts_set_pos(&self->stream, 0);
         lex::ts_set_bol(&self->stream, 1);
@@ -1091,14 +1091,16 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         diag::ct_diag_set_leaks_error(build::module_leaks_for(self->m, in));
         ast::arena_truncate(self->arena, 0);
         ast::calltemps_reset();
+        struct CNameTable *w11_cnames_420 = symbols::sym_cnames(self->sym);
+        
         /* SEC-22: one registration pass per compile run. */
-        symbols::sym_scope_cname_reset(self->sym);
-        symbols::sym_scope_of(self->sym)->cur_unit = 0;
-        symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = 0;
-        symbols::sym_scope_of(self->sym)->ns_src = "";
+        w11_cnames_420->cname_reset();
+        symbols::sym_scope(self->sym)->cur_unit = 0;
+        symbols::sym_scope(self->sym)->cur_unit_is_hdr = 0;
+        symbols::sym_scope(self->sym)->ns_src = "";
         symbols::sym_fns(self->sym)->nfunc = 0;
-        symbols::sym_scope_of(self->sym)->nvar = 0;
-        symbols::sym_scope_of(self->sym)->nscope = 0;
+        symbols::sym_scope(self->sym)->nvar = 0;
+        symbols::sym_scope(self->sym)->nscope = 0;
         semantics::mem_set_nowner(self->mem, 0);
         semantics::mem_set_leak_active(self->mem, 0);
         semantics::mem_set_leak_frame(self->mem, -1);
@@ -1117,7 +1119,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
         symbols::sym_aliases_of(self->sym)->ntalias = 0;
         symbols::sym_aliases_of(self->sym)->ntachain = 0;
         symbols::sym_aliases_of(self->sym)->alias_decl = 0;
-        symbols::sym_ctx_of(self->sym)->self_mode = 0;
+        symbols::sym_ctx(self->sym)->self_mode = 0;
         self->p->scratch.nparams = 0;
         self->p->tables.ncalls = 0;
         self->p->scratch.cur_func = "";
@@ -1164,8 +1166,8 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
             }
         }
         /* The layer opens a namespace; the input starts at the root again. */
-        symbols::sym_scope_of(self->sym)->ns = "";
-        symbols::sym_scope_of(self->sym)->ns_src = "";
+        symbols::sym_scope(self->sym)->ns = "";
+        symbols::sym_scope(self->sym)->ns_src = "";
         self->p->tables.ns_decl = "";
         /* A `.m.ct` input is a mapping unit even when it is fed to `ct check`,
            which skips the build path that normally marks it. */
@@ -1173,7 +1175,7 @@ static int cmd_compile_unit(struct Driver *self, struct Command *cmd)
             size_t pl = strlen(in);
             self->p->scratch.unit_is_map = (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) ? 1 : 0;
             self->p->state.unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
-            symbols::sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
+            symbols::sym_scope(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
             self->p->state.c_strict = (!self->p->scratch.unit_is_map
                                  && build::module_c_boundary_for(self->m, in)) ? 1 : 0;
             {

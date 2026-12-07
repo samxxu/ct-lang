@@ -1785,14 +1785,22 @@ impl StmtMatch for ct_StmtMatch {
                 ps_pop_scope(self->e->wire.sup);
                 return ps_fail(self->e->wire.sup, "out of memory");
             }
-            if (symbols::sym_scope_declare_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, bind)).text,
+            struct Scope *w11_scope_359 = symbols::sym_scope(self->e->wire.sym);
+            
+            if (w11_scope_359->declare_var((*ast::arena_node(self->e->wire.arena, bind)).text,
                                        (*ast::arena_node(self->e->wire.arena, bind)).text2) != 0) {
-                const char *e = symbols::sym_scope_last_error(self->e->wire.sym);
+                                       struct CNameTable *w11_cnames_360 = symbols::sym_cnames(self->e->wire.sym);
+                                       
+                const char *e = w11_cnames_360->last_error();
                 ps_pop_scope(self->e->wire.sup);
                 return ps_fail(self->e->wire.sup, e);
             }
-            vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, bind)).text);
-            if (vi >= 0) symbols::sym_scope_var_at(self->e->wire.sym, vi)->initialized = 1;
+            struct ParseCtx *w11_ctx_361 = symbols::sym_ctx(self->e->wire.sym);
+            
+            vi = w11_ctx_361->find_var((*ast::arena_node(self->e->wire.arena, bind)).text);
+            struct Scope *w11_scope_362 = symbols::sym_scope(self->e->wire.sym);
+            
+            if (vi >= 0) w11_scope_362->var_at(vi)->initialized = 1;
             (*ast::arena_node(self->e->wire.arena, decl)).text = source::ct_intern(g_pat.btype[i]);
             (*ast::arena_node(self->e->wire.arena, decl)).text2 = source::ct_intern(g_pat.bname[i]);
             (*ast::arena_node(self->e->wire.arena, decl)).aux = 3;

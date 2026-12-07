@@ -73,7 +73,9 @@ impl ExprAdt for ct_ExprAdtCtor {
         (void)self->e;
 
         if (lex::ts_peek(&self->e->wire.stream) != T_ID) return 0;
-        if (symbols::sym_scope_find_var(self->e->wire.sym, lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) return 0;
+        struct ParseCtx *w11_ctx_356 = symbols::sym_ctx(self->e->wire.sym);
+        
+        if (w11_ctx_356->find_var(lex::ts_tok_cstr(&self->e->wire.stream)) >= 0) return 0;
         struct BareTable *w11_bares_52 = symbols::sym_bares(self->e->wire.sym);
         
         rn = w11_bares_52->resolve_type_text(source::ct_intern_len(lex::ts_text_ptr(&self->e->wire.stream), lex::ts_text_len(&self->e->wire.stream)));

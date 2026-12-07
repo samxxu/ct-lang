@@ -955,9 +955,13 @@ pub int sb_decl(struct ct_OwnHost *self, int n, int ind)
     cont = !pay && !(*self->ginst)[0] && sb_container_autodrop_type(self, tp) != 0;
     cborrow = 0;
     if (cont) {
-        int vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, n)).text2);
+    struct ParseCtx *w11_ctx_363 = symbols::sym_ctx(self->sym);
+    
+        int vi = w11_ctx_363->find_var((*ast::arena_node(self->arena, n)).text2);
+        struct Scope *w11_scope_364 = symbols::sym_scope(self->sym);
+        
         cborrow = ((*ast::arena_node(self->arena, n)).sflags & 2) != 0
-                  || (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->cview);
+                  || (vi >= 0 && w11_scope_364->var_at(vi)->cview);
     }
     /* a static local outlives the block; a shadowed auto-drop alias is not a
        plain binding; an array is not a value */
@@ -1109,10 +1113,16 @@ pub const char *sb_expr_type_text(struct ct_OwnHost *self, int n)
             if (sb_is_tparam(self, sb_local_at(i)->type)) own_state()->hitparam = 1;
             return sb_norm_text(self, sb_local_at(i)->type);
         }
-        i = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, n)).text2);
+        struct ParseCtx *w11_ctx_365 = symbols::sym_ctx(self->sym);
+        
+        i = w11_ctx_365->find_var((*ast::arena_node(self->arena, n)).text2);
         if (i >= 0) {
-            if (sb_is_tparam(self, symbols::sym_scope_var_at(self->sym, i)->type)) own_state()->hitparam = 1;
-            return sb_norm_text(self, symbols::sym_scope_var_at(self->sym, i)->type);
+        struct Scope *w11_scope_366 = symbols::sym_scope(self->sym);
+        
+            if (sb_is_tparam(self, w11_scope_366->var_at(i)->type)) own_state()->hitparam = 1;
+            struct Scope *w11_scope_367 = symbols::sym_scope(self->sym);
+            
+            return sb_norm_text(self, w11_scope_367->var_at(i)->type);
         }
         return (const char *)0;
     }
@@ -1236,8 +1246,12 @@ pub int sb_field_key(struct ct_OwnHost *self, int lhs, const char **base,
         *owner = vi;
         return 1;
     }
-    vi = symbols::sym_scope_find_var(self->sym, *base);
-    if (vi >= 0 && symbols::sym_scope_var_at(self->sym, vi)->is_global) {
+    struct ParseCtx *w11_ctx_368 = symbols::sym_ctx(self->sym);
+    
+    vi = w11_ctx_368->find_var(*base);
+    struct Scope *w11_scope_369 = symbols::sym_scope(self->sym);
+    
+    if (vi >= 0 && w11_scope_369->var_at(vi)->is_global) {
         *owner = -1;
         return 1;
     }
@@ -1908,13 +1922,17 @@ static int sb_ret_place_unsafe(struct ct_OwnHost *self, int n)
                 return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
             return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
         }
-        vi = symbols::sym_scope_find_var(self->sym, (*ast::arena_node(self->arena, n)).text2);
+        struct ParseCtx *w11_ctx_370 = symbols::sym_ctx(self->sym);
+        
+        vi = w11_ctx_370->find_var((*ast::arena_node(self->arena, n)).text2);
         if (vi < 0)   /* not a tracked variable: leave it alone */
             return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNTRACKED(), 0, 0);
-        if (symbols::sym_scope_var_at(self->sym, vi)->is_fnparam
-            || symbols::sym_scope_var_at(self->sym, vi)->is_param
-            || symbols::sym_scope_var_at(self->sym, vi)->is_global
-            || symbols::sym_scope_var_at(self->sym, vi)->is_static)
+            struct Scope *w11_scope_371 = symbols::sym_scope(self->sym);
+            
+        if (w11_scope_371->var_at(vi)->is_fnparam
+            || w11_scope_371->var_at(vi)->is_param
+            || w11_scope_371->var_at(vi)->is_global
+            || w11_scope_371->var_at(vi)->is_static)
             return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_UNSAFE(), 0, 0);
         return own_ret_place_decide(OwnPlaceKind.OWN_PK_NAME_MOVE(), 0, 0);
     }

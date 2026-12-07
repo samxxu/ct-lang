@@ -229,7 +229,7 @@ impl StmtSwitch for ct_StmtSwitch {
         /* `own` is refused inside a switch, so the only `own` a `break` can meet
            are none: the baseline is the body's own scope, and this entry is what
            stops a `case … break` from releasing an enclosing loop's object. */
-        if (jump_push(self->e, ps_mem_own_base(symbols::sym_scope_of(self->e->wire.sym)->nscope - 1), -1) != 0) {
+        if (jump_push(self->e, ps_mem_own_base(symbols::sym_scope(self->e->wire.sym)->nscope - 1), -1) != 0) {
             ps_pop_scope(self->e->wire.sup);
             return -1;
         }

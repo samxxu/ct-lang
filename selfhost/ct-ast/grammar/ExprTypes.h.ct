@@ -123,7 +123,7 @@ pub struct ExprTypes {
 
 pub int closure_match(struct Expr *self, int ci, const char *host, int skip_env, int set_ret)
 {
-    struct Closure *c = &symbols::sym_scope_of(self->wire.sym)->closures[ci];
+    struct Closure *c = &symbols::sym_scope(self->wire.sym)->closures[ci];
     const char *ret;
     const char *plist;
     const char *item;
@@ -693,13 +693,13 @@ static const char *ck_type_text(struct ct_ExprTypes *self, int n, int *is_zero)
                                          ps_path());
                 return (const char *)0;
             }
-            if (!symbols::sym_ctx_of(self->e->wire.sym)->ret_type[0]) {
+            if (!symbols::sym_ctx(self->e->wire.sym)->ret_type[0]) {
                 diag::ct_sem_error(source::pos_new(line, col), "'?' is not allowed here",
                                          ps_path());
                 return (const char *)0;
             }
-            if (strcmp(symbols::sym_ctx_of(self->e->wire.sym)->ret_type, "void") != 0) {
-                rtag = self->e->slices.types->result_tag_text(symbols::sym_ctx_of(self->e->wire.sym)->ret_type);
+            if (strcmp(symbols::sym_ctx(self->e->wire.sym)->ret_type, "void") != 0) {
+                rtag = self->e->slices.types->result_tag_text(symbols::sym_ctx(self->e->wire.sym)->ret_type);
                 if (!rtag) {
                     diag::ct_sem_error(source::pos_new(line, col),
                         "postfix '?' needs a function returning Result",
@@ -877,8 +877,12 @@ static int ck_mcall_args(struct ct_ExprTypes *self, const char *ibase, const cha
                 is_cl = 1;
                 clnode = ca;
             } else if ((*ast::arena_node(self->e->wire.arena, ca)).kind == N_VAR) {
-                int cv = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, ca)).text2);
-                if (cv >= 0 && symbols::sym_scope_var_at(self->e->wire.sym, cv)->is_closure) is_cl = 1;
+            struct ParseCtx *w11_ctx_311 = symbols::sym_ctx(self->e->wire.sym);
+            
+                int cv = w11_ctx_311->find_var((*ast::arena_node(self->e->wire.arena, ca)).text2);
+                struct Scope *w11_scope_312 = symbols::sym_scope(self->e->wire.sym);
+                
+                if (cv >= 0 && w11_scope_312->var_at(cv)->is_closure) is_cl = 1;
             }
             if (!is_cl) continue;
             if (clnode >= 0 && pair_ok) {
@@ -985,8 +989,12 @@ impl ExprTypes for ct_ExprTypes {
         t = self->e->slices.static_type->static_ctype_text(n, &d, 0);
         if (!t || d != 1) return n;
         if ((*ast::arena_node(self->e->wire.arena, n)).kind == N_VAR) {
-            vi = symbols::sym_scope_find_var(self->e->wire.sym, (*ast::arena_node(self->e->wire.arena, n)).text2);
-            if (vi >= 0 && symbols::sym_scope_var_at(self->e->wire.sym, vi)->is_fnparam) return n;
+        struct ParseCtx *w11_ctx_313 = symbols::sym_ctx(self->e->wire.sym);
+        
+            vi = w11_ctx_313->find_var((*ast::arena_node(self->e->wire.arena, n)).text2);
+            struct Scope *w11_scope_314 = symbols::sym_scope(self->e->wire.sym);
+            
+            if (vi >= 0 && w11_scope_314->var_at(vi)->is_fnparam) return n;
         }
         m = ps_new_node(self->e->wire.sup, N_SLICE_RANGE);
         if (m < 0) return -1;

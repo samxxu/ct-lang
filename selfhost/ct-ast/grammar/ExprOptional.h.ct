@@ -486,7 +486,9 @@ impl ExprTraitInst for ct_ExprOptional {
             return ps_fail(self->e->wire.sup, "expected '>' after the type arguments");
         ps_lex_next(self->e->wire.sup);
         ni = symbols::sym_adt_trait_inst(self->e->wire.sym, tname, nargs, carg, ctype, self->e->modes.cur_unit);
-        if (ni < 0) return ps_fail(self->e->wire.sup, symbols::sym_scope_last_error(self->e->wire.sym));
+        struct CNameTable *w11_cnames_90 = symbols::sym_cnames(self->e->wire.sym);
+        
+        if (ni < 0) return ps_fail(self->e->wire.sup, w11_cnames_90->last_error());
         canon = trait_inst_spell(tname, nargs, carg);
         if (!canon) return ps_fail(self->e->wire.sup, "out of memory");
         iface = source::ct_internf("%s_iface", symbols::sym_adt_of(self->e->wire.sym)->traits[ni].name);

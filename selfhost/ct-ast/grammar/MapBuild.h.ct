@@ -431,7 +431,9 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
         }
         break;
     }
-    k = symbols::sym_scope_find_var(self->sym, inst);
+    struct ParseCtx *w11_ctx_307 = symbols::sym_ctx(self->sym);
+    
+    k = w11_ctx_307->find_var(inst);
     if (k < 0) {
         /* Nothing is synthesised: a typo would become a silent host. A
            `void *name;` placeholder is the documented workaround, and a
@@ -440,9 +442,11 @@ if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "instan
                  "map instance '%s' is not declared (use 'void *%s;' as its host)",
                  inst, inst));
     }
+    struct Scope *w11_scope_308 = symbols::sym_scope(self->sym);
+    
     /* `Var.cname` is already a pool text (S1a-0 C2p-5), so the C
        spelling is copied by pointer, never cut by a caller row. */
-    icn = symbols::sym_scope_var_at(self->sym, k)->cname;
+    icn = w11_scope_308->var_at(k)->cname;
 } else if (lex::ts_peek(&self->stream) == T_ID && lex::ts_tok_is(&self->stream, "namespace")) {
     /* SH-20: the host is a namespace, not an object. Nothing is declared,
        so the binding names its symbols after the namespace path and the
@@ -678,7 +682,9 @@ impl MapBuildOps for MapBuild {
                 if (strcmp(root, inst) == 0) ok = 1;
                 for (k = 0; !ok && k < bb->nparams; k++)
                     if (strcmp(root, bb->params[k]) == 0) ok = 1;
-                if (!ok && symbols::sym_scope_find_var(self->sym, root) >= 0) ok = 1;
+                    struct ParseCtx *w11_ctx_309 = symbols::sym_ctx(self->sym);
+                    
+                if (!ok && w11_ctx_309->find_var(root) >= 0) ok = 1;
                 /* CT has no preprocessor: an ALL_CAPS name is a macro constant
                    (argcap, NULL, ...), accepted verbatim by the expression
                    side too (grammar::Expr). */
@@ -767,7 +773,9 @@ impl MapBuildOps for MapBuild {
                        || (s[i] >= '0' && s[i] <= '9') || s[i] == '_')
                     i++;
                 tok = source::ct_scratch_fmt("%.*s", (int)(s + i - start), start);
-                cn = member ? (const char *)0 : symbols::sym_scope_var_cname_text(self->sym, tok);
+                struct ParseCtx *w11_ctx_310 = symbols::sym_ctx(self->sym);
+                
+                cn = member ? (const char *)0 : w11_ctx_310->var_cname_text(tok);
                 if (cn) {
                     l = strlen(cn);
                     if ((size_t)n + l + 1 >= (size_t)TEXT_LIMIT)

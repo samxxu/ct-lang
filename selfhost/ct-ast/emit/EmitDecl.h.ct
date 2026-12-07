@@ -675,7 +675,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
                 return self->fail("out of memory");
             semantics::sb_push_params(own_host(), (*ast::arena_node(self->env.arena, m)).a, 0);
             semantics::sb_retain_params(own_host(), 1);
-            symbols::sym_ctx_of(self->env.sym)->self_mode = 1;
+            symbols::sym_ctx(self->env.sym)->self_mode = 1;
             /* Phase 44: a postfix `?` in an impl body propagates the
                method's declared return type. */
             self->fails.cur_ret = source::ct_intern(mret);
@@ -714,7 +714,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
                     int new_ntmp = self->into.ntmp;
                     int hr = body_hook(key, self->env.out, 1, self->into.ntmp,
                                        &new_ntmp, 1);
-                    if (hr < 0) { symbols::sym_ctx_of(self->env.sym)->self_mode = 0; return -1; }
+                    if (hr < 0) { symbols::sym_ctx(self->env.sym)->self_mode = 0; return -1; }
                     if (hr > 0) { self->into.ntmp = new_ntmp; printed = 1; }
                 }
                 if (!printed) {
@@ -722,7 +722,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
                     while (k >= 0) {
                         last = k;
                         if (emit_node(self, k, 1) != 0) {
-                            symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+                            symbols::sym_ctx(self->env.sym)->self_mode = 0;
                             return -1;
                         }
                         k = (*ast::arena_node(self->env.arena, k)).next;
@@ -730,7 +730,7 @@ static int emit_impls_trait_rows(struct Emitter *self)
                 }
                 sb_end_body(self, 1, last);
             }
-            symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+            symbols::sym_ctx(self->env.sym)->self_mode = 0;
             fputs("}\n\n", self->env.out);
         }
         /* A trait method the impl does not write inherits its default body
@@ -884,7 +884,7 @@ static int emit_impls_inherent_rows(struct Emitter *self)
                 return self->fail("out of memory");
             semantics::sb_push_params(own_host(), (*ast::arena_node(self->env.arena, m)).a, 0);
             semantics::sb_retain_params(own_host(), 1);
-            symbols::sym_ctx_of(self->env.sym)->self_mode = is_static ? 0 : 1;
+            symbols::sym_ctx(self->env.sym)->self_mode = is_static ? 0 : 1;
             /* Phase 44: a postfix `?` in an inherent method body
                propagates the method's declared return type. */
             self->fails.cur_ret = source::ct_intern(mret);
@@ -911,7 +911,7 @@ static int emit_impls_inherent_rows(struct Emitter *self)
                     int new_ntmp = self->into.ntmp;
                     int hr = body_hook(key, self->env.out, 1, self->into.ntmp,
                                        &new_ntmp, 1);
-                    if (hr < 0) { symbols::sym_ctx_of(self->env.sym)->self_mode = 0; return -1; }
+                    if (hr < 0) { symbols::sym_ctx(self->env.sym)->self_mode = 0; return -1; }
                     if (hr > 0) { self->into.ntmp = new_ntmp; printed = 1; }
                 }
                 if (!printed) {
@@ -919,7 +919,7 @@ static int emit_impls_inherent_rows(struct Emitter *self)
                     while (k >= 0) {
                         last = k;
                         if (emit_node(self, k, 1) != 0) {
-                            symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+                            symbols::sym_ctx(self->env.sym)->self_mode = 0;
                             return -1;
                         }
                         k = (*ast::arena_node(self->env.arena, k)).next;
@@ -927,7 +927,7 @@ static int emit_impls_inherent_rows(struct Emitter *self)
                 }
                 sb_end_body(self, 1, last);
             }
-            symbols::sym_ctx_of(self->env.sym)->self_mode = 0;
+            symbols::sym_ctx(self->env.sym)->self_mode = 0;
             fputs("}\n\n", self->env.out);
         }
     }
@@ -1570,8 +1570,8 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
 
     wrote = 0;
     for (pass = 0; pass < 3; pass++) {
-        for (ci = 0; ci < symbols::sym_scope_of(self->env.sym)->nclosure; ci++) {
-            struct Closure *c = &symbols::sym_scope_of(self->env.sym)->closures[ci];
+        for (ci = 0; ci < symbols::sym_scope(self->env.sym)->nclosure; ci++) {
+            struct Closure *c = &symbols::sym_scope(self->env.sym)->closures[ci];
             if (!c->ret[0]) continue;              /* not bound to a host type */
             if (!closure_owned(self, c->owner, owner)) continue;
             wrote = 1;
@@ -1708,7 +1708,7 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     if (!semantics::sb_begin(own_host(), sig->name, stype)) return e->fail("out of memory");
     semantics::sb_push_params(own_host(), sig->pnode, 1);
     semantics::sb_retain_params(own_host(), 1);
-    symbols::sym_ctx_of(e->env.sym)->self_mode = 1;
+    symbols::sym_ctx(e->env.sym)->self_mode = 1;
     ai = 0;
     for (p = sig->pnode; p >= 0; p = (*ast::arena_node(e->env.arena, p)).next) {
         if ((*ast::arena_node(e->env.arena, p)).text2[0]) {
@@ -1732,13 +1732,13 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     while (k >= 0) {
         last = k;
         if (emit_node(e, k, 1) != 0) {
-            symbols::sym_ctx_of(e->env.sym)->self_mode = 0;
+            symbols::sym_ctx(e->env.sym)->self_mode = 0;
             return -1;
         }
         k = (*ast::arena_node(e->env.arena, k)).next;
     }
     sb_end_body(e, 1, last);
-    symbols::sym_ctx_of(e->env.sym)->self_mode = 0;
+    symbols::sym_ctx(e->env.sym)->self_mode = 0;
     fputs("}\n\n", e->env.out);
     return 0;
 }

@@ -357,11 +357,19 @@ static int check_borrow_param(struct Parser *self, int pnode, struct Pos srcpos)
     if (si < 0)
         return diag::ct_sem_error(srcpos,
                                "'borrow' requires a struct pointer parameter", ps_path());
-    vi = symbols::sym_scope_find_var(self->wire.sym, (*ast::arena_node(self->wire.arena, pnode)).text2);
+                               struct ParseCtx *w11_ctx_315 = symbols::sym_ctx(self->wire.sym);
+                               
+    vi = w11_ctx_315->find_var((*ast::arena_node(self->wire.arena, pnode)).text2);
     if (vi >= 0) {
-        symbols::sym_scope_var_at(self->wire.sym, vi)->borrowed = 1;
-        symbols::sym_scope_var_at(self->wire.sym, vi)->is_param = 1;
-        symbols::sym_scope_var_at(self->wire.sym, vi)->own_line = srcpos.line;
+    struct Scope *w11_scope_316 = symbols::sym_scope(self->wire.sym);
+    
+        w11_scope_316->var_at(vi)->borrowed = 1;
+        struct Scope *w11_scope_317 = symbols::sym_scope(self->wire.sym);
+        
+        w11_scope_317->var_at(vi)->is_param = 1;
+        struct Scope *w11_scope_318 = symbols::sym_scope(self->wire.sym);
+        
+        w11_scope_318->var_at(vi)->own_line = srcpos.line;
     }
     return 0;
 }
@@ -564,24 +572,42 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
             return -1;
         }
         {
-            int vi = symbols::sym_scope_find_var(self->wire.sym, (*ast::arena_node(self->wire.arena, p)).text2);
+        struct ParseCtx *w11_ctx_319 = symbols::sym_ctx(self->wire.sym);
+        
+            int vi = w11_ctx_319->find_var((*ast::arena_node(self->wire.arena, p)).text2);
             if (vi >= 0) {
-                symbols::sym_scope_var_at(self->wire.sym, vi)->is_fnparam = 1;
+            struct Scope *w11_scope_320 = symbols::sym_scope(self->wire.sym);
+            
+                w11_scope_320->var_at(vi)->is_fnparam = 1;
+                struct Scope *w11_scope_321 = symbols::sym_scope(self->wire.sym);
+                
                 /* The default body is the only place a trait signature's
                    parameter becomes a variable, so the ref/out flags come from
                    the N_PARAM annotation copied into the body's scope here. */
-                symbols::sym_scope_var_at(self->wire.sym, vi)->ref_param = (*ast::arena_node(self->wire.arena, p)).aux == 2;
-                symbols::sym_scope_var_at(self->wire.sym, vi)->out_param = (*ast::arena_node(self->wire.arena, p)).aux == 3;
-                symbols::sym_scope_var_at(self->wire.sym, vi)->initialized = (*ast::arena_node(self->wire.arena, p)).aux == 3 ? 0 : 1;
+                w11_scope_321->var_at(vi)->ref_param = (*ast::arena_node(self->wire.arena, p)).aux == 2;
+                struct Scope *w11_scope_322 = symbols::sym_scope(self->wire.sym);
+                
+                w11_scope_322->var_at(vi)->out_param = (*ast::arena_node(self->wire.arena, p)).aux == 3;
+                struct Scope *w11_scope_323 = symbols::sym_scope(self->wire.sym);
+                
+                w11_scope_323->var_at(vi)->initialized = (*ast::arena_node(self->wire.arena, p)).aux == 3 ? 0 : 1;
             }
         }
         if ((*ast::arena_node(self->wire.arena, p)).text3[0]) {
-            int vi = symbols::sym_scope_find_var(self->wire.sym, (*ast::arena_node(self->wire.arena, p)).text2);
+        struct ParseCtx *w11_ctx_324 = symbols::sym_ctx(self->wire.sym);
+        
+            int vi = w11_ctx_324->find_var((*ast::arena_node(self->wire.arena, p)).text2);
             if (vi >= 0) {
-                symbols::sym_scope_var_at(self->wire.sym, vi)->is_array = 1;
-                symbols::sym_scope_var_at(self->wire.sym, vi)->dims =
+            struct Scope *w11_scope_325 = symbols::sym_scope(self->wire.sym);
+            
+                w11_scope_325->var_at(vi)->is_array = 1;
+                struct Scope *w11_scope_326 = symbols::sym_scope(self->wire.sym);
+                
+                w11_scope_326->var_at(vi)->dims =
                     source::ct_intern((*ast::arena_node(self->wire.arena, p)).text3);
-                if (!symbols::sym_scope_var_at(self->wire.sym, vi)->dims)
+                    struct Scope *w11_scope_327 = symbols::sym_scope(self->wire.sym);
+                    
+                if (!w11_scope_327->var_at(vi)->dims)
                     return ps_fail(self->wire.sup, "out of memory");
             }
         }
@@ -598,20 +624,20 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
         ps_pop_scope(self->wire.sup);
         return -1;
     }
-    save_trait = symbols::sym_ctx_of(self->wire.sym)->trait_default;
-    save_ret = symbols::sym_ctx_of(self->wire.sym)->ret_type;
-    symbols::sym_ctx_of(self->wire.sym)->ret_type = ret;
-    symbols::sym_ctx_of(self->wire.sym)->trait_default = symbols::sym_adt_of(self->wire.sym)->traits[ti].name;
+    save_trait = symbols::sym_ctx(self->wire.sym)->trait_default;
+    save_ret = symbols::sym_ctx(self->wire.sym)->ret_type;
+    symbols::sym_ctx(self->wire.sym)->ret_type = ret;
+    symbols::sym_ctx(self->wire.sym)->trait_default = symbols::sym_adt_of(self->wire.sym)->traits[ti].name;
     ps_mem_set_leak_active(1);
-    ps_mem_set_leak_frame(symbols::sym_scope_of(self->wire.sym)->nscope + 1);
+    ps_mem_set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
     ps_mem_set_leak_impl(1);
     self->wire.st->slices.control->func_begin();
     body = self->wire.st->parse_block();
     ps_mem_set_leak_active(0);
     ps_mem_set_leak_frame(-1);
     ps_mem_set_leak_impl(0);
-    symbols::sym_ctx_of(self->wire.sym)->ret_type = save_ret;
-    symbols::sym_ctx_of(self->wire.sym)->trait_default = save_trait;
+    symbols::sym_ctx(self->wire.sym)->ret_type = save_ret;
+    symbols::sym_ctx(self->wire.sym)->trait_default = save_trait;
     ps_pop_scope(self->wire.sup);
     if (body < 0) return -1;
     if (parser_out_check_body(self, body, symbols::sym_adt_of(self->wire.sym)->traits[ti].m[mi].pnode,
@@ -1186,9 +1212,11 @@ impl ParseDeclOps for ct_ParseDecl {
         ps_lex_next(self->p->wire.sup);
         if (!(lex::ts_peek(&self->p->wire.stream) == T_PUNCT && lex::ts_tok_is(&self->p->wire.stream, "=")))
             return ps_fail(self->p->wire.sup, "expected '=' in a type alias declaration");
+            struct CNameTable *w11_cnames_328 = symbols::sym_cnames(self->p->wire.sym);
+            
         if (symbols::sym_alias_begin(self->p->wire.sym, name, ps_path(), line, is_pub,
                                         self->p->scratch.cur_unit) != 0)
-            return ps_fail(self->p->wire.sup, symbols::sym_scope_last_error(self->p->wire.sym));
+            return ps_fail(self->p->wire.sup, w11_cnames_328->last_error());
         ps_lex_next(self->p->wire.sup);                       /* consume `=` */
         symbols::sym_aliases_of(self->p->wire.sym)->alias_decl++;
         expr_type_spelling(self->p->wire.ex->slices.type_parse)->saw_atomic = 0;
@@ -1220,8 +1248,10 @@ impl ParseDeclOps for ct_ParseDecl {
             symbols::sym_alias_abort(self->p->wire.sym);
             return -1;
         }
+        struct CNameTable *w11_cnames_329 = symbols::sym_cnames(self->p->wire.sym);
+        
         if (symbols::sym_alias_finish(self->p->wire.sym, target) != 0)
-            return ps_fail(self->p->wire.sup, symbols::sym_scope_last_error(self->p->wire.sym));
+            return ps_fail(self->p->wire.sup, w11_cnames_329->last_error());
         return NO_NODE;
     }
 
@@ -1414,7 +1444,9 @@ impl ParseDeclOps for ct_ParseDecl {
             struct BareTable *w11_bares_38 = symbols::sym_bares(self->p->wire.sym);
             
             if (w11_bares_38->add_alias(alias, cn) != 0) {
-                rc = ps_fail(self->p->wire.sup, symbols::sym_scope_last_error(self->p->wire.sym));
+            struct CNameTable *w11_cnames_330 = symbols::sym_cnames(self->p->wire.sym);
+            
+                rc = ps_fail(self->p->wire.sup, w11_cnames_330->last_error());
                 goto done;
             }
         }
@@ -1666,7 +1698,7 @@ impl ParseDeclOps for ct_ParseDecl {
             }
             break;
         }
-        if (!symbols::sym_scope_of(self->p->wire.sym)->ns || !symbols::sym_scope_of(self->p->wire.sym)->ns[0]) {
+        if (!symbols::sym_scope(self->p->wire.sym)->ns || !symbols::sym_scope(self->p->wire.sym)->ns[0]) {
             self->p->tables.ns_decl = source::ct_intern(path);
             if (!self->p->tables.ns_decl) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
         }
@@ -1687,17 +1719,17 @@ impl ParseDeclOps for ct_ParseDecl {
         if (ps_mem_in_builtin_layer())
             goto done;
         if (prefix && prefix[0]) {
-            const char *joined = source::ct_intern_join(symbols::sym_scope_of(self->p->wire.sym)->ns, prefix);
+            const char *joined = source::ct_intern_join(symbols::sym_scope(self->p->wire.sym)->ns, prefix);
             if (!joined) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
-            symbols::sym_scope_of(self->p->wire.sym)->ns = joined;
+            symbols::sym_scope(self->p->wire.sym)->ns = joined;
             /* SEC-22: keep the source spelling beside the C prefix, so a
                collision message names `a::b::c` and not `a_b_c`. */
-            if (symbols::sym_scope_of(self->p->wire.sym)->ns_src && symbols::sym_scope_of(self->p->wire.sym)->ns_src[0])
-                symbols::sym_scope_of(self->p->wire.sym)->ns_src =
-                    source::ct_internf("%s::%s", symbols::sym_scope_of(self->p->wire.sym)->ns_src, path);
+            if (symbols::sym_scope(self->p->wire.sym)->ns_src && symbols::sym_scope(self->p->wire.sym)->ns_src[0])
+                symbols::sym_scope(self->p->wire.sym)->ns_src =
+                    source::ct_internf("%s::%s", symbols::sym_scope(self->p->wire.sym)->ns_src, path);
             else
-                symbols::sym_scope_of(self->p->wire.sym)->ns_src = source::ct_intern(path);
-            if (!symbols::sym_scope_of(self->p->wire.sym)->ns_src) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
+                symbols::sym_scope(self->p->wire.sym)->ns_src = source::ct_intern(path);
+            if (!symbols::sym_scope(self->p->wire.sym)->ns_src) { rc = ps_fail(self->p->wire.sup, "out of memory"); goto done; }
         }
     done:
         free(path);
@@ -2239,7 +2271,9 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
     }
     if (ps_expect(self->wire.sup, ">") != 0) return -1;
     ti = symbols::sym_adt_trait_inst(self->wire.sym, tname, nargs, arg, ctype, self->scratch.cur_unit);
-    if (ti < 0) return ps_fail(self->wire.sup, symbols::sym_scope_last_error(self->wire.sym));
+    struct CNameTable *w11_cnames_331 = symbols::sym_cnames(self->wire.sym);
+    
+    if (ti < 0) return ps_fail(self->wire.sup, w11_cnames_331->last_error());
     if (snprintf(tname, (size_t)cap, "%s", symbols::sym_adt_of(self->wire.sym)->traits[ti].name) >= cap)
         return ps_fail(self->wire.sup, "type name is too long");
     return ti;
@@ -2617,12 +2651,18 @@ static int ped_enum_consts(struct Parser *self, int s, const char *name, int mem
         (*ast::arena_node(self->wire.arena, m)).text2 = source::ct_intern(mname);
         if (!(*ast::arena_node(self->wire.arena, m)).text2) return ps_fail(self->wire.sup, "out of memory");
         (*ast::arena_node(self->wire.arena, m)).line = (*ast::arena_node(self->wire.arena, tn)).line;
-        if (symbols::sym_scope_declare_const(self->wire.sym, mname, cname, nsbuf, 0) < 0)
-            return ps_fail(self->wire.sup, symbols::sym_scope_last_error(self->wire.sym));
+        struct ParseCtx *w11_ctx_332 = symbols::sym_ctx(self->wire.sym);
+        struct CNameTable *w11_cnames_333 = symbols::sym_cnames(self->wire.sym);
+        
+        if (w11_ctx_332->declare_const(mname, cname, nsbuf, 0) < 0)
+            return ps_fail(self->wire.sup, w11_cnames_333->last_error());
+            struct ParseCtx *w11_ctx_334 = symbols::sym_ctx(self->wire.sym);
+            struct CNameTable *w11_cnames_335 = symbols::sym_cnames(self->wire.sym);
+            
         /* PH-57: also key the member by its source enum tag so the value
            form `Type::Member` resolves through find_qualified_global. */
-        if (name[0] && symbols::sym_scope_declare_const(self->wire.sym, mname, cname, name, 0) < 0)
-            return ps_fail(self->wire.sup, symbols::sym_scope_last_error(self->wire.sym));
+        if (name[0] && w11_ctx_334->declare_const(mname, cname, name, 0) < 0)
+            return ps_fail(self->wire.sup, w11_cnames_335->last_error());
         if ((*ast::arena_node(self->wire.arena, tn)).a >= 0)
             (*ast::arena_node(self->wire.arena, m)).a = (*ast::arena_node(self->wire.arena, tn)).a;
         if (tail < 0) (*ast::arena_node(self->wire.arena, s)).a = m;
@@ -3099,7 +3139,7 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
        `pub` functions follow; `extern` is exempt because the symbol belongs to
        the C library and keeps its own spelling. `gns` is the underscore form a
        qualified reference matches (`a_b`). */
-    if (is_extern || !symbols::sym_scope_of(self->wire.sym)->ns || !symbols::sym_scope_of(self->wire.sym)->ns[0]) {
+    if (is_extern || !symbols::sym_scope(self->wire.sym)->ns || !symbols::sym_scope(self->wire.sym)->ns[0]) {
         cname = source::ct_intern(name);
         gns = "";
     } else {
@@ -3108,10 +3148,10 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
            longer than 159 bytes, and a qualified reference could then no
            longer match it. */
         size_t nl;
-        cname = source::ct_intern_join(symbols::sym_scope_of(self->wire.sym)->ns, name);
+        cname = source::ct_intern_join(symbols::sym_scope(self->wire.sym)->ns, name);
         if (!cname) return ps_fail(self->wire.sup, "out of memory");
-        nl = strlen(symbols::sym_scope_of(self->wire.sym)->ns);
-        gns = source::ct_intern_len(symbols::sym_scope_of(self->wire.sym)->ns, (int)nl - 1);
+        nl = strlen(symbols::sym_scope(self->wire.sym)->ns);
+        gns = source::ct_intern_len(symbols::sym_scope(self->wire.sym)->ns, (int)nl - 1);
         if (!gns) return ps_fail(self->wire.sup, "out of memory");
     }
     if (!cname) return ps_fail(self->wire.sup, "out of memory");
@@ -3132,9 +3172,12 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
     if (!is_extern
         && ps_claim_value_name(self->wire.sup, name, cname, is_static) != 0)
         return -1;
+        struct ParseCtx *w11_ctx_336 = symbols::sym_ctx(self->wire.sym);
+        struct CNameTable *w11_cnames_337 = symbols::sym_cnames(self->wire.sym);
+        
     /* a file-scope name is visible to every function body */
-    if (symbols::sym_scope_declare_global(self->wire.sym, name, ret, cname, gns, 0) < 0)
-        return ps_fail(self->wire.sup, symbols::sym_scope_last_error(self->wire.sym));
+    if (w11_ctx_336->declare_global(name, ret, cname, gns, 0) < 0)
+        return ps_fail(self->wire.sup, w11_cnames_337->last_error());
     if (expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_state && expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims[0]) {
             (*ast::arena_node(self->wire.arena, g)).text3 = source::ct_intern(expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_dims);
             if (!(*ast::arena_node(self->wire.arena, g)).text3) return ps_fail(self->wire.sup, "out of memory");
@@ -3144,16 +3187,24 @@ static int pfun_global_var(struct Parser *self, const char *ret, const char *nam
         int dim_col = lex::ts_tokstart(&self->wire.stream) - lex::ts_lstart(&self->wire.stream) + 1;
         if (self->wire.ex->slices.static_type->parse_array_dims(g) != 0) return -1;
         if ((*ast::arena_node(self->wire.arena, g)).text3[0]) {
-            int vi = symbols::sym_scope_find_var(self->wire.sym, name);
+        struct ParseCtx *w11_ctx_338 = symbols::sym_ctx(self->wire.sym);
+        
+            int vi = w11_ctx_338->find_var(name);
             if (vi >= 0) {
+            struct Scope *w11_scope_339 = symbols::sym_scope(self->wire.sym);
+            
                 /* V29-4e: a file-scope array is an array too. The subscript
                    checker counts dimensions from `is_array`, so leaving it
                    clear made `Vec<int> g[2]; g[0]` look like indexing a
                    container value. */
-                symbols::sym_scope_var_at(self->wire.sym, vi)->is_array = 1;
-                symbols::sym_scope_var_at(self->wire.sym, vi)->dims =
+                w11_scope_339->var_at(vi)->is_array = 1;
+                struct Scope *w11_scope_340 = symbols::sym_scope(self->wire.sym);
+                
+                w11_scope_340->var_at(vi)->dims =
                     source::ct_intern((*ast::arena_node(self->wire.arena, g)).text3);
-                if (!symbols::sym_scope_var_at(self->wire.sym, vi)->dims)
+                    struct Scope *w11_scope_341 = symbols::sym_scope(self->wire.sym);
+                    
+                if (!w11_scope_341->var_at(vi)->dims)
                     return ps_fail(self->wire.sup, "out of memory");
             }
         }
@@ -3982,12 +4033,12 @@ impl ParseOps for Parser {
             if (pr < 0) return -1;
             if (pr) return NO_NODE;
         }
-        symbols::sym_ctx_of(self->wire.sym)->ret_type = ret;
+        symbols::sym_ctx(self->wire.sym)->ret_type = ret;
         self->scratch.cur_func = name;
         /* the body is the leak analysis window; its own scope is the frame a
            deeper return counts as conditional against */
         ps_mem_set_leak_active(1);
-        ps_mem_set_leak_frame(symbols::sym_scope_of(self->wire.sym)->nscope + 1);
+        ps_mem_set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
         ps_mem_set_leak_impl(0);
         ps_mem_set_ret_owned(0);
         self->wire.st->slices.control->func_begin();
@@ -4015,7 +4066,7 @@ impl ParseOps for Parser {
         ps_mem_set_leak_active(0);
         ps_mem_set_leak_frame(-1);
         self->scratch.cur_func = "";
-        symbols::sym_ctx_of(self->wire.sym)->ret_type = "";
+        symbols::sym_ctx(self->wire.sym)->ret_type = "";
         if (b < 0) {
             ps_pop_scope(self->wire.sup);
             return -1;
@@ -4254,31 +4305,57 @@ impl ParseOps for Parser {
             if (ps_decl_name_check(self->wire.sup, name) != 0) return -1;
             if (ps_declare_var(self->wire.sup, name, typebuf) != 0) return -1;
             {
-                int vi = symbols::sym_scope_find_var(self->wire.sym, name);
+            struct ParseCtx *w11_ctx_342 = symbols::sym_ctx(self->wire.sym);
+            
+                int vi = w11_ctx_342->find_var(name);
                 if (vi >= 0) {
-                    symbols::sym_scope_var_at(self->wire.sym, vi)->is_fnparam = 1;
-                    symbols::sym_scope_var_at(self->wire.sym, vi)->ref_param = seen_ref;
-                    symbols::sym_scope_var_at(self->wire.sym, vi)->out_param = seen_out;
+                struct Scope *w11_scope_343 = symbols::sym_scope(self->wire.sym);
+                
+                    w11_scope_343->var_at(vi)->is_fnparam = 1;
+                    struct Scope *w11_scope_344 = symbols::sym_scope(self->wire.sym);
+                    
+                    w11_scope_344->var_at(vi)->ref_param = seen_ref;
+                    struct Scope *w11_scope_345 = symbols::sym_scope(self->wire.sym);
+                    
+                    w11_scope_345->var_at(vi)->out_param = seen_out;
+                    struct Scope *w11_scope_346 = symbols::sym_scope(self->wire.sym);
+                    
                     /* `out` starts without a value; a normal or `ref`
                        parameter is bound by the caller. */
-                    symbols::sym_scope_var_at(self->wire.sym, vi)->initialized = seen_out ? 0 : 1;
+                    w11_scope_346->var_at(vi)->initialized = seen_out ? 0 : 1;
                     if (is_slice) {
-                        symbols::sym_scope_var_at(self->wire.sym, vi)->is_slice = 1;
-                        symbols::sym_scope_var_at(self->wire.sym, vi)->slice_elem =
+                    struct Scope *w11_scope_347 = symbols::sym_scope(self->wire.sym);
+                    
+                        w11_scope_347->var_at(vi)->is_slice = 1;
+                        struct Scope *w11_scope_348 = symbols::sym_scope(self->wire.sym);
+                        
+                        w11_scope_348->var_at(vi)->slice_elem =
                             source::ct_intern(slice_elem);
-                        if (!symbols::sym_scope_var_at(self->wire.sym, vi)->slice_elem)
+                            struct Scope *w11_scope_349 = symbols::sym_scope(self->wire.sym);
+                            
+                        if (!w11_scope_349->var_at(vi)->slice_elem)
                             return ps_fail(self->wire.sup, "out of memory");
-                        symbols::sym_scope_var_at(self->wire.sym, vi)->slice_const = slice_const;
+                            struct Scope *w11_scope_350 = symbols::sym_scope(self->wire.sym);
+                            
+                        w11_scope_350->var_at(vi)->slice_const = slice_const;
                     }
                 }
             }
             if ((*ast::arena_node(self->wire.arena, p)).text3[0]) {
-                int vi = symbols::sym_scope_find_var(self->wire.sym, name);
+            struct ParseCtx *w11_ctx_351 = symbols::sym_ctx(self->wire.sym);
+            
+                int vi = w11_ctx_351->find_var(name);
                 if (vi >= 0) {
-                    symbols::sym_scope_var_at(self->wire.sym, vi)->is_array = 1;
-                    symbols::sym_scope_var_at(self->wire.sym, vi)->dims =
+                struct Scope *w11_scope_352 = symbols::sym_scope(self->wire.sym);
+                
+                    w11_scope_352->var_at(vi)->is_array = 1;
+                    struct Scope *w11_scope_353 = symbols::sym_scope(self->wire.sym);
+                    
+                    w11_scope_353->var_at(vi)->dims =
                         source::ct_intern((*ast::arena_node(self->wire.arena, p)).text3);
-                    if (!symbols::sym_scope_var_at(self->wire.sym, vi)->dims)
+                        struct Scope *w11_scope_354 = symbols::sym_scope(self->wire.sym);
+                        
+                    if (!w11_scope_354->var_at(vi)->dims)
                         return ps_fail(self->wire.sup, "out of memory");
                 }
             }
@@ -4849,9 +4926,9 @@ impl ParseOps for Parser {
         }
         /* the constants are matched against a namespace path without the
            trailing separator, like every other global */
-        nl = (symbols::sym_scope_of(self->wire.sym)->ns && symbols::sym_scope_of(self->wire.sym)->ns[0]) ? strlen(symbols::sym_scope_of(self->wire.sym)->ns) : 0;
+        nl = (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) ? strlen(symbols::sym_scope(self->wire.sym)->ns) : 0;
         if (nl > 0) nl--;
-        nsbuf = source::ct_intern_len(symbols::sym_scope_of(self->wire.sym)->ns ? symbols::sym_scope_of(self->wire.sym)->ns : "",
+        nsbuf = source::ct_intern_len(symbols::sym_scope(self->wire.sym)->ns ? symbols::sym_scope(self->wire.sym)->ns : "",
                                              (int)nl);
         if (!nsbuf) return ps_fail(self->wire.sup, "out of memory");
         if (ped_enum_consts(self, s, name, mem_first, nsbuf) != 0) return -1;
@@ -5151,9 +5228,9 @@ impl ParseOps for Parser {
         {
             const char *nsbuf;
             size_t nl;
-            nl = (symbols::sym_scope_of(self->wire.sym)->ns && symbols::sym_scope_of(self->wire.sym)->ns[0]) ? strlen(symbols::sym_scope_of(self->wire.sym)->ns) : 0;
-            if (nl > 0 && symbols::sym_scope_of(self->wire.sym)->ns[nl - 1] == '_') nl--;
-            nsbuf = source::ct_intern_len(symbols::sym_scope_of(self->wire.sym)->ns ? symbols::sym_scope_of(self->wire.sym)->ns : "",
+            nl = (symbols::sym_scope(self->wire.sym)->ns && symbols::sym_scope(self->wire.sym)->ns[0]) ? strlen(symbols::sym_scope(self->wire.sym)->ns) : 0;
+            if (nl > 0 && symbols::sym_scope(self->wire.sym)->ns[nl - 1] == '_') nl--;
+            nsbuf = source::ct_intern_len(symbols::sym_scope(self->wire.sym)->ns ? symbols::sym_scope(self->wire.sym)->ns : "",
                                                  (int)nl);
             if (!nsbuf) return ps_fail(self->wire.sup, "out of memory");
             symbols::sym_adt_of(self->wire.sym)->traits[ti].ns = nsbuf;
@@ -5426,14 +5503,14 @@ impl ParseOps for Parser {
                 ps_pop_scope(self->wire.sup);
                 return -1;
             }
-            symbols::sym_ctx_of(self->wire.sym)->ret_type = ret;
+            symbols::sym_ctx(self->wire.sym)->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s_%s",
                      symbols::sym_adt_struct_at(self->wire.sym, si)->name, rtrait, mname);
             if (!self->scratch.cur_func) return ps_fail(self->wire.sup, "out of memory");
             /* the method body tracks leaks too; a method symbol is not in the
                function table, so nothing feeds `ret_owned` back to callers */
             ps_mem_set_leak_active(1);
-            ps_mem_set_leak_frame(symbols::sym_scope_of(self->wire.sym)->nscope + 1);
+            ps_mem_set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
             ps_mem_set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
@@ -5441,7 +5518,7 @@ impl ParseOps for Parser {
             ps_mem_set_leak_frame(-1);
             ps_mem_set_leak_impl(0);
             self->scratch.cur_func = "";
-            symbols::sym_ctx_of(self->wire.sym)->ret_type = "";
+            symbols::sym_ctx(self->wire.sym)->ret_type = "";
             if (body < 0) {
                 ps_pop_scope(self->wire.sup);
                 return -1;
@@ -5607,11 +5684,11 @@ impl ParseOps for Parser {
                 }
                 free(pa);
             }
-            symbols::sym_ctx_of(self->wire.sym)->ret_type = ret;
+            symbols::sym_ctx(self->wire.sym)->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s", rname, mname);
             if (!self->scratch.cur_func) return ps_fail(self->wire.sup, "out of memory");
             ps_mem_set_leak_active(1);
-            ps_mem_set_leak_frame(symbols::sym_scope_of(self->wire.sym)->nscope + 1);
+            ps_mem_set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
             ps_mem_set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
@@ -5619,7 +5696,7 @@ impl ParseOps for Parser {
             ps_mem_set_leak_frame(-1);
             ps_mem_set_leak_impl(0);
             self->scratch.cur_func = "";
-            symbols::sym_ctx_of(self->wire.sym)->ret_type = "";
+            symbols::sym_ctx(self->wire.sym)->ret_type = "";
             if (body < 0) {
                 ps_pop_scope(self->wire.sup);
                 return -1;
@@ -5827,11 +5904,11 @@ impl ParseOps for Parser {
                 }
                 free(pa);
             }
-            symbols::sym_ctx_of(self->wire.sym)->ret_type = ret;
+            symbols::sym_ctx(self->wire.sym)->ret_type = ret;
             self->scratch.cur_func = source::ct_internf("%s_%s", tmpl, mname);
             if (!self->scratch.cur_func) return ps_fail(self->wire.sup, "out of memory");
             ps_mem_set_leak_active(1);
-            ps_mem_set_leak_frame(symbols::sym_scope_of(self->wire.sym)->nscope + 1);
+            ps_mem_set_leak_frame(symbols::sym_scope(self->wire.sym)->nscope + 1);
             ps_mem_set_leak_impl(1);
             self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
@@ -5839,7 +5916,7 @@ impl ParseOps for Parser {
             ps_mem_set_leak_frame(-1);
             ps_mem_set_leak_impl(0);
             self->scratch.cur_func = "";
-            symbols::sym_ctx_of(self->wire.sym)->ret_type = "";
+            symbols::sym_ctx(self->wire.sym)->ret_type = "";
             if (body < 0) {
                 ps_pop_scope(self->wire.sup);
                 return -1;
@@ -6324,8 +6401,10 @@ pub int parser_register_field(struct Parser *self, int m)
         return 0;
     }
     nm = (*ast::arena_node(self->wire.arena, m)).text2;
-    if (!nm[0]) return 0;                       /* a nameless padding bit-field */
-    if (symbols::sym_scope_reserved_name(self->wire.sym, nm))
+    if (!nm[0]) return 0;
+    struct CNameTable *w11_cnames_355 = symbols::sym_cnames(self->wire.sym);
+                           /* a nameless padding bit-field */
+    if (w11_cnames_355->reserved_name(nm))
         return ps_fail(self->wire.sup, "identifier '__ct_' is reserved for the compiler");
     if (self->state.cur_record && self->state.cur_record[0]) {
         si = symbols::sym_adt_find_struct(self->wire.sym, self->state.cur_record);
