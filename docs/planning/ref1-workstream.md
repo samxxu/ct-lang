@@ -1,7 +1,7 @@
-# REF-1 — selfhost 重构 W0–W6 + W9–W12（维护工作流，不占 phase、不 bump）
+# REF-1 — selfhost 重构 W0–W6（完成，带登记例外；W9–W12 已移出 REF-2）
 
-> **状态：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W5 的 R5-4 由 [D-047](../decisions/D-047.md) 后移 W6（R6-4a，R6-4 前结清）。W6 判「G1 交付」（记录式，2026-12-06）；**R6-2c（build deps 11→4）的 S1–S6 已交付（2026-12-07）**，签「G1 交付 + R6-2c 完成」；**G1 后尾波 W9–W12 已排期（2026-12-07）**：D-045 生成头 Symbols 112→10 + 真双实例，维护工作流、不新增 phase、不 bump，收口按下一个可用 patch（建议 1.3.4）；issues 修复可并行插入，不阻塞尾波。**仍不签「P5 交付」、不声称收口或「重构完成」**。D-047/用户补签待。**
-> **REF-1 是维护工作流，不占 phase、不 bump 版本；当前版本保持 `1.3.2`。**
+> **状态：REF-1 完成（带登记例外，2026-12-07，用户选 A）**：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W6 判「G1 交付」（记录式，2026-12-06）；R6-2c（build deps 11→4）S1–S6 已交付、R6-2d 尾项已交付（2026-12-07）。**登记例外**：[D-052](../decisions/D-052.md) 把 `Symbols` 生成头外部函数签为 **112 只降不升**（D-045 的 10 是 REF-2 终局）；[D-053](../decisions/D-053.md) 把 `--two-instance` 的完成证据限定为 **25 行类型夹具**（真 `*_new` 双实例归 REF-2）。**W9–W12 与 E5-8 已移出 REF-1**，由 [REF-2 / v1.3.4 计划](ref2-v134-plan.md) 承接。**不写「全量 DoD 全绿」、不写「重构完成」**；D-047/用户自然人补签待。
+> **REF-1 是维护工作流，不占 phase、不 bump 版本；完成时版本 `1.3.3`（HEAD `c4918eecc`）。**
 > **性质**：REF-1 是 selfhost 重构（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（工作流口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
 > EDITOR（范围/证据）· REV（golden/终局复核）。
@@ -11,24 +11,24 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-1`（无 phase 号、不占 MINOR） |
-| 目标 | 按 [REF-1 方案](selfhost-refactor-plan.md) 完成 14 个一级模块、真实类型清单（无空壳）、叶子不透明、颗粒度棘轮与四类直读归零；W6 判「G1 交付」 |
-| 范围 | W0 治理 → W1 P0 → W2 P1 → W3 P2 → W4 P3 → W5 P4 → W6 P5 → W9–W12 G1 后尾波；对应方案 P0–P5 与 D-045 §4 |
-| 非目标 | 不新增用户语法/语言特性；不改 `--lib` 契约面；不做完整 IR/优化器；不重开 SH-134；不做宿主不透明化；本阶段不设文件大小门禁 |
-| 交付物 | 14 模块与 `module.toml`、`types.tsv`（真实清单，总数记录）、`source/lex/ast` 四类型与三入口、`semantics` 独立、`Symbols` 拆分、`emit`/`lir` 归位、`build`/`cli` 收口、三套 J-1 脚本、J-5/J-7 证据、全量 DoD 报告 |
-| 任务清单 | §2（S0–S6 波门 + §2.1 W9–W12 尾波；波内任务见[路线 §3](selfhost-refactor-roadmap.md)） |
-| 退出判据 | E5-1…E5-7（§3） |
-| 版本 | **不 bump**；保持 `1.3.2`；归 `v1-PH-3` 第三阶段维护工作流，不新增 phase/版本 |
+| 目标 | 按 [REF-1 方案](selfhost-refactor-plan.md) 完成 14 个一级模块、真实类型清单（无空壳）、叶子不透明、颗粒度棘轮与四类直读归零；W6 判「G1 交付」；R6-2c/R6-2d 完成；D-052/D-053 登记例外 |
+| 范围 | W0 治理 → W1 P0 → W2 P1 → W3 P2 → W4 P3 → W5 P4 → W6 P5；对应方案 P0–P5。G1 后的 W9–W12 已移出，归 [REF-2](ref2-v134-plan.md) |
+| 非目标 | 不新增用户语法/语言特性；不改 `--lib` 契约面；不做完整 IR/优化器；不重开 SH-134；不做宿主不透明化；本阶段不设文件大小门禁；真双实例与 Symbols 10 归 REF-2 |
+| 交付物 | 14 模块与 `module.toml`、`types.tsv`（真实清单，总数记录）、`source/lex/ast` 四类型与三入口、`semantics` 独立、`Symbols` 拆分、`emit`/`lir` 归位、`build`/`cli` 收口、三套 J-1 脚本、J-5/J-7 证据、G1/R6-2c/R6-2d 报告 |
+| 任务清单 | §2（S0–S6 波门；W9–W12 已移出 REF-2） |
+| 退出判据 | E5-1…E5-7（E5-8 已移出 REF-2） |
+| 版本 | **不 bump**；完成时 `1.3.3`；归 `v1-PH-3` 第三阶段维护工作流，不新增 phase/版本 |
 | 已知风险 | R5-1…R5-5（§7） |
 
 ## 1 入口
 
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
-| 前置版本 | `v1.3.1` 已发布（tag → `2d444630f`）；`v1.3.2` 已发布（`f6c3c331f`）；`v1-PH-3` 已收口 | 已满足 |
-| 决策 | [D-040](../decisions/D-040.md)（D1–D4 + G1 澄清）已 accepted；[D-046](../decisions/D-046.md)（P2 机械 call-site 例外）记录式 accepted；[D-047](../decisions/D-047.md)（R5-4 后移 W6）记录式 accepted | 已满足（D-046/D-047 自然人待补） |
+| 前置版本 | `v1.3.1` 已发布（tag → `2d444630f`）；`v1.3.2` 已发布（`f6c3c331f`）；`v1.3.3` 已发布（tag → `e7cfb33f5`）；`v1-PH-3` 已收口 | 已满足 |
+| 决策 | [D-040](../decisions/D-040.md)（D1–D4 + G1 澄清）已 accepted；[D-046](../decisions/D-046.md)（P2 机械 call-site 例外）记录式 accepted；[D-047](../decisions/D-047.md)（R5-4 后移 W6）记录式 accepted；[D-052](../decisions/D-052.md)/[D-053](../decisions/D-053.md)（REF-1 登记例外）记录式 accepted | 已满足（D-046/D-047/用户自然人补签待） |
 | 治理物 | [J-1 spec](ref1-j1-spec.md) · [J-8/J-11/J-12](ref1-governance.md) · 卡/账本/roadmap | 已落，签收待补 |
-| 编号 | 归 `v1-PH-3` 第三阶段；不新增 phase；`v1-PH-5` 已撤销 | 已改 |
-| 版本 | **不 bump**；保持 1.3.2；不需要 V-1 偏离 | 已确认 |
+| 编号 | 归 `v1-PH-3` 第三阶段；不新增 phase | 已改 |
+| 版本 | **不 bump**；完成时 1.3.3；不需要 V-1 偏离 | 已确认 |
 | 回退 | 一模块/一函数一提交；`git revert` 单批回滚；不重钉 seed（发版时统一重钉） | 设计 |
 
 ## 2 任务（波门）
@@ -45,26 +45,15 @@
 | S3 | W3 P2 | `Expr`/`Parser`/`Stmt` 拆分；`semantics` 独立；`chk_*`/`Memory` 拔出 | J-7 三件；直读 ≤7,000；E5-4 | M | 已交付（2026-12-05，记录式；D-046；J-12 W3 行） |
 | S4 | W4 P3 | `Symbols`/`TBuilder`/`TModule` 拆分；`Diag` 会话化；调用形落位 | 直读 ≤5,500；`check-seed` 两轮；E5-5 | M | 红证按 R4-*；REVIEW 通过（E5-5）；**W4「P3 交付」（记录式，2026-12-05）** |
 | S5 | W5 P4 | `lw_expr_body`/`em_expr_mcall` 拆分；`Emitter`/`Lower` 拆分；`g_lir_out` 归零 | 直读 ≤3,000；goldens；E5-6 | M | 红证按 R5-*；**W5「P4 交付」（记录式，2026-12-05）；R5-4 后移 W6（D-047）** |
-| S6 | W6 P5 | `Driver::run` 拆分；`build` 只做编排；全量 DoD；G1 判定 | 直读 = 0；类型 ≤12/12；函数 ≤250；E5-7 | M | 红证按 R6-*；**G1 交付（记录式，2026-12-06）；R6-2c S1–S6 交付（2026-12-07），deps 4** |
+| S6 | W6 P5 | `Driver::run` 拆分；`build` 只做编排；G1 判定；R6-2c/R6-2d 尾项 | 直读 = 0；类型 ≤12/12；函数 ≤250；E5-7 | M | 红证按 R6-*；**G1 交付（2026-12-06）；R6-2c S1–S6 完成、R6-2d 完成（2026-12-07）；D-052/D-053 例外** |
 
-### 2.1 G1 后尾波 W9–W12（2026-12-07 排期，不新增 phase）
+### 2.1 G1 后尾波 W9–W12（已移出，归 REF-2）
 
-> 归属：[D-045](../decisions/D-045.md) §4 的生成头外部函数与 singleton host 真双实例。
-> 这是**内部重构/维护**，不增加语言特性、不改 ABI、不改用户可见行为，因此不新开 phase；
-> 继续用 REF-1 工作流，**不 bump 版本**。收口时按下一个可用 patch 发布（建议 1.3.4；
-> 若期间 issues 修复先用掉 1.3.4，则顺延）。
-
-| 波 | 交付 | 验收 | 席位 |
-| --- | --- | --- | --- |
-| W9 | 替代 SH-126 B3 的设计 ADR：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界与基线 | ADR accepted；`sym_layout_check` 新口径；基线计数在案 | ARCH / EDITOR |
-| W10 | 22 个全局 ADT/模板/实例 registry → host/session；真双实例构造 | 两实例可并存；`--two-instance` 真构造；单实例回归不变 | DEV / VERIFY |
-| W11 | 74 个角色入口按表迁移（scope/type/fn/adt/alias…），2,014 处调用点 / 43 单元 | 每表红/绿、可单独 revert；`--externals` Symbols ≤10 | DEV / VERIFY |
-| W12 | 6 个记录方法 + 10 个表访问器内部化；工具/夹具/D-045/J-1 收口；全量 DoD | `check-all`、`check-seed` 两轮、goldens、J-7、REF-1、pkg、sanitizer 全绿 | VERIFY / EDITOR / REQ |
-
-- **并行规则**：issues 修复可随时插入；只有同一文件在同一时刻一个写者。issues 修复不改变
-  W9–W12 的判据，也不要求尾波让出版本号；1.3.3/1.3.4 不预留给尾波。
-- **完成口径**：W12 全绿前只写「G1 交付 + R6-2c 完成」，不写「重构完成」；E5-8 是尾波判据，
-  不回溯改变已交付的 G1 判定。
+> W9–W12（替代 SH-126 B3 的 ADR、22 registry / 真双实例、74 入口 / 2,014 调用迁移、收口）
+> 已于 2026-12-07 整体移出 REF-1，归 [REF-2 / v1.3.4 计划](ref2-v134-plan.md)；本卡不再持有
+> 这些任务，也不把它们作为 REF-1 的退出判据。REF-1 的未达项由
+> [D-052](../decisions/D-052.md)（Symbols 112 只降不升）与 [D-053](../decisions/D-053.md)
+> （`--two-instance` 25 行夹具）登记为例外，REF-2 承接 10 与真双实例的终局。
 
 ## 3 退出判据
 
@@ -76,8 +65,11 @@
 | E5-4 | W3「P2 交付」：`Expr`/`Parser`/`Stmt` 拆分；`semantics` 不 import emit/LIR；J-7 三组绿；类型 ≤20/25、函数 ≤400 | J-7 三件套；`grep -rn 'import backend::emit\|import backend::lir' selfhost/ct-ast/semantics` = 0；`--max 7000` |
 | E5-5 | W4「P3 交付」：`Symbols` ≤15 字段且对外 ≤10 方法；`TBuilder`/`TModule` ≤15 字段；本波函数 ≤300 | `module_check.py --opaque --leaves Symbols`；`--max 5500`；`check-seed` 两轮 |
 | E5-6 | W5「P4 交付」：`g_lir_out` = 0；`Emitter`/`Lower` ≤12 字段；三个巨函数 ≤250；本波类型 ≤12/15 | `grep -rn 'g_lir_out' selfhost/ct-ast \| wc -l` = 0；`fn_size.py --all --max 250`；`--max 3000` |
-| E5-7 | W6「P5 交付 + G1 交付」：全量 DoD 绿；14 模块/真实类型清单（无空壳）；类型 ≤12/12；函数 ≤250；直读 = 0；命名只写「G1 交付」 | `module_check.py --check --recursive` + `--types`（清单真实、无空壳） + `--limits --fields 12 --methods 12`；`direct_read_check.py --check --expect 0`；`check-all.sh`；`check-seed.sh` 两轮 |
-| E5-8 | G1 后尾波 W9–W12：生成头外部函数 `Lexer` ≤6 / `Arena` ≤5 / `Symbols` ≤10；singleton host 真双实例；工具/夹具口径同步 | `module_check.py --externals --leaves Lexer,Arena,Symbols`；`--two-instance` 真构造；`check-all` / `check-seed` 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 |
+| E5-7 | W6「G1 交付」：E5-7 命令列六项 + 反向 import 绿；14 模块/真实类型清单（无空壳）；类型 ≤12/12；函数 ≤250；直读 = 0；命名只写「G1 交付」 | `module_check.py --check --recursive` + `--types`（清单真实、无空壳） + `--limits --fields 12 --methods 12`；`direct_read_check.py --check --expect 0`；`check-all.sh`；`check-seed.sh` 两轮 |
+
+> **E5-8 已移出（2026-12-07）**：原「G1 后尾波 W9–W12」判据整体移出 REF-1，
+> 归 [REF-2 / v1.3.4 计划](ref2-v134-plan.md) 的 E6-1…E6-4；REF-1 的退出判据只保留
+> E5-1…E5-7。D-052 的 Symbols 112 与 D-053 的 25 行夹具是**登记例外**，不改 E5-7 命令列。
 
 ### 3.1 判据对照（每条至少两处引用）
 
@@ -90,9 +82,18 @@
 | E5-5 | W4 | §2 S4 + `check-seed` | VERIFY / EDITOR |
 | E5-6 | W5 | §2 S5 + `g_lir_out` | VERIFY / REVIEW |
 | E5-7 | W6 | §2 S6 + §6 G1 | VERIFY / EDITOR / REQ |
-| E5-8 | W9–W12 | §2.1 + 路线 W9–W12 | VERIFY / EDITOR / REQ |
 
 > 一条任务只对应一条退出判据（T-5）；任一判据未过不得开下一波。
+> E5-8（W9–W12）已移出，判据见 [REF-2](ref2-v134-plan.md) §4。
+
+> **REF-1 完成口径（EDITOR/REQ 记录式，2026-12-07；用户选 A）**：REF-1 判
+> **「完成（带登记例外）」**：E5-1…E5-7 按记录式证据成立（E5-7 六项 + 反向 import 0）；
+> [D-052](../decisions/D-052.md) 把 `Symbols` 生成头外部函数签为 **112 只降不升**
+> （D-045 的 10 归 REF-2 W11/W12），[D-053](../decisions/D-053.md) 把 `--two-instance`
+> 的完成证据限定为 **25 行类型夹具**（真 `*_new` 双实例归 REF-2 W10）。**不写「全量 DoD
+> 全绿」、不写「重构完成」**：例外是登记债，不是已达成项；E5-8/W9–W12 移出 REF-1。
+> 时点：HEAD `c4918eecc`，版本 `1.3.3`，不 bump/tag/push。用户 2026-12-07 选择 A
+> （签收例外完成 REF-1）。
 
 > **E5-6 口径（EDITOR/REQ 记录式，2026-12-05）**：E5-6 的 `fn_size.py --all --max 250`
 > 是 [D-040](../decisions/D-040.md) §4 与 [路线 §2.2](selfhost-refactor-roadmap.md) 的
@@ -103,7 +104,7 @@
 > 但 `--all --max 250` 字面仍 rc=1，**不作 W5 回归**、也不写成已绿。REV 报告 §6 的
 > 「27 个存量」是漏扣 R5-1 两个的计数，实测 25；口径与结论不变。
 
-> **E5-7 判定口径（REV/EDITOR/REQ 记录式，2026-12-06）**：E5-7 按本行**命令列的六项
+> **E5-7 判定口径（REV/EDITOR/REQ 记录式，2026-12-06；完成前时点记录）**：E5-7 按本行**命令列的六项
 > + 反向 import** 判定，HEAD `3f7fbe48b` 全部 rc=0：14 目录/14 `module.toml`、
 > 111 单元/14 模块/0 环、`types.tsv` 308 行/无空壳、`--limits 12/12` 零违规、
 > 2,125 函数 ≤250、四类直读 0、`check_revdep --expect 0 --no-whitelist` observed=0。
@@ -115,7 +116,7 @@
 > 与 §2.2 的 `--two-instance` 不在 E5-7 命令列，登记为 G1 后债，不写成
 > 「全量 DoD 全绿」。见 [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)。
 
-> **R6-2c 收口口径（REV/EDITOR/REQ/REVIEW 记录式，2026-12-07）**：R6-2c 的 S1–S6
+> **R6-2c 收口口径（REV/EDITOR/REQ/REVIEW 记录式，2026-12-07；完成前时点记录）**：R6-2c 的 S1–S6
 > 已交付：`build/module.toml` deps == 4（`program/semantics/emit/lir`），
 > `build/Module.h.ct` 不再 import 或限定引用 ast/source/diag/symbols/lex/grammar/tir，
 > `ParseBoundary` 迁入 `semantics`；红/绿父子 6/6、红树 6/6 rc=1，seed 120 `.c` +
@@ -126,7 +127,7 @@
 > 因此**不写「重构完成」、不签「P5 交付」、不声称收口**。见
 > [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)。
 
-> **R6-2d 收口口径（DEV 交付，2026-12-07）**：补齐 full DoD 的三个可执行尾项：
+> **R6-2d 收口口径（DEV 交付，2026-12-07；完成前时点记录）**：补齐 full DoD 的三个可执行尾项：
 > `--opaque` 现在计 impl + `use` trait 方法（`Lexer` 6/6、`Arena` 5/5、`Symbols` 9/10，
 > 负例在 `--selftest`）；`ArenaOps` 8→5；`--exports` 改为读 `module.toml` 的窄
 > `exports`（facade 类型或 `prefix_*` pub 函数族，每模块 ≤3，首 facade 方法 ≤10），
@@ -147,22 +148,25 @@
 | R0-4 | 本工作流 + 账本行 + roadmap 行（W0 已收口（2026-12-04）） | ✅ 已落；REQ 已签收 |
 | R0-5 | G1 判定点澄清（§6，与 D-040 §3 同文） | ✅ 已落；EDITOR 签字待补 |
 
-> W0 已收口，W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」（均记录式）已达成；本工作流不声称任何 wave 收口，只声称「G1 交付 + R6-2c 完成」，不声称「重构完成」。
+> W0 已收口，W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」（均记录式）已达成；本工作流不声称任何 wave 收口，只声称 **「REF-1 完成（带登记例外）」**（G1 交付 + R6-2c 完成 + R6-2d 完成；D-052/D-053 例外），不声称「全量 DoD 全绿」或「重构完成」。
 
-## 5 版本口径（2026-12-05 修正）
+## 5 版本口径（2026-12-05 修正；2026-12-07 完成时点更新）
 
 - REF-1 是**维护工作流，不是 feature phase**，因此**不 bump 任何版本**；
-- 当前版本保持 `1.3.2`（v1.3.2 已发布，`f6c3c331f`）；
+- 完成时版本为 `1.3.3`（`v1.3.2` 已发布 `f6c3c331f`；`v1.3.3` 已发布 tag → `e7cfb33f5`）；
+  `1.3.3` 是 LANG-54 patch，不是 REF-1 的 bump；
 - REF-1 归 `v1-PH-3` 第三阶段维护工作流；不新增 phase、不 bump 版本；
-- `v1-PH-5` 已撤销；`v1-PH-4` 冻结记录保留，但 REF-1 不涉及 1.4.0/1.5.0；
+- `v1-PH-4` 冻结记录保留，但 REF-1 不涉及后续 MINOR；
 - 删除 `ref1-skip-1.4.0` 偏离；REF-1 不需要 V-1 版本偏离。
 - 2026-12-07：R6-2c 完成；版本仍 **1.3.2**；只写「G1 交付 + R6-2c 完成」，
-  不写「重构完成」，不签「P5 交付」。
+  不写「重构完成」，不签「P5 交付」（完成前时点记录）。
 - 2026-12-07：R6-2d 完成 `--opaque` 方法计数、ArenaOps 8→5、`--exports` 语义与
   `--two-instance`；版本仍 **1.3.2**；生成头外部函数与 singleton 双实例债如实保留，
-  仍不写「重构完成」。
-- 2026-12-07：G1 后尾波 W9–W12 排期；仍不 bump，收口时取下一个可用 patch（建议 1.3.4）；
-  issues 修复与尾波并行，不预留版本号。
+  仍不写「重构完成」（完成前时点记录）。
+- 2026-12-07：**REF-1 完成（带登记例外，用户选 A）**；完成时版本 **1.3.3**；
+  [D-052](../decisions/D-052.md) 签 Symbols 112 只降不升、[D-053](../decisions/D-053.md)
+  签 `--two-instance` 25 行夹具；W9–W12/E5-8 移出至 [REF-2 / v1.3.4](ref2-v134-plan.md)；
+  仍不写「全量 DoD 全绿」/「重构完成」，不 bump/tag/push。
 
 ## 6 G1 判定点澄清（R0-5）
 
@@ -172,12 +176,16 @@
   「P0 交付」…「P4 交付」。
 - **「重构完成」更严格**：方案 §2 全部门禁绿 + 14 模块 + 真实类型清单（无空壳） + 直读 = 0 + 类型 ≤12/12 +
   函数 ≤250 才可使用；G1 交付 ≠ 重构完成。
-- **2026-12-07 口径**：R6-2c 完成后，G1 四项与 E5-7 命令列均绿，但方案 §2 的
-  `--exports`/`--two-instance`、叶子方法计数、单元/代码行/单单元参考数仍未纳入或未绿；
-  按本行只写「G1 交付 + R6-2c 完成」，不写「重构完成」。
-- **2026-12-07 R6-2d 口径**：`--exports`、`--two-instance`、`--opaque` 方法计数均已实现并
-  绿；但 D-045 的生成头外部函数计数（43/16/202）与 singleton host 的真双实例构造仍是
-  设计债，D1 参考数只记录。按本行仍不写「重构完成」，不签「P5 交付」。
+- **2026-12-07 完成前口径**：R6-2c 完成后，G1 四项与 E5-7 命令列均绿，但方案 §2 的
+  `--exports`/`--two-instance`、叶子方法计数、单元/代码行/单单元参考数未纳入或未绿；
+  只写「G1 交付 + R6-2c 完成」，不写「重构完成」。
+- **2026-12-07 R6-2d 完成前口径**：`--exports`、`--two-instance`、`--opaque` 方法计数均已实现并
+  绿；但 D-045 的生成头外部函数计数与 singleton host 的真双实例构造仍是设计债，
+  D1 参考数只记录。不写「重构完成」，不签「P5 交付」。
+- **2026-12-07 REF-1 完成口径**：G1 交付 + R6-2c 完成 + R6-2d 完成；D-045 的
+  Symbols 10 与真双实例由 [D-052](../decisions/D-052.md)/[D-053](../decisions/D-053.md)
+  登记为例外，归 [REF-2](ref2-v134-plan.md)。REF-1 可写「完成（带登记例外）」；
+  **「重构完成」仍不写**（全量 DoD 未全绿，例外是登记债）。
 - 判定输入：J-1 三套命令 + J-12 签收行；口头确认/卡面备注/提交正文不能替代。
 
 ## 7 风险
@@ -200,8 +208,11 @@
 
 ## 9 开卡与冻结记录
 
+> 以下为按日期追加的历史记录；其中「未达成/未开工/未收口」均为**当日时点**，
+> 最终口径见文首、§3「REF-1 完成口径」与 §5（2026-12-07 完成，带 D-052/D-053 登记例外）。
+
 - 2026-12-04：`v1.3.1` 发布后按所有者“按你的意见来”开卡；REF-1 由工作代号收进 phase，
-  编号：REF-1 归 `v1-PH-3` 第三阶段；`v1-PH-5` 已撤销；不新增 phase。
+  编号：REF-1 归 `v1-PH-3` 第三阶段；不新增 phase。
 - 2026-12-05：W3「P2 交付」（记录式）；B1 由 D-046 的 8 文件机械 call-site 例外闭合，B2/B3 见 [W3 整改轮报告](ref1-w3-remedy.md)；D-046 的 ARCH/EDITOR 记录签收与用户补签待。
 - 2026-12-05：W4 REVIEW 复核：E5-5 机械判据通过；**W4「P3 交付」（记录式）**——VERIFY/EDITOR/REQ 按证据记录，T-7 映射落库、回滚 6/6、R4-2 口径改 635；用户/自然人补签待，不写「W4 收口」。见 [W4 报告](ref1-w4-report.md)、[回滚演练](ref1-w4-rollback.md)、[W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)。
 - 2026-12-05：W5 REVIEW 复核：E5-6 机械判据通过（巨函数 891→106 / 660→27、`Emitter` 12/14、`LowerSession` 6、`g_lir_out` 0、types 282、直读 2,261/3,000；J-7 3/3、LIR 87/0、check-all 10 道）；**「P4 交付」不签**——R5-4 未做且属 D-040 D4.1/D4.2 的 P4 范围、HEAD 无 D-047，T-7 的 R5-2/R5-3 `baseline` 为旧链（映射 3/3 待 J-12 接受），E5-6 `--all` 字面红，VERIFY/EDITOR/REQ/ARCH 与回滚未齐。只写「P4 部分交付」。见 [W5 报告](ref1-w5-report.md)、[W5 REV](../reviews/2026-12-05-ref1-w5-rev.md)、[T-7 映射](ref1-w5-t7-baseline-map.tsv)。
@@ -329,4 +340,15 @@
   `--exports`/`--two-instance`、叶子方法计数、单元/代码行/单单元参考数如实登记为
   未纳入/未过项。版本仍 1.3.2，不 bump/tag/push。见
   [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)。
+- 2026-12-07：**REF-1 完成（带登记例外，用户选 A）**（worktree `wt-ref2plan`，分支
+  `issue/ref2plan`，完成时 HEAD `c4918eecc`，版本 `1.3.3`）：G1 交付（2026-12-06）+
+  R6-2c 完成 + R6-2d 完成已记录；[D-052](../decisions/D-052.md) 把 `Symbols` 生成头
+  外部函数签为 **112 只降不升**（Lexer 6 / Arena 5 已达标；10 归 REF-2），
+  [D-053](../decisions/D-053.md) 把 `--two-instance` 的完成证据限定为 **25 行类型夹具**
+  （真 `*_new` 双实例归 REF-2 W10）。**W9–W12 与 E5-8 移出 REF-1**，归
+  [REF-2 / v1.3.4 计划](ref2-v134-plan.md)；REF-1 只写「完成（带登记例外）」，
+  **不写「全量 DoD 全绿」/「重构完成」**。版本 1.3.3 不变，不 bump/tag/push。
+  证据：`--externals` Lexer 6 / Arena 5 / Symbols 112（登记例外）；`--opaque` 6/1/9；
+  `--two-instance` 25/25；`test/ref1/run.sh` 154/1（唯一红为 D-052 例外）；
+  check-docs/g0/g1/g6/g8 绿。
 - 冻结：任务清单（§2）与退出判据（§3）开卡即冻结；任一改动按 6.6 T-6 走变更，不得中途放宽。
