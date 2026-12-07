@@ -61,7 +61,9 @@ jobs:
         run: |
           bash tools/check.sh g0
           bash tools/check.sh g8
-          bash test/gates/version_coherence_test.sh
+          # TEST-28/FR-19: all six gate fixtures run in CI, not only the
+          # version-coherence one.
+          for t in test/gates/*_test.sh; do bash "$t"; done
       - name: hard gates
         run: |
           set -o pipefail
