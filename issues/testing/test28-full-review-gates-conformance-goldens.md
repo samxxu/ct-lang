@@ -174,3 +174,78 @@ golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境�
 因此 v1.3.5 不应再把“环境不可用”列为 TEST-28 障碍；下一项按 FR-09 单独排。
 
 > **FR-09 覆盖口径（2026-12-07）**：以 [FR-09 覆盖矩阵](../../docs/planning/fr09-coverage-matrix.md) 为准；验收单位是 capabilities/诊断码行，不是 365 个夹具数。
+
+## 10 DEV 处置（2026-12-07，基线 `1eadf651521b572742a43ffdea547d46f425c49b` / v1.3.4）
+
+> front-matter `status` 不动（维持 `deferred`，等 REV 复核）。未 bump 版本、未打 tag、未 push；
+> `bootstrap/` 未手改。本段只补 FR-09；FR-19 的结论见 §9。
+
+### 10.1 FR-09 静态 golden：25 → 35
+
+§9 的「26 个」把 `test/goldens/ast/sh130/` 目录也算进了条目数；gate 12 实际比较的
+是 25 份 `.c`。本批新增 10 个 `test/cases/*.ct` 与对应静态 golden：
+
+| 用例 | 覆盖构造 |
+| --- | --- |
+| `29_generics` | 泛型函数、用户泛型 struct 的 `impl<T>` |
+| `30_adt_match` | ADT、语句/表达式 `match`、payload 绑定、`_` |
+| `31_closures` | 闭包 `(fn, env)`、创建点捕获、循环快照 |
+| `32_defer_errdefer` | `defer` LIFO、`errdefer` 的 `$` 与错误返回 |
+| `33_own_drop` | `own` + `Drop`、显式 `delete` 与作用域自动 drop |
+| `34_loops` | `loop(n)`、`loop(a..b)`、`foreach`、`break`/`continue` |
+| `35_std_containers` | 内置 `Vec` / `Map` / `String` 核心 API |
+| `36_generic_trait` | 参数化 trait、`impl<T>`、`T: Trait` 约束的泛型函数 |
+| `37_map_binding` | `map trait ... for instance` 绑定全局实例 |
+| `38_error_try` | `err:` 返回与 `?` 传播 |
+
+同步项：`test/goldens/ast/29..38_*.c`（10 份，当前 ct-ast 生成）、
+`test/probes/p85_corpus_sha.tsv` 87→97 行、`test/run.sh` 用例计数 25→35、
+`test/goldens/selftest-goldens-ast.sh` 期望计数改为按 `test/cases/*.ct` 实算、
+`test/cases/33_own_drop.ct` 按既有 C 边界白名单登记 `#include <stdlib.h>` 理由。
+
+### 10.2 FR-09 负例诊断码断言：365/365
+
+- `test/ast/errors/diag-codes.tsv`：362 个裸负例全部入表；其中 27 个
+  「非 `E-PARSE-999`」的具体码同时用 `grep -Fq` 钉关键文案
+  （`E-PARSE-001/004/006/012/014/023`、`E-LOWER-001`、`E-MEM-001`、`W-TYPE-002`）；
+  其余 335 个当前落在 `E-PARSE-999` 兜底，只钉码。
+- `test/ast/test28_diag_codes.sh`：对每个裸负例再跑一次 `--diag-codes`，从诊断行尾
+  取 `[<code>]` 与表比对；默认 `require_all=1`（少一个 fixture 即红），
+  `TEST28_DIAG_REQUIRE_ALL=0` 保留宽松模式。已挂进 `check-ast.sh` gate 8。
+- 3 个 `p37_sig_*` 是 compile 模式 warning-only（不在裸负例循环内），
+  `test/ast/p37_probe.sh` 的 build/compile/check 三路已加 `--diag-codes` 并断言
+  `[W-TRAIT-002]`。
+- 合计：362 + 3 = **365/365** 个负例都有诊断码断言。
+
+### 10.3 红/绿提交
+
+| 批 | 红提交（baseline） | 绿提交 | 红证摘要 |
+| --- | --- | --- | --- |
+| golden | `9a081eaec`（`1eadf6515`） | `cbcf4d6a1` | `check-goldens-ast: FAIL (25/35 passed, 10 failure(s))`，10 条 `golden missing` |
+| 关键码 | `a76373bae`（`cbcf4d6a1`） | `8e0d26699` | `0/362 pinned, 27 specifically coded, unpinned=27` |
+| 全量码 | `5b3410c71`（`8e0d26699`） | `1ae7b140c` | `27/362 pinned, unpinned=335` |
+| p37 三例 | `de450155b`（`1ae7b140c`） | `98d73f20e` | 6 条 `missing the [W-TRAIT-002] code`（3 fixture × build/compile） |
+
+### 10.4 门禁（本批实跑）
+
+| 门禁 | 命令 | 结果 |
+| --- | --- | --- |
+| check-all | `bash selfhost/check-all.sh` | `check-all: OK (10 hard gates green)`，exit 0 |
+| check-ast | gate 8（含新探头） | `1856 passed, 0 failed, 6 skipped`；`TEST-28 diag codes (362/362 pinned, 27 specifically coded)` |
+| static goldens | gate 12 | `check-goldens-ast: 35/35`；`check-emit-goldens: 4/4`；`archive-manifest: OK (46 files)` |
+| golden 负例 | `bash test/goldens/selftest-goldens-ast.sh <ct>` | `OK goldens-ast/selftest (changed/missing/extra red, clean/version-normalised green)` |
+| warnings | gate 9 | `check-warnings: 748 ok, 0 failed` |
+| seed | gate 13 | `check-seed: OK (122 .c + 124 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| pkg | gate 7 | `test/pkg/run.sh` 通过（见 check-all gate 7） |
+| security | gate 14 | `security probes: 10 PASS, 0 EXPECTED-FAIL` |
+| docs | gate 11 | `check-docs: OK (... v1.3.4, 10 hard gates ... 63 diagnostic code(s) ...)` |
+| sanitizer | `bash selfhost/check-sanitizers.sh <ct>` | `check-sanitizers: OK (711 checks, no sanitizer report)` |
+| J-7 | `bash test/ref1/j7_baseline.sh <ct>` | `j7_baseline: 3 passed, 0 failed` |
+
+### 10.5 边界与未完成
+
+- 335 个兜底码仍是 `E-PARSE-999`：本批只加断言，不把具体诊断重新归类；那会改动
+  诊断 registry 与编译器行为，属另一项工作，不能在 FR-09 的「只加断言」批次里顺手做。
+- 版本保持 `1.3.4`；未 bump、未 tag、未 push。`test/errors` 驱动范围未新开（沿用 §7）。
+- `test/README.md` 的裸负例口径已同步为本批的 365（362 + 3 warning-only）与码断言说明。
+>

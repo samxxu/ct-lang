@@ -6,10 +6,13 @@
 
 `test/` 下每个子目录的**归属层级**、**数据形状**与**驱动脚本**如下。两套负例约定**不同**：
 `errors/` 用 `<name>.ct` + `<name>.expected-err`，按 `active`（非零退出 + 位置诊断 + 固定行）
-与 `retired`（当前已接受或诊断已与原规则无关）分组，由 `errors/run.sh` 驱动；`ast/errors/` 是 298 个裸 `.ct`
-（`ls test/ast/errors/*.ct | wc -l` 实测），
-由 `check-ast.sh` 全部逐个断言「非零退出 + 带位置诊断」，其中关键文案再用
-`"fixture|position|message"` 表或独立 `grep -Fq` 钉死（闭包逃逸 / 捕获、Phase 22–25 等）。
+与 `retired`（当前已接受或诊断已与原规则无关）分组，由 `errors/run.sh` 驱动；`ast/errors/`
+是 365 个 `.ct`（`ls test/ast/errors/*.ct | wc -l` 实测；362 个裸负例 + 3 个
+`p37_sig_*` warning-only），由 `check-ast.sh` 逐个断言「非零退出 + 带位置诊断」。
+诊断码不再只靠形状：`test/ast/test28_diag_codes.sh` 用 `--diag-codes` 把 362 个裸负例
+逐个与 [`ast/errors/diag-codes.tsv`](ast/errors/diag-codes.tsv) 比对，其中 27 个具体码
+同时用 `grep -Fq` 钉关键文案；3 个 `p37_sig_*` 的 `[W-TRAIT-002]` 由
+`test/ast/p37_probe.sh` 在 build/compile/check 三路断言。
 
 | 目录 | 层级 | 形状 | 驱动脚本 |
 | --- | --- | --- | --- |
