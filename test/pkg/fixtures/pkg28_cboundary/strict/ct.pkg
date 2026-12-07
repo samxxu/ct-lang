@@ -1,0 +1,5 @@
+name = cbstrict
+publisher = ct
+version = 0.1.0
+ns-root = .
+c-boundary =   strict

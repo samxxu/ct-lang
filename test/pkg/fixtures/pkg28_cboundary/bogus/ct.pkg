@@ -1,0 +1,5 @@
+name = cbbogus
+publisher = ct
+version = 0.1.0
+ns-root = .
+c-boundary = bogus

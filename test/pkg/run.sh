@@ -1833,6 +1833,18 @@ else
 fi
 
 echo
+echo "== PKG-28: a legal c-boundary manifest key is not an unknown key =="
+# The probe installs packages whose manifest carries `c-boundary = allow` and
+# `= strict` (silent), an unknown value (fixed invalid-value diagnostic) and a
+# genuinely unknown key (the PKG-3 unknown-key warning), then re-reads the
+# store/lock through `ct verify`.
+if CT_AST="$work/ct-ast" bash "$root/test/pkg/pkg28_cboundary.sh"; then
+    ok "PKG-28 c-boundary key (allow/strict/bogus/unknown)"
+else
+    bad "PKG-28 c-boundary key" "one or more pkg28-cboundary assertions failed (see above)"
+fi
+
+echo
 echo "== summary: $pass passed, $fail failed =="
 rm -rf "$work"
 [ "$fail" -eq 0 ]
