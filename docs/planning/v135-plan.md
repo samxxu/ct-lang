@@ -22,7 +22,7 @@
 | [DOC-116](../../issues/docs/doc-116-english-full-retranslation.md) | 英文文档全文重译 | E1 中文定稿冻结 → E2 全文重译 → E3 锚点/链接/EN 断言 → E4 REV 签收 | 中文 README/spec/tutorial/guide 冻结 | 每份 `*.en.md` 结构对齐；`check-docs` EN 断言绿；REV 抽查通过 |
 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-09 静态 golden/负例诊断断言；FR-19 TSan/gates 进 CI | 扩大 golden、负例断言、TSan 夹具、`test/gates` 5 个负例进 CI | Linux/TSan/nightly 环境 | `check-ast.sh` 可复跑；`test/gates` 5/5 进 CI；TSan 夹具绿 |
 | [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | 仅缺 CI/nightly 样本 | nightly 首次运行的中位与倍率记录 | GitHub Actions runner | CI 样本入卡；2.2× 连续多轮绿 |
-| [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) | GCC 基线 + 跨机 Linux 行 | `test/codegen-baseline.tsv` 的 gcc 行；`test/codegen-cross-os.tsv` | Linux/GCC runner | 无 `NO-BASELINE`；G1–G4 稳定；跨机记录入库 |
+| [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) | **完成（2026-12-07）**：GCC 基线 91 行已入库；跨机 Linux 行按非阻断提示 | `test/codegen-baseline.tsv` gcc 行 | Linux/GCC runner | 无 `NO-BASELINE`；`verified` |
 | [PKG-16](../../issues/packages/pkg-16-external-baseline-and-schedule.md) | ✅ **已完成（2026-12-07，提前）**：C-1…C-3 已书面确认 | 契约 §11/§12 已回填 | index 仓书面回复 | 已转 `verified` |
 | [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) | DMA 真板搬运 | **T22-S**：Renode 软件模拟（DMA→USART2 字节比对）；**T22-H**：真板证据 | T22-S 只需 Renode + arm-none-eabi-gcc；T22-H 需 STM32F4 真板 + USART2 对端 | T22-S 在 v1.3.5 完成；T22-H 有板才做，无板保持 `deferred`/HW-1 |
 

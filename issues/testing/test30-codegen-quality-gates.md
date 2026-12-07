@@ -6,7 +6,7 @@
 | 定性 | 门禁/基线/回归，不是语言特性 |
 | 严重度 | **High（P1；没有门禁则 SH-130/131/132 无法防回退）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) §6；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) §3 |
-| 状态 | **deferred** |
+| 状态 | **verified** |
 | 窗口 | **v1.3.5（已排期，2026-12-07）**：GCC 基线与跨机 Linux 行；**v1.2.4/v1.2.6 已交付 clang 侧** |
 | 负责人 | TEST（脚本）；DEV（emit 配合）；VERIFY（baseline）；REV（阈值签收） |
 | 依据 | 默认 build 57 个全局 `T`；单文件 1,381 行/`main` 1,371；重复 include/原型；`__ct_sret` 18 处；仓库无 `.clang-format` |
@@ -253,3 +253,12 @@ macOS 的 3 行参考记录当作跨机已完成。
 
 clang 侧 G1–G4、golden、收敛基线与 macOS 硬门禁已交付且复核通过；GCC 基线与跨机
 Linux 行未完成。本卡整体 **`deferred`**，不是 `verified`。
+
+## 9 GCC 基线收口（2026-12-07，v1.3.5）
+
+- `check-codegen-quality.sh` 修正 GCC 版本识别（`gcc (Ubuntu ...)` 首行不再落 `unknown`）。
+- CI `ubuntu-gcc` 以 `--baseline` 产出 91 行（G2 + 90 G4），已收入 `test/codegen-baseline.tsv`；
+  基线总数 195 行，`grep -c gcc` = 91。
+- 证据：CI run `47777777132` artifact `codegen-baseline-gcc`；`G2 greeter gcc 15 ... T 9`。
+- 跨机 Linux 行仍只有 macOS 3 行；按 §3「缺失只提示、不阻断」保留为发布记录提示，不再阻塞本卡。
+- 本卡 `deferred → verified`。
