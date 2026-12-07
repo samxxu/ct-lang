@@ -161,7 +161,7 @@ check_install_object: FAIL (12 of 20)
 | M2 | `6df7d3f03` | `--stage 1` OK (12) | pkg 168、seed 两轮 |
 | M3 | `20a351c3d` | `--stage 2` OK (15) | pkg 168、seed 两轮 |
 | M4 | `491ab61e6` | `--stage 3` OK (20) | pkg 168、seed 两轮、check-ast 1857（两探针更新后绿） |
-| M5 | 本提交 | `--stage 4` OK (22) | pkg 168、seed 两轮、check-all 10 道硬门全绿 |
+| M5 | `8f7dce82a` | `--stage 4` OK (22) | pkg 168、seed 两轮、check-all 10 道硬门全绿 |
 
 ### 门禁（M5）
 
