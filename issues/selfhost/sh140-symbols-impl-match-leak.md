@@ -42,3 +42,23 @@ P1-3；[2026-12-08 复核](../../docs/reviews/2026-12-08-bootstrap-c-quality-dis
 - 构造多次 impl 匹配失败的路径，泄漏不随次数增长（ASan/LSan 或等价检查）；
 - 既有 l29b2/l29b3 等 impl 回归绿；
 - 不直接改 `bootstrap/**`。
+
+## 红证（DEV，2026-12-08）
+
+`baseline: 2310c06c1`（`v1.3.7` 工作树，修前）。
+
+探针 `test/ast/sh140_impl_match_leak.sh` 用 `147_generic_impl` 让
+`impl<T> Pair<T, int>` 对 `Pair<char *, int>` 匹配失败；`leaks --atExit` 把
+`ct_impl_matches`/`ct_method_bind` 的分配帧标为仍不可达：
+
+```console
+$ sh test/ast/sh140_impl_match_leak.sh .temp/build/ct-ast
+FAIL sh140: vals/set leak through ct_impl_matches / ct_method_bind
+STACK OF 3 INSTANCES OF 'ROOT LEAK: <malloc in ct_symbols_ct_rows_reserve>':
+2   ct-ast ... ct_symbols_ImplReg_symbols_ImplOps_ct_impl_matches + 472
+STACK OF 2 INSTANCES OF 'ROOT LEAK: <malloc in ct_symbols_ImplReg_symbols_ImplOps_ct_method_bind>':
+...
+rc=1
+```
+
+（编译器由冻结 seed `bootstrap/ct-ast` 构建，未使用工作树当前产物。）
