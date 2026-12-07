@@ -10,7 +10,8 @@
 | 状态 | **open** |
 | 提出 | REVIEW，2026-12-08 |
 | owner | ARCH 定契约；DEV 做 emitter/adapter；VERIFY 做 C 消费者夹具 |
-| next | 已敲定：`pub` 与 `ABI` 分离；`ABI` 标在方法定义上；一个项目生成一个 `.abi.h` + 一个 `.abi.c`。不手建 adapter 源文件；不直接导出 Ct vtable。非 1.3.x patch，排入下一 MINOR/phase 设计 |
+| window | **v1-PH-4 / v1.4.0（已开卡，2026-12-08）**：S0 契约/ADR 先行；S2 等 `v1.3.8` 收口 |
+| next | 进入 [v1-PH-4](../../docs/phases/v1-PH-4/card.md) S0：先定 `ABI` 标记、`pub` 兼容、根/项目模型、生命周期、命名；S0 签收前不写代码。不直接把 Ct vtable 暴露给 C。 |
 
 ## 1. 问题
 
