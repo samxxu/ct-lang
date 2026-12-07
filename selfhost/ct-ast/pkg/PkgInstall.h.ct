@@ -497,6 +497,127 @@ impl GitFetcherOps for ct_GitFetcher {
     }
 }
 
+/* REF-3 O1 M3: spec classification and the walk's identity/depth state.
+   `seen` used to live in `Pkg` and was read by `pkg_lock_keep`; it belongs to
+   the walk, not to the arena. The planner owns the full-identity row, the
+   effective index path (P6: `--index` over `CT_INDEX`, never `g_pkg`) and the
+   depth bound, and exposes the pure classification helpers. `migrate` never
+   touches it (P7). */
+
+#define CT_SPEC_DIR      0
+#define CT_SPEC_URL      1
+#define CT_SPEC_INDEX    2
+#define CT_SPEC_OFFICIAL 3
+
+pub trait PlannerOps {
+    int init(struct Pkg *arena, const char *index, int have_index);
+    int classify(const char *spec, char **path, char **range);
+    int split(const char *spec, char **path, char **range);
+    int resolve(const char *path, const char *base, char **full);
+    int seen_add(const char *publisher, const char *name);
+    int depth_ok(int depth);
+    int range_ok(const char *range, const char *version);
+    const char *index_path(void);
+}
+
+pub struct ct_InstallPlanner {
+    struct Pkg *arena;
+    Vec<char *> seen;
+    char *index;
+    int   have_index;
+    int   depth_max;
+} use PlannerOps;
+
+/* One walk per command; the file-scope record mirrors `g_pkg`. */
+static struct ct_InstallPlanner g_plan;
+
+impl PlannerOps for ct_InstallPlanner {
+    int init(struct Pkg *arena, const char *index, int have_index)
+    {
+        self->arena = arena;
+        self->seen.clear();
+        self->index = (char *)index;
+        self->have_index = have_index;
+        self->depth_max = MAX_PKG_DEPTH;
+        return 0;
+    }
+
+    int split(const char *spec, char **path, char **range)
+    {
+        return pkgo_split_spec(self->arena, spec, path, range);
+    }
+
+    /* P1: one classification per spec, decided from the split prefix only. */
+    int classify(const char *spec, char **path, char **range)
+    {
+        char *p, *r;
+        int gitref;
+
+        p = 0;
+        r = 0;
+        if (self->split(spec, &p, &r) != 0) return -1;
+        gitref = pkgo_is_git_ref(self->arena, p);
+        if (!gitref) {
+            *path = p;
+            *range = r;
+            return CT_SPEC_DIR;
+        }
+        *path = p;
+        *range = r;
+        if (strstr(p, "://") != NULL) return CT_SPEC_URL;
+        if (strchr(p, '/') != NULL) return CT_SPEC_INDEX;
+        /* PKG-27: a bare name resolves through CT_REGISTRY. */
+        return CT_SPEC_OFFICIAL;
+    }
+
+    int resolve(const char *path, const char *base, char **full)
+    {
+        if (strncmp(path, "file://", 7) == 0) {
+            *full = pkgo_text_dup(self->arena, path + 7);
+        } else if (path[0] == '/') {
+            *full = pkgo_text_dup(self->arena, path);
+        } else {
+            *full = pkg_pathf(self->arena, "%s/%s", base, path);
+        }
+        return *full ? 0 : -1;
+    }
+
+    /* P2: the full `<publisher>/<name>` identity goes into `seen` before the
+       dependency walk; 1 = already seen, 0 = added, -1 = OOM. */
+    int seen_add(const char *publisher, const char *name)
+    {
+        char *ident;
+        int i;
+
+        ident = pkg_pathf(self->arena, "%s/%s", publisher, name);
+        if (!ident) return -1;
+        for (i = 0; i < self->seen.len(); i++)
+            if (strcmp(self->seen.get(i), ident) == 0) return 1;
+        if (!self->seen.push(ident)) return -1;
+        return 0;
+    }
+
+    /* P3: the bound is on dependency edges, checked before any fetch. */
+    int depth_ok(int depth)
+    {
+        return depth <= self->depth_max;
+    }
+
+    /* P5: the manifest version is checked against the range before the store. */
+    int range_ok(const char *range, const char *version)
+    {
+        return pkgo_range_match(self->arena, range, version);
+    }
+
+    /* P6: the explicit path wins over the environment, and nothing reads
+       `g_pkg` any more; an empty answer means "no index requested". */
+    const char *index_path(void)
+    {
+        if (self->have_index && self->index && self->index[0]) return self->index;
+        return getenv("CT_INDEX");
+    }
+}
+
     int pkgo_fetch_git(struct Pkg *self, const char *url, const char *name, const char *cache_pub,
                   const char *range, const char *pin_tag, const char *expect_sha,
                   int depth)
@@ -517,16 +638,12 @@ impl GitFetcherOps for ct_GitFetcher {
             return -1;
         /* I3: the full identity goes into `seen` before the dependency walk; a
            duplicate returns success without fetching or storing again. */
-        {
-            char *ident = pkg_pathf(self, "%s/%s", fetched.publisher, fetched.name);
-            if (!ident) return -1;
-            for (i = 0; i < self->seen.len(); i++)
-                if (strcmp(self->seen.get(i), ident) == 0) return 0;
-            if (!self->seen.push(ident)) {
-                fprintf(stderr, "ctc: out of memory\n");
-                return -1;
-            }
+        i = g_plan.seen_add(fetched.publisher, fetched.name);
+        if (i < 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return -1;
         }
+        if (i == 1) return 0;
         /* I7: the same pre-copy check as `get_one`, so a git source whose
            `requires` is unsatisfied never reaches the shared store. */
         if (self->check_requires) {
@@ -661,48 +778,42 @@ impl GitFetcherOps for ct_GitFetcher {
         char sha[80];
         char *pub = pkgo_row(self);
         const char *ix;
-        int rc;
-        (void)self;
+        int kind, rc;
 
         url = 0;
         urlcap = 0;
+        path = 0;
+        range = 0;
+        full = 0;
         if (!tag || !pub) return -1;
-
-        if (pkgo_split_spec(self, spec, &path, &range) != 0) return -1;
-        ix = self->have_index ? self->index : getenv("CT_INDEX");
-        if (pkgo_is_git_ref(self, path)) {
-            if (strchr(path, '/') != NULL && strstr(path, "://") == NULL) {
-                const char *leaf = strrchr(path, '/') + 1;
-                if (ix && ix[0]) {
-                    rc = pkg_index_lookup(path, range, &url, &urlcap,
-                                          tag, TEXT_LIMIT, sha, sizeof sha,
-                                          pub, TEXT_LIMIT);
-                    if (rc == 0)
-                        return pkgo_fetch_git(self, url, leaf, pub, range, tag, sha, depth);
-                    if (rc == -1) return -1;
-                    fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
-                    return -1;
-                }
-                fprintf(stderr,
-                    "ctc: cannot resolve package '%s'\n"
-                    "  this build has no built-in official pins; a publisher-qualified\n"
-                    "  package needs an explicit index:\n"
-                    "       ct get --index <file> %s\n"
-                    "       CT_INDEX=<file> ct get %s\n"
-                    "  or name a git URL / a local directory.\n",
-                    path, path, path);
+        kind = g_plan.classify(spec, &path, &range);
+        if (kind < 0) return -1;
+        if (kind == CT_SPEC_INDEX) {
+            const char *leaf = strrchr(path, '/') + 1;
+            ix = g_plan.index_path();
+            if (ix && ix[0]) {
+                rc = pkg_index_lookup(ix, path, range, &url, &urlcap,
+                                      tag, TEXT_LIMIT, sha, sizeof sha,
+                                      pub, TEXT_LIMIT);
+                if (rc == 0)
+                    return pkgo_fetch_git(self, url, leaf, pub, range, tag, sha, depth);
+                if (rc == -1) return -1;
+                fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
                 return -1;
             }
+            fprintf(stderr,
+                "ctc: cannot resolve package '%s'\n"
+                "  this build has no built-in official pins; a publisher-qualified\n"
+                "  package needs an explicit index:\n"
+                "       ct get --index <file> %s\n"
+                "       CT_INDEX=<file> ct get %s\n"
+                "  or name a git URL / a local directory.\n",
+                path, path, path);
+            return -1;
+        }
+        if (kind == CT_SPEC_URL || kind == CT_SPEC_OFFICIAL)
             return pkgo_get_git(self, path, range, depth);
-        }
-        if (strncmp(path, "file://", 7) == 0) {
-            full = pkgo_text_dup(self, path + 7);
-        } else if (path[0] == '/') {
-            full = pkgo_text_dup(self, path);
-        } else {
-            full = pkg_pathf(self, "%s/%s", base, path);
-        }
-        if (!full) return -1;
+        if (g_plan.resolve(path, base, &full) != 0) return -1;
         return pkgo_get_one(self, full, range, depth);
     }
     int pkgo_get_one(struct Pkg *self, const char *dir, const char *range, int depth)
@@ -719,7 +830,7 @@ impl GitFetcherOps for ct_GitFetcher {
         deps.spec = 0;
         deps.n = 0;
         deps.cap = 0;
-        if (depth > MAX_PKG_DEPTH) {
+        if (!g_plan.depth_ok(depth)) {
             fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
             return -1;
         }
@@ -736,22 +847,18 @@ impl GitFetcherOps for ct_GitFetcher {
            i.e. after `get_spec` had already written every dependency into the
            shared store, so a refused get left a partial install behind. */
         if (pkg_identity_check(dir, publisher, name, nsroot) != 0) return -1;
-        if (!pkgo_range_match(self, range, ver)) {
+        if (!g_plan.range_ok(range, ver)) {
             fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", name, ver, range);
             return -1;
         }
         /* PKG-25: record the full identity; a leaf name would make two
            publishers share one `seen` entry. */
-        {
-            char *ident = pkg_pathf(self, "%s/%s", publisher, name);
-            if (!ident) return -1;
-            for (i = 0; i < self->seen.len(); i++)
-                if (strcmp(self->seen.get(i), ident) == 0) return 0;
-            if (!self->seen.push(ident)) {
-                fprintf(stderr, "ctc: out of memory\n");
-                return -1;
-            }
+        i = g_plan.seen_add(publisher, name);
+        if (i < 0) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return -1;
         }
+        if (i == 1) return 0;
 
         /* M2: `requires` is checked before the tree reaches the store, so a
            refused package leaves the previous store version byte-identical.
@@ -944,7 +1051,7 @@ impl GitFetcherOps for ct_GitFetcher {
         (void)self;
 
         self->lock.len = 0;
-        self->seen.clear();
+        g_plan.init(self, self->index, self->have_index);
         self->recs.n = 0;
         self->lock.rows = 0;
         self->check_requires = 1;
@@ -1021,7 +1128,7 @@ impl GitFetcherOps for ct_GitFetcher {
                 return 1;
             }
         }
-        if (pkg_lock_keep(kept, keptcap) != 0) {
+        if (pkg_lock_keep(self, &g_plan.seen, kept, keptcap) != 0) {
             free(kept);
             return 1;
         }

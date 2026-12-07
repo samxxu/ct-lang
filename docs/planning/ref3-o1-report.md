@@ -73,6 +73,22 @@ check_install_object: FAIL (12 of 20)
   **OK (12 checks)**（含 6 条 behavior）；`check-seed.sh` 两轮逐字节相同；
   `p88_metrics` 的 `emitted_after` 152372 → 152848 并复跑绿。
 
+## M3 `ct_InstallPlanner`
+
+- 新增 `PlannerOps` trait 与 `pub struct ct_InstallPlanner`：`seen`（完整身份
+  `<publisher>/<name>`）、`index`/`have_index`、`depth_max`；文件内一个
+  `static struct ct_InstallPlanner g_plan` 由 `pkgo_get` 初始化（P7：`migrate`
+  不碰它）。
+- 方法：`classify`（DIR/URL/INDEX/OFFICIAL 一次判定，P1）、`split`、`resolve`
+  （DIR 的 file:// / 绝对 / 相对解析）、`seen_add`（I3/P2，先 seen 后递归）、
+  `depth_ok`（P3）、`range_ok`（P5）、`index_path`（P6）。
+- `pkg_index_lookup` 改收显式 `index` 路径，不再读 `g_pkg.index`；
+  `pkg_lock_keep` 改收 `Vec<char *> *seen`，`Pkg.seen` 与 `owned_free` 的释放
+  一并移除。
+- 验证：`test/pkg/run.sh` **168 passed**（含索引优先级/`CT_INDEX` 用例）；
+  `check_install_object --stage 2` **OK (15 checks)**；seed 两轮逐字节相同；
+  `p88_metrics` 的 `emitted_after` 152848 → 153066 并复跑绿。
+
 ## 步骤状态
 
 | 步 | 交付 | 状态 |
@@ -80,6 +96,6 @@ check_install_object: FAIL (12 of 20)
 | M0 | 结构测试 + 6 characterization；基线红证 | 本提交 |
 | M1 | `ct_LockBuffer`/`ct_RecBuffer`，`Pkg` 暂嵌 | 已完成 |
 | M2 | `ct_GitFetcher`，396 行拆 6 步 | 已完成 |
-| M3 | `ct_InstallPlanner`，显式索引路径 | 待办 |
+| M3 | `ct_InstallPlanner`，显式索引路径 | 已完成 |
 | M4 | `Installer` 方法化，10 自由函数归零 | 待办 |
 | M5 | 清空壳/字段，`Pkg` 只剩 3 个 | 待办 |

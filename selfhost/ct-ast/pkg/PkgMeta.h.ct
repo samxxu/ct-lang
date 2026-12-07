@@ -63,7 +63,7 @@ pub int pkg_url_validate(const char *url);
 pub int index_row_parse(char *line, char *tok[8]);
 pub int index_row_check(char *tok[8], int ntok, const char *legacy_spec, const char **kind, char **msg, int *msgcap);
 pub int index_legacy_msg(char **out, int *outcap, const char *spec, const char *ver);
-pub int pkg_index_lookup(const char *name, const char *range, char **url, int *ucap, char *tag, size_t tcap, char *sha, size_t scap, char *pub, size_t pcap);
+pub int pkg_index_lookup(const char *index, const char *name, const char *range, char **url, int *ucap, char *tag, size_t tcap, char *sha, size_t scap, char *pub, size_t pcap);
 pub int sha_hex_ok(const char *s);
 pub int pkgo_read_manifest(struct Pkg *self, const char *dir, const char **name, const char **ver, struct DepList *deps);
 pub int pkgo_version_parse(struct Pkg *self, const char *s, int v[3]);
@@ -440,7 +440,7 @@ int index_legacy_msg(char **out, int *outcap, const char *spec, const char *ver)
                          "index row for '%s %s' is legacy (five fields); "
                          "a six-field row is required", spec, ver);
 }
-int pkg_index_lookup(const char *name, const char *range, char **url, int *ucap,
+int pkg_index_lookup(const char *index, const char *name, const char *range, char **url, int *ucap,
                             char *tag, size_t tcap, char *sha, size_t scap,
                             char *pub, size_t pcap)
 {
@@ -464,7 +464,7 @@ int pkg_index_lookup(const char *name, const char *range, char **url, int *ucap,
     linecap = 0;
     bestmsg = 0;
     bestmsgcap = 0;
-    ip = g_pkg.have_index ? g_pkg.index : getenv("CT_INDEX");
+    ip = index;
     if (!ip || !ip[0]) return 1;
     /* S1a-0 C2k: the index path is used as-is; no 512-byte copy. */
     path = ip;

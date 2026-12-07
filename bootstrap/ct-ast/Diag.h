@@ -346,6 +346,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 struct diag_Diag * ct_diag_diag_session_new(void);

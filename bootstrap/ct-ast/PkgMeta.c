@@ -347,6 +347,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 
@@ -362,7 +363,7 @@ int ct_pkg_pkg_url_validate(const char *);
 int ct_pkg_index_row_parse(char *, char *[8]);
 int ct_pkg_index_row_check(char *[8], int, const char *, const char * *, char * *, int *);
 int ct_pkg_index_legacy_msg(char * *, int *, const char *, const char *);
-int ct_pkg_pkg_index_lookup(const char *, const char *, char * *, int *, char *, size_t, char *, size_t, char *, size_t);
+int ct_pkg_pkg_index_lookup(const char *, const char *, const char *, char * *, int *, char *, size_t, char *, size_t, char *, size_t);
 int ct_pkg_sha_hex_ok(const char *);
 int ct_pkg_pkgo_read_manifest(struct pkg_Pkg *, const char *, const char * *, const char * *, struct pkg_DepList *);
 int ct_pkg_pkgo_version_parse(struct pkg_Pkg *, const char *, int[3]);
@@ -802,7 +803,7 @@ int ct_pkg_index_legacy_msg(char * * out, int * outcap, const char * spec, const
     return ct_pkg_pkg_text_setf((&pkg_g_pkg), out, outcap, "index row for '%s %s' is legacy (five fields); ""a six-field row is required", spec, ver);
 }
 /* selfhost/ct-ast/pkg/PkgMeta.h.ct:443 */
-int ct_pkg_pkg_index_lookup(const char * name, const char * range, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap, char * pub, size_t pcap) {
+int ct_pkg_pkg_index_lookup(const char * index, const char * name, const char * range, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap, char * pub, size_t pcap) {
     const char * path;
     char * line;
     char * bestmsg;
@@ -834,7 +835,7 @@ int ct_pkg_pkg_index_lookup(const char * name, const char * range, char * * url,
     linecap = 0;
     bestmsg = 0;
     bestmsgcap = 0;
-    ip = (pkg_g_pkg.have_index ? pkg_g_pkg.index : getenv("CT_INDEX"));
+    ip = index;
     if (((!ip) || (!ip[0])))     {
         return 1;
     }

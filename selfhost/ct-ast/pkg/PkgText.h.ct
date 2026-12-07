@@ -83,12 +83,6 @@ pub struct Pkg {
     /* REF-3 O1 M1: the lock and report buffers are records now. */
     struct ct_LockBuffer lock;
     struct ct_RecBuffer  recs;
-    /* SH-126 B1 S10: `seen` is a row block of identities. `Vec<char *>`
-       replaces the hand-written pointer/count/capacity triple and its grow
-       helper; the strings stay owned by the command-scope text pool (`owned`),
-       the Vec only owns the pointer row. `recs` keeps its C row block until the
-       next S10 slice. */
-    Vec<char *> seen;
     int  quiet;
     int  json;
     /* `ct install --force` downgrades a `requires` mismatch to a warning; the
@@ -259,10 +253,8 @@ char *pkg_pathf(struct Pkg *self, const char *fmt, ...)
         n = self->owned.len();
         for (i = 0; i < n; i++) free(self->owned.get(i));
         /* `release` aborts on an already-released handle; a pool that never
-           registered a block has no header to release. `seen` is a Vec pointer
-           row whose elements point into that pool, so it is released here too
-           (after the strings are gone, the row is never read again). */
-        if (self->seen.len() > 0) self->seen.release();
+           registered a block has no header to release. `seen` moved to the
+           planner in REF-3 O1 M3 and is released by that owner. */
         if (n > 0) self->owned.release();
     }
     /* Grows *buf to `need` bytes from the old MAX_PKG_CMD and stops at TEXT_LIMIT.

@@ -352,6 +352,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 struct pkg_GitFetcherOps_vtbl {
@@ -368,7 +369,23 @@ struct pkg_GitFetcherOps_iface {
     const struct pkg_GitFetcherOps_vtbl *vt;
 };
 
+struct pkg_PlannerOps_vtbl {
+    int (*init)(void *, struct pkg_Pkg *, const char *, int);
+    int (*classify)(void *, const char *, char * *, char * *);
+    int (*split)(void *, const char *, char * *, char * *);
+    int (*resolve)(void *, const char *, const char *, char * *);
+    int (*seen_add)(void *, const char *, const char *);
+    int (*depth_ok)(void *, int);
+    int (*range_ok)(void *, const char *, const char *);
+    const char * (*index_path)(void *);
+};
+struct pkg_PlannerOps_iface {
+    void *self;
+    const struct pkg_PlannerOps_vtbl *vt;
+};
+
 extern const struct pkg_GitFetcherOps_vtbl ct_pkg_ct_GitFetcher_pkg_GitFetcherOps_vtable;
+extern const struct pkg_PlannerOps_vtbl ct_pkg_ct_InstallPlanner_pkg_PlannerOps_vtable;
 
 struct pkg_PkgInstall {
     int unused;
@@ -405,6 +422,14 @@ struct pkg_ct_GitFetcher {
     int refresh;
     int available;
     const struct pkg_GitFetcherOps_vtbl *__pkg_gitfetcherops_vptr;
+};
+struct pkg_ct_InstallPlanner {
+    struct pkg_Pkg * arena;
+    struct Vec_char_p seen;
+    char * index;
+    int have_index;
+    int depth_max;
+    const struct pkg_PlannerOps_vtbl *__pkg_plannerops_vptr;
 };
 int ct_pkg_pkgo_fetch_git(struct pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
 int ct_pkg_pkgo_get_git(struct pkg_Pkg *, const char *, const char *, int);

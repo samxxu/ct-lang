@@ -349,6 +349,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 
@@ -358,7 +359,7 @@ int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * *, int *, int);
 int ct_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
 int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer *, int);
 int ct_pkg_pkg_verify_lock(const char *, struct pkg_LockRow * *, int *, int *);
-int ct_pkg_pkg_lock_keep(char *, size_t);
+int ct_pkg_pkg_lock_keep(struct pkg_Pkg *, struct Vec_char_p *, char *, size_t);
 int ct_pkg_pkg_update(const char *);
 int ct_pkg_pkg_update_v2(const char *);
 int ct_pkg_pkg_verify(const char *, int);
@@ -634,7 +635,7 @@ int ct_pkg_pkg_verify_lock(const char * prog, struct pkg_LockRow * * rows, int *
     return rc;
 }
 /* selfhost/ct-ast/pkg/PkgLock.h.ct:274 */
-int ct_pkg_pkg_lock_keep(char * dst, size_t cap) {
+int ct_pkg_pkg_lock_keep(struct pkg_Pkg * self, struct Vec_char_p * seen, char * dst, size_t cap) {
     FILE * f;
     char * line;
     int linecap;
@@ -651,7 +652,7 @@ int ct_pkg_pkg_lock_keep(char * dst, size_t cap) {
     if ((!f))     {
         return 0;
     }
-    while ((fr = ct_pkg_pkgo_text_fgets((&pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
+    while ((fr = ct_pkg_pkgo_text_fgets(self, (&line), (&linecap), f)) == 1)     {
         char * p;
         p = line;
         while ((((*p) == ' ') || ((*p) == '\t')))         {
@@ -667,12 +668,12 @@ int ct_pkg_pkg_lock_keep(char * dst, size_t cap) {
         if ((*p) == '#')         {
             continue;
         }
-        for (i = 0; i < ct_Vec_char_p_len(&pkg_g_pkg.seen); i++)         {
-            if (((strlen(ct_Vec_char_p_get(&pkg_g_pkg.seen, i)) == nl) && (memcmp(ct_Vec_char_p_get(&pkg_g_pkg.seen, i), p, nl) == 0)))             {
+        for (i = 0; i < ct_Vec_char_p_len(seen); i++)         {
+            if (((strlen(ct_Vec_char_p_get(seen, i)) == nl) && (memcmp(ct_Vec_char_p_get(seen, i), p, nl) == 0)))             {
                 break;
             }
         }
-        if (i < ct_Vec_char_p_len(&pkg_g_pkg.seen))         {
+        if (i < ct_Vec_char_p_len(seen))         {
             continue;
         }
         ll = strlen(line);

@@ -370,6 +370,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 extern const struct emit_EmitShell_vtbl ct_emit_Emitter_emit_EmitShell_vtable;

@@ -343,6 +343,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 struct pkg_PkgText {
@@ -375,7 +376,6 @@ struct pkg_Pkg {
     struct Vec_char_p owned;
     struct pkg_ct_LockBuffer lock;
     struct pkg_ct_RecBuffer recs;
-    struct Vec_char_p seen;
     int quiet;
     int json;
     int force;

@@ -60,7 +60,7 @@ pub int pkg_lockparsed_ensure(struct LockParsedRow **rows, int *cap, int need);
 pub int pkg_ptrrows_ensure(char ***rows, int *cap, int need);
 pub int pkgo_recs_ensure(struct ct_RecBuffer *recs, int need);
 pub int pkg_verify_lock(const char *prog, struct LockRow **rows, int *nlock, int *cap);
-pub int pkg_lock_keep(char *dst, size_t cap);
+pub int pkg_lock_keep(struct Pkg *self, Vec<char *> *seen, char *dst, size_t cap);
 pub int pkg_update(const char *prog);
 pub int pkg_update_v2(const char *prog);
 pub int pkg_verify(const char *prog, int strict);
@@ -271,7 +271,7 @@ int pkg_verify_lock(const char *prog, struct LockRow **rows, int *nlock, int *ca
         }
     return rc;
 }
-int pkg_lock_keep(char *dst, size_t cap)
+int pkg_lock_keep(struct Pkg *self, Vec<char *> *seen, char *dst, size_t cap)
 {
     FILE *f;
     char *line;
@@ -285,7 +285,7 @@ int pkg_lock_keep(char *dst, size_t cap)
     dst[0] = 0;
     f = fopen("./ct.lock", "r");
     if (!f) return 0;
-    while ((fr = pkgo_text_fgets(&g_pkg, &line, &linecap, f)) == 1) {
+    while ((fr = pkgo_text_fgets(self, &line, &linecap, f)) == 1) {
         char *p;
 
         p = line;
@@ -298,10 +298,10 @@ int pkg_lock_keep(char *dst, size_t cap)
         if (*p == '#') continue;        /* S1: v2 format header */
         /* PKG-25: compare the whole first field, `<publisher>/<name>`. A leaf
            name would drop demo/hello when this run installed acme/hello. */
-        for (i = 0; i < g_pkg.seen.len(); i++)
-            if (strlen(g_pkg.seen.get(i)) == nl
-                && memcmp(g_pkg.seen.get(i), p, nl) == 0) break;
-        if (i < g_pkg.seen.len()) continue;
+        for (i = 0; i < seen->len(); i++)
+            if (strlen(seen->get(i)) == nl
+                && memcmp(seen->get(i), p, nl) == 0) break;
+        if (i < seen->len()) continue;
         ll = strlen(line);
         if (len + ll + 1 > cap) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");

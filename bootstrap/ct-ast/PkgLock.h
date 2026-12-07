@@ -350,6 +350,7 @@ struct pkg_PkgInstall;
 struct pkg_ct_Cache;
 struct pkg_ct_Fetched;
 struct pkg_ct_GitFetcher;
+struct pkg_ct_InstallPlanner;
 struct cli_Command;
 struct cli_Driver;
 struct pkg_PkgLock {
@@ -377,7 +378,7 @@ int ct_pkg_pkg_lockparsed_ensure(struct pkg_LockParsedRow * *, int *, int);
 int ct_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
 int ct_pkg_pkgo_recs_ensure(struct pkg_ct_RecBuffer *, int);
 int ct_pkg_pkg_verify_lock(const char *, struct pkg_LockRow * *, int *, int *);
-int ct_pkg_pkg_lock_keep(char *, size_t);
+int ct_pkg_pkg_lock_keep(struct pkg_Pkg *, struct Vec_char_p *, char *, size_t);
 int ct_pkg_pkg_update(const char *);
 int ct_pkg_pkg_update_v2(const char *);
 int ct_pkg_pkg_verify(const char *, int);
