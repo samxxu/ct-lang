@@ -12,7 +12,7 @@
 
 - 收口当前 6 个 `deferred` 卡：**PKG-16 已于 2026-12-07 提前完成（verified）**，其余 5 项按本计划执行。
 - 每项独立红/绿证据，可单独 revert；不混 REF 重构提交。
-- **TEST-22 无真板不能伪造完成**：无板时保持 `deferred` 并转 `HW-1`，不计入 1.3.5 完成项。
+- **TEST-22 拆成两项**：T22-S（Renode 软件模拟，v1.3.5 完成）与 T22-H（真板，归 HW-1）；T22-H 无板不伪造完成，也不计入 1.3.5 完成项。
 - **PKG-16 依赖 index 仓书面回复**：回复到位才转 `verified`；未到位则记录“未确认 + 日期”，保持 `deferred`。
 
 ## 2 工作项
@@ -24,14 +24,14 @@
 | [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | 仅缺 CI/nightly 样本 | nightly 首次运行的中位与倍率记录 | GitHub Actions runner | CI 样本入卡；2.2× 连续多轮绿 |
 | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) | GCC 基线 + 跨机 Linux 行 | `test/codegen-baseline.tsv` 的 gcc 行；`test/codegen-cross-os.tsv` | Linux/GCC runner | 无 `NO-BASELINE`；G1–G4 稳定；跨机记录入库 |
 | [PKG-16](../../issues/packages/pkg-16-external-baseline-and-schedule.md) | ✅ **已完成（2026-12-07，提前）**：C-1…C-3 已书面确认 | 契约 §11/§12 已回填 | index 仓书面回复 | 已转 `verified` |
-| [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) | DMA 真板搬运 | 串口原始字节 + TCIF/错误路径证据 | STM32F4 真板 + USART2 对端 | 有板才做；无板保持 `deferred`，转 `HW-1` |
+| [TEST-22](../../issues/testing/test22-dma-real-transfer-hardware-gated.md) | DMA 真板搬运 | **T22-S**：Renode 软件模拟（DMA→USART2 字节比对）；**T22-H**：真板证据 | T22-S 只需 Renode + arm-none-eabi-gcc；T22-H 需 STM32F4 真板 + USART2 对端 | T22-S 在 v1.3.5 完成；T22-H 有板才做，无板保持 `deferred`/HW-1 |
 
 ## 3 顺序
 
 1. 先做所有者裁定：TEST-28 的 `test/errors` 口径、DOC-116 的中文文档冻结。
 2. 准备环境：Linux/GCC、TSan、nightly。
 3. 并行推进 TEST-28/29/30；DOC-116 按 E1→E4 串行；PKG-16 已完成，不再占工位。
-4. TEST-22 只在真板到位时启动，否则不占完成项。
+4. T22-S 用 Renode 在 v1.3.5 完成；T22-H 只在真板到位时启动，否则归 HW-1。
 5. 全量门禁通过后切 `1.3.5`。
 
 ## 4 版本与并行
@@ -53,4 +53,4 @@
 | 中文文档未冻结，DOC-116 无法开工 | E1 未过则本项保持 `deferred`，不先改英文 |
 | CI/Linux/TSan 环境不可用 | 记录环境缺口，保持 `deferred`，不伪造数字 |
 | index 仓不回复 PKG-16 | 记录“未确认 + 预计日期”，不转 `verified` |
-| 无真板 | TEST-22 转 `HW-1`，不计入 1.3.5 完成 |
+| 无真板 | T22-S 仍可用 Renode 完成；T22-H 转 `HW-1`，不计入 1.3.5 完成 |
