@@ -1,0 +1,57 @@
+# REF-3 O1 · `PkgInstall` 对象化执行报告
+
+| 项 | 值 |
+| --- | --- |
+| 范围 | O0-b 设计的 M0–M5（`ct_GitFetcher` / `ct_InstallPlanner` / `Installer`） |
+| 基线 | `7a65e7797`（O0-c 通过，v1.3.7） |
+| 分支 | `issue/ref3o1` |
+| 性质 | 每步一个提交、可单独 revert；不改 C ABI、用户语法、诊断、lock 字节 |
+| 验收 | `python3 test/ref3/check_install_object.py`、`test/pkg/run.sh`（168）、`selfhost/check-all.sh`、seed 两轮 |
+
+## M0 红（结构 + 6 个行为 characterization）
+
+`test/ref3/check_install_object.py` 落库时，在基线 `7a65e7797` 上运行：
+
+```console
+$ TMPDIR=.temp/o1work/tmp python3 test/ref3/check_install_object.py
+== structure (stage 4) ==
+  info  baseline: 10 free function(s); pkgo_fetch_git = 396 lines
+  info  Pkg fields: owned, lock, lockcap, locklen, nlocks, seen, recs, reccap, nrecs, quiet, json, force, refresh, giterr, giterrcap, check_requires, index, have_index, prog, version
+  FAIL  M2 ct_GitFetcher record exists
+  FAIL  M2 ct_GitFetcher has the six fetch steps: missing fetch, ensure_cache, sync, pick_tag, checkout, resolve_commit
+  FAIL  M3 ct_InstallPlanner record exists
+  FAIL  M3 ct_InstallPlanner methods: missing classify, split, resolve, seen_add, depth_ok, range_ok
+  FAIL  M3 pkg_index_lookup takes the index path explicitly
+  FAIL  M4 PkgInstall has no `int unused` shell
+  FAIL  M4 PkgInstall methods are an impl
+  FAIL  M4 no free functions in PkgInstall.h.ct (10 -> 0): pkgo_fetch_git, pkgo_get_git, pkgo_get_spec, pkgo_get_one, pkgo_remember_dep, pkgo_get, pkgo_install, pkgo_get_main, pkgo_install_main, pkg_migrate
+  FAIL  M4 Installer method `get` exists
+  FAIL  M4 ct_pkg_* constructs the Installer
+  FAIL  M5 Pkg holds only owned/prog/version: lock, lockcap, locklen, nlocks, seen, recs, reccap, nrecs, quiet, json, force, refresh, giterr, giterrcap, check_requires, index, have_index
+  FAIL  M5 Installer owns lock/report records
+  ok    M2 every fetch step is <= 120 lines
+== behaviour ==
+  ok    ct-ast builds from the frozen seed
+  ok    S1 directory source: recursive rows, store, default report
+  ok    S2 git source: tag/commit/digest lock row and store
+  ok    S3 seen: a dependency cycle stops after two rows
+  ok    S4 depth bound: hard error before fetch/store
+  ok    S5 failed get: ct.lock byte-identical, nothing stored
+  ok    S6 default / -q / --json report bytes
+check_install_object: FAIL (12 of 20)
+```
+
+- 红：`pkgo_fetch_git` 396 行、10 个 `pkgo_*`/`pkg_migrate` 自由函数、`PkgInstall { int unused; }`、`Pkg` 20 字段。
+- 绿（characterization）：6 条行为在基线上全过，之后每一步必须保持逐字节一致。
+- 该测试的阶段开关 `--stage 1..4` 让 M2/M3/M4/M5 各自单独转绿；默认 `--stage 4` 是最终形态。
+
+## 步骤状态
+
+| 步 | 交付 | 状态 |
+| --- | --- | --- |
+| M0 | 结构测试 + 6 characterization；基线红证 | 本提交 |
+| M1 | `ct_LockBuffer`/`ct_RecBuffer`，`Pkg` 暂嵌 | 待办 |
+| M2 | `ct_GitFetcher`，396 行拆 6 步 | 待办 |
+| M3 | `ct_InstallPlanner`，显式索引路径 | 待办 |
+| M4 | `Installer` 方法化，10 自由函数归零 | 待办 |
+| M5 | 清空壳/字段，`Pkg` 只剩 3 个 | 待办 |
