@@ -1281,14 +1281,17 @@ else
     bad "S1 tampered store" "wrong diagnostic: $(cat "$S1/t.err")"
 fi
 printf 'dup 0.1.0 pubA file:///tmp/a 0.1.0 sha256:%064d\ndup 0.1.0 pubB file:///tmp/b 0.1.0 sha256:%064d\n' 0 0 >"$S1/index"
-# PH-77: a bare name never reaches the index any more, so two rows named `dup`
-# cannot make a bare lookup ambiguous -- the bare name is refused outright and
-# the caller must spell the publisher.
+# PKG-27: a bare name resolves through CT_REGISTRY, never the index. Two rows
+# named `dup` for different publishers are legal for qualified requests, but a
+# bare `dup` goes to `<CT_REGISTRY>/dup`; an empty local registry therefore
+# fails at the clone (not at a "no resolver" branch) and writes no row.
+mkdir -p "$S1/empty-registry"
 if ( cd "$S1/proj" && HOME="$S1/home" CT_HOME="$S1/cthome" \
+        CT_REGISTRY="file://$S1/empty-registry" \
         "$work/ct-ast" get --index ../index dup >"$S1/amb.out" 2>"$S1/amb.err" ); then
     bad "S1 bare name with an index" "expected a non-zero exit"
-elif grep -Fq "does not resolve external packages by name" "$S1/amb.err"; then
-    ok "S1 a bare name ignores the index and is refused"
+elif grep -Fq "git clone of 'file://$S1/empty-registry/dup' failed" "$S1/amb.err"; then
+    ok "S1 a bare name resolves through CT_REGISTRY, not the index"
 else
     bad "S1 bare name with an index" "wrong diagnostic: $(cat "$S1/amb.err")"
 fi
@@ -1814,6 +1817,17 @@ if CT_AST="$work/ct-ast" bash "$root/test/pkg/pkg25_lock_keep.sh"; then
     ok "PKG-25 lock merge keeps both publisher rows"
 else
     bad "PKG-25 lock merge" "one or more pkg25 assertions failed (see above)"
+fi
+
+echo
+echo "== PKG-27: a bare name falls back to CT_REGISTRY =="
+# The probe resolves `std` through a local registry, a mirror, a missing
+# registry and a stub git for the default https://github.com/ct-pkg base; it
+# also pins the unchanged routing for an explicit index, URL and local path.
+if CT_AST="$work/ct-ast" bash "$root/test/pkg/pkg27_registry.sh"; then
+    ok "PKG-27 bare name falls back to CT_REGISTRY"
+else
+    bad "PKG-27 registry fallback" "one or more pkg27-registry assertions failed (see above)"
 fi
 
 echo

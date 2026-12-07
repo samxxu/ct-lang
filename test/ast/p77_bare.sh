@@ -1,10 +1,12 @@
 #!/usr/bin/env sh
-# PH-77-S1 (post-pin): no built-in official pin table, no name-only resolution.
+# PH-77-S1 (PKG-27 follow-up): a bare name falls back to CT_REGISTRY.
 #
-# This build never resolves an external package by name. A bare name is a hard
-# error that names the explicit sources (git URL / local directory / an
-# index-resolved `<publisher>/<name>`); a publisher-qualified name needs an
-# explicit index. An index row remains the only way to fetch a named package.
+# PH-77 removed the built-in official pin table and, with it, every name-only
+# resolver. A bare name must still fall back to `CT_REGISTRY` (default
+# `https://github.com/ct-pkg`, so `std` -> `https://github.com/ct-pkg/std`);
+# a `publisher/name` still needs an explicit index, and a URL / local directory
+# keeps its own resolver. An unreachable registry must fail with a diagnostic
+# and write no lock rather than claim success.
 #
 # Usage: sh test/ast/p77_bare.sh <ct-ast>
 set -u
@@ -55,6 +57,10 @@ proj() { # <dir> [dep]
 mkrepo "$work/repo_off" std ct 0.20.0 v0.20.0 || exit 1
 mkrepo "$work/repo_acme" std acme 0.9.9 v0.9.9 || exit 1
 mkrepo "$work/repo_hal" hal acme 0.2.0 v0.2.0 || exit 1
+# The registry layout `CT_REGISTRY=<root>` expects is `<root>/<name>`.
+mkrepo "$work/official/std" std ct 0.20.0 v0.20.0 || exit 1
+mkrepo "$work/mirror/std" std ct 0.21.0 v0.21.0 || exit 1
+mkdir -p "$work/empty" || exit 1
 d_off=$(digest_of "$work/repo_off") || { echo "FAIL p77/bare: cannot digest the official fixture" >&2; exit 1; }
 d_acme=$(digest_of "$work/repo_acme") || { echo "FAIL p77/bare: cannot digest the acme fixture" >&2; exit 1; }
 d_hal=$(digest_of "$work/repo_hal") || { echo "FAIL p77/bare: cannot digest the hal fixture" >&2; exit 1; }
@@ -64,20 +70,39 @@ std 0.9.9 acme file://$work/repo_acme v0.9.9 $d_acme
 hal 0.2.0 acme file://$work/repo_hal v0.2.0 $d_hal
 EOF
 
-# --- E77-3a: a bare name is never resolved, even with an index --------------
+# --- E77-3a: a bare name falls back to CT_REGISTRY -------------------------
 mkdir -p "$work/h1" "$work/p1"
 proj "$work/p1"
-( cd "$work/p1" && HOME="$work/h1" CT_HOME="$work/h1" \
-    "$ctast" get --index "$work/index" std >"$work/a.out" 2>"$work/a.err" )
-if [ $? -eq 0 ]; then
-    bad "bare std with an index" "expected the no-resolver diagnostic, got exit 0"
-elif grep -Fq "does not resolve external packages by name" "$work/a.err" \
-     && grep -Fq "ct get ./path-to-std" "$work/a.err"; then
-    ok "bare std is refused and names the explicit sources"
+( cd "$work/p1" && env -u CT_INDEX HOME="$work/h1" CT_HOME="$work/h1" \
+    CT_REGISTRY="file://$work/official" \
+    "$ctast" get std >"$work/a.out" 2>"$work/a.err" )
+if [ $? -eq 0 ] \
+   && grep -Eq '^ct/std 0\.20\.0 git file://.*/official/std [0-9a-f]{40} \. sha256:[0-9a-f]{64}$' \
+        "$work/p1/ct.lock" \
+   && [ -f "$work/h1/pkg/ct/std/0.20.0/ct.pkg" ]; then
+    ok "bare std resolves through CT_REGISTRY"
 else
-    bad "bare std with an index" "$(cat "$work/a.err")"
+    bad "bare std through CT_REGISTRY" "$(cat "$work/a.err"; cat "$work/p1/ct.lock" 2>/dev/null)"
 fi
-[ -f "$work/p1/ct.lock" ] && bad "bare std refusal" "a refused get wrote ct.lock"
+if [ -d "$work/h1/.cache/ct-pkg/ct/std/.git" ]; then
+    ok "the bare registry name caches under the official publisher ct"
+else
+    bad "bare std cache" "expected $work/h1/.cache/ct-pkg/ct/std/.git"
+fi
+
+# --- a mirror CT_REGISTRY changes the source ------------------------------
+mkdir -p "$work/h7" "$work/p7"
+proj "$work/p7"
+( cd "$work/p7" && env -u CT_INDEX HOME="$work/h7" CT_HOME="$work/h7" \
+    CT_REGISTRY="file://$work/mirror" \
+    "$ctast" get std >"$work/m.out" 2>"$work/m.err" )
+if [ $? -eq 0 ] \
+   && grep -Eq '^ct/std 0\.21\.0 git file://.*/mirror/std ' "$work/p7/ct.lock" \
+   && [ -f "$work/h7/pkg/ct/std/0.21.0/ct.pkg" ]; then
+    ok "a mirror CT_REGISTRY changes the resolved source"
+else
+    bad "mirror CT_REGISTRY" "$(cat "$work/m.err"; cat "$work/p7/ct.lock" 2>/dev/null)"
+fi
 
 # --- E77-3b: a qualified third party is reachable through the index --------
 mkdir -p "$work/h2" "$work/p2"
@@ -92,19 +117,19 @@ else
     bad "ct get acme/std" "$(cat "$work/b.err"; cat "$work/p2/ct.lock" 2>/dev/null)"
 fi
 
-# --- a non-official bare name is the same hard error ----------------------
+# --- a bare name whose registry source is missing fails hard --------------
 mkdir -p "$work/h3" "$work/p3"
 proj "$work/p3"
-if ( cd "$work/p3" && HOME="$work/h3" CT_HOME="$work/h3" CT_REGISTRY="file://$work" \
-        "$ctast" get --index "$work/index" hal >"$work/c.out" 2>"$work/c.err" ); then
-    bad "bare hal" "a third-party bare name was accepted"
-elif grep -Fq "does not resolve external packages by name" "$work/c.err" \
-     && grep -Fq "ct get --index <file> <publisher>/hal" "$work/c.err"; then
-    ok "bare hal is refused and names the explicit sources"
+if ( cd "$work/p3" && env -u CT_INDEX HOME="$work/h3" CT_HOME="$work/h3" \
+        CT_REGISTRY="file://$work/empty" \
+        "$ctast" get hal >"$work/c.out" 2>"$work/c.err" ); then
+    bad "bare hal" "a missing registry source reported success"
+elif grep -Fq "git clone of 'file://$work/empty/hal' failed" "$work/c.err"; then
+    ok "a missing registry source fails with a deterministic diagnostic"
 else
     bad "bare hal" "$(cat "$work/c.err")"
 fi
-[ -f "$work/p3/ct.lock" ] && bad "bare hal lock" "a refused bare name wrote ct.lock"
+[ -f "$work/p3/ct.lock" ] && bad "bare hal lock" "a failed get wrote ct.lock"
 
 # --- a qualified third party is not a new bare name ------------------------
 mkdir -p "$work/h4" "$work/p4"
@@ -143,15 +168,15 @@ else
     bad "ct get ct/std@0.20.0" "$(cat "$work/f.err")"
 fi
 
-# --- a bare name with a range is still a bare name ------------------------
+# --- a bare name with a range keeps the range -----------------------------
 mkdir -p "$work/h8" "$work/p8"
 proj "$work/p8"
-if ( cd "$work/p8" && HOME="$work/h8" CT_HOME="$work/h8" \
+if ( cd "$work/p8" && env -u CT_INDEX HOME="$work/h8" CT_HOME="$work/h8" \
+        CT_REGISTRY="file://$work/official" \
         "$ctast" get std@0.3.2 >"$work/g.out" 2>"$work/g.err" ); then
-    bad "ct get std@0.3.2" "a bare name with a range was accepted"
-elif grep -Fq "cannot resolve package 'std'" "$work/g.err" \
-     && grep -Fq "does not resolve external packages by name" "$work/g.err"; then
-    ok "a bare name with a range keeps the no-resolver diagnostic"
+    bad "ct get std@0.3.2" "a bare name with an unsatisfied range was accepted"
+elif grep -Fq "no tag of 'std' satisfies '0.3.2'" "$work/g.err"; then
+    ok "a bare name with a range keeps the registry tag selection"
 else
     bad "ct get std@0.3.2" "$(cat "$work/g.err")"
 fi
@@ -169,4 +194,4 @@ else
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-echo "OK p77/bare (no pin table, bare-name refusal, index-only resolution)"
+echo "OK p77/bare (bare name via CT_REGISTRY, index-only qualified resolution)"

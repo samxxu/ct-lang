@@ -300,23 +300,27 @@ else
     bad "bad-digest get changed the existing ct.lock (exit $rc)"
 fi
 
-# D-010-A: bare names never consult the index. Same-name rows for two
-# publishers are legal; the caller must spell publisher/name, and each
-# qualified fetch lands under its own publisher.
+# PKG-27: a bare name resolves through CT_REGISTRY, never the index. Same-name
+# rows for two publishers are legal for qualified requests, but a bare `hello`
+# goes to `<CT_REGISTRY>/hello`; an empty local registry fails at the clone with
+# a deterministic diagnostic and writes no lock/store.
 two_home="$work/iso/case-two/home"
 two_cthome="$work/iso/case-two/cthome"
-mkdir -p "$fx/case-two-demo" "$fx/case-two-acme" "$two_home" "$two_cthome"
+mkdir -p "$fx/case-two-demo" "$fx/case-two-acme" "$two_home" "$two_cthome" \
+    "$work/empty-registry"
 for d in "$fx/case-two-demo" "$fx/case-two-acme"; do
     printf 'name = app\nversion = 0.1.0\n' >"$d/ct.pkg"
 done
-# The bare name is the hard error; the two qualified fetches use separate
-# projects (a project pins the one package it installs). The same HOME and
-# CT_HOME make the cache/store publisher separation observable.
-run_ct "$fx/case-two-demo" "$two_home" "$two_cthome" get --index ../index/two-publishers hello \
-    >"$work/two-bare.out" 2>"$work/two-bare.err"
+( cd "$fx/case-two-demo" || exit 1
+  env -u CT_INDEX HOME="$two_home" CT_HOME="$two_cthome" \
+      CT_REGISTRY="file://$work/empty-registry" \
+      GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file \
+      "$ct" get --index ../index/two-publishers hello \
+      >"$work/two-bare.out" 2>"$work/two-bare.err" )
 rc=$?
-if [ "$rc" -ne 0 ] && grep -Fq "does not resolve external packages by name" "$work/two-bare.err"; then
-    ok "bare 'hello' is refused before the index (D-010-A)"
+if [ "$rc" -ne 0 ] \
+   && grep -Fq "git clone of 'file://$work/empty-registry/hello' failed" "$work/two-bare.err"; then
+    ok "bare 'hello' resolves through CT_REGISTRY, not the index (PKG-27)"
 else
     bad "bare 'hello': exit $rc: $(cat "$work/two-bare.err")"
 fi

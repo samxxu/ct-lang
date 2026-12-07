@@ -4,9 +4,10 @@
 # The probe used to compare the built-in `std` pin against the published
 # ct-pkg/index row over the network. This build has no pin table, so the
 # external alignment check is retired: instead the probe proves the offline
-# contract -- a bare name and a qualified `ct/std` both fail without a source,
-# and an explicit index row still resolves. No network is used, and the probe
-# no longer skips in an offline sandbox.
+# contract -- a bare name falls back to a local `CT_REGISTRY`, a qualified
+# `ct/std` still needs an explicit source, and an explicit index row still
+# resolves. No network is used, and the probe does not skip in an offline
+# sandbox.
 #
 # Usage: sh test/ast/p77_external.sh <ct-ast>
 set -u
@@ -40,6 +41,10 @@ mkrepo() { # <dir>
     )
 }
 mkrepo "$work/repo" || { echo "FAIL p77/ext: cannot build the fixture repo" >&2; exit 1; }
+# PKG-27 registry layout: `<CT_REGISTRY>/<name>` is the git source of a bare
+# name, so `file://<root>` + `<root>/std` is the official `std` source here.
+mkdir -p "$work/registry"
+cp -R "$work/repo" "$work/registry/std" || exit 1
 # Read the real tree digest from a local one-package lock (the same algorithm
 # as ct.lock), so the explicit-index case reaches the store.
 idxproj="$work/idxproj"; home="$work/home"
@@ -53,17 +58,17 @@ std 0.20.0 ct file://$work/repo v0.20.0 $real
 EOF
 rm -rf "$idxproj/ct.lock"
 
-# --- no name-only resolution: bare `std` ------------------------------------
+# --- PKG-27: a bare name falls back to CT_REGISTRY (offline) --------------
 mkdir -p "$work/h1" "$work/p1"; printf 'name = demo\nversion = 0.1.0\n' >"$work/p1/ct.pkg"
-if ( cd "$work/p1" && HOME="$work/h1" CT_HOME="$work/h1" \
-        "$ctast" get std >"$work/a.out" 2>"$work/a.err" ); then
-    bad "bare std" "a name-only fetch succeeded"
-elif grep -Fq "does not resolve external packages by name" "$work/a.err"; then
-    ok "bare std is refused without touching the network"
+if ( cd "$work/p1" && env -u CT_INDEX HOME="$work/h1" CT_HOME="$work/h1" \
+        CT_REGISTRY="file://$work/registry" \
+        "$ctast" get std >"$work/a.out" 2>"$work/a.err" ) \
+   && grep -Eq '^ct/std 0\.20\.0 git file://.*/registry/std ' "$work/p1/ct.lock" \
+   && [ -f "$work/h1/pkg/ct/std/0.20.0/ct.pkg" ]; then
+    ok "bare std falls back to CT_REGISTRY without touching the network"
 else
-    bad "bare std" "$(cat "$work/a.err")"
+    bad "bare std" "$(cat "$work/a.err"; cat "$work/p1/ct.lock" 2>/dev/null)"
 fi
-[ -f "$work/p1/ct.lock" ] && bad "bare std lock" "a refused get wrote ct.lock"
 
 # --- no name-only resolution: qualified ct/std ------------------------------
 mkdir -p "$work/h2" "$work/p2"; printf 'name = demo\nversion = 0.1.0\n' >"$work/p2/ct.pkg"
@@ -88,4 +93,4 @@ else
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-echo "OK p77/ext (no pin table, offline name refusal, explicit index only)"
+echo "OK p77/ext (bare name via CT_REGISTRY, ct/std needs a source, explicit index only)"
