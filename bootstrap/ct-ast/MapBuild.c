@@ -75,6 +75,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -368,7 +369,7 @@ static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild *, stru
 void ct_grammar_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct grammar_MapBuild * ct_grammar_mapbuild_get(void);
 static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable };
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:545 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:547 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct grammar_MapBuild *_self = self;
     char * arg;
@@ -558,7 +559,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
                     ok = 1;
                 }
             }
-            if (((!ok) && (ct_symbols_sym_scope_find_var(_self->sym, root) >= 0)))             {
+            struct symbols_ParseCtx * w11_ctx_309 = ct_symbols_sym_ctx(_self->sym);
+            if (((!ok) && (w11_ctx_309->__symbols_declops_vptr->find_var(w11_ctx_309, root) >= 0)))             {
                 ok = 1;
             }
             if ((!ok))             {
@@ -596,7 +598,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:712 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:715 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
     char * o = ct_source_ct_scratch_alloc(TEXT_LIMIT);
@@ -667,7 +669,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, c
                 i++;
             }
             tok = ct_source_ct_scratch_fmt("%.*s", (int)(((s + i) - start)), start);
-            cn = (member ? (const char *)(0) : ct_symbols_sym_scope_var_cname_text(_self->sym, tok));
+            struct symbols_ParseCtx * w11_ctx_310 = ct_symbols_sym_ctx(_self->sym);
+            cn = (member ? (const char *)(0) : w11_ctx_310->__symbols_declops_vptr->var_cname_text(w11_ctx_310, tok));
             if (cn)             {
                 l = strlen(cn);
                 if ((((size_t)(n) + l) + 1) >= (size_t)(TEXT_LIMIT))                 {
@@ -694,7 +697,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:796 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:800 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_parse_binding(void *self, struct source_Pos srcpos, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * src;
@@ -857,7 +860,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse_binding(void *self, str
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:908 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:912 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * tname;
@@ -907,13 +910,15 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
         if ((!tname))         {
             return ct_grammar_ps_fail(_self->sup, "out of memory");
         }
-        rtrait_t = ct_symbols_sym_type_resolve_text(_self->sym, tname);
+        struct symbols_BareTable * _ct_tmp205 = ct_symbols_sym_bares(_self->sym);
+        rtrait_t = _ct_tmp205->__symbols_nameops_vptr->resolve_type_text(_ct_tmp205, tname);
         if ((!rtrait_t))         {
             return (-1);
         }
         rtrait = rtrait_t;
     }
-    ti = ct_symbols_sym_adt_find_trait(_self->sym, rtrait);
+    struct symbols_AliasExport * _ct_tmp206 = ct_symbols_sym_aliases(_self->sym);
+    ti = _ct_tmp206->table->__symbols_traitops_vptr->find_trait(_ct_tmp206->table, rtrait);
     if (ti < 0)     {
         return ct_grammar_ps_fail(_self->sup, "map of an unknown trait");
     }
@@ -1023,8 +1028,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
             return ct_grammar_ps_fail(_self->sup, "out of memory");
         }
         mi = (-1);
-        for (k = 0; k < ct_symbols_sym_adt_of(_self->sym)->traits[ti].nm; k++)         {
-            if (strcmp(ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[k].name, b->method) == 0)             {
+        for (k = 0; k < ct_symbols_sym_adt(_self->sym)->traits[ti].nm; k++)         {
+            if (strcmp(ct_symbols_sym_adt(_self->sym)->traits[ti].m[k].name, b->method) == 0)             {
                 mi = k;
                 break;
             }
@@ -1075,17 +1080,17 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_parse(void *self, int unit) {
         if ((type_host && (np == 0)))         {
             return ct_grammar_ps_fail(_self->sup, "a type host needs at least one binding parameter");
         }
-        want = (ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[mi].nparams + (type_host ? 1 : 0));
+        want = (ct_symbols_sym_adt(_self->sym)->traits[ti].m[mi].nparams + (type_host ? 1 : 0));
         if (np != want)         {
             if (type_host)             {
-                return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("a type host binding has %d parameters but method '%s' takes %d", np, b->method, ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[mi].nparams));
+                return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("a type host binding has %d parameters but method '%s' takes %d", np, b->method, ct_symbols_sym_adt(_self->sym)->traits[ti].m[mi].nparams));
             }
-            return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map binding for '%s' takes %d parameter(s), the trait declares %d", b->method, np, ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[mi].nparams));
+            return ct_grammar_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map binding for '%s' takes %d parameter(s), the trait declares %d", b->method, np, ct_symbols_sym_adt(_self->sym)->traits[ti].m[mi].nparams));
         }
-        if ((b->variadic && (!ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[mi].variadic)))         {
+        if ((b->variadic && (!ct_symbols_sym_adt(_self->sym)->traits[ti].m[mi].variadic)))         {
             return ct_grammar_ps_fail(_self->sup, "this binding forwards '...' but the trait method is not variadic");
         }
-        if (((!b->variadic) && ct_symbols_sym_adt_of(_self->sym)->traits[ti].m[mi].variadic))         {
+        if (((!b->variadic) && ct_symbols_sym_adt(_self->sym)->traits[ti].m[mi].variadic))         {
             return ct_grammar_ps_fail(_self->sup, "a variadic trait method must forward '...' in its binding");
         }
         if ((!((ct_lex_ts_peek((&_self->stream)) == T_PUNCT) && ct_lex_ts_tok_is((&_self->stream), "->"))))         {
@@ -1633,11 +1638,13 @@ static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, 
             }
             break;
         }
-        k = ct_symbols_sym_scope_find_var(self->sym, inst);
+        struct symbols_ParseCtx * w11_ctx_307 = ct_symbols_sym_ctx(self->sym);
+        k = w11_ctx_307->__symbols_declops_vptr->find_var(w11_ctx_307, inst);
         if (k < 0)         {
             return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
         }
-        icn = ct_symbols_sym_scope_var_at(self->sym, k)->cname;
+        struct symbols_Scope * w11_scope_308 = ct_symbols_sym_scope(self->sym);
+        icn = w11_scope_308->__symbols_scopecoreops_vptr->var_at(w11_scope_308, k)->cname;
     }
     else     {
         if (((ct_lex_ts_peek((&self->stream)) == T_ID) && ct_lex_ts_tok_is((&self->stream), "namespace")))         {
@@ -1681,7 +1688,7 @@ static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, 
             }
             inst = hostpath;
             icn = hostcn;
-            if ((is_static && (strcmp(ct_symbols_sym_adt_of(self->sym)->traits[ti].ns, icn) != 0)))             {
+            if ((is_static && (strcmp(ct_symbols_sym_adt(self->sym)->traits[ti].ns, icn) != 0)))             {
                 return ct_diag_ct_sem_error(ct_source_pos_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_ps_path());
             }
         }
@@ -1721,7 +1728,7 @@ static __attribute__((unused)) int ct_mapb_host(struct grammar_MapBuild * self, 
     (*type_host_out) = type_host;
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:518 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:520 */
 static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild * self, struct program_MapTable * m, int ti) {
     int i;
     int j;
@@ -1734,21 +1741,21 @@ static __attribute__((unused)) int ct_mapb_cover(struct grammar_MapBuild * self,
             }
         }
     }
-    for (k = 0; k < ct_symbols_sym_adt_of(self->sym)->traits[ti].nm; k++)     {
+    for (k = 0; k < ct_symbols_sym_adt(self->sym)->traits[ti].nm; k++)     {
         bound = 0;
         for (i = 0; i < m->nb; i++)         {
-            if (strcmp(m->b[i].method, ct_symbols_sym_adt_of(self->sym)->traits[ti].m[k].name) == 0)             {
+            if (strcmp(m->b[i].method, ct_symbols_sym_adt(self->sym)->traits[ti].m[k].name) == 0)             {
                 bound = 1;
                 break;
             }
         }
         if ((!bound))         {
-            return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_symbols_sym_adt_of(self->sym)->traits[ti].m[k].name));
+            return ct_grammar_ps_fail(self->sup, ct_source_ct_scratch_fmt("trait method '%s' is not bound by the map", ct_symbols_sym_adt(self->sym)->traits[ti].m[k].name));
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1166 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1169 */
 void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     grammar_g_mapbuild.lex = (struct lex_Lexer *)(lex);
     grammar_g_mapbuild.stream = ct_lex_token_stream((struct lex_Lexer *)(lex));
@@ -1760,7 +1767,7 @@ void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps
     grammar_g_mapbuild.mapcap = mapcap;
     grammar_g_mapbuild.unit_is_map = unit_is_map;
 }
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1180 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1183 */
 struct grammar_MapBuild * ct_grammar_mapbuild_get(void) {
     return (&grammar_g_mapbuild);
 }

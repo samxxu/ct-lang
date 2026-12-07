@@ -57,6 +57,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -341,8 +342,9 @@ int ct_grammar_outlives(struct symbols_Symbols *, int, int);
 /* selfhost/ct-ast/grammar/StmtScope.h.ct:27 */
 int ct_grammar_var_scope(struct symbols_Symbols * sym, int vi) {
     int s;
-    for (s = (ct_symbols_sym_scope_of(sym)->nscope - 1); s >= 0; s--)     {
-        if (ct_symbols_sym_scope_at(sym, s) <= vi)         {
+    struct symbols_Scope * w11_scope_357 = ct_symbols_sym_scope(sym);
+    for (s = (ct_symbols_sym_scope(sym)->nscope - 1); s >= 0; s--)     {
+        if (w11_scope_357->__symbols_scopecoreops_vptr->scope_at(w11_scope_357, s) <= vi)         {
             return s;
         }
     }
@@ -353,7 +355,8 @@ int ct_grammar_outlives(struct symbols_Symbols * sym, int target, int source) {
     if (((target < 0) || (source < 0)))     {
         return 0;
     }
-    if ((ct_symbols_sym_scope_var_at(sym, target)->is_global || ct_symbols_sym_scope_var_at(sym, target)->is_static))     {
+    struct symbols_Scope * w11_scope_358 = ct_symbols_sym_scope(sym);
+    if ((w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_global || w11_scope_358->__symbols_scopecoreops_vptr->var_at(w11_scope_358, target)->is_static))     {
         return 1;
     }
     return (ct_grammar_var_scope(sym, target) < ct_grammar_var_scope(sym, source));

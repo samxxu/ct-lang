@@ -69,6 +69,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -488,7 +489,7 @@ int ct_emit_sb_view_ret(const char * t) {
 int ct_emit_unit_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp90 = ct_symbols_sym_adt_of(sym);
+    struct symbols_AdtTable * _ct_tmp90 = ct_symbols_sym_adt(sym);
     struct symbols_Adt * adts = _ct_tmp90->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp90->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
@@ -541,13 +542,13 @@ const char * ct_emit_elem_ret_ctype(struct symbols_Symbols * sym, int inst, cons
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp91 = ct_symbols_sym_adt_of(sym);
+    struct symbols_AdtTable * _ct_tmp91 = ct_symbols_sym_adt(sym);
     ins = _ct_tmp91->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp91->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp92 = ct_symbols_sym_adt_of(sym);
+    struct symbols_AdtTable * _ct_tmp92 = ct_symbols_sym_adt(sym);
     tps = _ct_tmp92->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp92->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
@@ -569,7 +570,7 @@ const char * ct_emit_elem_ret_ctype(struct symbols_Symbols * sym, int inst, cons
         if ((!res))         {
             return (const char *)(0);
         }
-        if (ct_symbols_sym_adt_of(sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_sym_adt_of(sym)->regs->inst, cur, res, TEXT_LIMIT) != 0)         {
+        if (ct_symbols_sym_adt(sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_sym_adt(sym)->regs->inst, cur, res, TEXT_LIMIT) != 0)         {
             free(res);
             return (const char *)(0);
         }

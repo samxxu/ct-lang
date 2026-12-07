@@ -145,6 +145,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -447,7 +448,7 @@ static int ct_grammar_ct_StmtSwitch_grammar_StmtSwitch_parse_switch_body(void *s
         ct_grammar_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }
-    if (ct_grammar_jump_push(_self->e, ct_grammar_ps_mem_own_base((ct_symbols_sym_scope_of(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
+    if (ct_grammar_jump_push(_self->e, ct_grammar_ps_mem_own_base((ct_symbols_sym_scope(_self->e->wire.sym)->nscope - 1)), (-1)) != 0)     {
         ct_grammar_ps_pop_scope(_self->e->wire.sup);
         return (-1);
     }

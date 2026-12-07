@@ -64,6 +64,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -485,8 +486,9 @@ void ct_emit_emit_raw_c_text(struct emit_Emitter * self, const char * t, int len
                 member = 1;
             }
             name = ct_source_ct_intern_len((t + i), (j - i));
-            fi = (name ? ct_symbols_sym_fn_find(self->env.sym, name) : (-1));
-            if (((((!member) && (fi >= 0)) && (!ct_symbols_sym_fn_at(self->env.sym, fi)->is_extern)) && (strcmp(ct_symbols_sym_fn_at(self->env.sym, fi)->cname, "main") != 0)))             {
+            struct symbols_FnRegistry * w11_fns_131 = ct_symbols_sym_fns(self->env.sym);
+            fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
+            if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {
                 fputs(ct_emit_ct_export_name(name), self->env.out);
             }
             else             {

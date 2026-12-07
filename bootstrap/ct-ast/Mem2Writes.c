@@ -71,6 +71,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -446,10 +447,11 @@ static __attribute__((unused)) int ct_mem2_param_node(struct ast_Arena * ar, int
 /* selfhost/ct-ast/grammar/Mem2Writes.h.ct:139 */
 static __attribute__((unused)) int ct_mem2_fn_params(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi) {
     int body;
-    if (((fi < 0) || (fi >= ct_symbols_sym_fns_of(sym)->nfunc)))     {
+    if (((fi < 0) || (fi >= ct_symbols_sym_fns(sym)->nfunc)))     {
         return (-1);
     }
-    body = ct_symbols_sym_fn_at(sym, fi)->body;
+    struct symbols_FnRegistry * w11_fns_32 = ct_symbols_sym_fns(sym);
+    body = w11_fns_32->__symbols_fnops_vptr->fn_at(w11_fns_32, fi)->body;
     if (((body < 0) || (body >= ct_ast_arena_nnode(ar))))     {
         return (-1);
     }
@@ -458,7 +460,7 @@ static __attribute__((unused)) int ct_mem2_fn_params(struct ast_Arena * ar, stru
     }
     return (*ct_ast_arena_node(ar, body)).a;
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:150 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:151 */
 static __attribute__((unused)) int ct_mem2_param_index(struct ast_Arena * ar, int params, const char * name) {
     int p;
     int i;
@@ -473,7 +475,7 @@ static __attribute__((unused)) int ct_mem2_param_index(struct ast_Arena * ar, in
     }
     return (-1);
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:167 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:168 */
 static __attribute__((unused)) int ct_mem2_lhs_escapes(struct ast_Arena * ar, struct symbols_Symbols * sym, int lhs) {
     int k;
     int vi;
@@ -482,19 +484,21 @@ static __attribute__((unused)) int ct_mem2_lhs_escapes(struct ast_Arena * ar, st
     }
     k = (*ct_ast_arena_node(ar, lhs)).kind;
     if (k == N_VAR)     {
-        vi = ct_symbols_sym_scope_find_var(sym, (*ct_ast_arena_node(ar, lhs)).text2);
+        struct symbols_ParseCtx * w11_ctx_91 = ct_symbols_sym_ctx(sym);
+        vi = w11_ctx_91->__symbols_declops_vptr->find_var(w11_ctx_91, (*ct_ast_arena_node(ar, lhs)).text2);
         if (vi < 0)         {
             return 0;
         }
-        return (ct_symbols_sym_scope_var_at(sym, vi)->is_global || ct_symbols_sym_scope_var_at(sym, vi)->is_static);
+        struct symbols_Scope * w11_scope_92 = ct_symbols_sym_scope(sym);
+        return (w11_scope_92->__symbols_scopecoreops_vptr->var_at(w11_scope_92, vi)->is_global || w11_scope_92->__symbols_scopecoreops_vptr->var_at(w11_scope_92, vi)->is_static);
     }
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:183 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:186 */
 static __attribute__((unused)) int ct_mem2_container_method(const char * name) {
     return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:190 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:193 */
 static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Arena * ar, struct symbols_Symbols * sym, int recv) {
     int vi;
     if (((recv < 0) || (recv >= ct_ast_arena_nnode(ar))))     {
@@ -503,13 +507,15 @@ static __attribute__((unused)) int ct_mem2_receiver_is_container(struct ast_Aren
     if ((*ct_ast_arena_node(ar, recv)).kind != N_VAR)     {
         return 0;
     }
-    vi = ct_symbols_sym_scope_find_var(sym, (*ct_ast_arena_node(ar, recv)).text2);
+    struct symbols_ParseCtx * w11_ctx_93 = ct_symbols_sym_ctx(sym);
+    vi = w11_ctx_93->__symbols_declops_vptr->find_var(w11_ctx_93, (*ct_ast_arena_node(ar, recv)).text2);
     if (vi < 0)     {
         return 0;
     }
-    return ct_symbols_ct_is_container_type(ct_symbols_sym_scope_var_at(sym, vi)->type);
+    struct symbols_Scope * w11_scope_94 = ct_symbols_sym_scope(sym);
+    return ct_symbols_ct_is_container_type(w11_scope_94->__symbols_scopecoreops_vptr->var_at(w11_scope_94, vi)->type);
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:202 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:207 */
 static __attribute__((unused)) void ct_mem2_mark_direct(struct ast_Arena * ar, int pnode, int line) {
     if (pnode < 0)     {
         return;
@@ -518,7 +524,7 @@ static __attribute__((unused)) void ct_mem2_mark_direct(struct ast_Arena * ar, i
         (*ct_ast_arena_node(ar, pnode)).num = (long)(line);
     }
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:211 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:216 */
 int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols * sym, int fi, int params, int nstart, int nend) {
     int n;
     int p;
@@ -587,7 +593,8 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
             if ((*ct_ast_arena_node(ar, n)).aux != 0)             {
                 continue;
             }
-            callee = ct_symbols_sym_fn_find(sym, (*ct_ast_arena_node(ar, n)).text2);
+            struct symbols_FnRegistry * w11_fns_33 = ct_symbols_sym_fns(sym);
+            callee = w11_fns_33->__symbols_fnops_vptr->find_func(w11_fns_33, (*ct_ast_arena_node(ar, n)).text2);
             if (callee < 0)             {
                 continue;
             }
@@ -613,7 +620,7 @@ int ct_grammar_mem2_scan_function(struct ast_Arena * ar, struct symbols_Symbols 
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:287 */
+/* selfhost/ct-ast/grammar/Mem2Writes.h.ct:293 */
 int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
     int e;
     int c;
@@ -674,14 +681,15 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
         if (caller == callee)         {
             continue;
         }
-        if (ct_symbols_sym_fn_at(sym, callee)->ntparams > 0)         {
+        struct symbols_FnRegistry * w11_fns_34 = ct_symbols_sym_fns(sym);
+        if (w11_fns_34->__symbols_fnops_vptr->fn_at(w11_fns_34, callee)->ntparams > 0)         {
             continue;
         }
         cparams = ct_mem2_fn_params(ar, sym, callee);
         if (cparams < 0)         {
             continue;
         }
-        for (j = 0; j < ct_symbols_sym_fn_at(sym, callee)->nparams; j++)         {
+        for (j = 0; j < w11_fns_34->__symbols_fnops_vptr->fn_at(w11_fns_34, callee)->nparams; j++)         {
             p = ct_mem2_param_node(ar, cparams, j);
             if (p < 0)             {
                 continue;
@@ -689,10 +697,11 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
             if ((((*ct_ast_arena_node(ar, p)).num == 0) && ((*ct_ast_arena_node(ar, p)).sflags == 0)))             {
                 continue;
             }
-            if ((int)((unsigned char)(ct_symbols_sym_fn_pann(sym, callee, j))) == 1)             {
+            struct symbols_FnRegistry * w11_fns_36 = ct_symbols_sym_fns(sym);
+            if ((int)((unsigned char)(w11_fns_36->__symbols_fnops_vptr->fn_pann(w11_fns_36, callee, j))) == 1)             {
                 continue;
             }
-            ptype = ct_symbols_sym_fn_ptype(sym, callee, j);
+            ptype = w11_fns_36->__symbols_fnops_vptr->fn_ptype(w11_fns_36, callee, j);
             if (((!ptype) || (strchr(ptype, '*') == 0)))             {
                 continue;
             }
@@ -713,7 +722,7 @@ int ct_grammar_mem2_finish_unit(struct ast_Arena * ar, struct symbols_Symbols * 
             if (wline == 0)             {
                 wline = (*ct_ast_arena_node(ar, p)).sflags;
             }
-            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", ct_symbols_sym_fn_at(sym, callee)->name, (pname ? pname : "?"), wline);
+            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode)             {
                 ct_diag_ct_sem_error(ct_source_pos_new(grammar_mem2_calls[c].line, 1), msg, path);
                 errors++;

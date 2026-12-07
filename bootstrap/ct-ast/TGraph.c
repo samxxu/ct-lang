@@ -83,6 +83,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -622,16 +623,17 @@ static __attribute__((unused)) int ct_tg_slot_fn(struct symbols_Symbols * sym, s
     }
     u = (&units[unit]);
     for (i = u->fn_start; i < u->fn_end; i++)     {
-        if ((ct_symbols_sym_fn_at(sym, i)->name && (strcmp(ct_symbols_sym_fn_at(sym, i)->name, word) == 0)))         {
+        struct symbols_FnRegistry * w11_fns_1 = ct_symbols_sym_fns(sym);
+        if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name && (strcmp(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name, word) == 0)))         {
             return 1;
         }
-        if ((ct_symbols_sym_fn_at(sym, i)->cname && (strcmp(ct_symbols_sym_fn_at(sym, i)->cname, word) == 0)))         {
+        if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->cname && (strcmp(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->cname, word) == 0)))         {
             return 1;
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:325 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:326 */
 static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
     int k;
     int i;
@@ -685,7 +687,7 @@ static __attribute__((unused)) int ct_tg_scan_node(struct tir_ct_layers * l, str
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:376 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:377 */
 static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers * l, struct tir_TGraph * g) {
     struct tir_ct_lneed e[16];
     int n = 0;
@@ -753,13 +755,13 @@ static __attribute__((unused)) int ct_tg_layer_needs(struct tir_ct_layers * l, s
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:407 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:408 */
 static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp261 = ct_symbols_sym_adt_of(sym);
-    ins = _ct_tmp261->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp261->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp263 = ct_symbols_sym_adt(sym);
+    ins = _ct_tmp263->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp263->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
@@ -821,7 +823,7 @@ static __attribute__((unused)) int ct_tg_instances(struct tir_ct_layers * l, str
     }
     return 0;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:453 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:454 */
 static __attribute__((unused)) int ct_tg_reach(struct tir_ct_layers * l, struct tir_TGraph * g, int * live) {
     int * seen;
     int * queue;
@@ -885,7 +887,7 @@ static __attribute__((unused)) int ct_tg_reach(struct tir_ct_layers * l, struct 
     free(queue);
     return rc;
 }
-/* selfhost/ct-ast/tir/TGraph.h.ct:509 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:510 */
 int ct_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
     struct tir_TGraph g;
     struct tir_ct_layers l;

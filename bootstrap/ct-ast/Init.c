@@ -59,6 +59,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -364,11 +365,12 @@ static int ct_emit_Init_emit_InitOps_type_has_vptr(void *self, const char * type
     while ((*base) == ' ')     {
         base++;
     }
-    si = ct_symbols_sym_adt_find_struct(_self->sym, base);
-    return (((si >= 0) && (ct_symbols_sym_adt_struct_at(_self->sym, si)->nuse > 0)) ? 1 : 0);
+    struct symbols_AdtTable * w11_adt_634 = ct_symbols_sym_adt(_self->sym);
+    si = w11_adt_634->__symbols_structops_vptr->find_struct(w11_adt_634, base);
+    return (((si >= 0) && (w11_adt_634->__symbols_structops_vptr->struct_at(w11_adt_634, si)->nuse > 0)) ? 1 : 0);
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:97 */
+/* selfhost/ct-ast/emit/Init.h.ct:98 */
 static int ct_emit_Init_emit_InitOps_type_needs_init(void *self, const char * type) {
     struct emit_Init *_self = self;
     const char * tb;
@@ -382,15 +384,17 @@ static int ct_emit_Init_emit_InitOps_type_needs_init(void *self, const char * ty
     if (strchr(tb, '*') != 0)     {
         return 0;
     }
-    si = ct_symbols_sym_adt_find_struct(_self->sym, tb);
+    struct symbols_AdtTable * w11_adt_636 = ct_symbols_sym_adt(_self->sym);
+    si = w11_adt_636->__symbols_structops_vptr->find_struct(w11_adt_636, tb);
     if (si < 0)     {
         return 0;
     }
-    if (ct_symbols_sym_adt_struct_at(_self->sym, si)->nuse > 0)     {
+    if (w11_adt_636->__symbols_structops_vptr->struct_at(w11_adt_636, si)->nuse > 0)     {
         return 1;
     }
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
-        const char * ft = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+    for (fi = 0; fi < w11_adt_636->__symbols_structops_vptr->struct_at(w11_adt_636, si)->nfields; fi++)     {
+        struct symbols_AdtTable * w11_adt_639 = ct_symbols_sym_adt(_self->sym);
+        const char * ft = w11_adt_639->__symbols_structops_vptr->struct_field_at(w11_adt_639, si, fi)->type;
         if (strchr(ft, '*') != 0)         {
             continue;
         }
@@ -401,7 +405,7 @@ static int ct_emit_Init_emit_InitOps_type_needs_init(void *self, const char * ty
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:117 */
+/* selfhost/ct-ast/emit/Init.h.ct:120 */
 static int ct_emit_Init_emit_InitOps_emit_vptr_items(void *self, const char * prefix, const char * type) {
     struct emit_Init *_self = self;
     const char * base;
@@ -417,14 +421,17 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_items(void *self, const char * pr
     while ((*base) == ' ')     {
         base++;
     }
-    si = ct_symbols_sym_adt_find_struct(_self->sym, base);
+    struct symbols_AdtTable * w11_adt_640 = ct_symbols_sym_adt(_self->sym);
+    si = w11_adt_640->__symbols_structops_vptr->find_struct(w11_adt_640, base);
     if (si < 0)     {
         return 0;
     }
-    for (u = 0; u < ct_symbols_sym_adt_struct_at(_self->sym, si)->nuse; u++)     {
-        char * low = ct_source_ct_scratch_alloc(((int)(strlen(ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u])) + 1));
-        for (i = 0; ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u][i]; i++)         {
-            char c = ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u][i];
+    for (u = 0; u < w11_adt_640->__symbols_structops_vptr->struct_at(w11_adt_640, si)->nuse; u++)     {
+        struct symbols_AdtTable * w11_adt_642 = ct_symbols_sym_adt(_self->sym);
+        char * low = ct_source_ct_scratch_alloc(((int)(strlen(w11_adt_642->__symbols_structops_vptr->struct_at(w11_adt_642, si)->use[u])) + 1));
+        for (i = 0; w11_adt_642->__symbols_structops_vptr->struct_at(w11_adt_642, si)->use[u][i]; i++)         {
+            struct symbols_AdtTable * w11_adt_644 = ct_symbols_sym_adt(_self->sym);
+            char c = w11_adt_644->__symbols_structops_vptr->struct_at(w11_adt_644, si)->use[u][i];
             if (((c >= 'A') && (c <= 'Z')))             {
                 c = (char)(((c - 'A') + 'a'));
             }
@@ -434,12 +441,12 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_items(void *self, const char * pr
         if (u > 0)         {
             fputs(",\n        ", f);
         }
-        fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable", prefix, low, base, ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u]);
+        fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable", prefix, low, base, w11_adt_642->__symbols_structops_vptr->struct_at(w11_adt_642, si)->use[u]);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:148 */
+/* selfhost/ct-ast/emit/Init.h.ct:154 */
 static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * recv, const char * type, int ind) {
     struct emit_Init *_self = self;
     const char * tb;
@@ -453,14 +460,17 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * re
     if ((!tb))     {
         return 0;
     }
-    si = ct_symbols_sym_adt_find_struct(_self->sym, tb);
+    struct symbols_AdtTable * w11_adt_646 = ct_symbols_sym_adt(_self->sym);
+    si = w11_adt_646->__symbols_structops_vptr->find_struct(w11_adt_646, tb);
     if (si < 0)     {
         return 0;
     }
-    for (u = 0; u < ct_symbols_sym_adt_struct_at(_self->sym, si)->nuse; u++)     {
-        char * low = ct_source_ct_scratch_alloc(((int)(strlen(ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u])) + 1));
-        for (i = 0; ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u][i]; i++)         {
-            char c = ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u][i];
+    for (u = 0; u < w11_adt_646->__symbols_structops_vptr->struct_at(w11_adt_646, si)->nuse; u++)     {
+        struct symbols_AdtTable * w11_adt_648 = ct_symbols_sym_adt(_self->sym);
+        char * low = ct_source_ct_scratch_alloc(((int)(strlen(w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u])) + 1));
+        for (i = 0; w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u][i]; i++)         {
+            struct symbols_AdtTable * w11_adt_650 = ct_symbols_sym_adt(_self->sym);
+            char c = w11_adt_650->__symbols_structops_vptr->struct_at(w11_adt_650, si)->use[u][i];
             if (((c >= 'A') && (c <= 'Z')))             {
                 c = (char)(((c - 'A') + 'a'));
             }
@@ -468,22 +478,23 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * re
         }
         low[i] = 0;
         ct_put_indent(f, ind);
-        fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable;\n", recv, low, tb, ct_symbols_sym_adt_struct_at(_self->sym, si)->use[u]);
+        fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable;\n", recv, low, tb, w11_adt_648->__symbols_structops_vptr->struct_at(w11_adt_648, si)->use[u]);
     }
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
+    for (fi = 0; fi < w11_adt_646->__symbols_structops_vptr->struct_at(w11_adt_646, si)->nfields; fi++)     {
         const char * ft;
         const char * sub;
-        ft = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        struct symbols_AdtTable * w11_adt_653 = ct_symbols_sym_adt(_self->sym);
+        ft = w11_adt_653->__symbols_structops_vptr->struct_field_at(w11_adt_653, si, fi)->type;
         if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])         {
+        if (w11_adt_653->__symbols_structops_vptr->struct_field_at(w11_adt_653, si, fi)->dims[0])         {
             continue;
         }
         if ((!_self->__emit_initops_vptr->type_needs_init(_self, ft)))         {
             continue;
         }
-        sub = ct_source_ct_scratch_fmt("%s.%s", recv, ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->name);
+        sub = ct_source_ct_scratch_fmt("%s.%s", recv, w11_adt_653->__symbols_structops_vptr->struct_field_at(w11_adt_653, si, fi)->name);
         if (_self->__emit_initops_vptr->emit_vptr_stmts(_self, sub, ft, ind) != 0)         {
             return (-1);
         }
@@ -491,7 +502,7 @@ static int ct_emit_Init_emit_InitOps_emit_vptr_stmts(void *self, const char * re
     return _self->__emit_initops_vptr->emit_array_field_vptrs(_self, si, recv, ind);
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:200 */
+/* selfhost/ct-ast/emit/Init.h.ct:210 */
 static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int started, const char * raw) {
     struct emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
@@ -502,14 +513,16 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
     int depth;
     int skip;
     (void)(_self);
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
+    struct symbols_AdtTable * w11_adt_656 = ct_symbols_sym_adt(_self->sym);
+    for (fi = 0; fi < w11_adt_656->__symbols_structops_vptr->struct_at(w11_adt_656, si)->nfields; fi++)     {
         const char * ft;
         const char * prefix;
-        ft = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        struct symbols_AdtTable * w11_adt_657 = ct_symbols_sym_adt(_self->sym);
+        ft = w11_adt_657->__symbols_structops_vptr->struct_field_at(w11_adt_657, si, fi)->type;
         if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])         {
+        if (w11_adt_657->__symbols_structops_vptr->struct_field_at(w11_adt_657, si, fi)->dims[0])         {
             continue;
         }
         if ((!_self->__emit_initops_vptr->type_needs_init(_self, ft)))         {
@@ -550,7 +563,8 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
             }
             i = (j - 1);
             {
-                const char * fname = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->name;
+                struct symbols_AdtTable * w11_adt_659 = ct_symbols_sym_adt(_self->sym);
+                const char * fname = w11_adt_659->__symbols_structops_vptr->struct_field_at(w11_adt_659, si, fi)->name;
                 size_t nl = (size_t)((j - n));
                 if ((((nl == 0) || (nl != strlen(fname))) || (memcmp((raw + n), fname, nl) != 0)))                 {
                     continue;
@@ -572,7 +586,8 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
         if (skip)         {
             continue;
         }
-        prefix = ct_source_ct_scratch_fmt(".%s", ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->name);
+        struct symbols_AdtTable * w11_adt_660 = ct_symbols_sym_adt(_self->sym);
+        prefix = ct_source_ct_scratch_fmt(".%s", w11_adt_660->__symbols_structops_vptr->struct_field_at(w11_adt_660, si, fi)->name);
         if (started == 2)         {
             fputs(", ", f);
         }
@@ -589,31 +604,33 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:265 */
+/* selfhost/ct-ast/emit/Init.h.ct:280 */
 static int ct_emit_Init_emit_InitOps_emit_array_field_vptrs(void *self, int si, const char * recv, int ind) {
     struct emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
     int fi;
     (void)(_self);
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
+    struct symbols_AdtTable * w11_adt_661 = ct_symbols_sym_adt(_self->sym);
+    for (fi = 0; fi < w11_adt_661->__symbols_structops_vptr->struct_at(w11_adt_661, si)->nfields; fi++)     {
         const char * ft;
         const char * sub;
         const char * next;
         const char * d;
         int depth;
         int started;
-        if ((!ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0]))         {
+        struct symbols_AdtTable * w11_adt_662 = ct_symbols_sym_adt(_self->sym);
+        if ((!w11_adt_662->__symbols_structops_vptr->struct_field_at(w11_adt_662, si, fi)->dims[0]))         {
             continue;
         }
-        ft = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        ft = w11_adt_662->__symbols_structops_vptr->struct_field_at(w11_adt_662, si, fi)->type;
         if (strchr(ft, '*') != 0)         {
             continue;
         }
         if ((!_self->__emit_initops_vptr->type_needs_init(_self, ft)))         {
             continue;
         }
-        sub = ct_source_ct_scratch_fmt("%s.%s", recv, ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->name);
-        d = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->dims;
+        sub = ct_source_ct_scratch_fmt("%s.%s", recv, w11_adt_662->__symbols_structops_vptr->struct_field_at(w11_adt_662, si, fi)->name);
+        d = w11_adt_662->__symbols_structops_vptr->struct_field_at(w11_adt_662, si, fi)->dims;
         depth = 0;
         started = 0;
         while ((*d) == '[')         {
@@ -649,7 +666,7 @@ static int ct_emit_Init_emit_InitOps_emit_array_field_vptrs(void *self, int si, 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:321 */
+/* selfhost/ct-ast/emit/Init.h.ct:338 */
 static int ct_emit_Init_emit_InitOps_type_needs_nested_init(void *self, const char * type) {
     struct emit_Init *_self = self;
     const char * tb;
@@ -663,16 +680,18 @@ static int ct_emit_Init_emit_InitOps_type_needs_nested_init(void *self, const ch
     if (strchr(tb, '*') != 0)     {
         return 0;
     }
-    si = ct_symbols_sym_adt_find_struct(_self->sym, tb);
+    struct symbols_AdtTable * w11_adt_666 = ct_symbols_sym_adt(_self->sym);
+    si = w11_adt_666->__symbols_structops_vptr->find_struct(w11_adt_666, tb);
     if (si < 0)     {
         return 0;
     }
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
+    for (fi = 0; fi < w11_adt_666->__symbols_structops_vptr->struct_at(w11_adt_666, si)->nfields; fi++)     {
         const char * ft;
-        if (ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])         {
+        struct symbols_AdtTable * w11_adt_668 = ct_symbols_sym_adt(_self->sym);
+        if (w11_adt_668->__symbols_structops_vptr->struct_field_at(w11_adt_668, si, fi)->dims[0])         {
             continue;
         }
-        ft = ct_symbols_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        ft = w11_adt_668->__symbols_structops_vptr->struct_field_at(w11_adt_668, si, fi)->type;
         if (strchr(ft, '*') != 0)         {
             continue;
         }
@@ -683,7 +702,7 @@ static int ct_emit_Init_emit_InitOps_type_needs_nested_init(void *self, const ch
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.h.ct:351 */
+/* selfhost/ct-ast/emit/Init.h.ct:370 */
 static int ct_emit_Init_emit_InitOps_emit_elem_vptrs(void *self, const char * raw, const char * type) {
     struct emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
@@ -793,12 +812,12 @@ static __attribute__((unused)) const char * ct_base_type_key(const char * type, 
     }
     return ct_source_ct_intern_len(b, (int)(tl));
 }
-/* selfhost/ct-ast/emit/Init.h.ct:403 */
+/* selfhost/ct-ast/emit/Init.h.ct:422 */
 void ct_emit_ct_init_bind(void * sym, void * * out) {
     emit_g_init.sym = (struct symbols_Symbols *)(sym);
     emit_g_init.out = out;
 }
-/* selfhost/ct-ast/emit/Init.h.ct:410 */
+/* selfhost/ct-ast/emit/Init.h.ct:429 */
 struct emit_Init * ct_emit_init_get(void) {
     return (&emit_g_init);
 }

@@ -66,6 +66,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -359,10 +360,12 @@ int ct_semantics_tc_type_has_array_init(struct semantics_TypeCheck * self, const
     while ((*base) == ' ')     {
         base++;
     }
-    si = ct_symbols_sym_adt_find_struct(self->sym, base);
-    for (fi = 0; ((si >= 0) && (fi < ct_symbols_sym_adt_struct_at(self->sym, si)->nfields)); fi++)     {
-        const char * ft = ct_symbols_sym_adt_struct_field_at(self->sym, si, fi)->type;
-        if ((!ct_symbols_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]))         {
+    struct symbols_AdtTable * w11_adt_340 = ct_symbols_sym_adt(self->sym);
+    si = w11_adt_340->__symbols_structops_vptr->find_struct(w11_adt_340, base);
+    for (fi = 0; ((si >= 0) && (fi < w11_adt_340->__symbols_structops_vptr->struct_at(w11_adt_340, si)->nfields)); fi++)     {
+        struct symbols_AdtTable * w11_adt_342 = ct_symbols_sym_adt(self->sym);
+        const char * ft = w11_adt_342->__symbols_structops_vptr->struct_field_at(w11_adt_342, si, fi)->type;
+        if ((!w11_adt_342->__symbols_structops_vptr->struct_field_at(w11_adt_342, si, fi)->dims[0]))         {
             continue;
         }
         if (strchr(ft, '*') != 0)         {
@@ -374,7 +377,7 @@ int ct_semantics_tc_type_has_array_init(struct semantics_TypeCheck * self, const
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:69 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:71 */
 int ct_semantics_tc_needs_init(struct semantics_TypeCheck * self, const char * type) {
     const char * base;
     const char * tb;
@@ -400,15 +403,17 @@ int ct_semantics_tc_needs_init(struct semantics_TypeCheck * self, const char * t
     if (strchr(tb, '*') != 0)     {
         return 0;
     }
-    si = ct_symbols_sym_adt_find_struct(self->sym, tb);
+    struct symbols_AdtTable * w11_adt_344 = ct_symbols_sym_adt(self->sym);
+    si = w11_adt_344->__symbols_structops_vptr->find_struct(w11_adt_344, tb);
     if (si < 0)     {
         return 0;
     }
-    if (ct_symbols_sym_adt_struct_at(self->sym, si)->nuse > 0)     {
+    if (w11_adt_344->__symbols_structops_vptr->struct_at(w11_adt_344, si)->nuse > 0)     {
         return 1;
     }
-    for (fi = 0; fi < ct_symbols_sym_adt_struct_at(self->sym, si)->nfields; fi++)     {
-        const char * ft = ct_symbols_sym_adt_struct_field_at(self->sym, si, fi)->type;
+    for (fi = 0; fi < w11_adt_344->__symbols_structops_vptr->struct_at(w11_adt_344, si)->nfields; fi++)     {
+        struct symbols_AdtTable * w11_adt_347 = ct_symbols_sym_adt(self->sym);
+        const char * ft = w11_adt_347->__symbols_structops_vptr->struct_field_at(w11_adt_347, si, fi)->type;
         if (strchr(ft, '*') != 0)         {
             continue;
         }
@@ -418,7 +423,7 @@ int ct_semantics_tc_needs_init(struct semantics_TypeCheck * self, const char * t
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:97 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:101 */
 int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
@@ -483,22 +488,24 @@ int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char
     while ((ok && ((*base) == ' ')))     {
         base++;
     }
-    si = (ok ? ct_symbols_sym_adt_find_struct(self->sym, base) : (-1));
+    struct symbols_AdtTable * w11_adt_348 = ct_symbols_sym_adt(self->sym);
+    si = (ok ? w11_adt_348->__symbols_structops_vptr->find_struct(w11_adt_348, base) : (-1));
     if (si < 0)     {
         ok = 0;
     }
     fi = (-1);
-    for (u = 0; (ok && (u < ct_symbols_sym_adt_struct_at(self->sym, si)->nfields)); u++)     {
-        if (strcmp(ct_symbols_sym_adt_struct_field_at(self->sym, si, u)->name, fname) == 0)         {
+    for (u = 0; (ok && (u < w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->nfields)); u++)     {
+        if (strcmp(w11_adt_348->__symbols_structops_vptr->struct_field_at(w11_adt_348, si, u)->name, fname) == 0)         {
             fi = u;
         }
     }
-    if ((ok && ((fi < 0) || ct_symbols_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])))     {
+    if ((ok && ((fi < 0) || w11_adt_348->__symbols_structops_vptr->struct_field_at(w11_adt_348, si, fi)->dims[0])))     {
         ok = 0;
     }
     is_ptr = 0;
     if (ok)     {
-        ftype = ct_symbols_sym_adt_struct_field_at(self->sym, si, fi)->type;
+        struct symbols_AdtTable * w11_adt_351 = ct_symbols_sym_adt(self->sym);
+        ftype = w11_adt_351->__symbols_structops_vptr->struct_field_at(w11_adt_351, si, fi)->type;
         if ((!ct_semantics_tc_iface_ref_type_text(self, ftype, (&tname), (&is_ptr))))         {
             ok = 0;
         }
@@ -537,8 +544,9 @@ int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char
     }
     vptr = 0;
     if (ok)     {
-        ct_symbols_sym_scope_of(self->sym)->errmsg = "";
-        vtype = ct_symbols_sym_scope_var_type_text(self->sym, vname);
+        ct_symbols_sym_scope(self->sym)->errmsg = "";
+        struct symbols_ParseCtx * w11_ctx_408 = ct_symbols_sym_ctx(self->sym);
+        vtype = w11_ctx_408->__symbols_declops_vptr->var_type_text(w11_ctx_408, vname);
         if ((!vtype))         {
             ok = 0;
         }
@@ -550,9 +558,9 @@ int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char
         ok = 0;
     }
     found = 0;
-    si = (ok ? ct_symbols_sym_adt_find_struct(self->sym, sname) : (-1));
-    for (u = 0; ((ok && (si >= 0)) && (u < ct_symbols_sym_adt_struct_at(self->sym, si)->nuse)); u++)     {
-        if (strcmp(ct_symbols_sym_adt_struct_at(self->sym, si)->use[u], tname) == 0)         {
+    si = (ok ? w11_adt_348->__symbols_structops_vptr->find_struct(w11_adt_348, sname) : (-1));
+    for (u = 0; ((ok && (si >= 0)) && (u < w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->nuse)); u++)     {
+        if (strcmp(w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->use[u], tname) == 0)         {
             found = 1;
         }
     }
@@ -570,7 +578,7 @@ int ct_semantics_tc_init_item_text(struct semantics_TypeCheck * self, const char
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:196 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:203 */
 int ct_semantics_tc_rewrite_init_text(struct semantics_TypeCheck * self, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
@@ -751,7 +759,7 @@ int ct_semantics_tc_rewrite_init_text(struct semantics_TypeCheck * self, const c
     (*ocap) = cap;
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:357 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:364 */
 int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck * self, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
@@ -841,29 +849,33 @@ int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck * self, const 
             last = id;
             continue;
         }
-        vi = ct_symbols_sym_scope_find_var(self->sym, id);
-        if (((vi >= 0) && ct_symbols_sym_scope_var_at(self->sym, vi)->ambiguous))         {
+        struct symbols_ParseCtx * w11_ctx_409 = ct_symbols_sym_ctx(self->sym);
+        vi = w11_ctx_409->__symbols_declops_vptr->find_var(w11_ctx_409, id);
+        struct symbols_Scope * w11_scope_410 = ct_symbols_sym_scope(self->sym);
+        if (((vi >= 0) && w11_scope_410->__symbols_scopecoreops_vptr->var_at(w11_scope_410, vi)->ambiguous))         {
             msg = ct_source_ct_scratch_fmt("global '%s' is declared by more than one import and"" cannot be named in a static initializer", id);
             return ct_semantics_tc_fail(self, msg);
         }
-        if (((vi >= 0) && (strcmp(ct_symbols_sym_scope_var_at(self->sym, vi)->cname, id) != 0)))         {
-            snprintf((out + w), (size_t)((cap - w)), "%s", ct_symbols_sym_scope_var_at(self->sym, vi)->cname);
-            w += (int)(strlen(ct_symbols_sym_scope_var_at(self->sym, vi)->cname));
+        if (((vi >= 0) && (strcmp(w11_scope_410->__symbols_scopecoreops_vptr->var_at(w11_scope_410, vi)->cname, id) != 0)))         {
+            struct symbols_Scope * w11_scope_412 = ct_symbols_sym_scope(self->sym);
+            snprintf((out + w), (size_t)((cap - w)), "%s", w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname);
+            w += (int)(strlen(w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname));
             last = id;
             continue;
         }
         fn_hits = 0;
         fn_bad = 0;
         fn_cn = "";
-        for (fi = 0; fi < ct_symbols_sym_fns_of(self->sym)->nfunc; fi++)         {
-            if (strcmp(ct_symbols_sym_fn_at(self->sym, fi)->name, id) != 0)             {
+        for (fi = 0; fi < ct_symbols_sym_fns(self->sym)->nfunc; fi++)         {
+            struct symbols_FnRegistry * w11_fns_116 = ct_symbols_sym_fns(self->sym);
+            if (strcmp(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->name, id) != 0)             {
                 continue;
             }
             if (fn_hits == 0)             {
-                fn_cn = ct_symbols_sym_fn_at(self->sym, fi)->cname;
+                fn_cn = w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname;
             }
             else             {
-                if (strcmp(fn_cn, ct_symbols_sym_fn_at(self->sym, fi)->cname) != 0)                 {
+                if (strcmp(fn_cn, w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname) != 0)                 {
                     fn_bad = 1;
                 }
             }
@@ -892,7 +904,7 @@ int ct_semantics_tc_rewrite_init_names(struct semantics_TypeCheck * self, const 
     out[w] = 0;
     return 0;
 }
-/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:480 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.h.ct:491 */
 static __attribute__((unused)) int ct_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;

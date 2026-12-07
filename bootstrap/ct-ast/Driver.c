@@ -77,6 +77,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -478,12 +479,12 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             _self->m->path = cand;
             ct_semantics_mem_set_path(_self->mem, cand);
             ct_grammar_ct_parse_set_path(cand);
-            ct_symbols_sym_scope_of(_self->sym)->path = cand;
+            ct_symbols_sym_scope(_self->sym)->path = cand;
             if (_self->m->__build_moduleops_vptr->read_file(_self->m, cand) != 0)             {
                 _self->m->path = savepath;
                 ct_semantics_mem_set_path(_self->mem, savepath);
                 ct_grammar_ct_parse_set_path(savepath);
-                ct_symbols_sym_scope_of(_self->sym)->path = savepath;
+                ct_symbols_sym_scope(_self->sym)->path = savepath;
                 return (-1);
             }
             {
@@ -613,14 +614,14 @@ static int ct_cli_Driver_cli_DriverOps_load_builtin(void *self, const char * in)
             ct_lex_ts_set_tokstart((&_self->stream), 0);
             _self->p->state.unit_is_hdr = 1;
             _self->p->scratch.unit_is_map = 0;
-            ct_symbols_sym_scope_of(_self->sym)->cur_unit_is_hdr = 1;
+            ct_symbols_sym_scope(_self->sym)->cur_unit_is_hdr = 1;
             ct_semantics_mem_set_in_builtin_layer(_self->mem, 1);
             prog = ct_grammar_ct_parse_program();
             ct_semantics_mem_set_in_builtin_layer(_self->mem, 0);
             _self->m->path = savepath;
             ct_semantics_mem_set_path(_self->mem, savepath);
             ct_grammar_ct_parse_set_path(savepath);
-            ct_symbols_sym_scope_of(_self->sym)->path = savepath;
+            ct_symbols_sym_scope(_self->sym)->path = savepath;
             if (prog < 0)             {
                 fprintf(stderr, "ctc: the built-in layer failed to parse: %s\n", cand);
                 ct_grammar_ct_parse_report();
@@ -1260,7 +1261,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     ct_diag_ct_diag_set_codes(self->m->opts.diag_codes);
     ct_semantics_mem_set_path(self->mem, self->m->path);
     ct_grammar_ct_parse_set_path(self->m->path);
-    ct_symbols_sym_scope_of(self->sym)->path = ct_semantics_mem_path(self->mem);
+    ct_symbols_sym_scope(self->sym)->path = ct_semantics_mem_path(self->mem);
     ct_emit_ct_emit_set_path(self->m->path);
     ct_lex_ts_set_pos((&self->stream), 0);
     ct_lex_ts_set_bol((&self->stream), 1);
@@ -1272,34 +1273,37 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     ct_diag_ct_diag_set_leaks_error(ct_build_module_leaks_for(self->m, in));
     ct_ast_arena_truncate(self->arena, 0);
     ct_ast_calltemps_reset();
-    ct_symbols_sym_scope_cname_reset(self->sym);
-    ct_symbols_sym_scope_of(self->sym)->cur_unit = 0;
-    ct_symbols_sym_scope_of(self->sym)->cur_unit_is_hdr = 0;
-    ct_symbols_sym_scope_of(self->sym)->ns_src = "";
-    ct_symbols_sym_fns_of(self->sym)->nfunc = 0;
-    ct_symbols_sym_scope_of(self->sym)->nvar = 0;
-    ct_symbols_sym_scope_of(self->sym)->nscope = 0;
+    struct symbols_CNameTable * w11_cnames_420 = ct_symbols_sym_cnames(self->sym);
+    w11_cnames_420->__symbols_cnameops_vptr->cname_reset(w11_cnames_420);
+    ct_symbols_sym_scope(self->sym)->cur_unit = 0;
+    ct_symbols_sym_scope(self->sym)->cur_unit_is_hdr = 0;
+    ct_symbols_sym_scope(self->sym)->ns_src = "";
+    ct_symbols_sym_fns(self->sym)->nfunc = 0;
+    ct_symbols_sym_scope(self->sym)->nvar = 0;
+    ct_symbols_sym_scope(self->sym)->nscope = 0;
     ct_semantics_mem_set_nowner(self->mem, 0);
     ct_semantics_mem_set_leak_active(self->mem, 0);
     ct_semantics_mem_set_leak_frame(self->mem, (-1));
     ct_semantics_mem_set_leak_impl(self->mem, 0);
     ct_semantics_mem_set_ret_owned(self->mem, 0);
-    ct_symbols_sym_types_of(self->sym)->ntype = 0;
-    ct_symbols_sym_type_index_drop(self->sym);
-    ct_symbols_sym_adt_index_drop(self->sym);
-    ct_symbols_sym_adt_of(self->sym)->ntraits = 0;
-    ct_symbols_sym_adt_of(self->sym)->nstructs = 0;
-    ct_symbols_sym_adt_of(self->sym)->nstruct_inst = 0;
-    ct_symbols_sym_bares_of(self->sym)->ntb = 0;
-    ct_symbols_sym_imports_of(self->sym)->nalias = 0;
-    ct_symbols_sym_aliases_of(self->sym)->ntalias = 0;
-    ct_symbols_sym_aliases_of(self->sym)->ntachain = 0;
-    ct_symbols_sym_aliases_of(self->sym)->alias_decl = 0;
-    ct_symbols_sym_ctx_of(self->sym)->self_mode = 0;
+    ct_symbols_sym_types(self->sym)->ntype = 0;
+    struct symbols_TypeTable * w11_types_61 = ct_symbols_sym_types(self->sym);
+    w11_types_61->__symbols_typeops_vptr->tindex_drop(w11_types_61);
+    struct symbols_AdtTable * w11_adt_412 = ct_symbols_sym_adt(self->sym);
+    w11_adt_412->__symbols_structops_vptr->sindex_drop(w11_adt_412);
+    ct_symbols_sym_adt(self->sym)->ntraits = 0;
+    ct_symbols_sym_adt(self->sym)->nstructs = 0;
+    ct_symbols_sym_adt(self->sym)->nstruct_inst = 0;
+    ct_symbols_sym_bares(self->sym)->ntb = 0;
+    ct_symbols_sym_imports(self->sym)->nalias = 0;
+    ct_symbols_sym_aliases(self->sym)->table->ntalias = 0;
+    ct_symbols_sym_aliases(self->sym)->table->ntachain = 0;
+    ct_symbols_sym_aliases(self->sym)->table->alias_decl = 0;
+    ct_symbols_sym_ctx(self->sym)->self_mode = 0;
     self->p->scratch.nparams = 0;
     self->p->tables.ncalls = 0;
     self->p->scratch.cur_func = "";
-    ct_symbols_sym_adt_of(self->sym)->builtin_tmpl_hi = 65536;
+    ct_symbols_sym_adt(self->sym)->builtin_tmpl_hi = 65536;
     stdprog = self->__cli_driverops_vptr->load_builtin(self, in);
     if (stdprog == (-2))     {
         ct_grammar_ct_parse_report();
@@ -1307,11 +1311,11 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     }
     {
         int btn;
-        struct symbols_AdtTable * _ct_tmp333 = ct_symbols_sym_adt_of(self->sym);
-        _ct_tmp333->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp333->regs->tmpl, (&btn));
-        ct_symbols_sym_adt_of(self->sym)->builtin_tmpl_hi = btn;
+        struct symbols_AdtTable * _ct_tmp335 = ct_symbols_sym_adt(self->sym);
+        _ct_tmp335->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp335->regs->tmpl, (&btn));
+        ct_symbols_sym_adt(self->sym)->builtin_tmpl_hi = btn;
     }
-    ct_symbols_sym_fns_of(self->sym)->nfunc_base = ct_symbols_sym_fns_of(self->sym)->nfunc;
+    ct_symbols_sym_fns(self->sym)->nfunc_base = ct_symbols_sym_fns(self->sym)->nfunc;
     io_from = ct_build_module_io_call_count(self->m);
     if (stdprog >= 0)     {
         FILE * vs = fopen("vendor/std", "r");
@@ -1322,14 +1326,14 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
             }
         }
     }
-    ct_symbols_sym_scope_of(self->sym)->ns = "";
-    ct_symbols_sym_scope_of(self->sym)->ns_src = "";
+    ct_symbols_sym_scope(self->sym)->ns = "";
+    ct_symbols_sym_scope(self->sym)->ns_src = "";
     self->p->tables.ns_decl = "";
     {
         size_t pl = strlen(in);
         self->p->scratch.unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
         self->p->state.unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
-        ct_symbols_sym_scope_of(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
+        ct_symbols_sym_scope(self->sym)->cur_unit_is_hdr = self->p->state.unit_is_hdr;
         self->p->state.c_strict = (((!self->p->scratch.unit_is_map) && ct_build_module_c_boundary_for(self->m, in)) ? 1 : 0);
         {
             const char * b = in;
@@ -1370,7 +1374,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     }
     {
         ct_emit_ct_emit_set_user_node_start(ct_ast_arena_nnode(self->arena));
-        fn_start = ct_symbols_sym_fns_of(self->sym)->nfunc;
+        fn_start = ct_symbols_sym_fns(self->sym)->nfunc;
         prog = ct_grammar_ct_parse_program();
         if (((prog >= 0) && self->m->opts.freestanding))         {
             const char * iofn = ct_build_module_io_first_name(self->m, io_from);
@@ -1423,7 +1427,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
         return 1;
     }
     {
-        if (ct_grammar_mem2_finish_unit(self->arena, self->sym, fn_start, ct_symbols_sym_fns_of(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0)         {
+        if (ct_grammar_mem2_finish_unit(self->arena, self->sym, fn_start, ct_symbols_sym_fns(self->sym)->nfunc, 1, self->m->opts.types_level, in) != 0)         {
             if (ct_diag_ct_diag_nsem())             {
                 fprintf(stderr, "ctc: %d error(s) generated\n", ct_diag_ct_diag_nsem());
             }
@@ -1446,7 +1450,7 @@ static __attribute__((unused)) int ct_cmd_compile_unit(struct cli_Driver * self,
     cmd->io_from = io_from;
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1294 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1297 */
 static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct cli_Command * cmd) {
     const char * in;
     char * out;
@@ -1506,8 +1510,8 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
         if ((mask & 2))         {
             fputs("#include <wchar.h>\n", self->out);
         }
-        struct symbols_AdtTable * _ct_tmp334 = ct_symbols_sym_adt_of(self->sym);
-        _ct_tmp334->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp334->regs->adt, (&adn));
+        struct symbols_AdtTable * _ct_tmp336 = ct_symbols_sym_adt(self->sym);
+        _ct_tmp336->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp336->regs->adt, (&adn));
         if (adn > 0)         {
             fputs("#include <stddef.h>\n", self->out);
         }
@@ -1546,7 +1550,7 @@ static __attribute__((unused)) int ct_cmd_emit(struct cli_Driver * self, struct 
     }
     return 0;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1440 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1443 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     cli_g_driver.arena = (struct ast_Arena *)(arena);
     cli_g_driver.lex = (struct lex_Lexer *)(lex);
@@ -1557,7 +1561,7 @@ void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, voi
     cli_g_driver.p = (struct grammar_Parser *)(p);
     cli_g_driver.version = version;
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1453 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1456 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
     return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
 }

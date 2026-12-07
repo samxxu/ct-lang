@@ -67,6 +67,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -361,6 +362,124 @@ struct symbols_TypeAliasOps_iface {
     const struct symbols_TypeAliasOps_vtbl *vt;
 };
 
+struct symbols_MethodSigOps_vtbl {
+    const char * (*type_at)(void *, int);
+    int (*ann_at)(void *, int);
+    int (*has_params)(void *);
+    void (*set_param)(void *, int, const char *, int);
+};
+struct symbols_MethodSigOps_iface {
+    void *self;
+    const struct symbols_MethodSigOps_vtbl *vt;
+};
+
+struct symbols_FieldRowOps_vtbl {
+    struct symbols_Field * (*field_at)(void *, int);
+};
+struct symbols_FieldRowOps_iface {
+    void *self;
+    const struct symbols_FieldRowOps_vtbl *vt;
+};
+
+struct symbols_ScopeCoreOps_vtbl {
+    int (*grow)(void *);
+    int (*ensure_var_capacity)(void *, int);
+    int (*ensure_scope_capacity)(void *, int);
+    int (*ensure_closure_capacity)(void *, int);
+    int (*push_scope)(void *);
+    int (*pop_scope)(void *);
+    struct symbols_Var * (*var_at)(void *, int);
+    int (*scope_at)(void *, int);
+    int (*closure_new)(void *, const char *);
+    int (*declare_var)(void *, const char *, const char *);
+};
+struct symbols_ScopeCoreOps_iface {
+    void *self;
+    const struct symbols_ScopeCoreOps_vtbl *vt;
+};
+
+struct symbols_DeclOps_vtbl {
+    int (*declare_global)(void *, const char *, const char *, const char *, const char *, int);
+    int (*declare_const)(void *, const char *, const char *, const char *, int);
+    int (*is_const_name)(void *, const char *);
+    int (*var_cname)(void *, const char *, char *, int);
+    const char * (*var_cname_text)(void *, const char *);
+    int (*var_ambiguous)(void *, const char *);
+    int (*find_var)(void *, const char *);
+    int (*var_type)(void *, const char *, char *, int);
+    const char * (*var_type_text)(void *, const char *);
+    const char * (*find_qualified_global)(void *, const char *, const char *);
+};
+struct symbols_DeclOps_iface {
+    void *self;
+    const struct symbols_DeclOps_vtbl *vt;
+};
+
+struct symbols_TypeOps_vtbl {
+    int (*find_type)(void *, const char *);
+    int (*tindex_build)(void *);
+    void (*tindex_put)(void *, int);
+    void (*tindex_drop)(void *);
+    int (*add_type)(void *, const char *, int);
+    int (*set_type_target)(void *, const char *, const char *);
+    int (*type_target_of)(void *, const char *, char *, int);
+    const char * (*type_target_text)(void *, const char *);
+    int (*ensure_type_capacity)(void *, int);
+    int (*ensure_ginst_capacity)(void *, int);
+};
+struct symbols_TypeOps_iface {
+    void *self;
+    const struct symbols_TypeOps_vtbl *vt;
+};
+
+struct symbols_NameOps_vtbl {
+    int (*add_bare_type)(void *, const char *, const char *);
+    int (*ensure_bare_capacity)(void *, int);
+    int (*resolve_type)(void *, const char *, char *, int);
+    const char * (*resolve_type_text)(void *, const char *);
+    int (*ns_decl_name)(void *, const char *, char *, int);
+    const char * (*ns_decl_text)(void *, const char *);
+    int (*add_alias)(void *, const char *, const char *);
+    int (*ensure_alias_capacity)(void *, int);
+    int (*ensure_type_alias_capacity)(void *, int);
+    int (*ensure_global_type_alias_capacity)(void *, int);
+};
+struct symbols_NameOps_iface {
+    void *self;
+    const struct symbols_NameOps_vtbl *vt;
+};
+
+struct symbols_TraitOps_vtbl {
+    int (*find_trait)(void *, const char *);
+    int (*add_trait)(void *, const char *);
+    int (*ensure_trait_table_capacity)(void *, int);
+    int (*ensure_trait_capacity)(void *, int, int);
+    int (*ensure_meth_param_capacity)(void *, int, int, int);
+    int (*ensure_tmpl_field_capacity)(void *, int, int);
+    int (*trait_inst)(void *, const char *, int, char * *, char * *, int);
+    int (*impl_use_concrete)(void *, const char *, int, char * *, char * *, int, char *, int);
+};
+struct symbols_TraitOps_iface {
+    void *self;
+    const struct symbols_TraitOps_vtbl *vt;
+};
+
+struct symbols_MethOps_vtbl {
+    int (*add_meth_ann)(void *, const char *, const char *, const int *, int, int);
+    int (*meth_variadic)(void *, const char *, const char *);
+    int (*find_meth_ann)(void *, const char *, const char *, int *, int);
+    int (*ensure_meth_ann_capacity)(void *, int);
+    int (*ensure_meth_ann_param_capacity)(void *, int, int);
+    int (*method_trait)(void *, const char *, const char *, char *, int);
+    const char * (*method_trait_text)(void *, const char *, const char *);
+    int (*method_trait_amb)(void *, const char *, const char *, const char *, char *, int);
+    const char * (*method_trait_amb_text)(void *, const char *, const char *, const char *);
+};
+struct symbols_MethOps_iface {
+    void *self;
+    const struct symbols_MethOps_vtbl *vt;
+};
+
 struct symbols_StructOps_vtbl {
     int (*find_struct)(void *, const char *);
     int (*sindex_build)(void *);
@@ -372,10 +491,46 @@ struct symbols_StructOps_vtbl {
     int (*ensure_struct_capacity)(void *, int);
     int (*ensure_struct_field_capacity)(void *, int, int);
     int (*add_struct_inst)(void *, const char *);
+    int (*struct_mixed_vis)(void *, int);
+    int (*adt_from_type)(void *, const char *);
 };
 struct symbols_StructOps_iface {
     void *self;
     const struct symbols_StructOps_vtbl *vt;
+};
+
+struct symbols_FnOps_vtbl {
+    int (*find_func)(void *, const char *);
+    int (*resolve_func)(void *, const char *);
+    int (*ensure_fn_capacity)(void *, int);
+    struct symbols_Fn * (*fn_at)(void *, int);
+    const char * (*fn_ptype)(void *, int, int);
+    const char * (*fn_pdim)(void *, int, int);
+    int (*fn_pann)(void *, int, int);
+    int (*fn_set_param)(void *, int, int, const char *, const char *, int);
+    int (*fn_copy_row)(void *, int, int);
+    int (*ensure_fn_param_capacity)(void *, int, int);
+};
+struct symbols_FnOps_iface {
+    void *self;
+    const struct symbols_FnOps_vtbl *vt;
+};
+
+struct symbols_CNameOps_vtbl {
+    int (*reserved_name)(void *, const char *);
+    const char * (*unit_name)(void *);
+    int (*fail)(void *, const char *);
+    const char * (*last_error)(void *);
+    const char * (*cname_src)(void *, const char *);
+    int (*ensure_cname_capacity)(void *, int);
+    void (*cname_index_put)(void *, int);
+    int (*cname_reindex)(void *);
+    int (*cname_claim)(void *, const char *, const char *, const char *, int, int, int);
+    void (*cname_reset)(void *);
+};
+struct symbols_CNameOps_iface {
+    void *self;
+    const struct symbols_CNameOps_vtbl *vt;
 };
 
 struct symbols_TmplOps_vtbl {
@@ -428,7 +583,19 @@ struct symbols_AdtOps_iface {
     const struct symbols_AdtOps_vtbl *vt;
 };
 
+extern const struct symbols_MethodSigOps_vtbl ct_symbols_MethodSig_symbols_MethodSigOps_vtable;
+extern const struct symbols_FieldRowOps_vtbl ct_symbols_StructDef_symbols_FieldRowOps_vtable;
+extern const struct symbols_FieldRowOps_vtbl ct_symbols_StructTmpl_symbols_FieldRowOps_vtable;
+extern const struct symbols_ScopeCoreOps_vtbl ct_symbols_Scope_symbols_ScopeCoreOps_vtable;
+extern const struct symbols_DeclOps_vtbl ct_symbols_ParseCtx_symbols_DeclOps_vtable;
+extern const struct symbols_TypeOps_vtbl ct_symbols_TypeTable_symbols_TypeOps_vtable;
+extern const struct symbols_NameOps_vtbl ct_symbols_BareTable_symbols_NameOps_vtable;
+extern const struct symbols_TraitOps_vtbl ct_symbols_AliasTable_symbols_TraitOps_vtable;
+extern const struct symbols_MethOps_vtbl ct_symbols_ImportAliasTable_symbols_MethOps_vtable;
 extern const struct symbols_StructOps_vtbl ct_symbols_AdtTable_symbols_StructOps_vtable;
+extern const struct symbols_FnOps_vtbl ct_symbols_FnRegistry_symbols_FnOps_vtable;
+extern const struct symbols_CNameOps_vtbl ct_symbols_CNameTable_symbols_CNameOps_vtable;
+extern const struct symbols_TypeAliasOps_vtbl ct_symbols_AliasExport_symbols_TypeAliasOps_vtable;
 extern const struct symbols_TmplOps_vtbl ct_symbols_TmplReg_symbols_TmplOps_vtable;
 extern const struct symbols_InstOps_vtbl ct_symbols_InstReg_symbols_InstOps_vtable;
 extern const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtable;
@@ -528,6 +695,7 @@ struct symbols_MethodSig {
     int body;
     int pnode;
     int line;
+    const struct symbols_MethodSigOps_vtbl *__symbols_methodsigops_vptr;
 };
 struct symbols_Trait {
     const char * name;
@@ -581,6 +749,7 @@ struct symbols_StructDef {
     int is_pub;
     int declared_here;
     int owner;
+    const struct symbols_FieldRowOps_vtbl *__symbols_fieldrowops_vptr;
 };
 struct symbols_GenericInst {
     int func;
@@ -614,6 +783,7 @@ struct symbols_StructTmpl {
     const char * cbase;
     char path[1024];
     int line;
+    const struct symbols_FieldRowOps_vtbl *__symbols_fieldrowops_vptr;
 };
 struct symbols_StructInst {
     const char * name;
@@ -751,6 +921,11 @@ struct symbols_AliasTable {
     int alias_decl;
     const struct symbols_TraitOps_vtbl *__symbols_traitops_vptr;
 };
+struct symbols_AliasExport {
+    struct symbols_Symbols * owner;
+    struct symbols_AliasTable * table;
+    const struct symbols_TypeAliasOps_vtbl *__symbols_typealiasops_vptr;
+};
 struct symbols_ImportAliasTable {
     struct symbols_Symbols * owner;
     struct symbols_AliasRow * aliases;
@@ -829,95 +1004,15 @@ struct symbols_Registries {
     struct symbols_ImplReg impl;
     struct symbols_AdtReg adt;
 };
-int ct_symbols_ct_struct_mixed_vis(struct symbols_Symbols *, int);
-int ct_symbols_ct_adt_from_type(struct symbols_Symbols *, const char *);
-struct symbols_Scope * ct_symbols_sym_scope_of(struct symbols_Symbols *);
-struct symbols_ParseCtx * ct_symbols_sym_ctx_of(struct symbols_Symbols *);
-struct symbols_TypeTable * ct_symbols_sym_types_of(struct symbols_Symbols *);
-struct symbols_BareTable * ct_symbols_sym_bares_of(struct symbols_Symbols *);
-struct symbols_AliasTable * ct_symbols_sym_aliases_of(struct symbols_Symbols *);
-struct symbols_ImportAliasTable * ct_symbols_sym_imports_of(struct symbols_Symbols *);
-struct symbols_AdtTable * ct_symbols_sym_adt_of(struct symbols_Symbols *);
-struct symbols_FnRegistry * ct_symbols_sym_fns_of(struct symbols_Symbols *);
-struct symbols_CNameTable * ct_symbols_sym_cnames_of(struct symbols_Symbols *);
+struct symbols_Scope * ct_symbols_sym_scope(struct symbols_Symbols *);
+struct symbols_ParseCtx * ct_symbols_sym_ctx(struct symbols_Symbols *);
+struct symbols_TypeTable * ct_symbols_sym_types(struct symbols_Symbols *);
+struct symbols_BareTable * ct_symbols_sym_bares(struct symbols_Symbols *);
+struct symbols_AliasExport * ct_symbols_sym_aliases(struct symbols_Symbols *);
+struct symbols_ImportAliasTable * ct_symbols_sym_imports(struct symbols_Symbols *);
+struct symbols_AdtTable * ct_symbols_sym_adt(struct symbols_Symbols *);
+struct symbols_FnRegistry * ct_symbols_sym_fns(struct symbols_Symbols *);
+struct symbols_CNameTable * ct_symbols_sym_cnames(struct symbols_Symbols *);
 struct symbols_Symbols * ct_symbols_symbols_new(void);
-int ct_symbols_sym_fn_find(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_fn_ensure_capacity(struct symbols_Symbols *, int);
-struct symbols_Fn * ct_symbols_sym_fn_at(struct symbols_Symbols *, int);
-const char * ct_symbols_sym_fn_ptype(struct symbols_Symbols *, int, int);
-const char * ct_symbols_sym_fn_pdim(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_fn_pann(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_fn_set_param(struct symbols_Symbols *, int, int, const char *, const char *, int);
-int ct_symbols_sym_fn_copy_row(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_fn_resolve(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_fn_ensure_inst_capacity(struct symbols_Symbols *, int);
-int ct_symbols_sym_type_find(struct symbols_Symbols *, const char *);
-void ct_symbols_sym_type_index_drop(struct symbols_Symbols *);
-int ct_symbols_sym_type_add(struct symbols_Symbols *, const char *, int);
-int ct_symbols_sym_type_set_target(struct symbols_Symbols *, const char *, const char *);
-const char * ct_symbols_sym_type_target_text(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_type_add_bare(struct symbols_Symbols *, const char *, const char *);
-int ct_symbols_sym_type_add_alias(struct symbols_Symbols *, const char *, const char *);
-int ct_symbols_sym_type_ns_decl_name(struct symbols_Symbols *, const char *, char *, int);
-const char * ct_symbols_sym_type_ns_decl_text(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_type_resolve(struct symbols_Symbols *, const char *, char *, int);
-const char * ct_symbols_sym_type_resolve_text(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_alias_find(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_alias_begin(struct symbols_Symbols *, const char *, const char *, int, int, int);
-int ct_symbols_sym_alias_finish(struct symbols_Symbols *, const char *);
-void ct_symbols_sym_alias_abort(struct symbols_Symbols *);
-int ct_symbols_sym_alias_add_forward(struct symbols_Symbols *, const char *, const char *, int, int);
-int ct_symbols_sym_alias_add_visible(struct symbols_Symbols *, const char *, const char *, const char *, int, int);
-int ct_symbols_sym_alias_find_global(struct symbols_Symbols *, const char *, char *, int, int *);
-int ct_symbols_sym_alias_expand_text(struct symbols_Symbols *, const char *, const char * *);
-int ct_symbols_sym_alias_resolve_exported(struct symbols_Symbols *, int);
-int ct_symbols_sym_scope_declare_var(struct symbols_Symbols *, const char *, const char *);
-int ct_symbols_sym_scope_declare_global(struct symbols_Symbols *, const char *, const char *, const char *, const char *, int);
-int ct_symbols_sym_scope_declare_const(struct symbols_Symbols *, const char *, const char *, const char *, int);
-int ct_symbols_sym_scope_is_const_name(struct symbols_Symbols *, const char *);
-const char * ct_symbols_sym_scope_var_cname_text(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_scope_var_ambiguous(struct symbols_Symbols *, const char *);
-const char * ct_symbols_sym_scope_find_qualified(struct symbols_Symbols *, const char *, const char *);
-int ct_symbols_sym_scope_find_var(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_scope_var_type(struct symbols_Symbols *, const char *, char *, int);
-const char * ct_symbols_sym_scope_var_type_text(struct symbols_Symbols *, const char *);
-struct symbols_Var * ct_symbols_sym_scope_var_at(struct symbols_Symbols *, int);
-int ct_symbols_sym_scope_at(struct symbols_Symbols *, int);
-int ct_symbols_sym_scope_push(struct symbols_Symbols *);
-int ct_symbols_sym_scope_pop(struct symbols_Symbols *);
-int ct_symbols_sym_scope_closure_new(struct symbols_Symbols *, const char *);
-const char * ct_symbols_sym_scope_unit_name(struct symbols_Symbols *);
-int ct_symbols_sym_scope_reserved_name(struct symbols_Symbols *, const char *);
-const char * ct_symbols_sym_scope_cname_src(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_scope_cname_claim(struct symbols_Symbols *, const char *, const char *, const char *, int, int, int);
-void ct_symbols_sym_scope_cname_reset(struct symbols_Symbols *);
-const char * ct_symbols_sym_scope_last_error(struct symbols_Symbols *);
-int ct_symbols_sym_adt_add_meth_ann(struct symbols_Symbols *, const char *, const char *, const int *, int, int);
-int ct_symbols_sym_adt_meth_variadic(struct symbols_Symbols *, const char *, const char *);
-int ct_symbols_sym_adt_find_meth_ann(struct symbols_Symbols *, const char *, const char *, int *, int);
-int ct_symbols_sym_adt_find_struct(struct symbols_Symbols *, const char *);
-void ct_symbols_sym_adt_index_drop(struct symbols_Symbols *);
-int ct_symbols_sym_adt_add_struct(struct symbols_Symbols *, const char *);
-struct symbols_StructDef * ct_symbols_sym_adt_struct_at(struct symbols_Symbols *, int);
-struct symbols_Field * ct_symbols_sym_adt_struct_field_at(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_adt_ensure_struct_field_capacity(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_adt_ensure_tmpl_field_capacity(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_adt_add_struct_inst(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_adt_find_trait(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_adt_add_trait(struct symbols_Symbols *, const char *);
-int ct_symbols_sym_adt_ensure_trait_capacity(struct symbols_Symbols *, int, int);
-int ct_symbols_sym_adt_ensure_meth_param_capacity(struct symbols_Symbols *, int, int, int);
-int ct_symbols_sym_adt_trait_inst(struct symbols_Symbols *, const char *, int, char * *, char * *, int);
-int ct_symbols_sym_adt_impl_use_concrete(struct symbols_Symbols *, const char *, int, char * *, char * *, int, char *, int);
-int ct_symbols_sym_adt_method_trait(struct symbols_Symbols *, const char *, const char *, char *, int);
-const char * ct_symbols_sym_adt_method_trait_text(struct symbols_Symbols *, const char *, const char *);
-int ct_symbols_sym_adt_method_trait_amb(struct symbols_Symbols *, const char *, const char *, const char *, char *, int);
-const char * ct_symbols_sym_adt_method_trait_amb_text(struct symbols_Symbols *, const char *, const char *, const char *);
-const char * ct_symbols_MethodSig_type_at(struct symbols_MethodSig *, int k);
-int ct_symbols_MethodSig_ann_at(struct symbols_MethodSig *, int k);
-int ct_symbols_MethodSig_has_params(struct symbols_MethodSig *);
-void ct_symbols_MethodSig_set_param(struct symbols_MethodSig *, int k, const char * type, int ann);
-struct symbols_Field * ct_symbols_StructDef_field_at(struct symbols_StructDef *, int i);
-struct symbols_Field * ct_symbols_StructTmpl_field_at(struct symbols_StructTmpl *, int i);
 
 #endif

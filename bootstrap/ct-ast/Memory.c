@@ -66,6 +66,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -385,16 +386,17 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     const char * ret;
     const char * rt;
     size_t bl;
-    if (((si < 0) || (si >= ct_symbols_sym_adt_of(_self->sym)->nstructs)))     {
+    if (((si < 0) || (si >= ct_symbols_sym_adt(_self->sym)->nstructs)))     {
         return 0;
     }
     if (((e < 0) || ((*ct_ast_arena_node(_self->arena, e)).kind != N_CALL)))     {
         return 0;
     }
-    fi = ct_symbols_sym_fn_find(_self->sym, (*ct_ast_arena_node(_self->arena, e)).text2);
+    struct symbols_FnRegistry * w11_fns_111 = ct_symbols_sym_fns(_self->sym);
+    fi = w11_fns_111->__symbols_fnops_vptr->find_func(w11_fns_111, (*ct_ast_arena_node(_self->arena, e)).text2);
     if (fi < 0)     {
-        for (i = 0; i < ct_symbols_sym_fns_of(_self->sym)->nfunc; i++)         {
-            if (strcmp(ct_symbols_sym_fn_at(_self->sym, i)->name, (*ct_ast_arena_node(_self->arena, e)).text2) == 0)             {
+        for (i = 0; i < ct_symbols_sym_fns(_self->sym)->nfunc; i++)         {
+            if (strcmp(w11_fns_111->__symbols_fnops_vptr->fn_at(w11_fns_111, i)->name, (*ct_ast_arena_node(_self->arena, e)).text2) == 0)             {
                 fi = i;
                 break;
             }
@@ -403,7 +405,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     if (fi < 0)     {
         return 0;
     }
-    ret = ct_symbols_sym_fn_at(_self->sym, fi)->ret;
+    ret = w11_fns_111->__symbols_fnops_vptr->fn_at(w11_fns_111, fi)->ret;
     if (strncmp(ret, "struct ", 7) != 0)     {
         return 0;
     }
@@ -428,10 +430,11 @@ static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, in
     if (strncmp(rt, "struct ", 7) != 0)     {
         return 0;
     }
-    return (strcmp((rt + 7), ct_symbols_sym_adt_struct_at(_self->sym, si)->name) == 0);
+    struct symbols_AdtTable * w11_adt_333 = ct_symbols_sym_adt(_self->sym);
+    return (strcmp((rt + 7), w11_adt_333->__symbols_structops_vptr->struct_at(w11_adt_333, si)->name) == 0);
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:159 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:161 */
 static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int e, const char * name) {
     struct semantics_Memory *_self = self;
     int p;
@@ -479,7 +482,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:196 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:198 */
 static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int e, const char * name) {
     struct semantics_Memory *_self = self;
     int p;
@@ -524,7 +527,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:231 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:233 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) {
     struct semantics_Memory *_self = self;
     int e;
@@ -560,51 +563,58 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_decl(void *self, int n) 
             else             {
                 sname = base;
             }
-            si = ct_symbols_sym_adt_find_struct(_self->sym, sname);
+            struct symbols_AdtTable * w11_adt_334 = ct_symbols_sym_adt(_self->sym);
+            si = w11_adt_334->__symbols_structops_vptr->find_struct(w11_adt_334, sname);
             if ((((!heap) && (si >= 0)) && ((*ct_ast_arena_node(_self->arena, e)).kind == N_CALL)))             {
-                int fi = ct_symbols_sym_fn_find(_self->sym, (*ct_ast_arena_node(_self->arena, e)).text2);
-                if (((fi >= 0) && ct_symbols_sym_fn_at(_self->sym, fi)->ret_owned))                 {
-                    call_owned = ct_semantics_mem_ret_same_struct(_self, ct_symbols_sym_fn_at(_self->sym, fi)->ret, si);
+                struct symbols_FnRegistry * w11_fns_114 = ct_symbols_sym_fns(_self->sym);
+                int fi = w11_fns_114->__symbols_fnops_vptr->find_func(w11_fns_114, (*ct_ast_arena_node(_self->arena, e)).text2);
+                if (((fi >= 0) && w11_fns_114->__symbols_fnops_vptr->fn_at(w11_fns_114, fi)->ret_owned))                 {
+                    call_owned = ct_semantics_mem_ret_same_struct(_self, w11_fns_114->__symbols_fnops_vptr->fn_at(w11_fns_114, fi)->ret, si);
                 }
             }
         }
     }
-    vi = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, n)).text2);
+    struct symbols_ParseCtx * w11_ctx_372 = ct_symbols_sym_ctx(_self->sym);
+    vi = w11_ctx_372->__symbols_declops_vptr->find_var(w11_ctx_372, (*ct_ast_arena_node(_self->arena, n)).text2);
     if (((vi >= 0) && (si >= 0)))     {
-        ct_symbols_sym_scope_var_at(_self->sym, vi)->st = si;
+        struct symbols_Scope * w11_scope_373 = ct_symbols_sym_scope(_self->sym);
+        w11_scope_373->__symbols_scopecoreops_vptr->var_at(w11_scope_373, vi)->st = si;
         if ((heap || call_owned))         {
-            ct_symbols_sym_scope_var_at(_self->sym, vi)->owned = 1;
-            ct_symbols_sym_scope_var_at(_self->sym, vi)->own_line = (*ct_ast_arena_node(_self->arena, n)).line;
+            struct symbols_Scope * w11_scope_374 = ct_symbols_sym_scope(_self->sym);
+            w11_scope_374->__symbols_scopecoreops_vptr->var_at(w11_scope_374, vi)->owned = 1;
+            w11_scope_374->__symbols_scopecoreops_vptr->var_at(w11_scope_374, vi)->own_line = (*ct_ast_arena_node(_self->arena, n)).line;
         }
     }
-    for (i = 0; i < ct_symbols_sym_scope_of(_self->sym)->nvar; i++)     {
+    for (i = 0; i < ct_symbols_sym_scope(_self->sym)->nvar; i++)     {
         if (i == vi)         {
             continue;
         }
-        if (ct_symbols_sym_scope_var_at(_self->sym, i)->borrowed)         {
+        struct symbols_Scope * w11_scope_376 = ct_symbols_sym_scope(_self->sym);
+        if (w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->borrowed)         {
             continue;
         }
-        if (((!ct_symbols_sym_scope_var_at(_self->sym, i)->owned) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)))         {
+        if (((!w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->owned) && (!w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->autodrop)))         {
             continue;
         }
-        if ((!_self->__semantics_memoryops_vptr->expr_mentions(_self, e, ct_symbols_sym_scope_var_at(_self->sym, i)->name)))         {
+        if ((!_self->__semantics_memoryops_vptr->expr_mentions(_self, e, w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->name)))         {
             continue;
         }
-        ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
-        if (_self->__semantics_memoryops_vptr->expr_returns(_self, e, ct_symbols_sym_scope_var_at(_self->sym, i)->name))         {
-            ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+        w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->owned = 0;
+        if (_self->__semantics_memoryops_vptr->expr_returns(_self, e, w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->name))         {
+            w11_scope_376->__symbols_scopecoreops_vptr->var_at(w11_scope_376, i)->autodrop = 0;
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:281 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:289 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_scope(void *self, int from, int to) {
     struct semantics_Memory *_self = self;
     int i;
     (void)(_self);
+    struct symbols_Scope * w11_scope_381 = ct_symbols_sym_scope(_self->sym);
     for (i = from; i < to; i++)     {
-        if (((ct_symbols_sym_scope_var_at(_self->sym, i)->owned && (!ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->path_warned)))         {
+        if (((w11_scope_381->__symbols_scopecoreops_vptr->var_at(w11_scope_381, i)->owned && (!w11_scope_381->__symbols_scopecoreops_vptr->var_at(w11_scope_381, i)->autodrop)) && (!w11_scope_381->__symbols_scopecoreops_vptr->var_at(w11_scope_381, i)->path_warned)))         {
             if (_self->__semantics_memoryops_vptr->warn_leak(_self, i, 0) != 0)             {
                 return (-1);
             }
@@ -613,7 +623,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_scope(void *self, int fr
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:293 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:302 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n) {
     struct semantics_Memory *_self = self;
     int lhs;
@@ -629,72 +639,81 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
         k = (*ct_ast_arena_node(_self->arena, lhs)).kind;
         struct ast_NodeKind _ct_match194 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
         if (_ct_match194.tag == 10)         {
-            bv = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, lhs)).text2);
+            struct symbols_ParseCtx * w11_ctx_382 = ct_symbols_sym_ctx(_self->sym);
+            bv = w11_ctx_382->__symbols_declops_vptr->find_var(w11_ctx_382, (*ct_ast_arena_node(_self->arena, lhs)).text2);
         }
         else if (1 && (((_ct_match194.tag == 24)) || ((_ct_match194.tag == 25))))         {
             int b = (*ct_ast_arena_node(_self->arena, lhs)).a;
+            struct symbols_ParseCtx * w11_ctx_383 = ct_symbols_sym_ctx(_self->sym);
             if (((b >= 0) && ((*ct_ast_arena_node(_self->arena, b)).kind == N_VAR)))             {
-                bv = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, b)).text2);
+                bv = w11_ctx_383->__symbols_declops_vptr->find_var(w11_ctx_383, (*ct_ast_arena_node(_self->arena, b)).text2);
             }
         }
         else         {
         }
     }
-    for (i = 0; i < ct_symbols_sym_scope_of(_self->sym)->nvar; i++)     {
-        if (ct_symbols_sym_scope_var_at(_self->sym, i)->borrowed)         {
+    for (i = 0; i < ct_symbols_sym_scope(_self->sym)->nvar; i++)     {
+        struct symbols_Scope * w11_scope_384 = ct_symbols_sym_scope(_self->sym);
+        if (w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->borrowed)         {
             continue;
         }
         if (i == bv)         {
-            if (((ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop && (lhs >= 0)) && ((*ct_ast_arena_node(_self->arena, lhs)).kind == N_VAR)))             {
-                ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+            struct symbols_Scope * w11_scope_385 = ct_symbols_sym_scope(_self->sym);
+            if (((w11_scope_385->__symbols_scopecoreops_vptr->var_at(w11_scope_385, i)->autodrop && (lhs >= 0)) && ((*ct_ast_arena_node(_self->arena, lhs)).kind == N_VAR)))             {
+                w11_scope_385->__symbols_scopecoreops_vptr->var_at(w11_scope_385, i)->autodrop = 0;
             }
             continue;
         }
-        if (((!ct_symbols_sym_scope_var_at(_self->sym, i)->owned) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)))         {
+        if (((!w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->owned) && (!w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->autodrop)))         {
             continue;
         }
-        if (((!_self->__semantics_memoryops_vptr->expr_mentions(_self, lhs, ct_symbols_sym_scope_var_at(_self->sym, i)->name)) && (!_self->__semantics_memoryops_vptr->expr_mentions(_self, rhs, ct_symbols_sym_scope_var_at(_self->sym, i)->name))))         {
+        if (((!_self->__semantics_memoryops_vptr->expr_mentions(_self, lhs, w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->name)) && (!_self->__semantics_memoryops_vptr->expr_mentions(_self, rhs, w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->name))))         {
             continue;
         }
-        ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
-        if (_self->__semantics_memoryops_vptr->expr_returns(_self, rhs, ct_symbols_sym_scope_var_at(_self->sym, i)->name))         {
-            ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
+        w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->owned = 0;
+        if (_self->__semantics_memoryops_vptr->expr_returns(_self, rhs, w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->name))         {
+            w11_scope_384->__symbols_scopecoreops_vptr->var_at(w11_scope_384, i)->autodrop = 0;
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:337 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:350 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_return(void *self, int ret, int conditional, int line) {
     struct semantics_Memory *_self = self;
     int i;
     (void)(_self);
-    for (i = 0; i < ct_symbols_sym_scope_of(_self->sym)->nvar; i++)     {
+    for (i = 0; i < ct_symbols_sym_scope(_self->sym)->nvar; i++)     {
         int pos = 0;
-        if (ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop)         {
-            if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_symbols_sym_scope_var_at(_self->sym, i)->name)))             {
-                ct_symbols_sym_scope_var_at(_self->sym, i)->autodrop = 0;
-                ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
+        struct symbols_Scope * w11_scope_390 = ct_symbols_sym_scope(_self->sym);
+        if (w11_scope_390->__symbols_scopecoreops_vptr->var_at(w11_scope_390, i)->autodrop)         {
+            struct symbols_Scope * w11_scope_391 = ct_symbols_sym_scope(_self->sym);
+            if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, w11_scope_391->__symbols_scopecoreops_vptr->var_at(w11_scope_391, i)->name)))             {
+                struct symbols_Scope * w11_scope_392 = ct_symbols_sym_scope(_self->sym);
+                w11_scope_392->__symbols_scopecoreops_vptr->var_at(w11_scope_392, i)->autodrop = 0;
+                w11_scope_392->__symbols_scopecoreops_vptr->var_at(w11_scope_392, i)->owned = 0;
             }
             continue;
         }
-        if ((!ct_symbols_sym_scope_var_at(_self->sym, i)->owned))         {
+        if ((!w11_scope_390->__symbols_scopecoreops_vptr->var_at(w11_scope_390, i)->owned))         {
             continue;
         }
-        if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, ct_symbols_sym_scope_var_at(_self->sym, i)->name)))         {
+        if (((ret >= 0) && _self->__semantics_memoryops_vptr->expr_returns(_self, ret, w11_scope_390->__symbols_scopecoreops_vptr->var_at(w11_scope_390, i)->name)))         {
             pos = 1;
         }
         if ((!conditional))         {
             if (pos)             {
-                ct_symbols_sym_scope_var_at(_self->sym, i)->owned = 0;
+                struct symbols_Scope * w11_scope_396 = ct_symbols_sym_scope(_self->sym);
+                w11_scope_396->__symbols_scopecoreops_vptr->var_at(w11_scope_396, i)->owned = 0;
                 if ((!_self->leak.impl))                 {
                     _self->leak.ret_owned = 1;
                 }
             }
             continue;
         }
-        if (((!pos) && (!ct_symbols_sym_scope_var_at(_self->sym, i)->path_warned)))         {
-            ct_symbols_sym_scope_var_at(_self->sym, i)->path_warned = 1;
+        if (((!pos) && (!w11_scope_390->__symbols_scopecoreops_vptr->var_at(w11_scope_390, i)->path_warned)))         {
+            struct symbols_Scope * w11_scope_398 = ct_symbols_sym_scope(_self->sym);
+            w11_scope_398->__symbols_scopecoreops_vptr->var_at(w11_scope_398, i)->path_warned = 1;
             if (_self->__semantics_memoryops_vptr->warn_leak(_self, i, line) != 0)             {
                 return (-1);
             }
@@ -703,7 +722,7 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_return(void *self, int r
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:371 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:389 */
 static int ct_semantics_Memory_semantics_MemoryOps_leak_delete(void *self, int e) {
     struct semantics_Memory *_self = self;
     int vi;
@@ -711,35 +730,39 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_delete(void *self, int e
     if (((e < 0) || ((*ct_ast_arena_node(_self->arena, e)).kind != N_VAR)))     {
         return 0;
     }
-    vi = ct_symbols_sym_scope_find_var(_self->sym, (*ct_ast_arena_node(_self->arena, e)).text2);
+    struct symbols_ParseCtx * w11_ctx_399 = ct_symbols_sym_ctx(_self->sym);
+    vi = w11_ctx_399->__symbols_declops_vptr->find_var(w11_ctx_399, (*ct_ast_arena_node(_self->arena, e)).text2);
     if (vi < 0)     {
         return 0;
     }
-    ct_symbols_sym_scope_var_at(_self->sym, vi)->owned = 0;
-    ct_symbols_sym_scope_var_at(_self->sym, vi)->autodrop = 0;
+    struct symbols_Scope * w11_scope_400 = ct_symbols_sym_scope(_self->sym);
+    w11_scope_400->__symbols_scopecoreops_vptr->var_at(w11_scope_400, vi)->owned = 0;
+    w11_scope_400->__symbols_scopecoreops_vptr->var_at(w11_scope_400, vi)->autodrop = 0;
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:386 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:406 */
 static int ct_semantics_Memory_semantics_MemoryOps_warn_leak(void *self, int vi, int path_line) {
     struct semantics_Memory *_self = self;
     int kind;
     const char * tname;
     (void)(_self);
     kind = ((path_line > 0) ? 2 : 0);
-    if (ct_symbols_sym_scope_var_at(_self->sym, vi)->st >= 0)     {
-        tname = ct_symbols_sym_adt_struct_at(_self->sym, ct_symbols_sym_scope_var_at(_self->sym, vi)->st)->name;
+    struct symbols_Scope * w11_scope_402 = ct_symbols_sym_scope(_self->sym);
+    struct symbols_AdtTable * w11_adt_335 = ct_symbols_sym_adt(_self->sym);
+    if (w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->st >= 0)     {
+        tname = w11_adt_335->__symbols_structops_vptr->struct_at(w11_adt_335, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->st)->name;
     }
     else     {
         tname = "";
     }
-    if (ct_diag_ct_leak_warn(kind, ct_symbols_sym_scope_var_at(_self->sym, vi)->own_line, path_line, _self->path, ct_symbols_sym_scope_var_at(_self->sym, vi)->name, tname) != 0)     {
+    if (ct_diag_ct_leak_warn(kind, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->own_line, path_line, _self->path, w11_scope_402->__symbols_scopecoreops_vptr->var_at(w11_scope_402, vi)->name, tname) != 0)     {
         return _self->__semantics_memoryops_vptr->fail(_self, "too many warnings");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:403 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:425 */
 static int ct_semantics_Memory_semantics_MemoryOps_fail(void *self, const char * msg) {
     struct semantics_Memory *_self = self;
     (void)(_self);
@@ -749,13 +772,13 @@ static int ct_semantics_Memory_semantics_MemoryOps_fail(void *self, const char *
     return (-1);
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:411 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:433 */
 static const char * ct_semantics_Memory_semantics_MemoryOps_last_error(void *self) {
     struct semantics_Memory *_self = self;
     return (_self->errmsg ? _self->errmsg : "");
 }
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:420 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:442 */
 static int ct_semantics_Memory_semantics_MemoryOps_in_layer_file(void *self, const char * base) {
     struct semantics_Memory *_self = self;
     const char * slash;
@@ -783,7 +806,7 @@ const struct semantics_MemoryOps_vtbl ct_semantics_Memory_semantics_MemoryOps_vt
     .in_layer_file = ct_semantics_Memory_semantics_MemoryOps_in_layer_file
 };
 
-/* selfhost/ct-ast/semantics/Memory.h.ct:432 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:454 */
 int ct_semantics_mem_own_reserve(struct semantics_Memory * self, int n) {
     int cap;
     int * grown;
@@ -805,7 +828,7 @@ int ct_semantics_mem_own_reserve(struct semantics_Memory * self, int n) {
     self->own.own_cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:447 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:469 */
 int ct_semantics_mem_mark_owned(struct semantics_Memory * self, int n, int line) {
     int d;
     (void)(self);
@@ -840,7 +863,8 @@ int ct_semantics_mem_mark_owned(struct semantics_Memory * self, int n, int line)
         if ((!base))         {
             return self->__semantics_memoryops_vptr->fail(self, "out of memory");
         }
-        si = ct_symbols_sym_adt_find_struct(self->sym, base);
+        struct symbols_AdtTable * w11_adt_336 = ct_symbols_sym_adt(self->sym);
+        si = w11_adt_336->__symbols_structops_vptr->find_struct(w11_adt_336, base);
         zero = ((((*ct_ast_arena_node(self->arena, d)).a >= 0) && ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, d)).a)).kind == N_NUM)) && ((*ct_ast_arena_node(self->arena, (*ct_ast_arena_node(self->arena, d)).a)).num == 0));
         if ((((!ct_semantics_mem_expr_alloc(self, (*ct_ast_arena_node(self->arena, d)).a)) && (!((si >= 0) && self->__semantics_memoryops_vptr->own_factory_ok(self, (*ct_ast_arena_node(self->arena, d)).a, si)))) && (!zero)))         {
             if (si >= 0)             {
@@ -854,7 +878,7 @@ int ct_semantics_mem_mark_owned(struct semantics_Memory * self, int n, int line)
             }
             return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, self->path);
         }
-        if (((si < 0) || (!ct_symbols_sym_adt_struct_at(self->sym, si)->uses_drop)))         {
+        if (((si < 0) || (!w11_adt_336->__symbols_structops_vptr->struct_at(w11_adt_336, si)->uses_drop)))         {
             msg = ct_source_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg))             {
                 return self->__semantics_memoryops_vptr->fail(self, "out of memory");
@@ -865,11 +889,14 @@ int ct_semantics_mem_mark_owned(struct semantics_Memory * self, int n, int line)
             d = (*ct_ast_arena_node(self->arena, d)).next;
             continue;
         }
-        vi = ct_symbols_sym_scope_find_var(self->sym, name);
+        struct symbols_ParseCtx * w11_ctx_404 = ct_symbols_sym_ctx(self->sym);
+        vi = w11_ctx_404->__symbols_declops_vptr->find_var(w11_ctx_404, name);
         if (vi >= 0)         {
-            int sbase = ((ct_symbols_sym_scope_of(self->sym)->nscope > 0) ? ct_symbols_sym_scope_at(self->sym, (ct_symbols_sym_scope_of(self->sym)->nscope - 1)) : 0);
-            for (i = (ct_symbols_sym_scope_of(self->sym)->nvar - 1); i >= sbase; i--)             {
-                if (((i == vi) || (strcmp(ct_symbols_sym_scope_var_at(self->sym, i)->name, name) != 0)))                 {
+            struct symbols_Scope * w11_scope_405 = ct_symbols_sym_scope(self->sym);
+            int sbase = ((ct_symbols_sym_scope(self->sym)->nscope > 0) ? w11_scope_405->__symbols_scopecoreops_vptr->scope_at(w11_scope_405, (ct_symbols_sym_scope(self->sym)->nscope - 1)) : 0);
+            for (i = (ct_symbols_sym_scope(self->sym)->nvar - 1); i >= sbase; i--)             {
+                struct symbols_Scope * w11_scope_406 = ct_symbols_sym_scope(self->sym);
+                if (((i == vi) || (strcmp(w11_scope_406->__symbols_scopecoreops_vptr->var_at(w11_scope_406, i)->name, name) != 0)))                 {
                     continue;
                 }
                 msg = ct_source_ct_internf("duplicate 'own' binding for '%s'", name);
@@ -879,8 +906,9 @@ int ct_semantics_mem_mark_owned(struct semantics_Memory * self, int n, int line)
                 return ct_diag_ct_sem_error(ct_source_pos_new(line, 1), msg, self->path);
             }
         }
+        struct symbols_Scope * w11_scope_407 = ct_symbols_sym_scope(self->sym);
         if (vi >= 0)         {
-            ct_symbols_sym_scope_var_at(self->sym, vi)->autodrop = 1;
+            w11_scope_407->__symbols_scopecoreops_vptr->var_at(w11_scope_407, vi)->autodrop = 1;
         }
         if (self->own.nowner >= MAX_VARS)         {
             return self->__semantics_memoryops_vptr->fail(self, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
@@ -893,7 +921,7 @@ int ct_semantics_mem_mark_owned(struct semantics_Memory * self, int n, int line)
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:536 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:563 */
 int ct_semantics_mem_expr_alloc(struct semantics_Memory * self, int e) {
     (void)(self);
     if (e < 0)     {
@@ -910,7 +938,7 @@ int ct_semantics_mem_expr_alloc(struct semantics_Memory * self, int e) {
     }
     return 0;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:546 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:573 */
 int ct_semantics_mem_ret_same_struct(struct semantics_Memory * self, const char * ret, int si) {
     const char * rt;
     size_t bl;
@@ -926,116 +954,117 @@ int ct_semantics_mem_ret_same_struct(struct semantics_Memory * self, const char 
     if ((!rt))     {
         return 0;
     }
+    struct symbols_AdtTable * w11_adt_338 = ct_symbols_sym_adt(self->sym);
     if (strncmp(rt, "struct ", 7) == 0)     {
-        return (strcmp((rt + 7), ct_symbols_sym_adt_struct_at(self->sym, si)->name) == 0);
+        return (strcmp((rt + 7), w11_adt_338->__symbols_structops_vptr->struct_at(w11_adt_338, si)->name) == 0);
     }
-    return (strcmp(rt, ct_symbols_sym_adt_struct_at(self->sym, si)->name) == 0);
+    return (strcmp(rt, w11_adt_338->__symbols_structops_vptr->struct_at(w11_adt_338, si)->name) == 0);
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:565 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:593 */
 struct semantics_Memory * ct_semantics_memory_get(void) {
     return (&semantics_g_memory);
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:578 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:606 */
 const char * ct_semantics_mem_path(struct semantics_Memory * self) {
     return self->path;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:583 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:611 */
 void ct_semantics_mem_set_path(struct semantics_Memory * self, const char * path) {
     self->path = path;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:620 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:648 */
 void * ct_semantics_mem_arena(struct semantics_Memory * self) {
     return self->arena;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:625 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:653 */
 void ct_semantics_mem_set_arena(struct semantics_Memory * self, struct ast_Arena * arena) {
     self->arena = arena;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:630 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:658 */
 void * ct_semantics_mem_sym(struct semantics_Memory * self) {
     return self->sym;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:635 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:663 */
 void ct_semantics_mem_set_sym(struct semantics_Memory * self, struct symbols_Symbols * sym) {
     self->sym = sym;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:640 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:668 */
 int ct_semantics_mem_in_builtin_layer(struct semantics_Memory * self) {
     return self->in_builtin_layer;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:645 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:673 */
 void ct_semantics_mem_set_in_builtin_layer(struct semantics_Memory * self, int v) {
     self->in_builtin_layer = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:650 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:678 */
 int ct_semantics_mem_own_decl(struct semantics_Memory * self, int i) {
     return self->own.own_decl[i];
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:655 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:683 */
 void ct_semantics_mem_set_own_decl(struct semantics_Memory * self, int i, int v) {
     self->own.own_decl[i] = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:660 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:688 */
 int ct_semantics_mem_nowner(struct semantics_Memory * self) {
     return self->own.nowner;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:665 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:693 */
 void ct_semantics_mem_set_nowner(struct semantics_Memory * self, int v) {
     self->own.nowner = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:670 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:698 */
 int ct_semantics_mem_own_kind(struct semantics_Memory * self, int i) {
     return self->own.own_kind[i];
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:675 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:703 */
 void ct_semantics_mem_set_own_kind(struct semantics_Memory * self, int i, int v) {
     self->own.own_kind[i] = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:680 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:708 */
 int ct_semantics_mem_own_var(struct semantics_Memory * self, int i) {
     return self->own.own_var[i];
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:685 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:713 */
 void ct_semantics_mem_set_own_var(struct semantics_Memory * self, int i, int v) {
     self->own.own_var[i] = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:690 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:718 */
 int ct_semantics_mem_own_base(struct semantics_Memory * self, int i) {
     return self->own.own_base[i];
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:695 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:723 */
 void ct_semantics_mem_set_own_base(struct semantics_Memory * self, int i, int v) {
     self->own.own_base[i] = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:700 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:728 */
 int ct_semantics_mem_leak_active(struct semantics_Memory * self) {
     return self->leak.active;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:705 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:733 */
 void ct_semantics_mem_set_leak_active(struct semantics_Memory * self, int v) {
     self->leak.active = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:710 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:738 */
 int ct_semantics_mem_leak_frame(struct semantics_Memory * self) {
     return self->leak.frame;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:715 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:743 */
 void ct_semantics_mem_set_leak_frame(struct semantics_Memory * self, int v) {
     self->leak.frame = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:720 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:748 */
 int ct_semantics_mem_leak_impl(struct semantics_Memory * self) {
     return self->leak.impl;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:725 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:753 */
 void ct_semantics_mem_set_leak_impl(struct semantics_Memory * self, int v) {
     self->leak.impl = v;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:730 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:758 */
 int ct_semantics_mem_ret_owned(struct semantics_Memory * self) {
     return self->leak.ret_owned;
 }
-/* selfhost/ct-ast/semantics/Memory.h.ct:735 */
+/* selfhost/ct-ast/semantics/Memory.h.ct:763 */
 void ct_semantics_mem_set_ret_owned(struct semantics_Memory * self, int v) {
     self->leak.ret_owned = v;
 }

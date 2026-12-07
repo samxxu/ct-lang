@@ -145,6 +145,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -448,9 +449,10 @@ int ct_grammar_bind_conv_struct_like(struct grammar_Expr * self, const char * t)
     if (strstr(t, "_iface") != 0)     {
         return 1;
     }
-    return (ct_symbols_sym_adt_find_struct(self->wire.sym, t) >= 0);
+    struct symbols_AdtTable * w11_adt_166 = ct_symbols_sym_adt(self->wire.sym);
+    return (w11_adt_166->__symbols_structops_vptr->find_struct(w11_adt_166, t) >= 0);
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:139 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:140 */
 const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const char * stype, int * is_ptr) {
     const char * b = (stype ? stype : "");
     const char * base;
@@ -471,7 +473,8 @@ const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const c
         return (const char *)(0);
     }
     if (((strncmp(base, "struct ", 7) != 0) && (strncmp(base, "union ", 6) != 0)))     {
-        if (ct_symbols_sym_adt_find_struct(self->wire.sym, base) < 0)         {
+        struct symbols_AdtTable * w11_adt_167 = ct_symbols_sym_adt(self->wire.sym);
+        if (w11_adt_167->__symbols_structops_vptr->find_struct(w11_adt_167, base) < 0)         {
             return (const char *)(0);
         }
         base = ct_source_ct_internf("struct %s", base);
@@ -481,7 +484,7 @@ const char * ct_grammar_bind_conv_ibase_text(struct grammar_Expr * self, const c
     }
     return base;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:165 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:167 */
 int ct_grammar_bind_conv_ibase(struct grammar_Expr * self, const char * stype, char * out, int cap, int * is_ptr) {
     const char * t = ct_grammar_bind_conv_ibase_text(self, stype, is_ptr);
     if ((!t))     {
@@ -492,7 +495,7 @@ int ct_grammar_bind_conv_ibase(struct grammar_Expr * self, const char * stype, c
     }
     return 1;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:173 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:175 */
 int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * stype, const char * method, const char * * ret, int * is_ptr) {
     const char * ibase;
     int m;
@@ -534,7 +537,7 @@ int ct_grammar_bind_conv_inherent_text(struct grammar_Expr * self, const char * 
     }
     return m;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:198 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:200 */
 int ct_grammar_bind_conv_inherent(struct grammar_Expr * self, const char * stype, const char * method, char * ret, int cap, int * is_ptr) {
     const char * t;
     int m = ct_grammar_bind_conv_inherent_text(self, stype, method, (&t), is_ptr);
@@ -547,7 +550,7 @@ int ct_grammar_bind_conv_inherent(struct grammar_Expr * self, const char * stype
     }
     return m;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:208 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:210 */
 int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * stype, const char * method, const char * * ret) {
     const char * sk;
     const char * hk;
@@ -588,11 +591,11 @@ int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * styp
             if (((*self->tables.maps)[i].b[j].nparams - (*self->tables.maps)[i].b[j].recv) != 0)             {
                 continue;
             }
-            if ((((ti < 0) || (mi < 0)) || (mi >= ct_symbols_sym_adt_of(self->wire.sym)->traits[ti].nm)))             {
+            if ((((ti < 0) || (mi < 0)) || (mi >= ct_symbols_sym_adt(self->wire.sym)->traits[ti].nm)))             {
                 continue;
             }
             if ((!hit))             {
-                hit = ct_symbols_sym_adt_of(self->wire.sym)->traits[ti].m[mi].ret;
+                hit = ct_symbols_sym_adt(self->wire.sym)->traits[ti].m[mi].ret;
             }
             seen++;
         }
@@ -602,7 +605,7 @@ int ct_grammar_bind_conv_maps_text(struct grammar_Expr * self, const char * styp
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:241 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:243 */
 int ct_grammar_bind_conv_maps(struct grammar_Expr * self, const char * stype, const char * method, char * ret, int cap) {
     const char * t;
     int seen = ct_grammar_bind_conv_maps_text(self, stype, method, (&t));
@@ -615,7 +618,7 @@ int ct_grammar_bind_conv_maps(struct grammar_Expr * self, const char * stype, co
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:251 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:253 */
 int ct_grammar_bind_conv_binding(struct grammar_Expr * self, const char * stype, const char * target) {
     const char * sk;
     const char * tk;
@@ -650,7 +653,7 @@ int ct_grammar_bind_conv_binding(struct grammar_Expr * self, const char * stype,
     }
     return seen;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:275 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:277 */
 int ct_grammar_bind_conv_call_binding(struct grammar_Expr * self, int recv, const char * stype, const char * target, struct source_Pos srcpos) {
     int n = ct_grammar_ps_new_node(self->wire.sup, N_MCALL);
     if (n < 0)     {
@@ -672,7 +675,7 @@ int ct_grammar_bind_conv_call_binding(struct grammar_Expr * self, int recv, cons
     (*ct_ast_arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:294 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:296 */
 int ct_grammar_bind_conv_any(struct grammar_Expr * self, const char * stype, const char * method) {
     const char * ret;
     int ptr = 0;
@@ -684,7 +687,7 @@ int ct_grammar_bind_conv_any(struct grammar_Expr * self, const char * stype, con
     }
     return 0;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:304 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:306 */
 int ct_grammar_bind_conv_call(struct grammar_Expr * self, int recv, const char * stype, const char * method, const char * target, struct source_Pos srcpos) {
     int n;
     int ptr = 0;
@@ -750,7 +753,7 @@ int ct_grammar_bind_conv_call(struct grammar_Expr * self, int recv, const char *
     (*ct_ast_arena_node(self->wire.arena, n)).num = srcpos.col;
     return n;
 }
-/* selfhost/ct-ast/grammar/ExprBinding.h.ct:353 */
+/* selfhost/ct-ast/grammar/ExprBinding.h.ct:355 */
 int ct_grammar_bind_conv_site(struct grammar_Expr * self, int expr, const char * target, struct source_Pos srcpos) {
     const char * st;
     const char * sk;
@@ -787,7 +790,8 @@ int ct_grammar_bind_conv_site(struct grammar_Expr * self, int expr, const char *
     if (strcmp(sk, tk) == 0)     {
         return expr;
     }
-    if ((ct_grammar_ps_iface_ref_type_text(self->wire.sup, target, (&tr), (&ip)) && (ct_symbols_sym_adt_find_trait(self->wire.sym, tr) >= 0)))     {
+    struct symbols_AliasTable * w11_aliases_168 = ct_symbols_sym_aliases(self->wire.sym)->table;
+    if ((ct_grammar_ps_iface_ref_type_text(self->wire.sup, target, (&tr), (&ip)) && (w11_aliases_168->__symbols_traitops_vptr->find_trait(w11_aliases_168, tr) >= 0)))     {
         return expr;
     }
     mm = ct_grammar_bind_conv_inherent_text(self, st, "as", (&ret), (&ptr));

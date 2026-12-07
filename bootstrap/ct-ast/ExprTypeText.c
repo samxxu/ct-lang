@@ -65,6 +65,7 @@ struct symbols_ParseCtx;
 struct symbols_TypeTable;
 struct symbols_BareTable;
 struct symbols_AliasTable;
+struct symbols_AliasExport;
 struct symbols_ImportAliasTable;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
@@ -524,7 +525,7 @@ int ct_grammar_inst_impl_score(struct symbols_Symbols * sym, int ii) {
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    struct symbols_AdtTable * _ct_tmp25 = ct_symbols_sym_adt_of(sym);
+    struct symbols_AdtTable * _ct_tmp25 = ct_symbols_sym_adt(sym);
     im = _ct_tmp25->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp25->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;
