@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **提案（2026-12-08），待 REQ / ARCH / 所有者裁定** |
+| 状态 | **有条件接受并已排期（2026-12-08）**：进入 [REF-4](../planning/ref4-pub-declaration-elision.md)；R4-1 S2 通过前不删源码 |
 | 范围 | `.ct` 源文件的 `pub` 声明/定义形态；不改 C ABI、不改生成 `.h`/`.c` 的分离模型 |
 | 关联 | [CallTemps.h.ct](../../selfhost/ct-ast/ast/CallTemps.h.ct#L60-L66)、[TBuilder.h.ct](../../selfhost/ct-ast/tir/TBuilder.h.ct#L550) 的 static 前向声明 |
 | 结论 | `pub` 定义本身就是对外契约；源文件不再手写同签名的 `pub` 声明。`static` 只在前向引用/互递归时保留声明 |
