@@ -121,33 +121,43 @@ pub enum JsonNode {
 - **影响**：LANG-28 当初否决“递归 ADT 存储”的前提（B1/B3 未落地）已不成立；P0 修好后，递归 ADT 可直接承载 JSON 树，不需要 arena、下标池、Box 字段或指针绕行。
 - **不做**：不改 ct-json 包；不重命名现有 helper；不顺手改 match 语义。
 
-## 7 处置（DEV，2026-12-07）
+## 7 处置
 
-**修复提交：`a6030ead4`**
+### DEV 处置（2026-12-07）
 
-根因：`emit/EmitDecl.h.ct` 的 `emit_adt_layout_body()` 用
-`adts[adi].is_pub && !lir::lmod_plan_shell_header()` 决定原型链接性；公开头里
-`lmod_plan_shell_header()` 为真，导致 `pub` ADT 的 `retain/release` 原型仍发
-`static`，而属主单元的定义是外部链接。改为只按 `adts[adi].is_pub` 判定：
+主张已修复：导出 `.h.ct` 的 pub enum 在公开头以**外部链接**声明
+`ct_<T>_retain` / `ct_<T>_release`，与属主 `.c` 的定义一致。非递归 enum、
+递归 `JsonNode`（`Vec`/`Map` 载荷）、两层嵌套导出与单 TU 编译模式的
+prototype/definition 一致性均通过；`--lib` / `.abi.h` 仍是 tag-only。
 
-```ct
-link = adts[adi].is_pub ? 0 : 1
-```
-
-### 红/绿
-
-- 红：`ct v1.3.5` 对 issue §3 非递归 repro 构建 rc=1，
-  `.ctbuild/x.h` 有 `static void ct_V_release(...)`，链接
-  `Undefined symbols: _ct_V_release`。
-- 绿：修复后同 repro rc=0，程序输出 `take=3`；
-  头文件为 `struct V ct_V_retain(...)` / `void ct_V_release(...)`。
-- 回归：`l29b1_recursive` 13 passed，`l29b3_glue` 14 passed。
-
-### 新增夹具
-
-`test/ast/lang55_adt_export_link.sh`，并接入 `selfhost/check-ast.sh`：
-
-- 公开头不得出现 `static ... ct_V_retain/release` 原型；
-- 消费者能链接并运行，输出 `take=3`。
-
-状态仍为 `open`，待 REV 复核 A1–A8；未改版本、未打 tag。
+- 红：`685cd1617`（`test(ast): LANG-55 红`），baseline `5dbef08ca`。
+  `bash test/ast/lang55_export_glue.sh <baseline-ct-ast>`：6 passed, 5 failed；
+  三个导出消费者分别报 `-Wundefined-internal`，单 TU 报
+  `static declaration of 'ct_V_retain' follows non-static declaration`。
+- 绿：`3c7d72e0a`（`fix(ast): LANG-55 导出 ADT 胶水改为外部链接`）。
+  - `bash test/ast/lang55_export_glue.sh`：37 passed, 0 failed（含 ASan/UBSan
+    与 macOS `leaks` 0 泄漏；`--lib` 的 `.abi.h` 仍无布局、无 glue）；
+  - `test/ast/l29b1_recursive.sh` / `l29b2_methods.sh` / `l29b3_glue.sh` /
+    `l29b5_match_expr.sh`：OK；
+  - `test/ast/lang36_s1.sh`：13 passed, 0 failed；`lang36_s2.sh`：33 passed,
+    0 failed；`test/ast/lang51_export_layout.sh`：49 passed, 0 failure；
+  - `bash selfhost/check-seed.sh`：OK（122 `.c` + 124 `.h`，两轮自举逐字节
+    相同，hand-edit 负例红）；
+  - `bash selfhost/check-all.sh`：**OK (10 hard gates green)**；其中
+    `check-ast` 1855 passed / 0 failed / 7 skipped（含
+    `lang55/export-glue (37 passed, 0 failed)`），`check-warnings` 746 ok，
+    `check-semantics` 24 assertions，goldens 33/33，`test/pkg/run.sh`
+    167 passed / 0 failed，lib-contract 27 checks，L0 4 passed；
+  - `bash selfhost/check-sanitizers.sh`：OK（711 checks，无 sanitizer report）；
+  - `bash test/security/run.sh`：10 PASS, 0 EXPECTED-FAIL；
+  - `python3 test/docs/check-docs.py`：OK（v1.3.5，10 hard gates）。
+- 实现：`emit_adt_layout_body` 的 `static` 判据由 shell writer 的
+  “写 `.h` 还是 `.c`”改为与定义同一判据 `is_pub && shell_u >= 0`。build
+  模式的 pub ADT 在头和属主 `.c` 都外部链接；私有 ADT 与单 TU 编译模式仍
+  static（后者没有导出面，避免
+  `static declaration ... follows non-static declaration`）。定义仍只在
+  属主单元（`LPS_ADTLIFE` 的 unit 过滤）落一份；`--lib` / `.abi.h` 契约
+  未改，无用户可见行为变化。
+- 版本：仍为 `1.3.5`（按本轮指示不改版本、不打 tag）；该 fix 计入
+  `v1.3.6` P0 第一项。
+- `status` 保持 `open`，等待 REV 复核。
