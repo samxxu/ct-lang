@@ -2097,7 +2097,7 @@ int ct_emit_emit_adt_layout_body(struct emit_Emitter * self, int adi, int n, con
         }
     }
     if (ct_semantics_adt_owns(ct_emit_own_host(), adi, 0))     {
-        int link = ((adts[adi].is_pub && (!ct_lir_lmod_plan_shell_header())) ? 0 : 1);
+        int link = ((adts[adi].is_pub && (ct_lir_lmod_plan_shell_u() >= 0)) ? 0 : 1);
         fputs((link ? "static " : ""), self->env.out);
         fprintf(self->env.out, "struct %s %s_retain(struct %s *);\n", tag, ct_emit_ct_export_name(tag), tag);
         fputs((link ? "static " : ""), self->env.out);
@@ -2105,7 +2105,7 @@ int ct_emit_emit_adt_layout_body(struct emit_Emitter * self, int adi, int n, con
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1594 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1600 */
 int ct_emit_emit_closures(struct emit_Emitter * self, const char * owner, int restore_line) {
     int ci;
     int k;
@@ -2211,7 +2211,7 @@ int ct_emit_emit_closures(struct emit_Emitter * self, const char * owner, int re
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1677 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1683 */
 int ct_emit_emit_default_method(struct emit_Emitter * e, int si, const char * stype, int ti, int mi, int at) {
     struct symbols_MethodSig * sig;
     int p;
@@ -2317,7 +2317,7 @@ int ct_emit_emit_default_method(struct emit_Emitter * e, int si, const char * st
     fputs("}\n\n", e->env.out);
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1776 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1782 */
 int ct_emit_ensure_adt_layout_state(int need) {
     int cap;
     int * grown;
@@ -2343,7 +2343,7 @@ int ct_emit_ensure_adt_layout_state(int need) {
     emit_g_adt_layout_cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1793 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1799 */
 int ct_emit_ensure_inst_layout_state(int need) {
     int cap;
     int * grown;
@@ -2369,7 +2369,7 @@ int ct_emit_ensure_inst_layout_state(int need) {
     emit_g_inst_layout_cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1810 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1816 */
 int ct_emit_ensure_shell_emit_state(struct emit_Emitter * self, int need) {
     int cap;
     int * grown;
@@ -2395,7 +2395,7 @@ int ct_emit_ensure_shell_emit_state(struct emit_Emitter * self, int need) {
     self->hoist.shell_emit_cap = cap;
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1828 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1834 */
 int ct_emit_inst_elem_foreign(struct emit_Emitter * self, int ii) {
     int n;
     int tn;
@@ -2440,7 +2440,7 @@ int ct_emit_inst_elem_foreign(struct emit_Emitter * self, int ii) {
     o2 = ((e2 != 0) ? ct_emit_elem_plain_owner(self, e2) : (-1));
     return ((o2 >= 0) && (o2 != tps[tmpl].owner));
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1872 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1878 */
 int ct_emit_inst_emit_one(struct emit_Emitter * self, int ii) {
     int ti;
     int j;
@@ -2511,7 +2511,7 @@ int ct_emit_inst_emit_one(struct emit_Emitter * self, int ii) {
     fputs("};\n\n", self->env.out);
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1934 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1940 */
 int ct_emit_inst_layout_closure(struct emit_Emitter * self, int ii, int depth) {
     int ti;
     int j;
@@ -2545,7 +2545,7 @@ int ct_emit_inst_layout_closure(struct emit_Emitter * self, int ii, int depth) {
     emit_g_inst_layout_state[ii] = 2;
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:1964 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:1970 */
 int ct_emit_inst_visible_in_unit(struct emit_Emitter * self, int ii) {
     char * reach;
     int n;
@@ -2612,7 +2612,7 @@ int ct_emit_inst_visible_in_unit(struct emit_Emitter * self, int ii) {
     }
     return reach[owner];
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2014 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2020 */
 int ct_emit_preemit_adt_payload(struct emit_Emitter * self, int adi) {
     int v;
     int f;
@@ -2660,7 +2660,7 @@ int ct_emit_preemit_adt_payload(struct emit_Emitter * self, int adi) {
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2051 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2057 */
 int ct_emit_preemit_insts_for(struct emit_Emitter * self, const char * type) {
     int i;
     int n;
@@ -2684,7 +2684,7 @@ int ct_emit_preemit_insts_for(struct emit_Emitter * self, const char * type) {
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2070 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2076 */
 int ct_emit_sb_end_body(struct emit_Emitter * self, int ind, int last) {
     int r;
     if (((last > 0) && ((*ct_ast_arena_node(self->env.arena, last)).kind == N_RET)))     {
@@ -2696,7 +2696,7 @@ int ct_emit_sb_end_body(struct emit_Emitter * self, int ind, int last) {
     ct_semantics_sb_reset(ct_emit_own_host());
     return r;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2084 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2090 */
 int ct_emit_shell_owned_here(struct emit_Emitter * self, int ii) {
     int tmpl;
     int tn;
@@ -2727,7 +2727,7 @@ int ct_emit_shell_owned_here(struct emit_Emitter * self, int ii) {
     }
     return (ins[ii].owner == ct_lir_lmod_plan_shell_u());
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2108 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2114 */
 int ct_emit_shell_preemit(struct emit_Emitter * self, int ii, int depth) {
     int ti;
     int j;
@@ -2771,7 +2771,7 @@ int ct_emit_shell_preemit(struct emit_Emitter * self, int ii, int depth) {
     self->hoist.shell_emit_state[ii] = 2;
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2144 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2150 */
 int ct_emit_type_layout_closure(struct emit_Emitter * self, const char * type, int depth) {
     int ai;
     int ii;
@@ -2789,7 +2789,7 @@ int ct_emit_type_layout_closure(struct emit_Emitter * self, const char * type, i
     }
     return 0;
 }
-/* selfhost/ct-ast/emit/EmitDecl.h.ct:2160 */
+/* selfhost/ct-ast/emit/EmitDecl.h.ct:2166 */
 static __attribute__((unused)) int ct_emit_inherent_proto_one(struct emit_Emitter * self, int n) {
     int m;
     int k;

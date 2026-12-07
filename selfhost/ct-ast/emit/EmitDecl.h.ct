@@ -1579,9 +1579,15 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     }
     /* LANG-29 S2 / B3: the owning-value protocol is declared with the layout so
        the element glue and every copy site see it before its definition. A pub
-       ADT publishes it from the header; a private one keeps it static. */
+       ADT publishes it from the header; a private one keeps it static.
+       LANG-55: the prototype must bind exactly like its definition. In build
+       mode a pub ADT's owner `.c` defines it with external linkage, so the
+       header must too; in single-TU compile mode there is no export surface and
+       both sides stay static. The shell writer flag only said which file was
+       being written, so keying `static` off it made every exported consumer
+       reference an internal symbol (`Undefined symbols`). */
     if (semantics::adt_owns(own_host(), adi, 0)) {
-        int link = adts[adi].is_pub ? 0 : 1;
+        int link = (adts[adi].is_pub && lir::lmod_plan_shell_u() >= 0) ? 0 : 1;
         fputs(link ? "static " : "", self->env.out);
         fprintf(self->env.out, "struct %s %s_retain(struct %s *);\n", tag,
                 ct_export_name(tag), tag);
