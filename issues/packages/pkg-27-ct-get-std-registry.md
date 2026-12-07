@@ -142,3 +142,33 @@ CT_HOME=/tmp/p27/home CT_REGISTRY=file:///tmp/p27/registry \
 
 - 2026-12-07：REVIEW 立案，P1，owner DEV；建议进 `v1.3.6`。
 - 修复提交必须包含红证（T-7）：先在无裸名解析的基线上跑失败夹具，再改实现。
+
+### DEV 处置（2026-12-07）
+
+主张已修复：`ct get std` 现在解析到 `$CT_REGISTRY/std`（默认
+`https://github.com/ct-pkg/std`），不再被裸名硬错截断。
+
+- 红：`a9d834962`（`test(pkg): PKG-27 红`），baseline `c5c6bd5a2`。
+  `CT_AST=<baseline-ct-ast> bash test/pkg/pkg27_registry.sh` 退出码 1，10 项失败；
+  `sh test/ast/p77_bare.sh <baseline-ct-ast>` 退出码 1（5 项失败）。
+  失败诊断为 `ctc: cannot resolve package 'std' ... does not resolve external packages by name`。
+- 绿：`3878c1672`（`fix(pkg): PKG-27 裸名回落到 CT_REGISTRY`）。
+  - `bash test/pkg/run.sh`：167 passed, 0 failed；
+  - `CT_AST=<head> bash test/pkg/pkg27_registry.sh`：13/13，0 failed（registry / mirror /
+    默认 URL stub / 不可达 registry 旧 lock 逐字节不变 / ct/std 仍需索引 / URL / 本地目录）；
+  - `sh test/ast/p77_bare.sh <head>`：10/10；`sh test/ast/p77_external.sh <head>`：OK；
+  - `bash selfhost/check-seed.sh`：OK（两轮自举逐字节 + hand-edit 负例）；
+  - `bash selfhost/check-ast.sh`：1854 passed, 0 failed, 7 skipped；
+  - `bash selfhost/check-semantics.sh`：OK（24 assertions）；
+  - `bash selfhost/check-warnings.sh`：746 ok, 0 failed；
+  - `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh <head>`：33/33；
+  - `bash test/security/run.sh`：10 PASS, 0 EXPECTED-FAIL；
+  - `bash selfhost/check-sanitizers.sh`：OK（711 checks，无 sanitizer report）；
+  - `python3 test/docs/check-docs.py`：OK；`bash test/run.sh`：4 passed, 0 failed。
+- 实现：`pkgo_get_spec` 删除裸名硬错分支，裸名走 `pkgo_get_git`；`pkgo_get_git`
+  对裸名把 publisher 钉成 `ct`；`bootstrap/` 由 `selfhost/gen-seed.sh` 重生成。
+- 版本：仍为 1.3.5（按本轮指示不改版本 / 不打 tag）；该 fix 计入 `v1.3.6` 第一项。
+- 边界：按“不得改契约面”的指示，本提交未改
+  `docs/planning/ct-pkg-get-contract.md`；`docs/package-guide.md` 与 `docs/ct-pkg.md`
+  仍写“裸名硬错”，与恢复后的实现不一致，列入契约面统一修订的后续项。
+- `status` 保持 `open`，等待 REV 复核。
