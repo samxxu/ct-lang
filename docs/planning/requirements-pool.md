@@ -694,3 +694,39 @@ v0-PH-52 的 D52-6 指向本条。
 ### 来源
 
 用户 2026-12-04 拍板（「Printf 的目标是没有任何代码作为 SHIM。也就是直接生成的是纯 C 代码。但是现在的 println 做不到啊，加了自己的 SHIM 实现。」）+ [D-039](../decisions/D-039.md) + 本仓实测（`hello_str` 636 → 117 行；`hello_lit` 21 行，`println` 走 `fprintf`）。
+
+## REQ-PKG-CSTD-1 — 包的 C 标准必须可声明、可传播、可诊断
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-PKG-CSTD-1` |
+| `what` | 当包内 C 代码（`.m.ct` / `.shim.h`）需要 C11 或更高标准时，工具链必须能自动识别或从包声明中获知，并让消费方的 `ct build` / `ct install` 得到同一标准；显式选择与包需求冲突时必须诊断，不得静默降级。 |
+| `why` | P-001（2026-12-05，std 项目会话）：包内 `_Atomic` 在默认 `-std=c99` 下被严格编译器拒绝；清单无标准键，`ct build` 也不消费包元数据。当前自动升 C11 只覆盖 Ct 原子单元（`atomic_used`），不覆盖包内 C 代码。 |
+| `priority` | **P2**（影响 C11 包的可消费性与可复现；不阻塞 REF-1 主线） |
+| `status` | **open**（A 路检测可 patch；C 路清单键 + 传播待 build 消费包元数据与锁字段定案） |
+| `owner` | REQ（口径）；ARCH（键与传递规则）；DEV（检测/传播）；VERIFY（夹具与冲突用例）；EDITOR（签收） |
+| `last-touched` | 2026-12-05 |
+| `block` | C 路依赖“build 消费已解析包元数据”与锁 schema；未定前只做 A 路检测与 B 路包侧 guard |
+
+### 验收判据（可执行）
+
+| # | 判据 | 命令 / 锚点 |
+| --- | --- | --- |
+| A1 | 默认构建含 `_Atomic` 的 shim 时，`cc` 行出现 `-std=c11`；严格 `clang -std=c99 -pedantic-errors` 不再是消费方默认路径 | 新夹具：包内 `.shim.h` + `ct build`；`grep -F -- '-std=c11'` 命中的 cc 行 |
+| A2 | 显式 `--std=c99` 与包内 C11 需求冲突时给出诊断，不静默 | 负例夹具；退出码与诊断码待 ARCH 定 |
+| A3 | `ct install` 打印的消费方命令包含包声明的标准，且与 `cflags` 去重 | `ct install` 输出断言 |
+| A4 | 包内 `ct build` 与 `ct install` 得到同一标准（build 消费已解析元数据） | 需先完成 C 路的元数据消费；A1 的 `ct build` 夹具复跑 |
+| A5 | 传递冲突有确定结果：A(c11) + B(gnu99) → `gnu11` 或硬错并列出包名；B 要求“恰好 C99”时，全局单标准无法同时满足，必须确定性诊断或 per-TU 方案 | 两包依赖图夹具；锁记录解析结果 |
+| A6 | 非 C11 包的命令、生成物与标准不变；`--std` 优先级写入文档 | 全量 `test/pkg` 回归 + `check-docs` |
+
+### 范围外
+
+- 不做 C23 / MSVC 的标准映射；本仓平台仍为 Linux / macOS 的 `cc`。
+- 不把自由字符串 `cflags` 当作标准声明的唯一机制；`c-std` 若落地必须是枚举。
+- A 路不引入清单键；C 路不在锁 schema 定案前开工。
+- 包侧 `#if` guard 只接受“明确 `#error`”形态，不接受静默降级（会改公开结构体 ABI/语义）；std::atomic 的 `_Atomic` 同时在公开头字段与 shim，guard 不能替代检测或传播。
+- 不改变 `--emit-c` 的“非稳定 C ABI”边界；`--lib` 导出头含 C11 契约时另行评估。
+
+### 来源
+
+P-001（std 项目会话，2026-12-05）+ [PKG-26](../../issues/packages/pkg-26-c-standard-contract.md) + 本仓路径核验（`Module.h.ct:5016-5021`、`PkgMeta.h.ct:120-129`、`PkgInstall.h.ct:1114-1118`）。
