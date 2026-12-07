@@ -23,6 +23,10 @@ for name in p37_sig_return p37_sig_param p37_sig_arity; do
         echo "FAIL $name build: missing 'error: signature mismatch'" >&2
         sed 's/^/  /' "$build_err" >&2
         fail=1
+    elif ! grep -Fq "[W-TRAIT-002]" "$build_err"; then
+        echo "FAIL $name build: missing the [W-TRAIT-002] code" >&2
+        sed 's/^/  /' "$build_err" >&2
+        fail=1
     elif find "$out" -name '*.c' | grep -q .; then
         echo "FAIL $name build: wrote a .c despite the hard error" >&2
         find "$out" -name '*.c' >&2
@@ -38,6 +42,10 @@ for name in p37_sig_return p37_sig_param p37_sig_arity; do
         fail=1
     elif ! grep -Fq "warning: signature mismatch" "$compile_err"; then
         echo "FAIL $name compile: missing 'warning: signature mismatch'" >&2
+        sed 's/^/  /' "$compile_err" >&2
+        fail=1
+    elif ! grep -Fq "[W-TRAIT-002]" "$compile_err"; then
+        echo "FAIL $name compile: missing the [W-TRAIT-002] code" >&2
         sed 's/^/  /' "$compile_err" >&2
         fail=1
     fi
