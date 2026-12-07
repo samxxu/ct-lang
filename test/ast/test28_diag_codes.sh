@@ -13,16 +13,16 @@
 # fixtures without it are pinned on the code alone.
 #
 # Modes:
-#   - the default (`require_all=0`) requires every *specifically* coded
+#   - the default (`require_all=1`) requires every bare negative to be pinned;
+#   - `TEST28_DIAG_REQUIRE_ALL=0` requires only every *specifically* coded
 #     diagnostic (anything other than the E-PARSE-999 fallback) to be pinned;
-#   - `TEST28_DIAG_REQUIRE_ALL=1` requires every bare negative to be pinned.
 #
 # The three `p37_sig_*` fixtures compile successfully (warning-only) and are
 # asserted by test/ast/p37_probe.sh; this probe skips them exactly as the
 # check-ast bare-negative loop does.
 #
 # Usage: sh test/ast/test28_diag_codes.sh <ct-ast>
-#        TEST28_DIAG_REQUIRE_ALL=1 sh test/ast/test28_diag_codes.sh <ct-ast>
+#        TEST28_DIAG_REQUIRE_ALL=0 sh test/ast/test28_diag_codes.sh <ct-ast>
 set -u
 
 CT=${1:?usage: test28_diag_codes.sh <ct-ast>}
@@ -30,7 +30,7 @@ root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$root" || exit 1
 
 table="$root/test/ast/errors/diag-codes.tsv"
-require_all=${TEST28_DIAG_REQUIRE_ALL:-0}
+require_all=${TEST28_DIAG_REQUIRE_ALL:-1}
 case "$require_all" in
     0|1) ;;
     *) echo "test28/diag-codes: TEST28_DIAG_REQUIRE_ALL must be 0 or 1" >&2; exit 2 ;;
